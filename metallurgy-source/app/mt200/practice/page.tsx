@@ -1,6 +1,6 @@
 "use client";
 
-import SiteHeader from "../../platform/SiteHeader";
+import SiteHeader, { METALLURGY_COURSE_LINKS } from "../../platform/SiteHeader";
 import styles from "./practice.module.css";
 import MarkdownMath from "./MarkdownMath";
 
@@ -126,7 +126,7 @@ export default function Mt200Practice() {
 
   return (
     <>
-      <SiteHeader root="../../../" theme={theme} onToggleTheme={toggleTheme} local={[{ label: "Disciplines", href: "/" }, { label: "MT200 overview", href: "/mt200/" }, { label: "Practice", href: "/mt200/practice/", current: true }]} />
+      <SiteHeader root="../../../" theme={theme} onToggleTheme={toggleTheme} local={[...METALLURGY_COURSE_LINKS(), { label: "MT200 practice", href: "/mt200/practice/", current: true }]} />
       <main className={`${styles.root} mt200-page`}>
         <div className="mt200-practice-head">
           <div className="eyebrow">MT200 · Practice workspace</div>

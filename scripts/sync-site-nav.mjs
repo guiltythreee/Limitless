@@ -37,6 +37,25 @@ function render(page) {
   return `${page.indent}${START}\n${lines.join("\n")}\n${page.indent}${END}`;
 }
 
+// ---- Discovery: new pages and apps must be registered, or explicitly deferred ----
+// Generated output and build folders are never checked.
+const SKIP_DIRS = new Set(["node_modules", ".git", ".next", "out", "_next", "metallurgy", "probability", "bookkeys-app"]);
+// Next.js apps whose pages must use <SiteHeader> (checked strictly below).
+const NEXT_APPS = ["metallurgy-source/app"];
+// Next.js apps not migrated yet. They are listed so a new app can't be forgotten.
+const PENDING_APPS = ["probability-source/app", "tools/typing-next-source/src/app"];
+
+function findFiles(dir, match, out = []) {
+  for (const name of readdirSync(dir)) {
+    if (SKIP_DIRS.has(name)) continue;
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) findFiles(p, match, out);
+    else if (match(name)) out.push(p);
+  }
+  return out;
+}
+const rel = (p) => p.slice(ROOT.length + 1).split("\\").join("/");
+
 const check = process.argv.includes("--check");
 let failed = 0;
 for (const page of PAGES) {
@@ -54,24 +73,33 @@ for (const page of PAGES) {
     else writeFileSync(path, next);
   }
 }
-// Next.js apps: every page must use the shared SiteHeader (which reads the registry)
-// and must not hand-write its own header.
-function walk(dir, out = []) {
-  for (const name of readdirSync(dir)) {
-    const p = join(dir, name);
-    if (statSync(p).isDirectory()) walk(p, out);
-    else if (name === "page.tsx") out.push(p);
-  }
-  return out;
+// (a) Every source HTML page must be registered in PAGES (redirect stubs are exempt).
+const registered = new Set(PAGES.map((p) => p.file));
+for (const p of findFiles(ROOT, (n) => n === "index.html")) {
+  const file = rel(p);
+  if (registered.has(file)) continue;
+  if (/http-equiv=["']refresh["']/i.test(readFileSync(p, "utf8"))) continue;
+  console.error(`UNREGISTERED PAGE: ${file}  -> add it to PAGES in scripts/sync-site-nav.mjs (and add the site-nav markers)`);
+  failed++;
 }
-const NEXT_APPS = ["metallurgy-source/app"];
+
+// (b) Every Next.js app (any */app/layout.tsx) must be strict or explicitly pending.
+const known = new Set([...NEXT_APPS, ...PENDING_APPS]);
+for (const p of findFiles(ROOT, (n) => n === "layout.tsx")) {
+  const appDir = rel(p).replace(/\/layout\.tsx$/, "");
+  if (!appDir.endsWith("/app") || known.has(appDir)) continue;
+  console.error(`UNREGISTERED APP: ${appDir}  -> add it to NEXT_APPS (strict) or PENDING_APPS`);
+  failed++;
+}
+
+// (c) Strict apps: every page uses <SiteHeader> and never a hand-written header.
 for (const app of NEXT_APPS) {
-  for (const p of walk(join(ROOT, app))) {
+  for (const p of findFiles(join(ROOT, app), (n) => n === "page.tsx")) {
     const src = readFileSync(p, "utf8");
-    const rel = p.slice(ROOT.length + 1);
-    if (/<header\s+className="navbar"/.test(src)) { console.error(`HAND-WRITTEN HEADER: ${rel}`); failed++; }
-    else if (!src.includes("<SiteHeader")) { console.error(`NO SiteHeader: ${rel}`); failed++; }
+    if (/<header\s+className="navbar"/.test(src)) { console.error(`HAND-WRITTEN HEADER: ${rel(p)}`); failed++; }
+    else if (!src.includes("<SiteHeader")) { console.error(`NO SiteHeader: ${rel(p)}`); failed++; }
   }
 }
+if (check) for (const app of PENDING_APPS) console.log(`site-nav: pending migration -> ${app}`);
 if (failed) process.exit(1);
 console.log(check ? `site-nav: ${PAGES.length} HTML pages and the Metallurgy app match the registry` : "site-nav: pages synced");

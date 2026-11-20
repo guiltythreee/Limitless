@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SITE_NAV, hrefFor } from "../../../shared/site-nav.mjs";
+import { HUB_COURSES } from "../courses/hub-courses";
 
 // One header for every Metallurgy page. Global links come from the shared
 // registry (shared/site-nav.mjs); each page only adds its own section links.
@@ -14,12 +15,13 @@ type Props = {
   local?: LocalNavItem[];
 };
 
+// Course switcher: derived from HUB_COURSES, so a new course appears automatically.
 export const METALLURGY_COURSE_LINKS = (currentId?: string): LocalNavItem[] => [
   { label: "Disciplines", href: "/" },
-  ...["mt200", "mt201", "mt202", "mt203"].map((id) => ({
-    label: id.toUpperCase(),
-    href: `/${id}/`,
-    current: id === currentId,
+  ...HUB_COURSES.map((course) => ({
+    label: course.code,
+    href: `/${course.route}/`,
+    current: course.id === currentId,
   })),
 ];
 

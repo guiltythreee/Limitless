@@ -1,6 +1,6 @@
 "use client";
 
-import SiteHeader from "../platform/SiteHeader";
+import SiteHeader, { METALLURGY_COURSE_LINKS } from "../platform/SiteHeader";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { loadTheme, saveTheme } from "../lib/progress";
@@ -34,7 +34,7 @@ export default function Mt200Course() {
 
   return (
     <>
-      <SiteHeader root="../../" theme={theme} onToggleTheme={toggle} local={[{ label: "Disciplines", href: "/" }, { label: "MT200", href: "/mt200/", current: true }]} />
+      <SiteHeader root="../../" theme={theme} onToggleTheme={toggle} local={METALLURGY_COURSE_LINKS("mt200")} />
       <main className="mt200-page">
         <div className="mt200-hero">
           <div className="eyebrow">MT200 · 2-0-1 · 3 credits</div>
