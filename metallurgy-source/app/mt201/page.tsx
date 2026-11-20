@@ -10,6 +10,7 @@
 // unchanged (`ch01-q12`), and the storage key mm-mt201-v1 is untouched — so
 // saved progress loads exactly as before.
 
+import SiteHeader, { METALLURGY_COURSE_LINKS } from "../platform/SiteHeader";
 import Link from "next/link";
 import { createElement, useCallback, useEffect, useState } from "react";
 import { createStudyUtilityNav } from "../../../shared/studies/StudyUtilityNav";
@@ -92,16 +93,7 @@ export default function Mt201() {
 
   return (
     <>
-      <header className="navbar">
-        <Link className="brand" href="/">M&amp;M Archive</Link>
-        <nav className="nav-links" aria-label="Main navigation">
-          <Link href="/">Disciplines</Link>
-          <Link href="/mt202/">MT202</Link>
-          <button className="theme-toggle" onClick={toggleTheme} aria-label="Switch theme">
-            {theme === "dark" ? "◐" : "◑"}
-          </button>
-        </nav>
-      </header>
+      <SiteHeader root="../../" theme={theme} onToggleTheme={toggleTheme} local={METALLURGY_COURSE_LINKS("mt201")} />
 
       <div className="archive mt201">
         {/* ---------------- sidebar ---------------- */}

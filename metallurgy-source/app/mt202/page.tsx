@@ -12,6 +12,7 @@
 // the manifest's tools capability, and the storage key mm-mt202-v1 is
 // untouched — so saved progress loads exactly as before.
 
+import SiteHeader, { METALLURGY_COURSE_LINKS } from "../platform/SiteHeader";
 import Link from "next/link";
 import { createElement, lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { createStudyUtilityNav } from "../../../shared/studies/StudyUtilityNav";
@@ -116,16 +117,7 @@ export default function Mt202() {
 
   return (
     <>
-      <header className="navbar">
-        <Link className="brand" href="/">M&amp;M Archive</Link>
-        <nav className="nav-links" aria-label="Main navigation">
-          <Link href="/">Disciplines</Link>
-          <Link href="/mt201/">MT201</Link>
-          <button className="theme-toggle" onClick={toggleTheme} aria-label="Switch theme">
-            {theme === "dark" ? "◐" : "◑"}
-          </button>
-        </nav>
-      </header>
+      <SiteHeader root="../../" theme={theme} onToggleTheme={toggleTheme} local={METALLURGY_COURSE_LINKS("mt202")} />
 
       <div className="archive">
         {/* ---------------- sidebar ---------------- */}

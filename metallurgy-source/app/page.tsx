@@ -1,5 +1,6 @@
 "use client";
 
+import SiteHeader from "./platform/SiteHeader";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -99,16 +100,7 @@ export default function Landing() {
 
   return (
     <div className="semester-hub">
-      <header className="navbar">
-        <a className="brand" href="../" aria-label="Limitless home"><span className="brand-mark">∞</span><span className="brand-text">LIMITLESS</span></a>
-        <nav className="nav-links" aria-label="Main navigation">
-          <a href="../">Home</a>
-          <Link href="/mt202/">Courses</Link>
-          <button className="theme-toggle" onClick={toggleTheme} aria-label="Switch theme">
-            {theme === "dark" ? "◐" : "◑"}
-          </button>
-        </nav>
-      </header>
+      <SiteHeader root="../" theme={theme} onToggleTheme={toggleTheme} />
 
       <div className="semester-layout">
         <aside className="semester-sidebar" aria-label="Metallurgy courses">

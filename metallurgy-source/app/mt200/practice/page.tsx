@@ -1,10 +1,12 @@
 "use client";
 
+import SiteHeader from "../../platform/SiteHeader";
 import styles from "./practice.module.css";
 import MarkdownMath from "./MarkdownMath";
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { loadTheme, saveTheme } from "../../lib/progress";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const STORAGE_KEY = "mm-mt200-practice-v1";
@@ -42,6 +44,14 @@ function solutionFor(source: string, id: string): string {
 }
 
 export default function Mt200Practice() {
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  useEffect(() => setTheme(loadTheme()), []);
+  const toggleTheme = () => {
+    const next = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    saveTheme(next);
+    document.documentElement.setAttribute("data-theme", next);
+  };
   const [paperId, setPaperId] = useState("I");
   const [questions, setQuestions] = useState<Question[]>([]);
   const [solutionText, setSolutionText] = useState("");
@@ -116,10 +126,7 @@ export default function Mt200Practice() {
 
   return (
     <>
-      <header className="navbar">
-        <Link className="brand" href="/mt200">MT200 · Testing of Materials</Link>
-        <nav className="nav-links"><Link href="/mt200">Course overview</Link></nav>
-      </header>
+      <SiteHeader root="../../../" theme={theme} onToggleTheme={toggleTheme} local={[{ label: "Disciplines", href: "/" }, { label: "MT200 overview", href: "/mt200/" }, { label: "Practice", href: "/mt200/practice/", current: true }]} />
       <main className={`${styles.root} mt200-page`}>
         <div className="mt200-practice-head">
           <div className="eyebrow">MT200 · Practice workspace</div>

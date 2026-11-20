@@ -2,7 +2,7 @@
 // Generates the site-wide nav links on every plain-HTML page from shared/site-nav.mjs.
 //   node scripts/sync-site-nav.mjs          rewrite pages
 //   node scripts/sync-site-nav.mjs --check  fail if any page differs from the registry
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { SITE_NAV, hrefFor } from "../shared/site-nav.mjs";
@@ -54,5 +54,24 @@ for (const page of PAGES) {
     else writeFileSync(path, next);
   }
 }
+// Next.js apps: every page must use the shared SiteHeader (which reads the registry)
+// and must not hand-write its own header.
+function walk(dir, out = []) {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) walk(p, out);
+    else if (name === "page.tsx") out.push(p);
+  }
+  return out;
+}
+const NEXT_APPS = ["metallurgy-source/app"];
+for (const app of NEXT_APPS) {
+  for (const p of walk(join(ROOT, app))) {
+    const src = readFileSync(p, "utf8");
+    const rel = p.slice(ROOT.length + 1);
+    if (/<header\s+className="navbar"/.test(src)) { console.error(`HAND-WRITTEN HEADER: ${rel}`); failed++; }
+    else if (!src.includes("<SiteHeader")) { console.error(`NO SiteHeader: ${rel}`); failed++; }
+  }
+}
 if (failed) process.exit(1);
-console.log(check ? `site-nav: ${PAGES.length} pages match the registry` : "site-nav: pages synced");
+console.log(check ? `site-nav: ${PAGES.length} HTML pages and the Metallurgy app match the registry` : "site-nav: pages synced");

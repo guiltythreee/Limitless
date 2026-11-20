@@ -1,5 +1,6 @@
 "use client";
 
+import SiteHeader from "../platform/SiteHeader";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { loadTheme, saveTheme } from "../lib/progress";
@@ -33,13 +34,7 @@ export default function Mt200Course() {
 
   return (
     <>
-      <header className="navbar">
-        <Link className="brand" href="/">M&amp;M Archive</Link>
-        <nav className="nav-links" aria-label="Course navigation">
-          <Link href="/">Disciplines</Link>
-          <button className="theme-toggle" onClick={toggle} aria-label="Switch theme">{theme === "dark" ? "◐" : "◑"}</button>
-        </nav>
-      </header>
+      <SiteHeader root="../../" theme={theme} onToggleTheme={toggle} local={[{ label: "Disciplines", href: "/" }, { label: "MT200", href: "/mt200/", current: true }]} />
       <main className="mt200-page">
         <div className="mt200-hero">
           <div className="eyebrow">MT200 · 2-0-1 · 3 credits</div>
