@@ -31,6 +31,7 @@ export const MT202_MANIFEST: CourseManifest = {
   storageKey: "mm-mt202-v1",
   contentBase: "data/mt202",
   capabilities: capabilities({
+    drafts: true,
     theory: true,
     formulas: true,
     subtopics: true, // ch01..ch08 carry topic lists; ch09 does not

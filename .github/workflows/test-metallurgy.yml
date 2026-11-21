@@ -64,6 +64,12 @@ jobs:
       - name: Revision / weak-area / mastery rules match MT203
         working-directory: metallurgy-source
         run: node --import ./scripts/ts-resolve-hook.mjs scripts/test-revision-parity.mjs
+      - name: Shared draft store rules
+        working-directory: metallurgy-source
+        run: node --import ./scripts/ts-resolve-hook.mjs scripts/test-course-drafts.mjs
+      - name: Draft hook behaviour (real React render)
+        working-directory: metallurgy-source
+        run: node --import ./scripts/ts-resolve-hook.mjs scripts/test-question-draft-hook.mjs
       - name: Feature flags match the UI (declared equals shown)
         working-directory: metallurgy-source
         run: node --import ./scripts/ts-resolve-hook.mjs scripts/test-feature-wiring.mjs

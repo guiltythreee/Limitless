@@ -17,6 +17,8 @@ const WIRING = {
   // The shared panel is used AND "mistakes" exists as a menu id / view kind / view value (MT203 passes view={view.kind}).
   mistakes: { label: "ActivityHistoryPanel for mistakes", test: (src) => /<ActivityHistoryPanel\b/.test(src) && /["']mistakes["']/.test(src) },
   goals: { label: "DailyGoalsPanel", test: (src) => /<DailyGoalsPanel\b/.test(src) },
+  // Shared hook, or MT200's own autosave of written working.
+  drafts: { label: "useQuestionDraft or a native draft autosave", test: (src) => /useQuestionDraft[<(]/.test(src) || /saveAnswer\(/.test(src) },
   // Shared panel, or the course's own native implementation (MT203's practice runner and dashboard).
   weakArea: { label: "WeakAreaPanel or a native weak-area mode", test: (src) => /<WeakAreaPanel\b/.test(src) || /mode:\s*["']weak["']/.test(src) },
   spacedRevision: { label: "RevisionPanel or a native revision mode", test: (src) => /<RevisionPanel\b/.test(src) || /mode:\s*["']revision["']/.test(src) },

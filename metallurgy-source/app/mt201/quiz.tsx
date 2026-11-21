@@ -8,6 +8,8 @@
 // (`ch01-q12`), so existing saved progress keeps working exactly as before.
 
 import { createElement, useEffect, useMemo, useRef, useState } from "react";
+import { useQuestionDraft } from "../platform/useQuestionDraft";
+import { mt201Drafts } from "../lib/course-drafts";
 import { Progress, qid, recordAnswer, toggleBookmark } from "./progress";
 import type { Question } from "../courses/types";
 import { OptionList, QuestionBody, QuestionMeta, SolutionPanel } from "./qview";
@@ -146,6 +148,21 @@ export default function Quiz({
       optionId: label,
     }));
   };
+  // Drafts: resume an unsent answer and the stopwatch. Must stay AFTER the stopwatch effect above.
+  useQuestionDraft<string>({
+    store: mt201Drafts,
+    key: q ? qid(topicId, q.n) : undefined,
+    locked: Boolean(q && stateFor(q.n)),
+    answer: selectedChoice,
+    getElapsedMs: elapsedNow,
+    restore: ({ answer, ms }) => {
+      elapsedBase.current = ms;
+      setElapsedMs(ms);
+      if (answer && q?.options.some((option) => option.label === answer)) {
+        setSession((current) => setPlayerAnswer(current, adapter, { kind: "single-choice", optionId: answer }));
+      }
+    },
+  });
   const submitAnswer = () => {
     if (!q || stateFor(q.n) || !selectedChoice) return;
     const ms = Math.max(0, Math.round(elapsedNow()));

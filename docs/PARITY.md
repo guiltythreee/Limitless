@@ -16,13 +16,13 @@ Run `node scripts/generate-parity-matrix.mjs` after registrations change; CI fai
 | revision | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
 | subject-tools | ❌ | ❌ | ❌ | ✅ | ❌ | 1/5 |
 | bookmarks | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
-| drafts | ✅ | ✅ | ❌ | ❌ | ❌ | 2/5 |
+| drafts | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
 | timers | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
 | attempt-history | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
 | analytics | ✅ | ❌ | ✅ | ✅ | ✅ | 4/5 |
 | goals | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
 | mastery | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
-| **Total** | **14/15** | **9/15** | **10/15** | **13/15** | **12/15** | |
+| **Total** | **14/15** | **9/15** | **11/15** | **14/15** | **13/15** | |
 
 ## Gaps by course
 
@@ -36,15 +36,12 @@ Features at least one other course has. *Proposed kind*: **shared** = can be pro
 - **Needs authored content (4):** theory, formulas, examples, subject-tools
 
 ### mt201 (Metallurgy · MT201 — Metallurgical Thermodynamics)
-- **Shared, buildable (1):** drafts
 - **Needs authored content (4):** theory, formulas, examples, subject-tools
 
 ### mt202 (Metallurgy · MT202 — Physical Metallurgy)
-- **Shared, buildable (1):** drafts
 - **Needs authored content (1):** examples
 
 ### mt203 (Metallurgy · MT203 — Polymer Science and Technology)
-- **Shared, buildable (1):** drafts
 - **Needs authored content (2):** examples, subject-tools
 
 ## Features no course has

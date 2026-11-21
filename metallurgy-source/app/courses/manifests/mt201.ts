@@ -25,6 +25,7 @@ export const MT201_MANIFEST: CourseManifest = {
   storageKey: "mm-mt201-v1",
   contentBase: "data/mt201",
   capabilities: capabilities({
+    drafts: true,
     subtopics: false, // chapters carry an empty topics[] array
     practice: true,
     practiceScopes: { topic: true },

@@ -33,6 +33,7 @@ export const MT203_MANIFEST: CourseManifest = {
   storageKey: "mm-mt203-v1",
   contentBase: "app/data/qbank",
   capabilities: capabilities({
+    drafts: true,
     theory: true,
     formulas: true,
     subtopics: true, // each TopicSource has a subs[] list
