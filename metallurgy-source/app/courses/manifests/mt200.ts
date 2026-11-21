@@ -14,7 +14,20 @@ export const MT200_MANIFEST: CourseManifest = {
   route: "mt200",
   storageKey: "mm-mt200-practice-v1",
   contentBase: "data/mt200",
-  capabilities: capabilities({ practice: true, review: true, practiceScopes: { all: true } }),
+  // Flags are ON only for features the MT200 practice page actually shows.
+  // drafts: written working is autosaved (mm-mt200-practice-v1). The rest run on the shared
+  // course-progress engine (mm-mt200-v1) and are gated by courseUtilityItems().
+  capabilities: capabilities({
+    practice: true,
+    review: true,
+    practiceScopes: { all: true },
+    drafts: true,
+    timers: true,
+    bookmarks: true,
+    attemptHistory: true,
+    mistakes: true,
+    goals: true,
+  }),
   units: [
     { id: "m1", num: 1, title: "Introduction to Materials", topicIds: ["m1"] },
     { id: "m2", num: 2, title: "Tension and Compression Testing", topicIds: ["m2"] },

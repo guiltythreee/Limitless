@@ -62,7 +62,12 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "route": "/mt200",
         "capabilities": [
           "practice",
-          "answer-review"
+          "answer-review",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "goals"
         ],
         "symbol": "⚙"
       },

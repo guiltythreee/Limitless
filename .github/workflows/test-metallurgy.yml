@@ -58,6 +58,12 @@ jobs:
       - name: MT203 content validation
         working-directory: metallurgy-source
         run: node --import ./scripts/ts-resolve-hook.mjs scripts/validate-mt203.mjs
+      - name: Shared course-progress engine
+        working-directory: metallurgy-source
+        run: node --import ./scripts/ts-resolve-hook.mjs scripts/test-course-progress.mjs
+      - name: Feature flags match the UI (declared equals shown)
+        working-directory: metallurgy-source
+        run: node --import ./scripts/ts-resolve-hook.mjs scripts/test-feature-wiring.mjs
       - name: Production static-export build
         working-directory: metallurgy-source
         run: npm run build

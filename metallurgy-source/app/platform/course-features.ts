@@ -1,0 +1,39 @@
+// app/platform/course-features.ts
+//
+// Capability flags -> what the learner sees. A course declares flags in its manifest;
+// this file is the ONE place that turns a flag into a visible menu entry, with the same
+// label in every course. Declaring a flag therefore shows the feature, and a feature cannot
+// appear without its flag.
+//
+// Labels match the ones MT201/MT202 already show, so migrating them is a no-op for users.
+
+import type { CourseCapabilities } from "../courses/types";
+import type { StudyUtilityItem } from "../../../shared/studies/StudyUtilityNav";
+
+export type UtilityId = "bookmarks" | "history" | "mistakes" | "goals";
+
+/** Single table: flag -> menu entry. Add a feature here and every course picks it up. */
+const UTILITIES: readonly { id: UtilityId; label: string; enabled: (c: CourseCapabilities) => boolean }[] = [
+  { id: "bookmarks", label: "Bookmarked questions", enabled: (c) => c.bookmarks },
+  { id: "history", label: "Attempt history", enabled: (c) => c.attemptHistory },
+  { id: "mistakes", label: "Latest mistakes", enabled: (c) => c.mistakes },
+  { id: "goals", label: "Daily goal & streak", enabled: (c) => c.goals },
+];
+
+export const UTILITY_FLAGS = UTILITIES.map(({ id, label }) => ({ id, label }));
+
+export function courseUtilityIds(caps: CourseCapabilities): UtilityId[] {
+  return UTILITIES.filter((u) => u.enabled(caps)).map((u) => u.id);
+}
+
+export function courseUtilityItems(
+  caps: CourseCapabilities,
+  opts: { active?: string; bookmarkCount?: number } = {},
+): StudyUtilityItem[] {
+  return UTILITIES.filter((u) => u.enabled(caps)).map((u) => ({
+    id: u.id,
+    label: u.label,
+    active: opts.active === u.id,
+    ...(u.id === "bookmarks" ? { count: opts.bookmarkCount ?? 0 } : {}),
+  }));
+}

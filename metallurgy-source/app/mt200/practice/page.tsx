@@ -5,8 +5,16 @@ import styles from "./practice.module.css";
 import MarkdownMath from "./MarkdownMath";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { createElement, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { loadTheme, saveTheme } from "../../lib/progress";
+import { createStudyUtilityNav } from "../../../../shared/studies/StudyUtilityNav";
+import BookmarksPanel from "../../courses/BookmarksPanel";
+import ActivityHistoryPanel from "../../courses/ActivityHistoryPanel";
+import DailyGoalsPanel from "../../courses/DailyGoalsPanel";
+import { MT200_MANIFEST } from "../../courses/manifests/mt200";
+import { courseUtilityItems, type UtilityId } from "../../platform/course-features";
+import type { CourseProgressRoot } from "../../platform/course-progress";
+import { MT200_TOPIC_LINKS, SELF_GRADES, mt200Progress, mt200TopicOf, type SelfGrade } from "../../lib/mt200-progress";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const STORAGE_KEY = "mm-mt200-practice-v1";
@@ -61,6 +69,14 @@ export default function Mt200Practice() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  // Shared study features, switched on by the manifest's capability flags.
+  const caps = MT200_MANIFEST.capabilities;
+  const [view, setView] = useState<"practice" | UtilityId>("practice");
+  const [progress, setProgress] = useState<CourseProgressRoot | null>(null);
+  useEffect(() => setProgress(mt200Progress.load()), []);
+  const pendingJump = useRef<string | null>(null);
+  const startedAt = useRef(Date.now());
+
   const paper = papers.find((item) => item.id === paperId) ?? papers[0];
   const current = questions[index];
   const answerKey = current ? `${paperId}:${current.id}` : "";
@@ -104,6 +120,9 @@ export default function Mt200Practice() {
       const parsed = splitQuestions(questionSource);
       if (!parsed.length) throw new Error("No question headings were found in this paper.");
       setQuestions(parsed);
+      const jump = pendingJump.current;
+      pendingJump.current = null;
+      if (jump) setIndex(Math.max(0, parsed.findIndex((q) => q.id === jump)));
       setSolutionText(solutionSource);
       setLoading(false);
     }).catch((reason: unknown) => {
@@ -122,6 +141,38 @@ export default function Mt200Practice() {
     });
   }, [answerKey]);
 
+  // Time on task restarts whenever the question on screen changes.
+  useEffect(() => { startedAt.current = Date.now(); }, [answerKey]);
+
+  const gradingOn = caps.attemptHistory || caps.mistakes || caps.goals;
+  const bookmarked = !!answerKey && (progress?.bookmarks ?? []).includes(answerKey);
+  const grade = (value: SelfGrade) => {
+    if (!progress || !answerKey) return;
+    const ms = caps.timers ? Math.min(Date.now() - startedAt.current, 3 * 60 * 60 * 1000) : 0;
+    setProgress(mt200Progress.record(progress, { q: answerKey, picked: value, correct: value === "correct", mode: "practice", ms }));
+  };
+  const toggleBookmarkHere = () => {
+    if (progress && answerKey) setProgress(mt200Progress.toggleBookmark(progress, answerKey));
+  };
+  const openQuestion = (key: string) => {
+    const at = key.indexOf(":");
+    const targetPaper = key.slice(0, at);
+    const targetId = key.slice(at + 1);
+    setView("practice");
+    setRevealed(false);
+    if (targetPaper === paperId) {
+      const i = questions.findIndex((q) => q.id === targetId);
+      if (i >= 0) setIndex(i);
+    } else {
+      pendingJump.current = targetId;
+      setPaperId(targetPaper);
+    }
+  };
+  const utilityItems = [
+    { id: "practice", label: "Practice", active: view === "practice" },
+    ...courseUtilityItems(caps, { active: view, bookmarkCount: progress?.bookmarks?.length ?? 0 }),
+  ];
+
   const completed = questions.filter((q) => (answers[`${paperId}:${q.id}`] ?? "").trim().length > 0).length;
 
   return (
@@ -137,6 +188,15 @@ export default function Mt200Practice() {
           </div>
         </div>
 
+        {createStudyUtilityNav(createElement, {
+          className: "course-utility-nav",
+          label: "MT200 study utilities",
+          items: utilityItems,
+          onSelect: (id: string) => setView(id as "practice" | UtilityId),
+        })}
+
+        {view === "practice" ? (
+          <>
         {loading ? <section className="panel mt200-practice-panel">Loading the selected paper…</section> : null}
         {error ? <section className="panel mt200-practice-panel" role="alert">{error}</section> : null}
 
@@ -151,6 +211,7 @@ export default function Mt200Practice() {
               <div className="mt200-question-head">
                 <span className="chip chip-gold">Question {index + 1} of {questions.length}</span>
                 <span className="mt200-question-id">{current.id}</span>
+                {caps.bookmarks ? <button className="btn" aria-pressed={bookmarked} onClick={toggleBookmarkHere}>{bookmarked ? "★ Bookmarked" : "☆ Bookmark"}</button> : null}
               </div>
               <MarkdownMath source={current.text} className="mt200-question-text" />
               <label className="mt200-answer-label" htmlFor="mt200-answer">Your working / answer</label>
@@ -165,6 +226,14 @@ export default function Mt200Practice() {
                   <h2>Model solution · {current.id}</h2>
                   {currentSolution ? <MarkdownMath source={currentSolution} className="mt200-solution-content" /> : <p>The solution file does not use a separate heading for this item. Open the complete companion solution to locate it.</p>}
                   <a className="btn" href={`${basePath}/data/mt200/${paper.solutions}`} target="_blank" rel="noreferrer">Open complete marking scheme</a>
+                  {gradingOn ? (
+                    <div className="mt200-selfgrade" role="group" aria-label="Mark your answer">
+                      <span>How did you do?</span>
+                      {SELF_GRADES.map((g) => (
+                        <button key={g.id} className={progress?.answered[answerKey]?.choice === g.id ? "btn btn-gold" : "btn"} aria-pressed={progress?.answered[answerKey]?.choice === g.id} onClick={() => grade(g.id)}>{g.label}</button>
+                      ))}
+                    </div>
+                  ) : null}
                 </div>
               ) : null}
             </section>
@@ -173,6 +242,32 @@ export default function Mt200Practice() {
             </div>
             <p className="mt200-note">Progress is stored locally in this browser only. It is separate from MT201, MT202 and MT203 progress. Paper IV includes curve-reading questions; refer to the figure descriptions and data included in the Markdown question.</p>
           </>
+        ) : null}
+          </>
+        ) : null}
+
+        {view === "bookmarks" && progress ? (
+          <BookmarksPanel
+            bookmarks={progress.bookmarks ?? []}
+            topics={MT200_TOPIC_LINKS}
+            resolveTopic={mt200TopicOf}
+            onOpen={(questionId) => openQuestion(questionId)}
+            onRemove={(questionId) => setProgress(mt200Progress.toggleBookmark(progress, questionId))}
+          />
+        ) : null}
+        {view === "history" && progress ? (
+          <ActivityHistoryPanel activities={mt200Progress.activityLog.load()} topics={MT200_TOPIC_LINKS} resolveTopic={mt200TopicOf} onOpen={(questionId) => openQuestion(questionId)} />
+        ) : null}
+        {view === "mistakes" && progress ? (
+          <ActivityHistoryPanel activities={mt200Progress.activityLog.load()} topics={MT200_TOPIC_LINKS} resolveTopic={mt200TopicOf} onOpen={(questionId) => openQuestion(questionId)} view="mistakes" />
+        ) : null}
+        {view === "goals" && progress ? (
+          <DailyGoalsPanel
+            activities={mt200Progress.activityLog.load()}
+            goal={progress.goal}
+            goalByDay={progress.goalByDay}
+            onSetGoal={(goal) => setProgress(mt200Progress.setDailyGoal(progress, goal))}
+          />
         ) : null}
       </main>
     </>

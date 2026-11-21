@@ -1,0 +1,158 @@
+// app/platform/course-progress.ts
+//
+// One progress engine for any course. A course supplies only its identity:
+//   courseId, storageKey, and topicOf (question id -> topic id).
+// Everything else - bookmarks, daily goal, attempt history / mistakes - is the same
+// for every course and is built on the shared activity log (platform/learning).
+//
+// Rules inherited from the existing courses (so migrating them later is safe):
+//   - load() never writes; unknown fields on the stored root survive a save
+//   - a question id the course does not own (topicOf -> undefined) is never logged
+//   - history is capped at MAX_ACTIVITIES
+//
+// MT200 is the first user. MT201/MT202 keep their own copies until each is migrated
+// and proven equal by its regression suite.
+
+import {
+  DEFAULT_DAILY_GOAL,
+  MAX_ACTIVITIES,
+  clampDailyGoal,
+  createActivityLog,
+  dayKey,
+  sanitiseGoalByDay,
+} from "./learning";
+import type { Activity, ActivityLog, AttemptMode } from "./learning";
+import type { TopicId } from "../courses/types";
+
+export type AnsweredState = { choice: string; correct: boolean; at: number };
+
+export type CourseProgressRoot = {
+  /** Current state per question id. */
+  answered: Record<string, AnsweredState>;
+  /** Oldest first. Written only through the activity log. */
+  activities?: Activity[];
+  bookmarks?: string[];
+  goal?: number;
+  /** Historical daily targets, local YYYY-MM-DD keys. */
+  goalByDay?: Record<string, number>;
+  /** Any other field survives load -> save untouched. */
+  [extra: string]: unknown;
+};
+
+export type CourseProgressConfig = {
+  courseId: string;
+  storageKey: string;
+  /** Course-owned mapping; the engine never parses question ids itself. */
+  topicOf: (questionId: string) => TopicId | undefined;
+};
+
+export type RecordInput = {
+  q: string;
+  /** What the learner submitted, as a label (an option, or a self-grade for written work). */
+  picked: string;
+  correct: boolean;
+  mode?: AttemptMode;
+  ms?: number;
+};
+
+export type CourseProgress = ReturnType<typeof createCourseProgress>;
+
+const empty = (): CourseProgressRoot => ({ answered: {}, bookmarks: [], goal: DEFAULT_DAILY_GOAL, goalByDay: {} });
+
+export function createCourseProgress(cfg: CourseProgressConfig) {
+  const { courseId, storageKey, topicOf } = cfg;
+
+  function load(): CourseProgressRoot {
+    if (typeof window === "undefined") return empty();
+    try {
+      const raw = window.localStorage.getItem(storageKey);
+      if (!raw) return empty();
+      const parsed: unknown = JSON.parse(raw);
+      if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) return empty();
+      const p = parsed as CourseProgressRoot;
+      return {
+        ...p,
+        answered: p.answered && typeof p.answered === "object" ? p.answered : {},
+        bookmarks: Array.isArray(p.bookmarks)
+          ? [...new Set(p.bookmarks.filter((q) => typeof q === "string" && q.length > 0))]
+          : [],
+        goal: clampDailyGoal(p.goal ?? DEFAULT_DAILY_GOAL),
+        goalByDay: sanitiseGoalByDay(p.goalByDay),
+      };
+    } catch {
+      return empty();
+    }
+  }
+
+  function save(p: CourseProgressRoot) {
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(p));
+    } catch {
+      /* storage unavailable - progress just will not persist */
+    }
+  }
+
+  const bind = (read: () => CourseProgressRoot): ActivityLog =>
+    createActivityLog<CourseProgressRoot>({
+      courseId,
+      storageKey,
+      read,
+      write: save,
+      getStored: (r) => r.activities,
+      setStored: (r, activities) => ({ ...r, activities: [...activities] }),
+      cap: MAX_ACTIVITIES,
+    });
+
+  /** Storage-bound, read-only view for the history / mistakes UI. */
+  const activityLog: ActivityLog = bind(load);
+
+  function toggleBookmark(p: CourseProgressRoot, questionId: string): CourseProgressRoot {
+    const set = new Set(p.bookmarks ?? []);
+    if (set.has(questionId)) set.delete(questionId);
+    else set.add(questionId);
+    const next = { ...p, bookmarks: [...set] };
+    save(next);
+    return next;
+  }
+
+  function setDailyGoal(p: CourseProgressRoot, value: number): CourseProgressRoot {
+    const goal = clampDailyGoal(value);
+    const goalByDay = sanitiseGoalByDay(p.goalByDay);
+    const today = dayKey(Date.now());
+    if (today) goalByDay[today] = goal;
+    const next = { ...p, goal, goalByDay };
+    save(next);
+    return next;
+  }
+
+  /** One submission = one activity plus the current-state entry. Persists once. */
+  function record(p: CourseProgressRoot, input: RecordInput): CourseProgressRoot {
+    const now = Date.now();
+    const answered = { ...p.answered, [input.q]: { choice: input.picked, correct: input.correct, at: now } };
+    const topicId = topicOf(input.q);
+    if (!topicId) {
+      const next = { ...p, answered };
+      save(next);
+      return next;
+    }
+    const goal = clampDailyGoal(p.goal ?? DEFAULT_DAILY_GOAL);
+    const goalByDay = sanitiseGoalByDay(p.goalByDay);
+    const today = dayKey(now);
+    if (today && goalByDay[today] === undefined) goalByDay[today] = goal;
+    const root: CourseProgressRoot = { ...p, answered, goal, goalByDay, activities: bind(() => p).load() };
+    const activities = bind(() => root).append([
+      { q: input.q, topicId, picked: input.picked, correct: input.correct, mode: input.mode ?? "practice", ms: input.ms ?? 0, ts: now },
+    ]);
+    return { ...root, activities };
+  }
+
+  function reset() {
+    try {
+      window.localStorage.removeItem(storageKey);
+    } catch {
+      /* ignore */
+    }
+  }
+
+  return { courseId, storageKey, load, save, activityLog, toggleBookmark, setDailyGoal, record, reset };
+}
