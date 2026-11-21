@@ -14,6 +14,7 @@ import SiteHeader, { METALLURGY_COURSE_LINKS } from "../platform/SiteHeader";
 import Link from "next/link";
 import { createElement, useCallback, useEffect, useState } from "react";
 import { createStudyUtilityNav } from "../../../shared/studies/StudyUtilityNav";
+import { courseUtilityItems } from "../platform/course-features";
 import { activityLog, loadProgress, loadTheme, Progress, resetProgress, saveTheme, setDailyGoal, toggleBookmark } from "./progress";
 import BookmarksPanel from "../courses/BookmarksPanel";
 import ActivityHistoryPanel from "../courses/ActivityHistoryPanel";
@@ -129,12 +130,7 @@ export default function Mt201() {
 
             {createStudyUtilityNav(createElement, {
               className: "course-utility-nav",
-              items: [
-                { id: "bookmarks", label: "Bookmarked questions", count: progress?.bookmarks?.length ?? 0, active: view.kind === "bookmarks" },
-                { id: "history", label: "Attempt history", active: view.kind === "history" },
-                { id: "mistakes", label: "Latest mistakes", active: view.kind === "mistakes" },
-                { id: "goals", label: "Daily goal & streak", active: view.kind === "goals" },
-              ],
+              items: courseUtilityItems(MANIFEST.capabilities, { active: view.kind, bookmarkCount: progress?.bookmarks?.length ?? 0 }),
               onSelect: (id) => setView({ kind: id as "bookmarks" | "history" | "mistakes" | "goals" }),
             })}
 

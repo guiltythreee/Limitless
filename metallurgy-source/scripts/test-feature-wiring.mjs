@@ -19,10 +19,9 @@ const WIRING = {
   goals: { label: "DailyGoalsPanel", test: (src) => /<DailyGoalsPanel\b/.test(src) },
 };
 
-// Known gaps (flag declared, shared UI not used yet). Each one is work for Batch 3, not a pass.
-const KNOWN_GAPS = {
-  "mt203:goals": "MT203 shows goals through its own dashboard.tsx, not the shared DailyGoalsPanel",
-};
+// Known gaps (flag declared, shared UI not used yet). Each one is work still to do, not a pass.
+// Empty now: every declared flag in every course is shown through the shared UI.
+const KNOWN_GAPS = {};
 
 function sourceOf(route) {
   const dir = path.join(root, "app", route);

@@ -19,6 +19,7 @@ import SiteHeader, { METALLURGY_COURSE_LINKS } from "../platform/SiteHeader";
 import Link from "next/link";
 import { createElement, useCallback, useEffect, useMemo, useState } from "react";
 import { createStudyUtilityNav } from "../../../shared/studies/StudyUtilityNav";
+import { courseUtilityItems } from "../platform/course-features";
 import { createStudyModeTabs } from "../../../shared/studies/StudyModeTabs";
 import { ALL_QUESTION_IDS, TOPIC_OF } from "../data/qbank/meta";
 import { toActivities } from "../platform/learning";
@@ -30,6 +31,7 @@ import {
   Progress,
   resetProgress,
   saveTheme,
+  setGoal,
   toggleBookmark,
   topicAggregate,
 } from "../lib/mt203-progress";
@@ -43,6 +45,7 @@ import Practice, { PracticeMode } from "./practice";
 import { settleModuleBonuses } from "./rewards";
 import BookmarksPanel from "../courses/BookmarksPanel";
 import ActivityHistoryPanel from "../courses/ActivityHistoryPanel";
+import DailyGoalsPanel from "../courses/DailyGoalsPanel";
 import CourseChapterBrowser from "../courses/CourseChapterBrowser";
 
 type View =
@@ -52,6 +55,7 @@ type View =
   | { kind: "bookmarks" }
   | { kind: "history" }
   | { kind: "mistakes" }
+  | { kind: "goals" }
   | { kind: "practice"; mode: PracticeMode; scope: string; count: number }
   | { kind: "exam" };
 
@@ -155,6 +159,7 @@ export default function Mt203() {
     if (view.kind === "bookmarks") return "Bookmarked questions";
     if (view.kind === "history") return "Attempt History";
     if (view.kind === "mistakes") return "Latest Mistakes";
+    if (view.kind === "goals") return "Daily goal & streak";
     if (view.kind === "practice")
       return view.mode === "mixed" ? "Mixed Practice" : view.mode === "weak" ? "Weak-area Training" : "Spaced Revision";
     return lesson?.title ?? view.topic;
@@ -192,12 +197,8 @@ export default function Mt203() {
 
           {createStudyUtilityNav(createElement, {
             className: "course-utility-nav",
-            items: [
-              { id: "bookmarks", label: "Bookmarked questions", count: progress?.bookmarks.length ?? 0, active: view.kind === "bookmarks" },
-              { id: "history", label: "Attempt history", active: view.kind === "history" },
-              { id: "mistakes", label: "Latest mistakes", active: view.kind === "mistakes" },
-            ],
-            onSelect: (id) => setView({ kind: id as "bookmarks" | "history" | "mistakes" }),
+            items: courseUtilityItems(MANIFEST.capabilities, { active: view.kind, bookmarkCount: progress?.bookmarks.length ?? 0 }),
+            onSelect: (id) => setView({ kind: id as "bookmarks" | "history" | "mistakes" | "goals" }),
           })}
 
           <div className="ch-list" style={{ marginTop: "0.5rem" }}>
@@ -306,6 +307,14 @@ export default function Mt203() {
               resolveTopic={(questionId) => TOPIC_OF[questionId]}
               onOpen={(questionId, topicId) => setView({ kind: "study", topic: topicId, tab: "quiz", questionId })}
               view={view.kind}
+            />
+          )}
+
+          {progress && view.kind === "goals" && (
+            <DailyGoalsPanel
+              activities={toActivities(progress.attempts, { courseId: "mt203", topicOf: (questionId) => TOPIC_OF[questionId] })}
+              goal={progress.goal}
+              onSetGoal={(goal) => setProgress(setGoal(progress, goal))}
             />
           )}
 

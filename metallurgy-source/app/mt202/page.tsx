@@ -16,6 +16,7 @@ import SiteHeader, { METALLURGY_COURSE_LINKS } from "../platform/SiteHeader";
 import Link from "next/link";
 import { createElement, lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { createStudyUtilityNav } from "../../../shared/studies/StudyUtilityNav";
+import { courseUtilityItems } from "../platform/course-features";
 import { createStudyModeTabs } from "../../../shared/studies/StudyModeTabs";
 import { mdInline, mdToHtml } from "../lib/md";
 import Tex from "../lib/tex";
@@ -153,12 +154,7 @@ export default function Mt202() {
 
             {createStudyUtilityNav(createElement, {
               className: "course-utility-nav",
-              items: [
-                { id: "bookmarks", label: "Bookmarked questions", count: progress?.bookmarks?.length ?? 0, active: view.kind === "bookmarks" },
-                { id: "history", label: "Attempt history", active: view.kind === "history" },
-                { id: "mistakes", label: "Latest mistakes", active: view.kind === "mistakes" },
-                { id: "goals", label: "Daily goal & streak", active: view.kind === "goals" },
-              ],
+              items: courseUtilityItems(MANIFEST.capabilities, { active: view.kind, bookmarkCount: progress?.bookmarks?.length ?? 0 }),
               onSelect: (id) => setView({ kind: id as "bookmarks" | "history" | "mistakes" | "goals" }),
             })}
 
