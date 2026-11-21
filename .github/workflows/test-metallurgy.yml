@@ -70,6 +70,9 @@ jobs:
       - name: Draft hook behaviour (real React render)
         working-directory: metallurgy-source
         run: node --import ./scripts/ts-resolve-hook.mjs scripts/test-question-draft-hook.mjs
+      - name: Written exam simulator (real React render)
+        working-directory: metallurgy-source
+        run: node --import ./scripts/ts-resolve-hook.mjs scripts/test-written-exam.mjs
       - name: Feature flags match the UI (declared equals shown)
         working-directory: metallurgy-source
         run: node --import ./scripts/ts-resolve-hook.mjs scripts/test-feature-wiring.mjs

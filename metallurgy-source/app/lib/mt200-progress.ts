@@ -30,10 +30,29 @@ export const mt200Progress = createCourseProgress({
   topicOf: mt200TopicOf,
 });
 
-/** Written answers are self-graded after the model solution is revealed. */
-export type SelfGrade = "correct" | "partial" | "incorrect";
-export const SELF_GRADES: readonly { id: SelfGrade; label: string }[] = [
-  { id: "correct", label: "I got it right" },
-  { id: "partial", label: "Partly right" },
-  { id: "incorrect", label: "I got it wrong" },
-];
+// Self-grading is shared with any written-answer course; re-exported so existing imports keep working.
+export { SELF_GRADES, SELF_GRADE_POINTS, type SelfGrade } from "../platform/self-grade";
+
+/** The part of a finished written exam that progress needs (WrittenExamResult satisfies it). */
+export type Mt200ExamResult = {
+  ts: number;
+  scope: string;
+  total: number;
+  score: number;
+  answered: number;
+  ms: number;
+  items: readonly { key: string; grade: "correct" | "partial" | "incorrect" | null }[];
+};
+
+/**
+ * Exam result -> what mt200Progress.recordExam stores. Only questions the learner marked become
+ * attempts; "partly right" is NOT correct (so it appears under Latest mistakes for review).
+ */
+export function mt200ExamRecord(result: Mt200ExamResult) {
+  return {
+    answers: result.items
+      .filter((item) => item.grade !== null)
+      .map((item) => ({ q: item.key, picked: item.grade as string, correct: item.grade === "correct" })),
+    exam: { ts: result.ts, scope: result.scope, total: result.total, score: result.score, answered: result.answered, ms: result.ms },
+  };
+}

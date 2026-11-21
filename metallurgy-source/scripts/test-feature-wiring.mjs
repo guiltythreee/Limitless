@@ -17,6 +17,11 @@ const WIRING = {
   // The shared panel is used AND "mistakes" exists as a menu id / view kind / view value (MT203 passes view={view.kind}).
   mistakes: { label: "ActivityHistoryPanel for mistakes", test: (src) => /<ActivityHistoryPanel\b/.test(src) && /["']mistakes["']/.test(src) },
   goals: { label: "DailyGoalsPanel", test: (src) => /<DailyGoalsPanel\b/.test(src) },
+  // Shared WrittenExam, or the course's own exam view (MT201-203 render one for view.kind === "exam").
+  exam: { label: "WrittenExam or a native exam view", test: (src) => /<WrittenExam\b/.test(src) || /kind:\s*["']exam["']|kind === ["']exam["']/.test(src) },
+  // Period filter + weekly chart are part of the shared attempt-history panel.
+  analyticsCharts: { label: "ActivityHistoryPanel (period filter and weekly chart)", test: (src) => /<ActivityHistoryPanel\b/.test(src) },
+  periodFilters: { label: "ActivityHistoryPanel (period filter)", test: (src) => /<ActivityHistoryPanel\b/.test(src) },
   // Shared hook, or MT200's own autosave of written working.
   drafts: { label: "useQuestionDraft or a native draft autosave", test: (src) => /useQuestionDraft[<(]/.test(src) || /saveAnswer\(/.test(src) },
   // Shared panel, or the course's own native implementation (MT203's practice runner and dashboard).

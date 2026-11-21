@@ -30,6 +30,11 @@ export const MT200_MANIFEST: CourseManifest = {
     weakArea: true,
     spacedRevision: true,
     mastery: true,
+    // Exam simulator: shared WrittenExam. Analytics charts and the period filter are part of the
+    // shared attempt-history panel this course already shows.
+    exam: true,
+    analyticsCharts: true,
+    periodFilters: true,
   }),
   units: [
     { id: "m1", num: 1, title: "Introduction to Materials", topicIds: ["m1"] },

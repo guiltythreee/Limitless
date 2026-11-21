@@ -160,7 +160,7 @@ export default function Mt202() {
 
             {createStudyUtilityNav(createElement, {
               className: "course-utility-nav",
-              items: courseUtilityItems(MANIFEST.capabilities, { active: view.kind, bookmarkCount: progress?.bookmarks?.length ?? 0 }),
+              items: courseUtilityItems(MANIFEST.capabilities, { active: view.kind, bookmarkCount: progress?.bookmarks?.length ?? 0, exclude: ["exam"] }),
               onSelect: (id) => setView({ kind: id as UtilityId }),
             })}
 

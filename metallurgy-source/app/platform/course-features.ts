@@ -10,7 +10,7 @@
 import type { CourseCapabilities } from "../courses/types";
 import type { StudyUtilityItem } from "../../../shared/studies/StudyUtilityNav";
 
-export type UtilityId = "bookmarks" | "history" | "mistakes" | "goals" | "revision" | "weak" | "mastery";
+export type UtilityId = "bookmarks" | "history" | "mistakes" | "goals" | "revision" | "weak" | "mastery" | "exam";
 
 /** Single table: flag -> menu entry. Add a feature here and every course picks it up. */
 const UTILITIES: readonly { id: UtilityId; label: string; enabled: (c: CourseCapabilities) => boolean }[] = [
@@ -21,6 +21,7 @@ const UTILITIES: readonly { id: UtilityId; label: string; enabled: (c: CourseCap
   { id: "revision", label: "Spaced revision", enabled: (c) => c.spacedRevision },
   { id: "weak", label: "Weak-area training", enabled: (c) => c.weakArea },
   { id: "mastery", label: "Mastery", enabled: (c) => c.mastery },
+  { id: "exam", label: "Exam simulator", enabled: (c) => c.exam },
 ];
 
 export const UTILITY_FLAGS = UTILITIES.map(({ id, label }) => ({ id, label }));

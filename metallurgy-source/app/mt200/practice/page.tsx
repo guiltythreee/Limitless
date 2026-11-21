@@ -14,45 +14,18 @@ import DailyGoalsPanel from "../../courses/DailyGoalsPanel";
 import RevisionPanel from "../../courses/RevisionPanel";
 import WeakAreaPanel from "../../courses/WeakAreaPanel";
 import MasteryPanel from "../../courses/MasteryPanel";
+import WrittenExam, { type ExamQuestion, type WrittenExamResult } from "../../courses/WrittenExam";
+import { MT200_PAPERS, basePath, durationMinutes, loadPaper, solutionFor, splitQuestions, type Mt200Question } from "../../lib/mt200-papers";
 import { MT200_MANIFEST } from "../../courses/manifests/mt200";
 import { courseUtilityItems, type UtilityId } from "../../platform/course-features";
 import type { CourseProgressRoot } from "../../platform/course-progress";
-import { MT200_PAPER_IDS, MT200_TOPIC_LINKS, SELF_GRADES, mt200TopicId, mt200Progress, mt200TopicOf, type SelfGrade } from "../../lib/mt200-progress";
+import { MT200_PAPER_IDS, MT200_TOPIC_LINKS, SELF_GRADES, mt200ExamRecord, mt200QuestionKey, mt200TopicId, mt200Progress, mt200TopicOf, type SelfGrade } from "../../lib/mt200-progress";
 
-const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const STORAGE_KEY = "mm-mt200-practice-v1";
 
-const papers = [
-  { id: "I", title: "Rigorous Practice Paper", questions: "papers/paper-i.md", solutions: "solutions/paper-i.md", duration: "3 hours", marks: "100 + 8 bonus" },
-  { id: "II", title: "Rigorous Practice Paper II", questions: "papers/paper-ii.md", solutions: "solutions/paper-ii.md", duration: "3 hours", marks: "100 + 8 bonus" },
-  { id: "III", title: "Rigorous Practice Paper III", questions: "papers/paper-iii.md", solutions: "solutions/paper-iii.md", duration: "3 hours", marks: "100 + 8 bonus" },
-  { id: "IV", title: "Exam-Format Practice Paper IV", questions: "papers/paper-iv.md", solutions: "solutions/paper-iv.md", duration: "2.5 hours", marks: "100" },
-];
-
-type Question = { id: string; text: string };
+const papers = MT200_PAPERS;
+type Question = Mt200Question;
 type SavedAnswers = Record<string, string>;
-
-function splitQuestions(source: string): Question[] {
-  const matches = [...source.matchAll(/^\s*([A-D]\d{1,2})\.\s*/gm)];
-  return matches.map((match, index) => {
-    const start = match.index ?? 0;
-    const end = index + 1 < matches.length ? (matches[index + 1].index ?? source.length) : source.length;
-    return { id: match[1], text: source.slice(start, end).trim() };
-  }).filter((q) => q.text.length > 12);
-}
-
-function solutionFor(source: string, id: string): string {
-  const escaped = id.replace(/[.*+?^{}()|[\]\\]/g, "\\$&");
-  const heading = new RegExp("^\\s*" + escaped + "(?:\\s|[.)])", "m");
-  const match = heading.exec(source);
-  if (!match || match.index === undefined) return "";
-  const start = match.index;
-  const tail = source.slice(start);
-  const next = /^\s*[A-D]\d{1,2}(?:\s|[.)])/gm;
-  next.lastIndex = 1;
-  const following = next.exec(tail);
-  return tail.slice(0, following?.index ?? tail.length).trim();
-}
 
 export default function Mt200Practice() {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
@@ -182,6 +155,22 @@ export default function Mt200Practice() {
       setPaperId(targetPaper);
     }
   };
+
+  // Exam simulator: the whole paper as a timed sitting, scored by the learner against the model solutions.
+  const examPapers = MT200_PAPERS.map((p) => ({ id: p.id, title: p.title, minutes: durationMinutes(p.duration) }));
+  const loadExamQuestions = async (examPaperId: string): Promise<ExamQuestion[]> => {
+    const loaded = await loadPaper(examPaperId);
+    return loaded.questions.map((item) => ({
+      key: mt200QuestionKey(examPaperId, item.id),
+      label: item.id,
+      body: <MarkdownMath source={item.text} />,
+      solution: <MarkdownMath source={solutionFor(loaded.solutionSource, item.id) || "No model solution is available for this question."} />,
+    }));
+  };
+  const saveExam = (result: WrittenExamResult) => {
+    if (!progress) return;
+    setProgress(mt200Progress.recordExam(progress, mt200ExamRecord(result)));
+  };
   const utilityItems = [
     { id: "practice", label: "Practice", active: view === "practice" },
     ...courseUtilityItems(caps, { active: view, bookmarkCount: progress?.bookmarks?.length ?? 0 }),
@@ -289,6 +278,14 @@ export default function Mt200Practice() {
         ) : null}
         {view === "mastery" && progress ? (
           <MasteryPanel activities={mt200Progress.activityLog.load()} topics={paperTopics} resolveTopic={mt200TopicOf} />
+        ) : null}
+        {view === "exam" && progress ? (
+          <WrittenExam
+            papers={examPapers}
+            loadQuestions={loadExamQuestions}
+            history={(progress.exams ?? []).map((e) => ({ ts: e.ts, scope: e.scope, total: e.total, score: e.score }))}
+            onSave={saveExam}
+          />
         ) : null}
         {view === "goals" && progress ? (
           <DailyGoalsPanel

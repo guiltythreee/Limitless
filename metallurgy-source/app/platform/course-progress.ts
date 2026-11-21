@@ -35,9 +35,17 @@ export type CourseProgressRoot = {
   goal?: number;
   /** Historical daily targets, local YYYY-MM-DD keys. */
   goalByDay?: Record<string, number>;
+  /** Finished exams, oldest first (capped). */
+  exams?: ExamRecord[];
+  /** Best exam so far, by score ratio. */
+  examBest?: { score: number; total: number; at: number } | null;
   /** Any other field survives load -> save untouched. */
   [extra: string]: unknown;
 };
+
+/** One finished exam. `score` may be fractional (partly right = half). */
+export type ExamRecord = { ts: number; scope: string; total: number; score: number; answered: number; ms: number };
+export const MAX_EXAMS = 50;
 
 export type CourseProgressConfig = {
   courseId: string;
@@ -146,6 +154,39 @@ export function createCourseProgress(cfg: CourseProgressConfig) {
     return { ...root, activities };
   }
 
+
+  /**
+   * A finished exam = one batch of "exam" activities + the answers + the exam record + the best
+   * score, persisted in ONE write. `answers` are only the questions actually worked: a blank
+   * question leaves no answer and no activity (it still counts in `exam.total`).
+   */
+  function recordExam(p: CourseProgressRoot, input: { answers: readonly RecordInput[]; exam: ExamRecord }): CourseProgressRoot {
+    const { exam } = input;
+    const answered = { ...p.answered };
+    for (const a of input.answers) answered[a.q] = { choice: a.picked, correct: a.correct, at: exam.ts };
+
+    const prevRatio = p.examBest && p.examBest.total ? p.examBest.score / p.examBest.total : -1;
+    const examBest = exam.total && exam.score / exam.total >= prevRatio ? { score: exam.score, total: exam.total, at: exam.ts } : p.examBest ?? null;
+    const exams = [...(p.exams ?? []), exam].slice(-MAX_EXAMS);
+
+    const goal = clampDailyGoal(p.goal ?? DEFAULT_DAILY_GOAL);
+    const goalByDay = sanitiseGoalByDay(p.goalByDay);
+    const today = dayKey(exam.ts);
+    if (today && goalByDay[today] === undefined) goalByDay[today] = goal;
+
+    const root: CourseProgressRoot = { ...p, answered, exams, examBest, goal, goalByDay, activities: bind(() => p).load() };
+    const batch = input.answers.flatMap((a) => {
+      const topicId = topicOf(a.q);
+      return topicId ? [{ q: a.q, topicId, picked: a.picked, correct: a.correct, mode: "exam" as AttemptMode, ms: 0, ts: exam.ts }] : [];
+    });
+    if (batch.length === 0) {
+      save(root);
+      return root;
+    }
+    const activities = bind(() => root).append(batch);
+    return { ...root, activities };
+  }
+
   function reset() {
     try {
       window.localStorage.removeItem(storageKey);
@@ -154,5 +195,5 @@ export function createCourseProgress(cfg: CourseProgressConfig) {
     }
   }
 
-  return { courseId, storageKey, load, save, activityLog, toggleBookmark, setDailyGoal, record, reset };
+  return { courseId, storageKey, load, save, activityLog, toggleBookmark, setDailyGoal, record, recordExam, reset };
 }

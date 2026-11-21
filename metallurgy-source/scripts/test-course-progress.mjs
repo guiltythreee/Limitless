@@ -15,7 +15,7 @@ globalThis.window = {
 };
 
 const { createCourseProgress } = await import("../app/platform/course-progress.ts");
-const { mt200Progress, mt200TopicOf, mt200QuestionKey } = await import("../app/lib/mt200-progress.ts");
+const { mt200Progress, mt200TopicOf, mt200QuestionKey, mt200ExamRecord } = await import("../app/lib/mt200-progress.ts");
 
 // 1. load never writes
 let p = mt200Progress.load();
@@ -91,5 +91,64 @@ const other = createCourseProgress({ courseId: "x1", storageKey: "mm-x1-v1", top
 other.record(other.load(), { q: "t-1", picked: "a", correct: true });
 assert.equal(mt200Progress.load().answered["t-1"], undefined);
 assert.equal(other.activityLog.load().length, 1);
+
+// 12. exams: ONE write carries answers + activities + exam record + best; blanks leave no activity
+{
+  mt200Progress.reset();
+  writes = 0;
+  let q = mt200Progress.load();
+  const E1 = { ts: 1_800_000_000_000, scope: "I", total: 8, score: 5.5, answered: 3, ms: 600_000 };
+  q = mt200Progress.recordExam(q, {
+    answers: [
+      { q: "I:A1", picked: "correct", correct: true },
+      { q: "I:A2", picked: "partial", correct: false },
+      { q: "ZZ:9", picked: "correct", correct: true }, // not owned: kept as state, never logged
+    ],
+    exam: E1,
+  });
+  assert.equal(writes, 1, "an exam persists exactly once");
+  const stored = JSON.parse(store.get("mm-mt200-v1"));
+  assert.equal(stored.exams.length, 1);
+  assert.deepEqual(stored.examBest, { score: 5.5, total: 8, at: E1.ts });
+  assert.equal(stored.activities.length, 2, "only owned, worked questions are logged");
+  assert.ok(stored.activities.every((a) => a.mode === "exam" && a.ts === E1.ts));
+  assert.equal(q.answered["I:A1"].correct, true);
+
+  // a worse exam keeps the earlier best; an equal-or-better one replaces it
+  q = mt200Progress.recordExam(q, { answers: [], exam: { ...E1, ts: E1.ts + 1, score: 2, answered: 0 } });
+  assert.equal(mt200Progress.load().examBest.score, 5.5, "a worse exam never replaces the best");
+  assert.equal(mt200Progress.load().exams.length, 2);
+  q = mt200Progress.recordExam(q, { answers: [], exam: { ...E1, ts: E1.ts + 2, score: 6, answered: 0 } });
+  assert.equal(mt200Progress.load().examBest.score, 6, "a better exam becomes the best");
+
+  // a fully blank exam still records the attempt and writes nothing to history
+  const before = mt200Progress.activityLog.load().length;
+  q = mt200Progress.recordExam(q, { answers: [], exam: { ...E1, ts: E1.ts + 3, score: 0, answered: 0 } });
+  assert.equal(mt200Progress.activityLog.load().length, before);
+
+  // the exam log is capped
+  for (let i = 0; i < 60; i++) q = mt200Progress.recordExam(q, { answers: [], exam: { ...E1, ts: E1.ts + 10 + i, score: 1, answered: 0 } });
+  assert.equal(mt200Progress.load().exams.length, 50);
+}
+
+// 13. exam result -> progress: only marked questions, partly right is NOT correct
+{
+  mt200Progress.reset();
+  const rec = mt200ExamRecord({
+    ts: 1_800_000_100_000, scope: "II", total: 4, score: 1.5, answered: 2, ms: 1000,
+    items: [
+      { key: "II:A1", grade: "correct" },
+      { key: "II:A2", grade: "partial" },
+      { key: "II:B1", grade: null },
+      { key: "II:B2", grade: "incorrect" },
+    ],
+  });
+  assert.deepEqual(rec.answers.map((a) => [a.q, a.correct]), [["II:A1", true], ["II:A2", false], ["II:B2", false]]);
+  assert.equal(rec.exam.total, 4, "blank questions still count in the total");
+  const after = mt200Progress.recordExam(mt200Progress.load(), rec);
+  assert.equal(after.answered["II:B1"], undefined, "an unmarked question leaves no answer");
+  const mistakes = mt200Progress.activityLog.load().filter((a) => !a.correct).map((a) => a.q).sort();
+  assert.deepEqual(mistakes, ["II:A2", "II:B2"], "partly right shows up as a mistake to revise");
+}
 
 console.log("course-progress: all checks passed");
