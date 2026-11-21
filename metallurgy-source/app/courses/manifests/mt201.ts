@@ -38,6 +38,9 @@ export const MT201_MANIFEST: CourseManifest = {
     periodFilters: true,
     goals: true,
     streaks: true,
+    weakArea: true,
+    spacedRevision: true,
+    mastery: true,
   }),
   units: [], // MT201 has no module grouping in its source
   topics: [

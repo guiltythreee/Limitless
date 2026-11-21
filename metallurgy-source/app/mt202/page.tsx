@@ -16,7 +16,7 @@ import SiteHeader, { METALLURGY_COURSE_LINKS } from "../platform/SiteHeader";
 import Link from "next/link";
 import { createElement, lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { createStudyUtilityNav } from "../../../shared/studies/StudyUtilityNav";
-import { courseUtilityItems } from "../platform/course-features";
+import { courseUtilityItems, type UtilityId } from "../platform/course-features";
 import { createStudyModeTabs } from "../../../shared/studies/StudyModeTabs";
 import { mdInline, mdToHtml } from "../lib/md";
 import Tex from "../lib/tex";
@@ -24,6 +24,9 @@ import { activityLog, loadProgress, loadTheme, Progress, resetProgress, saveThem
 import BookmarksPanel from "../courses/BookmarksPanel";
 import ActivityHistoryPanel from "../courses/ActivityHistoryPanel";
 import DailyGoalsPanel from "../courses/DailyGoalsPanel";
+import RevisionPanel from "../courses/RevisionPanel";
+import WeakAreaPanel from "../courses/WeakAreaPanel";
+import MasteryPanel from "../courses/MasteryPanel";
 import Exam from "./exam";
 import Quiz from "./quiz";
 import { MT202_ENTRY, MT202_LESSONS } from "../courses/entries/mt202";
@@ -52,7 +55,10 @@ type View =
   | { kind: "bookmarks" }
   | { kind: "history" }
   | { kind: "mistakes" }
-  | { kind: "goals" };
+  | { kind: "goals" }
+  | { kind: "revision" }
+  | { kind: "weak" }
+  | { kind: "mastery" };
 
 export default function Mt202() {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
@@ -155,7 +161,7 @@ export default function Mt202() {
             {createStudyUtilityNav(createElement, {
               className: "course-utility-nav",
               items: courseUtilityItems(MANIFEST.capabilities, { active: view.kind, bookmarkCount: progress?.bookmarks?.length ?? 0 }),
-              onSelect: (id) => setView({ kind: id as "bookmarks" | "history" | "mistakes" | "goals" }),
+              onSelect: (id) => setView({ kind: id as UtilityId }),
             })}
 
             <button
@@ -240,6 +246,27 @@ export default function Mt202() {
               onOpen={(questionId, topicId) => setView({ kind: "study", ch: topicId, tab: "quiz", questionId })}
               view="mistakes"
             />
+          )}
+
+          {view.kind === "revision" && progress && (
+            <RevisionPanel
+              activities={activityLog.load()}
+              topics={TOPICS}
+              resolveTopic={topicOfBookmark}
+              onOpen={(questionId, topicId) => setView({ kind: "study", ch: topicId, tab: "quiz", questionId })}
+            />
+          )}
+          {view.kind === "weak" && progress && (
+            <WeakAreaPanel
+              activities={activityLog.load()}
+              topics={TOPICS}
+              resolveTopic={topicOfBookmark}
+              onOpen={(questionId, topicId) => setView({ kind: "study", ch: topicId, tab: "quiz", questionId })}
+              onOpenTopic={(topicId) => setView({ kind: "study", ch: topicId, tab: TOPICS.find((t) => t.id === topicId)?.hasLesson ? "lesson" : "quiz" })}
+            />
+          )}
+          {view.kind === "mastery" && progress && (
+            <MasteryPanel activities={activityLog.load()} topics={TOPICS} resolveTopic={topicOfBookmark} />
           )}
 
           {view.kind === "exam" && progress && (

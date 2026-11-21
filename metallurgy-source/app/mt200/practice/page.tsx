@@ -11,10 +11,13 @@ import { createStudyUtilityNav } from "../../../../shared/studies/StudyUtilityNa
 import BookmarksPanel from "../../courses/BookmarksPanel";
 import ActivityHistoryPanel from "../../courses/ActivityHistoryPanel";
 import DailyGoalsPanel from "../../courses/DailyGoalsPanel";
+import RevisionPanel from "../../courses/RevisionPanel";
+import WeakAreaPanel from "../../courses/WeakAreaPanel";
+import MasteryPanel from "../../courses/MasteryPanel";
 import { MT200_MANIFEST } from "../../courses/manifests/mt200";
 import { courseUtilityItems, type UtilityId } from "../../platform/course-features";
 import type { CourseProgressRoot } from "../../platform/course-progress";
-import { MT200_TOPIC_LINKS, SELF_GRADES, mt200Progress, mt200TopicOf, type SelfGrade } from "../../lib/mt200-progress";
+import { MT200_PAPER_IDS, MT200_TOPIC_LINKS, SELF_GRADES, mt200TopicId, mt200Progress, mt200TopicOf, type SelfGrade } from "../../lib/mt200-progress";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const STORAGE_KEY = "mm-mt200-practice-v1";
@@ -74,6 +77,17 @@ export default function Mt200Practice() {
   const [view, setView] = useState<"practice" | UtilityId>("practice");
   const [progress, setProgress] = useState<CourseProgressRoot | null>(null);
   useEffect(() => setProgress(mt200Progress.load()), []);
+  // Question counts per paper, needed for mastery / weak-area totals. Counted once, on first use.
+  const [paperCounts, setPaperCounts] = useState<Record<string, number> | null>(null);
+  useEffect(() => {
+    if ((view !== "weak" && view !== "mastery") || paperCounts) return;
+    let cancelled = false;
+    Promise.all(papers.map((p) =>
+      fetch(`${basePath}/data/mt200/${p.questions}`).then((r) => (r.ok ? r.text() : "")).then((t) => [p.id, splitQuestions(t).length] as const).catch(() => [p.id, 0] as const),
+    )).then((pairs) => { if (!cancelled) setPaperCounts(Object.fromEntries(pairs)); });
+    return () => { cancelled = true; };
+  }, [view, paperCounts]);
+  const paperTopics = MT200_PAPER_IDS.map((id) => ({ id: mt200TopicId(id), title: `Paper ${id}`, count: paperCounts?.[id] ?? 0 }));
   const pendingJump = useRef<string | null>(null);
   const startedAt = useRef(Date.now());
 
@@ -260,6 +274,21 @@ export default function Mt200Practice() {
         ) : null}
         {view === "mistakes" && progress ? (
           <ActivityHistoryPanel activities={mt200Progress.activityLog.load()} topics={MT200_TOPIC_LINKS} resolveTopic={mt200TopicOf} onOpen={(questionId) => openQuestion(questionId)} view="mistakes" />
+        ) : null}
+        {view === "revision" && progress ? (
+          <RevisionPanel activities={mt200Progress.activityLog.load()} topics={MT200_TOPIC_LINKS} resolveTopic={mt200TopicOf} onOpen={(questionId) => openQuestion(questionId)} />
+        ) : null}
+        {view === "weak" && progress ? (
+          <WeakAreaPanel
+            activities={mt200Progress.activityLog.load()}
+            topics={paperTopics}
+            resolveTopic={mt200TopicOf}
+            onOpen={(questionId) => openQuestion(questionId)}
+            onOpenTopic={(topicId) => { setPaperId(topicId.replace("paper-", "").toUpperCase()); setView("practice"); setRevealed(false); }}
+          />
+        ) : null}
+        {view === "mastery" && progress ? (
+          <MasteryPanel activities={mt200Progress.activityLog.load()} topics={paperTopics} resolveTopic={mt200TopicOf} />
         ) : null}
         {view === "goals" && progress ? (
           <DailyGoalsPanel

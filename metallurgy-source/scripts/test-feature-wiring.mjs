@@ -17,6 +17,10 @@ const WIRING = {
   // The shared panel is used AND "mistakes" exists as a menu id / view kind / view value (MT203 passes view={view.kind}).
   mistakes: { label: "ActivityHistoryPanel for mistakes", test: (src) => /<ActivityHistoryPanel\b/.test(src) && /["']mistakes["']/.test(src) },
   goals: { label: "DailyGoalsPanel", test: (src) => /<DailyGoalsPanel\b/.test(src) },
+  // Shared panel, or the course's own native implementation (MT203's practice runner and dashboard).
+  weakArea: { label: "WeakAreaPanel or a native weak-area mode", test: (src) => /<WeakAreaPanel\b/.test(src) || /mode:\s*["']weak["']/.test(src) },
+  spacedRevision: { label: "RevisionPanel or a native revision mode", test: (src) => /<RevisionPanel\b/.test(src) || /mode:\s*["']revision["']/.test(src) },
+  mastery: { label: "MasteryPanel or a native mastery view", test: (src) => /<MasteryPanel\b/.test(src) || /buildConceptMastery|moduleAgg\(/.test(src) },
 };
 
 // Known gaps (flag declared, shared UI not used yet). Each one is work still to do, not a pass.

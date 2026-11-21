@@ -10,7 +10,7 @@
 import type { CourseCapabilities } from "../courses/types";
 import type { StudyUtilityItem } from "../../../shared/studies/StudyUtilityNav";
 
-export type UtilityId = "bookmarks" | "history" | "mistakes" | "goals";
+export type UtilityId = "bookmarks" | "history" | "mistakes" | "goals" | "revision" | "weak" | "mastery";
 
 /** Single table: flag -> menu entry. Add a feature here and every course picks it up. */
 const UTILITIES: readonly { id: UtilityId; label: string; enabled: (c: CourseCapabilities) => boolean }[] = [
@@ -18,6 +18,9 @@ const UTILITIES: readonly { id: UtilityId; label: string; enabled: (c: CourseCap
   { id: "history", label: "Attempt history", enabled: (c) => c.attemptHistory },
   { id: "mistakes", label: "Latest mistakes", enabled: (c) => c.mistakes },
   { id: "goals", label: "Daily goal & streak", enabled: (c) => c.goals },
+  { id: "revision", label: "Spaced revision", enabled: (c) => c.spacedRevision },
+  { id: "weak", label: "Weak-area training", enabled: (c) => c.weakArea },
+  { id: "mastery", label: "Mastery", enabled: (c) => c.mastery },
 ];
 
 export const UTILITY_FLAGS = UTILITIES.map(({ id, label }) => ({ id, label }));
@@ -28,9 +31,14 @@ export function courseUtilityIds(caps: CourseCapabilities): UtilityId[] {
 
 export function courseUtilityItems(
   caps: CourseCapabilities,
-  opts: { active?: string; bookmarkCount?: number } = {},
+  opts: {
+    active?: string;
+    bookmarkCount?: number;
+    /** Utilities the course already provides in its own native UI (MT203's practice runner and dashboard). */
+    exclude?: readonly UtilityId[];
+  } = {},
 ): StudyUtilityItem[] {
-  return UTILITIES.filter((u) => u.enabled(caps)).map((u) => ({
+  return UTILITIES.filter((u) => u.enabled(caps) && !(opts.exclude ?? []).includes(u.id)).map((u) => ({
     id: u.id,
     label: u.label,
     active: opts.active === u.id,

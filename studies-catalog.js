@@ -63,11 +63,13 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "practice",
           "answer-review",
+          "revision",
           "bookmarks",
           "drafts",
           "timers",
           "attempt-history",
-          "goals"
+          "goals",
+          "mastery"
         ],
         "symbol": "⚙"
       },
@@ -79,11 +81,13 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
           "practice",
           "assessment",
           "answer-review",
+          "revision",
           "bookmarks",
           "timers",
           "attempt-history",
           "analytics",
-          "goals"
+          "goals",
+          "mastery"
         ],
         "symbol": "♨"
       },
@@ -97,11 +101,13 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
           "practice",
           "assessment",
           "answer-review",
+          "revision",
           "bookmarks",
           "timers",
           "attempt-history",
           "analytics",
           "goals",
+          "mastery",
           "subject-tools"
         ],
         "symbol": "⚗"

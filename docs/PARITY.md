@@ -13,7 +13,7 @@ Run `node scripts/generate-parity-matrix.mjs` after registrations change; CI fai
 | practice | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
 | assessment | ✅ | ❌ | ✅ | ✅ | ✅ | 4/5 |
 | answer-review | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
-| revision | ✅ | ❌ | ❌ | ❌ | ✅ | 2/5 |
+| revision | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
 | subject-tools | ❌ | ❌ | ❌ | ✅ | ❌ | 1/5 |
 | bookmarks | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
 | drafts | ✅ | ✅ | ❌ | ❌ | ❌ | 2/5 |
@@ -21,8 +21,8 @@ Run `node scripts/generate-parity-matrix.mjs` after registrations change; CI fai
 | attempt-history | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
 | analytics | ✅ | ❌ | ✅ | ✅ | ✅ | 4/5 |
 | goals | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
-| mastery | ✅ | ❌ | ❌ | ❌ | ✅ | 2/5 |
-| **Total** | **14/15** | **7/15** | **8/15** | **11/15** | **12/15** | |
+| mastery | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
+| **Total** | **14/15** | **9/15** | **10/15** | **13/15** | **12/15** | |
 
 ## Gaps by course
 
@@ -32,15 +32,15 @@ Features at least one other course has. *Proposed kind*: **shared** = can be pro
 - **Needs authored content (1):** subject-tools
 
 ### mt200 (Metallurgy · MT200 — Testing of Materials)
-- **Shared, buildable (4):** assessment, revision, analytics, mastery
+- **Shared, buildable (2):** assessment, analytics
 - **Needs authored content (4):** theory, formulas, examples, subject-tools
 
 ### mt201 (Metallurgy · MT201 — Metallurgical Thermodynamics)
-- **Shared, buildable (3):** revision, drafts, mastery
+- **Shared, buildable (1):** drafts
 - **Needs authored content (4):** theory, formulas, examples, subject-tools
 
 ### mt202 (Metallurgy · MT202 — Physical Metallurgy)
-- **Shared, buildable (3):** revision, drafts, mastery
+- **Shared, buildable (1):** drafts
 - **Needs authored content (1):** examples
 
 ### mt203 (Metallurgy · MT203 — Polymer Science and Technology)

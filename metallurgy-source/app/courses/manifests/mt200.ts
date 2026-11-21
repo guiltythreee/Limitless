@@ -27,6 +27,9 @@ export const MT200_MANIFEST: CourseManifest = {
     attemptHistory: true,
     mistakes: true,
     goals: true,
+    weakArea: true,
+    spacedRevision: true,
+    mastery: true,
   }),
   units: [
     { id: "m1", num: 1, title: "Introduction to Materials", topicIds: ["m1"] },

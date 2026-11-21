@@ -47,6 +47,9 @@ export const MT202_MANIFEST: CourseManifest = {
     periodFilters: true,
     goals: true,
     streaks: true,
+    weakArea: true,
+    spacedRevision: true,
+    mastery: true,
   }),
   units: [], // MT202 has no module grouping in its source
   topics: [

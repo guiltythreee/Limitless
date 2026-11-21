@@ -61,6 +61,9 @@ jobs:
       - name: Shared course-progress engine
         working-directory: metallurgy-source
         run: node --import ./scripts/ts-resolve-hook.mjs scripts/test-course-progress.mjs
+      - name: Revision / weak-area / mastery rules match MT203
+        working-directory: metallurgy-source
+        run: node --import ./scripts/ts-resolve-hook.mjs scripts/test-revision-parity.mjs
       - name: Feature flags match the UI (declared equals shown)
         working-directory: metallurgy-source
         run: node --import ./scripts/ts-resolve-hook.mjs scripts/test-feature-wiring.mjs
