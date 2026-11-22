@@ -19,6 +19,7 @@ const PAGES = [
   { file: "codeforces-red/index.html", root: "../", current: "cp", mode: "links", indent: "      " },
   { file: "tools/typing/index.html", root: "../../", current: "bookkeys", mode: "links", indent: "      " },
   { file: "tools/math/index.html", root: "../../", current: null, mode: "links", indent: "      " },
+  { file: "tools/book-tracker/index.html", root: "../../", current: "booktracker", mode: "links", indent: "      " },
 ];
 
 function render(page) {
