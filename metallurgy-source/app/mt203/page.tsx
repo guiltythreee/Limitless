@@ -23,7 +23,6 @@ import { courseUtilityItems } from "../platform/course-features";
 import { createStudyModeTabs } from "../../../shared/studies/StudyModeTabs";
 import { ALL_QUESTION_IDS, TOPIC_OF } from "../data/qbank/meta";
 import { toActivities } from "../platform/learning";
-import { mdInline, mdToHtml } from "../lib/md";
 import {
   loadProgress,
   loadTheme,
@@ -35,7 +34,6 @@ import {
   toggleBookmark,
   topicAggregate,
 } from "../lib/mt203-progress";
-import Tex from "../lib/tex";
 import { MT203_ENTRY, MT203_LESSONS } from "../courses/entries/mt203";
 import type { TopicContent } from "../courses/types";
 import Dashboard, { DashNav } from "./dashboard";
@@ -45,6 +43,11 @@ import Practice, { PracticeMode } from "./practice";
 import { settleModuleBonuses } from "./rewards";
 import BookmarksPanel from "../courses/BookmarksPanel";
 import ActivityHistoryPanel from "../courses/ActivityHistoryPanel";
+import LessonView from "../courses/LessonView";
+import { TheoryPanel, FormulaSheetPanel, ExamplesPanel, ToolsPanel } from "../courses/ContentPanels";
+import { loadCourseLessons } from "../platform/course-lessons";
+import { useCourseLessons } from "../platform/useCourseLessons";
+
 import DailyGoalsPanel from "../courses/DailyGoalsPanel";
 import CourseChapterBrowser from "../courses/CourseChapterBrowser";
 
@@ -56,6 +59,10 @@ type View =
   | { kind: "history" }
   | { kind: "mistakes" }
   | { kind: "goals" }
+  | { kind: "theory" }
+  | { kind: "formulas" }
+  | { kind: "examples" }
+  | { kind: "tools" }
   | { kind: "practice"; mode: PracticeMode; scope: string; count: number }
   | { kind: "exam" };
 
@@ -73,6 +80,13 @@ export default function Mt203() {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [progress, setProgress] = useState<Progress | null>(null);
   const [view, setView] = useState<View>({ kind: "overview" });
+
+  // Course-wide content screens load their lessons the first time one is opened.
+  const contentView = view.kind === "theory" || view.kind === "formulas" || view.kind === "examples";
+  const { items: lessonItems, error: lessonError } = useCourseLessons(
+    () => loadCourseLessons({ course: "mt203", topics: TOPICS, builtIn: (id: string) => MT203_LESSONS[id] }),
+    contentView,
+  );
   const [topic, setTopic] = useState<TopicContent | null>(null);
   const [error, setError] = useState("");
 
@@ -160,6 +174,10 @@ export default function Mt203() {
     if (view.kind === "history") return "Attempt History";
     if (view.kind === "mistakes") return "Latest Mistakes";
     if (view.kind === "goals") return "Daily goal & streak";
+    if (view.kind === "formulas") return "Formula sheet";
+    if (view.kind === "examples") return "Worked examples";
+    if (view.kind === "theory") return "Theory notes";
+    if (view.kind === "tools") return "Subject tools";
     if (view.kind === "practice")
       return view.mode === "mixed" ? "Mixed Practice" : view.mode === "weak" ? "Weak-area Training" : "Spaced Revision";
     return lesson?.title ?? view.topic;
@@ -197,7 +215,7 @@ export default function Mt203() {
 
           {createStudyUtilityNav(createElement, {
             className: "course-utility-nav",
-            items: courseUtilityItems(MANIFEST.capabilities, { active: view.kind, bookmarkCount: progress?.bookmarks.length ?? 0, exclude: ["revision", "weak", "mastery", "exam"] }),
+            items: courseUtilityItems(MANIFEST.capabilities, { active: view.kind, bookmarkCount: progress?.bookmarks.length ?? 0, exclude: ["revision", "weak", "mastery", "exam", "theory", "tools"] }),
             onSelect: (id) => setView({ kind: id as "bookmarks" | "history" | "mistakes" | "goals" }),
           })}
 
@@ -318,6 +336,11 @@ export default function Mt203() {
             />
           )}
 
+          {view.kind === "theory" && <TheoryPanel items={lessonItems} error={lessonError} />}
+          {view.kind === "formulas" && <FormulaSheetPanel items={lessonItems} error={lessonError} />}
+          {view.kind === "examples" && <ExamplesPanel items={lessonItems} error={lessonError} />}
+          {view.kind === "tools" && <ToolsPanel tools={MANIFEST.tools} />}
+
           {progress && view.kind === "bookmarks" && (
             <BookmarksPanel
               bookmarks={progress.bookmarks}
@@ -393,54 +416,7 @@ export default function Mt203() {
               </div>
 
               {view.tab === "lesson" && lesson && (
-                <article className="panel prose">
-                  <p className="aim">{lesson.aim}</p>
-                  {lesson.sections.map((s) => (
-                    <section key={s.heading}>
-                      <h3>{s.heading}</h3>
-                      <div dangerouslySetInnerHTML={{ __html: mdToHtml(s.body) }} />
-                    </section>
-                  ))}
-
-                  {lesson.formulas.length > 0 && (
-                    <>
-                      <h3>Formula cards</h3>
-                      <div className="formula-sheet">
-                        {lesson.formulas.map((f) => (
-                          <div className="fcard" key={f.name}>
-                            <div className="fname">{f.name}</div>
-                            <div className="fexpr"><Tex t={f.expr} display /></div>
-                            {f.vars && f.vars.length > 0 && (
-                              <dl className="fvars">
-                                {f.vars.map((v) => {
-                                  const [sym, def] = v.split("—").map((s) => s.trim());
-                                  return (
-                                    <div key={v}>
-                                      <dt><Tex t={sym} /></dt>
-                                      <dd dangerouslySetInnerHTML={{ __html: mdInline(def) }} />
-                                    </div>
-                                  );
-                                })}
-                              </dl>
-                            )}
-                            {f.note && <div className="fnote" dangerouslySetInnerHTML={{ __html: mdInline(f.note) }} />}
-                          </div>
-                        ))}
-                      </div>
-                    </>
-                  )}
-
-                  {lesson.memorise.length > 0 && (
-                    <div className="memorise">
-                      <h4>Memorise cold</h4>
-                      <ul>
-                        {lesson.memorise.map((m, i) => (
-                          <li key={i}>{m}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </article>
+                <LessonView lesson={lesson} />
               )}
 
               {view.tab === "quiz" && topic && (

@@ -10,6 +10,7 @@ exactly what to add.
 |---|---|---|
 | Global destinations (Home, Study, Competition...) | `shared/site-nav.mjs` | `node scripts/sync-site-nav.mjs` |
 | Metallurgy courses (hub + course switcher) | `metallurgy-source/app/courses/hub-courses.ts` | rebuild Metallurgy (CI does this on `main`) |
+| Which lessons / examples each course has | `metallurgy-source/public/data/<course>/{lessons,examples}/*.json` | `cd metallurgy-source && node --import ./scripts/ts-resolve-hook.mjs scripts/sync-course-content.mjs` (writes `app/courses/content-index.ts`) |
 | Which features each course offers | `studies-catalog.js` (generated from each discipline's registration) | `node scripts/generate-parity-matrix.mjs` (writes `docs/PARITY.md`) |
 
 ## Recipes
@@ -31,6 +32,35 @@ sit in `PENDING_APPS`, so it can't be forgotten.
 
 **Migrate a pending app** (Probability, typing-next) - move it from `PENDING_APPS` to `NEXT_APPS`.
 The check then fails until every page uses the shared header.
+
+## Adding content (theory, formulas, worked examples)
+
+The screens already exist in every Metallurgy course. Add a file and the matching menu entry appears
+by itself: **Theory notes**, **Formula sheet**, **Worked examples**.
+
+1. Put a lesson at `metallurgy-source/public/data/<course>/lessons/<topicId>.json` (topic ids are in the
+   course manifest, e.g. `m1` for MT200, `ch01` for MT201):
+
+   ```json
+   {
+     "title": "Tensile testing",
+     "aim": "One line on what the learner will be able to do.",
+     "sections": [{ "heading": "The test", "body": "Markdown, with $math$ if needed." }],
+     "formulas": [{ "name": "Engineering stress", "expr": "\\sigma = \\frac{F}{A_0}", "vars": ["F — load"], "note": "optional" }],
+     "memorise": ["A short fact to learn cold"],
+     "examples": [{ "title": "Steel bar", "problem": "Markdown problem text.", "steps": ["Step one", "Step two"] }]
+   }
+   ```
+   Every part except `title` is optional, but a lesson needs at least one of sections, formulas, examples or memorise.
+2. To add **only worked examples** (for example to MT202 or MT203, whose lessons are built in), put a list at
+   `.../<course>/examples/<topicId>.json`: `[{ "title": "...", "problem": "...", "steps": ["...", "..."] }]`.
+   They are added to that topic's lesson.
+3. Run the sync command in the table above. It validates every file, names the file and the problem if
+   something is wrong, and updates the index. CI fails if the index is stale or a file is invalid.
+4. A lesson file replaces a course's built-in lesson for that topic; an examples file never replaces anything.
+
+**Add a subject tool** - add it to the course manifest's `tools` and set `capabilities.tools: true`
+(a test fails if the two disagree). A "Subject tools" entry then appears.
 
 ## Rules the check enforces
 - Every source `index.html` is registered (or is a redirect stub).

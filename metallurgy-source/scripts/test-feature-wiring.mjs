@@ -17,6 +17,12 @@ const WIRING = {
   // The shared panel is used AND "mistakes" exists as a menu id / view kind / view value (MT203 passes view={view.kind}).
   mistakes: { label: "ActivityHistoryPanel for mistakes", test: (src) => /<ActivityHistoryPanel\b/.test(src) && /["']mistakes["']/.test(src) },
   goals: { label: "DailyGoalsPanel", test: (src) => /<DailyGoalsPanel\b/.test(src) },
+  // Content-driven features. forwardOnly: the screens exist in every course's code and are only
+  // reachable through a menu entry that needs the flag, so only "flag on => screen present" is checked.
+  theory: { forwardOnly: true, label: "TheoryPanel or a native lesson tab", test: (src) => /<TheoryPanel\b/.test(src) || /tab === ["']lesson["']|tab:\s*["']lesson["']/.test(src) },
+  formulas: { forwardOnly: true, label: "FormulaSheetPanel", test: (src) => /<FormulaSheetPanel\b/.test(src) },
+  examples: { forwardOnly: true, label: "ExamplesPanel or LessonView", test: (src) => /<ExamplesPanel\b/.test(src) },
+  tools: { forwardOnly: true, label: "ToolsPanel or the course's own tool view", test: (src) => /<ToolsPanel\b/.test(src) || /MANIFEST\.tools\.find/.test(src) },
   // Shared WrittenExam, or the course's own exam view (MT201-203 render one for view.kind === "exam").
   exam: { label: "WrittenExam or a native exam view", test: (src) => /<WrittenExam\b/.test(src) || /kind:\s*["']exam["']|kind === ["']exam["']/.test(src) },
   // Period filter + weekly chart are part of the shared attempt-history panel.
@@ -58,11 +64,17 @@ for (const m of HUB_COURSES) {
     if (declared && !shown) {
       if (KNOWN_GAPS[key]) gaps.push(`${key} - ${KNOWN_GAPS[key]}`);
       else problems.push(`${key}: flag is ON but ${w.label} is not in app/${m.route}`);
-    } else if (!declared && shown) {
+    } else if (!declared && shown && !w.forwardOnly) {
       problems.push(`${key}: ${w.label} is shown but the manifest flag is OFF`);
     } else if (KNOWN_GAPS[key]) {
       problems.push(`${key}: listed as a known gap but it is now wired - remove it from KNOWN_GAPS`);
     }
+  }
+}
+
+for (const m of HUB_COURSES) {
+  if ((m.tools.length > 0) !== !!m.capabilities.tools) {
+    problems.push(`${m.id}:tools: manifest.tools has ${m.tools.length} tool(s) but capabilities.tools is ${m.capabilities.tools}`);
   }
 }
 

@@ -14,6 +14,9 @@ import DailyGoalsPanel from "../../courses/DailyGoalsPanel";
 import RevisionPanel from "../../courses/RevisionPanel";
 import WeakAreaPanel from "../../courses/WeakAreaPanel";
 import MasteryPanel from "../../courses/MasteryPanel";
+import { TheoryPanel, FormulaSheetPanel, ExamplesPanel, ToolsPanel } from "../../courses/ContentPanels";
+import { loadCourseLessons } from "../../platform/course-lessons";
+import { useCourseLessons } from "../../platform/useCourseLessons";
 import WrittenExam, { type ExamQuestion, type WrittenExamResult } from "../../courses/WrittenExam";
 import { MT200_PAPERS, basePath, durationMinutes, loadPaper, solutionFor, splitQuestions, type Mt200Question } from "../../lib/mt200-papers";
 import { MT200_MANIFEST } from "../../courses/manifests/mt200";
@@ -48,6 +51,11 @@ export default function Mt200Practice() {
   // Shared study features, switched on by the manifest's capability flags.
   const caps = MT200_MANIFEST.capabilities;
   const [view, setView] = useState<"practice" | UtilityId>("practice");
+  // Course-wide content screens load their lessons the first time one is opened.
+  const { items: lessonItems, error: lessonError } = useCourseLessons(
+    () => loadCourseLessons({ course: "mt200", topics: MT200_MANIFEST.topics.map((t) => ({ id: t.id, title: t.title })) }),
+    view === "theory" || view === "formulas" || view === "examples",
+  );
   const [progress, setProgress] = useState<CourseProgressRoot | null>(null);
   useEffect(() => setProgress(mt200Progress.load()), []);
   // Question counts per paper, needed for mastery / weak-area totals. Counted once, on first use.
@@ -279,6 +287,10 @@ export default function Mt200Practice() {
         {view === "mastery" && progress ? (
           <MasteryPanel activities={mt200Progress.activityLog.load()} topics={paperTopics} resolveTopic={mt200TopicOf} />
         ) : null}
+        {view === "theory" ? <TheoryPanel items={lessonItems} error={lessonError} /> : null}
+        {view === "formulas" ? <FormulaSheetPanel items={lessonItems} error={lessonError} /> : null}
+        {view === "examples" ? <ExamplesPanel items={lessonItems} error={lessonError} /> : null}
+        {view === "tools" ? <ToolsPanel tools={MT200_MANIFEST.tools} /> : null}
         {view === "exam" && progress ? (
           <WrittenExam
             papers={examPapers}

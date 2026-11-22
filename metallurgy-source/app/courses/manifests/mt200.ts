@@ -1,3 +1,4 @@
+import { contentCapabilities } from "../content";
 import type { CourseManifest } from "../types";
 import { capabilities } from "../capabilities";
 
@@ -18,6 +19,8 @@ export const MT200_MANIFEST: CourseManifest = {
   // drafts: written working is autosaved (mm-mt200-practice-v1). The rest run on the shared
   // course-progress engine (mm-mt200-v1) and are gated by courseUtilityItems().
   capabilities: capabilities({
+    // theory / formulas / examples switch on by themselves when content files exist.
+    ...contentCapabilities("mt200"),
     practice: true,
     review: true,
     practiceScopes: { all: true },

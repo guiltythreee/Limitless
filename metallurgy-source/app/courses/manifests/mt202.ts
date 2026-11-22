@@ -15,6 +15,7 @@
 // it to the real source total, which grew to 522 when the Interview & GATE
 // extra-practice batches were added. The manifest always follows the source.
 
+import { contentCapabilities } from "../content";
 import type { CourseManifest } from "../types";
 import { capabilities } from "../capabilities";
 
@@ -31,6 +32,8 @@ export const MT202_MANIFEST: CourseManifest = {
   storageKey: "mm-mt202-v1",
   contentBase: "data/mt202",
   capabilities: capabilities({
+    // Built-in lessons give theory + formulas; worked examples come from content files.
+    examples: contentCapabilities("mt202").examples,
     drafts: true,
     theory: true,
     formulas: true,

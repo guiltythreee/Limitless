@@ -3,18 +3,20 @@
 
 Run `node scripts/generate-parity-matrix.mjs` after registrations change; CI fails if this file is stale.
 
+✅ the course has it · 📄 the feature is built for this course and switches on by itself when its content files are added · ❌ not built
+
 ## Matrix
 
 | Feature | probability-course | mt200 | mt201 | mt202 | mt203 | Courses with it |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|
-| theory | ✅ | ❌ | ❌ | ✅ | ✅ | 3/5 |
-| formulas | ✅ | ❌ | ❌ | ✅ | ✅ | 3/5 |
-| examples | ✅ | ❌ | ❌ | ❌ | ❌ | 1/5 |
+| theory (content) | ✅ | 📄 | 📄 | ✅ | ✅ | 3/5 |
+| formulas (content) | ✅ | 📄 | 📄 | ✅ | ✅ | 3/5 |
+| examples (content) | ✅ | 📄 | 📄 | 📄 | 📄 | 1/5 |
 | practice | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
 | assessment | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
 | answer-review | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
 | revision | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
-| subject-tools | ❌ | ❌ | ❌ | ✅ | ❌ | 1/5 |
+| subject-tools (content) | ❌ | 📄 | 📄 | ✅ | 📄 | 1/5 |
 | bookmarks | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
 | drafts | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
 | timers | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
@@ -22,26 +24,27 @@ Run `node scripts/generate-parity-matrix.mjs` after registrations change; CI fai
 | analytics | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
 | goals | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
 | mastery | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
-| **Total** | **14/15** | **11/15** | **11/15** | **14/15** | **13/15** | |
+| **Engine features** | **11/11** | **11/11** | **11/11** | **11/11** | **11/11** | |
+| **Content features** | **3/4** | **0/4** | **0/4** | **3/4** | **2/4** | |
 
 ## Gaps by course
 
-Features at least one other course has. *Proposed kind*: **shared** = can be provided by shared code for any course with a question bank; **content** = needs authored material (lessons, formulas, tools).
+Features at least one other course has. **Engine** features are built by shared code. **Content** features need authored material: where a course runs on the shared engine they appear by themselves once its files are added (see docs/CONSISTENCY.md).
 
 ### probability-course (Probability · Probability Archive)
-- **Needs authored content (1):** subject-tools
+- **Content features not built for this app yet (1):** subject-tools
 
 ### mt200 (Metallurgy · MT200 — Testing of Materials)
-- **Needs authored content (4):** theory, formulas, examples, subject-tools
+- **Awaiting content (4), screens already built:** theory, formulas, examples, subject-tools
 
 ### mt201 (Metallurgy · MT201 — Metallurgical Thermodynamics)
-- **Needs authored content (4):** theory, formulas, examples, subject-tools
+- **Awaiting content (4), screens already built:** theory, formulas, examples, subject-tools
 
 ### mt202 (Metallurgy · MT202 — Physical Metallurgy)
-- **Needs authored content (1):** examples
+- **Awaiting content (1), screens already built:** examples
 
 ### mt203 (Metallurgy · MT203 — Polymer Science and Technology)
-- **Needs authored content (2):** examples, subject-tools
+- **Awaiting content (2), screens already built:** examples, subject-tools
 
 ## Features no course has
 

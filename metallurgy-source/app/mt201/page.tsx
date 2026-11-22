@@ -20,6 +20,10 @@ import BookmarksPanel from "../courses/BookmarksPanel";
 import ActivityHistoryPanel from "../courses/ActivityHistoryPanel";
 import DailyGoalsPanel from "../courses/DailyGoalsPanel";
 import RevisionPanel from "../courses/RevisionPanel";
+import { TheoryPanel, FormulaSheetPanel, ExamplesPanel, ToolsPanel } from "../courses/ContentPanels";
+import { loadCourseLessons } from "../platform/course-lessons";
+import { useCourseLessons } from "../platform/useCourseLessons";
+
 import WeakAreaPanel from "../courses/WeakAreaPanel";
 import MasteryPanel from "../courses/MasteryPanel";
 import Exam from "./exam";
@@ -34,12 +38,19 @@ const TOTAL = TOPICS.reduce((sum, t) => sum + t.count, 0);
 const titleOf = (id: string) => TOPICS.find((t) => t.id === id)?.title ?? id;
 const topicOfBookmark = (id: string) => /^(ch\d+)-q\d+$/.exec(id)?.[1];
 
-type View = { kind: "overview" } | { kind: "study"; ch: string; questionId?: string } | { kind: "exam" } | { kind: "bookmarks" } | { kind: "history" } | { kind: "mistakes" } | { kind: "goals" } | { kind: "revision" } | { kind: "weak" } | { kind: "mastery" };
+type View = { kind: "overview" } | { kind: "study"; ch: string; questionId?: string } | { kind: "exam" } | { kind: "bookmarks" } | { kind: "history" } | { kind: "mistakes" } | { kind: "goals" } | { kind: "revision" } | { kind: "weak" } | { kind: "mastery" } | { kind: "theory" } | { kind: "formulas" } | { kind: "examples" } | { kind: "tools" };
 
 export default function Mt201() {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [progress, setProgress] = useState<Progress | null>(null);
   const [view, setView] = useState<View>({ kind: "overview" });
+
+  // Course-wide content screens load their lessons the first time one is opened.
+  const contentView = view.kind === "theory" || view.kind === "formulas" || view.kind === "examples";
+  const { items: lessonItems, error: lessonError } = useCourseLessons(
+    () => loadCourseLessons({ course: "mt201", topics: TOPICS }),
+    contentView,
+  );
   const [chapter, setChapter] = useState<TopicContent | null>(null);
   const [error, setError] = useState("");
 
@@ -228,6 +239,11 @@ export default function Mt201() {
           {view.kind === "mastery" && progress && (
             <MasteryPanel activities={activityLog.load()} topics={TOPICS} resolveTopic={topicOfBookmark} />
           )}
+
+          {view.kind === "theory" && <TheoryPanel items={lessonItems} error={lessonError} />}
+          {view.kind === "formulas" && <FormulaSheetPanel items={lessonItems} error={lessonError} />}
+          {view.kind === "examples" && <ExamplesPanel items={lessonItems} error={lessonError} />}
+          {view.kind === "tools" && <ToolsPanel tools={MANIFEST.tools} />}
 
           {view.kind === "exam" && progress && (
             <>

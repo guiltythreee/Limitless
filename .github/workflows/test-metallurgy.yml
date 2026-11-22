@@ -73,6 +73,15 @@ jobs:
       - name: Written exam simulator (real React render)
         working-directory: metallurgy-source
         run: node --import ./scripts/ts-resolve-hook.mjs scripts/test-written-exam.mjs
+      - name: Course content index is current and every lesson / example file is valid
+        working-directory: metallurgy-source
+        run: node --import ./scripts/ts-resolve-hook.mjs scripts/sync-course-content.mjs --check
+      - name: Lesson and example content (validation, merge, loader, sync script)
+        working-directory: metallurgy-source
+        run: node --import ./scripts/ts-resolve-hook.mjs scripts/test-lesson-content.mjs
+      - name: Content screens (theory, formula sheet, examples, tools)
+        working-directory: metallurgy-source
+        run: node --import ./scripts/ts-resolve-hook.mjs scripts/test-content-panels.mjs
       - name: Feature flags match the UI (declared equals shown)
         working-directory: metallurgy-source
         run: node --import ./scripts/ts-resolve-hook.mjs scripts/test-feature-wiring.mjs

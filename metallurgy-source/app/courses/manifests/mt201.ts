@@ -9,6 +9,7 @@
 // reader, NO tools, NO XP/mastery/goals. Verified against the JSON here by
 // scripts/validate-courses.mjs (17 topics, 379 questions).
 
+import { contentCapabilities } from "../content";
 import type { CourseManifest } from "../types";
 import { capabilities } from "../capabilities";
 
@@ -25,6 +26,8 @@ export const MT201_MANIFEST: CourseManifest = {
   storageKey: "mm-mt201-v1",
   contentBase: "data/mt201",
   capabilities: capabilities({
+    // theory / formulas / examples switch on by themselves when content files exist.
+    ...contentCapabilities("mt201"),
     drafts: true,
     subtopics: false, // chapters carry an empty topics[] array
     practice: true,
