@@ -7,6 +7,7 @@ import Practice from "./components/Practice";
 import Analysis from "./components/Analysis";
 import Test from "./components/Test";
 import TopicTree from "./components/TopicTree";
+import SiteHeader from "./components/SiteHeader";
 import Coverage from "./components/Coverage";
 import { allQuestions } from "./lib/questions";
 import { latestByQuestion, markComplete, resetAll, useHydrated, useStore } from "./lib/store";
@@ -14,7 +15,6 @@ import { goalInfo } from "./lib/stats";
 import { createStudyModeTabs } from "../../shared/studies/StudyModeTabs";
 
 // The site is served from /probability/ when published, so image addresses need that prefix (same as backgrounds).
-const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const rankName = (num: number) => ranks.find((r) => r.num === num)?.name ?? "";
 // Phones and narrow windows: one button that opens the same foldable chapter list.
 function TopicPicker({ activeId, completed, onChoose, title, unit, pathwayId, onPathwayChange }: { activeId: string; completed: string[]; onChoose: (id: string) => void; title: string; unit: string; pathwayId: string; onPathwayChange: (id: string) => void }) {
@@ -47,12 +47,10 @@ export default function Home() {
   const [practiceView, setPracticeView] = useState<"overview" | "all" | "topics" | "saved" | "mistakes" | "history">("overview");
   const [practiceDifficulty, setPracticeDifficulty] = useState<Difficulty | "all">("all");
   const [practiceScope, setPracticeScope] = useState<"topic" | "rank" | "all">("topic");
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
   const articleRef = useRef<HTMLElement>(null);
   const firstRender = useRef(true);
 
   useEffect(() => {
-    setTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark");
     const params = new URLSearchParams(window.location.search);
     const requestedPathway = params.get("pathway");
     if (requestedPathway && pathways.some((pathway) => pathway.id === requestedPathway)) {
@@ -124,12 +122,6 @@ export default function Home() {
     return counts;
   }, [rolls]);
 
-  function toggleTheme() {
-    const next = theme === "dark" ? "light" : "dark";
-    setTheme(next);
-    document.documentElement.dataset.theme = next;
-    try { localStorage.setItem("limitless.site.theme", next); } catch { /* Ignore storage errors. */ }
-  }
   // The picture behind the page follows the open lesson (or the experiment tab).
   const bgId = tab === "experiment" ? EXPERIMENT_BACKGROUND : activeLesson.id;
   const bgStyle = backgroundStyle(bgId);
@@ -183,32 +175,13 @@ export default function Home() {
   return (
     <main className="probability-app relative isolate min-h-screen">
       {bgStyle && <div key={bgId} className="bg-layer" style={bgStyle} aria-hidden="true" />}
-      <header className="probability-app-header sticky top-0 z-30 border-b border-gold/15 bg-ink/90 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-5 py-4 lg:px-10">
-          <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="Home" title="Back to the top of Probability" className="flex items-center gap-3 text-left">
-            <div aria-hidden="true" className="brand-icon h-12 w-12 flex-none" style={{ "--brand-dark": `url(${BASE}/brand-icon-dark.webp)`, "--brand-light": `url(${BASE}/brand-icon-light.webp)` } as CSSProperties} />
-            <div>
-              <div className="serif text-lg leading-tight tracking-wide text-parchment">Home</div>
-              <div className="eyebrow mt-1 text-[8px]! tracking-[.2em]!">The Probability Archive</div>
-            </div>
-          </button>
-          <nav aria-label="Probability page navigation" className="hidden items-center gap-7 text-xs uppercase tracking-[.15em] text-dim md:flex">
+      <SiteHeader root="../" current="course">
+        <nav aria-label="Probability page navigation" className="flex items-center gap-6">
             <button type="button" aria-current={tab === "archive" && section !== "practice" ? "page" : undefined} onClick={() => { setTab("archive"); setSection("theory"); document.getElementById("study")?.scrollIntoView({ behavior: "smooth" }); }} className={tab === "archive" && section !== "practice" ? "text-gold" : "hover:text-parchment"}>Learn</button>
             <button type="button" aria-current={tab === "archive" && section === "practice" ? "page" : undefined} onClick={openPractice} className={tab === "archive" && section === "practice" ? "text-gold" : "hover:text-parchment"}>Practice</button>
             <button type="button" aria-current={tab === "analysis" ? "page" : undefined} onClick={() => { setTab("analysis"); document.getElementById("study")?.scrollIntoView({ behavior: "smooth" }); }} className={tab === "analysis" ? "text-gold" : "hover:text-parchment"}>Progress</button>
-            <a href="/meta/" className="hover:text-parchment">Meta</a>
-          </nav>
-          <div className="flex items-center gap-2">
-            <button onClick={toggleTheme} aria-label="Switch between dark and light theme" className="border border-gold/30 px-3 py-2 text-[10px] uppercase tracking-[.14em] text-gold transition hover:bg-gold/10">{theme === "dark" ? "☀ Light" : "☾ Dark"}</button>
-            <a href="/" className="border border-gold/30 px-3 py-2 text-[10px] uppercase tracking-[.14em] text-gold transition hover:bg-gold/10">↖ Limitless</a>
-          </div>
-        </div>
-        <nav aria-label="Probability page navigation" className="mx-auto flex max-w-[1440px] items-center justify-around border-t border-gold/10 px-3 py-2 text-[10px] uppercase tracking-[.14em] text-dim md:hidden">
-          <button type="button" onClick={() => { setTab("archive"); setSection("theory"); document.getElementById("study")?.scrollIntoView({ behavior: "smooth" }); }} className={tab === "archive" && section !== "practice" ? "text-gold" : "hover:text-parchment"}>Learn</button>
-          <button type="button" onClick={openPractice} className={tab === "archive" && section === "practice" ? "text-gold" : "hover:text-parchment"}>Practice</button>
-          <button type="button" onClick={() => { setTab("analysis"); document.getElementById("study")?.scrollIntoView({ behavior: "smooth" }); }} className={tab === "analysis" ? "text-gold" : "hover:text-parchment"}>Progress</button>
         </nav>
-      </header>
+      </SiteHeader>
 
       <section className="probability-hero relative overflow-hidden border-b border-gold/10">
         <div className="subtle-grid absolute inset-0 opacity-50" />

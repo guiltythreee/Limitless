@@ -30,7 +30,7 @@ Give its `page.tsx` `<SiteHeader root="../../" ... local={METALLURGY_COURSE_LINK
 then add the app's `app/` folder to `NEXT_APPS` in the sync script. Until it is migrated it must
 sit in `PENDING_APPS`, so it can't be forgotten.
 
-**Migrate a pending app** (Probability, typing-next) - move it from `PENDING_APPS` to `NEXT_APPS`.
+**Migrate a pending app** (typing-next) - move it from `PENDING_APPS` to `NEXT_APPS`.
 The check then fails until every page uses the shared header.
 
 ## Adding content (theory, formulas, worked examples)

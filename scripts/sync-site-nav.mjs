@@ -41,9 +41,9 @@ function render(page) {
 // Generated output and build folders are never checked.
 const SKIP_DIRS = new Set(["node_modules", ".git", ".next", "out", "_next", "metallurgy", "probability", "bookkeys-app"]);
 // Next.js apps whose pages must use <SiteHeader> (checked strictly below).
-const NEXT_APPS = ["metallurgy-source/app"];
+const NEXT_APPS = ["metallurgy-source/app", "probability-source/app"];
 // Next.js apps not migrated yet. They are listed so a new app can't be forgotten.
-const PENDING_APPS = ["probability-source/app", "tools/typing-next-source/src/app"];
+const PENDING_APPS = ["tools/typing-next-source/src/app"];
 
 function findFiles(dir, match, out = []) {
   for (const name of readdirSync(dir)) {
@@ -92,14 +92,14 @@ for (const p of findFiles(ROOT, (n) => n === "layout.tsx")) {
   failed++;
 }
 
-// (c) Strict apps: every page uses <SiteHeader> and never a hand-written header.
+// (c) Strict apps: every page uses <SiteHeader> and never a hand-written <header>.
 for (const app of NEXT_APPS) {
   for (const p of findFiles(join(ROOT, app), (n) => n === "page.tsx")) {
     const src = readFileSync(p, "utf8");
-    if (/<header\s+className="navbar"/.test(src)) { console.error(`HAND-WRITTEN HEADER: ${rel(p)}`); failed++; }
+    if (/<header[\s>]/.test(src)) { console.error(`HAND-WRITTEN HEADER: ${rel(p)}`); failed++; }
     else if (!src.includes("<SiteHeader")) { console.error(`NO SiteHeader: ${rel(p)}`); failed++; }
   }
 }
 if (check) for (const app of PENDING_APPS) console.log(`site-nav: pending migration -> ${app}`);
 if (failed) process.exit(1);
-console.log(check ? `site-nav: ${PAGES.length} HTML pages and the Metallurgy app match the registry` : "site-nav: pages synced");
+console.log(check ? `site-nav: ${PAGES.length} HTML pages and ${NEXT_APPS.length} Next apps match the registry` : "site-nav: pages synced");

@@ -72,6 +72,10 @@ jobs:
         working-directory: probability-source
         run: npm run test:rewards
 
+      - name: Test the shared site header (links, current page, theme toggle)
+        working-directory: probability-source
+        run: npm run test:header
+
       - name: Test Meta dashboard and dedicated project ledger
         run: node meta/test-meta.mjs
 
