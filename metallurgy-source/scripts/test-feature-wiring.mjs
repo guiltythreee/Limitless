@@ -78,6 +78,15 @@ for (const m of HUB_COURSES) {
   }
 }
 
+// Back / Forward: a course page that changes views with setView must record them in the browser
+// history (useViewHistory), or the Back button leaves the whole page instead of the previous view.
+for (const m of HUB_COURSES) {
+  const src = sourceOf(m.route);
+  if (/\bsetView\(/.test(src) && !/\buseViewHistory\(/.test(src)) {
+    problems.push(`${m.id}: changes views with setView but never calls useViewHistory, so the browser Back button would leave the page`);
+  }
+}
+
 for (const g of gaps) console.log(`known gap: ${g}`);
 if (problems.length) {
   for (const p of problems) console.error(`FAIL ${p}`);

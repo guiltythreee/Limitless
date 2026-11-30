@@ -23,6 +23,7 @@ import RevisionPanel from "../courses/RevisionPanel";
 import { TheoryPanel, FormulaSheetPanel, ExamplesPanel, ToolsPanel } from "../courses/ContentPanels";
 import { loadCourseLessons } from "../platform/course-lessons";
 import { useCourseLessons } from "../platform/useCourseLessons";
+import { useViewHistory } from "../platform/useViewHistory";
 
 import WeakAreaPanel from "../courses/WeakAreaPanel";
 import MasteryPanel from "../courses/MasteryPanel";
@@ -44,6 +45,8 @@ export default function Mt201() {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [progress, setProgress] = useState<Progress | null>(null);
   const [view, setView] = useState<View>({ kind: "overview" });
+  // Back / Forward walk through these views instead of leaving the page.
+  useViewHistory(view, setView, { kind: "overview" });
 
   // Course-wide content screens load their lessons the first time one is opened.
   const contentView = view.kind === "theory" || view.kind === "formulas" || view.kind === "examples";

@@ -82,6 +82,12 @@ jobs:
       - name: Content screens (theory, formula sheet, examples, tools)
         working-directory: metallurgy-source
         run: node --import ./scripts/ts-resolve-hook.mjs scripts/test-content-panels.mjs
+      - name: Back / Forward walk through in-app views (history module)
+        working-directory: metallurgy-source
+        run: node --import ./scripts/ts-resolve-hook.mjs scripts/test-view-history.mjs
+      - name: Back / Forward walk through in-app views (React hook)
+        working-directory: metallurgy-source
+        run: node --import ./scripts/ts-resolve-hook.mjs scripts/test-view-history-hook.mjs
       - name: Feature flags match the UI (declared equals shown)
         working-directory: metallurgy-source
         run: node --import ./scripts/ts-resolve-hook.mjs scripts/test-feature-wiring.mjs

@@ -62,6 +62,16 @@ by itself: **Theory notes**, **Formula sheet**, **Worked examples**.
 **Add a subject tool** - add it to the course manifest's `tools` and set `capabilities.tools: true`
 (a test fails if the two disagree). A "Subject tools" entry then appears.
 
+## In-app views and the Back button
+
+A page that switches between views without changing URL (a course's Bookmarks, Attempt history, a
+chapter, the exam...) must record them in the browser history, or Back leaves the whole page.
+Call `useViewHistory(view, setView, initialView)` (`metallurgy-source/app/platform/useViewHistory.ts`)
+right after the view state. Views must be small plain objects. The rules live in
+`shared/studies/view-history.ts` so other apps can reuse them. A test fails if a course page uses
+`setView` without it. Pages already covered: MT200 practice, MT201, MT202, MT203, the Metallurgy
+hub, Codeforces and Bookkeys. Not covered yet: Probability's tabs, Math Trainer, Progression.
+
 ## Rules the check enforces
 - Every source `index.html` is registered (or is a redirect stub).
 - Every `*/app/layout.tsx` app is strict or explicitly pending.
