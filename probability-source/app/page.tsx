@@ -176,10 +176,15 @@ export default function Home() {
     <main className="probability-app relative isolate min-h-screen">
       {bgStyle && <div key={bgId} className="bg-layer" style={bgStyle} aria-hidden="true" />}
       <SiteHeader root="../" current="course">
-        <nav aria-label="Probability page navigation" className="flex items-center gap-6">
+        <nav aria-label="Probability page navigation" className="hidden items-center gap-6  text-dim md:flex">
             <button type="button" aria-current={tab === "archive" && section !== "practice" ? "page" : undefined} onClick={() => { setTab("archive"); setSection("theory"); document.getElementById("study")?.scrollIntoView({ behavior: "smooth" }); }} className={tab === "archive" && section !== "practice" ? "text-gold" : "hover:text-parchment"}>Learn</button>
             <button type="button" aria-current={tab === "archive" && section === "practice" ? "page" : undefined} onClick={openPractice} className={tab === "archive" && section === "practice" ? "text-gold" : "hover:text-parchment"}>Practice</button>
             <button type="button" aria-current={tab === "analysis" ? "page" : undefined} onClick={() => { setTab("analysis"); document.getElementById("study")?.scrollIntoView({ behavior: "smooth" }); }} className={tab === "analysis" ? "text-gold" : "hover:text-parchment"}>Progress</button>
+        </nav>
+        <nav aria-label="Probability page navigation" className="flex w-full items-center justify-around border-t border-gold/10 pt-2 md:hidden">
+          <button type="button" onClick={() => { setTab("archive"); setSection("theory"); document.getElementById("study")?.scrollIntoView({ behavior: "smooth" }); }} className={tab === "archive" && section !== "practice" ? "text-gold" : "hover:text-parchment"}>Learn</button>
+          <button type="button" onClick={openPractice} className={tab === "archive" && section === "practice" ? "text-gold" : "hover:text-parchment"}>Practice</button>
+          <button type="button" onClick={() => { setTab("analysis"); document.getElementById("study")?.scrollIntoView({ behavior: "smooth" }); }} className={tab === "analysis" ? "text-gold" : "hover:text-parchment"}>Progress</button>
         </nav>
       </SiteHeader>
 
