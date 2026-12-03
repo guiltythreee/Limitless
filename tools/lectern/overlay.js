@@ -3,8 +3,8 @@
 // Everything is positioned in percentages of the page, so zooming or resizing the window
 // needs no recalculation: an annotation stays on the same words.
 import {
-  COLORS, COLOR_HEX, createHighlight, createMarker, updateAnnotation,
-  annotationsForPage, rectsFromSelection
+  COLORS, COLOR_HEX, createHighlight, createMarker, createNote, updateAnnotation,
+  annotationsForPage, rectsFromSelection, describeProblemLink
 } from './annotations.mjs';
 
 function el(tag, className, ...kids) {
@@ -81,6 +81,104 @@ export function mountOverlay(pageEl, ctx) {
     document.addEventListener('keydown', onKey, true);
   }
 
+  // ---- note blocks ----
+  const latest = id => ctx.api.list().find(a => a.id === id);
+
+  function drawNote(a) {
+    const box = el('div', 'lc-note' + (a.collapsed ? ' is-collapsed' : ''));
+    box.dataset.id = a.id;
+    box.dataset.color = a.color;
+    box.style.cssText = `left:${pct(a.x)};top:${pct(a.y)};width:${pct(a.w)};height:${pct(a.h)};--note:${COLOR_HEX[a.color]}`;
+    box.title = a.collapsed ? 'Click to open this note' : '';
+
+    const text = el('textarea', 'lc-note-text');
+    text.value = a.text;
+    text.placeholder = 'Write here…';
+    text.setAttribute('aria-label', 'Note text');
+
+    // Always saves on top of the newest copy, so quiet text saves and other edits never undo each other.
+    const change = (patch, redraw = true) => {
+      const now = latest(a.id);
+      if (!now) return;
+      return ctx.api.put(updateAnnotation(now, { text: text.value, ...patch }), { redraw });
+    };
+
+    let timer = 0;
+    text.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => change({}, false), 400); });
+    text.addEventListener('blur', () => { clearTimeout(timer); if (latest(a.id) && latest(a.id).text !== text.value) change({}, false); });
+
+    const bar = el('div', 'lc-note-bar');
+    bar.title = 'Drag to move';
+    const dots = el('span', 'lc-swatches');
+    for (const name of COLORS) dots.append(swatch(name, () => change({ color: name })));
+
+    const collapse = el('button', 'lc-note-collapse', '–');
+    collapse.type = 'button';
+    collapse.title = 'Fold this note into a small tab';
+    collapse.addEventListener('click', () => change({ collapsed: true }));
+    const del = el('button', 'lc-note-delete', '×');
+    del.type = 'button';
+    del.title = 'Delete this note';
+    del.addEventListener('click', () => {
+      if (text.value.trim() && !window.confirm('Delete this note and its text?')) return;
+      clearTimeout(timer);
+      ctx.api.remove(a.id);
+    });
+    bar.append(dots, collapse, del);
+
+    // Problem link: "No problem", every problem of the book, or a notice if the problem left the outline.
+    const problems = ctx.api.problems();
+    const keys = new Set(problems.map(p => p.key));
+    const link = el('select', 'lc-note-link');
+    link.setAttribute('aria-label', 'Linked problem');
+    link.append(new Option('No problem', ''));
+    const info = describeProblemLink(a, keys);
+    if (a.problemKey && !keys.has(a.problemKey)) link.append(new Option(info.label, a.problemKey));
+    for (const p of problems) link.append(new Option(p.label, p.key));
+    link.value = a.problemKey || '';
+    link.addEventListener('change', () => change({ problemKey: link.value || null }, false));
+
+    const grip = el('span', 'lc-note-resize');
+    grip.title = 'Drag to resize';
+
+    box.append(bar, link, text, grip);
+    box.addEventListener('click', e => {
+      e.stopPropagation();
+      if (a.collapsed) change({ collapsed: false });
+    });
+
+    // Dragging: the box follows the pointer in page fractions; the final spot is saved once.
+    function track(handle, apply) {
+      handle.addEventListener('pointerdown', e => {
+        if (e.button !== 0 || e.target.closest('button, .lc-swatch') ) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const page = pageEl.getBoundingClientRect();
+        const start = { x: e.clientX, y: e.clientY, a: latest(a.id) };
+        handle.setPointerCapture(e.pointerId);
+        let patch = null;
+        const move = ev => {
+          patch = apply(start.a, (ev.clientX - start.x) / page.width, (ev.clientY - start.y) / page.height);
+          const next = updateAnnotation(start.a, patch);
+          box.style.left = pct(next.x); box.style.top = pct(next.y);
+          box.style.width = pct(next.w); box.style.height = pct(next.h);
+        };
+        const up = () => {
+          handle.removeEventListener('pointermove', move);
+          handle.removeEventListener('pointerup', up);
+          handle.removeEventListener('pointercancel', up);
+          if (patch) change(patch);
+        };
+        handle.addEventListener('pointermove', move);
+        handle.addEventListener('pointerup', up);
+        handle.addEventListener('pointercancel', up);
+      });
+    }
+    track(bar, (n, dx, dy) => ({ x: n.x + dx, y: n.y + dy }));
+    track(grip, (n, dx, dy) => ({ w: n.w + dx, h: n.h + dy }));
+    return box;
+  }
+
   function render() {
     closePopover();
     layer.replaceChildren();
@@ -102,6 +200,8 @@ export function mountOverlay(pageEl, ctx) {
         if (a.label) pin.append(el('span', 'lc-marker-label', a.label));
         pin.addEventListener('click', e => { e.stopPropagation(); openPopover(a); });
         layer.append(pin);
+      } else if (a.kind === 'note') {
+        layer.append(drawNote(a));
       }
     }
   }
@@ -109,8 +209,8 @@ export function mountOverlay(pageEl, ctx) {
   // Clicking the page: places a marker when the marker tool is on, otherwise opens the
   // highlight under the click. Highlights are not clickable elements themselves, so that
   // the text under them can still be selected.
-  pageEl.addEventListener('click', e => {
-    if (popover?.contains(e.target)) return;
+  pageEl.addEventListener('click', async e => {
+    if (popover?.contains(e.target) || e.target.closest('.lc-note')) return;
     const box = pageEl.getBoundingClientRect();
     const x = (e.clientX - box.left) / box.width;
     const y = (e.clientY - box.top) / box.height;
@@ -118,6 +218,13 @@ export function mountOverlay(pageEl, ctx) {
     if (ctx.api.tool() === 'marker') {
       ctx.api.finishTool();
       ctx.api.put(createMarker({ bookId: ctx.bookId, page: ctx.page, x, y }));
+      return;
+    }
+    if (ctx.api.tool() === 'note') {
+      ctx.api.finishTool();
+      const note = updateAnnotation(createNote({ bookId: ctx.bookId, page: ctx.page, x, y }), {});
+      await ctx.api.put(note);
+      layer.querySelector(`.lc-note[data-id="${note.id}"] .lc-note-text`)?.focus();
       return;
     }
     const selection = window.getSelection();

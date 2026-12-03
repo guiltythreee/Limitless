@@ -35,7 +35,7 @@ function base(kind, { bookId, page, color: c }) {
   return {
     id: newId(), bookId, kind, page, color: color(c),
     x: 0, y: 0, w: 0, h: 0, rects: [],
-    text: '', label: '', problemKey: null, attachmentIds: [],
+    text: '', label: '', problemKey: null, attachmentIds: [], collapsed: false,
     created: now, updated: now
   };
 }
@@ -130,6 +130,7 @@ export function sanitizeAnnotation(raw) {
     label: typeof raw.label === 'string' ? raw.label : '',
     problemKey: typeof raw.problemKey === 'string' ? raw.problemKey : null,
     attachmentIds: Array.isArray(raw.attachmentIds) ? raw.attachmentIds.filter(id => typeof id === 'string') : [],
+    collapsed: raw.collapsed === true,
     created: num(raw.created, now),
     updated: num(raw.updated, now)
   };
@@ -143,4 +144,12 @@ export function mergeAnnotations(existing, incoming) {
     if (!have || a.updated > have.updated) byId.set(a.id, a);
   }
   return [...byId.values()];
+}
+
+// What a note says about the problem it is linked to. A problem key is "chapter::section::label";
+// `problemKeys` is the set of keys in the book's current outline.
+export function describeProblemLink(note, problemKeys) {
+  if (!note.problemKey) return { linked: false, label: 'No problem' };
+  if (!problemKeys.has(note.problemKey)) return { linked: false, label: 'Problem no longer in outline' };
+  return { linked: true, label: note.problemKey.split('::').pop() };
 }

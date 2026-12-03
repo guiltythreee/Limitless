@@ -31,7 +31,7 @@ function button(label, title, onclick) {
 }
 
 // opts: { bookId, store, pdfjs, getProblems }  (getProblems is used by the note blocks later)
-export async function openViewer(host, { bookId, store, pdfjs }) {
+export async function openViewer(host, { bookId, store, pdfjs, getProblems }) {
   const file = await store.getFile(bookId);
   if (!file) throw fail('no-file', 'This book has no PDF stored in Lectern yet.');
 
@@ -79,6 +79,10 @@ export async function openViewer(host, { bookId, store, pdfjs }) {
   markerButton.dataset.tool = 'marker';
   markerButton.setAttribute('aria-pressed', 'false');
 
+  const noteButton = button('Note', 'Click, then click the page to place a note', () => setTool(tool === 'note' ? null : 'note'));
+  noteButton.dataset.tool = 'note';
+  noteButton.setAttribute('aria-pressed', 'false');
+
   const swatches = el('span', 'lc-swatches');
   for (const name of COLORS) swatches.append(swatch(name, () => onHighlight(name)));
 
@@ -89,7 +93,7 @@ export async function openViewer(host, { bookId, store, pdfjs }) {
     button('+', 'Zoom in', () => setZoom(zoom * ZOOM_STEP)),
     button('Fit', 'Fit to width', () => setZoom(1)),
     el('span', 'lc-sep'),
-    swatches, markerButton, hint);
+    swatches, markerButton, noteButton, hint);
 
   const scroller = el('div', 'lc-scroll');
   scroller.tabIndex = 0;
@@ -114,15 +118,17 @@ export async function openViewer(host, { bookId, store, pdfjs }) {
     list: () => annotations,
     tool: () => tool,
     finishTool: () => setTool(null),
-    async put(annotation) {
+    problems: () => { try { return getProblems ? getProblems() : []; } catch { return []; } },
+    // The in-memory list is updated first so a later call always sees the latest text.
+    // { redraw: false } is for typing: redrawing the page would interrupt the writer.
+    async put(annotation, { redraw: again = true } = {}) {
+      annotations = [...annotations.filter(a => a.id !== annotation.id), annotation];
       try {
         await store.putAnnotation(annotation);
       } catch {
         showHint('Could not save this on the device.');
-        return;
       }
-      annotations = [...annotations.filter(a => a.id !== annotation.id), annotation];
-      redraw(annotation.page);
+      if (again) redraw(annotation.page);
     },
     async remove(id) {
       const gone = annotations.find(a => a.id === id);
@@ -135,7 +141,8 @@ export async function openViewer(host, { bookId, store, pdfjs }) {
   function setTool(next) {
     tool = next;
     markerButton.setAttribute('aria-pressed', String(tool === 'marker'));
-    scroller.classList.toggle('is-marking', tool === 'marker');
+    noteButton.setAttribute('aria-pressed', String(tool === 'note'));
+    scroller.classList.toggle('is-marking', tool !== null);
   }
 
   async function onHighlight(color) {
@@ -244,9 +251,15 @@ export async function openViewer(host, { bookId, store, pdfjs }) {
       if (document.activeElement !== pageInput) pageInput.value = String(currentPlace().n);
     });
   };
-  const goTo = n => {
+  const goTo = (n, noteId) => {
     const page = Math.min(Math.max(Math.round(Number(n)) || 1, 1), total);
     scroller.scrollTop = pageEls[page - 1].offsetTop;
+    const note = noteId && pageEls[page - 1].querySelector(`.lc-note[data-id="${CSS.escape(noteId)}"]`);
+    if (note) {
+      scroller.scrollTop = Math.max(0, pageEls[page - 1].offsetTop + note.offsetTop - 60);
+      note.classList.add('is-flash');
+      setTimeout(() => note.classList.remove('is-flash'), 1800);
+    }
   };
   pageInput.addEventListener('change', () => goTo(pageInput.value));
   pageInput.addEventListener('keydown', e => { if (e.key === 'Enter') { goTo(pageInput.value); scroller.focus(); } });

@@ -84,3 +84,27 @@
 .lc-popover .lc-swatches { gap: .35rem; }
 .lc-popover input.lc-label { font: 13px Arial, sans-serif; width: 12rem; padding: .3rem .4rem; color: #f0d99b; background: #0a0811; border: 1px solid rgba(232, 203, 139, .35); border-radius: 4px; }
 .lc-popover-delete { font: 13px Arial, sans-serif; color: #f0a3a3; background: transparent; border: 1px solid rgba(240, 163, 163, .5); border-radius: 4px; padding: .25rem .6rem; cursor: pointer; }
+
+/* ---- note blocks ---- */
+.lc-scroll.is-marking .lc-page { cursor: crosshair; }
+.lc-note { position: absolute; z-index: 3; pointer-events: auto; display: flex; flex-direction: column; box-sizing: border-box;
+  background: color-mix(in srgb, var(--note) 38%, #fff); border: 1px solid var(--note); border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .35); font: 13px/1.35 Arial, sans-serif; color: #1a1a1a; cursor: auto; }
+.lc-note-bar { display: flex; align-items: center; gap: .25rem; padding: 2px 4px; background: var(--note); cursor: grab; touch-action: none; }
+.lc-note-bar:active { cursor: grabbing; }
+.lc-note .lc-swatches { flex: 1; gap: 3px; }
+#app .lc-note .lc-swatch { width: .8rem; height: .8rem; border-width: 1px; }
+#app .lc-note-collapse, #app .lc-note-delete { padding: 0 .35rem; min-width: 0; line-height: 1.1; color: #1a1a1a; background: rgba(255, 255, 255, .55); border: 1px solid rgba(0, 0, 0, .25); }
+.lc-note-link { margin: 2px 4px 0; font: 11px Arial, sans-serif; max-width: calc(100% - 8px); color: #1a1a1a; background: rgba(255, 255, 255, .7); border: 1px solid rgba(0, 0, 0, .2); border-radius: 3px; }
+.lc-note-text { flex: 1; min-height: 0; margin: 4px; resize: none; font: inherit; color: inherit; background: transparent; border: 0; outline: none; }
+.lc-note-resize { position: absolute; right: 0; bottom: 0; width: 14px; height: 14px; cursor: nwse-resize; touch-action: none;
+  background: linear-gradient(135deg, transparent 50%, rgba(0, 0, 0, .45) 50%); }
+.lc-note.is-collapsed { width: 2rem !important; height: 1.4rem !important; cursor: pointer; overflow: hidden; }
+.lc-note.is-collapsed > * { display: none; }
+.lc-note.is-collapsed::before { content: '✎'; display: block; text-align: center; line-height: 1.4rem; }
+.lc-note.is-flash { animation: lc-flash 0.6s ease-in-out 3; }
+@keyframes lc-flash { 50% { box-shadow: 0 0 0 4px #fff, 0 0 14px 6px var(--note); } }
+
+/* problem chips with a note badge */
+.bt-chip-wrap { position: relative; display: inline-block; }
+#app .bt-badge { position: absolute; top: -.45rem; right: -.4rem; min-width: 1.1rem; padding: 0 .25rem; font-size: .7rem; line-height: 1.1rem; border-radius: 999px; color: #120d08; background: #f4d35e; border-color: #fff; }

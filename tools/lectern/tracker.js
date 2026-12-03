@@ -31,6 +31,8 @@ let hideDone = false;
 let message = '';
 let pendingPdf = null;      // the PDF chosen in the add form, stored once the book is added
 let viewer = null;          // the open reading view, if any
+let notes = [];             // the notes of the open book, for the badges on the problem chips
+let notesFor = null;        // which book `notes` belongs to
 
 // Book files live in the browser's own storage. If it is blocked, problem tracking still works.
 let store = null;
@@ -81,8 +83,17 @@ function bar(done, total) {
 
 const count = (done, total) => `${done} / ${total}`;
 
+async function refreshNotes() {
+  notesFor = currentId;
+  try { notes = store && currentId ? (await store.listAnnotations(currentId)).filter(a => a.kind === 'note' && a.problemKey) : []; }
+  catch { notes = []; }
+}
+
 function render() {
   if (mode === 'read') return;   // the reading view draws itself
+  if (mode === 'book' && currentId && store && notesFor !== currentId) {
+    refreshNotes().then(() => { if (mode === 'book') render(); });
+  }
   const app = document.getElementById('app');
   app.replaceChildren(
     h('header', { class: 'bt-head' },
@@ -254,11 +265,20 @@ function sectionView(chapter, section, sStats, done) {
     h('div', { class: 'bt-chips' }, labels.map(label => {
       const key = itemKey(chapter.title, section.title, label);
       const isDone = !!done[key];
-      return h('button', {
+      const chip = h('button', {
         class: 'bt-chip' + (isDone ? ' is-done' : ''),
+        'data-key': key,
         'aria-pressed': String(isDone),
         onclick: () => mark([key], !isDone)
       }, label);
+      const linked = notes.filter(n => n.problemKey === key).sort((a, b) => a.page - b.page || a.y - b.y);
+      if (!linked.length) return h('span', { class: 'bt-chip-wrap' }, chip);
+      const snippets = linked.map(n => `p.${n.page}: ${(n.text || '(empty note)').replace(/\s+/g, ' ').slice(0, 80)}`).join('\n');
+      return h('span', { class: 'bt-chip-wrap' }, chip,
+        h('button', {
+          class: 'bt-badge', title: snippets, 'aria-label': `${linked.length} note(s) on problem ${label}`,
+          onclick: () => openReader({ page: linked[0].page, noteId: linked[0].id })
+        }, String(linked.length)));
     })));
 }
 
@@ -281,11 +301,12 @@ function problemsOf(bookId) {
     }))));
 }
 
-async function openReader() {
+async function openReader(target) {
+  if (!target || target instanceof Event) target = null;
   if (!store) { message = storeProblem || 'Reading needs browser storage, which is blocked here.'; render(); return; }
   let stored;
   try { stored = await store.getFile(currentId); } catch { stored = null; }
-  if (stored) { showReader(); return; }
+  if (stored) { showReader(target); return; }
   // A book added from a typed outline has no PDF yet: ask for it once.
   const input = h('input', { type: 'file', accept: 'application/pdf,.pdf', hidden: true });
   input.addEventListener('change', async () => {
@@ -295,7 +316,7 @@ async function openReader() {
       const data = await file.arrayBuffer();
       const { fingerprint } = await readPdfPages(data, await loadPdfjs());
       await store.putFile(currentId, { fingerprint, name: file.name, data });
-      showReader();
+      showReader(target);
     } catch {
       message = 'That file could not be read as a PDF.';
       render();
@@ -304,12 +325,12 @@ async function openReader() {
   input.click();
 }
 
-async function showReader() {
+async function showReader(target) {
   const entry = state.books.find(b => b.id === currentId);
   mode = 'read';
   message = '';
   const host = h('div', {});
-  const back = () => { viewer?.destroy(); viewer = null; mode = 'book'; render(); };
+  const back = () => { viewer?.destroy(); viewer = null; mode = 'book'; notesFor = null; render(); };
   document.getElementById('app').replaceChildren(
     h('header', { class: 'bt-head' },
       h('h1', { class: 'lc-reader-title' }, entry ? (parseOutline(entry.outline).book.title || 'Lectern') : 'Lectern'),
@@ -317,6 +338,7 @@ async function showReader() {
     host);
   try {
     viewer = await openViewer(host, { bookId: currentId, store, pdfjs: await loadPdfjs(), getProblems: () => problemsOf(currentId) });
+    if (target) viewer.goTo(target.page, target.noteId);
   } catch (error) {
     mode = 'book';
     message = error.code === 'cannot-open' ? 'This PDF cannot be opened.' : (error.message || 'This PDF cannot be opened.');

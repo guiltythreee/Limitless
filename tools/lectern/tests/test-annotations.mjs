@@ -7,7 +7,7 @@ import {
   COLORS, COLOR_HEX, MAX_ATTACHMENT_BYTES, newId,
   createHighlight, createMarker, createNote, updateAnnotation,
   rectsFromSelection, annotationsForPage, notesForProblem,
-  sanitizeAnnotation, mergeAnnotations
+  sanitizeAnnotation, mergeAnnotations, describeProblemLink
 } from '../annotations.mjs';
 
 const close = (a, b, msg) => assert.ok(Math.abs(a - b) < 1e-9, `${msg || ''} expected ${b}, got ${a}`);
@@ -105,5 +105,19 @@ const merged = mergeAnnotations([older], [newer, extra]);
 assert.equal(merged.length, 2);
 assert.equal(merged.find(a => a.id === note.id).text, 'new');
 assert.equal(mergeAnnotations([newer], [older]).find(a => a.id === note.id).text, 'new', 'older incoming does not overwrite');
+
+// ---- collapsed notes are remembered ----
+assert.equal(note.collapsed, false, 'new notes start open');
+assert.equal(updateAnnotation(note, { collapsed: true }).collapsed, true);
+assert.equal(sanitizeAnnotation({ ...note, collapsed: true }).collapsed, true);
+assert.equal(sanitizeAnnotation({ ...note, collapsed: 'yes' }).collapsed, false, 'only a real true counts');
+assert.equal(sanitizeAnnotation({ ...note, collapsed: undefined }).collapsed, false, 'older saved notes open normally');
+
+// ---- the link between a note and a problem ----
+const keys = new Set(['Chapter 1::Problems::3', 'Chapter 1::Problems::4']);
+assert.deepEqual(describeProblemLink({ ...note, problemKey: null }, keys), { linked: false, label: 'No problem' });
+assert.deepEqual(describeProblemLink({ ...note, problemKey: 'Chapter 1::Problems::3' }, keys), { linked: true, label: '3' });
+assert.deepEqual(describeProblemLink({ ...note, problemKey: 'Chapter 9::Problems::7' }, keys), { linked: false, label: 'Problem no longer in outline' });
+assert.deepEqual(describeProblemLink({ ...note, problemKey: 'Chapter 1::Problems::3' }, new Set()), { linked: false, label: 'Problem no longer in outline' }, 'an empty outline means no problem is current');
 
 console.log('annotations: all tests passed');
