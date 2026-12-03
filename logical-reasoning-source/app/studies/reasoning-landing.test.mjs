@@ -35,4 +35,4 @@ for (const token of [
   assert.ok(css.includes(token), `Logical Reasoning visual layer includes ${token}`);
 }
 assert.ok(!css.includes("goldhi"), "the refreshed landing does not introduce gold hover styling");
-console.log("Reasoning Archive landing visual contract: 17 assertions passed");
+console.log("Reasoning Archive landing visual contract: all assertions passed");

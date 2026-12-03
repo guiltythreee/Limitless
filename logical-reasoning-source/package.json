@@ -9,7 +9,7 @@
     "lint": "next lint",
     "validate:curriculum": "node scripts/validate-curriculum.mjs",
     "test:rewards": "node --check ../shared/rewards.mjs && node --check ../shared/profile.mjs && node --check ../shared/projects.mjs && node --check ../shared/level-notifications.mjs && node --check ../meta/meta.js && node ../supabase/cloud-sync.test.mjs && node scripts/test-reward-store.mjs",
-    "test:app": "node app/learning-player/adapter.test.mjs && node app/lib/learning-intelligence.test.mjs && node app/studies/reasoning-landing.test.mjs"
+    "test:app": "node --experimental-strip-types --experimental-loader ../shared/learning-player/ts-extension-loader.mjs app/learning-player/adapter.test.mjs && node --experimental-strip-types --experimental-loader ../shared/learning-player/ts-extension-loader.mjs app/lib/learning-intelligence.test.mjs && node app/studies/reasoning-landing.test.mjs"
   },
   "dependencies": {
     "next": "^16.4.0",

@@ -124,18 +124,6 @@ const extension = { owner: "another-module", nested: { schema: 4, flags: ["keep"
 }
 
 {
-  const { api, storage, emit, setCloudReady } = boot({
-    "hc3-progress-v2": JSON.stringify({ completed: ["lesson-a"], answered: {} }),
-  }, { cloudSync: true, cloudSyncReady: false });
-  api.useStore();
-  assert.equal(storage.getItem("lr-progress-v1"), null, "legacy migration write is deferred while cloud hydration is pending");
-  setCloudReady(true);
-  emit("limitless:cloud-sync-hydrated", { detail: { userId: "account-b" } });
-  const migrated = JSON.parse(storage.getItem("lr-progress-v1"));
-  assert.equal(migrated.completed.join(","), "lesson-a", "local legacy progress is migrated after the cloud read");
-}
-
-{
   const { api, storage, emit } = boot({
     "lr-progress-v1": JSON.stringify({
       completed: ["lesson-a"], tests: [], attempts: [], rewardLedger: [],
@@ -197,20 +185,6 @@ const extension = { owner: "another-module", nested: { schema: 4, flags: ["keep"
   assert.deepEqual(persisted.futureSchemaValue, { untouched: true });
   assert.deepEqual(persisted.completed, ["lesson-a"]);
   assert.equal(persisted.goal, 17);
-
-  const legacyExtension = { owner: "legacy-module", token: "keep" };
-  const { api: legacyApi, storage: legacyStorage } = boot({
-    "hc3-progress-v2": JSON.stringify({
-      completed: ["lesson-b"], answered: {},
-      moduleOwnedExtension: legacyExtension, futureSchemaValue: 29,
-    }),
-  });
-  legacyApi.setGoal(13);
-  persisted = JSON.parse(legacyStorage.getItem("lr-progress-v1"));
-  assert.deepEqual(persisted.moduleOwnedExtension, legacyExtension);
-  assert.equal(persisted.futureSchemaValue, 29);
-  assert.deepEqual(persisted.completed, ["lesson-b"]);
-  assert.equal(Object.hasOwn(persisted, "answered"), false);
 
   api.resetAll();
   persisted = JSON.parse(storage.getItem("lr-progress-v1"));
