@@ -1,0 +1,1063 @@
+@import 'tailwindcss';
+
+/*
+  Theme colours are CSS variables so the whole page can switch between dark and light.
+  Tailwind class names such as text-gold or bg-inset read these variables.
+*/
+@theme inline {
+  --color-ink: var(--ink);
+  --color-panel: var(--panel);
+  --color-gold: var(--gold);
+  --color-mutedgold: var(--mutedgold);
+  --color-parchment: var(--paper);
+  --color-dim: var(--dim);
+  --color-soft: var(--soft);
+  --color-body: var(--body);
+  --color-faint: var(--faint);
+  --color-inset: var(--inset);
+  --color-track: var(--track);
+  --color-chip: var(--chip);
+  --color-ongold: var(--ongold);
+  --color-goldhi: var(--goldhi);
+  --color-bar: var(--bar);
+  --color-ok: var(--ok);
+
+  --font-display: Georgia, Times New Roman, serif;
+}
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
+
+/* ---------- Dark theme (default) ---------- */
+:root {
+  color-scheme: dark;
+  --ink: #100e14;
+  --panel: #1b1720;
+  --gold: #dfc27b;
+  --mutedgold: #a9905b;
+  --paper: #f1e5c5;
+  --dim: #b7aa91;
+  --soft: #c3b69d;
+  --body: #d7c9a8;
+  --faint: #857a66;
+  --inset: #100d14;
+  --track: #08070a;
+  --chip: #201a22;
+  --ongold: #18131a;
+  --goldhi: #f1d995;
+  --bar: #b99a56;
+  --ok: #c9dfc6;
+  --line: rgba(223, 194, 123, .2);
+
+  --page-bg:
+    radial-gradient(ellipse at 18% 4%, rgba(109, 91, 119, .22), transparent 36%),
+    radial-gradient(ellipse at 85% 18%, rgba(124, 92, 49, .14), transparent 28%),
+    linear-gradient(180deg, #100e14 0%, #15111a 50%, #0d0b10 100%);
+  --panel-bg: linear-gradient(135deg, rgba(40,34,45,.88), rgba(23,19,27,.93));
+  --panel-line: rgba(223,194,123,.17);
+  --panel-shadow: 0 18px 55px rgba(0,0,0,.2), inset 0 1px rgba(255,255,255,.025);
+  --grid: rgba(223,194,123,.035);
+  --selection: rgba(223,194,123,.3);
+  --veil: linear-gradient(180deg, rgba(16,14,20,.14) 0%, rgba(16,14,20,.30) 100%);
+}
+
+/* ---------- Light theme ---------- */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --ink: #f6efdc;
+  --panel: #fbf6e8;
+  --gold: #8a6414;
+  --mutedgold: #7a6532;
+  --paper: #2a2230;
+  --dim: #5b5063;
+  --soft: #493f52;
+  --body: #352c3d;
+  --faint: #7a6f66;
+  --inset: #fffaf0;
+  --track: #e4d9bd;
+  --chip: #efe5ca;
+  --ongold: #fff8e6;
+  --goldhi: #a47a1c;
+  --bar: #8a6414;
+  --ok: #1f4d2b;
+  --line: rgba(138, 100, 20, .25);
+
+  --page-bg:
+    radial-gradient(ellipse at 18% 4%, rgba(200, 180, 220, .25), transparent 36%),
+    radial-gradient(ellipse at 85% 18%, rgba(224, 190, 120, .2), transparent 28%),
+    linear-gradient(180deg, #f6efdc 0%, #efe6cf 50%, #f3ead3 100%);
+  --panel-bg: linear-gradient(135deg, rgba(255,251,240,.9), rgba(247,240,222,.93));
+  --panel-line: rgba(138,100,20,.25);
+  --panel-shadow: 0 18px 55px rgba(80,60,20,.12), inset 0 1px rgba(255,255,255,.6);
+  --grid: rgba(138,100,20,.07);
+  --selection: rgba(138,100,20,.25);
+  /* Readability veil over the background art (.bg-layer::after), shaped like the hub's:
+     a touch of parchment at the top, fully clear through the middle (the reading panels
+     cover that zone anyway), and a faint warm darkening at the bottom to anchor the page
+     and give the footer's light text something to sit on. Loose display text keeps its
+     .art-text halo for local contrast. */
+  --veil: linear-gradient(180deg, rgba(246,239,220,.10) 0%, rgba(246,239,220,0) 40%, rgba(74,58,40,.12) 100%);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background-color: var(--ink);
+  color: var(--paper);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", "Noto Sans", Arial, sans-serif;
+  background-image: var(--page-bg);
+  background-attachment: fixed;
+}
+button, input { font: inherit; }
+button { cursor: pointer; }
+::selection { background: var(--selection); }
+.gold-rule { height: 1px; background: linear-gradient(90deg, transparent, var(--line), transparent); }
+.panel {
+  border: 1px solid var(--panel-line);
+  background: var(--panel-bg);
+  box-shadow: var(--panel-shadow);
+  backdrop-filter: blur(12px);
+}
+.eyebrow { color: var(--gold); letter-spacing: .22em; text-transform: uppercase; font-size: 10px; font-weight: 700; }
+.serif { font-family: Georgia, "Times New Roman", serif; }
+.subtle-grid {
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/*
+  Topic background. The page sets --bg-light and --bg-dark on this element;
+  CSS picks the one that matches the current theme. The ::after veil keeps text readable.
+*/
+.bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: -1; /* sits behind page content; <main> uses `isolate` to contain it */
+  pointer-events: none;
+  background-image: var(--bg-dark);
+  background-size: cover;
+  background-position: center 65%;
+  background-repeat: no-repeat;
+  animation: bgfade .8s ease both;
+}
+:root[data-theme="light"] .bg-layer { background-image: var(--bg-light); }
+@media (max-width: 767px) {
+  .bg-layer {
+    background-image: var(--bg-phone);
+  }
+
+  :root[data-theme="light"] .bg-layer {
+    background-image: var(--bg-phone-light, var(--bg-light));
+  }
+}
+.bg-layer::after { content: ""; position: absolute; inset: 0; background: var(--veil); }
+/*
+  Loose text that sits directly on the artwork (not inside a .panel). A soft halo in the page colour
+  keeps it readable without dimming the picture. Buttons keep their own colours, so no halo on them.
+*/
+.art-text { text-shadow: 0 0 3px var(--ink), 0 0 10px var(--ink), 0 0 22px var(--ink); }
+.art-text button, .art-text a { text-shadow: none; }
+
+/* Light-theme footer colophon. The artwork's ground is dark exactly where the
+   footer sits, and the light-theme text colours are dark too, so the halo alone
+   cannot carry them (measured 1.2–2.0:1). Give the footer box a soft parchment
+   scrim — the hub main page's footer pattern (pale cream veil + dark ink text) —
+   fading in at the top edge so the illustration keeps showing through above it.
+   Both footer inks are the hub's own dark light-theme colours; #4a3a28 is also
+   the warm dark already used by this file's veil. Dark theme is untouched:
+   every rule is light-scoped. */
+:root[data-theme="light"] footer.art-text {
+  background: linear-gradient(
+    180deg,
+    rgba(246, 239, 220, 0) 0%,
+    rgba(246, 239, 220, .8) 34%,
+    rgba(246, 239, 220, .86) 100%
+  );
+  color: #4a3a28;
+}
+:root[data-theme="light"] footer.art-text .serif {
+  color: #5d4a20;
+}
+
+/*
+  Header icon. The page sets --brand-dark and --brand-light; CSS picks the one for the current theme.
+  Each picture's background is colour-matched to the header, and the soft mask fades its edges
+  so it melts into the header instead of showing as a square.
+*/
+.brand-icon {
+  background-image: var(--brand-dark);
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+  -webkit-mask-image: radial-gradient(circle at center, #000 58%, transparent 96%);
+  mask-image: radial-gradient(circle at center, #000 58%, transparent 96%);
+}
+:root[data-theme="light"] .brand-icon { background-image: var(--brand-light); }
+@keyframes bgfade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .bg-layer { animation: none; } }
+
+/* ---------- good / bad colours for charts and badges ---------- */
+:root { --good: #5fae7a; --bad: #c9615f; --warn: #d4a548; }
+:root[data-theme="light"] { --good: #2f7d4a; --bad: #b3392f; --warn: #a8741a; }
+
+/* ---------- typeset maths ---------- */
+.math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", "Times New Roman", Georgia, serif; font-size: 1.04em; white-space: normal; }
+.math i { font-style: italic; }
+/* A formula on its own line: centred, and scrollable in place if it is
+   genuinely too wide for a phone — the page itself never scrolls sideways. */
+.math-display { display: block; font-size: 1.12em; max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: .15rem 0 .35rem; }
+.msup, .msub { font-size: .72em; line-height: 0; }
+.mfrac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 .18em; font-size: .92em; line-height: 1.15; white-space: nowrap; }
+.mfrac > .mnum { border-bottom: 1px solid currentColor; padding: 0 .2em .04em; }
+.mfrac > .mden { padding: .04em .2em 0; }
+.mfrac-b { margin: 0 .05em; }
+.mfrac-b > .mnum { border-bottom: 0; }
+.mbinom { display: inline-flex; align-items: center; vertical-align: middle; margin: 0 .1em; }
+.mparen { font-size: 2.1em; line-height: .8; font-weight: 200; transform: scaleX(.7); }
+.mroot { white-space: nowrap; }
+.mradicand { border-top: 1px solid currentColor; padding: 0 .12em; margin-left: .04em; }
+
+/* ---------- theory text ---------- */
+/* Comfortable textbook measure for reading passages; the lesson column in the
+   archive grid is much wider than 75 characters on a desktop. */
+.measure { max-width: 74ch; margin-left: auto; margin-right: auto; }
+.theory .para { line-height: 1.8; font-size: 1rem; color: var(--body); }
+.para-box { border: 1px solid var(--panel-line); border-left: 3px solid var(--gold); background: color-mix(in srgb, var(--gold) 6%, transparent); padding: 1rem 1.2rem; margin: 1.1rem 0; }
+.para-box p, .para-proof p, .para-note p { line-height: 1.8; }
+.para-proof { padding-left: 1rem; border-left: 1px dashed var(--panel-line); color: var(--dim); margin: 1.1rem 0; }
+.para-note { padding-left: 0; margin: 1.1rem 0; }
+.lead { color: var(--gold); font-weight: 700; letter-spacing: .01em; }
+.para-proof .lead { font-style: italic; font-weight: 600; }
+.para-note .lead { text-transform: none; }
+.qed { float: right; color: var(--mutedgold); }
+.litems { display: block; margin-top: .55rem; }
+.litem { display: grid; grid-template-columns: 1.9rem 1fr; gap: .25rem; padding: .3rem 0; border-top: 1px solid color-mix(in srgb, var(--gold) 10%, transparent); }
+.litem:first-child { border-top: 0; }
+.llabel { color: var(--mutedgold); font-family: Georgia, serif; }
+.block { display: block; }
+
+/* ---------- practice ---------- */
+.chip { border: 1px solid color-mix(in srgb, var(--gold) 28%, transparent); padding: .3rem .7rem; font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--dim); }
+.chip:hover { color: var(--paper); }
+.chip-on { background: var(--gold); color: var(--ongold); border-color: var(--gold); }
+.field { background: var(--inset); color: var(--body); border: 1px solid color-mix(in srgb, var(--gold) 28%, transparent); padding: .4rem .6rem; font-size: 12px; }
+.flabel { width: 4.8rem; font-size: 10px; text-transform: uppercase; letter-spacing: .14em; color: var(--mutedgold); }
+.btn-gold { border: 1px solid var(--gold); background: var(--gold); color: var(--ongold); padding: .7rem 1.2rem; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; }
+.btn-gold:hover:not(:disabled) { background: var(--goldhi); }
+.btn-gold:disabled { opacity: .35; cursor: not-allowed; }
+.btn-ghost { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--mutedgold); }
+.btn-ghost:hover:not(:disabled) { color: var(--gold); }
+.btn-ghost:disabled { opacity: .25; cursor: default; }
+.timer { font-variant-numeric: tabular-nums; color: var(--gold); font-size: 13px; letter-spacing: .06em; }
+.qnum { position: relative; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-width: 2.4rem; height: 2.9rem; border: 1px solid color-mix(in srgb, var(--gold) 22%, transparent); color: var(--dim); }
+.qnum .qmark { font-size: 11px; line-height: 1; margin-top: 2px; }
+.qstar { position: absolute; top: 0; right: 2px; font-size: 8px; color: var(--gold); }
+.qnum-correct { border-color: var(--good); background: color-mix(in srgb, var(--good) 18%, transparent); } .qnum-correct .qmark { color: var(--good); }
+.qnum-incorrect { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 15%, transparent); } .qnum-incorrect .qmark { color: var(--bad); }
+.qnum-partial { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 16%, transparent); } .qnum-partial .qmark { color: var(--warn); }
+.qnum-cur { outline: 2px solid var(--gold); outline-offset: 1px; color: var(--paper); }
+.dbadge { font-size: 9px; text-transform: uppercase; letter-spacing: .14em; padding: .15rem .5rem; border: 1px solid currentColor; }
+.dbadge-easy { color: var(--good); } .dbadge-medium { color: var(--warn); } .dbadge-hard { color: var(--bad); }
+
+/* ---------- reference-style dashboard pieces ---------- */
+:root { --c-attempt: #9a80f0; --c-time: #e0629a; }
+:root[data-theme="light"] { --c-attempt: #6b4fc4; --c-time: #c03a76; }
+.pill { border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent); border-radius: 999px; padding: .45rem .95rem; font-size: 12px; color: var(--body); background: color-mix(in srgb, var(--inset) 70%, transparent); }
+.pill-on { background: var(--gold); color: var(--ongold); border-color: var(--gold); }
+select.pill { appearance: auto; padding-right: .6rem; }
+.switch { position: relative; width: 38px; height: 22px; border-radius: 999px; background: var(--track); border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent); transition: background .15s; flex: none; }
+.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--mutedgold); transition: transform .15s; }
+.switch-on { background: color-mix(in srgb, var(--gold) 45%, transparent); }
+.switch-on::after { transform: translateX(16px); background: var(--gold); }
+.tile { border-radius: 16px; padding: 1.1rem 1rem; text-align: center; border: 1px solid color-mix(in srgb, var(--gold) 14%, transparent); }
+.tile .tv { font-size: 1.7rem; font-weight: 700; font-family: Georgia, serif; }
+.tile .tl { font-size: 12px; color: var(--dim); margin-top: 2px; }
+.rowq { display: grid; grid-template-columns: 2.2rem 1fr; gap: .9rem; padding: 1rem .3rem; border-top: 1px solid color-mix(in srgb, var(--gold) 12%, transparent); text-align: left; width: 100%; }
+.rowq:hover { background: color-mix(in srgb, var(--gold) 5%, transparent); }
+.rowq .rn { display: flex; flex-direction: column; align-items: center; font-size: 13px; color: var(--paper); font-weight: 700; padding-top: .15rem; }
+.clamp2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.optcard { display: flex; align-items: center; gap: .9rem; border: 1px solid color-mix(in srgb, var(--gold) 22%, transparent); border-radius: 14px; padding: 1rem 1.1rem; text-align: left; transition: border-color .15s, background .15s; }
+.optcard:hover:not(:disabled) { border-color: color-mix(in srgb, var(--gold) 60%, transparent); }
+.optletter { display: inline-flex; width: 2rem; height: 2rem; border-radius: 50%; align-items: center; justify-content: center; background: color-mix(in srgb, var(--gold) 14%, transparent); font-size: 12px; font-weight: 700; color: var(--mutedgold); flex: none; }
+.timerpill { display: inline-flex; align-items: center; gap: .4rem; border: 1px dashed var(--gold); border-radius: 999px; padding: .3rem .9rem; color: var(--gold); font-variant-numeric: tabular-nums; font-size: 14px; }
+.actionbar { position: sticky; bottom: 12px; z-index: 20; display: flex; gap: .7rem; align-items: center; padding: .7rem; margin-top: 1.5rem; border-radius: 18px; border: 1px solid var(--panel-line); background: color-mix(in srgb, var(--ink) 88%, transparent); backdrop-filter: blur(10px); }
+.actionbar .btn-main { flex: 1; border-radius: 999px; padding: .85rem 1rem; font-weight: 700; letter-spacing: .06em; background: var(--gold); color: var(--ongold); }
+.actionbar .btn-main:disabled { opacity: .4; cursor: not-allowed; }
+.actionbar .btn-side { border: 1px solid var(--panel-line); border-radius: 999px; padding: .85rem 1.3rem; color: var(--body); }
+.actionbar .btn-side:disabled { opacity: .35; cursor: default; }
+.floating-analysis { position: sticky; bottom: 14px; display: flex; justify-content: center; margin-top: 1rem; pointer-events: none; }
+.floating-analysis button { pointer-events: auto; border-radius: 999px; padding: .75rem 1.5rem; border: 1px solid var(--panel-line); background: var(--panel); color: var(--gold); box-shadow: 0 8px 30px rgba(0,0,0,.35); }
+.subnav { display: flex; gap: .4rem; overflow-x: auto; padding-bottom: .2rem; }
+.subnav button { display: inline-flex; align-items: center; gap: .5rem; border-radius: 12px; padding: .65rem 1rem; font-size: 13px; color: var(--dim); white-space: nowrap; border: 1px solid transparent; }
+.subnav button:hover { color: var(--paper); }
+.subnav button.on { background: var(--gold); color: var(--ongold); }
+.card { border-radius: 18px; border: 1px solid var(--panel-line); background: color-mix(in srgb, var(--inset) 55%, transparent); padding: 1.3rem; }
+.mile { display: flex; align-items: center; justify-content: space-between; position: relative; margin-top: 1rem; }
+.mile::before { content: ""; position: absolute; left: 14px; right: 14px; top: 50%; height: 8px; margin-top: -4px; border-radius: 4px; background: var(--track); }
+.mile-fill { position: absolute; left: 14px; top: 50%; height: 8px; margin-top: -4px; border-radius: 4px; background: var(--gold); transition: width .3s; max-width: calc(100% - 28px); }
+.mile-node { position: relative; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; background: var(--chip); border: 1px solid var(--panel-line); }
+.mile-node-on { background: var(--gold); border-color: var(--gold); }
+.weekcol { flex: 1; text-align: center; padding: .6rem .2rem; border-radius: 30px; font-size: 12px; color: var(--dim); }
+.weekcol b { display: block; font-size: 13px; color: var(--soft); }
+.weekcol-met { background: color-mix(in srgb, var(--good) 18%, transparent); }
+.weekcol-today { outline: 1px solid var(--gold); }
+
+
+/* Fixed dark panels on the Studies landing page must not inherit light-theme ink. */
+.study-dark-surface {
+  color: #d7c9a8;
+}
+.study-dark-surface .eyebrow,
+.study-dark-surface .text-gold {
+  color: #dfc27b;
+}
+.study-dark-surface .text-parchment {
+  color: #f1e5c5;
+}
+.study-dark-surface .text-dim {
+  color: #c3b69d;
+}
+.study-dark-surface .text-body {
+  color: #d7c9a8;
+}
+
+
+/* ---------- Limitless homepage palette and shared background ---------- */
+/* Keep Probability on the same blue/neutral visual system as the main dashboard. */
+:root {
+  color-scheme: dark;
+  --ink: #080d18;
+  --panel: rgba(8,18,32,.82);
+  --gold: #64b4ff;
+  --mutedgold: #91b9df;
+  --paper: #eaf3ff;
+  --dim: #a9bfd7;
+  --soft: #c7d9ec;
+  --body: #d7e7f7;
+  --faint: #829bb7;
+  --inset: rgba(5,14,26,.82);
+  --track: rgba(130,170,210,.16);
+  --chip: rgba(15,31,50,.8);
+  --ongold: #071a2d;
+  --goldhi: #8dc8ff;
+  --bar: #64b4ff;
+  --line: rgba(105,166,225,.24);
+  --page-bg: linear-gradient(180deg, rgba(5,14,26,.58), rgba(5,14,26,.76)), var(--limitless-bg-current);
+  --panel-bg: linear-gradient(135deg, rgba(8,18,32,.82), rgba(8,20,38,.93));
+  --panel-line: rgba(105,166,225,.22);
+  --panel-shadow: 0 18px 50px rgba(0,0,0,.18), inset 0 1px rgba(255,255,255,.025);
+  --grid: rgba(105,166,225,.045);
+  --selection: rgba(100,180,255,.3);
+  --veil: linear-gradient(180deg, rgba(5,14,26,.2), rgba(5,14,26,.42));
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --ink: #e8f0f8;
+  --panel: rgba(249,252,255,.82);
+  --gold: #2869a3;
+  --mutedgold: #52789c;
+  --paper: #1c3047;
+  --dim: #526d88;
+  --soft: #34516f;
+  --body: #2d4762;
+  --faint: #6c8299;
+  --inset: rgba(239,247,255,.9);
+  --track: #d6e4f2;
+  --chip: #e8f1fa;
+  --ongold: #f5faff;
+  --goldhi: #3b82bd;
+  --bar: #367fb9;
+  --line: rgba(49,102,157,.23);
+  --page-bg: linear-gradient(180deg, rgba(242,248,255,.3), rgba(226,238,250,.58)), var(--limitless-bg-current);
+  --panel-bg: linear-gradient(135deg, rgba(249,252,255,.88), rgba(239,247,255,.92));
+  --panel-line: rgba(49,102,157,.23);
+  --panel-shadow: 0 18px 50px rgba(40,75,110,.10), inset 0 1px rgba(255,255,255,.72);
+  --grid: rgba(49,102,157,.055);
+  --selection: rgba(49,102,157,.2);
+  --veil: linear-gradient(180deg, rgba(242,248,255,.12), rgba(226,238,250,.28));
+}
+body {
+  background-color: var(--ink);
+  background-image: var(--page-bg);
+  background-position: center;
+  background-size: cover;
+  background-attachment: fixed;
+}
+.study-dark-surface { color: #eaf3ff; }
+.study-dark-surface .eyebrow,
+.study-dark-surface .text-gold { color: #77baff; }
+.study-dark-surface .text-parchment { color: #f0f7ff; }
+.study-dark-surface .text-dim { color: #b7cde4; }
+.study-dark-surface .text-body { color: #d7e7f7; }
+
+
+/* ==========================================================================
+   Reasoning Archive — section-wide learning interface system
+   Applied only in this Next.js application bundle, across course, practice,
+   analysis, experiments, coverage, Book 01 and Book 02 routes.
+   No component state, data, persistence, or question behavior is changed.
+   ========================================================================== */
+
+:root {
+  --prob-radius-sm: 8px;
+  --prob-radius-md: 12px;
+  --prob-radius-lg: 18px;
+  --prob-space-panel: clamp(1rem, 2.2vw, 1.65rem);
+  --prob-focus: 0 0 0 3px color-mix(in srgb, var(--gold) 24%, transparent);
+  --prob-card-bg: linear-gradient(145deg, color-mix(in srgb, var(--panel) 92%, #173b5e 8%), color-mix(in srgb, var(--ink) 94%, #102b47 6%));
+  --prob-soft-bg: color-mix(in srgb, var(--inset) 78%, transparent);
+}
+
+body {
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+:where(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+  box-shadow: var(--prob-focus);
+}
+
+:where(button, a, input, select, textarea):disabled {
+  cursor: not-allowed;
+}
+
+/* Shared page frame and navigation */
+main > header,
+main > div > header,
+body > div > header {
+  border-color: var(--panel-line);
+  background: color-mix(in srgb, var(--ink) 88%, transparent);
+  backdrop-filter: blur(18px) saturate(135%);
+}
+header nav[aria-label] button,
+header nav[aria-label] a {
+  transition: color .16s ease, background .16s ease;
+}
+header nav[aria-label] button[aria-current="page"] {
+  color: var(--gold);
+  font-weight: 700;
+}
+header nav[aria-label] button:hover,
+header nav[aria-label] a:hover {
+  color: var(--paper);
+}
+
+/* Surface language: consistent depth, borders and corner geometry */
+.panel,
+.card,
+.study-utility-panel,
+.study-utility-visual {
+  border: 1px solid var(--panel-line);
+  border-radius: var(--prob-radius-md);
+  background: var(--prob-card-bg);
+  box-shadow: 0 14px 38px rgba(0, 0, 0, .12), inset 0 1px rgba(255,255,255,.025);
+}
+.panel {
+  backdrop-filter: blur(12px);
+}
+.card {
+  padding: var(--prob-space-panel);
+}
+.study-utility-panel {
+  padding: var(--prob-space-panel);
+}
+.study-utility-panel__header {
+  align-items: center;
+  gap: .8rem 1.2rem;
+}
+.study-utility-panel__header .study-utility-panel__title {
+  letter-spacing: -.025em;
+}
+.study-utility-panel__content {
+  min-width: 0;
+}
+.tile,
+.study-utility-metric {
+  border: 1px solid var(--panel-line);
+  border-radius: var(--prob-radius-sm);
+  background: color-mix(in srgb, var(--panel) 72%, transparent);
+}
+.study-utility-metric {
+  padding: .9rem;
+}
+.study-utility-metric__value {
+  letter-spacing: -.035em;
+}
+
+/* Navigation tabs: clear selected state and consistent hit targets */
+.subnav {
+  gap: .4rem;
+  border-bottom: 1px solid var(--panel-line);
+  padding: .35rem .2rem .7rem;
+  scrollbar-width: thin;
+}
+.subnav button {
+  min-height: 40px;
+  padding: .65rem .95rem;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font-weight: 600;
+  transition: color .16s ease, border-color .16s ease, background .16s ease;
+}
+.subnav button.on {
+  border-color: color-mix(in srgb, var(--gold) 45%, transparent);
+  background: color-mix(in srgb, var(--gold) 14%, var(--panel));
+  color: var(--paper);
+  box-shadow: inset 0 -2px var(--gold);
+}
+.subnav button:not(.on):hover {
+  border-color: var(--panel-line);
+  background: color-mix(in srgb, var(--panel) 65%, transparent);
+}
+[data-study-mode-tabs] {
+  gap: .3rem;
+  border-radius: var(--prob-radius-md);
+  border-color: var(--panel-line) !important;
+  background: color-mix(in srgb, var(--ink) 76%, transparent) !important;
+}
+[data-study-mode-tabs] [role="tab"] {
+  min-height: 40px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-weight: 650;
+  transition: background .16s ease, color .16s ease, border-color .16s ease;
+}
+[data-study-mode-tabs] [role="tab"][aria-selected="true"] {
+  border-color: color-mix(in srgb, var(--gold) 36%, transparent);
+  background: color-mix(in srgb, var(--gold) 15%, var(--panel)) !important;
+  color: var(--paper) !important;
+}
+[data-study-mode-tabs] [role="tab"]:not([aria-selected="true"]):hover {
+  background: color-mix(in srgb, var(--panel) 70%, transparent);
+  color: var(--paper);
+}
+
+/* Lesson navigation and reading hierarchy */
+.measure {
+  width: min(100%, 76ch);
+  margin-inline: auto;
+}
+.theory {
+  font-size: 1rem;
+  line-height: 1.9;
+  letter-spacing: .002em;
+}
+.theory :where(p, li) {
+  max-width: 76ch;
+}
+.theory :where(h2, h3, h4) {
+  color: var(--paper);
+  font-family: Georgia, "Times New Roman", serif;
+  line-height: 1.35;
+  margin-block: 1.7em .65em;
+}
+.theory :where(blockquote) {
+  margin-block: 1.25rem;
+  border-left: 3px solid var(--gold);
+  border-radius: 0 var(--prob-radius-sm) var(--prob-radius-sm) 0;
+  background: color-mix(in srgb, var(--gold) 7%, transparent);
+  padding: .85rem 1rem;
+}
+.theory :where(code) {
+  border: 1px solid var(--panel-line);
+  border-radius: 5px;
+  background: var(--prob-soft-bg);
+  padding: .12em .35em;
+}
+.theory :where(table) {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  border: 1px solid var(--panel-line);
+  border-radius: var(--prob-radius-sm);
+}
+.theory :where(th, td) {
+  border-bottom: 1px solid var(--panel-line);
+  padding: .7rem .85rem;
+  text-align: left;
+}
+.theory :where(th) {
+  background: color-mix(in srgb, var(--gold) 9%, var(--panel));
+  color: var(--paper);
+}
+.theory :where(tr:last-child td) {
+  border-bottom: 0;
+}
+
+/* Practice, quizzes and test setup */
+.optcard {
+  min-height: 62px;
+  border-radius: var(--prob-radius-md);
+  background: color-mix(in srgb, var(--panel) 78%, transparent);
+  padding: 1rem 1.1rem;
+}
+.optcard:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--gold) 8%, var(--panel));
+  transform: translateY(-1px);
+}
+.optletter {
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: 9px;
+  border: 1px solid color-mix(in srgb, var(--gold) 25%, transparent);
+}
+.pill,
+.chip {
+  min-height: 36px;
+  border-radius: 8px;
+  transition: background .16s ease, border-color .16s ease, color .16s ease;
+}
+.pill-on {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 28%, transparent);
+}
+.rowq {
+  border-radius: var(--prob-radius-sm);
+  padding: .95rem .6rem;
+}
+.rowq:hover {
+  background: color-mix(in srgb, var(--gold) 6%, transparent);
+}
+.actionbar {
+  border-radius: var(--prob-radius-md);
+  box-shadow: 0 12px 34px rgba(0,0,0,.18);
+}
+.actionbar .btn-main,
+.actionbar .btn-side {
+  border-radius: 9px;
+}
+
+/* Book readers: turn dense source material into a calmer reading workspace */
+main .max-w-6xl {
+  padding-inline: clamp(1rem, 2.5vw, 2rem);
+}
+main .max-w-6xl > :where(div, section) {
+  min-width: 0;
+}
+main .max-w-6xl article.panel {
+  border-radius: var(--prob-radius-lg);
+  padding: clamp(1.1rem, 2.8vw, 2rem);
+}
+main .max-w-6xl pre {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  line-height: 1.85;
+}
+main .max-w-6xl :where(button, a).border {
+  border-radius: 8px;
+  transition: border-color .16s ease, background .16s ease, color .16s ease;
+}
+main .max-w-6xl :where(button, a).border:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--gold) 52%, transparent);
+}
+main .max-w-6xl .grid > aside {
+  border-radius: var(--prob-radius-md);
+}
+main .max-w-6xl .grid > aside button {
+  border-radius: 7px;
+}
+main .max-w-6xl .grid > article {
+  border-radius: var(--prob-radius-md);
+}
+main .max-w-6xl :where(h1, h2, h3) {
+  letter-spacing: -.025em;
+}
+
+/* Standalone practice and resource-page headers */
+main > section.mb-7 {
+  border-radius: var(--prob-radius-lg);
+  background: var(--prob-card-bg);
+  box-shadow: 0 14px 38px rgba(0,0,0,.1);
+}
+main > nav[aria-label="Breadcrumb"] {
+  font-size: 10px;
+  letter-spacing: .14em;
+}
+main :where(input, select, textarea) {
+  border-radius: 8px;
+}
+main :where(input, select, textarea):focus-visible {
+  outline-offset: 1px;
+}
+
+/* Mobile: preserve readable controls and avoid horizontal tab overflow */
+@media (max-width: 760px) {
+  .subnav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .subnav button {
+    flex: 0 0 auto;
+  }
+  [data-study-mode-tabs] {
+    display: flex;
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  [data-study-mode-tabs] [role="tab"] {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  .study-utility-panel__header {
+    align-items: flex-start;
+  }
+  .actionbar {
+    bottom: 8px;
+    gap: .45rem;
+    padding: .55rem;
+  }
+  .actionbar .btn-main,
+  .actionbar .btn-side {
+    min-height: 44px;
+    padding-inline: .8rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .subnav button,
+  [data-study-mode-tabs] [role="tab"],
+  .optcard,
+  .pill,
+  .chip {
+    transition: none !important;
+  }
+  .optcard:hover:not(:disabled) {
+    transform: none;
+  }
+}
+
+
+
+/* Probability experience redesign: distinct information hierarchy and workspaces.
+   Scoped to the Probability application; no learning or persistence logic changes. */
+.reasoning-app {
+  --pa-blue: #83bfff;
+  --pa-blue-strong: #4b9be8;
+  --pa-blue-soft: rgba(83, 157, 226, .12);
+  --pa-surface: rgba(13, 24, 39, .88);
+  --pa-surface-raised: rgba(20, 34, 52, .94);
+  --pa-border: rgba(132, 184, 235, .2);
+  --pa-glow: rgba(64, 143, 218, .16);
+}
+:root[data-theme="light"] .reasoning-app {
+  --pa-blue: #176fbd;
+  --pa-blue-strong: #0b79d8;
+  --pa-blue-soft: rgba(35, 123, 203, .09);
+  --pa-surface: rgba(249, 250, 248, .94);
+  --pa-surface-raised: rgba(255, 255, 252, .98);
+  --pa-border: rgba(35, 105, 174, .22);
+  --pa-glow: rgba(64, 143, 218, .09);
+}
+.reasoning-app-header {
+  border-color: var(--pa-border) !important;
+  background: color-mix(in srgb, var(--ink) 88%, transparent) !important;
+  box-shadow: 0 8px 32px rgba(0,0,0,.12);
+}
+.reasoning-app-header nav button,
+.reasoning-app-header nav a {
+  position: relative;
+  transition: color .18s ease;
+}
+.reasoning-app-header nav button[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -10px;
+  height: 2px;
+  background: var(--pa-blue);
+  box-shadow: 0 0 14px var(--pa-glow);
+}
+.reasoning-hero {
+  border-bottom: 1px solid var(--pa-border) !important;
+  background:
+    radial-gradient(ellipse at 78% 42%, rgba(65,145,222,.18), transparent 32rem),
+    linear-gradient(120deg, rgba(7,15,27,.97), rgba(11,28,47,.88) 58%, rgba(9,19,33,.94));
+}
+:root[data-theme="light"] .reasoning-hero {
+  background:
+    radial-gradient(ellipse at 78% 42%, rgba(65,145,222,.14), transparent 32rem),
+    linear-gradient(120deg, rgba(239,246,252,.98), rgba(226,239,251,.92) 58%, rgba(245,247,244,.96));
+}
+.reasoning-hero .subtle-grid { opacity: .2 !important; }
+.reasoning-hero-inner {
+  min-height: 430px;
+  padding-top: clamp(3.5rem, 7vw, 6.5rem) !important;
+  padding-bottom: clamp(3.5rem, 7vw, 6.5rem) !important;
+  gap: clamp(2rem, 6vw, 6rem) !important;
+}
+.reasoning-hero-inner > .art-text { max-width: 760px; }
+.reasoning-hero-inner .eyebrow {
+  color: var(--pa-blue) !important;
+  letter-spacing: .25em;
+}
+.reasoning-hero-inner h1 {
+  max-width: 780px;
+  font-size: clamp(3.2rem, 6.2vw, 6.2rem) !important;
+  line-height: .99 !important;
+  letter-spacing: -.045em;
+}
+.reasoning-hero-inner h1 span { color: var(--pa-blue) !important; }
+.reasoning-hero-inner .art-text > p {
+  max-width: 590px;
+  font-size: clamp(.95rem, 1.2vw, 1.08rem) !important;
+  line-height: 1.9 !important;
+}
+.reasoning-hero-inner .art-text > div:last-child button {
+  min-height: 48px;
+  border-radius: 7px;
+  letter-spacing: .12em;
+}
+.reasoning-record-panel {
+  max-width: 390px !important;
+  padding: clamp(1.5rem, 3vw, 2.25rem) !important;
+  border: 1px solid var(--pa-border) !important;
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 100% 0, var(--pa-glow), transparent 17rem),
+    var(--pa-surface-raised) !important;
+  box-shadow: 0 26px 70px rgba(0,0,0,.24), inset 0 1px rgba(255,255,255,.05) !important;
+  backdrop-filter: blur(18px);
+}
+.reasoning-record-panel > .serif:first-of-type {
+  font-size: 2.65rem !important;
+  letter-spacing: -.04em;
+  font-variant-numeric: tabular-nums;
+}
+.reasoning-record-panel .bg-gold { background: linear-gradient(90deg, var(--pa-blue-strong), #9bcfff) !important; }
+.reasoning-record-panel .eyebrow { color: var(--pa-blue) !important; }
+.reasoning-record-panel .gold-rule { background: linear-gradient(90deg, transparent, var(--pa-border), transparent); }
+.reasoning-study-section {
+  max-width: 1540px !important;
+  padding-top: clamp(3rem, 5vw, 5.25rem) !important;
+}
+.reasoning-study-section > .mb-8 {
+  align-items: center !important;
+  margin-bottom: 2rem !important;
+  gap: 1.5rem !important;
+}
+.reasoning-study-section > .mb-8 h2 {
+  font-size: clamp(2.2rem, 3.5vw, 3.25rem) !important;
+  letter-spacing: -.035em;
+}
+.reasoning-section-tabs {
+  border: 1px solid var(--pa-border) !important;
+  border-radius: 10px;
+  padding: 5px !important;
+  background: var(--pa-surface) !important;
+  box-shadow: 0 8px 26px rgba(0,0,0,.12);
+}
+.reasoning-section-tabs button {
+  min-height: 40px;
+  border-radius: 7px;
+  padding-inline: clamp(.7rem, 1.4vw, 1.2rem) !important;
+  font-size: 10px !important;
+  font-weight: 650;
+  letter-spacing: .13em !important;
+  transition: background .18s ease, color .18s ease, box-shadow .18s ease;
+}
+.reasoning-section-tabs button[aria-pressed="true"],
+.reasoning-section-tabs button[aria-current="page"] {
+  background: linear-gradient(135deg, var(--pa-blue), var(--pa-blue-strong)) !important;
+  color: #071a2d !important;
+  box-shadow: 0 4px 16px var(--pa-glow);
+}
+.reasoning-learning-grid {
+  align-items: start;
+  gap: clamp(1rem, 2vw, 1.65rem) !important;
+}
+.reasoning-topic-rail {
+  top: 6.25rem !important;
+  max-height: calc(100dvh - 7.5rem) !important;
+  padding: 1rem !important;
+  border: 1px solid var(--pa-border) !important;
+  border-radius: 13px;
+  background: var(--pa-surface) !important;
+  box-shadow: 0 18px 48px rgba(0,0,0,.12);
+}
+.reasoning-topic-rail [data-study-topic-tree] > div:first-child {
+  padding: .25rem .15rem .9rem;
+  border-bottom: 1px solid var(--pa-border);
+}
+.reasoning-topic-rail [data-study-topic-tree] > div:nth-child(2) { margin-top: 1rem; }
+.reasoning-topic-rail [data-study-topic-tree] > div:last-child > div > button {
+  border-radius: 7px;
+  border-color: transparent !important;
+  background: rgba(255,255,255,.015);
+}
+.reasoning-topic-rail [data-study-topic-tree] > div:last-child > div > button:hover {
+  border-color: var(--pa-border) !important;
+  background: var(--pa-blue-soft) !important;
+}
+.reasoning-topic-rail [data-study-topic-tree] > div:last-child > div > button[aria-expanded="true"] {
+  border-color: var(--pa-border) !important;
+  background: var(--pa-blue-soft) !important;
+}
+.reasoning-topic-rail [data-study-topic-tree] > div:last-child > div > div[hidden] { display: none; }
+.reasoning-lesson-panel {
+  min-height: 560px;
+  padding: clamp(1.25rem, 3vw, 2.75rem) !important;
+  border: 1px solid var(--pa-border) !important;
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse at 100% 0, var(--pa-glow), transparent 30rem),
+    var(--pa-surface) !important;
+  box-shadow: 0 22px 65px rgba(0,0,0,.16), inset 0 1px rgba(255,255,255,.035);
+}
+.reasoning-lesson-panel > h3 {
+  font-size: clamp(2rem, 3vw, 3rem) !important;
+  letter-spacing: -.035em;
+}
+.reasoning-lesson-panel > p {
+  max-width: 760px;
+  font-size: 1rem !important;
+  line-height: 1.8 !important;
+}
+.reasoning-lesson-panel > .flex.flex-wrap.items-center.gap-2:first-child {
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--pa-border);
+}
+.reasoning-lesson-panel .eyebrow { color: var(--pa-blue) !important; }
+.reasoning-lesson-panel .border-gold\/15,
+.reasoning-lesson-panel .border-gold\/20,
+.reasoning-lesson-panel .border-gold\/25 { border-color: var(--pa-border) !important; }
+.reasoning-lesson-panel [aria-label="Lesson sections"] {
+  display: flex;
+  gap: .45rem;
+  margin-top: 1.5rem !important;
+  padding: .4rem;
+  border: 1px solid var(--pa-border);
+  border-radius: 10px;
+  background: rgba(0,0,0,.12);
+}
+.reasoning-lesson-panel [aria-label="Lesson sections"] button {
+  flex: 1 1 auto;
+  min-height: 42px;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 7px;
+  text-align: center;
+  font-size: 10px !important;
+  font-weight: 650;
+  letter-spacing: .11em !important;
+}
+.reasoning-lesson-panel [aria-label="Lesson sections"] button[aria-selected="true"],
+.reasoning-lesson-panel [aria-label="Lesson sections"] button[aria-current="page"] {
+  border: 1px solid var(--pa-border) !important;
+  background: var(--pa-blue-soft);
+  color: var(--pa-blue) !important;
+}
+.reasoning-lesson-panel .measure { max-width: 780px; margin-inline: auto; }
+.reasoning-lesson-panel .theory {
+  font-size: 1.04rem;
+  line-height: 1.95;
+}
+.reasoning-lesson-panel .measure > div:first-child {
+  border-left-color: var(--pa-blue) !important;
+  border-radius: 0 9px 9px 0;
+  background: var(--pa-blue-soft) !important;
+  padding: 1.1rem 1.25rem !important;
+}
+.reasoning-lesson-panel .subtle-grid {
+  border-color: var(--pa-border) !important;
+  border-radius: 12px;
+  background-color: var(--pa-surface-raised) !important;
+}
+.reasoning-lesson-panel .measure > div:has(> .flex.items-baseline) {
+  border: 1px solid var(--pa-border) !important;
+  border-radius: 12px;
+  background: var(--pa-surface-raised) !important;
+  padding: clamp(1.1rem, 2vw, 1.6rem) !important;
+}
+.reasoning-mode-content { min-height: 340px; }
+.reasoning-mode-content .card,
+.reasoning-mode-content .panel {
+  border-color: var(--pa-border) !important;
+  border-radius: 12px;
+  background: var(--pa-surface-raised) !important;
+  box-shadow: 0 12px 34px rgba(0,0,0,.1);
+}
+.reasoning-mode-content .pill,
+.reasoning-mode-content select {
+  min-height: 40px;
+  border: 1px solid var(--pa-border) !important;
+  border-radius: 7px;
+  background: var(--pa-surface-raised) !important;
+}
+.reasoning-mode-content .chip {
+  border: 1px solid var(--pa-border);
+  border-radius: 7px;
+  background: var(--pa-blue-soft);
+  padding: .6rem .85rem;
+}
+.reasoning-mode-content .btn-gold {
+  border-radius: 7px;
+  background: linear-gradient(135deg, var(--pa-blue), var(--pa-blue-strong));
+  color: #071a2d;
+  font-weight: 700;
+}
+.reasoning-analysis-view {
+  max-width: 1120px !important;
+}
+.reasoning-analysis-view > .grid { gap: 1rem !important; }
+.reasoning-analysis-view .study-utility-panel,
+.reasoning-analysis-view .study-utility-card {
+  border: 1px solid var(--pa-border);
+  border-radius: 13px;
+  background: var(--pa-surface) !important;
+  box-shadow: 0 14px 40px rgba(0,0,0,.1);
+}
+.reasoning-experiment-grid { align-items: stretch; }
+.reasoning-experiment-grid > .panel {
+  border: 1px solid var(--pa-border) !important;
+  border-radius: 14px;
+  background: var(--pa-surface) !important;
+  padding: clamp(1.2rem, 2.5vw, 2rem) !important;
+}
+.reasoning-experiment-grid input[type="range"] { accent-color: var(--pa-blue-strong); }
+.reasoning-experiment-grid .bg-bar { background: linear-gradient(90deg, var(--pa-blue-strong), #9bcfff) !important; }
+.reasoning-app button:focus-visible,
+.reasoning-app a:focus-visible,
+.reasoning-app select:focus-visible,
+.reasoning-app input:focus-visible {
+  outline: 2px solid var(--pa-blue) !important;
+  outline-offset: 3px;
+}
+@media (max-width: 767px) {
+  .reasoning-hero-inner {
+    min-height: 0;
+    grid-template-columns: minmax(0,1fr) !important;
+    padding-block: 3.25rem !important;
+  }
+  .reasoning-hero-inner h1 { font-size: clamp(3rem, 13vw, 4.6rem) !important; }
+  .reasoning-record-panel { max-width: none !important; }
+  .reasoning-study-section { padding-inline: 1rem !important; }
+  .reasoning-study-section > .mb-8 { align-items: stretch !important; }
+  .reasoning-section-tabs { width: 100%; display: grid !important; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .reasoning-section-tabs button { padding-inline: .4rem !important; }
+  .reasoning-lesson-panel { min-height: 0; }
+  .reasoning-lesson-panel [aria-label="Lesson sections"] { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .reasoning-lesson-panel [aria-label="Lesson sections"] button { min-width: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reasoning-app *,
+  .reasoning-app *::before,
+  .reasoning-app *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}

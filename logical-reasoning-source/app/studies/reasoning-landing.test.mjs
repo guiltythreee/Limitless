@@ -1,0 +1,38 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = resolve(fileURLToPath(new URL("../../..", import.meta.url)));
+const page = readFileSync(resolve(root, "logical-reasoning-source/app/studies/page.tsx"), "utf8");
+const css = readFileSync(resolve(root, "logical-reasoning-source/app/studies/reasoning-landing.css"), "utf8");
+
+assert.ok(page.includes('import "./reasoning-landing.css"'), "Logical Reasoning landing loads its scoped visual layer");
+assert.ok(page.includes('className="reasoning-studies-page'), "visual overrides are scoped to the Logical Reasoning landing");
+assert.ok(page.includes('className="reasoning-studies-hero'), "hero has a dedicated visual boundary");
+assert.ok(page.includes('className="reasoning-studies-progress'), "progress dashboard has a dedicated visual boundary");
+assert.ok(page.includes('className="reasoning-studies-grid'), "resource panels share a responsive grid");
+assert.equal((page.match(/className="reasoning-studies-card/g) ?? []).length, 4, "all four dashboard cards use the refreshed card system");
+
+for (const phrase of [
+  "LOGICAL_REASONING_STUDIES_REGISTRATION.readProgress",
+  "summarizeStudyProgress",
+  "Read from your existing browser progress",
+  "allQuestions.length",
+  "pathways.map",
+  "practiceHref(view)",
+]) {
+  assert.ok(page.includes(phrase), `existing Logical Reasoning landing behavior remains present: ${phrase}`);
+}
+for (const token of [
+  "--pa-accent: #69b5ff",
+  "linear-gradient(112deg",
+  ".reasoning-studies-card:hover",
+  "@media (max-width: 600px)",
+  "@media (prefers-reduced-motion: reduce)",
+  ':root[data-theme="light"] .reasoning-studies-page',
+]) {
+  assert.ok(css.includes(token), `Logical Reasoning visual layer includes ${token}`);
+}
+assert.ok(!css.includes("goldhi"), "the refreshed landing does not introduce gold hover styling");
+console.log("Reasoning Archive landing visual contract: 17 assertions passed");

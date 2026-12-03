@@ -1,0 +1,39 @@
+import type { Lesson } from "./types";
+import { pad2 } from "./types";
+import { rank09 } from "./rank09";
+import { rank08 } from "./rank08";
+import { rank07 } from "./rank07";
+import { rank06 } from "./rank06";
+
+export { pathways } from "./pathways";
+export { coverageAreas } from "./coverage";
+
+export * from "./types";
+export * from "./backgrounds";
+
+// Teaching order inside each sequence. New lessons must be added here so their position is explicit.
+const rank09Order = ["statements-connectives", "logical-equivalence"];
+const rank08Order = ["conditionals", "valid-arguments"];
+const rank07Order = ["quantifiers", "syllogisms-sets"];
+const rank06Order = ["knights-knaves", "case-analysis"];
+const orders: Record<number, string[]> = { 9: rank09Order, 8: rank08Order, 7: rank07Order, 6: rank06Order };
+const position = (l: Lesson) => {
+  const order = orders[l.rank];
+  if (!order) return 0;
+  const i = order.indexOf(l.id);
+  return i === -1 ? order.length : i;
+};
+
+// Lessons are listed from sequence 09 down to sequence 00, in teaching order.
+export const lessons: Lesson[] = [...rank09, ...rank08, ...rank07, ...rank06]
+  .sort((a, b) => b.rank - a.rank || position(a) - position(b));
+
+// Chapter number shown in the interface, e.g. "09.1" is the first lesson of sequence 09.
+export const unitOf: Record<string, string> = {};
+{
+  const seen: Record<number, number> = {};
+  for (const l of lessons) {
+    seen[l.rank] = (seen[l.rank] ?? 0) + 1;
+    unitOf[l.id] = `${pad2(l.rank)}.${seen[l.rank]}`;
+  }
+}

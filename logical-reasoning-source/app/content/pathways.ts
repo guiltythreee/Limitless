@@ -1,0 +1,48 @@
+export type PathwayId = "foundations" | "puzzles" | "quant-interview";
+
+export type Pathway = {
+  id: PathwayId;
+  label: string;
+  shortLabel: string;
+  description: string;
+  outcome: string;
+  /** Ordered lesson IDs. A lesson may occur in several pathways; it is never duplicated. */
+  lessonIds: string[];
+};
+
+/**
+ * Intersecting learning routes over a single shared lesson catalogue.
+ * Lesson IDs are stable so saved completion records and attempts keep resolving.
+ */
+export const pathways: Pathway[] = [
+  {
+    id: "foundations",
+    label: "Formal Logic Foundations",
+    shortLabel: "Foundations",
+    description: "Build the language of logic: statements, equivalence, conditionals, valid arguments, quantifiers and set diagrams.",
+    outcome: "Translate everyday claims into symbols, negate them correctly and decide whether an argument is valid.",
+    lessonIds: [
+      "statements-connectives", "logical-equivalence", "conditionals", "valid-arguments", "quantifiers", "syllogisms-sets"
+    ]
+  },
+  {
+    id: "puzzles",
+    label: "Puzzle Solving & Case Analysis",
+    shortLabel: "Puzzles",
+    description: "Use deduction on puzzles: translate clues, test set relations, solve truth-teller puzzles and split into cases.",
+    outcome: "Turn a wordy puzzle into constraints and solve it by systematic elimination.",
+    lessonIds: [
+      "statements-connectives", "conditionals", "syllogisms-sets", "knights-knaves", "case-analysis"
+    ]
+  },
+  {
+    id: "quant-interview",
+    label: "Quant Interview Reasoning",
+    shortLabel: "Quant Interview",
+    description: "Sharpen the reasoning habits interviews test: exact negation, careful quantifiers, spotting fallacies and proof by contradiction.",
+    outcome: "State claims precisely, find counterexamples quickly and defend each step of an argument.",
+    lessonIds: [
+      "logical-equivalence", "valid-arguments", "quantifiers", "knights-knaves", "case-analysis"
+    ]
+  }
+];
