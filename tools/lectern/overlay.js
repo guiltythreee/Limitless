@@ -4,7 +4,7 @@
 // needs no recalculation: an annotation stays on the same words.
 import {
   COLORS, COLOR_HEX, createHighlight, createMarker, createNote, updateAnnotation,
-  annotationsForPage, rectsFromSelection, describeProblemLink
+  annotationsForPage, rectsFromSelection, describeProblemLink, MAX_ATTACHMENT_BYTES
 } from './annotations.mjs';
 
 function el(tag, className, ...kids) {
@@ -33,6 +33,9 @@ export function swatch(colorName, onPick) {
 export function mountOverlay(pageEl, ctx) {
   const layer = pageEl.querySelector('.lc-overlay');
   let popover = null;
+  const urls = new Set();      // object URLs for thumbnails; revoked on redraw and close
+  const makeUrl = blob => { const u = URL.createObjectURL(blob); urls.add(u); return u; };
+  const revokeUrls = () => { for (const u of urls) URL.revokeObjectURL(u); urls.clear(); };
 
   function closePopover() {
     popover?.remove();
@@ -124,7 +127,6 @@ export function mountOverlay(pageEl, ctx) {
       clearTimeout(timer);
       ctx.api.remove(a.id);
     });
-    bar.append(dots, collapse, del);
 
     // Problem link: "No problem", every problem of the book, or a notice if the problem left the outline.
     const problems = ctx.api.problems();
@@ -138,10 +140,96 @@ export function mountOverlay(pageEl, ctx) {
     link.value = a.problemKey || '';
     link.addEventListener('change', () => change({ problemKey: link.value || null }, false));
 
+
+    // ---- attachments ----
+    const files = el('div', 'lc-note-files');
+    const error = el('div', 'lc-note-error');
+    error.hidden = true;
+    const input = el('input', 'lc-note-file');
+    input.type = 'file';
+    input.multiple = true;
+    input.hidden = true;
+    const attach = el('button', 'lc-note-attach', '📎');
+    attach.type = 'button';
+    attach.title = 'Attach files (or paste a screenshot into the note)';
+    attach.addEventListener('click', () => input.click());
+
+    const enlarge = url => {
+      const box = el('div', 'lc-lightbox');
+      const img = el('img');
+      img.src = url;
+      box.append(img);
+      box.addEventListener('click', () => box.remove());
+      document.body.append(box);
+    };
+
+    async function showFiles() {
+      let list = [];
+      try { list = await ctx.api.attachments.list(a.id); } catch { /* shown empty */ }
+      if (!box.isConnected) return;
+      files.replaceChildren();
+      for (const f of list) {
+        const row = el('span', 'lc-att');
+        row.dataset.id = f.id;
+        if (f.type && f.type.startsWith('image/')) {
+          const img = el('img', 'lc-att-thumb');
+          img.src = makeUrl(f.blob);
+          img.alt = f.name;
+          img.title = f.name;
+          img.addEventListener('click', () => enlarge(img.src));
+          row.append(img);
+        }
+        row.append(el('span', 'lc-att-name', f.name));
+        const open = el('button', 'lc-att-btn', 'Open');
+        open.type = 'button'; open.dataset.action = 'open';
+        open.addEventListener('click', () => {
+          const url = URL.createObjectURL(f.blob);
+          window.open(url, '_blank');
+          setTimeout(() => URL.revokeObjectURL(url), 60000);
+        });
+        const rm = el('button', 'lc-att-btn', 'Remove');
+        rm.type = 'button'; rm.dataset.action = 'remove';
+        rm.addEventListener('click', async () => {
+          try { await ctx.api.attachments.remove(f.id); } catch { /* list refresh shows the truth */ }
+          const now = latest(a.id);
+          if (now) change({ attachmentIds: now.attachmentIds.filter(id => id !== f.id) }, false);
+          showFiles();
+        });
+        row.append(open, rm);
+        files.append(row);
+      }
+    }
+
+    async function addFiles(fileList) {
+      error.hidden = true;
+      for (const file of fileList) {
+        if (file.size > MAX_ATTACHMENT_BYTES) { error.textContent = `${file.name}: Too large (limit 25 MB)`; error.hidden = false; continue; }
+        try {
+          const id = await ctx.api.attachments.add(a.id, file);
+          const now = latest(a.id);
+          if (now) await change({ attachmentIds: [...now.attachmentIds, id] }, false);
+        } catch (e) {
+          error.textContent = `${file.name}: ${e.code === 'too-large' ? 'Too large (limit 25 MB)' : 'Could not save this file'}`;
+          error.hidden = false;
+        }
+      }
+      showFiles();
+    }
+    input.addEventListener('change', () => { addFiles([...input.files]); input.value = ''; });
+    text.addEventListener('paste', e => {
+      const pasted = [...(e.clipboardData?.files || [])];
+      if (!pasted.length) return;
+      e.preventDefault();
+      addFiles(pasted.map((f, i) => f.name ? f : new File([f], `pasted-${Date.now()}-${i}.png`, { type: f.type })));
+    });
+
+    bar.append(dots, attach, collapse, del);
+
     const grip = el('span', 'lc-note-resize');
     grip.title = 'Drag to resize';
 
-    box.append(bar, link, text, grip);
+    box.append(bar, link, files, error, text, input, grip);
+    showFiles();
     box.addEventListener('click', e => {
       e.stopPropagation();
       if (a.collapsed) change({ collapsed: false });
@@ -181,6 +269,7 @@ export function mountOverlay(pageEl, ctx) {
 
   function render() {
     closePopover();
+    revokeUrls();
     layer.replaceChildren();
     for (const a of annotationsForPage(ctx.api.list(), ctx.page)) {
       if (a.kind === 'highlight') {
@@ -235,7 +324,7 @@ export function mountOverlay(pageEl, ctx) {
   });
 
   render();
-  return { render };
+  return { render, dispose: revokeUrls };
 }
 
 // Turns the current text selection into highlights (one per page the selection touches).

@@ -4,7 +4,7 @@
 // Only pages near the screen are drawn, and pages that scroll far away are cleared again,
 // so a 500-page book does not fill the device's memory.
 import { fitScale, clampZoom, pageAtScroll } from './viewer-math.mjs';
-import { COLORS } from './annotations.mjs';
+import { COLORS, newId } from './annotations.mjs';
 import { mountOverlay, highlightSelection, swatch } from './overlay.js';
 
 const ZOOM_STEP = 1.25;
@@ -118,6 +118,15 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems }) {
     list: () => annotations,
     tool: () => tool,
     finishTool: () => setTool(null),
+    attachments: {
+      list: noteId => store.listAttachments(noteId),
+      async add(noteId, file) {
+        const id = newId();
+        await store.putAttachment({ id, annotationId: noteId, name: file.name || 'pasted image', type: file.type || '', blob: file });
+        return id;
+      },
+      remove: id => store.deleteAttachment(id)
+    },
     problems: () => { try { return getProblems ? getProblems() : []; } catch { return []; } },
     // The in-memory list is updated first so a later call always sees the latest text.
     // { redraw: false } is for typing: redrawing the page would interrupt the writer.
@@ -291,6 +300,7 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems }) {
       resizeObserver.disconnect();
       clearTimeout(resizeTimer);
       clearTimeout(hintTimer);
+      overlays.forEach(o => o.dispose());
       if (frame) cancelAnimationFrame(frame);
       tokens.fill(Infinity);
       try { doc.destroy(); } catch { /* best effort */ }

@@ -108,3 +108,15 @@
 /* problem chips with a note badge */
 .bt-chip-wrap { position: relative; display: inline-block; }
 #app .bt-badge { position: absolute; top: -.45rem; right: -.4rem; min-width: 1.1rem; padding: 0 .25rem; font-size: .7rem; line-height: 1.1rem; border-radius: 999px; color: #120d08; background: #f4d35e; border-color: #fff; }
+
+/* ---- attachments on notes ---- */
+#app .lc-note-attach { padding: 0 .3rem; min-width: 0; line-height: 1.1; background: rgba(255, 255, 255, .55); border: 1px solid rgba(0, 0, 0, .25); }
+.lc-note-files { display: flex; flex-wrap: wrap; gap: 3px; margin: 2px 4px 0; max-height: 40%; overflow: auto; }
+.lc-note-files:empty { display: none; }
+.lc-att { display: inline-flex; align-items: center; gap: 3px; padding: 1px 3px; font-size: 11px; background: rgba(255, 255, 255, .7); border: 1px solid rgba(0, 0, 0, .2); border-radius: 3px; }
+.lc-att-thumb { width: 22px; height: 22px; object-fit: cover; cursor: zoom-in; }
+.lc-att-name { max-width: 7rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#app .lc-att-btn { padding: 0 .25rem; min-width: 0; font-size: 10px; line-height: 1.2; color: #1a1a1a; background: rgba(255, 255, 255, .8); border: 1px solid rgba(0, 0, 0, .25); }
+.lc-note-error { margin: 2px 4px 0; font-size: 11px; color: #9b1c1c; }
+.lc-lightbox { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .8); cursor: zoom-out; }
+.lc-lightbox img { max-width: 92vw; max-height: 92vh; image-rendering: auto; }
