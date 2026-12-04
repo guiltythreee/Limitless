@@ -362,4 +362,32 @@ for (let attempt = 0; attempt < 40 && importCloudRows[0].value_text !== guestVal
 assert.equal(importCloudRows[0].value_text, guestValue, "explicit import replaces the matching account record with guest progress");
 assert.equal(importChoice.storage.getItem("__limitless.cloud-sync.guest.v1"), null, "the guest snapshot is cleared after successful import");
 
+// If the user explicitly chose import but the network fails, preserve both
+// the guest snapshot and the account-scoped choice so a later session retries it.
+const retryRows = [{
+  storage_key: PROGRESS_KEY,
+  value_text: JSON.stringify({ completed: ["account-before-import"] }),
+  is_deleted: false,
+}];
+const retryFirst = await boot({
+  "limitless.cloud-sync.owner": USER_ID,
+}, retryRows, { failures: 1, confirmGuestImport: true });
+retryFirst.authEvent("SIGNED_OUT", null);
+const retryGuestValue = JSON.stringify({ completed: ["guest-import-after-retry"] });
+retryFirst.storage.setItem(PROGRESS_KEY, retryGuestValue);
+retryFirst.authEvent("SIGNED_IN", { user: { id: USER_ID } });
+for (let attempt = 0; attempt < 30 && retryFirst.storage.getItem("__limitless.cloud-sync.guest-import-user") !== USER_ID; attempt++) {
+  await new Promise((resolve) => globalThis.setTimeout(resolve, 0));
+}
+assert.equal(retryFirst.storage.getItem("__limitless.cloud-sync.guest-import-user"), USER_ID, "the explicit import choice is persisted for the target account");
+assert.ok(retryFirst.storage.getItem("__limitless.cloud-sync.guest.v1"), "failed import retains the guest snapshot");
+
+const retrySecond = await boot(retryFirst.storage.dump(), retryRows);
+for (let attempt = 0; attempt < 40 && retrySecond.storage.getItem("__limitless.cloud-sync.guest.v1") !== null; attempt++) {
+  await new Promise((resolve) => globalThis.setTimeout(resolve, 0));
+}
+assert.equal(retryRows[0].value_text, retryGuestValue, "the previously selected import is retried after reload");
+assert.equal(retrySecond.storage.getItem("__limitless.cloud-sync.guest.v1"), null, "the guest snapshot is cleared after the retry succeeds");
+assert.equal(retrySecond.storage.getItem("__limitless.cloud-sync.guest-import-user"), null, "the completed import-choice marker is removed");
+
 console.log("Supabase cloud-sync: offline recovery, account isolation, explicit registry and guest-choice flows passed.");
