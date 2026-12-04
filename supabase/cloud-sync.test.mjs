@@ -9,11 +9,14 @@ const OUTBOX_KEY = "__limitless.cloud-sync.pending.user-1";
 
 function makeStorage(seed = {}) {
   class StorageMock {
-    constructor(values) { this.values = new Map(Object.entries(values)); }
+    constructor(values) { this.values = new Map(Object.entries(values)); this.failSetKeys = new Set(); }
     get length() { return this.values.size; }
     key(index) { return [...this.values.keys()][index] ?? null; }
     getItem(key) { return this.values.has(String(key)) ? this.values.get(String(key)) : null; }
-    setItem(key, value) { this.values.set(String(key), String(value)); }
+    setItem(key, value) {
+      if (this.failSetKeys.has(String(key))) throw new Error("simulated localStorage quota failure");
+      this.values.set(String(key), String(value));
+    }
     removeItem(key) { this.values.delete(String(key)); }
     clear() { this.values.clear(); }
     dump() { return Object.fromEntries(this.values); }
@@ -23,6 +26,7 @@ function makeStorage(seed = {}) {
 
 async function boot(seed, remoteRows, options = {}) {
   const { StorageMock, storage } = makeStorage(seed);
+  for (const key of options.failSetKeys ?? []) storage.failSetKeys.add(key);
   const events = [];
   const windowListeners = new Map();
   const upserts = [];
@@ -100,7 +104,7 @@ async function boot(seed, remoteRows, options = {}) {
     await new Promise((resolve) => globalThis.setTimeout(resolve, 0));
   }
   assert.ok(window.LimitlessCloudSync, "cloud-sync API is installed");
-  assert.equal(window.LimitlessCloudSync.isReady(), true, "account hydration completes");
+  if (!options.allowSyncError) assert.equal(window.LimitlessCloudSync.isReady(), true, "account hydration completes");
   return {
     storage, window, remoteRows, upserts, events, upsertStarted,
     authEvent(event, session) { authListener?.(event, session); },
@@ -390,4 +394,43 @@ assert.equal(retryRows[0].value_text, retryGuestValue, "the previously selected 
 assert.equal(retrySecond.storage.getItem("__limitless.cloud-sync.guest.v1"), null, "the guest snapshot is cleared after the retry succeeds");
 assert.equal(retrySecond.storage.getItem("__limitless.cloud-sync.guest-import-user"), null, "the completed import-choice marker is removed");
 
-console.log("Supabase cloud-sync: offline recovery, account isolation, explicit registry and guest-choice flows passed.");
+
+/* Forced localStorage quota failures must fail closed without deleting source data. */
+const guestBeforeSignIn = JSON.stringify({ completed: ["guest-must-survive-quota-failure"] });
+const guestQuotaFailure = await boot({
+  [PROGRESS_KEY]: guestBeforeSignIn,
+}, [], {
+  failSetKeys: ["__limitless.cloud-sync.guest.v1"],
+  allowSyncError: true,
+});
+assert.equal(guestQuotaFailure.storage.getItem(PROGRESS_KEY), guestBeforeSignIn,
+  "failed guest snapshot persistence leaves the original guest progress key untouched");
+assert.equal(guestQuotaFailure.storage.getItem("__limitless.cloud-sync.guest.v1"), null,
+  "failed guest snapshot is not falsely reported as durable");
+assert.equal(guestQuotaFailure.storage.getItem("limitless.cloud-sync.owner"), null,
+  "account ownership is not advanced after a failed guest snapshot");
+
+/* Sign-out must retain account keys when the per-account outbox cannot be saved. */
+const signoutQuotaFailure = await boot({}, []);
+const signoutValue = JSON.stringify({ completed: ["account-must-survive-signout-quota-failure"] });
+signoutQuotaFailure.storage.setItem(PROGRESS_KEY, signoutValue);
+signoutQuotaFailure.storage.failSetKeys.add(OUTBOX_KEY);
+signoutQuotaFailure.authEvent("SIGNED_OUT", null);
+assert.equal(signoutQuotaFailure.storage.getItem(PROGRESS_KEY), signoutValue,
+  "failed outbox persistence prevents sign-out cleanup from deleting account progress");
+assert.equal(signoutQuotaFailure.storage.getItem("limitless.cloud-sync.owner"), USER_ID,
+  "failed sign-out persistence does not clear the account ownership marker");
+
+/* A direct account switch must not replace the old account's pending queue on failure. */
+const switchQuotaFailure = await boot({}, []);
+const switchValue = JSON.stringify({ completed: ["account-must-survive-switch-quota-failure"] });
+switchQuotaFailure.storage.setItem(PROGRESS_KEY, switchValue);
+switchQuotaFailure.storage.failSetKeys.add(OUTBOX_KEY);
+switchQuotaFailure.authEvent("SIGNED_IN", { user: { id: "user-2" } });
+await new Promise((resolve) => globalThis.setTimeout(resolve, 0));
+assert.equal(switchQuotaFailure.storage.getItem(PROGRESS_KEY), switchValue,
+  "failed old-account outbox persistence prevents account-switch cleanup");
+assert.equal(switchQuotaFailure.storage.getItem("limitless.cloud-sync.owner"), USER_ID,
+  "failed account switch leaves the previous account ownership marker intact");
+
+console.log("Supabase cloud-sync: offline recovery, account isolation, explicit registry, guest-choice flows and quota-failure guards passed.");
