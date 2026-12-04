@@ -1,11 +1,14 @@
 import assert from "node:assert/strict";
 import {
   CODEFORCES_SYNC_STORAGE_KEY,
+  CODEFORCES_ACCOUNT_HISTORY_STORAGE_KEY,
   COMPETITION_REWARD_STORAGE_KEY,
   createCompetitionBackup,
   restoreCompetitionBackup,
   resetCompetitionData,
 } from "./competition-backup.mjs";
+import { encodeCodeforcesAttemptArchive } from "./codeforces-sync.mjs";
+import { encodeRewardLedgerArchive, readRewardLedger } from "../shared/rewards.mjs";
 
 function makeStorage(seed = new Map()) {
   const values = new Map(seed);
@@ -60,12 +63,38 @@ const reward = {
 };
 const state = { mastery: { "w1-t0": "practiced" }, problemLog: [], mocks: [] };
 const source = makeStorage();
+const histories = { version: 1, accounts: { other: { ...learning, handle: "other" } } };
 source.setItem(CODEFORCES_SYNC_STORAGE_KEY, JSON.stringify(learning));
+source.setItem(CODEFORCES_ACCOUNT_HISTORY_STORAGE_KEY, JSON.stringify(histories));
 source.setItem(COMPETITION_REWARD_STORAGE_KEY, JSON.stringify({ rewardLedger: [reward] }));
 
 const backup = createCompetitionBackup(source, state, "2026-11-15T00:00:00.000Z");
 assert.equal(backup.version, 3);
 assert.deepEqual(backup.codeforcesLearning, learning);
+assert.deepEqual(backup.codeforcesAccountHistories, histories);
+
+// Existing but malformed stores must abort export instead of being serialized
+// as null, which would make a partial backup look complete.
+for (const [key, raw] of [
+  [CODEFORCES_SYNC_STORAGE_KEY, "{broken-json"],
+  [CODEFORCES_ACCOUNT_HISTORY_STORAGE_KEY, "{broken-json"],
+  [COMPETITION_REWARD_STORAGE_KEY, "{broken-json"],
+  [CODEFORCES_SYNC_STORAGE_KEY, ""],
+]) {
+  const damaged = makeStorage();
+  damaged.setItem(key, raw);
+  assert.throws(() => createCompetitionBackup(damaged, state), /malformed JSON/,
+    "backup export fails closed for malformed " + key);
+}
+const unreadable = makeStorage();
+const originalGetItem = unreadable.getItem;
+unreadable.getItem = (key) => {
+  if (key === CODEFORCES_ACCOUNT_HISTORY_STORAGE_KEY) throw new Error("simulated read failure");
+  return originalGetItem(key);
+};
+assert.throws(() => createCompetitionBackup(unreadable, state), /could not read storage key/,
+  "backup export fails closed when a store cannot be read");
+
 assert.deepEqual(backup.codeforcesRewards.rewardLedger, [reward]);
 
 const archivedReward = { ...reward, eventId: "codeforces:example:older", ts: 1_700_000_000_000 };
