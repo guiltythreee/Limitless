@@ -12,6 +12,8 @@
   const OWNER_KEY = "limitless.cloud-sync.owner";
   const PENDING_PREFIX = "__limitless.cloud-sync.pending.";
   const GUEST_KEY = "__limitless.cloud-sync.guest.v1";
+  const SIGNOUT_START_KEY = "__limitless.cloud-sync.signout-start";
+  const SIGNOUT_DONE_KEY = "__limitless.cloud-sync.signout-done";
   const DEBOUNCE_MS = 450;
   const original = {
     setItem: Storage.prototype.setItem,
@@ -27,6 +29,8 @@
   let inFlight = Promise.resolve();
   let pending = new Map();
   let guestChanges = new Map();
+  let externalSignoutCleanup =
+    localStorage.getItem(SIGNOUT_START_KEY) !== localStorage.getItem(SIGNOUT_DONE_KEY);
   let state = "signed-out";
   let lastRefreshAt = 0;
 
@@ -220,7 +224,7 @@
   }
 
   function queueWrite(key, value, deleted) {
-    if (suppress || !isSyncable(key)) return;
+    if (suppress || externalSignoutCleanup || !isSyncable(key)) return;
     const row = { storage_key: key, value_text: deleted ? null : value, is_deleted: !!deleted };
     if (!activeUserId) {
       guestChanges.set(key, row);
@@ -271,6 +275,7 @@
     // Persist the old account's outbox before restorePending replaces the map.
     if (activeUserId && activeUserId !== userId) persistPending(activeUserId);
     activeUserId = userId;
+    externalSignoutCleanup = false;
     syncingUserId = userId;
     ready = false;
     restorePending(userId);
@@ -379,7 +384,23 @@
   };
 
   window.addEventListener("storage", event => {
-    if (event.storageArea !== localStorage || !event.key) return;
+    if (event.storageArea !== localStorage) return;
+    if (event.key === SIGNOUT_START_KEY) {
+      // Another tab signed out. Persist this tab's pending writes before
+      // isolating it, then ignore the storage-removal events from that cleanup.
+      persistPending(activeUserId);
+      activeUserId = null;
+      ready = false;
+      pending.clear();
+      externalSignoutCleanup = true;
+      setState("signed-out");
+      return;
+    }
+    if (event.key === SIGNOUT_DONE_KEY) {
+      externalSignoutCleanup = false;
+      return;
+    }
+    if (!event.key || externalSignoutCleanup) return;
     queueWrite(event.key, event.newValue, event.newValue === null);
   });
 
@@ -437,7 +458,10 @@
       // durable cloud copy/outbox remains account-scoped; guest writes start
       // from an empty local progress surface.
       suppress = true;
+      const signoutToken = String(Date.now()) + ":" + String(Math.random());
+      original.setItem.call(localStorage, SIGNOUT_START_KEY, signoutToken);
       for (const key of snapshotLocal().keys()) original.removeItem.call(localStorage, key);
+      original.setItem.call(localStorage, SIGNOUT_DONE_KEY, signoutToken);
       suppress = false;
       activeUserId = null;
       ready = false;
