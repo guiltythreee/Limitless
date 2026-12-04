@@ -1,4 +1,4 @@
-import { sanitiseRewardRecords } from "../shared/rewards.mjs";
+import { readRewardLedger, isValidRewardLedgerArchive } from "../shared/rewards.mjs";
 import { isValidCodeforcesAttemptArchive, CODEFORCES_ACCOUNT_HISTORY_STORAGE_KEY } from "./codeforces-sync.mjs";
 import { sanitiseCodeforcesRevisionState } from "./learning-intelligence.mjs";
 
@@ -54,9 +54,11 @@ function validCodeforcesLearning(value) {
 }
 
 function validCodeforcesRewards(value) {
-  if (!isRecord(value) || !Array.isArray(value.rewardLedger)) return false;
-  const clean = sanitiseRewardRecords(value.rewardLedger);
-  return clean.length === value.rewardLedger.length &&
+  if (!isRecord(value) || !Array.isArray(value.rewardLedger) ||
+      !isValidRewardLedgerArchive(value.rewardLedgerArchive)) return false;
+  const archived = value.rewardLedgerArchive == null ? [] : value.rewardLedgerArchive.records;
+  const clean = readRewardLedger(value);
+  return clean.length === archived.length + value.rewardLedger.length &&
     clean.every((record) => record.moduleId === "competitive-programming");
 }
 

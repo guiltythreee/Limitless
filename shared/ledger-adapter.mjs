@@ -8,7 +8,7 @@
  * module can keep its own data beside it (the `rewardLedger` shape used by
  * REWARD_SOURCES).
  */
-import { buildRewardRecords, dispatchRewardUpdate, sanitiseRewardRecords } from "./rewards.mjs";
+import { buildRewardRecords, dispatchRewardUpdate, readRewardLedger, isValidRewardLedgerArchive, compactRewardLedgerPayload } from "./rewards.mjs";
 
 const isRecord = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 
@@ -23,12 +23,13 @@ export function createLedgerAdapter(storage, { moduleId, storageKey }) {
   function load() {
     try {
       const raw = storage.getItem(storageKey);
-      if (!raw) return { payload: {}, records: [] };
+      if (!raw) return { payload: {}, records: [], valid: true };
       const payload = JSON.parse(raw);
-      if (!isRecord(payload)) return { payload: {}, records: [] };
-      return { payload, records: sanitiseRewardRecords(payload.rewardLedger) };
+      if (!isRecord(payload)) return { payload: {}, records: [], valid: false };
+      const valid = Array.isArray(payload.rewardLedger) && isValidRewardLedgerArchive(payload.rewardLedgerArchive);
+      return { payload, records: valid ? readRewardLedger(payload) : [], valid };
     } catch {
-      return { payload: {}, records: [] };
+      return { payload: {}, records: [], valid: false };
     }
   }
 
@@ -40,12 +41,13 @@ export function createLedgerAdapter(storage, { moduleId, storageKey }) {
   function award(activity) {
     if (!isRecord(activity) || typeof activity.eventId !== "string" || !activity.eventId) return null;
     const state = load();
+    if (!state.valid) return null;
     const existing = state.records.find((record) => record.eventId === activity.eventId);
     if (existing) return { ...existing, created: false };
     const records = buildRewardRecords({ ...activity, moduleId }, state.records);
     if (!records.length) return null;
     try {
-      storage.setItem(storageKey, JSON.stringify({ ...state.payload, rewardLedger: [...state.records, ...records] }));
+      storage.setItem(storageKey, JSON.stringify(compactRewardLedgerPayload({ ...state.payload, rewardLedger: [...state.records, ...records] })));
     } catch {
       return null;
     }
