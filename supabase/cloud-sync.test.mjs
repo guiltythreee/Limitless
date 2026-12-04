@@ -146,14 +146,14 @@ for (let attempt = 0; attempt < 20 && !switching.window.LimitlessCloudSync.isRea
 }
 assert.equal(switching.window.LimitlessCloudSync.isReady(), true, "second account hydrates independently");
 const userTwoValue = JSON.stringify({ owner: "user-two" });
-switching.storage.setItem("meta-progress", userTwoValue);
+switching.storage.setItem("limitless.global-level-notifications.v1", userTwoValue);
 releaseFirstUpload();
 await inFlightUpload;
 const userOneOutbox = JSON.parse(switching.storage.getItem("__limitless.cloud-sync.pending.user-1"));
 const userTwoOutbox = JSON.parse(switching.storage.getItem("__limitless.cloud-sync.pending.user-2"));
 assert.equal(userOneOutbox[0].storage_key, PROGRESS_KEY, "the first account keeps only its own pending record");
 assert.equal(userOneOutbox[0].value_text, JSON.stringify({ owner: "user-one" }), "the first account's pending value is not replaced");
-assert.equal(userTwoOutbox[0].storage_key, "meta-progress", "the second account keeps its own pending record");
+assert.equal(userTwoOutbox[0].storage_key, "limitless.global-level-notifications.v1", "the second account keeps its own pending record");
 assert.equal(userTwoOutbox[0].value_text, userTwoValue, "the second account's value is never copied into the first account's outbox");
 
 // Direct account changes must persist the old account's pending queue even
