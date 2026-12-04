@@ -74,6 +74,10 @@ const SERVED = {
     periodFilters: "app/courses/ActivityHistoryPanel.tsx",
     goals: "app/courses/DailyGoalsPanel.tsx + app/mt202/page.tsx",
     streaks: "app/courses/DailyGoalsPanel.tsx + app/mt202/page.tsx",
+    drafts: "app/mt202/quiz.tsx + app/platform/useQuestionDraft.ts",
+    weakArea: "app/courses/WeakAreaPanel.tsx + app/mt202/page.tsx",
+    spacedRevision: "app/courses/RevisionPanel.tsx + app/mt202/page.tsx",
+    mastery: "app/courses/MasteryPanel.tsx + app/mt202/page.tsx",
   },
   mt203: {
     theory: "app/mt203/player.tsx",
@@ -157,6 +161,10 @@ const EXPECTED = {
     periodFilters: true,
     goals: true,
     streaks: true,
+    drafts: true,
+    weakArea: true,
+    spacedRevision: true,
+    mastery: true,
   }),
   mt203: capabilities({
     theory: true,
@@ -227,7 +235,7 @@ for (const entry of COURSES) {
 
   for (const flag of PHASE5) {
     // MT201 has its own shipped draft persistence path; MT202/MT203 have not enabled it.
-    if (id === "mt201" && flag === "drafts") continue;
+    if ((id === "mt201" || id === "mt202") && flag === "drafts") continue;
     check(flat[flag] === false, `${id}: Phase-5 flag ${flag} must remain false`);
   }
 
