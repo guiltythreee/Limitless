@@ -155,4 +155,33 @@ assert.equal(userOneOutbox[0].value_text, JSON.stringify({ owner: "user-one" }),
 assert.equal(userTwoOutbox[0].storage_key, "meta-progress", "the second account keeps its own pending record");
 assert.equal(userTwoOutbox[0].value_text, userTwoValue, "the second account's value is never copied into the first account's outbox");
 
-console.log("Supabase cloud-sync outbox: offline recovery and account isolation passed.");
+// The registry is an allowlist: unrelated same-origin app keys and visual preferences
+// must neither upload nor be deleted during an account switch.
+const registry = await boot({
+  "hc3-progress-v3": JSON.stringify({ completed: ["guest"] }),
+  "bookkeys:game": JSON.stringify({ pages: 12 }),
+  "unrelated-app.private-state": "must-stay-local",
+  "limitless.site.theme": "light",
+  "limitless.typing.v1.theme": "dark",
+}, []);
+await registry.window.LimitlessCloudSync.flush();
+const registryRows = registry.upserts.flat();
+assert.deepEqual(
+  registryRows.map((row) => row.storage_key).sort(),
+  ["bookkeys:game", "hc3-progress-v3"],
+  "only registered first-party progress keys are uploaded"
+);
+assert.equal(registry.storage.getItem("unrelated-app.private-state"), "must-stay-local");
+assert.equal(registry.storage.getItem("limitless.site.theme"), "light");
+assert.equal(registry.storage.getItem("limitless.typing.v1.theme"), "dark");
+
+// Unknown keys survive the old-owner cleanup path too.
+const isolated = await boot({
+  "limitless.cloud-sync.owner": "previous-user",
+  "unrelated-app.private-state": "must-survive",
+  "hc3-progress-v3": "previous-account-progress",
+}, []);
+assert.equal(isolated.storage.getItem("unrelated-app.private-state"), "must-survive");
+assert.equal(isolated.storage.getItem("hc3-progress-v3"), null);
+
+console.log("Supabase cloud-sync: offline recovery, account isolation and explicit registry passed.");
