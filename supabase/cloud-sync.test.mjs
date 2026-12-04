@@ -207,6 +207,40 @@ const isolated = await boot({
 assert.equal(isolated.storage.getItem("unrelated-app.private-state"), "must-survive");
 assert.equal(isolated.storage.getItem("hc3-progress-v3"), null);
 
+// First sign-in with pre-existing unowned local data must not upload it
+// before the user has answered the guest import prompt.
+const firstSignInRows = [{
+  storage_key: PROGRESS_KEY,
+  value_text: JSON.stringify({ completed: ["existing-account"] }),
+  is_deleted: false,
+}];
+const firstSignIn = await boot({
+  [PROGRESS_KEY]: JSON.stringify({ completed: ["pre-account-guest"] }),
+}, firstSignInRows, { confirmGuestImport: false });
+assert.equal(firstSignInRows[0].value_text, JSON.stringify({ completed: ["existing-account"] }), "unowned local data is not uploaded before the user's choice");
+assert.equal(firstSignIn.storage.getItem(PROGRESS_KEY), firstSignInRows[0].value_text, "keeping the account restores its cloud value");
+
+// Signing out and back into the same account must follow the same explicit
+// choice path as switching to another account.
+const sameAccountRows = [{
+  storage_key: PROGRESS_KEY,
+  value_text: JSON.stringify({ completed: ["same-account-cloud"] }),
+  is_deleted: false,
+}];
+const sameAccount = await boot({}, sameAccountRows, {
+  userId: "user-1",
+  remoteRowsByUser: { "user-1": sameAccountRows },
+  confirmGuestImport: false,
+});
+sameAccount.authEvent("SIGNED_OUT", null);
+sameAccount.storage.setItem(PROGRESS_KEY, JSON.stringify({ completed: ["same-account-guest"] }));
+sameAccount.authEvent("SIGNED_IN", { user: { id: "user-1" } });
+for (let attempt = 0; attempt < 30 && sameAccount.storage.getItem(PROGRESS_KEY) !== sameAccountRows[0].value_text; attempt++) {
+  await new Promise((resolve) => globalThis.setTimeout(resolve, 0));
+}
+assert.equal(sameAccountRows[0].value_text, JSON.stringify({ completed: ["same-account-cloud"] }), "same-account sign-in does not auto-import guest changes");
+assert.equal(sameAccount.storage.getItem(PROGRESS_KEY), sameAccountRows[0].value_text, "same-account cloud progress remains active after the keep choice");
+
 // A sign-out in another tab must not turn the shared localStorage cleanup
 // into cloud tombstones for the account that is being signed out.
 const crossTab = await boot({}, []);
