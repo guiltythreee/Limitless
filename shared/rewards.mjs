@@ -367,11 +367,12 @@ export function isValidRewardLedgerArchive(raw) {
 }
 
 export function readRewardLedger(payload) {
-  if (!isRecord(payload) || !Array.isArray(payload.rewardLedger) ||
+  if (!isRecord(payload) ||
+      (payload.rewardLedger !== undefined && !Array.isArray(payload.rewardLedger)) ||
       !isValidRewardLedgerArchive(payload.rewardLedgerArchive)) return [];
   return sanitiseRewardRecords([
     ...decodeRewardLedgerArchive(payload.rewardLedgerArchive),
-    ...payload.rewardLedger,
+    ...(Array.isArray(payload.rewardLedger) ? payload.rewardLedger : []),
   ]);
 }
 

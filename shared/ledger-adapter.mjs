@@ -26,7 +26,9 @@ export function createLedgerAdapter(storage, { moduleId, storageKey }) {
       if (!raw) return { payload: {}, records: [], valid: true };
       const payload = JSON.parse(raw);
       if (!isRecord(payload)) return { payload: {}, records: [], valid: false };
-      const valid = Array.isArray(payload.rewardLedger) && isValidRewardLedgerArchive(payload.rewardLedgerArchive);
+      const valid = (Array.isArray(payload.rewardLedger) ||
+        (payload.rewardLedger === undefined && payload.rewardLedgerArchive == null)) &&
+        isValidRewardLedgerArchive(payload.rewardLedgerArchive);
       return { payload, records: valid ? readRewardLedger(payload) : [], valid };
     } catch {
       return { payload: {}, records: [], valid: false };
