@@ -124,3 +124,19 @@ assert.match(accountsSource, /fetchAllCodeforcesSubmissions\(handle\)/,
   "new handles must fetch a complete baseline");
 assert.match(accountsSource, /plan\.mode === "invalid"/,
   "invalid handles must be rejected before a submission API request");
+
+const malformedCollection = makeStorage();
+const validActive = JSON.stringify({
+  version: 1, handle: "active", baselineAt: 1_795_000_000_000, lastSyncAt: 1_795_000_000_000,
+  seenSubmissionIds: [], attempts: [],
+});
+const invalidHistories = JSON.stringify({ version: 1, accounts: { other: { version: 1, handle: "wrong" } } });
+malformedCollection.setItem(CODEFORCES_SYNC_STORAGE_KEY, validActive);
+malformedCollection.setItem(CODEFORCES_ACCOUNT_HISTORY_STORAGE_KEY, invalidHistories);
+assert.equal(syncCodeforcesSubmissions(malformedCollection, "other", [], 1_795_100_000_000).error,
+  "invalid-account-history");
+assert.equal(malformedCollection.snapshot(CODEFORCES_SYNC_STORAGE_KEY), validActive);
+assert.equal(malformedCollection.snapshot(CODEFORCES_ACCOUNT_HISTORY_STORAGE_KEY), invalidHistories,
+  "invalid inactive-account history must not overwrite the active or account collection");
+assert.equal(appendCodeforcesRevisionAttempt(corrupt, "codeforces:2000A", "correct", 1_795_100_000_000).error,
+  "invalid-attempts-archive", "manual revision writes must also fail closed on a corrupt archive");
