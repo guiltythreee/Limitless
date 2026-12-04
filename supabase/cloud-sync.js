@@ -11,6 +11,7 @@
   const TABLE = "user_progress";
   const OWNER_KEY = "limitless.cloud-sync.owner";
   const PENDING_PREFIX = "__limitless.cloud-sync.pending.";
+  const GUEST_KEY = "__limitless.cloud-sync.guest.v1";
   const DEBOUNCE_MS = 450;
   const original = {
     setItem: Storage.prototype.setItem,
@@ -25,6 +26,7 @@
   let timer = null;
   let inFlight = Promise.resolve();
   let pending = new Map();
+  let guestChanges = new Map();
   let state = "signed-out";
   let lastRefreshAt = 0;
 
@@ -67,6 +69,66 @@
     } catch (error) {
       console.warn("Limitless cloud sync outbox could not be restored:", error.message || error);
     }
+  }
+
+  function persistGuest() {
+    try {
+      if (guestChanges.size) {
+        original.setItem.call(localStorage, GUEST_KEY, JSON.stringify([...guestChanges.values()]));
+      } else {
+        original.removeItem.call(localStorage, GUEST_KEY);
+      }
+    } catch (error) {
+      console.warn("Limitless guest progress could not be saved:", error.message || error);
+    }
+  }
+
+  function restoreGuest() {
+    try {
+      const raw = localStorage.getItem(GUEST_KEY);
+      const rows = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(rows)) return;
+      for (const row of rows) {
+        if (!row || !isSyncable(row.storage_key) || typeof row.is_deleted !== "boolean") continue;
+        if (!row.is_deleted && typeof row.value_text !== "string") continue;
+        guestChanges.set(row.storage_key, {
+          storage_key: row.storage_key,
+          value_text: row.is_deleted ? null : row.value_text,
+          is_deleted: row.is_deleted
+        });
+      }
+    } catch (error) {
+      console.warn("Limitless guest progress could not be restored:", error.message || error);
+    }
+  }
+
+  function clearGuest() {
+    guestChanges.clear();
+    persistGuest();
+  }
+
+  async function resolveGuestProgress(importGuest, userId = activeUserId) {
+    if (!userId || activeUserId !== userId || !ready) return false;
+    if (!importGuest) {
+      clearGuest();
+      return true;
+    }
+
+    const rows = [...guestChanges.values()];
+    suppress = true;
+    for (const row of rows) {
+      if (row.is_deleted) original.removeItem.call(localStorage, row.storage_key);
+      else original.setItem.call(localStorage, row.storage_key, row.value_text);
+      pending.set(row.storage_key, row);
+    }
+    suppress = false;
+    persistPending(userId);
+    await flush();
+
+    // Retain the recoverable guest snapshot if any cloud write failed.
+    const complete = rows.every(row => !pending.has(row.storage_key));
+    if (complete) clearGuest();
+    return complete;
   }
 
   // Explicit first-party storage registry. Unknown same-origin keys stay local.
@@ -158,8 +220,14 @@
   }
 
   function queueWrite(key, value, deleted) {
-    if (suppress || !activeUserId || !isSyncable(key)) return;
-    pending.set(key, { storage_key: key, value_text: deleted ? null : value, is_deleted: !!deleted });
+    if (suppress || !isSyncable(key)) return;
+    const row = { storage_key: key, value_text: deleted ? null : value, is_deleted: !!deleted };
+    if (!activeUserId) {
+      guestChanges.set(key, row);
+      persistGuest();
+      return;
+    }
+    pending.set(key, row);
     persistPending();
     if (timer) clearTimeout(timer);
     timer = setTimeout(flush, DEBOUNCE_MS);
@@ -207,6 +275,16 @@
 
     try {
       const previousOwner = localStorage.getItem(OWNER_KEY);
+      // First account sign-in on this browser: preserve any pre-account local
+      // progress as a guest snapshot before account hydration can replace it.
+      if (!previousOwner) {
+        for (const [key, value] of snapshotLocal()) {
+          if (!guestChanges.has(key)) guestChanges.set(key, {
+            storage_key: key, value_text: value, is_deleted: false
+          });
+        }
+        persistGuest();
+      }
       suppress = true;
       if (previousOwner && previousOwner !== userId) {
         for (const key of snapshotLocal().keys()) original.removeItem.call(localStorage, key);
@@ -256,6 +334,23 @@
         detail: { userId }
       }));
       if (pending.size) await flush();
+
+      // Ask before importing guest progress. This is a per-storage-record
+      // replacement choice, not a JSON merge. Account-only keys are untouched.
+      if (guestChanges.size && activeUserId === userId) {
+        if (typeof window.confirm === "function") {
+          const importGuest = window.confirm(
+            "Guest progress was found on this device. Import it into this account? " +
+            "Matching progress records will be replaced by the guest versions. " +
+            "Choose Cancel to keep this account's cloud progress."
+          );
+          await resolveGuestProgress(importGuest, userId);
+        } else {
+          window.dispatchEvent(new CustomEvent("limitless:guest-progress-available", {
+            detail: { userId, keys: [...guestChanges.keys()] }
+          }));
+        }
+      }
     } catch (error) {
       suppress = false;
       ready = false;
@@ -315,13 +410,22 @@
   });
   window.addEventListener("pagehide", () => { void flush(); });
 
+  restoreGuest();
+
   client.auth.onAuthStateChange((event, session) => {
     if (session?.user) {
       if (event === "SIGNED_IN" || event === "INITIAL_SESSION" || event === "TOKEN_REFRESHED") {
         syncUser(session.user.id);
       }
     } else {
-      persistPending(activeUserId);
+      const signedOutUserId = activeUserId;
+      persistPending(signedOutUserId);
+      // Do not leave one account's records exposed to signed-out edits. Its
+      // durable cloud copy/outbox remains account-scoped; guest writes start
+      // from an empty local progress surface.
+      suppress = true;
+      for (const key of snapshotLocal().keys()) original.removeItem.call(localStorage, key);
+      suppress = false;
       activeUserId = null;
       ready = false;
       pending.clear();
@@ -338,6 +442,7 @@
     flush,
     getStatus: () => state,
     isReady: () => ready,
-    refresh
+    refresh,
+    resolveGuestProgress
   });
 })();
