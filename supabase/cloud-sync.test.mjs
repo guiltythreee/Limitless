@@ -253,6 +253,21 @@ assert.equal(crossTab.storage.getItem("__limitless.cloud-sync.guest.v1"), null, 
 crossTab.storage.setItem(PROGRESS_KEY, JSON.stringify({ completed: ["real-guest-edit"] }));
 assert.ok(crossTab.storage.getItem("__limitless.cloud-sync.guest.v1"), "real guest edits after cleanup are captured");
 
+// A guest snapshot written by another open tab must update this tab's
+// in-memory import queue, not just the shared localStorage value.
+const sharedGuestTab = await boot({}, []);
+const sharedGuestValue = JSON.stringify({ completed: ["guest-from-another-tab"] });
+sharedGuestTab.storageEvent(
+  "__limitless.cloud-sync.guest.v1",
+  JSON.stringify([{
+    storage_key: PROGRESS_KEY,
+    value_text: sharedGuestValue,
+    is_deleted: false,
+  }])
+);
+assert.equal(await sharedGuestTab.window.LimitlessCloudSync.resolveGuestProgress(true), true, "a guest snapshot received from another tab can be explicitly imported");
+assert.equal(sharedGuestTab.remoteRows[0].value_text, sharedGuestValue, "cross-tab guest snapshot reaches the selected account");
+
 // Signed-out edits are isolated from the previous account and require a
 // deliberate choice before they can replace account records.
 const keepCloudRows = [{
