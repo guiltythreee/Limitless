@@ -370,9 +370,17 @@
     if (this === localStorage) queueWrite(String(key), null, true);
   };
   Storage.prototype.clear = function () {
-    const keys = this === localStorage ? [...snapshotLocal().keys()] : [];
-    original.clear.call(this);
-    if (this === localStorage) for (const key of keys) queueWrite(key, null, true);
+    if (this !== localStorage) {
+      original.clear.call(this);
+      return;
+    }
+    // Clear only registered app data. Auth tokens, account outboxes, guest
+    // recovery snapshots and unrelated same-origin app data must survive.
+    const keys = [...snapshotLocal().keys()];
+    for (const key of keys) {
+      original.removeItem.call(this, key);
+      queueWrite(key, null, true);
+    }
   };
 
   window.addEventListener("storage", event => {
@@ -420,6 +428,16 @@
     } else {
       const signedOutUserId = activeUserId;
       persistPending(signedOutUserId);
+      // A browser that starts signed out may already contain unowned local
+      // progress. Preserve it as guest data before clearing the local surface.
+      if (!signedOutUserId && !localStorage.getItem(OWNER_KEY)) {
+        for (const [key, value] of snapshotLocal()) {
+          if (!guestChanges.has(key)) guestChanges.set(key, {
+            storage_key: key, value_text: value, is_deleted: false
+          });
+        }
+        persistGuest();
+      }
       // Do not leave one account's records exposed to signed-out edits. Its
       // durable cloud copy/outbox remains account-scoped; guest writes start
       // from an empty local progress surface.
