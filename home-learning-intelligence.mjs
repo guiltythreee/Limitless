@@ -102,9 +102,7 @@ export function renderLearningIntelligence() {
   if (!host) return;
   const snapshot = {
     competition: readStored(STORAGE.competition, {}),
-    codeforces: Object.assign({}, readStored(STORAGE.codeforces, {}), {
-      attempts: readCodeforcesSyncState(window.localStorage).attempts,
-    }),
+    codeforces: readStored(STORAGE.codeforces, {}),
     mathAttempts: readStored(STORAGE.mathAttempts, []),
     mathRuns: readStored(STORAGE.mathRuns, []),
     probability: readStored(STORAGE.probability, {}),
