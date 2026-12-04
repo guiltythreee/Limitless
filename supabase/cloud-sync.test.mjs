@@ -24,6 +24,7 @@ function makeStorage(seed = {}) {
 async function boot(seed, remoteRows, options = {}) {
   const { StorageMock, storage } = makeStorage(seed);
   const events = [];
+  const windowListeners = new Map();
   const upserts = [];
   let failures = options.failures ?? 0;
   let authListener = null;
@@ -70,7 +71,11 @@ async function boot(seed, remoteRows, options = {}) {
     localStorage: storage,
     limitlessSupabase: client,
     confirm() { return options.confirmGuestImport === true; },
-    addEventListener() {},
+    addEventListener(type, callback) {
+      const listeners = windowListeners.get(type) ?? [];
+      listeners.push(callback);
+      windowListeners.set(type, listeners);
+    },
     dispatchEvent(event) { events.push(event.type); return true; },
   };
   const document = { visibilityState: "visible", addEventListener() {} };
@@ -99,6 +104,11 @@ async function boot(seed, remoteRows, options = {}) {
   return {
     storage, window, remoteRows, upserts, events, upsertStarted,
     authEvent(event, session) { authListener?.(event, session); },
+    storageEvent(key, newValue) {
+      for (const callback of windowListeners.get("storage") ?? []) {
+        callback({ storageArea: storage, key, newValue });
+      }
+    },
   };
 }
 
@@ -196,6 +206,18 @@ const isolated = await boot({
 }, []);
 assert.equal(isolated.storage.getItem("unrelated-app.private-state"), "must-survive");
 assert.equal(isolated.storage.getItem("hc3-progress-v3"), null);
+
+// A sign-out in another tab must not turn the shared localStorage cleanup
+// into cloud tombstones for the account that is being signed out.
+const crossTab = await boot({}, []);
+crossTab.storage.setItem(PROGRESS_KEY, JSON.stringify({ completed: ["account-tab"] }));
+crossTab.storageEvent("__limitless.cloud-sync.signout-start", "signout-1");
+crossTab.storage.values.delete(PROGRESS_KEY);
+crossTab.storageEvent(PROGRESS_KEY, null);
+crossTab.storageEvent("__limitless.cloud-sync.signout-done", "signout-1");
+assert.equal(crossTab.storage.getItem("__limitless.cloud-sync.guest.v1"), null, "cross-tab cleanup events are not recorded as guest deletions");
+crossTab.storage.setItem(PROGRESS_KEY, JSON.stringify({ completed: ["real-guest-edit"] }));
+assert.ok(crossTab.storage.getItem("__limitless.cloud-sync.guest.v1"), "real guest edits after cleanup are captured");
 
 // Signed-out edits are isolated from the previous account and require a
 // deliberate choice before they can replace account records.
