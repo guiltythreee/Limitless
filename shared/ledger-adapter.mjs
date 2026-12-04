@@ -8,7 +8,7 @@
  * module can keep its own data beside it (the `rewardLedger` shape used by
  * REWARD_SOURCES).
  */
-import { buildRewardRecords, dispatchRewardUpdate, readRewardLedger, isValidRewardLedgerArchive, compactRewardLedgerPayload } from "./rewards.mjs";
+import { buildRewardRecords, dispatchRewardUpdate, readRewardLedger, decodeRewardLedgerArchive, sanitiseRewardRecords, isValidRewardLedgerArchive, compactRewardLedgerPayload } from "./rewards.mjs";
 
 const isRecord = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 
@@ -26,10 +26,19 @@ export function createLedgerAdapter(storage, { moduleId, storageKey }) {
       if (!raw) return { payload: {}, records: [], valid: true };
       const payload = JSON.parse(raw);
       if (!isRecord(payload)) return { payload: {}, records: [], valid: false };
-      const valid = (Array.isArray(payload.rewardLedger) ||
-        (payload.rewardLedger === undefined && payload.rewardLedgerArchive == null)) &&
-        isValidRewardLedgerArchive(payload.rewardLedgerArchive);
-      return { payload, records: valid ? readRewardLedger(payload) : [], valid };
+      if (payload.rewardLedger === undefined && payload.rewardLedgerArchive == null) {
+        return { payload, records: [], valid: true };
+      }
+      if (!Array.isArray(payload.rewardLedger)) return { payload, records: [], valid: false };
+      const archived = payload.rewardLedgerArchive == null
+        ? []
+        : decodeRewardLedgerArchive(payload.rewardLedgerArchive);
+      const recent = sanitiseRewardRecords(payload.rewardLedger);
+      const records = readRewardLedger(payload);
+      const valid = isValidRewardLedgerArchive(payload.rewardLedgerArchive) &&
+        recent.length === payload.rewardLedger.length &&
+        records.length === archived.length + payload.rewardLedger.length;
+      return { payload, records, valid };
     } catch {
       return { payload: {}, records: [], valid: false };
     }
