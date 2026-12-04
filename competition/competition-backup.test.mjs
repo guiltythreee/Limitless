@@ -1,12 +1,11 @@
 import assert from "node:assert/strict";
 import {
   CODEFORCES_SYNC_STORAGE_KEY,
-  CODEFORCES_ACCOUNT_HISTORY_STORAGE_KEY,
   COMPETITION_REWARD_STORAGE_KEY,
   createCompetitionBackup,
   restoreCompetitionBackup,
+  resetCompetitionData,
 } from "./competition-backup.mjs";
-import { encodeCodeforcesAttemptArchive } from "./codeforces-sync.mjs";
 
 function makeStorage(seed = new Map()) {
   const values = new Map(seed);
@@ -62,30 +61,12 @@ const reward = {
 const state = { mastery: { "w1-t0": "practiced" }, problemLog: [], mocks: [] };
 const source = makeStorage();
 source.setItem(CODEFORCES_SYNC_STORAGE_KEY, JSON.stringify(learning));
-const histories = { version: 1, accounts: { other: { ...learning, handle: "other" } } };
-source.setItem(CODEFORCES_ACCOUNT_HISTORY_STORAGE_KEY, JSON.stringify(histories));
 source.setItem(COMPETITION_REWARD_STORAGE_KEY, JSON.stringify({ rewardLedger: [reward] }));
 
 const backup = createCompetitionBackup(source, state, "2026-11-15T00:00:00.000Z");
 assert.equal(backup.version, 3);
 assert.deepEqual(backup.codeforcesLearning, learning);
-assert.deepEqual(backup.codeforcesAccountHistories, histories);
 assert.deepEqual(backup.codeforcesRewards.rewardLedger, [reward]);
-
-const archivedLearning = {
-  ...learning,
-  attempts: [],
-  attemptsArchive: encodeCodeforcesAttemptArchive([{ ...learning.attempts[0], mode: "practice" }]),
-};
-const archivedBackup = { version: 3, data: state, codeforcesLearning: archivedLearning, codeforcesRewards: null };
-const archivedTarget = makeStorage();
-assert.deepEqual(restoreCompetitionBackup(archivedTarget, "competition-state", state, archivedBackup), { ok: true });
-assert.deepEqual(JSON.parse(archivedTarget.getItem(CODEFORCES_SYNC_STORAGE_KEY)).attemptsArchive, archivedLearning.attemptsArchive);
-const invalidArchiveBackup = { ...archivedBackup, codeforcesLearning: { ...archivedLearning, attemptsArchive: { version: 1, strings: [], records: [[999]] } } };
-const invalidArchiveTarget = makeStorage();
-invalidArchiveTarget.setItem("competition-state", "keep-state");
-assert.equal(restoreCompetitionBackup(invalidArchiveTarget, "competition-state", state, invalidArchiveBackup).ok, false);
-assert.equal(invalidArchiveTarget.getItem("competition-state"), "keep-state");
 
 const restored = makeStorage();
 restored.setItem("competition-state", "old-state");
@@ -94,7 +75,6 @@ assert.deepEqual(
   { ok: true },
 );
 assert.deepEqual(JSON.parse(restored.getItem(CODEFORCES_SYNC_STORAGE_KEY)), learning);
-assert.deepEqual(JSON.parse(restored.getItem(CODEFORCES_ACCOUNT_HISTORY_STORAGE_KEY)), histories);
 assert.deepEqual(JSON.parse(restored.getItem(COMPETITION_REWARD_STORAGE_KEY)).rewardLedger, [reward]);
 assert.deepEqual(JSON.parse(restored.getItem("competition-state")), state);
 
@@ -107,12 +87,10 @@ assert.equal(invalidTarget.getItem("competition-state"), "keep-me",
 
 const legacyTarget = makeStorage();
 legacyTarget.setItem(CODEFORCES_SYNC_STORAGE_KEY, "keep-learning");
-legacyTarget.setItem(CODEFORCES_ACCOUNT_HISTORY_STORAGE_KEY, "keep-histories");
 legacyTarget.setItem(COMPETITION_REWARD_STORAGE_KEY, "keep-rewards");
 assert.equal(restoreCompetitionBackup(legacyTarget, "competition-state", state, {
   version: 2, data: state,
 }).ok, true);
-assert.equal(legacyTarget.getItem(CODEFORCES_ACCOUNT_HISTORY_STORAGE_KEY), "keep-histories", "legacy backups leave account histories untouched");
 assert.equal(legacyTarget.getItem(CODEFORCES_SYNC_STORAGE_KEY), "keep-learning",
   "version 2 backups leave separate Codeforces learning data untouched");
 assert.equal(legacyTarget.getItem(COMPETITION_REWARD_STORAGE_KEY), "keep-rewards",
@@ -121,15 +99,48 @@ assert.equal(legacyTarget.getItem(COMPETITION_REWARD_STORAGE_KEY), "keep-rewards
 const rollbackTarget = makeStorage();
 rollbackTarget.setItem("competition-state", "old-state");
 rollbackTarget.setItem(CODEFORCES_SYNC_STORAGE_KEY, "old-learning");
-rollbackTarget.setItem(CODEFORCES_ACCOUNT_HISTORY_STORAGE_KEY, "old-histories");
 rollbackTarget.setItem(COMPETITION_REWARD_STORAGE_KEY, "old-rewards");
 rollbackTarget.failNextWriteFor(COMPETITION_REWARD_STORAGE_KEY);
 const failedRestore = restoreCompetitionBackup(rollbackTarget, "competition-state", state, backup);
 assert.deepEqual(failedRestore, { ok: false, error: "storage-write-failed" });
 assert.equal(rollbackTarget.getItem("competition-state"), "old-state");
 assert.equal(rollbackTarget.getItem(CODEFORCES_SYNC_STORAGE_KEY), "old-learning");
-assert.equal(rollbackTarget.getItem(CODEFORCES_ACCOUNT_HISTORY_STORAGE_KEY), "old-histories");
 assert.equal(rollbackTarget.getItem(COMPETITION_REWARD_STORAGE_KEY), "old-rewards",
   "a failed multi-key restore rolls back earlier writes");
 
 console.log("Competition backup integrity: all assertions passed.");
+
+const resetTarget = makeStorage();
+resetTarget.setItem("competition-state", "old-state");
+resetTarget.setItem(CODEFORCES_SYNC_STORAGE_KEY, "active-learning");
+resetTarget.setItem(CODEFORCES_ACCOUNT_HISTORY_STORAGE_KEY, "inactive-account-histories");
+resetTarget.setItem(COMPETITION_REWARD_STORAGE_KEY, "competition-rewards");
+resetTarget.setItem("limitless-probability-rewards-v1", "other-module-rewards");
+assert.deepEqual(resetCompetitionData(resetTarget, "competition-state"), { ok: true });
+for (const key of ["competition-state", CODEFORCES_SYNC_STORAGE_KEY,
+  CODEFORCES_ACCOUNT_HISTORY_STORAGE_KEY, COMPETITION_REWARD_STORAGE_KEY]) {
+  assert.equal(resetTarget.getItem(key), null, "Competition reset clears " + key);
+}
+assert.equal(resetTarget.getItem("limitless-probability-rewards-v1"), "other-module-rewards",
+  "Competition reset leaves other modules' reward ledgers untouched");
+
+const failedResetTarget = makeStorage();
+failedResetTarget.setItem("competition-state", "old-state");
+failedResetTarget.setItem(CODEFORCES_SYNC_STORAGE_KEY, "active-learning");
+failedResetTarget.setItem(CODEFORCES_ACCOUNT_HISTORY_STORAGE_KEY, "inactive-account-histories");
+failedResetTarget.setItem(COMPETITION_REWARD_STORAGE_KEY, "competition-rewards");
+const remove = failedResetTarget.removeItem;
+let failHistoryRemoval = true;
+failedResetTarget.removeItem = (key) => {
+  if (key === CODEFORCES_ACCOUNT_HISTORY_STORAGE_KEY && failHistoryRemoval) {
+    failHistoryRemoval = false;
+    throw new Error("simulated account-history removal failure");
+  }
+  remove(key);
+};
+assert.deepEqual(resetCompetitionData(failedResetTarget, "competition-state"),
+  { ok: false, error: "storage-write-failed" });
+assert.equal(failedResetTarget.getItem("competition-state"), "old-state");
+assert.equal(failedResetTarget.getItem(CODEFORCES_SYNC_STORAGE_KEY), "active-learning");
+assert.equal(failedResetTarget.getItem(CODEFORCES_ACCOUNT_HISTORY_STORAGE_KEY), "inactive-account-histories");
+assert.equal(failedResetTarget.getItem(COMPETITION_REWARD_STORAGE_KEY), "competition-rewards");
