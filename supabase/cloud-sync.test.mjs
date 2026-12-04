@@ -180,20 +180,70 @@ assert.equal(directSwitchOutbox[0].value_text, oldAccountValue, "direct account 
 
 // The registry is an allowlist: unrelated same-origin app keys and visual preferences
 // must neither upload nor be deleted during an account switch.
-const registry = await boot({
+const expectedRegistryKeys = [
+  "limitless.profile-equipment.v1",
+  "limitless-lsr1-project-registry-v1",
+  "limitless.global-level-notifications.v1",
+  "limitless.global-activity-goal.v1",
+  "limitless.competition.regional-qualification.v1",
+  "limitless.competition.linked-accounts.v1",
+  "limitless.competition.codeforces-learning.v1",
+  "limitless-competitive-programming-lsr1-v1",
+  "limitless.competition.codeforces-problemset.v2",
+  "limitless.competition.codeforces-mistake-tags.v1",
+  "limitless.competition.codeforces-notes.v1",
+  "limitless.competition.codeforces-shelf-snapshot.v1",
+  "limitless.competition.codeforces-replacement-snapshot.v1",
+  "limitless.codeforces.virtual-contests.v1",
+  "limitless.math.v1.runs",
+  "limitless.math.v1.attempts",
+  "limitless.math.v1.prefs",
+  "limitless.math.v1.meta",
+  "limitless.math.v1.profile",
+  "limitless-math-lsr1-v1",
+  "hc3-progress-v1",
+  "hc3-progress-v2",
+  "hc3-progress-v3",
+  "limitless.reward.probability-activated-at.v1",
+  "mm-mt200-v1",
+  "mm-mt200-practice-v1",
+  "mm-mt201-v1",
+  "mm-mt202-v1",
+  "mm-mt203-v1",
+  "mm-mt201-drafts-v1",
+  "mm-mt202-drafts-v1",
+  "mm-mt203-drafts-v1",
+  "mm-theme-v1",
+  "limitless.study.mistake-classifications.v1",
+  "bookkeys:size",
+  "bookkeys:settings",
+  "bookkeys:game",
+  "bookkeys:shelves",
+  "bookkeys:bgdef1",
+  "bookkeys:bgdef2",
+  "bookkeys-lsr1-v1",
+  "limitless.bookTracker.v1",
+  "limitless.competition.codeforces-note.v1.123A",
+  "bookkeys:chap:book-a",
+  "bookkeys:chap:lib:library-a",
+  "bookkeys:draft:book-a:0",
+  "bookkeys:lib:library-a",
+  "bookkeys:book-a",
+];
+const registrySeed = Object.fromEntries(expectedRegistryKeys.map((key) => [key, "registered"]));
+Object.assign(registrySeed, {
   "limitless.cloud-sync.owner": USER_ID,
-  "hc3-progress-v3": JSON.stringify({ completed: ["guest"] }),
-  "bookkeys:game": JSON.stringify({ pages: 12 }),
   "unrelated-app.private-state": "must-stay-local",
   "limitless.site.theme": "light",
   "limitless.typing.v1.theme": "dark",
-}, []);
+});
+const registry = await boot(registrySeed, []);
 await registry.window.LimitlessCloudSync.flush();
 const registryRows = registry.upserts.flat();
 assert.deepEqual(
   registryRows.map((row) => row.storage_key).sort(),
-  ["bookkeys:game", "hc3-progress-v3"],
-  "only registered first-party progress keys are uploaded"
+  [...expectedRegistryKeys].sort(),
+  "all documented keys and dynamic prefixes are accepted, and no others"
 );
 assert.equal(registry.storage.getItem("unrelated-app.private-state"), "must-stay-local");
 assert.equal(registry.storage.getItem("limitless.site.theme"), "light");
