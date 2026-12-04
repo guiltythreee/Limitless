@@ -6,6 +6,7 @@ import {
   readCodeforcesSyncState,
   syncCodeforcesSubmissions,
   appendCodeforcesRevisionAttempt,
+  activateCodeforcesAccount,
   getCodeforcesSyncFetchPlan,
 } from "./codeforces-sync.mjs";
 
@@ -140,3 +141,52 @@ assert.equal(malformedCollection.snapshot(CODEFORCES_ACCOUNT_HISTORY_STORAGE_KEY
   "invalid inactive-account history must not overwrite the active or account collection");
 assert.equal(appendCodeforcesRevisionAttempt(corrupt, "codeforces:2000A", "correct", 1_795_100_000_000).error,
   "invalid-attempts-archive", "manual revision writes must also fail closed on a corrupt archive");
+
+const activeKey = CODEFORCES_SYNC_STORAGE_KEY;
+const historyKey = CODEFORCES_ACCOUNT_HISTORY_STORAGE_KEY;
+const initialActive = JSON.stringify({
+  version: 1, handle: "outgoing", baselineAt: 1000, lastSyncAt: 2000,
+  seenSubmissionIds: [1], attempts: [], revisionState: [],
+});
+const initialHistory = JSON.stringify({
+  version: 1,
+  accounts: {
+    incoming: {
+      version: 1, handle: "incoming", baselineAt: 1500, lastSyncAt: 1800,
+      seenSubmissionIds: [2], attempts: [], revisionState: [],
+    },
+  },
+});
+const transactionValues = new Map([[activeKey, initialActive], [historyKey, initialHistory]]);
+let failActiveWrite = true;
+const transactionalStorage = {
+  getItem(key) { return transactionValues.has(key) ? transactionValues.get(key) : null; },
+  setItem(key, value) {
+    if (key === activeKey && failActiveWrite) throw new Error("simulated active-account write failure");
+    transactionValues.set(key, value);
+  },
+  removeItem(key) { transactionValues.delete(key); },
+};
+const failedSwitch = activateCodeforcesAccount(transactionalStorage, "incoming");
+assert.equal(failedSwitch.ok, false);
+assert.equal(failedSwitch.error, "storage-write-failed");
+assert.equal(transactionValues.get(activeKey), initialActive,
+  "failed account activation restores the previous active record");
+assert.equal(transactionValues.get(historyKey), initialHistory,
+  "failed account activation restores the previous account collection");
+
+const malformedSavedHistory = JSON.stringify({
+  version: 1,
+  accounts: {
+    incoming: {
+      version: 1, handle: "incoming", baselineAt: 1000, lastSyncAt: 1000,
+      seenSubmissionIds: [0], attempts: [], revisionState: [],
+    },
+  },
+});
+transactionValues.set(historyKey, malformedSavedHistory);
+const rejectedSavedHistory = activateCodeforcesAccount(transactionalStorage, "incoming");
+assert.equal(rejectedSavedHistory.ok, false);
+assert.equal(rejectedSavedHistory.error, "invalid-account-history");
+assert.equal(transactionValues.get(historyKey), malformedSavedHistory,
+  "invalid saved submission IDs are rejected without normalization or overwrite");
