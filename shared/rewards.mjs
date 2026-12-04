@@ -370,15 +370,25 @@ export function readRewardLedger(payload) {
   if (!isRecord(payload) ||
       (payload.rewardLedger !== undefined && !Array.isArray(payload.rewardLedger)) ||
       !isValidRewardLedgerArchive(payload.rewardLedgerArchive)) return [];
-  return sanitiseRewardRecords([
-    ...decodeRewardLedgerArchive(payload.rewardLedgerArchive),
-    ...(Array.isArray(payload.rewardLedger) ? payload.rewardLedger : []),
-  ]);
+  const recent = Array.isArray(payload.rewardLedger) ? sanitiseRewardRecords(payload.rewardLedger) : [];
+  const archived = decodeRewardLedgerArchive(payload.rewardLedgerArchive);
+  if (Array.isArray(payload.rewardLedger) && recent.length !== payload.rewardLedger.length) return [];
+  const combined = sanitiseRewardRecords([...archived, ...recent]);
+  return combined.length === archived.length + recent.length ? combined : [];
 }
 
 export function compactRewardLedgerPayload(payload, recentLimit = REWARD_RECENT_RECORD_LIMIT) {
   const source = isRecord(payload) ? payload : {};
+  if (source.rewardLedger !== undefined && !Array.isArray(source.rewardLedger)) {
+    throw new TypeError("Cannot compact an invalid reward ledger");
+  }
+  if (!isValidRewardLedgerArchive(source.rewardLedgerArchive)) {
+    throw new TypeError("Cannot compact an invalid reward archive");
+  }
   const records = readRewardLedger(source);
+  const expectedCount = decodeRewardLedgerArchive(source.rewardLedgerArchive).length +
+    (Array.isArray(source.rewardLedger) ? source.rewardLedger.length : 0);
+  if (records.length !== expectedCount) throw new TypeError("Cannot compact malformed or duplicate reward records");
   const keep = Number.isInteger(recentLimit) && recentLimit >= 0 ? recentLimit : REWARD_RECENT_RECORD_LIMIT;
   const splitAt = Math.max(0, records.length - keep);
   return {
