@@ -84,8 +84,10 @@ const compactPayload = JSON.parse(values.get(COMPETITION_REWARD_STORAGE_KEY));
 assert.equal(compactPayload.rewardLedger.length, 20);
 assert.equal(compactPayload.rewardLedgerArchive.version, 1);
 assert.equal(compactPayload.rewardLedgerArchive.records.length, 15);
-assert.equal(adapter.getRecords().length, 34,
-  "the adapter exposes full lifetime history after compaction");
+assert.equal(adapter.getRecords().length, 35,
+  "the adapter exposes all lifetime ledger evidence, including the zero-award daily-cap event");
+assert.equal(compactSummary.sources.find((item) => item.moduleId === COMPETITION_REWARD_MODULE_ID).awards, 34,
+  "global award totals count only awarded records, not zero-award idempotency evidence");
 assert.equal(adapter.awardCodeforcesSubmission(accepted, "ExampleHandle").created, false,
   "an archived submission remains idempotent");
 const compactSummary = readGlobalRewardSummary(storage);
