@@ -37,7 +37,12 @@ async function boot(seed, remoteRows, options = {}) {
   const client = {
     auth: {
       onAuthStateChange(callback) { authListener = callback; },
-      async getSession() { return { data: { session: { user: { id: options.userId ?? USER_ID } } }, error: null }; },
+      async getSession() {
+        return {
+          data: { session: options.signedOut ? null : { user: { id: options.userId ?? USER_ID } } },
+          error: null,
+        };
+      },
     },
     from(table) {
       assert.equal(table, "user_progress");
@@ -418,8 +423,20 @@ signoutQuotaFailure.storage.failSetKeys.add(OUTBOX_KEY);
 signoutQuotaFailure.authEvent("SIGNED_OUT", null);
 assert.equal(signoutQuotaFailure.storage.getItem(PROGRESS_KEY), signoutValue,
   "failed outbox persistence prevents sign-out cleanup from deleting account progress");
+
 assert.equal(signoutQuotaFailure.storage.getItem("limitless.cloud-sync.owner"), USER_ID,
   "failed sign-out persistence does not clear the account ownership marker");
+
+/* A reload while signed out must not delete records left behind by failed cleanup. */
+const reloadAfterFailedSignout = await boot(signoutQuotaFailure.storage.dump(), [], {
+  signedOut: true,
+  allowSyncError: true,
+});
+reloadAfterFailedSignout.authEvent("SIGNED_OUT", null);
+assert.equal(reloadAfterFailedSignout.storage.getItem(PROGRESS_KEY), signoutValue,
+  "a signed-out reload retains account-owned local records when the owner marker remains");
+assert.equal(reloadAfterFailedSignout.storage.getItem("limitless.cloud-sync.owner"), USER_ID,
+  "the previous owner marker remains available for safe recovery");
 
 /* A direct account switch must not replace the old account's pending queue on failure. */
 const switchQuotaFailure = await boot({}, []);
