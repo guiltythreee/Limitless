@@ -125,7 +125,7 @@ console.log("Codeforces sync baseline: all assertions passed.");
   assert.equal(retained.at(-1), 200000);
 }
 
-// Learning history is bounded at 5,000 attempts, retaining the newest records.
+// Keep the newest 5,000 attempts expanded while retaining older history in the lossless archive.
 {
   const largeStorage = {
     value: null,
