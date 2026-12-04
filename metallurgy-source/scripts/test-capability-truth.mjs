@@ -53,6 +53,10 @@ const SERVED = {
     periodFilters: "app/courses/ActivityHistoryPanel.tsx",
     goals: "app/courses/DailyGoalsPanel.tsx + app/mt201/page.tsx",
     streaks: "app/courses/DailyGoalsPanel.tsx + app/mt201/page.tsx",
+    drafts: "app/mt201/quiz.tsx + app/platform/useQuestionDraft.ts",
+    weakArea: "app/courses/WeakAreaPanel.tsx + app/mt201/page.tsx",
+    spacedRevision: "app/courses/RevisionPanel.tsx + app/mt201/page.tsx",
+    mastery: "app/courses/MasteryPanel.tsx + app/mt201/page.tsx",
   },
   mt202: {
     theory: "app/mt202/page.tsx",
@@ -131,6 +135,10 @@ const EXPECTED = {
     periodFilters: true,
     goals: true,
     streaks: true,
+    drafts: true,
+    weakArea: true,
+    spacedRevision: true,
+    mastery: true,
   }),
   mt202: capabilities({
     theory: true,
