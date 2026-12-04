@@ -68,6 +68,11 @@ Bookkeys IndexedDB database `bookkeys-lib` (stores `meta` and `files`) is not
 part of this registry. Original book files, EPUB/PDF bytes and artwork remain
 browser-local; this adapter only mirrors the listed localStorage records.
 
+Metallurgy's current Next.js layout does not load the Supabase client or this
+adapter. Its keys are registered here for review and future integration, but
+this PR does not activate cloud sync on Metallurgy pages. That integration
+requires a separate change with its own layout/auth regression tests.
+
 ## Import semantics
 
 Guest import is a user-selected, per-key replacement operation. For each
