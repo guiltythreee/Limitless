@@ -156,6 +156,18 @@ assert.equal(userOneOutbox[0].value_text, JSON.stringify({ owner: "user-one" }),
 assert.equal(userTwoOutbox[0].storage_key, "meta-progress", "the second account keeps its own pending record");
 assert.equal(userTwoOutbox[0].value_text, userTwoValue, "the second account's value is never copied into the first account's outbox");
 
+// Direct account changes must persist the old account's pending queue even
+// when Supabase does not emit a separate SIGNED_OUT event first.
+const directSwitch = await boot({}, [], { userId: "user-1" });
+const oldAccountValue = JSON.stringify({ completed: ["user-one-unsent"] });
+directSwitch.storage.setItem(PROGRESS_KEY, oldAccountValue);
+directSwitch.authEvent("SIGNED_IN", { user: { id: "user-2" } });
+for (let attempt = 0; attempt < 30 && !directSwitch.window.LimitlessCloudSync.isReady(); attempt++) {
+  await new Promise((resolve) => globalThis.setTimeout(resolve, 0));
+}
+const directSwitchOutbox = JSON.parse(directSwitch.storage.getItem("__limitless.cloud-sync.pending.user-1"));
+assert.equal(directSwitchOutbox[0].value_text, oldAccountValue, "direct account switch preserves the first account's unsent progress");
+
 // The registry is an allowlist: unrelated same-origin app keys and visual preferences
 // must neither upload nor be deleted during an account switch.
 const registry = await boot({
