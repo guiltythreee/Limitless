@@ -288,7 +288,7 @@ assert.equal(global.sources.length, 1);
 assert.equal(global.sources[0].moduleId, "probability");
 assert.equal(global.sources.length, 1, "a registered module without a saved LSR-1 ledger contributes no EXP");
 assert.deepEqual(global.registeredModules.map((module) => module.moduleId), [
-  "probability", "math-trainer", "bookkeys",
+  "probability", "logical-reasoning", "math-trainer", "bookkeys",
   "metallurgy-mt201", "metallurgy-mt202", "metallurgy-mt203", "personal-projects",
   "competitive-programming",
 ], "the registry lists only modules actually integrated with LSR-1");

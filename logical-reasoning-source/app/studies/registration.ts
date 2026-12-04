@@ -51,7 +51,7 @@ export const LOGICAL_REASONING_STUDIES_REGISTRATION = {
       title: "Reasoning Archive",
       description: "Formal logic, deduction, puzzle strategy and interview-style reasoning.",
       route: "/",
-      symbol: "◇",
+      symbol: "⊢",
       capabilities: [
         "theory", "formulas", "examples", "practice", "assessment", "answer-review",
         "revision", "bookmarks", "drafts", "timers", "attempt-history", "analytics", "goals", "mastery",

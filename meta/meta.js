@@ -472,7 +472,7 @@ function render() {
   if (!summary.recentAwards.length) {
     const empty = document.createElement("p");
     empty.className = "meta-muted";
-    empty.textContent = "No EXP awards yet. Submit a Probability answer, finish an eligible Math Trainer session, type a verified Bookkeys page, practise in Metallurgy MT201–MT203, or solve a new accepted Codeforces problem.";
+    empty.textContent = "No EXP awards yet. Submit a Probability or Logical Reasoning answer, finish an eligible Math Trainer session, type a verified Bookkeys page, practise in Metallurgy MT201–MT203, or solve a new accepted Codeforces problem.";
     recent.append(empty);
   } else {
     for (const award of summary.recentAwards) {
@@ -482,6 +482,8 @@ function render() {
       let title = "Learning activity";
       if (award.moduleId === "probability") {
         title = award.completionEvidence === "submitted-answer" ? "Probability problem" : "Probability assessment";
+      } else if (award.moduleId === "logical-reasoning") {
+        title = award.completionEvidence === "submitted-answer" ? "Logical Reasoning problem" : "Logical Reasoning assessment";
       } else if (award.moduleId === "math-trainer") {
         title = award.itemId.startsWith("math-trick:")
           ? "Math Trainer · Trick Chamber"

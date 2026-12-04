@@ -49,6 +49,54 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     ]
   },
   {
+    "id": "logical-reasoning",
+    "title": "Logical Reasoning",
+    "description": "A structured logical reasoning curriculum from truth tables and deduction through puzzles, constraint reasoning and quant-interview problem solving.",
+    "href": "logical-reasoning/studies/",
+    "status": "beta",
+    "symbol": "⊢",
+    "courses": [
+      {
+        "id": "reasoning-course",
+        "title": "Reasoning Archive",
+        "route": "/",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery"
+        ],
+        "symbol": "⊢"
+      }
+    ],
+    "capabilities": [
+      "theory",
+      "formulas",
+      "examples",
+      "practice",
+      "assessment",
+      "answer-review",
+      "revision",
+      "bookmarks",
+      "drafts",
+      "timers",
+      "attempt-history",
+      "analytics",
+      "goals",
+      "mastery"
+    ]
+  },
+  {
     "id": "metallurgy",
     "title": "Metallurgy",
     "description": "Testing of Materials, Metallurgical Thermodynamics, Physical Metallurgy, and Polymer Science and Technology.",
