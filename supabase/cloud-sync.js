@@ -293,6 +293,15 @@
         }
         persistGuest();
       }
+      // Guest values must not participate in the normal local-only upload
+      // path, including when the same account signs back in. Remove those
+      // keys from the active account surface; the durable guest snapshot is
+      // presented separately after cloud hydration.
+      if (guestChanges.size) {
+        suppress = true;
+        for (const key of guestChanges.keys()) original.removeItem.call(localStorage, key);
+        suppress = false;
+      }
       suppress = true;
       if (previousOwner && previousOwner !== userId) {
         for (const key of snapshotLocal().keys()) original.removeItem.call(localStorage, key);
