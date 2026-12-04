@@ -45,8 +45,8 @@ async function boot(seed, remoteRows, options = {}) {
             },
           };
         },
-        async upsert(rows, options) {
-          assert.equal(options.onConflict, "user_id,storage_key");
+        async upsert(rows, upsertOptions) {
+          assert.equal(upsertOptions.onConflict, "user_id,storage_key");
           upserts.push(rows.map((row) => ({ ...row })));
           resolveUpsertStarted(rows);
           if (options.deferFirstUpsert && upserts.length === 1) await options.deferFirstUpsert;
