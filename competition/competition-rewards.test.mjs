@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createLedgerAdapter } from "../shared/ledger-adapter.mjs";
 import { readGlobalRewardSummary } from "../shared/rewards.mjs";
 import {
   COMPETITION_REWARD_MODULE_ID,
