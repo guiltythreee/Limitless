@@ -5,7 +5,7 @@
 - Branch: `integration/cp-reconciliation-main-20261204`
 - Base: current `main` at `de2019fe17599669a4315e94bcf6b26bc79d59a0`
 - Draft PR: #298 — `[Draft] CP: preserve per-account Codeforces learning history`
-- Current branch head at this handoff update: `a8512abcbe09ec73a3c78d0178d49a7d6df91a9b`
+- Current branch head at this handoff update: `4907ea0c2bbe01c600408248e9ffb00f17eafd6d`
 - Original CP PR branches remain untouched; nothing has been merged into `main`.
 
 ## Implemented on the integration branch
@@ -39,7 +39,8 @@
 - Backup export fails closed on unreadable, malformed or structurally invalid stores.
 - Restore validates archived attempts, account histories and reward archives before any writes; existing rollback behavior is retained.
 - Reset atomically clears Competition progress, all Codeforces account histories and Competition-only rewards, without touching other modules.
-- LSR-1 reward records use a dictionary-backed `rewardLedgerArchive`; the generic ledger adapter reads the complete logical history, compacts the expanded ledger to the newest 20 records and refuses to write over a corrupt archive.
+- LSR-1 reward records use a dictionary-backed `rewardLedgerArchive`; the Competition adapter opts into compaction to the newest 20 expanded records while the generic adapter preserves other modules' existing storage format.
+- The shared ledger adapter rejects malformed/duplicate recent records and invalid archives instead of overwriting them.
 - Global reward summaries and backup/restore include archived reward records.
 
 ## PR dependency decisions
