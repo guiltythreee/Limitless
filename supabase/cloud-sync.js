@@ -370,17 +370,9 @@
     if (this === localStorage) queueWrite(String(key), null, true);
   };
   Storage.prototype.clear = function () {
-    if (this !== localStorage) {
-      original.clear.call(this);
-      return;
-    }
-    // Clear only registered app data. Auth tokens, account outboxes, guest
-    // recovery snapshots and unrelated same-origin app data must survive.
-    const keys = [...snapshotLocal().keys()];
-    for (const key of keys) {
-      original.removeItem.call(this, key);
-      queueWrite(key, null, true);
-    }
+    const keys = this === localStorage ? [...snapshotLocal().keys()] : [];
+    original.clear.call(this);
+    if (this === localStorage) for (const key of keys) queueWrite(key, null, true);
   };
 
   window.addEventListener("storage", event => {
