@@ -59,9 +59,10 @@ export async function openStore(factory = globalThis.indexedDB) {
     async getFile(bookId) {
       return request(db.transaction('files').objectStore('files').get(bookId));
     },
-    async findBookByFingerprint(fingerprint) {
-      const record = await request(db.transaction('files').objectStore('files').index('fingerprint').get(fingerprint));
-      return record?.bookId;
+    // `isKnown(bookId)` lets the caller skip leftover files of books that no longer exist.
+    async findBookByFingerprint(fingerprint, isKnown = () => true) {
+      const records = await request(db.transaction('files').objectStore('files').index('fingerprint').getAll(fingerprint));
+      return records.find(r => isKnown(r.bookId))?.bookId;
     },
 
     async putAnnotation(annotation) {

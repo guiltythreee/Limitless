@@ -26,6 +26,15 @@ await assert.rejects(() => openStore(undefined), err => err.code === 'no-storage
   assert.equal(await store.findBookByFingerprint('other'), undefined);
 }
 
+// ---- a leftover file of a book that no longer exists must not hide the real one ----
+{
+  const store = await fresh();
+  await store.putFile('old-gone-book', { fingerprint: 'same', name: 'a.pdf', data: bytes(1) });
+  await store.putFile('live-book', { fingerprint: 'same', name: 'a.pdf', data: bytes(1) });
+  assert.equal(await store.findBookByFingerprint('same', id => id === 'live-book'), 'live-book');
+  assert.equal(await store.findBookByFingerprint('same', id => id === 'nobody'), undefined, 'no known book has it');
+}
+
 // ---- annotations are listed per book ----
 {
   const store = await fresh();

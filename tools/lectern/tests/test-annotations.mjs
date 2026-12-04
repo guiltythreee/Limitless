@@ -7,7 +7,7 @@ import {
   COLORS, COLOR_HEX, MAX_ATTACHMENT_BYTES, newId,
   createHighlight, createMarker, createNote, updateAnnotation,
   rectsFromSelection, annotationsForPage, notesForProblem,
-  sanitizeAnnotation, mergeAnnotations, describeProblemLink
+  sanitizeAnnotation, mergeAnnotations, describeProblemLink, openKind
 } from '../annotations.mjs';
 
 const close = (a, b, msg) => assert.ok(Math.abs(a - b) < 1e-9, `${msg || ''} expected ${b}, got ${a}`);
@@ -119,5 +119,17 @@ assert.deepEqual(describeProblemLink({ ...note, problemKey: null }, keys), { lin
 assert.deepEqual(describeProblemLink({ ...note, problemKey: 'Chapter 1::Problems::3' }, keys), { linked: true, label: '3' });
 assert.deepEqual(describeProblemLink({ ...note, problemKey: 'Chapter 9::Problems::7' }, keys), { linked: false, label: 'Problem no longer in outline' });
 assert.deepEqual(describeProblemLink({ ...note, problemKey: 'Chapter 1::Problems::3' }, new Set()), { linked: false, label: 'Problem no longer in outline' }, 'an empty outline means no problem is current');
+
+// ---- which attachments may be shown in the browser (anything else is downloaded, never run) ----
+assert.equal(openKind('application/pdf'), 'view');
+assert.equal(openKind('image/png'), 'view');
+assert.equal(openKind('image/jpeg'), 'view');
+assert.equal(openKind('text/plain'), 'view');
+assert.equal(openKind('text/html'), 'download', 'html could run script on this site');
+assert.equal(openKind('image/svg+xml'), 'download', 'svg can carry script');
+assert.equal(openKind('application/xhtml+xml'), 'download');
+assert.equal(openKind(''), 'download');
+assert.equal(openKind(undefined), 'download');
+assert.equal(openKind('IMAGE/PNG'), 'view', 'case does not matter');
 
 console.log('annotations: all tests passed');

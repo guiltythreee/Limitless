@@ -4,7 +4,7 @@
 // needs no recalculation: an annotation stays on the same words.
 import {
   COLORS, COLOR_HEX, createHighlight, createMarker, createNote, updateAnnotation,
-  annotationsForPage, rectsFromSelection, describeProblemLink, MAX_ATTACHMENT_BYTES
+  annotationsForPage, rectsFromSelection, describeProblemLink, MAX_ATTACHMENT_BYTES, openKind
 } from './annotations.mjs';
 
 function el(tag, className, ...kids) {
@@ -183,9 +183,18 @@ export function mountOverlay(pageEl, ctx) {
         const open = el('button', 'lc-att-btn', 'Open');
         open.type = 'button'; open.dataset.action = 'open';
         open.addEventListener('click', () => {
-          const url = URL.createObjectURL(f.blob);
-          window.open(url, '_blank');
-          setTimeout(() => URL.revokeObjectURL(url), 60000);
+          if (openKind(f.type) === 'view') {
+            const url = URL.createObjectURL(new Blob([f.blob], { type: f.type.toLowerCase() }));
+            window.open(url, '_blank', 'noopener');
+            setTimeout(() => URL.revokeObjectURL(url), 60000);
+          } else {
+            const url = URL.createObjectURL(new Blob([f.blob], { type: 'application/octet-stream' }));
+            const link = el('a');
+            link.href = url;
+            link.download = f.name;
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(url), 60000);
+          }
         });
         const rm = el('button', 'lc-att-btn', 'Remove');
         rm.type = 'button'; rm.dataset.action = 'remove';

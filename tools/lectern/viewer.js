@@ -36,6 +36,7 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems }) {
   if (!file) throw fail('no-file', 'This book has no PDF stored in Lectern yet.');
 
   let doc;
+  let first;
   try {
     doc = await pdfjs.getDocument({
       data: new Uint8Array(file.data).slice(),
@@ -44,14 +45,15 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems }) {
       disableAutoFetch: true,
       stopAtErrors: false
     }).promise;
+    first = await doc.getPage(1);     // a PDF whose first page is damaged (or with no pages) is "cannot open" too
   } catch {
+    try { doc?.destroy(); } catch { /* best effort */ }
     throw fail('cannot-open', 'This PDF cannot be opened');
   }
 
   let zoom = 1;
   let layoutId = 0;                    // changes whenever page sizes change
   const total = doc.numPages;
-  const first = await doc.getPage(1);
   const firstView = first.getViewport({ scale: 1 });
   const sizes = new Array(total).fill(null);   // page size at scale 1, filled in as pages are met
   sizes[0] = { w: firstView.width, h: firstView.height };

@@ -153,3 +153,8 @@ export function describeProblemLink(note, problemKeys) {
   if (!problemKeys.has(note.problemKey)) return { linked: false, label: 'Problem no longer in outline' };
   return { linked: true, label: note.problemKey.split('::').pop() };
 }
+
+// Attachments come from the user or from an imported file, so they are never run as a web page:
+// only types that cannot carry script are shown in the browser, everything else is downloaded.
+const VIEWABLE = /^(?:application\/pdf|text\/plain|image\/(?:png|jpeg|gif|webp|bmp))$/;
+export const openKind = type => (VIEWABLE.test(String(type || '').toLowerCase()) ? 'view' : 'download');

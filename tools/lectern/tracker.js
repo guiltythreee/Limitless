@@ -122,7 +122,7 @@ function tabs() {
     const title = parseOutline(b.outline).book.title || b.id;
     return h('button', {
       class: b.id === currentId && mode !== 'add' ? 'is-active' : '',
-      onclick: () => { currentId = b.id; mode = 'book'; message = ''; render(); }
+      onclick: () => { pendingPdf = null; currentId = b.id; mode = 'book'; message = ''; render(); }
     }, title);
   }));
 }
@@ -138,6 +138,7 @@ function addForm() {
     const file = event.target.files[0];
     if (!file) return;
     message = '';
+    pendingPdf = null;               // never carry an earlier choice into this one
     status.textContent = 'Opening the PDF…';
     try {
       const pdfjs = await loadPdfjs();
@@ -145,8 +146,8 @@ function addForm() {
       const { title, fingerprint, pages } = await readPdfPages(data, pdfjs,
         (n, total) => { status.textContent = `Reading page ${n} of ${total}…`; });
       // The same PDF again: open the book it already belongs to instead of making a duplicate.
-      const known = store ? await store.findBookByFingerprint(fingerprint) : undefined;
-      if (known && state.books.some(b => b.id === known)) {
+      const known = store ? await store.findBookByFingerprint(fingerprint, id => state.books.some(b => b.id === id)) : undefined;
+      if (known) {
         currentId = known;
         mode = 'book';
         message = 'This PDF is already in Lectern, so I opened that book.';
@@ -186,7 +187,7 @@ function addForm() {
       h('label', { class: 'bt-button' }, 'Choose PDF',
         h('input', { type: 'file', accept: 'application/pdf,.pdf', hidden: true, onchange: onFile })),
       h('button', { onclick: showText }, 'Type an outline instead'),
-      state.books.length ? h('button', { onclick: () => { mode = 'book'; message = ''; render(); } }, 'Cancel') : ''),
+      state.books.length ? h('button', { onclick: () => { pendingPdf = null; mode = 'book'; message = ''; render(); } }, 'Cancel') : ''),
     area,
     h('div', { class: 'bt-actions' }, addBtn));
 }
@@ -202,7 +203,7 @@ function outlineForm(editId) {
     area,
     h('div', { class: 'bt-actions' },
       h('button', { onclick: () => submitOutline(editId, area.value) }, 'Save changes'),
-      h('button', { onclick: () => { mode = 'book'; message = ''; render(); } }, 'Cancel'),
+      h('button', { onclick: () => { pendingPdf = null; mode = 'book'; message = ''; render(); } }, 'Cancel'),
       h('button', { class: 'bt-danger', onclick: () => deleteBook(editId) }, 'Delete book')));
 }
 
@@ -418,6 +419,7 @@ async function importData(event) {
   try {
     const imported = readBackup(JSON.parse(await file.text()));
     if (!imported.state.books.length) throw new Error('empty');
+    if (state.books.length && !window.confirm('Importing replaces the problem lists and ticks in this browser with the ones in the file. Continue?')) { render(); return; }
     state = imported.state;
     currentId = state.books[0].id;
     mode = 'book';
