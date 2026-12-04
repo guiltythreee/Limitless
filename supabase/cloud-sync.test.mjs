@@ -9,11 +9,14 @@ const OUTBOX_KEY = "__limitless.cloud-sync.pending.user-1";
 
 function makeStorage(seed = {}) {
   class StorageMock {
-    constructor(values) { this.values = new Map(Object.entries(values)); }
+    constructor(values) { this.values = new Map(Object.entries(values)); this.failSetKeys = new Set(); }
     get length() { return this.values.size; }
     key(index) { return [...this.values.keys()][index] ?? null; }
     getItem(key) { return this.values.has(String(key)) ? this.values.get(String(key)) : null; }
-    setItem(key, value) { this.values.set(String(key), String(value)); }
+    setItem(key, value) {
+      if (this.failSetKeys.has(String(key))) throw new Error("simulated localStorage quota failure");
+      this.values.set(String(key), String(value));
+    }
     removeItem(key) { this.values.delete(String(key)); }
     clear() { this.values.clear(); }
     dump() { return Object.fromEntries(this.values); }
@@ -23,7 +26,9 @@ function makeStorage(seed = {}) {
 
 async function boot(seed, remoteRows, options = {}) {
   const { StorageMock, storage } = makeStorage(seed);
+  for (const key of options.failSetKeys ?? []) storage.failSetKeys.add(key);
   const events = [];
+  const windowListeners = new Map();
   const upserts = [];
   let failures = options.failures ?? 0;
   let authListener = null;
@@ -32,7 +37,12 @@ async function boot(seed, remoteRows, options = {}) {
   const client = {
     auth: {
       onAuthStateChange(callback) { authListener = callback; },
-      async getSession() { return { data: { session: { user: { id: options.userId ?? USER_ID } } }, error: null }; },
+      async getSession() {
+        return {
+          data: { session: options.signedOut ? null : { user: { id: options.userId ?? USER_ID } } },
+          error: null,
+        };
+      },
     },
     from(table) {
       assert.equal(table, "user_progress");
@@ -45,8 +55,8 @@ async function boot(seed, remoteRows, options = {}) {
             },
           };
         },
-        async upsert(rows, options) {
-          assert.equal(options.onConflict, "user_id,storage_key");
+        async upsert(rows, upsertOptions) {
+          assert.equal(upsertOptions.onConflict, "user_id,storage_key");
           upserts.push(rows.map((row) => ({ ...row })));
           resolveUpsertStarted(rows);
           if (options.deferFirstUpsert && upserts.length === 1) await options.deferFirstUpsert;
@@ -69,7 +79,12 @@ async function boot(seed, remoteRows, options = {}) {
   const window = {
     localStorage: storage,
     limitlessSupabase: client,
-    addEventListener() {},
+    confirm() { return options.confirmGuestImport === true; },
+    addEventListener(type, callback) {
+      const listeners = windowListeners.get(type) ?? [];
+      listeners.push(callback);
+      windowListeners.set(type, listeners);
+    },
     dispatchEvent(event) { events.push(event.type); return true; },
   };
   const document = { visibilityState: "visible", addEventListener() {} };
@@ -94,10 +109,15 @@ async function boot(seed, remoteRows, options = {}) {
     await new Promise((resolve) => globalThis.setTimeout(resolve, 0));
   }
   assert.ok(window.LimitlessCloudSync, "cloud-sync API is installed");
-  assert.equal(window.LimitlessCloudSync.isReady(), true, "account hydration completes");
+  if (!options.allowSyncError) assert.equal(window.LimitlessCloudSync.isReady(), true, "account hydration completes");
   return {
     storage, window, remoteRows, upserts, events, upsertStarted,
     authEvent(event, session) { authListener?.(event, session); },
+    storageEvent(key, newValue) {
+      for (const callback of windowListeners.get("storage") ?? []) {
+        callback({ storageArea: storage, key, newValue });
+      }
+    },
   };
 }
 
@@ -145,14 +165,289 @@ for (let attempt = 0; attempt < 20 && !switching.window.LimitlessCloudSync.isRea
 }
 assert.equal(switching.window.LimitlessCloudSync.isReady(), true, "second account hydrates independently");
 const userTwoValue = JSON.stringify({ owner: "user-two" });
-switching.storage.setItem("meta-progress", userTwoValue);
+switching.storage.setItem("limitless.global-level-notifications.v1", userTwoValue);
 releaseFirstUpload();
 await inFlightUpload;
 const userOneOutbox = JSON.parse(switching.storage.getItem("__limitless.cloud-sync.pending.user-1"));
 const userTwoOutbox = JSON.parse(switching.storage.getItem("__limitless.cloud-sync.pending.user-2"));
 assert.equal(userOneOutbox[0].storage_key, PROGRESS_KEY, "the first account keeps only its own pending record");
 assert.equal(userOneOutbox[0].value_text, JSON.stringify({ owner: "user-one" }), "the first account's pending value is not replaced");
-assert.equal(userTwoOutbox[0].storage_key, "meta-progress", "the second account keeps its own pending record");
+assert.equal(userTwoOutbox[0].storage_key, "limitless.global-level-notifications.v1", "the second account keeps its own pending record");
 assert.equal(userTwoOutbox[0].value_text, userTwoValue, "the second account's value is never copied into the first account's outbox");
 
-console.log("Supabase cloud-sync outbox: offline recovery and account isolation passed.");
+// Direct account changes must persist the old account's pending queue even
+// when Supabase does not emit a separate SIGNED_OUT event first.
+const directSwitch = await boot({}, [], { userId: "user-1" });
+const oldAccountValue = JSON.stringify({ completed: ["user-one-unsent"] });
+directSwitch.storage.setItem(PROGRESS_KEY, oldAccountValue);
+directSwitch.authEvent("SIGNED_IN", { user: { id: "user-2" } });
+for (let attempt = 0; attempt < 30 && !directSwitch.window.LimitlessCloudSync.isReady(); attempt++) {
+  await new Promise((resolve) => globalThis.setTimeout(resolve, 0));
+}
+const directSwitchOutbox = JSON.parse(directSwitch.storage.getItem("__limitless.cloud-sync.pending.user-1"));
+assert.equal(directSwitchOutbox[0].value_text, oldAccountValue, "direct account switch preserves the first account's unsent progress");
+
+// The registry is an allowlist: unrelated same-origin app keys and visual preferences
+// must neither upload nor be deleted during an account switch.
+const expectedRegistryKeys = [
+  "limitless.profile-equipment.v1",
+  "limitless-lsr1-project-registry-v1",
+  "limitless.global-level-notifications.v1",
+  "limitless.global-activity-goal.v1",
+  "limitless.competition.regional-qualification.v1",
+  "limitless.competition.linked-accounts.v1",
+  "limitless.competition.codeforces-learning.v1",
+  "limitless-competitive-programming-lsr1-v1",
+  "limitless.competition.codeforces-problemset.v2",
+  "limitless.competition.codeforces-mistake-tags.v1",
+  "limitless.competition.codeforces-notes.v1",
+  "limitless.competition.codeforces-shelf-snapshot.v1",
+  "limitless.competition.codeforces-replacement-snapshot.v1",
+  "limitless.codeforces.virtual-contests.v1",
+  "limitless.math.v1.runs",
+  "limitless.math.v1.attempts",
+  "limitless.math.v1.prefs",
+  "limitless.math.v1.meta",
+  "limitless.math.v1.profile",
+  "limitless-math-lsr1-v1",
+  "hc3-progress-v1",
+  "hc3-progress-v2",
+  "hc3-progress-v3",
+  "limitless.reward.probability-activated-at.v1",
+  "mm-mt200-v1",
+  "mm-mt200-practice-v1",
+  "mm-mt201-v1",
+  "mm-mt202-v1",
+  "mm-mt203-v1",
+  "mm-mt201-drafts-v1",
+  "mm-mt202-drafts-v1",
+  "mm-mt203-drafts-v1",
+  "mm-theme-v1",
+  "limitless.study.mistake-classifications.v1",
+  "bookkeys:size",
+  "bookkeys:settings",
+  "bookkeys:game",
+  "bookkeys:shelves",
+  "bookkeys:bgdef1",
+  "bookkeys:bgdef2",
+  "bookkeys-lsr1-v1",
+  "limitless.bookTracker.v1",
+  "limitless.competition.codeforces-note.v1.123A",
+  "bookkeys:chap:book-a",
+  "bookkeys:chap:lib:library-a",
+  "bookkeys:draft:book-a:0",
+  "bookkeys:lib:library-a",
+  "bookkeys:book-a",
+];
+const registrySeed = Object.fromEntries(expectedRegistryKeys.map((key) => [key, "registered"]));
+Object.assign(registrySeed, {
+  "limitless.cloud-sync.owner": USER_ID,
+  "unrelated-app.private-state": "must-stay-local",
+  "limitless.site.theme": "light",
+  "limitless.typing.v1.theme": "dark",
+});
+const registry = await boot(registrySeed, []);
+await registry.window.LimitlessCloudSync.flush();
+const registryRows = registry.upserts.flat();
+assert.deepEqual(
+  registryRows.map((row) => row.storage_key).sort(),
+  [...expectedRegistryKeys].sort(),
+  "all documented keys and dynamic prefixes are accepted, and no others"
+);
+assert.equal(registry.storage.getItem("unrelated-app.private-state"), "must-stay-local");
+assert.equal(registry.storage.getItem("limitless.site.theme"), "light");
+assert.equal(registry.storage.getItem("limitless.typing.v1.theme"), "dark");
+
+// Unknown keys survive the old-owner cleanup path too.
+const isolated = await boot({
+  "limitless.cloud-sync.owner": "previous-user",
+  "unrelated-app.private-state": "must-survive",
+  "hc3-progress-v3": "previous-account-progress",
+}, []);
+assert.equal(isolated.storage.getItem("unrelated-app.private-state"), "must-survive");
+assert.equal(isolated.storage.getItem("hc3-progress-v3"), null);
+
+// First sign-in with pre-existing unowned local data must not upload it
+// before the user has answered the guest import prompt.
+const firstSignInRows = [{
+  storage_key: PROGRESS_KEY,
+  value_text: JSON.stringify({ completed: ["existing-account"] }),
+  is_deleted: false,
+}];
+const firstSignIn = await boot({
+  [PROGRESS_KEY]: JSON.stringify({ completed: ["pre-account-guest"] }),
+}, firstSignInRows, { confirmGuestImport: false });
+assert.equal(firstSignInRows[0].value_text, JSON.stringify({ completed: ["existing-account"] }), "unowned local data is not uploaded before the user's choice");
+assert.equal(firstSignIn.storage.getItem(PROGRESS_KEY), firstSignInRows[0].value_text, "keeping the account restores its cloud value");
+
+// Signing out and back into the same account must follow the same explicit
+// choice path as switching to another account.
+const sameAccountRows = [{
+  storage_key: PROGRESS_KEY,
+  value_text: JSON.stringify({ completed: ["same-account-cloud"] }),
+  is_deleted: false,
+}];
+const sameAccount = await boot({}, sameAccountRows, {
+  userId: "user-1",
+  remoteRowsByUser: { "user-1": sameAccountRows },
+  confirmGuestImport: false,
+});
+sameAccount.authEvent("SIGNED_OUT", null);
+sameAccount.storage.setItem(PROGRESS_KEY, JSON.stringify({ completed: ["same-account-guest"] }));
+sameAccount.authEvent("SIGNED_IN", { user: { id: "user-1" } });
+for (let attempt = 0; attempt < 30 && sameAccount.storage.getItem(PROGRESS_KEY) !== sameAccountRows[0].value_text; attempt++) {
+  await new Promise((resolve) => globalThis.setTimeout(resolve, 0));
+}
+assert.equal(sameAccountRows[0].value_text, JSON.stringify({ completed: ["same-account-cloud"] }), "same-account sign-in does not auto-import guest changes");
+assert.equal(sameAccount.storage.getItem(PROGRESS_KEY), sameAccountRows[0].value_text, "same-account cloud progress remains active after the keep choice");
+
+// A sign-out in another tab must not turn the shared localStorage cleanup
+// into cloud tombstones for the account that is being signed out.
+const crossTab = await boot({}, []);
+crossTab.storage.setItem(PROGRESS_KEY, JSON.stringify({ completed: ["account-tab"] }));
+crossTab.storageEvent("__limitless.cloud-sync.signout-start", "signout-1");
+crossTab.storage.values.delete(PROGRESS_KEY);
+crossTab.storageEvent(PROGRESS_KEY, null);
+crossTab.storageEvent("__limitless.cloud-sync.signout-done", "signout-1");
+assert.equal(crossTab.storage.getItem("__limitless.cloud-sync.guest.v1"), null, "cross-tab cleanup events are not recorded as guest deletions");
+crossTab.storage.setItem(PROGRESS_KEY, JSON.stringify({ completed: ["real-guest-edit"] }));
+assert.ok(crossTab.storage.getItem("__limitless.cloud-sync.guest.v1"), "real guest edits after cleanup are captured");
+
+// A guest snapshot written by another open tab must update this tab's
+// in-memory import queue, not just the shared localStorage value.
+const sharedGuestTab = await boot({}, []);
+const sharedGuestValue = JSON.stringify({ completed: ["guest-from-another-tab"] });
+sharedGuestTab.storageEvent(
+  "__limitless.cloud-sync.guest.v1",
+  JSON.stringify([{
+    storage_key: PROGRESS_KEY,
+    value_text: sharedGuestValue,
+    is_deleted: false,
+  }])
+);
+assert.equal(await sharedGuestTab.window.LimitlessCloudSync.resolveGuestProgress(true), true, "a guest snapshot received from another tab can be explicitly imported");
+assert.equal(sharedGuestTab.remoteRows[0].value_text, sharedGuestValue, "cross-tab guest snapshot reaches the selected account");
+
+// Signed-out edits are isolated from the previous account and require a
+// deliberate choice before they can replace account records.
+const keepCloudRows = [{
+  storage_key: PROGRESS_KEY,
+  value_text: JSON.stringify({ completed: ["account-progress"] }),
+  is_deleted: false,
+}];
+const keepChoice = await boot({}, keepCloudRows, {
+  userId: "user-1",
+  remoteRowsByUser: { "user-1": keepCloudRows, "user-2": keepCloudRows },
+  confirmGuestImport: false,
+});
+keepChoice.authEvent("SIGNED_OUT", null);
+assert.equal(keepChoice.storage.getItem(PROGRESS_KEY), null, "signed-out pages do not retain the previous account's progress");
+const guestValue = JSON.stringify({ completed: ["guest-progress"] });
+keepChoice.storage.setItem(PROGRESS_KEY, guestValue);
+assert.ok(keepChoice.storage.getItem("__limitless.cloud-sync.guest.v1"), "guest writes are durably snapshotted while signed out");
+keepChoice.authEvent("SIGNED_IN", { user: { id: "user-2" } });
+for (let attempt = 0; attempt < 30 && keepChoice.storage.getItem(PROGRESS_KEY) !== keepCloudRows[0].value_text; attempt++) {
+  await new Promise((resolve) => globalThis.setTimeout(resolve, 0));
+}
+assert.equal(keepChoice.storage.getItem(PROGRESS_KEY), keepCloudRows[0].value_text, "choosing to keep the account retains cloud progress");
+assert.equal(keepChoice.storage.getItem("__limitless.cloud-sync.guest.v1"), null, "the guest snapshot is cleared only after the keep choice completes");
+
+const importCloudRows = [{
+  storage_key: PROGRESS_KEY,
+  value_text: JSON.stringify({ completed: ["account-progress"] }),
+  is_deleted: false,
+}];
+const importChoice = await boot({}, importCloudRows, {
+  userId: "user-1",
+  remoteRowsByUser: { "user-1": importCloudRows, "user-2": importCloudRows },
+  confirmGuestImport: true,
+});
+importChoice.authEvent("SIGNED_OUT", null);
+importChoice.storage.setItem(PROGRESS_KEY, guestValue);
+importChoice.authEvent("SIGNED_IN", { user: { id: "user-2" } });
+for (let attempt = 0; attempt < 40 && importCloudRows[0].value_text !== guestValue; attempt++) {
+  await new Promise((resolve) => globalThis.setTimeout(resolve, 0));
+}
+assert.equal(importCloudRows[0].value_text, guestValue, "explicit import replaces the matching account record with guest progress");
+assert.equal(importChoice.storage.getItem("__limitless.cloud-sync.guest.v1"), null, "the guest snapshot is cleared after successful import");
+
+// If the user explicitly chose import but the network fails, preserve both
+// the guest snapshot and the account-scoped choice so a later session retries it.
+const retryRows = [{
+  storage_key: PROGRESS_KEY,
+  value_text: JSON.stringify({ completed: ["account-before-import"] }),
+  is_deleted: false,
+}];
+const retryFirst = await boot({
+  "limitless.cloud-sync.owner": USER_ID,
+}, retryRows, { failures: 1, confirmGuestImport: true });
+retryFirst.authEvent("SIGNED_OUT", null);
+const retryGuestValue = JSON.stringify({ completed: ["guest-import-after-retry"] });
+retryFirst.storage.setItem(PROGRESS_KEY, retryGuestValue);
+retryFirst.authEvent("SIGNED_IN", { user: { id: USER_ID } });
+for (let attempt = 0; attempt < 30 && retryFirst.storage.getItem("__limitless.cloud-sync.guest-import-user") !== USER_ID; attempt++) {
+  await new Promise((resolve) => globalThis.setTimeout(resolve, 0));
+}
+assert.equal(retryFirst.storage.getItem("__limitless.cloud-sync.guest-import-user"), USER_ID, "the explicit import choice is persisted for the target account");
+assert.ok(retryFirst.storage.getItem("__limitless.cloud-sync.guest.v1"), "failed import retains the guest snapshot");
+
+const retrySecond = await boot(retryFirst.storage.dump(), retryRows);
+for (let attempt = 0; attempt < 40 && retrySecond.storage.getItem("__limitless.cloud-sync.guest.v1") !== null; attempt++) {
+  await new Promise((resolve) => globalThis.setTimeout(resolve, 0));
+}
+assert.equal(retryRows[0].value_text, retryGuestValue, "the previously selected import is retried after reload");
+assert.equal(retrySecond.storage.getItem("__limitless.cloud-sync.guest.v1"), null, "the guest snapshot is cleared after the retry succeeds");
+assert.equal(retrySecond.storage.getItem("__limitless.cloud-sync.guest-import-user"), null, "the completed import-choice marker is removed");
+
+
+/* Forced localStorage quota failures must fail closed without deleting source data. */
+const guestBeforeSignIn = JSON.stringify({ completed: ["guest-must-survive-quota-failure"] });
+const guestQuotaFailure = await boot({
+  [PROGRESS_KEY]: guestBeforeSignIn,
+}, [], {
+  failSetKeys: ["__limitless.cloud-sync.guest.v1"],
+  allowSyncError: true,
+});
+assert.equal(guestQuotaFailure.storage.getItem(PROGRESS_KEY), guestBeforeSignIn,
+  "failed guest snapshot persistence leaves the original guest progress key untouched");
+assert.equal(guestQuotaFailure.storage.getItem("__limitless.cloud-sync.guest.v1"), null,
+  "failed guest snapshot is not falsely reported as durable");
+assert.equal(guestQuotaFailure.storage.getItem("limitless.cloud-sync.owner"), null,
+  "account ownership is not advanced after a failed guest snapshot");
+
+/* Sign-out must retain account keys when the per-account outbox cannot be saved. */
+const signoutQuotaFailure = await boot({}, []);
+const signoutValue = JSON.stringify({ completed: ["account-must-survive-signout-quota-failure"] });
+signoutQuotaFailure.storage.setItem(PROGRESS_KEY, signoutValue);
+signoutQuotaFailure.storage.failSetKeys.add(OUTBOX_KEY);
+signoutQuotaFailure.authEvent("SIGNED_OUT", null);
+assert.equal(signoutQuotaFailure.storage.getItem(PROGRESS_KEY), signoutValue,
+  "failed outbox persistence prevents sign-out cleanup from deleting account progress");
+
+assert.equal(signoutQuotaFailure.storage.getItem("limitless.cloud-sync.owner"), USER_ID,
+  "failed sign-out persistence does not clear the account ownership marker");
+
+/* A reload while signed out must not delete records left behind by failed cleanup. */
+const reloadAfterFailedSignout = await boot(signoutQuotaFailure.storage.dump(), [], {
+  signedOut: true,
+  allowSyncError: true,
+});
+reloadAfterFailedSignout.authEvent("SIGNED_OUT", null);
+assert.equal(reloadAfterFailedSignout.storage.getItem(PROGRESS_KEY), signoutValue,
+  "a signed-out reload retains account-owned local records when the owner marker remains");
+assert.equal(reloadAfterFailedSignout.storage.getItem("limitless.cloud-sync.owner"), USER_ID,
+  "the previous owner marker remains available for safe recovery");
+
+/* A direct account switch must not replace the old account's pending queue on failure. */
+const switchQuotaFailure = await boot({}, []);
+const switchValue = JSON.stringify({ completed: ["account-must-survive-switch-quota-failure"] });
+switchQuotaFailure.storage.setItem(PROGRESS_KEY, switchValue);
+switchQuotaFailure.storage.failSetKeys.add(OUTBOX_KEY);
+switchQuotaFailure.authEvent("SIGNED_IN", { user: { id: "user-2" } });
+await new Promise((resolve) => globalThis.setTimeout(resolve, 0));
+assert.equal(switchQuotaFailure.storage.getItem(PROGRESS_KEY), switchValue,
+  "failed old-account outbox persistence prevents account-switch cleanup");
+assert.equal(switchQuotaFailure.storage.getItem("limitless.cloud-sync.owner"), USER_ID,
+  "failed account switch leaves the previous account ownership marker intact");
+
+console.log("Supabase cloud-sync: offline recovery, account isolation, explicit registry, guest-choice flows and quota-failure guards passed.");
