@@ -267,6 +267,9 @@
   async function syncUser(userId, force = false) {
     if (!userId || syncingUserId === userId || (activeUserId === userId && ready && !force)) return;
     if (force && activeUserId === userId) await inFlight;
+    // A direct account switch may arrive without a preceding SIGNED_OUT event.
+    // Persist the old account's outbox before restorePending replaces the map.
+    if (activeUserId && activeUserId !== userId) persistPending(activeUserId);
     activeUserId = userId;
     syncingUserId = userId;
     ready = false;
