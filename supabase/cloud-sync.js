@@ -69,14 +69,76 @@
     }
   }
 
+  // Explicit first-party storage registry. Unknown same-origin keys stay local.
+  // Keep this list aligned with the storage owners in the application modules.
+  const SYNC_KEYS = new Set([
+    // Shared profile, goals, projects and activity.
+    "limitless.profile-equipment.v1",
+    "limitless-lsr1-project-registry-v1",
+    "limitless.global-level-notifications.v1",
+    "limitless.global-activity-goal.v1",
+
+    // Competition and Codeforces.
+    "limitless.competition.regional-qualification.v1",
+    "limitless.competition.linked-accounts.v1",
+    "limitless.competition.codeforces-learning.v1",
+    "limitless-competitive-programming-lsr1-v1",
+    "limitless.competition.codeforces-problemset.v2",
+    "limitless.competition.codeforces-mistake-tags.v1",
+    "limitless.competition.codeforces-notes.v1",
+    "limitless.competition.codeforces-shelf-snapshot.v1",
+    "limitless.competition.codeforces-replacement-snapshot.v1",
+    "limitless.codeforces.virtual-contests.v1",
+
+    // Math Trainer.
+    "limitless.math.v1.runs",
+    "limitless.math.v1.attempts",
+    "limitless.math.v1.prefs",
+    "limitless.math.v1.meta",
+    "limitless.math.v1.profile",
+    "limitless-math-lsr1-v1",
+
+    // Probability (including read-only legacy migration roots).
+    "hc3-progress-v1",
+    "hc3-progress-v2",
+    "hc3-progress-v3",
+    "limitless.reward.probability-activated-at.v1",
+
+    // Metallurgy.
+    "mm-mt200-v1",
+    "mm-mt200-practice-v1",
+    "mm-mt201-v1",
+    "mm-mt202-v1",
+    "mm-mt203-v1",
+    "mm-mt201-drafts-v1",
+    "mm-mt202-drafts-v1",
+    "mm-mt203-drafts-v1",
+    "mm-theme-v1",
+    "limitless.study.mistake-classifications.v1",
+
+    // Bookkeys reader progress/settings and the Book Tracker.
+    "bookkeys:size",
+    "bookkeys:settings",
+    "bookkeys:game",
+    "bookkeys:shelves",
+    "bookkeys:bgdef1",
+    "bookkeys:bgdef2",
+    "bookkeys-lsr1-v1",
+    "limitless.bookTracker.v1"
+  ]);
+
   function isSyncable(key) {
-    return typeof key === "string" &&
-      key.length > 0 &&
-      key.length <= 512 &&
-      key !== OWNER_KEY &&
-      !key.startsWith("sb-") &&
-      !key.startsWith("__") &&
-      key !== "limitless.site.theme";
+    if (typeof key !== "string" || key.length === 0 || key.length > 512) return false;
+    if (key === OWNER_KEY || key === "limitless.site.theme") return false;
+    if (key.startsWith("sb-") || key.startsWith("__")) return false;
+    return SYNC_KEYS.has(key) ||
+      key.startsWith("limitless.competition.codeforces-note.v1.") ||
+      key.startsWith("bookkeys:chap:") ||
+      key.startsWith("bookkeys:draft:") ||
+      key.startsWith("bookkeys:lib:") ||
+      // Legacy Bookkeys stores one progress record under each book key.
+      (key.startsWith("bookkeys:") && !key.startsWith("bookkeys:chap:") &&
+        !key.startsWith("bookkeys:draft:") && !key.startsWith("bookkeys:lib:"));
   }
 
   function setState(next, detail) {
