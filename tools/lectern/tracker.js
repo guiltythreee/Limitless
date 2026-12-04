@@ -7,8 +7,11 @@ import { readPdfPages } from './pdf-read.mjs';
 import { openStore } from './store.mjs';
 import { openViewer } from './viewer.js';
 import { detectBook, outlineText } from './detect.mjs';
+import { buildBackup, readBackup } from './backup.mjs';
+import { mergeAnnotations } from './annotations.mjs';
 
 const STORAGE_KEY = 'limitless.bookTracker.v1';
+const HINTS_KEY = 'limitless.lectern.fingerprints';   // PDF fingerprint -> book, from an imported backup
 
 const EXAMPLE = `# Introduction to Probability - Ross
 // "# " = book, "## " = chapter, "### " = section, lines below = problems
@@ -32,6 +35,7 @@ let message = '';
 let pendingPdf = null;      // the PDF chosen in the add form, stored once the book is added
 let viewer = null;          // the open reading view, if any
 let notes = [];             // the notes of the open book, for the badges on the problem chips
+let includeAttachments = false;   // Export option
 let notesFor = null;        // which book `notes` belongs to
 
 // Book files live in the browser's own storage. If it is blocked, problem tracking still works.
@@ -100,6 +104,8 @@ function render() {
       h('h1', {}, 'Lectern'),
       h('div', { class: 'bt-actions' },
         h('button', { onclick: () => { mode = 'add'; message = ''; render(); } }, '+ Add book'),
+        h('label', { class: 'bt-small', title: 'Put the files attached to notes in the backup (can make it large)' },
+          h('input', { type: 'checkbox', checked: includeAttachments, onchange: e => { includeAttachments = e.target.checked; } }), ' with attachments'),
         h('button', { onclick: exportData }, 'Export'),
         h('label', { class: 'bt-button' }, 'Import',
           h('input', { type: 'file', accept: 'application/json', hidden: true, onchange: importData })))),
@@ -144,6 +150,16 @@ function addForm() {
         currentId = known;
         mode = 'book';
         message = 'This PDF is already in Lectern, so I opened that book.';
+        render();
+        return;
+      }
+      const hinted = hintedBook(fingerprint);
+      if (hinted) {
+        // A book from an imported backup, getting its PDF back: notes and highlights are already waiting for it.
+        await store.putFile(hinted, { fingerprint, name: file.name, data });
+        currentId = hinted;
+        mode = 'book';
+        message = 'That PDF matches a book from your backup. Its notes and highlights are back.';
         render();
         return;
       }
@@ -346,26 +362,83 @@ async function showReader(target) {
   }
 }
 
-function exportData() {
+const readHints = () => { try { return JSON.parse(localStorage.getItem(HINTS_KEY)) || {}; } catch { return {}; } };
+function hintedBook(fingerprint) {
+  const id = readHints()[fingerprint];
+  return id && state.books.some(b => b.id === id) ? id : null;
+}
+
+function toBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(',')[1] || '');
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+const fromBase64 = (b64, type) => new Blob([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], { type });
+
+async function exportData() {
+  let annotations = [];
+  const fingerprints = {};
+  const attachments = [];
+  if (store) {
+    try {
+      for (const book of state.books) {
+        const list = await store.listAnnotations(book.id);
+        annotations.push(...list);
+        const file = await store.getFile(book.id);
+        if (file) fingerprints[book.id] = file.fingerprint;
+        if (includeAttachments) {
+          for (const note of list) {
+            for (const a of await store.listAttachments(note.id)) {
+              attachments.push({ id: a.id, annotationId: a.annotationId, name: a.name, type: a.type || '', dataBase64: await toBase64(a.blob) });
+            }
+          }
+        }
+      }
+    } catch {
+      message = 'Could not read your notes from this browser, so the backup has only the problem lists.';
+      annotations = [];
+    }
+  }
   const link = h('a', {
-    href: URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })),
+    href: URL.createObjectURL(new Blob([JSON.stringify(buildBackup(state, annotations, fingerprints, attachments), null, 2)], { type: 'application/json' })),
     download: 'lectern-backup.json'
   });
   link.click();
   URL.revokeObjectURL(link.href);
+  if (message) render();
 }
 
 async function importData(event) {
   const file = event.target.files[0];
+  event.target.value = '';
   if (!file) return;
   try {
-    const imported = sanitizeState(JSON.parse(await file.text()));
-    if (!imported.books.length) throw new Error('empty');
-    state = imported;
+    const imported = readBackup(JSON.parse(await file.text()));
+    if (!imported.state.books.length) throw new Error('empty');
+    state = imported.state;
     currentId = state.books[0].id;
     mode = 'book';
     message = '';
     save();
+    notesFor = null;
+    try { localStorage.setItem(HINTS_KEY, JSON.stringify(Object.fromEntries(Object.entries(imported.fingerprints).map(([id, fp]) => [fp, id])))); } catch { /* hints are optional */ }
+    if (store && imported.annotations.length) {
+      // Notes are saved now, under their book; they show up when that book's PDF is added again.
+      const have = (await Promise.all(state.books.map(b => store.listAnnotations(b.id)))).flat();
+      const incoming = new Set(imported.annotations.map(a => a.id));
+      const merged = mergeAnnotations(have.filter(a => incoming.has(a.id)), imported.annotations);
+      const existing = new Map(have.map(a => [a.id, a]));
+      for (const a of merged) if (existing.get(a.id) !== a) await store.putAnnotation(a);
+      let skipped = 0;
+      for (const a of imported.attachments) {
+        try { await store.putAttachment({ id: a.id, annotationId: a.annotationId, name: a.name, type: a.type, blob: fromBase64(a.dataBase64, a.type) }); }
+        catch { skipped++; }
+      }
+      if (skipped) message = `${skipped} attached file(s) could not be restored.`;
+    }
   } catch {
     message = 'That file is not a Lectern backup.';
   }
