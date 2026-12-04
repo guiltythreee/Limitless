@@ -237,6 +237,28 @@ export function getCodeforcesSyncFetchPlan(storage, handle) {
   };
 }
 
+function isValidAccountLearningRecord(value, expectedHandle) {
+  return isRecord(value) &&
+    value.version === 1 &&
+    typeof value.handle === "string" &&
+    (!expectedHandle || value.handle === expectedHandle) &&
+    Array.isArray(value.seenSubmissionIds) &&
+    value.seenSubmissionIds.every((id) => Number.isSafeInteger(id) && id > 0) &&
+    (value.seenContestIds === undefined ||
+      (Array.isArray(value.seenContestIds) && value.seenContestIds.every((id) => Number.isSafeInteger(id) && id > 0))) &&
+    Array.isArray(value.attempts) &&
+    value.attempts.every((attempt) =>
+      isRecord(attempt) &&
+      typeof attempt.id === "string" &&
+      attempt.id.startsWith("codeforces:") &&
+      Number.isFinite(attempt.occurredAt) &&
+      attempt.occurredAt > 0
+    ) &&
+    (value.revisionState === undefined ||
+      (Array.isArray(value.revisionState) &&
+       sanitiseCodeforcesRevisionState(value.revisionState).length === value.revisionState.length));
+}
+
 /** Save the outgoing account and restore the requested account without mixing histories. */
 export function activateCodeforcesAccount(storage, handle) {
   const normalized = typeof handle === "string" ? handle.trim().toLowerCase() : "";
@@ -246,12 +268,16 @@ export function activateCodeforcesAccount(storage, handle) {
     activeRaw = storage.getItem(CODEFORCES_SYNC_STORAGE_KEY);
     if (activeRaw) {
       active = JSON.parse(activeRaw);
-      if (!isRecord(active) || active.version !== 1 || typeof active.handle !== "string" || !Array.isArray(active.seenSubmissionIds) || !Array.isArray(active.attempts) || (active.seenContestIds !== undefined && !Array.isArray(active.seenContestIds))) return { ok: false, error: "invalid-active-learning-record" };
+      if (!isValidAccountLearningRecord(active)) return { ok: false, error: "invalid-active-learning-record" };
       if (!isValidCodeforcesAttemptArchive(active.attemptsArchive)) return { ok: false, error: "invalid-attempts-archive" };
     }
     const raw = storage.getItem(CODEFORCES_ACCOUNT_HISTORY_STORAGE_KEY);
     if (raw) { collection = JSON.parse(raw); if (!isRecord(collection) || collection.version !== 1 || !isRecord(collection.accounts)) return { ok: false, error: "invalid-account-history" };
-      for (const [key, value] of Object.entries(collection.accounts)) if (!isRecord(value) || value.version !== 1 || value.handle !== key || !Array.isArray(value.seenSubmissionIds) || !Array.isArray(value.attempts) || (value.seenContestIds !== undefined && !Array.isArray(value.seenContestIds)) || !isValidCodeforcesAttemptArchive(value.attemptsArchive)) return { ok: false, error: "invalid-account-history" };
+      for (const [key, value] of Object.entries(collection.accounts)) {
+        if (!isValidAccountLearningRecord(value, key) || !isValidCodeforcesAttemptArchive(value.attemptsArchive)) {
+          return { ok: false, error: "invalid-account-history" };
+        }
+      }
     }
   } catch { return { ok: false, error: "invalid-account-history" }; }
   if (active && active.handle === normalized) return { ok: true, switched: false };

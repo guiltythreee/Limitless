@@ -102,3 +102,14 @@ assert.deepEqual(getCodeforcesSyncFetchPlan(schedulerStorage, ""),
   { mode: "invalid", sinceSeconds: null });
 
 console.log("Codeforces durable revision scheduler: all assertions passed.");
+
+const malformedActive = makeStorage();
+const malformedActiveValue = JSON.stringify({
+  version: 1, handle: "broken", baselineAt: 1_795_000_000_000, lastSyncAt: 1_795_000_000_000,
+  seenSubmissionIds: [1], attempts: [{ id: "not-codeforces", occurredAt: 1_795_000_000_000 }],
+});
+malformedActive.setItem(CODEFORCES_SYNC_STORAGE_KEY, malformedActiveValue);
+assert.equal(syncCodeforcesSubmissions(malformedActive, "broken", [], 1_795_100_000_000).error,
+  "invalid-active-learning-record", "malformed active attempts must be rejected before switching or syncing");
+assert.equal(malformedActive.snapshot(CODEFORCES_SYNC_STORAGE_KEY), malformedActiveValue,
+  "invalid active records must remain untouched");
