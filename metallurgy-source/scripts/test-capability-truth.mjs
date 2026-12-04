@@ -226,6 +226,8 @@ for (const entry of COURSES) {
   );
 
   for (const flag of PHASE5) {
+    // MT201 has its own shipped draft persistence path; MT202/MT203 have not enabled it.
+    if (id === "mt201" && flag === "drafts") continue;
     check(flat[flag] === false, `${id}: Phase-5 flag ${flag} must remain false`);
   }
 
