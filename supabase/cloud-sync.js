@@ -29,6 +29,7 @@
   let timer = null;
   let inFlight = Promise.resolve();
   let pending = new Map();
+  let pendingOwnerUserId = null;
   let guestChanges = new Map();
   let externalSignoutCleanup =
     localStorage.getItem(SIGNOUT_START_KEY) !== localStorage.getItem(SIGNOUT_DONE_KEY);
@@ -43,7 +44,7 @@
   // or the browser closes before an upsert finishes, the next session can
   // replay these exact local writes after hydrating that same account.
   function persistPending(userId = activeUserId) {
-    if (!userId) return;
+    if (!userId) return true;
     const key = pendingStorageKey(userId);
     try {
       if (pending.size) {
@@ -51,8 +52,10 @@
       } else {
         original.removeItem.call(localStorage, key);
       }
+      return true;
     } catch (error) {
       console.warn("Limitless cloud sync outbox could not be saved:", error.message || error);
+      return false;
     }
   }
 
@@ -83,8 +86,10 @@
       } else {
         original.removeItem.call(localStorage, GUEST_KEY);
       }
+      return true;
     } catch (error) {
       console.warn("Limitless guest progress could not be saved:", error.message || error);
+      return false;
     }
   }
 
@@ -108,16 +113,26 @@
   }
 
   function clearGuest() {
+    const previous = new Map(guestChanges);
     guestChanges.clear();
-    persistGuest();
-    original.removeItem.call(localStorage, GUEST_IMPORT_KEY);
+    if (!persistGuest()) {
+      guestChanges = previous;
+      return false;
+    }
+    try {
+      original.removeItem.call(localStorage, GUEST_IMPORT_KEY);
+      return true;
+    } catch (error) {
+      guestChanges = previous;
+      console.warn("Limitless guest choice could not be cleared:", error.message || error);
+      return false;
+    }
   }
 
   async function resolveGuestProgress(importGuest, userId = activeUserId) {
     if (!userId || activeUserId !== userId || !ready) return false;
     if (!importGuest) {
-      clearGuest();
-      return true;
+      return clearGuest();
     }
 
     const rows = [...guestChanges.values()];
@@ -129,13 +144,13 @@
       pending.set(row.storage_key, row);
     }
     suppress = false;
-    persistPending(userId);
+    if (!persistPending(userId)) return false;
     await flush();
 
     // Retain the recoverable guest snapshot if any cloud write failed.
     const complete = rows.every(row => !pending.has(row.storage_key));
-    if (complete) clearGuest();
-    return complete;
+    if (complete) return clearGuest();
+    return false;
   }
 
   // Explicit first-party storage registry. Unknown same-origin keys stay local.
@@ -276,7 +291,12 @@
     if (force && activeUserId === userId) await inFlight;
     // A direct account switch may arrive without a preceding SIGNED_OUT event.
     // Persist the old account's outbox before restorePending replaces the map.
-    if (activeUserId && activeUserId !== userId) persistPending(activeUserId);
+    const previousPendingOwner = pendingOwnerUserId || activeUserId;
+    if (previousPendingOwner && !persistPending(previousPendingOwner)) {
+      setState("error", "Unsynced progress could not be saved locally; account data was left untouched.");
+      return;
+    }
+    pendingOwnerUserId = null;
     activeUserId = userId;
     externalSignoutCleanup = false;
     syncingUserId = userId;
@@ -294,13 +314,14 @@
             storage_key: key, value_text: value, is_deleted: false
           });
         }
-        persistGuest();
+        if (!persistGuest()) throw new Error("Guest progress could not be saved locally; account data was left untouched.");
       }
       // Guest values must not participate in the normal local-only upload
       // path, including when the same account signs back in. Remove those
       // keys from the active account surface; the durable guest snapshot is
       // presented separately after cloud hydration.
       if (guestChanges.size) {
+        if (!persistGuest()) throw new Error("Guest progress could not be saved locally; account data was left untouched.");
         suppress = true;
         for (const key of guestChanges.keys()) original.removeItem.call(localStorage, key);
         suppress = false;
@@ -482,7 +503,14 @@
       }
     } else {
       const signedOutUserId = activeUserId;
-      persistPending(signedOutUserId);
+      if (!persistPending(signedOutUserId)) {
+        pendingOwnerUserId = signedOutUserId;
+        activeUserId = null;
+        ready = false;
+        setState("error", "Unsynced progress could not be saved locally; account data was left untouched.");
+        return;
+      }
+      pendingOwnerUserId = null;
       // A browser that starts signed out may already contain unowned local
       // progress. Preserve it as guest data before clearing the local surface.
       if (!signedOutUserId && !localStorage.getItem(OWNER_KEY)) {
@@ -491,7 +519,10 @@
             storage_key: key, value_text: value, is_deleted: false
           });
         }
-        persistGuest();
+        if (!persistGuest()) {
+          setState("error", "Guest progress could not be saved locally; account data was left untouched.");
+          return;
+        }
       }
       // Do not leave one account's records exposed to signed-out edits. Its
       // durable cloud copy/outbox remains account-scoped; guest writes start
