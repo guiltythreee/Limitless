@@ -181,6 +181,7 @@ assert.equal(directSwitchOutbox[0].value_text, oldAccountValue, "direct account 
 // The registry is an allowlist: unrelated same-origin app keys and visual preferences
 // must neither upload nor be deleted during an account switch.
 const registry = await boot({
+  "limitless.cloud-sync.owner": USER_ID,
   "hc3-progress-v3": JSON.stringify({ completed: ["guest"] }),
   "bookkeys:game": JSON.stringify({ pages: 12 }),
   "unrelated-app.private-state": "must-stay-local",
