@@ -5,7 +5,7 @@
 - Branch: `integration/cp-reconciliation-main-20261204`
 - Base: current `main` at `de2019fe17599669a4315e94bcf6b26bc79d59a0`
 - Draft PR: #298 — `[Draft] CP: preserve per-account Codeforces learning history`
-- Current branch head at this handoff update: `802e0069976fb2896a5f81d88ec91d129d026e24`
+- Current branch head at this handoff update: `a8512abcbe09ec73a3c78d0178d49a7d6df91a9b`
 - Original CP PR branches remain untouched; nothing has been merged into `main`.
 
 ## Implemented on the integration branch
