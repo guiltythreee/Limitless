@@ -4,6 +4,7 @@ import { rank09 } from "./rank09";
 import { rank08 } from "./rank08";
 import { rank07 } from "./rank07";
 import { rank06 } from "./rank06";
+import { rank05 } from "./rank05";
 
 export { pathways } from "./pathways";
 export { coverageAreas } from "./coverage";
@@ -16,7 +17,8 @@ const rank09Order = ["statements-connectives", "logical-equivalence"];
 const rank08Order = ["conditionals", "valid-arguments"];
 const rank07Order = ["quantifiers", "syllogisms-sets"];
 const rank06Order = ["knights-knaves", "case-analysis"];
-const orders: Record<number, string[]> = { 9: rank09Order, 8: rank08Order, 7: rank07Order, 6: rank06Order };
+const rank05Order = ["linear-ordering", "grid-matching"];
+const orders: Record<number, string[]> = { 9: rank09Order, 8: rank08Order, 7: rank07Order, 6: rank06Order, 5: rank05Order };
 const position = (l: Lesson) => {
   const order = orders[l.rank];
   if (!order) return 0;
@@ -25,7 +27,7 @@ const position = (l: Lesson) => {
 };
 
 // Lessons are listed from sequence 09 down to sequence 00, in teaching order.
-export const lessons: Lesson[] = [...rank09, ...rank08, ...rank07, ...rank06]
+export const lessons: Lesson[] = [...rank09, ...rank08, ...rank07, ...rank06, ...rank05]
   .sort((a, b) => b.rank - a.rank || position(a) - position(b));
 
 // Chapter number shown in the interface, e.g. "09.1" is the first lesson of sequence 09.
