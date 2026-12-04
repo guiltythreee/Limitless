@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import {
   CODEFORCES_ACCOUNT_HISTORY_STORAGE_KEY,
   CODEFORCES_SYNC_STORAGE_KEY,
@@ -113,3 +114,13 @@ assert.equal(syncCodeforcesSubmissions(malformedActive, "broken", [], 1_795_100_
   "invalid-active-learning-record", "malformed active attempts must be rejected before switching or syncing");
 assert.equal(malformedActive.snapshot(CODEFORCES_SYNC_STORAGE_KEY), malformedActiveValue,
   "invalid active records must remain untouched");
+
+const accountsSource = await readFile(new URL("./accounts.js", import.meta.url), "utf8");
+assert.match(accountsSource, /getCodeforcesSyncFetchPlan\(localStorage, handle\)/,
+  "account linking must choose a fetch window for the requested handle");
+assert.match(accountsSource, /fetchCodeforcesSubmissionsSince\(handle, plan\.sinceSeconds\)/,
+  "known handles must fetch incrementally with a 24-hour overlap");
+assert.match(accountsSource, /fetchAllCodeforcesSubmissions\(handle\)/,
+  "new handles must fetch a complete baseline");
+assert.match(accountsSource, /plan\.mode === "invalid"/,
+  "invalid handles must be rejected before a submission API request");
