@@ -40,6 +40,9 @@ jobs:
       - name: Test LSR-1 module adapters and legacy XP isolation
         working-directory: metallurgy-source
         run: npm run test:lsr1
+      - name: Verify shared Supabase runtime is loaded on every Metallurgy route
+        working-directory: metallurgy-source
+        run: npm run test:cloud-sync-wiring
       - name: Validate course manifests and content locks
         working-directory: metallurgy-source
         run: node --import ./scripts/ts-resolve-hook.mjs scripts/validate-courses.mjs
