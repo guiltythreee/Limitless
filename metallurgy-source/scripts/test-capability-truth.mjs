@@ -102,6 +102,7 @@ const SERVED = {
     attemptHistory: "app/courses/ActivityHistoryPanel.tsx + app/mt203/page.tsx",
     analyticsCharts: "app/courses/ActivityHistoryPanel.tsx",
     periodFilters: "app/courses/ActivityHistoryPanel.tsx",
+    drafts: "app/mt203/practice.tsx + app/platform/useQuestionDraft.ts",
   },
 };
 
@@ -188,6 +189,7 @@ const EXPECTED = {
     attemptHistory: true,
     analyticsCharts: true,
     periodFilters: true,
+    drafts: true,
   }),
 };
 
@@ -234,8 +236,8 @@ for (const entry of COURSES) {
   );
 
   for (const flag of PHASE5) {
-    // MT201 has its own shipped draft persistence path; MT202/MT203 have not enabled it.
-    if ((id === "mt201" || id === "mt202") && flag === "drafts") continue;
+    // All three Metallurgy courses now ship their own draft persistence paths.
+    if (flag === "drafts") continue;
     check(flat[flag] === false, `${id}: Phase-5 flag ${flag} must remain false`);
   }
 
