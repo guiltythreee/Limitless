@@ -122,3 +122,20 @@ assert.equal(damagedAdapter.awardCodeforcesSubmission({
 }, "examplehandle"), null, "malformed recent ledger records block new awards");
 assert.equal(damagedValues.get(COMPETITION_REWARD_STORAGE_KEY), damagedBefore,
   "a rejected award leaves the damaged source bytes untouched");
+
+// Other disciplines keep their existing expanded ledger format unless they
+// explicitly opt into compaction; the CP adapter owns this migration.
+const otherValues = new Map();
+const otherLedger = createLedgerAdapter({
+  getItem(key) { return otherValues.has(key) ? otherValues.get(key) : null; },
+  setItem(key, value) { otherValues.set(key, value); },
+}, { moduleId: "other-discipline", storageKey: "other-rewards" });
+assert.equal(otherLedger.award({
+  eventId: "other:event:1", moduleId: "other-discipline", itemId: "item:1",
+  ts: accepted.creationTimeSeconds * 1000, activityClass: "focused-practice",
+  difficulty: "foundational", completionEvidence: "verified-completion",
+  completed: true, quality: 0,
+})?.created, true);
+assert.equal(JSON.parse(otherValues.get("other-rewards")).rewardLedgerArchive, undefined,
+  "shared ledger consumers do not silently change storage format");
+
