@@ -1101,7 +1101,7 @@
       var codeforcesAttempts = [];
       var syncState = syncApi ? syncApi.readCodeforcesSyncState(localStorage) : null;
       if (syncState && syncState.attemptsArchiveValid) codeforcesAttempts = syncState.attempts;
-      var analysis = api.analyzeCompetitionLearning(state.problemLog, state.revisionAttempts, Date.now(), codeforcesAttempts);
+      var analysis = api.analyzeCompetitionLearning(state.problemLog, state.revisionAttempts, Date.now(), codeforcesAttempts, syncState ? syncState.revisionState : undefined);
       var masteryRows = analysis.mastery.slice(0, 6).map(function (item) {
         var label = item.status === 'insufficient-data' ? 'Building baseline' :
           item.status === 'developing' ? 'Developing' :
