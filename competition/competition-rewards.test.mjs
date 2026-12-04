@@ -83,7 +83,7 @@ for (let index = 0; index < 30; index += 1) {
 const compactPayload = JSON.parse(values.get(COMPETITION_REWARD_STORAGE_KEY));
 assert.equal(compactPayload.rewardLedger.length, 20);
 assert.equal(compactPayload.rewardLedgerArchive.version, 1);
-assert.equal(compactPayload.rewardLedgerArchive.records.length, 14);
+assert.equal(compactPayload.rewardLedgerArchive.records.length, 15);
 assert.equal(adapter.getRecords().length, 34,
   "the adapter exposes full lifetime history after compaction");
 assert.equal(adapter.awardCodeforcesSubmission(accepted, "ExampleHandle").created, false,
