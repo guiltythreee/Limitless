@@ -409,6 +409,28 @@
       externalSignoutCleanup = false;
       return;
     }
+    if (event.key === GUEST_KEY) {
+      // Guest snapshots are shared across tabs. Keep each tab's in-memory
+      // choice prompt aligned with the latest durable snapshot.
+      guestChanges.clear();
+      try {
+        const rows = event.newValue ? JSON.parse(event.newValue) : [];
+        if (Array.isArray(rows)) {
+          for (const row of rows) {
+            if (!row || !isSyncable(row.storage_key) || typeof row.is_deleted !== "boolean") continue;
+            if (!row.is_deleted && typeof row.value_text !== "string") continue;
+            guestChanges.set(row.storage_key, {
+              storage_key: row.storage_key,
+              value_text: row.is_deleted ? null : row.value_text,
+              is_deleted: row.is_deleted
+            });
+          }
+        }
+      } catch (error) {
+        console.warn("Limitless guest progress update could not be read:", error.message || error);
+      }
+      return;
+    }
     if (!event.key || externalSignoutCleanup) return;
     queueWrite(event.key, event.newValue, event.newValue === null);
   });
