@@ -58,8 +58,12 @@ export function createLedgerAdapter(storage, { moduleId, storageKey, compact = f
     const records = buildRewardRecords({ ...activity, moduleId }, state.records);
     if (!records.length) return null;
     try {
-      const payload = { ...state.payload, rewardLedger: [...state.records, ...records] };
-      if (compact) payload.rewardLedgerArchive = null;
+      const payload = compact
+        ? { ...state.payload, rewardLedgerArchive: null, rewardLedger: [...state.records, ...records] }
+        : { ...state.payload, rewardLedger: [
+            ...(Array.isArray(state.payload.rewardLedger) ? state.payload.rewardLedger : []),
+            ...records,
+          ] };
       storage.setItem(storageKey, JSON.stringify(compact ? compactRewardLedgerPayload(payload) : payload));
     } catch {
       return null;
