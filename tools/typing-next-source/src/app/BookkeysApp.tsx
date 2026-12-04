@@ -320,6 +320,7 @@ async function parseBook(
 
 export default function BookkeysApp() {
   const [database, setDatabase] = useState<BookkeysDatabase | null>(null);
+  const databaseReadyRef = useRef<Promise<BookkeysDatabase | null> | null>(null);
   const [library, setLibrary] = useState<LibraryEntry[]>([]);
   const [shelves, setShelves] = useState<BookkeysShelf[]>([{ id: "main", name: "Library" }]);
   const [selectedShelf, setSelectedShelf] = useState("main");
@@ -642,7 +643,9 @@ export default function BookkeysApp() {
     let opened: BookkeysDatabase | null = null;
     void (async () => {
       try {
-        opened = await openBookkeysDatabase(window.indexedDB);
+        const opening = openBookkeysDatabase(window.indexedDB);
+        databaseReadyRef.current = opening;
+        opened = await opening;
         const entries = await opened.listMetadata();
         const [gothic, garden] = await Promise.all([
           opened.getArtwork("art:gothic"),
@@ -870,6 +873,9 @@ export default function BookkeysApp() {
     setBusy(true);
     setStatus("Reading book locally…");
     try {
+      // The picker can be used before IndexedDB finishes opening. Wait for that
+      // initialization instead of silently importing a session-only copy.
+      const activeDatabase = database ?? await databaseReadyRef.current;
       const bytes = await file.arrayBuffer();
       const temporaryId = window.crypto.randomUUID();
       const parsed = await parseBook(temporaryId, format, bytes, file.name.replace(/\.(pdf|epub|txt)$/i, ""));
@@ -877,7 +883,7 @@ export default function BookkeysApp() {
         (entry.fmt === "epub" ? "epub" : entry.fmt === "text" ? "text" : "pdf") === format);
       const libraryId = existing?.id ?? temporaryId;
       const savedBook = { ...parsed, libraryId };
-      if (database) {
+      if (activeDatabase) {
         const metadata: LibraryEntry = {
           // Preserve metadata fields written by the legacy reader or future
           // versions when an existing local book is imported again.
@@ -896,11 +902,11 @@ export default function BookkeysApp() {
           ...(format !== "pdf" ? { fmt: format } : {}),
           ...(parsed.author ? { author: parsed.author } : {}),
         };
-        await database.putBook(metadata, file);
-        setLibrary((await database.listMetadata()).sort((a, b) => (b.opened ?? b.added) - (a.opened ?? a.added)));
+        await activeDatabase.putBook(metadata, file);
+        setLibrary((await activeDatabase.listMetadata()).sort((a, b) => (b.opened ?? b.added) - (a.opened ?? a.added)));
       }
       if (!openAfterImport) {
-        setStatus(database ? "Added " + parsed.title + " to this browser's library." : "Imported for this session.");
+        setStatus(activeDatabase ? "Added " + parsed.title + " to this browser's library." : "Imported for this session.");
         return true;
       }
       const openedBook = { ...savedBook, chapters: loadChapterSettings(savedBook.bookKey, libraryId, savedBook.chapters, savedBook.sections.length) };
@@ -911,7 +917,7 @@ export default function BookkeysApp() {
       const savedProgress = readGame().book?.[savedBook.bookKey];
       setCompletedPageIndexes([...new Set([...(savedProgress?.p ?? []), ...(savedProgress?.e ?? [])])]);
       setPageIndex(savedPage);
-      setStatus(database
+      setStatus(activeDatabase
         ? "Imported and saved to this browser's library."
         : "Imported for this session. Browser library storage is unavailable.");
       return true;
@@ -1705,10 +1711,12 @@ export default function BookkeysApp() {
                 })}
               </div>
             ) : (
-              <div className="bk-empty">
-                {selectedShelf === RECENT_SHELF_ID
-                  ? "Books you open will show up here."
-                  : "This shelf is empty. Use “Add books” to put books on it."}
+              <div className="bk-book-grid">
+                <div className="bk-empty">
+                  {selectedShelf === RECENT_SHELF_ID
+                    ? "Books you open will show up here."
+                    : "This shelf is empty. Use “Add books” to put books on it."}
+                </div>
               </div>
             )}
             <details className="bk-manage-shelves">
