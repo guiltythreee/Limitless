@@ -4,77 +4,89 @@
 
 - Branch: `integration/cp-reconciliation-main-20261204`
 - Base: current `main` at `de2019fe17599669a4315e94bcf6b26bc79d59a0`
-- Original PR branches are preserved. No existing PR was retargeted, closed, rebased, or merged.
+- Draft PR: #298 — `[Draft] CP: preserve per-account Codeforces learning history`
+- Current branch head at this handoff update: `0c357eac3c689e4d5e6b88c09e21cc7e18fe4bae`
+- Original CP PR branches remain untouched; nothing has been merged into `main`.
 
-## Why integration is not a mechanical merge
+## Implemented on the integration branch
 
-The CP PR series was built against `main` at `e6c998373398b13cfff8ddfe38a68607021582a7`. Current `main` is 136 commits ahead of that base. The intervening mainline changes overlap the CP work in:
+### Per-account Codeforces history
 
-- `competition/codeforces-sync.mjs`
-- `competition/codeforces-sync.test.mjs`
-- `competition/competition.js`
-- `competition/competition-rewards.mjs`
-- `competition/competition-rewards.test.mjs`
-- `competition/learning-intelligence.mjs`
-- `competition/learning-intelligence.test.mjs`
-- `competition/today-plan-ui.test.mjs`
-- `shared/rewards.mjs`
-- `shared/rewards.d.mts`
-- `codeforces-red/codeforces-red.js`
+- Preserves attempts beyond the 5,000-record expanded window in a dictionary-backed archive.
+- Restores a handle's own attempts, seen submission IDs, seen contest IDs, cursor and revision state when switching back.
+- Validates active and inactive account records before changing either store.
+- Corrupt attempt archives and malformed account histories fail closed; sync and manual revision writes do not overwrite the damaged source.
+- Codeforces Red reads the selected handle's saved cursor; homepage and Competition learning insights consume decoded archived attempts.
 
-The current mainline has materially evolved these files (including the sync adapter, reward adapter, learning-intelligence integration, and CP UI). Therefore the old PR diffs cannot safely be applied as complete files or merged as a stack without reviewing the current implementation.
+### Durable revision scheduling
 
-## Actual dependency relationships
+- Adds compact per-problem revision snapshots independent of the raw-attempt window.
+- Preserves failed attempts and successful revision intervals across syncs and handle switches.
+- Manual revision feedback uses the archive-aware persistence helper.
+- Revision candidates remain available after raw attempts are compacted.
 
-### Main stacked history / durability chain
+### Incremental sync and API pagination
 
-`#254 -> #257 -> #258 -> #259 -> #260 -> #261 -> #262`
+- Existing handles use a 24-hour overlap fetch plan; new handles establish a full baseline.
+- Pagination validates submission record shape, descending ID/time order and page boundaries.
+- Full and incremental scans recheck the newest submission ID before committing the returned page set.
+- Invalid or moving pagination fails rather than saving a partial baseline/update.
+- Account linking surfaces sync errors while keeping public rating data usable.
 
-- #254: preserve Codeforces learning history beyond the 5,000-attempt active window; adds per-account history/archive behavior.
-- #257: adds durable per-problem revision scheduling and extends the account-history integration.
-- #258: fail-closed Competition backup export, including account histories.
-- #259: user-visible error handling for failed backup export.
-- #260: reject corrupted reward-ledger records.
-- #261: validate account snapshots and atomic account switching.
-- #262: reject invalid sync plans before fetching submissions.
+### Backup, restore, reset and rewards
 
-Important: #262 is based on #261 commit `0cf1c68b8b2f18d9d6a9ab63e5ea11d3dba456ec`, while the current #261 head is `ec97ea690ba2d40a89c355fb316f85ccdaa95cda`. It is one commit behind that head and must be reconciled before integration.
+- Competition backups include active and inactive Codeforces histories and revision snapshots.
+- Backup export fails closed on unreadable, malformed or structurally invalid stores.
+- Restore validates archived attempts, account histories and reward archives before any writes; existing rollback behavior is retained.
+- Reset atomically clears Competition progress, all Codeforces account histories and Competition-only rewards, without touching other modules.
+- LSR-1 reward records use a dictionary-backed `rewardLedgerArchive`; the generic ledger adapter reads the complete logical history, compacts the expanded ledger to the newest 20 records and refuses to write over a corrupt archive.
+- Global reward summaries and backup/restore include archived reward records.
 
-### Parallel / overlapping work
+## PR dependency decisions
 
-- #256 is a parallel reset branch from #254; it is not part of the #257 -> #262 linear stack.
-- #249 overlaps #256 in reset behavior. Consolidate the reset semantics once, with explicit preservation of unrelated module stores.
-- #251 and #253 both change LSR-1 reward-ledger compaction. Do not combine them blindly; inspect their exact payload schema and migration/restore semantics against current `shared/rewards.mjs`.
-- #250 adds incremental submission fetching and overlaps #262's sync-plan validation/pagination boundary.
-- #252 adds unresolved revision-state preservation and overlaps the durable scheduler in #257. Treat #257 as the candidate integrated scheduler, then compare behavior and tests from #252 rather than applying both wholesale.
+| PR | Treatment |
+|---|---|
+| #254 | Ported account-history foundation, adapted to current mainline contest tracking |
+| #257 | Ported durable revision scheduler, backup/reset contracts and incremental sync plan |
+| #258 | Ported fail-closed backup export |
+| #259 | Ported explicit export failure feedback |
+| #260 | Reward record validation remains part of the pending reward-integrity review |
+| #261 | Account record validation ported; the old archive-error assertion ordering is corrected |
+| #262 | Pagination validation and newest-ID verification ported |
+| #249 / #256 | Reset overlap consolidated into one atomic reset implementation |
+| #250 | Incremental fetch behavior consolidated into the account-aware fetch plan |
+| #251 / #253 | Selected #253's lossless dictionary archive; did not combine the incompatible #251 aggregate archive schema |
+| #252 | Durable revision snapshot behavior superseded by the #257 scheduler implementation |
 
-## Verified CI evidence
+## Validation
 
-- #257 head `b9776a8e6cca06209b2a1a3916e140ddba171868`: observed successful P6 contract, Bookkeys regression, Probability build, and Metallurgy regression workflow runs.
-- #262 head `5710e041ab4f89d37c5d2f3aa39996435d8e5b90`: observed successful P6 contract, Bookkeys regression, Probability build, and Metallurgy regression workflow runs. These are historical runs on the old branch, not validation against current main.
-- #261 head `ec97ea690ba2d40a89c355fb316f85ccdaa95cda`: P6 workflow failed in both project matrix jobs. The actual assertion mismatch at `competition/codeforces-sync.test.mjs:215` was expected `invalid-attempts-archive`, actual `invalid-active-learning-record`. The P6 adapter and UI assertions before that point passed; production builds also passed. This failure must be fixed in the reconciled code, not papered over by changing the expectation without validating the corrupted-archive path.
-- Current main SHA `de2019fe17599669a4315e94bcf6b26bc79d59a0`: no pull_request workflow runs were returned for this commit by the queried endpoint; do not infer a pass from that absence.
+A dedicated integration test is wired into the P6 workflow. It covers:
 
-## Safe integration sequence
+- More than 5,000 attempts and archive round-trip.
+- Account switching and restoration, including revision state and independent cursors.
+- Corrupt archive/account-history rejection without overwriting stored values.
+- Manual revision persistence and durable scheduling.
+- Backup/restore of archived rewards and account histories.
+- Atomic reset and rollback behavior.
 
-1. Compare each desired behavior with the current main implementation, file by file. Keep current mainline behavior unless a specific missing CP capability is demonstrated.
-2. Port the per-account history/archive contract from #254 into the current sync schema. Preserve existing active sync fields and current reward behavior; ensure corrupt archives fail closed without replacing the original stored value.
-3. Port the durable per-problem revision scheduler from #257, including manual revision writes, UI refresh events, account isolation, and backup/restore validation.
-4. Port backup fail-closed and error feedback (#258/#259), including every account-history store and malformed/empty JSON cases.
-5. Port reward-record validation (#260) only after reconciling current reward adapter and shared ledger contracts.
-6. Reconcile atomic account switching (#261) and sync-plan validation (#262), fixing the observed assertion failure and explicitly testing rollback, wrong-handle reads, invalid pagination, and no-fetch-on-invalid-plan.
-7. Consolidate reset behavior (#249/#256) and incremental sync (#250) only after the account-history and sync-plan contracts are stable.
-8. Compare #251/#253 compaction against the current LSR-1 archive schema. Require round-trip tests, duplicate/idempotency tests, repeat-cap retention, global-summary compatibility, and backup/restore compatibility.
-9. Run all CP tests plus the P6 contract workflow, relevant full builds, and Cloudflare deployment-path checks on this branch. Only then open a reviewable integration PR against main.
+The Codeforces API test suite was upgraded with the #262 pagination cases. GitHub Actions is running against the latest branch head; final status must be checked before this PR is considered merge-ready. Earlier CI iterations exposed and fixed:
+- Test storage mocks that incorrectly returned the active record for every storage key.
+- A compact reward archive count expectation in the new test.
+- Missing incremental-pagination state initialization.
+- Reward backup assertions that compared normalized records too strictly.
+
+## Remaining before merge
+
+1. Confirm the latest P6, Probability, Metallurgy and Bookkeys workflows pass on the current PR head.
+2. Fix any remaining failures; do not waive unrelated regression checks.
+3. Review the complete diff against current `main`, especially reward-ledger compatibility and account-switch rollback.
+4. Run the Cloudflare production-path checks. Do not deploy or merge from this branch before the full validation is green.
+5. Only then request review and merge the consolidated PR.
 
 ## Data-safety constraints
 
-- Never clear, overwrite, or migrate a user's active sync record if an archive or account-history payload fails validation.
-- A handle switch must not expose one account's attempts, revision state, seen IDs, or sync cursor to another account.
-- A backup must include the active account, inactive account histories, revision state, and reward history, or fail explicitly.
-- A reset must disclose and clear only Competition-owned stores, and must roll back on failure.
-- Preserve every existing PR branch as a recovery point until the consolidated PR has passed CI and review.
-
-## Current checkpoint
-
-The fresh branch exists and is based on current main. This handoff records the verified dependency map and CI failure. No CP implementation has yet been cherry-picked or merged into the branch because the shared files require a deliberate port against the current mainline implementation; blindly importing the old branch would risk regressions.
+- Never clear or replace active sync data if account history or an attempt/reward archive fails validation.
+- A handle switch must not leak attempts, revision state, seen IDs, contest IDs or cursors between accounts.
+- A backup must include every Competition-owned Codeforces and reward store or fail explicitly.
+- A reset must touch only Competition-owned keys and roll back on failure.
+- Preserve all original PR branches until the consolidated replacement is merged and verified.
