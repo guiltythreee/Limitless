@@ -59,6 +59,7 @@ export function createLedgerAdapter(storage, { moduleId, storageKey, compact = f
     if (!records.length) return null;
     try {
       const payload = { ...state.payload, rewardLedger: [...state.records, ...records] };
+      if (compact) payload.rewardLedgerArchive = null;
       storage.setItem(storageKey, JSON.stringify(compact ? compactRewardLedgerPayload(payload) : payload));
     } catch {
       return null;
