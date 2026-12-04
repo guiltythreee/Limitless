@@ -141,7 +141,6 @@ export async function fetchAllCodeforcesSubmissions(handle, options = {}) {
       throw new Error("Codeforces submission pagination stopped making progress.");
     }
     previousPageLast = page[page.length - 1];
-    previousPageLast = page[page.length - 1];
     from += Math.max(1, page.length - overlap);
   }
   throw new Error("Codeforces submission history exceeded the safe pagination limit. No partial sync was saved.");
@@ -172,6 +171,9 @@ export async function fetchCodeforcesSubmissionsSince(handle, sinceSeconds, opti
   const signal = options.signal;
   const submissions = new Map();
   let from = 1;
+  let initialNewestId = null;
+  let capturedFirstPage = false;
+  let previousPageLast = null;
 
   for (let pageNumber = 0; pageNumber < maxPages; pageNumber += 1) {
     const url = "https://codeforces.com/api/user.status?handle=" +
@@ -209,6 +211,7 @@ export async function fetchCodeforcesSubmissionsSince(handle, sinceSeconds, opti
     if (added === 0) {
       throw new Error("Codeforces submission pagination stopped making progress.");
     }
+    previousPageLast = page[page.length - 1];
     from += Math.max(1, page.length - overlap);
   }
   throw new Error("Codeforces recent submission window exceeded the safe pagination limit. No partial sync was saved.");
