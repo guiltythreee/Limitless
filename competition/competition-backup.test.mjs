@@ -114,6 +114,10 @@ const restoredRewardRecords = readRewardLedger(JSON.parse(archivedRewardTarget.g
 assert.deepEqual(restoredRewardRecords.map((record) => record.eventId),
   [archivedReward.eventId, reward.eventId],
   "backup restore preserves both archived and expanded reward history");
+assert.equal(restoredRewardRecords[0].totalExp, archivedReward.totalExp);
+assert.equal(restoredRewardRecords[1].totalExp, reward.totalExp);
+assert.ok(restoredRewardRecords.every((record) => record.correctnessWeight === 1),
+  "restored records are decoded with the canonical reward-ledger defaults");
 assert.equal(restoredRewardRecords.reduce((sum, record) => sum + record.totalExp, 0),
   archivedReward.totalExp + reward.totalExp);
 const invalidRewardArchiveTarget = makeStorage();
