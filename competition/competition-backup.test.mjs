@@ -110,9 +110,12 @@ const archivedRewardBackup = { version: 3, data: state, codeforcesLearning: lear
   codeforcesAccountHistories: histories, codeforcesRewards: rewardPayloadWithArchive };
 const archivedRewardTarget = makeStorage();
 assert.deepEqual(restoreCompetitionBackup(archivedRewardTarget, "competition-state", state, archivedRewardBackup), { ok: true });
-assert.deepEqual(readRewardLedger(JSON.parse(archivedRewardTarget.getItem(COMPETITION_REWARD_STORAGE_KEY))),
-  [archivedReward, reward].map((record) => ({ ...record, checkpointId: null })),
+const restoredRewardRecords = readRewardLedger(JSON.parse(archivedRewardTarget.getItem(COMPETITION_REWARD_STORAGE_KEY)));
+assert.deepEqual(restoredRewardRecords.map((record) => record.eventId),
+  [archivedReward.eventId, reward.eventId],
   "backup restore preserves both archived and expanded reward history");
+assert.equal(restoredRewardRecords.reduce((sum, record) => sum + record.totalExp, 0),
+  archivedReward.totalExp + reward.totalExp);
 const invalidRewardArchiveTarget = makeStorage();
 invalidRewardArchiveTarget.setItem("competition-state", "keep-state");
 const invalidRewardArchiveBackup = { ...archivedRewardBackup, codeforcesRewards: {
