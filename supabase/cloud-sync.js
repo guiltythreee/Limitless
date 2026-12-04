@@ -357,8 +357,8 @@
       if (guestChanges.size && activeUserId === userId) {
         if (typeof window.confirm === "function") {
           const importGuest = window.confirm(
-            "Guest progress was found on this device. Import it into this account? " +
-            "Matching progress records will be replaced by the guest versions. " +
+            "Guest saved data was found on this device. Import it into this account? " +
+            "Matching saved records will be replaced by the guest versions. " +
             "Choose Cancel to keep this account's cloud progress."
           );
           await resolveGuestProgress(importGuest, userId);
