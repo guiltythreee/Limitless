@@ -69,6 +69,7 @@ async function boot(seed, remoteRows, options = {}) {
   const window = {
     localStorage: storage,
     limitlessSupabase: client,
+    confirm() { return options.confirmGuestImport === true; },
     addEventListener() {},
     dispatchEvent(event) { events.push(event.type); return true; },
   };
@@ -184,4 +185,47 @@ const isolated = await boot({
 assert.equal(isolated.storage.getItem("unrelated-app.private-state"), "must-survive");
 assert.equal(isolated.storage.getItem("hc3-progress-v3"), null);
 
-console.log("Supabase cloud-sync: offline recovery, account isolation and explicit registry passed.");
+// Signed-out edits are isolated from the previous account and require a
+// deliberate choice before they can replace account records.
+const keepCloudRows = [{
+  storage_key: PROGRESS_KEY,
+  value_text: JSON.stringify({ completed: ["account-progress"] }),
+  is_deleted: false,
+}];
+const keepChoice = await boot({}, keepCloudRows, {
+  userId: "user-1",
+  remoteRowsByUser: { "user-1": keepCloudRows, "user-2": keepCloudRows },
+  confirmGuestImport: false,
+});
+keepChoice.authEvent("SIGNED_OUT", null);
+assert.equal(keepChoice.storage.getItem(PROGRESS_KEY), null, "signed-out pages do not retain the previous account's progress");
+const guestValue = JSON.stringify({ completed: ["guest-progress"] });
+keepChoice.storage.setItem(PROGRESS_KEY, guestValue);
+assert.ok(keepChoice.storage.getItem("__limitless.cloud-sync.guest.v1"), "guest writes are durably snapshotted while signed out");
+keepChoice.authEvent("SIGNED_IN", { user: { id: "user-2" } });
+for (let attempt = 0; attempt < 30 && keepChoice.storage.getItem(PROGRESS_KEY) !== keepCloudRows[0].value_text; attempt++) {
+  await new Promise((resolve) => globalThis.setTimeout(resolve, 0));
+}
+assert.equal(keepChoice.storage.getItem(PROGRESS_KEY), keepCloudRows[0].value_text, "choosing to keep the account retains cloud progress");
+assert.equal(keepChoice.storage.getItem("__limitless.cloud-sync.guest.v1"), null, "the guest snapshot is cleared only after the keep choice completes");
+
+const importCloudRows = [{
+  storage_key: PROGRESS_KEY,
+  value_text: JSON.stringify({ completed: ["account-progress"] }),
+  is_deleted: false,
+}];
+const importChoice = await boot({}, importCloudRows, {
+  userId: "user-1",
+  remoteRowsByUser: { "user-1": importCloudRows, "user-2": importCloudRows },
+  confirmGuestImport: true,
+});
+importChoice.authEvent("SIGNED_OUT", null);
+importChoice.storage.setItem(PROGRESS_KEY, guestValue);
+importChoice.authEvent("SIGNED_IN", { user: { id: "user-2" } });
+for (let attempt = 0; attempt < 40 && importCloudRows[0].value_text !== guestValue; attempt++) {
+  await new Promise((resolve) => globalThis.setTimeout(resolve, 0));
+}
+assert.equal(importCloudRows[0].value_text, guestValue, "explicit import replaces the matching account record with guest progress");
+assert.equal(importChoice.storage.getItem("__limitless.cloud-sync.guest.v1"), null, "the guest snapshot is cleared after successful import");
+
+console.log("Supabase cloud-sync: offline recovery, account isolation, explicit registry and guest-choice flows passed.");
