@@ -92,6 +92,10 @@ unreadable.getItem = (key) => {
   if (key === CODEFORCES_ACCOUNT_HISTORY_STORAGE_KEY) throw new Error("simulated read failure");
   return originalGetItem(key);
 };
+const invalidSchema = makeStorage();
+invalidSchema.setItem(CODEFORCES_SYNC_STORAGE_KEY, JSON.stringify({ version: 1, handle: "bad", attempts: "not-an-array" }));
+assert.throws(() => createCompetitionBackup(invalidSchema, state), /invalid stored data/,
+  "backup export rejects well-formed but structurally invalid records");
 assert.throws(() => createCompetitionBackup(unreadable, state), /could not read storage key/,
   "backup export fails closed when a store cannot be read");
 

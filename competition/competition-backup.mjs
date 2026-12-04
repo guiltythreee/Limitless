@@ -29,7 +29,7 @@ export function createCompetitionBackup(storage, state, exportedAt = new Date().
   if (!storage || typeof storage.getItem !== "function") {
     throw new TypeError("Competition backup requires readable storage");
   }
-  return {
+  const backup = {
     version: 3,
     exportedAt,
     data: state,
@@ -37,6 +37,11 @@ export function createCompetitionBackup(storage, state, exportedAt = new Date().
     codeforcesAccountHistories: readStoredJsonForBackup(storage, CODEFORCES_ACCOUNT_HISTORY_STORAGE_KEY),
     codeforcesRewards: readStoredJsonForBackup(storage, COMPETITION_REWARD_STORAGE_KEY),
   };
+  const validation = inspectBackupExtras(backup);
+  if (!validation.ok) {
+    throw new Error("Competition backup found invalid stored data: " + validation.error);
+  }
+  return backup;
 }
 
 function validCodeforcesRevisionSnapshot(value) {
