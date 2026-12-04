@@ -123,6 +123,7 @@ jobs:
           node ../competition/practice-recommendations.test.mjs
           node ../scripts/test-learning-intelligence-ui-contract.mjs
           node ../competition/codeforces-sync.test.mjs
+          node ../competition/codeforces-account-history.integration.test.mjs
           node ../competition/competition-rewards.test.mjs
           node --check ../competition/competition-rewards.mjs
           node --check ../competition/competition-rewards.test.mjs

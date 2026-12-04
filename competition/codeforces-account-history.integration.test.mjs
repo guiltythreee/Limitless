@@ -1,0 +1,77 @@
+import assert from "node:assert/strict";
+import {
+  CODEFORCES_ACCOUNT_HISTORY_STORAGE_KEY,
+  CODEFORCES_SYNC_STORAGE_KEY,
+  readCodeforcesSyncState,
+  syncCodeforcesSubmissions,
+} from "./codeforces-sync.mjs";
+
+function makeStorage() {
+  const values = new Map();
+  return {
+    getItem(key) { return values.has(key) ? values.get(key) : null; },
+    setItem(key, value) { values.set(key, String(value)); },
+    removeItem(key) { values.delete(key); },
+    snapshot(key) { return values.get(key) ?? null; },
+  };
+}
+
+const storage = makeStorage();
+const firstBaseline = syncCodeforcesSubmissions(storage, "AccountA", [], 1795000000000);
+assert.equal(firstBaseline.ok, true);
+assert.equal(firstBaseline.baseline, true);
+
+const submissions = Array.from({ length: 5005 }, (_, index) => ({
+  id: 500000 + index,
+  contestId: 9000 + index,
+  creationTimeSeconds: 1795000001 + index,
+  verdict: "WRONG_ANSWER",
+  problem: { contestId: 9000 + index, index: "A", tags: ["greedy"] },
+}));
+const imported = syncCodeforcesSubmissions(storage, "accounta", submissions, 1796000000000);
+assert.equal(imported.ok, true);
+assert.equal(imported.added, 5005);
+assert.equal(imported.state.attempts.length, 5005);
+const persisted = JSON.parse(storage.snapshot(CODEFORCES_SYNC_STORAGE_KEY));
+assert.equal(persisted.attempts.length, 5000);
+assert.equal(persisted.attemptsArchive.records.length, 5);
+assert.equal(readCodeforcesSyncState(storage).attempts.length, 5005,
+  "archived attempts remain visible to learning analysis");
+
+const accountB = syncCodeforcesSubmissions(storage, "AccountB", [], 1797000000000);
+assert.equal(accountB.ok, true);
+assert.equal(accountB.baseline, true);
+assert.equal(accountB.state.handle, "accountb");
+assert.equal(accountB.state.attempts.length, 0);
+assert.ok(JSON.parse(storage.snapshot(CODEFORCES_ACCOUNT_HISTORY_STORAGE_KEY)).accounts.accounta,
+  "switching accounts saves the outgoing account");
+
+const returnToA = syncCodeforcesSubmissions(storage, "AccountA", [], 1798000000000);
+assert.equal(returnToA.ok, true);
+assert.equal(returnToA.baseline, false);
+assert.equal(returnToA.state.handle, "accounta");
+assert.equal(returnToA.state.attempts.length, 5005,
+  "switching back restores the complete archived history");
+assert.equal(readCodeforcesSyncState(storage, "AccountB").handle, "accountb",
+  "inactive account history can be read without activating it");
+
+const corrupt = makeStorage();
+const invalidPayload = {
+  version: 1,
+  handle: "corrupt",
+  baselineAt: 1795000000000,
+  lastSyncAt: 1795000000000,
+  seenSubmissionIds: [],
+  attempts: [],
+  attemptsArchive: { version: 1, strings: [], records: [[999]] },
+};
+corrupt.setItem(CODEFORCES_SYNC_STORAGE_KEY, JSON.stringify(invalidPayload));
+const before = corrupt.snapshot(CODEFORCES_SYNC_STORAGE_KEY);
+const rejected = syncCodeforcesSubmissions(corrupt, "corrupt", [], 1799000000000);
+assert.equal(rejected.ok, false);
+assert.equal(rejected.error, "invalid-attempts-archive");
+assert.equal(corrupt.snapshot(CODEFORCES_SYNC_STORAGE_KEY), before,
+  "an invalid archive is never overwritten by a partial sync");
+assert.equal(readCodeforcesSyncState(corrupt).attemptsArchiveValid, false);
+
+console.log("Codeforces account history integration: all assertions passed.");
