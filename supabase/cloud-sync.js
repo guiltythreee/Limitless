@@ -12,6 +12,7 @@
   const OWNER_KEY = "limitless.cloud-sync.owner";
   const PENDING_PREFIX = "__limitless.cloud-sync.pending.";
   const GUEST_KEY = "__limitless.cloud-sync.guest.v1";
+  const GUEST_IMPORT_KEY = "__limitless.cloud-sync.guest-import-user";
   const SIGNOUT_START_KEY = "__limitless.cloud-sync.signout-start";
   const SIGNOUT_DONE_KEY = "__limitless.cloud-sync.signout-done";
   const DEBOUNCE_MS = 450;
@@ -109,6 +110,7 @@
   function clearGuest() {
     guestChanges.clear();
     persistGuest();
+    original.removeItem.call(localStorage, GUEST_IMPORT_KEY);
   }
 
   async function resolveGuestProgress(importGuest, userId = activeUserId) {
@@ -119,6 +121,7 @@
     }
 
     const rows = [...guestChanges.values()];
+    original.setItem.call(localStorage, GUEST_IMPORT_KEY, userId);
     suppress = true;
     for (const row of rows) {
       if (row.is_deleted) original.removeItem.call(localStorage, row.storage_key);
@@ -355,7 +358,12 @@
       // Ask before importing guest progress. This is a per-storage-record
       // replacement choice, not a JSON merge. Account-only keys are untouched.
       if (guestChanges.size && activeUserId === userId) {
-        if (typeof window.confirm === "function") {
+        // If the user previously chose import but the network failed, retry
+        // that same account-scoped choice after the durable outbox replays.
+        const requestedImportFor = localStorage.getItem(GUEST_IMPORT_KEY);
+        if (requestedImportFor === userId) {
+          await resolveGuestProgress(true, userId);
+        } else if (typeof window.confirm === "function") {
           const importGuest = window.confirm(
             "Guest saved data was found on this device. Import it into this account? " +
             "Matching saved records will be replaced by the guest versions. " +
