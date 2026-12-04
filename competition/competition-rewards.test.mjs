@@ -66,3 +66,38 @@ assert.equal(summary.byModule.find((item) => item.moduleId === COMPETITION_REWAR
 assert.equal(summary.sources.find((item) => item.moduleId === COMPETITION_REWARD_MODULE_ID).exp, 76);
 assert.equal(values.has(COMPETITION_REWARD_STORAGE_KEY), true);
 console.log("Competition LSR-1 rewards: all assertions passed.");
+
+
+// The dictionary archive keeps the logical ledger complete while bounding the
+// expanded payload to the newest twenty records.
+for (let index = 0; index < 30; index += 1) {
+  const record = adapter.awardCodeforcesSubmission({
+    ...accepted,
+    id: 8100 + index,
+    contestId: 3100 + index,
+    creationTimeSeconds: accepted.creationTimeSeconds + (index + 1) * 86400,
+    problem: { ...accepted.problem, index: "A", rating: 800 },
+  }, "examplehandle");
+  assert.equal(record?.created, true);
+}
+const compactPayload = JSON.parse(values.get(COMPETITION_REWARD_STORAGE_KEY));
+assert.equal(compactPayload.rewardLedger.length, 20);
+assert.equal(compactPayload.rewardLedgerArchive.version, 1);
+assert.equal(compactPayload.rewardLedgerArchive.records.length, 14);
+assert.equal(adapter.getRecords().length, 34,
+  "the adapter exposes full lifetime history after compaction");
+assert.equal(adapter.awardCodeforcesSubmission(accepted, "ExampleHandle").created, false,
+  "an archived submission remains idempotent");
+const compactSummary = readGlobalRewardSummary(storage);
+assert.equal(compactSummary.sources.find((item) => item.moduleId === COMPETITION_REWARD_MODULE_ID).awards, 34);
+
+const invalidArchiveBefore = JSON.stringify({
+  rewardLedger: compactPayload.rewardLedger,
+  rewardLedgerArchive: { version: 1, strings: [], records: [[999]] },
+});
+values.set(COMPETITION_REWARD_STORAGE_KEY, invalidArchiveBefore);
+assert.equal(adapter.awardCodeforcesSubmission({
+  ...accepted, id: 99999,
+}, "examplehandle"), null, "a corrupt reward archive must fail closed");
+assert.equal(values.get(COMPETITION_REWARD_STORAGE_KEY), invalidArchiveBefore,
+  "a corrupt archive must never be overwritten by a partial ledger");

@@ -68,6 +68,27 @@ assert.equal(backup.version, 3);
 assert.deepEqual(backup.codeforcesLearning, learning);
 assert.deepEqual(backup.codeforcesRewards.rewardLedger, [reward]);
 
+const archivedReward = { ...reward, eventId: "codeforces:example:older", ts: 1_700_000_000_000 };
+const rewardPayloadWithArchive = {
+  rewardLedger: [reward],
+  rewardLedgerArchive: encodeRewardLedgerArchive([archivedReward]),
+};
+const archivedRewardBackup = { version: 3, data: state, codeforcesLearning: learning,
+  codeforcesAccountHistories: histories, codeforcesRewards: rewardPayloadWithArchive };
+const archivedRewardTarget = makeStorage();
+assert.deepEqual(restoreCompetitionBackup(archivedRewardTarget, "competition-state", state, archivedRewardBackup), { ok: true });
+assert.deepEqual(readRewardLedger(JSON.parse(archivedRewardTarget.getItem(COMPETITION_REWARD_STORAGE_KEY))),
+  [archivedReward, reward].map((record) => ({ ...record, checkpointId: null })),
+  "backup restore preserves both archived and expanded reward history");
+const invalidRewardArchiveTarget = makeStorage();
+invalidRewardArchiveTarget.setItem("competition-state", "keep-state");
+const invalidRewardArchiveBackup = { ...archivedRewardBackup, codeforcesRewards: {
+  rewardLedger: [reward], rewardLedgerArchive: { version: 1, strings: [], records: [[999]] },
+} };
+assert.equal(restoreCompetitionBackup(invalidRewardArchiveTarget, "competition-state", state, invalidRewardArchiveBackup).ok, false);
+assert.equal(invalidRewardArchiveTarget.getItem("competition-state"), "keep-state",
+  "invalid reward archives are rejected before restore writes");
+
 const restored = makeStorage();
 restored.setItem("competition-state", "old-state");
 assert.deepEqual(
