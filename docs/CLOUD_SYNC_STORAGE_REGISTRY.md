@@ -61,7 +61,7 @@ merge module payloads.
 - `limitless.site.theme` and `limitless.typing.v1.theme*`: visual preferences remain device-local.
 - `limitless.math.v1.topic`: sessionStorage, not localStorage.
 - Supabase auth keys beginning `sb-`.
-- Cloud-sync owner, outbox, guest snapshot and sign-out coordination keys beginning `__`.
+- Cloud-sync owner, outbox, guest snapshot, account-scoped guest-import choice marker and sign-out coordination keys beginning `__`.
 - Every unknown key, including keys from unrelated same-origin applications.
 
 Bookkeys IndexedDB database `bookkeys-lib` (stores `meta` and `files`) is not
