@@ -17,6 +17,7 @@
 // IMPORTANT: this manifest carries metadata only. Question text stays behind
 // the per-topic dynamic imports in app/mt203/types.ts — untouched.
 
+import { contentCapabilities } from "../content";
 import type { CourseManifest } from "../types";
 import { capabilities } from "../capabilities";
 
@@ -33,6 +34,9 @@ export const MT203_MANIFEST: CourseManifest = {
   storageKey: "mm-mt203-v1",
   contentBase: "app/data/qbank",
   capabilities: capabilities({
+    // Built-in lessons give theory + formulas; worked examples come from content files.
+    examples: contentCapabilities("mt203").examples,
+    drafts: true,
     theory: true,
     formulas: true,
     subtopics: true, // each TopicSource has a subs[] list

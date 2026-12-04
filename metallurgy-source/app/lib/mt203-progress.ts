@@ -7,6 +7,7 @@
 // Key: mm-mt203-v1.  All writes go through the helpers below so a malformed
 // or older saved payload can never crash the UI — bad fields are dropped.
 
+import { mt203Drafts } from "./course-drafts";
 import type { Difficulty } from "../mt203/types";
 import { sanitiseRewardRecords, type RewardRecord } from "../../../shared/rewards.mjs";
 import { appendLsrActivity, announceLsrRewardWrite, assessmentActivity, questionActivity } from "./lsr1-rewards";
@@ -168,6 +169,7 @@ export function toggleBookmark(p: Progress, questionId: string): Progress {
 }
 
 export function resetProgress() {
+  mt203Drafts.clearAll();
   const saved = loadProgress();
   saveProgress({ ...EMPTY, rewardLedger: saved.rewardLedger });
 }

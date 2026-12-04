@@ -10,6 +10,7 @@
 // in-memory root (logFor), so ONE append persists `answered` (+ the exam's
 // `examBest`) together with the merged history instead of saving twice.
 
+import { mt202Drafts } from "./course-drafts";
 import {
   MAX_ACTIVITIES,
   DEFAULT_DAILY_GOAL,
@@ -291,6 +292,7 @@ export function toggleBookmark(p: Progress, questionId: string): Progress {
 }
 
 export function resetProgress() {
+  mt202Drafts.clearAll();
   const saved = loadProgress();
   saveProgress({ answered: {}, examBest: null, rewardLedger: saved.rewardLedger });
 }

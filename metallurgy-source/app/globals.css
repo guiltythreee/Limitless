@@ -208,6 +208,21 @@ li { margin: 0.22rem 0; }
 .nav-links a { color: var(--dim); }
 .nav-links a:hover { color: var(--gold); }
 
+.site-header-shared { flex-wrap: wrap; row-gap: 0.4rem; }
+.site-header-shared .nav-links { flex-wrap: wrap; gap: 0.5rem 1.1rem; }
+.nav-links a[aria-current] { color: var(--gold); }
+.section-nav {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  font-size: 0.85rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--panel-line);
+}
+.section-nav a { color: var(--dim); }
+.section-nav a:hover, .section-nav a[aria-current] { color: var(--gold); }
+
 .theme-toggle {
   width: 34px;
   height: 34px;
@@ -538,6 +553,18 @@ li { margin: 0.22rem 0; }
   gap: 0.95rem;
   margin: 1.2rem 0 0.4rem;
 }
+.example-list { display: grid; gap: 0.9rem; margin: 0.6rem 0 1.2rem; }
+.ecard {
+  background: var(--inset);
+  border: 1px solid var(--panel-line);
+  border-radius: 12px;
+  padding: 1rem 1.25rem 1.1rem;
+}
+.ecard .fname { color: var(--mutedgold); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.4rem; }
+.ecard .esteps { margin: 0.6rem 0 0; padding-left: 1.3rem; color: var(--soft); }
+.ecard .esteps li { margin: 0.25rem 0; }
+.content-topic-head { margin: 1.2rem 0 0.4rem; color: var(--gold); }
+
 .fcard {
   background: var(--inset);
   border: 1px solid var(--panel-line);

@@ -642,6 +642,10 @@
   function renderDailyPlan() {
     var host = $('daily-plan-panel');
     if (!host) return;
+    var openDailyDays = {};
+    host.querySelectorAll('[data-daily-detail]').forEach(function (details) {
+      openDailyDays[details.getAttribute('data-daily-detail')] = details.open;
+    });
     var selected = Math.max(1, Math.min(120, Number(state.selectedDay) || 1));
     state.selectedDay = selected;
     var coords = dailyPlanCoordinates(selected), week = coords.week, day = coords.day;
@@ -682,7 +686,7 @@
       '<button type="button" class="action-button" data-day-next ' + (selected === 120 ? 'disabled' : '') + '>Next day</button></div></div>' +
       '<div class="today-count">' + done + ' / ' + tasks.length + ' daily tasks complete</div><div class="today-progress-track"><span style="width:' + percentage + '%"></span></div>' +
       '<div class="today-task-list">' + taskHtml + '</div>' +
-      '<details class="daily-plan-assignments"><summary>Readings, lectures and problem-set resources (' + relevantTopics.length + ' topic assignments)</summary>' +
+      '<details class="daily-plan-assignments" data-daily-detail="day-' + selected + '" ' + (openDailyDays['day-' + selected] ? 'open' : '') + '><summary>Readings, lectures and problem-set resources (' + relevantTopics.length + ' topic assignments)</summary>' +
       '<div class="daily-assignment-list">' + assignments + '</div></details>';
     $('daily-plan-day-select').addEventListener('change', function () {
       state.selectedDay = Number(this.value);

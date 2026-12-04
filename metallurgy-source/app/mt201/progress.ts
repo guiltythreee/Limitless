@@ -13,6 +13,7 @@
 // exam and reward behavior is preserved; new capabilities are enabled only
 // alongside their user-facing implementations.
 
+import { mt201Drafts } from "../lib/course-drafts";
 import {
   MAX_ACTIVITIES,
   DEFAULT_DAILY_GOAL,
@@ -287,6 +288,7 @@ export function toggleBookmark(p: Progress, questionId: string): Progress {
 }
 
 export function resetProgress() {
+  mt201Drafts.clearAll();
   const saved = loadProgress();
   saveProgress({ answered: {}, examBest: null, rewardLedger: saved.rewardLedger });
 }

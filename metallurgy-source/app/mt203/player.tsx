@@ -12,6 +12,8 @@
 // unchanged.
 
 import { createElement, useEffect, useRef, useState } from "react";
+import { useQuestionDraft } from "../platform/useQuestionDraft";
+import { mt203Drafts } from "../lib/course-drafts";
 import { awardAnswer, Mode, Progress, recordAnswer, saveProgress, toggleBookmark } from "../lib/mt203-progress";
 import { MISTAKE_CATEGORIES, type MistakeCategory } from "../../../shared/studies/mistakes";
 import { classifyMistake } from "../lib/mt203-progress";
@@ -161,6 +163,22 @@ export default function Player({
       optionId: lab,
     }));
   };
+
+  // Drafts: resume an unsent answer and the stopwatch. Must stay AFTER the stopwatch effect above.
+  useQuestionDraft<string>({
+    store: mt203Drafts,
+    key: theQ?.id,
+    locked: isRevealed,
+    answer: selectedChoice,
+    getElapsedMs: elapsedNow,
+    restore: ({ answer, ms }) => {
+      elapsedBase.current = ms;
+      setElapsedMs(ms);
+      if (answer && theQ?.options.some((option) => option.label === answer)) {
+        setSession((current) => setPlayerAnswer(current, playerAdapter, { kind: "single-choice", optionId: answer }));
+      }
+    },
+  });
 
   const submitAnswer = () => {
     if (!theQ || revealed[theQ.id] || !selectedChoice) return;

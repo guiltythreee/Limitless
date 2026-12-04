@@ -10,13 +10,23 @@
 // unchanged (`ch01-q12`), and the storage key mm-mt201-v1 is untouched — so
 // saved progress loads exactly as before.
 
+import SiteHeader, { METALLURGY_COURSE_LINKS } from "../platform/SiteHeader";
 import Link from "next/link";
 import { createElement, useCallback, useEffect, useState } from "react";
 import { createStudyUtilityNav } from "../../../shared/studies/StudyUtilityNav";
+import { courseUtilityItems, type UtilityId } from "../platform/course-features";
 import { activityLog, loadProgress, loadTheme, Progress, resetProgress, saveTheme, setDailyGoal, toggleBookmark } from "./progress";
 import BookmarksPanel from "../courses/BookmarksPanel";
 import ActivityHistoryPanel from "../courses/ActivityHistoryPanel";
 import DailyGoalsPanel from "../courses/DailyGoalsPanel";
+import RevisionPanel from "../courses/RevisionPanel";
+import { TheoryPanel, FormulaSheetPanel, ExamplesPanel, ToolsPanel } from "../courses/ContentPanels";
+import { loadCourseLessons } from "../platform/course-lessons";
+import { useCourseLessons } from "../platform/useCourseLessons";
+import { useViewHistory } from "../platform/useViewHistory";
+
+import WeakAreaPanel from "../courses/WeakAreaPanel";
+import MasteryPanel from "../courses/MasteryPanel";
 import Exam from "./exam";
 import Quiz from "./quiz";
 import { MT201_ENTRY } from "../courses/entries/mt201";
@@ -29,12 +39,21 @@ const TOTAL = TOPICS.reduce((sum, t) => sum + t.count, 0);
 const titleOf = (id: string) => TOPICS.find((t) => t.id === id)?.title ?? id;
 const topicOfBookmark = (id: string) => /^(ch\d+)-q\d+$/.exec(id)?.[1];
 
-type View = { kind: "overview" } | { kind: "study"; ch: string; questionId?: string } | { kind: "exam" } | { kind: "bookmarks" } | { kind: "history" } | { kind: "mistakes" } | { kind: "goals" };
+type View = { kind: "overview" } | { kind: "study"; ch: string; questionId?: string } | { kind: "exam" } | { kind: "bookmarks" } | { kind: "history" } | { kind: "mistakes" } | { kind: "goals" } | { kind: "revision" } | { kind: "weak" } | { kind: "mastery" } | { kind: "theory" } | { kind: "formulas" } | { kind: "examples" } | { kind: "tools" };
 
 export default function Mt201() {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [progress, setProgress] = useState<Progress | null>(null);
   const [view, setView] = useState<View>({ kind: "overview" });
+  // Back / Forward walk through these views instead of leaving the page.
+  useViewHistory(view, setView, { kind: "overview" });
+
+  // Course-wide content screens load their lessons the first time one is opened.
+  const contentView = view.kind === "theory" || view.kind === "formulas" || view.kind === "examples";
+  const { items: lessonItems, error: lessonError } = useCourseLessons(
+    () => loadCourseLessons({ course: "mt201", topics: TOPICS }),
+    contentView,
+  );
   const [chapter, setChapter] = useState<TopicContent | null>(null);
   const [error, setError] = useState("");
 
@@ -92,16 +111,7 @@ export default function Mt201() {
 
   return (
     <>
-      <header className="navbar">
-        <Link className="brand" href="/">M&amp;M Archive</Link>
-        <nav className="nav-links" aria-label="Main navigation">
-          <Link href="/">Disciplines</Link>
-          <Link href="/mt202/">MT202</Link>
-          <button className="theme-toggle" onClick={toggleTheme} aria-label="Switch theme">
-            {theme === "dark" ? "◐" : "◑"}
-          </button>
-        </nav>
-      </header>
+      <SiteHeader root="../../" theme={theme} onToggleTheme={toggleTheme} local={METALLURGY_COURSE_LINKS("mt201")} />
 
       <div className="archive mt201">
         {/* ---------------- sidebar ---------------- */}
@@ -137,13 +147,8 @@ export default function Mt201() {
 
             {createStudyUtilityNav(createElement, {
               className: "course-utility-nav",
-              items: [
-                { id: "bookmarks", label: "Bookmarked questions", count: progress?.bookmarks?.length ?? 0, active: view.kind === "bookmarks" },
-                { id: "history", label: "Attempt history", active: view.kind === "history" },
-                { id: "mistakes", label: "Latest mistakes", active: view.kind === "mistakes" },
-                { id: "goals", label: "Daily goal & streak", active: view.kind === "goals" },
-              ],
-              onSelect: (id) => setView({ kind: id as "bookmarks" | "history" | "mistakes" | "goals" }),
+              items: courseUtilityItems(MANIFEST.capabilities, { active: view.kind, bookmarkCount: progress?.bookmarks?.length ?? 0, exclude: ["exam"] }),
+              onSelect: (id) => setView({ kind: id as UtilityId }),
             })}
 
             <button
@@ -216,6 +221,32 @@ export default function Mt201() {
               view="mistakes"
             />
           )}
+
+          {view.kind === "revision" && progress && (
+            <RevisionPanel
+              activities={activityLog.load()}
+              topics={TOPICS}
+              resolveTopic={topicOfBookmark}
+              onOpen={(questionId, topicId) => setView({ kind: "study", ch: topicId, questionId })}
+            />
+          )}
+          {view.kind === "weak" && progress && (
+            <WeakAreaPanel
+              activities={activityLog.load()}
+              topics={TOPICS}
+              resolveTopic={topicOfBookmark}
+              onOpen={(questionId, topicId) => setView({ kind: "study", ch: topicId, questionId })}
+              onOpenTopic={(topicId) => setView({ kind: "study", ch: topicId })}
+            />
+          )}
+          {view.kind === "mastery" && progress && (
+            <MasteryPanel activities={activityLog.load()} topics={TOPICS} resolveTopic={topicOfBookmark} />
+          )}
+
+          {view.kind === "theory" && <TheoryPanel items={lessonItems} error={lessonError} />}
+          {view.kind === "formulas" && <FormulaSheetPanel items={lessonItems} error={lessonError} />}
+          {view.kind === "examples" && <ExamplesPanel items={lessonItems} error={lessonError} />}
+          {view.kind === "tools" && <ToolsPanel tools={MANIFEST.tools} />}
 
           {view.kind === "exam" && progress && (
             <>

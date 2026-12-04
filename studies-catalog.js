@@ -62,7 +62,16 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "route": "/mt200",
         "capabilities": [
           "practice",
-          "answer-review"
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery"
         ],
         "symbol": "⚙"
       },
@@ -74,11 +83,14 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
           "practice",
           "assessment",
           "answer-review",
+          "revision",
           "bookmarks",
+          "drafts",
           "timers",
           "attempt-history",
           "analytics",
-          "goals"
+          "goals",
+          "mastery"
         ],
         "symbol": "♨"
       },
@@ -92,11 +104,14 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
           "practice",
           "assessment",
           "answer-review",
+          "revision",
           "bookmarks",
+          "drafts",
           "timers",
           "attempt-history",
           "analytics",
           "goals",
+          "mastery",
           "subject-tools"
         ],
         "symbol": "⚗"
@@ -113,6 +128,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
           "answer-review",
           "revision",
           "bookmarks",
+          "drafts",
           "timers",
           "attempt-history",
           "analytics",
