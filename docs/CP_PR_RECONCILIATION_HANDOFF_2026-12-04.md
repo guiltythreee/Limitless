@@ -5,7 +5,7 @@
 - Branch: `integration/cp-reconciliation-main-20261204`
 - Base: current `main` at `de2019fe17599669a4315e94bcf6b26bc79d59a0`
 - Draft PR: #298 — `[Draft] CP: preserve per-account Codeforces learning history`
-- Current branch head at this handoff update: `0c357eac3c689e4d5e6b88c09e21cc7e18fe4bae`
+- Current branch head at this handoff update: `802e0069976fb2896a5f81d88ec91d129d026e24`
 - Original CP PR branches remain untouched; nothing has been merged into `main`.
 
 ## Implemented on the integration branch
@@ -50,7 +50,7 @@
 | #257 | Ported durable revision scheduler, backup/reset contracts and incremental sync plan |
 | #258 | Ported fail-closed backup export |
 | #259 | Ported explicit export failure feedback |
-| #260 | Reward record validation remains part of the pending reward-integrity review |
+| #260 | Ported malformed/duplicate recent reward-record rejection into the shared ledger adapter |
 | #261 | Account record validation ported; the old archive-error assertion ordering is corrected |
 | #262 | Pagination validation and newest-ID verification ported |
 | #249 / #256 | Reset overlap consolidated into one atomic reset implementation |
@@ -69,7 +69,7 @@ A dedicated integration test is wired into the P6 workflow. It covers:
 - Backup/restore of archived rewards and account histories.
 - Atomic reset and rollback behavior.
 
-The Codeforces API test suite was upgraded with the #262 pagination cases. GitHub Actions is running against the latest branch head; final status must be checked before this PR is considered merge-ready. Earlier CI iterations exposed and fixed:
+The Codeforces API test suite was upgraded with the #262 pagination cases. On head `802e006`, the P6 Learning Player Contract Types workflow and Bookkeys Regression Tests workflow passed. Probability build, Metallurgy regression and Bookkeys TypeScript migration were still running at the time of this update. The Cloudflare production deploy was not run: this branch does not change Worker configuration, and the production deploy workflow is main-branch gated. Earlier CI iterations exposed and fixed:
 - Test storage mocks that incorrectly returned the active record for every storage key.
 - A compact reward archive count expectation in the new test.
 - Missing incremental-pagination state initialization.
