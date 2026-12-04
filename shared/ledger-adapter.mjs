@@ -12,7 +12,7 @@ import { buildRewardRecords, dispatchRewardUpdate, readRewardLedger, decodeRewar
 
 const isRecord = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 
-export function createLedgerAdapter(storage, { moduleId, storageKey }) {
+export function createLedgerAdapter(storage, { moduleId, storageKey, compact = false }) {
   if (!storage || typeof storage.getItem !== "function" || typeof storage.setItem !== "function") {
     throw new TypeError("Ledger adapter requires getItem/setItem storage");
   }
@@ -58,7 +58,8 @@ export function createLedgerAdapter(storage, { moduleId, storageKey }) {
     const records = buildRewardRecords({ ...activity, moduleId }, state.records);
     if (!records.length) return null;
     try {
-      storage.setItem(storageKey, JSON.stringify(compactRewardLedgerPayload({ ...state.payload, rewardLedger: [...state.records, ...records] })));
+      const payload = { ...state.payload, rewardLedger: [...state.records, ...records] };
+      storage.setItem(storageKey, JSON.stringify(compact ? compactRewardLedgerPayload(payload) : payload));
     } catch {
       return null;
     }
