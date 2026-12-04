@@ -511,6 +511,14 @@
         return;
       }
       pendingOwnerUserId = null;
+      // A reload after a failed sign-out may have no active session while the
+      // previous account owner marker and local records are still present.
+      // Never interpret those account-owned records as disposable guest data.
+      if (!signedOutUserId && localStorage.getItem(OWNER_KEY)) {
+        ready = false;
+        setState("error", "Previous account data is still on this device; sign in again to sync or isolate it safely.");
+        return;
+      }
       // A browser that starts signed out may already contain unowned local
       // progress. Preserve it as guest data before clearing the local surface.
       if (!signedOutUserId && !localStorage.getItem(OWNER_KEY)) {
