@@ -4,6 +4,8 @@ import {
   CODEFORCES_SYNC_STORAGE_KEY,
   readCodeforcesSyncState,
   syncCodeforcesSubmissions,
+  appendCodeforcesRevisionAttempt,
+  getCodeforcesSyncFetchPlan,
 } from "./codeforces-sync.mjs";
 
 function makeStorage() {
@@ -75,3 +77,28 @@ assert.equal(corrupt.snapshot(CODEFORCES_SYNC_STORAGE_KEY), before,
 assert.equal(readCodeforcesSyncState(corrupt).attemptsArchiveValid, false);
 
 console.log("Codeforces account history integration: all assertions passed.");
+
+const schedulerStorage = makeStorage();
+syncCodeforcesSubmissions(schedulerStorage, "SchedulerA", [], 1_795_000_000_000);
+const failedSubmission = {
+  id: 990001, contestId: 9900, creationTimeSeconds: 1_795_000_001,
+  verdict: "WRONG_ANSWER", problem: { contestId: 9900, index: "A", tags: ["dp", "greedy"] },
+};
+syncCodeforcesSubmissions(schedulerStorage, "SchedulerA", [failedSubmission], 1_795_000_002_000);
+assert.equal(readCodeforcesSyncState(schedulerStorage).revisionState[0].failures, 1);
+const revision = appendCodeforcesRevisionAttempt(schedulerStorage, "codeforces:9900A", "correct", 1_795_086_403_000);
+assert.equal(revision.ok, true);
+assert.equal(readCodeforcesSyncState(schedulerStorage).revisionState[0].successfulRevisions, 1);
+syncCodeforcesSubmissions(schedulerStorage, "SchedulerB", [], 1_795_100_000_000);
+assert.equal(readCodeforcesSyncState(schedulerStorage).revisionState.length, 0);
+syncCodeforcesSubmissions(schedulerStorage, "SchedulerA", [], 1_795_200_000_000);
+assert.equal(readCodeforcesSyncState(schedulerStorage).revisionState[0].successfulRevisions, 1,
+  "switching back restores the original account's durable revision schedule");
+assert.deepEqual(getCodeforcesSyncFetchPlan(schedulerStorage, "SchedulerA"),
+  { mode: "since", sinceSeconds: 1795200000 - 86400 });
+assert.deepEqual(getCodeforcesSyncFetchPlan(schedulerStorage, "missing"),
+  { mode: "all", sinceSeconds: null });
+assert.deepEqual(getCodeforcesSyncFetchPlan(schedulerStorage, ""),
+  { mode: "invalid", sinceSeconds: null });
+
+console.log("Codeforces durable revision scheduler: all assertions passed.");

@@ -174,7 +174,7 @@ function readState(storage) {
     const attempts = [...byId.values()];
     const revisionState = Array.isArray(parsed.revisionState)
       ? sanitiseCodeforcesRevisionState(parsed.revisionState)
-      : updateCodeforcesRevisionState([], attempts);
+      : (archiveValid ? updateCodeforcesRevisionState([], attempts) : []);
     return { ...parsed, attempts, revisionState, attemptsArchiveValid: archiveValid };
   } catch {
     return null;
