@@ -144,9 +144,16 @@ console.log("Codeforces sync baseline: all assertions passed.");
   assert.equal(result.ok, true);
   assert.equal(result.added, 5005);
   const retainedAttempts = readCodeforcesSyncState(largeStorage).attempts;
-  assert.equal(retainedAttempts.length, 5000);
-  assert.equal(retainedAttempts[0].id, "codeforces:300005");
+  assert.equal(retainedAttempts.length, 5005,
+    "the public learning-history projection includes archived and expanded attempts");
+  assert.equal(retainedAttempts[0].id, "codeforces:300000",
+    "the oldest attempt remains reachable through the lossless archive");
   assert.equal(retainedAttempts.at(-1).id, "codeforces:305004");
+  const persisted = JSON.parse(largeStorage.value);
+  assert.equal(persisted.attempts.length, 5000,
+    "only the newest 5,000 attempts remain expanded in localStorage");
+  assert.equal(persisted.attemptsArchive.records.length, 5,
+    "older attempts are retained in the compact archive rather than discarded");
 }
 
 
