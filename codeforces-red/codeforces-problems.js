@@ -312,18 +312,13 @@
     return rows.filter(row=>picked.has(row)).sort(popular);
   }
   function catalogueStatus() {
-    const replaced = state.problems.replacementCount || 0;
-    const dropped = state.problems.droppedCount || 0;
-    const parts = ['Curated ' + state.problems.length.toLocaleString() + ' problems'];
-    if (state.shelfMissing.length < SHELF_HANDLES.length) {
-      parts.push(replaced.toLocaleString() + ' solved 800–1000 problems swapped for unsolved ones of the same rating, keeping the overall tag mix about the same');
-      if (dropped) parts.push(dropped.toLocaleString() + ' removed because no unsolved problem of that rating was left');
-    }
+    // Only warnings are shown. When everything worked, the line stays empty.
+    const parts = [];
     if (state.shelfMissing.length) {
       parts.push('could not read ' + state.shelfMissing.join(', ') + (state.shelfMissing.length === SHELF_HANDLES.length ? '; no swaps were applied' : '; swaps used the other handle only') + ' (press Sync to retry)');
     }
-    if (state.badgeNote) parts.push(state.badgeNote);
-    return parts.join(' · ') + '.';
+    if (state.badgeNote && !/^Solved badges follow .*(\(last synced\)| solved · \d)/.test(state.badgeNote)) parts.push(state.badgeNote);
+    return parts.length ? parts.join(' · ') + '.' : '';
   }
   // Pull one handle's accepted / failed problem keys out of a user.status payload.
   function parseSubmissions(payload) {
