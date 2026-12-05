@@ -53,6 +53,10 @@ const SERVED = {
     periodFilters: "app/courses/ActivityHistoryPanel.tsx",
     goals: "app/courses/DailyGoalsPanel.tsx + app/mt201/page.tsx",
     streaks: "app/courses/DailyGoalsPanel.tsx + app/mt201/page.tsx",
+    drafts: "app/mt201/quiz.tsx + app/platform/useQuestionDraft.ts",
+    weakArea: "app/courses/WeakAreaPanel.tsx + app/mt201/page.tsx",
+    spacedRevision: "app/courses/RevisionPanel.tsx + app/mt201/page.tsx",
+    mastery: "app/courses/MasteryPanel.tsx + app/mt201/page.tsx",
   },
   mt202: {
     theory: "app/mt202/page.tsx",
@@ -70,6 +74,10 @@ const SERVED = {
     periodFilters: "app/courses/ActivityHistoryPanel.tsx",
     goals: "app/courses/DailyGoalsPanel.tsx + app/mt202/page.tsx",
     streaks: "app/courses/DailyGoalsPanel.tsx + app/mt202/page.tsx",
+    drafts: "app/mt202/quiz.tsx + app/platform/useQuestionDraft.ts",
+    weakArea: "app/courses/WeakAreaPanel.tsx + app/mt202/page.tsx",
+    spacedRevision: "app/courses/RevisionPanel.tsx + app/mt202/page.tsx",
+    mastery: "app/courses/MasteryPanel.tsx + app/mt202/page.tsx",
   },
   mt203: {
     theory: "app/mt203/player.tsx",
@@ -94,6 +102,7 @@ const SERVED = {
     attemptHistory: "app/courses/ActivityHistoryPanel.tsx + app/mt203/page.tsx",
     analyticsCharts: "app/courses/ActivityHistoryPanel.tsx",
     periodFilters: "app/courses/ActivityHistoryPanel.tsx",
+    drafts: "app/mt203/practice.tsx + app/platform/useQuestionDraft.ts",
   },
 };
 
@@ -131,6 +140,10 @@ const EXPECTED = {
     periodFilters: true,
     goals: true,
     streaks: true,
+    drafts: true,
+    weakArea: true,
+    spacedRevision: true,
+    mastery: true,
   }),
   mt202: capabilities({
     theory: true,
@@ -149,6 +162,10 @@ const EXPECTED = {
     periodFilters: true,
     goals: true,
     streaks: true,
+    drafts: true,
+    weakArea: true,
+    spacedRevision: true,
+    mastery: true,
   }),
   mt203: capabilities({
     theory: true,
@@ -172,6 +189,7 @@ const EXPECTED = {
     attemptHistory: true,
     analyticsCharts: true,
     periodFilters: true,
+    drafts: true,
   }),
 };
 
@@ -218,6 +236,8 @@ for (const entry of COURSES) {
   );
 
   for (const flag of PHASE5) {
+    // All three Metallurgy courses now ship their own draft persistence paths.
+    if (flag === "drafts") continue;
     check(flat[flag] === false, `${id}: Phase-5 flag ${flag} must remain false`);
   }
 

@@ -377,6 +377,7 @@ function rewardAssessment(t: TestRecord, prior: RewardRecord[]) {
     itemId,
     ts: t.ts,
     activityClass: "assessment",
+    questionCount: t.total,
     difficulty,
     completionEvidence: completed ? "fully-answered-assessment" : "incomplete-assessment",
     completed,
@@ -405,6 +406,7 @@ export function recordAttemptsBatch(inputs: AttemptInput[], rewardActivity = tru
         completionEvidence: "submitted-answer",
         completed: attempt.picked.length > 0,
         quality: attempt.score,
+        correctness: attempt.score,
       }, [...state.rewardLedger, ...rewards]);
       rewards.push(...next);
     }

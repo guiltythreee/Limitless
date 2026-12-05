@@ -1,12 +1,6 @@
 /* Probability Archive landing refresh.
    Scoped to the discipline dashboard; the lesson reader and other disciplines
    retain their own visual systems and behavior. */
-.probability-studies-header {
-  border-color: rgba(94, 169, 235, .2) !important;
-  background: rgba(6, 13, 25, .88) !important;
-}
-.probability-studies-header a { color: #8bc5ff !important; }
-.probability-studies-header a:hover { background: rgba(70, 151, 230, .12) !important; }
 .probability-studies-page {
   --pa-accent: #69b5ff;
   --pa-accent-strong: #3195f5;

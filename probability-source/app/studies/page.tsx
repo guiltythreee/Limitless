@@ -6,6 +6,7 @@ import { lessons, pathways } from "../content";
 import { allQuestions } from "../lib/questions";
 import type { StudyProgressSnapshot } from "../../../shared/studies/contracts";
 import { summarizeStudyProgress } from "../../../shared/studies/registry";
+import SiteHeader from "../components/SiteHeader";
 import { PROBABILITY_STUDIES_REGISTRATION } from "./registration";
 import "./probability-landing.css";
 
@@ -48,12 +49,7 @@ export default function ProbabilityStudiesLanding() {
 
   return (
     <>
-      <header className="probability-studies-header sticky top-0 z-30 border-b border-gold/15 bg-ink/90 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-5 py-4 lg:px-10">
-          <Link href="/studies/" className="serif text-lg tracking-wide text-parchment">Probability Archive</Link>
-          <a href="/" className="border border-gold/30 px-3 py-2 text-[10px] uppercase tracking-[.14em] text-gold transition hover:bg-gold/10">↖ Limitless</a>
-        </div>
-      </header>
+      <SiteHeader root="../../" current="studies" />
 
       <main className="probability-studies-page mx-auto max-w-[1440px] px-5 pb-16 pt-7 md:px-10">
         <nav className="mb-5 flex flex-wrap items-center gap-3 text-[10px] uppercase tracking-[.16em] text-dim" aria-label="Breadcrumb">

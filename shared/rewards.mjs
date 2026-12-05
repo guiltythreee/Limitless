@@ -21,11 +21,124 @@ export const DIFFICULTY_MULTIPLIER = Object.freeze({
   advanced: 1.5,
 });
 
+/**
+ * Rating-scaled practice (Codeforces). Codeforces defines a problem's rating on
+ * an Elo-style scale: a problem rated equal to your rating is solved about half
+ * the time, and every 400 points multiplies the odds by ten. Effort for such a
+ * problem roughly doubles per 400 points, so base EXP doubles per 400 points.
+ * Anchors from published fast-solve targets: ~5-7 min at 800, ~15-25 min at 1100.
+ * Above ~1100 this is an extrapolation; verify during beta testing.
+ *   EXP = round(10 * 2^((rating - 800) / 400)), clamped to [10, 160]
+ */
+export const RATED_PROBLEM_POLICY = Object.freeze({
+  baseRating: 800,
+  baseExp: 10,
+  doublingPoints: 400,
+  maxExp: 160,
+});
+
+export function ratedProblemBaseExp(rating) {
+  const policy = RATED_PROBLEM_POLICY;
+  if (typeof rating !== "number" || !Number.isFinite(rating)) return policy.baseExp;
+  const raw = policy.baseExp * 2 ** ((rating - policy.baseRating) / policy.doublingPoints);
+  return Math.min(policy.maxExp, Math.max(policy.baseExp, Math.round(raw)));
+}
+
+/**
+ * Assessments scale with the number of questions in the scored pool. The same
+ * questions answered one at a time as micro-practice pay 5 EXP each, so a
+ * completed assessment of n questions pays at least n x 5 base EXP and can never
+ * be worth less than casual practice on the same material. Clamped to [25, 100]:
+ * 25 is the previous flat value (small sets are unchanged), and 100 is the
+ * major-completion ceiling so a huge archive test cannot outweigh a course.
+ */
+export const ASSESSMENT_POLICY = Object.freeze({ perQuestionExp: 5, minBase: 25, maxBase: 100 });
+
+export function assessmentBaseExp(questionCount) {
+  const policy = ASSESSMENT_POLICY;
+  if (typeof questionCount !== "number" || !Number.isFinite(questionCount) || questionCount <= 0) {
+    return ACTIVITY_BASE_EXP.assessment; // legacy callers that do not report a size
+  }
+  return Math.min(policy.maxBase, Math.max(policy.minBase, Math.round(questionCount) * policy.perQuestionExp));
+}
+
+/**
+ * ACTIVITY CLASS REGISTRY - the single place that decides how a class turns
+ * evidence into base EXP. To support a new kind of work, add one entry here:
+ *   baseExp              fixed base EXP (also the fallback for resolveBase)
+ *   resolveBase(input)   optional: compute base from input fields (e.g. rating, size)
+ *   difficultyMultiplier false when the base already carries difficulty
+ *   validate(input)      optional: false marks the activity invalid (no EXP)
+ *   correctnessFloor     opt-in: scale base by floor + (1 - floor) x input.correctness
+ *   dailyBudget          false for one-time awards that must not count toward
+ *                        the daily practice budget (milestones, projects)
+ * No other engine code needs to change. The contract test in
+ * shared/registry.contract.test.mjs automatically exercises every entry.
+ */
+const projectBase = (input) => {
+  const value = input?.assignedBaseExp;
+  return isFiniteNumber(value) && Number.isInteger(value) && value >= 20 && value <= 100 ? value : 0;
+};
+
+/**
+ * A scored answer that is wrong still earns partial practice credit (retrieval
+ * attempts followed by feedback help learning), but guessing must not pay the
+ * same as knowing. Callers that report `correctness` (0 to 1, partial credit
+ * allowed) get base x (floor + (1 - floor) x correctness): wrong = half,
+ * right = full. Callers that do not report it are unchanged.
+ */
+export const CORRECTNESS_FLOOR = 0.5;
+
+export const ACTIVITY_CLASS_DEFS = Object.freeze({
+  "micro-practice": Object.freeze({ baseExp: ACTIVITY_BASE_EXP["micro-practice"], correctnessFloor: CORRECTNESS_FLOOR }),
+  "standard-task": Object.freeze({ baseExp: ACTIVITY_BASE_EXP["standard-task"] }),
+  "focused-practice": Object.freeze({ baseExp: ACTIVITY_BASE_EXP["focused-practice"] }),
+  assessment: Object.freeze({ baseExp: ACTIVITY_BASE_EXP.assessment, resolveBase: (input) => assessmentBaseExp(input?.questionCount) }),
+  "unit-milestone": Object.freeze({ baseExp: ACTIVITY_BASE_EXP["unit-milestone"], dailyBudget: false }),
+  "major-completion": Object.freeze({ baseExp: ACTIVITY_BASE_EXP["major-completion"], dailyBudget: false }),
+  "bespoke-project": Object.freeze({ baseExp: 0, resolveBase: projectBase, dailyBudget: false, validate: (input) => projectBase(input) > 0 }),
+  "rated-problem": Object.freeze({
+    baseExp: RATED_PROBLEM_POLICY.baseExp,
+    resolveBase: (input) => ratedProblemBaseExp(input?.problemRating),
+    difficultyMultiplier: false,
+  }),
+});
+
 /** Provisional repeat policy: three full-value completions per item per local day. */
 export const REPEAT_POLICY = Object.freeze({
   fullAwardsPerItemPerDay: 3,
   laterRepeatExp: 0,
 });
+
+/**
+ * Daily deliberate-practice budget, per module per local day. Ericsson, Krampe &
+ * Tesch-Romer (1993) reviewed studies finding essentially no benefit from
+ * effortful practice beyond about 4 hours a day and reduced benefit beyond about
+ * 2 hours, so EXP follows the same shape: full value, then a quarter, then none.
+ * EXP-per-hour is anchored to the Codeforces curve (about 1.4 EXP per minute at
+ * a rating of 800), which puts ~2 h near 170-200 EXP and ~4 h near 340-400 EXP.
+ * Provisional: calibrate in beta. The limit in the research is per person, but a
+ * module's ledger cannot see other modules, so it is applied per module here.
+ * Only repeatable practice counts; one-time milestones and pass bonuses do not.
+ */
+export const DAILY_PRACTICE_POLICY = Object.freeze({
+  fullRateExp: 200,
+  reducedRateExp: 400,
+  reducedMultiplier: 0.25,
+  // Modules not yet calibrated for the budget. Remove an id once its pace is measured.
+  exemptModules: Object.freeze(["bookkeys"]),
+});
+
+/** Portion of a new award that survives the daily budget, given EXP already earned today. */
+export function applyDailyPracticeBudget(rawExp, usedToday) {
+  const policy = DAILY_PRACTICE_POLICY;
+  const used = Math.max(0, isFiniteNumber(usedToday) ? usedToday : 0);
+  const raw = Math.max(0, isFiniteNumber(rawExp) ? rawExp : 0);
+  const fullPart = Math.min(raw, Math.max(0, policy.fullRateExp - used));
+  const reducedRoom = Math.max(0, policy.reducedRateExp - Math.max(used, policy.fullRateExp));
+  const reducedPart = Math.min(raw - fullPart, reducedRoom);
+  return Math.round(fullPart + reducedPart * policy.reducedMultiplier);
+}
 
 /** Provisional pass and quality thresholds; calibrate from measured study sessions. */
 export const CHECKPOINT_PASS_THRESHOLD = 0.7;
@@ -110,7 +223,7 @@ export const REWARD_SOURCE_REGISTRY = Object.freeze([
   },
 ]);
 
-const ACTIVITY_CLASSES = new Set([...Object.keys(ACTIVITY_BASE_EXP), "bespoke-project"]);
+const ACTIVITY_CLASSES = new Set(Object.keys(ACTIVITY_CLASS_DEFS));
 const DIFFICULTY_TIERS = new Set(Object.keys(DIFFICULTY_MULTIPLIER));
 
 const isRecord = (value) =>
@@ -158,6 +271,7 @@ export function sanitiseRewardRecord(value) {
     repeatOrdinal: Math.max(0, Math.round(isFiniteNumber(value.repeatOrdinal) ? value.repeatOrdinal : 0)),
     baseExp: Math.round(value.baseExp),
     difficultyMultiplier: value.difficultyMultiplier,
+    correctnessWeight: isFiniteNumber(value.correctnessWeight) ? clamp(value.correctnessWeight, 0, 1) : 1,
     qualityBonus: exp(value.qualityBonus),
     passBonus: exp(value.passBonus),
     totalExp: exp(value.totalExp),
@@ -194,16 +308,13 @@ export function calculateReward(input, priorRecords = []) {
   const checkpointId = isString(input?.checkpointId) ? input.checkpointId : null;
   const quality = isFiniteNumber(input?.quality) ? clamp(input.quality, 0, 1) : 0;
 
-  const assignedProjectBase =
-    isFiniteNumber(input?.assignedBaseExp) &&
-    Number.isInteger(input.assignedBaseExp) &&
-    input.assignedBaseExp >= 20 &&
-    input.assignedBaseExp <= 100
-      ? input.assignedBaseExp
-      : null;
-  const isProject = activityClass === "bespoke-project";
-  const baseExp = isProject ? (assignedProjectBase ?? 0) : (ACTIVITY_BASE_EXP[activityClass] ?? 0);
-  const multiplier = DIFFICULTY_MULTIPLIER[difficulty] ?? 1;
+  const classDef = ACTIVITY_CLASS_DEFS[activityClass];
+  const baseExp = classDef ? (classDef.resolveBase ? classDef.resolveBase(input) : classDef.baseExp) : 0;
+  // Some classes (rated problems) already carry difficulty in the base; no second multiplier.
+  const multiplier = classDef?.difficultyMultiplier === false ? 1 : (DIFFICULTY_MULTIPLIER[difficulty] ?? 1);
+  const correctnessWeight = classDef?.correctnessFloor !== undefined && isFiniteNumber(input?.correctness)
+    ? classDef.correctnessFloor + (1 - classDef.correctnessFloor) * clamp(input.correctness, 0, 1)
+    : 1;
   const prior = sanitiseRewardRecords(priorRecords);
   const duplicate = eventId !== "" && prior.some((r) => r.eventId === eventId);
   const day = ts > 0 ? localDayKey(ts) : "";
@@ -211,9 +322,7 @@ export function calculateReward(input, priorRecords = []) {
     ? prior.filter((r) => r.moduleId === moduleId && r.itemId === itemId && localDayKey(r.ts) === day && r.countsTowardRepeatCap).length
     : 0;
   const repeatOrdinal = repeatCount + 1;
-  const validActivityClass = isProject
-    ? assignedProjectBase !== null
-    : ACTIVITY_CLASSES.has(activityClass);
+  const validActivityClass = Boolean(classDef) && (classDef.validate ? classDef.validate(input) : true);
   const basicValid =
     isString(moduleId) && isString(eventId) && isString(itemId) && ts > 0 &&
     isString(activityClass) && validActivityClass &&
@@ -247,7 +356,19 @@ export function calculateReward(input, priorRecords = []) {
     reason = "awarded";
     countsTowardRepeatCap = true;
     qualityBonus = Math.round(baseExp * QUALITY_BONUS_CAP * clamp((quality - QUALITY_BONUS_THRESHOLD) / (1 - QUALITY_BONUS_THRESHOLD), 0, 1));
-    totalExp = Math.round(baseExp * multiplier + qualityBonus) + passBonus;
+    const rawExp = Math.round(baseExp * multiplier * correctnessWeight + qualityBonus);
+    let practiceExp = rawExp;
+    if (classDef?.dailyBudget !== false && day && !DAILY_PRACTICE_POLICY.exemptModules.includes(moduleId)) {
+      const usedToday = prior
+        .filter((r) => r.moduleId === moduleId && r.eligible && localDayKey(r.ts) === day &&
+          ACTIVITY_CLASS_DEFS[r.activityClass]?.dailyBudget !== false)
+        // Count full-value effort (before any reduction), not EXP already paid,
+        // so reduced awards still use up the budget at their true weight.
+        .reduce((sum, r) => sum + Math.max(0, Math.round(r.baseExp * r.difficultyMultiplier * (r.correctnessWeight ?? 1) + r.qualityBonus)), 0);
+      practiceExp = applyDailyPracticeBudget(rawExp, usedToday);
+      if (practiceExp < rawExp) reason = "daily-budget-reduced";
+    }
+    totalExp = practiceExp + passBonus;
   }
 
   return sanitiseRewardRecord({
@@ -256,7 +377,7 @@ export function calculateReward(input, priorRecords = []) {
     moduleId: moduleId || "unknown",
     itemId: itemId || "unknown",
     ts,
-    activityClass: ACTIVITY_CLASSES.has(activityClass) || isProject ? activityClass : "micro-practice",
+    activityClass: ACTIVITY_CLASSES.has(activityClass) ? activityClass : "micro-practice",
     difficulty: DIFFICULTY_TIERS.has(difficulty) ? difficulty : "foundational",
     completionEvidence: evidence,
     completed,
@@ -266,6 +387,7 @@ export function calculateReward(input, priorRecords = []) {
     repeatOrdinal,
     baseExp: Math.max(0, baseExp),
     difficultyMultiplier: multiplier,
+    correctnessWeight,
     qualityBonus,
     passBonus,
     totalExp,

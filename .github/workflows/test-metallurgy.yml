@@ -58,6 +58,39 @@ jobs:
       - name: MT203 content validation
         working-directory: metallurgy-source
         run: node --import ./scripts/ts-resolve-hook.mjs scripts/validate-mt203.mjs
+      - name: Shared course-progress engine
+        working-directory: metallurgy-source
+        run: node --import ./scripts/ts-resolve-hook.mjs scripts/test-course-progress.mjs
+      - name: Revision / weak-area / mastery rules match MT203
+        working-directory: metallurgy-source
+        run: node --import ./scripts/ts-resolve-hook.mjs scripts/test-revision-parity.mjs
+      - name: Shared draft store rules
+        working-directory: metallurgy-source
+        run: node --import ./scripts/ts-resolve-hook.mjs scripts/test-course-drafts.mjs
+      - name: Draft hook behaviour (real React render)
+        working-directory: metallurgy-source
+        run: node --import ./scripts/ts-resolve-hook.mjs scripts/test-question-draft-hook.mjs
+      - name: Written exam simulator (real React render)
+        working-directory: metallurgy-source
+        run: node --import ./scripts/ts-resolve-hook.mjs scripts/test-written-exam.mjs
+      - name: Course content index is current and every lesson / example file is valid
+        working-directory: metallurgy-source
+        run: node --import ./scripts/ts-resolve-hook.mjs scripts/sync-course-content.mjs --check
+      - name: Lesson and example content (validation, merge, loader, sync script)
+        working-directory: metallurgy-source
+        run: node --import ./scripts/ts-resolve-hook.mjs scripts/test-lesson-content.mjs
+      - name: Content screens (theory, formula sheet, examples, tools)
+        working-directory: metallurgy-source
+        run: node --import ./scripts/ts-resolve-hook.mjs scripts/test-content-panels.mjs
+      - name: Back / Forward walk through in-app views (history module)
+        working-directory: metallurgy-source
+        run: node --import ./scripts/ts-resolve-hook.mjs scripts/test-view-history.mjs
+      - name: Back / Forward walk through in-app views (React hook)
+        working-directory: metallurgy-source
+        run: node --import ./scripts/ts-resolve-hook.mjs scripts/test-view-history-hook.mjs
+      - name: Feature flags match the UI (declared equals shown)
+        working-directory: metallurgy-source
+        run: node --import ./scripts/ts-resolve-hook.mjs scripts/test-feature-wiring.mjs
       - name: Production static-export build
         working-directory: metallurgy-source
         run: npm run build

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Practice from "../components/Practice";
+import SiteHeader from "../components/SiteHeader";
 import { lessons, type Difficulty } from "../content";
 
 type PracticeView = "overview" | "all" | "topics" | "saved" | "mistakes" | "history";
@@ -33,12 +34,7 @@ export default function StandalonePracticePage() {
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-gold/15 bg-ink/90 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-5 py-4 lg:px-10">
-          <Link href="/studies/" className="serif text-lg tracking-wide text-parchment">Probability Archive</Link>
-          <Link href="/" className="border border-gold/30 px-3 py-2 text-[10px] uppercase tracking-[.14em] text-gold transition hover:bg-gold/10">↖ Course</Link>
-        </div>
-      </header>
+      <SiteHeader root="../../" current="practice" />
 
       <main className="mx-auto min-h-screen max-w-[1440px] px-5 pb-16 pt-7 md:px-10">
         <nav className="mb-5 flex flex-wrap items-center gap-3 text-[10px] uppercase tracking-[.16em] text-dim" aria-label="Breadcrumb">

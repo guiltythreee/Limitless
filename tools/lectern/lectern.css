@@ -66,7 +66,7 @@
 .lc-page .textLayer { position: absolute; inset: 0; }
 .lc-overlay { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .bt-head h1.lc-reader-title { font-size: 1.5rem; line-height: 1.2; margin: 0; text-shadow: none; }
-.lc-reader { height: calc(100vh - 7rem); }
+.lc-reader { height: calc(100vh - 10rem); }
 
 /* ---- highlights, markers and their popover ---- */
 .lc-sep { flex: 1; min-width: .5rem; }

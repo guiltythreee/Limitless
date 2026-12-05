@@ -5,7 +5,8 @@ export type ActivityClass =
   | "assessment"
   | "unit-milestone"
   | "major-completion"
-  | "bespoke-project";
+  | "bespoke-project"
+  | "rated-problem";
 export type DifficultyTier = "foundational" | "intermediate" | "advanced";
 export type RewardRecord = {
   policyVersion: "LSR-1";
@@ -23,6 +24,7 @@ export type RewardRecord = {
   repeatOrdinal: number;
   baseExp: number;
   difficultyMultiplier: number;
+  correctnessWeight?: number;
   qualityBonus: number;
   passBonus: number;
   totalExp: number;
@@ -38,6 +40,9 @@ export type RewardInput = {
   completionEvidence: string;
   completed: boolean;
   quality?: number;
+  problemRating?: number;
+  questionCount?: number;
+  correctness?: number;
   passed?: boolean;
   checkpointId?: string | null;
   assignedBaseExp?: number;
@@ -63,3 +68,17 @@ export function levelForExp(value: number): { level: number; currentLevelStart: 
 export function summariseRewards(records: readonly RewardRecord[]): { totalExp: number; awardCount: number; recordCount: number; level: ReturnType<typeof levelForExp>; unlockedRewards: RewardUnlock[]; nextReward: RewardUnlock | null; byModule: { moduleId: string; exp: number; awards: number }[]; recentAwards: RewardRecord[] };
 export function readGlobalRewardSummary(storage: { getItem(key: string): string | null }): ReturnType<typeof summariseRewards> & { sources: { moduleId: string; label: string; exp: number; awards: number }[]; registeredModules: { moduleId: string; label: string }[] };
 export function dispatchRewardUpdate(): void;
+
+export interface ActivityClassDef {
+  readonly baseExp: number;
+  readonly resolveBase?: (input: RewardInput) => number;
+  readonly difficultyMultiplier?: boolean;
+  readonly validate?: (input: RewardInput) => boolean;
+  readonly dailyBudget?: boolean;
+  readonly correctnessFloor?: number;
+}
+export const ACTIVITY_CLASS_DEFS: Readonly<Record<string, ActivityClassDef>>;
+export function ratedProblemBaseExp(rating: number | undefined): number;
+export function assessmentBaseExp(questionCount: number | undefined): number;
+export const DAILY_PRACTICE_POLICY: Readonly<{ fullRateExp: number; reducedRateExp: number; reducedMultiplier: number; exemptModules: readonly string[] }>;
+export function applyDailyPracticeBudget(rawExp: number, usedToday: number): number;
