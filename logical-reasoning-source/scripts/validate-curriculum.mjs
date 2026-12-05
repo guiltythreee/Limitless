@@ -26,6 +26,8 @@ const lessonFiles = [
   ["app/content/rank05.ts", "rank05", 5],
   ["app/content/rank04.ts", "rank04", 4],
   ["app/content/rank03.ts", "rank03", 3],
+  ["app/content/rank02.ts", "rank02", 2],
+  ["app/content/rank01.ts", "rank01", 1],
 ];
 const requiredFiles = [
   ...lessonFiles.map(([file]) => file),

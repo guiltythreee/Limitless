@@ -43,7 +43,8 @@ export const pathways: Pathway[] = [
     outcome: "State claims precisely, find counterexamples quickly and defend each step of an argument.",
     lessonIds: [
       "logical-equivalence", "valid-arguments", "quantifiers", "knights-knaves", "case-analysis",
-      "sequences-patterns", "modular-reasoning", "induction", "invariants-extremal"
+      "sequences-patterns", "modular-reasoning", "induction", "invariants-extremal",
+      "winning-positions", "strategy-symmetry", "fermi-estimation", "bounds-sanity"
     ]
   }
 ];
