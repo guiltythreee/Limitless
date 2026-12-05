@@ -32,7 +32,7 @@ export const pathways: Pathway[] = [
     description: "Use deduction on puzzles: translate clues, test set relations, solve truth-teller puzzles and split into cases.",
     outcome: "Turn a wordy puzzle into constraints and solve it by systematic elimination.",
     lessonIds: [
-      "statements-connectives", "conditionals", "syllogisms-sets", "linear-ordering", "grid-matching", "knights-knaves", "case-analysis", "modular-reasoning", "invariants-extremal"
+      "statements-connectives", "conditionals", "syllogisms-sets", "linear-ordering", "grid-matching", "knights-knaves", "case-analysis", "modular-reasoning", "invariants-extremal", "information-counting", "mixed-problem-sets"
     ]
   },
   {
@@ -44,7 +44,8 @@ export const pathways: Pathway[] = [
     lessonIds: [
       "logical-equivalence", "valid-arguments", "quantifiers", "knights-knaves", "case-analysis",
       "sequences-patterns", "modular-reasoning", "induction", "invariants-extremal",
-      "winning-positions", "strategy-symmetry", "fermi-estimation", "bounds-sanity"
+      "winning-positions", "strategy-symmetry", "fermi-estimation", "bounds-sanity",
+      "information-counting", "mixed-problem-sets"
     ]
   }
 ];
