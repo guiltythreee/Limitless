@@ -113,3 +113,33 @@ assert.equal(shortCurated.length, 0, "with no unsolved problems left nothing is 
 assert.equal(shortCurated.droppedCount, 250, "dropped entries are reported");
 
 console.log("Codeforces handle-aware catalogue: all assertions passed.");
+
+// Recency window: 800-1200 only draws from newer contests, topped up with the newest older ones.
+{
+  const rows = [], stats = [];
+  const add = (rating, contestId, solved, n) => {
+    rows.push({ contestId, index: "A" + n, name: "R" + rating + "-" + contestId + "-" + n, rating,
+      tags: [["math"], ["greedy"], ["implementation"], ["dp"], ["graphs"]][n % 5] });
+    stats.push({ solvedCount: solved });
+  };
+  for (let i = 0; i < 300; i += 1) add(800, 1000 + i, 50000, i);   // old, very popular
+  for (let i = 0; i < 300; i += 1) add(800, 1900 + i, 100, i);     // newer, less popular
+  for (let i = 0; i < 100; i += 1) add(1200, 1900 + i, 100, i);    // only 100 newer
+  for (let i = 0; i < 400; i += 1) add(1200, 1000 + i, 50000, i);  // older, to top up from
+  for (let i = 0; i < 300; i += 1) add(1500, 1000 + i, 50000, i);  // outside the band: unchanged
+
+  const shelf = curateProblemset({ problems: rows, problemStatistics: stats }, new Set());
+  const at = rating => shelf.filter(p => p.rating === rating);
+
+  assert.equal(at(800).length, 250);
+  assert.ok(at(800).every(p => p.contestId >= 1900), "800 draws only from newer contests");
+
+  assert.equal(at(1200).length, 250, "1200 keeps its full count");
+  assert.equal(at(1200).filter(p => p.contestId >= 1900).length, 100, "all 100 newer problems are used");
+  assert.ok(at(1200).filter(p => p.contestId < 1900).every(p => p.contestId >= 1250),
+    "the top-up uses the newest 150 older contests (ids 1250-1399)");
+
+  assert.equal(at(1500).length, 250);
+  assert.ok(at(1500).every(p => p.contestId < 1900), "ratings above 1200 are untouched");
+  console.log("Recency window (800-1200): all assertions passed.");
+}

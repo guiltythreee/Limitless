@@ -14,6 +14,12 @@
   const TOPIC_BALANCE = 0.6;
   const PERSONAL_REPLACEMENT_RATING_MIN = 800;
   const PERSONAL_REPLACEMENT_RATING_MAX = 1000;
+  // Recency window: for these ratings only problems from newer contests are eligible, so the shelf
+  // matches today's difficulty. Contest ids grow with time (about 1900 is late 2023). If a rating has
+  // fewer than 250 newer problems, the newest older ones top it up, so every rating keeps its count.
+  const RECENT_RATING_MIN = 800;
+  const RECENT_RATING_MAX = 1200;
+  const RECENT_MIN_CONTEST_ID = 1900;
   const $ = id => document.getElementById(id);
   const state = { problems: [], problemsetResult: null, solved: new Set(), wrong: new Map(), saved: new Set(), mistakeTags: {}, page: 0, pageSize: 40, loaded: false, loading: false, badgeHandle: '', badgeNote: '', shelfMissing: [], notes: {}, openNotes: new Set() };
   // Two separate jobs, kept apart on purpose:
@@ -179,9 +185,22 @@
     });
 
     // Start with the original balanced catalogue: up to 250 problems at every rating.
+    const inRecentBand = rating => rating >= RECENT_RATING_MIN && rating <= RECENT_RATING_MAX;
+    const isRecent = row => Number(row.contestId) >= RECENT_MIN_CONTEST_ID;
+    // Eligible rows for one rating: newer contests only inside the recency band, topped up with the
+    // newest older problems when there are fewer than MAX_PER_RATING of them.
+    function eligibleRows(rating) {
+      const all = buckets.get(rating) || [];
+      if (!inRecentBand(rating)) return all;
+      const recent = all.filter(isRecent);
+      if (recent.length >= MAX_PER_RATING) return recent;
+      const older = all.filter(row => !isRecent(row))
+        .sort((a, b) => Number(b.contestId) - Number(a.contestId));
+      return recent.concat(older.slice(0, MAX_PER_RATING - recent.length));
+    }
     const curated = [];
     [...buckets.keys()].sort((a,b)=>a-b).forEach(rating => {
-      curated.push(...selectBalanced(buckets.get(rating), MAX_PER_RATING));
+      curated.push(...selectBalanced(eligibleRows(rating), MAX_PER_RATING));
     });
 
     // Swap out 800–1000 entries that are in `excluded`. Each replacement keeps the exact
@@ -217,8 +236,9 @@
     let replacementCount = 0;
     slots.forEach(index => {
       let best = null, bestScore = -Infinity;
-      poolFor(curated[index].rating).forEach(candidate => {
-        if (excluded.has(candidate.key) || taken.has(candidate.key)) return;
+      const open = poolFor(curated[index].rating).filter(c => !excluded.has(c.key) && !taken.has(c.key));
+      const fresh = open.filter(c => isRecent(c.row));
+      (fresh.length ? fresh : open).forEach(candidate => {
         // +1 for each tag still below its target count, -1 for each tag already at or above it.
         let score = 0;
         candidate.tags.forEach(tag => { score += (current.get(tag) || 0) < (target.get(tag) || 0) ? 1 : -1; });
