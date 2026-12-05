@@ -20,9 +20,9 @@ for (const group of FEATURED_CONTEST_GROUPS) {
 const html = renderFeaturedContestGroups();
 assert.equal((html.match(/class="cf-featured-group"/g) || []).length, FEATURED_CONTEST_GROUPS.length);
 assert.equal((html.match(/href="https:\/\/codeforces\.com\/contest\//g) || []).length, ids.length);
-assert.ok(html.includes("historical upvote snapshot"));
-assert.ok(html.includes("Hello 2018"));
+assert.ok(ids.every((id) => id >= 1900), "every featured round must be a recent contest (id >= 1900)");
 assert.ok(html.includes("Codeforces Round 1134 (Div. 4)"));
 assert.ok(html.includes("Educational Codeforces Round 196"));
-assert.ok(html.includes("Codeforces Global Round 9"));
+assert.ok(html.includes("Codeforces Global Round 31"));
+assert.ok(html.includes("Codeforces Round 1135 (Div. 2)"));
 console.log("Featured Codeforces archive: all assertions passed (" + ids.length + " contests).");
