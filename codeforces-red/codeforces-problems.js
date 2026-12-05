@@ -20,6 +20,8 @@
   const RECENT_RATING_MIN = 800;
   const RECENT_RATING_MAX = 1200;
   const RECENT_MIN_CONTEST_ID = 1900;
+  // When a swap has no recent problem left, it chooses among this many of the newest older ones.
+  const REPLACEMENT_FALLBACK_WINDOW = 40;
   const $ = id => document.getElementById(id);
   const state = { problems: [], problemsetResult: null, solved: new Set(), wrong: new Map(), saved: new Set(), mistakeTags: {}, page: 0, pageSize: 40, loaded: false, loading: false, badgeHandle: '', badgeNote: '', shelfMissing: [], notes: {}, openNotes: new Set() };
   // Two separate jobs, kept apart on purpose:
@@ -238,7 +240,10 @@
       let best = null, bestScore = -Infinity;
       const open = poolFor(curated[index].rating).filter(c => !excluded.has(c.key) && !taken.has(c.key));
       const fresh = open.filter(c => isRecent(c.row));
-      (fresh.length ? fresh : open).forEach(candidate => {
+      // No recent problem left: fall back to the newest older ones only (ties then keep the newest).
+      const pickFrom = fresh.length || !inRecentBand(curated[index].rating) ? (fresh.length ? fresh : open)
+        : open.slice().sort((a, b) => Number(b.row.contestId) - Number(a.row.contestId)).slice(0, REPLACEMENT_FALLBACK_WINDOW);
+      pickFrom.forEach(candidate => {
         // +1 for each tag still below its target count, -1 for each tag already at or above it.
         let score = 0;
         candidate.tags.forEach(tag => { score += (current.get(tag) || 0) < (target.get(tag) || 0) ? 1 : -1; });
