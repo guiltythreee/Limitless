@@ -41,34 +41,27 @@ export const FEATURED_CONTEST_GROUPS = [
   {
     id: "global",
     title: "Codeforces Global Rounds",
-    description: "Broad mixed-difficulty rounds. Best used after you are comfortable completing regular Division 2 or Division 3 contests.",
+    description: "Broad mixed-difficulty rounds from the last two years. Best used after you are comfortable completing regular Division 2 or Division 3 contests.",
     contests: [
-      { id: 1178, title: "Codeforces Global Round 4" },
-      { id: 1326, title: "Codeforces Global Round 7" },
-      { id: 1368, title: "Codeforces Global Round 8" },
-      { id: 1375, title: "Codeforces Global Round 9" }
+      { id: 2180, title: "Codeforces Global Round 31 (Div. 1 + Div. 2)" },
+      { id: 2164, title: "Codeforces Global Round 30 (Div. 1 + Div. 2)" },
+      { id: 2147, title: "Codeforces Global Round 29 (Div. 1 + Div. 2)" },
+      { id: 2048, title: "Codeforces Global Round 28" }
     ]
   },
   {
-    id: "community-favourites",
-    title: "Community favourites — historical upvote snapshot",
-    description: "A set selected from the most-upvoted Codeforces rounds list published in September 2019. This is a historical community snapshot, not a live popularity ranking.",
-    sourceUrl: "https://codeforces.com/blog/entry/69672",
+    id: "division-2",
+    title: "Recent Division 2 rounds",
+    description: "Current-difficulty Division 2 rounds. Attempt the full round under contest conditions, then upsolve what you could not finish.",
     contests: [
-      { id: 913, title: "Hello 2018" },
-      { id: 773, title: "VK Cup 2017 — Round 3" },
-      { id: 806, title: "Codeforces Round 412 — Div. 1" },
-      { id: 807, title: "Codeforces Round 412 — Div. 2" },
-      { id: 1097, title: "Hello 2019" },
-      { id: 549, title: "Looksery Cup 2015" },
-      { id: 611, title: "Good Bye 2015" },
-      { id: 1205, title: "Codeforces Round 580 — Div. 1" },
-      { id: 1206, title: "Codeforces Round 580 — Div. 2" },
-      { id: 908, title: "Good Bye 2017" },
-      { id: 538, title: "Codeforces Round 300" },
-      { id: 515, title: "Codeforces Round 292 — Div. 2" },
-      { id: 1149, title: "Codeforces Round 556 — Div. 1" },
-      { id: 1150, title: "Codeforces Round 556 — Div. 2" }
+      { id: 2285, title: "Codeforces Round 1135 (Div. 2)" },
+      { id: 2280, title: "Codeforces Round 1133 (Div. 2)" },
+      { id: 2267, title: "Codeforces Round 1123 (Div. 2)" },
+      { id: 2264, title: "Codeforces Round 1121 (Div. 2)" },
+      { id: 2250, title: "Codeforces Round 1112 (Div. 2)" },
+      { id: 2248, title: "Codeforces Round 1113 (Div. 2)" },
+      { id: 2238, title: "Codeforces Round 1106 (Div. 2)" },
+      { id: 2226, title: "Codeforces Round 1095 (Div. 2)" }
     ]
   }
 ];
