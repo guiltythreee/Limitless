@@ -197,7 +197,7 @@ export const QUANT_TOPIC_RESOURCES = {
     gap: "A complete accessible course covering identification, IV, panel data, robust inference, cointegration and financial econometrics is not assembled. Author a financial econometrics casebook with reproducible data.",
     items: [
       { title: "Introduction to Econometrics with R", url: "https://www.econometrics-with-r.org/", type: "Free online textbook", use: "Use the chapters on linear regression, inference, heteroskedasticity, time series and panel data. Reproduce examples in R or translate them to Python." },
-      { title: "MIT OpenCourseWare — Econometrics", url: "https://ocw.mit.edu/search/?q=econometrics", type: "Course catalogue", use: "Select material for instrumental variables, identification and panel methods where the textbook treatment is insufficient. Follow the syllabus and problem sets of the chosen course." }
+      { title: "MIT 14.32 — Econometrics", url: "https://ocw.mit.edu/courses/14-32-econometrics-spring-2007/pages/syllabus/", type: "Primary course", use: "Follow the syllabus from regression and inference through heteroskedasticity, autocorrelation, instrumental variables, simultaneous equations and policy evaluation. Complete the six problem sets and computer exercises." }
     ]
   },
   "stochastic-modelling": {
@@ -212,8 +212,8 @@ export const QUANT_TOPIC_RESOURCES = {
     status: "partial",
     gap: "Variance reduction, quasi-Monte Carlo and MCMC diagnostics need a coherent advanced sequence with exercises. Author a simulation workbook after the basics.",
     items: [
-      { title: "QuantEcon — Computational Economics and Simulation", url: "https://quantecon.org/lectures/", type: "Applied lecture library", use: "Select simulation, random sampling and numerical expectation lectures. Implement estimators and report Monte Carlo standard errors and convergence." },
-      { title: "SciPy — Statistical distributions and quasi-random sequences", url: "https://docs.scipy.org/doc/scipy/reference/stats.html", type: "Implementation reference", use: "Use distributions, sampling and quasi-Monte Carlo documentation to implement reproducible sampling, compare pseudo-random and low-discrepancy methods, and validate outputs." }
+      { title: "University of Edinburgh — Monte Carlo Methods", url: "https://www.maths.ed.ac.uk/~dsiska/MonteCarloMethods.pdf", type: "Primary lecture notes", use: "Study sections 1–3 for integration, convergence and random sampling; section 4 for antithetic and control variates. Implement each estimator and compare empirical standard errors." },
+      { title: "CMU — Monte Carlo Methods and Applications", url: "https://geometrycollective.github.io/monte-carlo/mcma-fa2023.html", type: "Advanced lecture sequence", use: "Use the sessions on variance reduction, importance sampling, quasi-Monte Carlo, MCMC, SDEs and stochastic calculus. Download the linked slides and notebooks; treat this as the advanced practice route." }
     ]
   },
   "bayesian-statistics": {
@@ -236,8 +236,8 @@ export const QUANT_TOPIC_RESOURCES = {
     status: "partial",
     gap: "This topic needs a rigorous graduate-level sequence for Brownian motion, filtrations, Itô integration, martingales, Girsanov and Feynman–Kac. Public materials exist but are fragmented; author a carefully checked bridge course with solved derivations.",
     items: [
-      { title: "MIT OpenCourseWare — Stochastic Processes and Applied Probability", url: "https://ocw.mit.edu/search/?q=stochastic%20processes", type: "Prerequisite/reference catalogue", use: "Use graduate probability materials for Brownian motion, martingales and stochastic-process foundations. Verify the exact syllabus before treating any one course as complete." },
-      { title: "QuantEcon — Continuous-Time Markov Chains", url: "https://continuous-time-mcs.quantecon.org/", type: "Computational supplement", use: "Use continuous-time transition dynamics and generator intuition as a bridge. This does not replace Itô calculus, stochastic integration or change-of-measure theory." }
+      { title: "MIT 18.642 — Topics in Mathematics with Applications in Finance", url: "https://ocw.mit.edu/courses/18-642-topics-in-mathematics-with-applications-in-finance-fall-2024/resources/lecture-notes/", type: "Primary finance-oriented course", use: "Use Lecture 14 for Brownian motion and quadratic variation, Lectures 24–25 for Itô integrals, Itô's formula and SDEs, and the linked slides/simulations. This is the main applied route for the topic." },
+      { title: "Carnegie Mellon — Stochastic Calculus for Finance course notes", url: "https://dantes.io/resource/46-944-stochastic-calculus-for-finance", type: "Graduate theory supplement", use: "Use the linked course notes and problem sets for martingales, Brownian motion, Itô integration, Girsanov and risk-neutral measures. Check the linked source files and solve the exercises; retain the measure-theory and proof steps." }
     ]
   },
   "market-microstructure": {
@@ -245,7 +245,7 @@ export const QUANT_TOPIC_RESOURCES = {
     gap: "The core academic model is available, but exchange-specific matching rules, queue priority, fees, hidden orders and event-data handling must be taught from current venue documentation. Author an exchange-mechanics lab.",
     items: [
       { title: "SEC — Equity Market Structure", url: "https://www.sec.gov/marketstructure", type: "Regulatory overview", use: "Use the market-structure materials to understand venues, order routing, displayed liquidity and regulatory context. Treat rules as jurisdiction-specific." },
-      { title: "Avellaneda & Stoikov — High-Frequency Trading in a Limit Order Book", url: "https://math.nyu.edu/inmemoriam/avellaneda/HighFrequencyTrading.pdf", type: "Academic model", use: "Read the limit-order-book setup and model assumptions, then derive spread, inventory and fill-probability relationships. Pair with a real exchange rulebook for mechanics." }
+      { title: "Nasdaq Trader — Fact Sheets and Guides", url: "https://www.nasdaqtrader.com/Trader.aspx?id=Support_FactSheets", type: "Venue mechanics", use: "Read the order types, routing strategies, midpoint liquidity, post-only orders, market-maker peg orders and order-entry reference guide. Use these as concrete examples, not universal rules for every exchange." }
     ]
   },
   "options-derivatives": {
@@ -261,7 +261,7 @@ export const QUANT_TOPIC_RESOURCES = {
     gap: "No complete free course joins quote optimisation, inventory control, queue position, adverse selection, fees and live PnL attribution. Author a market-making simulator and accompanying derivations.",
     items: [
       { title: "Avellaneda & Stoikov — High-Frequency Trading in a Limit Order Book", url: "https://math.nyu.edu/inmemoriam/avellaneda/HighFrequencyTrading.pdf", type: "Primary academic paper", use: "Derive the reservation price and optimal quote distances. Reproduce the numerical experiment, then vary inventory, volatility and order-arrival intensity." },
-      { title: "Nasdaq Trader — Trading and market mechanics", url: "https://www.nasdaqtrader.com/", type: "Venue documentation", use: "Use current Nasdaq rulebooks and technical specifications for order types, priority, fees and execution mechanics. Select the exact venue before modelling." }
+      { title: "Nasdaq Trader — Fact Sheets and Guides", url: "https://www.nasdaqtrader.com/Trader.aspx?id=Support_FactSheets", type: "Venue documentation", use: "Use the order-type, routing-strategy and market-maker order guides to map quote behaviour to actual venue instructions. For a chosen venue, then inspect its current rulebook for priority and fee details." }
     ]
   },
   "portfolio-optimization": {
