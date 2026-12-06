@@ -7,25 +7,25 @@ Run `node scripts/generate-parity-matrix.mjs` after registrations change; CI fai
 
 ## Matrix
 
-| Feature | probability-course | mt200 | mt201 | mt202 | mt203 | Courses with it |
-|---|:-:|:-:|:-:|:-:|:-:|:-:|
-| theory (content) | ✅ | 📄 | 📄 | ✅ | ✅ | 3/5 |
-| formulas (content) | ✅ | 📄 | 📄 | ✅ | ✅ | 3/5 |
-| examples (content) | ✅ | 📄 | 📄 | 📄 | 📄 | 1/5 |
-| practice | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
-| assessment | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
-| answer-review | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
-| revision | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
-| subject-tools (content) | ❌ | 📄 | 📄 | ✅ | 📄 | 1/5 |
-| bookmarks | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
-| drafts | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
-| timers | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
-| attempt-history | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
-| analytics | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
-| goals | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
-| mastery | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
-| **Engine features** | **11/11** | **11/11** | **11/11** | **11/11** | **11/11** | |
-| **Content features** | **3/4** | **0/4** | **0/4** | **3/4** | **2/4** | |
+| Feature | probability-course | mt200 | mt201 | mt202 | mt203 | quant-trading-course | Courses with it |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| theory (content) | ✅ | 📄 | 📄 | ✅ | ✅ | ✅ | 4/6 |
+| formulas (content) | ✅ | 📄 | 📄 | ✅ | ✅ | ❌ | 3/6 |
+| examples (content) | ✅ | 📄 | 📄 | 📄 | 📄 | ❌ | 1/6 |
+| practice | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 5/6 |
+| assessment | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 5/6 |
+| answer-review | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 5/6 |
+| revision | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 5/6 |
+| subject-tools (content) | ❌ | 📄 | 📄 | ✅ | 📄 | ❌ | 1/6 |
+| bookmarks | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 5/6 |
+| drafts | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 5/6 |
+| timers | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 5/6 |
+| attempt-history | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 5/6 |
+| analytics | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 5/6 |
+| goals | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 5/6 |
+| mastery | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 5/6 |
+| **Engine features** | **11/11** | **11/11** | **11/11** | **11/11** | **11/11** | **0/11** | |
+| **Content features** | **3/4** | **0/4** | **0/4** | **3/4** | **2/4** | **1/4** | |
 
 ## Gaps by course
 
@@ -45,6 +45,10 @@ Features at least one other course has. **Engine** features are built by shared 
 
 ### mt203 (Metallurgy · MT203 — Polymer Science and Technology)
 - **Awaiting content (2), screens already built:** examples, subject-tools
+
+### quant-trading-course (Quant Trading · Quant Trading Curriculum)
+- **Engine, still to build (11):** practice, assessment, answer-review, revision, bookmarks, drafts, timers, attempt-history, analytics, goals, mastery
+- **Content features not built for this app yet (3):** formulas, examples, subject-tools
 
 ## Features no course has
 
