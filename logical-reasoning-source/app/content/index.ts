@@ -23,11 +23,11 @@ const rank08Order = ["conditionals", "valid-arguments", "necessary-sufficient"];
 const rank07Order = ["quantifiers", "syllogisms-sets", "quantified-proofs"];
 const rank06Order = ["knights-knaves", "case-analysis", "self-reference-consistency"];
 const rank05Order = ["linear-ordering", "grid-matching", "arrangements-adjacency"];
-const rank04Order = ["sequences-patterns", "modular-reasoning"];
-const rank03Order = ["induction", "invariants-extremal"];
-const rank02Order = ["winning-positions", "strategy-symmetry"];
-const rank01Order = ["fermi-estimation", "bounds-sanity"];
-const rank00Order = ["information-counting", "mixed-problem-sets"];
+const rank04Order = ["sequences-patterns", "modular-reasoning", "divisibility-digits"];
+const rank03Order = ["induction", "invariants-extremal", "strong-induction"];
+const rank02Order = ["winning-positions", "strategy-symmetry", "nim-xor"];
+const rank01Order = ["fermi-estimation", "bounds-sanity", "scaling-rates"];
+const rank00Order = ["information-counting", "mixed-problem-sets", "hats-parity"];
 const orders: Record<number, string[]> = { 9: rank09Order, 8: rank08Order, 7: rank07Order, 6: rank06Order, 5: rank05Order, 4: rank04Order, 3: rank03Order, 2: rank02Order, 1: rank01Order, 0: rank00Order };
 const position = (l: Lesson) => {
   const order = orders[l.rank];

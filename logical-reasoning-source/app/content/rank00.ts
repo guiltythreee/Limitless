@@ -87,5 +87,48 @@ export const rank00: Lesson[] = [
       { question: "You light rope A at both ends and rope B at one end at time 0. What do you do when rope A burns out, to measure 45 minutes?", options: ["Light the other end of B; it then burns out 15 minutes later", "Stop: 30 minutes have passed", "Light a third rope", "Wait 45 more minutes"], answer: 0, difficulty: "hard", explanation: "Rope A burns out at 30 minutes. Rope B then has 30 minutes of burning left, and lighting its other end halves that to 15 minutes, giving a total of 45." },
       { question: "30 doors start closed and person k toggles every k-th door for k = 1 to 30. How many doors end up open?", options: ["3", "5", "6", "15"], answer: 1, difficulty: "hard", explanation: "The open doors are the perfect squares up to 30: 1, 4, 9, 16 and 25, which is five doors." }
     ]
+  },
+  {
+    id: "hats-parity", rank: 0, title: "Hats, Cards & Parity Strategies", minutes: 17,
+    description: "Use parity to pass information with a single announcement.",
+    objective: "Design strategies in which one announcement carries a parity that lets everyone else deduce their own value.",
+    body: [
+      "In hat puzzles each person sees the other hats but not their own. The key idea is that one announcement can carry information about the whole group, such as the parity of the number of black hats, which each later person combines with what they see.",
+      "Consider n prisoners in a line, each wearing a black or white hat and facing forward, so each sees all hats in front. From the back, each in turn guesses their own colour aloud, and all hear the guesses. The person at the back announces “black” if the number of black hats in front is even and “white” if it is odd. That person survives only by luck, but everyone else survives for certain.",
+      "It works because everyone now knows the parity of black hats in front of the first speaker. The next person compares that parity with the parity they see and with the hats already revealed behind them, and deduces their own hat. Each later person repeats the same reasoning, updating for the hats already announced.",
+      "In the two-person simultaneous version, A and B each see the other’s hat and guess their own colour without communicating. A guesses “same colour as B’s hat” and B guesses “different from A’s hat”. Exactly one of them is correct, whatever the hats.",
+      "The general principle: when you cannot make everyone right, use a rule that depends on what others see, such as a parity or a modular sum, to guarantee a good number of correct guesses."
+    ],
+    formulas: [
+      { label: "Parity code", text: "the first speaker announces the parity of black hats in front" },
+      { label: "Deduction", text: "own hat ≡ announced parity − parity seen − parity already revealed (mod 2)" },
+      { label: "Two-person rule", text: "A guesses “same colour”, B guesses “different colour”" },
+      { label: "Guarantee", text: "at least n − 1 of n prisoners are certain to survive" }
+    ],
+    examples: [
+      { title: "Two people", problem: "A and B each wear a black or white hat, see the other’s hat, and guess their own simultaneously. Find a strategy with at least one correct guess every time.", steps: [
+        "A guesses “the same colour as B’s hat”. B guesses “a different colour from A’s hat”.",
+        "If the two hats are the same colour, A is correct. If they differ, B is correct.",
+        "So exactly one guess is correct in every case."
+      ] },
+      { title: "Three prisoners in a line", problem: "P1 (back), P2 and P3 (front) wear black, black and white hats. P1 announces “black” for an even number of black hats in front and “white” for an odd number. Walk through the strategy.", steps: [
+        "P1 sees one black hat (P2), which is odd, so P1 announces “white”. P1 is wrong, since his hat is black.",
+        "P2 sees P3 in white: no black hats. The announced parity is odd, so P2’s own hat must be black. P2 says “black”, which is correct.",
+        "P3 knows the announced parity is odd and that P2 is black, accounting for one black hat. The rest is even, so P3 is white. P3 says “white”, which is correct."
+      ] },
+      { title: "A guaranteed count", problem: "With 10 prisoners using the parity strategy, how many are guaranteed to survive?", steps: [
+        "Every prisoner except the first speaker deduces their hat with certainty.",
+        "So at least 9 survive.",
+        "The first speaker survives only with probability 1/2, which is a matter of luck."
+      ] }
+    ],
+    quiz: [
+      { question: "In the line-of-prisoners strategy, what does the first speaker announce?", options: ["Their own hat colour", "The parity of the black hats they see", "The number of white hats", "Nothing"], answer: 1, difficulty: "easy", explanation: "The parity of the hats in front is the information that everyone else decodes." },
+      { question: "In the two-person puzzle, A guesses “same colour as B” and B guesses “different from A”. How many guesses are correct?", options: ["0", "Exactly 1", "Exactly 2", "It depends on the hats"], answer: 1, difficulty: "easy", explanation: "If the hats match, A is right and B is wrong. If they differ, B is right and A is wrong." },
+      { question: "With 20 prisoners using the parity strategy, at least how many are guaranteed to survive?", options: ["10", "19", "20", "1"], answer: 1, difficulty: "medium", explanation: "Everyone except the first speaker survives for certain." },
+      { question: "The first prisoner sees 6 black hats and announces “black” for an even number and “white” for an odd number. What does he say?", options: ["White", "Black", "He cannot decide", "He says nothing"], answer: 1, difficulty: "medium", explanation: "6 is even, so he announces “black”." },
+      { question: "P1 (back), P2 and P3 (front). P1 announces “black”, meaning an even number of black hats in front of him. P2 sees P3 wearing black. What is P2’s own hat?", options: ["Black", "White", "It cannot be determined", "It depends on P1’s hat"], answer: 0, difficulty: "hard", explanation: "P2 and P3 together have an even number of black hats. P3 is black, so P2 must be black too." },
+      { question: "P1 announces that there is an odd number of black hats in front of him. P2 sees P3 in white and P4 in black. What is P2’s own hat?", options: ["Black", "White", "It cannot be determined", "The same as P1’s"], answer: 1, difficulty: "hard", explanation: "The hats of P2, P3 and P4 contain an odd number of black hats. P3 and P4 contribute one black hat, so P2 must not be black." }
+    ]
   }
 ];

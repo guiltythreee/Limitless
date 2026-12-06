@@ -87,5 +87,48 @@ export const rank01: Lesson[] = [
       { question: "A pipe delivers 12 litres per minute. How long does it take to fill a 2,160-litre tank?", options: ["3 hours", "18 hours", "180 hours", "30 hours"], answer: 0, difficulty: "hard", explanation: "2,160 L ÷ 12 L/min = 180 min, which is 3 hours." },
       { question: "A formula for tiling a rectangular floor of sides a and b metres at c dollars per square metre is claimed to be C = c(a + b). What does a unit check show?", options: ["It gives dollars, so it is correct", "It gives dollars per metre, so it is wrong; it should be c × a × b", "It gives square metres, so it is wrong", "Units cannot be checked here"], answer: 1, difficulty: "hard", explanation: "c(a + b) has units (dollars/m²) × m = dollars per metre. The area must be a × b, so the cost is c × a × b, which has units of dollars." }
     ]
+  },
+  {
+    id: "scaling-rates", rank: 1, title: "Scaling Laws, Rates & Doubling", minutes: 15,
+    description: "Estimate how quantities change with size, rate and time.",
+    objective: "Use length, area and volume scaling, rates and densities, and doubling-time estimates such as the rule of 72.",
+    body: [
+      "If every length is multiplied by k, areas are multiplied by k² and volumes (and masses at constant density) by k³. Doubling every length makes the area 4 times larger and the volume 8 times larger.",
+      "The ratio of surface area to volume falls like 1/k as a body grows. That is why small animals lose heat faster than large ones and why very large structures need disproportionately more support.",
+      "Rates and densities give amounts: amount = rate × time and mass = density × volume. Estimate each factor separately, multiply, and write the units to confirm that the result has the right unit.",
+      "A quantity growing at r percent per period doubles in about 72/r periods (the rule of 72, good for rates of roughly 5 to 10 percent). At 6 percent growth doubling takes about 12 periods.",
+      "Linear growth adds the same amount each period, while exponential growth multiplies by the same factor. Over long times exponential growth overtakes any linear growth."
+    ],
+    formulas: [
+      { label: "Area scaling", text: "lengths × k ⟹ area × k²" },
+      { label: "Volume scaling", text: "lengths × k ⟹ volume × k³" },
+      { label: "Rule of 72", text: "doubling time ≈ 72 / r, with r in percent per period" },
+      { label: "Mass", text: "mass = density × volume" }
+    ],
+    examples: [
+      { title: "Scaling a model", problem: "A model ship is 1/10 of the length of the real ship and made of the same materials. How many times heavier is the real ship?", steps: [
+        "Mass scales like volume, which scales as k³.",
+        "Here k = 10, so k³ = 1000.",
+        "The real ship is about 1000 times heavier."
+      ] },
+      { title: "The rule of 72", problem: "An investment grows 8% per year. About how long does it take to double?", steps: [
+        "Apply the rule of 72: 72 / 8 = 9.",
+        "So it doubles in about 9 years.",
+        "The exact value is ln 2 / ln 1.08 ≈ 9.0 years."
+      ] },
+      { title: "Mass from density", problem: "Estimate the mass of air in a room 5 m × 4 m × 3 m, given that air has a density of about 1.2 kg per cubic metre.", steps: [
+        "The volume is 5 × 4 × 3 = 60 m³.",
+        "The mass is density × volume = 1.2 × 60 kg.",
+        "That is about 72 kg."
+      ] }
+    ],
+    quiz: [
+      { question: "If every length of a cube is doubled, its volume becomes…", options: ["2 times", "4 times", "8 times", "16 times"], answer: 2, difficulty: "easy", explanation: "Volume scales as k³, so doubling gives 2³ = 8 times." },
+      { question: "Which formula gives mass?", options: ["density × area", "density × volume", "volume / density", "rate × time"], answer: 1, difficulty: "easy", explanation: "Mass equals density times volume." },
+      { question: "A balloon’s radius grows from 10 cm to 30 cm. By what factor does its surface area grow?", options: ["3", "6", "9", "27"], answer: 2, difficulty: "medium", explanation: "Lengths grow by k = 3, so areas grow by k² = 9." },
+      { question: "At 12% growth per period, about how many periods does it take to double (rule of 72)?", options: ["3", "6", "9", "12"], answer: 1, difficulty: "medium", explanation: "By the rule of 72, doubling takes 72 divided by the growth rate of 12, which is 6 periods." },
+      { question: "A solid statue 2 m tall weighs 100 kg. A similar statue of the same material that is 6 m tall weighs about…", options: ["300 kg", "900 kg", "2,700 kg", "8,100 kg"], answer: 2, difficulty: "hard", explanation: "Lengths grow by k = 3, so the mass grows by k³ = 27, and 100 × 27 = 2,700 kg." },
+      { question: "A population grows 3% per year. About how long does it take to quadruple?", options: ["24 years", "36 years", "48 years", "96 years"], answer: 2, difficulty: "hard", explanation: "Doubling takes about 72 / 3 = 24 years, and quadrupling needs two doublings, so about 48 years." }
+    ]
   }
 ];

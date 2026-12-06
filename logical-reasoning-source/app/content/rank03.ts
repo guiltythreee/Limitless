@@ -87,5 +87,48 @@ export const rank03: Lesson[] = [
       { question: "Any 6 distinct numbers are chosen from 1 to 10. Which statement is guaranteed?", options: ["Two of them sum to 11", "Two of them differ by 2", "Two of them sum to 10", "Three of them are even"], answer: 0, difficulty: "hard", explanation: "Use the 5 boxes {1,10}, {2,9}, {3,8}, {4,7}, {5,6}. Six numbers force two into one box, and those two sum to 11. The other statements can fail, for example for {1, 2, 5, 6, 9, 10}, {1, 2, 3, 4, 5, 10} and {1, 2, 3, 5, 7, 9}." },
       { question: "Two opposite corner squares are removed from a 6 × 6 board. Can the rest be tiled with 1 × 2 dominoes?", options: ["Yes, in exactly one way", "No, because the colours are unbalanced (16 and 18 squares)", "Yes, in several ways", "It depends on the orientation of the dominoes"], answer: 1, difficulty: "hard", explanation: "Opposite corners have the same colour, so removing them leaves 16 squares of one colour and 18 of the other. Each domino covers one of each, so no tiling exists." }
     ]
+  },
+  {
+    id: "strong-induction", rank: 3, title: "Strong Induction & Recursive Reasoning", minutes: 17,
+    description: "Prove statements where each case depends on several earlier cases.",
+    objective: "Use strong induction, prove statements about recursively defined sequences and postage problems, and recognise when more than one base case is needed.",
+    body: [
+      "In strong induction you assume P(m) for every m from the starting value up to k, and prove P(k + 1). Ordinary induction is the special case that uses only P(k). Strong induction is needed when P(k + 1) depends on cases other than the immediate predecessor.",
+      "More than one base case may be required. If the step uses both P(k − 1) and P(k), you need two base cases, so that the first application of the step has the earlier cases it relies on.",
+      "Example: every integer n ≥ 2 is a product of primes. For n = k + 1, either it is prime, and we are done, or it factors as ab with 2 ≤ a, b ≤ k, and by the hypothesis both a and b are products of primes.",
+      "Recursive sequences such as aₙ = aₙ₋₁ + aₙ₋₂ need proofs that look back two terms, so they use strong (two-step) induction with two base cases.",
+      "Postage problems are a standard use. With 4-cent and 5-cent stamps, every amount n ≥ 12 can be made. The base cases are 12, 13, 14 and 15. To make k + 1 ≥ 16, take the amount (k + 1) − 4 ≥ 12, which can be made by hypothesis, and add a 4-cent stamp."
+    ],
+    formulas: [
+      { label: "Strong induction", text: "P(n₀), …, P(k) ⟹ P(k + 1) for every k ≥ n₀" },
+      { label: "Fibonacci", text: "Fₙ = Fₙ₋₁ + Fₙ₋₂ with F₁ = F₂ = 1" },
+      { label: "Postage step", text: "n = (n − 4) + 4, so n − 4 ≥ 12 suffices" },
+      { label: "Base cases", text: "as many as the step looks back" }
+    ],
+    examples: [
+      { title: "Postage stamps", problem: "Prove that every amount of n ≥ 12 cents can be made from 4-cent and 5-cent stamps.", steps: [
+        "Base cases: 12 = 4 + 4 + 4, 13 = 4 + 4 + 5, 14 = 4 + 5 + 5, 15 = 5 + 5 + 5.",
+        "Step: let k + 1 ≥ 16 and assume every amount from 12 to k can be made. Then (k + 1) − 4 lies between 12 and k, so it can be made.",
+        "Adding one 4-cent stamp makes k + 1."
+      ] },
+      { title: "A sum of Fibonacci numbers", problem: "With F₁ = F₂ = 1 and Fₙ = Fₙ₋₁ + Fₙ₋₂, prove F₁ + F₂ + … + Fₙ = Fₙ₊₂ − 1.", steps: [
+        "Base case n = 1: F₁ = 1 and F₃ − 1 = 2 − 1 = 1.",
+        "Step: assume the formula for k. Then the sum up to k + 1 equals (Fₖ₊₂ − 1) + Fₖ₊₁.",
+        "By the recursion, Fₖ₊₂ + Fₖ₊₁ = Fₖ₊₃, so the sum equals Fₖ₊₃ − 1, which is the formula for k + 1."
+      ] },
+      { title: "Two base cases", problem: "Let a₁ = 1, a₂ = 3 and aₙ = aₙ₋₁ + 2aₙ₋₂ for n ≥ 3. Prove that every aₙ is odd.", steps: [
+        "Base cases: a₁ = 1 and a₂ = 3 are both odd. Two are needed because the step looks back two terms.",
+        "Step: for n ≥ 3 assume aₙ₋₁ and aₙ₋₂ are odd.",
+        "Then aₙ = aₙ₋₁ + 2aₙ₋₂ is odd plus even, which is odd."
+      ] }
+    ],
+    quiz: [
+      { question: "Strong induction assumes…", options: ["only P(k)", "P(m) for all m from the start up to k", "P(k + 1)", "¬P(k)"], answer: 1, difficulty: "easy", explanation: "The strong hypothesis uses every earlier case, not just the immediate predecessor." },
+      { question: "If an inductive step uses the two previous cases P(k − 1) and P(k), how many base cases are typically needed?", options: ["One", "Two", "Three", "None"], answer: 1, difficulty: "easy", explanation: "The first application of the step already needs two cases to exist." },
+      { question: "In the postage proof for 4-cent and 5-cent stamps, which base cases are needed?", options: ["12 only", "12, 13, 14 and 15", "4 and 5", "16 only"], answer: 1, difficulty: "medium", explanation: "The step adds a 4-cent stamp to an amount that is 4 smaller, so four consecutive starting amounts are needed." },
+      { question: "Which combination makes 17 cents from 4-cent and 5-cent stamps?", options: ["4 + 4 + 4 + 5", "4 + 5 + 5 + 5", "4 + 4 + 5 + 5", "5 + 5 + 5 + 5"], answer: 0, difficulty: "medium", explanation: "4 + 4 + 4 + 5 = 17. The other combinations give 19, 18 and 20." },
+      { question: "With F₁ = F₂ = 1 and Fₙ = Fₙ₋₁ + Fₙ₋₂, what is F₁ + F₂ + … + F₈?", options: ["33", "54", "55", "88"], answer: 1, difficulty: "hard", explanation: "The terms are 1, 1, 2, 3, 5, 8, 13, 21 with sum 54, which equals F₁₀ − 1 = 55 − 1." },
+      { question: "Let a₁ = 2, a₂ = 4 and aₙ = aₙ₋₁ + aₙ₋₂. Which claim can be proved by two-step induction?", options: ["aₙ is even for all n", "aₙ is odd for all n", "aₙ is prime for all n", "aₙ = 2n for all n"], answer: 0, difficulty: "hard", explanation: "A sum of two even numbers is even, so every term is even. The sequence is 2, 4, 6, 10, …, so aₙ = 2n fails at n = 4." }
+    ]
   }
 ];

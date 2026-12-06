@@ -87,5 +87,48 @@ export const rank04: Lesson[] = [
       { question: "Which of these numbers cannot be written as a sum of two integer squares, by a modulo-4 argument?", options: ["34", "45", "39", "50"], answer: 2, difficulty: "hard", explanation: "39 ≡ 3 (mod 4), but a sum of two squares is 0, 1 or 2 modulo 4. The others work: 34 = 25 + 9, 45 = 36 + 9 and 50 = 25 + 25." },
       { question: "How many integers n with 0 ≤ n < 7 satisfy n² ≡ 2 (mod 7)?", options: ["0", "1", "2", "3"], answer: 2, difficulty: "hard", explanation: "The squares of 0 to 6 modulo 7 are 0, 1, 4, 2, 2, 4, 1. The value 2 appears for n = 3 and n = 4." }
     ]
+  },
+  {
+    id: "divisibility-digits", rank: 4, title: "Divisibility Rules & Digit Puzzles", minutes: 15,
+    description: "Use divisibility tests to solve digit puzzles.",
+    objective: "Apply the divisibility tests for 2, 3, 4, 5, 8, 9 and 11, use them to find missing digits, and solve a simple cryptarithm by structure.",
+    body: [
+      "Some divisibility tests look only at the end of a number. A number is divisible by 2 if its last digit is even, by 5 if its last digit is 0 or 5, by 4 if its last two digits form a multiple of 4, and by 8 if its last three digits form a multiple of 8.",
+      "A number is divisible by 3 (or 9) exactly when its digit sum is divisible by 3 (or 9). This works because 10 ≡ 1 modulo 9, so every number is congruent to its digit sum modulo 9, and therefore also modulo 3.",
+      "A number is divisible by 11 exactly when the alternating sum of its digits, read from the right, is divisible by 11. This works because 10 ≡ −1 modulo 11. For 2728 the alternating sum is 8 − 2 + 7 − 2 = 11, so 2728 is divisible by 11.",
+      "To find a missing digit, write the divisibility condition as a congruence and solve it. If 7□2 is divisible by 9, the digit sum 9 + □ must be a multiple of 9, so □ is 0 or 9.",
+      "Cryptarithms replace digits by letters, with different letters standing for different digits. Work column by column from the right, track carries, use bounds (adding two numbers carries at most 1) and use divisibility or parity to prune cases. Look first for a structural identity, such as AB + BA = 11(A + B)."
+    ],
+    formulas: [
+      { label: "Mod 9 and mod 3", text: "n ≡ (digit sum of n) modulo 9" },
+      { label: "Mod 11", text: "n ≡ (alternating digit sum of n) modulo 11" },
+      { label: "End-of-number tests", text: "mod 4 uses the last two digits, mod 8 the last three" },
+      { label: "Two-digit sum", text: "AB + BA = 10A + B + 10B + A = 11(A + B)" }
+    ],
+    examples: [
+      { title: "A missing digit", problem: "The number 53□ is divisible by 9. Find the digit.", steps: [
+        "The digit sum is 5 + 3 + □ = 8 + □.",
+        "It must be a multiple of 9, and the digit □ is between 0 and 9, so 8 + □ = 9 and □ = 1.",
+        "Check: 531 = 9 × 59."
+      ] },
+      { title: "The test for 11", problem: "Is 91,839 divisible by 11?", steps: [
+        "Read the digits from the right: 9, 3, 8, 1, 9.",
+        "The alternating sum is 9 − 3 + 8 − 1 + 9 = 22, which is a multiple of 11.",
+        "So 91,839 is divisible by 11 (it equals 11 × 8,349)."
+      ] },
+      { title: "A structural cryptarithm", problem: "AB + BA = 121, where A and B are digits. Find A + B.", steps: [
+        "AB + BA = (10A + B) + (10B + A) = 11(A + B).",
+        "So 11(A + B) = 121.",
+        "Therefore A + B = 11."
+      ] }
+    ],
+    quiz: [
+      { question: "Which of these numbers is divisible by 9?", options: ["4,321", "5,184", "6,203", "7,010"], answer: 1, difficulty: "easy", explanation: "The digit sum of 5,184 is 5 + 1 + 8 + 4 = 18, a multiple of 9. The other digit sums are 10, 11 and 8." },
+      { question: "A number is divisible by 4 when…", options: ["its last digit is even", "its last two digits form a multiple of 4", "its digit sum is a multiple of 4", "its last digit is 4"], answer: 1, difficulty: "easy", explanation: "Since 100 is a multiple of 4, only the last two digits matter." },
+      { question: "Which digit d makes the number 72d divisible by both 3 and 5?", options: ["0", "3", "5", "6"], answer: 0, difficulty: "medium", explanation: "Divisibility by 5 needs d = 0 or 5. The digit sum 7 + 2 + d must be a multiple of 3: for d = 0 it is 9, for d = 5 it is 14. So d = 0." },
+      { question: "Is 3,729 divisible by 11?", options: ["Yes: the alternating sum is 11", "No: the digit sum is 21", "Yes: because it is odd", "No: because it ends in 9"], answer: 0, difficulty: "medium", explanation: "From the right the alternating sum is 9 − 2 + 7 − 3 = 11, a multiple of 11. Indeed 3,729 = 11 × 339." },
+      { question: "For how many digits d from 0 to 9 is the number 3d6 divisible by 6?", options: ["2", "3", "4", "5"], answer: 2, difficulty: "hard", explanation: "The number ends in 6, so it is even. It is divisible by 3 when 3 + d + 6 = 9 + d is a multiple of 3, which holds for d = 0, 3, 6 and 9: four digits." },
+      { question: "AB + BA = 143, where A and B are digits. What is A + B?", options: ["11", "12", "13", "14"], answer: 2, difficulty: "hard", explanation: "AB + BA = 11(A + B), so A + B = 143 / 11 = 13." }
+    ]
   }
 ];

@@ -33,7 +33,7 @@ export const pathways: Pathway[] = [
     description: "Use deduction on puzzles: translate clues, test set relations, solve truth-teller puzzles and split into cases.",
     outcome: "Turn a wordy puzzle into constraints and solve it by systematic elimination.",
     lessonIds: [
-      "statements-connectives", "conditionals", "syllogisms-sets", "linear-ordering", "grid-matching", "arrangements-adjacency", "knights-knaves", "case-analysis", "self-reference-consistency", "modular-reasoning", "invariants-extremal", "information-counting", "mixed-problem-sets"
+      "statements-connectives", "conditionals", "syllogisms-sets", "linear-ordering", "grid-matching", "arrangements-adjacency", "knights-knaves", "case-analysis", "self-reference-consistency", "modular-reasoning", "divisibility-digits", "invariants-extremal", "information-counting", "mixed-problem-sets", "hats-parity"
     ]
   },
   {
@@ -45,9 +45,9 @@ export const pathways: Pathway[] = [
     lessonIds: [
       "logical-equivalence", "tautologies-simplification", "valid-arguments", "necessary-sufficient", "quantifiers", "quantified-proofs",
       "knights-knaves", "case-analysis", "self-reference-consistency",
-      "sequences-patterns", "modular-reasoning", "induction", "invariants-extremal",
-      "winning-positions", "strategy-symmetry", "fermi-estimation", "bounds-sanity",
-      "information-counting", "mixed-problem-sets"
+      "sequences-patterns", "modular-reasoning", "divisibility-digits", "induction", "strong-induction", "invariants-extremal",
+      "winning-positions", "strategy-symmetry", "nim-xor", "fermi-estimation", "bounds-sanity", "scaling-rates",
+      "information-counting", "mixed-problem-sets", "hats-parity"
     ]
   }
 ];

@@ -87,5 +87,48 @@ export const rank02: Lesson[] = [
       { question: "Ann chooses A or B. After A, Ben chooses between the payoffs (3, 2) and moving on, after which Ann chooses between (1, 1) and (4, 0). After B the payoffs are (2, 2). Payoffs are listed as (Ann, Ben). What is the outcome?", options: ["(3, 2)", "(2, 2)", "(4, 0)", "(1, 1)"], answer: 0, difficulty: "hard", explanation: "If Ben moves on, Ann picks (4, 0). Ben compares (3, 2) with (4, 0) and prefers (3, 2). Ann then compares A, which gives her 3, with B, which gives her 2, and chooses A. The outcome is (3, 2)." },
       { question: "A strategy-stealing argument shows that in a suitable symmetric game…", options: ["the second player wins", "the first player cannot lose", "the game never ends", "both players always have the same moves"], answer: 1, difficulty: "hard", explanation: "If an extra move never hurts, a winning second player would let the first player steal that strategy. So the first player wins or draws." }
     ]
+  },
+  {
+    id: "nim-xor", rank: 2, title: "Nim & the XOR Rule", minutes: 17,
+    description: "Solve Nim with the XOR (binary) rule.",
+    objective: "Compute nim-sums, decide whether a Nim position is winning, and find a winning move.",
+    body: [
+      "In Nim there are several piles of counters. A move removes any positive number of counters from a single pile, and the player who takes the last counter wins. With one pile the first player wins by taking it all.",
+      "The nim-sum of the pile sizes is their bitwise XOR: write each size in binary and add each column modulo 2. For example 3 ⊕ 5 = 011 ⊕ 101 = 110 = 6.",
+      "Bouton’s theorem says that a position is a P-position (the player to move loses with best play) exactly when its nim-sum is 0. Every move from a nim-sum 0 position produces a non-zero nim-sum, and from a non-zero nim-sum there is always a move back to nim-sum 0.",
+      "To find a winning move from a position with nim-sum s ≠ 0, find a pile of size p with p ⊕ s < p and reduce that pile to p ⊕ s. The new nim-sum is then 0.",
+      "Two equal piles have nim-sum 0, which matches the mirror strategy from the symmetry lesson: the second player copies each move on the other pile."
+    ],
+    formulas: [
+      { label: "Nim-sum", text: "s = a₁ ⊕ a₂ ⊕ … ⊕ aₙ" },
+      { label: "Bouton’s theorem", text: "P-position ⟺ nim-sum = 0" },
+      { label: "Winning move", text: "reduce a pile p to p ⊕ s, where p ⊕ s < p" },
+      { label: "XOR table", text: "0 ⊕ 0 = 0, 1 ⊕ 1 = 0, 0 ⊕ 1 = 1" }
+    ],
+    examples: [
+      { title: "Find the winning move", problem: "The piles are 3, 4 and 5. Who wins, and with what move?", steps: [
+        "The nim-sum is 3 ⊕ 4 ⊕ 5 = 7 ⊕ 5 = 2, which is not 0, so the first player wins.",
+        "Look for a pile p with p ⊕ 2 < p: 3 ⊕ 2 = 1 < 3 works (4 ⊕ 2 = 6 and 5 ⊕ 2 = 7 are larger).",
+        "Reduce the pile of 3 to 1, that is remove 2 counters. The piles 1, 4, 5 have nim-sum 0."
+      ] },
+      { title: "A losing position", problem: "The piles are 1, 2 and 3. Is it good to move first?", steps: [
+        "The nim-sum is 1 ⊕ 2 ⊕ 3 = 3 ⊕ 3 = 0.",
+        "A nim-sum of 0 is a P-position for the player to move.",
+        "So the player to move loses with best play: it is not good to move first."
+      ] },
+      { title: "Equal piles", problem: "The piles are 6 and 6. What happens with best play?", steps: [
+        "The nim-sum is 6 ⊕ 6 = 0, so the player to move loses.",
+        "The second player mirrors every move on the other pile.",
+        "That keeps the piles equal until the second player takes the last counter."
+      ] }
+    ],
+    quiz: [
+      { question: "What is 5 ⊕ 3 (bitwise XOR)?", options: ["2", "6", "7", "8"], answer: 1, difficulty: "easy", explanation: "In binary 101 ⊕ 011 = 110, which is 6." },
+      { question: "A Nim position has nim-sum 0. The player to move…", options: ["wins with best play", "loses with best play", "can force a draw", "always has a winning move"], answer: 1, difficulty: "easy", explanation: "Positions with nim-sum 0 are exactly the P-positions: the player to move loses with best play." },
+      { question: "What is the nim-sum of piles 2, 4 and 6?", options: ["0", "2", "4", "12"], answer: 0, difficulty: "medium", explanation: "2 ⊕ 4 = 6, and 6 ⊕ 6 = 0." },
+      { question: "The piles are 7 and 4. What is a winning move?", options: ["Remove 3 from the pile of 7", "Remove 1 from the pile of 4", "Remove 4 from the pile of 7", "Remove 3 from the pile of 4"], answer: 0, difficulty: "medium", explanation: "The nim-sum is 7 ⊕ 4 = 3. Reducing 7 to 7 ⊕ 3 = 4 leaves two equal piles of 4 with nim-sum 0." },
+      { question: "The piles are 4, 6 and 7. Which move leaves nim-sum 0?", options: ["Remove 3 from the pile of 4", "Remove 1 from the pile of 6", "Remove 2 from the pile of 7", "Remove 1 from the pile of 4"], answer: 0, difficulty: "hard", explanation: "The nim-sum is 4 ⊕ 6 ⊕ 7 = 5. Reducing 4 to 4 ⊕ 5 = 1 gives 1 ⊕ 6 ⊕ 7 = 0. The other moves leave nim-sums 6, 7 and 2." },
+      { question: "How many winning first moves exist from the piles 1, 2 and 4?", options: ["0", "1", "2", "3"], answer: 1, difficulty: "hard", explanation: "The nim-sum is 7. A pile p gives a winning move only if p ⊕ 7 < p. That holds for 4 (4 ⊕ 7 = 3) but not for 1 (6) or 2 (5), so exactly one winning move exists." }
+    ]
   }
 ];
