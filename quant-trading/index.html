@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d18"><meta name="description" content="A structured quantitative trading curriculum inside Limitless.">
+  <title>Quant Trading — Limitless Studies</title>
+  <link rel="stylesheet" href="../theme.css"><link rel="stylesheet" href="./quant-trading.css">
+  <script>(function(){var t='dark';try{t=localStorage.getItem('limitless.site.theme')==='light'?'light':'dark';}catch(_){}document.documentElement.setAttribute('data-theme',t);})();</script>
+  <script src="../site-theme.js" defer></script>
+</head>
+<body class="quant-page">
+  <header class="quant-topbar">
+    <a class="quant-brand" href="../"><span>∞</span> LIMITLESS</a>
+    <div class="quant-topbar-title"><span>STUDIES &amp; DISCIPLINES</span><strong>Quant Trading</strong></div>
+    <button id="theme-toggle" class="quant-theme-toggle" type="button" aria-label="Toggle theme">◐</button>
+  </header>
+  <div class="quant-shell">
+    <aside class="quant-sidebar" aria-label="Quant Trading topics">
+      <a class="quant-back" href="../">← All studies</a>
+      <div class="quant-sidebar-heading"><span>CURRICULUM</span><strong>26 topics</strong></div>
+      <label class="quant-search"><span aria-hidden="true">⌕</span><input id="topic-search" type="search" placeholder="Find a topic…" autocomplete="off"></label>
+      <nav id="topic-navigation" class="quant-topic-navigation" aria-label="Topic tabs"></nav>
+      <div class="quant-sidebar-foot">A progressive curriculum from mathematical foundations to trading systems and risk.</div>
+    </aside>
+    <main class="quant-main">
+      <nav class="quant-breadcrumb" aria-label="Breadcrumb"><a href="../">Limitless</a><span>/</span><a href="../#studies">Studies &amp; Disciplines</a><span>/</span><strong>Quant Trading</strong></nav>
+      <section class="quant-hero">
+        <div class="quant-hero-copy"><div class="quant-eyebrow">QUANTITATIVE FINANCE · LEARNING PATH</div><h1>Quant Trading</h1><p>Build the mathematical, computational and research foundations behind systematic trading. Work through the topics in sequence, or open any subject directly.</p><div class="quant-hero-meta"><span>4 stages</span><span>26 topics</span><span>Foundations → applications</span></div></div>
+        <div class="quant-hero-mark" aria-hidden="true">∑<i>×</i>π</div>
+      </section>
+      <section id="quant-overview" class="quant-overview" aria-labelledby="overview-title">
+        <div class="quant-section-kicker">THE CURRICULUM</div><h2 id="overview-title">Four connected stages</h2><p class="quant-overview-intro">Each subject has its own tab, scope and learning objective. Detailed lessons, exercises and assessments can be added topic by topic without changing this navigation.</p>
+        <div id="stage-cards" class="quant-stage-grid"></div>
+      </section>
+      <section id="topic-detail" class="quant-topic-detail" hidden aria-live="polite" aria-labelledby="topic-title">
+        <div class="quant-detail-top"><div><div id="topic-stage" class="quant-section-kicker"></div><div id="topic-index" class="quant-topic-index"></div></div><span class="quant-topic-badge">TOPIC</span></div>
+        <h2 id="topic-title"></h2><p id="topic-summary" class="quant-topic-summary"></p>
+        <div class="quant-objective"><span>LEARNING OBJECTIVE</span><p id="topic-objective"></p></div>
+        <div class="quant-detail-grid"><article class="quant-detail-card"><div class="quant-section-kicker">CORE COVERAGE</div><h3>What to study</h3><ul id="topic-concepts"></ul></article><article class="quant-detail-card quant-detail-card--accent"><div class="quant-section-kicker">QUANT APPLICATION</div><h3>Where it matters</h3><p id="topic-focus"></p><div class="quant-prereq"><span>PREREQUISITES</span><p id="topic-prerequisites"></p></div></article></div>
+        <div class="quant-topic-footer"><button id="previous-topic" type="button" class="quant-secondary">← Previous topic</button><button id="next-topic" type="button" class="quant-primary">Next topic →</button></div>
+      </section>
+      <footer class="quant-footer">Limitless · Quant Trading <span>Topic outlines are the current curriculum scaffold; detailed lessons and practice will be authored separately.</span></footer>
+    </main>
+  </div>
+  <script type="module" src="./quant-trading.js"></script><script src="../hub-theme.js" defer></script>
+</body>
+</html>
