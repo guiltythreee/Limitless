@@ -122,3 +122,31 @@
 .lc-lightbox img { max-width: 92vw; max-height: 92vh; image-rendering: auto; }
 
 .bt-small { font-size: .8rem; opacity: .85; display: inline-flex; align-items: center; gap: .25rem; }
+
+
+/* ---- Lectern visual asset integration (decorative; no reader behaviour changes) ---- */
+.bt-head { position: relative; padding-bottom: 1.15rem; }
+.bt-head::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0;
+  height: 16px; pointer-events: none;
+  background: url("./assets/ornamental-divider.svg") center / 100% 100% no-repeat;
+  opacity: .82;
+}
+.bt-head h1::before {
+  content: ""; display: inline-block; width: 1.45rem; height: 1.45rem;
+  margin-right: .55rem; vertical-align: -.22rem;
+  background: url("./assets/lectern-emblem.svg") center / contain no-repeat;
+}
+.lc-reader {
+  background-image:
+    url("./assets/gothic-corner.svg"), url("./assets/gothic-corner.svg"),
+    url("./assets/gothic-corner.svg"), url("./assets/gothic-corner.svg");
+  background-size: 54px 54px;
+  background-position: top left, top right, bottom left, bottom right;
+  background-repeat: no-repeat;
+}
+@media (max-width: 560px) {
+  .bt-head::after { height: 12px; }
+  .bt-head h1::before { width: 1.15rem; height: 1.15rem; }
+  .lc-reader { background-size: 34px 34px; }
+}
