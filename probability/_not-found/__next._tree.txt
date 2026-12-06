@@ -1,4 +1,4 @@
 :HL["/probability/_next/static/chunks/2vtv7mxqw_bz2.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"OvVY0GEa2AP9IdImtXyzj","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"GIAPJOJNsNmuhRQ_VHxks","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
