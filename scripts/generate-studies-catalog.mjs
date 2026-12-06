@@ -2,11 +2,13 @@ import { writeFile, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { PROBABILITY_STUDIES_REGISTRATION } from "../probability-source/app/studies/registration.ts";
 import { METALLURGY_STUDIES_REGISTRATION } from "../metallurgy-source/app/studies/registration.ts";
+import { QUANT_TRADING_STUDIES_REGISTRATION } from "../quant-trading/registration.ts";
 import { validateStudyRegistry } from "../shared/studies/registry.ts";
 
 const registrations = [
   PROBABILITY_STUDIES_REGISTRATION,
   METALLURGY_STUDIES_REGISTRATION,
+  QUANT_TRADING_STUDIES_REGISTRATION,
 ];
 const errors = validateStudyRegistry(registrations);
 if (errors.length) {
@@ -19,7 +21,7 @@ const catalogue = registrations.map(({ descriptor, content }) => ({
   description: descriptor.description,
   href: descriptor.route.split("/").filter(Boolean).join("/") + "/",
   status: descriptor.status === "active" ? "beta" : "soon",
-  symbol: descriptor.id === "probability" ? "◇" : descriptor.id === "metallurgy" ? "⚗" : "✧",
+  symbol: descriptor.id === "probability" ? "◇" : descriptor.id === "metallurgy" ? "⚗" : descriptor.id === "quant-trading" ? "⌁" : "✧",
   courses: content.filter((item) => item.kind === "course").map(({ id, title, route, capabilities, symbol }) => ({
     id, title, route, capabilities: capabilities ?? [], symbol,
   })),

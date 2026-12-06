@@ -16,6 +16,7 @@ A personal study and training hub, deployed as a Cloudflare Worker with static a
 | `supabase/` | Optional sign-in and cloud sync |
 | `probability-source/` | Next.js source for Probability |
 | `metallurgy-source/` | Next.js source for Metallurgy |
+| `quant-trading/` | Quant Trading curriculum workspace and topic registry |
 | `probability/`, `metallurgy/` | Generated static exports; do not edit by hand |
 | `worker.js`, `wrangler.jsonc` | Cloudflare Worker and static-asset configuration |
 | `scripts/` | Catalogue generators |

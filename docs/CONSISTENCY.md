@@ -11,6 +11,7 @@ exactly what to add.
 | Global destinations (Home, Study, Competition...) | `shared/site-nav.mjs` | `node scripts/sync-site-nav.mjs` |
 | Metallurgy courses (hub + course switcher) | `metallurgy-source/app/courses/hub-courses.ts` | rebuild Metallurgy (CI does this on `main`) |
 | Which lessons / examples each course has | `metallurgy-source/public/data/<course>/{lessons,examples}/*.json` | `cd metallurgy-source && node --import ./scripts/ts-resolve-hook.mjs scripts/sync-course-content.mjs` (writes `app/courses/content-index.ts`) |
+| Quant Trading topic list and tab content | `quant-trading/topics.mjs` | Update the shared topic records; the workspace and Studies registration consume the same list |
 | Which features each course offers | `studies-catalog.js` (generated from each discipline's registration) | `node scripts/generate-parity-matrix.mjs` (writes `docs/PARITY.md`) |
 
 ## Recipes

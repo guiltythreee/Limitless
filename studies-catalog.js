@@ -148,5 +148,27 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
       "analytics",
       "goals"
     ]
+  },
+  {
+    "id": "quant-trading",
+    "title": "Quant Trading",
+    "description": "A structured path through mathematical foundations, computational methods, quantitative research and financial applications for quantitative trading careers.",
+    "href": "quant-trading/",
+    "status": "beta",
+    "symbol": "⌁",
+    "courses": [
+      {
+        "id": "quant-trading-course",
+        "title": "Quant Trading Curriculum",
+        "route": "/",
+        "capabilities": [
+          "theory"
+        ],
+        "symbol": "⌁"
+      }
+    ],
+    "capabilities": [
+      "theory"
+    ]
   }
 ];
