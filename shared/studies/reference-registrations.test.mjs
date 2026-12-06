@@ -39,9 +39,9 @@ assert.ok(mt203.capabilities.includes("revision") && mt203.capabilities.includes
 assert.ok(!metallurgy.descriptor.capabilities.includes("theory"), "discipline-level capabilities must not overstate every course");
 
 const quantTrading = QUANT_TRADING_STUDIES_REGISTRATION;
-assert.equal(QUANT_TRADING_TOPICS.length, 26);
-assert.equal(quantTrading.content.filter((item) => item.kind === "topic").length, 26);
-assert.equal(quantTrading.pathways[0].contentIds.length, 26);
+assert.equal(QUANT_TRADING_TOPICS.length, 36);
+assert.equal(quantTrading.content.filter((item) => item.kind === "topic").length, 36);
+assert.equal(quantTrading.pathways[0].contentIds.length, 36);
 assert.deepEqual(quantTrading.descriptor.capabilities, ["theory"], "Quant Trading must not advertise unimplemented assessment or progress features");
 
 const summary = summarizeStudyProgress(probability);
