@@ -14,14 +14,12 @@
   const TOPIC_BALANCE = 0.6;
   const PERSONAL_REPLACEMENT_RATING_MIN = 800;
   const PERSONAL_REPLACEMENT_RATING_MAX = 1000;
-  // Recency window: for these ratings only problems from newer contests are eligible, so the shelf
-  // matches today's difficulty. Contest ids grow with time (about 1900 is late 2023). If a rating has
-  // fewer than 250 newer problems, the newest older ones top it up, so every rating keeps its count.
+  // Recency window: for these ratings only problems from newer contests are ever shown, so the shelf
+  // matches today's difficulty. Contest ids grow with time (about 1900 is late 2023). A rating with
+  // fewer than 250 newer problems simply shows fewer; older problems never fill the gap.
   const RECENT_RATING_MIN = 800;
   const RECENT_RATING_MAX = 1200;
   const RECENT_MIN_CONTEST_ID = 1900;
-  // When a swap has no recent problem left, it chooses among this many of the newest older ones.
-  const REPLACEMENT_FALLBACK_WINDOW = 40;
   const $ = id => document.getElementById(id);
   const state = { problems: [], problemsetResult: null, solved: new Set(), wrong: new Map(), saved: new Set(), mistakeTags: {}, page: 0, pageSize: 40, loaded: false, loading: false, badgeHandle: '', badgeNote: '', shelfMissing: [], notes: {}, openNotes: new Set() };
   // Two separate jobs, kept apart on purpose:
@@ -189,16 +187,10 @@
     // Start with the original balanced catalogue: up to 250 problems at every rating.
     const inRecentBand = rating => rating >= RECENT_RATING_MIN && rating <= RECENT_RATING_MAX;
     const isRecent = row => Number(row.contestId) >= RECENT_MIN_CONTEST_ID;
-    // Eligible rows for one rating: newer contests only inside the recency band, topped up with the
-    // newest older problems when there are fewer than MAX_PER_RATING of them.
+    // Eligible rows for one rating: newer contests only inside the recency band.
     function eligibleRows(rating) {
       const all = buckets.get(rating) || [];
-      if (!inRecentBand(rating)) return all;
-      const recent = all.filter(isRecent);
-      if (recent.length >= MAX_PER_RATING) return recent;
-      const older = all.filter(row => !isRecent(row))
-        .sort((a, b) => Number(b.contestId) - Number(a.contestId));
-      return recent.concat(older.slice(0, MAX_PER_RATING - recent.length));
+      return inRecentBand(rating) ? all.filter(isRecent) : all;
     }
     const curated = [];
     [...buckets.keys()].sort((a,b)=>a-b).forEach(rating => {
@@ -239,10 +231,8 @@
     slots.forEach(index => {
       let best = null, bestScore = -Infinity;
       const open = poolFor(curated[index].rating).filter(c => !excluded.has(c.key) && !taken.has(c.key));
-      const fresh = open.filter(c => isRecent(c.row));
-      // No recent problem left: fall back to the newest older ones only (ties then keep the newest).
-      const pickFrom = fresh.length || !inRecentBand(curated[index].rating) ? (fresh.length ? fresh : open)
-        : open.slice().sort((a, b) => Number(b.row.contestId) - Number(a.row.contestId)).slice(0, REPLACEMENT_FALLBACK_WINDOW);
+      // Inside the recency band a replacement must be a recent problem too; if none is left, drop the entry.
+      const pickFrom = inRecentBand(curated[index].rating) ? open.filter(c => isRecent(c.row)) : open;
       pickFrom.forEach(candidate => {
         // +1 for each tag still below its target count, -1 for each tag already at or above it.
         let score = 0;

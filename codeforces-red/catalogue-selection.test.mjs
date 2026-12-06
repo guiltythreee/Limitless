@@ -114,7 +114,9 @@ assert.equal(shortCurated.droppedCount, 250, "dropped entries are reported");
 
 console.log("Codeforces handle-aware catalogue: all assertions passed.");
 
-// Recency window: 800-1200 only draws from newer contests, topped up with the newest older ones.
+
+// Recency window: 800-1200 only ever shows problems from newer contests (id >= 1900).
+// A rating with fewer than 250 newer problems simply shows fewer; old problems never fill the gap.
 {
   const rows = [], stats = [];
   const add = (rating, contestId, solved, n) => {
@@ -125,7 +127,7 @@ console.log("Codeforces handle-aware catalogue: all assertions passed.");
   for (let i = 0; i < 300; i += 1) add(800, 1000 + i, 50000, i);   // old, very popular
   for (let i = 0; i < 300; i += 1) add(800, 1900 + i, 100, i);     // newer, less popular
   for (let i = 0; i < 100; i += 1) add(1200, 1900 + i, 100, i);    // only 100 newer
-  for (let i = 0; i < 400; i += 1) add(1200, 1000 + i, 50000, i);  // older, to top up from
+  for (let i = 0; i < 400; i += 1) add(1200, 1000 + i, 50000, i);  // older: must never be used
   for (let i = 0; i < 300; i += 1) add(1500, 1000 + i, 50000, i);  // outside the band: unchanged
 
   const shelf = curateProblemset({ problems: rows, problemStatistics: stats }, new Set());
@@ -134,18 +136,16 @@ console.log("Codeforces handle-aware catalogue: all assertions passed.");
   assert.equal(at(800).length, 250);
   assert.ok(at(800).every(p => p.contestId >= 1900), "800 draws only from newer contests");
 
-  assert.equal(at(1200).length, 250, "1200 keeps its full count");
-  assert.equal(at(1200).filter(p => p.contestId >= 1900).length, 100, "all 100 newer problems are used");
-  assert.ok(at(1200).filter(p => p.contestId < 1900).every(p => p.contestId >= 1250),
-    "the top-up uses the newest 150 older contests (ids 1250-1399)");
+  assert.equal(at(1200).length, 100, "1200 shows only its 100 newer problems");
+  assert.ok(at(1200).every(p => p.contestId >= 1900), "1200 never uses older contests");
 
   assert.equal(at(1500).length, 250);
   assert.ok(at(1500).every(p => p.contestId < 1900), "ratings above 1200 are untouched");
   console.log("Recency window (800-1200): all assertions passed.");
 }
 
-// Swap fallback: when no recent problem is left to swap in, the replacement must still be one of the
-// newest older problems, never an ancient popular classic.
+// Swapping solved problems out must also stay recent: with no unsolved recent problem left, the
+// solved entry is dropped instead of being replaced by an old popular classic.
 {
   const rows = [], stats = [];
   const add = (rating, contestId, solved, n) => {
@@ -153,19 +153,21 @@ console.log("Codeforces handle-aware catalogue: all assertions passed.");
       tags: [["math"], ["greedy"], ["implementation"], ["dp"], ["graphs"]][n % 5] });
     stats.push({ solvedCount: solved });
   };
-  for (let i = 0; i < 100; i += 1) add(900, 1900 + i, 100, i);     // only 100 recent, all end up on the shelf
-  for (let i = 0; i < 400; i += 1) add(900, 1000 + i, 50000, i);   // older and very popular (1000-1399)
+  for (let i = 0; i < 100; i += 1) add(900, 1900 + i, 100, i);     // only 100 recent
+  for (let i = 0; i < 400; i += 1) add(900, 1000 + i, 50000, i);   // older and very popular
+  for (let i = 0; i < 300; i += 1) add(1000, 1900 + i, 100, i);    // plenty of recent at 1000
+  for (let i = 0; i < 300; i += 1) add(1000, 1000 + i, 50000, i);
 
-  const plain = curateProblemset({ problems: rows, problemStatistics: stats }, new Set());
-  const onShelf = plain.filter(p => p.rating === 900 && p.contestId < 1900);
-  // Mark 20 of the shelf's older problems as solved so they have to be swapped out.
-  const solved = new Set(onShelf.slice(0, 20).map(p => p.contestId + "-" + p.index));
-  const swapped = curateProblemset({ problems: rows, problemStatistics: stats }, solved);
-  const at900 = swapped.filter(p => p.rating === 900);
+  const solved = new Set();
+  for (let i = 0; i < 20; i += 1) solved.add((1900 + i) + "-A" + i);       // 20 of the 900s
+  for (let i = 0; i < 10; i += 1) solved.add((1900 + i) + "-A" + i);       // (same ids at 1000 reuse keys; fine)
+  const shelf = curateProblemset({ problems: rows, problemStatistics: stats }, solved);
+  const at900 = shelf.filter(p => p.rating === 900), at1000 = shelf.filter(p => p.rating === 1000);
 
-  assert.equal(at900.length, 250, "900 keeps its full count after swapping");
-  assert.ok(at900.every(p => !solved.has(p.contestId + "-" + p.index)), "solved problems are swapped out");
-  assert.ok(at900.filter(p => p.contestId < 1900).every(p => p.contestId >= 1200),
-    "swapped-in older problems come from the newest older contests, not ancient ones");
-  console.log("Swap fallback stays recent: all assertions passed.");
+  assert.ok(at900.every(p => p.contestId >= 1900), "900 never gets an old replacement");
+  assert.ok(at900.every(p => !solved.has(p.contestId + "-" + p.index)), "solved 900s are removed");
+  assert.equal(at900.length, 80, "no unsolved recent 900 left, so the 20 solved entries are dropped");
+  assert.ok(at1000.every(p => p.contestId >= 1900), "1000 swaps in recent problems only");
+  assert.equal(at1000.length, 250);
+  console.log("Swaps stay recent: all assertions passed.");
 }
