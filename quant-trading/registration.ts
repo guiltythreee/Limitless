@@ -2,9 +2,9 @@ import { QUANT_TRADING_TOPICS } from "./topics.mjs";
 import type { StudyDisciplineRegistration } from "../shared/studies/contracts";
 
 /**
- * Quant Trading registration. The workspace currently provides topic outlines
- * and learning objectives; it does not claim to provide question banks,
- * assessments or progress tracking.
+ * Quant Trading registration. The workspace provides topic outlines, learning
+ * objectives and curated external learning resources; question banks,
+ * assessments and progress tracking remain future work.
  */
 export const QUANT_TRADING_STUDIES_REGISTRATION = {
   descriptor: {
@@ -21,7 +21,7 @@ export const QUANT_TRADING_STUDIES_REGISTRATION = {
       disciplineId: "quant-trading",
       kind: "course",
       title: "Quant Trading Curriculum",
-      description: "Twenty-six topic areas from mathematical foundations to trading and risk.",
+      description: "Thirty-six topic areas from mathematical foundations to trading and risk.",
       route: "/",
       symbol: "⌁",
       capabilities: ["theory"],
@@ -41,7 +41,7 @@ export const QUANT_TRADING_STUDIES_REGISTRATION = {
     disciplineId: "quant-trading",
     title: "Quant Trading Roadmap",
     description: "Move from mathematical and computational foundations into research methods and market applications.",
-    sequenceLabel: "4 learning stages · 26 topics",
+    sequenceLabel: "4 learning stages · 36 topics",
     contentIds: QUANT_TRADING_TOPICS.map((topic) => topic.id),
   }],
 } satisfies StudyDisciplineRegistration;
