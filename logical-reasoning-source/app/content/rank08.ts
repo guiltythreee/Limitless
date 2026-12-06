@@ -89,5 +89,48 @@ export const rank08: Lesson[] = [
       { question: "Premises: P ∨ Q, P → R, Q → R. Which conclusion follows validly?", options: ["R", "P", "Q", "¬R"], answer: 0, difficulty: "hard", explanation: "This is proof by cases. At least one of P, Q holds, and each leads to R, so R holds. Neither P nor Q is forced individually." },
       { question: "Premises: P → Q, Q → R, ¬R. Which of the following is NOT validly implied?", options: ["¬Q", "¬P", "P → R", "Q"], answer: 3, difficulty: "hard", explanation: "From Q → R and ¬R, modus tollens gives ¬Q; then P → Q gives ¬P; hypothetical syllogism gives P → R. Q itself is false, so it is not implied." }
     ]
+  },
+  {
+    id: "necessary-sufficient", rank: 8, title: "Necessary, Sufficient & “Unless”", minutes: 15,
+    description: "Translate conditional wording correctly.",
+    objective: "Distinguish necessary from sufficient conditions, translate “only if”, “unless” and “if and only if”, and avoid the classic wording traps.",
+    body: [
+      "In P → Q, the condition P is sufficient for Q (P guarantees Q) and Q is necessary for P (without Q, P cannot hold). Being a square is sufficient for being a rectangle, and being a rectangle is necessary for being a square.",
+      "Translate the wording carefully. “If P then Q”, “P implies Q”, “P only if Q”, “Q if P”, “Q whenever P”, “P is sufficient for Q” and “Q is necessary for P” all mean P → Q. The word “only” reverses “if”: “P only if Q” is P → Q, whereas “P if Q” is Q → P.",
+      "“P if and only if Q” means both directions (P ↔ Q): P is necessary and sufficient for Q. “P unless Q” is read as P ∨ Q, equivalently ¬Q → P: if Q does not happen, then P does.",
+      "To show that Q is necessary for P, prove P → Q or its contrapositive ¬Q → ¬P. To show that Q is sufficient for P, prove Q → P. Never mix the two up: evidence for sufficiency does not show necessity.",
+      "A condition can be necessary but not sufficient (oxygen for a fire), sufficient but not necessary (being divisible by 6 for being even), both, or neither. Testing each direction with a counterexample settles which."
+    ],
+    formulas: [
+      { label: "Sufficient", text: "P is sufficient for Q ⟺ P → Q" },
+      { label: "Necessary", text: "Q is necessary for P ⟺ P → Q" },
+      { label: "Only if", text: "P only if Q ≡ P → Q" },
+      { label: "Unless", text: "P unless Q ≡ ¬Q → P ≡ P ∨ Q" }
+    ],
+    examples: [
+      { title: "Translate the wording", problem: "Translate (a) “You pass only if you study” and (b) “You pass if you study”.", steps: [
+        "Let P = you pass and S = you study.",
+        "(a) is P → S, because “only if” points from the result to the requirement.",
+        "(b) is S → P. The two statements are converses and say different things."
+      ] },
+      { title: "Necessary or sufficient?", problem: "For integers n, is “n is divisible by 6” necessary, sufficient or both for “n is even”?", steps: [
+        "If n is divisible by 6 then n is even, so the condition is sufficient.",
+        "But 4 is even and not divisible by 6, so the condition is not necessary.",
+        "It is sufficient but not necessary."
+      ] },
+      { title: "Using “unless”", problem: "“The meeting is cancelled unless the director attends.” The director does not attend. What follows?", steps: [
+        "“C unless D” means ¬D → C.",
+        "The director does not attend, so ¬D holds.",
+        "Therefore the meeting is cancelled."
+      ] }
+    ],
+    quiz: [
+      { question: "“P only if Q” is symbolised as…", options: ["Q → P", "P → Q", "P ↔ Q", "¬P → Q"], answer: 1, difficulty: "easy", explanation: "“Only if” introduces a requirement: P can hold only when Q holds, so P → Q." },
+      { question: "In P → Q, the condition Q is…", options: ["sufficient for P", "necessary for P", "both necessary and sufficient", "neither"], answer: 1, difficulty: "easy", explanation: "If P holds then Q must hold, so Q is necessary for P." },
+      { question: "“A number is divisible by 4” is ____ for “the number is even”.", options: ["necessary but not sufficient", "sufficient but not necessary", "both necessary and sufficient", "neither"], answer: 1, difficulty: "medium", explanation: "Divisible by 4 implies even, so it is sufficient. But 6 is even and not divisible by 4, so it is not necessary." },
+      { question: "“I will go unless it rains.” It does not rain. What follows?", options: ["I will go", "I will not go", "Nothing follows", "It rains"], answer: 0, difficulty: "medium", explanation: "“G unless R” means ¬R → G. Since it does not rain, G follows." },
+      { question: "Consider “A triangle is equilateral only if it is isosceles” and “A triangle is isosceles only if it is equilateral”. Which holds for triangles in general?", options: ["Only the first", "Only the second", "Both", "Neither"], answer: 0, difficulty: "hard", explanation: "Every equilateral triangle is isosceles, so the first statement holds. A triangle with two equal sides need not have three, so the second fails." },
+      { question: "Which pair of statements is NOT equivalent?", options: ["P → Q and ¬Q → ¬P", "P only if Q and P → Q", "P if Q and P → Q", "P unless Q and ¬Q → P"], answer: 2, difficulty: "hard", explanation: "“P if Q” means Q → P, the converse of P → Q. The other pairs are equivalent." }
+    ]
   }
 ];

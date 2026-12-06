@@ -89,5 +89,48 @@ export const rank07: Lesson[] = [
       { question: "No A are B. Some C are B. Which conclusion must follow?", options: ["Some C are not A", "Some A are C", "No C are A", "All C are B"], answer: 0, difficulty: "hard", explanation: "A member of C that is in B cannot be in A, because A and B are disjoint. So some C are not A. “No C are A” is not forced, since other members of C may lie in A." },
       { question: "Some A are B. Some B are C. Which conclusion is guaranteed?", options: ["Some A are C", "No A are C", "All A are C", "None of these is guaranteed"], answer: 3, difficulty: "hard", explanation: "The A members that are in B and the C members that are in B can be different elements, so A and C may even be disjoint. Two “Some” premises force nothing about A and C." }
     ]
+  },
+  {
+    id: "quantified-proofs", rank: 7, title: "Proving Quantified Statements: Witnesses & Arbitrary Elements", minutes: 16,
+    description: "Prove and disprove statements with ∀ and ∃.",
+    objective: "Prove ∃ by exhibiting a witness, prove ∀ by taking an arbitrary element, and disprove by a counterexample or by showing that no witness exists.",
+    body: [
+      "To prove ∃x P(x), exhibit a witness: a specific x for which P(x) holds, and verify it. To prove ∀x P(x), take an arbitrary x in the domain, assume nothing about it except that it belongs to the domain, and show P(x).",
+      "To disprove ∀x P(x), give a counterexample, which proves ∃x ¬P(x). To disprove ∃x P(x), prove ∀x ¬P(x): show that no element can work.",
+      "A common error is to prove ∀ by examples. Checking x = 1, 2, 3 proves nothing about all integers. Another is to lose generality: an “arbitrary” element must stay arbitrary, and picking x = 4 means you have only proved the claim for 4.",
+      "For a statement ∀x (P(x) → Q(x)), take an arbitrary x, assume P(x), and derive Q(x). Existence statements often need a construction: to show that between any two distinct reals there is another, take their average.",
+      "When quantifiers are mixed, prove them in the order they appear. For ∀x ∃y R(x, y), choose x arbitrarily first and then produce y, which may depend on x."
+    ],
+    formulas: [
+      { label: "Prove ∃", text: "exhibit a witness a and show P(a)" },
+      { label: "Prove ∀", text: "take an arbitrary x and show P(x)" },
+      { label: "Disprove ∀", text: "find an x with ¬P(x)" },
+      { label: "Disprove ∃", text: "prove ∀x ¬P(x)" }
+    ],
+    examples: [
+      { title: "A witness", problem: "Prove that there is an integer n with n² = 2n + 8.", steps: [
+        "Try n = 4: n² = 16 and 2n + 8 = 16.",
+        "So n = 4 is a witness and the existence statement is proved.",
+        "(n = −2 also works.)"
+      ] },
+      { title: "An arbitrary element", problem: "Prove that for every integer n, if n is even then n² is even.", steps: [
+        "Let n be an arbitrary even integer, so n = 2k for some integer k.",
+        "Then n² = 4k² = 2(2k²).",
+        "That is twice an integer, so n² is even."
+      ] },
+      { title: "Order of quantifiers", problem: "Prove ∀x ∃y (y > x) over the integers.", steps: [
+        "Let x be an arbitrary integer.",
+        "Choose y = x + 1. This witness depends on x, which is allowed because ∃y comes after ∀x.",
+        "Then y > x, so the statement holds."
+      ] }
+    ],
+    quiz: [
+      { question: "To prove ∃x P(x) you should…", options: ["show P(x) for many values", "exhibit one x with P(x)", "assume ¬P(x) for all x", "take an arbitrary x"], answer: 1, difficulty: "easy", explanation: "One verified witness proves an existence statement." },
+      { question: "To prove ∀x P(x) over the integers you should…", options: ["check x = 1, 2, 3", "take an arbitrary integer x and show P(x)", "find a counterexample", "find a single witness"], answer: 1, difficulty: "easy", explanation: "A universal claim needs an argument that works for an arbitrary element, not a list of examples." },
+      { question: "Which value disproves “For every real x, x² > x”?", options: ["x = 2", "x = 1", "x = −1", "x = 3"], answer: 1, difficulty: "medium", explanation: "For x = 1 we get 1 > 1, which is false. The values 2, −1 and 3 all satisfy x² > x." },
+      { question: "To disprove ∃x (x² = −1) over the reals you must show…", options: ["one x with x² = −1", "every real x satisfies x² ≠ −1", "one x with x² > −1", "some x with x² < 0"], answer: 1, difficulty: "medium", explanation: "The negation of ∃x P(x) is ∀x ¬P(x), so you must show that no real x has x² = −1." },
+      { question: "For ∀x ∃y (y > x²) over the reals, which choice of y works for an arbitrary x?", options: ["y = x", "y = x² + 1", "y = 0", "y = −x²"], answer: 1, difficulty: "hard", explanation: "For every real x, x² + 1 > x². The other choices fail for some x, for example y = x fails for x = 1." },
+      { question: "A “proof” that n² + n + 41 is prime for every integer n ≥ 1 checks n = 1, …, 10. What is wrong?", options: ["Nothing: ten cases suffice", "Examples cannot prove a universal statement; indeed n = 40 gives 1681 = 41²", "The statement is an existence claim", "n must be negative"], answer: 1, difficulty: "hard", explanation: "A universal statement needs a proof for all n. Here n = 40 gives 40² + 40 + 41 = 1681 = 41², which is not prime." }
+    ]
   }
 ];

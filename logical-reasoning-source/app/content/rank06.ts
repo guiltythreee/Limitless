@@ -87,5 +87,48 @@ export const rank06: Lesson[] = [
       { question: "Claim: “If x is real and x² > 1, then x > 1.” Which value is a counterexample?", options: ["x = 2", "x = 0.5", "x = −2", "x = 1"], answer: 2, difficulty: "hard", explanation: "A counterexample makes the hypothesis true and the conclusion false. x = −2 gives x² = 4 > 1 but x > 1 fails. x = 2 satisfies both parts, and x = 0.5 and x = 1 violate the hypothesis." },
       { question: "Which statement is equivalent to “If n² is divisible by 3 then n is divisible by 3” (n an integer)?", options: ["If n is divisible by 3 then n² is divisible by 3", "If n is not divisible by 3 then n² is not divisible by 3", "If n² is not divisible by 3 then n is divisible by 3", "If n² is divisible by 3 then n is not divisible by 3"], answer: 1, difficulty: "hard", explanation: "The contrapositive of P → Q is ¬Q → ¬P. Here P is “n² is divisible by 3” and Q is “n is divisible by 3”, so ¬Q → ¬P is the second option." }
     ]
+  },
+  {
+    id: "self-reference-consistency", rank: 6, title: "Self-Reference, Paradoxes & Consistency", minutes: 16,
+    description: "See why some statements cannot be given a truth value, and test sets of statements for consistency.",
+    objective: "Analyse self-referential statements, recognise the liar and barber paradoxes, and test whether a set of statements is consistent.",
+    body: [
+      "A set of statements is consistent if some assignment of truth values makes all of them true at once. If no assignment works, the set is inconsistent. Consistency does not mean the statements are actually true, only that they could all be true together.",
+      "To test consistency, search for an assignment (a model) that satisfies every statement, or derive a contradiction. One satisfying assignment is enough to show consistency, whereas showing inconsistency requires ruling out every assignment.",
+      "Self-reference can break truth values. The liar sentence “This statement is false” is true only if it is false and false only if it is true, so no assignment works. By contrast, “This statement is true” is consistent with either value and carries no information.",
+      "The barber paradox: a barber shaves exactly those who do not shave themselves. Does the barber shave himself? If he does, he should not; if he does not, he should. The conclusion is that no such barber can exist. It is a proof by contradiction that the conditions are inconsistent.",
+      "In puzzles, a statement such as “Exactly one of these statements is false” must be analysed over all assignments. Work out the true statements in each case and keep only the cases that agree with what the statements claim."
+    ],
+    formulas: [
+      { label: "Consistent", text: "some truth assignment makes every statement true" },
+      { label: "Liar sentence", text: "L ↔ ¬L has no solution" },
+      { label: "Barber", text: "Shaves(b, b) ↔ ¬Shaves(b, b) is impossible" },
+      { label: "Inconsistent", text: "no assignment satisfies all the statements" }
+    ],
+    examples: [
+      { title: "A consistent set", problem: "Is the set {P ∨ Q, ¬P, Q → R} consistent?", steps: [
+        "¬P forces P false, and then P ∨ Q forces Q true.",
+        "Q → R with Q true forces R true.",
+        "The assignment P = F, Q = T, R = T satisfies all three, so the set is consistent."
+      ] },
+      { title: "An inconsistent set", problem: "Is {A → B, B → C, A, ¬C} consistent?", steps: [
+        "A is true, so A → B forces B true.",
+        "B is true, so B → C forces C true.",
+        "But ¬C requires C false. No assignment works, so the set is inconsistent."
+      ] },
+      { title: "Statements about statements", problem: "S1 says “S2 is false.” S2 says “S3 is false.” S3 says “S1 and S2 are both false.” Which are true?", steps: [
+        "S1 and S2 have opposite truth values, so they cannot both be false, and S3 is false.",
+        "S3 false means S2 is true, since S2 says exactly that.",
+        "Then S1 is false. Check S3: “S1 and S2 are both false” is false, as claimed. Only S2 is true."
+      ] }
+    ],
+    quiz: [
+      { question: "A set of statements is consistent when…", options: ["each statement is true in reality", "some truth assignment makes all of them true", "at least one is true", "none is a conditional"], answer: 1, difficulty: "easy", explanation: "Consistency only asks whether all of them could be true together." },
+      { question: "The liar sentence “This statement is false” is problematic because…", options: ["it is long", "assuming it true makes it false and assuming it false makes it true", "it uses negation", "it has no subject"], answer: 1, difficulty: "easy", explanation: "Neither truth value is stable, so classical logic cannot assign it one." },
+      { question: "Which set is inconsistent?", options: ["{P, P → Q}", "{P ∨ Q, ¬P}", "{P → Q, ¬Q, P}", "{P ∧ Q, Q}"], answer: 2, difficulty: "medium", explanation: "P true and Q false would make P → Q false, so {P → Q, ¬Q, P} has no satisfying assignment. The others are all satisfiable." },
+      { question: "A barber shaves exactly those who do not shave themselves. The correct conclusion is…", options: ["the barber shaves himself", "the barber does not shave himself", "no such barber can exist", "the barber shaves no one"], answer: 2, difficulty: "medium", explanation: "Either answer to “does he shave himself?” contradicts the condition, so no such barber exists." },
+      { question: "S1: “S2 is false.” S2: “S3 is false.” S3: “S1 and S2 are both false.” Which statements are true?", options: ["Only S1", "Only S2", "Only S3", "S1 and S3"], answer: 1, difficulty: "hard", explanation: "S1 and S2 are opposite, so “both false” is impossible and S3 is false. Then S2, which says S3 is false, is true, and S1 is false." },
+      { question: "Is the set {P ∨ Q, ¬P ∨ R, ¬Q ∨ R, ¬R} consistent?", options: ["Yes: P = T, Q = T, R = F", "Yes: P = F, Q = F, R = F", "No: the set is inconsistent", "Only if R is true"], answer: 2, difficulty: "hard", explanation: "¬R forces R false, so ¬P ∨ R forces P false and ¬Q ∨ R forces Q false. Then P ∨ Q is false, a contradiction." }
+    ]
   }
 ];

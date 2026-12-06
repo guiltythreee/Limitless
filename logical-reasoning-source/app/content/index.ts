@@ -18,11 +18,11 @@ export * from "./types";
 export * from "./backgrounds";
 
 // Teaching order inside each sequence. New lessons must be added here so their position is explicit.
-const rank09Order = ["statements-connectives", "logical-equivalence"];
-const rank08Order = ["conditionals", "valid-arguments"];
-const rank07Order = ["quantifiers", "syllogisms-sets"];
-const rank06Order = ["knights-knaves", "case-analysis"];
-const rank05Order = ["linear-ordering", "grid-matching"];
+const rank09Order = ["statements-connectives", "logical-equivalence", "tautologies-simplification"];
+const rank08Order = ["conditionals", "valid-arguments", "necessary-sufficient"];
+const rank07Order = ["quantifiers", "syllogisms-sets", "quantified-proofs"];
+const rank06Order = ["knights-knaves", "case-analysis", "self-reference-consistency"];
+const rank05Order = ["linear-ordering", "grid-matching", "arrangements-adjacency"];
 const rank04Order = ["sequences-patterns", "modular-reasoning"];
 const rank03Order = ["induction", "invariants-extremal"];
 const rank02Order = ["winning-positions", "strategy-symmetry"];

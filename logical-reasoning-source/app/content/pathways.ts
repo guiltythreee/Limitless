@@ -22,7 +22,8 @@ export const pathways: Pathway[] = [
     description: "Build the language of logic: statements, equivalence, conditionals, valid arguments, quantifiers and set diagrams.",
     outcome: "Translate everyday claims into symbols, negate them correctly and decide whether an argument is valid.",
     lessonIds: [
-      "statements-connectives", "logical-equivalence", "conditionals", "valid-arguments", "quantifiers", "syllogisms-sets"
+      "statements-connectives", "logical-equivalence", "tautologies-simplification", "conditionals", "valid-arguments", "necessary-sufficient",
+      "quantifiers", "syllogisms-sets", "quantified-proofs"
     ]
   },
   {
@@ -32,7 +33,7 @@ export const pathways: Pathway[] = [
     description: "Use deduction on puzzles: translate clues, test set relations, solve truth-teller puzzles and split into cases.",
     outcome: "Turn a wordy puzzle into constraints and solve it by systematic elimination.",
     lessonIds: [
-      "statements-connectives", "conditionals", "syllogisms-sets", "linear-ordering", "grid-matching", "knights-knaves", "case-analysis", "modular-reasoning", "invariants-extremal", "information-counting", "mixed-problem-sets"
+      "statements-connectives", "conditionals", "syllogisms-sets", "linear-ordering", "grid-matching", "arrangements-adjacency", "knights-knaves", "case-analysis", "self-reference-consistency", "modular-reasoning", "invariants-extremal", "information-counting", "mixed-problem-sets"
     ]
   },
   {
@@ -42,7 +43,8 @@ export const pathways: Pathway[] = [
     description: "Sharpen the reasoning habits interviews test: exact negation, careful quantifiers, spotting fallacies and proof by contradiction.",
     outcome: "State claims precisely, find counterexamples quickly and defend each step of an argument.",
     lessonIds: [
-      "logical-equivalence", "valid-arguments", "quantifiers", "knights-knaves", "case-analysis",
+      "logical-equivalence", "tautologies-simplification", "valid-arguments", "necessary-sufficient", "quantifiers", "quantified-proofs",
+      "knights-knaves", "case-analysis", "self-reference-consistency",
       "sequences-patterns", "modular-reasoning", "induction", "invariants-extremal",
       "winning-positions", "strategy-symmetry", "fermi-estimation", "bounds-sanity",
       "information-counting", "mixed-problem-sets"

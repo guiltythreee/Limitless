@@ -87,5 +87,49 @@ export const rank05: Lesson[] = [
       { question: "P, Q and R each wear one of a red, green and blue hat. P wears neither red nor green. Q does not wear green. R does not wear blue. Which assignment is correct?", options: ["P red, Q green, R blue", "P blue, Q red, R green", "P blue, Q green, R red", "P green, Q red, R blue"], answer: 1, difficulty: "hard", explanation: "P is neither red nor green, so P is blue. Q is not green and blue is taken, so Q is red. That leaves green for R, which respects R not wearing blue." },
       { question: "Three people are matched one-to-one with three different pets, and Ann must not own the cat. How many matchings are possible?", options: ["2", "3", "4", "6"], answer: 2, difficulty: "hard", explanation: "There are 3! = 6 matchings in all. In 2 of them Ann owns the cat (the other two people can swap the other pets), so 6 − 2 = 4 remain." }
     ]
+  },
+  {
+    id: "arrangements-adjacency", rank: 5, title: "Arrangements, Adjacency & Circular Seating", minutes: 16,
+    description: "Count seatings under adjacency and position constraints.",
+    objective: "Count linear and circular arrangements, handle “together” and “not together” constraints, and arrange objects with repeats.",
+    body: [
+      "n distinct people can stand in a line in n! ways. A constraint such as “A must be first” fixes one position and leaves (n − 1)! arrangements.",
+      "If A and B must stand together, glue them into a block. The block and the other n − 2 people form n − 1 objects, which can be arranged in (n − 1)! ways, and the block can be ordered in 2 ways, giving 2 · (n − 1)! arrangements.",
+      "If A and B must not stand together, count all arrangements and subtract those where they are together: n! − 2 · (n − 1)!. Counting the complement is often easier than counting directly.",
+      "Around a round table only relative positions matter, so n people can be seated in (n − 1)! ways. Fix one person’s seat to remove the rotations.",
+      "Repeated objects reduce the count: arrangements of n objects with repeats are n! divided by the factorial of each repeat count. For BANANA (3 A’s, 2 N’s, 1 B) this is 6! / (3! · 2!) = 60."
+    ],
+    formulas: [
+      { label: "Line", text: "n! arrangements" },
+      { label: "Together", text: "2 · (n − 1)! when A and B must be adjacent" },
+      { label: "Not together", text: "n! − 2 · (n − 1)!" },
+      { label: "Circle", text: "(n − 1)! seatings" },
+      { label: "Repeats", text: "n! / (a! · b! · …)" }
+    ],
+    examples: [
+      { title: "Together", problem: "Five people stand in a line with A and B adjacent. How many arrangements are there?", steps: [
+        "Glue A and B into a block. The block and the other three people make 4 objects, which can be arranged in 4! = 24 ways.",
+        "The block can be ordered AB or BA, which gives 2 ways.",
+        "The total is 24 × 2 = 48."
+      ] },
+      { title: "Not together", problem: "How many of the 5! = 120 arrangements keep A and B apart?", steps: [
+        "The arrangements with A and B adjacent number 48.",
+        "Subtract them from the total.",
+        "120 − 48 = 72."
+      ] },
+      { title: "A round table", problem: "Six people sit at a round table, with A and B next to each other and rotations counted as the same seating. How many seatings are there?", steps: [
+        "Glue A and B into a block. Five objects around a table give (5 − 1)! = 24 seatings.",
+        "The block can be ordered in 2 ways.",
+        "The total is 24 × 2 = 48."
+      ] }
+    ],
+    quiz: [
+      { question: "In how many ways can 4 different books be arranged on a shelf?", options: ["12", "16", "24", "64"], answer: 2, difficulty: "easy", explanation: "Four different books can be arranged in 4! = 4 × 3 × 2 × 1 = 24 ways." },
+      { question: "In how many ways can 5 people be seated around a round table, with rotations counted as the same?", options: ["24", "60", "120", "5"], answer: 0, difficulty: "easy", explanation: "Circular arrangements of n people number (n − 1)!, so (5 − 1)! = 24." },
+      { question: "Four people stand in a line with A and B adjacent. How many arrangements are there?", options: ["6", "12", "18", "24"], answer: 1, difficulty: "medium", explanation: "Glue A and B: 3 objects give 3! = 6 arrangements, and the block can be ordered in 2 ways, so 12." },
+      { question: "How many arrangements of 4 people in a line keep A and B apart?", options: ["8", "12", "16", "20"], answer: 1, difficulty: "medium", explanation: "There are 4! = 24 arrangements in all and 12 with A and B adjacent, so 24 − 12 = 12." },
+      { question: "How many distinct arrangements are there of the letters of LETTER?", options: ["120", "180", "360", "720"], answer: 1, difficulty: "hard", explanation: "There are 6 letters with E repeated twice and T repeated twice, so 6! / (2! · 2!) = 180." },
+      { question: "Six people sit around a round table. In how many seatings (rotations the same) are A and B not next to each other?", options: ["48", "72", "96", "120"], answer: 1, difficulty: "hard", explanation: "There are 5! = 120 seatings in all. With A and B together there are 2 · 4! = 48, so 120 − 48 = 72." }
+    ]
   }
 ];

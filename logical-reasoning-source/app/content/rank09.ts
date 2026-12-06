@@ -93,5 +93,48 @@ export const rank09: Lesson[] = [
       { question: "Which statement is equivalent to P ∧ (Q ∨ R)?", options: ["(P ∧ Q) ∨ R", "(P ∧ Q) ∨ (P ∧ R)", "(P ∨ Q) ∧ (P ∨ R)", "P ∨ (Q ∧ R)"], answer: 1, difficulty: "hard", explanation: "This is the distributive law. The first option differs when P is false and R is true; the last two are equivalent to P ∨ (Q ∧ R), which differs when P is false and Q and R are true." },
       { question: "Which statement is equivalent to ¬(P ∨ (Q ∧ ¬R))?", options: ["¬P ∧ (¬Q ∨ R)", "¬P ∨ (¬Q ∧ R)", "¬P ∧ (¬Q ∧ R)", "P ∧ (¬Q ∨ R)"], answer: 0, difficulty: "hard", explanation: "Apply De Morgan to the outer ∨ to get ¬P ∧ ¬(Q ∧ ¬R). Apply it again to the inner part: ¬(Q ∧ ¬R) ≡ ¬Q ∨ ¬¬R ≡ ¬Q ∨ R." }
     ]
+  },
+  {
+    id: "tautologies-simplification", rank: 9, title: "Tautologies, Contradictions & Simplifying Formulas", minutes: 16,
+    description: "Classify formulas and decide them without a full truth table.",
+    objective: "Recognise tautologies, contradictions and contingencies, use the falsification method, and simplify formulas with the standard laws.",
+    body: [
+      "A tautology is true in every row, a contradiction is false in every row, and a contingency is true in some rows and false in others. P ∨ ¬P is a tautology (the law of excluded middle), P ∧ ¬P is a contradiction, and P → Q is a contingency.",
+      "A full truth table has 2ⁿ rows, which grows quickly. The falsification method is faster: assume the formula is false and try to find truth values that make it false. If that is impossible the formula is a tautology; if it is possible, you have found a counterexample row.",
+      "To show a formula is satisfiable (true in at least one row) you need only one row that makes it true. To show it is a contradiction you must show that every row makes it false. Satisfiable and tautology are different: satisfiable only means not a contradiction.",
+      "Simplify with the standard laws: identity (P ∧ T ≡ P, P ∨ F ≡ P), domination (P ∨ T ≡ T, P ∧ F ≡ F), idempotence (P ∧ P ≡ P), complement (P ∨ ¬P ≡ T, P ∧ ¬P ≡ F), absorption, De Morgan and the rewrite P → Q ≡ ¬P ∨ Q. Rewriting every connective in terms of ¬, ∧ and ∨ is a good first step.",
+      "A formula φ is a tautology exactly when ¬φ is a contradiction. An argument with premises A₁, …, Aₖ and conclusion C is valid exactly when (A₁ ∧ … ∧ Aₖ) → C is a tautology."
+    ],
+    formulas: [
+      { label: "Excluded middle", text: "P ∨ ¬P ≡ T" },
+      { label: "Non-contradiction", text: "P ∧ ¬P ≡ F" },
+      { label: "Identity and domination", text: "P ∧ T ≡ P,  P ∨ F ≡ P,  P ∨ T ≡ T,  P ∧ F ≡ F" },
+      { label: "Validity as a tautology", text: "A₁, …, Aₖ ⊢ C is valid ⟺ (A₁ ∧ … ∧ Aₖ) → C is a tautology" }
+    ],
+    examples: [
+      { title: "Falsification", problem: "Is (P → Q) ∨ (Q → P) a tautology?", steps: [
+        "Suppose it is false. Then both disjuncts are false.",
+        "P → Q false requires P true and Q false; Q → P false requires Q true and P false. These requirements conflict.",
+        "So the formula cannot be false: it is a tautology."
+      ] },
+      { title: "Simplify with the laws", problem: "Simplify (P ∧ Q) ∨ (P ∧ ¬Q).", steps: [
+        "Factor with the distributive law: P ∧ (Q ∨ ¬Q).",
+        "Since Q ∨ ¬Q ≡ T, this is P ∧ T.",
+        "By the identity law, P ∧ T ≡ P."
+      ] },
+      { title: "Validity as a tautology", problem: "Show that P → Q, ¬Q ⊢ ¬P is valid by testing ((P → Q) ∧ ¬Q) → ¬P.", steps: [
+        "Try to make it false: the conclusion ¬P must be false, so P is true; the premises must be true, so Q is false and P → Q is true.",
+        "But P true and Q false makes P → Q false, a contradiction.",
+        "So the formula cannot be false. It is a tautology and the argument is valid (modus tollens)."
+      ] }
+    ],
+    quiz: [
+      { question: "Which of these is a tautology?", options: ["P ∧ ¬P", "P ∨ ¬P", "P → ¬P", "P ∧ Q"], answer: 1, difficulty: "easy", explanation: "P ∨ ¬P is true whatever the value of P." },
+      { question: "P ∧ ¬P is a…", options: ["tautology", "contradiction", "contingency", "conditional"], answer: 1, difficulty: "easy", explanation: "P and ¬P can never both be true, so the formula is false in every row." },
+      { question: "Which formula is a contingency?", options: ["P → P", "P ∨ ¬P", "P → Q", "(P ∧ Q) → P"], answer: 2, difficulty: "medium", explanation: "P → Q is true in some rows and false in others. The other three are true in every row." },
+      { question: "Simplify P ∧ (P ∨ Q).", options: ["Q", "P", "P ∨ Q", "P ∧ Q"], answer: 1, difficulty: "medium", explanation: "This is the absorption law: P ∧ (P ∨ Q) ≡ P." },
+      { question: "Which formula is a tautology?", options: ["(P → Q) → (Q → P)", "(P ∧ Q) → (P ∨ Q)", "(P ∨ Q) → (P ∧ Q)", "(P → Q) → P"], answer: 1, difficulty: "hard", explanation: "If P ∧ Q is true then P ∨ Q is true, so the first implication never fails. The others each fail in some row, for example the first option when P is false and Q is true." },
+      { question: "A formula φ is a tautology exactly when…", options: ["φ is satisfiable", "¬φ is a contradiction", "φ is a contingency", "¬φ is a tautology"], answer: 1, difficulty: "hard", explanation: "φ is true in every row exactly when ¬φ is false in every row." }
+    ]
   }
 ];
