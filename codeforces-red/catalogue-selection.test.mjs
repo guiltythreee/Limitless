@@ -115,8 +115,8 @@ assert.equal(shortCurated.droppedCount, 250, "dropped entries are reported");
 console.log("Codeforces handle-aware catalogue: all assertions passed.");
 
 
-// Recency window: 800-1200 only ever shows problems from newer contests (id >= 1900).
-// A rating with fewer than 250 newer problems simply shows fewer; old problems never fill the gap.
+// Recency window: 800-1200 prefers newer contests (id >= 1900). A rating with fewer than 250 of them is
+// topped up with the newest older problems, but never from before contest 1470 (about January 2021).
 {
   const rows = [], stats = [];
   const add = (rating, contestId, solved, n) => {
@@ -127,7 +127,9 @@ console.log("Codeforces handle-aware catalogue: all assertions passed.");
   for (let i = 0; i < 300; i += 1) add(800, 1000 + i, 50000, i);   // old, very popular
   for (let i = 0; i < 300; i += 1) add(800, 1900 + i, 100, i);     // newer, less popular
   for (let i = 0; i < 100; i += 1) add(1200, 1900 + i, 100, i);    // only 100 newer
-  for (let i = 0; i < 400; i += 1) add(1200, 1000 + i, 50000, i);  // older: must never be used
+  for (let i = 0; i < 400; i += 1) add(1200, 1300 + i, 50000, i);  // older 1300-1699: only ids >= 1470 may top up
+  for (let i = 0; i < 100; i += 1) add(900, 1900 + i, 100, i);     // sparse rating: 100 newer ...
+  for (let i = 0; i < 400; i += 1) add(900, 1000 + i, 50000, i);   // ... and only ancient ones (1000-1399)
   for (let i = 0; i < 300; i += 1) add(1500, 1000 + i, 50000, i);  // outside the band: unchanged
 
   const shelf = curateProblemset({ problems: rows, problemStatistics: stats }, new Set());
@@ -136,8 +138,14 @@ console.log("Codeforces handle-aware catalogue: all assertions passed.");
   assert.equal(at(800).length, 250);
   assert.ok(at(800).every(p => p.contestId >= 1900), "800 draws only from newer contests");
 
-  assert.equal(at(1200).length, 100, "1200 shows only its 100 newer problems");
-  assert.ok(at(1200).every(p => p.contestId >= 1900), "1200 never uses older contests");
+  assert.equal(at(1200).length, 250, "1200 keeps its full count");
+  assert.equal(at(1200).filter(p => p.contestId >= 1900).length, 100, "all 100 newer problems are used");
+  assert.ok(at(1200).every(p => p.contestId >= 1470), "the top-up never goes before contest 1470");
+  assert.ok(at(1200).filter(p => p.contestId < 1900).every(p => p.contestId >= 1550),
+    "the top-up uses the newest 150 older contests (ids 1550-1699)");
+
+  assert.equal(at(900).length, 100, "a sparse rating shows only its newer problems when the older ones are too old");
+  assert.ok(at(900).every(p => p.contestId >= 1900));
 
   assert.equal(at(1500).length, 250);
   assert.ok(at(1500).every(p => p.contestId < 1900), "ratings above 1200 are untouched");
