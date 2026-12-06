@@ -1,0 +1,15 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { QUANT_TRADING_TOPICS, QUANT_TRADING_GROUPS } from "./topics.mjs";
+import { QUANT_TRADING_STUDIES_REGISTRATION } from "./registration.ts";
+const html=readFileSync(new URL("./index.html",import.meta.url),"utf8");
+const js=readFileSync(new URL("./quant-trading.js",import.meta.url),"utf8");
+assert.equal(QUANT_TRADING_TOPICS.length,26);
+assert.equal(new Set(QUANT_TRADING_TOPICS.map((topic)=>topic.id)).size,26);
+assert.equal(QUANT_TRADING_GROUPS.length,4);
+assert.equal(QUANT_TRADING_STUDIES_REGISTRATION.content.filter((item)=>item.kind==="topic").length,26);
+assert.deepEqual(QUANT_TRADING_STUDIES_REGISTRATION.pathways[0].contentIds,QUANT_TRADING_TOPICS.map((topic)=>topic.id));
+assert.ok(html.includes('id="topic-navigation"')&&html.includes('id="topic-detail"'));
+assert.ok(js.includes('setAttribute("role","tab")')&&js.includes('aria-selected'));
+assert.ok(QUANT_TRADING_TOPICS.every((topic)=>topic.summary&&topic.objective&&topic.concepts.length>=4&&topic.focus&&topic.prerequisites));
+console.log("Quant Trading workspace: 26 topic tabs and curriculum registration passed.");
