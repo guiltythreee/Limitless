@@ -1,7 +1,7 @@
 import { QUANT_TRADING_TOPICS, QUANT_TRADING_GROUPS } from "./topics.mjs";
 const $ = (id) => document.getElementById(id);
-const nav = $("topic-navigation"), search = $("topic-search"), overview = $("quant-overview"), detail = $("topic-detail");
-let activeId = null;
+const nav = $("topic-navigation"), search = $("topic-search"), overview = $("quant-overview"), stageDetail = $("stage-detail"), detail = $("topic-detail");
+let activeId = null, activeGroup = null;
 const topicById = new Map(QUANT_TRADING_TOPICS.map((topic) => [topic.id, topic]));
 function make(tag, className, text) { const node=document.createElement(tag); if(className) node.className=className; if(text!==undefined) node.textContent=text; return node; }
 function renderNavigation(query="") {
@@ -23,13 +23,33 @@ function renderNavigation(query="") {
 function renderOverview(){
   const mount=$("stage-cards"); mount.replaceChildren();
   QUANT_TRADING_GROUPS.forEach((group,index)=>{
-    const items=QUANT_TRADING_TOPICS.filter((topic)=>topic.group===group.title); const button=make("button","quant-stage-card"); button.type="button";
-    button.append(make("span","", "STAGE "+String(index+1).padStart(2,"0")),make("h3","",group.title),make("p","",group.note),make("small","",items.length+" topics · "+items[0].title+" → "+items[items.length-1].title));
-    button.addEventListener("click",()=>selectTopic(items[0].id)); mount.appendChild(button);
+    const items=QUANT_TRADING_TOPICS.filter((topic)=>topic.group===group.title);
+    const button=make("button","quant-stage-card"); button.type="button";
+    button.append(make("span","", "STAGE "+String(index+1).padStart(2,"0")),make("h3","",group.title),make("p","",group.note),make("small","",items.length+" topics · View ordered topic list →"));
+    button.addEventListener("click",()=>selectStage(group.id)); mount.appendChild(button);
   });
 }
+function selectStage(groupId){
+  const group=QUANT_TRADING_GROUPS.find((item)=>item.id===groupId); if(!group) return;
+  activeGroup=groupId; activeId=null; overview.hidden=true; detail.hidden=true; stageDetail.hidden=false;
+  const items=QUANT_TRADING_TOPICS.filter((topic)=>topic.group===group.title);
+  $("stage-kicker").textContent="STAGE "+String(QUANT_TRADING_GROUPS.indexOf(group)+1).padStart(2,"0")+" · LEARNING SEQUENCE";
+  $("stage-title").textContent=group.title; $("stage-description").textContent=group.note+" Follow the sequence below; each topic explains its scope, learning objective, core coverage and prerequisites.";
+  $("stage-topic-count").textContent=items.length+" TOPICS";
+  const list=$("stage-topic-list"); list.replaceChildren();
+  items.forEach((topic,index)=>{
+    const button=make("button","quant-stage-topic"); button.type="button";
+    const number=make("span","quant-stage-topic-number",String(index+1).padStart(2,"0"));
+    const body=make("span","quant-stage-topic-copy");
+    body.append(make("strong","",topic.title),make("span","",topic.summary),make("small","","Objective · "+topic.objective));
+    const arrow=make("span","quant-stage-topic-arrow","→");
+    button.append(number,body,arrow); button.addEventListener("click",()=>selectTopic(topic.id)); list.appendChild(button);
+  });
+  history.replaceState(null,"","#stage-"+groupId);
+  stageDetail.scrollIntoView({behavior:"smooth",block:"start"});
+}
 function selectTopic(id,updateHash=true){
-  const topic=topicById.get(id); if(!topic) return; activeId=id; overview.hidden=true; detail.hidden=false;
+  const topic=topicById.get(id); if(!topic) return; activeId=id; activeGroup=QUANT_TRADING_GROUPS.find((group)=>group.title===topic.group)?.id||null; overview.hidden=true; stageDetail.hidden=true; detail.hidden=false;
   $("topic-stage").textContent=topic.group; $("topic-index").textContent="TOPIC "+String(QUANT_TRADING_TOPICS.indexOf(topic)+1).padStart(2,"0")+" OF "+QUANT_TRADING_TOPICS.length;
   $("topic-title").textContent=topic.title; $("topic-summary").textContent=topic.summary; $("topic-objective").textContent=topic.objective; $("topic-focus").textContent=topic.focus; $("topic-prerequisites").textContent=topic.prerequisites;
   const list=$("topic-concepts"); list.replaceChildren(); topic.concepts.forEach((concept)=>list.appendChild(make("li","",concept)));
@@ -38,7 +58,10 @@ function selectTopic(id,updateHash=true){
   detail.scrollIntoView({behavior:"smooth",block:"start"});
 }
 search.addEventListener("input",()=>renderNavigation(search.value));
+$("back-to-stages").addEventListener("click",()=>{activeGroup=null;activeId=null;stageDetail.hidden=true;detail.hidden=true;overview.hidden=false;history.replaceState(null,"",location.pathname);});
+$("back-to-stage").addEventListener("click",()=>{if(activeGroup) selectStage(activeGroup);else {detail.hidden=true;overview.hidden=false;}});
 $("previous-topic").addEventListener("click",()=>{const i=QUANT_TRADING_TOPICS.findIndex((topic)=>topic.id===activeId);if(i>0)selectTopic(QUANT_TRADING_TOPICS[i-1].id);});
 $("next-topic").addEventListener("click",()=>{const i=QUANT_TRADING_TOPICS.findIndex((topic)=>topic.id===activeId);if(i<QUANT_TRADING_TOPICS.length-1)selectTopic(QUANT_TRADING_TOPICS[i+1].id);});
-window.addEventListener("hashchange",()=>{const id=location.hash.slice(1);if(topicById.has(id))selectTopic(id,false);else if(!id){activeId=null;detail.hidden=true;overview.hidden=false;renderNavigation(search.value);}});
+window.addEventListener("hashchange",()=>{const id=location.hash.slice(1);if(topicById.has(id))selectTopic(id,false);else if(id.startsWith("stage-")){const groupId=id.slice(6);if(QUANT_TRADING_GROUPS.some((group)=>group.id===groupId))selectStage(groupId);}
+else if(!id){activeId=null;activeGroup=null;detail.hidden=true;stageDetail.hidden=true;overview.hidden=false;renderNavigation(search.value);}});
 renderOverview(); renderNavigation(); const initial=location.hash.slice(1); if(topicById.has(initial)) selectTopic(initial,false);
