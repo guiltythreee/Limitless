@@ -1,6 +1,57 @@
 // Quant Trading curriculum index shared by the browser workspace and Studies registry.
 export const QUANT_TRADING_TOPICS = [
   {
+    "id": "calculus",
+    "group": "Mathematical foundations",
+    "symbol": "∫",
+    "title": "Single-variable Calculus",
+    "summary": "Analyse continuous change, accumulation and the behaviour of single-variable functions.",
+    "objective": "Use limits, derivatives and integrals to analyse rates of change, accumulation, approximation and optimisation in single-variable models.",
+    "concepts": [
+      "Limits, continuity and differentiability",
+      "Differentiation rules, implicit differentiation and related rates",
+      "Taylor series and local approximation",
+      "Definite and indefinite integration; fundamental theorem of calculus",
+      "Improper integrals, sequences and series"
+    ],
+    "focus": "Rates of change, integration, approximation, convergence and one-dimensional optimisation.",
+    "prerequisites": "Algebra and trigonometry"
+  },
+  {
+    "id": "linear-algebra",
+    "group": "Mathematical foundations",
+    "symbol": "▦",
+    "title": "Linear Algebra",
+    "summary": "Work with vectors, matrices, transformations and high-dimensional data.",
+    "objective": "Use matrix methods to understand linear models, covariance, dimensionality reduction and numerical optimisation.",
+    "concepts": [
+      "Vector spaces, bases and linear transformations",
+      "Matrix factorisations: QR, LU and SVD",
+      "Eigenvalues, eigenvectors and diagonalisation",
+      "Inner products, projections and least squares",
+      "Positive-definite matrices and covariance"
+    ],
+    "focus": "Matrix decompositions, projections, eigenstructure and numerical conditioning.",
+    "prerequisites": "Algebra and calculus"
+  },
+  {
+    "id": "real-analysis",
+    "group": "Mathematical foundations",
+    "symbol": "ℝ",
+    "title": "Real Analysis",
+    "summary": "Build rigorous foundations for limits, continuity, convergence and integration.",
+    "objective": "Understand the mathematical conditions behind convergence, approximation and optimisation results used in probability and quantitative research.",
+    "concepts": [
+      "Sequences, series and modes of convergence",
+      "Continuity, compactness and uniform continuity",
+      "Differentiation and Riemann integration",
+      "Metric spaces and normed vector spaces",
+      "Function sequences, uniform convergence and rigorous optimisation foundations"
+    ],
+    "focus": "Convergence, approximation guarantees and the assumptions behind advanced probability and optimisation.",
+    "prerequisites": "Single-variable calculus and proof-based mathematics"
+  },
+  {
     "id": "probability",
     "group": "Mathematical foundations",
     "symbol": "∿",
@@ -52,23 +103,6 @@ export const QUANT_TRADING_TOPICS = [
     "prerequisites": "Probability and basic calculus"
   },
   {
-    "id": "statistical-inference",
-    "group": "Mathematical foundations",
-    "symbol": "∴",
-    "title": "Statistical Inference",
-    "summary": "Draw defensible conclusions about populations from finite samples.",
-    "objective": "Construct confidence intervals, compare hypotheses and understand the assumptions behind statistical conclusions.",
-    "concepts": [
-      "Likelihood and maximum likelihood estimation",
-      "Sufficiency and Fisher information",
-      "Confidence intervals and coverage",
-      "Bayesian inference and posterior distributions",
-      "Multiple comparisons and false discovery"
-    ],
-    "focus": "Likelihood, uncertainty quantification, Bayesian reasoning and inference assumptions.",
-    "prerequisites": "Probability and statistics"
-  },
-  {
     "id": "mathematical-statistics",
     "group": "Mathematical foundations",
     "symbol": "𝔼",
@@ -86,6 +120,23 @@ export const QUANT_TRADING_TOPICS = [
     "prerequisites": "Probability, calculus and linear algebra"
   },
   {
+    "id": "statistical-inference",
+    "group": "Mathematical foundations",
+    "symbol": "∴",
+    "title": "Statistical Inference",
+    "summary": "Draw defensible conclusions about populations from finite samples.",
+    "objective": "Construct confidence intervals, compare hypotheses and understand the assumptions behind statistical conclusions.",
+    "concepts": [
+      "Likelihood and maximum likelihood estimation",
+      "Sufficiency and Fisher information",
+      "Confidence intervals and coverage",
+      "Bayesian inference and posterior distributions",
+      "Multiple comparisons and false discovery"
+    ],
+    "focus": "Likelihood, uncertainty quantification, Bayesian reasoning and inference assumptions.",
+    "prerequisites": "Probability and statistics"
+  },
+  {
     "id": "multivariate-statistics",
     "group": "Mathematical foundations",
     "symbol": "Σ",
@@ -101,40 +152,6 @@ export const QUANT_TRADING_TOPICS = [
     ],
     "focus": "Cross-sectional dependence, factor structure, covariance estimation and dimensionality reduction.",
     "prerequisites": "Probability, mathematical statistics and linear algebra"
-  },
-  {
-    "id": "linear-algebra",
-    "group": "Mathematical foundations",
-    "symbol": "▦",
-    "title": "Linear Algebra",
-    "summary": "Work with vectors, matrices, transformations and high-dimensional data.",
-    "objective": "Use matrix methods to understand linear models, covariance, dimensionality reduction and numerical optimisation.",
-    "concepts": [
-      "Vector spaces, bases and linear transformations",
-      "Matrix factorisations: QR, LU and SVD",
-      "Eigenvalues, eigenvectors and diagonalisation",
-      "Inner products, projections and least squares",
-      "Positive-definite matrices and covariance"
-    ],
-    "focus": "Matrix decompositions, projections, eigenstructure and numerical conditioning.",
-    "prerequisites": "Algebra and calculus"
-  },
-  {
-    "id": "calculus",
-    "group": "Mathematical foundations",
-    "symbol": "∫",
-    "title": "Single-variable Calculus",
-    "summary": "Analyse continuous change, accumulation and the behaviour of single-variable functions.",
-    "objective": "Use limits, derivatives and integrals to analyse rates of change, accumulation, approximation and optimisation in single-variable models.",
-    "concepts": [
-      "Limits, continuity and differentiability",
-      "Differentiation rules, implicit differentiation and related rates",
-      "Taylor series and local approximation",
-      "Definite and indefinite integration; fundamental theorem of calculus",
-      "Improper integrals, sequences and series"
-    ],
-    "focus": "Rates of change, integration, approximation, convergence and one-dimensional optimisation.",
-    "prerequisites": "Algebra and trigonometry"
   },
   {
     "id": "multivariable-calculus",
@@ -169,23 +186,6 @@ export const QUANT_TRADING_TOPICS = [
     ],
     "focus": "Dynamic systems, continuous-time models and the deterministic equations underlying pricing and diffusion models.",
     "prerequisites": "Calculus, linear algebra and multivariable calculus"
-  },
-  {
-    "id": "real-analysis",
-    "group": "Mathematical foundations",
-    "symbol": "ℝ",
-    "title": "Real Analysis",
-    "summary": "Build rigorous foundations for limits, continuity, convergence and integration.",
-    "objective": "Understand the mathematical conditions behind convergence, approximation and optimisation results used in probability and quantitative research.",
-    "concepts": [
-      "Sequences, series and modes of convergence",
-      "Continuity, compactness and uniform continuity",
-      "Differentiation and Riemann integration",
-      "Metric spaces and normed vector spaces",
-      "Function sequences, uniform convergence and rigorous optimisation foundations"
-    ],
-    "focus": "Convergence, approximation guarantees and the assumptions behind advanced probability and optimisation.",
-    "prerequisites": "Single-variable calculus and proof-based mathematics"
   },
   {
     "id": "number-theory",
@@ -239,6 +239,40 @@ export const QUANT_TRADING_TOPICS = [
     "prerequisites": "Calculus, probability and linear algebra"
   },
   {
+    "id": "python",
+    "group": "Computational foundations",
+    "symbol": "Py",
+    "title": "Python",
+    "summary": "Use Python for research workflows, simulation and data analysis.",
+    "objective": "Write reproducible scripts and research code that transforms data, runs experiments and communicates results.",
+    "concepts": [
+      "Core language, functions and data structures",
+      "Iterators, generators and comprehensions",
+      "Virtual environments, packaging and testing",
+      "Profiling and vectorised computation",
+      "Reproducible notebooks and experiment scripts"
+    ],
+    "focus": "Readable research code, testing, reproducibility and performance-aware workflows.",
+    "prerequisites": "Programming fundamentals"
+  },
+  {
+    "id": "scientific-python",
+    "group": "Computational foundations",
+    "symbol": "π",
+    "title": "NumPy, Pandas & SciPy",
+    "summary": "Build practical numerical and data-analysis workflows in Python.",
+    "objective": "Load, clean, transform and analyse datasets while using vectorised numerical routines correctly.",
+    "concepts": [
+      "NumPy arrays, broadcasting and vectorisation",
+      "Pandas indexing, joins, grouping and time data",
+      "SciPy optimisation, statistics and distributions",
+      "Missing data, data validation and efficient pipelines",
+      "Plotting, diagnostics and reproducible analysis"
+    ],
+    "focus": "Array operations, data cleaning, numerical routines and robust research pipelines.",
+    "prerequisites": "Python and basic statistics"
+  },
+  {
     "id": "cpp",
     "group": "Computational foundations",
     "symbol": "C+",
@@ -290,40 +324,6 @@ export const QUANT_TRADING_TOPICS = [
     "prerequisites": "C++ and data structures & algorithms"
   },
   {
-    "id": "python",
-    "group": "Computational foundations",
-    "symbol": "Py",
-    "title": "Python",
-    "summary": "Use Python for research workflows, simulation and data analysis.",
-    "objective": "Write reproducible scripts and research code that transforms data, runs experiments and communicates results.",
-    "concepts": [
-      "Core language, functions and data structures",
-      "Iterators, generators and comprehensions",
-      "Virtual environments, packaging and testing",
-      "Profiling and vectorised computation",
-      "Reproducible notebooks and experiment scripts"
-    ],
-    "focus": "Readable research code, testing, reproducibility and performance-aware workflows.",
-    "prerequisites": "Programming fundamentals"
-  },
-  {
-    "id": "scientific-python",
-    "group": "Computational foundations",
-    "symbol": "π",
-    "title": "NumPy, Pandas & SciPy",
-    "summary": "Build practical numerical and data-analysis workflows in Python.",
-    "objective": "Load, clean, transform and analyse datasets while using vectorised numerical routines correctly.",
-    "concepts": [
-      "NumPy arrays, broadcasting and vectorisation",
-      "Pandas indexing, joins, grouping and time data",
-      "SciPy optimisation, statistics and distributions",
-      "Missing data, data validation and efficient pipelines",
-      "Plotting, diagnostics and reproducible analysis"
-    ],
-    "focus": "Array operations, data cleaning, numerical routines and robust research pipelines.",
-    "prerequisites": "Python and basic statistics"
-  },
-  {
     "id": "numerical-methods",
     "group": "Computational foundations",
     "symbol": "≈",
@@ -356,57 +356,6 @@ export const QUANT_TRADING_TOPICS = [
     ],
     "focus": "Markov models, random walks, martingales and temporal dependence.",
     "prerequisites": "Probability, calculus and linear algebra"
-  },
-  {
-    "id": "stochastic-modelling",
-    "group": "Quantitative research",
-    "symbol": "𝒮",
-    "title": "Stochastic Modelling",
-    "summary": "Construct, calibrate and validate probabilistic models of evolving market phenomena.",
-    "objective": "Translate a market or execution question into a stochastic model, estimate its parameters and assess its limitations against data.",
-    "concepts": [
-      "Model specification, state variables and transition dynamics",
-      "Discrete-time stochastic models and regime-switching models",
-      "Poisson and compound Poisson models for event arrivals",
-      "Queueing models and order-flow intensity models",
-      "Parameter calibration, diagnostics and model risk"
-    ],
-    "focus": "Price and volatility dynamics, order arrivals, execution uncertainty, regime changes and model calibration.",
-    "prerequisites": "Probability, statistics and stochastic processes"
-  },
-  {
-    "id": "stochastic-calculus",
-    "group": "Quantitative research",
-    "symbol": "∫",
-    "title": "Stochastic Calculus",
-    "summary": "Develop the continuous-time mathematics used in diffusion models and derivative pricing.",
-    "objective": "Work with Brownian motion, stochastic integrals and stochastic differential equations, and understand the assumptions behind continuous-time financial models.",
-    "concepts": [
-      "Brownian motion, filtrations and adapted processes",
-      "Itô integral, quadratic variation and Itô's lemma",
-      "Stochastic differential equations and solution behaviour",
-      "Change of measure, Girsanov theorem and risk-neutral measure",
-      "Feynman–Kac connection and pricing PDE intuition"
-    ],
-    "focus": "Diffusion models, continuous-time hedging, derivative pricing and the limits of idealised assumptions.",
-    "prerequisites": "Probability, stochastic processes, multivariable calculus and differential equations"
-  },
-  {
-    "id": "monte-carlo-methods",
-    "group": "Quantitative research",
-    "symbol": "⋯",
-    "title": "Monte Carlo Methods & Simulation",
-    "summary": "Use controlled random simulation to estimate quantities that are difficult to calculate analytically.",
-    "objective": "Design reproducible simulations, quantify Monte Carlo error and reduce estimator variance efficiently.",
-    "concepts": [
-      "Pseudo-random number generation and sampling distributions",
-      "Monte Carlo estimators, standard errors and convergence rates",
-      "Variance reduction: antithetic variables, control variates and importance sampling",
-      "Bootstrap, permutation and resampling simulations",
-      "Quasi-Monte Carlo, Markov chain Monte Carlo and diagnostics"
-    ],
-    "focus": "Pricing, risk estimation, scenario generation, strategy simulation and uncertainty quantification.",
-    "prerequisites": "Probability, statistics, numerical methods and Python"
   },
   {
     "id": "regression",
@@ -443,6 +392,23 @@ export const QUANT_TRADING_TOPICS = [
     "prerequisites": "Probability and statistical inference"
   },
   {
+    "id": "time-series",
+    "group": "Quantitative research",
+    "symbol": "⌁",
+    "title": "Time-Series Analysis",
+    "summary": "Analyse sequential data with dependence, trends and changing regimes.",
+    "objective": "Identify temporal structure and build forecasts or diagnostics without leaking future information.",
+    "concepts": [
+      "Autocorrelation and partial autocorrelation",
+      "Stationarity, differencing and transformations",
+      "AR, MA and ARIMA models",
+      "Volatility models and regime changes",
+      "Walk-forward validation and forecast evaluation"
+    ],
+    "focus": "Temporal dependence, stationarity, volatility and leakage-safe validation.",
+    "prerequisites": "Statistics, regression and stochastic processes"
+  },
+  {
     "id": "econometrics",
     "group": "Quantitative research",
     "symbol": "ε",
@@ -458,6 +424,40 @@ export const QUANT_TRADING_TOPICS = [
     ],
     "focus": "Return predictors, factor relationships, market data, volatility and robust inference under dependence.",
     "prerequisites": "Statistics, mathematical statistics, regression and time-series analysis"
+  },
+  {
+    "id": "stochastic-modelling",
+    "group": "Quantitative research",
+    "symbol": "𝒮",
+    "title": "Stochastic Modelling",
+    "summary": "Construct, calibrate and validate probabilistic models of evolving market phenomena.",
+    "objective": "Translate a market or execution question into a stochastic model, estimate its parameters and assess its limitations against data.",
+    "concepts": [
+      "Model specification, state variables and transition dynamics",
+      "Discrete-time stochastic models and regime-switching models",
+      "Poisson and compound Poisson models for event arrivals",
+      "Queueing models and order-flow intensity models",
+      "Parameter calibration, diagnostics and model risk"
+    ],
+    "focus": "Price and volatility dynamics, order arrivals, execution uncertainty, regime changes and model calibration.",
+    "prerequisites": "Probability, statistics and stochastic processes"
+  },
+  {
+    "id": "monte-carlo-methods",
+    "group": "Quantitative research",
+    "symbol": "⋯",
+    "title": "Monte Carlo Methods & Simulation",
+    "summary": "Use controlled random simulation to estimate quantities that are difficult to calculate analytically.",
+    "objective": "Design reproducible simulations, quantify Monte Carlo error and reduce estimator variance efficiently.",
+    "concepts": [
+      "Pseudo-random number generation and sampling distributions",
+      "Monte Carlo estimators, standard errors and convergence rates",
+      "Variance reduction: antithetic variables, control variates and importance sampling",
+      "Bootstrap, permutation and resampling simulations",
+      "Quasi-Monte Carlo, Markov chain Monte Carlo and diagnostics"
+    ],
+    "focus": "Pricing, risk estimation, scenario generation, strategy simulation and uncertainty quantification.",
+    "prerequisites": "Probability, statistics, numerical methods and Python"
   },
   {
     "id": "bayesian-statistics",
@@ -477,23 +477,6 @@ export const QUANT_TRADING_TOPICS = [
     "prerequisites": "Probability, mathematical statistics and Monte Carlo methods"
   },
   {
-    "id": "time-series",
-    "group": "Quantitative research",
-    "symbol": "⌁",
-    "title": "Time-Series Analysis",
-    "summary": "Analyse sequential data with dependence, trends and changing regimes.",
-    "objective": "Identify temporal structure and build forecasts or diagnostics without leaking future information.",
-    "concepts": [
-      "Autocorrelation and partial autocorrelation",
-      "Stationarity, differencing and transformations",
-      "AR, MA and ARIMA models",
-      "Volatility models and regime changes",
-      "Walk-forward validation and forecast evaluation"
-    ],
-    "focus": "Temporal dependence, stationarity, volatility and leakage-safe validation.",
-    "prerequisites": "Statistics, regression and stochastic processes"
-  },
-  {
     "id": "statistical-learning",
     "group": "Quantitative research",
     "symbol": "◎",
@@ -509,6 +492,23 @@ export const QUANT_TRADING_TOPICS = [
     ],
     "focus": "Validation design, leakage prevention, overfitting and stability across regimes.",
     "prerequisites": "Statistics, regression, linear algebra and Python"
+  },
+  {
+    "id": "stochastic-calculus",
+    "group": "Quantitative research",
+    "symbol": "∫",
+    "title": "Stochastic Calculus",
+    "summary": "Develop the continuous-time mathematics used in diffusion models and derivative pricing.",
+    "objective": "Work with Brownian motion, stochastic integrals and stochastic differential equations, and understand the assumptions behind continuous-time financial models.",
+    "concepts": [
+      "Brownian motion, filtrations and adapted processes",
+      "Itô integral, quadratic variation and Itô's lemma",
+      "Stochastic differential equations and solution behaviour",
+      "Change of measure, Girsanov theorem and risk-neutral measure",
+      "Feynman–Kac connection and pricing PDE intuition"
+    ],
+    "focus": "Diffusion models, continuous-time hedging, derivative pricing and the limits of idealised assumptions.",
+    "prerequisites": "Probability, stochastic processes, multivariable calculus and differential equations"
   },
   {
     "id": "market-microstructure",
