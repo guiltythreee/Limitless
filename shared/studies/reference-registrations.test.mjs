@@ -6,10 +6,13 @@ import {
 } from "./registry.ts";
 import { PROBABILITY_STUDIES_REGISTRATION } from "../../probability-source/app/studies/registration.ts";
 import { METALLURGY_STUDIES_REGISTRATION } from "../../metallurgy-source/app/studies/registration.ts";
+import { QUANT_TRADING_STUDIES_REGISTRATION } from "../../quant-trading/registration.ts";
+import { QUANT_TRADING_TOPICS } from "../../quant-trading/topics.mjs";
 
 const registrations = [
   PROBABILITY_STUDIES_REGISTRATION,
   METALLURGY_STUDIES_REGISTRATION,
+  QUANT_TRADING_STUDIES_REGISTRATION,
 ];
 
 assert.deepEqual(validateStudyRegistry(registrations), []);
@@ -34,6 +37,12 @@ assert.ok(!mt201.capabilities.includes("theory"), "MT201 must not advertise a th
 assert.ok(mt202.capabilities.includes("theory"), "MT202 theory capability must be retained");
 assert.ok(mt203.capabilities.includes("revision") && mt203.capabilities.includes("mastery"), "MT203 specialist capabilities must be retained");
 assert.ok(!metallurgy.descriptor.capabilities.includes("theory"), "discipline-level capabilities must not overstate every course");
+
+const quantTrading = QUANT_TRADING_STUDIES_REGISTRATION;
+assert.equal(QUANT_TRADING_TOPICS.length, 26);
+assert.equal(quantTrading.content.filter((item) => item.kind === "topic").length, 26);
+assert.equal(quantTrading.pathways[0].contentIds.length, 26);
+assert.deepEqual(quantTrading.descriptor.capabilities, ["theory"], "Quant Trading must not advertise unimplemented assessment or progress features");
 
 const summary = summarizeStudyProgress(probability);
 assert.equal(summary.totalContent, probability.content.length);
