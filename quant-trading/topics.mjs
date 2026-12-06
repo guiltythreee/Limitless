@@ -69,6 +69,40 @@ export const QUANT_TRADING_TOPICS = [
     "prerequisites": "Probability and statistics"
   },
   {
+    "id": "mathematical-statistics",
+    "group": "Mathematical foundations",
+    "symbol": "𝔼",
+    "title": "Mathematical Statistics",
+    "summary": "Develop the theory of estimators, sampling distributions and statistical decision-making.",
+    "objective": "Derive and evaluate estimators using probability distributions, likelihoods and asymptotic theory; understand when statistical procedures are reliable.",
+    "concepts": [
+      "Sufficiency, completeness and exponential families",
+      "Likelihood theory, score functions and Fisher information",
+      "Method of moments and maximum likelihood",
+      "Consistency, bias, efficiency and asymptotic normality",
+      "Neyman–Pearson testing and likelihood-ratio tests"
+    ],
+    "focus": "Estimator derivations, finite-sample properties, asymptotic approximations and statistical efficiency.",
+    "prerequisites": "Probability, calculus and linear algebra"
+  },
+  {
+    "id": "multivariate-statistics",
+    "group": "Mathematical foundations",
+    "symbol": "Σ",
+    "title": "Multivariate Statistics",
+    "summary": "Analyse joint variation and dependence across many variables.",
+    "objective": "Model multivariate observations, estimate covariance structure and use dimension-reduction and dependence methods appropriately.",
+    "concepts": [
+      "Multivariate normal and elliptical distributions",
+      "Covariance and correlation matrices; conditional distributions",
+      "Wishart distribution and covariance estimation",
+      "Principal component analysis and factor analysis",
+      "Canonical correlation, discriminant analysis and dependence"
+    ],
+    "focus": "Cross-sectional dependence, factor structure, covariance estimation and dimensionality reduction.",
+    "prerequisites": "Probability, mathematical statistics and linear algebra"
+  },
+  {
     "id": "linear-algebra",
     "group": "Mathematical foundations",
     "symbol": "▦",
@@ -89,18 +123,69 @@ export const QUANT_TRADING_TOPICS = [
     "id": "calculus",
     "group": "Mathematical foundations",
     "symbol": "∫",
-    "title": "Calculus",
-    "summary": "Analyse continuous change, accumulation and multivariable functions.",
-    "objective": "Differentiate and integrate multivariable functions and use derivatives to analyse sensitivity and optimise models.",
+    "title": "Single-variable Calculus",
+    "summary": "Analyse continuous change, accumulation and the behaviour of single-variable functions.",
+    "objective": "Use limits, derivatives and integrals to analyse rates of change, accumulation, approximation and optimisation in single-variable models.",
     "concepts": [
-      "Limits, continuity and derivatives",
-      "Integration and change of variables",
-      "Partial derivatives and gradients",
-      "Multivariable chain rule and Hessians",
-      "Constrained optimisation foundations"
+      "Limits, continuity and differentiability",
+      "Differentiation rules, implicit differentiation and related rates",
+      "Taylor series and local approximation",
+      "Definite and indefinite integration; fundamental theorem of calculus",
+      "Improper integrals, sequences and series"
     ],
-    "focus": "Gradients, Hessians, integration, Taylor approximations and sensitivity.",
+    "focus": "Rates of change, integration, approximation, convergence and one-dimensional optimisation.",
     "prerequisites": "Algebra and trigonometry"
+  },
+  {
+    "id": "multivariable-calculus",
+    "group": "Mathematical foundations",
+    "symbol": "∇",
+    "title": "Multivariable Calculus",
+    "summary": "Study functions of several variables and the geometry of high-dimensional change.",
+    "objective": "Use partial derivatives, Jacobians, Hessians and multiple integrals to analyse multivariate models and constrained systems.",
+    "concepts": [
+      "Functions of several variables, level sets and limits",
+      "Partial derivatives, gradients and directional derivatives",
+      "Jacobian matrices, chain rule and coordinate transformations",
+      "Hessian matrices, Taylor expansions and local curvature",
+      "Multiple integrals, change of variables and Lagrange multipliers"
+    ],
+    "focus": "Gradient-based estimation, sensitivity analysis, covariance transformations and constrained optimisation.",
+    "prerequisites": "Single-variable calculus and linear algebra"
+  },
+  {
+    "id": "differential-equations",
+    "group": "Mathematical foundations",
+    "symbol": "ⅆ",
+    "title": "Differential Equations",
+    "summary": "Model the evolution of deterministic systems in continuous time.",
+    "objective": "Solve and interpret ordinary differential equations and understand the role of differential equations in dynamic models.",
+    "concepts": [
+      "First- and higher-order ordinary differential equations",
+      "Linear systems of ODEs and matrix exponentials",
+      "Equilibria, stability and phase-plane analysis",
+      "Boundary-value problems and numerical solution",
+      "Partial differential equation foundations and diffusion equations"
+    ],
+    "focus": "Dynamic systems, continuous-time models and the deterministic equations underlying pricing and diffusion models.",
+    "prerequisites": "Calculus, linear algebra and multivariable calculus"
+  },
+  {
+    "id": "real-analysis",
+    "group": "Mathematical foundations",
+    "symbol": "ℝ",
+    "title": "Real Analysis",
+    "summary": "Build rigorous foundations for limits, continuity, convergence and integration.",
+    "objective": "Understand the mathematical conditions behind convergence, approximation and optimisation results used in probability and quantitative research.",
+    "concepts": [
+      "Sequences, series and modes of convergence",
+      "Continuity, compactness and uniform continuity",
+      "Differentiation and Riemann integration",
+      "Metric spaces and normed vector spaces",
+      "Function sequences, uniform convergence and rigorous optimisation foundations"
+    ],
+    "focus": "Convergence, approximation guarantees and the assumptions behind advanced probability and optimisation.",
+    "prerequisites": "Single-variable calculus and proof-based mathematics"
   },
   {
     "id": "number-theory",
@@ -273,6 +358,57 @@ export const QUANT_TRADING_TOPICS = [
     "prerequisites": "Probability, calculus and linear algebra"
   },
   {
+    "id": "stochastic-modelling",
+    "group": "Quantitative research",
+    "symbol": "𝒮",
+    "title": "Stochastic Modelling",
+    "summary": "Construct, calibrate and validate probabilistic models of evolving market phenomena.",
+    "objective": "Translate a market or execution question into a stochastic model, estimate its parameters and assess its limitations against data.",
+    "concepts": [
+      "Model specification, state variables and transition dynamics",
+      "Discrete-time stochastic models and regime-switching models",
+      "Poisson and compound Poisson models for event arrivals",
+      "Queueing models and order-flow intensity models",
+      "Parameter calibration, diagnostics and model risk"
+    ],
+    "focus": "Price and volatility dynamics, order arrivals, execution uncertainty, regime changes and model calibration.",
+    "prerequisites": "Probability, statistics and stochastic processes"
+  },
+  {
+    "id": "stochastic-calculus",
+    "group": "Quantitative research",
+    "symbol": "∫",
+    "title": "Stochastic Calculus",
+    "summary": "Develop the continuous-time mathematics used in diffusion models and derivative pricing.",
+    "objective": "Work with Brownian motion, stochastic integrals and stochastic differential equations, and understand the assumptions behind continuous-time financial models.",
+    "concepts": [
+      "Brownian motion, filtrations and adapted processes",
+      "Itô integral, quadratic variation and Itô's lemma",
+      "Stochastic differential equations and solution behaviour",
+      "Change of measure, Girsanov theorem and risk-neutral measure",
+      "Feynman–Kac connection and pricing PDE intuition"
+    ],
+    "focus": "Diffusion models, continuous-time hedging, derivative pricing and the limits of idealised assumptions.",
+    "prerequisites": "Probability, stochastic processes, multivariable calculus and differential equations"
+  },
+  {
+    "id": "monte-carlo-methods",
+    "group": "Quantitative research",
+    "symbol": "⋯",
+    "title": "Monte Carlo Methods & Simulation",
+    "summary": "Use controlled random simulation to estimate quantities that are difficult to calculate analytically.",
+    "objective": "Design reproducible simulations, quantify Monte Carlo error and reduce estimator variance efficiently.",
+    "concepts": [
+      "Pseudo-random number generation and sampling distributions",
+      "Monte Carlo estimators, standard errors and convergence rates",
+      "Variance reduction: antithetic variables, control variates and importance sampling",
+      "Bootstrap, permutation and resampling simulations",
+      "Quasi-Monte Carlo, Markov chain Monte Carlo and diagnostics"
+    ],
+    "focus": "Pricing, risk estimation, scenario generation, strategy simulation and uncertainty quantification.",
+    "prerequisites": "Probability, statistics, numerical methods and Python"
+  },
+  {
     "id": "regression",
     "group": "Quantitative research",
     "symbol": "↗",
@@ -305,6 +441,40 @@ export const QUANT_TRADING_TOPICS = [
     ],
     "focus": "Power, p-values, multiple testing, sequential decisions and practical significance.",
     "prerequisites": "Probability and statistical inference"
+  },
+  {
+    "id": "econometrics",
+    "group": "Quantitative research",
+    "symbol": "ε",
+    "title": "Econometrics",
+    "summary": "Estimate economic and financial relationships from observational and time-dependent data.",
+    "objective": "Choose appropriate econometric models, test their assumptions and distinguish predictive association from causal claims.",
+    "concepts": [
+      "Linear model assumptions and Gauss–Markov theory",
+      "Endogeneity, instrumental variables and identification",
+      "Heteroskedasticity, autocorrelation and robust standard errors",
+      "Panel data, fixed effects and random effects",
+      "Cointegration, error-correction models and volatility econometrics"
+    ],
+    "focus": "Return predictors, factor relationships, market data, volatility and robust inference under dependence.",
+    "prerequisites": "Statistics, mathematical statistics, regression and time-series analysis"
+  },
+  {
+    "id": "bayesian-statistics",
+    "group": "Quantitative research",
+    "symbol": "⊕",
+    "title": "Bayesian Statistics",
+    "summary": "Update uncertain beliefs as new data arrive and quantify posterior uncertainty.",
+    "objective": "Construct Bayesian models, select priors thoughtfully and evaluate posterior estimates and predictive distributions.",
+    "concepts": [
+      "Bayes' rule, prior and posterior distributions",
+      "Conjugate models and posterior predictive checks",
+      "Hierarchical models and partial pooling",
+      "Bayesian computation: MCMC and approximation",
+      "Model comparison, sensitivity and decision theory"
+    ],
+    "focus": "Sequential learning, parameter uncertainty, regime inference and principled model comparison.",
+    "prerequisites": "Probability, mathematical statistics and Monte Carlo methods"
   },
   {
     "id": "time-series",
