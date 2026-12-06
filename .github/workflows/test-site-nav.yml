@@ -1,7 +1,7 @@
 name: Site navigation contract
 on:
   push:
-    paths: ["shared/site-nav.mjs", "scripts/sync-site-nav.mjs", "index.html", "competition/index.html", "meta/index.html", "codeforces-red/index.html", "tools/**/index.html", "metallurgy-source/app/**", "probability-source/app/**", "studies-catalog.js", "shared/studies/contracts.ts", "scripts/generate-parity-matrix.mjs", "docs/PARITY.md", ".github/workflows/test-site-nav.yml"]
+    paths: ["shared/site-nav.mjs", "scripts/sync-site-nav.mjs", "index.html", "competition/index.html", "meta/index.html", "codeforces-red/index.html", "tools/**/index.html", "quant-trading/index.html", "quant-trading/**", "metallurgy-source/app/**", "probability-source/app/**", "studies-catalog.js", "shared/studies/contracts.ts", "scripts/generate-parity-matrix.mjs", "docs/PARITY.md", ".github/workflows/test-site-nav.yml"]
   pull_request:
     paths: ["shared/site-nav.mjs", "scripts/sync-site-nav.mjs", "index.html", "competition/index.html", "meta/index.html", "codeforces-red/index.html", "tools/**/index.html", "metallurgy-source/app/**", "probability-source/app/**", "studies-catalog.js", "shared/studies/contracts.ts", "scripts/generate-parity-matrix.mjs", "docs/PARITY.md", ".github/workflows/test-site-nav.yml"]
 jobs:
