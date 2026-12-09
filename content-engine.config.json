@@ -362,6 +362,22 @@
     "metallurgy-source/app/data/qbank/meta.ts",
     "metallurgy-source/app/data/qbank/subtopic-map.ts",
     "metallurgy-source/app/data/lessons.ts",
-    "metallurgy-source/app/data/lessons-mt203.ts"
+    "metallurgy-source/app/data/lessons-mt203.ts",
+    "probability-source/app/content/probability-chapters-01-05-additions.ts",
+    "probability-source/app/content/probability-pack-additions.ts",
+    "probability-source/app/content/probability-final-bank.ts",
+    "probability-source/app/content/probability-pack.ts",
+    "probability-source/app/content/probability-pack-bank.ts",
+    "probability-source/app/content/probability-pack-bank-seq07-a.ts",
+    "probability-source/app/content/probability-pack-bank-seq07-b.ts",
+    "probability-source/app/content/probability-pack-bank-seq07-c.ts",
+    "probability-source/app/content/probability-pack-bank-seq08-a.ts",
+    "probability-source/app/content/probability-pack-bank-seq08-b.ts",
+    "probability-source/app/content/pathway-lessons.ts",
+    "probability-source/app/content/pathway-lessons-advanced.ts",
+    "probability-source/app/content/rank09.ts",
+    "probability-source/app/content/rank09-extra.ts",
+    "probability-source/app/content/rank09-mcq.ts",
+    "probability-source/app/content/rank09-meta.ts"
   ]
 }
