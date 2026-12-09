@@ -7,6 +7,9 @@ on:
       - "scripts/content-engine.mjs"
       - "scripts/build-search-index.mjs"
       - "scripts/test-content-engine.mjs"
+      - "scripts/test-search-index.mjs"
+      - "site-search.js"
+      - "docs/CONTENT_ENGINE*.md"
       - "probability/**"
       - "probability-source/app/content/**"
       - "probability-source/app/book-01/**"
@@ -42,5 +45,10 @@ jobs:
         run: node scripts/content-engine.mjs validate
       - name: Test processing contract
         run: node scripts/test-content-engine.mjs
-      - name: Print content report
-        run: node scripts/content-engine.mjs report
+      - name: Verify site-wide search compatibility
+        run: node scripts/test-search-index.mjs
+      - name: Publish content report
+        run: |
+          printf '### Content processing report\n\n```text\n' >> "$GITHUB_STEP_SUMMARY"
+          node scripts/content-engine.mjs report | tee -a "$GITHUB_STEP_SUMMARY"
+          printf '\n```\n' >> "$GITHUB_STEP_SUMMARY"

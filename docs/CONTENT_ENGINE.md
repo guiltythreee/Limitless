@@ -3,7 +3,8 @@
 The content engine discovers published HTML pages and registered academic-content sources, then generates two derived artifacts:
 
 - `content-registry.json`: compact metadata catalogue (stable ID, title, route, category, source and resource kind).
-- `search-index.json`: the same resource catalogue with searchable text for the site-wide search UI.
+- `search-index.json`: the same resource catalogue with searchable text and inferred topic tags for the site-wide search UI.
+- `content-relationships.json`: deterministic related-resource links based on shared, specific topic tags. Cross-discipline links are marked separately.
 
 Both files are generated during deployment. Do not edit either file by hand.
 
@@ -15,7 +16,7 @@ Run these from the repository root with Node.js 22:
 node scripts/content-engine.mjs scan      # discover and process all configured sources
 node scripts/content-engine.mjs build     # same as scan
 node scripts/content-engine.mjs validate  # validate IDs, metadata, categories and published routes
-node scripts/content-engine.mjs report    # print totals by category
+node scripts/content-engine.mjs report    # print totals by category and relationship links
 node scripts/test-content-engine.mjs     # run the processing contract test
 ```
 
@@ -28,10 +29,16 @@ The existing `node scripts/build-search-index.mjs` command remains supported for
 3. Keep the content's actual renderer and app-specific schema in its owning discipline. The engine only discovers, normalises and indexes content; it does not rewrite academic material or change the presentation layer.
 4. Run the commands above, then commit the source content and any required adapter change.
 
-Supported source formats are HTML pages, Markdown, plain text, JSON, and text-bearing TypeScript/TSX/JavaScript modules. JSON is flattened into searchable text; source modules contribute their string literals. Tests, build output, dependency folders and the retired Bookkeys legacy file are excluded.
+Supported source formats are HTML pages, Markdown, plain text, JSON, and text-bearing TypeScript/TSX/JavaScript modules. JSON is flattened into searchable text; generic source modules contribute their string literals. A source adapter may provide a domain-specific parser: Quant Trading expands its 36 structured topic records and topic-specific resources into individual documents with working hash routes; Metallurgy question-bank TypeScript modules are loaded as structured topic records so topic tags come from the actual topic title/subtopics rather than the entire question bank. Topic classification uses curated topic descriptors rather than the full resource descriptions, and generic topic extraction is bounded to the first 6,000 characters to limit tag bleed from large banks. Tests, build output, dependency folders and the retired Bookkeys legacy file are excluded.
 
 ## Architecture boundary
 
 Content discovery is generic. Rendering remains app-specific. Probability, Metallurgy, Logical Reasoning, Quant Trading, Bookkeys and other tools can retain their own content models and interfaces while sharing the same discovery, metadata, route validation and search pipeline.
 
-The registry is intentionally generated at build time. The checked-in configuration is the source of truth for content adapters; generated artifacts are never hand-maintained.
+The registry, search index and relationship graph are generated at build time. The checked-in configuration is the source of truth for content adapters and topic vocabulary; generated artifacts are never hand-maintained.
+
+## Topic tagging and relationships
+
+The engine applies deterministic regex-based topic rules from `content-engine.config.json` to each document's title and extracted text. Tags are included in registry metadata and search ranking. Related-resource links are generated from shared, relatively specific tags; high-frequency tags are excluded from relationship generation to reduce generic matches. Each content document receives up to five related links, with cross-discipline relationships explicitly marked. Published HTML pages remain searchable but are not relationship candidates, preventing landing pages from becoming noisy recommendation hubs. Adapter metadata/coverage/pathway and multi-lesson question-bank aggregators can also be excluded from relationships while remaining fully searchable. This is an explainable baseline, not an AI-generated recommendation system. Review topic rules as the curriculum grows.
+
+The relationship graph is published as `/content-relationships.json`. It is data-only in this phase; discipline-specific renderers are not changed.

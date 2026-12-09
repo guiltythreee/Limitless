@@ -1,6 +1,6 @@
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join, relative, extname, basename } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { createHash } from "node:crypto";
 
 const ROOT = join(fileURLToPath(new URL(".", import.meta.url)), "..");
@@ -78,7 +78,8 @@ function stableId(source, title, url) {
   return createHash("sha256").update(source + "|" + title + "|" + url).digest("hex").slice(0, 16);
 }
 function routeExists(route) {
-  const cleanRoute = route.replace(/^\/+/, "");
+  const routePath = route.split(/[?#]/, 1)[0];
+  const cleanRoute = routePath.replace(/^\/+/, "");
   const candidates = cleanRoute
     ? [join(ROOT, cleanRoute, "index.html"), join(ROOT, cleanRoute + ".html"), join(ROOT, cleanRoute)]
     : [join(ROOT, "index.html")];
@@ -94,14 +95,18 @@ function requireStat(path) {
 export async function buildContentRegistry() {
   const documents = [];
   const seen = new Set();
-  const add = ({ title, url, category, content, source, kind }) => {
+  const add = ({ title, url, category, content, source, sourceGroup, kind, topicText }) => {
     title = cleanText(title).slice(0, 180);
     content = cleanText(content).slice(0, 24000);
     if (!title || !url || !category || !content) return;
     const key = source + "|" + title.toLowerCase();
     if (seen.has(key)) return;
     seen.add(key);
-    documents.push({ id: stableId(source, title, url), title, url, category, content, source, kind });
+    const searchableText = title + " " + cleanText(topicText ?? content).slice(0, 6000);
+    const topics = CONFIG.topicRules
+      .filter((topic) => topic.patterns.some((pattern) => new RegExp(pattern, "i").test(searchableText)))
+      .map((topic) => topic.id);
+    documents.push({ id: stableId(source, title, url), title, url, category, content, source, sourceGroup, kind, topics });
   };
 
   await walk("", async (path) => {
@@ -110,25 +115,77 @@ export async function buildContentRegistry() {
     const source = await readFile(join(ROOT, path), "utf8");
     const metadata = htmlMetadata(source, titleFromPath(path));
     const url = "/" + path.replace(/index\.html?$/i, "").replace(/\.html?$/i, "");
-    add({ ...metadata, url: url || "/", category: categoryForPage(path), source: path, kind: "page" });
+    add({ ...metadata, url: url || "/", category: categoryForPage(path), source: path, sourceGroup: "published-html", kind: "page" });
   });
 
   for (const adapter of CONFIG.sources) {
     let found = 0;
-    await walk(adapter.root, async (path) => {
-      const extension = extname(path).toLowerCase();
-      if (!adapter.extensions.includes(extension)) return;
-      const raw = await readFile(join(ROOT, path), "utf8");
-      let content = raw;
-      if (extension === ".json") {
-        try { content = flattenJson(JSON.parse(raw)); } catch { throw new Error("Invalid JSON content source: " + path); }
-      } else if ([".ts", ".tsx", ".mjs", ".js"].includes(extension)) {
-        content = extractCodeText(raw);
+    if (adapter.parser === "quant-trading-topics") {
+      const topicModule = await import(pathToFileURL(join(ROOT, adapter.topicsFile)).href);
+      const resourceModule = await import(pathToFileURL(join(ROOT, adapter.resourcesFile)).href);
+      const topics = topicModule.QUANT_TRADING_TOPICS;
+      const resources = resourceModule.QUANT_TOPIC_RESOURCES;
+      if (!Array.isArray(topics) || !resources) throw new Error("Invalid Quant Trading topic source.");
+      for (const topic of topics) {
+        const resource = resources[topic.id] || {};
+        const resourceText = (resource.items || []).map((item) =>
+          [item.title, item.type, item.use, item.url].filter(Boolean).join(" ")).join(" ");
+        const topicText = [
+          topic.title, topic.group, topic.summary, topic.objective, ...(topic.concepts || []),
+          topic.focus, topic.prerequisites
+        ].filter(Boolean).join(" ");
+        const content = [topicText, resource.status, resource.gap, resourceText].filter(Boolean).join(" ");
+        add({
+          title: topic.title,
+          url: adapter.route + "#" + topic.id,
+          category: adapter.category,
+          content,
+          topicText,
+          source: adapter.topicsFile + "#" + topic.id,
+          sourceGroup: adapter.id,
+          kind: "content"
+        });
+        found++;
       }
-      add({ title: titleFromPath(path), url: adapter.route, category: adapter.category,
-        content, source: path, kind: "content" });
-      found++;
-    });
+    } else {
+      await walk(adapter.root, async (path) => {
+        const extension = extname(path).toLowerCase();
+        if (!adapter.extensions.includes(extension)) return;
+        if (adapter.id === "metallurgy-source-data"
+          && /^metallurgy-source\/app\/data\/qbank\/t\d+\.ts$/i.test(path)) {
+          const topicModule = await import(pathToFileURL(join(ROOT, path)).href);
+          const topic = topicModule.default;
+          if (!topic?.title || !Array.isArray(topic.questions)) {
+            throw new Error("Invalid Metallurgy question-bank topic source: " + path);
+          }
+          const topicText = [topic.title, topic.subtitle, ...(topic.subs || []).map((item) => item.title)]
+            .filter(Boolean).join(" ");
+          const content = topicText + " " + flattenJson(topic.questions);
+          add({
+            title: topic.title,
+            url: "/metallurgy/mt203/",
+            category: adapter.category,
+            content,
+            topicText,
+            source: path,
+            sourceGroup: adapter.id,
+            kind: "content"
+          });
+          found++;
+          return;
+        }
+        const raw = await readFile(join(ROOT, path), "utf8");
+        let content = raw;
+        if (extension === ".json") {
+          try { content = flattenJson(JSON.parse(raw)); } catch { throw new Error("Invalid JSON content source: " + path); }
+        } else if ([".ts", ".tsx", ".mjs", ".js"].includes(extension)) {
+          content = extractCodeText(raw);
+        }
+        add({ title: titleFromPath(path), url: adapter.route, category: adapter.category,
+          content, source: path, sourceGroup: adapter.id, kind: "content" });
+        found++;
+      });
+    }
     if (!found) throw new Error("Configured content source contains no supported files: " + adapter.root);
   }
 
@@ -141,6 +198,45 @@ export async function buildContentRegistry() {
     sources: CONFIG.sources.map(({ id, root, category, route }) => ({ id, root, category, route })),
     documents: documents.map(({ content, ...metadata }) => metadata)
   };
+  const excludedRelationshipSources = new Set(CONFIG.relationshipExcludedSources || []);
+  const relationshipDocuments = documents.filter((document) =>
+    document.kind === "content" && !excludedRelationshipSources.has(document.source.split("#", 1)[0]));
+  const topicCounts = Object.fromEntries(CONFIG.topicRules.map((topic) => [
+    topic.id, relationshipDocuments.filter((document) => document.topics.includes(topic.id)).length
+  ]));
+  const maxTopicFrequency = Math.max(3, Math.ceil(relationshipDocuments.length * 0.35));
+  const specificTopics = CONFIG.topicRules.filter((topic) =>
+    topicCounts[topic.id] > 1 && topicCounts[topic.id] <= maxTopicFrequency);
+  const topicLabels = new Map(CONFIG.topicRules.map((topic) => [topic.id, topic.label]));
+  const topicDocumentFrequency = new Map(specificTopics.map((topic) => [topic.id, topicCounts[topic.id]]));
+  const relatedById = new Map(documents.map((document) => [document.id, []]));
+  for (let i = 0; i < relationshipDocuments.length; i++) {
+    const left = relationshipDocuments[i];
+    for (let j = i + 1; j < relationshipDocuments.length; j++) {
+      const right = relationshipDocuments[j];
+      const sharedTopics = left.topics.filter((topic) =>
+        right.topics.includes(topic) && topicDocumentFrequency.has(topic));
+      if (!sharedTopics.length) continue;
+      const weight = sharedTopics.reduce((sum, topic) =>
+        sum + Math.log((documents.length + 1) / (topicDocumentFrequency.get(topic) + 1)) + 1, 0);
+      const score = Number((weight * (left.category === right.category ? 1 : 1.15)).toFixed(3));
+      relatedById.get(left.id).push({ id: right.id, score, sharedTopics, crossDiscipline: left.category !== right.category });
+      relatedById.get(right.id).push({ id: left.id, score, sharedTopics, crossDiscipline: left.category !== right.category });
+    }
+  }
+  const relationships = {
+    version: CONFIG.version,
+    generatedAt: registry.generatedAt,
+    documentCount: documents.length,
+    topicCounts,
+    documents: documents.map((document) => ({
+      id: document.id,
+      related: relatedById.get(document.id)
+        .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
+        .slice(0, 5)
+        .map((item) => ({ ...item, topicLabels: item.sharedTopics.map((topic) => topicLabels.get(topic)) }))
+    }))
+  };
   const searchIndex = {
     version: CONFIG.version,
     generatedAt: registry.generatedAt,
@@ -149,51 +245,133 @@ export async function buildContentRegistry() {
   };
   await writeFile(REGISTRY_PATH, JSON.stringify(registry, null, 2) + "\n", "utf8");
   await writeFile(SEARCH_PATH, JSON.stringify(searchIndex), "utf8");
-  return { registry, searchIndex };
+  await writeFile(join(ROOT, "content-relationships.json"), JSON.stringify(relationships, null, 2) + "\n", "utf8");
+  return { registry, searchIndex, relationships };
 }
 
 export async function validateContentArtifacts() {
   const registry = JSON.parse(await readFile(REGISTRY_PATH, "utf8"));
   const search = JSON.parse(await readFile(SEARCH_PATH, "utf8"));
+  const relationships = JSON.parse(await readFile(join(ROOT, "content-relationships.json"), "utf8"));
   if (!Array.isArray(registry.documents) || !Array.isArray(search.documents)
     || registry.count !== registry.documents.length || search.count !== search.documents.length) {
     throw new Error("Content registry or search index has an inconsistent document count.");
   }
-  if (registry.documents.length !== search.documents.length) {
-    throw new Error("Content registry and search index document totals differ.");
+  if (registry.documents.length !== search.documents.length
+    || relationships.documentCount !== registry.count || relationships.documents?.length !== registry.count) {
+    throw new Error("Content registry, search index and relationship graph totals differ.");
   }
   const ids = new Set();
+  const knownSourceGroups = new Set(["published-html", ...CONFIG.sources.map((source) => source.id)]);
   for (let i = 0; i < registry.documents.length; i++) {
     const item = registry.documents[i];
     const indexed = search.documents[i];
     if (!item.id || ids.has(item.id)) throw new Error("Missing or duplicate content ID: " + item.id);
     ids.add(item.id);
     if (!item.title || !item.url?.startsWith("/") || item.url.startsWith("//")
-      || !item.category || !item.source || !["page", "content"].includes(item.kind)) {
+      || !item.category || !item.source || !knownSourceGroups.has(item.sourceGroup)
+      || !["page", "content"].includes(item.kind)) {
       throw new Error("Invalid registry metadata: " + JSON.stringify(item));
     }
-    if (item.id !== indexed.id || item.source !== indexed.source || !indexed.content) {
+    if (item.id !== indexed.id || item.source !== indexed.source || !indexed.content
+      || JSON.stringify(item.topics) !== JSON.stringify(indexed.topics)) {
       throw new Error("Registry/search mismatch for " + item.source);
+    }
+    if (!Array.isArray(item.topics) || item.topics.some((topic) => !CONFIG.topicRules.some((rule) => rule.id === topic))) {
+      throw new Error("Invalid topic metadata for " + item.source);
     }
     if (!routeExists(item.url)) throw new Error("Content route does not exist: " + item.url + " (source: " + item.source + ")");
   }
+  const registryById = new Map(registry.documents.map((item) => [item.id, item]));
+  const expectedTopicCounts = Object.fromEntries(CONFIG.topicRules.map((topic) => [
+    topic.id, registry.documents.filter((item) => item.kind === "content"
+      && !new Set(CONFIG.relationshipExcludedSources || []).has(item.source.split("#", 1)[0])
+      && item.topics.includes(topic.id)).length
+  ]));
+  if (JSON.stringify(expectedTopicCounts) !== JSON.stringify(relationships.topicCounts)) {
+    throw new Error("Relationship topic counts do not match registry metadata.");
+  }
+  const relationshipIds = new Set();
+  for (const item of relationships.documents) {
+    if (!ids.has(item.id) || relationshipIds.has(item.id) || !Array.isArray(item.related)) {
+      throw new Error("Invalid relationship node: " + item.id);
+    }
+    relationshipIds.add(item.id);
+    if (item.related.length > 5) throw new Error("Too many related resources for " + item.id);
+    const seenRelated = new Set();
+    for (const related of item.related) {
+      if (!ids.has(related.id) || related.id === item.id || seenRelated.has(related.id)
+        || !Number.isFinite(related.score) || related.score <= 0 || !Array.isArray(related.sharedTopics)
+        || typeof related.crossDiscipline !== "boolean"
+        || related.crossDiscipline !== (registryById.get(item.id)?.category !== registryById.get(related.id)?.category)
+        || !Array.isArray(related.topicLabels) || related.topicLabels.length !== related.sharedTopics.length
+        || !related.sharedTopics.length || related.sharedTopics.some((topic, index) =>
+          !registryById.get(item.id)?.topics?.includes(topic)
+          || !registryById.get(related.id)?.topics?.includes(topic)
+          || related.topicLabels[index] !== CONFIG.topicRules.find((rule) => rule.id === topic)?.label)) {
+        throw new Error("Invalid relationship edge from " + item.id + " to " + related.id);
+      }
+      seenRelated.add(related.id);
+    }
+  }
+  if (relationshipIds.size !== ids.size) throw new Error("Relationship graph is missing content IDs.");
   const categories = new Set(registry.documents.map((item) => item.category));
   for (const required of ["Probability", "Metallurgy", "Logical Reasoning", "Quant Trading"]) {
     if (!categories.has(required)) throw new Error("Missing content category: " + required);
   }
-  return { count: registry.count, categories: [...categories].sort(), sources: CONFIG.sources.length };
+  const crossDisciplineLinks = relationships.documents.reduce((sum, item) =>
+    sum + item.related.filter((related) => related.crossDiscipline).length, 0);
+  return {
+    count: registry.count, categories: [...categories].sort(), sources: CONFIG.sources.length,
+    relationships: relationships.documents.reduce((sum, item) => sum + item.related.length, 0),
+    crossDisciplineLinks
+  };
 }
 
 export async function printContentReport() {
   const registry = JSON.parse(await readFile(REGISTRY_PATH, "utf8"));
+  const relationships = JSON.parse(await readFile(join(ROOT, "content-relationships.json"), "utf8"));
   const counts = {};
-  for (const item of registry.documents) counts[item.category] = (counts[item.category] || 0) + 1;
+  const sourceCounts = {};
+  for (const item of registry.documents) {
+    counts[item.category] = (counts[item.category] || 0) + 1;
+    sourceCounts[item.sourceGroup] = (sourceCounts[item.sourceGroup] || 0) + 1;
+  }
   console.log("Content processing report");
   console.log("Documents: " + registry.count);
   for (const [category, count] of Object.entries(counts).sort(([a], [b]) => a.localeCompare(b))) {
     console.log("  " + category + ": " + count);
   }
+  console.log("Source groups:");
+  for (const [source, count] of Object.entries(sourceCounts).sort(([a], [b]) => a.localeCompare(b))) {
+    console.log("  " + source + ": " + count);
+  }
+  const relatedCount = relationships.documents.reduce((sum, item) => sum + item.related.length, 0);
+  const crossCount = relationships.documents.reduce((sum, item) =>
+    sum + item.related.filter((related) => related.crossDiscipline).length, 0);
   console.log("Configured source adapters: " + CONFIG.sources.length);
+  console.log("Related-resource links: " + relatedCount);
+  console.log("Cross-discipline links: " + crossCount);
+  const byId = new Map(registry.documents.map((item) => [item.id, item]));
+  const pairs = new Map();
+  for (const node of relationships.documents) {
+    for (const related of node.related.filter((item) => item.crossDiscipline)) {
+      const key = [node.id, related.id].sort().join("|");
+      if (pairs.has(key)) continue;
+      pairs.set(key, {
+        score: related.score,
+        left: byId.get(node.id),
+        right: byId.get(related.id),
+        topics: related.topicLabels
+      });
+    }
+  }
+  const samples = [...pairs.values()].sort((a, b) => b.score - a.score).slice(0, 12);
+  console.log("Cross-discipline relationship samples:");
+  for (const sample of samples) {
+    console.log("  " + sample.left.title + " [" + sample.left.category + "] -> "
+      + sample.right.title + " [" + sample.right.category + "] :: " + sample.topics.join(", "));
+  }
 }
 
 const command = process.argv[2] || "build";

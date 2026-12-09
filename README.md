@@ -19,6 +19,8 @@ A personal study and training hub, deployed as a Cloudflare Worker with static a
 | `quant-trading/` | Quant Trading curriculum workspace and topic registry |
 | `probability/`, `metallurgy/` | Generated static exports; do not edit by hand |
 | `worker.js`, `wrangler.jsonc` | Cloudflare Worker and static-asset configuration |
+| `scripts/content-engine.mjs`, `content-engine.config.json` | Automatic content discovery, metadata, search and related-resource graph |
+| `docs/CONTENT_ENGINE_HANDOFF.md` | Current implementation state, validation status and next steps for continuing work |
 | `scripts/` | Catalogue generators |
 | `docs/` | Architecture notes |
 
