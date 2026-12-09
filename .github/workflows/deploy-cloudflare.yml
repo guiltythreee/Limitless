@@ -9,6 +9,7 @@ on:
       - main
     paths-ignore:
       - "probability-source/**"
+      - "metallurgy-source/**"
       - "shared/**"
       - "meta/**"
       - "tools.js"
