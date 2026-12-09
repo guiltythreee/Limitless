@@ -61,6 +61,10 @@ jobs:
           cp -R tools/typing-next-source/out/. tools/typing/bookkeys-app/
           test -f tools/typing/bookkeys-app/index.html
           test -d tools/typing/bookkeys-app/_next
+      - name: Build site-wide search index
+        run: node scripts/build-search-index.mjs
+      - name: Verify search index
+        run: node scripts/test-search-index.mjs
       - name: Deploy Worker and static assets
         uses: cloudflare/wrangler-action@v3
         with:

@@ -1,0 +1,39 @@
+name: Site-wide Search Validation
+
+on:
+  pull_request:
+    paths:
+      - "scripts/build-search-index.mjs"
+      - "scripts/test-search-index.mjs"
+      - "site-search.js"
+      - "site-search.css"
+      - "index.html"
+      - "home-dashboard.js"
+      - ".github/workflows/test-site-search.yml"
+      - "probability/probability-books/**"
+      - "metallurgy/data/**"
+      - "logical-reasoning-source/app/content/**"
+      - "quant-trading/topics.mjs"
+      - "quant-trading/resources.mjs"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check search scripts
+        run: |
+          node --check scripts/build-search-index.mjs
+          node --check scripts/test-search-index.mjs
+          node --check site-search.js
+      - name: Build search index
+        run: node scripts/build-search-index.mjs
+      - name: Validate search coverage and routes
+        run: node scripts/test-search-index.mjs
