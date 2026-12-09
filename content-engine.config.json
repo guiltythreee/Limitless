@@ -378,6 +378,10 @@
     "probability-source/app/content/rank09.ts",
     "probability-source/app/content/rank09-extra.ts",
     "probability-source/app/content/rank09-mcq.ts",
-    "probability-source/app/content/rank09-meta.ts"
+    "probability-source/app/content/rank09-meta.ts",
+    "metallurgy/data/mt200/papers/paper-iii.md",
+    "metallurgy/data/mt200/papers/paper-iii.txt",
+    "metallurgy/data/mt200/solutions/paper-iii.md",
+    "metallurgy/data/mt200/solutions/paper-iii.txt"
   ]
 }
