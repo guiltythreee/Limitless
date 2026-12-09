@@ -1,0 +1,4 @@
+:HL["/logical-reasoning/_next/static/chunks/0l2s20p5r-8bb.css","style"]
+2:[["children",{"s":"__PAGE__","h":160}]]
+1:[["children",{"s":"practice","h":96,"c":"$Q2"}]]
+0:{"b":"RES7x-7z0Z3PHVAgzC_jX","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
