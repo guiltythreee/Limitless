@@ -168,5 +168,188 @@
       "\\.spec\\.",
       "\\.d\\.ts$"
     ]
-  }
-}
+  },
+  "topicRules": [
+    {
+      "id": "probability",
+      "label": "Probability",
+      "patterns": [
+        "\\bprobabilit\\w*",
+        "\\brandom variable\\b",
+        "\\bconditional probability\\b",
+        "\\bbayes(?:ian)?\\b",
+        "\\bexpectation\\b",
+        "\\bvariance\\b",
+        "\\bcovariance\\b",
+        "\\bdistribution\\b",
+        "\\bmarkov\\b",
+        "\\bstochastic\\b",
+        "\\bmonte carlo\\b"
+      ]
+    },
+    {
+      "id": "statistics",
+      "label": "Statistics",
+      "patterns": [
+        "\\bstatistic\\w*",
+        "\\bsampling\\b",
+        "\\bestimat(?:e|ion|or)\\b",
+        "\\bhypothesis test\\w*",
+        "\\bconfidence interval\\w*",
+        "\\bregression\\b",
+        "\\bcorrelation\\b",
+        "\\bmaximum likelihood\\b"
+      ]
+    },
+    {
+      "id": "calculus",
+      "label": "Calculus",
+      "patterns": [
+        "\\bcalculus\\b",
+        "\\bderivative\\w*",
+        "\\bintegral\\w*",
+        "\\bgradient\\b",
+        "\\bpartial derivative\\w*",
+        "\\bjacobian\\b",
+        "\\bhessian\\b",
+        "\\bdifferential equation\\w*"
+      ]
+    },
+    {
+      "id": "linear-algebra",
+      "label": "Linear algebra",
+      "patterns": [
+        "\\blinear algebra\\b",
+        "\\bmatrix\\b",
+        "\\bmatrices\\b",
+        "\\beigenvalue\\w*",
+        "\\beigenvector\\w*",
+        "\\bdeterminant\\b",
+        "\\bvector space\\w*",
+        "\\blinear transformation\\w*"
+      ]
+    },
+    {
+      "id": "optimization",
+      "label": "Optimization",
+      "patterns": [
+        "\\boptim(?:ization|isation|ize|ise)\\w*",
+        "\\bconstrained optimization\\b",
+        "\\blagrange multiplier\\w*",
+        "\\bconvex\\b",
+        "\\bobjective function\\b"
+      ]
+    },
+    {
+      "id": "number-theory",
+      "label": "Number theory",
+      "patterns": [
+        "\\bnumber theory\\b",
+        "\\bprime number\\w*",
+        "\\bdivisib\\w*",
+        "\\bmodular arithmetic\\b",
+        "\\bcongruence\\w*",
+        "\\bgreatest common divisor\\b",
+        "\\beuclidean algorithm\\b"
+      ]
+    },
+    {
+      "id": "logic",
+      "label": "Logic and deduction",
+      "patterns": [
+        "\\blogic\\w*",
+        "\\bproposition\\w*",
+        "\\btruth table\\w*",
+        "\\bpredicate\\w*",
+        "\\bimplication\\b",
+        "\\bdeduction\\b",
+        "\\bsatisfiability\\b",
+        "\\bconstraint reasoning\\b"
+      ]
+    },
+    {
+      "id": "algorithms",
+      "label": "Algorithms",
+      "patterns": [
+        "\\balgorithm\\w*",
+        "\\btime complexity\\b",
+        "\\bdynamic programming\\b",
+        "\\bgraph theory\\b",
+        "\\bgreedy\\b",
+        "\\brecursion\\b",
+        "\\bsorting\\b",
+        "\\bsearching\\b"
+      ]
+    },
+    {
+      "id": "programming",
+      "label": "Programming",
+      "patterns": [
+        "\\bprogramming\\b",
+        "\\bc\\+\\+\\b",
+        "\\bpython\\b",
+        "\\bimplementation\\b",
+        "\\bcodeforces\\b",
+        "\\bdebugging\\b"
+      ]
+    },
+    {
+      "id": "materials-science",
+      "label": "Materials science",
+      "patterns": [
+        "\\bmetallurg\\w*",
+        "\\bmaterials science\\b",
+        "\\bmicrostructure\\w*",
+        "\\bcrystal\\w*",
+        "\\balloy\\w*",
+        "\\bdislocation\\w*",
+        "\\bgrain boundary\\w*",
+        "\\btensile test\\w*",
+        "\\bhardness test\\w*",
+        "\\bphase diagram\\w*"
+      ]
+    },
+    {
+      "id": "thermodynamics",
+      "label": "Thermodynamics",
+      "patterns": [
+        "\\bthermodynamic\\w*",
+        "\\benthalpy\\b",
+        "\\bentropy\\b",
+        "\\bgibbs free energy\\b",
+        "\\bchemical potential\\b",
+        "\\bphase equilibrium\\b",
+        "\\bheat capacity\\b"
+      ]
+    },
+    {
+      "id": "chemistry",
+      "label": "Chemistry",
+      "patterns": [
+        "\\bchemistry\\b",
+        "\\bchemical reaction\\w*",
+        "\\boxidation\\b",
+        "\\breduction\\b",
+        "\\bchemical bond\\w*",
+        "\\bpolymer\\w*",
+        "\\bmonomer\\w*",
+        "\\bpolymerization\\b"
+      ]
+    },
+    {
+      "id": "finance",
+      "label": "Finance and markets",
+      "patterns": [
+        "\\bfinance\\b",
+        "\\bquantitative finance\\b",
+        "\\btrading\\b",
+        "\\bportfolio\\w*",
+        "\\boption pricing\\b",
+        "\\bderivative\\w*",
+        "\\bvolatility\\b",
+        "\\barbitrage\\b",
+        "\\bmarket risk\\b"
+      ]
+    }
+  ]
+}\n
