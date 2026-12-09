@@ -95,14 +95,14 @@ function requireStat(path) {
 export async function buildContentRegistry() {
   const documents = [];
   const seen = new Set();
-  const add = ({ title, url, category, content, source, sourceGroup, kind }) => {
+  const add = ({ title, url, category, content, source, sourceGroup, kind, topicText }) => {
     title = cleanText(title).slice(0, 180);
     content = cleanText(content).slice(0, 24000);
     if (!title || !url || !category || !content) return;
     const key = source + "|" + title.toLowerCase();
     if (seen.has(key)) return;
     seen.add(key);
-    const searchableText = title + " " + content;
+    const searchableText = title + " " + cleanText(topicText ?? content).slice(0, 6000);
     const topics = CONFIG.topicRules
       .filter((topic) => topic.patterns.some((pattern) => new RegExp(pattern, "i").test(searchableText)))
       .map((topic) => topic.id);
@@ -130,15 +130,17 @@ export async function buildContentRegistry() {
         const resource = resources[topic.id] || {};
         const resourceText = (resource.items || []).map((item) =>
           [item.title, item.type, item.use, item.url].filter(Boolean).join(" ")).join(" ");
-        const content = [
-          topic.group, topic.summary, topic.objective, ...(topic.concepts || []),
-          topic.focus, topic.prerequisites, resource.status, resource.gap, resourceText
+        const topicText = [
+          topic.title, topic.group, topic.summary, topic.objective, ...(topic.concepts || []),
+          topic.focus, topic.prerequisites
         ].filter(Boolean).join(" ");
+        const content = [topicText, resource.status, resource.gap, resourceText].filter(Boolean).join(" ");
         add({
           title: topic.title,
           url: adapter.route + "#" + topic.id,
           category: adapter.category,
           content,
+          topicText,
           source: adapter.topicsFile + "#" + topic.id,
           sourceGroup: adapter.id,
           kind: "content"
