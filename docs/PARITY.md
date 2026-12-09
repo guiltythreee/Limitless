@@ -7,31 +7,34 @@ Run `node scripts/generate-parity-matrix.mjs` after registrations change; CI fai
 
 ## Matrix
 
-| Feature | probability-course | mt200 | mt201 | mt202 | mt203 | quant-trading-course | Courses with it |
-|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| theory (content) | ✅ | 📄 | 📄 | ✅ | ✅ | ✅ | 4/6 |
-| formulas (content) | ✅ | 📄 | 📄 | ✅ | ✅ | ❌ | 3/6 |
-| examples (content) | ✅ | 📄 | 📄 | 📄 | 📄 | ❌ | 1/6 |
-| practice | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 5/6 |
-| assessment | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 5/6 |
-| answer-review | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 5/6 |
-| revision | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 5/6 |
-| subject-tools (content) | ❌ | 📄 | 📄 | ✅ | 📄 | ❌ | 1/6 |
-| bookmarks | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 5/6 |
-| drafts | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 5/6 |
-| timers | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 5/6 |
-| attempt-history | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 5/6 |
-| analytics | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 5/6 |
-| goals | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 5/6 |
-| mastery | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 5/6 |
-| **Engine features** | **11/11** | **11/11** | **11/11** | **11/11** | **11/11** | **0/11** | |
-| **Content features** | **3/4** | **0/4** | **0/4** | **3/4** | **2/4** | **1/4** | |
+| Feature | probability-course | reasoning-course | mt200 | mt201 | mt202 | mt203 | quant-trading-course | Courses with it |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| theory (content) | ✅ | ✅ | 📄 | 📄 | ✅ | ✅ | ✅ | 5/7 |
+| formulas (content) | ✅ | ✅ | 📄 | 📄 | ✅ | ✅ | ❌ | 4/7 |
+| examples (content) | ✅ | ✅ | 📄 | 📄 | 📄 | 📄 | ❌ | 2/7 |
+| practice | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 6/7 |
+| assessment | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 6/7 |
+| answer-review | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 6/7 |
+| revision | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 6/7 |
+| subject-tools (content) | ❌ | ❌ | 📄 | 📄 | ✅ | 📄 | ❌ | 1/7 |
+| bookmarks | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 6/7 |
+| drafts | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 6/7 |
+| timers | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 6/7 |
+| attempt-history | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 6/7 |
+| analytics | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 6/7 |
+| goals | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 6/7 |
+| mastery | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 6/7 |
+| **Engine features** | **11/11** | **11/11** | **11/11** | **11/11** | **11/11** | **11/11** | **0/11** | |
+| **Content features** | **3/4** | **3/4** | **0/4** | **0/4** | **3/4** | **2/4** | **1/4** | |
 
 ## Gaps by course
 
 Features at least one other course has. **Engine** features are built by shared code. **Content** features need authored material: where a course runs on the shared engine they appear by themselves once its files are added (see docs/CONSISTENCY.md).
 
 ### probability-course (Probability · Probability Archive)
+- **Content features not built for this app yet (1):** subject-tools
+
+### reasoning-course (Logical Reasoning · Reasoning Archive)
 - **Content features not built for this app yet (1):** subject-tools
 
 ### mt200 (Metallurgy · MT200 — Testing of Materials)
