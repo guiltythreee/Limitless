@@ -28,6 +28,7 @@ on:
       - "logical-reasoning/**"
       - "logical-reasoning-source/app/content/**"
       - "quant-trading/**"
+      - "codeforces-red/cp-learning-centre.js"
       - "**/*.html"
   workflow_dispatch:
 

@@ -5,6 +5,14 @@ if (result.count < 40) throw new Error("Content engine discovered too few websit
 console.log("Content engine tests passed.");
 if (!result.relationships) throw new Error("No related-resource links were generated.");
 if (!result.crossDisciplineLinks) throw new Error("No cross-discipline relationships were generated.");
+const registry = JSON.parse(await readFile("content-registry.json", "utf8"));
+const cpModules = registry.documents.filter((document) => document.sourceGroup === "codeforces-curriculum");
+const cpIds = cpModules.map((document) => document.source.split("#").at(-1));
+if (cpModules.length < 20 || new Set(cpIds).size !== cpModules.length
+  || cpModules.some((document) => document.url !== "/codeforces-red/")) {
+  throw new Error("Competitive Programming curriculum adapter is incomplete or inconsistent: " + cpModules.length);
+}
 console.log("Categories: " + result.categories.join(", "));
 console.log("Related-resource links: " + result.relationships);
 console.log("Cross-discipline links: " + result.crossDisciplineLinks);
+console.log("Competitive Programming curriculum modules: " + cpModules.length);

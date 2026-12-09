@@ -316,7 +316,7 @@ export async function validateContentArtifacts() {
   }
   if (relationshipIds.size !== ids.size) throw new Error("Relationship graph is missing content IDs.");
   const categories = new Set(registry.documents.map((item) => item.category));
-  for (const required of ["Probability", "Metallurgy", "Logical Reasoning", "Quant Trading"]) {
+  for (const required of ["Probability", "Metallurgy", "Logical Reasoning", "Quant Trading", "Competitive Programming"]) {
     if (!categories.has(required)) throw new Error("Missing content category: " + required);
   }
   const crossDisciplineLinks = relationships.documents.reduce((sum, item) =>

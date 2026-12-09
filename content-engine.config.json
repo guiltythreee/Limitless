@@ -144,6 +144,15 @@
       "parser": "quant-trading-topics",
       "topicsFile": "quant-trading/topics.mjs",
       "resourcesFile": "quant-trading/resources.mjs"
+    },
+    {
+      "id": "codeforces-curriculum",
+      "root": "codeforces-red",
+      "category": "Competitive Programming",
+      "route": "/codeforces-red/",
+      "extensions": [],
+      "parser": "codeforces-curriculum",
+      "sourceFile": "codeforces-red/cp-learning-centre.js"
     }
   ],
   "ignore": {

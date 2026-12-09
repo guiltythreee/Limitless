@@ -14,13 +14,13 @@ All work stays in this repository. A separate repository is not needed.
 
 ## Production baseline
 
-- Main commit after M2: `a65f4fe17bbe19cfdabd08829e9476e5644d5791`.
+- Main commit after M3 deployment: `da165bd1f64cb16caac1351207fdbae18f8ce7d4`.
 - Content-engine foundation merged in PR [#310](https://github.com/guiltythreee/Limitless/pull/310).
 - Previous global-search foundation merged in PR [#309](https://github.com/guiltythreee/Limitless/pull/309).
-- Latest confirmed Cloudflare deployment after M2: [workflow run 48347570165](https://github.com/guiltythreee/Limitless/actions/runs/48347570165).
+- Latest confirmed Cloudflare deployment after M3: [workflow run 48349090363](https://github.com/guiltythreee/Limitless/actions/runs/48349090363).
 - Cloudflare Worker: https://limitless.beyondthelimits.workers.dev
-- Latest deployed Worker version: `8cbfbc4e-abaa-477d-b2ba-2eb49e939107`.
-- Latest production content scan: 213 documents, 9 configured source adapters (includes the staged Bookkeys export).
+- Latest deployed Worker version: `97281108-abbd-407b-b3ac-cd64f05a54af`.
+- Latest production content scan: 213 documents, 9 configured source adapters (includes the staged Bookkeys export); M3 also generated and validated the 4-discipline / 7-navigation registration map.
 - The engine generates `content-registry.json` and `search-index.json` during deployment; these are build artifacts, not files to hand-edit.
 
 ## Completed milestones
@@ -55,11 +55,11 @@ All work stays in this repository. A separate repository is not needed.
 - Added relationship graph integrity checks and CI report summaries.
 - No discipline renderer, question schema, local progress or user data was changed.
 
-## Current work — M3: Studies and navigation interoperability
+## Completed — M3: Studies and navigation interoperability
 
 Branch: `feature/content-registry-interoperability`  
 Base: `a65f4fe17bbe19cfdabd08829e9476e5644d5791`  
-Status: implementation complete and CI green on PR #313. The first attempt exposed that Studies registrations require the repository's TypeScript extension loader; both CI and deployment now use the same loader as the existing P6 catalogue workflow. The validator confirms all 4 disciplines and all 7 global navigation destinations.
+Status: merged in PR [#313](https://github.com/guiltythreee/Limitless/pull/313) as `9a081c6b7c44b3fd4cce223d3f1dcd07d3d71031`; deployed successfully in run #48349090363. The validator confirms all 4 disciplines and all 7 global navigation destinations.
 
 Changes in this phase:
 
@@ -118,13 +118,26 @@ The content-engine workflow now runs the site-wide search compatibility test aft
 5. New content roots still need one adapter entry. Existing registered roots are discovered automatically.
 6. PDFs, embedded media, and arbitrary binary formats are not parsed by this engine.
 
+## Current work — M4: safe source coverage expansion
+
+Branch: `feature/content-source-coverage-cp`  
+Base: `da165bd1f64cb16caac1351207fdbae18f8ce7d4`  
+Status: adding a static Competitive Programming syllabus adapter; parser extraction was checked against the source and found 30 unique modules.
+
+Source audit findings:
+
+- Bookkeys imported books and chapter text are user-owned content stored in browser IndexedDB; do not scan or upload them. The published Bookkeys page is already indexed.
+- Lectern books, annotations, attachments and reading progress are local IndexedDB/user data; do not index them. Its public landing page is already indexed.
+- Competition and Meta scripts contain live contest/account state or personal progress. Keep their static HTML pages searchable, but do not parse runtime state.
+- `codeforces-red/cp-learning-centre.js` contains a static 30-module syllabus array alongside local-storage progress logic. The adapter extracts only the literal syllabus array, without executing the script or reading/writing user progress.
+
 ## Next milestones
 
-1. **M2 complete and deployed:** see merged PR #312 and production deployment above.
-2. **Finish M3:** verify the canonical registration list, discipline route mapping, all global navigation destinations and the generated map. Current branch: `feature/content-registry-interoperability`.
-3. **M4 — Source coverage audit:** inventory structured content currently missed by adapters (including Bookkeys, Lectern, Competition, Codeforces and other tools). Add only source adapters whose schemas and ownership are understood.
-4. **M5 — Relationship UI:** after M2 quality review, expose related links in appropriate study/resource views with clear labels and no changes to existing learning workflows.
-5. **M6 — PR reporting:** publish added/changed/missing content counts and source coverage in CI summaries.
+1. **M2 complete and deployed:** PR #312.
+2. **M3 complete and deployed:** PR #313; all four Studies disciplines and seven navigation destinations validated.
+3. **Finish M4:** complete and validate the CP syllabus adapter, then audit any remaining safe public structured content sources.
+4. **M5 — Relationship UI:** after relationship quality review, expose related links in appropriate study/resource views with clear labels and no changes to existing learning workflows.
+5. **M6 — PR reporting:** add source-diff reporting; category/source/relationship reports already appear in CI summaries.
 
 
 ## Resume procedure
