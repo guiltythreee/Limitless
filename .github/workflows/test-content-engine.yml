@@ -8,7 +8,15 @@ on:
       - "scripts/build-search-index.mjs"
       - "scripts/test-content-engine.mjs"
       - "scripts/test-search-index.mjs"
+      - "scripts/generate-studies-catalog.mjs"
+      - "scripts/validate-content-registrations.mjs"
       - "site-search.js"
+      - "shared/site-nav.mjs"
+      - "shared/studies/**"
+      - "probability-source/app/studies/registration.ts"
+      - "logical-reasoning-source/app/studies/registration.ts"
+      - "metallurgy-source/app/studies/registration.ts"
+      - "quant-trading/registration.ts"
       - "docs/CONTENT_ENGINE*.md"
       - "probability/**"
       - "probability-source/app/content/**"
@@ -39,10 +47,15 @@ jobs:
           node --check scripts/content-engine.mjs
           node --check scripts/build-search-index.mjs
           node --check scripts/test-content-engine.mjs
+          node --check scripts/validate-content-registrations.mjs
       - name: Discover and process content
         run: node scripts/content-engine.mjs scan
       - name: Validate registry and all routes
         run: node scripts/content-engine.mjs validate
+      - name: Validate generated Studies catalogue
+        run: node scripts/generate-studies-catalog.mjs
+      - name: Validate Studies and navigation interoperability
+        run: node scripts/validate-content-registrations.mjs
       - name: Test processing contract
         run: node scripts/test-content-engine.mjs
       - name: Verify site-wide search compatibility

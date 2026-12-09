@@ -5,8 +5,9 @@ The content engine discovers published HTML pages and registered academic-conten
 - `content-registry.json`: compact metadata catalogue (stable ID, title, route, category, source and resource kind).
 - `search-index.json`: the same resource catalogue with searchable text and inferred topic tags for the site-wide search UI.
 - `content-relationships.json`: deterministic related-resource links based on shared, specific topic tags. Cross-discipline links are marked separately.
+- `content-registration-map.json`: read-only bridge between the app-owned Studies registrations, the generated content registry and global navigation.
 
-Both files are generated during deployment. Do not edit either file by hand.
+All four files are generated during deployment. Do not edit generated artifacts by hand.
 
 ## Commands
 
@@ -17,6 +18,8 @@ node scripts/content-engine.mjs scan      # discover and process all configured 
 node scripts/content-engine.mjs build     # same as scan
 node scripts/content-engine.mjs validate  # validate IDs, metadata, categories and published routes
 node scripts/content-engine.mjs report    # print totals by category and relationship links
+node scripts/generate-studies-catalog.mjs # validate the generated Studies catalogue
+node scripts/validate-content-registrations.mjs # validate discipline and navigation routes
 node scripts/test-content-engine.mjs     # run the processing contract test
 ```
 
@@ -35,10 +38,16 @@ Supported source formats are HTML pages, Markdown, plain text, JSON, and text-be
 
 Content discovery is generic. Rendering remains app-specific. Probability, Metallurgy, Logical Reasoning, Quant Trading, Bookkeys and other tools can retain their own content models and interfaces while sharing the same discovery, metadata, route validation and search pipeline.
 
-The registry, search index and relationship graph are generated at build time. The checked-in configuration is the source of truth for content adapters and topic vocabulary; generated artifacts are never hand-maintained.
+The registry, search index, relationship graph and registration map are generated at build time. The checked-in configuration is the source of truth for content adapters and topic vocabulary; generated artifacts are never hand-maintained.
 
 ## Topic tagging and relationships
 
 The engine applies deterministic regex-based topic rules from `content-engine.config.json` to each document's title and extracted text. Tags are included in registry metadata and search ranking. Related-resource links are generated from shared, relatively specific tags; high-frequency tags are excluded from relationship generation to reduce generic matches. Each content document receives up to five related links, with cross-discipline relationships explicitly marked. Published HTML pages remain searchable but are not relationship candidates, preventing landing pages from becoming noisy recommendation hubs. Adapter metadata/coverage/pathway and multi-lesson question-bank aggregators can also be excluded from relationships while remaining fully searchable. This is an explainable baseline, not an AI-generated recommendation system. Review topic rules as the curriculum grows.
 
-The relationship graph is published as `/content-relationships.json`. It is data-only in this phase; discipline-specific renderers are not changed.
+The relationship graph is published as `/content-relationships.json`. It is data-only; discipline-specific renderers are not changed.
+
+## Studies and navigation interoperability
+
+`shared/studies/registrations.ts` is the single canonical list of app-owned Studies registrations. Both `scripts/generate-studies-catalog.mjs` and `scripts/validate-content-registrations.mjs` consume it. The validator checks that every registered discipline has an indexed category and published route, and that every global `SITE_NAV` destination resolves to an indexed page. It generates `/content-registration-map.json` with counts and source groups for future consumers.
+
+This is deliberately a read-only bridge. It inspects only registration descriptors, content metadata and pathways. It never invokes `readProgress`, reads local storage, hydrates app stores, or mutates Supabase/user data. Course-specific capability models and renderers remain owned by each discipline.
