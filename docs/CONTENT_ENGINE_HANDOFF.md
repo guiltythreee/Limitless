@@ -46,7 +46,7 @@ All work stays in this repository. A separate repository is not needed.
 
 Branch: `feature/content-relationships-and-handoff`  
 Base commit: `9da1472879ea3ebb3a7b17e57458adbb95e999b7`  
-Status: implementation prepared; run CI before merge.
+Status: CI passed on commit `875d894d0e85ece6c115acac8a007784d31e2c0e`; further report/validation hardening is being added before final review.
 
 Changes in this phase:
 
@@ -58,10 +58,12 @@ Changes in this phase:
 - Marks links crossing site categories as cross-discipline links.
 - Excludes very high-frequency topics from relationship matching to reduce generic links.
 - Extends validation to check graph node/edge references, shared topics, unique IDs and artifact counts.
-- Extends the content report with total and cross-discipline relationship counts.
+- Extends the content report with source-group counts, total and cross-discipline relationship counts, and representative cross-discipline examples.
+- Strengthens validation for known source groups, topic-count consistency, five-link limits, topic-label correctness and category-consistent cross-discipline flags.
+- The first CI attempt caught a trailing escaped newline in the generated JSON configuration; this was corrected in commit `875d894d0e85ece6c115acac8a007784d31e2c0e`.
 - Updates contributor documentation and the README.
 
-The relationship graph is data-only in this phase. Do not add it to user-facing recommendations until the generated matches have been reviewed against real content. Topic rules are deterministic and explainable; they do not rewrite or alter academic material.
+The relationship graph is data-only in this phase. CI on `875d894d0e85ece6c115acac8a007784d31e2c0e` passed both the Content Processing Engine and Site-wide Search Validation workflows. The PR content scan found 178 docs, 670 directed related-resource links and 537 directed cross-discipline links. PR validation does not stage the generated Bookkeys export; the production deployment does stage it first, which explains the earlier 180-document production count. The next validation step is to inspect representative relationship samples from the CI report. Do not add the graph to user-facing recommendations until those matches have been reviewed against real content. Topic rules are deterministic and explainable; they do not rewrite or alter academic material.
 
 ## Commands
 
@@ -104,7 +106,7 @@ Keep discovery generic but preserve discipline-specific rendering, course models
 
 ## Next milestones
 
-1. **Finish M2:** inspect CI output, verify nonzero meaningful relationship coverage, spot-check representative links across Probability, Metallurgy, Logical Reasoning and Quant Trading, and correct topic rules if needed.
+1. **Finish M2:** inspect CI report examples, verify nonzero meaningful relationship coverage across Probability, Metallurgy, Logical Reasoning and Quant Trading, and correct topic rules if needed. Current passing run: [Content Processing Engine #48344831488](https://github.com/guiltythreee/Limitless/actions/runs/48344831488); [Site-wide Search Validation #48344831452](https://github.com/guiltythreee/Limitless/actions/runs/48344831452).
 2. **M3 — Registry interoperability:** compare content registry IDs/routes with Studies registrations and global navigation. Build a read-only validation/bridge first; only consolidate sources where semantics are truly identical. Do not replace course capability/pathway registrations with inferred metadata.
 3. **M4 — Source coverage audit:** inventory structured content currently missed by adapters (including Bookkeys, Lectern, Competition, Codeforces and other tools). Add only source adapters whose schemas and ownership are understood.
 4. **M5 — Relationship UI:** after M2 quality review, expose related links in appropriate study/resource views with clear labels and no changes to existing learning workflows.
@@ -123,3 +125,4 @@ Keep discovery generic but preserve discipline-specific rendering, course models
 
 - 2026-12-09: M0/M1 production baseline documented after PRs #309 and #310.
 - 2026-12-09: M2 topic tagging, relationship graph, search topic ranking and durable issue tracker prepared on `feature/content-relationships-and-handoff`.
+- 2026-12-09: M2 CI passed; relationship coverage report showed 670 directed links and 537 cross-discipline links. Added stricter graph validation and representative match logging for final quality review.

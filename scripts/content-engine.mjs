@@ -212,7 +212,8 @@ export async function validateContentArtifacts() {
     if (!item.id || ids.has(item.id)) throw new Error("Missing or duplicate content ID: " + item.id);
     ids.add(item.id);
     if (!item.title || !item.url?.startsWith("/") || item.url.startsWith("//")
-      || !item.category || !item.source || !item.sourceGroup || !["page", "content"].includes(item.kind)) {
+      || !item.category || !item.source || !knownSourceGroups.has(item.sourceGroup)
+      || !["page", "content"].includes(item.kind)) {
       throw new Error("Invalid registry metadata: " + JSON.stringify(item));
     }
     if (item.id !== indexed.id || item.source !== indexed.source || !indexed.content
@@ -225,19 +226,31 @@ export async function validateContentArtifacts() {
     if (!routeExists(item.url)) throw new Error("Content route does not exist: " + item.url + " (source: " + item.source + ")");
   }
   const registryById = new Map(registry.documents.map((item) => [item.id, item]));
+  const knownSourceGroups = new Set(["published-html", ...CONFIG.sources.map((source) => source.id)]);
+  const expectedTopicCounts = Object.fromEntries(CONFIG.topicRules.map((topic) => [
+    topic.id, registry.documents.filter((item) => item.topics.includes(topic.id)).length
+  ]));
+  if (JSON.stringify(expectedTopicCounts) !== JSON.stringify(relationships.topicCounts)) {
+    throw new Error("Relationship topic counts do not match registry metadata.");
+  }
   const relationshipIds = new Set();
   for (const item of relationships.documents) {
     if (!ids.has(item.id) || relationshipIds.has(item.id) || !Array.isArray(item.related)) {
       throw new Error("Invalid relationship node: " + item.id);
     }
     relationshipIds.add(item.id);
+    if (item.related.length > 5) throw new Error("Too many related resources for " + item.id);
     const seenRelated = new Set();
     for (const related of item.related) {
       if (!ids.has(related.id) || related.id === item.id || seenRelated.has(related.id)
         || !Number.isFinite(related.score) || related.score <= 0 || !Array.isArray(related.sharedTopics)
-        || !related.sharedTopics.length || related.sharedTopics.some((topic) =>
+        || typeof related.crossDiscipline !== "boolean"
+        || related.crossDiscipline !== (registryById.get(item.id)?.category !== registryById.get(related.id)?.category)
+        || !Array.isArray(related.topicLabels) || related.topicLabels.length !== related.sharedTopics.length
+        || !related.sharedTopics.length || related.sharedTopics.some((topic, index) =>
           !registryById.get(item.id)?.topics?.includes(topic)
-          || !registryById.get(related.id)?.topics?.includes(topic))) {
+          || !registryById.get(related.id)?.topics?.includes(topic)
+          || related.topicLabels[index] !== CONFIG.topicRules.find((rule) => rule.id === topic)?.label)) {
         throw new Error("Invalid relationship edge from " + item.id + " to " + related.id);
       }
       seenRelated.add(related.id);
@@ -261,11 +274,19 @@ export async function printContentReport() {
   const registry = JSON.parse(await readFile(REGISTRY_PATH, "utf8"));
   const relationships = JSON.parse(await readFile(join(ROOT, "content-relationships.json"), "utf8"));
   const counts = {};
-  for (const item of registry.documents) counts[item.category] = (counts[item.category] || 0) + 1;
+  const sourceCounts = {};
+  for (const item of registry.documents) {
+    counts[item.category] = (counts[item.category] || 0) + 1;
+    sourceCounts[item.sourceGroup] = (sourceCounts[item.sourceGroup] || 0) + 1;
+  }
   console.log("Content processing report");
   console.log("Documents: " + registry.count);
   for (const [category, count] of Object.entries(counts).sort(([a], [b]) => a.localeCompare(b))) {
     console.log("  " + category + ": " + count);
+  }
+  console.log("Source groups:");
+  for (const [source, count] of Object.entries(sourceCounts).sort(([a], [b]) => a.localeCompare(b))) {
+    console.log("  " + source + ": " + count);
   }
   const relatedCount = relationships.documents.reduce((sum, item) => sum + item.related.length, 0);
   const crossCount = relationships.documents.reduce((sum, item) =>
@@ -273,6 +294,26 @@ export async function printContentReport() {
   console.log("Configured source adapters: " + CONFIG.sources.length);
   console.log("Related-resource links: " + relatedCount);
   console.log("Cross-discipline links: " + crossCount);
+  const byId = new Map(registry.documents.map((item) => [item.id, item]));
+  const pairs = new Map();
+  for (const node of relationships.documents) {
+    for (const related of node.related.filter((item) => item.crossDiscipline)) {
+      const key = [node.id, related.id].sort().join("|");
+      if (pairs.has(key)) continue;
+      pairs.set(key, {
+        score: related.score,
+        left: byId.get(node.id),
+        right: byId.get(related.id),
+        topics: related.topicLabels
+      });
+    }
+  }
+  const samples = [...pairs.values()].sort((a, b) => b.score - a.score).slice(0, 12);
+  console.log("Cross-discipline relationship samples:");
+  for (const sample of samples) {
+    console.log("  " + sample.left.title + " [" + sample.left.category + "] -> "
+      + sample.right.title + " [" + sample.right.category + "] :: " + sample.topics.join(", "));
+  }
 }
 
 const command = process.argv[2] || "build";
