@@ -111,6 +111,27 @@
       if(tab){roadmapState.active=Number(tab.dataset.stage);roadmapState.userSelected=true;saveRoadmap();renderRoadmap(lastPeak);return;}
     });
     document.querySelectorAll('[data-book-check]').forEach(input=>{input.checked=!!roadmapState.resourceChecks[input.dataset.bookCheck];input.addEventListener('change',()=>{roadmapState.resourceChecks[input.dataset.bookCheck]=input.checked;saveRoadmap();});});
+    /* Reading maps open as a centred popup card over a blurred page. */
+    (function(){
+      const dlg=document.createElement('dialog');
+      dlg.className='cr-book-modal';
+      dlg.innerHTML='<div class="cr-book-modal-card"><div class="cr-book-modal-head"><div><div class="cr-eyebrow">READING MAP</div><h3 class="cr-book-modal-title"></h3></div><button type="button" class="cr-book-modal-close" aria-label="Close">&times;</button></div><div class="cr-book-modal-body"></div></div>';
+      document.body.appendChild(dlg);
+      const title=dlg.querySelector('.cr-book-modal-title'),body=dlg.querySelector('.cr-book-modal-body');
+      document.addEventListener('click',e=>{
+        const sum=e.target.closest('.cr-book-detail > summary');
+        if(!sum||typeof dlg.showModal!=='function')return;
+        e.preventDefault();
+        const det=sum.parentElement,card=det.closest('.cr-book-reference');
+        title.textContent=(card&&card.querySelector('b')?card.querySelector('b').textContent:'')||'Reading map';
+        body.innerHTML='';
+        det.querySelectorAll('.cr-book-detail-group').forEach(g=>body.appendChild(g.cloneNode(true)));
+        dlg.showModal();
+        body.scrollTop=0;
+      });
+      dlg.querySelector('.cr-book-modal-close').addEventListener('click',()=>dlg.close());
+      dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close();});
+    })();
     $('stage-task-list').addEventListener('change',e=>{
       if(!e.target.matches('[data-task]'))return;
       const list=roadmapState.checks[roadmapState.active]||[],id=Number(e.target.dataset.task);

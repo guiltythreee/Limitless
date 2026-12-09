@@ -1506,3 +1506,43 @@ html[data-theme="light"] #cf-home-view .cr-launch-learning .cr-launch-icon,
 html[data-theme="light"] #cf-home-view .cr-launch-learning strong {
   color:#ffffff;
 }
+
+
+/* Reading map popup: a centred card with a blurred page behind it. */
+.cr-book-modal{
+  position:fixed;inset:0;margin:auto;padding:0;border:0;background:transparent;
+  width:min(720px,calc(100vw - 32px));max-height:min(80vh,720px);overflow:visible;
+  color:inherit;
+}
+.cr-book-modal::backdrop{
+  background:rgba(3,10,20,.55);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+}
+.cr-book-modal[open]{animation:cr-modal-in .32s cubic-bezier(.22,.61,.36,1)}
+.cr-book-modal[open]::backdrop{animation:cr-modal-fade .32s ease}
+@keyframes cr-modal-in{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes cr-modal-fade{from{opacity:0}to{opacity:1}}
+.cr-book-modal-card{
+  display:flex;flex-direction:column;max-height:min(80vh,720px);
+  border:1px solid rgba(105,158,213,.4);border-radius:16px;
+  background:#0a1a2e;box-shadow:0 24px 70px rgba(0,0,0,.55);overflow:hidden;
+}
+.cr-book-modal-head{
+  display:flex;justify-content:space-between;align-items:flex-start;gap:12px;
+  padding:18px 20px 12px;border-bottom:1px solid rgba(105,166,225,.18);
+}
+.cr-book-modal-title{margin:4px 0 0;color:#e8f1fc;font-size:20px}
+.cr-book-modal-close{
+  width:34px;height:34px;border:1px solid rgba(105,166,225,.3);border-radius:9px;
+  background:rgba(30,82,128,.28);color:#d9ecff;font-size:20px;line-height:1;cursor:pointer;
+}
+.cr-book-modal-close:hover{background:rgba(39,112,174,.5)}
+.cr-book-modal-body{overflow-y:auto;padding:6px 20px 20px;overscroll-behavior:contain}
+.cr-book-modal-body .cr-book-detail-group p{font-size:12.5px;line-height:1.65}
+.cr-book-modal-body .cr-book-detail-group>b{font-size:11px}
+html[data-theme="light"] .cr-book-modal::backdrop{background:rgba(220,232,245,.5)}
+html[data-theme="light"] .cr-book-modal-card{background:#fff;border-color:#bcd0e3;box-shadow:0 24px 70px rgba(37,75,112,.3)}
+html[data-theme="light"] .cr-book-modal-head{border-bottom-color:#d5e2ed}
+html[data-theme="light"] .cr-book-modal-title{color:#1c3d5c}
+html[data-theme="light"] .cr-book-modal-close{background:#eaf1f8;border-color:#c6d7e6;color:#34536f}
+@media(prefers-reduced-motion:reduce){.cr-book-modal[open],.cr-book-modal[open]::backdrop{animation:none}}
