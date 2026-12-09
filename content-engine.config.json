@@ -341,11 +341,27 @@
         "\\btrading\\b",
         "\\bportfolio\\w*",
         "\\boption pricing\\b",
-        "\\bderivative\\w*",
         "\\bvolatility\\b",
         "\\barbitrage\\b",
         "\\bmarket risk\\b"
       ]
     }
+  ],
+  "relationshipExcludedSources": [
+    "probability-source/app/content/coverage.ts",
+    "probability-source/app/content/pathways.ts",
+    "probability-source/app/content/index.ts",
+    "probability-source/app/content/backgrounds.ts",
+    "probability-source/app/content/legacy.ts",
+    "probability-source/app/content/types.ts",
+    "logical-reasoning-source/app/content/coverage.ts",
+    "logical-reasoning-source/app/content/pathways.ts",
+    "logical-reasoning-source/app/content/index.ts",
+    "logical-reasoning-source/app/content/backgrounds.ts",
+    "logical-reasoning-source/app/content/types.ts",
+    "metallurgy-source/app/data/qbank/meta.ts",
+    "metallurgy-source/app/data/qbank/subtopic-map.ts",
+    "metallurgy-source/app/data/lessons.ts",
+    "metallurgy-source/app/data/lessons-mt203.ts"
   ]
 }

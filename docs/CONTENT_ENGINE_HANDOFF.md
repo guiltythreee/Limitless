@@ -46,7 +46,7 @@ All work stays in this repository. A separate repository is not needed.
 
 Branch: `feature/content-relationships-and-handoff`  
 Base commit: `9da1472879ea3ebb3a7b17e57458adbb95e999b7`  
-Status: CI passed on `875d894d0e85ece6c115acac8a007784d31e2c0e`; report review found overly broad matches from the aggregate Quant Trading Topics/Resources files. The adapter now emits individual topic documents and relationships are restricted to content documents. A further refinement separates topic descriptors from resource copy and caps generic tag extraction at 6,000 characters to reduce tag bleed from large source modules. Rerun CI and inspect revised examples before merge.
+Status: CI passed on `875d894d0e85ece6c115acac8a007784d31e2c0e`; report review found overly broad matches from the aggregate Quant Trading Topics/Resources files. The adapter now emits individual topic documents and relationships are restricted to content documents. A further refinement separates topic descriptors from resource copy and caps generic tag extraction at 6,000 characters to reduce tag bleed from large source modules. The latest report still showed pathway/coverage ledger files acting as broad concept hubs and the word `derivative` incorrectly implying finance; those aggregator sources are now excluded from relationship matching and that finance keyword was removed. Rerun CI and inspect revised examples before merge.
 
 Changes in this phase:
 
@@ -128,4 +128,5 @@ Keep discovery generic but preserve discipline-specific rendering, course models
 - 2026-12-09: M0/M1 production baseline documented after PRs #309 and #310.
 - 2026-12-09: M2 topic tagging, relationship graph, search topic ranking and durable issue tracker prepared on `feature/content-relationships-and-handoff`.
 - 2026-12-09: Quant Trading aggregate index replaced by 36 topic-level documents with direct hash routes; relationships restricted to content documents. The first report exposed aggregate-file tag bleed, so topic tags now use the topic's own descriptors and generic extraction is capped at 6,000 characters.
+- 2026-12-09: Second report identified pathway/coverage ledgers and the generic word `derivative` as additional noisy relationship signals. Added explicit relationship exclusions for metadata/coverage/pathway files and removed `derivative` from the finance topic rule. Re-run CI and inspect the next samples.
 - 2026-12-09: M2 CI passed; initial report showed 670 directed links and 537 cross-discipline links. Manual log review exposed aggregate Quant Trading Topics/Resources documents dominating matches (false-positive hub behaviour). Corrective change: expand Quant Trading's 36 topic records into individual docs, and build relationships only between structured content docs. New CI review is pending.

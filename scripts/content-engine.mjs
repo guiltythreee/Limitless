@@ -175,7 +175,9 @@ export async function buildContentRegistry() {
     sources: CONFIG.sources.map(({ id, root, category, route }) => ({ id, root, category, route })),
     documents: documents.map(({ content, ...metadata }) => metadata)
   };
-  const relationshipDocuments = documents.filter((document) => document.kind === "content");
+  const excludedRelationshipSources = new Set(CONFIG.relationshipExcludedSources || []);
+  const relationshipDocuments = documents.filter((document) =>
+    document.kind === "content" && !excludedRelationshipSources.has(document.source.split("#", 1)[0]));
   const topicCounts = Object.fromEntries(CONFIG.topicRules.map((topic) => [
     topic.id, relationshipDocuments.filter((document) => document.topics.includes(topic.id)).length
   ]));
@@ -259,7 +261,9 @@ export async function validateContentArtifacts() {
   }
   const registryById = new Map(registry.documents.map((item) => [item.id, item]));
   const expectedTopicCounts = Object.fromEntries(CONFIG.topicRules.map((topic) => [
-    topic.id, registry.documents.filter((item) => item.kind === "content" && item.topics.includes(topic.id)).length
+    topic.id, registry.documents.filter((item) => item.kind === "content"
+      && !new Set(CONFIG.relationshipExcludedSources || []).has(item.source.split("#", 1)[0])
+      && item.topics.includes(topic.id)).length
   ]));
   if (JSON.stringify(expectedTopicCounts) !== JSON.stringify(relationships.topicCounts)) {
     throw new Error("Relationship topic counts do not match registry metadata.");
