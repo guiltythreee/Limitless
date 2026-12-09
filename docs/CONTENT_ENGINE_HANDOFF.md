@@ -59,7 +59,7 @@ All work stays in this repository. A separate repository is not needed.
 
 Branch: `feature/content-registry-interoperability`  
 Base: `a65f4fe17bbe19cfdabd08829e9476e5644d5791`  
-Status: initial CI exposed that the existing Studies registrations require the repository's TypeScript extension loader (the same loader already used by the P6 catalogue workflow). The content-engine and deployment commands are being updated to use that loader; rerun CI before merge.
+Status: implementation complete and CI green on PR #313. The first attempt exposed that Studies registrations require the repository's TypeScript extension loader; both CI and deployment now use the same loader as the existing P6 catalogue workflow. The validator confirms all 4 disciplines and all 7 global navigation destinations.
 
 Changes in this phase:
 
@@ -70,6 +70,8 @@ Changes in this phase:
 - Add the bridge validation to content-engine CI and Cloudflare deployment.
 
 The bridge is read-only. It inspects registration descriptors/content/pathways only and never invokes `readProgress`, reads local storage, or changes progress records. The app-owned registrations remain authoritative for capabilities, course structure and presentation.
+
+Latest successful validation: [Content Processing Engine #48348403319](https://github.com/guiltythreee/Limitless/actions/runs/48348403319). It matched Probability (74 indexed docs / 58 registered items), Logical Reasoning (19 / 31), Metallurgy (70 / 65), and Quant Trading (37 / 37), plus all 7 global navigation destinations. Existing regression/build workflows also passed: [P6 contracts #48348403192](https://github.com/guiltythreee/Limitless/actions/runs/48348403192), [Metallurgy #48348403692](https://github.com/guiltythreee/Limitless/actions/runs/48348403692), [Probability #48348403435](https://github.com/guiltythreee/Limitless/actions/runs/48348403435), [Logical Reasoning #48348403405](https://github.com/guiltythreee/Limitless/actions/runs/48348403405), and [Bookkeys #48348403147](https://github.com/guiltythreee/Limitless/actions/runs/48348403147).
 
 ## Commands
 
@@ -110,12 +112,11 @@ The content-engine workflow now runs the site-wide search compatibility test aft
 ## Known limitations
 
 1. Topic extraction currently uses curated regex rules. Review false positives and missed topics before exposing relationships in the UI.
-2. TypeScript/TSX source extraction indexes string literals; it is not a full AST or semantic parser.
+2. Generic TypeScript/TSX source extraction indexes string literals; domain-specific adapters should be added for structured formats where AST or schema-level parsing is needed.
 3. The relationship graph is generated but not yet consumed by page renderers.
-4. The registration map is a validation/discovery bridge, not yet a replacement for richer app-owned course registrations or global navigation.
-5. The content registry does not replace app-owned Studies registrations or the global navigation registry. Those have richer semantics and must not be overwritten by a flat page index.
-6. New content roots still need one adapter entry. Existing registered roots are discovered automatically.
-7. PDFs, embedded media, and arbitrary binary formats are not parsed by this engine.
+4. The registration map is a validation/discovery bridge, not a replacement for richer app-owned course registrations or global navigation.
+5. New content roots still need one adapter entry. Existing registered roots are discovered automatically.
+6. PDFs, embedded media, and arbitrary binary formats are not parsed by this engine.
 
 ## Next milestones
 
@@ -131,22 +132,22 @@ The content-engine workflow now runs the site-wide search compatibility test aft
 1. Read this file and Issue #311.
 2. Inspect the current `main` SHA, the open PR for `feature/content-registry-interoperability`, and its GitHub Actions checks.
 3. If checks fail, inspect the failing job logs and fix the root cause; do not merge a red build.
-4. If checks pass, review relationship quality and merge only after validation.
+4. If checks pass, review the generated discipline/navigation map and merge only after validation.
 5. Update this handoff with the new main commit, PR, CI/deployment links, processed document count, and next unchecked milestone.
 6. Continue from M4; do not restart M0–M3 or create another repository.
 
 ## Current pull request
 
-- PR [#312 — Add topic tagging and cross-discipline content relationships](https://github.com/guiltythreee/Limitless/pull/312).
-- Latest branch commit: `e2f9038f6c79245fab433efae3109f05455e5ad1`.
-- PR checks: Content Processing Engine and Site-wide Search Validation both successful.
-- The Content Processing Engine workflow now also runs `scripts/test-search-index.mjs` and publishes its report in the GitHub Actions summary.
+- PR [#313 — Validate content registry against Studies and site navigation](https://github.com/guiltythreee/Limitless/pull/313), branch `feature/content-registry-interoperability`.
+- Content Processing Engine, generated Studies catalogue, registration/navigation bridge, search compatibility and existing discipline regression/build workflows passed.
+- The Cloudflare deployment workflow now builds and validates `content-registration-map.json` before publishing.
+- The Content Processing Engine workflow runs `scripts/test-search-index.mjs` and publishes its report in the GitHub Actions summary.
 
 ## Change log
 
 - 2026-12-09: M0/M1 production baseline documented after PRs #309 and #310.
 - 2026-12-09: M2 topic tagging, relationship graph and search topic ranking merged in PR #312 and deployed to Cloudflare.
-- 2026-12-09: M3 registration interoperability bridge prepared on `feature/content-registry-interoperability`.
+- 2026-12-09: M3 registration interoperability bridge prepared on `feature/content-registry-interoperability`; all four discipline routes and seven navigation destinations validated, with existing discipline regression/build workflows passing.
 - 2026-12-09: PR #312 reached green CI at `e2f9038f6c79245fab433efae3109f05455e5ad1`: 211 documents, 625 related-resource links and 379 cross-discipline links; search compatibility and content-engine validation both passed.
 - 2026-12-09: Quant Trading aggregate index replaced by 36 topic-level documents with direct hash routes; relationships restricted to content documents. The first report exposed aggregate-file tag bleed, so topic tags now use the topic's own descriptors and generic extraction is capped at 6,000 characters.
 - 2026-12-09: Second report identified pathway/coverage ledgers and the generic word `derivative` as additional noisy relationship signals. Added explicit relationship exclusions for metadata/coverage/pathway, multi-lesson bank files and aggregate exam papers; removed `derivative` from the finance topic rule.
