@@ -206,6 +206,7 @@ export async function validateContentArtifacts() {
     throw new Error("Content registry, search index and relationship graph totals differ.");
   }
   const ids = new Set();
+  const knownSourceGroups = new Set(["published-html", ...CONFIG.sources.map((source) => source.id)]);
   for (let i = 0; i < registry.documents.length; i++) {
     const item = registry.documents[i];
     const indexed = search.documents[i];
@@ -226,7 +227,6 @@ export async function validateContentArtifacts() {
     if (!routeExists(item.url)) throw new Error("Content route does not exist: " + item.url + " (source: " + item.source + ")");
   }
   const registryById = new Map(registry.documents.map((item) => [item.id, item]));
-  const knownSourceGroups = new Set(["published-html", ...CONFIG.sources.map((source) => source.id)]);
   const expectedTopicCounts = Object.fromEntries(CONFIG.topicRules.map((topic) => [
     topic.id, registry.documents.filter((item) => item.topics.includes(topic.id)).length
   ]));
