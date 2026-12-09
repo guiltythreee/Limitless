@@ -97,6 +97,10 @@ The Cloudflare deployment workflow runs the content build, route/registry valida
 
 Keep discovery generic but preserve discipline-specific rendering, course models, question schemas and route semantics. Do not edit generated static exports by hand. Do not modify local progress, Supabase data or user records.
 
+## CI reporting
+
+The content-engine workflow now runs the site-wide search compatibility test after generating the index and publishes the category/source/relationship report in the GitHub Actions step summary. This makes the actual processed coverage visible on every relevant pull request without opening raw logs.
+
 ## Known limitations
 
 1. Topic extraction currently uses curated regex rules. Review false positives and missed topics before exposing relationships in the UI.
