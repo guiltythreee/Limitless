@@ -112,7 +112,7 @@ The content-engine workflow now runs the site-wide search compatibility test aft
 
 ## Next milestones
 
-1. **Finish M2:** inspect the revised CI report examples after topic-level Quant Trading expansion; verify meaningful cross-discipline coverage across Probability, Metallurgy, Logical Reasoning and Quant Trading, and correct topic rules if needed. Earlier green run: [Content Processing Engine #48344831488](https://github.com/guiltythreee/Limitless/actions/runs/48344831488); [Site-wide Search Validation #48344831452](https://github.com/guiltythreee/Limitless/actions/runs/48344831452).
+1. **M2 complete, pending merge:** topic-level Quant Trading and Metallurgy content parsing, relationship graph validation, source exclusions, search compatibility and CI report publication are implemented. Latest green runs: [Content Processing Engine #48347212012](https://github.com/guiltythreee/Limitless/actions/runs/48347212012); [Site-wide Search Validation #48347211782](https://github.com/guiltythreee/Limitless/actions/runs/48347211782).
 2. **M3 — Registry interoperability:** compare content registry IDs/routes with Studies registrations and global navigation. Build a read-only validation/bridge first; only consolidate sources where semantics are truly identical. Do not replace course capability/pathway registrations with inferred metadata.
 3. **M4 — Source coverage audit:** inventory structured content currently missed by adapters (including Bookkeys, Lectern, Competition, Codeforces and other tools). Add only source adapters whose schemas and ownership are understood.
 4. **M5 — Relationship UI:** after M2 quality review, expose related links in appropriate study/resource views with clear labels and no changes to existing learning workflows.
@@ -127,10 +127,18 @@ The content-engine workflow now runs the site-wide search compatibility test aft
 5. Update this handoff with the new main commit, PR, CI/deployment links, processed document count, and next unchecked milestone.
 6. Continue from M3; do not restart M0/M1 or create another repository.
 
+## Current pull request
+
+- PR [#312 — Add topic tagging and cross-discipline content relationships](https://github.com/guiltythreee/Limitless/pull/312).
+- Latest branch commit: `e2f9038f6c79245fab433efae3109f05455e5ad1`.
+- PR checks: Content Processing Engine and Site-wide Search Validation both successful.
+- The Content Processing Engine workflow now also runs `scripts/test-search-index.mjs` and publishes its report in the GitHub Actions summary.
+
 ## Change log
 
 - 2026-12-09: M0/M1 production baseline documented after PRs #309 and #310.
 - 2026-12-09: M2 topic tagging, relationship graph, search topic ranking and durable issue tracker prepared on `feature/content-relationships-and-handoff`.
+- 2026-12-09: PR #312 reached green CI at `e2f9038f6c79245fab433efae3109f05455e5ad1`: 211 documents, 625 related-resource links and 379 cross-discipline links; search compatibility and content-engine validation both passed.
 - 2026-12-09: Quant Trading aggregate index replaced by 36 topic-level documents with direct hash routes; relationships restricted to content documents. The first report exposed aggregate-file tag bleed, so topic tags now use the topic's own descriptors and generic extraction is capped at 6,000 characters.
 - 2026-12-09: Second report identified pathway/coverage ledgers and the generic word `derivative` as additional noisy relationship signals. Added explicit relationship exclusions for metadata/coverage/pathway, multi-lesson bank files and aggregate exam papers; removed `derivative` from the finance topic rule.
 - 2026-12-09: Added a structured Metallurgy qbank parser so its topic tags come from topic titles and subtopics, not all question text. CI rerun and relationship samples pending.
