@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "html": {
+    "defaultCategory": "Limitless",
+    "excludePaths": [
+      "tools/typing/bookkeys-legacy.html"
+    ],
+    "categoryRules": [
+      {
+        "prefix": "probability/",
+        "category": "Probability"
+      },
+      {
+        "prefix": "metallurgy/",
+        "category": "Metallurgy"
+      },
+      {
+        "prefix": "logical-reasoning/",
+        "category": "Logical Reasoning"
+      },
+      {
+        "prefix": "tools/",
+        "category": "Tools"
+      },
+      {
+        "prefix": "competition/",
+        "category": "Competition"
+      },
+      {
+        "prefix": "codeforces-red/",
+        "category": "Competitive Programming"
+      },
+      {
+        "prefix": "quant-trading/",
+        "category": "Quant Trading"
+      },
+      {
+        "prefix": "meta/",
+        "category": "Progression"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "probability-books",
+      "root": "probability/probability-books",
+      "category": "Probability",
+      "route": "/probability/book-02/",
+      "extensions": [
+        ".md",
+        ".txt"
+      ]
+    },
+    {
+      "id": "probability-lessons",
+      "root": "probability-source/app/content",
+      "category": "Probability",
+      "route": "/probability/studies/",
+      "extensions": [
+        ".ts",
+        ".tsx",
+        ".md",
+        ".txt"
+      ]
+    },
+    {
+      "id": "probability-book-one",
+      "root": "probability-source/app/book-01",
+      "category": "Probability",
+      "route": "/probability/studies/",
+      "extensions": [
+        ".ts",
+        ".tsx",
+        ".md",
+        ".txt"
+      ]
+    },
+    {
+      "id": "probability-book-two",
+      "root": "probability-source/app/book-02",
+      "category": "Probability",
+      "route": "/probability/book-02/",
+      "extensions": [
+        ".ts",
+        ".tsx",
+        ".md",
+        ".txt"
+      ]
+    },
+    {
+      "id": "metallurgy-published-data",
+      "root": "metallurgy/data",
+      "category": "Metallurgy",
+      "route": "/metallurgy/",
+      "extensions": [
+        ".json",
+        ".md",
+        ".txt"
+      ]
+    },
+    {
+      "id": "metallurgy-source-data",
+      "root": "metallurgy-source/app/data",
+      "category": "Metallurgy",
+      "route": "/metallurgy/",
+      "extensions": [
+        ".ts",
+        ".tsx",
+        ".json",
+        ".md",
+        ".txt"
+      ]
+    },
+    {
+      "id": "metallurgy-course-manifests",
+      "root": "metallurgy-source/app/courses/manifests",
+      "category": "Metallurgy",
+      "route": "/metallurgy/",
+      "extensions": [
+        ".ts",
+        ".tsx",
+        ".json"
+      ]
+    },
+    {
+      "id": "logical-reasoning-content",
+      "root": "logical-reasoning-source/app/content",
+      "category": "Logical Reasoning",
+      "route": "/logical-reasoning/",
+      "extensions": [
+        ".ts",
+        ".tsx",
+        ".json",
+        ".md",
+        ".txt"
+      ]
+    },
+    {
+      "id": "quant-trading-content",
+      "root": "quant-trading",
+      "category": "Quant Trading",
+      "route": "/quant-trading/",
+      "extensions": [
+        ".ts",
+        ".tsx",
+        ".mjs",
+        ".md",
+        ".json",
+        ".txt"
+      ]
+    }
+  ],
+  "ignore": {
+    "directories": [
+      ".git",
+      "node_modules",
+      ".next",
+      "out",
+      "_next",
+      "tests",
+      "test",
+      "reports",
+      "question-quality",
+      "coverage"
+    ],
+    "filenamePatterns": [
+      "\\.test\\.",
+      "\\.spec\\.",
+      "\\.d\\.ts$"
+    ]
+  }
+}
