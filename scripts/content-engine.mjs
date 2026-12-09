@@ -151,6 +151,29 @@ export async function buildContentRegistry() {
       await walk(adapter.root, async (path) => {
         const extension = extname(path).toLowerCase();
         if (!adapter.extensions.includes(extension)) return;
+        if (adapter.id === "metallurgy-source-data"
+          && /^metallurgy-source\/app\/data\/qbank\/t\d+\.ts$/i.test(path)) {
+          const topicModule = await import(pathToFileURL(join(ROOT, path)).href);
+          const topic = topicModule.default;
+          if (!topic?.title || !Array.isArray(topic.questions)) {
+            throw new Error("Invalid Metallurgy question-bank topic source: " + path);
+          }
+          const topicText = [topic.title, topic.subtitle, ...(topic.subs || []).map((item) => item.title)]
+            .filter(Boolean).join(" ");
+          const content = topicText + " " + flattenJson(topic.questions);
+          add({
+            title: topic.title,
+            url: "/metallurgy/mt203/",
+            category: adapter.category,
+            content,
+            topicText,
+            source: path,
+            sourceGroup: adapter.id,
+            kind: "content"
+          });
+          found++;
+          return;
+        }
         const raw = await readFile(join(ROOT, path), "utf8");
         let content = raw;
         if (extension === ".json") {
