@@ -14,13 +14,13 @@ All work stays in this repository. A separate repository is not needed.
 
 ## Production baseline
 
-- Main commit after M2: `a65f4fe17bbe19cfdabd08829e9476e5644d5791`.
+- Main commit after M3 deployment: `da165bd1f64cb16caac1351207fdbae18f8ce7d4`.
 - Content-engine foundation merged in PR [#310](https://github.com/guiltythreee/Limitless/pull/310).
 - Previous global-search foundation merged in PR [#309](https://github.com/guiltythreee/Limitless/pull/309).
-- Latest confirmed Cloudflare deployment after M2: [workflow run 48347570165](https://github.com/guiltythreee/Limitless/actions/runs/48347570165).
+- Latest confirmed Cloudflare deployment after M3: [workflow run 48349090363](https://github.com/guiltythreee/Limitless/actions/runs/48349090363).
 - Cloudflare Worker: https://limitless.beyondthelimits.workers.dev
-- Latest deployed Worker version: `8cbfbc4e-abaa-477d-b2ba-2eb49e939107`.
-- Latest production content scan: 213 documents, 9 configured source adapters (includes the staged Bookkeys export).
+- Latest deployed Worker version: `97281108-abbd-407b-b3ac-cd64f05a54af`.
+- Latest production content scan: 213 documents, 9 configured source adapters (includes the staged Bookkeys export); M3 also generated and validated the 4-discipline / 7-navigation registration map.
 - The engine generates `content-registry.json` and `search-index.json` during deployment; these are build artifacts, not files to hand-edit.
 
 ## Completed milestones
@@ -55,11 +55,11 @@ All work stays in this repository. A separate repository is not needed.
 - Added relationship graph integrity checks and CI report summaries.
 - No discipline renderer, question schema, local progress or user data was changed.
 
-## Current work — M3: Studies and navigation interoperability
+## Completed — M3: Studies and navigation interoperability
 
 Branch: `feature/content-registry-interoperability`  
 Base: `a65f4fe17bbe19cfdabd08829e9476e5644d5791`  
-Status: implementation complete and CI green on PR #313. The first attempt exposed that Studies registrations require the repository's TypeScript extension loader; both CI and deployment now use the same loader as the existing P6 catalogue workflow. The validator confirms all 4 disciplines and all 7 global navigation destinations.
+Status: merged in PR [#313](https://github.com/guiltythreee/Limitless/pull/313) as `9a081c6b7c44b3fd4cce223d3f1dcd07d3d71031`; deployed successfully in run #48349090363. The validator confirms all 4 disciplines and all 7 global navigation destinations.
 
 Changes in this phase:
 
@@ -118,13 +118,26 @@ The content-engine workflow now runs the site-wide search compatibility test aft
 5. New content roots still need one adapter entry. Existing registered roots are discovered automatically.
 6. PDFs, embedded media, and arbitrary binary formats are not parsed by this engine.
 
+## Current work — M4: safe source coverage expansion
+
+Branch: `feature/content-source-coverage-cp`  
+Base: `da165bd1f64cb16caac1351207fdbae18f8ce7d4`  
+Status: PR [#314](https://github.com/guiltythreee/Limitless/pull/314) is open; CI passed on commit `1bba62fa2045eda7966d406999b90e2bf3ef1039`. The adapter processes 30 unique static modules. The PR scan now processes 241 documents across 10 adapters, with 690 directed related-resource links and 452 cross-discipline links. Search compatibility and the privacy assertion passed.
+
+Source audit findings:
+
+- Bookkeys imported books and chapter text are user-owned content stored in browser IndexedDB; do not scan or upload them. The published Bookkeys page is already indexed.
+- Lectern books, annotations, attachments and reading progress are local IndexedDB/user data; do not index them. Its public landing page is already indexed.
+- Competition and Meta scripts contain live contest/account state or personal progress. Keep their static HTML pages searchable, but do not parse runtime state.
+- `codeforces-red/cp-learning-centre.js` contains a static 30-module syllabus array alongside local-storage progress logic. The adapter extracts only the literal syllabus array, without executing the script or reading/writing user progress. A CI assertion checks that neither `localStorage` nor the CP progress key appears in the indexed module text.
+
 ## Next milestones
 
-1. **M2 complete and deployed:** see merged PR #312 and production deployment above.
-2. **Finish M3:** verify the canonical registration list, discipline route mapping, all global navigation destinations and the generated map. Current branch: `feature/content-registry-interoperability`.
-3. **M4 — Source coverage audit:** inventory structured content currently missed by adapters (including Bookkeys, Lectern, Competition, Codeforces and other tools). Add only source adapters whose schemas and ownership are understood.
-4. **M5 — Relationship UI:** after M2 quality review, expose related links in appropriate study/resource views with clear labels and no changes to existing learning workflows.
-5. **M6 — PR reporting:** publish added/changed/missing content counts and source coverage in CI summaries.
+1. **M2 complete and deployed:** PR #312.
+2. **M3 complete and deployed:** PR #313; all four Studies disciplines and seven navigation destinations validated.
+3. **Finish M4:** complete and validate the CP syllabus adapter, then audit any remaining safe public structured content sources.
+4. **M5 — Relationship UI:** after relationship quality review, expose related links in appropriate study/resource views with clear labels and no changes to existing learning workflows.
+5. **M6 — PR reporting:** add source-diff reporting; category/source/relationship reports already appear in CI summaries.
 
 
 ## Resume procedure
@@ -138,16 +151,18 @@ The content-engine workflow now runs the site-wide search compatibility test aft
 
 ## Current pull request
 
-- PR [#313 — Validate content registry against Studies and site navigation](https://github.com/guiltythreee/Limitless/pull/313), branch `feature/content-registry-interoperability`.
-- Content Processing Engine, generated Studies catalogue, registration/navigation bridge, search compatibility and existing discipline regression/build workflows passed.
-- The Cloudflare deployment workflow now builds and validates `content-registration-map.json` before publishing.
-- The Content Processing Engine workflow runs `scripts/test-search-index.mjs` and publishes its report in the GitHub Actions summary.
+- PR [#314 — Index the static Competitive Programming syllabus](https://github.com/guiltythreee/Limitless/pull/314), branch `feature/content-source-coverage-cp`.
+- Latest successful content validation: [Content Processing Engine #48350241791](https://github.com/guiltythreee/Limitless/actions/runs/48350241791).
+- The scan found 241 documents across 10 adapters, including 30 CP curriculum modules; it generated 690 related-resource links and 452 cross-discipline links.
+- The workflow validates the generated Studies catalogue, the 4-discipline/7-navigation bridge, search compatibility, and the CP progress-data exclusion assertion.
+- Cloudflare deployment already generates and validates `content-registration-map.json` before publishing.
 
 ## Change log
 
 - 2026-12-09: M0/M1 production baseline documented after PRs #309 and #310.
 - 2026-12-09: M2 topic tagging, relationship graph and search topic ranking merged in PR #312 and deployed to Cloudflare.
-- 2026-12-09: M3 registration interoperability bridge prepared on `feature/content-registry-interoperability`; all four discipline routes and seven navigation destinations validated, with existing discipline regression/build workflows passing.
+- 2026-12-09: M3 registration interoperability bridge merged in PR #313 and deployed; all four discipline routes and seven navigation destinations validated.
+- 2026-12-09: M4 CP syllabus adapter added on `feature/content-source-coverage-cp`; 30 modules parsed without executing the file or indexing its progress state. CI passed with 241 docs / 10 adapters.
 - 2026-12-09: PR #312 reached green CI at `e2f9038f6c79245fab433efae3109f05455e5ad1`: 211 documents, 625 related-resource links and 379 cross-discipline links; search compatibility and content-engine validation both passed.
 - 2026-12-09: Quant Trading aggregate index replaced by 36 topic-level documents with direct hash routes; relationships restricted to content documents. The first report exposed aggregate-file tag bleed, so topic tags now use the topic's own descriptors and generic extraction is capped at 6,000 characters.
 - 2026-12-09: Second report identified pathway/coverage ledgers and the generic word `derivative` as additional noisy relationship signals. Added explicit relationship exclusions for metadata/coverage/pathway, multi-lesson bank files and aggregate exam papers; removed `derivative` from the finance topic rule.

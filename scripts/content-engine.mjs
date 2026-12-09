@@ -52,6 +52,67 @@ function extractCodeText(source) {
   }
   return literals.join(" ");
 }
+
+function extractObjectBlocks(source, declaration) {
+  const declarationIndex = source.indexOf(declaration);
+  if (declarationIndex < 0) throw new Error("Missing structured source declaration: " + declaration);
+  const open = source.indexOf("[", declarationIndex);
+  if (open < 0) throw new Error("Missing array for structured source: " + declaration);
+  const blocks = [];
+  let start = -1;
+  let depth = 0;
+  let quote = "";
+  let escaped = false;
+  for (let i = open + 1; i < source.length; i++) {
+    const character = source[i];
+    if (quote) {
+      if (escaped) escaped = false;
+      else if (character === "\\") escaped = true;
+      else if (character === quote) quote = "";
+      continue;
+    }
+    if (character === "'" || character === '"' || character === String.fromCharCode(96)) {
+      quote = character;
+      continue;
+    }
+    if (character === "{") {
+      if (depth === 0) start = i;
+      depth++;
+    } else if (character === "}") {
+      depth--;
+      if (depth === 0 && start >= 0) {
+        blocks.push(source.slice(start, i + 1));
+        start = -1;
+      }
+    } else if (character === "]" && depth === 0) {
+      return blocks;
+    }
+  }
+  throw new Error("Unterminated structured source array: " + declaration);
+}
+
+function extractJsStringField(block, field) {
+  const match = new RegExp("\\b" + field + "\\s*:\\s*(['\"\\x60])").exec(block);
+  if (!match) return "";
+  const quote = match[1];
+  let value = "";
+  let escaped = false;
+  for (let i = match.index + match[0].length; i < block.length; i++) {
+    const character = block[i];
+    if (escaped) {
+      value += character === "n" ? "\n" : character === "r" ? "\r" : character === "t" ? "\t" : character;
+      escaped = false;
+    } else if (character === "\\") {
+      escaped = true;
+    } else if (character === quote) {
+      return value;
+    } else {
+      value += character;
+    }
+  }
+  throw new Error("Unterminated string field in structured source: " + field);
+}
+
 function htmlMetadata(source, fallbackTitle) {
   const title = source.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1] || fallbackTitle;
   const descriptionTag = source.match(/<meta\b[^>]*name=["']description["'][^>]*>/i)?.[0] || "";
@@ -142,6 +203,28 @@ export async function buildContentRegistry() {
           content,
           topicText,
           source: adapter.topicsFile + "#" + topic.id,
+          sourceGroup: adapter.id,
+          kind: "content"
+        });
+        found++;
+      }
+    } else if (adapter.parser === "codeforces-curriculum") {
+      const source = await readFile(join(ROOT, adapter.sourceFile), "utf8");
+      const blocks = extractObjectBlocks(source, "const modules=[");
+      for (const block of blocks) {
+        const topic = Object.fromEntries(["stage", "id", "title", "tags", "concept", "cpp", "cf", "gfg", "learn"]
+          .map((field) => [field, extractJsStringField(block, field)]));
+        if (!topic.id || !topic.title) throw new Error("Invalid Competitive Programming module in " + adapter.sourceFile);
+        const topicText = [topic.stage, topic.title, topic.tags].filter(Boolean).join(" ");
+        const content = [topicText, topic.concept, topic.cpp, topic.cf, topic.gfg, topic.learn]
+          .filter(Boolean).join(" ");
+        add({
+          title: topic.title,
+          url: adapter.route,
+          category: adapter.category,
+          content,
+          topicText,
+          source: adapter.sourceFile + "#" + topic.id,
           sourceGroup: adapter.id,
           kind: "content"
         });
@@ -316,7 +399,7 @@ export async function validateContentArtifacts() {
   }
   if (relationshipIds.size !== ids.size) throw new Error("Relationship graph is missing content IDs.");
   const categories = new Set(registry.documents.map((item) => item.category));
-  for (const required of ["Probability", "Metallurgy", "Logical Reasoning", "Quant Trading"]) {
+  for (const required of ["Probability", "Metallurgy", "Logical Reasoning", "Quant Trading", "Competitive Programming"]) {
     if (!categories.has(required)) throw new Error("Missing content category: " + required);
   }
   const crossDisciplineLinks = relationships.documents.reduce((sum, item) =>
