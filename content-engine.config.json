@@ -136,18 +136,14 @@
       ]
     },
     {
-      "id": "quant-trading-content",
+      "id": "quant-trading-topics",
       "root": "quant-trading",
       "category": "Quant Trading",
       "route": "/quant-trading/",
-      "extensions": [
-        ".ts",
-        ".tsx",
-        ".mjs",
-        ".md",
-        ".json",
-        ".txt"
-      ]
+      "extensions": [],
+      "parser": "quant-trading-topics",
+      "topicsFile": "quant-trading/topics.mjs",
+      "resourcesFile": "quant-trading/resources.mjs"
     }
   ],
   "ignore": {

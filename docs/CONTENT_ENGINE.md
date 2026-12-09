@@ -29,7 +29,7 @@ The existing `node scripts/build-search-index.mjs` command remains supported for
 3. Keep the content's actual renderer and app-specific schema in its owning discipline. The engine only discovers, normalises and indexes content; it does not rewrite academic material or change the presentation layer.
 4. Run the commands above, then commit the source content and any required adapter change.
 
-Supported source formats are HTML pages, Markdown, plain text, JSON, and text-bearing TypeScript/TSX/JavaScript modules. JSON is flattened into searchable text; source modules contribute their string literals. Tests, build output, dependency folders and the retired Bookkeys legacy file are excluded.
+Supported source formats are HTML pages, Markdown, plain text, JSON, and text-bearing TypeScript/TSX/JavaScript modules. JSON is flattened into searchable text; generic source modules contribute their string literals. A source adapter may provide a domain-specific parser: Quant Trading currently expands its 36 structured topic records and topic-specific resources into individual documents with working hash routes. Tests, build output, dependency folders and the retired Bookkeys legacy file are excluded.
 
 ## Architecture boundary
 
@@ -39,6 +39,6 @@ The registry, search index and relationship graph are generated at build time. T
 
 ## Topic tagging and relationships
 
-The engine applies deterministic regex-based topic rules from `content-engine.config.json` to each document's title and extracted text. Tags are included in registry metadata and search ranking. Related-resource links are generated from shared, relatively specific tags; high-frequency tags are excluded from relationship generation to reduce generic matches. Each document receives up to five related links, with cross-discipline relationships explicitly marked. This is an explainable baseline, not an AI-generated recommendation system. Review topic rules as the curriculum grows.
+The engine applies deterministic regex-based topic rules from `content-engine.config.json` to each document's title and extracted text. Tags are included in registry metadata and search ranking. Related-resource links are generated from shared, relatively specific tags; high-frequency tags are excluded from relationship generation to reduce generic matches. Each content document receives up to five related links, with cross-discipline relationships explicitly marked. Published HTML pages remain searchable but are not relationship candidates, preventing landing pages from becoming noisy recommendation hubs. This is an explainable baseline, not an AI-generated recommendation system. Review topic rules as the curriculum grows.
 
 The relationship graph is published as `/content-relationships.json`. It is data-only in this phase; discipline-specific renderers are not changed.

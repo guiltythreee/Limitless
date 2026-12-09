@@ -46,11 +46,13 @@ All work stays in this repository. A separate repository is not needed.
 
 Branch: `feature/content-relationships-and-handoff`  
 Base commit: `9da1472879ea3ebb3a7b17e57458adbb95e999b7`  
-Status: CI passed on commit `875d894d0e85ece6c115acac8a007784d31e2c0e`; further report/validation hardening is being added before final review.
+Status: CI passed on `875d894d0e85ece6c115acac8a007784d31e2c0e`; report review found overly broad matches from the aggregate Quant Trading Topics/Resources files. The adapter is now being changed to emit individual topic documents and restrict relationships to content documents; rerun CI and inspect the revised examples before merge.
 
 Changes in this phase:
 
 - Adds a deterministic topic vocabulary to `content-engine.config.json`.
+- Adds a domain-specific Quant Trading adapter that expands its 36 topic records plus topic-specific resources into individual search documents and deep links (`/quant-trading/#<topic-id>`).
+- Restricts relationship candidates to structured content documents; general HTML landing pages remain searchable but do not become recommendation hubs.
 - Extracts topic tags from each document's title and text.
 - Adds `sourceGroup` and `topics` to registry metadata.
 - Adds topic tags to search ranking.
@@ -106,7 +108,7 @@ Keep discovery generic but preserve discipline-specific rendering, course models
 
 ## Next milestones
 
-1. **Finish M2:** inspect CI report examples, verify nonzero meaningful relationship coverage across Probability, Metallurgy, Logical Reasoning and Quant Trading, and correct topic rules if needed. Current passing run: [Content Processing Engine #48344831488](https://github.com/guiltythreee/Limitless/actions/runs/48344831488); [Site-wide Search Validation #48344831452](https://github.com/guiltythreee/Limitless/actions/runs/48344831452).
+1. **Finish M2:** inspect the revised CI report examples after topic-level Quant Trading expansion; verify meaningful cross-discipline coverage across Probability, Metallurgy, Logical Reasoning and Quant Trading, and correct topic rules if needed. Earlier green run: [Content Processing Engine #48344831488](https://github.com/guiltythreee/Limitless/actions/runs/48344831488); [Site-wide Search Validation #48344831452](https://github.com/guiltythreee/Limitless/actions/runs/48344831452).
 2. **M3 — Registry interoperability:** compare content registry IDs/routes with Studies registrations and global navigation. Build a read-only validation/bridge first; only consolidate sources where semantics are truly identical. Do not replace course capability/pathway registrations with inferred metadata.
 3. **M4 — Source coverage audit:** inventory structured content currently missed by adapters (including Bookkeys, Lectern, Competition, Codeforces and other tools). Add only source adapters whose schemas and ownership are understood.
 4. **M5 — Relationship UI:** after M2 quality review, expose related links in appropriate study/resource views with clear labels and no changes to existing learning workflows.
@@ -125,4 +127,4 @@ Keep discovery generic but preserve discipline-specific rendering, course models
 
 - 2026-12-09: M0/M1 production baseline documented after PRs #309 and #310.
 - 2026-12-09: M2 topic tagging, relationship graph, search topic ranking and durable issue tracker prepared on `feature/content-relationships-and-handoff`.
-- 2026-12-09: M2 CI passed; relationship coverage report showed 670 directed links and 537 cross-discipline links. Added stricter graph validation and representative match logging for final quality review.
+- 2026-12-09: M2 CI passed; initial report showed 670 directed links and 537 cross-discipline links. Manual log review exposed aggregate Quant Trading Topics/Resources documents dominating matches (false-positive hub behaviour). Corrective change: expand Quant Trading's 36 topic records into individual docs, and build relationships only between structured content docs. New CI review is pending.

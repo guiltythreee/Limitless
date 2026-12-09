@@ -1,6 +1,6 @@
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join, relative, extname, basename } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { createHash } from "node:crypto";
 
 const ROOT = join(fileURLToPath(new URL(".", import.meta.url)), "..");
@@ -78,7 +78,8 @@ function stableId(source, title, url) {
   return createHash("sha256").update(source + "|" + title + "|" + url).digest("hex").slice(0, 16);
 }
 function routeExists(route) {
-  const cleanRoute = route.replace(/^\/+/, "");
+  const routePath = route.split(/[?#]/, 1)[0];
+  const cleanRoute = routePath.replace(/^\/+/, "");
   const candidates = cleanRoute
     ? [join(ROOT, cleanRoute, "index.html"), join(ROOT, cleanRoute + ".html"), join(ROOT, cleanRoute)]
     : [join(ROOT, "index.html")];
@@ -119,20 +120,47 @@ export async function buildContentRegistry() {
 
   for (const adapter of CONFIG.sources) {
     let found = 0;
-    await walk(adapter.root, async (path) => {
-      const extension = extname(path).toLowerCase();
-      if (!adapter.extensions.includes(extension)) return;
-      const raw = await readFile(join(ROOT, path), "utf8");
-      let content = raw;
-      if (extension === ".json") {
-        try { content = flattenJson(JSON.parse(raw)); } catch { throw new Error("Invalid JSON content source: " + path); }
-      } else if ([".ts", ".tsx", ".mjs", ".js"].includes(extension)) {
-        content = extractCodeText(raw);
+    if (adapter.parser === "quant-trading-topics") {
+      const topicModule = await import(pathToFileURL(join(ROOT, adapter.topicsFile)).href);
+      const resourceModule = await import(pathToFileURL(join(ROOT, adapter.resourcesFile)).href);
+      const topics = topicModule.QUANT_TRADING_TOPICS;
+      const resources = resourceModule.QUANT_TOPIC_RESOURCES;
+      if (!Array.isArray(topics) || !resources) throw new Error("Invalid Quant Trading topic source.");
+      for (const topic of topics) {
+        const resource = resources[topic.id] || {};
+        const resourceText = (resource.items || []).map((item) =>
+          [item.title, item.type, item.use, item.url].filter(Boolean).join(" ")).join(" ");
+        const content = [
+          topic.group, topic.summary, topic.objective, ...(topic.concepts || []),
+          topic.focus, topic.prerequisites, resource.status, resource.gap, resourceText
+        ].filter(Boolean).join(" ");
+        add({
+          title: topic.title,
+          url: adapter.route + "#" + topic.id,
+          category: adapter.category,
+          content,
+          source: adapter.topicsFile + "#" + topic.id,
+          sourceGroup: adapter.id,
+          kind: "content"
+        });
+        found++;
       }
-      add({ title: titleFromPath(path), url: adapter.route, category: adapter.category,
-        content, source: path, sourceGroup: adapter.id, kind: "content" });
-      found++;
-    });
+    } else {
+      await walk(adapter.root, async (path) => {
+        const extension = extname(path).toLowerCase();
+        if (!adapter.extensions.includes(extension)) return;
+        const raw = await readFile(join(ROOT, path), "utf8");
+        let content = raw;
+        if (extension === ".json") {
+          try { content = flattenJson(JSON.parse(raw)); } catch { throw new Error("Invalid JSON content source: " + path); }
+        } else if ([".ts", ".tsx", ".mjs", ".js"].includes(extension)) {
+          content = extractCodeText(raw);
+        }
+        add({ title: titleFromPath(path), url: adapter.route, category: adapter.category,
+          content, source: path, sourceGroup: adapter.id, kind: "content" });
+        found++;
+      });
+    }
     if (!found) throw new Error("Configured content source contains no supported files: " + adapter.root);
   }
 
@@ -145,19 +173,20 @@ export async function buildContentRegistry() {
     sources: CONFIG.sources.map(({ id, root, category, route }) => ({ id, root, category, route })),
     documents: documents.map(({ content, ...metadata }) => metadata)
   };
+  const relationshipDocuments = documents.filter((document) => document.kind === "content");
   const topicCounts = Object.fromEntries(CONFIG.topicRules.map((topic) => [
-    topic.id, documents.filter((document) => document.topics.includes(topic.id)).length
+    topic.id, relationshipDocuments.filter((document) => document.topics.includes(topic.id)).length
   ]));
-  const maxTopicFrequency = Math.max(3, Math.ceil(documents.length * 0.35));
+  const maxTopicFrequency = Math.max(3, Math.ceil(relationshipDocuments.length * 0.35));
   const specificTopics = CONFIG.topicRules.filter((topic) =>
     topicCounts[topic.id] > 1 && topicCounts[topic.id] <= maxTopicFrequency);
   const topicLabels = new Map(CONFIG.topicRules.map((topic) => [topic.id, topic.label]));
   const topicDocumentFrequency = new Map(specificTopics.map((topic) => [topic.id, topicCounts[topic.id]]));
   const relatedById = new Map(documents.map((document) => [document.id, []]));
-  for (let i = 0; i < documents.length; i++) {
-    const left = documents[i];
-    for (let j = i + 1; j < documents.length; j++) {
-      const right = documents[j];
+  for (let i = 0; i < relationshipDocuments.length; i++) {
+    const left = relationshipDocuments[i];
+    for (let j = i + 1; j < relationshipDocuments.length; j++) {
+      const right = relationshipDocuments[j];
       const sharedTopics = left.topics.filter((topic) =>
         right.topics.includes(topic) && topicDocumentFrequency.has(topic));
       if (!sharedTopics.length) continue;
@@ -228,7 +257,7 @@ export async function validateContentArtifacts() {
   }
   const registryById = new Map(registry.documents.map((item) => [item.id, item]));
   const expectedTopicCounts = Object.fromEntries(CONFIG.topicRules.map((topic) => [
-    topic.id, registry.documents.filter((item) => item.topics.includes(topic.id)).length
+    topic.id, registry.documents.filter((item) => item.kind === "content" && item.topics.includes(topic.id)).length
   ]));
   if (JSON.stringify(expectedTopicCounts) !== JSON.stringify(relationships.topicCounts)) {
     throw new Error("Relationship topic counts do not match registry metadata.");
