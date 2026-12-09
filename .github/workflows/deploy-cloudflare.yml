@@ -66,7 +66,7 @@ jobs:
       - name: Validate content registry and published routes
         run: node scripts/content-engine.mjs validate
       - name: Validate Studies and navigation interoperability
-        run: node scripts/validate-content-registrations.mjs
+        run: node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs scripts/validate-content-registrations.mjs
       - name: Verify search index compatibility
         run: node scripts/test-search-index.mjs
       - name: Deploy Worker and static assets

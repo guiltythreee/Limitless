@@ -18,8 +18,8 @@ node scripts/content-engine.mjs scan      # discover and process all configured 
 node scripts/content-engine.mjs build     # same as scan
 node scripts/content-engine.mjs validate  # validate IDs, metadata, categories and published routes
 node scripts/content-engine.mjs report    # print totals by category and relationship links
-node scripts/generate-studies-catalog.mjs # validate the generated Studies catalogue
-node scripts/validate-content-registrations.mjs # validate discipline and navigation routes
+node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs scripts/generate-studies-catalog.mjs # validate the generated Studies catalogue
+node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs scripts/validate-content-registrations.mjs # validate discipline and navigation routes
 node scripts/test-content-engine.mjs     # run the processing contract test
 ```
 

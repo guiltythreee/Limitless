@@ -59,7 +59,7 @@ All work stays in this repository. A separate repository is not needed.
 
 Branch: `feature/content-registry-interoperability`  
 Base: `a65f4fe17bbe19cfdabd08829e9476e5644d5791`  
-Status: implementation prepared; run CI before merge.
+Status: initial CI exposed that the existing Studies registrations require the repository's TypeScript extension loader (the same loader already used by the P6 catalogue workflow). The content-engine and deployment commands are being updated to use that loader; rerun CI before merge.
 
 Changes in this phase:
 
