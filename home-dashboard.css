@@ -350,3 +350,22 @@ html[data-theme="light"] .lectern-feature-cta { color:#5b4b2d;background:rgba(25
     background-image:linear-gradient(90deg,rgba(244,249,255,.96),rgba(241,247,253,.87) 72%,rgba(239,246,253,.72)),url("./assets/home-lectern-illustration.svg"),var(--home-panel);
   }
 }
+
+/* Site-wide search results */
+.global-search { position:relative; z-index:120; }
+.site-search-results { position:absolute; top:calc(100% + 10px); left:0; right:0; z-index:300; max-height:min(72vh,620px); overflow:auto; padding:7px; border:1px solid rgba(111,164,218,.34); border-radius:13px; background:rgba(7,17,31,.98); box-shadow:0 18px 55px rgba(0,0,0,.38); backdrop-filter:blur(20px); }
+.site-search-results[hidden] { display:none; }
+.site-search-result { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; padding:11px 12px; border-radius:8px; color:#eaf3ff; text-decoration:none; }
+.site-search-result:hover,.site-search-result.is-active { background:rgba(53,121,190,.23); outline:1px solid rgba(104,181,255,.2); }
+.site-search-result strong { overflow:hidden; font-size:12px; font-weight:650; text-overflow:ellipsis; white-space:nowrap; }
+.site-search-category { color:#83bfff; font-size:9px; white-space:nowrap; }
+.site-search-result small { grid-column:1/-1; color:#a9bfd7; font-size:10px; line-height:1.45; }
+.site-search-empty,.site-search-loading { margin:0; padding:18px 12px; color:#b4c7dc; font-size:11px; line-height:1.5; }
+.site-search-footer { padding:9px 11px 5px; border-top:1px solid rgba(111,164,218,.17); color:#829bb7; font-size:9px; }
+html[data-theme="light"] .site-search-results { background:rgba(250,253,255,.99); border-color:#a8bfd4; box-shadow:0 18px 45px rgba(31,66,100,.2); }
+html[data-theme="light"] .site-search-result { color:#1b3854; }
+html[data-theme="light"] .site-search-result:hover,html[data-theme="light"] .site-search-result.is-active { background:#e8f2fc; }
+html[data-theme="light"] .site-search-category { color:#246ba6; }
+html[data-theme="light"] .site-search-result small,html[data-theme="light"] .site-search-empty,html[data-theme="light"] .site-search-loading { color:#536e88; }
+html[data-theme="light"] .site-search-footer { border-color:#d7e3ee; color:#607991; }
+@media(max-width:760px) { .site-search-results { position:fixed; top:152px; left:10px; right:10px; max-height:65vh; } }
