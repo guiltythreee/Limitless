@@ -9,6 +9,7 @@ on:
       - "scripts/test-content-engine.mjs"
       - "scripts/test-search-index.mjs"
       - "site-search.js"
+      - "docs/CONTENT_ENGINE*.md"
       - "probability/**"
       - "probability-source/app/content/**"
       - "probability-source/app/book-01/**"
