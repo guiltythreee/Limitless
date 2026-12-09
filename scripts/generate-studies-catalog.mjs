@@ -1,17 +1,9 @@
 import { writeFile, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { PROBABILITY_STUDIES_REGISTRATION } from "../probability-source/app/studies/registration.ts";
-import { LOGICAL_REASONING_STUDIES_REGISTRATION } from "../logical-reasoning-source/app/studies/registration.ts";
-import { METALLURGY_STUDIES_REGISTRATION } from "../metallurgy-source/app/studies/registration.ts";
-import { QUANT_TRADING_STUDIES_REGISTRATION } from "../quant-trading/registration.ts";
+import { STUDY_REGISTRATIONS } from "../shared/studies/registrations.ts";
 import { validateStudyRegistry } from "../shared/studies/registry.ts";
 
-const registrations = [
-  PROBABILITY_STUDIES_REGISTRATION,
-  LOGICAL_REASONING_STUDIES_REGISTRATION,
-  METALLURGY_STUDIES_REGISTRATION,
-  QUANT_TRADING_STUDIES_REGISTRATION,
-];
+const registrations = STUDY_REGISTRATIONS;
 const errors = validateStudyRegistry(registrations);
 if (errors.length) {
   throw new Error("Invalid Studies registry:\n" + errors.map((error) => "- " + error).join("\n"));
