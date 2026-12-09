@@ -1,3 +1,3 @@
 :HL["/probability/_next/static/chunks/1vjtbpb3r9zp7.css","style"]
 1:[["children",{"s":"__PAGE__","h":160}]]
-0:{"b":"jVxvNLsQt0-tEJ9JRM4q1","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"HEEW4vOLYA0EiOKG5blQT","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
