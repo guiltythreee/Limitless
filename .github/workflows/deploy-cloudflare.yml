@@ -76,6 +76,8 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy
           wranglerVersion: "4"
+      - name: Verify production search index is published
+        run: node scripts/test-production-search.mjs
 
 # Retry deployment after refreshing the Cloudflare API token.
 # Manual production deployments can also be started with workflow_dispatch.
