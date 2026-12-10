@@ -86,6 +86,23 @@ export const QUANT_TRADING_TOPICS = [
     "prerequisites": "Algebra and elementary probability"
   },
   {
+    "id": "game-theory",
+    "group": "Mathematical foundations",
+    "symbol": "♟",
+    "title": "Game Theory & Decision-Making",
+    "summary": "Reason about strategic interaction, incentives and decisions under uncertainty.",
+    "objective": "Model a strategic situation as a game, find equilibria and optimal mixed strategies, and explain adverse selection and information asymmetry in market settings.",
+    "concepts": [
+      "Expected value, utility and risk aversion",
+      "Zero-sum games, minimax and mixed strategies",
+      "Nash equilibrium and best responses",
+      "Auctions, information asymmetry and adverse selection (Akerlof, Glosten–Milgrom)",
+      "Sequential games and backward induction"
+    ],
+    "focus": "Quoting against informed traders, auction and betting games, and the reasoning style used in trading interviews.",
+    "prerequisites": "Probability and basic optimisation"
+  },
+  {
     "id": "statistics",
     "group": "Mathematical foundations",
     "symbol": "σ",
@@ -324,6 +341,23 @@ export const QUANT_TRADING_TOPICS = [
     "prerequisites": "C++ and data structures & algorithms"
   },
   {
+    "id": "trading-systems-engineering",
+    "group": "Computational foundations",
+    "symbol": "⚙",
+    "title": "Trading Systems & Engineering",
+    "summary": "Learn the engineering tools and architecture behind research and trading infrastructure.",
+    "objective": "Work fluently in Linux and Git, move time-series data through SQL pipelines, and describe how a trading stack handles market data, signals, orders and risk with low latency.",
+    "concepts": [
+      "Linux shell, Git and reproducible environments",
+      "SQL and time-series data pipelines",
+      "TCP/UDP, market-data feeds and the FIX protocol",
+      "Low-latency C++: cache effects, lock-free queues and profiling",
+      "Trading-stack architecture, testing, logging and monitoring"
+    ],
+    "focus": "Quant developer and trader-developer roles, and any research code that must run reliably on real data.",
+    "prerequisites": "Python or C++ fundamentals"
+  },
+  {
     "id": "numerical-methods",
     "group": "Computational foundations",
     "symbol": "≈",
@@ -511,6 +545,91 @@ export const QUANT_TRADING_TOPICS = [
     "prerequisites": "Probability, stochastic processes, multivariable calculus and differential equations"
   },
   {
+    "id": "volatility-modelling",
+    "group": "Quantitative research",
+    "symbol": "≈",
+    "title": "Volatility Modelling",
+    "summary": "Measure, model and forecast volatility from price data and option markets.",
+    "objective": "Estimate realised volatility, fit and evaluate GARCH-type forecasts, and interpret the implied-volatility surface and the variance risk premium.",
+    "concepts": [
+      "Realised-variance and range-based estimators (Parkinson, Garman–Klass)",
+      "ARCH, GARCH, GJR and EGARCH models",
+      "Forecast evaluation: Mincer–Zarnowitz, QLIKE and Diebold–Mariano",
+      "Implied volatility, the smile and the surface",
+      "Local and stochastic volatility, variance swaps, VIX and the variance risk premium"
+    ],
+    "focus": "Options trading, risk sizing, volatility targeting and any strategy whose edge depends on forecasting dispersion.",
+    "prerequisites": "Time-series analysis and options basics"
+  },
+  {
+    "id": "factor-models-alpha",
+    "group": "Quantitative research",
+    "symbol": "α",
+    "title": "Factor Models & Alpha Research",
+    "summary": "Build, test and combine return signals while separating alpha from factor exposure.",
+    "objective": "Construct a cross-sectional signal, evaluate it with information coefficients and quantile portfolios, and test whether it adds return beyond known factors.",
+    "concepts": [
+      "CAPM, APT and the Fama–French factor models",
+      "Fama–MacBeth cross-sectional regressions",
+      "Signal construction: momentum, value, carry, quality and mean reversion",
+      "Information coefficient, quantile analysis, decay and turnover",
+      "Neutralisation, signal combination and the factor zoo"
+    ],
+    "focus": "Systematic equity and futures research, where the question is always whether a signal survives costs and known factors.",
+    "prerequisites": "Regression, econometrics and statistical inference"
+  },
+  {
+    "id": "financial-machine-learning",
+    "group": "Quantitative research",
+    "symbol": "◈",
+    "title": "Financial Machine Learning",
+    "summary": "Apply machine learning to financial data without leaking the future into the past.",
+    "objective": "Label financial data, validate models with purged and embargoed splits, and judge a signal with overfitting-aware statistics.",
+    "concepts": [
+      "Labelling: fixed-horizon, triple-barrier and meta-labelling",
+      "Overlapping labels, sample weights and information leakage",
+      "Purged and embargoed cross-validation",
+      "Feature importance and gradient-boosting baselines",
+      "Deflated Sharpe ratio and probability of backtest overfitting"
+    ],
+    "focus": "Return and volatility prediction where noise is high, samples are few and leakage is the main way to fool yourself.",
+    "prerequisites": "Statistical learning and time-series analysis"
+  },
+  {
+    "id": "financial-markets",
+    "group": "Financial applications",
+    "symbol": "$",
+    "title": "Financial Markets & Instruments",
+    "summary": "Understand what is traded, who trades it, and how trades are cleared and settled.",
+    "objective": "Describe the main asset classes, participants and instruments, and compute returns, margin and leveraged profit and loss correctly.",
+    "concepts": [
+      "Asset classes, participants and the role of exchanges",
+      "Equities, ETFs and indices",
+      "Futures, forwards and options at a contract level",
+      "Clearing, settlement, margin, leverage and short selling",
+      "Market data: OHLC, volume, adjusted prices, simple and log returns"
+    ],
+    "focus": "The vocabulary and mechanics every later finance topic assumes.",
+    "prerequisites": "None beyond arithmetic and basic probability"
+  },
+  {
+    "id": "indian-markets-regulation",
+    "group": "Financial applications",
+    "symbol": "₹",
+    "title": "Indian Markets & Regulation",
+    "summary": "Learn how NSE and BSE markets are structured and regulated by SEBI.",
+    "objective": "Explain trading sessions, F&O contract mechanics, margining, charges and SEBI's current algorithmic-trading rules, and know where to check what is current.",
+    "concepts": [
+      "NSE and BSE structure, trading sessions and circuit filters",
+      "F&O contract specifications: lot sizes, expiries and settlement",
+      "SEBI's role and its algorithmic-trading framework",
+      "Margining (SPAN and exposure), STT, taxes and charges",
+      "Participants: FPIs, DIIs, brokers, prop firms and broker APIs"
+    ],
+    "focus": "Any India-based trading or internship: rules change often, so this topic teaches where to read the current circulars.",
+    "prerequisites": "Financial markets and instruments"
+  },
+  {
     "id": "market-microstructure",
     "group": "Financial applications",
     "symbol": "⇄",
@@ -545,6 +664,23 @@ export const QUANT_TRADING_TOPICS = [
     "prerequisites": "Probability, calculus and linear algebra"
   },
   {
+    "id": "fixed-income",
+    "group": "Financial applications",
+    "symbol": "%",
+    "title": "Fixed Income & Interest Rates",
+    "summary": "Price bonds and rate products and measure their sensitivity to interest rates.",
+    "objective": "Price a bond from a yield curve, compute duration and convexity, bootstrap forward rates and explain swaps and rate futures.",
+    "concepts": [
+      "Bond pricing, yield to maturity and rate of return",
+      "Duration, convexity and immunisation",
+      "Yield-curve construction, bootstrapping and forward rates",
+      "Repo, floating-rate notes and interest-rate swaps",
+      "Rate futures and an introduction to short-rate models"
+    ],
+    "focus": "Rates desks, funding and carry, and the discounting logic behind every derivative price.",
+    "prerequisites": "Options and derivatives basics; calculus"
+  },
+  {
     "id": "market-making",
     "group": "Financial applications",
     "symbol": "↔",
@@ -562,6 +698,23 @@ export const QUANT_TRADING_TOPICS = [
     "prerequisites": "Probability, optimisation and market microstructure"
   },
   {
+    "id": "execution-transaction-costs",
+    "group": "Financial applications",
+    "symbol": "⇉",
+    "title": "Execution & Transaction Costs",
+    "summary": "Estimate what it costs to trade and schedule orders to reduce that cost.",
+    "objective": "Decompose trading cost into spread, impact and timing risk, and solve a simple optimal-execution schedule under a stated impact model.",
+    "concepts": [
+      "Explicit and implicit costs, slippage and implementation shortfall",
+      "Temporary and permanent market impact; the square-root law",
+      "Almgren–Chriss optimal execution and the risk–cost frontier",
+      "TWAP, VWAP and participation-rate schedules",
+      "Transaction cost analysis and order routing basics"
+    ],
+    "focus": "Turning a paper signal into a real strategy: capacity and net returns are decided by execution cost.",
+    "prerequisites": "Market microstructure and optimisation"
+  },
+  {
     "id": "portfolio-optimization",
     "group": "Financial applications",
     "symbol": "▤",
@@ -577,6 +730,23 @@ export const QUANT_TRADING_TOPICS = [
     ],
     "focus": "Covariance estimation, constraints, turnover and robust allocations.",
     "prerequisites": "Linear algebra, statistics and optimisation"
+  },
+  {
+    "id": "position-sizing-kelly",
+    "group": "Financial applications",
+    "symbol": "⚖",
+    "title": "Position Sizing & Kelly Criterion",
+    "summary": "Decide how much to bet or hold given an edge, uncertainty and a survival constraint.",
+    "objective": "Derive the Kelly fraction, explain why fractional Kelly is used under estimation error, and size positions with volatility targets and risk budgets.",
+    "concepts": [
+      "Kelly criterion for discrete bets and the log-growth rate",
+      "Fractional Kelly and estimation error",
+      "Volatility targeting and risk budgeting",
+      "Sharpe, Sortino, Calmar and drawdown, with their sampling error",
+      "Allocating capital across several strategies"
+    ],
+    "focus": "Converting a forecast into a position, and avoiding ruin when the edge is smaller than believed.",
+    "prerequisites": "Probability and portfolio optimisation"
   },
   {
     "id": "backtesting",
@@ -611,11 +781,67 @@ export const QUANT_TRADING_TOPICS = [
     ],
     "focus": "Tail risk, stress testing, exposure control and operational safeguards.",
     "prerequisites": "Probability, statistics and derivatives"
+  },
+  {
+    "id": "quant-interview-prep",
+    "group": "Career readiness",
+    "symbol": "?",
+    "title": "Quant Interview Preparation",
+    "summary": "Practise the problem types used in quant trading and research interviews.",
+    "objective": "Solve probability, expected-value, estimation, market-making and coding problems quickly and explain your reasoning aloud.",
+    "concepts": [
+      "Probability and expected-value puzzles",
+      "Mental arithmetic and Fermi estimation",
+      "Market-making and betting games",
+      "Coding and algorithm rounds",
+      "Statistics, regression and research-discussion questions"
+    ],
+    "focus": "The specific skills screened by trading firms: speed, calibration, and clear thinking under uncertainty.",
+    "prerequisites": "Probability, statistics and data structures & algorithms"
+  },
+  {
+    "id": "quant-careers-applications",
+    "group": "Career readiness",
+    "symbol": "➚",
+    "title": "Quant Careers & Applications",
+    "summary": "Understand quant roles, firm types and how to build a credible application.",
+    "objective": "Choose target roles and firms, assemble a credible profile, and run a dated application plan for off-campus internships.",
+    "concepts": [
+      "Roles: quant trader, quant researcher and quant developer",
+      "Firm types: market makers, HFT, prop, hedge funds and banks",
+      "Application channels and timelines for off-campus candidates",
+      "Credibility builders: contests, Codeforces, research projects and open source",
+      "Preparing a CV, a project portfolio and a referral strategy"
+    ],
+    "focus": "Turning six months of preparation into concrete, checkable evidence for an application.",
+    "prerequisites": "None"
   }
 ];
+
 export const QUANT_TRADING_GROUPS = [
-  { id: "mathematical-foundations", title: "Mathematical foundations", note: "Reason about uncertainty, structure and optimisation." },
-  { id: "computational-foundations", title: "Computational foundations", note: "Turn ideas into efficient, reproducible implementations." },
-  { id: "quantitative-research", title: "Quantitative research", note: "Estimate, test and model noisy time-dependent data." },
-  { id: "financial-applications", title: "Financial applications", note: "Apply quantitative methods to markets, trading and risk." }
+  {
+    "id": "mathematical-foundations",
+    "title": "Mathematical foundations",
+    "note": "Reason about uncertainty, structure and optimisation."
+  },
+  {
+    "id": "computational-foundations",
+    "title": "Computational foundations",
+    "note": "Turn ideas into efficient, reproducible implementations."
+  },
+  {
+    "id": "quantitative-research",
+    "title": "Quantitative research",
+    "note": "Estimate, test and model noisy time-dependent data."
+  },
+  {
+    "id": "financial-applications",
+    "title": "Financial applications",
+    "note": "Apply quantitative methods to markets, trading and risk."
+  },
+  {
+    "id": "career-readiness",
+    "title": "Career readiness",
+    "note": "Prepare for interviews and applications with evidence of skill."
+  }
 ];

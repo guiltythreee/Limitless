@@ -1,312 +1,1227 @@
 // Curated, topic-specific learning resources. "use" tells learners exactly what to extract.
 export const QUANT_TOPIC_RESOURCES = {
-  calculus: {
-    status: "sufficient",
-    gap: "No dedicated gap for the listed scope. Add a short quant-focused problem set later.",
-    items: [
-      { title: "MIT 18.01SC — Single Variable Calculus", url: "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/", type: "Primary course", use: "Work through limits, continuity, derivatives, Taylor approximation, integration and improper integrals. Prioritise lecture notes, worked examples, problem sets and exams; skip applications unrelated to modelling." },
-      { title: "Paul's Online Math Notes — Calculus I & II", url: "https://tutorial.math.lamar.edu/", type: "Practice and reference", use: "Use the Calculus I sections on limits and derivatives, then Calculus II sections on integration, sequences and series. Solve the practice problems after each MIT unit." }
+  "calculus": {
+    "status": "sufficient",
+    "gap": "No dedicated gap for the listed scope. Add a short quant-focused problem set later.",
+    "items": [
+      {
+        "title": "MIT 18.01SC — Single Variable Calculus",
+        "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/",
+        "type": "Primary course",
+        "use": "Work through limits, continuity, derivatives, Taylor approximation, integration and improper integrals. Prioritise lecture notes, worked examples, problem sets and exams; skip applications unrelated to modelling."
+      },
+      {
+        "title": "Paul's Online Math Notes — Calculus I & II",
+        "url": "https://tutorial.math.lamar.edu/",
+        "type": "Practice and reference",
+        "use": "Use the Calculus I sections on limits and derivatives, then Calculus II sections on integration, sequences and series. Solve the practice problems after each MIT unit."
+      }
     ]
   },
   "linear-algebra": {
-    status: "sufficient",
-    gap: "SVD and numerical conditioning need a dedicated applied exercise; core theory is covered.",
-    items: [
-      { title: "MIT 18.06 — Linear Algebra", url: "https://web.mit.edu/18.06/www/", type: "Primary course", use: "Study lectures 1–10 for spaces, rank and basis; 14–17 for orthogonality, projections and least squares; 21–24 for eigenvalues and diagonalisation. Use the course problem sets." },
-      { title: "MIT 18.06 — Topic-indexed video lectures", url: "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/video_galleries/video-lectures/", type: "Video reference", use: "Use lectures 4, 15–17 and 21–22 for LU, projections, least squares and eigenstructure. Add SVD and conditioning from the course notes/text references." }
+    "status": "sufficient",
+    "gap": "SVD and numerical conditioning need a dedicated applied exercise; core theory is covered.",
+    "items": [
+      {
+        "title": "MIT 18.06 — Linear Algebra",
+        "url": "https://web.mit.edu/18.06/www/",
+        "type": "Primary course",
+        "use": "Study lectures 1–10 for spaces, rank and basis; 14–17 for orthogonality, projections and least squares; 21–24 for eigenvalues and diagonalisation. Use the course problem sets."
+      },
+      {
+        "title": "MIT 18.06 — Topic-indexed video lectures",
+        "url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/video_galleries/video-lectures/",
+        "type": "Video reference",
+        "use": "Use lectures 4, 15–17 and 21–22 for LU, projections, least squares and eigenstructure. Add SVD and conditioning from the course notes/text references."
+      }
     ]
   },
   "real-analysis": {
-    status: "partial",
-    gap: "Still missing: a proof-based sequence with a coherent problem/solution path from rigorous real analysis into probability convergence. UW notes add measure-theoretic foundations, modes of convergence, weak convergence, LLN/CLT and martingales, but do not replace a full real-analysis course or a solved exercise bridge. Create proofs and worked problems connecting almost-sure, in-probability, Lp and weak convergence.",
-    items: [
-      { title: "MIT 18.100B — Real Analysis", url: "https://ocw.mit.edu/courses/18-100b-real-analysis-spring-2025/", type: "Primary course", use: "Follow the syllabus and lecture notes for sequences, limits, continuity, compactness, differentiation and integration. Complete proof exercises rather than only watching lectures." },
-      { title: "MIT Open Learning — Real Analysis", url: "https://learn.mit.edu/", type: "Supplement", use: "Search the catalogue for Real Analysis; use it as a second explanation for rigorous convergence and continuity. Confirm the currently listed course materials before following." },
-      {"title":"UW–Madison — Measure-Theoretic Probability Notes","url":"https://people.math.wisc.edu/~roch/grad-prob/index.html","type":"Rigorous probability bridge (free notes)","use":"After MIT real analysis, study Notes 1–3 for measure-theoretic foundations and modes of convergence; Notes 4–9 for LLN, weak convergence and CLT; Notes 14–20 for martingales and optional sampling. Use this to bridge analysis to probability, not as a substitute for real analysis."}
+    "status": "partial",
+    "gap": "No free, solved exercise set was verified that walks through a.s./in-probability/Lp/weak convergence implications with full solutions; 18.175 problem sets lack published solutions.",
+    "items": [
+      {
+        "title": "MIT 18.100B — Real Analysis",
+        "url": "https://ocw.mit.edu/courses/18-100b-real-analysis-spring-2025/",
+        "type": "Primary course",
+        "use": "Follow the syllabus and lecture notes for sequences, limits, continuity, compactness, differentiation and integration. Complete proof exercises rather than only watching lectures."
+      },
+      {
+        "title": "UW–Madison — Measure-Theoretic Probability Notes",
+        "url": "https://people.math.wisc.edu/~roch/grad-prob/index.html",
+        "type": "Rigorous probability bridge (free notes)",
+        "use": "After MIT real analysis, study Notes 1–3 for measure-theoretic foundations and modes of convergence; Notes 4–9 for LLN, weak convergence and CLT; Notes 14–20 for martingales and optional sampling. Use this to bridge analysis to probability, not as a substitute for real analysis."
+      },
+      {
+        "title": "MIT 18.175 — Theory of Probability (Spring 2014) resources",
+        "url": "https://ocw.mit.edu/courses/18-175-theory-of-probability-spring-2014/resources/",
+        "type": "Course materials",
+        "use": "After 18.100B, work the lecture slides and problem sets on measure-theoretic probability (convergence of random variables, laws of large numbers, CLT). Only some slides and problem sets (e.g. PS4, PS5, PS8) are listed, so there are no solutions."
+      },
+      {
+        "title": "CMU 36-705 Intermediate Statistics (Wasserman) — lectures and homework",
+        "url": "https://www.stat.cmu.edu/~larry/=stat705",
+        "type": "Lecture notes + problem sets",
+        "use": "Use the early lectures on inequalities and convergence (in probability, in distribution, a.s., Lp) plus Homework 1-3 as short proof/problem practice linking analysis to probability convergence. Skip the later estimation/Bayes lectures here."
+      }
     ]
   },
-  probability: {
-    status: "sufficient",
-    gap: "No major gap in the listed introductory probability scope; add more interview-style probability problems after the course.",
-    items: [
-      { title: "Harvard Statistics 110 — Probability", url: "https://stat110.hsites.harvard.edu/", type: "Primary course and free textbook", use: "Follow the lecture sequence and the free Introduction to Probability text. Cover conditioning, Bayes, independence, random variables, expectation, common distributions, joint distributions, transformations, LLN and CLT." },
-      { title: "Harvard Stat 110 — Lecture playlist and topic list", url: "https://stat110.hsites.harvard.edu/youtube", type: "Lectures and practice guidance", use: "Use the lecture index to pair each textbook section with a worked lecture. Attempt problems before watching the solutions." }
+  "probability": {
+    "status": "sufficient",
+    "gap": "No major gap in the listed introductory probability scope; add more interview-style probability problems after the course.",
+    "items": [
+      {
+        "title": "Harvard Statistics 110 — Probability",
+        "url": "https://stat110.hsites.harvard.edu/",
+        "type": "Primary course and free textbook",
+        "use": "Follow the lecture sequence and the free Introduction to Probability text. Cover conditioning, Bayes, independence, random variables, expectation, common distributions, joint distributions, transformations, LLN and CLT."
+      },
+      {
+        "title": "Harvard Stat 110 — Lecture playlist and topic list",
+        "url": "https://stat110.hsites.harvard.edu/youtube",
+        "type": "Lectures and practice guidance",
+        "use": "Use the lecture index to pair each textbook section with a worked lecture. Attempt problems before watching the solutions."
+      }
     ]
   },
-  combinatorics: {
-    status: "sufficient",
-    gap: "Generating functions and advanced occupancy problems need additional problem sets beyond the core course.",
-    items: [
-      { title: "MIT 6.042J — Mathematics for Computer Science", url: "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/pages/readings/", type: "Primary notes", use: "Read chapters 9–12 for sums, asymptotics, recurrences, counting and generating functions; chapters 14–20 for discrete probability. Work the corresponding recitations." },
-      { title: "MIT 6.042J — Interactive course", url: "https://openlearninglibrary.mit.edu/courses/course-v1:OCW+6.042J+2T2019/about", type: "Guided practice", use: "Use the discrete structures and counting units to practise proofs, bijections, inclusion–exclusion, recurrences and modular arithmetic." }
+  "combinatorics": {
+    "status": "sufficient",
+    "gap": "Generating functions and advanced occupancy problems need additional problem sets beyond the core course.",
+    "items": [
+      {
+        "title": "MIT 6.042J — Mathematics for Computer Science",
+        "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/pages/readings/",
+        "type": "Primary notes",
+        "use": "Read chapters 9–12 for sums, asymptotics, recurrences, counting and generating functions; chapters 14–20 for discrete probability. Work the corresponding recitations."
+      },
+      {
+        "title": "MIT 6.042J — Interactive course",
+        "url": "https://openlearninglibrary.mit.edu/courses/course-v1:OCW+6.042J+2T2019/about",
+        "type": "Guided practice",
+        "use": "Use the discrete structures and counting units to practise proofs, bijections, inclusion–exclusion, recurrences and modular arithmetic."
+      }
     ]
   },
-  statistics: {
-    status: "sufficient",
-    gap: "Robust statistics and bootstrap need a focused applied notebook; the course provides the statistical foundation.",
-    items: [
-      { title: "MIT 18.05 — Introduction to Probability and Statistics", url: "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/", type: "Primary course", use: "Use the units on data, distributions, estimation, confidence intervals, hypothesis tests and regression. Complete problem sets and exams." },
-      { title: "OpenIntro Statistics", url: "https://www.openintro.org/book/os/", type: "Free textbook and exercises", use: "Read the descriptive statistics, sampling distributions, confidence intervals and inference chapters. Use exercises for estimation and interpretation practice." }
+  "game-theory": {
+    "status": "partial",
+    "gap": "No verified free auction-theory notes or poker and market-game problem set were found; the Labs section adds trading-style games.",
+    "items": [
+      {
+        "title": "Open Yale Courses ECON 159 - Game Theory (Polak)",
+        "url": "https://oyc.yale.edu/node/668",
+        "type": "Free university course (video + notes)",
+        "use": "Work lectures 1-10 (best response, Nash, mixed strategies), 13-20 (backward induction, subgame perfection) and 23-24 (asymmetric information, signalling, auctions). CC BY-NC-SA 3.0; skip evolutionary-stability lectures on a first pass."
+      },
+      {
+        "title": "MIT 14.12 Economic Applications of Game Theory (Fall 2012) - lecture notes",
+        "url": "https://ocw.mit.edu/courses/14-12-economic-applications-of-game-theory-fall-2012/pages/lecture-notes",
+        "type": "Free university lecture notes",
+        "use": "Read chapters 2 (decision theory/expected utility), 6 (Nash), 9 (backward induction) and 14-16 (incomplete information, the basis for adverse selection and informed-trader models). No auctions chapter."
+      },
+      {
+        "title": "MIT 14.12 Fall 2012 - readings and course-info index (problem sets, exams, solutions)",
+        "url": "https://ocw.mit.edu/courses/14-12-economic-applications-of-game-theory-fall-2012/pages/readings/",
+        "type": "Problem sets",
+        "use": "Use the linked Problem Sets and Problem Set Solutions as exercises after each unit (games, backward induction, incomplete information); attempt before opening solutions. Licence not stated on this page (OCW is normally CC BY-NC-SA)."
+      },
+      {
+        "title": "Glosten-Milgrom (1985) study notes (R. Liu, 2024)",
+        "url": "https://ronming1303.github.io/documents/Glosten_Milgrom_1985_.pdf",
+        "type": "Third-party notes (unofficial)",
+        "use": "Work through the market-maker zero-profit pricing and the binary-value case that gives closed-form bid/ask and spread, to see how adverse selection creates the spread. These are student notes, not the original paper; check against the JFE 1985 article."
+      }
+    ]
+  },
+  "statistics": {
+    "status": "sufficient",
+    "gap": "Robust statistics and bootstrap need a focused applied notebook; the course provides the statistical foundation.",
+    "items": [
+      {
+        "title": "MIT 18.05 — Introduction to Probability and Statistics",
+        "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/",
+        "type": "Primary course",
+        "use": "Use the units on data, distributions, estimation, confidence intervals, hypothesis tests and regression. Complete problem sets and exams."
+      },
+      {
+        "title": "OpenIntro Statistics",
+        "url": "https://www.openintro.org/book/os/",
+        "type": "Free textbook and exercises",
+        "use": "Read the descriptive statistics, sampling distributions, confidence intervals and inference chapters. Use exercises for estimation and interpretation practice."
+      }
     ]
   },
   "mathematical-statistics": {
-    status: "sufficient",
-    gap: "Theoretical derivations are covered; a quant-specific estimator comparison case study should be authored.",
-    items: [
-      { title: "MIT 18.650 — Statistics for Applications", url: "https://ocw.mit.edu/courses/18-650-statistics-for-applications-fall-2016/", type: "Primary course", use: "Prioritise parametric inference, maximum likelihood, method of moments, hypothesis testing, regression, PCA and GLMs. Read lecture notes and solve problem sets." },
-      { title: "MIT 18.650 — Syllabus and topic map", url: "https://ocw.mit.edu/courses/18-650-statistics-for-applications-fall-2016/pages/syllabus/", type: "Study checklist", use: "Use the syllabus to verify coverage of likelihood, Fisher information, asymptotic theory and testing; supplement with the lecture notes for derivations." }
+    "status": "sufficient",
+    "gap": "Theoretical derivations are covered; a quant-specific estimator comparison case study should be authored.",
+    "items": [
+      {
+        "title": "MIT 18.650 — Statistics for Applications",
+        "url": "https://ocw.mit.edu/courses/18-650-statistics-for-applications-fall-2016/",
+        "type": "Primary course",
+        "use": "Prioritise parametric inference, maximum likelihood, method of moments, hypothesis testing, regression, PCA and GLMs. Read lecture notes and solve problem sets."
+      },
+      {
+        "title": "MIT 18.650 — Syllabus and topic map",
+        "url": "https://ocw.mit.edu/courses/18-650-statistics-for-applications-fall-2016/pages/syllabus/",
+        "type": "Study checklist",
+        "use": "Use the syllabus to verify coverage of likelihood, Fisher information, asymptotic theory and testing; supplement with the lecture notes for derivations."
+      }
     ]
   },
   "statistical-inference": {
-    status: "partial",
-    gap: "Still missing: an integrated comparison of frequentist confidence procedures, likelihood methods and Bayesian inference, extended to multiplicity and false-discovery control. Penn State adds multiple testing/FDR, but is genomics-framed and not a finance-oriented inference sequence. Create a problem set covering confidence intervals, likelihood-ratio/Wald/score tests, Bayesian credible intervals, Bonferroni/BH and interpretation.",
-    items: [
-      { title: "MIT 18.05 — Introduction to Probability and Statistics", url: "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/", type: "Primary course", use: "Study confidence intervals, hypothesis tests, Bayesian updating and regression. Focus on assumptions, interpretation and what a p-value or interval does not mean." },
-      { title: "MIT 18.650 — Statistics for Applications", url: "https://ocw.mit.edu/courses/18-650-statistics-for-applications-fall-2016/", type: "Theory supplement", use: "Use the inference and testing lectures for likelihood-based procedures, test construction and asymptotic justification. Add multiple-testing methods separately." },
-      {"title":"Penn State STAT 555 — Multiple Testing","url":"https://online.stat.psu.edu/stat555/node/56/","type":"Free lesson","use":"Study Lesson 4 for the multiple-testing problem, Bonferroni correction, false discovery/non-discovery rates and FDR estimation. Translate the genomics examples into simultaneous testing of candidate trading signals; dependent tests require additional treatment."}
+    "status": "partial",
+    "gap": "No verified free source puts frequentist CIs, LR/Wald/score tests and Bayesian credible intervals side by side with worked problems; that comparison problem set still needs to be written.",
+    "items": [
+      {
+        "title": "MIT 18.05 — Introduction to Probability and Statistics",
+        "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/",
+        "type": "Primary course",
+        "use": "Study confidence intervals, hypothesis tests, Bayesian updating and regression. Focus on assumptions, interpretation and what a p-value or interval does not mean."
+      },
+      {
+        "title": "MIT 18.650 — Statistics for Applications",
+        "url": "https://ocw.mit.edu/courses/18-650-statistics-for-applications-fall-2016/",
+        "type": "Theory supplement",
+        "use": "Use the inference and testing lectures for likelihood-based procedures, test construction and asymptotic justification. Add multiple-testing methods separately."
+      },
+      {
+        "title": "Penn State STAT 555 — Multiple Testing",
+        "url": "https://online.stat.psu.edu/stat555/node/56/",
+        "type": "Free lesson",
+        "use": "Study Lesson 4 for the multiple-testing problem, Bonferroni correction, false discovery/non-discovery rates and FDR estimation. Translate the genomics examples into simultaneous testing of candidate trading signals; dependent tests require additional treatment."
+      },
+      {
+        "title": "CMU 36-705 Intermediate Statistics (Wasserman) — lectures and homework",
+        "url": "https://www.stat.cmu.edu/~larry/=stat705",
+        "type": "Lecture notes + problem sets",
+        "use": "Do the lectures and Homework 1-13 on confidence intervals, likelihood and testing for the theory problem set (27 numbered lectures); work the proofs, not just reading."
+      },
+      {
+        "title": "Stanford STATS 300C (Candès) — Theory of Statistics III notes",
+        "url": "https://web.stanford.edu/~lindrew/stats300C.pdf",
+        "type": "Lecture notes (free PDF)",
+        "use": "Read the global testing, FWER (Bonferroni, Holm) and FDR (Benjamini-Hochberg, Storey) sections for a finance-neutral treatment of multiplicity; skip knockoffs/causality on first pass."
+      }
     ]
   },
   "multivariate-statistics": {
-    status: "partial",
-    gap: "Still missing: an exercise-rich treatment of Wishart distributions, covariance-matrix sampling distributions, multivariate normal inference, Hotelling's T-squared, canonical correlation and discriminant analysis. Penn State STAT 555 adds a practical dimension-reduction/clustering supplement, but does not close the Wishart-theory gap. Create derivations and problems, including high-dimensional covariance estimation.",
-    items: [
-      { title: "Penn State STAT 505 — Applied Multivariate Statistical Analysis", url: "https://online.stat.psu.edu/stat505/", type: "Primary course", use: "Use the lessons on multivariate distributions, covariance matrices, multivariate normality, PCA, factor analysis and discriminant analysis. Work through examples and exercises." },
-      { title: "MIT 18.650 — PCA and statistical methods", url: "https://ocw.mit.edu/courses/18-650-statistics-for-applications-fall-2016/", type: "Supplement", use: "Use the PCA and regression lecture notes for matrix-based statistical modelling. Do not treat this as a replacement for full multivariate inference or Wishart theory." },
-      {"title":"Penn State STAT 555 — Multivariate Statistics and Dimension Reduction","url":"https://online.stat.psu.edu/stat555/","type":"Free course supplement","use":"Use Lesson 16 and course material on clustering and dimension reduction as a practical supplement to PCA and high-dimensional analysis. Its bioinformatics setting differs from finance; it does not replace Wishart theory, Hotelling's T-squared or multivariate-normal derivations."}
+    "status": "partial",
+    "gap": "Exercise-rich derivations for Wishart sampling theory, Hotelling's T-squared, canonical correlation and high-dimensional covariance estimation are still to be written; the Stanford notes supply the theory. See Labs.",
+    "items": [
+      {
+        "title": "Penn State STAT 505 — Applied Multivariate Statistical Analysis",
+        "url": "https://online.stat.psu.edu/stat505/",
+        "type": "Primary course",
+        "use": "Use the lessons on multivariate distributions, covariance matrices, multivariate normality, PCA, factor analysis and discriminant analysis. Work through examples and exercises."
+      },
+      {
+        "title": "MIT 18.650 — PCA and statistical methods",
+        "url": "https://ocw.mit.edu/courses/18-650-statistics-for-applications-fall-2016/",
+        "type": "Supplement",
+        "use": "Use the PCA and regression lecture notes for matrix-based statistical modelling. Do not treat this as a replacement for full multivariate inference or Wishart theory."
+      },
+      {
+        "title": "Penn State STAT 555 — Multivariate Statistics and Dimension Reduction",
+        "url": "https://online.stat.psu.edu/stat555/",
+        "type": "Free course supplement",
+        "use": "Use Lesson 16 and course material on clustering and dimension reduction as a practical supplement to PCA and high-dimensional analysis. Its bioinformatics setting differs from finance; it does not replace Wishart theory, Hotelling's T-squared or multivariate-normal derivations."
+      },
+      {
+        "title": "Stanford STATS 305C — Multivariate Normal Theory",
+        "url": "https://web.stanford.edu/class/stats305c/slides/Normal_Theory.html",
+        "type": "Free lecture slides",
+        "use": "Covers the multivariate normal, the Wishart distribution and Hotelling's T-squared. Work through the Wishart and T-squared sections to close the sampling-theory gap; skip the non-central material on a first pass."
+      }
     ]
   },
   "multivariable-calculus": {
-    status: "sufficient",
-    gap: "No major gap; connect Hessians and Jacobians to optimisation and covariance transformations in exercises.",
-    items: [
-      { title: "MIT 18.02SC — Multivariable Calculus", url: "https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/", type: "Primary course", use: "Follow vectors and matrices, partial derivatives, chain rule, gradients, Hessians, Lagrange multipliers, multiple integrals and change of variables. Use recitations and solved exams." },
-      { title: "MIT 18.02SC — Course map", url: "https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/pages/", type: "Topic index", use: "Use the four course blocks to locate the exact lessons for gradients, constrained optimisation, Jacobians and multiple integrals." }
+    "status": "sufficient",
+    "gap": "No major gap; connect Hessians and Jacobians to optimisation and covariance transformations in exercises.",
+    "items": [
+      {
+        "title": "MIT 18.02SC — Multivariable Calculus",
+        "url": "https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/",
+        "type": "Primary course",
+        "use": "Follow vectors and matrices, partial derivatives, chain rule, gradients, Hessians, Lagrange multipliers, multiple integrals and change of variables. Use recitations and solved exams."
+      },
+      {
+        "title": "MIT 18.02SC — Course map",
+        "url": "https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/pages/",
+        "type": "Topic index",
+        "use": "Use the four course blocks to locate the exact lessons for gradients, constrained optimisation, Jacobians and multiple integrals."
+      }
     ]
   },
   "differential-equations": {
-    status: "sufficient",
-    gap: "The deterministic ODE sequence is well covered; stochastic differential equations belong in the later stochastic-calculus topic.",
-    items: [
-      { title: "MIT 18.03SC — Differential Equations", url: "https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/", type: "Primary course", use: "Study first- and second-order ODEs, linear systems, matrix exponentials, stability and numerical solutions. Use problem sets and exams." },
-      { title: "MIT 18.03SC — Course materials", url: "https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/pages/", type: "Topic index", use: "Use the syllabus and lecture sequence to select material on systems, eigenvalues, phase portraits and differential-equation applications." }
+    "status": "sufficient",
+    "gap": "The deterministic ODE sequence is well covered; stochastic differential equations belong in the later stochastic-calculus topic.",
+    "items": [
+      {
+        "title": "MIT 18.03SC — Differential Equations",
+        "url": "https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/",
+        "type": "Primary course",
+        "use": "Study first- and second-order ODEs, linear systems, matrix exponentials, stability and numerical solutions. Use problem sets and exams."
+      },
+      {
+        "title": "MIT 18.03SC — Course materials",
+        "url": "https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/pages/",
+        "type": "Topic index",
+        "use": "Use the syllabus and lecture sequence to select material on systems, eigenvalues, phase portraits and differential-equation applications."
+      }
     ]
   },
   "number-theory": {
-    status: "sufficient",
-    gap: "Elementary number theory is covered; modular arithmetic should be practised through implementation problems.",
-    items: [
-      { title: "MIT 6.042J — Number Theory and Discrete Mathematics", url: "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/pages/readings/", type: "Primary notes", use: "Read chapter 4 for divisibility, gcd, Euclidean algorithm, primes and modular arithmetic. Use chapters 9–12 for recurrence and counting links." },
-      { title: "CP-Algorithms — Algebra and Number Theory", url: "https://cp-algorithms.com/algebra/", type: "Implementation reference", use: "Use the Euclidean algorithm, modular arithmetic, modular inverse and linear Diophantine equation articles. Implement each algorithm and test boundary cases." }
+    "status": "sufficient",
+    "gap": "Elementary number theory is covered; modular arithmetic should be practised through implementation problems.",
+    "items": [
+      {
+        "title": "MIT 6.042J — Number Theory and Discrete Mathematics",
+        "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/pages/readings/",
+        "type": "Primary notes",
+        "use": "Read chapter 4 for divisibility, gcd, Euclidean algorithm, primes and modular arithmetic. Use chapters 9–12 for recurrence and counting links."
+      },
+      {
+        "title": "CP-Algorithms — Algebra and Number Theory",
+        "url": "https://cp-algorithms.com/algebra/",
+        "type": "Implementation reference",
+        "use": "Use the Euclidean algorithm, modular arithmetic, modular inverse and linear Diophantine equation articles. Implement each algorithm and test boundary cases."
+      }
     ]
   },
-  optimization: {
-    status: "sufficient",
-    gap: "Core convex optimisation is covered; add a practical solver lab for constrained portfolio and execution problems.",
-    items: [
-      { title: "Convex Optimization — Boyd and Vandenberghe", url: "https://web.stanford.edu/~boyd/cvxbook/", type: "Primary textbook (free online)", use: "Read chapters 2–5 for convex sets/functions, convex problems, duality and optimality; use chapters 9–11 for unconstrained, constrained and interior-point methods." },
-      { title: "Stanford EE364A — Convex Optimization", url: "https://web.stanford.edu/class/ee364a/", type: "Lectures and exercises", use: "Use lecture notes and homework to practise convexity, KKT conditions, duality and numerical formulations. Implement selected problems in CVXPY." },
-      {"title":"Stanford — Convex Optimization in Quantitative Finance","url":"https://stanford.edu/~boyd/papers/cvx-finance.html","type":"Free finance-specific slides and code","use":"Study quantitative-finance problems formulated as convex optimisation, then run linked CVXPY code and inspect data. Extend examples with transaction costs, turnover constraints and estimation-error sensitivity."}
+  "optimization": {
+    "status": "sufficient",
+    "gap": "Core convex optimisation is covered; add a practical solver lab for constrained portfolio and execution problems.",
+    "items": [
+      {
+        "title": "Convex Optimization — Boyd and Vandenberghe",
+        "url": "https://web.stanford.edu/~boyd/cvxbook/",
+        "type": "Primary textbook (free online)",
+        "use": "Read chapters 2–5 for convex sets/functions, convex problems, duality and optimality; use chapters 9–11 for unconstrained, constrained and interior-point methods."
+      },
+      {
+        "title": "Stanford EE364A — Convex Optimization",
+        "url": "https://web.stanford.edu/class/ee364a/",
+        "type": "Lectures and exercises",
+        "use": "Use lecture notes and homework to practise convexity, KKT conditions, duality and numerical formulations. Implement selected problems in CVXPY."
+      },
+      {
+        "title": "Stanford — Convex Optimization in Quantitative Finance",
+        "url": "https://stanford.edu/~boyd/papers/cvx-finance.html",
+        "type": "Free finance-specific slides and code",
+        "use": "Study quantitative-finance problems formulated as convex optimisation, then run linked CVXPY code and inspect data. Extend examples with transaction costs, turnover constraints and estimation-error sensitivity."
+      }
     ]
   },
   "mathematical-modelling": {
-    status: "partial",
-    gap: "Still missing: an end-to-end financial modelling casebook covering problem formulation, assumptions, dimensional consistency, state variables, calibration, sensitivity, out-of-sample validation, model comparison and model-risk reporting. QuantEcon and MIT provide examples, but no single resource teaches and assesses the whole workflow using market data. Build reproducible case studies.",
-    items: [
-      { title: "QuantEcon — Lectures", url: "https://quantecon.org/lectures/", type: "Applied modelling library", use: "Select introductory and intermediate quantitative economics lectures. Reconstruct assumptions, state variables, equations, calibration and comparative statics in each model." },
-      { title: "MIT OpenCourseWare — Mathematics and modelling catalogue", url: "https://ocw.mit.edu/search/?q=mathematical%20modeling", type: "Supplement", use: "Choose applied modelling materials relevant to the model being built. Treat this as a source catalogue, not a fixed course sequence." }
+    "status": "partial",
+    "gap": "No single free resource teaches and assesses the whole modelling workflow on market data. The Labs section provides a modelling casebook outline with checks.",
+    "items": [
+      {
+        "title": "QuantEcon — Lectures",
+        "url": "https://quantecon.org/lectures/",
+        "type": "Applied modelling library",
+        "use": "Select introductory and intermediate quantitative economics lectures. Reconstruct assumptions, state variables, equations, calibration and comparative statics in each model."
+      },
+      {
+        "title": "Federal Reserve SR 26-2 — Revised Guidance on Model Risk Management (17 Apr 2026)",
+        "url": "https://www.federalreserve.gov/supervisionreg/srletters/sr2602.htm",
+        "type": "Regulatory guidance",
+        "use": "Read for how model purpose, validation, ongoing monitoring and governance are framed. It replaces SR 11-7 (2011); the older letter is still widely cited in industry material."
+      }
     ]
   },
-  python: {
-    status: "sufficient",
-    gap: "No major gap; use finance-oriented exercises rather than generic beginner projects.",
-    items: [
-      { title: "Python Official Tutorial", url: "https://docs.python.org/3/tutorial/", type: "Primary language reference", use: "Study control flow, data structures, functions, modules, files, exceptions, classes, iterators and generators. Complete the tutorial examples yourself." },
-      { title: "QuantEcon — Python Programming for Economics and Finance", url: "https://python-programming.quantecon.org/intro.html", type: "Applied course", use: "Use chapters 1–8 for Python essentials and object-oriented programming; later use the code-quality, debugging and longer-program sections for research workflow." }
+  "python": {
+    "status": "sufficient",
+    "gap": "No major gap; use finance-oriented exercises rather than generic beginner projects.",
+    "items": [
+      {
+        "title": "Python Official Tutorial",
+        "url": "https://docs.python.org/3/tutorial/",
+        "type": "Primary language reference",
+        "use": "Study control flow, data structures, functions, modules, files, exceptions, classes, iterators and generators. Complete the tutorial examples yourself."
+      },
+      {
+        "title": "QuantEcon — Python Programming for Economics and Finance",
+        "url": "https://python-programming.quantecon.org/intro.html",
+        "type": "Applied course",
+        "use": "Use chapters 1–8 for Python essentials and object-oriented programming; later use the code-quality, debugging and longer-program sections for research workflow."
+      }
     ]
   },
   "scientific-python": {
-    status: "sufficient",
-    gap: "The library documentation is strong; a reproducible end-to-end market-data notebook should be authored as an integration exercise.",
-    items: [
-      { title: "QuantEcon — Scientific Python, NumPy, SciPy and Pandas", url: "https://python-programming.quantecon.org/intro.html", type: "Applied course", use: "Study chapters 9–12 for scientific computing, NumPy, Matplotlib and SciPy; chapter 17 for Pandas. Practise arrays, broadcasting, joins, time indexes and optimisation." },
-      { title: "Scientific Python Lectures", url: "https://lectures.scientific-python.org/", type: "Reference and exercises", use: "Use the NumPy, SciPy, Matplotlib and pandas sections as targeted reference. Reproduce examples and compare vectorised operations with loops." }
+    "status": "sufficient",
+    "gap": "The library documentation is strong; a reproducible end-to-end market-data notebook should be authored as an integration exercise.",
+    "items": [
+      {
+        "title": "QuantEcon — Scientific Python, NumPy, SciPy and Pandas",
+        "url": "https://python-programming.quantecon.org/intro.html",
+        "type": "Applied course",
+        "use": "Study chapters 9–12 for scientific computing, NumPy, Matplotlib and SciPy; chapter 17 for Pandas. Practise arrays, broadcasting, joins, time indexes and optimisation."
+      },
+      {
+        "title": "Scientific Python Lectures",
+        "url": "https://lectures.scientific-python.org/",
+        "type": "Reference and exercises",
+        "use": "Use the NumPy, SciPy, Matplotlib and pandas sections as targeted reference. Reproduce examples and compare vectorised operations with loops."
+      }
     ]
   },
-  cpp: {
-    status: "sufficient",
-    gap: "Core modern C++ is covered; low-latency concurrency and profiling require a specialised systems lab later.",
-    items: [
-      { title: "LearnCpp", url: "https://www.learncpp.com/", type: "Primary course", use: "Follow the sequence through fundamentals, functions, classes, templates, standard library, move semantics, smart pointers and exceptions. Write and compile every example." },
-      { title: "cppreference — C++ Standard Library", url: "https://en.cppreference.com/w/", type: "Language/library reference", use: "Use as a reference for containers, algorithms, iterators, memory, atomics and threads. Do not read it linearly; consult it while implementing." }
+  "cpp": {
+    "status": "sufficient",
+    "gap": "Core modern C++ is covered; low-latency concurrency and profiling require a specialised systems lab later.",
+    "items": [
+      {
+        "title": "LearnCpp",
+        "url": "https://www.learncpp.com/",
+        "type": "Primary course",
+        "use": "Follow the sequence through fundamentals, functions, classes, templates, standard library, move semantics, smart pointers and exceptions. Write and compile every example."
+      },
+      {
+        "title": "cppreference — C++ Standard Library",
+        "url": "https://en.cppreference.com/w/",
+        "type": "Language/library reference",
+        "use": "Use as a reference for containers, algorithms, iterators, memory, atomics and threads. Do not read it linearly; consult it while implementing."
+      }
     ]
   },
   "data-structures-algorithms": {
-    status: "sufficient",
-    gap: "The standard interview/contest algorithms are well covered; add complexity and cache-behaviour profiling in the numerical-methods/systems work.",
-    items: [
-      { title: "MIT 6.006 — Introduction to Algorithms", url: "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/", type: "Primary course", use: "Study asymptotic analysis, sorting, hashing, heaps, trees, graph algorithms and dynamic programming. Complete problem sets rather than only watching lectures." },
-      { title: "CP-Algorithms", url: "https://cp-algorithms.com/", type: "Implementation reference", use: "Use the data structures, graph, string and dynamic programming sections as a reference after deriving each algorithm. Implement and test independently." }
+    "status": "sufficient",
+    "gap": "The standard interview/contest algorithms are well covered; add complexity and cache-behaviour profiling in the numerical-methods/systems work.",
+    "items": [
+      {
+        "title": "MIT 6.006 — Introduction to Algorithms",
+        "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/",
+        "type": "Primary course",
+        "use": "Study asymptotic analysis, sorting, hashing, heaps, trees, graph algorithms and dynamic programming. Complete problem sets rather than only watching lectures."
+      },
+      {
+        "title": "CP-Algorithms",
+        "url": "https://cp-algorithms.com/",
+        "type": "Implementation reference",
+        "use": "Use the data structures, graph, string and dynamic programming sections as a reference after deriving each algorithm. Implement and test independently."
+      }
     ]
   },
   "competitive-programming": {
-    status: "sufficient",
-    gap: "A curated rating/tag ladder and a quant-interview problem set should be maintained internally; external platforms supply the practice engine.",
-    items: [
-      { title: "CSES Problem Set", url: "https://cses.fi/problemset/", type: "Structured problem bank", use: "Complete Introductory Problems first, then Sorting and Searching, Dynamic Programming, Graph Algorithms, Range Queries and Mathematics. Record failed approaches and proofs." },
-      { title: "Codeforces EDU", url: "https://codeforces.com/edu/courses", type: "Guided problem courses", use: "Use the binary search, two pointers, segment tree and graph courses after the corresponding fundamentals. Solve before opening editorials." }
+    "status": "sufficient",
+    "gap": "A curated rating/tag ladder and a quant-interview problem set should be maintained internally; external platforms supply the practice engine.",
+    "items": [
+      {
+        "title": "CSES Problem Set",
+        "url": "https://cses.fi/problemset/",
+        "type": "Structured problem bank",
+        "use": "Complete Introductory Problems first, then Sorting and Searching, Dynamic Programming, Graph Algorithms, Range Queries and Mathematics. Record failed approaches and proofs."
+      },
+      {
+        "title": "Codeforces EDU",
+        "url": "https://codeforces.com/edu/courses",
+        "type": "Guided problem courses",
+        "use": "Use the binary search, two pointers, segment tree and graph courses after the corresponding fundamentals. Solve before opening editorials."
+      }
+    ]
+  },
+  "trading-systems-engineering": {
+    "status": "partial",
+    "gap": "No free end-to-end course on the market-data to order-management stack; the Labs section builds a replay and latency-measurement exercise.",
+    "items": [
+      {
+        "title": "MIT — The Missing Semester of Your CS Education",
+        "url": "https://missing.csail.mit.edu/",
+        "type": "Primary course (free)",
+        "use": "Do the shell, command-line environment, development tools, debugging and profiling, and Git lectures. Notes and videos are published with the course."
+      },
+      {
+        "title": "Carl Cook — When a Microsecond Is an Eternity: High Performance Trading Systems in C++ (CppCon 2017)",
+        "url": "https://isocpp.org/blog/2018/09/cppcon-2017-when-a-microsecond-is-an-eternity-high-performance-trading-syst",
+        "type": "Conference talk",
+        "use": "Watch for how a real trading firm designs low-latency C++. Return to it once you have finished the C++ topic."
+      },
+      {
+        "title": "Optiver — Designing low-latency C++ systems (CppCon 2024 talk by David Gross)",
+        "url": "https://www.optiver.com/insights/technology-blog/designing-low-latency-cpp-systems/",
+        "type": "Company article with embedded talk",
+        "use": "A summary page for the CppCon talk on concurrent data structures and low-latency design; open the embedded video for the detail."
+      },
+      {
+        "title": "Bilokon & Gunduz — C++ Design Patterns for Low-latency Applications Including HFT",
+        "url": "https://arxiv.org/abs/2309.04259v1",
+        "type": "Research paper",
+        "use": "Benchmarks low-latency techniques (cache warming, constexpr, a Disruptor-style queue); use it as a checklist of effects to measure yourself."
+      }
     ]
   },
   "numerical-methods": {
-    status: "partial",
-    gap: "Still missing: a quant-focused lab sequence turning available numerical-analysis theory into tested implementations. Fundamentals of Numerical Computation covers floating-point arithmetic, conditioning, linear systems, least squares, nonlinear equations, interpolation and quadrature; SciPy supplies implementation references. Create exercises comparing stable/unstable algorithms, error bounds, convergence, solver tolerances and Monte Carlo error.",
-    items: [
-      { title: "Fundamentals of Numerical Computation", url: "https://fncbook.com/", type: "Free online textbook", use: "Use the chapters on floating-point arithmetic, conditioning, linear systems, least squares, nonlinear equations, interpolation and numerical integration. Run the code experiments." },
-      { title: "SciPy — Scientific computing reference", url: "https://docs.scipy.org/doc/scipy/tutorial/", type: "Implementation reference", use: "Use optimize, integrate, linalg and stats tutorials to connect numerical algorithms to production Python routines. Check convergence and error rather than treating library output as exact." }
+    "status": "partial",
+    "gap": "A quant-focused lab sequence that turns the theory into tested code is still to be written; the MIT course and FNC give the theory. See Labs.",
+    "items": [
+      {
+        "title": "Fundamentals of Numerical Computation",
+        "url": "https://fncbook.com/",
+        "type": "Free online textbook",
+        "use": "Use the chapters on floating-point arithmetic, conditioning, linear systems, least squares, nonlinear equations, interpolation and numerical integration. Run the code experiments."
+      },
+      {
+        "title": "SciPy — Scientific computing reference",
+        "url": "https://docs.scipy.org/doc/scipy/tutorial/",
+        "type": "Implementation reference",
+        "use": "Use optimize, integrate, linalg and stats tutorials to connect numerical algorithms to production Python routines. Check convergence and error rather than treating library output as exact."
+      },
+      {
+        "title": "MIT 18.335J — Introduction to Numerical Methods (Spring 2019)",
+        "url": "https://ocw.mit.edu/courses/18-335j-introduction-to-numerical-methods-spring-2019/",
+        "type": "Graduate course (free)",
+        "use": "Use the floating-point, conditioning and numerical linear algebra lectures and the problem sets for rigorous error analysis. Graduate level: take the first third before the eigenvalue and iterative-solver material."
+      }
     ]
   },
   "stochastic-processes": {
-    status: "sufficient",
-    gap: "The introductory process theory is covered by MIT 6.041SC, QuantEcon and the added 16-week Free College course. Still missing: deeper martingale convergence/stopping-time proofs and a market-specific transition from generic queueing models to order-book event dynamics; use the UW measure-theoretic notes for the first gap and create the applied bridge for the second.",
-    items: [
-      { title: "MIT 6.041SC — Probabilistic Systems Analysis", url: "https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/", type: "Primary course", use: "Study random processes, Markov chains, Poisson processes and limit behaviour. Use lecture notes, recitations and problem sets." },
-      { title: "QuantEcon — Continuous-Time Markov Chains", url: "https://continuous-time-mcs.quantecon.org/", type: "Applied supplement", use: "Study memoryless distributions, Poisson processes, Markov property, forward/backward equations, stationarity and ergodicity. Implement the examples in Python." },
-      {"title":"Free College: Stochastic Processes — Quant Guild","url":"https://github.com/romanmichaelpaolucci/Free-College-Stochastic-Processes","type":"Free 16-week course","use":"Follow the 16 lectures on Markov chains, Poisson/compound Poisson processes, CTMCs, renewal theory, queueing and Brownian motion. Complete derivations, exercises and computational demonstrations; this is a foundation course, not a market-microstructure course."},
-      {"title":"NPTEL — Introduction to Queueing Theory","url":"https://nptel.ac.in/courses/117103017","type":"Free university course","use":"Study Kendall notation, Little's Law, PASTA, M/M/1 and M/M/c queues, birth–death models, M/G/1, priority queues and queueing networks. Prioritise order-waiting-time applications; an exchange order book is not identical to a service queue."},
-      {"title":"UW–Madison — Measure-Theoretic Probability Notes","url":"https://people.math.wisc.edu/~roch/grad-prob/index.html","type":"Free graduate probability notes","use":"Use Notes 1–3 for measure-theoretic foundations and modes of convergence, Notes 4–9 for LLN/weak convergence/CLT, Notes 14–20 for martingales and optional sampling, and Notes 21–29 for Markov chains and Brownian motion. Focus on the convergence and martingale material beyond the introductory stochastic-process course."}
+    "status": "partial",
+    "gap": "Deeper martingale-convergence and optional-stopping exercises beyond the UW notes are still to be written; order-book dynamics are handled under Stochastic Modelling. See Labs.",
+    "items": [
+      {
+        "title": "MIT 6.041SC — Probabilistic Systems Analysis",
+        "url": "https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/",
+        "type": "Primary course",
+        "use": "Study random processes, Markov chains, Poisson processes and limit behaviour. Use lecture notes, recitations and problem sets."
+      },
+      {
+        "title": "QuantEcon — Continuous-Time Markov Chains",
+        "url": "https://continuous-time-mcs.quantecon.org/",
+        "type": "Applied supplement",
+        "use": "Study memoryless distributions, Poisson processes, Markov property, forward/backward equations, stationarity and ergodicity. Implement the examples in Python."
+      },
+      {
+        "title": "Free College: Stochastic Processes — Quant Guild",
+        "url": "https://github.com/romanmichaelpaolucci/Free-College-Stochastic-Processes",
+        "type": "Free 16-week course",
+        "use": "Follow the 16 lectures on Markov chains, Poisson/compound Poisson processes, CTMCs, renewal theory, queueing and Brownian motion. Complete derivations, exercises and computational demonstrations; this is a foundation course, not a market-microstructure course."
+      },
+      {
+        "title": "NPTEL — Introduction to Queueing Theory",
+        "url": "https://nptel.ac.in/courses/117103017",
+        "type": "Free university course",
+        "use": "Study Kendall notation, Little's Law, PASTA, M/M/1 and M/M/c queues, birth–death models, M/G/1, priority queues and queueing networks. Prioritise order-waiting-time applications; an exchange order book is not identical to a service queue."
+      },
+      {
+        "title": "UW–Madison — Measure-Theoretic Probability Notes",
+        "url": "https://people.math.wisc.edu/~roch/grad-prob/index.html",
+        "type": "Free graduate probability notes",
+        "use": "Use Notes 1–3 for measure-theoretic foundations and modes of convergence, Notes 4–9 for LLN/weak convergence/CLT, Notes 14–20 for martingales and optional sampling, and Notes 21–29 for Markov chains and Brownian motion. Focus on the convergence and martingale material beyond the introductory stochastic-process course."
+      }
     ]
   },
-  regression: {
-    status: "sufficient",
-    gap: "The core regression material is covered; add a financial return-prediction exercise with strict time-ordered validation.",
-    items: [
-      { title: "An Introduction to Statistical Learning (ISLR)", url: "https://www.statlearning.com/", type: "Free textbook and labs", use: "Read the regression chapter for least squares, diagnostics and qualitative predictors; then regularisation and classification chapters for ridge, lasso and logistic regression. Complete labs." },
-      { title: "MIT 18.650 — Statistics for Applications", url: "https://ocw.mit.edu/courses/18-650-statistics-for-applications-fall-2016/", type: "Theory supplement", use: "Use the regression lecture notes and problem sets for matrix derivations, inference and model assumptions." }
+  "regression": {
+    "status": "sufficient",
+    "gap": "The core regression material is covered; add a financial return-prediction exercise with strict time-ordered validation.",
+    "items": [
+      {
+        "title": "An Introduction to Statistical Learning (ISLR)",
+        "url": "https://www.statlearning.com/",
+        "type": "Free textbook and labs",
+        "use": "Read the regression chapter for least squares, diagnostics and qualitative predictors; then regularisation and classification chapters for ridge, lasso and logistic regression. Complete labs."
+      },
+      {
+        "title": "MIT 18.650 — Statistics for Applications",
+        "url": "https://ocw.mit.edu/courses/18-650-statistics-for-applications-fall-2016/",
+        "type": "Theory supplement",
+        "use": "Use the regression lecture notes and problem sets for matrix derivations, inference and model assumptions."
+      }
     ]
   },
   "hypothesis-testing": {
-    status: "partial",
-    gap: "Still missing: a unified module on multiple testing, FDR, sequential tests, alpha spending, optional stopping and repeatedly testing trading signals. Penn State STAT 555 Lesson 4 covers Bonferroni/FDR; UW notes include martingales and optional sampling. Neither provides the full applied trading workflow. Create simulations and a strategy-research case study.",
-    items: [
-      { title: "MIT 18.05 — Introduction to Probability and Statistics", url: "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/", type: "Primary course", use: "Study tests, p-values, confidence intervals and Bayesian comparisons. Work the exercises and state the null, alternative, test statistic and error rates for each." },
-      { title: "MIT 18.650 — Statistics for Applications", url: "https://ocw.mit.edu/courses/18-650-statistics-for-applications-fall-2016/", type: "Theory supplement", use: "Use parametric testing and goodness-of-fit material for likelihood-ratio tests, power and assumptions. Add multiplicity and sequential-testing methods separately." },
-      {"title":"Penn State STAT 555 — Lesson 4: Multiple Testing","url":"https://online.stat.psu.edu/stat555/node/56/","type":"Free lesson","use":"Work through the multiple-testing example, Bonferroni method and FDR estimation. Recreate it with thousands of simulated null trading signals and measure false discoveries."},
-      {"title":"UW–Madison — Martingales and Optional Sampling Notes","url":"https://people.math.wisc.edu/~roch/grad-prob/index.html","type":"Free graduate probability notes","use":"Read Notes 14–20, especially optional sampling. Use these as the probability foundation for stopping times and why repeatedly checking a conventional test can invalidate naive error guarantees; supplement with dedicated sequential-testing material."}
+    "status": "partial",
+    "gap": "Alpha-spending/group-sequential designs (O'Brien-Fleming, Pocock) not verified from a free source; the simulation + trading-signal case study still has to be built.",
+    "items": [
+      {
+        "title": "MIT 18.05 — Introduction to Probability and Statistics",
+        "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/",
+        "type": "Primary course",
+        "use": "Study tests, p-values, confidence intervals and Bayesian comparisons. Work the exercises and state the null, alternative, test statistic and error rates for each."
+      },
+      {
+        "title": "MIT 18.650 — Statistics for Applications",
+        "url": "https://ocw.mit.edu/courses/18-650-statistics-for-applications-fall-2016/",
+        "type": "Theory supplement",
+        "use": "Use parametric testing and goodness-of-fit material for likelihood-ratio tests, power and assumptions. Add multiplicity and sequential-testing methods separately."
+      },
+      {
+        "title": "Penn State STAT 555 — Lesson 4: Multiple Testing",
+        "url": "https://online.stat.psu.edu/stat555/node/56/",
+        "type": "Free lesson",
+        "use": "Work through the multiple-testing example, Bonferroni method and FDR estimation. Recreate it with thousands of simulated null trading signals and measure false discoveries."
+      },
+      {
+        "title": "UW–Madison — Martingales and Optional Sampling Notes",
+        "url": "https://people.math.wisc.edu/~roch/grad-prob/index.html",
+        "type": "Free graduate probability notes",
+        "use": "Read Notes 14–20, especially optional sampling. Use these as the probability foundation for stopping times and why repeatedly checking a conventional test can invalidate naive error guarantees; supplement with dedicated sequential-testing material."
+      },
+      {
+        "title": "Harvey & Liu — Backtesting (J. Portfolio Mgmt 2015)",
+        "url": "https://people.duke.edu/~charvey/Research/Published_Papers/P120_Backtesting.PDF",
+        "type": "Paper (free PDF)",
+        "use": "Read fully: converts a backtest Sharpe ratio to a t-stat and applies Bonferroni/Holm/BHY haircuts for number of trials. Reproduce its 200-test example in Python."
+      },
+      {
+        "title": "Harvey & Liu — False (and Missed) Discoveries in Financial Economics",
+        "url": "https://arxiv.org/pdf/2006.04269",
+        "type": "Paper (free arXiv)",
+        "use": "Read the introduction and double-bootstrap method to learn FDR hurdles and Type II error calibration; skip the empirical fund application."
+      },
+      {
+        "title": "Bailey & López de Prado — The Deflated Sharpe Ratio",
+        "url": "https://papers.ssrn.com/abstract=2460551",
+        "type": "Paper (SSRN)",
+        "use": "Use for selection bias across many strategy trials and non-normal returns; implement the deflated Sharpe on a simulated trial set. Check SSRN for the download link."
+      },
+      {
+        "title": "Johari, Pekelis & Walsh — Always Valid Inference",
+        "url": "https://arxiv.org/abs/1512.04922",
+        "type": "Paper (free arXiv)",
+        "use": "Read for optional stopping/peeking and always-valid p-values; simulate repeated peeking at a signal's t-stat and compare with these corrections."
+      },
+      {
+        "title": "Stanford STATS 300C (Candès) — notes",
+        "url": "https://web.stanford.edu/~lindrew/stats300C.pdf",
+        "type": "Lecture notes (free PDF)",
+        "use": "Use the FWER/FDR chapters (Holm, BH, Storey) as the theory behind the haircut methods."
+      }
     ]
   },
   "time-series": {
-    status: "sufficient",
-    gap: "Core forecasting and ARIMA are covered; volatility clustering and regime changes need an applied financial-data extension.",
-    items: [
-      { title: "Forecasting: Principles and Practice (3rd ed.)", url: "https://otexts.com/fpp3/", type: "Free online textbook", use: "Read chapters 2–5 for graphics, decomposition and diagnostics; 7–9 for regression, smoothing and ARIMA; use forecast evaluation and practical issues chapters for validation. Do not random-shuffle time series." },
-      { title: "statsmodels — Time Series Analysis", url: "https://www.statsmodels.org/stable/tsa.html", type: "Implementation reference", use: "Use AR, ARIMA, state-space and diagnostic documentation to fit models after understanding the assumptions. Compare residuals and out-of-sample forecasts." }
+    "status": "sufficient",
+    "gap": "Core forecasting and ARIMA are covered; volatility clustering and regime changes need an applied financial-data extension.",
+    "items": [
+      {
+        "title": "Forecasting: Principles and Practice (3rd ed.)",
+        "url": "https://otexts.com/fpp3/",
+        "type": "Free online textbook",
+        "use": "Read chapters 2–5 for graphics, decomposition and diagnostics; 7–9 for regression, smoothing and ARIMA; use forecast evaluation and practical issues chapters for validation. Do not random-shuffle time series."
+      },
+      {
+        "title": "statsmodels — Time Series Analysis",
+        "url": "https://www.statsmodels.org/stable/tsa.html",
+        "type": "Implementation reference",
+        "use": "Use AR, ARIMA, state-space and diagnostic documentation to fit models after understanding the assumptions. Compare residuals and out-of-sample forecasts."
+      }
     ]
   },
-  econometrics: {
-    status: "partial",
-    gap: "Still missing: a finance-focused, reproducible path connecting identification and causal inference to IV/2SLS, panel data, robust inference, cointegration and financial time series. Introduction to Econometrics with R and MIT 14.32 provide theory; OpenEconometrics adds 80 free Python teaching labs and replication material. Create a financial econometrics casebook using point-in-time data and explicit identification arguments.",
-    items: [
-      { title: "Introduction to Econometrics with R", url: "https://www.econometrics-with-r.org/", type: "Free online textbook", use: "Use the chapters on linear regression, inference, heteroskedasticity, time series and panel data. Reproduce examples in R or translate them to Python." },
-      { title: "MIT 14.32 — Econometrics", url: "https://ocw.mit.edu/courses/14-32-econometrics-spring-2007/pages/syllabus/", type: "Primary course", use: "Follow the syllabus from regression and inference through heteroskedasticity, autocorrelation, instrumental variables, simultaneous equations and policy evaluation. Complete the six problem sets and computer exercises." },
-      {"title":"OpenEconometrics — Free Teaching and Replication Labs","url":"https://openeconometrics.com/teaching-labs","type":"Free Python labs","use":"Use the Econometrics and Advanced Econometrics labs for guided regression, inference and applied analysis. Download the student edition, run supplied Python scripts and inspect synthetic datasets; use replication labs where source-paper data and code are available."}
+  "econometrics": {
+    "status": "partial",
+    "gap": "Verified free labs for cointegration and financial time series were not found; OpenEconometrics and the Mixtape cover identification and panel methods. See Labs for the financial casebook.",
+    "items": [
+      {
+        "title": "Introduction to Econometrics with R",
+        "url": "https://www.econometrics-with-r.org/",
+        "type": "Free online textbook",
+        "use": "Use the chapters on linear regression, inference, heteroskedasticity, time series and panel data. Reproduce examples in R or translate them to Python."
+      },
+      {
+        "title": "MIT 14.32 — Econometrics",
+        "url": "https://ocw.mit.edu/courses/14-32-econometrics-spring-2007/pages/syllabus/",
+        "type": "Primary course",
+        "use": "Follow the syllabus from regression and inference through heteroskedasticity, autocorrelation, instrumental variables, simultaneous equations and policy evaluation. Complete the six problem sets and computer exercises."
+      },
+      {
+        "title": "OpenEconometrics — Free Teaching and Replication Labs",
+        "url": "https://openeconometrics.com/teaching-labs",
+        "type": "Free Python labs",
+        "use": "Use the Econometrics and Advanced Econometrics labs for guided regression, inference and applied analysis. Download the student edition, run supplied Python scripts and inspect synthetic datasets; use replication labs where source-paper data and code are available."
+      },
+      {
+        "title": "Cunningham — Causal Inference: The Mixtape (online edition)",
+        "url": "https://mixtape.scunning.com/",
+        "type": "Open textbook",
+        "use": "Read Ch. 7 (Instrumental Variables) and Ch. 8 (Causal Panel Designs) for identification arguments with code; skip synthetic control until later. Page notes the 2nd edition is work in progress."
+      }
     ]
   },
   "stochastic-modelling": {
-    status: "partial",
-    gap: "Still missing: market-specific state models, order-arrival intensity estimation, queueing/limit-order-book dynamics, Hawkes order flow, calibration and diagnostics. Free College covers Markov chains, Poisson processes, CTMCs, renewal theory, queues and Brownian motion; NPTEL adds queueing theory. These establish foundations but do not calibrate a market model against exchange event data. Build that applied module.",
-    items: [
-      { title: "QuantEcon — Continuous-Time Markov Chains", url: "https://continuous-time-mcs.quantecon.org/", type: "Mathematical foundation", use: "Use Poisson arrivals, transition rates, generators, forward/backward equations and stationary distributions as the base for event-arrival models." },
-      { title: "Avellaneda & Stoikov — High-Frequency Trading in a Limit Order Book", url: "https://math.nyu.edu/inmemoriam/avellaneda/HighFrequencyTrading.pdf", type: "Market-model paper", use: "Read the model setup, reservation-price derivation, optimal bid/ask quotes and numerical illustrations. Re-derive assumptions and test how inventory risk and volatility change quotes." },
-      {"title":"Free College: Stochastic Processes — Quant Guild","url":"https://github.com/romanmichaelpaolucci/Free-College-Stochastic-Processes","type":"Free 16-week course","use":"Use lectures on Poisson arrivals, nonhomogeneous/compound Poisson processes, CTMCs, renewal theory and queueing. Complete derivations and Python simulations before market-specific calibration."},
-      {"title":"NPTEL — Introduction to Queueing Theory","url":"https://nptel.ac.in/courses/117103017","type":"Free university course","use":"Prioritise Kendall notation, Little's Law, M/M/1 and M/M/c, M/G/1, priority queues and queueing networks. Derive waiting-time/occupancy results, then identify which assumptions fail for a limit order book."}
+    "status": "partial",
+    "gap": "No verified free walkthrough or open dataset for calibrating on real exchange event data (e.g. LOBSTER-style); the Cont-Stoikov-Talreja Poisson LOB paper was not opened.",
+    "items": [
+      {
+        "title": "QuantEcon — Continuous-Time Markov Chains",
+        "url": "https://continuous-time-mcs.quantecon.org/",
+        "type": "Mathematical foundation",
+        "use": "Use Poisson arrivals, transition rates, generators, forward/backward equations and stationary distributions as the base for event-arrival models."
+      },
+      {
+        "title": "Avellaneda & Stoikov — High-Frequency Trading in a Limit Order Book",
+        "url": "https://math.nyu.edu/inmemoriam/avellaneda/HighFrequencyTrading.pdf",
+        "type": "Market-model paper",
+        "use": "Read the model setup, reservation-price derivation, optimal bid/ask quotes and numerical illustrations. Re-derive assumptions and test how inventory risk and volatility change quotes."
+      },
+      {
+        "title": "Free College: Stochastic Processes — Quant Guild",
+        "url": "https://github.com/romanmichaelpaolucci/Free-College-Stochastic-Processes",
+        "type": "Free 16-week course",
+        "use": "Use lectures on Poisson arrivals, nonhomogeneous/compound Poisson processes, CTMCs, renewal theory and queueing. Complete derivations and Python simulations before market-specific calibration."
+      },
+      {
+        "title": "NPTEL — Introduction to Queueing Theory",
+        "url": "https://nptel.ac.in/courses/117103017",
+        "type": "Free university course",
+        "use": "Prioritise Kendall notation, Little's Law, M/M/1 and M/M/c, M/G/1, priority queues and queueing networks. Derive waiting-time/occupancy results, then identify which assumptions fail for a limit order book."
+      },
+      {
+        "title": "Bacry, Mastromatteo & Muzy — Hawkes Processes in Finance",
+        "url": "https://arxiv.org/abs/1502.04592",
+        "type": "Survey (free arXiv)",
+        "use": "Read the definitions/properties section, then the order book and volatility-from-transactions sections; skip systemic-risk parts initially."
+      },
+      {
+        "title": "Laub, Taimre & Pollett — Hawkes Processes (tutorial)",
+        "url": "https://arxiv.org/pdf/1507.02822",
+        "type": "Tutorial (free arXiv)",
+        "use": "Do Section 4 (likelihood/MLE), Section 5 (goodness of fit via time-change to Poisson) and Section 6 (Ogata thinning simulation) to implement and test a Hawkes fit."
+      },
+      {
+        "title": "Cont & de Larrard — Order book dynamics in liquid markets",
+        "url": "https://arxiv.org/pdf/1202.6412.pdf",
+        "type": "Paper (free arXiv)",
+        "use": "Read Sections 2-3 for the LOB queue model and order-flow statistics (sizes, durations), Section 5 for the price-move probability; skip the proofs in the appendix."
+      }
     ]
   },
   "monte-carlo-methods": {
-    status: "partial",
-    gap: "Still missing: an advanced workbook for variance reduction, importance sampling, stratification/control variates, quasi-Monte Carlo, MCMC diagnostics and uncertainty quantification. CMU covers variance reduction, quasi-Monte Carlo and MCMC; Stan's reference adds R-hat and effective sample size. Create experiments comparing estimator bias, variance, RMSE, convergence and diagnostic failure modes.",
-    items: [
-      { title: "University of Edinburgh — Monte Carlo Methods", url: "https://www.maths.ed.ac.uk/~dsiska/MonteCarloMethods.pdf", type: "Primary lecture notes", use: "Study sections 1–3 for integration, convergence and random sampling; section 4 for antithetic and control variates. Implement each estimator and compare empirical standard errors." },
-      { title: "CMU — Monte Carlo Methods and Applications", url: "https://geometrycollective.github.io/monte-carlo/mcma-fa2023.html", type: "Advanced lecture sequence", use: "Use the sessions on variance reduction, importance sampling, quasi-Monte Carlo, MCMC, SDEs and stochastic calculus. Download the linked slides and notebooks; treat this as the advanced practice route." },
-      {"title":"CMU — Monte Carlo Methods and Applications","url":"https://geometrycollective.github.io/monte-carlo/mcma-fa2023.html","type":"Free advanced lecture sequence","use":"Use sessions on control variates, stratified/importance sampling, quasi-Monte Carlo, Metropolis–Hastings/MCMC, SDEs and stochastic calculus. Download linked slides, notebooks and notes; implement estimators and compare empirical RMSE."},
-      {"title":"Stan — MCMC Convergence Diagnostics","url":"https://mc-stan.org/rstan/reference/Rhat.html","type":"Free technical reference","use":"Study split R-hat and effective sample size, including bulk and tail ESS. Apply to simulated chains and Bayesian estimates; diagnose poor mixing instead of accepting posterior summaries from unconverged chains."}
+    "status": "partial",
+    "gap": "A workbook comparing stratification, control variates and quasi-Monte Carlo, with solutions, is still to be written; the CMU notes give the theory. See Labs.",
+    "items": [
+      {
+        "title": "University of Edinburgh — Monte Carlo Methods",
+        "url": "https://www.maths.ed.ac.uk/~dsiska/MonteCarloMethods.pdf",
+        "type": "Primary lecture notes",
+        "use": "Study sections 1–3 for integration, convergence and random sampling; section 4 for antithetic and control variates. Implement each estimator and compare empirical standard errors."
+      },
+      {
+        "title": "Stan — MCMC Convergence Diagnostics",
+        "url": "https://mc-stan.org/rstan/reference/Rhat.html",
+        "type": "Free technical reference",
+        "use": "Study split R-hat and effective sample size, including bulk and tail ESS. Apply to simulated chains and Bayesian estimates; diagnose poor mixing instead of accepting posterior summaries from unconverged chains."
+      },
+      {
+        "title": "CMU — Monte Carlo Methods and Applications",
+        "url": "https://geometrycollective.github.io/monte-carlo/mcma-fa2023.html",
+        "type": "Course",
+        "use": "Follow the variance reduction, quasi-Monte Carlo and MCMC lectures (single entry replacing the duplicate)."
+      },
+      {
+        "title": "Vehtari et al. — Rank-normalized R-hat and ESS (arXiv 1903.08008)",
+        "url": "https://arxiv.org/abs/1903.08008",
+        "type": "Paper (free arXiv)",
+        "use": "Read to understand why classic R-hat fails for heavy tails or differing chain variances, and build a failing-chain experiment; skip the discussion appendices."
+      },
+      {
+        "title": "NYU Monte Carlo (Goodman) — resources",
+        "url": "https://math.nyu.edu/~goodman/teaching/MonteCarlo17/resources.html",
+        "type": "Course notes",
+        "use": "Use Week 2 notes (importance sampling review, Haugh variance reduction notes) for derivation-level practice; page links Owen's free online book as extra reading."
+      }
     ]
   },
   "bayesian-statistics": {
-    status: "sufficient",
-    gap: "Core Bayesian inference is covered; add a trading-focused sequential parameter update and prior-sensitivity exercise.",
-    items: [
-      { title: "Think Bayes 2", url: "https://allendowney.github.io/ThinkBayes2/", type: "Free textbook with code", use: "Read the chapters on Bayesian updating, probability distributions, prediction and hierarchical models. Run the notebooks and modify priors." },
-      { title: "PyMC — Bayesian modelling documentation", url: "https://www.pymc.io/projects/docs/en/stable/learn.html", type: "Practical modelling", use: "Use the introductory examples for model specification, posterior sampling, posterior predictive checks and diagnostics. Do not rely on default sampler output without checking convergence." }
+    "status": "sufficient",
+    "gap": "Core Bayesian inference is covered; add a trading-focused sequential parameter update and prior-sensitivity exercise.",
+    "items": [
+      {
+        "title": "Think Bayes 2",
+        "url": "https://allendowney.github.io/ThinkBayes2/",
+        "type": "Free textbook with code",
+        "use": "Read the chapters on Bayesian updating, probability distributions, prediction and hierarchical models. Run the notebooks and modify priors."
+      },
+      {
+        "title": "PyMC — Bayesian modelling documentation",
+        "url": "https://www.pymc.io/projects/docs/en/stable/learn.html",
+        "type": "Practical modelling",
+        "use": "Use the introductory examples for model specification, posterior sampling, posterior predictive checks and diagnostics. Do not rely on default sampler output without checking convergence."
+      }
     ]
   },
   "statistical-learning": {
-    status: "sufficient",
-    gap: "The general ML curriculum is covered; a dedicated financial leakage, purged validation and regime-stability module should be authored.",
-    items: [
-      { title: "An Introduction to Statistical Learning (ISLR)", url: "https://www.statlearning.com/", type: "Free textbook and labs", use: "Study resampling, regularisation, tree methods, support-vector machines and unsupervised learning. Complete labs and compare test error, not training fit." },
-      { title: "scikit-learn — Model selection and evaluation", url: "https://scikit-learn.org/stable/model_selection.html", type: "Implementation reference", use: "Use cross-validation, scoring, calibration and learning-curve documentation. For time series, use chronological splits and guard against leakage." }
+    "status": "sufficient",
+    "gap": "The general ML curriculum is covered; a dedicated financial leakage, purged validation and regime-stability module should be authored.",
+    "items": [
+      {
+        "title": "An Introduction to Statistical Learning (ISLR)",
+        "url": "https://www.statlearning.com/",
+        "type": "Free textbook and labs",
+        "use": "Study resampling, regularisation, tree methods, support-vector machines and unsupervised learning. Complete labs and compare test error, not training fit."
+      },
+      {
+        "title": "scikit-learn — Model selection and evaluation",
+        "url": "https://scikit-learn.org/stable/model_selection.html",
+        "type": "Implementation reference",
+        "use": "Use cross-validation, scoring, calibration and learning-curve documentation. For time series, use chronological splits and guard against leakage."
+      }
     ]
   },
   "stochastic-calculus": {
-    status: "partial",
-    gap: "Still missing: a rigorous graduate sequence with solved derivations for filtrations, adapted processes, Brownian motion, Itô integration, martingales, quadratic variation, Itô's formula, SDEs, Girsanov and Feynman–Kac. MIT 18.642 and CMU provide finance-oriented material; UW notes strengthen measure-theoretic prerequisites and cover martingales/Brownian motion. The remaining gap is a carefully checked bridge with full proofs, exercises and solutions, especially Girsanov and Feynman–Kac.",
-    items: [
-      { title: "MIT 18.642 — Topics in Mathematics with Applications in Finance", url: "https://ocw.mit.edu/courses/18-642-topics-in-mathematics-with-applications-in-finance-fall-2024/resources/lecture-notes/", type: "Primary finance-oriented course", use: "Use Lecture 14 for Brownian motion and quadratic variation, Lectures 24–25 for Itô integrals, Itô's formula and SDEs, and the linked slides/simulations. This is the main applied route for the topic." },
-      { title: "Carnegie Mellon — Stochastic Calculus for Finance course notes", url: "https://dantes.io/resource/46-944-stochastic-calculus-for-finance", type: "Graduate theory supplement", use: "Use the linked course notes and problem sets for martingales, Brownian motion, Itô integration, Girsanov and risk-neutral measures. Check the linked source files and solve the exercises; retain the measure-theory and proof steps." },
-      {"title":"UW–Madison — Measure-Theoretic Probability Notes","url":"https://people.math.wisc.edu/~roch/grad-prob/index.html","type":"Free graduate prerequisite","use":"Use Notes 1–3 for measure-theoretic foundations/convergence, Notes 14–20 for martingales/optional sampling and Notes 26–29 for Brownian motion. This strengthens prerequisites; it does not cover the full Itô integral/Girsanov syllabus."}
+    "status": "partial",
+    "gap": "A fully worked set of Girsanov and Feynman–Kac exercises with solutions was not found in verified free form; the Cambridge notes give proofs. See Labs.",
+    "items": [
+      {
+        "title": "MIT 18.642 — Topics in Mathematics with Applications in Finance",
+        "url": "https://ocw.mit.edu/courses/18-642-topics-in-mathematics-with-applications-in-finance-fall-2024/resources/lecture-notes/",
+        "type": "Primary finance-oriented course",
+        "use": "Use Lecture 14 for Brownian motion and quadratic variation, Lectures 24–25 for Itô integrals, Itô's formula and SDEs, and the linked slides/simulations. This is the main applied route for the topic."
+      },
+      {
+        "title": "Carnegie Mellon — Stochastic Calculus for Finance course notes",
+        "url": "https://dantes.io/resource/46-944-stochastic-calculus-for-finance",
+        "type": "Graduate theory supplement",
+        "use": "Use the linked course notes and problem sets for martingales, Brownian motion, Itô integration, Girsanov and risk-neutral measures. Check the linked source files and solve the exercises; retain the measure-theory and proof steps."
+      },
+      {
+        "title": "UW–Madison — Measure-Theoretic Probability Notes",
+        "url": "https://people.math.wisc.edu/~roch/grad-prob/index.html",
+        "type": "Free graduate prerequisite",
+        "use": "Use Notes 1–3 for measure-theoretic foundations/convergence, Notes 14–20 for martingales/optional sampling and Notes 26–29 for Brownian motion. This strengthens prerequisites; it does not cover the full Itô integral/Girsanov syllabus."
+      },
+      {
+        "title": "Cambridge Part III — Stochastic Calculus and Applications (Bauerschmidt, Lent 2020)",
+        "url": "https://www.statslab.cam.ac.uk/~rb812/teaching/sc2020/index.html",
+        "type": "Course page",
+        "use": "Follow the lecture plan: Girsanov and Cameron-Martin are lectures 14-15, Dynkin/Dirichlet-Poisson links SDEs to PDEs (lectures 20-21). Do Example Sheets 1-4 from this page; Feynman-Kac is not named, so supplement."
+      }
+    ]
+  },
+  "volatility-modelling": {
+    "status": "partial",
+    "gap": "Local volatility (Dupire), Heston and variance-swap replication need a dedicated treatment beyond the research-level Gatheral notes; the Labs section adds a volatility forecasting lab.",
+    "items": [
+      {
+        "title": "Kevin Sheppard (Oxford) — Univariate Volatility Modeling slides",
+        "url": "https://bashtage.github.io/kevinsheppard.com/files/teaching/mfe/slides/univariate_volatility_slides_2021-2022-notes.pdf",
+        "type": "Lecture slides (free)",
+        "use": "Covers ARCH/GARCH/GJR/EGARCH, estimation, forecast evaluation (Mincer–Zarnowitz, Diebold–Mariano, QLIKE), realised variance with HAR models, implied volatility, VIX and the variance risk premium. Do the review questions at each section end."
+      },
+      {
+        "title": "Gatheral — The Volatility Surface (Lecture 2, Courant)",
+        "url": "https://www.maths.univ-evry.fr/pages_perso/crepey/Finance/lecture2_2004.pdf",
+        "type": "Lecture notes",
+        "use": "Research-level introduction to the smile, local and stochastic volatility. Read after the Sheppard slides."
+      }
+    ]
+  },
+  "factor-models-alpha": {
+    "status": "partial",
+    "gap": "No verified free source covers signal construction, information coefficient, decay and turnover end to end; the Labs section provides the alpha-research workflow.",
+    "items": [
+      {
+        "title": "R. Susmel — Financial Econometrics, Lecture 3-d (CAPM tests, Fama–MacBeth, Fama–French 3 and 5 factors)",
+        "url": "https://www.bauer.uh.edu/rsusmel/4397/fec-3-d.pdf",
+        "type": "Lecture notes (free)",
+        "use": "Use the CAPM time-series and cross-sectional tests, the Fama–MacBeth two-step procedure and the factor-zoo discussion. Skip the MLE material at the end."
+      },
+      {
+        "title": "Financial econometrics notes — The Fama–MacBeth Method (Section 12)",
+        "url": "https://www3.nd.edu/~nmark/FinancialEconometrics/2022Course/CourseNotes/Prepared_1Nov2022.pdf",
+        "type": "Course notes (free)",
+        "use": "Read the Fama–MacBeth, Fama–French three-factor and principal-components factor sections, plus the note on why Newey–West errors matter."
+      }
+    ]
+  },
+  "financial-machine-learning": {
+    "status": "partial",
+    "gap": "No verified free code for purged and embargoed cross-validation or sample-weight methods, and the main reference book is paid; the Labs section builds purged splits from scratch.",
+    "items": [
+      {
+        "title": "The Probability of Backtest Overfitting (Bailey, Borwein, Lopez de Prado, Zhu) - SSRN",
+        "url": "https://papers.ssrn.com/abstract=2326253",
+        "type": "Paper (free SSRN download)",
+        "use": "Read the combinatorially symmetric cross-validation (CSCV) section and the PBO definition; then reproduce PBO on a grid of strategy variants. Skip the proofs on first pass."
+      },
+      {
+        "title": "The Deflated Sharpe Ratio (Bailey, Lopez de Prado) - SSRN",
+        "url": "https://papers.ssrn.com/abstract=2460551",
+        "type": "Paper (SSRN abstract page; free download not confirmed on page)",
+        "use": "Study how the Sharpe ratio must be deflated for number of trials and non-normality, then compute it for your own backtest sweep. Check the SSRN page itself for download access."
+      },
+      {
+        "title": "mlfinpy docs - Data Labelling (triple-barrier, meta-labelling)",
+        "url": "https://mlfinpy.readthedocs.io/en/latest/Labelling.html",
+        "type": "Library docs",
+        "use": "Follow add_vertical_barrier, get_events, get_bins and the meta-labelling section to build labels from a price series. Page shows (c) 2024 Robert Bach but no licence; check the project repo before copying code."
+      },
+      {
+        "title": "scikit-learn TimeSeriesSplit",
+        "url": "https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TimeSeriesSplit",
+        "type": "Official docs",
+        "use": "Use the gap parameter to emulate a purge between train and test; note it is not full purging/embargo, so you must extend it yourself for overlapping labels. BSD-3 licensed library."
+      },
+      {
+        "title": "scikit-learn - Permutation feature importance",
+        "url": "https://scikit-learn.org/1.0/modules/permutation_importance.html",
+        "type": "Official docs",
+        "use": "Read the held-out vs training importance and correlated-feature sections to avoid misleading importances; compute on validation folds only. Version 1.0 page."
+      }
+    ]
+  },
+  "financial-markets": {
+    "status": "partial",
+    "gap": "Returns, adjusted prices and reading market data have no verified free source; clearing, settlement, margin and short-selling chapters were not opened. The Labs section covers market-data arithmetic.",
+    "items": [
+      {
+        "title": "Zerodha Varsity — Introduction to Stock Markets (Module 1)",
+        "url": "https://zerodha.com/varsity/module/introduction-to-stock-markets/",
+        "type": "Primary course (free)",
+        "use": "Read the module in order for primary and secondary markets, exchanges, indices and how orders become trades. Skip the account-opening and broker-specific parts."
+      },
+      {
+        "title": "Zerodha Varsity — Futures Trading (Module 4)",
+        "url": "https://zerodha.com/varsity/module/futures-trading/",
+        "type": "Primary course (free)",
+        "use": "Use for contract mechanics, margins and mark-to-market on index and stock futures, with Indian contract examples."
+      },
+      {
+        "title": "Zerodha Varsity — Who are the different actors in the market",
+        "url": "https://zerodha.com/varsity/chapter/who-are-the-different-actors-in-market/",
+        "type": "Chapter",
+        "use": "Use to map participants (retail, institutions, market makers, arbitrageurs) to the behaviour they create in prices and liquidity."
+      }
+    ]
+  },
+  "indian-markets-regulation": {
+    "status": "partial",
+    "gap": "Current F&O lot sizes and expiry days, STT and charges, circuit-filter bands and participant data must be read from the live NSE, NSE Clearing and SEBI pages, because they change. The Labs section gives a dated checklist to fill in.",
+    "items": [
+      {
+        "title": "SEBI circular, 4 Feb 2025 — Safer participation of retail investors in algorithmic trading",
+        "url": "https://www.sebi.gov.in/legal/circulars/feb-2025/safer-participation-of-retail-investors-in-algorithmic-trading_91614.html",
+        "type": "Regulatory circular",
+        "use": "Read the whole circular: it sets the framework for retail algo access, broker responsibility and algo registration. This is the base document; later circulars change dates, not the intent."
+      },
+      {
+        "title": "SEBI circular, 30 Sep 2025 — Extension of timeline",
+        "url": "https://www.sebi.gov.in/sebi_data/attachdocs/sep-2025/1759232056254.pdf",
+        "type": "Regulatory circular",
+        "use": "Read to see how the implementation timeline was extended. Treat it as a dated update, then check the newest NSE circular for what is enforced now."
+      },
+      {
+        "title": "NSE circular 58/2026, 20 Nov 2026 — Compliance with the retail algo-trading guidelines",
+        "url": "https://nsearchives.nseindia.in/content/circulars/INSP77559.pdf",
+        "type": "Exchange circular (current)",
+        "use": "The most recent exchange-level instruction found: static-IP access is reserved for retail clients who write their own algorithms, with a signed undertaking from the client. Read it before planning any personal API trading."
+      },
+      {
+        "title": "BSE — Equity trading session timings",
+        "url": "https://bseindia.com/markets/equity/session_timings.aspx",
+        "type": "Exchange reference",
+        "use": "Use for pre-open, normal and closing session structure. Check the page date before relying on exact timings."
+      }
     ]
   },
   "market-microstructure": {
-    status: "partial",
-    gap: "Still missing: a current exchange-specific lab for NSE/BSE covering order types, matching sessions, price-time/queue priority, partial fills, modifications/cancellations, fees/rebates, disclosed quantity, market data and event-level reconstruction. NSE official trading-system/rulebook references and NISM explain matching. These are references, not a quantitative course; verify current circulars and build a parser/replay exercise from licensed event data.",
-    items: [
-      { title: "SEC — Equity Market Structure", url: "https://www.sec.gov/marketstructure", type: "Regulatory overview", use: "Use the market-structure materials to understand venues, order routing, displayed liquidity and regulatory context. Treat rules as jurisdiction-specific." },
-      { title: "Nasdaq Trader — Fact Sheets and Guides", url: "https://www.nasdaqtrader.com/Trader.aspx?id=Support_FactSheets", type: "Venue mechanics", use: "Read the order types, routing strategies, midpoint liquidity, post-only orders, market-maker peg orders and order-entry reference guide. Use these as concrete examples, not universal rules for every exchange." },
-      {"title":"NSE India — Equity Market Trading System","url":"https://www.nseindia.com/static/products-services/equity-market-trading-system","type":"Official Indian exchange documentation","use":"Study order books, timestamps, price-time priority, order conditions, passive/active orders and matching rules. Use as the India-specific starting point and verify current rules against latest NSE circulars/rulebooks before implementing."},
-      {"title":"NISM — How Orders Are Matched and Converted into Trades","url":"https://www.nism.ac.in/knowledge_base/an-insight-into-various-back-office-operations-activities-in-securities-markets/","type":"Free Indian market-structure explainer","use":"Read section 5 for price-time priority, best-price matching, time priority at equal prices, trade confirmation and modification/cancellation context. This is an introductory explainer; exchange rulebooks remain authoritative."}
+    "status": "partial",
+    "gap": "A current NSE/BSE rulebook-level source for matching rules, order types, disclosed quantity and fees was not reachable; use the NSE MTBT specification for the data format and check live circulars. Free NSE event-level data does not exist, so replay exercises need LOBSTER-style sample data. See Labs.",
+    "items": [
+      {
+        "title": "SEC — Equity Market Structure",
+        "url": "https://www.sec.gov/marketstructure",
+        "type": "Regulatory overview",
+        "use": "Use the market-structure materials to understand venues, order routing, displayed liquidity and regulatory context. Treat rules as jurisdiction-specific."
+      },
+      {
+        "title": "Nasdaq Trader — Fact Sheets and Guides",
+        "url": "https://www.nasdaqtrader.com/Trader.aspx?id=Support_FactSheets",
+        "type": "Venue mechanics",
+        "use": "Read the order types, routing strategies, midpoint liquidity, post-only orders, market-maker peg orders and order-entry reference guide. Use these as concrete examples, not universal rules for every exchange."
+      },
+      {
+        "title": "NSE India — Equity Market Trading System",
+        "url": "https://www.nseindia.com/static/products-services/equity-market-trading-system",
+        "type": "Official Indian exchange documentation",
+        "use": "Study order books, timestamps, price-time priority, order conditions, passive/active orders and matching rules. Use as the India-specific starting point and verify current rules against latest NSE circulars/rulebooks before implementing."
+      },
+      {
+        "title": "NISM — How Orders Are Matched and Converted into Trades",
+        "url": "https://www.nism.ac.in/knowledge_base/an-insight-into-various-back-office-operations-activities-in-securities-markets/",
+        "type": "Free Indian market-structure explainer",
+        "use": "Read section 5 for price-time priority, best-price matching, time priority at equal prices, trade confirmation and modification/cancellation context. This is an introductory explainer; exchange rulebooks remain authoritative."
+      },
+      {
+        "title": "Hambly (Oxford) — Introduction to Limit Order Book Markets (NUS@Oxford 2019 notes)",
+        "url": "https://www.maths.ox.ac.uk/system/files/attachments/NUS-LOB19.pdf",
+        "type": "Free university lecture notes",
+        "use": "Read the LOB mechanics, priority rules (price-time, pro-rata), iceberg/hidden liquidity and stylised-facts sections first, then the queueing-model sections (M/M/1 book, heavy-traffic limit) for queue-position intuition. Skip the Levy/SPDE material on a first pass."
+      },
+      {
+        "title": "Hasbrouck — Securities Trading: Principles and Procedures (draft 14c, 13 Dec 2025)",
+        "url": "https://pages.stern.nyu.edu/~jhasbrou/STPP/drafts/STPPms14c.pdf",
+        "type": "Free textbook draft",
+        "use": "Read Ch. 4 (Limit order markets), Ch. 13 (Private information/adverse selection), Ch. 16-17 (TCA, order splitting), Ch. 19 (fees and rebates) and Ch. 21 (HFT). Treat the US-regulation parts (Ch. 20 Reg NMS) as context only."
+      },
+      {
+        "title": "NSE — MTBT API Specification v7.1 (Sept 2026)",
+        "url": "https://nsearchives.nseindia.com//web/mediaattachment/2026-09/MTBT_CM_NNF_PROTOCOL_7.1_20260902170834.pdf",
+        "type": "Official exchange market-data spec",
+        "use": "Read the order messages (new/modify/cancel by Order ID), trade messages, trade-cancel structure, and the tick-recovery and snapshot-recovery chapters; use it to design an order-book rebuild/replay parser exercise. Version 7.1 is dated Sept 2026; the document history also notes closing-auction-session support, so re-check the NSE protocols page for a newer version before coding."
+      }
     ]
   },
   "options-derivatives": {
-    status: "sufficient",
-    gap: "The foundational pricing sequence is covered; advanced volatility surfaces and calibration need a later computational lab.",
-    items: [
-      { title: "John Hull — Options, Futures and Other Derivatives (publisher contents)", url: "https://www.pearson.com/en-us/subject-catalog/p/options-futures-and-other-derivatives/P200000005938", type: "Textbook chapter map", use: "Use chapters on futures, hedging, options mechanics, payoffs, binomial trees, Itô's lemma, Black–Scholes, Greeks and volatility smiles. This is a paid textbook; the link is a contents guide, not a free copy." },
-      { title: "MIT OpenCourseWare — Derivatives and financial engineering catalogue", url: "https://ocw.mit.edu/search/?q=financial%20derivatives", type: "Free course materials", use: "Select lecture notes and problem sets on no-arbitrage, replication, binomial pricing and Black–Scholes. Use the syllabus to confirm coverage." }
+    "status": "partial",
+    "gap": "Greeks/delta-hedging P&L and a hands-on implied-vol calibration lab are not covered by a directly verified free resource; Gatheral lecture 2 is research-level only.",
+    "items": [
+      {
+        "title": "MIT OCW 15.401 Finance Theory I — Options lectures and slides (Lo, Fall 2008)",
+        "url": "https://www.ocw.mit.edu/courses/15-401-finance-theory-i-fall-2008/pages/video-lectures-and-slides/options/",
+        "type": "Free video lectures + slides",
+        "use": "Watch Options I-III and work through slides 1-30: call/put payoffs, strategies, then the generalised binomial pricing model. Intuition-level; do the algebra yourself in code."
+      },
+      {
+        "title": "MIT OCW 18.S096 — Lecture 19 notes: Black-Scholes Formula & Risk-neutral Valuation",
+        "url": "https://ocw.mit.edu/courses/18-s096-topics-in-mathematics-with-applications-in-finance-fall-2013/resources/mit18_s096f13_lecnote19/",
+        "type": "Free lecture notes (PDF)",
+        "use": "Use after the binomial lectures to derive Black-Scholes via risk-neutral valuation; pair with Lecture 18 (Ito calculus) from the same course page if Ito's lemma is shaky."
+      },
+      {
+        "title": "Gatheral — Lecture 2: The Volatility Surface (Courant, Fall 2004)",
+        "url": "https://www.maths.univ-evry.fr/pages_perso/crepey/Finance/lecture2_2004.pdf",
+        "type": "Free graduate lecture notes",
+        "use": "Read for how implied-vol surfaces are fitted and why Heston-type models miss short-dated skew. Advanced; do only after Black-Scholes and Greeks are comfortable."
+      }
+    ]
+  },
+  "fixed-income": {
+    "status": "partial",
+    "gap": "Yield-curve bootstrapping with real data, short-rate models and Indian G-sec conventions are not covered by a verified free source; the Labs section covers bootstrapping.",
+    "items": [
+      {
+        "title": "NYU Stern B40.3333 — Debt Instruments and Markets (Carpenter)",
+        "url": "https://pages.stern.nyu.edu/~jcarpen0/courses/b403333/b403333-start.html",
+        "type": "Primary course (free notes)",
+        "use": "A 24-lecture sequence on bonds, forwards, swaps, options on rates and futures. Work lectures 1–7 first, then swaps (10) and no-arbitrage pricing (12–13)."
+      },
+      {
+        "title": "Lecture 4 — Duration",
+        "url": "https://pages.stern.nyu.edu/~jcarpen0/courses/b403333/04duration.pdf",
+        "type": "Lecture notes",
+        "use": "Learn Macaulay and modified duration and the first-order price change formula."
+      },
+      {
+        "title": "Lecture 6 — Convexity",
+        "url": "https://pages.stern.nyu.edu/~jcarpen0/courses/b403333/06convexity.pdf",
+        "type": "Lecture notes",
+        "use": "Adds the second-order term; do the numerical examples alongside the duration lecture."
+      },
+      {
+        "title": "Lecture 7 — Forward Contracts and Forward Rates",
+        "url": "https://pages.stern.nyu.edu/~jcarpen0/courses/b403333/07forward.pdf",
+        "type": "Lecture notes",
+        "use": "Derives forward rates from the zero curve, the idea behind bootstrapping."
+      }
     ]
   },
   "market-making": {
-    status: "partial",
-    gap: "Still missing: an end-to-end course joining quote optimisation, inventory control, adverse selection, queue position, latency, fees/rebates, hedging and PnL attribution under realistic fills. Avellaneda–Stoikov provides the analytical baseline; the MIT-licensed Daru simulator supplies L2/tape replay, queue-aware fills, quoting models, hedging and costed trade ledgers. Create guided experiments, calibrate parameters and document data/licensing limits.",
-    items: [
-      { title: "Avellaneda & Stoikov — High-Frequency Trading in a Limit Order Book", url: "https://math.nyu.edu/inmemoriam/avellaneda/HighFrequencyTrading.pdf", type: "Primary academic paper", use: "Derive the reservation price and optimal quote distances. Reproduce the numerical experiment, then vary inventory, volatility and order-arrival intensity." },
-      { title: "Nasdaq Trader — Fact Sheets and Guides", url: "https://www.nasdaqtrader.com/Trader.aspx?id=Support_FactSheets", type: "Venue documentation", use: "Use the order-type, routing-strategy and market-maker order guides to map quote behaviour to actual venue instructions. For a chosen venue, then inspect its current rulebook for priority and fee details." },
-      {"title":"DaruFinance — Quant Market-Making Simulator","url":"https://github.com/DaruFinance/quant-mm-simulator","type":"Open-source practical simulator (MIT)","use":"Inspect README and run the event-driven simulator on sample L2 snapshots and trade tape. Study queue-aware fills, Avellaneda–Stoikov/Cartea–Jaimungal/GLFT quoting, hedging, costed fills and markout/adverse-selection PnL. Extend with parameter calibration and controlled experiments; check data suitability before treating results as evidence."}
+    "status": "partial",
+    "gap": "Still missing a free source on queue position/latency/fee-rebate-aware fills and PnL attribution; the Daru simulator remains the only practical piece.",
+    "items": [
+      {
+        "title": "Avellaneda & Stoikov — High-Frequency Trading in a Limit Order Book",
+        "url": "https://math.nyu.edu/inmemoriam/avellaneda/HighFrequencyTrading.pdf",
+        "type": "Primary academic paper",
+        "use": "Derive the reservation price and optimal quote distances. Reproduce the numerical experiment, then vary inventory, volatility and order-arrival intensity."
+      },
+      {
+        "title": "Nasdaq Trader — Fact Sheets and Guides",
+        "url": "https://www.nasdaqtrader.com/Trader.aspx?id=Support_FactSheets",
+        "type": "Venue documentation",
+        "use": "Use the order-type, routing-strategy and market-maker order guides to map quote behaviour to actual venue instructions. For a chosen venue, then inspect its current rulebook for priority and fee details."
+      },
+      {
+        "title": "DaruFinance — Quant Market-Making Simulator",
+        "url": "https://github.com/DaruFinance/quant-mm-simulator",
+        "type": "Open-source practical simulator (MIT)",
+        "use": "Inspect README and run the event-driven simulator on sample L2 snapshots and trade tape. Study queue-aware fills, Avellaneda–Stoikov/Cartea–Jaimungal/GLFT quoting, hedging, costed fills and markout/adverse-selection PnL. Extend with parameter calibration and controlled experiments; check data suitability before treating results as evidence."
+      },
+      {
+        "title": "Gueant, Lehalle, Fernandez-Tapia — Dealing with the Inventory Risk (arXiv 1105.3115)",
+        "url": "https://arxiv.org/abs/1105.3115v5",
+        "type": "Primary paper",
+        "use": "Read after Avellaneda-Stoikov: reduces the HJB problem to linear ODEs under inventory limits and gives closed-form quotes. Implement the closed-form quotes and compare to A-S."
+      },
+      {
+        "title": "Gueant — Optimal Market Making (arXiv 1605.01862)",
+        "url": "https://arxiv.org/abs/1605.01862",
+        "type": "Primary paper / survey",
+        "use": "Study Sections 2-4 (framework, Models A and B, closed-form approximations with comparative statics on skew, spread, risk aversion); do Section 5 (multi-asset) only if you want correlated inventory."
+      }
+    ]
+  },
+  "execution-transaction-costs": {
+    "status": "partial",
+    "gap": "No free, hands-on transaction-cost-analysis exercise was found; the Labs section builds an impact-and-schedule exercise.",
+    "items": [
+      {
+        "title": "Almgren & Chriss — Optimal Execution of Portfolio Transactions (1999)",
+        "url": "https://quantitativebrokers.com/s/Optimal-Execution-of-Portfolio-Transaction-_-AlmgrenChriss-1999.pdf",
+        "type": "Primary paper",
+        "use": "Read sections 1–3: the trading model, the efficient frontier of execution and the risk/reward trade-off. Skip the appendices on first reading."
+      },
+      {
+        "title": "Hasbrouck — Securities Trading: Principles and Procedures (draft 14c, Dec 2025)",
+        "url": "https://pages.stern.nyu.edu/~jhasbrou/STPP/drafts/STPPms14c.pdf",
+        "type": "Free draft textbook",
+        "use": "Use the table of contents to find the chapters on trading costs and price impact; pair with the Almgren–Chriss paper for context."
+      }
     ]
   },
   "portfolio-optimization": {
-    status: "sufficient",
-    gap: "The optimisation mathematics is covered; practical estimation error, turnover and transaction-cost constraints need a full empirical lab.",
-    items: [
-      { title: "Convex Optimization — Boyd and Vandenberghe", url: "https://web.stanford.edu/~boyd/cvxbook/", type: "Mathematical foundation", use: "Use chapters 4–5 and 9–11 for convex formulations, duality and numerical optimisation. Translate mean–variance allocation and constrained variants into CVXPY." },
-      { title: "PyPortfolioOpt documentation", url: "https://pyportfolioopt.readthedocs.io/en/latest/", type: "Implementation reference", use: "Use expected-return, risk-model and efficient-frontier sections to compare covariance estimators, constraints and portfolio construction. Inspect assumptions before accepting weights." }
+    "status": "partial",
+    "gap": "No verified free resource for risk parity / equal-risk-contribution and for explicit turnover/transaction-cost-constrained optimisation (beyond Ledoit-Wolf turnover results and BL cost discussion).",
+    "items": [
+      {
+        "title": "Convex Optimization — Boyd and Vandenberghe",
+        "url": "https://web.stanford.edu/~boyd/cvxbook/",
+        "type": "Mathematical foundation",
+        "use": "Use chapters 4–5 and 9–11 for convex formulations, duality and numerical optimisation. Translate mean–variance allocation and constrained variants into CVXPY."
+      },
+      {
+        "title": "PyPortfolioOpt documentation",
+        "url": "https://pyportfolioopt.readthedocs.io/en/latest/",
+        "type": "Implementation reference",
+        "use": "Use expected-return, risk-model and efficient-frontier sections to compare covariance estimators, constraints and portfolio construction. Inspect assumptions before accepting weights."
+      },
+      {
+        "title": "Ledoit & Wolf — Honey, I Shrunk the Sample Covariance Matrix (2003)",
+        "url": "https://econ-papers.upf.edu/papers/691.pdf",
+        "type": "Primary paper",
+        "use": "Read in full: why the sample covariance misleads optimisers and the constant-correlation shrinkage estimator with its intensity formula; the out-of-sample tests include turnover. Reproduce on a small stock universe."
+      },
+      {
+        "title": "Kolm, Ritter, Simonian — Black-Litterman and Beyond: The Bayesian Paradigm (2021)",
+        "url": "https://cims.nyu.edu/~ritter/kolm2021black.pdf",
+        "type": "Free survey paper (~38 pp)",
+        "use": "Read the original BL model section and the practical-considerations part on priors, views and transaction costs; skip copula/entropy pooling initially."
+      },
+      {
+        "title": "PyPortfolioOpt — Black-Litterman Allocation",
+        "url": "https://pyportfolioopt.readthedocs.io/en/latest/BlackLitterman.html",
+        "type": "Implementation guide",
+        "use": "Code the prior (market-implied returns), views via P and Q, and Omega/Idzorek confidence, then feed posteriors into the efficient frontier."
+      },
+      {
+        "title": "MIT OCW 18.S096 — Lecture 16 notes: Portfolio Management",
+        "url": "https://ocw.mit.edu/courses/18-s096-topics-in-mathematics-with-applications-in-finance-fall-2013/resources/mit18_s096f13_lecnote16/",
+        "type": "Free lecture notes (PDF)",
+        "use": "Use as a practitioner follow-on to Lecture 14 (Portfolio Theory) for portfolio construction; I confirmed titles only, not the PDF contents."
+      }
     ]
   },
-  backtesting: {
-    status: "partial",
-    gap: "Still missing: a tested leakage-resistant framework covering point-in-time data, survivorship/look-ahead bias, corporate actions, event-time execution, realistic fills, costs, market impact, capacity, walk-forward validation and selection bias. Backtrader is an implementation reference, Bailey et al. cover overfitting, and Trading.HK adds free lessons on point-in-time universes, costs, walk-forward tests and robustness. Build an auditable framework; the short course does not solve execution realism or capacity.",
-    items: [
-      { title: "Backtrader — Documentation", url: "https://www.backtrader.com/docu/", type: "Implementation reference", use: "Use data feeds, strategies, order execution, commissions, slippage and analyzers to build a small event-driven backtest. Verify whether its fill assumptions match the market being modelled." },
-      { title: "Probability of Backtest Overfitting — Bailey et al.", url: "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2326253", type: "Research paper", use: "Study the motivation and method for estimating backtest overfitting. Extract why repeated strategy selection invalidates naive holdout results; reproduce the core experiment if possible." },
-      {"title":"Trading.HK — Backtesting Methodology","url":"https://trading.hk/courses/backtesting-methodology?lang=en","type":"Free self-study reading course","use":"Complete all three lessons: point-in-time data and survivorship-safe universe; transaction costs plus out-of-sample/walk-forward testing; performance reports and robustness checks. Extend to execution assumptions, market impact and capacity, which the short course does not fully cover."}
+  "position-sizing-kelly": {
+    "status": "partial",
+    "gap": "Volatility targeting and risk budgeting across strategies have no verified free source; the Labs section works Kelly and sizing numerically.",
+    "items": [
+      {
+        "title": "Thorp — The Kelly Criterion in Blackjack, Sports Betting and the Stock Market",
+        "url": "https://sites.oxy.edu/lengyel/M330/thorp/paper.htm",
+        "type": "Primary paper",
+        "use": "Read sections 2–4 (coin tossing, optimal growth formulas, when Kelly dominates) and the Wall Street case study. Skip the blackjack detail."
+      },
+      {
+        "title": "The Deflated Sharpe Ratio — Bailey and López de Prado",
+        "url": "https://papers.ssrn.com/abstract=2460551",
+        "type": "Research paper",
+        "use": "Use for how noisy a Sharpe ratio is and how multiple trials inflate it before you size capital to it."
+      }
+    ]
+  },
+  "backtesting": {
+    "status": "partial",
+    "gap": "Market impact, capacity and realistic fills still need a worked framework beyond the Deflated Sharpe paper and Backtrader docs. See Labs.",
+    "items": [
+      {
+        "title": "Backtrader — Documentation",
+        "url": "https://www.backtrader.com/docu/",
+        "type": "Implementation reference",
+        "use": "Use data feeds, strategies, order execution, commissions, slippage and analyzers to build a small event-driven backtest. Verify whether its fill assumptions match the market being modelled."
+      },
+      {
+        "title": "Probability of Backtest Overfitting — Bailey et al.",
+        "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2326253",
+        "type": "Research paper",
+        "use": "Study the motivation and method for estimating backtest overfitting. Extract why repeated strategy selection invalidates naive holdout results; reproduce the core experiment if possible."
+      },
+      {
+        "title": "Trading.HK — Backtesting Methodology",
+        "url": "https://trading.hk/courses/backtesting-methodology?lang=en",
+        "type": "Free self-study reading course",
+        "use": "Complete all three lessons: point-in-time data and survivorship-safe universe; transaction costs plus out-of-sample/walk-forward testing; performance reports and robustness checks. Extend to execution assumptions, market impact and capacity, which the short course does not fully cover."
+      },
+      {
+        "title": "The Deflated Sharpe Ratio — Bailey and López de Prado",
+        "url": "https://papers.ssrn.com/abstract=2460551",
+        "type": "Research paper",
+        "use": "Read the argument for correcting a Sharpe ratio for the number of trials and for non-normal returns. Use it as the standard for how many strategy variants you may try."
+      }
     ]
   },
   "risk-management": {
-    status: "partial",
-    gap: "Still missing: a practical desk-level risk system implementing VaR/Expected Shortfall, stress testing, tail/liquidity risk, concentration limits, drawdown controls, model risk, monitoring and kill-switch governance. Copenhagen QRM notes add mathematical VaR/ES treatment; RBI and Basel add governance context. Build a reproducible risk-control lab and distinguish trading-desk controls from bank regulatory capital.",
-    items: [
-      { title: "RBI — Guidance Note on Market Risk Management (2025)", url: "https://www.rbi.org.in/Scripts/bs_viewcontent.aspx?Id=4788", type: "India-specific regulatory reference", use: "Read policy framework, risk identification, monitoring, model governance, reporting and trading-book risk controls. Use as governance context, not as a substitute for desk-level quantitative methods." },
-      { title: "BIS Basel Consolidated Guidelines — Stress Testing", url: "https://www.bis.org/committees/bcbs/basel-consolidated-guidelines/module/rma/30", type: "Regulatory principles", use: "Study stress-test objectives, governance, methodologies, documentation, implementation and oversight. Build scenarios and explain limitations." },
-      { title: "John Hull — Derivatives textbook contents", url: "https://www.pearson.com/en-us/subject-catalog/p/options-futures-and-other-derivatives/P200000005938", type: "Textbook chapter map", use: "Use the chapters on VaR/expected shortfall, volatility and correlation estimation, credit and model risk as a finance-specific supplement. Paid textbook." },
-      {"title":"University of Copenhagen — Quantitative Risk Management Notes","url":"https://noter.math.ku.dk/QRMv2.pdf","type":"Free university lecture notes","use":"Study loss distributions, VaR and Expected Shortfall, estimation/computation of risk measures and dependence/tail risk. Derive measures and reproduce calculations; pair this mathematical treatment with RBI/Basel governance material."}
+    "status": "partial",
+    "gap": "Still missing free material on liquidity risk, concentration limits, drawdown controls and kill-switch/operational governance for a trading desk.",
+    "items": [
+      {
+        "title": "RBI — Guidance Note on Market Risk Management (2025)",
+        "url": "https://www.rbi.org.in/Scripts/bs_viewcontent.aspx?Id=4788",
+        "type": "India-specific regulatory reference",
+        "use": "Read policy framework, risk identification, monitoring, model governance, reporting and trading-book risk controls. Use as governance context, not as a substitute for desk-level quantitative methods."
+      },
+      {
+        "title": "BIS Basel Consolidated Guidelines — Stress Testing",
+        "url": "https://www.bis.org/committees/bcbs/basel-consolidated-guidelines/module/rma/30",
+        "type": "Regulatory principles",
+        "use": "Study stress-test objectives, governance, methodologies, documentation, implementation and oversight. Build scenarios and explain limitations."
+      },
+      {
+        "title": "University of Copenhagen — Quantitative Risk Management Notes",
+        "url": "https://noter.math.ku.dk/QRMv2.pdf",
+        "type": "Free university lecture notes",
+        "use": "Study loss distributions, VaR and Expected Shortfall, estimation/computation of risk measures and dependence/tail risk. Derive measures and reproduce calculations; pair this mathematical treatment with RBI/Basel governance material."
+      },
+      {
+        "title": "MIT OCW 18.S096 — Lecture 7 notes: Value at Risk (VaR) Models (Abbott)",
+        "url": "https://ocw.mit.edu/courses/18-s096-topics-in-mathematics-with-applications-in-finance-fall-2013/resources/mit18_s096f13_lecnote7/",
+        "type": "Free lecture notes (PDF)",
+        "use": "Work through variance-covariance, historical-simulation and Monte Carlo VaR, marginal VaR decomposition and VaR backtesting, and implement all three in Python. It does not cover Expected Shortfall; use the Copenhagen notes for that."
+      }
+    ]
+  },
+  "quant-interview-prep": {
+    "status": "partial",
+    "gap": "Only one official firm resource was verified; other firms' official preparation pages were not opened. The Labs section adds a problem set with worked answers.",
+    "items": [
+      {
+        "title": "Jane Street — Probability & Markets (official interview preparation)",
+        "url": "https://www.janestreet.com/probability-markets/",
+        "type": "Official firm resource",
+        "use": "Read the firm's own guide to probability, expected value and making markets, and try its practice problems before any paid material."
+      },
+      {
+        "title": "Quantt — Optiver interview guide (third-party)",
+        "url": "https://www.quantt.co.uk/resources/optiver-interview",
+        "type": "Third-party guide",
+        "use": "Not an official Optiver page and partly promotional; its format details come largely from candidate reports. Use for the question types and a mental-maths practice set, and treat timelines as unverified."
+      }
+    ]
+  },
+  "quant-careers-applications": {
+    "status": "partial",
+    "gap": "Firm careers pages and 2026-27 internship windows were not verified. The Labs section gives a dated six-month plan and an application tracker to fill in from the live pages.",
+    "items": [
+      {
+        "title": "IICPC Global QuantFest 2026 — announcement on Codeforces",
+        "url": "https://codeforces.com/blog/entry/155466",
+        "type": "Event announcement",
+        "use": "Read how the 2026 edition worked: registration, a screen-proctored prelim, in-person regionals and a finale, with no entry fee. The 2026 dates (23 Aug to 20 Oct) are over, so use it to plan for the next edition."
+      },
+      {
+        "title": "IICPC QuantFest — official site (as named in the announcement)",
+        "url": "https://quantfest.iicpc.com/",
+        "type": "Official site",
+        "use": "Check here for the next edition's dates and registration. This link was taken from the Codeforces announcement and was not opened directly."
+      }
     ]
   }
 };
