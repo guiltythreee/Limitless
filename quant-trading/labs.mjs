@@ -351,6 +351,81 @@ export const QUANT_TOPIC_LABS = {
       "Without a calculator, estimate 17 × 23 and 1/7 to three digits, and time yourself."
     ],
     check: "Answers: 6; 161/36 ≈ 4.47; HH takes 6 tosses on average and HT takes 4; 1/4; fair value 7; 17 × 23 = 391; 1/7 ≈ 0.143. Speak your reasoning aloud, because that is what is graded."
+  },
+  {
+    title: "Set A: probability and expected value (12 problems)",
+    time: "3 hours; redo missed ones after a week",
+    goal: "Build speed on the classic probability questions. Attempt each before reading the answers.",
+    tasks: [
+      "Expected number of rolls of a fair die until you have seen both a 1 and a 6.",
+      "How many people are needed before the chance that two share a birthday first exceeds 50%? (365 days, equally likely.)",
+      "Expected number of rolls to see all six faces of a fair die.",
+      "Expected value of the maximum of three fair dice.",
+      "A standard 52-card deck is shuffled. Expected number of cards drawn before the first ace appears.",
+      "Probability that the sum of two fair dice is prime.",
+      "Expected number of fair coin tosses until the first HHH.",
+      "You roll a die and may re-roll once, keeping the second result. What is the expected payout (the value shown) under the best strategy? And if you may re-roll twice?",
+      "A family has two children and at least one is a boy. Probability both are boys. Then: at least one is a boy born on a Tuesday.",
+      "Probability of at least one six in four rolls of a die.",
+      "Monty Hall with three doors: probability of winning by switching.",
+      "Secretary problem with many candidates: roughly what fraction should you reject before choosing the next best-so-far, and what is the chance of picking the best?"
+    ],
+    check: "1) 9. 2) 23 (probability about 50.7%). 3) 6 × (1 + 1/2 + … + 1/6) = 14.7. 4) 119/24 ≈ 4.96. 5) 48/5 = 9.6 (the first ace is on average at position 53/5). 6) 15/36 = 5/12. 7) 14. 8) 17/4 = 4.25 with one re-roll (keep 4, 5 or 6), and 14/3 ≈ 4.67 with two. 9) 1/3, then 13/27 (the extra information changes the answer). 10) 1 − (5/6)⁴ ≈ 0.518. 11) 2/3. 12) reject about 1/e ≈ 37%; success probability about 37%."
+  },
+  {
+    title: "Set B: mental arithmetic and estimation drills",
+    time: "15 minutes a day for four weeks",
+    goal: "Get fast and accurate without a calculator, with checkable results.",
+    tasks: [
+      "Methods first: for squares near 50 use (50 + a)² = 2500 + 100a + a²; for products like 47 × 53 use (50 − 3)(50 + 3) = 50² − 3²; for 99 × 99 use (100 − 1)².",
+      "Drill 1 (time yourself): 17 × 23, 99 × 99, 47 × 53, 13², 2¹⁰.",
+      "Drill 2, reciprocals and roots to three digits: 1/7, 1/13, √2, √3.",
+      "Drill 3, logarithm facts worth memorising: ln 2, ln 10, and the rule of 72 for doubling time.",
+      "Drill 4, estimation: how many rupees of equity cash turnover trade on the NSE per day? Write your reasoning in steps (number of active traders, trades each, size). Then check against a published figure and note which assumption was worst.",
+      "Keep a log: date, drill, time taken, errors. Aim for no errors before pushing speed."
+    ],
+    check: "Drill 1: 391, 9801, 2491, 169, 1024. Drill 2: 1/7 = 0.142857…, 1/13 = 0.0769…, √2 = 1.414, √3 = 1.732. Drill 3: ln 2 ≈ 0.693, ln 10 ≈ 2.303, doubling time ≈ 72 divided by the percentage rate. For the estimation drill there is no single right answer; what is graded is a clear chain of assumptions and a sensible order of magnitude."
+  },
+  {
+    title: "Set C: market-making interview game",
+    time: "1–2 hours with a partner, repeated weekly",
+    goal: "Practise quoting a two-sided market under uncertainty and reacting to trades.",
+    tasks: [
+      "Partner asks for a market on the sum of three fair dice. Compute the fair value and standard deviation, then quote a bid and offer around it.",
+      "Partner asks for a market on the number of heads in 100 fair coin flips. State fair value and standard deviation and quote.",
+      "Partner asks for a market on the total of five cards drawn without replacement from a deck where ace = 1 and king = 13. State fair value and standard deviation.",
+      "Run ten rounds: the partner secretly knows the true outcome for some rounds and trades against you only when your quote is wrong. After each trade, update your fair value and quote.",
+      "Write down your rules: how wide to quote at the start, how much to widen after a large trade against you, and when to refuse to quote."
+    ],
+    check: "Dice: fair value 10.5 and standard deviation about 2.96. Coins: fair value 50 and standard deviation 5. Cards: fair value 35 and standard deviation about 8.0 (the without-replacement correction lowers it slightly). Good play quotes a spread that is a meaningful fraction of the standard deviation, moves the whole market away from the side that traded against you, and reduces size once someone repeatedly trades against you."
+  },
+  {
+    title: "Set D: coding round, approach and complexity",
+    time: "4–6 hours; implement each in C++ or Python",
+    goal: "Practise explaining the approach and its cost before coding.",
+    tasks: [
+      "Given an array and a target, find two numbers that sum to the target.",
+      "Find the maximum sum of a contiguous subarray.",
+      "Maintain the median of a stream of numbers as each arrives.",
+      "Design a structure for the best bid and best ask that supports add, cancel and top-of-book in near-constant or logarithmic time.",
+      "Implement a least-recently-used cache with get and put.",
+      "For each, state the approach, time and space complexity, and one edge case before you write code."
+    ],
+    check: "Two-sum: hash map, O(n) time. Maximum subarray: Kadane's one-pass method, O(n). Streaming median: a max-heap and a min-heap kept balanced, O(log n) per insert. Order book: a sorted map of price levels (or a heap with lazy deletion) plus a hash map from order id to level, O(log n) per update. LRU: a hash map plus a doubly linked list, O(1) per operation. Edge cases to name: empty input, duplicates, all-negative arrays, cancelling an order that is already gone."
+  },
+  {
+    title: "Set E: statistics and machine-learning questions",
+    time: "2 hours",
+    goal: "Give short, correct answers to common research-round questions.",
+    tasks: [
+      "A sample of 100 returns has standard deviation 10. What is the standard error of the mean, and what does it tell you?",
+      "In one sentence each: what does ridge regression do to variance and bias, and when does it help?",
+      "A backtest with a high in-sample R² has a near-zero out-of-sample R². List three likely causes.",
+      "Two features are almost perfectly correlated. What happens to regression coefficients and to predictions?",
+      "You tested 50 signals and one has p = 0.03. Is it significant? What would you do?",
+      "Why is the maximum-likelihood estimator of a normal variance biased, and how do you correct it?"
+    ],
+    check: "1) 10/√100 = 1: the mean is estimated to within about ±2 at roughly 95% confidence if the data are roughly independent. 2) It shrinks coefficients, lowering variance at the cost of some bias; it helps with many correlated features or few observations. 3) Overfitting through many trials, leakage of future information, and a change of regime. 4) Individual coefficients become unstable with large standard errors, while predictions can remain fine. 5) Not on its own: with 50 tests about 2.5 false positives are expected, so correct for multiple testing and confirm out of sample. 6) The ML estimator divides by n, which underestimates on average; divide by n − 1 for the unbiased estimator."
   }],
   "quant-careers-applications": [{
     title: "Six-month plan and application tracker",
