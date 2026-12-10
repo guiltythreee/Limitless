@@ -23,7 +23,7 @@ const expected = [
   {
     chapter: chapter,
     n: 12,
-    answer: "a",
+    answer: "d",
     includes: ["covalent bonds", "directional", "diamond"],
     excludes: /\b(?:BCC|FCC)\b|lattice parameter|atomic radii/i,
   },
@@ -31,7 +31,7 @@ const expected = [
     chapter: chapter,
     n: 13,
     answer: "b",
-    includes: ["metallic bonding", "conductivity", "ductility", "lustre"],
+    includes: ["electron sea", "current", "slide", "luster"],
     excludes: /\b(?:BCC|FCC)\b|lattice parameter|atomic radii/i,
   },
   {
