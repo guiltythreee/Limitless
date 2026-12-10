@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { QUANT_TRADING_TOPICS, QUANT_TRADING_GROUPS } from "./topics.mjs";
 import { QUANT_TOPIC_RESOURCES } from "./resources.mjs";
+import { QUANT_TOPIC_LABS } from "./labs.mjs";
 import { QUANT_TRADING_STUDIES_REGISTRATION } from "./registration.ts";
 const html=readFileSync(new URL("./index.html",import.meta.url),"utf8");
 const js=readFileSync(new URL("./quant-trading.js",import.meta.url),"utf8");
@@ -30,6 +31,17 @@ assert.ok(html.includes("<span>"+QUANT_TRADING_GROUPS.length+" stages</span><spa
 // no duplicate resource URLs within a topic, and no search or catalogue pages as resources
 for(const topic of QUANT_TRADING_TOPICS){const urls=QUANT_TOPIC_RESOURCES[topic.id].items.map((item)=>item.url);assert.equal(new Set(urls).size,urls.length,topic.id+" has a duplicate resource URL");}
 for(const topic of QUANT_TRADING_TOPICS)for(const item of QUANT_TOPIC_RESOURCES[topic.id].items)assert.ok(!/search\/\?q=|learn\.mit\.edu\/?$/.test(item.url),topic.id+" must not link to a generic search page: "+item.url);
+// every topic with a stated gap must carry an original lab, and labs must be complete
+const ids=new Set(QUANT_TRADING_TOPICS.map((topic)=>topic.id));
+for(const id of Object.keys(QUANT_TOPIC_LABS))assert.ok(ids.has(id),"lab refers to unknown topic "+id);
+for(const topic of QUANT_TRADING_TOPICS){
+  if(QUANT_TOPIC_RESOURCES[topic.id].status!=="sufficient")assert.ok((QUANT_TOPIC_LABS[topic.id]||[]).length>=1,topic.id+" has a gap but no lab");
+  for(const lab of QUANT_TOPIC_LABS[topic.id]||[])assert.ok(lab.title&&lab.time&&lab.goal&&lab.tasks.length>=3&&lab.check,topic.id+" lab needs title, time, goal, 3+ tasks and a check");
+}
+// no internal tool or process wording may leak into learner-facing text
+const leak=/rate limit|usage limit|quota|I could not|tool quota|subagent/i;
+for(const topic of QUANT_TRADING_TOPICS){const r=QUANT_TOPIC_RESOURCES[topic.id];assert.ok(!leak.test(r.gap),topic.id+" gap contains process wording");for(const item of r.items)assert.ok(!leak.test(item.use),topic.id+" resource note contains process wording");}
+assert.ok(html.includes('id="topic-labs"')&&js.includes("renderLabs(id)"));
 assert.ok(html.includes('id="topic-navigation"')&&html.includes('id="topic-detail"')&&html.includes('id="topic-resources"'));
 assert.ok(js.includes('setAttribute("role","tab")')&&js.includes('aria-selected')&&js.includes("renderResources(id)"));
 console.log("Quant Trading workspace: 48 topics, five stages, registration and complete resource coverage passed.");

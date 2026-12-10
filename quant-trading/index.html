@@ -40,7 +40,7 @@
         <div class="quant-hero-mark" aria-hidden="true">∑<i>×</i>π</div>
       </section>
       <section id="quant-overview" class="quant-overview" aria-labelledby="overview-title">
-        <div class="quant-section-kicker">THE CURRICULUM</div><h2 id="overview-title">Five connected stages</h2><p class="quant-overview-intro">Each subject has its own tab, scope and learning objective. Open a topic to see its direct resources, assigned sections and any material that still needs to be created.</p>
+        <div class="quant-section-kicker">THE CURRICULUM</div><h2 id="overview-title">Five connected stages</h2><p class="quant-overview-intro">Each subject has its own tab, scope and learning objective. Open a topic to see its direct resources, original labs and anything still missing.</p>
         <div id="stage-cards" class="quant-stage-grid"></div>
       </section>
       <section id="stage-detail" class="quant-stage-detail" hidden aria-labelledby="stage-title"><div class="quant-stage-detail-top"><button id="back-to-stages" class="quant-back-button" type="button">← All stages</button><span id="stage-topic-count" class="quant-topic-index"></span></div><div id="stage-kicker" class="quant-section-kicker"></div><h2 id="stage-title"></h2><p id="stage-description" class="quant-overview-intro"></p><div id="stage-topic-list" class="quant-stage-topic-list"></div></section>
@@ -50,9 +50,10 @@
         <div class="quant-objective"><span>LEARNING OBJECTIVE</span><p id="topic-objective"></p></div>
         <div class="quant-detail-grid"><article class="quant-detail-card"><div class="quant-section-kicker">CORE COVERAGE</div><h3>What to study</h3><ul id="topic-concepts"></ul></article><article class="quant-detail-card quant-detail-card--accent"><div class="quant-section-kicker">QUANT APPLICATION</div><h3>Where it matters</h3><p id="topic-focus"></p><div class="quant-prereq"><span>PREREQUISITES</span><p id="topic-prerequisites"></p></div></article></div>
         <section id="topic-resources" class="quant-resources" aria-label="Learning resources"></section>
+        <section id="topic-labs" class="quant-resources quant-labs" aria-label="Labs and problem sets" hidden></section>
         <div class="quant-topic-footer"><button id="previous-topic" type="button" class="quant-secondary">← Previous topic</button><button id="next-topic" type="button" class="quant-primary">Next topic →</button></div>
       </section>
-      <footer class="quant-footer">Limitless · Quant Trading <span>Resource links are curated learning routes; identified gaps are reserved for original Limitless material.</span></footer>
+      <footer class="quant-footer">Limitless · Quant Trading <span>Resource links are curated learning routes; identified gaps are covered by original Limitless labs where one exists.</span></footer>
     </main>
   </div>
   <script type="module" src="./quant-trading.js"></script><script src="../hub-theme.js" defer></script>

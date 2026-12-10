@@ -1,5 +1,6 @@
 import { QUANT_TRADING_TOPICS, QUANT_TRADING_GROUPS } from "./topics.mjs";
 import { QUANT_TOPIC_RESOURCES } from "./resources.mjs";
+import { QUANT_TOPIC_LABS } from "./labs.mjs";
 const $ = (id) => document.getElementById(id);
 const nav = $("topic-navigation"), search = $("topic-search"), overview = $("quant-overview"), stageDetail = $("stage-detail"), detail = $("topic-detail");
 let activeId = null, activeGroup = null;
@@ -49,6 +50,22 @@ function selectStage(groupId){
   history.replaceState(null,"","#stage-"+groupId);
   stageDetail.scrollIntoView({behavior:"smooth",block:"start"});
 }
+function renderLabs(topicId){
+  const mount=$("topic-labs"); mount.replaceChildren();
+  const labs=QUANT_TOPIC_LABS[topicId]; if(!labs||!labs.length){mount.hidden=true;return;}
+  mount.hidden=false;
+  const heading=make("div","quant-resource-heading"); const text=make("div","");
+  text.append(make("div","quant-section-kicker","ORIGINAL LIMITLESS MATERIAL"),make("h3","","Labs and problem sets"));
+  heading.appendChild(text); mount.appendChild(heading);
+  labs.forEach((lab)=>{
+    const card=make("article","quant-lab");
+    const top=make("div","quant-resource-item-top"); top.append(make("strong","quant-lab-title",lab.title),make("span","quant-resource-type",lab.time));
+    card.append(top,make("p","quant-resource-use",lab.goal));
+    const list=make("ol","quant-lab-tasks"); lab.tasks.forEach((task)=>list.appendChild(make("li","",task))); card.appendChild(list);
+    const check=make("div","quant-lab-check"); check.append(make("strong","","Check your result"),make("p","",lab.check)); card.appendChild(check);
+    mount.appendChild(card);
+  });
+}
 function renderResources(topicId){
   const mount=$("topic-resources"); mount.replaceChildren();
   const resource=QUANT_TOPIC_RESOURCES[topicId];
@@ -69,14 +86,14 @@ function renderResources(topicId){
     list.appendChild(card);
   });
   mount.appendChild(list);
-  if(resource.gap){const gap=make("div","quant-resource-gap");gap.append(make("strong","","Gap / work to create"),make("p","",resource.gap));mount.appendChild(gap);}
+  if(resource.gap){const gap=make("div","quant-resource-gap");gap.append(make("strong","","What is still missing"),make("p","",resource.gap));mount.appendChild(gap);}
 }
 function selectTopic(id,updateHash=true){
   const topic=topicById.get(id); if(!topic) return; activeId=id; activeGroup=QUANT_TRADING_GROUPS.find((group)=>group.title===topic.group)?.id||null; overview.hidden=true; stageDetail.hidden=true; detail.hidden=false;
   $("topic-stage").textContent=topic.group; $("topic-index").textContent="TOPIC "+String(QUANT_TRADING_TOPICS.indexOf(topic)+1).padStart(2,"0")+" OF "+QUANT_TRADING_TOPICS.length;
   $("topic-title").textContent=topic.title; $("topic-summary").textContent=topic.summary; $("topic-objective").textContent=topic.objective; $("topic-focus").textContent=topic.focus; $("topic-prerequisites").textContent=topic.prerequisites;
   const list=$("topic-concepts"); list.replaceChildren(); topic.concepts.forEach((concept)=>list.appendChild(make("li","",concept)));
-  renderResources(id);
+  renderResources(id); renderLabs(id);
   const index=QUANT_TRADING_TOPICS.indexOf(topic); $("previous-topic").disabled=index===0; $("next-topic").disabled=index===QUANT_TRADING_TOPICS.length-1;
   renderNavigation(search.value); if(updateHash) history.replaceState(null,"","#"+topic.id);
   detail.scrollIntoView({behavior:"smooth",block:"start"});
