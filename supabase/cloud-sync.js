@@ -11,6 +11,10 @@
   const TABLE = "user_progress";
   const OWNER_KEY = "limitless.cloud-sync.owner";
   const PENDING_PREFIX = "__limitless.cloud-sync.pending.";
+  const GUEST_KEY = "__limitless.cloud-sync.guest.v1";
+  const GUEST_IMPORT_KEY = "__limitless.cloud-sync.guest-import-user";
+  const SIGNOUT_START_KEY = "__limitless.cloud-sync.signout-start";
+  const SIGNOUT_DONE_KEY = "__limitless.cloud-sync.signout-done";
   const DEBOUNCE_MS = 450;
   const original = {
     setItem: Storage.prototype.setItem,
@@ -25,6 +29,10 @@
   let timer = null;
   let inFlight = Promise.resolve();
   let pending = new Map();
+  let pendingOwnerUserId = null;
+  let guestChanges = new Map();
+  let externalSignoutCleanup =
+    localStorage.getItem(SIGNOUT_START_KEY) !== localStorage.getItem(SIGNOUT_DONE_KEY);
   let state = "signed-out";
   let lastRefreshAt = 0;
 
@@ -36,7 +44,7 @@
   // or the browser closes before an upsert finishes, the next session can
   // replay these exact local writes after hydrating that same account.
   function persistPending(userId = activeUserId) {
-    if (!userId) return;
+    if (!userId) return true;
     const key = pendingStorageKey(userId);
     try {
       if (pending.size) {
@@ -44,8 +52,10 @@
       } else {
         original.removeItem.call(localStorage, key);
       }
+      return true;
     } catch (error) {
       console.warn("Limitless cloud sync outbox could not be saved:", error.message || error);
+      return false;
     }
   }
 
@@ -69,14 +79,150 @@
     }
   }
 
+  function persistGuest() {
+    try {
+      if (guestChanges.size) {
+        original.setItem.call(localStorage, GUEST_KEY, JSON.stringify([...guestChanges.values()]));
+      } else {
+        original.removeItem.call(localStorage, GUEST_KEY);
+      }
+      return true;
+    } catch (error) {
+      console.warn("Limitless guest progress could not be saved:", error.message || error);
+      return false;
+    }
+  }
+
+  function restoreGuest() {
+    try {
+      const raw = localStorage.getItem(GUEST_KEY);
+      const rows = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(rows)) return;
+      for (const row of rows) {
+        if (!row || !isSyncable(row.storage_key) || typeof row.is_deleted !== "boolean") continue;
+        if (!row.is_deleted && typeof row.value_text !== "string") continue;
+        guestChanges.set(row.storage_key, {
+          storage_key: row.storage_key,
+          value_text: row.is_deleted ? null : row.value_text,
+          is_deleted: row.is_deleted
+        });
+      }
+    } catch (error) {
+      console.warn("Limitless guest progress could not be restored:", error.message || error);
+    }
+  }
+
+  function clearGuest() {
+    const previous = new Map(guestChanges);
+    guestChanges.clear();
+    if (!persistGuest()) {
+      guestChanges = previous;
+      return false;
+    }
+    try {
+      original.removeItem.call(localStorage, GUEST_IMPORT_KEY);
+      return true;
+    } catch (error) {
+      guestChanges = previous;
+      console.warn("Limitless guest choice could not be cleared:", error.message || error);
+      return false;
+    }
+  }
+
+  async function resolveGuestProgress(importGuest, userId = activeUserId) {
+    if (!userId || activeUserId !== userId || !ready) return false;
+    if (!importGuest) {
+      return clearGuest();
+    }
+
+    const rows = [...guestChanges.values()];
+    original.setItem.call(localStorage, GUEST_IMPORT_KEY, userId);
+    suppress = true;
+    for (const row of rows) {
+      if (row.is_deleted) original.removeItem.call(localStorage, row.storage_key);
+      else original.setItem.call(localStorage, row.storage_key, row.value_text);
+      pending.set(row.storage_key, row);
+    }
+    suppress = false;
+    if (!persistPending(userId)) return false;
+    await flush();
+
+    // Retain the recoverable guest snapshot if any cloud write failed.
+    const complete = rows.every(row => !pending.has(row.storage_key));
+    if (complete) return clearGuest();
+    return false;
+  }
+
+  // Explicit first-party storage registry. Unknown same-origin keys stay local.
+  // Keep this list aligned with the storage owners in the application modules.
+  const SYNC_KEYS = new Set([
+    // Shared profile, goals, projects and activity.
+    "limitless.profile-equipment.v1",
+    "limitless-lsr1-project-registry-v1",
+    "limitless.global-level-notifications.v1",
+    "limitless.global-activity-goal.v1",
+
+    // Competition and Codeforces.
+    "limitless.competition.regional-qualification.v1",
+    "limitless.competition.linked-accounts.v1",
+    "limitless.competition.codeforces-learning.v1",
+    "limitless-competitive-programming-lsr1-v1",
+    "limitless.competition.codeforces-problemset.v2",
+    "limitless.competition.codeforces-mistake-tags.v1",
+    "limitless.competition.codeforces-notes.v1",
+    "limitless.competition.codeforces-shelf-snapshot.v1",
+    "limitless.competition.codeforces-replacement-snapshot.v1",
+    "limitless.codeforces.virtual-contests.v1",
+
+    // Math Trainer.
+    "limitless.math.v1.runs",
+    "limitless.math.v1.attempts",
+    "limitless.math.v1.prefs",
+    "limitless.math.v1.meta",
+    "limitless.math.v1.profile",
+    "limitless-math-lsr1-v1",
+
+    // Probability (including read-only legacy migration roots).
+    "hc3-progress-v1",
+    "hc3-progress-v2",
+    "hc3-progress-v3",
+    "limitless.reward.probability-activated-at.v1",
+
+    // Metallurgy.
+    "mm-mt200-v1",
+    "mm-mt200-practice-v1",
+    "mm-mt201-v1",
+    "mm-mt202-v1",
+    "mm-mt203-v1",
+    "mm-mt201-drafts-v1",
+    "mm-mt202-drafts-v1",
+    "mm-mt203-drafts-v1",
+    "mm-theme-v1",
+    "limitless.study.mistake-classifications.v1",
+
+    // Bookkeys reader progress/settings and the Book Tracker.
+    "bookkeys:size",
+    "bookkeys:settings",
+    "bookkeys:game",
+    "bookkeys:shelves",
+    "bookkeys:bgdef1",
+    "bookkeys:bgdef2",
+    "bookkeys-lsr1-v1",
+    "limitless.bookTracker.v1"
+  ]);
+
   function isSyncable(key) {
-    return typeof key === "string" &&
-      key.length > 0 &&
-      key.length <= 512 &&
-      key !== OWNER_KEY &&
-      !key.startsWith("sb-") &&
-      !key.startsWith("__") &&
-      key !== "limitless.site.theme";
+    if (typeof key !== "string" || key.length === 0 || key.length > 512) return false;
+    if (key === OWNER_KEY || key === "limitless.site.theme") return false;
+    if (key.startsWith("sb-") || key.startsWith("__")) return false;
+    return SYNC_KEYS.has(key) ||
+      key.startsWith("limitless.competition.codeforces-note.v1.") ||
+      key.startsWith("bookkeys:chap:") ||
+      key.startsWith("bookkeys:draft:") ||
+      key.startsWith("bookkeys:lib:") ||
+      // Legacy Bookkeys stores one progress record under each book key.
+      (key.startsWith("bookkeys:") && !key.startsWith("bookkeys:chap:") &&
+        !key.startsWith("bookkeys:draft:") && !key.startsWith("bookkeys:lib:"));
   }
 
   function setState(next, detail) {
@@ -96,8 +242,14 @@
   }
 
   function queueWrite(key, value, deleted) {
-    if (suppress || !activeUserId || !isSyncable(key)) return;
-    pending.set(key, { storage_key: key, value_text: deleted ? null : value, is_deleted: !!deleted });
+    if (suppress || externalSignoutCleanup || !isSyncable(key)) return;
+    const row = { storage_key: key, value_text: deleted ? null : value, is_deleted: !!deleted };
+    if (!activeUserId) {
+      guestChanges.set(key, row);
+      persistGuest();
+      return;
+    }
+    pending.set(key, row);
     persistPending();
     if (timer) clearTimeout(timer);
     timer = setTimeout(flush, DEBOUNCE_MS);
@@ -137,7 +289,16 @@
   async function syncUser(userId, force = false) {
     if (!userId || syncingUserId === userId || (activeUserId === userId && ready && !force)) return;
     if (force && activeUserId === userId) await inFlight;
+    // A direct account switch may arrive without a preceding SIGNED_OUT event.
+    // Persist the old account's outbox before restorePending replaces the map.
+    const previousPendingOwner = pendingOwnerUserId || activeUserId;
+    if (previousPendingOwner && !persistPending(previousPendingOwner)) {
+      setState("error", "Unsynced progress could not be saved locally; account data was left untouched.");
+      return;
+    }
+    pendingOwnerUserId = null;
     activeUserId = userId;
+    externalSignoutCleanup = false;
     syncingUserId = userId;
     ready = false;
     restorePending(userId);
@@ -145,6 +306,26 @@
 
     try {
       const previousOwner = localStorage.getItem(OWNER_KEY);
+      // First account sign-in on this browser: preserve any pre-account local
+      // progress as a guest snapshot before account hydration can replace it.
+      if (!previousOwner) {
+        for (const [key, value] of snapshotLocal()) {
+          if (!guestChanges.has(key)) guestChanges.set(key, {
+            storage_key: key, value_text: value, is_deleted: false
+          });
+        }
+        if (!persistGuest()) throw new Error("Guest progress could not be saved locally; account data was left untouched.");
+      }
+      // Guest values must not participate in the normal local-only upload
+      // path, including when the same account signs back in. Remove those
+      // keys from the active account surface; the durable guest snapshot is
+      // presented separately after cloud hydration.
+      if (guestChanges.size) {
+        if (!persistGuest()) throw new Error("Guest progress could not be saved locally; account data was left untouched.");
+        suppress = true;
+        for (const key of guestChanges.keys()) original.removeItem.call(localStorage, key);
+        suppress = false;
+      }
       suppress = true;
       if (previousOwner && previousOwner !== userId) {
         for (const key of snapshotLocal().keys()) original.removeItem.call(localStorage, key);
@@ -194,6 +375,28 @@
         detail: { userId }
       }));
       if (pending.size) await flush();
+
+      // Ask before importing guest progress. This is a per-storage-record
+      // replacement choice, not a JSON merge. Account-only keys are untouched.
+      if (guestChanges.size && activeUserId === userId) {
+        // If the user previously chose import but the network failed, retry
+        // that same account-scoped choice after the durable outbox replays.
+        const requestedImportFor = localStorage.getItem(GUEST_IMPORT_KEY);
+        if (requestedImportFor === userId) {
+          await resolveGuestProgress(true, userId);
+        } else if (typeof window.confirm === "function") {
+          const importGuest = window.confirm(
+            "Guest saved data was found on this device. Import it into this account? " +
+            "Matching saved records will be replaced by the guest versions. " +
+            "Choose Cancel to keep this account's cloud progress."
+          );
+          await resolveGuestProgress(importGuest, userId);
+        } else {
+          window.dispatchEvent(new CustomEvent("limitless:guest-progress-available", {
+            detail: { userId, keys: [...guestChanges.keys()] }
+          }));
+        }
+      }
     } catch (error) {
       suppress = false;
       ready = false;
@@ -219,7 +422,45 @@
   };
 
   window.addEventListener("storage", event => {
-    if (event.storageArea !== localStorage || !event.key) return;
+    if (event.storageArea !== localStorage) return;
+    if (event.key === SIGNOUT_START_KEY) {
+      // Another tab signed out. Persist this tab's pending writes before
+      // isolating it, then ignore the storage-removal events from that cleanup.
+      persistPending(activeUserId);
+      activeUserId = null;
+      ready = false;
+      pending.clear();
+      externalSignoutCleanup = true;
+      setState("signed-out");
+      return;
+    }
+    if (event.key === SIGNOUT_DONE_KEY) {
+      externalSignoutCleanup = false;
+      return;
+    }
+    if (event.key === GUEST_KEY) {
+      // Guest snapshots are shared across tabs. Keep each tab's in-memory
+      // choice prompt aligned with the latest durable snapshot.
+      guestChanges.clear();
+      try {
+        const rows = event.newValue ? JSON.parse(event.newValue) : [];
+        if (Array.isArray(rows)) {
+          for (const row of rows) {
+            if (!row || !isSyncable(row.storage_key) || typeof row.is_deleted !== "boolean") continue;
+            if (!row.is_deleted && typeof row.value_text !== "string") continue;
+            guestChanges.set(row.storage_key, {
+              storage_key: row.storage_key,
+              value_text: row.is_deleted ? null : row.value_text,
+              is_deleted: row.is_deleted
+            });
+          }
+        }
+      } catch (error) {
+        console.warn("Limitless guest progress update could not be read:", error.message || error);
+      }
+      return;
+    }
+    if (!event.key || externalSignoutCleanup) return;
     queueWrite(event.key, event.newValue, event.newValue === null);
   });
 
@@ -253,13 +494,53 @@
   });
   window.addEventListener("pagehide", () => { void flush(); });
 
+  restoreGuest();
+
   client.auth.onAuthStateChange((event, session) => {
     if (session?.user) {
       if (event === "SIGNED_IN" || event === "INITIAL_SESSION" || event === "TOKEN_REFRESHED") {
         syncUser(session.user.id);
       }
     } else {
-      persistPending(activeUserId);
+      const signedOutUserId = activeUserId;
+      if (!persistPending(signedOutUserId)) {
+        pendingOwnerUserId = signedOutUserId;
+        activeUserId = null;
+        ready = false;
+        setState("error", "Unsynced progress could not be saved locally; account data was left untouched.");
+        return;
+      }
+      pendingOwnerUserId = null;
+      // A reload after a failed sign-out may have no active session while the
+      // previous account owner marker and local records are still present.
+      // Never interpret those account-owned records as disposable guest data.
+      if (!signedOutUserId && localStorage.getItem(OWNER_KEY)) {
+        ready = false;
+        setState("error", "Previous account data is still on this device; sign in again to sync or isolate it safely.");
+        return;
+      }
+      // A browser that starts signed out may already contain unowned local
+      // progress. Preserve it as guest data before clearing the local surface.
+      if (!signedOutUserId && !localStorage.getItem(OWNER_KEY)) {
+        for (const [key, value] of snapshotLocal()) {
+          if (!guestChanges.has(key)) guestChanges.set(key, {
+            storage_key: key, value_text: value, is_deleted: false
+          });
+        }
+        if (!persistGuest()) {
+          setState("error", "Guest progress could not be saved locally; account data was left untouched.");
+          return;
+        }
+      }
+      // Do not leave one account's records exposed to signed-out edits. Its
+      // durable cloud copy/outbox remains account-scoped; guest writes start
+      // from an empty local progress surface.
+      suppress = true;
+      const signoutToken = String(Date.now()) + ":" + String(Math.random());
+      original.setItem.call(localStorage, SIGNOUT_START_KEY, signoutToken);
+      for (const key of snapshotLocal().keys()) original.removeItem.call(localStorage, key);
+      original.setItem.call(localStorage, SIGNOUT_DONE_KEY, signoutToken);
+      suppress = false;
       activeUserId = null;
       ready = false;
       pending.clear();
@@ -276,6 +557,7 @@
     flush,
     getStatus: () => state,
     isReady: () => ready,
-    refresh
+    refresh,
+    resolveGuestProgress
   });
 })();
