@@ -10,7 +10,7 @@ export const QUANT_TRADING_STUDIES_REGISTRATION = {
   descriptor: {
     id: "quant-trading",
     title: "Quant Trading",
-    description: "A structured path through mathematical foundations, computational methods, quantitative research and financial applications for quantitative trading careers.",
+    description: "A structured path through mathematical foundations, computational methods, quantitative research, financial applications and career readiness for quantitative trading.",
     route: "/quant-trading",
     status: "active",
     capabilities: ["theory"],
@@ -21,7 +21,7 @@ export const QUANT_TRADING_STUDIES_REGISTRATION = {
       disciplineId: "quant-trading",
       kind: "course",
       title: "Quant Trading Curriculum",
-      description: "Thirty-six topic areas from mathematical foundations to trading and risk.",
+      description: `${QUANT_TRADING_TOPICS.length} topic areas from mathematical foundations to trading, risk and career readiness.`,
       route: "/",
       symbol: "⌁",
       capabilities: ["theory"],
@@ -41,7 +41,7 @@ export const QUANT_TRADING_STUDIES_REGISTRATION = {
     disciplineId: "quant-trading",
     title: "Quant Trading Roadmap",
     description: "Move from mathematical and computational foundations into research methods and market applications.",
-    sequenceLabel: "4 learning stages · 36 topics",
+    sequenceLabel: `5 learning stages · ${QUANT_TRADING_TOPICS.length} topics`,
     contentIds: QUANT_TRADING_TOPICS.map((topic) => topic.id),
   }],
 } satisfies StudyDisciplineRegistration;

@@ -37,3 +37,14 @@ html[data-theme="light"]{--q-bg:#eef2f7;--q-panel:rgba(255,255,255,.94);--q-pane
 .quant-resource-gap strong{font-size:10px;letter-spacing:.08em;color:var(--q-gold);text-transform:uppercase}
 .quant-resource-gap p{font-size:11px;line-height:1.7;color:var(--q-muted);margin:6px 0 0}
 @media(max-width:650px){.quant-resource-heading{display:block}.quant-resource-status{display:inline-block;margin-top:10px}.quant-resource-item-top{display:block}.quant-resource-type{display:block;text-align:left;margin-top:5px}}
+
+.quant-labs{margin-top:12px}
+.quant-lab{border:1px solid var(--q-line);background:var(--q-panel-2);padding:16px 17px;margin-top:9px}
+.quant-lab-title{font-family:Georgia,serif;font-weight:400;font-size:17px;color:var(--q-text)}
+.quant-lab-tasks{margin:12px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:7px}
+.quant-lab-tasks li{font-size:11px;line-height:1.7;color:var(--q-muted)}
+.quant-lab-tasks li::marker{color:var(--q-gold);font-size:10px}
+.quant-lab-check{margin-top:13px;padding:11px 13px;border-left:2px solid var(--q-accent);background:var(--q-panel)}
+.quant-lab-check strong{font-size:10px;letter-spacing:.08em;color:var(--q-accent);text-transform:uppercase}
+.quant-lab-check p{font-size:11px;line-height:1.7;color:var(--q-muted);margin:6px 0 0}
+@media(max-width:650px){.quant-lab .quant-resource-item-top{display:block}}
