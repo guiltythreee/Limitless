@@ -438,8 +438,9 @@ export const QUANT_TOPIC_LABS = {
       "Month 4: build the backtesting lab and the matching-engine lab; publish both with tests.",
       "Month 5: mock interviews every week with a friend; refine the CV to one page and list only things you can discuss in depth.",
       "Month 6: apply. Keep a tracker with columns: firm, role, date opened, deadline, source link, status, referral, notes. Fill the dates from each firm's live careers page.",
+      "Check each firm's own rule for India before planning. Optiver's 2027 internship page says applicants based in India enter through the placement office's internship hiring season (July/August), so find out now how your college's placement or training office handles quant firms, and what you must register for and by when.",
       "Watch the IICPC QuantFest site for the next edition; the 2026 edition's stages ended in October 2026."
     ],
-    check: "By the end you can show three things on a one-page CV: a contest or rating result, a public project with tests, and a written research note. Each application has a recorded date and source link."
+    check: "By the end you can show three things on a one-page CV: a contest or rating result, a public project with tests, and a written research note. Each application has a recorded date and source link, and you know for each firm whether it hires through the campus placement office or directly."
   }]
 };

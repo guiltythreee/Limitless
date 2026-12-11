@@ -1064,7 +1064,13 @@ export const QUANT_TOPIC_RESOURCES = {
         "title": "Hasbrouck — Securities Trading: Principles and Procedures (draft 14c, Dec 2025)",
         "url": "https://pages.stern.nyu.edu/~jhasbrou/STPP/drafts/STPPms14c.pdf",
         "type": "Free draft textbook",
-        "use": "Use the table of contents to find the chapters on trading costs and price impact; pair with the Almgren–Chriss paper for context."
+        "use": "Use the table of contents to find the chapters on trading costs and price impact; read after the TCA chapter above, which is the most direct treatment."
+      },
+      {
+        "title": "Hasbrouck — Chapter 14: Trading/Transaction Cost Analysis (2018)",
+        "url": "https://pages.stern.nyu.edu/~jhasbrou/Teaching/POST%20Draft%20syllabus/OLDpowerpoints/transactionCostAnalysis.pdf",
+        "type": "Textbook chapter (free)",
+        "use": "Read the sections on back-testing pitfalls (a strategy that looks profitable at closing prices can lose money in practice), implementation shortfall, and effective cost, realised cost and price impact with worked examples. Skip the SEC Rule 605 section, which is US-specific."
       }
     ]
   },
@@ -1130,7 +1136,7 @@ export const QUANT_TOPIC_RESOURCES = {
   },
   "backtesting": {
     "status": "partial",
-    "gap": "Market impact, capacity and realistic fills still need a worked framework beyond the Deflated Sharpe paper and Backtrader docs. See Labs.",
+    "gap": "Capacity modelling and a worked fill simulator beyond Hasbrouck's cost-analysis chapter are still to be built; the Labs section adds the tests for leakage, trials and costs.",
     "items": [
       {
         "title": "Backtrader — Documentation",
@@ -1155,6 +1161,18 @@ export const QUANT_TOPIC_RESOURCES = {
         "url": "https://papers.ssrn.com/abstract=2460551",
         "type": "Research paper",
         "use": "Read the argument for correcting a Sharpe ratio for the number of trials and for non-normal returns. Use it as the standard for how many strategy variants you may try."
+      },
+      {
+        "title": "Hasbrouck — Chapter 14: Trading/Transaction Cost Analysis (2018)",
+        "url": "https://pages.stern.nyu.edu/~jhasbrou/Teaching/POST%20Draft%20syllabus/OLDpowerpoints/transactionCostAnalysis.pdf",
+        "type": "Textbook chapter (free)",
+        "use": "Read the sections on back-testing pitfalls (a strategy that looks profitable at closing prices can lose money in practice), implementation shortfall, and effective cost, realised cost and price impact with worked examples. Skip the SEC Rule 605 section, which is US-specific."
+      },
+      {
+        "title": "Bailey, Borwein, López de Prado, Zhu — Pseudo-Mathematics and Financial Charlatanism (Notices of the AMS, 2014)",
+        "url": "https://scholarworks.wmich.edu/math_pubs/40/",
+        "type": "Research paper",
+        "use": "Read for why trying many configurations makes a good backtest almost guaranteed, and why the number of trials must be reported. The abstract page links the free full text."
       }
     ]
   },
@@ -1208,7 +1226,7 @@ export const QUANT_TOPIC_RESOURCES = {
   },
   "quant-careers-applications": {
     "status": "partial",
-    "gap": "Firm careers pages and 2026-27 internship windows were not verified. The Labs section gives a dated six-month plan and an application tracker to fill in from the live pages.",
+    "gap": "Only Optiver's and Graviton's official pages were checked, and only Optiver's states an India route (through campus placement). IMC's and other firms' pages were not reachable, and 2026–27 application windows must be read from each firm's live page. The Labs section gives a dated tracker to fill in.",
     "items": [
       {
         "title": "IICPC Global QuantFest 2026 — announcement on Codeforces",
@@ -1221,6 +1239,18 @@ export const QUANT_TOPIC_RESOURCES = {
         "url": "https://quantfest.iicpc.com/",
         "type": "Official site",
         "use": "Check here for the next edition's dates and registration. This link was taken from the Codeforces announcement and was not opened directly."
+      },
+      {
+        "title": "Optiver — Quantitative Research Internship (2027 start)",
+        "url": "https://optiver.com/join-us/jobs/quantitative-research-and-machine-learning/amsterdam/quantitative-research-internship-2027-start",
+        "type": "Official firm page",
+        "use": "Read the eligibility and the note on India: the page says applicants based in India enter through the placement office's internship hiring season (July/August), not by applying directly. It targets penultimate-year students who graduate in 2028 and asks for a strong maths, probability and statistics base."
+      },
+      {
+        "title": "Graviton Research Capital — open positions",
+        "url": "https://job-boards.greenhouse.io/gravitonresearchcapital/jobs/8630903002",
+        "type": "Official careers board",
+        "use": "Lists openings in Gurugram and elsewhere (quantitative researcher, quantitative analyst, machine-learning researcher, software engineer in C++ or Python). The index shows no eligibility or dates, so open each role's own page before planning."
       }
     ]
   }
