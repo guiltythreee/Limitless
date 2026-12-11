@@ -1226,7 +1226,7 @@ export const QUANT_TOPIC_RESOURCES = {
   },
   "quant-careers-applications": {
     "status": "partial",
-    "gap": "Only Optiver's and Graviton's official pages were checked, and only Optiver's states an India route (through campus placement). IMC's and other firms' pages were not reachable, and 2026–27 application windows must be read from each firm's live page. The Labs section gives a dated tracker to fill in.",
+    "gap": "Checked on 11 Dec 2026: Optiver (India applicants enter through campus placement, July/August), Citadel Securities India (IIT students only), Tower and Squarepoint (no India route stated). IMC's pages could not be opened, and no firm page gave a direct off-campus route for a non-IIT student. Most structured internships target penultimate-year students, so the realistic cycle is set by your graduation year. The Labs section gives a dated tracker.",
     "items": [
       {
         "title": "IICPC Global QuantFest 2026 — announcement on Codeforces",
@@ -1251,6 +1251,24 @@ export const QUANT_TOPIC_RESOURCES = {
         "url": "https://job-boards.greenhouse.io/gravitonresearchcapital/jobs/8630903002",
         "type": "Official careers board",
         "use": "Lists openings in Gurugram and elsewhere (quantitative researcher, quantitative analyst, machine-learning researcher, software engineer in C++ or Python). The index shows no eligibility or dates, so open each role's own page before planning."
+      },
+      {
+        "title": "Citadel Securities — Discover Citadel Securities India (read 11 Dec 2026)",
+        "url": "https://www.citadelsecurities.com/careers/programs-and-events/discover-citadel-securities/apply-india/",
+        "type": "Official programme page",
+        "use": "A Hong Kong event for undergraduates (end of March 2027; apply by 14 Feb 2027). The page limits eligibility to students at an IIT with graduation from December 2028 onwards, so it is not open to NITK students. Use it as an example of how firms target campuses."
+      },
+      {
+        "title": "Tower Research Capital — Internship programme (read 11 Dec 2026)",
+        "url": "https://tower-research.com/internship/",
+        "type": "Official programme page",
+        "use": "Lists summer 2027 roles in London, New York, Chicago, Singapore, Paris, Hong Kong, Shanghai and Sydney; the page does not mention India. It has a campus-interest form and says Tower visits career fairs. Read the open-positions pages before assuming an India route."
+      },
+      {
+        "title": "Squarepoint Capital — Early careers (read 11 Dec 2026)",
+        "url": "https://squarepoint-capital.com/early-careers",
+        "type": "Official programme page",
+        "use": "Internships (quant researcher, software developer) are usually for penultimate-year students in maths, physics, statistics, machine learning, engineering or similar, lasting 2–6 months. The page does not mention India or list dates; check its Locations page and open roles."
       }
     ]
   }
