@@ -382,7 +382,9 @@ export async function buildContentRegistry({ includeRelationships = true } = {})
   };
   await writeFile(REGISTRY_PATH, JSON.stringify(registry, null, 2) + "\n", "utf8");
   await writeFile(SEARCH_PATH, JSON.stringify(searchIndex), "utf8");
-  await writeFile(join(ROOT, "content-relationships.json"), JSON.stringify(relationships, null, 2) + "\n", "utf8");
+  if (relationships) {
+    await writeFile(join(ROOT, "content-relationships.json"), JSON.stringify(relationships, null, 2) + "\n", "utf8");
+  }
   return { registry, searchIndex, relationships };
 }
 
@@ -511,15 +513,17 @@ export async function printContentReport() {
   }
 }
 
-const command = process.argv[2] || "build";
-if (command === "build" || command === "scan") {
-  const result = await buildContentRegistry();
-  console.log("Content engine processed " + result.registry.count + " documents from " + CONFIG.sources.length + " source adapters.");
-} else if (command === "validate") {
-  const result = await validateContentArtifacts();
-  console.log("Content registry validated: " + result.count + " documents, " + result.sources + " adapters.");
-} else if (command === "report") {
-  await printContentReport();
-} else {
-  throw new Error("Unknown command. Use: scan, build, validate, report.");
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  const command = process.argv[2] || "build";
+  if (command === "build" || command === "scan") {
+    const result = await buildContentRegistry();
+    console.log("Content engine processed " + result.registry.count + " documents from " + CONFIG.sources.length + " source adapters.");
+  } else if (command === "validate") {
+    const result = await validateContentArtifacts();
+    console.log("Content registry validated: " + result.count + " documents, " + result.sources + " adapters.");
+  } else if (command === "report") {
+    await printContentReport();
+  } else {
+    throw new Error("Unknown command. Use: scan, build, validate, report.");
+  }
 }
