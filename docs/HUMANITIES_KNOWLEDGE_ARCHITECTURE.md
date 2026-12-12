@@ -14,7 +14,17 @@ A learner should be able to begin with something they are curious about—a plac
 
 NCERT is a source and curriculum-mapping layer, not the information architecture. Limitless should reorganise source material into original short chapters and lessons rather than mirror textbook chapters. Connections can extend into ecology, botany, geology, anthropology, sociology, architecture, medicine, engineering, law and technology where supported by evidence.
 
-## 2. Product boundary: internal design vs learner experience\n\nThe architecture, curriculum maps, source matrices, pedagogical sequencing, dependency maps, editorial workflow, graph schema, authoring notes and roadmap exist to help the team make good content. They are production instruments, not content to display to learners.\n\n**Do not expose the complete plan for how we intend to teach the curriculum.** Do not render internal curriculum maps, source-to-lesson mappings, chapter decomposition, class-wise coverage matrices, the full planned sequence, teaching strategy, lesson-production roadmap, editorial checklists, draft concepts, candidate relationships, unreviewed sources, internal status labels or engineering notes as a learner-facing syllabus. Avoid raw terms such as nodes, edges, adapters, validators and indexing pipelines in the learner interface.\n\nLearner-facing content should show only what is useful at the current point of exploration: a clear explanation, a relevant example or case, a meaningful connection, a source or qualification where needed, and an optional next step. The same underlying material may support different experiences depending on whether a learner enters through a subject, question, place or concept. Keep the underlying curriculum comprehensive; keep the interface selective, calm and learner-centred.\n\n**Current release rule:** the prototype graph is not learner content. Until reviewed material is published, do not show draft records or draft relationships in the public interface. A restrained empty state is preferable to exposing the scaffold.\n\n## 3. Core architecture decision
+## 2. Product boundary: internal design vs learner experience
+
+The architecture, curriculum maps, source matrices, pedagogical sequencing, dependency maps, editorial workflow, graph schema, authoring notes and roadmap exist to help the team make good content. They are production instruments, not content to display to learners.
+
+**Do not expose the complete plan for how we intend to teach the curriculum.** Do not render internal curriculum maps, source-to-lesson mappings, chapter decomposition, class-wise coverage matrices, the full planned sequence, teaching strategy, lesson-production roadmap, editorial checklists, draft concepts, candidate relationships, unreviewed sources, internal status labels or engineering notes as a learner-facing syllabus. Avoid raw terms such as nodes, edges, adapters, validators and indexing pipelines in the learner interface.
+
+Learner-facing content should show only what is useful at the current point of exploration: a clear explanation, a relevant example or case, a meaningful connection, a source or qualification where needed, and an optional next step. The same underlying material may support different experiences depending on whether a learner enters through a subject, question, place or concept. Keep the underlying curriculum comprehensive; keep the interface selective, calm and learner-centred.
+
+**Current release rule:** the prototype graph is not learner content. Until reviewed material is published, do not show draft records or draft relationships in the public interface. A restrained empty state is preferable to exposing the scaffold.
+
+## 3. Core architecture decision
 
 **Canonical concepts are the primary organising units; subjects and curricula are views over those concepts.**
 
@@ -215,4 +225,6 @@ Work on a feature branch, run focused and full regression checks, create a revie
 Resolve through repository inspection: static lesson renderer versus shared Studies component; graph-neighbour ranking; citation display; subject-review ownership; initial NCERT editions; and the scale threshold for a database-backed adapter.
 
 Build reusable graph/content infrastructure, then prove the learner experience with one sourced vertical slice.
-\n\n**Presentation rule:** the internal design may be comprehensive; the public experience should reveal only what helps a learner understand the subject and continue naturally.\n
+
+
+**Presentation rule:** the internal design may be comprehensive; the public experience should reveal only what helps a learner understand the subject and continue naturally.
