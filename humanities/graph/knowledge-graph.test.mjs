@@ -57,11 +57,12 @@ assert.equal(getConnections("concept:b", { direction: "outgoing" }, directedGrap
 const publishedGraph = {
   nodes: [
     { id: "source:one", type: "source", title: "Source", summary: "Reviewed source.", status: "published" },
-    { id: "concept:one", type: "concept", title: "Concept", summary: "Supported concept.", status: "published", sourceRefs: ["source:one"] }
+    { id: "concept:one", type: "concept", title: "Concept", summary: "Supported concept.", status: "published", sourceRefs: ["source:one"] },
+    { id: "concept:two", type: "concept", title: "Related concept", summary: "A second supported concept.", status: "draft" }
   ],
   relationships: [{
-    id: "edge:one", from: "concept:one", to: "source:one", type: "studied_by",
-    directionality: "directed", forwardLabel: "is studied by", inverseLabel: "studies",
+    id: "edge:one", from: "concept:one", to: "concept:two", type: "influences",
+    directionality: "directed", forwardLabel: "influences", inverseLabel: "is influenced by",
     summary: "A reviewed evidence relation.", evidence: ["source:one"], status: "published"
   }]
 };
