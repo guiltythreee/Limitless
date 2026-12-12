@@ -10,6 +10,8 @@ on:
       - "scripts/test-search-index.mjs"
       - "scripts/generate-studies-catalog.mjs"
       - "scripts/validate-content-registrations.mjs"
+      - "scripts/test-studies-visual-system.mjs"
+      - "docs/STUDIES_VISUAL_SYSTEM.md"
       - "site-search.js"
       - "shared/site-nav.mjs"
       - "shared/studies/**"
@@ -51,6 +53,9 @@ jobs:
           node --check scripts/build-search-index.mjs
           node --check scripts/test-content-engine.mjs
           node --check scripts/validate-content-registrations.mjs
+          node --check scripts/test-studies-visual-system.mjs
+      - name: Verify shared Studies visual system
+        run: node scripts/test-studies-visual-system.mjs
       - name: Discover and process content
         run: node scripts/content-engine.mjs scan
       - name: Validate registry and all routes
