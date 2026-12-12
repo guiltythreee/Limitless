@@ -30,7 +30,7 @@ function renderOverview(){
   QUANT_TRADING_GROUPS.forEach((group,index)=>{
     const items=QUANT_TRADING_TOPICS.filter((topic)=>topic.group===group.title);
     const button=make("button","quant-stage-card"); button.type="button";
-    button.append(make("span","", "SUBJECT"),make("h3","",group.title),make("p","",group.note),make("small","",items.length+" topics · Explore →"));
+    button.append(make("span","", "SUBJECT"),make("h3","",group.title),make("p","",group.note),make("small","","Explore topics →"));
     button.addEventListener("click",()=>selectStage(group.id)); mount.appendChild(button);
   });
 }
@@ -40,7 +40,7 @@ function selectStage(groupId){
   const items=QUANT_TRADING_TOPICS.filter((topic)=>topic.group===group.title);
   $("stage-kicker").textContent="SUBJECT";
   $("stage-title").textContent=group.title; $("stage-description").textContent=group.note;
-  $("stage-topic-count").textContent=items.length+" topics";
+  $("stage-topic-count").textContent="";
   const list=$("stage-topic-list"); list.replaceChildren();
   items.forEach((topic,index)=>{
     const button=make("button","quant-stage-topic"); button.type="button";
