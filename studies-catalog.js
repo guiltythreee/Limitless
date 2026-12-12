@@ -225,7 +225,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     "description": "A structured curriculum in strategic interaction, Nash equilibrium, dynamic games, incomplete information, mechanism design and applications.",
     "href": "game-theory/",
     "status": "beta",
-    "symbol": "♟",
+    "symbol": "✧",
     "courses": [
       {
         "id": "game-theory-course",
