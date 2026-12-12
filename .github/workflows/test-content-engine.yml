@@ -17,6 +17,8 @@ on:
       - "logical-reasoning-source/app/studies/registration.ts"
       - "metallurgy-source/app/studies/registration.ts"
       - "quant-trading/registration.ts"
+      - "game-theory/**"
+      - "studies-catalog.js"
       - "docs/CONTENT_ENGINE*.md"
       - "probability/**"
       - "probability-source/app/content/**"
