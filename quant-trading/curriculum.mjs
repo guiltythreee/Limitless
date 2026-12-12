@@ -431,5 +431,212 @@ export const QUANT_CURRICULUM = {
         { q: "State in one sentence what the first principal component of a set of stock returns usually represents and how its importance is measured.", a: "It is usually a common market factor (all stocks load with the same sign), and its importance is its eigenvalue divided by the sum of all eigenvalues, the share of total variance it explains." }
       ]
     }
+  },
+  "real-analysis": {
+    title: "Real Analysis: a complete course",
+    level: "Needs the Calculus course (limits, derivatives, integrals); no proofs experience assumed",
+    hours: "About 50 hours over 6 weeks (7 lessons, a project and a checkpoint)",
+    intro: "Calculus tells you how to compute. Real analysis tells you why the computations are allowed, and when they are not. That matters in quant work: when can you swap a sum and an expectation, differentiate under an integral, or trust a series expansion, and how large is the error when you stop early? This course teaches the proofs slowly, always attached to an example you can check by number.",
+    outcomes: [
+      "Read and write simple proofs: direct, by contradiction and by induction.",
+      "Use the supremum and completeness of the real numbers, and the triangle inequality.",
+      "Prove that a sequence converges using the ε–N definition, monotone convergence or the Cauchy criterion.",
+      "Test a series for convergence and explain absolute versus conditional convergence.",
+      "Prove continuity with ε and δ and use the intermediate value and extreme value theorems.",
+      "Apply the mean value theorem and Taylor's theorem with an error bound.",
+      "Explain the Riemann integral, its limits, and why probability needs the Lebesgue integral.",
+      "Distinguish pointwise from uniform convergence and know when limits, sums and integrals may be swapped."
+    ],
+    lessons: [
+      {
+        title: "Lesson 1. The real numbers and how to prove things",
+        time: "5 hours",
+        teach: [
+          "Analysis is calculus with the reasons included, so we begin with how a proof works. A direct proof starts from what is assumed and moves by valid steps to the claim. A proof by contradiction assumes the claim is false and reaches an impossibility. A proof by induction shows a statement holds for n = 1 (the base case) and that if it holds for n it holds for n + 1, so it holds for every whole number. Quantifiers matter: 'for every ε there exists δ' is a different statement from 'there exists δ for every ε', and to negate a statement you swap every 'for all' with 'there exists' and negate the ending.",
+          "The real numbers are an ordered field: you can add, subtract, multiply, divide (except by zero) and compare, with the usual rules. The absolute value |x| is the distance from 0. Its key property is the triangle inequality |a + b| ≤ |a| + |b|, from which follows the reverse form ||a| − |b|| ≤ |a − b|. Almost every estimate in analysis is the triangle inequality in disguise: to bound a distance, go to an intermediate point, |x − z| ≤ |x − y| + |y − z|.",
+          "What makes the reals different from the rationals is completeness. A set is bounded above if some number is at least as large as every element; the supremum (sup) is the least such upper bound, and the infimum (inf) is the greatest lower bound. The completeness axiom says that every non-empty set bounded above has a supremum in the reals. The rationals fail this: the set of rationals x with x² < 2 has no rational supremum, because the supremum would have to be √2, which is irrational.",
+          "Two consequences are used constantly. The Archimedean property says that for any real x there is a whole number n > x, so 1/n can be made smaller than any positive number. And the rationals are dense: between any two reals there is a rational. A sup need not belong to the set: sup{1 − 1/n} = 1, but no element equals 1."
+        ],
+        worked: [
+          { q: "Prove that √2 is irrational.", a: "Suppose √2 = p/q in lowest terms. Then p² = 2q², so p² is even, so p is even, say p = 2k. Then 4k² = 2q², so q² = 2k² is even and q is even. Both p and q are even, contradicting lowest terms. So no such fraction exists." },
+          { q: "Find sup and inf of A = {1 − 1/n : n = 1, 2, 3, ...}.", a: "The elements are 0, 1/2, 2/3, 3/4, ..., increasing. The smallest is 0, so inf A = 0 and it is attained. Every element is below 1, and for any number c < 1 the Archimedean property gives n with 1/n < 1 − c, so 1 − 1/n > c. Hence sup A = 1, which is not in A." }
+        ],
+        exercises: [
+          { q: "Prove the reverse triangle inequality ||a| − |b|| ≤ |a − b|.", a: "|a| = |(a − b) + b| ≤ |a − b| + |b|, so |a| − |b| ≤ |a − b|. Swap the roles of a and b to get |b| − |a| ≤ |a − b|. Together these say ||a| − |b|| ≤ |a − b|." },
+          { q: "Find sup and inf of {1/n : n = 1, 2, 3, ...}. Which are attained?", a: "sup = 1, attained (n = 1). inf = 0, not attained, because 1/n > 0 always but gets below any positive number by the Archimedean property." },
+          { q: "Let S = {x rational : x² < 2}. What is its supremum in the reals, and what does this show about the rationals?", a: "The supremum is √2, which is not rational. So S is a set of rationals that is bounded above and has no least upper bound among the rationals: the rationals are not complete." },
+          { q: "Prove Bernoulli's inequality (1 + x)ⁿ ≥ 1 + nx for x ≥ −1 and every whole number n ≥ 1, by induction.", a: "Base n = 1: equality. Assume it holds for n. Then (1 + x)ⁿ⁺¹ = (1 + x)(1 + x)ⁿ ≥ (1 + x)(1 + nx) (since 1 + x ≥ 0) = 1 + (n + 1)x + nx² ≥ 1 + (n + 1)x. So it holds for n + 1." },
+          { q: "Write the negation of 'f is continuous at a', which is: for every ε > 0 there is δ > 0 such that |x − a| < δ implies |f(x) − f(a)| < ε.", a: "There is an ε > 0 such that for every δ > 0 there is an x with |x − a| < δ and |f(x) − f(a)| ≥ ε. Every 'for all' became 'there exists' and the final inequality was reversed." },
+          { q: "Let A = {1 − 1/n} and B = {2 − 1/n}. Show sup(A + B) = sup A + sup B.", a: "A + B = {a + b}. Every element is below 1 + 2 = 3, and the elements (1 − 1/n) + (2 − 1/n) = 3 − 2/n get arbitrarily close to 3. So sup(A + B) = 3 = 1 + 2." }
+        ]
+      },
+      {
+        title: "Lesson 2. Sequences and limits",
+        time: "7 hours",
+        teach: [
+          "A sequence (aₙ) converges to L if for every ε > 0 there is a whole number N such that |aₙ − L| < ε for all n > N. In words: beyond some point the terms stay within any chosen tolerance of L. To prove convergence you are given ε and must find N, usually by solving the inequality for n. Limits are unique, and a convergent sequence is bounded.",
+          "The limit laws (sums, products, quotients) follow from the definition by the triangle inequality, and the squeeze theorem says that if aₙ ≤ bₙ ≤ cₙ and aₙ and cₙ both tend to L then so does bₙ. Divergence has two forms: the terms may grow without bound, or they may oscillate, like (−1)ⁿ, which has subsequences tending to 1 and to −1. A sequence that converges has all subsequences converging to the same limit.",
+          "Most limits cannot be guessed from a formula, so we need existence theorems. The monotone convergence theorem says that a sequence that is increasing and bounded above converges (to its supremum); the same for decreasing and bounded below. The Bolzano–Weierstrass theorem says every bounded sequence has a convergent subsequence. A Cauchy sequence is one whose terms get arbitrarily close to each other: for every ε there is N with |aₘ − aₙ| < ε for all m, n > N. In the reals, a sequence converges exactly when it is Cauchy, and this is completeness in action: it lets you prove a limit exists without knowing what it is.",
+          "Three examples to keep. The sequence (1 + 1/n)ⁿ is increasing and bounded by 3, so it converges, and its limit is defined to be e (2.5937 at n = 10 and 2.7048 at n = 100). The recursion aₙ₊₁ = √(2 + aₙ) from a₁ = 0 is increasing and bounded by 2, so it converges to a limit L satisfying L = √(2 + L), which is L = 2. And Newton's method for √2, xₙ₊₁ = (xₙ + 2/xₙ)/2, converges extremely fast: from 1.5 the errors are 8.6 × 10⁻², 2.5 × 10⁻³, 2.1 × 10⁻⁶, 1.6 × 10⁻¹², roughly squaring each step.",
+          "The limit superior, lim sup aₙ, is the largest value a subsequence can approach, and the limit inferior is the smallest. They always exist for bounded sequences, and a sequence converges exactly when they are equal."
+        ],
+        worked: [
+          { q: "Prove from the definition that (3n + 1)/(n + 2) → 3.", a: "|(3n + 1)/(n + 2) − 3| = |(3n + 1 − 3n − 6)/(n + 2)| = 5/(n + 2). This is below ε when n + 2 > 5/ε, which holds for all n > 5/ε. So take N = 5/ε." },
+          { q: "Show aₙ = (−1)ⁿ does not converge.", a: "The even-numbered terms are all 1 and the odd-numbered terms are all −1, two subsequences with different limits. If aₙ → L, every subsequence would also tend to L, so L = 1 and L = −1, a contradiction." }
+        ],
+        exercises: [
+          { q: "Prove from the definition that (2n + 1)/n → 2.", a: "|(2n + 1)/n − 2| = 1/n < ε for all n > 1/ε. So N = 1/ε works." },
+          { q: "Let a₁ = 0 and aₙ₊₁ = √(2 + aₙ). Prove the sequence converges and find the limit.", a: "By induction aₙ < 2: a₁ = 0 < 2, and if aₙ < 2 then aₙ₊₁ < √4 = 2. It is increasing because aₙ₊₁² − aₙ² = 2 + aₙ − aₙ² = (2 − aₙ)(1 + aₙ) > 0. By monotone convergence it has a limit L, and L = √(2 + L) gives L² − L − 2 = 0, so L = 2. (After eight terms the value is 1.99996.)" },
+          { q: "For Newton's sequence x₁ = 1, xₙ₊₁ = (xₙ + 2/xₙ)/2, show the terms after the first are at least √2 and decreasing, and find the limit.", a: "By the AM–GM inequality, (x + 2/x)/2 ≥ √(x · 2/x) = √2, so xₙ ≥ √2 for n ≥ 2. Then xₙ − xₙ₊₁ = (xₙ² − 2)/(2xₙ) ≥ 0, so it is decreasing. It is bounded below, so it converges to L with L = (L + 2/L)/2, giving L² = 2 and L = √2." },
+          { q: "Find lim sup and lim inf of aₙ = (−1)ⁿ(1 + 1/n).", a: "The even terms 1 + 1/n tend to 1 and the odd terms −(1 + 1/n) tend to −1. So lim sup = 1 and lim inf = −1; the sequence does not converge." },
+          { q: "Show that every Cauchy sequence is bounded.", a: "Take ε = 1 and find N with |aₙ − a_(N+1)| < 1 for all n > N. Then every later term lies in (a_(N+1) − 1, a_(N+1) + 1). The finitely many terms up to N are also bounded, so the whole sequence is bounded by the largest of these." },
+          { q: "Use the squeeze theorem to find lim sin(n)/n.", a: "−1/n ≤ sin(n)/n ≤ 1/n and both outer sequences tend to 0, so the limit is 0." }
+        ]
+      },
+      {
+        title: "Lesson 3. Series and convergence tests",
+        time: "6 hours",
+        teach: [
+          "A series Σ aₙ converges if its partial sums Sₙ = a₁ + ... + aₙ converge as a sequence. So everything in Lesson 2 applies. A first necessary condition is that aₙ → 0; the harmonic series Σ 1/n shows that this is not sufficient. The Cauchy criterion says a series converges when the sums of far-away blocks get arbitrarily small.",
+          "For series with non-negative terms, use comparison. If 0 ≤ aₙ ≤ bₙ and Σ bₙ converges then Σ aₙ converges; if Σ aₙ diverges so does Σ bₙ. The ratio test says if |aₙ₊₁/aₙ| tends to L < 1 the series converges and if L > 1 it diverges; the root test is the same with |aₙ|^(1/n). Neither decides L = 1. The p-series Σ 1/nᵖ converges exactly when p > 1, and Σ 1/(n ln n) diverges because the integral ∫ dx/(x ln x) = ln ln x grows without bound.",
+          "Series with signs are subtler. The alternating series test says that if bₙ decreases to 0 then Σ (−1)ⁿ⁺¹ bₙ converges, and the error after N terms is at most the first omitted term. A series converges absolutely if Σ |aₙ| converges, and then it converges, in any order. A series that converges but not absolutely is conditionally convergent, and these are dangerous: the alternating harmonic series 1 − 1/2 + 1/3 − ... equals ln 2 = 0.6931, but rearranged as two positive terms followed by one negative (1 + 1/3 − 1/2 + 1/5 + 1/7 − 1/4 + ...) it sums to (3/2) ln 2 = 1.0397. Riemann proved that a conditionally convergent series can be rearranged to give any sum at all.",
+          "Why this matters outside pure mathematics: when you add up infinitely many profits, losses or discounted cash flows, you want the answer not to depend on the order. Absolute convergence guarantees it. It is also the condition behind swapping a sum and an expectation, which Lesson 7 returns to."
+        ],
+        worked: [
+          { q: "Show Σ 1/n² converges.", a: "For n ≥ 2, 1/n² ≤ 1/(n(n − 1)) = 1/(n − 1) − 1/n, which telescopes. So the partial sum S_N ≤ 1 + (1 − 1/N) = 2 − 1/N < 2. The partial sums are increasing and bounded, so by monotone convergence the series converges. (Its sum is π²/6 = 1.6449; the first 100 terms give 1.6350.)" },
+          { q: "Show Σ n/2ⁿ converges, and find its sum.", a: "The ratio (n + 1)/(2n) → 1/2 < 1, so by the ratio test it converges. Its sum is 2, from differentiating the geometric series (see the calculus course) or by checking partial sums." }
+        ],
+        exercises: [
+          { q: "Does Σ (n² + 1)/2ⁿ converge?", a: "Ratio: ((n + 1)² + 1)/(n² + 1) · 1/2 → 1/2 < 1. So it converges." },
+          { q: "Show Σ (−1)ⁿ⁺¹/√n converges, and decide whether it converges absolutely.", a: "The terms 1/√n decrease to 0, so the alternating series test applies and it converges. But Σ 1/√n is a p-series with p = 1/2 ≤ 1, so it diverges. So the series is conditionally, not absolutely, convergent." },
+          { q: "Use the alternating series bound to say how accurate the first 100 terms of 1 − 1/2 + 1/3 − ... are for ln 2.", a: "The error is at most the first omitted term, 1/101 = 0.0099. The actual sum of 100 terms is 0.68817 and ln 2 = 0.69315, so the true error is 0.0050, within the bound." },
+          { q: "Show Σ n!/nⁿ converges.", a: "The ratio is ((n + 1)!/(n + 1)ⁿ⁺¹) · (nⁿ/n!) = (n/(n + 1))ⁿ = 1/(1 + 1/n)ⁿ → 1/e < 1. By the ratio test it converges." },
+          { q: "Show Σ 1/(n ln n) (from n = 2) diverges even though its terms are smaller than 1/n.", a: "Compare with the integral ∫₂^∞ dx/(x ln x) = [ln ln x] from 2 to ∞, which is infinite. By the integral test the series diverges. Terms smaller than the harmonic terms are not enough to converge." },
+          { q: "In one sentence, explain why a conditionally convergent series is dangerous in a calculation.", a: "Its sum depends on the order of the terms, so two people adding the same numbers in different orders can get different answers (1.0397 instead of 0.6931 for the alternating harmonic series), while an absolutely convergent series always gives one answer." }
+        ]
+      },
+      {
+        title: "Lesson 4. Continuity",
+        time: "6 hours",
+        teach: [
+          "A function f is continuous at a if for every ε > 0 there is a δ > 0 such that |x − a| < δ implies |f(x) − f(a)| < ε. In words: you can keep f(x) within any tolerance of f(a) by keeping x close enough to a. Equivalently, if xₙ → a then f(xₙ) → f(a). A function is continuous if it is continuous at every point of its domain.",
+          "Proofs follow a standard pattern. Given ε, work backwards from |f(x) − f(a)| < ε to find what δ you need. For f(x) = 3x + 1, |f(x) − f(a)| = 3|x − a|, so δ = ε/3 works. For f(x) = x² at a = 2, |x² − 4| = |x − 2||x + 2|; if |x − 2| < 1 then |x + 2| < 5, so |x² − 4| < 5|x − 2| and δ = min(1, ε/5) works. Sums, products, quotients and compositions of continuous functions are continuous.",
+          "Continuous functions on a closed bounded interval [a, b] have two great properties. The intermediate value theorem: if f is continuous and f(a) < 0 < f(b) then f has a root in (a, b); the proof takes the supremum of the points where f < 0. The extreme value theorem: f attains a largest and smallest value on [a, b]; the proof uses Bolzano–Weierstrass to extract a convergent subsequence of points approaching the supremum. Both fail on open intervals: f(x) = x has no maximum on (0, 1).",
+          "Uniform continuity strengthens the definition: the same δ must work for every point. The Heine–Cantor theorem says a continuous function on a closed bounded interval is automatically uniformly continuous. On other domains it can fail: 1/x is continuous on (0, 1] but the points 1/n and 1/(n + 1) are closer and closer together while their images stay 1 apart.",
+          "Two uses. Bisection: halve an interval that brackets a root each time, so after n steps the root is known to within (b − a)/2ⁿ. And fixed points: a continuous f from [0, 1] to itself has a point with f(x) = x, because g(x) = f(x) − x has g(0) ≥ 0 and g(1) ≤ 0, so g has a root by the intermediate value theorem."
+        ],
+        worked: [
+          { q: "Prove f(x) = x² is continuous at 2 using ε and δ.", a: "Given ε > 0 let δ = min(1, ε/5). If |x − 2| < δ then |x − 2| < 1, so 1 < x < 3 and |x + 2| < 5. Then |x² − 4| = |x − 2||x + 2| < 5 · δ ≤ ε." },
+          { q: "How many bisection steps bring an interval of length 1 down to width below 10⁻⁶?", a: "After n steps the width is 1/2ⁿ. We need 2ⁿ > 10⁶; since 2²⁰ = 1,048,576 this takes n = 20 steps." }
+        ],
+        exercises: [
+          { q: "Show √x is uniformly continuous on [0, 1].", a: "For x, y ≥ 0, |√x − √y| ≤ √|x − y| (because |√x − √y|² ≤ |√x − √y|(√x + √y) = |x − y|). So δ = ε² works for every pair of points." },
+          { q: "Show 1/x is continuous on (0, 1] but not uniformly continuous there.", a: "It is continuous because it is a quotient of continuous functions with a non-zero denominator. For xₙ = 1/n and yₙ = 1/(n + 1), |xₙ − yₙ| = 1/(n(n + 1)) → 0 but |f(xₙ) − f(yₙ)| = |n − (n + 1)| = 1 for all n. No single δ can work for ε = 1." },
+          { q: "Prove that every continuous function f from [0, 1] to [0, 1] has a fixed point.", a: "Let g(x) = f(x) − x. Then g(0) = f(0) ≥ 0 and g(1) = f(1) − 1 ≤ 0. If either is zero we are done; otherwise g changes sign, and by the intermediate value theorem g(c) = 0 for some c, so f(c) = c." },
+          { q: "Show f(x) = x sin(1/x) with f(0) = 0 is continuous at 0.", a: "|f(x) − f(0)| = |x||sin(1/x)| ≤ |x|. Given ε take δ = ε." },
+          { q: "Show that the function equal to 1 at rational numbers and 0 at irrational numbers is continuous nowhere.", a: "At any point a, every interval around a contains both rationals and irrationals (density), so there are points x arbitrarily close to a with |f(x) − f(a)| = 1. Taking ε = 1/2 breaks the definition at every a." },
+          { q: "Why does the extreme value theorem fail for f(x) = x on the open interval (0, 1)?", a: "There is no largest value: for any x in (0, 1) the point (x + 1)/2 is bigger and still in (0, 1). The theorem needs the closed, bounded interval so that the supremum is actually reached." }
+        ]
+      },
+      {
+        title: "Lesson 5. Differentiation, the mean value theorem and Taylor's theorem",
+        time: "7 hours",
+        teach: [
+          "The derivative f'(a) = lim (f(x) − f(a))/(x − a) as x → a, when this limit exists. A differentiable function is continuous, because f(x) − f(a) = [(f(x) − f(a))/(x − a)] · (x − a) → f'(a) · 0 = 0. The reverse fails: |x| is continuous at 0 with no derivative, and there are continuous functions that are differentiable nowhere (they are the paths of Brownian motion, which you will meet in stochastic calculus).",
+          "Rolle's theorem: if f is continuous on [a, b], differentiable inside, and f(a) = f(b), then f'(c) = 0 for some c between them (the extreme value theorem gives a maximum or minimum, where the slope is flat). The mean value theorem tilts this: there is a c with f'(c) = (f(b) − f(a))/(b − a), a point where the tangent is parallel to the chord. For f(x) = x³ on [0, 2], the chord slope is 4 and 3c² = 4 gives c = 2/√3 = 1.1547.",
+          "The mean value theorem is the engine behind the facts of calculus. If f' > 0 on an interval then f is strictly increasing; if f' = 0 then f is constant; if |f'| ≤ L then |f(a) − f(b)| ≤ L|a − b|. For sine this gives |sin a − sin b| ≤ |a − b|. L'Hôpital's rule resolves 0/0 forms: if f(a) = g(a) = 0 then lim f/g = lim f'/g' when the latter exists.",
+          "Taylor's theorem with remainder says that if f has n + 1 derivatives then f(x) = f(a) + f'(a)(x − a) + ... + f⁽ⁿ⁾(a)(x − a)ⁿ/n! + R, where the Lagrange remainder is R = f⁽ⁿ⁺¹⁾(c)(x − a)ⁿ⁺¹/(n + 1)! for some c between a and x. That turns 'is approximately' into an error bound. For e^0.1 with four terms (up to x³/3!), R ≤ e^0.1 · 0.1⁴/24 = 4.6 × 10⁻⁶; the real error is 4.25 × 10⁻⁶. For sin(0.1) ≈ 0.1 the error is at most 0.1³/3! = 1.67 × 10⁻⁴ (actual 1.666 × 10⁻⁴).",
+          "A function with f'' ≥ 0 is convex, meaning every chord lies above the graph. Taylor with n = 1 proves this: f(x) ≥ f(a) + f'(a)(x − a), the graph lies above each tangent. Jensen's inequality f(E[X]) ≤ E[f(X)] follows by taking the tangent at the mean and averaging. For X = ±1 with equal probability and f = e^x, E[e^X] = cosh 1 = 1.543 ≥ e^0 = 1."
+        ],
+        worked: [
+          { q: "Use the mean value theorem to prove |sin a − sin b| ≤ |a − b|.", a: "For a ≠ b, the mean value theorem gives sin a − sin b = cos(c)(a − b) for some c. Since |cos c| ≤ 1, |sin a − sin b| ≤ |a − b|." },
+          { q: "Bound the error in e^0.1 ≈ 1 + 0.1 + 0.1²/2 + 0.1³/6.", a: "The remainder is e^c · 0.1⁴/4! for some 0 < c < 0.1. Since e^c ≤ e^0.1 = 1.105, R ≤ 1.105 × 0.0001/24 = 4.6 × 10⁻⁶. The actual error is 1.10517092 − 1.10516667 = 4.25 × 10⁻⁶." }
+        ],
+        exercises: [
+          { q: "Prove e^x ≥ 1 + x for all x using Taylor's theorem.", a: "Take n = 1 about 0: e^x = 1 + x + e^c x²/2 for some c. Since e^c > 0 and x² ≥ 0, the remainder is non-negative, so e^x ≥ 1 + x." },
+          { q: "Bound the error when approximating sin(0.1) by 0.1.", a: "Taylor with n = 2 (the x² term is zero): the remainder is −cos(c) · 0.1³/3!, of size at most 0.1³/6 = 1.67 × 10⁻⁴. The actual error is 0.1 − sin 0.1 = 1.666 × 10⁻⁴." },
+          { q: "Use L'Hôpital's rule to find lim (e^x − 1 − x)/x² as x → 0.", a: "Both numerator and denominator tend to 0. Differentiate: (e^x − 1)/(2x), again 0/0. Differentiate again: e^x/2 → 1/2." },
+          { q: "Prove that if f'(x) > 0 for all x in an interval, then f is strictly increasing.", a: "Take a < b in the interval. By the mean value theorem, f(b) − f(a) = f'(c)(b − a) for some c between them. Both factors are positive, so f(b) > f(a)." },
+          { q: "Verify the mean value theorem for f(x) = x³ on [0, 2] by finding c.", a: "The chord slope is (8 − 0)/2 = 4. Solve 3c² = 4: c = 2/√3 = 1.1547, which lies in (0, 2)." },
+          { q: "For X = ±1 with equal probability, check Jensen's inequality for the convex function e^x.", a: "E[X] = 0 so f(E[X]) = e⁰ = 1. E[f(X)] = (e + e⁻¹)/2 = 1.543. Indeed 1 ≤ 1.543." }
+        ]
+      },
+      {
+        title: "Lesson 6. The Riemann integral and why we need more",
+        time: "7 hours",
+        teach: [
+          "To define the area under f on [a, b], cut the interval into pieces by a partition. On each piece, take the lowest value of f for the lower sum L and the highest for the upper sum U. The lower sum underestimates and the upper sum overestimates. f is Riemann integrable if the lower integral (the sup of all lower sums) equals the upper integral (the inf of all upper sums), and that common value is the integral. Equivalently, f is integrable if for every ε there is a partition with U − L < ε.",
+          "For f(x) = x² on [0, 1] with n equal pieces, L = (n − 1)(2n − 1)/(6n²) and U = (n + 1)(2n + 1)/(6n²). With n = 4 these are 0.21875 and 0.46875; with n = 100, 0.32835 and 0.33835; with n = 1000, 0.33283 and 0.33383. Both are squeezed towards 1/3, which is therefore the integral. Every continuous function on [a, b] is integrable (it is uniformly continuous, so U − L can be made small), and so is every monotone function.",
+          "The integral is linear and monotone: f ≤ g implies ∫f ≤ ∫g, and |∫f| ≤ ∫|f|. The fundamental theorem of calculus links it to derivatives: if f is continuous then F(x) = ∫ₐˣ f(t) dt is differentiable with F' = f; and if G' = f then ∫ₐᵇ f = G(b) − G(a). The mean value theorem for integrals adds that a continuous f takes its average value somewhere: ∫ₐᵇ f = f(c)(b − a). For x² on [0, 1] the average is 1/3, reached at c = 1/√3 = 0.577.",
+          "Where the Riemann integral stops working. The Dirichlet function, equal to 1 at rationals and 0 at irrationals, has lower sums 0 and upper sums 1 on every partition, so it is not Riemann integrable even though it is a perfectly sensible function. More seriously, limits do not play well with Riemann integrals: a limit of integrable functions need not be integrable, and the conditions for swapping a limit and an integral are awkward.",
+          "The Lebesgue integral fixes this by slicing the range of f instead of the domain. It measures how large the set of x is where f takes each value, so rationals (a countable set, of measure zero) simply do not count, and the Dirichlet function has integral 0. It comes with powerful convergence theorems, taken up in Lesson 7. It is the integral behind modern probability: an expectation E[X] is the Lebesgue integral of X, and this is what lets you handle discrete, continuous and mixed distributions in a single framework."
+        ],
+        worked: [
+          { q: "Compute the lower and upper sums of f(x) = x on [0, 1] with n = 4 equal pieces.", a: "f is increasing, so on each piece the minimum is at the left end and the maximum at the right end. L = (1/4)(0 + 1/4 + 2/4 + 3/4) = 0.375 and U = (1/4)(1/4 + 2/4 + 3/4 + 1) = 0.625. In general L = (n − 1)/(2n) and U = (n + 1)/(2n), both tending to 1/2, the area of the triangle." },
+          { q: "Compute the lower and upper sums of f(x) = x² on [0, 1] with n = 4 equal pieces and show they trap the integral 1/3.", a: "f is increasing on [0, 1], so use left ends for the lower sum and right ends for the upper sum. L = (1/4)(0 + 1/16 + 4/16 + 9/16) = 14/64 = 0.21875 and U = (1/4)(1/16 + 4/16 + 9/16 + 1) = 30/64 = 0.46875. The integral 1/3 = 0.3333 lies between them, and with n = 100 the bounds are 0.32835 and 0.33835." }
+        ],
+        exercises: [
+          { q: "Show the Dirichlet function is not Riemann integrable on [0, 1].", a: "Every sub-interval contains both rationals (where f = 1) and irrationals (where f = 0), so on every partition the lower sum is 0 and the upper sum is 1. The lower integral 0 and the upper integral 1 differ, so f is not integrable." },
+          { q: "Use the fundamental theorem to find d/dx of ∫ from 1 to x of dt/t for x > 0, and then evaluate ∫ from 1 to e of dt/t.", a: "The derivative is 1/x. The integral equals ln x evaluated between 1 and e, which is ln e − ln 1 = 1." },
+          { q: "Show |∫₀¹ sin(x²) dx| ≤ 1.", a: "|∫f| ≤ ∫|f| and |sin(x²)| ≤ 1, so the integral has size at most ∫₀¹ 1 dx = 1." },
+          { q: "Evaluate the improper integral ∫₁^∞ x⁻² dx from the limit definition.", a: "∫₁ᵇ x⁻² dx = 1 − 1/b → 1 as b → ∞. So the value is 1." },
+          { q: "Find the point c promised by the mean value theorem for integrals for f(x) = x² on [0, 1].", a: "The average value is ∫₀¹ x² dx / 1 = 1/3. Solve c² = 1/3 to get c = 1/√3 = 0.5774." },
+          { q: "In two sentences, say why probability theory uses the Lebesgue integral rather than the Riemann integral.", a: "A random variable can be discrete, continuous or a mix, and its expectation must be defined for all of them in one way; the Lebesgue integral does this, and it also has convergence theorems that allow limits and expectations to be swapped. The Riemann integral cannot integrate functions like the Dirichlet function and is awkward for limits." }
+        ]
+      },
+      {
+        title: "Lesson 7. Sequences of functions, uniform convergence and swapping limits",
+        time: "7 hours",
+        teach: [
+          "A sequence of functions fₙ converges pointwise to f if fₙ(x) → f(x) for each x separately. It converges uniformly if the worst error over all x tends to zero: sup |fₙ(x) − f(x)| → 0. Uniform convergence is the stronger notion and it is the one that preserves good behaviour. The uniform limit of continuous functions is continuous; and if fₙ → f uniformly on [a, b] then ∫fₙ → ∫f.",
+          "Pointwise convergence alone is not enough. Take fₙ(x) = xⁿ on [0, 1]: for every x < 1 it tends to 0, but fₙ(1) = 1, so the pointwise limit jumps and is not continuous; the convergence cannot be uniform. By contrast fₙ(x) = x/(1 + nx²) has a largest value 1/(2√n) at x = 1/√n, which tends to 0, so it converges uniformly to 0 (the maximum is 0.5 at n = 1, 0.25 at n = 4 and 0.05 at n = 100).",
+          "A series of functions is handled by the Weierstrass M-test: if |fₙ(x)| ≤ Mₙ for all x and Σ Mₙ converges, then Σ fₙ converges uniformly. For example Σ sin(nx)/n² is bounded termwise by 1/n² and converges uniformly on all of ℝ, so its sum is continuous. A power series Σ cₙxⁿ has a radius of convergence R (found by the ratio or root test); inside |x| < R it converges absolutely, it converges uniformly on closed sub-intervals, and it may be differentiated and integrated term by term. This is how the series for eˣ = Σ xⁿ/n! (radius ∞, since the ratio is |x|/(n + 1) → 0) and 1/(1 − x) = Σ xⁿ are used. Differentiating the second term by term gives Σ n xⁿ⁻¹ = 1/(1 − x)².",
+          "Swapping a limit and an integral can fail. Let fₙ(x) = n x (1 − x²)ⁿ on [0, 1]. For every x it tends to 0, so the pointwise limit has integral 0. But ∫₀¹ fₙ dx = n/(2(n + 1)) → 1/2. The mass piles up near x = 0 and escapes the pointwise limit.",
+          "The Lebesgue theory supplies the right conditions. The dominated convergence theorem: if fₙ → f pointwise and |fₙ| ≤ g for a single integrable g, then ∫fₙ → ∫f. The monotone convergence theorem: if 0 ≤ f₁ ≤ f₂ ≤ ... and fₙ → f, then ∫fₙ → ∫f, which also gives E[Σ Xₙ] = Σ E[Xₙ] for non-negative random variables. These justify differentiating under an integral sign. For the moment generating function M(t) = E[e^(tX)], the derivative M'(0) = E[X] holds when the dominating condition is satisfied. For Z ~ N(0, 1), M(t) = e^(t²/2), so M'(0) = 0 and M''(0) = 1, matching E[Z] = 0 and E[Z²] = 1."
+        ],
+        worked: [
+          { q: "Does fₙ(x) = xⁿ converge uniformly on [0, 1]?", a: "The pointwise limit is 0 for x < 1 and 1 at x = 1, which is not continuous. A uniform limit of continuous functions must be continuous, so the convergence cannot be uniform." },
+          { q: "Show Σ xⁿ/n² converges uniformly on [−1, 1].", a: "For |x| ≤ 1, |xⁿ/n²| ≤ 1/n², and Σ 1/n² converges. By the Weierstrass M-test the series converges uniformly on [−1, 1]." }
+        ],
+        exercises: [
+          { q: "Show fₙ(x) = x/(1 + nx²) converges uniformly to 0 on ℝ.", a: "For x ≥ 0, f is maximised where its derivative (1 − nx²)/(1 + nx²)² vanishes, at x = 1/√n, where the value is 1/(2√n). By symmetry the same holds for negative x. So sup |fₙ| = 1/(2√n) → 0." },
+          { q: "For fₙ(x) = n x (1 − x²)ⁿ on [0, 1], show ∫ fₙ → 1/2 though fₙ → 0 pointwise, and say what this tells you about uniform convergence.", a: "With u = 1 − x², ∫₀¹ n x (1 − x²)ⁿ dx = (n/2) ∫₀¹ uⁿ du = n/(2(n + 1)) → 1/2. If the convergence to 0 were uniform the integrals would tend to 0, so it is not uniform." },
+          { q: "Find the radius of convergence of Σ xⁿ/n!.", a: "The ratio of consecutive terms is |x|/(n + 1) → 0 for every x, so the series converges for all x: the radius is ∞." },
+          { q: "Differentiate Σ xⁿ = 1/(1 − x) term by term and use it to show Σ n/2ⁿ = 2.", a: "Term-by-term differentiation is allowed inside the radius 1: Σ n xⁿ⁻¹ = 1/(1 − x)². At x = 1/2 the right side is 4, so Σ n (1/2)ⁿ⁻¹ = 4, and multiplying by 1/2 gives Σ n/2ⁿ = 2." },
+          { q: "Show Σ sin(nx)/n² converges uniformly on ℝ and say what that gives for the sum.", a: "|sin(nx)/n²| ≤ 1/n², and Σ 1/n² converges, so the M-test applies. Each term is continuous and the convergence is uniform, so the sum is continuous." },
+          { q: "For Z ~ N(0, 1), M(t) = e^(t²/2). Use it to find E[Z²], and say what justifies the differentiation.", a: "M'(t) = t e^(t²/2) and M''(t) = (1 + t²) e^(t²/2), so M''(0) = 1 = E[Z²]. Differentiating under the expectation is justified by the dominated convergence theorem, since e^(tz) is dominated by e^(|z|) near t = 0 and that has a finite expectation under the normal." }
+        ]
+      }
+    ],
+    project: {
+      title: "Project: see the theorems in numbers",
+      time: "5 hours",
+      goal: "Turn the definitions and counter-examples of the course into experiments, and record in words what each one shows.",
+      tasks: [
+        "For (3n + 1)/(n + 2) → 3, write a function that returns the smallest N for a given ε and compare it with the N = 5/ε from the proof for ε = 0.1, 0.01 and 0.001.",
+        "Run Newton's iteration for √2 from 1 and print the error at each step. Compute the ratio error(n + 1)/error(n)² and describe what you see.",
+        "Sum the alternating harmonic series in its natural order for 10,000 terms, then in the order 'two positives, one negative' for 200,000 terms, and compare the results with ln 2 and (3/2) ln 2.",
+        "Tabulate the lower and upper Riemann sums of x² on [0, 1] for n = 4, 10, 100 and 1000, and check them against the formulas in Lesson 6.",
+        "Compute the Taylor remainder for e^0.1 and sin(0.1) at several orders and compare the actual error with the Lagrange bound.",
+        "Compute sup |fₙ − 0| on a fine grid for fₙ = xⁿ and fₙ = x/(1 + nx²) on [0, 1] as n grows, and explain which converges uniformly. Add fₙ = n x (1 − x²)ⁿ and compare its integral with the integral of its pointwise limit."
+      ],
+      check: "The smallest N for the first sequence is close to 5/ε − 2 (the proof's 5/ε is a safe bound, not the smallest). The Newton errors are 8.6e-2, 2.5e-3, 2.1e-6 and 1.6e-12, and error(n + 1)/error(n)² settles near 0.35, the signature of quadratic convergence. The natural-order alternating sum after 10,000 terms is 0.69310 against ln 2 = 0.69315, and the rearranged sum approaches 1.03972, which is 1.5 ln 2. The Riemann sums are 0.21875/0.46875, 0.285/0.385, 0.32835/0.33835 and 0.33283/0.33383. The Taylor errors lie just inside the Lagrange bounds (4.25e-6 against 4.6e-6 for e^0.1). The grid supremum of xⁿ stays at 1 while that of x/(1 + nx²) is 1/(2√n), and the integrals of n x (1 − x²)ⁿ approach 0.5 while the limit function integrates to 0."
+    },
+    checkpoint: {
+      title: "Checkpoint test",
+      time: "2 hours, closed book. Pass mark: 8 out of 10.",
+      questions: [
+        { q: "Find sup and inf of {2 + (−1)ⁿ/n : n ≥ 1} and say which are attained.", a: "The terms are 1, 2.5, 1.667, 2.25, ... The smallest is 1 (n = 1), so inf = 1, attained. The values 2 + 1/n for even n decrease towards 2 from above, with largest 2.5 at n = 2, so sup = 2.5, attained." },
+        { q: "Prove from the definition that 1/(n + 1) → 0.", a: "|1/(n + 1)| < ε when n + 1 > 1/ε, which holds for every n > 1/ε. Take N = 1/ε." },
+        { q: "Show that the sequence x₁ = 3, xₙ₊₁ = (xₙ + 2/xₙ)/2 converges and state its limit.", a: "By AM–GM xₙ₊₁ ≥ √2 for n ≥ 1, and xₙ − xₙ₊₁ = (xₙ² − 2)/(2xₙ) ≥ 0, so the sequence is decreasing and bounded below. It converges to L with L = (L + 2/L)/2, so L = √2." },
+        { q: "State the ratio test and use it on Σ 3ⁿ/n!.", a: "If |aₙ₊₁/aₙ| → L < 1 then Σ aₙ converges absolutely; if L > 1 it diverges. Here the ratio is 3/(n + 1) → 0 < 1, so the series converges." },
+        { q: "Does Σ (−1)ⁿ/n converge absolutely, conditionally or not at all?", a: "It converges by the alternating series test, but Σ 1/n diverges, so it is conditionally convergent." },
+        { q: "Prove f(x) = 2x + 5 is continuous at every point using ε and δ.", a: "|f(x) − f(a)| = 2|x − a| < ε whenever |x − a| < ε/2. Take δ = ε/2." },
+        { q: "State the mean value theorem and use it to show |cos a − cos b| ≤ |a − b|.", a: "If f is continuous on [a, b] and differentiable inside, there is c with f(b) − f(a) = f'(c)(b − a). For cosine, f' = −sin, of size at most 1, so |cos a − cos b| ≤ |a − b|." },
+        { q: "Use Taylor's theorem to bound the error of 1 + x + x²/2 as an approximation to e^x for 0 ≤ x ≤ 0.1.", a: "The remainder is e^c x³/6 for some c in (0, x), so it is at most e^0.1 · 0.001/6 = 1.84 × 10⁻⁴." },
+        { q: "Is fₙ(x) = xⁿ uniformly convergent on [0, 0.5]? Give the bound.", a: "Yes. On [0, 0.5] we have 0 ≤ xⁿ ≤ 0.5ⁿ → 0, so the supremum of |fₙ| tends to 0." },
+        { q: "Give an example where lim ∫ fₙ ≠ ∫ lim fₙ, and name a theorem that gives a condition under which equality holds.", a: "fₙ(x) = n x (1 − x²)ⁿ on [0, 1]: each integral is n/(2(n + 1)) → 1/2, but the pointwise limit is 0 with integral 0. The dominated convergence theorem gives equality when |fₙ| ≤ g for a single integrable g." }
+      ]
+    }
   }
 };
