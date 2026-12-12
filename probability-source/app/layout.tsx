@@ -6,6 +6,7 @@ import "../../shared/learning-player/player.css";
 import "../../shared/studies/landing.css";
 import "../../shared/studies/study-utility-nav.css";
 import "../../shared/studies/study-navigation.css";
+import "../../shared/studies/neon-cyberpunk.css";
 
 export const metadata: Metadata = {
   title: "Limitless Probability — The Probability Archive",
@@ -42,7 +43,7 @@ export default function RootLayout({
         <script src="/supabase/cloud-sync.js" />
         <script src="/supabase/auth.js" />
       </head>
-      <body>{children}</body>
+      <body className="study-neon">{children}</body>
     </html>
   );
 }
