@@ -38,7 +38,11 @@ const courseLinks = metallurgy.filter((node) =>
   node.type === "Link" && typeof node.props.href === "string" && node.props.href.startsWith("/mt")
 );
 assert.deepEqual(courseLinks.map((node) => node.props.href), ["/mt200", "/mt201", "/mt202", "/mt203"]);
-assert.ok(metallurgy.some((node) => node.type === "h2" && node.children[0] === "Study progress"));
+const progressDisclosure = metallurgy.find((node) => node.type === "details" && node.props.className === "studies-landing__progress-disclosure");
+assert.ok(progressDisclosure, "study progress is tucked behind a native disclosure control");
+assert.equal(progressDisclosure.props.open, undefined, "study progress starts collapsed");
+assert.ok(flatten(progressDisclosure).some((node) => node.type === "h2" && node.children[0] === "Study progress"), "the complete progress summary remains available when expanded");
+assert.ok(flatten(progressDisclosure).some((node) => node.type === "summary" && node.children?.includes("Study progress")), "the disclosure has a clear, accessible summary label");
 console.log("Shared Studies landing composition checks passed.");
 
 import { readFileSync } from "node:fs";
