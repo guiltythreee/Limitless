@@ -206,12 +206,9 @@
       curated.push(...selectBalanced(eligibleRows(rating), MAX_PER_RATING));
     });
 
-    // Swap out 800–1000 entries that are in `excluded`. Each replacement keeps the exact
-    // rating, so every rating still holds the same number of problems. Tags only have to
-    // match in aggregate: every pick is the unsolved same-rating problem that moves the
-    // band's overall tag counts closest to what they were before any swapping.
-    // Nothing here throws. If a rating runs out of unsolved problems, the leftover
-    // solved entries are dropped and reported through droppedCount.
+    // Replace solved 800–1000 entries only with unsolved problems having the exact
+    // same rating and complete tag set. If no exact match exists, omit that solved
+    // entry rather than silently changing its topic. Recency constraints still apply.
     const popular = (a, b) =>
       (b.catalogueSolvedCount || 0) - (a.catalogueSolvedCount || 0) ||
       (a.name || '').localeCompare(b.name || '');
@@ -219,46 +216,66 @@
     function poolFor(rating) {
       if (!pools.has(rating)) {
         pools.set(rating, (buckets.get(rating) || []).slice().sort(popular)
-          .map(row => ({row, key: problemKey(row), tags: [...new Set(row.tags || [])]})));
+          .map(row => ({row, key: problemKey(row), signature: tagsSignature(row.tags)})));
       }
       return pools.get(rating);
     }
-    const target = new Map(), current = new Map();
-    const bump = (counts, tags, by) => new Set(tags || []).forEach(tag => counts.set(tag, (counts.get(tag) || 0) + by));
     const slots = [];
     curated.forEach((problem, index) => {
-      if (problem.rating < PERSONAL_REPLACEMENT_RATING_MIN ||
-          problem.rating > PERSONAL_REPLACEMENT_RATING_MAX) return;
-      bump(target, problem.tags, 1);
-      if (excluded.has(problemKey(problem))) slots.push(index);
-      else bump(current, problem.tags, 1);
+      if (problem.rating >= PERSONAL_REPLACEMENT_RATING_MIN &&
+          problem.rating <= PERSONAL_REPLACEMENT_RATING_MAX &&
+          excluded.has(problemKey(problem))) slots.push(index);
     });
 
     const taken = new Set(curated.map(problemKey));
     const removed = new Set();
     let replacementCount = 0;
     slots.forEach(index => {
-      let best = null, bestScore = -Infinity;
-      const open = poolFor(curated[index].rating).filter(c => !excluded.has(c.key) && !taken.has(c.key));
-      // Inside the recency band a replacement is a recent problem, else one of the newest above the floor;
-      // if none is left, the entry is dropped.
-      let pickFrom = open;
-      if (inRecentBand(curated[index].rating)) {
-        const fresh = open.filter(c => isRecent(c.row));
-        pickFrom = fresh.length ? fresh : open.filter(c => aboveFloor(c.row))
+      const original = curated[index];
+      const originalKey = problemKey(original);
+      const signature = tagsSignature(original.tags);
+      taken.delete(originalKey);
+      const pool = poolFor(original.rating).filter(candidate =>
+        !excluded.has(candidate.key) && candidate.signature === signature);
+      // Keep the existing 800–1200 recency window: recent candidates first, then
+      // the newest eligible older candidates above the established floor.
+      let eligible = pool;
+      if (inRecentBand(original.rating)) {
+        const fresh = pool.filter(candidate => isRecent(candidate.row));
+        eligible = fresh.length ? fresh : pool.filter(candidate => aboveFloor(candidate.row))
           .sort((a, b) => Number(b.row.contestId) - Number(a.row.contestId)).slice(0, 40);
       }
-      pickFrom.forEach(candidate => {
-        // +1 for each tag still below its target count, -1 for each tag already at or above it.
-        let score = 0;
-        candidate.tags.forEach(tag => { score += (current.get(tag) || 0) < (target.get(tag) || 0) ? 1 : -1; });
-        // The pool is sorted most-solved first, so ties keep the more popular problem.
-        if (score > bestScore) { bestScore = score; best = candidate; }
-      });
-      if (!best) { removed.add(index); return; }
-      taken.add(best.key);
-      curated[index] = best.row;
-      bump(current, best.row.tags, 1);
+      const available = eligible.filter(candidate => !taken.has(candidate.key));
+      let replacement = available[0] || null;
+      let selectedIndex = -1;
+      if (!replacement) {
+        // An exact-tag replacement may already occupy another catalogue slot.
+        // Move it into the solved slot and refill its former slot with an unused,
+        // unsolved same-rating problem. If that cannot be done safely, drop the
+        // solved slot rather than duplicate or displace catalogue data.
+        const selected = eligible.find(candidate => taken.has(candidate.key));
+        if (selected) {
+          selectedIndex = curated.findIndex(problem => problemKey(problem) === selected.key);
+          const fillers = poolFor(original.rating).filter(candidate =>
+            candidate.key !== selected.key && candidate.key !== originalKey &&
+            !excluded.has(candidate.key) && !taken.has(candidate.key) &&
+            (!inRecentBand(original.rating) || isRecent(candidate.row) ||
+              (!pool.some(item => isRecent(item.row)) && aboveFloor(candidate.row))));
+          const filler = fillers[0];
+          if (selectedIndex >= 0 && filler) {
+            curated[selectedIndex] = filler.row;
+            taken.delete(selected.key);
+            taken.add(filler.key);
+            replacement = selected;
+          }
+        }
+      }
+      if (!replacement) {
+        removed.add(index);
+        return;
+      }
+      curated[index] = replacement.row;
+      taken.add(replacement.key);
       replacementCount += 1;
     });
 
