@@ -32,6 +32,8 @@ on:
       - "logical-reasoning/**"
       - "logical-reasoning-source/app/content/**"
       - "quant-trading/**"
+      - "humanities/**"
+      - "docs/HUMANITIES_*.md"
       - "codeforces-red/cp-learning-centre.js"
       - "**/*.html"
   workflow_dispatch:
@@ -54,8 +56,14 @@ jobs:
           node --check scripts/test-content-engine.mjs
           node --check scripts/validate-content-registrations.mjs
           node --check scripts/test-studies-visual-system.mjs
+          node --check humanities/humanities.js
+          node --check humanities/curriculum-data.mjs
       - name: Verify shared Studies visual system
         run: node scripts/test-studies-visual-system.mjs
+      - name: Validate Humanities modules and knowledge graph
+        run: |
+          node humanities/graph/knowledge-graph.test.mjs
+          node humanities/graph/search-adapter.test.mjs
       - name: Discover and process content
         run: node scripts/content-engine.mjs scan
       - name: Validate registry and all routes

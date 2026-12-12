@@ -41,6 +41,10 @@
       {
         "prefix": "meta/",
         "category": "Progression"
+      },
+      {
+        "prefix": "humanities/",
+        "category": "Humanities"
       }
     ]
   },
@@ -166,6 +170,27 @@
       "extensions": [
         ".md"
       ]
+    },
+    {
+      "id": "humanities-knowledge-base",
+      "root": "humanities/content",
+      "category": "Humanities",
+      "route": "/humanities/",
+      "extensions": [
+        ".md",
+        ".json"
+      ]
+    },
+    {
+      "id": "humanities-graph-nodes",
+      "root": "humanities/graph",
+      "category": "Humanities",
+      "route": "/humanities/",
+      "extensions": [],
+      "parser": "humanities-knowledge-graph",
+      "graphFile": "humanities/graph/graph-data.mjs",
+      "allowEmpty": true,
+      "searchAdapterFile": "humanities/graph/search-adapter.mjs"
     }
   ],
   "ignore": {
@@ -425,6 +450,7 @@
     "metallurgy/data/mt200/papers/paper-iii.md",
     "metallurgy/data/mt200/papers/paper-iii.txt",
     "metallurgy/data/mt200/solutions/paper-iii.md",
-    "metallurgy/data/mt200/solutions/paper-iii.txt"
+    "metallurgy/data/mt200/solutions/paper-iii.txt",
+    "humanities/graph/graph-data.mjs"
   ]
 }

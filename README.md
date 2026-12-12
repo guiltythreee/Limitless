@@ -17,10 +17,13 @@ A personal study and training hub, deployed as a Cloudflare Worker with static a
 | `probability-source/` | Next.js source for Probability |
 | `metallurgy-source/` | Next.js source for Metallurgy |
 | `quant-trading/` | Quant Trading curriculum workspace and topic registry |
+| `humanities/` | Interconnected Humanities knowledge explorer and graph foundation |
 | `probability/`, `metallurgy/` | Generated static exports; do not edit by hand |
 | `worker.js`, `wrangler.jsonc` | Cloudflare Worker and static-asset configuration |
 | `scripts/content-engine.mjs`, `content-engine.config.json` | Automatic content discovery, metadata, search and related-resource graph |
 | `docs/CONTENT_ENGINE_HANDOFF.md` | Current implementation state, validation status and next steps for continuing work |
+| `docs/HUMANITIES_KNOWLEDGE_ARCHITECTURE.md` | Humanities knowledge graph, curriculum and platform architecture |
+| `docs/HUMANITIES_IMPLEMENTATION_HANDOFF.md` | Humanities engineering status and continuation tracker |
 | `scripts/` | Catalogue generators |
 | `docs/` | Architecture notes |
 
