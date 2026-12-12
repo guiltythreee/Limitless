@@ -6,12 +6,16 @@ Curriculum architecture, teaching sequence, coverage accounting, resource-gap an
 
 This is not a rule to hide useful learning navigation. Preserve topic discovery, prerequisites when they genuinely help, progress, mastery feedback, direct learning resources, and official syllabus information.
 
+## Implementation status
+
+Implemented on the PR branch for Probability, Logical Reasoning, Quant Trading, Game Theory and the Metallurgy landing page. Added a regression test at `scripts/test-learner-facing-curriculum-boundary.mjs` and wired it into the Content Processing Engine workflow. Humanities remains separately handled by PR #331; this branch intentionally does not edit Humanities files. Automated validation is pending; this PR must not merge until the relevant builds and regression checks pass.
+
 ## Scope: the six agreed findings
 
 ### 1. Probability
 **Files:** `probability-source/app/components/Coverage.tsx`, `probability-source/app/content/coverage.ts`, and the Coverage-tab entry point.
 
-- Replace the public “Curriculum coverage ledger” with a learner-facing topic discovery view.
+- **Implemented:** replaced the public ledger with a learner-facing topic discovery view; removed editorial statuses, counts, acceptance criteria and internal textbook mapping.
 - Remove Expanded / Starter / Planned labels and counts, acceptance criteria, remaining-work statements, and internal mapping to Blitzstein–Hwang / Sheldon Ross.
 - Preserve useful topic names and route navigation; do not imply that a topic is fully covered merely because it appears in the catalogue.
 - Keep the coverage registry available to authors and tests; do not delete or rewrite its internal data.
@@ -19,7 +23,7 @@ This is not a rule to hide useful learning navigation. Preserve topic discovery,
 ### 2. Logical Reasoning
 **Files:** `logical-reasoning-source/app/components/Coverage.tsx`, `logical-reasoning-source/app/content/coverage.ts`, and the Coverage-tab entry point.
 
-- Apply the same learner-facing treatment as Probability.
+- **Implemented:** applied the same learner-facing treatment as Probability while retaining topic descriptions and pathway filtering.
 - Remove editorial coverage status, acceptance criteria, textbook scope mapping, and development-ledger language.
 - Preserve topic discovery and any existing lesson/progress links.
 - Keep authoring metadata intact internally.
@@ -27,7 +31,7 @@ This is not a rule to hide useful learning navigation. Preserve topic discovery,
 ### 3. Quant Trading
 **Files:** `quant-trading/index.html`, `quant-trading/quant-trading.js`, and only the associated presentation/tests needed.
 
-- Remove the headline inventory (“5 stages”, “48 topics”) and language that announces the curriculum as a progressive sequence.
+- **Implemented:** removed the stage/topic inventory and sequence framing from the landing and topic navigation; retained subject grouping, actual learning material and resources.
 - Replace stage numbering and “learning sequence” framing with topic/subject navigation.
 - Do not expose resource gaps, missing-material notices, authoring estimates, or “anything still missing” language to learners.
 - Keep the actual topics, lessons, worked examples, exercises, labs, direct resource links, and useful prerequisites.
@@ -36,7 +40,7 @@ This is not a rule to hide useful learning navigation. Preserve topic discovery,
 ### 4. Game Theory
 **Files:** `game-theory/index.html`, `game-theory/curriculum-data.mjs`, and related tests.
 
-- Remove claims that the curriculum contains five stages / 25 topics when the canonical data arrays are empty.
+- **Implemented:** removed the five-stage / 25-topic claims and framework-readiness copy. The empty state now reports only that no lessons are available; canonical arrays remain empty.
 - Remove “learning framework is ready”, “page structure is in place”, and statements about material being added from supplied curriculum.
 - Until actual material is published, show a concise neutral learner-facing empty state without explaining the internal production process.
 - Keep the canonical data schema and future authoring instructions in source comments/docs, not in the public page.
@@ -45,7 +49,7 @@ This is not a rule to hide useful learning navigation. Preserve topic discovery,
 ### 5. Metallurgy programme landing
 **File:** `metallurgy-source/app/page.tsx` plus tests if needed.
 
-- Do not present empty future semesters as “No courses added yet”, “Courses coming soon”, or as a promise about future production.
+- **Implemented:** replaced production-backlog language with a neutral availability message and preserved the semester navigation, current course list and progress records.
 - Keep currently available courses and semester navigation that corresponds to real, published course material.
 - Retain official programme/semester information only where it is sourced and useful to students; do not erase real academic structure or course data.
 - Preserve course progress, filters, course selection, and all existing course content.
