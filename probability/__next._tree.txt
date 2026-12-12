@@ -1,3 +1,3 @@
-:HL["/probability/_next/static/chunks/22my4xxo2erg9.css","style"]
+:HL["/probability/_next/static/chunks/2wow1gevmry2r.css","style"]
 1:[["children",{"s":"__PAGE__","h":160}]]
-0:{"b":"ljCdg3rO48d6-EE37PfIx","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"0rTM4SKzq_7VBTYghiz_s","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
