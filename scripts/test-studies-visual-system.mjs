@@ -41,8 +41,8 @@ for (const [path, className] of [
 ]) {
   const source = read(path);
   assert.match(source, /<details className="study-progress-disclosure mt-4">/, path + " keeps progress collapsed by default");
-  assert.match(source, /<summary className="inline-flex[^>]*>\\s*<span[^>]*>◷<\\/span> Study progress\\s*<\\/summary>/, path + " exposes a compact Study progress control");
-  assert.match(source, new RegExp("<details className=\\"study-progress-disclosure mt-4\\">[\\s\\S]*?<section className=\\""+className+" mt-3"), path + " places the existing progress summary inside the disclosure");
+  assert.match(source, /<summary className="inline-flex[^>]*>\s*<span[^>]*>◷<\\/span> Study progress\s*<\\/summary>/, path + " exposes a compact Study progress control");
+  assert.match(source, new RegExp("<details className=\\"study-progress-disclosure mt-4\\">[\s\\S]*?<section className=\\""+className+" mt-3"), path + " places the existing progress summary inside the disclosure");
 }
 
 console.log("Studies visual system: all discipline entry points, accessibility hooks and future-addition guidance are wired.");
