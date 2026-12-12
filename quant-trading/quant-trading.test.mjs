@@ -5,6 +5,7 @@ import { QUANT_TOPIC_RESOURCES } from "./resources.mjs";
 import { QUANT_TOPIC_LABS } from "./labs.mjs";
 import { QUANT_LAB_SOLUTIONS } from "./solutions.mjs";
 import { QUANT_TOPIC_NOTES } from "./notes.mjs";
+import { QUANT_CURRICULUM } from "./curriculum.mjs";
 import { QUANT_TRADING_STUDIES_REGISTRATION } from "./registration.ts";
 const html=readFileSync(new URL("./index.html",import.meta.url),"utf8");
 const js=readFileSync(new URL("./quant-trading.js",import.meta.url),"utf8");
@@ -46,6 +47,23 @@ for(const topic of QUANT_TRADING_TOPICS){const r=QUANT_TOPIC_RESOURCES[topic.id]
 for(const [id,solution] of Object.entries(QUANT_LAB_SOLUTIONS)){assert.ok(ids.has(id)&&(QUANT_TOPIC_LABS[id]||[]).length>=1,"solution refers to a topic without a lab: "+id);assert.ok(solution.code&&solution.output&&solution.notice,id+" solution needs code, output and a note");assert.ok(!leak.test(solution.notice),id+" solution note contains process wording");}
 for(const [id,note] of Object.entries(QUANT_TOPIC_NOTES)){assert.ok(ids.has(id),"note refers to unknown topic "+id);assert.ok(note.title&&note.intro&&note.closes&&note.sections.length>=4,id+" note needs a title, intro, 4+ sections and a closes line");for(const section of note.sections)assert.ok(section.title&&((section.text||[]).length||(section.points||[]).length),id+" note section needs a title and content");const alltext=JSON.stringify(note);assert.ok(!leak.test(alltext),id+" note contains process wording");}
 assert.ok(html.includes('id="topic-notes"')&&js.includes("renderNotes(id)"));
+assert.ok(html.includes('id="topic-curriculum"')&&js.includes("renderCurriculum(id)"));
+for(const [id,course] of Object.entries(QUANT_CURRICULUM)){
+  assert.ok(QUANT_TRADING_TOPICS.some((topic)=>topic.id===id),"curriculum for unknown topic "+id);
+  assert.ok(course.title&&course.intro&&course.level&&course.hours,id+" curriculum header");
+  assert.ok(course.outcomes.length>=5,id+" outcomes");
+  assert.ok(course.lessons.length>=6,id+" needs at least six lessons");
+  course.lessons.forEach((lesson)=>{
+    assert.ok(lesson.title&&lesson.time,id+" lesson header");
+    assert.ok(lesson.teach.length>=3&&lesson.teach.every((p)=>p.length>120),lesson.title+" needs real teaching text");
+    assert.ok(lesson.worked.length>=2,lesson.title+" worked examples");
+    assert.ok(lesson.exercises.length>=5,lesson.title+" exercises");
+    [...lesson.worked,...lesson.exercises].forEach((item)=>assert.ok(item.q&&item.a,lesson.title+" question needs an answer"));
+  });
+  assert.ok(course.project.tasks.length>=4&&course.project.check,id+" project");
+  assert.ok(course.checkpoint.questions.length>=8&&course.checkpoint.questions.every((item)=>item.q&&item.a),id+" checkpoint");
+  assert.ok(!/rate limit|usage limit|quota|I could not|subagent/i.test(JSON.stringify(course)),id+" process wording");
+}
 assert.ok(html.includes('id="topic-labs"')&&js.includes("renderLabs(id)"));
 assert.ok(html.includes('id="topic-navigation"')&&html.includes('id="topic-detail"')&&html.includes('id="topic-resources"'));
 assert.ok(js.includes('setAttribute("role","tab")')&&js.includes('aria-selected')&&js.includes("renderResources(id)"));
