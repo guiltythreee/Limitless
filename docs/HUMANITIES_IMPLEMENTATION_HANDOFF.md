@@ -5,9 +5,10 @@
 **Base:** main  
 **Integration base:** d3956e8307d345e66523cc1bc399d4f8f8fa8ffc
 **Integration commit:** 5cf505d8d68b9eeebd978cac88a510ee34454377  
+**Main merge commit:** 40b6f63ed89768ebe8d0b72f5ca7817951227655  
 **Production target:** Cloudflare Worker  
 **Pull request:** https://github.com/guiltythreee/Limitless/pull/327  
-**Release state:** integrated with the latest main history; merge and production deployment are separate release steps.
+**Release state:** merged into `main` via PR #327 on 2026-12-12. Production deployment is tracked separately in the Cloudflare workflow.
 
 ## Repository findings
 - shared/studies/registrations.ts is the canonical Studies registration list.
@@ -26,7 +27,8 @@
 - Site navigation and generated feature-parity matrix passed after the generated matrix was refreshed for the new Humanities course.
 - Existing Probability and Metallurgy builds and shared-contract type checks passed on the feature head.
 - One initial site-navigation run exposed two integration issues: the new page's marker formatting and the generated parity matrix being stale. Both were corrected; the subsequent navigation/parity run passed.
-- Production deployment occurs through the existing Cloudflare main-branch workflow after merge.
+- Main-branch regression builds (Probability, Logical Reasoning, Metallurgy and Bookkeys) are being validated; generated exports are committed by their existing workflows.
+- Cloudflare production deployment must complete successfully before treating the live site as updated.
 
 ## Foundation scope
 - Humanities registration, homepage card and generated catalogue entry.
