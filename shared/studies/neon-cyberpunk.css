@@ -233,3 +233,28 @@ html:not([data-theme="light"]) body.study-neon-hub .learning-card:nth-child(3n) 
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Study progress is available on demand rather than occupying the landing page. */
+.studies-landing__progress-disclosure { margin-top: 1rem; }
+.studies-landing__progress-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 2.25rem;
+  padding: .45rem .8rem;
+  border: 1px solid var(--study-neon-line);
+  border-radius: .45rem;
+  background: rgba(10, 19, 38, .72);
+  color: var(--study-neon-text);
+  font-size: .75rem;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.studies-landing__progress-toggle::-webkit-details-marker { display: none; }
+.studies-landing__progress-toggle::marker { content: ""; }
+.studies-landing__progress-toggle > span { color: var(--study-neon-cyan); }
+.studies-landing__progress-toggle:hover { border-color: rgba(89,242,255,.7); }
+.studies-landing__progress-toggle:focus-visible { outline: 2px solid var(--study-neon-cyan); outline-offset: 3px; }
+.studies-landing__progress-disclosure[open] .studies-landing__progress { margin-top: .75rem; }
