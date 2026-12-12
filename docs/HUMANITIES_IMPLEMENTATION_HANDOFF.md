@@ -5,6 +5,7 @@
 **Base:** main  
 **Baseline commit:** 656ba4201e1ef97826b100acfac0b7038946ddb4  
 **Production target:** Cloudflare Worker  
+**Pull request:** https://github.com/guiltythreee/Limitless/pull/327 (draft)  
 **Release state:** feature work only; not merged or deployed.
 
 ## Repository findings
@@ -18,7 +19,8 @@
 
 ## Latest validation
 
-- Humanities graph contract tests passed in Content Processing Engine CI.
+- Humanities graph and published-concept search-adapter contract tests passed in Content Processing Engine CI.
+- Global search contains the Humanities landing page and overview; draft graph nodes are intentionally excluded. The adapter will index concepts only after evidence review and publication.
 - Content discovery, registry/route validation, generated Studies catalogue, Studies registration interoperability and site-wide search compatibility passed.
 - Site navigation and generated feature-parity matrix passed after the generated matrix was refreshed for the new Humanities course.
 - Existing Probability and Metallurgy builds and shared-contract type checks passed on the feature head.
@@ -43,6 +45,7 @@
 
 ## Validation commands (Node 22)
     node humanities/graph/knowledge-graph.test.mjs
+    node humanities/graph/search-adapter.test.mjs
     node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs scripts/generate-studies-catalog.mjs
     node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs scripts/validate-content-registrations.mjs
     node scripts/content-engine.mjs scan
