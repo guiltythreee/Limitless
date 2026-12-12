@@ -41,8 +41,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: metallurgy-question-quality-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  group: limitless-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test-and-build:
