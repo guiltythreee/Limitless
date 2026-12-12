@@ -17,7 +17,7 @@ export function buildHumanitiesSearchDocuments(graph, options = {}) {
   const nodes = new Map(graph.nodes.map((node) => [node.id, node]));
   const documents = [];
 
-  for (const node of graph.nodes.filter((item) => item.status === "published")) {
+  for (const node of graph.nodes.filter((item) => item.status === "published" && item.type !== "source")) {
     const relationships = graph.relationships.filter((edge) =>
       edge.status === "published" && (edge.from === node.id || edge.to === node.id));
     const relationshipText = relationships.map((edge) => {
