@@ -153,7 +153,7 @@ function requireStat(path) {
   return process.getBuiltinModule("node:fs").statSync(path).isFile();
 }
 
-export function buildContentRelationships(documents, config, onTopicProgress = () => {}) {
+export function buildContentRelationships(documents, config, onTopicProgress = () => {}, generatedAt = new Date().toISOString()) {
   const excluded = new Set(config.relationshipExcludedSources || []);
   const relationshipDocuments = documents.filter((document) =>
     document.kind === "content" && !excluded.has(document.source.split("#", 1)[0]));
@@ -213,7 +213,7 @@ export function buildContentRelationships(documents, config, onTopicProgress = (
   console.log("Relationship candidate pairs evaluated: " + candidatePairs);
   return {
     version: config.version,
-    generatedAt: documents.generatedAt,
+    generatedAt,
     documentCount: documents.length,
     topicCounts,
     documents: documents.map((document) => ({
@@ -372,7 +372,7 @@ export async function buildContentRegistry({ includeRelationships = true } = {})
       if (index === 0 || index === total - 1 || (index + 1) % 5 === 0) {
         console.log("Relationship topics processed: " + (index + 1) + "/" + total + " (" + topic + ")");
       }
-    })
+    }, registry.generatedAt)
     : null;
   const searchIndex = {
     version: CONFIG.version,
