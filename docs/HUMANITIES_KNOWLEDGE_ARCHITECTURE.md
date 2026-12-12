@@ -113,6 +113,8 @@ Suggested logical structure (adapt physical paths to repository conventions):
       graph/graph-data.mjs
       graph/knowledge-graph.mjs
       graph/knowledge-graph.test.mjs
+      graph/search-adapter.mjs
+      graph/search-adapter.test.mjs
       graph/README.md
       media/maps/
       media/diagrams/
@@ -138,7 +140,7 @@ Required views:
 
 Graph explorer starts with a small neighbourhood; expands deliberately; filters by relationship, discipline, place and period; explains selected edges; distinguishes direct neighbours from multi-hop suggestions; preserves origin/breadcrumbs; supports keyboard and touch. A graph-only UI is never the sole navigation mechanism.
 
-Search answers “where can I start?” Graph traversal answers “what is meaningfully connected to this?” Both derive from canonical content. The Humanities graph adapter publishes only nodes with status published into the global search index; draft and reviewed records remain excluded. Search results resolve to a Humanities URL fragment so the selected concept can open directly.
+Search answers “where can I start?” Graph traversal answers “what is meaningfully connected to this?” Both derive from canonical content. The Humanities graph search adapter validates the graph and publishes only nodes with status published into the global search index; draft and reviewed records remain excluded. Published concepts deep-link to their selected node in the Humanities explorer. Search results resolve to a Humanities URL fragment so the selected concept can open directly.
 
 ## 8. Lessons and assessment
 

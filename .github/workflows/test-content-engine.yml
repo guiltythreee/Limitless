@@ -58,6 +58,7 @@ jobs:
           node --check humanities/humanities.js
           node --check humanities/curriculum-data.mjs
           node humanities/graph/knowledge-graph.test.mjs
+          node humanities/graph/search-adapter.test.mjs
       - name: Discover and process content
         run: node scripts/content-engine.mjs scan
       - name: Validate registry and all routes

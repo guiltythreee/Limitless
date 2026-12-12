@@ -189,8 +189,8 @@
       "extensions": [],
       "parser": "humanities-knowledge-graph",
       "graphFile": "humanities/graph/graph-data.mjs",
-      "validatorFile": "humanities/graph/knowledge-graph.mjs",
-      "allowEmpty": true
+      "allowEmpty": true,
+      "searchAdapterFile": "humanities/graph/search-adapter.mjs"
     }
   ],
   "ignore": {
