@@ -1226,7 +1226,7 @@ export const QUANT_TOPIC_RESOURCES = {
   },
   "quant-careers-applications": {
     "status": "partial",
-    "gap": "Checked on 11 Dec 2026: Optiver (India applicants enter through campus placement, July/August), Citadel Securities India (IIT students only), Tower and Squarepoint (no India route stated). IMC's pages could not be opened, and no firm page gave a direct off-campus route for a non-IIT student. Most structured internships target penultimate-year students, so the realistic cycle is set by your graduation year. The Labs section gives a dated tracker.",
+    "gap": "Checked on 11 Dec 2026: Optiver (India applicants enter through campus placement, July/August), Citadel Securities India (IIT students only), IMC (India programme and 2027 intern postings are limited to named campuses, and NITK is not among them), Tower and Squarepoint (no India route stated). No firm page gave a direct off-campus route for a non-IIT student. Most structured internships target penultimate-year students, so the realistic cycle is set by your graduation year. The Labs section gives a dated tracker.",
     "items": [
       {
         "title": "IICPC Global QuantFest 2026 — announcement on Codeforces",
@@ -1269,6 +1269,12 @@ export const QUANT_TOPIC_RESOURCES = {
         "url": "https://squarepoint-capital.com/early-careers",
         "type": "Official programme page",
         "use": "Internships (quant researcher, software developer) are usually for penultimate-year students in maths, physics, statistics, machine learning, engineering or similar, lasting 2–6 months. The page does not mention India or list dates; check its Locations page and open roles."
+      },
+      {
+        "title": "IMC — Launchpad India 2026, Trading Program (read 11 Dec 2026)",
+        "url": "https://www.imc.com/ap/careers/jobs/4757159101",
+        "type": "Official programme page",
+        "use": "A two-day trading programme in Mumbai (18–21 May 2026) that fast-tracks participants to interviews for IMC's 2027 summer internship. Eligibility is limited to named institutions (seven IITs, ISI Kolkata, CMI Chennai, BITS Pilani, IISc Bengaluru) with a CGPA of at least 8.0; NITK is not listed. The 2026 sessions are over, so use it to see how IMC recruits in India and what its game-based format tests."
       }
     ]
   }
