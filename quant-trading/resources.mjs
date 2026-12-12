@@ -1135,8 +1135,8 @@ export const QUANT_TOPIC_RESOURCES = {
     ]
   },
   "backtesting": {
-    "status": "partial",
-    "gap": "Capacity modelling and a worked fill simulator beyond Hasbrouck's cost-analysis chapter are still to be built; the Labs section adds the tests for leakage, trials and costs.",
+    "status": "sufficient",
+    "gap": "Optional extra work: a free open-source fill simulator with queue-position modelling was not found. The Study notes give the capacity rule of thumb and a conservative limit-order fill model, and the Labs section has the tests.",
     "items": [
       {
         "title": "Backtrader — Documentation",
@@ -1177,8 +1177,8 @@ export const QUANT_TOPIC_RESOURCES = {
     ]
   },
   "risk-management": {
-    "status": "partial",
-    "gap": "Still missing free material on liquidity risk, concentration limits, drawdown controls and kill-switch/operational governance for a trading desk.",
+    "status": "sufficient",
+    "gap": "Optional extra work: a free desk-level risk-policy template and current Indian F&O margin examples were not found; read the exchange's live margin pages on the day. The Study notes cover liquidity, concentration, drawdown and kill-switch design.",
     "items": [
       {
         "title": "RBI — Guidance Note on Market Risk Management (2025)",
@@ -1208,7 +1208,7 @@ export const QUANT_TOPIC_RESOURCES = {
   },
   "quant-interview-prep": {
     "status": "partial",
-    "gap": "Only one official firm resource was verified; other firms' official preparation pages were not opened. The Labs section adds a problem set with worked answers.",
+    "gap": "Only Jane Street's official preparation page was verified; other firms' official pages were not opened. The Study notes explain the methods, and the Labs section has six problem sets with answers.",
     "items": [
       {
         "title": "Jane Street — Probability & Markets (official interview preparation)",
@@ -1226,7 +1226,7 @@ export const QUANT_TOPIC_RESOURCES = {
   },
   "quant-careers-applications": {
     "status": "partial",
-    "gap": "Checked on 11 Dec 2026: Optiver (India applicants enter through campus placement, July/August), Citadel Securities India (IIT students only), IMC (India programme and 2027 intern postings are limited to named campuses, and NITK is not among them), Tower and Squarepoint (no India route stated). No firm page gave a direct off-campus route for a non-IIT student. Most structured internships target penultimate-year students, so the realistic cycle is set by your graduation year. The Labs section gives a dated tracker.",
+    "gap": "Checked on 11 Dec 2026: Optiver (India applicants enter through campus placement), Citadel Securities India (IIT students only), IMC (named campuses, NITK not listed), Tower and Squarepoint (no India route stated). No firm page gave a direct off-campus route for a non-IIT student, and 2026–27 application windows must be read from each firm's live page. The Study notes lay out roles, firm types and routes to look into.",
     "items": [
       {
         "title": "IICPC Global QuantFest 2026 — announcement on Codeforces",

@@ -2,6 +2,7 @@ import { QUANT_TRADING_TOPICS, QUANT_TRADING_GROUPS } from "./topics.mjs";
 import { QUANT_TOPIC_RESOURCES } from "./resources.mjs";
 import { QUANT_TOPIC_LABS } from "./labs.mjs";
 import { QUANT_LAB_SOLUTIONS } from "./solutions.mjs";
+import { QUANT_TOPIC_NOTES } from "./notes.mjs";
 const $ = (id) => document.getElementById(id);
 const nav = $("topic-navigation"), search = $("topic-search"), overview = $("quant-overview"), stageDetail = $("stage-detail"), detail = $("topic-detail");
 let activeId = null, activeGroup = null;
@@ -50,6 +51,21 @@ function selectStage(groupId){
   });
   history.replaceState(null,"","#stage-"+groupId);
   stageDetail.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function renderNotes(topicId){
+  const mount=$("topic-notes"); mount.replaceChildren();
+  const note=QUANT_TOPIC_NOTES[topicId]; if(!note){mount.hidden=true;return;}
+  mount.hidden=false;
+  const heading=make("div","quant-resource-heading"); const text=make("div","");
+  text.append(make("div","quant-section-kicker","ORIGINAL LIMITLESS NOTES"),make("h3","",note.title)); heading.appendChild(text); mount.appendChild(heading);
+  mount.appendChild(make("p","quant-resource-use",note.intro));
+  note.sections.forEach((section)=>{
+    const card=make("article","quant-lab quant-note"); card.appendChild(make("strong","quant-lab-title",section.title));
+    (section.text||[]).forEach((paragraph)=>card.appendChild(make("p","quant-note-text",paragraph)));
+    if(section.points&&section.points.length){const list=make("ul","quant-lab-tasks"); section.points.forEach((point)=>list.appendChild(make("li","",point))); card.appendChild(list);}
+    mount.appendChild(card);
+  });
+  const closes=make("div","quant-lab-check"); closes.append(make("strong","","What these notes close"),make("p","",note.closes)); mount.appendChild(closes);
 }
 function renderLabs(topicId){
   const mount=$("topic-labs"); mount.replaceChildren();
@@ -103,7 +119,7 @@ function selectTopic(id,updateHash=true){
   $("topic-stage").textContent=topic.group; $("topic-index").textContent="TOPIC "+String(QUANT_TRADING_TOPICS.indexOf(topic)+1).padStart(2,"0")+" OF "+QUANT_TRADING_TOPICS.length;
   $("topic-title").textContent=topic.title; $("topic-summary").textContent=topic.summary; $("topic-objective").textContent=topic.objective; $("topic-focus").textContent=topic.focus; $("topic-prerequisites").textContent=topic.prerequisites;
   const list=$("topic-concepts"); list.replaceChildren(); topic.concepts.forEach((concept)=>list.appendChild(make("li","",concept)));
-  renderResources(id); renderLabs(id);
+  renderResources(id); renderNotes(id); renderLabs(id);
   const index=QUANT_TRADING_TOPICS.indexOf(topic); $("previous-topic").disabled=index===0; $("next-topic").disabled=index===QUANT_TRADING_TOPICS.length-1;
   renderNavigation(search.value); if(updateHash) history.replaceState(null,"","#"+topic.id);
   detail.scrollIntoView({behavior:"smooth",block:"start"});

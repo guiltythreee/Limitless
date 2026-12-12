@@ -53,3 +53,5 @@ html[data-theme="light"]{--q-bg:#eef2f7;--q-panel:rgba(255,255,255,.94);--q-pane
 .quant-solution-code{margin:0;padding:12px 14px;overflow-x:auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;line-height:1.6;color:var(--q-text);background:var(--q-panel-2);border-top:1px solid var(--q-line)}
 .quant-solution-label{padding:8px 14px 0;font-size:10px;letter-spacing:.08em;color:var(--q-muted);text-transform:uppercase}
 .quant-solution .quant-lab-check{margin:10px 13px 13px}
+.quant-notes{margin-top:12px}
+.quant-note-text{font-size:12px;line-height:1.8;color:var(--q-muted);margin:10px 0 0}
