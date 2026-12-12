@@ -258,3 +258,6 @@ html:not([data-theme="light"]) body.study-neon-hub .learning-card:nth-child(3n) 
 .studies-landing__progress-toggle:hover { border-color: rgba(89,242,255,.7); }
 .studies-landing__progress-toggle:focus-visible { outline: 2px solid var(--study-neon-cyan); outline-offset: 3px; }
 .studies-landing__progress-disclosure[open] .studies-landing__progress { margin-top: .75rem; }
+
+.study-progress-disclosure > summary { list-style: none; }
+.study-progress-disclosure > summary::-webkit-details-marker { display: none; }
