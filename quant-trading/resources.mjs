@@ -1208,13 +1208,19 @@ export const QUANT_TOPIC_RESOURCES = {
   },
   "quant-interview-prep": {
     "status": "partial",
-    "gap": "Only Jane Street's official preparation page was verified; other firms' official pages were not opened. The Study notes explain the methods, and the Labs section has six problem sets with answers.",
+    "gap": "Only Jane Street's official preparation page and the Harvard Stat 110 page were verified; other firms' official pages and the Brainstellar problem bank were not opened. The Study notes explain the methods and the eight-month book plan, and the Labs section has six problem sets with answers.",
     "items": [
       {
         "title": "Jane Street — Probability & Markets (official interview preparation)",
         "url": "https://www.janestreet.com/probability-markets/",
         "type": "Official firm resource",
         "use": "Read the firm's own guide to probability, expected value and making markets, and try its practice problems before any paid material."
+      },
+      {
+        "title": "Harvard Stat 110 — Probability (Blitzstein; textbook, lectures, problems)",
+        "url": "https://stat110.hsites.harvard.edu/",
+        "type": "University course",
+        "use": "The page says a free online edition of Blitzstein and Hwang's Introduction to Probability is at probabilitybook.net and that the lecture videos are on YouTube. Use it as the free route for the probability month of the study plan, and prioritise conditional probability and expectation."
       },
       {
         "title": "Quantt — Optiver interview guide (third-party)",
@@ -1226,7 +1232,7 @@ export const QUANT_TOPIC_RESOURCES = {
   },
   "quant-careers-applications": {
     "status": "partial",
-    "gap": "Checked on 11 Dec 2026: Optiver (India applicants enter through campus placement), Citadel Securities India (IIT students only), IMC (named campuses, NITK not listed), Tower and Squarepoint (no India route stated). No firm page gave a direct off-campus route for a non-IIT student, and 2026–27 application windows must be read from each firm's live page. The Study notes lay out roles, firm types and routes to look into.",
+    "gap": "Checked on 11 Dec 2026: Optiver (India applicants enter through campus placement), Citadel Securities India (IIT students only), IMC (named campuses, NITK not listed), Tower and Squarepoint (no India route stated). No firm page gave a direct off-campus route for a non-IIT student, and 2026–27 application windows must be read from each firm's live page. The Study notes lay out roles, firm types and routes to look into. Your own tier list and eight-month plan are summarised in the Study notes; the tier placements and readiness percentages in them are the author's estimates, not checked data.",
     "items": [
       {
         "title": "IICPC Global QuantFest 2026 — announcement on Codeforces",
