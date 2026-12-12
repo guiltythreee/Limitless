@@ -240,5 +240,27 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     "capabilities": [
       "theory"
     ]
+  },
+  {
+    "id": "humanities",
+    "title": "Humanities",
+    "description": "An interconnected study of societies, environments, places, institutions and ideas, navigable from multiple starting points.",
+    "href": "humanities/",
+    "status": "beta",
+    "symbol": "◎",
+    "courses": [
+      {
+        "id": "humanities-course",
+        "title": "Humanities Knowledge Explorer",
+        "route": "/",
+        "capabilities": [
+          "theory"
+        ],
+        "symbol": "◎"
+      }
+    ],
+    "capabilities": [
+      "theory"
+    ]
   }
 ];

@@ -230,6 +230,19 @@ export async function buildContentRegistry() {
         });
         found++;
       }
+    } else if (adapter.parser === "humanities-knowledge-graph") {
+      const graphModule = await import(pathToFileURL(join(ROOT, adapter.graphFile)).href);
+      const searchAdapter = await import(pathToFileURL(join(ROOT, adapter.searchAdapterFile)).href);
+      const records = searchAdapter.buildHumanitiesSearchDocuments(graphModule.HUMANITIES_KNOWLEDGE_GRAPH, {
+        category: adapter.category,
+        route: adapter.route,
+        graphFile: adapter.graphFile,
+        sourceGroup: adapter.id
+      });
+      for (const record of records) {
+        add(record);
+        found++;
+      }
     } else {
       await walk(adapter.root, async (path) => {
         const extension = extname(path).toLowerCase();
@@ -269,7 +282,7 @@ export async function buildContentRegistry() {
         found++;
       });
     }
-    if (!found) throw new Error("Configured content source contains no supported files: " + adapter.root);
+    if (!found && !adapter.allowEmpty) throw new Error("Configured content source contains no supported files: " + adapter.root);
   }
 
   documents.sort((a, b) => a.category.localeCompare(b.category)
