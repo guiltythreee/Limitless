@@ -26,6 +26,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             __html: `(function(){try{var t=localStorage.getItem('limitless.site.theme');if(t!=='dark'&&t!=='light')t='dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();`,
           }}
         />
+        {/* Keep account and cloud progress available on every Metallurgy route. */}
+        <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" />
+        <script src="/supabase/config.js" />
+        <script src="/supabase/client.js" />
+        <script src="/supabase/cloud-sync.js" />
+        <script src="/supabase/auth.js" />
       </head>
       <body>
         <div className="bg" aria-hidden="true" />
