@@ -15,6 +15,7 @@ on:
       - "logical-reasoning-source/app/content/**"
       - "quant-trading/topics.mjs"
       - "quant-trading/resources.mjs"
+      - "game-theory/**"
   workflow_dispatch:
 
 permissions:
