@@ -18,7 +18,7 @@ function renderNavigation(query="") {
     for(const topic of items){
       const button=make("button","quant-topic-tab"); button.type="button"; button.setAttribute("role","tab"); button.dataset.topic=topic.id; button.setAttribute("aria-selected",String(topic.id===activeId)); button.setAttribute("aria-controls","topic-detail"); button.id="tab-"+topic.id;
       const symbol=make("span","quant-topic-tab-symbol",topic.symbol); symbol.setAttribute("aria-hidden","true");
-      button.append(symbol,make("span","",topic.title),make("span","quant-topic-tab-number",String(QUANT_TRADING_TOPICS.indexOf(topic)+1).padStart(2,"0")));
+      button.append(symbol,make("span","",topic.title),make("span","quant-topic-tab-number",""));
       button.addEventListener("click",()=>selectTopic(topic.id)); section.appendChild(button); visible++;
     }
     nav.appendChild(section);
@@ -30,7 +30,7 @@ function renderOverview(){
   QUANT_TRADING_GROUPS.forEach((group,index)=>{
     const items=QUANT_TRADING_TOPICS.filter((topic)=>topic.group===group.title);
     const button=make("button","quant-stage-card"); button.type="button";
-    button.append(make("span","", "STAGE "+String(index+1).padStart(2,"0")),make("h3","",group.title),make("p","",group.note),make("small","",items.length+" topics · View ordered topic list →"));
+    button.append(make("span","", "SUBJECT"),make("h3","",group.title),make("p","",group.note),make("small","",items.length+" topics · Explore →"));
     button.addEventListener("click",()=>selectStage(group.id)); mount.appendChild(button);
   });
 }
@@ -38,9 +38,9 @@ function selectStage(groupId){
   const group=QUANT_TRADING_GROUPS.find((item)=>item.id===groupId); if(!group) return;
   activeGroup=groupId; activeId=null; overview.hidden=true; detail.hidden=true; stageDetail.hidden=false; renderNavigation(search.value);
   const items=QUANT_TRADING_TOPICS.filter((topic)=>topic.group===group.title);
-  $("stage-kicker").textContent="STAGE "+String(QUANT_TRADING_GROUPS.indexOf(group)+1).padStart(2,"0")+" · LEARNING SEQUENCE";
-  $("stage-title").textContent=group.title; $("stage-description").textContent=group.note+" Follow the sequence below; each topic explains its scope, learning objective, core coverage and prerequisites.";
-  $("stage-topic-count").textContent=items.length+" TOPICS";
+  $("stage-kicker").textContent="SUBJECT";
+  $("stage-title").textContent=group.title; $("stage-description").textContent=group.note;
+  $("stage-topic-count").textContent=items.length+" topics";
   const list=$("stage-topic-list"); list.replaceChildren();
   items.forEach((topic,index)=>{
     const button=make("button","quant-stage-topic"); button.type="button";
@@ -66,9 +66,9 @@ function renderCurriculum(topicId){
   const course=QUANT_CURRICULUM[topicId]; if(!course){mount.hidden=true;return;}
   mount.hidden=false;
   const heading=make("div","quant-resource-heading"); const text=make("div","");
-  text.append(make("div","quant-section-kicker","LIMITLESS CURRICULUM"),make("h3","",course.title)); heading.appendChild(text); mount.appendChild(heading);
+  text.append(make("div","quant-section-kicker","LEARNING MATERIAL"),make("h3","",course.title)); heading.appendChild(text); mount.appendChild(heading);
   mount.appendChild(make("p","quant-resource-use",course.intro));
-  const meta=make("div","quant-curriculum-meta"); meta.append(make("span","quant-resource-type",course.level),make("span","quant-resource-type",course.hours)); mount.appendChild(meta);
+  const meta=make("div","quant-curriculum-meta"); meta.append(make("span","quant-resource-type",course.level)); mount.appendChild(meta);
   const out=make("article","quant-lab"); out.appendChild(make("strong","quant-lab-title","By the end you can"));
   const outList=make("ul","quant-lab-tasks"); course.outcomes.forEach((o)=>outList.appendChild(make("li","",o))); out.appendChild(outList); mount.appendChild(out);
   course.lessons.forEach((lesson,index)=>{
@@ -92,7 +92,7 @@ function renderNotes(topicId){
   const note=QUANT_TOPIC_NOTES[topicId]; if(!note){mount.hidden=true;return;}
   mount.hidden=false;
   const heading=make("div","quant-resource-heading"); const text=make("div","");
-  text.append(make("div","quant-section-kicker","ORIGINAL LIMITLESS NOTES"),make("h3","",note.title)); heading.appendChild(text); mount.appendChild(heading);
+  text.append(make("div","quant-section-kicker","STUDY NOTES"),make("h3","",note.title)); heading.appendChild(text); mount.appendChild(heading);
   mount.appendChild(make("p","quant-resource-use",note.intro));
   note.sections.forEach((section)=>{
     const card=make("article","quant-lab quant-note"); card.appendChild(make("strong","quant-lab-title",section.title));
