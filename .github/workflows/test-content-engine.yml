@@ -60,6 +60,8 @@ jobs:
           node --check humanities/curriculum-data.mjs
       - name: Verify shared Studies visual system
         run: node scripts/test-studies-visual-system.mjs
+      - name: Verify learner-facing curriculum boundary
+        run: node scripts/test-learner-facing-curriculum-boundary.mjs
       - name: Validate Humanities modules and knowledge graph
         run: |
           node humanities/graph/knowledge-graph.test.mjs
