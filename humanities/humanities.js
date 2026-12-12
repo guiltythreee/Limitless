@@ -1,7 +1,8 @@
 import {HUMANITIES_KNOWLEDGE_GRAPH,HUMANITIES_STARTING_POINTS} from "./graph/graph-data.mjs";
 import {getNode,getConnections,searchNodes} from "./graph/knowledge-graph.mjs";
 const $=id=>document.getElementById(id),entryMount=$("hm-entry-grid"),nodeMount=$("hm-node-list"),connectionMount=$("hm-connections"),searchInput=$("hm-search");
-const initialHash=(()=>{try{return decodeURIComponent(location.hash.slice(1));}catch{return "";}})();\nlet activeNodeId=getNode(initialHash)?initialHash:(HUMANITIES_STARTING_POINTS[0]?.id??null);
+const initialHash=(()=>{try{return decodeURIComponent(location.hash.slice(1));}catch{return "";}})();
+let activeNodeId=getNode(initialHash)?initialHash:(HUMANITIES_STARTING_POINTS[0]?.id??null);
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
 function selectNode(id){const n=getNode(id);if(!n)return;activeNodeId=id;history.replaceState(null,"",location.pathname+"#"+encodeURIComponent(id));$("hm-detail-title").textContent=n.title;$("hm-detail-summary").textContent=n.summary;$("hm-detail-type").textContent=n.type.replaceAll("_"," ");$("hm-detail-status").textContent=n.status;$("hm-detail-note").textContent=n.status==="draft"?"Prototype record: this node and its candidate connections are not published curriculum. Add sources and complete editorial review before promoting factual claims.":"Published content is subject to its linked source and review metadata.";renderNodes(searchInput.value);renderConnections(id);}
 function renderEntries(){entryMount.replaceChildren();for(const p of HUMANITIES_STARTING_POINTS){const b=el("button","hm-entry");b.type="button";b.append(el("span","hm-entry-symbol",p.symbol),el("small","",p.kind),el("strong","",p.label));b.addEventListener("click",()=>selectNode(p.id));entryMount.append(b);}}
