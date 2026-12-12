@@ -16,6 +16,15 @@
 - Humanities should reuse these systems, not create a parallel search platform.
 - Game Theory already exists on main and must remain unchanged.
 
+## Latest validation
+
+- Humanities graph contract tests passed in Content Processing Engine CI.
+- Content discovery, registry/route validation, generated Studies catalogue, Studies registration interoperability and site-wide search compatibility passed.
+- Site navigation and generated feature-parity matrix passed after the generated matrix was refreshed for the new Humanities course.
+- Existing Probability and Metallurgy builds and shared-contract type checks passed on the feature head.
+- One initial site-navigation run exposed two integration issues: the new page's marker formatting and the generated parity matrix being stale. Both were corrected; the subsequent navigation/parity run passed.
+- Production deployment was not requested and is not part of this PR.
+
 ## Foundation scope
 - Humanities registration, homepage card and generated catalogue entry.
 - Static Humanities route and navigation generator registration.
