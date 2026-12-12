@@ -258,9 +258,8 @@ export default function Landing() {
           </> : <section className="semester-empty-panel">
             <div className="semester-empty-icon">＋</div>
             <span className="semester-eyebrow">SEMESTER {semester}</span>
-            <h1>Courses coming soon</h1>
-            <p>No Metallurgy courses have been added to Semester {semester} yet.</p>
-            <small>This semester is part of your six-semester programme structure and is ready for courses to be added later.</small>
+            <h1>Semester {semester}</h1>
+            <p>No courses are available in this semester.</p>
           </section>}
         </main>
       </div>
