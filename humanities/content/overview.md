@@ -1,12 +1,1 @@
-# Humanities knowledge system
-
-Humanities is an interconnected knowledge system, not four isolated subject silos. The initial curriculum draws on NCERT-informed History, Geography, Political Science and Economics for Classes 6–12, then connects relevant ideas to other disciplines where evidence supports it.
-
-- Start from a subject, concept, place, period, event, entity, discipline or question.
-- Reuse canonical concepts across curricula.
-- Make relationship types and explanations explicit.
-- Keep causal, historical, spatial, functional and thematic relationships distinct.
-- Require evidence review before publishing factual graph edges.
-- Teach through short lessons and quizzes while preserving curiosity-driven exploration.
-
-The first graph fixture is an interface/schema prototype. All nodes and edges are draft; no species-specific, historical-policy or economic claims are presented as verified curriculum.
+# Humanities knowledge system\n\nHumanities explores the connections among people, places, environments, institutions, ideas and events. A subject is a useful place to begin, not a boundary around what can be understood.\n\nThe learning experience lets a learner follow a question or idea into the surrounding context when those connections add meaning. Internal curriculum maps and teaching design guide how the material is researched and authored; they are not the learner-facing syllabus.\n\nOnly reviewed, published explanations and connections belong in the public experience. The current graph fixture is an internal prototype and is intentionally not presented as curriculum.\n
