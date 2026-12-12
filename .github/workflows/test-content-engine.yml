@@ -41,9 +41,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: limitless-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   content-engine:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -54,6 +59,7 @@ jobs:
           node --check scripts/content-engine.mjs
           node --check scripts/build-search-index.mjs
           node --check scripts/test-content-engine.mjs
+          node --check scripts/test-content-relationships.mjs
           node --check scripts/validate-content-registrations.mjs
           node --check scripts/test-studies-visual-system.mjs
           node --check humanities/humanities.js
@@ -64,6 +70,8 @@ jobs:
         run: |
           node humanities/graph/knowledge-graph.test.mjs
           node humanities/graph/search-adapter.test.mjs
+      - name: Test relationship candidate indexing
+        run: node scripts/test-content-relationships.mjs
       - name: Discover and process content
         run: node scripts/content-engine.mjs scan
       - name: Validate registry and all routes
