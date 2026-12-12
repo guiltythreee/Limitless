@@ -1,11 +1,15 @@
 import assert from "node:assert/strict";
-import { HUMANITIES_KNOWLEDGE_GRAPH as graph, HUMANITIES_NODES } from "./graph-data.mjs";
+import { HUMANITIES_KNOWLEDGE_GRAPH as graph, HUMANITIES_NODES, HUMANITIES_STARTING_POINTS } from "./graph-data.mjs";
 import {
   validateKnowledgeGraph, getNode, searchNodes, getConnections, traverse
 } from "./knowledge-graph.mjs";
 
 assert.deepEqual(validateKnowledgeGraph(), []);
 assert.equal(new Set(HUMANITIES_NODES.map((node) => node.id)).size, HUMANITIES_NODES.length);
+assert.ok(HUMANITIES_STARTING_POINTS.every((point) => HUMANITIES_NODES.some((node) => node.id === point.id)));
+for (const subject of ["history", "geography", "economics", "political-science"]) {
+  assert.ok(HUMANITIES_STARTING_POINTS.some((point) => point.id === "discipline:" + subject), "subject entry point exists: " + subject);
+}
 
 const tree = getNode("entity:mountain-forest-tree");
 assert.ok(tree);
