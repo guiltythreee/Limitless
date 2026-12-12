@@ -53,7 +53,7 @@ Features at least one other course has. **Engine** features are built by shared 
 - **Engine, still to build (11):** practice, assessment, answer-review, revision, bookmarks, drafts, timers, attempt-history, analytics, goals, mastery
 - **Content features not built for this app yet (3):** formulas, examples, subject-tools
 
-### game-theory-course (Game Theory · Game Theory Curriculum)
+### game-theory-course (Game Theory · Game Theory)
 - **Engine, still to build (11):** practice, assessment, answer-review, revision, bookmarks, drafts, timers, attempt-history, analytics, goals, mastery
 - **Content features not built for this app yet (3):** formulas, examples, subject-tools
 
