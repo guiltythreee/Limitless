@@ -215,5 +215,264 @@ export const QUANT_TOPIC_NOTES = {
       }
     ],
     closes: "Role and firm context, the routes found in the checked pages, and a way to plan around them."
+  },
+  "position-sizing-kelly": {
+    "title": "Position sizing and the Kelly rule: the missing pieces",
+    "intro": "Sizing decides how much of an edge you actually use. Start from one repeated bet, find the size that grows capital fastest, then see why practitioners bet less.",
+    "sections": [
+      {
+        "title": "1. Why size matters more than it looks",
+        "text": [
+          "Capital compounds by multiplication, so one big loss hurts more than the same-sized gain helps. Lose 50% and you need +100% to recover. Growth is therefore governed by the average of log returns, not the average of returns, and that is the quantity Kelly maximises."
+        ]
+      },
+      {
+        "title": "2. The discrete Kelly bet",
+        "text": [
+          "For a bet that wins b per unit staked with probability p and loses the stake with probability q = 1 − p, the growth-optimal fraction is f* = (bp − q) / b. If it is a coin that pays even money (b = 1) and wins 60% of the time, f* = 0.6 − 0.4 = 0.2, so stake 20% of capital each time. The expected log growth per bet at f* is 0.02014 in the lab example. Bet more than twice f* and the expected growth turns negative."
+        ]
+      },
+      {
+        "title": "3. The continuous version for trading",
+        "text": [
+          "For a strategy with expected excess return μ and variance σ² per year, the Kelly leverage is f* = μ / σ² and the growth rate is f*μ − ½f*²σ², which at f* equals ½(μ/σ)² = SR²/2. With μ = 8% and σ = 20%, f* = 0.08 / 0.04 = 2× leverage, the Sharpe ratio is 0.4 and growth is 0.4²/2 = 8% a year."
+        ],
+        "points": [
+          "Half Kelly (1×) gives growth 0.08 − 0.02 = 6%, which is 75% of the maximum.",
+          "Double Kelly (4×) gives 0.32 − 0.32 = 0 growth: all the risk, none of the reward."
+        ]
+      },
+      {
+        "title": "4. Why people bet a fraction of Kelly",
+        "text": [
+          "Kelly assumes you know μ and σ exactly. In practice both are estimates, and the Sharpe ratio estimated from a few years of data has standard error about √((1 + SR²/2) / years). Over-estimating μ pushes you past the optimum, where the curve falls steeply, while under-estimating only costs a little growth. The curve is lopsided, so fractional Kelly (a half or a third) is the safer side to err on. It also cuts drawdowns."
+        ]
+      },
+      {
+        "title": "5. Volatility targeting",
+        "text": [
+          "A simple practical rule: choose a target volatility for each strategy, then scale its position by target / recent estimated volatility. When the market becomes twice as volatile, the position is halved, so the risk you carry stays roughly constant. The weakness is that volatility estimates lag, so it helps in slow-moving regimes and lags in sudden shocks."
+        ]
+      },
+      {
+        "title": "6. Risk budgeting across strategies",
+        "text": [
+          "With several strategies, decide a risk budget for each (how much portfolio volatility or drawdown it may consume), then size by that budget rather than by capital. The simplest allocation is inverse volatility: strategies with volatilities 5%, 10% and 20% get weights 0.5714, 0.2857 and 0.1429, so each contributes equal stand-alone risk. It ignores correlation; the portfolio-optimisation notes show how to include it."
+        ]
+      }
+    ],
+    "closes": "Kelly in discrete and continuous form, why to bet a fraction, volatility targeting and risk budgeting."
+  },
+  "portfolio-optimization": {
+    "title": "Portfolio optimisation: the missing pieces",
+    "intro": "Optimisation turns forecasts of return and risk into weights. The hard part is not the algebra but that the inputs are noisy, so we build up from the algebra to the fixes.",
+    "sections": [
+      {
+        "title": "1. The basic problem",
+        "text": [
+          "Given expected returns μ and a covariance matrix Σ, mean-variance optimisation picks weights w to maximise μᵀw − (λ/2)wᵀΣw, where λ is risk aversion. The minimum-variance portfolio ignores μ entirely and minimises wᵀΣw subject to weights summing to one."
+        ]
+      },
+      {
+        "title": "2. Why the textbook answer misbehaves",
+        "text": [
+          "The optimiser rewards whatever looks best in the inputs, including estimation errors, so it piles into assets whose estimated return is too high or whose estimated risk is too low. Small changes in μ produce large changes in w. This is called error maximisation. Expected returns are far harder to estimate than covariances, which is why minimum-variance and risk-based methods are popular."
+        ]
+      },
+      {
+        "title": "3. Shrinking the covariance",
+        "text": [
+          "The sample covariance of N assets from T observations is noisy when N is not small relative to T. Shrinkage blends it with a simple target, such as a constant-correlation or identity matrix: Σ̂ = δ·F + (1 − δ)·S. Ledoit and Wolf give a formula for the best δ, so the result is stable and always invertible."
+        ]
+      },
+      {
+        "title": "4. Black–Litterman",
+        "text": [
+          "Start from the returns implied by market-cap weights, so that holding the market is the optimiser's answer when you have no views. Then add your views with stated confidence, and the posterior blends the two. The effect is that weights move away from the market only as far as your confidence justifies."
+        ]
+      },
+      {
+        "title": "5. Risk parity",
+        "text": [
+          "Instead of equal capital, give each asset an equal contribution to portfolio risk. If assets are uncorrelated, that means inverse volatility: volatilities 5%, 10%, 20% give weights 0.5714, 0.2857, 0.1429. With correlation, solve numerically for weights whose contributions wᵢ(Σw)ᵢ are equal. It needs no return forecasts, but low-volatility assets get large weights and are often levered."
+        ]
+      },
+      {
+        "title": "6. Turnover and costs",
+        "text": [
+          "Re-optimising every day makes weights jump, and trading costs eat the gain. Add a penalty κ·Σ|wᵢ − wᵢ,prev| to the objective, or a trade-size limit. The penalty acts like a no-trade zone: you only move when the improvement is bigger than the cost."
+        ]
+      },
+      {
+        "title": "7. The 1/N benchmark",
+        "text": [
+          "DeMiguel, Garlappi and Uppal found that equal-weighting 1/N was hard to beat out of sample against many optimised rules, because estimation error swamps the theoretical gain. Treat 1/N as the benchmark your optimiser must beat after costs, not as a joke."
+        ]
+      }
+    ],
+    "closes": "Why optimisers amplify errors, and the fixes: shrinkage, Black–Litterman, risk parity, turnover penalties."
+  },
+  "execution-transaction-costs": {
+    "title": "Execution and transaction costs: the missing pieces",
+    "intro": "A strategy's paper profit is the price at the decision moment. Execution is everything that separates that price from what you actually get, and it is measured and managed.",
+    "sections": [
+      {
+        "title": "1. Implementation shortfall",
+        "text": [
+          "Implementation shortfall is the difference between the decision price and the average price you obtained, in cost terms, plus the opportunity cost of any shares not filled. Example: decide to buy at 100.00 and average 100.20, the shortfall is 0.20, or 20 basis points (1 bp = 0.01%)."
+        ]
+      },
+      {
+        "title": "2. The pieces of cost",
+        "points": [
+          "Spread: crossing from mid to ask costs half the quoted spread.",
+          "Fees and taxes: known and fixed; check the current schedule on the day.",
+          "Market impact: your own order moves the price against you; it grows with size relative to volume.",
+          "Timing or delay cost: the price drifts between decision and execution.",
+          "Opportunity cost: the part you did not trade, because you waited or the order did not fill."
+        ],
+        "text": [
+          "Costs are not additive by magic, but a list like this tells you where to look when a measured shortfall is large."
+        ]
+      },
+      {
+        "title": "3. The square-root law",
+        "text": [
+          "Empirically, impact per order scales roughly as Y·σ·√(Q/V), where Q is the order size, V the daily volume, σ the daily volatility and Y a constant near one. Doubling the order does not double the impact; it multiplies it by about 1.41. That is why splitting is worth doing but not infinitely."
+        ]
+      },
+      {
+        "title": "4. Schedules",
+        "points": [
+          "TWAP: equal slices over equal time. Simple and predictable.",
+          "VWAP: slices proportional to the usual volume curve, so you trade when the market is deep.",
+          "POV (percentage of volume): trade a fixed share of live volume, e.g. 10%.",
+          "Implementation shortfall: front-load to limit delay risk, accepting more impact."
+        ],
+        "text": [
+          "Trading faster raises impact; trading slower raises price risk. The schedule is a choice on that trade-off."
+        ]
+      },
+      {
+        "title": "5. Almgren–Chriss in plain words",
+        "text": [
+          "Almgren and Chriss formalise the trade-off: minimise expected cost plus a risk-aversion multiple of the variance of cost. A risk-neutral trader sells evenly (TWAP); a risk-averse one sells faster at the start. The result is a smooth path whose speed depends on volatility, impact and risk aversion."
+        ]
+      },
+      {
+        "title": "6. Measuring it: TCA",
+        "text": [
+          "Transaction-cost analysis compares every fill to a benchmark (decision price, arrival price, VWAP) and reports slippage per order. Slice results by size, time of day and venue; patterns you cannot see in one trade appear in hundreds. A backtest should use these measured costs, not a flat guess."
+        ]
+      },
+      {
+        "title": "7. Routing",
+        "text": [
+          "Orders can go to several venues. A router weighs displayed size, fees and the chance of an adverse fill. Passive limit orders earn the spread but may not fill, and they fill most when the price is about to move against you, so adverse selection is the hidden cost of patience."
+        ]
+      }
+    ],
+    "closes": "Implementation shortfall, the cost components, the square-root law, schedules, Almgren–Chriss and TCA."
+  },
+  "market-making": {
+    "title": "Market making: the missing pieces",
+    "intro": "A market maker quotes both a buy and a sell price and earns the spread for providing immediacy. The craft is earning the spread without being picked off.",
+    "sections": [
+      {
+        "title": "1. Where the money comes from",
+        "text": [
+          "Quote a bid at 99.95 and an ask at 100.05. A buyer pays 100.05, a seller receives 99.95, and a round trip earns 0.10. That works if buyers and sellers arrive in balance and the price does not move while you hold stock."
+        ]
+      },
+      {
+        "title": "2. Adverse selection",
+        "text": [
+          "Some counterparties know more than you. When an informed trader buys from you, the price is about to rise, so you sold too cheaply. Informed flow loses you money, uninformed flow makes it, and the spread must cover the difference."
+        ]
+      },
+      {
+        "title": "3. The Glosten–Milgrom idea",
+        "text": [
+          "Let a fraction μ of traders be informed, and suppose the asset is worth either high or low with equal chance. The ask must equal the expected value given a buy order. In the simplest symmetrical version the quoted spread comes out equal to μ times the gap between high and low values: more informed traders, wider spread. The spread is the price of not knowing who you are trading with."
+        ]
+      },
+      {
+        "title": "4. Inventory and Avellaneda–Stoikov",
+        "text": [
+          "Holding stock exposes you to price risk, so you lean quotes against your inventory. Avellaneda and Stoikov derive a reservation price r = s − q·γ·σ²·(T − t), where s is mid, q your inventory (positive means long), γ risk aversion, σ volatility, and T − t time left. With s = 100, q = 2 and the lab's parameters, r = 99.6, and the optimal spread is 1.69. Being long lowers both quotes so that you sell more easily and buy less."
+        ]
+      },
+      {
+        "title": "5. Measure what happens after the fill",
+        "text": [
+          "A markout is the mid-price move some interval after a fill, signed in your favour. Average markouts per venue, per size and per time of day show which flow is toxic. Negative markouts mean you are being picked off."
+        ]
+      },
+      {
+        "title": "6. Queue position",
+        "text": [
+          "On price-time-priority books, orders at the same price fill in arrival order. Being early in the queue gets you filled, and being late gets filled only when prices are about to turn. Fee rebates and latency change who is early; they are venue-specific, so read the current rulebook."
+        ]
+      },
+      {
+        "title": "7. Controls",
+        "points": [
+          "Hard inventory limits and automatic quote widening as inventory grows.",
+          "Quote pull on news, volatility spikes or stale data.",
+          "Kill switch and maximum order rate.",
+          "Daily PnL attribution into spread capture, adverse selection, inventory PnL and fees."
+        ]
+      }
+    ],
+    "closes": "Spread, adverse selection, Glosten–Milgrom, Avellaneda–Stoikov inventory quoting, markouts and controls."
+  },
+  "fixed-income": {
+    "title": "Fixed income: the missing pieces",
+    "intro": "A bond is a stream of future cash. Everything in fixed income is about turning those cash flows into a price, and then into how the price moves when rates move.",
+    "sections": [
+      {
+        "title": "1. Price is a sum of discounted cash flows",
+        "text": [
+          "A bond pays a coupon each period and the principal at the end. Price = Σ cash flow / (1 + y)ᵗ, where y is the yield. Price and yield move in opposite directions because a higher discount rate shrinks every term. The lab bond prices at 104.3295."
+        ]
+      },
+      {
+        "title": "2. Duration and convexity",
+        "text": [
+          "Macaulay duration is the present-value-weighted average time of the cash flows, 4.4778 years in the lab bond. Modified duration = Macaulay / (1 + y) = 4.2645, and it says price falls about 4.26% for a 1% rise in yield. Convexity (23.44) corrects for curvature: price change ≈ −D·Δy + ½·C·(Δy)². Long bonds and low coupons mean larger duration."
+        ]
+      },
+      {
+        "title": "3. Discount factors and the curve",
+        "text": [
+          "A discount factor DF(t) is today's price of 1 paid at time t. A zero-coupon bond gives it directly. The zero rate follows from DF(t) = (1 + z)⁻ᵗ. The curve is the set of these rates across maturities."
+        ]
+      },
+      {
+        "title": "4. Bootstrapping, step by step",
+        "text": [
+          "Instruments with coupons give several unknowns at once, so solve from the shortest maturity outwards. Take the 1-year DF₁ from a 1-year instrument. Then use a 2-year par bond to find DF₂ from c·DF₁ + (1 + c)·DF₂ = 1. Repeat for each maturity. Every new instrument adds exactly one new unknown."
+        ]
+      },
+      {
+        "title": "5. Forwards and swaps",
+        "text": [
+          "A forward rate between t₁ and t₂ is implied by no-arbitrage: (1 + z₂)^t₂ = (1 + z₁)^t₁ (1 + f). A par swap rate is the fixed rate that makes the swap worth zero: (1 − DF_N) / ΣDFᵢ. With DF₁ = 0.96154 and DF₂ = 0.91553 the two-year par swap rate is 4.500%."
+        ]
+      },
+      {
+        "title": "6. Short-rate models",
+        "text": [
+          "Models such as Vasicek describe the short rate as mean-reverting: dr = a(b − r)dt + σdW. It can be negative. CIR adds a square-root term so it cannot go negative. Both generate whole curves and are used for pricing and risk."
+        ]
+      },
+      {
+        "title": "7. Indian government securities",
+        "text": [
+          "India issues dated government securities (G-secs), Treasury bills and state development loans, with coupons paid half-yearly and market conventions set by the RBI and quoted via CCIL and the exchanges. Day count, settlement cycle and quoting convention are live rules; read the current RBI and CCIL pages rather than relying on notes."
+        ]
+      }
+    ],
+    "closes": "Bond pricing, duration, convexity, bootstrapping, forwards and swaps, short-rate models and Indian G-sec basics."
   }
 };

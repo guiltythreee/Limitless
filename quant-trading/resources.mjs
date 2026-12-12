@@ -986,7 +986,7 @@ export const QUANT_TOPIC_RESOURCES = {
   },
   "fixed-income": {
     "status": "partial",
-    "gap": "Yield-curve bootstrapping with real data, short-rate models and Indian G-sec conventions are not covered by a verified free source; the Labs section covers bootstrapping.",
+    "gap": "Optional extra work: real-data curve bootstrapping and current Indian G-sec conventions are not covered by a verified free source; read RBI and CCIL pages on the day. The Study notes explain pricing, duration, bootstrapping and short-rate models, and the Labs section covers bootstrapping.",
     "items": [
       {
         "title": "NYU Stern B40.3333 — Debt Instruments and Markets (Carpenter)",
@@ -1016,7 +1016,7 @@ export const QUANT_TOPIC_RESOURCES = {
   },
   "market-making": {
     "status": "partial",
-    "gap": "Still missing a free source on queue position/latency/fee-rebate-aware fills and PnL attribution; the Daru simulator remains the only practical piece.",
+    "gap": "Optional extra work: no free source on queue position, latency or fee-rebate-aware fills was found; the Daru simulator is the only practical piece. The Study notes explain adverse selection, inventory quoting, markouts and queues.",
     "items": [
       {
         "title": "Avellaneda & Stoikov — High-Frequency Trading in a Limit Order Book",
@@ -1052,7 +1052,7 @@ export const QUANT_TOPIC_RESOURCES = {
   },
   "execution-transaction-costs": {
     "status": "partial",
-    "gap": "No free, hands-on transaction-cost-analysis exercise was found; the Labs section builds an impact-and-schedule exercise.",
+    "gap": "Optional extra work: no free hands-on transaction-cost-analysis exercise was found. The Study notes explain implementation shortfall, impact and schedules, and the Labs section builds an impact-and-schedule exercise.",
     "items": [
       {
         "title": "Almgren & Chriss — Optimal Execution of Portfolio Transactions (1999)",
@@ -1076,7 +1076,7 @@ export const QUANT_TOPIC_RESOURCES = {
   },
   "portfolio-optimization": {
     "status": "partial",
-    "gap": "No verified free resource for risk parity / equal-risk-contribution and for explicit turnover/transaction-cost-constrained optimisation (beyond Ledoit-Wolf turnover results and BL cost discussion).",
+    "gap": "Optional extra work: no verified free resource covers risk parity or turnover-constrained optimisation in depth. The Study notes explain both, and Ledoit-Wolf and Black-Litterman are covered by the linked sources.",
     "items": [
       {
         "title": "Convex Optimization — Boyd and Vandenberghe",
@@ -1118,7 +1118,7 @@ export const QUANT_TOPIC_RESOURCES = {
   },
   "position-sizing-kelly": {
     "status": "partial",
-    "gap": "Volatility targeting and risk budgeting across strategies have no verified free source; the Labs section works Kelly and sizing numerically.",
+    "gap": "Optional extra work: no verified free source covers volatility targeting or risk budgeting across strategies. The Study notes explain both, and the Labs section works Kelly and sizing numerically.",
     "items": [
       {
         "title": "Thorp — The Kelly Criterion in Blackjack, Sports Betting and the Stock Market",
