@@ -230,6 +230,39 @@ export async function buildContentRegistry() {
         });
         found++;
       }
+    } else if (adapter.parser === "humanities-knowledge-graph") {
+      const graphModule = await import(pathToFileURL(join(ROOT, adapter.graphFile)).href);
+      const validatorModule = await import(pathToFileURL(join(ROOT, adapter.validatorFile)).href);
+      const graph = graphModule.HUMANITIES_KNOWLEDGE_GRAPH;
+      const graphErrors = validatorModule.validateKnowledgeGraph(graph);
+      if (graphErrors.length) {
+        throw new Error("Invalid Humanities knowledge graph:\\n" + graphErrors.map((error) => "- " + error).join("\\n"));
+      }
+      const nodeById = new Map(graph.nodes.map((node) => [node.id, node]));
+      for (const node of graph.nodes.filter((item) => item.status === "published")) {
+        const relationships = graph.relationships.filter((edge) =>
+          edge.status === "published" && (edge.from === node.id || edge.to === node.id));
+        const relationshipText = relationships.map((edge) => {
+          const outgoing = edge.from === node.id;
+          const other = nodeById.get(outgoing ? edge.to : edge.from);
+          return [edge.type, outgoing ? edge.forwardLabel : edge.inverseLabel, edge.summary, other?.title]
+            .filter(Boolean).join(" ");
+        }).join(" ");
+        const topicText = [node.title, node.summary, ...(node.aliases || []), ...(node.disciplines || [])]
+          .filter(Boolean).join(" ");
+        const content = [topicText, node.description, relationshipText].filter(Boolean).join(" ");
+        add({
+          title: node.title,
+          url: adapter.route + "#" + encodeURIComponent(node.id),
+          category: adapter.category,
+          content,
+          topicText,
+          source: adapter.graphFile + "#" + node.id,
+          sourceGroup: adapter.id,
+          kind: "content"
+        });
+        found++;
+      }
     } else {
       await walk(adapter.root, async (path) => {
         const extension = extname(path).toLowerCase();
@@ -269,7 +302,7 @@ export async function buildContentRegistry() {
         found++;
       });
     }
-    if (!found) throw new Error("Configured content source contains no supported files: " + adapter.root);
+    if (!found && !adapter.allowEmpty) throw new Error("Configured content source contains no supported files: " + adapter.root);
   }
 
   documents.sort((a, b) => a.category.localeCompare(b.category)

@@ -29,6 +29,7 @@
 - Humanities registration, homepage card and generated catalogue entry.
 - Static Humanities route and navigation generator registration.
 - Content-engine source adapter and category rule.
+- Published graph nodes feed global search through a dedicated graph adapter; draft/reviewed nodes are excluded, and search results deep-link to the selected concept.
 - Typed graph node/relationship vocabulary, traversal and validation tests.
 - Architecture and graph-authoring documentation.
 - Draft prototype records only; no supplied curriculum has been published.

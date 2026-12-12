@@ -180,6 +180,17 @@
         ".md",
         ".json"
       ]
+    },
+    {
+      "id": "humanities-graph-nodes",
+      "root": "humanities/graph",
+      "category": "Humanities",
+      "route": "/humanities/",
+      "extensions": [],
+      "parser": "humanities-knowledge-graph",
+      "graphFile": "humanities/graph/graph-data.mjs",
+      "validatorFile": "humanities/graph/knowledge-graph.mjs",
+      "allowEmpty": true
     }
   ],
   "ignore": {
@@ -439,6 +450,7 @@
     "metallurgy/data/mt200/papers/paper-iii.md",
     "metallurgy/data/mt200/papers/paper-iii.txt",
     "metallurgy/data/mt200/solutions/paper-iii.md",
-    "metallurgy/data/mt200/solutions/paper-iii.txt"
+    "metallurgy/data/mt200/solutions/paper-iii.txt",
+    "humanities/graph/graph-data.mjs"
   ]
 }
