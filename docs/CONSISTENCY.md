@@ -78,3 +78,10 @@ hub, Codeforces and Bookkeys. Not covered yet: Probability's tabs, Math Trainer,
 - Every `*/app/layout.tsx` app is strict or explicitly pending.
 - Strict apps have no hand-written `<header className="navbar">` and use `<SiteHeader>`.
 - Global links on every registered page equal the registry, in order.
+
+## Studies visual identity
+
+All Studies & Disciplines share the **Neon Nocturne** cyberpunk visual system. The canonical tokens and shared component overrides live in
+`shared/studies/neon-cyberpunk.css`; future additions must follow
+`docs/STUDIES_VISUAL_SYSTEM.md`. Do not fork the palette or create a discipline-specific UI framework.
+Run `node scripts/test-studies-visual-system.mjs` after changing study layouts or theme integration.
