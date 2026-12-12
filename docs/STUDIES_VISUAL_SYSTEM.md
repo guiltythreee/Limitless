@@ -1,12 +1,13 @@
 # Studies visual system: Neon Nocturne
 
-All Limitless **Studies & Disciplines** must share one visual language: a futuristic, neon-lit cyberpunk research interface. The subject may have its own accent variation, but the interaction patterns, contrast, layout grammar and component styling must remain recognisably part of the same system.
+All Limitless **Studies & Disciplines** should share one visual language: a futuristic, neon-lit cyberpunk research interface. The subject may have its own accent variation, but the interaction patterns, contrast and layout grammar should remain recognisably part of the same system. Existing manually curated designs are protected: never apply a blanket reskin unless the result is demonstrably better and has been checked against the current production design.
 
 ## Canonical implementation
 
 - Shared stylesheet: `shared/studies/neon-cyberpunk.css`.
 - Import it after each app's base/global styles, or link it after `theme.css` on a plain HTML discipline page.
 - Add `study-neon` to the discipline page's body class. The home dashboard uses `study-neon-hub`.
+- **Protected exception — Metallurgy:** its manually curated blue engineering visual system is intentionally left untouched. Do not import this stylesheet into `metallurgy-source/app/layout.tsx` or add `study-neon` there unless a side-by-side visual review demonstrates a clear improvement and regression checks pass. Its existing `globals.css` is the source of truth.
 - The global theme preference remains authoritative. Neon Nocturne is the dark-mode signature; existing light mode remains available and must remain readable.
 - Do not duplicate the shared tokens or paste one-off copies of these rules into discipline stylesheets.
 
@@ -41,5 +42,6 @@ Use the common cyan base, then choose one restrained secondary accent per discip
 3. Add `study-neon` to the body class.
 4. Use the existing shared variables and components; add subject-specific accents only as small overrides.
 5. Check dark and light modes, keyboard focus, mobile layout, reduced motion, equations/tables and long titles.
-6. Run the relevant build and regression checks before merging.
+6. Compare against the existing production UI at desktop and mobile sizes. If the new treatment is not clearly better, preserve the existing design rather than forcing consistency.
+7. Run the relevant build and regression checks before merging.
 
