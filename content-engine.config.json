@@ -31,6 +31,10 @@
         "category": "Competitive Programming"
       },
       {
+        "prefix": "game-theory/",
+        "category": "Game Theory"
+      },
+      {
         "prefix": "quant-trading/",
         "category": "Quant Trading"
       },
@@ -153,6 +157,15 @@
       "extensions": [],
       "parser": "codeforces-curriculum",
       "sourceFile": "codeforces-red/cp-learning-centre.js"
+    },
+    {
+      "id": "game-theory-curriculum",
+      "root": "game-theory/content",
+      "category": "Game Theory",
+      "route": "/game-theory/",
+      "extensions": [
+        ".md"
+      ]
     }
   ],
   "ignore": {
