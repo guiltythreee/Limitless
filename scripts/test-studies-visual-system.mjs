@@ -12,6 +12,7 @@ assert.match(css, /data-theme="light"/);
 for (const path of [
   "probability-source/app/layout.tsx",
   "logical-reasoning-source/app/layout.tsx",
+  "statistics-source/app/layout.tsx",
 ]) {
   const source = read(path);
   assert.match(source, /shared\/studies\/neon-cyberpunk\.css/, path + " must import the shared study theme");
