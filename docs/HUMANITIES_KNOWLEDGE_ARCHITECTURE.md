@@ -1,6 +1,8 @@
 # Humanities — Interconnected Knowledge Architecture
 
-**Purpose:** Build Humanities as the first application of a reusable Limitless knowledge system.  
+**Document type:** Internal product, curriculum-authoring and engineering blueprint.  
+**Purpose:** Design how the team researches, connects, authors, reviews and publishes Humanities learning experiences.  
+**Learner-facing boundary:** This document is not a public syllabus, teaching script or explanation of the internal production process.  
 **Initial source base:** NCERT-informed History, Geography, Political Science and Economics, Classes 6–12.  
 **Product principle:** Follow a thread. Discover a world.
 
@@ -8,11 +10,11 @@
 
 Humanities is not four subject silos with cross-links. It is one connected model in which concepts, natural and human entities, places, periods, events, institutions, processes, technologies, questions and disciplines have stable identities and explicit relationships.
 
-A learner may begin with a subject, concept, natural entity, region, historical period, event, technology or real-world question. Every starting point resolves to canonical records in the same network. Learners can branch into other disciplines and return to their origin without losing context.
+A learner should be able to begin with something they are curious about—a place, a natural entity, a historical event, a social question, an economic process or an idea—and encounter relevant knowledge in a coherent, understandable way. Connections should become visible when they help understanding, without forcing learners to inspect the entire underlying curriculum or the team's teaching plan. The architecture and curriculum maps below are internal design instruments, not material to display to learners.
 
 NCERT is a source and curriculum-mapping layer, not the information architecture. Limitless should reorganise source material into original short chapters and lessons rather than mirror textbook chapters. Connections can extend into ecology, botany, geology, anthropology, sociology, architecture, medicine, engineering, law and technology where supported by evidence.
 
-## 2. Core architecture decision
+## 2. Product boundary: internal design vs learner experience\n\nThe architecture, curriculum maps, source matrices, pedagogical sequencing, dependency maps, editorial workflow, graph schema, authoring notes and roadmap exist to help the team make good content. They are production instruments, not content to display to learners.\n\n**Do not expose the complete plan for how we intend to teach the curriculum.** Do not render internal curriculum maps, source-to-lesson mappings, chapter decomposition, class-wise coverage matrices, the full planned sequence, teaching strategy, lesson-production roadmap, editorial checklists, draft concepts, candidate relationships, unreviewed sources, internal status labels or engineering notes as a learner-facing syllabus. Avoid raw terms such as nodes, edges, adapters, validators and indexing pipelines in the learner interface.\n\nLearner-facing content should show only what is useful at the current point of exploration: a clear explanation, a relevant example or case, a meaningful connection, a source or qualification where needed, and an optional next step. The same underlying material may support different experiences depending on whether a learner enters through a subject, question, place or concept. Keep the underlying curriculum comprehensive; keep the interface selective, calm and learner-centred.\n\n**Current release rule:** the prototype graph is not learner content. Until reviewed material is published, do not show draft records or draft relationships in the public interface. A restrained empty state is preferable to exposing the scaffold.\n\n## 3. Core architecture decision
 
 **Canonical concepts are the primary organising units; subjects and curricula are views over those concepts.**
 
@@ -28,7 +30,7 @@ Keep separate:
 
 A concept ID must not depend on its title, route, subject label or textbook chapter.
 
-## 3. System layers
+## 4. System layers
 
 1. Presentation: Explore landing, concept page, lesson reader, graph explorer, search and learning paths.
 2. Entry resolver: resolves subject, concept, entity, place, period, event, question or discipline to canonical IDs.
@@ -42,7 +44,7 @@ A concept ID must not depend on its title, route, subject label or textbook chap
 
 The graph is shared infrastructure; Humanities is its first domain adapter. Do not force every existing discipline into Humanities-specific semantics.
 
-## 4. Knowledge graph model
+## 5. Knowledge graph model
 
 ### Node types
 
@@ -89,15 +91,15 @@ Prefer primary sources, official datasets, peer-reviewed research, recognised re
 - Historical relationships carry temporal scope when they change over time.
 - Geographic claims specify scale and region where needed.
 
-## 5. Curriculum architecture
+## 6. Curriculum mapping and learning design
 
-Curriculum is an overlay, not the graph. Model: curriculum framework/version; course/subject; unit; authored chapter; short lesson; curated learning path; prerequisite; external syllabus mapping.
+Curriculum mapping is an internal coverage and provenance mechanism, not the learner-facing information architecture. Model: curriculum framework/version; course/subject; unit; source chapter/section; learning outcome; authored learning experience; optional internal prerequisite and curated sequence.
 
-A curriculum mapping records board/source, class, subject, textbook edition/year, chapter/section, page range and learning outcome, linked to canonical concept and lesson IDs. One textbook chapter can map to many concepts; one concept can map to many classes and subjects.
+A mapping records board/source, class, subject, textbook edition/year, chapter/section, page range and learning outcome, linked to canonical concept and authored-content IDs. One source chapter can map to many concepts; one concept can map to many classes and subjects. Use NCERT Classes 6–12 to identify coverage and gaps, but do not reproduce the textbook structure as the site's structure or turn coverage matrices into a public syllabus. Authors may create internal sequences to control progression; learners should see only the next useful explanation or optional continuation, not the complete production sequence.
 
 Limitless chapters combine source material into an original teaching structure; do not reproduce substantial textbook prose. A learning path is a curated pedagogical selection, not an arbitrary shortest path. Explain each transition. Keep free exploration separate from guided sequence.
 
-## 6. Content architecture
+## 7. Content architecture
 
 Suggested logical structure (adapt physical paths to repository conventions):
 
@@ -126,7 +128,7 @@ Canonical sources are reviewed in Git. Generated adjacency, search and route ind
 
 A lesson contains metadata, intended level, duration, objectives, short explanations, examples/cases, canonical concept references, relationship explanations, sources, quiz references and optional further exploration. Reuse canonical IDs and shared blocks rather than duplicating explanations.
 
-## 7. Multiple entry points and navigation
+## 8. Entry points and navigation
 
 Entry modes: subject/discipline; concept; natural or human entity; geographical place; historical period/event; real-world question; existing relationship or graph branch. All query the same canonical records.
 
@@ -142,15 +144,15 @@ Graph explorer starts with a small neighbourhood; expands deliberately; filters 
 
 Search answers “where can I start?” Graph traversal answers “what is meaningfully connected to this?” Both derive from canonical content. The Humanities graph search adapter validates the graph and publishes only nodes with status published into the global search index; draft and reviewed records remain excluded. Published concepts deep-link to their selected node in the Humanities explorer. Search results resolve to a Humanities URL fragment so the selected concept can open directly.
 
-## 8. Lessons and assessment
+## 9. Lessons and assessment
 
-A short lesson has an opening question, core explanation, concrete case, concept anchors, selected cross-disciplinary connections, check for understanding, optional further exploration and sources.
+A learner-facing lesson is an authored explanation, not a dump of the curriculum plan. Its structure should serve the subject matter: an opening question or observation, core explanation, concrete case, only the concept anchors and cross-disciplinary connections that clarify the topic, an optional check for understanding and sources. Objectives, prerequisites, source mappings and editorial notes may remain metadata; expose them only when they materially help the learner.
 
 Question types: recall, comprehension, application, connection reasoning, evidence evaluation, chronology and spatial reasoning. Each maps to concepts/objectives and has a keyed answer, explanation, difficulty and review state. Assess individual concepts and relationships.
 
 Preserve origin, breadcrumbs, filters, saved concepts and path progress when branching between lesson and graph. Start personalisation with transparent recommendations based on completed lessons, saved items and quiz performance.
 
-## 9. Technical strategy
+## 10. Technical strategy
 
 Use the existing Limitless stack, app-owned Studies registrations, content registry, search pipeline, Supabase conventions and Cloudflare Worker deployment. Humanities supplies its own registration adapter; generated catalogue data is not hand-edited.
 
@@ -160,7 +162,7 @@ Do not introduce Neo4j or a separate service initially. A generated adjacency ma
 
 Core operations: getNode(id), resolveAlias(term), searchNodes(query), getConnections(id, direction, filters), traverse(startId, constraints), explainRelationship(edgeId). UI components must not implement graph semantics independently.
 
-## 10. Content pipeline and governance
+## 11. Content pipeline and governance
 
 Lifecycle: draft → structurally valid → editorial review → evidence review → approved → published → periodic review → superseded/archived.
 
@@ -168,15 +170,15 @@ Pipeline: discover changed sources; parse; validate schema/vocabulary; validate 
 
 Human review covers subject accuracy, relationship semantics, evidence, pedagogy and originality. Reports should flag orphan nodes, unsupported edges, unreviewed relationships, duplicate aliases, unmapped curriculum items, lessons without assessments and stale sources.
 
-## 11. First vertical slice
+## 12. First vertical slice
 
 Use a well-documented regional natural entity—potentially a Himalayan tree—as demonstrator. Do not publish speculative facts to fill the graph. Research and source the selected species’ distribution, ecology, uses, material properties, local practices, economic role, governance and historical context.
 
 Potential dimensions: natural science (classification, habitat, climate, soils, associated species); geography (region, elevation, slope, watersheds); daily life (housing, fuel, craft and documented practice); economy (markets, labour, transport, value chains); technology/architecture (material properties, construction); governance (tenure, access, rights, regulation); history (traditional use, policy, infrastructure demand, land-use change); education/research (botany, forestry, ecology, wood science, conservation).
 
-Demonstrate at least four entry routes (entity, historical policy, architecture question, geographical region) converging on shared nodes. Every published edge needs explanation and source. The initial fixture is deliberately draft: a UI/schema prototype, not factual curriculum.
+Demonstrate at least four entry routes (entity, historical policy, architecture question, geographical region) converging on shared nodes. Every published edge needs explanation and source. The initial fixture is deliberately draft: an internal UI/schema prototype, not factual curriculum. Draft fixtures and internal review states must never appear in the public interface.
 
-## 12. Non-functional requirements
+## 13. Non-functional requirements
 
 Performance: bounded queries, generated indexes, progressive expansion, lazy-loaded visualisation and version-aware caching.
 
@@ -188,28 +190,29 @@ Reliability: critical schema/reference failures block publication; preserve a kn
 
 Maintainability: stable IDs, explicit ownership, versioned sources, automated tests and durable handoff.
 
-## 13. Testing and acceptance
+## 14. Testing and acceptance
 
 Test schemas/vocabulary; unique IDs/endpoints; duplicates/evidence; incoming/outgoing traversal, inverse labels, filters, depth and cycles; curriculum references; search aliases; graph keyboard/mobile/list behaviour; quiz scoring; regression across Studies, homepage, search, Bookkeys and navigation; Cloudflare routes/assets after approved deployment.
 
-Acceptance: multiple distinct entry points resolve to shared canonical records; valid reverse traversal works; published edges explain and cite evidence; learners move between graph and lessons and return to origin; content updates search/graph indexes automatically; no existing module, progress data or storage format regresses.
+Acceptance: multiple entry points resolve to shared canonical records once published; valid relationships are understandable and supported; lessons read as coherent explanations rather than source mappings or graph dumps; only published, reviewed content is visible/searchable; learners see contextual next steps, not the complete internal curriculum plan; content updates indexes automatically; no existing module, progress data or storage format regresses.
 
-## 14. Roadmap
+## 15. Roadmap (internal only)
 
-M0 repository discovery. M1 graph schema, IDs, predicates, provenance and validator. M2 Humanities source adapter and search/adjacency indexes. M3 sourced vertical slice and multiple entry routes. M4 concept pages, lesson reader, graph explorer and paths. M5 NCERT Classes 6–12 mapping and original chapters. M6 expand regions, periods, institutions and questions. M7 evaluate reusable graph services for other Limitless disciplines.
+M0 repository discovery. M1 graph schema, IDs, predicates, provenance and validator. M2 Humanities source adapter and search/adjacency indexes. M3 researched, sourced vertical slice and multiple entry routes. M4 concept/context pages, lesson reader and bounded explorer. M5 NCERT Classes 6–12 mapping and original learning experiences. M6 expand regions, periods, institutions and questions. M7 evaluate reusable graph services for other Limitless disciplines. This roadmap is an internal production tracker, not a learner-facing syllabus or public explanation of the teaching plan.
 
-## 15. Risks
+## 16. Risks
 
-Graph sprawl: curate predicates, require explanations and rank local neighbours. False causality: typed predicates, qualifiers, evidence and subject review. Duplicates: canonical IDs, aliases and detection. Weak provenance: claim-level sources. Curriculum lock-in: map syllabi to concepts. UI overload: bounded neighbourhoods/list alternative. Maintenance: review states and source dates. Search divergence: generate from canonical records. Premature infrastructure: start with files and indexes.
+Graph sprawl: curate predicates, require explanations and rank local neighbours. False causality: typed predicates, qualifiers, evidence and subject review. Duplicates: canonical IDs, aliases and detection. Weak provenance: claim-level sources. Curriculum lock-in: map syllabi to concepts. UI overload: bounded neighbourhoods/list alternative and contextual selection. Internal-plan leakage: separate authoring metadata from learner-facing content and publish only reviewed records. Maintenance: review states and source dates. Search divergence: generate from canonical records. Premature infrastructure: start with files and indexes.
 
-## 16. Repository and safety boundaries
+## 17. Repository and safety boundaries
 
 Keep the work in guiltythreee/Limitless; a separate repository is unnecessary now. Register through shared/studies/registrations.ts and humanities/registration.ts. Add the source to content-engine.config.json. Register the static route in the site-navigation generator and homepage. Never hand-edit generated indexes/catalogues. Keep learner progress out of public graph generation. Do not modify existing course progress formats, Supabase schemas, reward logic or unrelated modules.
 
 Work on a feature branch, run focused and full regression checks, create a reviewable PR, and do not merge/deploy without approval.
 
-## 17. Open decisions
+## 18. Open decisions
 
 Resolve through repository inspection: static lesson renderer versus shared Studies component; graph-neighbour ranking; citation display; subject-review ownership; initial NCERT editions; and the scale threshold for a database-backed adapter.
 
 Build reusable graph/content infrastructure, then prove the learner experience with one sourced vertical slice.
+\n\n**Presentation rule:** the internal design may be comprehensive; the public experience should reveal only what helps a learner understand the subject and continue naturally.\n
