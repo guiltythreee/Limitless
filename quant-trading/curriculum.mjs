@@ -5,7 +5,7 @@ export const QUANT_CURRICULUM = {
   calculus: {
     title: "Single-variable Calculus: a complete course",
     level: "Starts from school algebra and functions",
-    hours: "About 40 hours over 4 weeks (7 lessons, a project and a checkpoint)",
+    hours: "About 45 hours over 5 weeks (7 lessons, a project and a checkpoint)",
     intro: "Calculus is the mathematics of change and accumulation. In quant work it shows up everywhere: a position's sensitivity is a derivative, the best bet size is a maximum, an expected value is an integral and a bond's price is a series. This course builds each idea from the one before it, so work the lessons in order and do the exercises before you open the answers.",
     outcomes: [
       "Evaluate limits and explain continuity, including the standard limits behind compounding.",
@@ -204,6 +204,231 @@ export const QUANT_CURRICULUM = {
         { q: "Does Σ from k = 1 to ∞ of k/(k² + 1) converge? Give the reason.", a: "No. The terms behave like 1/k, so by comparison with the harmonic series it diverges." },
         { q: "A perpetuity pays 3 next year and grows at 2% a year. The discount rate is 7%. What is it worth?", a: "3/(0.07 − 0.02) = 60." },
         { q: "Apply Newton's method to f(x) = x² − 3 from x₀ = 2 for two steps.", a: "x₁ = 2 − 1/4 = 1.75, x₂ = 1.75 − (3.0625 − 3)/3.5 = 1.732143, compared with √3 = 1.732051." }
+      ]
+    }
+  },
+  "linear-algebra": {
+    title: "Linear Algebra: a complete course",
+    level: "Starts from school algebra; Calculus Lesson 2 helps but is not required",
+    hours: "About 55 hours over 6 weeks (8 lessons, a project and a checkpoint)",
+    intro: "Linear algebra is the language of data and portfolios. A portfolio is a vector of weights, a covariance matrix describes how assets move together, regression is a projection, and principal components are eigenvectors. This course starts with vectors as arrows and ends with the singular value decomposition that sits behind PCA, so each lesson gives you a tool the next one uses.",
+    outcomes: [
+      "Compute with vectors: dot products, norms, angles and projections, and read correlation as a cosine.",
+      "Multiply matrices and see a matrix as a linear map, including why AB and BA differ.",
+      "Solve linear systems by elimination and decide when a matrix is invertible, singular or ill-conditioned.",
+      "Work with independence, basis, rank and null space, and state the rank–nullity theorem.",
+      "Derive least squares as a projection and carry out Gram–Schmidt and the normal equations.",
+      "Find eigenvalues and eigenvectors, diagonalise a matrix and take its powers.",
+      "Recognise symmetric and positive definite matrices and compute portfolio variance with a covariance matrix.",
+      "Explain the singular value decomposition and use it for principal component analysis."
+    ],
+    lessons: [
+      {
+        title: "Lesson 1. Vectors, dot products and geometry",
+        time: "5 hours",
+        teach: [
+          "A vector is an ordered list of numbers, such as (3, 4) or the weights (0.6, 0.4) of a two-asset portfolio. Geometrically a vector in the plane is an arrow from the origin; in higher dimensions you lose the picture but keep the rules. You add vectors entry by entry and multiply by a number (a scalar) entry by entry. Everything in this course is built from those two operations, which is why it is called linear algebra.",
+          "The length (norm) of a vector is the square root of the sum of its squared entries: |(3, 4)| = 5, from the Pythagorean theorem. The dot product of u and v is u · v = u₁v₁ + u₂v₂ + ... + uₙvₙ. Its geometric meaning is u · v = |u| |v| cos θ, where θ is the angle between the arrows. So the cosine of the angle is cos θ = u · v / (|u| |v|). Perpendicular (orthogonal) vectors have dot product zero.",
+          "Because a cosine is never above 1 in size, |u · v| ≤ |u| |v|. This is the Cauchy–Schwarz inequality, and it is one of the most used facts in mathematics and in finance (it is why a correlation lies between −1 and 1).",
+          "The projection of u onto the direction of v is the shadow of u on the line through v: proj = (u · v / v · v) v. It is the closest point to u on that line, and the leftover u − proj is perpendicular to v. This one picture is least squares in disguise.",
+          "Two financial readings to carry forward. First, a portfolio's return is a dot product: weights · returns. Second, if you subtract each series' average, the cosine of the angle between two data vectors is exactly their correlation coefficient."
+        ],
+        worked: [
+          { q: "Find the angle between (1, 2) and (2, 1).", a: "Dot product 1·2 + 2·1 = 4. Each has length √5, so cos θ = 4/5 = 0.8 and θ = 36.87°." },
+          { q: "A portfolio holds 60% in an asset returning 10% and 40% in one returning 5%. What is the portfolio return?", a: "The dot product (0.6, 0.4) · (0.10, 0.05) = 0.06 + 0.02 = 0.08, or 8%." }
+        ],
+        exercises: [
+          { q: "Find the length of (3, 4, 12).", a: "√(9 + 16 + 144) = √169 = 13." },
+          { q: "Find the angle between (1, 1, 0) and (0, 1, 1).", a: "The dot product is 1; each has length √2, so cos θ = 1/2 and θ = 60°." },
+          { q: "Project (2, 3) onto (1, 1).", a: "(2·1 + 3·1)/(1·1 + 1·1) = 5/2, so the projection is 2.5 · (1, 1) = (2.5, 2.5). The leftover (−0.5, 0.5) is perpendicular to (1, 1)." },
+          { q: "For u = (1, 2, 3) and v = (4, −5, 6), compute u · v and check Cauchy–Schwarz.", a: "u · v = 4 − 10 + 18 = 12. |u| = √14 = 3.742 and |v| = √77 = 8.775, whose product is 32.83 ≥ 12, as it must be." },
+          { q: "Show that x = (1, 2, 3) and y = (2, 4, 7) have correlation 0.9934 by centring and taking a cosine.", a: "Centre: x − 2 = (−1, 0, 1) and y − 13/3 = (−7/3, −1/3, 8/3). The dot product is 7/3 + 8/3 = 5. The lengths are √2 and √(114/9) = 3.559. So the cosine is 5/(1.414 · 3.559) = 0.9934, which equals the correlation coefficient." },
+          { q: "Show that (1, 2, −1) and (3, −1, 1) are orthogonal, and find k so that (k, 1, 2) is orthogonal to (1, 2, −1).", a: "3 − 2 − 1 = 0, so the first pair is orthogonal. For the second, k + 2 − 2 = 0 gives k = 0." }
+        ]
+      },
+      {
+        title: "Lesson 2. Matrices and linear maps",
+        time: "5 hours",
+        teach: [
+          "A matrix is a rectangular table of numbers. An m × n matrix has m rows and n columns. Its main job is to act on vectors: the product Ax takes a vector x with n entries and returns a vector with m entries, each one the dot product of a row of A with x. We say A is a linear map because A(x + y) = Ax + Ay and A(cx) = c(Ax).",
+          "Think in columns. If x = (x₁, x₂), then Ax = x₁ (column 1 of A) + x₂ (column 2 of A). So a matrix tells you where the basic arrows land, and everything else follows by combining them. A rotation by 90° sends (1, 0) to (0, 1) and (0, 1) to (−1, 0), so its matrix has those two columns: [[0, −1], [1, 0]].",
+          "Matrix multiplication AB means 'do B first, then A'. The entry in row i, column j of AB is row i of A dotted with column j of B. It is associative, A(BC) = (AB)C, but it is not commutative: AB and BA are usually different. The transpose flips rows and columns, and (AB)ᵀ = BᵀAᵀ with the order reversed. The identity matrix I leaves every vector unchanged.",
+          "Matrices describe systems that evolve in steps. If a market is in state 1 (calm) or state 2 (volatile), a transition matrix P records the chance of moving from each state to each other. If today's distribution is a row vector p, tomorrow's is pP, and the day after is pP². Repeated multiplication is why powers of matrices, covered in Lesson 6, matter."
+        ],
+        worked: [
+          { q: "Let A = [[1, 2], [3, 4]] and B = [[0, 1], [1, 0]]. Compute AB and BA.", a: "AB = [[2, 1], [4, 3]]: B swaps the columns of A. BA = [[3, 4], [1, 2]]: B swaps the rows of A. They differ, so matrix multiplication is not commutative." },
+          { q: "A market is calm with probability 1 today. A calm day is followed by a calm day with probability 0.9, and a volatile day by a calm day with probability 0.5. Find the distribution after one and two days.", a: "P = [[0.9, 0.1], [0.5, 0.5]] and today's row vector is (1, 0). After one day, (1, 0)P = (0.9, 0.1). After two days, (0.9, 0.1)P = (0.86, 0.14)." }
+        ],
+        exercises: [
+          { q: "With A = [[1, 2], [3, 4]], compute A(1, 1) and A².", a: "A(1, 1) = (1 + 2, 3 + 4) = (3, 7). A² = [[1·1 + 2·3, 1·2 + 2·4], [3·1 + 4·3, 3·2 + 4·4]] = [[7, 10], [15, 22]]." },
+          { q: "Write the matrix of the reflection across the line y = x, and apply it to (2, 5).", a: "It swaps the coordinates, so it is [[0, 1], [1, 0]], and (2, 5) goes to (5, 2)." },
+          { q: "Let R be the 90° rotation [[0, −1], [1, 0]]. Compute R².", a: "R² = [[−1, 0], [0, −1]] = −I: rotating by 90° twice turns every vector around by 180°." },
+          { q: "What is the trace of A = [[1, 2], [3, 4]]?", a: "The trace is the sum of the diagonal entries: 1 + 4 = 5." },
+          { q: "Show that (AB)ᵀ = BᵀAᵀ for A = [[1, 2], [3, 4]] and B = [[0, 1], [1, 0]].", a: "AB = [[2, 1], [4, 3]], so (AB)ᵀ = [[2, 4], [1, 3]]. Also Bᵀ = B and Aᵀ = [[1, 3], [2, 4]], and BᵀAᵀ = [[2, 4], [1, 3]]. They match." },
+          { q: "Using the transition matrix above, what is the chance that a market that starts volatile is calm two days later?", a: "The row vector (0, 1) times P is (0.5, 0.5). Times P again: (0.5·0.9 + 0.5·0.5, 0.5·0.1 + 0.5·0.5) = (0.70, 0.30). So the chance of calm is 0.70." }
+        ]
+      },
+      {
+        title: "Lesson 3. Linear systems, elimination, determinants and inverses",
+        time: "6 hours",
+        teach: [
+          "A linear system such as 2x + y = 5, x − y = 1 is one matrix equation Ax = b. Gaussian elimination solves it: use row operations (add a multiple of one row to another, swap rows, scale a row) to reach an upper-triangular form, then solve from the bottom up by back-substitution. The row operations do not change the solution, which is why the method works.",
+          "A system can have one solution, no solution or infinitely many. If the rows of A are independent there is exactly one solution for every b, and A is invertible: there is a matrix A⁻¹ with A⁻¹A = AA⁻¹ = I, so x = A⁻¹b. If the rows are dependent (one row is a combination of the others), A is singular and has no inverse.",
+          "The determinant packs this test into one number. For a 2 × 2 matrix [[a, b], [c, d]] it is ad − bc, and the inverse is (1/det) [[d, −b], [−c, a]]. A matrix is invertible exactly when det ≠ 0. The size of the determinant is the factor by which the map scales area (volume in 3-D), and a negative sign means the map flips orientation. Also det(AB) = det(A) det(B).",
+          "Numerically, a matrix can be invertible and still be dangerous. The condition number measures how much small changes in b can change the solution. A huge condition number means the matrix is nearly singular: tiny input noise is magnified into large errors. This matters whenever you invert a covariance matrix built from noisy, highly correlated assets."
+        ],
+        worked: [
+          { q: "Solve 2x + y = 5 and x − y = 1.", a: "Add the equations: 3x = 6, so x = 2. Then y = x − 1 = 1. In matrix form A = [[2, 1], [1, −1]] has determinant −2 − 1 = −3 ≠ 0, so the solution is unique." },
+          { q: "Find the inverse of A = [[1, 2], [3, 4]].", a: "det = 1·4 − 2·3 = −2. The inverse is (1/−2) [[4, −2], [−3, 1]] = [[−2, 1], [1.5, −0.5]]." }
+        ],
+        exercises: [
+          { q: "Solve x + y + z = 6, 2y + 5z = −4, 2x + 5y − z = 27 by elimination.", a: "Eliminate x from the third equation: (eq3 − 2·eq1) gives 3y − 3z = 15, so y − z = 5. From eq2, 2y + 5z = −4. Substitute y = z + 5: 2z + 10 + 5z = −4, so z = −2, y = 3, and x = 6 − 3 + 2 = 5. The solution is (5, 3, −2). The determinant of the coefficient matrix is −21, so it is unique." },
+          { q: "Find the rank of [[1, 2, 3], [2, 4, 6], [1, 0, 1]].", a: "Row 2 is twice row 1, so the rows are dependent. Rows 1 and 3 are independent. The rank is 2, and since a 3 × 3 matrix needs rank 3 to be invertible, this one is singular." },
+          { q: "Compute the determinant of [[1, 2, 3], [0, 1, 4], [5, 6, 0]] and state whether it is invertible.", a: "Expanding along the first row: 1(0 − 24) − 2(0 − 20) + 3(0 − 5) = −24 + 40 − 15 = 1. The determinant is 1, so it is invertible (and, remarkably, its inverse also has whole-number entries: [[−24, 18, 5], [20, −15, −4], [−5, 4, 1]])." },
+          { q: "Why does [[1, 2], [2, 4]] have no inverse?", a: "Its determinant is 1·4 − 2·2 = 0. The second row is twice the first, so the map squashes the plane onto a line and cannot be undone." },
+          { q: "Solve [[1, 1], [1, 1.0001]] x = (2, 2), then change the right-hand side to (2, 2.0001) and solve again. What do you notice?", a: "The first system gives x = (2, 0). The second gives x = (1, 1). A change of 0.0001 in one input moved the answer by 1 in each entry. The condition number is about 40,000, which is what such a swing looks like." },
+          { q: "If det A = 3 and det B = −2, find det(AB) and det(A⁻¹).", a: "det(AB) = 3 · (−2) = −6. det(A⁻¹) = 1/det A = 1/3." }
+        ]
+      },
+      {
+        title: "Lesson 4. Vector spaces: independence, basis, rank and null space",
+        time: "6 hours",
+        teach: [
+          "Vectors v₁, ..., vₖ are linearly independent if the only way to combine them to get the zero vector is with all coefficients zero. If one can be built from the others, they are dependent and one of them is redundant. The span of a set of vectors is everything you can build from them by combining. A basis is an independent set that spans a space, and every basis of a space has the same number of vectors, called its dimension.",
+          "Two spaces belong to every matrix A. The column space is the span of its columns, the set of all outputs Ax. The null space is the set of all x with Ax = 0, the inputs that get crushed to nothing. The rank of A is the dimension of the column space, which equals the number of independent rows, which equals the number of pivots found by elimination.",
+          "The rank–nullity theorem ties them together: for an m × n matrix, rank + dimension of the null space = n. The number of inputs equals the number of independent outputs plus the number of directions that vanish. If a system Ax = b has a solution, the full set of solutions is one particular solution plus anything in the null space.",
+          "In data terms, rank deficiency means redundancy. If you hold 50 stocks but the covariance matrix was built from only 30 daily observations, its rank is at most 29, so it is singular and cannot be inverted for portfolio weights. Knowing the rank tells you how much real information a data matrix contains."
+        ],
+        worked: [
+          { q: "Are (1, 2, 3), (2, 4, 6) and (1, 0, 1) independent?", a: "No: the second vector is twice the first, so 2(1, 2, 3) − (2, 4, 6) = 0 is a non-trivial combination giving zero. The set spans only a plane, and its rank is 2." },
+          { q: "Find the null space of [[1, 2, 3], [2, 4, 6]].", a: "The second row is twice the first, so the rank is 1 and the only condition is x + 2y + 3z = 0. The free variables are y and z, giving the basis (−2, 1, 0) and (−3, 0, 1). The null space has dimension 2, and rank + nullity = 1 + 2 = 3." }
+        ],
+        exercises: [
+          { q: "Reduce [[1, 2, 3, 4], [2, 4, 6, 9], [1, 2, 4, 5]] to find its rank and a basis for its null space.", a: "Row reduction gives pivots in columns 1, 3 and 4, so the rank is 3. Column 2 is twice column 1, so the null space has dimension 4 − 3 = 1, with basis vector (−2, 1, 0, 0): indeed 1(−2) + 2(1) = 0 in every row." },
+          { q: "A 5 × 7 matrix has rank 4. What are the dimensions of its column space and null space?", a: "The column space has dimension 4. By rank–nullity the null space has dimension 7 − 4 = 3." },
+          { q: "Can four vectors in the plane (two dimensions) be independent?", a: "No. Any basis of the plane has two vectors, so any set of more than two is dependent." },
+          { q: "Show that (1, 0, 1), (0, 1, 1) and (1, 1, 2) are dependent, and find the relation.", a: "(1, 0, 1) + (0, 1, 1) = (1, 1, 2), so v₁ + v₂ − v₃ = 0. The three vectors span only a plane." },
+          { q: "You estimate a covariance matrix of 40 assets from 25 daily return vectors. What is the largest rank it can have, and why is that a problem?", a: "At most 24: after subtracting the mean the 25 observation vectors satisfy one relation (they sum to zero), so at most 24 are independent. A 40 × 40 matrix of rank at most 24 is singular, so it cannot be inverted, which is the usual reason to shrink or use fewer assets." },
+          { q: "If Ax = b has one solution x₀ and the null space of A contains n₀ ≠ 0, describe all solutions.", a: "They are x₀ plus any vector from the null space: x₀ + n₀ gives the same output because A(x₀ + n₀) = b + 0. There are infinitely many solutions." }
+        ]
+      },
+      {
+        title: "Lesson 5. Orthogonality, projection and least squares",
+        time: "6 hours",
+        teach: [
+          "Orthogonal vectors have dot product zero. An orthonormal set is orthogonal and made of unit vectors. Orthonormal bases are the nicest: if the basis vectors are e₁, ..., eₖ, the coordinates of any vector v in the span are just v · eᵢ, with no equations to solve.",
+          "Gram–Schmidt builds an orthonormal basis from any independent set. Take v₁ and scale it to unit length to get e₁. For v₂, subtract its projection on e₁ and scale what is left: w = v₂ − (v₂ · e₁) e₁, then e₂ = w/|w|. Repeat for the rest, always subtracting the projections on the earlier e's. Recording the steps gives the QR factorisation A = QR, where Q has orthonormal columns and R is upper triangular.",
+          "Now the main application. Regression asks for the best coefficients β so that Xβ is as close as possible to the data y. The closest point to y in the column space of X is its projection, and the error y − Xβ must be perpendicular to every column of X: Xᵀ(y − Xβ) = 0. That rearranges to the normal equations XᵀXβ = Xᵀy, so β = (XᵀX)⁻¹Xᵀy when X has independent columns.",
+          "Two facts make this reliable. The residual is orthogonal to the fitted values, which is why the residual sum of squares plus the explained sum of squares is the total (a Pythagorean theorem). And XᵀX can be badly conditioned: forming it squares the condition number, so serious software solves least squares through QR instead of the normal equations."
+        ],
+        worked: [
+          { q: "Orthonormalise v₁ = (1, 1, 0) and v₂ = (1, 0, 1).", a: "|v₁| = √2, so e₁ = (1, 1, 0)/√2 = (0.7071, 0.7071, 0). Then v₂ · e₁ = 1/√2, so w = (1, 0, 1) − (1/2)(1, 1, 0) = (0.5, −0.5, 1), with |w| = √1.5 = 1.2247. So e₂ = (0.4082, −0.4082, 0.8165). Check e₁ · e₂ = 0." },
+          { q: "Fit y = a + bx to the points (0, 1), (1, 2), (2, 2), (3, 4) by the normal equations.", a: "X has rows (1, 0), (1, 1), (1, 2), (1, 3) and y = (1, 2, 2, 4). XᵀX = [[4, 6], [6, 14]] and Xᵀy = (9, 18). Solving gives a = 0.9 and b = 0.9. The residuals are (0.1, 0.2, −0.7, 0.4), and Xᵀ(residual) = (0, 0), which confirms the residual is perpendicular to both columns." }
+        ],
+        exercises: [
+          { q: "Project y = (1, 2, 2, 4) onto the vector of ones (1, 1, 1, 1). What does the projection coefficient represent?", a: "(y · 1)/(1 · 1) = 9/4 = 2.25. It is the sample mean of y: regressing on a constant alone gives the average." },
+          { q: "For the fitted line above, verify that the residuals sum to zero.", a: "0.1 + 0.2 − 0.7 + 0.4 = 0. Because the constant is a column of X, orthogonality of the residual to that column means the residuals sum to zero." },
+          { q: "Show that the residual (0.1, 0.2, −0.7, 0.4) is orthogonal to the fitted values (0.9, 1.8, 2.7, 3.6).", a: "0.09 + 0.36 − 1.89 + 1.44 = 0, so they are orthogonal." },
+          { q: "Fit y = bx through the origin to (1, 2), (2, 3), (3, 5).", a: "b = (x · y)/(x · x) = (2 + 6 + 15)/(1 + 4 + 9) = 23/14 = 1.643." },
+          { q: "Apply Gram–Schmidt to (3, 4) and (1, 0) in the plane.", a: "e₁ = (3, 4)/5 = (0.6, 0.8). (1, 0) · e₁ = 0.6, so w = (1, 0) − 0.6(0.6, 0.8) = (0.64, −0.48), with length 0.8. So e₂ = (0.8, −0.6)." },
+          { q: "Why do numerical libraries prefer QR over the normal equations for least squares?", a: "Forming XᵀX squares the condition number. For two nearly identical columns, a condition number of about 1.8 × 10⁷ for X becomes about 3.4 × 10¹⁴ for XᵀX, leaving almost no accurate digits in double precision. QR avoids forming XᵀX." }
+        ]
+      },
+      {
+        title: "Lesson 6. Eigenvalues and eigenvectors",
+        time: "7 hours",
+        teach: [
+          "Most vectors change direction when a matrix acts on them. Some do not: they are only stretched or flipped. A non-zero vector v with Av = λv is an eigenvector of A, and λ is its eigenvalue. Eigenvectors are the directions in which the matrix acts like simple multiplication by a number.",
+          "To find them, note that Av = λv means (A − λI)v = 0 has a non-zero solution, so A − λI must be singular: det(A − λI) = 0. This is the characteristic equation. For a 2 × 2 matrix it is λ² − (trace)λ + (det) = 0. Two useful checks: the eigenvalues add up to the trace, and they multiply to the determinant. For each eigenvalue you then solve (A − λI)v = 0 for the eigenvector.",
+          "If A has n independent eigenvectors, collect them as the columns of P and the eigenvalues in a diagonal matrix D. Then A = PDP⁻¹, which is called diagonalisation. The payoff is powers: Aᵏ = PDᵏP⁻¹, and Dᵏ just raises each eigenvalue to the power k. The largest eigenvalue in size therefore controls long-run behaviour.",
+          "A transition matrix always has eigenvalue 1, and its eigenvector (as a distribution) is the long-run, or stationary, distribution; the other eigenvalues, smaller in size, say how fast the chain forgets its start. The Fibonacci recurrence uses the matrix [[1, 1], [1, 0]] whose top eigenvalue is the golden ratio 1.618, the growth rate of the sequence."
+        ],
+        worked: [
+          { q: "Find the eigenvalues and eigenvectors of A = [[2, 1], [1, 2]].", a: "The trace is 4 and the determinant is 3, so λ² − 4λ + 3 = 0, giving λ = 3 and λ = 1. For λ = 3, (A − 3I)v = 0 gives v = (1, 1). For λ = 1 it gives v = (1, −1). Note that the two eigenvectors are orthogonal." },
+          { q: "Find A¹⁰ for the same A.", a: "Using A = PDP⁻¹ with D = diag(3, 1), the entries are (3¹⁰ + 1)/2 = 29525 on the diagonal and (3¹⁰ − 1)/2 = 29524 off the diagonal. So A¹⁰ = [[29525, 29524], [29524, 29525]]." }
+        ],
+        exercises: [
+          { q: "Find the eigenvalues and eigenvectors of [[4, 1], [2, 3]].", a: "Trace 7, determinant 10, so λ² − 7λ + 10 = 0, giving λ = 5 and λ = 2. For λ = 5: (−1, 1; 2, −2) v = 0 gives v = (1, 1). For λ = 2: v = (1, −2)." },
+          { q: "Check that a matrix with eigenvalues 5 and 2 has trace 7 and determinant 10, and find the eigenvalues of A².", a: "5 + 2 = 7 and 5 · 2 = 10. The eigenvalues of A² are 25 and 4." },
+          { q: "The calm/volatile transition matrix is P = [[0.9, 0.1], [0.5, 0.5]]. Find its eigenvalues and the stationary distribution.", a: "The trace is 1.4 and the determinant is 0.45 − 0.05 = 0.40, so λ² − 1.4λ + 0.4 = 0, giving λ = 1 and λ = 0.4. The stationary row vector (π₁, π₂) solves πP = π: 0.1π₁ = 0.5π₂, so π = (5/6, 1/6) = (0.8333, 0.1667). The market is calm 83.3% of the time in the long run, and the chain forgets its start at the rate 0.4 per day." },
+          { q: "For F = [[1, 1], [1, 0]], find the eigenvalues and explain the link with Fibonacci numbers.", a: "λ² − λ − 1 = 0, so λ = (1 ± √5)/2 = 1.618 and −0.618. F¹⁰ = [[89, 55], [55, 34]] contains the Fibonacci numbers, and consecutive terms grow by the factor 1.618 each step because that eigenvalue dominates." },
+          { q: "Can a matrix with eigenvalue 0 be invertible?", a: "No. An eigenvalue of 0 means Av = 0 for some non-zero v, so A is singular and det A = 0 (the product of the eigenvalues)." },
+          { q: "A rotation by 90° has matrix [[0, −1], [1, 0]]. Find its eigenvalues.", a: "λ² + 1 = 0, so λ = ±i. There are no real eigenvalues, which matches the geometry: no real direction keeps its direction under a 90° rotation." }
+        ]
+      },
+      {
+        title: "Lesson 7. Symmetric matrices, positive definiteness and covariance",
+        time: "7 hours",
+        teach: [
+          "A matrix is symmetric if A = Aᵀ. Covariance matrices are symmetric. The spectral theorem says that a real symmetric matrix has real eigenvalues and an orthonormal set of eigenvectors, so A = QΛQᵀ with Q orthogonal (QᵀQ = I). Diagonalising is then particularly clean, because Q⁻¹ = Qᵀ.",
+          "A quadratic form is xᵀAx, a single number made from a vector, and it is the shape of every variance formula. A symmetric matrix is positive definite if xᵀAx > 0 for every non-zero x, and positive semi-definite if xᵀAx ≥ 0. Equivalently, all eigenvalues are positive (or non-negative). This is exactly the condition for a matrix to be a legitimate covariance matrix: a variance can never be negative.",
+          "For a portfolio with weights w and covariance matrix Σ, the variance is wᵀΣw. With volatilities σ₁, σ₂ and correlation ρ the entries are Σ₁₁ = σ₁², Σ₂₂ = σ₂² and Σ₁₂ = ρσ₁σ₂. The minimum-variance portfolio with weights adding to 1 is w = Σ⁻¹1/(1ᵀΣ⁻¹1), a direct use of the inverse from Lesson 3. If Σ is nearly singular the weights become extreme and unstable, which is the problem that shrinkage addresses in portfolio optimisation.",
+          "Positive definite matrices also have a Cholesky factorisation Σ = LLᵀ with L lower triangular. If Z is a vector of independent standard normals, then LZ has covariance exactly Σ. That is how correlated random variables are generated in Monte Carlo simulation."
+        ],
+        worked: [
+          { q: "Two assets have volatilities 20% and 30% and correlation 0.3. What is the variance and volatility of a 50/50 portfolio?", a: "Σ₁₂ = 0.3 · 0.2 · 0.3 = 0.018, so Σ = [[0.04, 0.018], [0.018, 0.09]]. The variance is wᵀΣw = 0.25(0.04) + 0.25(0.09) + 2(0.25)(0.018) = 0.01 + 0.0225 + 0.009 = 0.0415. The volatility is √0.0415 = 20.37%, less than the average of 25% because of diversification." },
+          { q: "Find the minimum-variance weights for the same two assets.", a: "For two assets the weight on asset 1 is (σ₂² − Σ₁₂)/(σ₁² + σ₂² − 2Σ₁₂) = (0.09 − 0.018)/(0.04 + 0.09 − 0.036) = 0.072/0.094 = 0.766. So the weights are (0.766, 0.234), with variance 0.03485 and volatility 18.67%, lower than either asset alone." }
+        ],
+        exercises: [
+          { q: "Is A = [[2, −1], [−1, 2]] positive definite?", a: "The trace is 4 and the determinant is 3, so the eigenvalues are 3 and 1. Both are positive, so it is positive definite." },
+          { q: "Could [[1, 2], [2, 1]] be a covariance matrix of two variables with variance 1?", a: "No. Its eigenvalues are 3 and −1. The negative one means some portfolio has negative variance. Equivalently, it claims a correlation of 2, which is impossible." },
+          { q: "Find the Cholesky factor L of Σ = [[0.04, 0.018], [0.018, 0.09]].", a: "L₁₁ = √0.04 = 0.2. L₂₁ = 0.018/0.2 = 0.09. L₂₂ = √(0.09 − 0.09²) = √0.0819 = 0.2862. So L = [[0.2, 0], [0.09, 0.2862]], and one can check LLᵀ = Σ." },
+          { q: "Use L to describe how to simulate two returns with these volatilities and correlation 0.3 from independent standard normals Z₁, Z₂.", a: "Set R₁ = 0.2 Z₁ and R₂ = 0.09 Z₁ + 0.2862 Z₂. Then Var(R₁) = 0.04, Var(R₂) = 0.0081 + 0.0819 = 0.09 and Cov = 0.2 · 0.09 = 0.018, so the correlation is 0.018/(0.2 · 0.3) = 0.3." },
+          { q: "A 50/50 portfolio of two assets with the same volatility σ has correlation ρ. Find its volatility and what happens at ρ = 1, 0 and −1.", a: "The variance is 0.25σ² + 0.25σ² + 0.5ρσ² = 0.5σ²(1 + ρ). So the volatility is σ√((1 + ρ)/2): σ at ρ = 1 (no diversification), 0.707σ at ρ = 0, and 0 at ρ = −1 (perfect hedge)." },
+          { q: "What do the eigenvalues of a covariance matrix tell you about portfolio risk?", a: "The eigenvectors are the uncorrelated risk directions. The eigenvalue is the variance of a portfolio whose weights are that unit eigenvector. The largest eigenvalue is the greatest variance any unit-norm weight vector can have, and the smallest is the least." }
+        ]
+      },
+      {
+        title: "Lesson 8. Singular values and principal component analysis",
+        time: "6 hours",
+        teach: [
+          "Eigenvalues need a square matrix and often fail to exist as real numbers. The singular value decomposition (SVD) works for any matrix: A = UΣVᵀ, where U and V have orthonormal columns and Σ is diagonal with non-negative entries σ₁ ≥ σ₂ ≥ ... called singular values. It says every linear map is a rotation, then a stretch along the axes, then another rotation.",
+          "The connection to eigenvalues: the singular values squared are the eigenvalues of AᵀA. For a symmetric positive semi-definite matrix the singular values equal the eigenvalues. For example [[3, 1], [1, 3]] has eigenvalues 4 and 2 and singular values 4 and 2, while [[3, 0], [0, −2]] has singular values 3 and 2 because a singular value is a size and never negative.",
+          "Keeping only the largest k singular values gives the best rank-k approximation of A (the Eckart–Young theorem). This is the idea of compression: if most of the structure sits in a few directions, you can drop the rest with little loss.",
+          "Principal component analysis (PCA) applies this to returns. Subtract each asset's mean, form the covariance matrix and take its eigenvectors. The first principal component is the direction of greatest variance, the second is the greatest variance in directions perpendicular to the first, and so on. The share of total variance explained by a component is its eigenvalue divided by the sum of all eigenvalues. In equity data the first component is typically a market factor that moves every stock the same way, and in interest-rate data the first three are famously level, slope and curvature."
+        ],
+        worked: [
+          { q: "Three assets have correlation matrix [[1, 0.8, 0.6], [0.8, 1, 0.7], [0.6, 0.7, 1]]. Find the variance explained by each principal component.", a: "The eigenvalues are 2.403, 0.414 and 0.183, which add up to 3 (the trace). The shares are 80.1%, 13.8% and 6.1%. The first eigenvector is about (0.579, 0.604, 0.549) (the overall sign is arbitrary): every asset loads with the same sign and with similar size, so the first component is a common market factor." },
+          { q: "Find the best rank-1 approximation of A = [[3, 1], [1, 3]] and the size of the error.", a: "The singular values are 4 and 2, with direction (1, 1)/√2 for the first. Keeping only the first gives 4 · (1/2)[[1, 1], [1, 1]] = [[2, 2], [2, 2]]. The error matrix is [[1, −1], [−1, 1]], whose largest singular value is 2, exactly the singular value that was dropped." }
+        ],
+        exercises: [
+          { q: "Find the singular values of [[3, 1], [1, 3]].", a: "The matrix is symmetric and positive definite, so the singular values equal the eigenvalues: 4 and 2." },
+          { q: "Find the singular values of [[3, 0], [0, −2]].", a: "3 and 2. The singular values are the sizes of the stretches, and the negative sign is absorbed into U or V." },
+          { q: "In the three-asset example, how many components do you need to explain at least 90% of the variance?", a: "Two components explain 80.1% + 13.8% = 93.9%, so two are enough." },
+          { q: "A matrix has singular values 10, 3 and 0.001. What is its rank in practice, and what does that suggest about inverting it?", a: "Numerically it has rank 2: the third direction is almost lost. The condition number is 10/0.001 = 10,000, so inverting it magnifies noise in the weakest direction 10,000 times more than in the strongest. A pseudo-inverse that ignores the tiny singular value is safer." },
+          { q: "Why do PCA on a covariance matrix and SVD of the centred data matrix give the same directions?", a: "If X is the centred n × p data matrix, the covariance is XᵀX/(n − 1). The right singular vectors of X are the eigenvectors of XᵀX, and the squared singular values divided by (n − 1) are the eigenvalues, that is, the component variances." },
+          { q: "Why should you be careful when interpreting a PCA built from a short history of 100 assets?", a: "With fewer observations than assets, the sample covariance has rank less than the number of assets, and its smaller eigenvalues are mostly noise. Only the first few components are reliable, so you should use them for the market and sector structure and not treat the later ones as real factors." }
+        ]
+      }
+    ],
+    project: {
+      title: "Project: a linear algebra toolkit in Python and NumPy",
+      time: "7 hours",
+      goal: "Implement the main algorithms from scratch, then compare each result with NumPy.",
+      tasks: [
+        "Write solve(A, b) by Gaussian elimination with partial pivoting and back-substitution. Test it on the 3 × 3 system from Lesson 3 and on the ill-conditioned 2 × 2 system.",
+        "Write gram_schmidt(columns) that returns Q and R, check that QR reproduces the input and that QᵀQ is the identity.",
+        "Write the normal-equations solver and compare it with numpy.linalg.lstsq on the four-point data from Lesson 5. Then build a design matrix with two almost identical columns (differing by about 1e-7) and compare the condition numbers of X and XᵀX.",
+        "Write power_iteration(A, x0) that repeatedly applies A and normalises. Apply it to [[4, 1], [2, 3]] from (1, 0) and report the number of steps to reach a 1e-10 change in the estimate.",
+        "Take the covariance matrix [[0.04, 0.018], [0.018, 0.09]], compute its Cholesky factor, simulate 200,000 correlated return pairs, and check the sample volatilities and correlation.",
+        "Simulate 200,000 draws of three assets with the correlation matrix from Lesson 8. Compute the sample covariance, run PCA by eigendecomposition and by SVD of the centred data, and confirm the two agree."
+      ],
+      check: "The 3 × 3 system returns (5, 3, −2). The ill-conditioned system returns (2, 0) and then (1, 1) when the right-hand side moves by 0.0001. The least-squares fit is a = 0.9 and b = 0.9, with residuals summing to zero; for the almost-identical columns the condition number of X is about 1.8e7 and that of XᵀX about 3.4e14. Power iteration from (1, 0) converges to eigenvalue 5.0000 in about 27 steps. The Cholesky simulation gives volatilities near 0.200 and 0.300 and correlation near 0.30. The PCA eigenvalues come out near 2.42, 0.41 and 0.18 (random samples vary by about 0.02), and eigendecomposition and SVD agree."
+    },
+    checkpoint: {
+      title: "Checkpoint test",
+      time: "90 minutes, closed book. Pass mark: 8 out of 10.",
+      questions: [
+        { q: "Find the angle between (1, 1, 0) and (1, 0, 1).", a: "The dot product is 1 and each length is √2, so cos θ = 1/2 and θ = 60°." },
+        { q: "Compute AB and BA for A = [[1, 2], [0, 1]] and B = [[1, 0], [3, 1]].", a: "AB = [[7, 2], [3, 1]] and BA = [[1, 2], [3, 7]]. They differ." },
+        { q: "Solve 3x + 2y = 7 and x − y = 1.", a: "From the second, x = y + 1. Then 3y + 3 + 2y = 7, so y = 0.8 and x = 1.8." },
+        { q: "Find the determinant and inverse of [[2, 1], [5, 3]].", a: "The determinant is 6 − 5 = 1. The inverse is [[3, −1], [−5, 2]]." },
+        { q: "A 4 × 6 matrix has rank 3. Give the dimension of its null space and state the theorem you used.", a: "6 − 3 = 3, by the rank–nullity theorem." },
+        { q: "Project (3, 1) onto (2, 0).", a: "(3·2 + 1·0)/(2·2) = 1.5, so the projection is 1.5 · (2, 0) = (3, 0)." },
+        { q: "Find the eigenvalues of [[3, 1], [0, 2]] and say how you could check them.", a: "The matrix is upper triangular, so the eigenvalues are the diagonal entries 3 and 2. Check: the sum is the trace 5 and the product is the determinant 6." },
+        { q: "Is [[2, 3], [3, 2]] positive definite?", a: "Its eigenvalues are 5 and −1, so it is not positive definite." },
+        { q: "Two assets each have volatility 10% and correlation 0.5. What is the volatility of a 50/50 portfolio?", a: "Variance = 0.5σ²(1 + ρ) = 0.5 · 0.01 · 1.5 = 0.0075, so the volatility is 8.66%." },
+        { q: "State in one sentence what the first principal component of a set of stock returns usually represents and how its importance is measured.", a: "It is usually a common market factor (all stocks load with the same sign), and its importance is its eigenvalue divided by the sum of all eigenvalues, the share of total variance it explains." }
       ]
     }
   }
