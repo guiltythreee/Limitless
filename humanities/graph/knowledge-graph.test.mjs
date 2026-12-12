@@ -1,12 +1,70 @@
 import assert from "node:assert/strict";
-import {HUMANITIES_KNOWLEDGE_GRAPH as graph,HUMANITIES_NODES} from "./graph-data.mjs";
-import {validateKnowledgeGraph,getNode,searchNodes,getConnections,traverse} from "./knowledge-graph.mjs";
-assert.deepEqual(validateKnowledgeGraph(),[]);assert.equal(new Set(HUMANITIES_NODES.map(n=>n.id)).size,HUMANITIES_NODES.length);
-const tree=getNode("entity:mountain-forest-tree");assert.ok(tree);assert.equal(getNode("missing"),null);
-assert.ok(getConnections(tree.id).some(c=>c.node.id==="concept:forest-ecosystem"));
-assert.ok(getConnections("concept:forest-ecosystem").some(c=>c.node.id===tree.id),"symmetric edges traverse in reverse");assert.ok(getConnections("concept:forest-ecosystem",{direction:"outgoing"}).some(c=>c.node.id===tree.id),"symmetric edges remain traversable under outgoing filter");assert.ok(getConnections("entity:mountain-forest-tree",{direction:"incoming"}).some(c=>c.node.id==="concept:forest-ecosystem"),"symmetric edges remain traversable under incoming filter");
-assert.ok(searchNodes("forest").length>=3);assert.equal(searchNodes(" ").length,0);
-const nearby=traverse("question:forests-and-people",{maxDepth:2});assert.ok(nearby.some(x=>x.node.id==="concept:local-livelihoods"));assert.ok(nearby.every(x=>x.depth<=2));
-const noEvidence=structuredClone(graph);noEvidence.relationships[0].status="published";assert.ok(validateKnowledgeGraph(noEvidence).some(x=>x.includes("requires evidence")));
-const dangling=structuredClone(graph);dangling.relationships[0].to="missing";assert.ok(validateKnowledgeGraph(dangling).some(x=>x.includes("Unknown relationship target")));\nconst invalidSymmetric=structuredClone(graph);invalidSymmetric.relationships[0].type="causes";assert.ok(validateKnowledgeGraph(invalidSymmetric).some(x=>x.includes("Symmetric directionality is not valid")));\nconst wrongEvidence=structuredClone(graph);wrongEvidence.relationships[0].status="published";wrongEvidence.relationships[0].evidence=["concept:forest-ecosystem"];assert.ok(validateKnowledgeGraph(wrongEvidence).some(x=>x.includes("must resolve to a source node")));
-console.log("Humanities graph tests passed: "+HUMANITIES_NODES.length+" nodes, "+graph.relationships.length+" draft edges.");
+import { HUMANITIES_KNOWLEDGE_GRAPH as graph, HUMANITIES_NODES } from "./graph-data.mjs";
+import {
+  validateKnowledgeGraph, getNode, searchNodes, getConnections, traverse
+} from "./knowledge-graph.mjs";
+
+assert.deepEqual(validateKnowledgeGraph(), []);
+assert.equal(new Set(HUMANITIES_NODES.map((node) => node.id)).size, HUMANITIES_NODES.length);
+
+const tree = getNode("entity:mountain-forest-tree");
+assert.ok(tree);
+assert.equal(getNode("missing"), null);
+assert.ok(getConnections(tree.id).some((item) => item.node.id === "concept:forest-ecosystem"));
+assert.ok(getConnections("concept:forest-ecosystem").some((item) => item.node.id === tree.id));
+assert.ok(getConnections("concept:forest-ecosystem", { direction: "outgoing" }).some((item) => item.node.id === tree.id));
+assert.ok(getConnections(tree.id, { direction: "incoming" }).some((item) => item.node.id === "concept:forest-ecosystem"));
+
+assert.ok(searchNodes("forest").length >= 3);
+assert.equal(searchNodes(" ").length, 0);
+
+const nearby = traverse("question:forests-and-people", { maxDepth: 2 });
+assert.ok(nearby.some((item) => item.node.id === "concept:local-livelihoods"));
+assert.ok(nearby.every((item) => item.depth <= 2));
+assert.ok(traverse("question:forests-and-people", { maxDepth: "invalid" }).every((item) => item.depth <= 2));
+
+const noEvidence = structuredClone(graph);
+noEvidence.relationships[0].status = "published";
+assert.ok(validateKnowledgeGraph(noEvidence).some((error) => error.includes("requires evidence")));
+
+const dangling = structuredClone(graph);
+dangling.relationships[0].to = "missing";
+assert.ok(validateKnowledgeGraph(dangling).some((error) => error.includes("Unknown relationship target")));
+
+const invalidSymmetric = structuredClone(graph);
+invalidSymmetric.relationships[0].type = "causes";
+assert.ok(validateKnowledgeGraph(invalidSymmetric).some((error) => error.includes("Symmetric directionality is not valid")));
+
+const wrongEvidence = structuredClone(graph);
+wrongEvidence.relationships[0].status = "published";
+wrongEvidence.relationships[0].evidence = ["concept:forest-ecosystem"];
+assert.ok(validateKnowledgeGraph(wrongEvidence).some((error) => error.includes("must resolve to a source node")));
+
+const directedGraph = {
+  nodes: [
+    { id: "concept:a", type: "concept", title: "A", summary: "A", status: "draft" },
+    { id: "concept:b", type: "concept", title: "B", summary: "B", status: "draft" }
+  ],
+  relationships: [{
+    id: "edge:a-b", from: "concept:a", to: "concept:b", type: "influences",
+    directionality: "directed", forwardLabel: "influences", inverseLabel: "is influenced by",
+    summary: "A directed test edge.", evidence: [], status: "draft"
+  }]
+};
+assert.equal(getConnections("concept:b", {}, directedGraph)[0].label, "is influenced by");
+assert.equal(getConnections("concept:b", { direction: "outgoing" }, directedGraph).length, 0);
+
+const publishedGraph = {
+  nodes: [
+    { id: "source:one", type: "source", title: "Source", summary: "Reviewed source.", status: "published" },
+    { id: "concept:one", type: "concept", title: "Concept", summary: "Supported concept.", status: "published", sourceRefs: ["source:one"] }
+  ],
+  relationships: [{
+    id: "edge:one", from: "concept:one", to: "source:one", type: "studied_by",
+    directionality: "directed", forwardLabel: "is studied by", inverseLabel: "studies",
+    summary: "A reviewed evidence relation.", evidence: ["source:one"], status: "published"
+  }]
+};
+assert.deepEqual(validateKnowledgeGraph(publishedGraph), []);
+
+console.log("Humanities graph tests passed: " + HUMANITIES_NODES.length + " nodes, " + graph.relationships.length + " draft edges.");
