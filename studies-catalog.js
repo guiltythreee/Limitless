@@ -229,7 +229,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     "courses": [
       {
         "id": "game-theory-course",
-        "title": "Game Theory Curriculum",
+        "title": "Game Theory",
         "route": "/",
         "capabilities": [
           "theory"
