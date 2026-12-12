@@ -76,8 +76,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: metallurgy-learning-regression-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  group: limitless-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   regression:
