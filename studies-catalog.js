@@ -218,5 +218,49 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     "capabilities": [
       "theory"
     ]
+  },
+  {
+    "id": "game-theory",
+    "title": "Game Theory",
+    "description": "A structured study of strategic interaction, equilibrium, sequential decisions, information and applications.",
+    "href": "game-theory/",
+    "status": "beta",
+    "symbol": "♟",
+    "courses": [
+      {
+        "id": "game-theory-course",
+        "title": "Game Theory",
+        "route": "/",
+        "capabilities": [
+          "theory"
+        ],
+        "symbol": "♟"
+      }
+    ],
+    "capabilities": [
+      "theory"
+    ]
+  },
+  {
+    "id": "humanities",
+    "title": "Humanities",
+    "description": "An interconnected study of societies, environments, places, institutions and ideas, navigable from multiple starting points.",
+    "href": "humanities/",
+    "status": "beta",
+    "symbol": "◎",
+    "courses": [
+      {
+        "id": "humanities-course",
+        "title": "Humanities Knowledge Explorer",
+        "route": "/",
+        "capabilities": [
+          "theory"
+        ],
+        "symbol": "◎"
+      }
+    ],
+    "capabilities": [
+      "theory"
+    ]
   }
 ];

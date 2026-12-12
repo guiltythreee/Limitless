@@ -3,6 +3,7 @@ import { QUANT_TOPIC_RESOURCES } from "./resources.mjs";
 import { QUANT_TOPIC_LABS } from "./labs.mjs";
 import { QUANT_LAB_SOLUTIONS } from "./solutions.mjs";
 import { QUANT_TOPIC_NOTES } from "./notes.mjs";
+import { QUANT_CURRICULUM } from "./curriculum.mjs";
 const $ = (id) => document.getElementById(id);
 const nav = $("topic-navigation"), search = $("topic-search"), overview = $("quant-overview"), stageDetail = $("stage-detail"), detail = $("topic-detail");
 let activeId = null, activeGroup = null;
@@ -51,6 +52,40 @@ function selectStage(groupId){
   });
   history.replaceState(null,"","#stage-"+groupId);
   stageDetail.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function qaList(items,label){
+  const list=make("ol","quant-qa-list");
+  items.forEach((item)=>{
+    const row=make("li","quant-qa"); row.appendChild(make("p","quant-qa-q",item.q));
+    const d=make("details","quant-qa-answer"); d.appendChild(make("summary","",label)); d.appendChild(make("p","quant-note-text",item.a)); row.appendChild(d); list.appendChild(row);
+  });
+  return list;
+}
+function renderCurriculum(topicId){
+  const mount=$("topic-curriculum"); mount.replaceChildren();
+  const course=QUANT_CURRICULUM[topicId]; if(!course){mount.hidden=true;return;}
+  mount.hidden=false;
+  const heading=make("div","quant-resource-heading"); const text=make("div","");
+  text.append(make("div","quant-section-kicker","LIMITLESS CURRICULUM"),make("h3","",course.title)); heading.appendChild(text); mount.appendChild(heading);
+  mount.appendChild(make("p","quant-resource-use",course.intro));
+  const meta=make("div","quant-curriculum-meta"); meta.append(make("span","quant-resource-type",course.level),make("span","quant-resource-type",course.hours)); mount.appendChild(meta);
+  const out=make("article","quant-lab"); out.appendChild(make("strong","quant-lab-title","By the end you can"));
+  const outList=make("ul","quant-lab-tasks"); course.outcomes.forEach((o)=>outList.appendChild(make("li","",o))); out.appendChild(outList); mount.appendChild(out);
+  course.lessons.forEach((lesson,index)=>{
+    const card=make("details","quant-lesson"); if(index===0) card.open=true;
+    const summary=make("summary",""); summary.append(make("strong","quant-lab-title",lesson.title),make("span","quant-resource-type",lesson.time)); card.appendChild(summary);
+    const body=make("div","quant-lesson-body");
+    lesson.teach.forEach((p)=>body.appendChild(make("p","quant-note-text",p)));
+    body.appendChild(make("div","quant-solution-label","Worked examples")); body.appendChild(qaList(lesson.worked,"Show the solution"));
+    body.appendChild(make("div","quant-solution-label","Exercises: try each before opening the answer")); body.appendChild(qaList(lesson.exercises,"Show the answer"));
+    card.appendChild(body); mount.appendChild(card);
+  });
+  const project=make("article","quant-lab"); const top=make("div","quant-resource-item-top"); top.append(make("strong","quant-lab-title",course.project.title),make("span","quant-resource-type",course.project.time));
+  project.append(top,make("p","quant-resource-use",course.project.goal));
+  const tl=make("ol","quant-lab-tasks"); course.project.tasks.forEach((t)=>tl.appendChild(make("li","",t))); project.appendChild(tl);
+  const check=make("div","quant-lab-check"); check.append(make("strong","","Check your result"),make("p","",course.project.check)); project.appendChild(check); mount.appendChild(project);
+  const cp=make("article","quant-lab"); const ctop=make("div","quant-resource-item-top"); ctop.append(make("strong","quant-lab-title",course.checkpoint.title),make("span","quant-resource-type",course.checkpoint.time)); cp.appendChild(ctop);
+  cp.appendChild(qaList(course.checkpoint.questions,"Show the answer")); mount.appendChild(cp);
 }
 function renderNotes(topicId){
   const mount=$("topic-notes"); mount.replaceChildren();
@@ -119,7 +154,7 @@ function selectTopic(id,updateHash=true){
   $("topic-stage").textContent=topic.group; $("topic-index").textContent="TOPIC "+String(QUANT_TRADING_TOPICS.indexOf(topic)+1).padStart(2,"0")+" OF "+QUANT_TRADING_TOPICS.length;
   $("topic-title").textContent=topic.title; $("topic-summary").textContent=topic.summary; $("topic-objective").textContent=topic.objective; $("topic-focus").textContent=topic.focus; $("topic-prerequisites").textContent=topic.prerequisites;
   const list=$("topic-concepts"); list.replaceChildren(); topic.concepts.forEach((concept)=>list.appendChild(make("li","",concept)));
-  renderResources(id); renderNotes(id); renderLabs(id);
+  renderCurriculum(id); renderResources(id); renderNotes(id); renderLabs(id);
   const index=QUANT_TRADING_TOPICS.indexOf(topic); $("previous-topic").disabled=index===0; $("next-topic").disabled=index===QUANT_TRADING_TOPICS.length-1;
   renderNavigation(search.value); if(updateHash) history.replaceState(null,"","#"+topic.id);
   detail.scrollIntoView({behavior:"smooth",block:"start"});

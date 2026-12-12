@@ -157,6 +157,46 @@ export const QUANT_TOPIC_NOTES = {
       {
         title: "7. A six-week practice rhythm",
         text: ["Weeks 1–2: the probability methods above, ten problems a week, redoing misses after seven days. Weeks 3–4: add mental arithmetic and one market-making game each week with a partner. Weeks 5–6: timed mixed sets and mock interviews, speaking your reasoning aloud. Adjust to your calendar, and use the problem sets in the Labs section."]
+      },
+      {
+        "title": "8. An eight-month book plan (from your own study plan)",
+        "text": [
+          "This plan is the learner's own, written for a second-year student with about 1.5 hours a day and a target of a third-year summer internship. Each month has one main book and one job: build the skill, then turn it into speed."
+        ],
+        "points": [
+          "Month 1, AoPS Volume 1: algebra, number theory and counting. Do exponents and logs, linear equations, radicals, inequalities, polynomials (Vieta), functions, sequences, counting, probability and number theory in full; skim complex numbers and proportions; skip the geometry chapters.",
+          "Month 2, Blitzstein and Hwang, Introduction to Probability: conditional probability, expectation and conditional expectation are the three chapters to protect (extra time on each). Skim Markov chains; skip MCMC.",
+          "Month 3, AoPS Volume 2: pigeonhole and inclusion-exclusion, number theory, AM-GM, Cauchy-Schwarz and Jensen, and recurrences in full; the rest selectively; skip geometry, trigonometry and complex geometry. Sixty per cent done properly beats a hundred per cent done lightly.",
+          "Month 4, Heard on the Street: brainteasers, probability and the mental-maths section in full; statistics selectively; skim the finance section. From now on solve every problem aloud.",
+          "Month 5, Mosteller (Fifty Challenging Problems in Probability) plus the first three chapters of Zhou's guide: problems 1–30 in full, 31–40 selectively, 41–50 by reading the solutions.",
+          "Month 6, Zhou in full: statistics and linear algebra in full depth; stochastic processes (random walks, gambler's ruin), finance, and calculus selectively; algorithms only for developer roles. Treat the month as interview simulation.",
+          "Month 7, Brainstellar problem bank: probability and expectation first, then brainteasers, number theory and combinatorics; a ten-minute timer per problem, and a mock-interview partner from this month.",
+          "Month 8, no new material: error-log review, timed mixed sets, at least three full mock interviews and targeted work on the three weakest areas."
+        ]
+      },
+      {
+        "title": "9. Habits the plan treats as non-negotiable",
+        "text": [
+          "Four habits carry the plan, and they are about how you work rather than what you read."
+        ],
+        "points": [
+          "Mental maths for about 10 to 20 minutes every day, using a free trainer app, from two-digit multiplication and squares in the first months to timed drills later.",
+          "An error log: for each problem you miss or need a hint for, write the book, chapter and number, the one technique you missed in a sentence, and a retry date three days later. Solve it cold; delete it when you get it right.",
+          "Verbal solving from Month 4: explain every step aloud as in an interview, and do not stay silent for more than about thirty seconds.",
+          "Hints before solutions: after 20 to 30 minutes stuck, read only the hint, and do not read more than three or four solutions in a row without attempting problems."
+        ]
+      },
+      {
+        "title": "10. What to protect when exams hit",
+        "text": [
+          "The plan ranks its parts so that a bad exam week does not wreck it. Never drop the daily mental maths, the three key probability chapters (conditioning, expectation, conditional expectation) and the core interview chapters of Zhou. Compress the harder olympiad volume next, and defer Mosteller and the wide Brainstellar categories if you must."
+        ]
+      },
+      {
+        "title": "11. Checkpoints, and a caution on the numbers",
+        "text": [
+          "Each month ends with a test: for example, five random problems from the chapters just studied solved without hints, ten random Mosteller problems with six solved in fifteen minutes, and by Month 8 seven of ten random interview problems solved verbally in under ten minutes. The plan also gives readiness percentages by firm tier. Those are the plan author's own estimates, not measured data; use the checkpoints, not the percentages, to judge yourself."
+        ]
       }
     ],
     closes: "A method for each question type, with a practice schedule."
@@ -212,6 +252,31 @@ export const QUANT_TOPIC_NOTES = {
       {
         title: "6. Evidence to build",
         text: ["A one-page CV works best when every line can be defended in a conversation. Three kinds of evidence carry the most weight: a contest or rating result, a public project with tests and a written explanation (a backtest with an honest account of trials and costs, or a matching engine), and clear marks in maths and probability courses. List only what you can discuss in depth, and keep a record of each application with its date and source link."]
+      },
+      {
+        "title": "7. A map of firms, from your own tier list",
+        "text": [
+          "The learner's tier list groups firms as one reading of how competitive they are and where Indian students tend to end up. The group sizes (for example, a few dozen hires a year at the very top) and the ordering are the list author's estimates and opinions and were not checked against firm data; read it as a starting map."
+        ],
+        "points": [
+          "Top quant and trading: Jane Street, Citadel, Renaissance, Two Sigma, D. E. Shaw, Optiver, IMC and Virtu.",
+          "Elite finance: large investment banks, asset managers, private equity and Bridgewater.",
+          "Consulting and big technology: strategy and management firms, and the large software employers that hire heavily from top Indian colleges.",
+          "Indian quant firms, which the list calls the realistic first step: Graviton, iRageCapital, AlphaGrep, Tower Research, Quadeye and Transmarket.",
+          "Domestic technology, fintech and IT services, where most graduates land."
+        ]
+      },
+      {
+        "title": "8. How the map fits what the firm pages said",
+        "text": [
+          "Your list calls the Indian quant firms the realistic first step; that is the author's view and was not tested here. What was checked on 11 December 2026 adds two cautions. Tower Research appears in your list as an Indian firm, but the Tower page checked stated no India route. And for the global firms, the routes found were campus-linked (Optiver via the placement office, IMC from named campuses, Citadel Securities India for IIT students), so the first conversation is with your placement office. Graviton's board was checked; iRageCapital, AlphaGrep, Quadeye and Transmarket were not, so read each on its own site before assuming a route. Dates and eligibility change each year, so re-read the live pages."
+        ]
+      },
+      {
+        "title": "9. Timing: how the eight-month plan sits on your calendar",
+        "text": [
+          "The plan targets a summer internship after the third year. Counting from December 2026, eight months of study ends around August 2027, so you would finish the preparation about a year before the likely 2028 hiring season. That leaves room to repeat the weak months, add the coding and statistics work, and start contests and projects early. This is an inference from the plan's wording and your year; confirm your own cycle with your placement office."
+        ]
       }
     ],
     closes: "Role and firm context, the routes found in the checked pages, and a way to plan around them."

@@ -3,6 +3,8 @@
 import { Fragment, useEffect, useState } from "react";
 import { Rich } from "../lib/rich";
 import { chapterContent, type Step } from "./chapter-content";
+import { bookExercises } from "./book-exercises";
+import { bookSolutions } from "./book-solutions";
 
 type BookChapter = {
   id: number;
@@ -30,6 +32,7 @@ const fallbackChapters: BookChapter[] = [
 
 const base = (process.env.NEXT_PUBLIC_BASE_PATH ?? "") + "/probability-books/book-02";
 const progressKey = "limitless.probability.book-02.reader.v1";
+const exerciseKey = "limitless.probability.book-02.exercises.v1";
 type Section = "textbook" | "solutions" | "illustrations" | "problems";
 
 function Steps({ steps }: { steps: Step[] }) {
@@ -322,6 +325,7 @@ export default function BookTwo() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [hydrated, setHydrated] = useState(false);
+  const [doneEx, setDoneEx] = useState<Record<string, boolean>>({});
 
   const persistProgress = (nextChapter: number, nextCompleted: number[], nextSection: Section) => {
     try {
@@ -381,6 +385,24 @@ export default function BookTwo() {
   }, []);
 
   useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(exerciseKey) || "{}");
+      if (saved && typeof saved === "object") setDoneEx(saved);
+    } catch {
+      // Exercise ticks are optional.
+    }
+  }, []);
+
+  const toggleExercise = (key: string) => {
+    setDoneEx((old) => {
+      const next = { ...old, [key]: !old[key] };
+      if (!next[key]) delete next[key];
+      try { localStorage.setItem(exerciseKey, JSON.stringify(next)); } catch { /* storage unavailable */ }
+      return next;
+    });
+  };
+
+  useEffect(() => {
     if (!hydrated) return;
     const sync = (window as Window & { LimitlessCloudSync?: { isReady?: () => boolean } }).LimitlessCloudSync;
     if (sync?.isReady?.() === false) return;
@@ -422,6 +444,7 @@ export default function BookTwo() {
 
   const percent = Math.round((completed.length / catalogue.length) * 100);
   const practice = chapterContent[chapter];
+  const exercises = bookExercises[chapter] ?? [];
   const toggle = (key: string) => setOpen((old) => ({ ...old, [key]: !old[key] }));
   const tabClass = (active: boolean) => "border px-4 py-2 text-xs uppercase tracking-widest " + (active ? "border-gold text-gold" : "border-gold/20 text-dim");
 
@@ -511,9 +534,11 @@ export default function BookTwo() {
           </div>
         ) : (
           <div className="min-w-0 space-y-8 p-5 md:p-8">
-            {!practice ? (
-              <p className="py-16 text-center text-sm text-dim">Illustrations and problems for this chapter are coming soon.</p>
-            ) : section === "illustrations" ? (
+            {section === "illustrations" && !practice ? (
+              <p className="py-16 text-center text-sm text-dim">Illustrations for this chapter are coming soon.</p>
+            ) : section === "problems" && !practice && exercises.length === 0 ? (
+              <p className="py-16 text-center text-sm text-dim">Problems for this chapter are coming soon.</p>
+            ) : section === "illustrations" && practice ? (
               practice.illustrations.map((item, index) => (
                 <section key={index} className="border-b border-gold/10 pb-8 last:border-0 last:pb-0">
                   <div className="eyebrow">Example {chapter}.{index + 1}</div>
@@ -526,7 +551,8 @@ export default function BookTwo() {
                 </section>
               ))
             ) : (
-              practice.problems.map((item, index) => {
+              <>
+              {(practice?.problems ?? []).map((item, index) => {
                 const hintKey = chapter + ":h:" + index;
                 const solKey = chapter + ":s:" + index;
                 return (
@@ -550,7 +576,62 @@ export default function BookTwo() {
                     ) : null}
                   </section>
                 );
-              })
+              })}
+              {exercises.length > 0 ? (
+                <div className="border-t border-gold/20 pt-8">
+                  <div className="eyebrow">Book exercises · Chapter {chapter}</div>
+                  <p className="mt-2 text-sm leading-7 text-dim">
+                    All {exercises.length} end-of-chapter exercises, in book order. Each exercise has a worked solution you can show or hide. ★ marks exercises that also have detailed solutions on stat110.net.
+                    {" "}{exercises.filter((e) => doneEx[chapter + "." + e.n]).length}/{exercises.length} ticked off. Math was extracted from the book as plain text, so some exponents and subscripts appear flattened (for example x2 means x²); check the book when a formula looks ambiguous.
+                  </p>
+                  {exercises.map((ex, i) => {
+                    const key = chapter + "." + ex.n;
+                    return (
+                      <section key={key} className="mt-6 border-b border-gold/10 pb-6 last:border-0">
+                        {i === 0 || exercises[i - 1].group !== ex.group ? (
+                          <h3 className="serif mb-4 text-xl text-gold">{ex.group}</h3>
+                        ) : null}
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="eyebrow">Exercise {chapter}.{ex.n}{ex.solved ? " · ★ solution online" : ""}</div>
+                          <button
+                            onClick={() => toggleExercise(key)}
+                            aria-pressed={!!doneEx[key]}
+                            className={"border px-3 py-1 text-xs " + (doneEx[key] ? "border-gold text-gold" : "border-gold/20 text-dim")}
+                          >
+                            {doneEx[key] ? "✓ Done" : "Mark done"}
+                          </button>
+                        </div>
+                        <div className="mt-2 space-y-2 text-[15px] leading-7 text-parchment">
+                          {ex.text.split("\n").map((line, li) => (
+                            <p key={li} className="m-0 break-words [overflow-wrap:anywhere]"><Rich text={line} /></p>
+                          ))}
+                        </div>
+                        {bookSolutions[chapter]?.[ex.n] ? (
+                          <>
+                            <button
+                              onClick={() => toggle(chapter + ":x:" + ex.n)}
+                              aria-expanded={!!open[chapter + ":x:" + ex.n]}
+                              className="mt-3 border border-gold/30 px-3 py-1.5 text-xs text-gold"
+                            >
+                              {open[chapter + ":x:" + ex.n] ? "Hide solution" : "Show solution"}
+                            </button>
+                            {open[chapter + ":x:" + ex.n] ? (
+                              <div className="mt-3 space-y-2 border-l border-gold/30 pl-4 text-sm leading-7 text-parchment">
+                                {bookSolutions[chapter][ex.n].split("\n").map((line, li) => (
+                                  <p key={li} className="m-0 break-words [overflow-wrap:anywhere]"><Rich text={line} /></p>
+                                ))}
+                              </div>
+                            ) : null}
+                          </>
+                        ) : (
+                          <p className="mt-3 text-xs text-dim">Solution coming soon.</p>
+                        )}
+                      </section>
+                    );
+                  })}
+                </div>
+              ) : null}
+              </>
             )}
           </div>
         )}

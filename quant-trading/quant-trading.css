@@ -55,3 +55,15 @@ html[data-theme="light"]{--q-bg:#eef2f7;--q-panel:rgba(255,255,255,.94);--q-pane
 .quant-solution .quant-lab-check{margin:10px 13px 13px}
 .quant-notes{margin-top:12px}
 .quant-note-text{font-size:12px;line-height:1.8;color:var(--q-muted);margin:10px 0 0}
+
+.quant-curriculum{margin-top:12px}
+.quant-curriculum-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.quant-lesson{border:1px solid var(--q-line);background:var(--q-panel-2);margin-top:9px}
+.quant-lesson>summary{cursor:pointer;padding:14px 17px;display:flex;justify-content:space-between;gap:12px;align-items:baseline;list-style:none}
+.quant-lesson-body{padding:2px 17px 17px;border-top:1px solid var(--q-line)}
+.quant-qa-list{margin:10px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:10px}
+.quant-qa-q{font-size:12px;line-height:1.75;color:var(--q-text);margin:0}
+.quant-qa-answer{margin-top:6px;border-left:2px solid var(--q-accent);background:var(--q-panel)}
+.quant-qa-answer summary{cursor:pointer;padding:6px 11px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--q-accent)}
+.quant-qa-answer .quant-note-text{margin:0;padding:0 11px 10px}
+@media(max-width:650px){.quant-lesson>summary{display:block}}

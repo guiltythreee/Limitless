@@ -31,12 +31,20 @@
         "category": "Competitive Programming"
       },
       {
+        "prefix": "game-theory/",
+        "category": "Game Theory"
+      },
+      {
         "prefix": "quant-trading/",
         "category": "Quant Trading"
       },
       {
         "prefix": "meta/",
         "category": "Progression"
+      },
+      {
+        "prefix": "humanities/",
+        "category": "Humanities"
       }
     ]
   },
@@ -153,6 +161,36 @@
       "extensions": [],
       "parser": "codeforces-curriculum",
       "sourceFile": "codeforces-red/cp-learning-centre.js"
+    },
+    {
+      "id": "game-theory-curriculum",
+      "root": "game-theory/content",
+      "category": "Game Theory",
+      "route": "/game-theory/",
+      "extensions": [
+        ".md"
+      ]
+    },
+    {
+      "id": "humanities-knowledge-base",
+      "root": "humanities/content",
+      "category": "Humanities",
+      "route": "/humanities/",
+      "extensions": [
+        ".md",
+        ".json"
+      ]
+    },
+    {
+      "id": "humanities-graph-nodes",
+      "root": "humanities/graph",
+      "category": "Humanities",
+      "route": "/humanities/",
+      "extensions": [],
+      "parser": "humanities-knowledge-graph",
+      "graphFile": "humanities/graph/graph-data.mjs",
+      "allowEmpty": true,
+      "searchAdapterFile": "humanities/graph/search-adapter.mjs"
     }
   ],
   "ignore": {
@@ -354,6 +392,27 @@
         "\\barbitrage\\b",
         "\\bmarket risk\\b"
       ]
+    },
+    {
+      "id": "game-theory",
+      "label": "Game Theory",
+      "patterns": [
+        "\\bgame theor(?:y|etic|etical)\\w*",
+        "\\bnash equilibrium\\b",
+        "\\bstrategic interaction\\b",
+        "\\bdominant strateg\\w*",
+        "\\bbest response\\w*",
+        "\\bnormal[- ]form game\\w*",
+        "\\bextensive[- ]form game\\w*",
+        "\\bsubgame[- ]perfect\\b",
+        "\\bmixed strateg\\w*",
+        "\\bbayesian game\\w*",
+        "\\bsignall?ing game\\w*",
+        "\\bmechanism design\\b",
+        "\\bauction theor\\w*",
+        "\\bbargaining game\\w*",
+        "\\bevolutionary game theor\\w*"
+      ]
     }
   ],
   "relationshipExcludedSources": [
@@ -391,6 +450,7 @@
     "metallurgy/data/mt200/papers/paper-iii.md",
     "metallurgy/data/mt200/papers/paper-iii.txt",
     "metallurgy/data/mt200/solutions/paper-iii.md",
-    "metallurgy/data/mt200/solutions/paper-iii.txt"
+    "metallurgy/data/mt200/solutions/paper-iii.txt",
+    "humanities/graph/graph-data.mjs"
   ]
 }
