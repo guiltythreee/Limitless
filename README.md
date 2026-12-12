@@ -13,6 +13,7 @@ A personal study and training hub, deployed as a Cloudflare Worker with static a
 | `codeforces-red/` | Codeforces problem and contest tracker |
 | `meta/` | Meta progression dashboard |
 | `shared/` | Shared rewards, profile, project, learning-player and Studies UI modules |
+| `studies-design-system/` | Live Studies design-system reference and component gallery |
 | `supabase/` | Optional sign-in and cloud sync |
 | `probability-source/` | Next.js source for Probability |
 | `metallurgy-source/` | Next.js source for Metallurgy |
@@ -74,7 +75,7 @@ Probability and Metallurgy are built by their own workflows, which commit genera
 
 ## Conventions
 
-- All Studies & Disciplines use the shared Neon Nocturne cyberpunk visual system. Follow `docs/STUDIES_VISUAL_SYSTEM.md`; import `shared/studies/neon-cyberpunk.css` after base styles and add `study-neon` to discipline page bodies.
+- New Studies & Disciplines must follow `studies-design-system/` and `docs/STUDIES_VISUAL_SYSTEM.md`; use `shared/studies/components.css` and its canonical tokens. Existing pages migrate incrementally. Metallurgy remains protected pending explicit visual approval.
 
 - Edit `*-source/` folders, never the generated `probability/` or `metallurgy/` folders.
 - Keep automated tests in the owning module's `tests/` directory.
