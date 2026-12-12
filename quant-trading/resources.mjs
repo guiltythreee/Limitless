@@ -986,7 +986,7 @@ export const QUANT_TOPIC_RESOURCES = {
   },
   "fixed-income": {
     "status": "partial",
-    "gap": "Yield-curve bootstrapping with real data, short-rate models and Indian G-sec conventions are not covered by a verified free source; the Labs section covers bootstrapping.",
+    "gap": "Optional extra work: real-data curve bootstrapping and current Indian G-sec conventions are not covered by a verified free source; read RBI and CCIL pages on the day. The Study notes explain pricing, duration, bootstrapping and short-rate models, and the Labs section covers bootstrapping.",
     "items": [
       {
         "title": "NYU Stern B40.3333 — Debt Instruments and Markets (Carpenter)",
@@ -1016,7 +1016,7 @@ export const QUANT_TOPIC_RESOURCES = {
   },
   "market-making": {
     "status": "partial",
-    "gap": "Still missing a free source on queue position/latency/fee-rebate-aware fills and PnL attribution; the Daru simulator remains the only practical piece.",
+    "gap": "Optional extra work: no free source on queue position, latency or fee-rebate-aware fills was found; the Daru simulator is the only practical piece. The Study notes explain adverse selection, inventory quoting, markouts and queues.",
     "items": [
       {
         "title": "Avellaneda & Stoikov — High-Frequency Trading in a Limit Order Book",
@@ -1052,7 +1052,7 @@ export const QUANT_TOPIC_RESOURCES = {
   },
   "execution-transaction-costs": {
     "status": "partial",
-    "gap": "No free, hands-on transaction-cost-analysis exercise was found; the Labs section builds an impact-and-schedule exercise.",
+    "gap": "Optional extra work: no free hands-on transaction-cost-analysis exercise was found. The Study notes explain implementation shortfall, impact and schedules, and the Labs section builds an impact-and-schedule exercise.",
     "items": [
       {
         "title": "Almgren & Chriss — Optimal Execution of Portfolio Transactions (1999)",
@@ -1076,7 +1076,7 @@ export const QUANT_TOPIC_RESOURCES = {
   },
   "portfolio-optimization": {
     "status": "partial",
-    "gap": "No verified free resource for risk parity / equal-risk-contribution and for explicit turnover/transaction-cost-constrained optimisation (beyond Ledoit-Wolf turnover results and BL cost discussion).",
+    "gap": "Optional extra work: no verified free resource covers risk parity or turnover-constrained optimisation in depth. The Study notes explain both, and Ledoit-Wolf and Black-Litterman are covered by the linked sources.",
     "items": [
       {
         "title": "Convex Optimization — Boyd and Vandenberghe",
@@ -1118,7 +1118,7 @@ export const QUANT_TOPIC_RESOURCES = {
   },
   "position-sizing-kelly": {
     "status": "partial",
-    "gap": "Volatility targeting and risk budgeting across strategies have no verified free source; the Labs section works Kelly and sizing numerically.",
+    "gap": "Optional extra work: no verified free source covers volatility targeting or risk budgeting across strategies. The Study notes explain both, and the Labs section works Kelly and sizing numerically.",
     "items": [
       {
         "title": "Thorp — The Kelly Criterion in Blackjack, Sports Betting and the Stock Market",
@@ -1135,8 +1135,8 @@ export const QUANT_TOPIC_RESOURCES = {
     ]
   },
   "backtesting": {
-    "status": "partial",
-    "gap": "Capacity modelling and a worked fill simulator beyond Hasbrouck's cost-analysis chapter are still to be built; the Labs section adds the tests for leakage, trials and costs.",
+    "status": "sufficient",
+    "gap": "Optional extra work: a free open-source fill simulator with queue-position modelling was not found. The Study notes give the capacity rule of thumb and a conservative limit-order fill model, and the Labs section has the tests.",
     "items": [
       {
         "title": "Backtrader — Documentation",
@@ -1177,8 +1177,8 @@ export const QUANT_TOPIC_RESOURCES = {
     ]
   },
   "risk-management": {
-    "status": "partial",
-    "gap": "Still missing free material on liquidity risk, concentration limits, drawdown controls and kill-switch/operational governance for a trading desk.",
+    "status": "sufficient",
+    "gap": "Optional extra work: a free desk-level risk-policy template and current Indian F&O margin examples were not found; read the exchange's live margin pages on the day. The Study notes cover liquidity, concentration, drawdown and kill-switch design.",
     "items": [
       {
         "title": "RBI — Guidance Note on Market Risk Management (2025)",
@@ -1208,7 +1208,7 @@ export const QUANT_TOPIC_RESOURCES = {
   },
   "quant-interview-prep": {
     "status": "partial",
-    "gap": "Only one official firm resource was verified; other firms' official preparation pages were not opened. The Labs section adds a problem set with worked answers.",
+    "gap": "Only Jane Street's official preparation page was verified; other firms' official pages were not opened. The Study notes explain the methods, and the Labs section has six problem sets with answers.",
     "items": [
       {
         "title": "Jane Street — Probability & Markets (official interview preparation)",
@@ -1226,7 +1226,7 @@ export const QUANT_TOPIC_RESOURCES = {
   },
   "quant-careers-applications": {
     "status": "partial",
-    "gap": "Checked on 11 Dec 2026: Optiver (India applicants enter through campus placement, July/August), Citadel Securities India (IIT students only), IMC (India programme and 2027 intern postings are limited to named campuses, and NITK is not among them), Tower and Squarepoint (no India route stated). No firm page gave a direct off-campus route for a non-IIT student. Most structured internships target penultimate-year students, so the realistic cycle is set by your graduation year. The Labs section gives a dated tracker.",
+    "gap": "Checked on 11 Dec 2026: Optiver (India applicants enter through campus placement), Citadel Securities India (IIT students only), IMC (named campuses, NITK not listed), Tower and Squarepoint (no India route stated). No firm page gave a direct off-campus route for a non-IIT student, and 2026–27 application windows must be read from each firm's live page. The Study notes lay out roles, firm types and routes to look into.",
     "items": [
       {
         "title": "IICPC Global QuantFest 2026 — announcement on Codeforces",
