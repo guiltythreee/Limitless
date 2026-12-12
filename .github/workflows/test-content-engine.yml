@@ -7,6 +7,7 @@ on:
       - "scripts/content-engine.mjs"
       - "scripts/build-search-index.mjs"
       - "scripts/test-content-engine.mjs"
+      - "scripts/test-content-relationships.mjs"
       - "scripts/test-search-index.mjs"
       - "scripts/generate-studies-catalog.mjs"
       - "scripts/validate-content-registrations.mjs"
