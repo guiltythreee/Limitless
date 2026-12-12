@@ -367,6 +367,27 @@
         "\\barbitrage\\b",
         "\\bmarket risk\\b"
       ]
+    },
+    {
+      "id": "game-theory",
+      "label": "Game Theory",
+      "patterns": [
+        "\\bgame theor(?:y|etic|etical)\\w*",
+        "\\bnash equilibrium\\b",
+        "\\bstrategic interaction\\b",
+        "\\bdominant strateg\\w*",
+        "\\bbest response\\w*",
+        "\\bnormal[- ]form game\\w*",
+        "\\bextensive[- ]form game\\w*",
+        "\\bsubgame[- ]perfect\\b",
+        "\\bmixed strateg\\w*",
+        "\\bbayesian game\\w*",
+        "\\bsignall?ing game\\w*",
+        "\\bmechanism design\\b",
+        "\\bauction theor\\w*",
+        "\\bbargaining game\\w*",
+        "\\bevolutionary game theor\\w*"
+      ]
     }
   ],
   "relationshipExcludedSources": [
