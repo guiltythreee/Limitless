@@ -122,11 +122,11 @@ assert.equal(shortCurated.droppedCount, 250, "dropped entries are reported");
       tags: i < 250 ? ["math", "number theory"] : ["implementation"]});
     stats.push({solvedCount: i < 2 ? 20000 : i < 250 ? 10000 - i : 1});
   }
-  const solved = new Set(rows.slice(0, 2).map(problem => problem.contestId + "-A"));
+  const solved = new Set(rows.slice(0, 250).map(problem => problem.contestId + "-A"));
   const result = curateProblemset({problems: rows, problemStatistics: stats}, solved);
-  assert.equal(result.length, 248, "entries without exact-tag alternatives are dropped safely");
+  assert.equal(result.length, 2, "entries without exact-tag alternatives are dropped safely");
   assert.equal(result.replacementCount, 0, "different-tag candidates are not used as replacements");
-  assert.equal(result.droppedCount, 2, "unreplaceable solved entries are reported");
+  assert.equal(result.droppedCount, 248, "all unreplaceable solved entries are reported");
   assert.ok(result.every(problem => !solved.has(problem.contestId + "-A")));
   assert.ok(result.every(problem => JSON.stringify(problem.tags.slice().sort()) === JSON.stringify(["math", "number theory"])));
 }
