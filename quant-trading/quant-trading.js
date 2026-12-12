@@ -1,6 +1,7 @@
 import { QUANT_TRADING_TOPICS, QUANT_TRADING_GROUPS } from "./topics.mjs";
 import { QUANT_TOPIC_RESOURCES } from "./resources.mjs";
 import { QUANT_TOPIC_LABS } from "./labs.mjs";
+import { QUANT_LAB_SOLUTIONS } from "./solutions.mjs";
 const $ = (id) => document.getElementById(id);
 const nav = $("topic-navigation"), search = $("topic-search"), overview = $("quant-overview"), stageDetail = $("stage-detail"), detail = $("topic-detail");
 let activeId = null, activeGroup = null;
@@ -57,12 +58,21 @@ function renderLabs(topicId){
   const heading=make("div","quant-resource-heading"); const text=make("div","");
   text.append(make("div","quant-section-kicker","ORIGINAL LIMITLESS MATERIAL"),make("h3","","Labs and problem sets"));
   heading.appendChild(text); mount.appendChild(heading);
-  labs.forEach((lab)=>{
+  labs.forEach((lab,index)=>{
     const card=make("article","quant-lab");
     const top=make("div","quant-resource-item-top"); top.append(make("strong","quant-lab-title",lab.title),make("span","quant-resource-type",lab.time));
     card.append(top,make("p","quant-resource-use",lab.goal));
     const list=make("ol","quant-lab-tasks"); lab.tasks.forEach((task)=>list.appendChild(make("li","",task))); card.appendChild(list);
     const check=make("div","quant-lab-check"); check.append(make("strong","","Check your result"),make("p","",lab.check)); card.appendChild(check);
+    const solution=index===0?QUANT_LAB_SOLUTIONS[topicId]:null;
+    if(solution){
+      const details=make("details","quant-solution"); details.appendChild(make("summary","","Worked solution ("+solution.language+")"));
+      const code=make("pre","quant-solution-code"); code.appendChild(make("code","",solution.code)); details.appendChild(code);
+      details.appendChild(make("div","quant-solution-label","Output when run"));
+      const output=make("pre","quant-solution-code"); output.appendChild(make("code","",solution.output)); details.appendChild(output);
+      const notice=make("div","quant-lab-check"); notice.append(make("strong","","What to notice"),make("p","",solution.notice)); details.appendChild(notice);
+      card.appendChild(details);
+    }
     mount.appendChild(card);
   });
 }
