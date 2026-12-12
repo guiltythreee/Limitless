@@ -6,6 +6,7 @@ import "../../shared/learning-player/player.css";
 import "../../shared/studies/landing.css";
 import "../../shared/studies/study-utility-nav.css";
 import "../../shared/studies/study-navigation.css";
+// Neon Nocturne is enabled for Probability; Metallurgy remains protected pending visual review.
 import "../../shared/studies/neon-cyberpunk.css";
 
 export const metadata: Metadata = {
