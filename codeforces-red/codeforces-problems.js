@@ -229,6 +229,7 @@
 
     const taken = new Set(curated.map(problemKey));
     const removed = new Set();
+    const replacementKeys = new Set();
     let replacementCount = 0;
     slots.forEach(index => {
       const original = curated[index];
@@ -253,7 +254,7 @@
         // Move it into the solved slot and refill its former slot with an unused,
         // unsolved same-rating problem. If that cannot be done safely, drop the
         // solved slot rather than duplicate or displace catalogue data.
-        const selected = eligible.find(candidate => taken.has(candidate.key));
+        const selected = eligible.find(candidate => taken.has(candidate.key) && !replacementKeys.has(candidate.key));
         if (selected) {
           selectedIndex = curated.findIndex(problem => problemKey(problem) === selected.key);
           const fillers = poolFor(original.rating).filter(candidate =>
@@ -267,6 +268,7 @@
             taken.delete(selected.key);
             taken.add(filler.key);
             replacement = selected;
+            replacementKeys.add(selected.key);
           }
         }
       }
@@ -276,6 +278,7 @@
       }
       curated[index] = replacement.row;
       taken.add(replacement.key);
+      replacementKeys.add(replacement.key);
       replacementCount += 1;
     });
 
