@@ -112,6 +112,44 @@ const shortCurated = curateProblemset({problems: shortRows, problemStatistics: s
 assert.equal(shortCurated.length, 0, "with no unsolved problems left nothing is shown, and nothing throws");
 assert.equal(shortCurated.droppedCount, 250, "dropped entries are reported");
 
+
+ 
+// Exact-tag replacements: different-tag alternatives must never be substituted.
+{
+  const rows = [], stats = [];
+  for (let i = 0; i < 252; i += 1) {
+    rows.push({contestId: 7000 + i, index: "A", name: "Exact " + i, rating: 800,
+      tags: i < 250 ? ["math", "number theory"] : ["implementation"]});
+    stats.push({solvedCount: i < 2 ? 20000 : i < 250 ? 10000 - i : 1});
+  }
+  const solved = new Set(rows.slice(0, 2).map(problem => problem.contestId + "-A"));
+  const result = curateProblemset({problems: rows, problemStatistics: stats}, solved);
+  assert.equal(result.length, 248, "entries without exact-tag alternatives are dropped safely");
+  assert.equal(result.replacementCount, 0, "different-tag candidates are not used as replacements");
+  assert.equal(result.droppedCount, 2, "unreplaceable solved entries are reported");
+  assert.ok(result.every(problem => !solved.has(problem.contestId + "-A")));
+  assert.ok(result.every(problem => JSON.stringify(problem.tags.slice().sort()) === JSON.stringify(["math", "number theory"])));
+}
+
+// Exact-tag alternatives already selected in the catalogue are moved into the solved
+// slots, with unused same-rating fillers preserving count and uniqueness.
+{
+  const rows = [], stats = [];
+  for (let i = 0; i < 252; i += 1) {
+    rows.push({contestId: 9100 + i, index: "A", name: "Selected " + i, rating: 800,
+      tags: i < 130 ? ["math", "number theory"] : ["math"]});
+    stats.push({solvedCount: 20000 - i});
+  }
+  const solved = new Set(rows.slice(0, 2).map(problem => problem.contestId + "-A"));
+  const result = curateProblemset({problems: rows, problemStatistics: stats}, solved);
+  assert.equal(result.length, 250);
+  assert.equal(result.replacementCount, 2);
+  assert.equal(new Set(result.map(problem => problem.contestId + "-" + problem.index)).size, 250);
+  assert.ok(result.every(problem => !solved.has(problem.contestId + "-A")));
+  assert.ok(result.filter(problem => problem.tags.includes("number theory")).length >= 2,
+    "selected exact-tag alternatives replace solved entries");
+}
+
 console.log("Codeforces handle-aware catalogue: all assertions passed.");
 
 
