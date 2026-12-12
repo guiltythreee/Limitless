@@ -4,7 +4,7 @@
 
 - Each workflow has an independent concurrency group keyed by workflow name and pull-request number.
 - A newer commit on the same pull request supersedes its older run. Runs for different pull requests do not cancel one another.
-- Cancellation is enabled only for `pull_request` events. Main-branch builds and generated-site publishing jobs are allowed to finish.
+- Cancellation is enabled for newer commits on the same pull request and for pushes to non-main branches. Main-branch builds and generated-site publishing jobs are allowed to finish.
 - Validation jobs have explicit time limits so a pathological scan or stalled process cannot occupy a runner indefinitely.
 
 ## Main-branch builds and deployment
