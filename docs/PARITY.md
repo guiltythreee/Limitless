@@ -7,25 +7,25 @@ Run `node scripts/generate-parity-matrix.mjs` after registrations change; CI fai
 
 ## Matrix
 
-| Feature | probability-course | reasoning-course | mt200 | mt201 | mt202 | mt203 | quant-trading-course | Courses with it |
-|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| theory (content) | ✅ | ✅ | 📄 | 📄 | ✅ | ✅ | ✅ | 5/7 |
-| formulas (content) | ✅ | ✅ | 📄 | 📄 | ✅ | ✅ | ❌ | 4/7 |
-| examples (content) | ✅ | ✅ | 📄 | 📄 | 📄 | 📄 | ❌ | 2/7 |
-| practice | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 6/7 |
-| assessment | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 6/7 |
-| answer-review | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 6/7 |
-| revision | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 6/7 |
-| subject-tools (content) | ❌ | ❌ | 📄 | 📄 | ✅ | 📄 | ❌ | 1/7 |
-| bookmarks | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 6/7 |
-| drafts | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 6/7 |
-| timers | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 6/7 |
-| attempt-history | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 6/7 |
-| analytics | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 6/7 |
-| goals | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 6/7 |
-| mastery | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 6/7 |
-| **Engine features** | **11/11** | **11/11** | **11/11** | **11/11** | **11/11** | **11/11** | **0/11** | |
-| **Content features** | **3/4** | **3/4** | **0/4** | **0/4** | **3/4** | **2/4** | **1/4** | |
+| Feature | probability-course | reasoning-course | mt200 | mt201 | mt202 | mt203 | quant-trading-course | game-theory-course | Courses with it |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| theory (content) | ✅ | ✅ | 📄 | 📄 | ✅ | ✅ | ✅ | ✅ | 6/8 |
+| formulas (content) | ✅ | ✅ | 📄 | 📄 | ✅ | ✅ | ❌ | ❌ | 4/8 |
+| examples (content) | ✅ | ✅ | 📄 | 📄 | 📄 | 📄 | ❌ | ❌ | 2/8 |
+| practice | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | 6/8 |
+| assessment | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | 6/8 |
+| answer-review | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | 6/8 |
+| revision | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | 6/8 |
+| subject-tools (content) | ❌ | ❌ | 📄 | 📄 | ✅ | 📄 | ❌ | ❌ | 1/8 |
+| bookmarks | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | 6/8 |
+| drafts | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | 6/8 |
+| timers | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | 6/8 |
+| attempt-history | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | 6/8 |
+| analytics | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | 6/8 |
+| goals | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | 6/8 |
+| mastery | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | 6/8 |
+| **Engine features** | **11/11** | **11/11** | **11/11** | **11/11** | **11/11** | **11/11** | **0/11** | **0/11** | |
+| **Content features** | **3/4** | **3/4** | **0/4** | **0/4** | **3/4** | **2/4** | **1/4** | **1/4** | |
 
 ## Gaps by course
 
@@ -50,6 +50,10 @@ Features at least one other course has. **Engine** features are built by shared 
 - **Awaiting content (2), screens already built:** examples, subject-tools
 
 ### quant-trading-course (Quant Trading · Quant Trading Curriculum)
+- **Engine, still to build (11):** practice, assessment, answer-review, revision, bookmarks, drafts, timers, attempt-history, analytics, goals, mastery
+- **Content features not built for this app yet (3):** formulas, examples, subject-tools
+
+### game-theory-course (Game Theory · Game Theory)
 - **Engine, still to build (11):** practice, assessment, answer-review, revision, bookmarks, drafts, timers, attempt-history, analytics, goals, mastery
 - **Content features not built for this app yet (3):** formulas, examples, subject-tools
 
