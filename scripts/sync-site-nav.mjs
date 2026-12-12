@@ -21,6 +21,7 @@ const PAGES = [
   { file: "tools/math/index.html", root: "../../", current: null, mode: "links", indent: "      " },
   { file: "tools/lectern/index.html", root: "../../", current: "lectern", mode: "links", indent: "      " },
   { file: "quant-trading/index.html", root: "../", current: "study", mode: "links", indent: "      " },
+  { file: "game-theory/index.html", root: "../", current: "study", mode: "links", indent: "      " },
 ];
 
 function render(page) {
