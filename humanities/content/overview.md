@@ -1,1 +1,7 @@
-# Humanities knowledge system\n\nHumanities explores the connections among people, places, environments, institutions, ideas and events. A subject is a useful place to begin, not a boundary around what can be understood.\n\nThe learning experience lets a learner follow a question or idea into the surrounding context when those connections add meaning. Internal curriculum maps and teaching design guide how the material is researched and authored; they are not the learner-facing syllabus.\n\nOnly reviewed, published explanations and connections belong in the public experience. The current graph fixture is an internal prototype and is intentionally not presented as curriculum.\n
+# Humanities
+
+Humanities explores the connections among people, places, environments, institutions, ideas and events.
+
+Begin with something that interests you—a place, a question, a historical moment or an idea. Follow the connections that make the subject clearer. History, Geography, Economics and Political Science offer different perspectives on the same world; other fields can add further insight when they are relevant.
+
+A subject is a place to begin, not a boundary around what can be understood.
