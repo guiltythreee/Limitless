@@ -69,6 +69,8 @@ jobs:
         run: |
           node humanities/graph/knowledge-graph.test.mjs
           node humanities/graph/search-adapter.test.mjs
+      - name: Test relationship graph algorithm
+        run: node scripts/test-content-relationships.mjs
       - name: Discover and process content
         run: node scripts/content-engine.mjs scan
       - name: Validate registry and all routes
