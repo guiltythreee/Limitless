@@ -1,11 +1,9 @@
 import Link from "next/link";
 import { statisticsModules } from "./content";
 
-const accent = { "--studies-accent": "#69c9f3", "--studies-line": "rgba(105,190,239,.25)" } as React.CSSProperties;
-
 export default function StatisticsWorkspacePage() {
   return (
-    <main className="studies-landing" style={accent}>
+    <main className="studies-landing">
       <nav className="studies-landing__subnav" aria-label="Page navigation">
         <Link href="/studies/">← Studies &amp; Disciplines</Link><span aria-hidden="true">／</span><span>Statistics</span>
       </nav>
