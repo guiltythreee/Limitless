@@ -130,12 +130,11 @@ function renderLabs(topicId){
 function renderResources(topicId){
   const mount=$("topic-resources"); mount.replaceChildren();
   const resource=QUANT_TOPIC_RESOURCES[topicId];
-  if(!resource){mount.appendChild(make("p","quant-resource-gap","No curated resources have been attached to this topic yet."));return;}
+  if(!resource){mount.appendChild(make("p","quant-resource-use","Explore this topic through its explanations and practical work."));return;}
   const header=make("div","quant-resource-heading");
   const heading=make("div","");
   heading.append(make("div","quant-section-kicker","DIRECT LEARNING MATERIAL"),make("h3","","Resources and how to use them"));
-  const status=make("span","quant-resource-status quant-resource-status--"+resource.status,resource.status==="sufficient"?"Core coverage available":"Resource gap identified");
-  header.append(heading,status); mount.appendChild(header);
+  header.append(heading); mount.appendChild(header);
   const list=make("div","quant-resource-list");
   resource.items.forEach((item,index)=>{
     const card=make("article","quant-resource-item");
@@ -147,11 +146,11 @@ function renderResources(topicId){
     list.appendChild(card);
   });
   mount.appendChild(list);
-  if(resource.gap){const gap=make("div","quant-resource-gap");gap.append(make("strong","","What is still missing"),make("p","",resource.gap));mount.appendChild(gap);}
+
 }
 function selectTopic(id,updateHash=true){
   const topic=topicById.get(id); if(!topic) return; activeId=id; activeGroup=QUANT_TRADING_GROUPS.find((group)=>group.title===topic.group)?.id||null; overview.hidden=true; stageDetail.hidden=true; detail.hidden=false;
-  $("topic-stage").textContent=topic.group; $("topic-index").textContent="TOPIC "+String(QUANT_TRADING_TOPICS.indexOf(topic)+1).padStart(2,"0")+" OF "+QUANT_TRADING_TOPICS.length;
+  $("topic-stage").textContent=topic.group; $("topic-index").textContent="";
   $("topic-title").textContent=topic.title; $("topic-summary").textContent=topic.summary; $("topic-objective").textContent=topic.objective; $("topic-focus").textContent=topic.focus; $("topic-prerequisites").textContent=topic.prerequisites;
   const list=$("topic-concepts"); list.replaceChildren(); topic.concepts.forEach((concept)=>list.appendChild(make("li","",concept)));
   renderCurriculum(id); renderResources(id); renderNotes(id); renderLabs(id);
