@@ -2,7 +2,7 @@ import type { StatisticsModule } from "../index";
 
 /**
  * Single module-registration point.
- * Add each future module in its own file in this directory, import it below,
+ * Add each future module in its own file in the topics/ subdirectory, import it below,
  * and append it to this array. App routes and the Studies registration consume
  * this one registry automatically; do not duplicate module metadata elsewhere.
  */

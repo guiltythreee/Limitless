@@ -149,7 +149,7 @@
     },
     {
       "id": "statistics-modules",
-      "root": "statistics-source/app/content/modules",
+      "root": "statistics-source/app/content/modules/topics",
       "category": "Statistics",
       "route": "/statistics/studies/",
       "extensions": [
