@@ -1,0 +1,12 @@
+import assert from "node:assert/strict";
+import {HUMANITIES_KNOWLEDGE_GRAPH as graph,HUMANITIES_NODES} from "./graph-data.mjs";
+import {validateKnowledgeGraph,getNode,searchNodes,getConnections,traverse} from "./knowledge-graph.mjs";
+assert.deepEqual(validateKnowledgeGraph(),[]);assert.equal(new Set(HUMANITIES_NODES.map(n=>n.id)).size,HUMANITIES_NODES.length);
+const tree=getNode("entity:mountain-forest-tree");assert.ok(tree);assert.equal(getNode("missing"),null);
+assert.ok(getConnections(tree.id).some(c=>c.node.id==="concept:forest-ecosystem"));
+assert.ok(getConnections("concept:forest-ecosystem").some(c=>c.node.id===tree.id),"symmetric edges traverse in reverse");
+assert.ok(searchNodes("forest").length>=3);assert.equal(searchNodes(" ").length,0);
+const nearby=traverse("question:forests-and-people",{maxDepth:2});assert.ok(nearby.some(x=>x.node.id==="concept:local-livelihoods"));assert.ok(nearby.every(x=>x.depth<=2));
+const noEvidence=structuredClone(graph);noEvidence.relationships[0].status="published";assert.ok(validateKnowledgeGraph(noEvidence).some(x=>x.includes("requires evidence")));
+const dangling=structuredClone(graph);dangling.relationships[0].to="missing";assert.ok(validateKnowledgeGraph(dangling).some(x=>x.includes("Unknown relationship target")));
+console.log("Humanities graph tests passed: "+HUMANITIES_NODES.length+" nodes, "+graph.relationships.length+" draft edges.");

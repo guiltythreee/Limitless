@@ -18,6 +18,8 @@ on:
       - "metallurgy-source/app/studies/registration.ts"
       - "quant-trading/registration.ts"
       - "game-theory/**"
+      - "humanities/**"
+      - "docs/HUMANITIES_*.md"
       - "studies-catalog.js"
       - "docs/CONTENT_ENGINE*.md"
       - "probability/**"
@@ -51,6 +53,8 @@ jobs:
           node --check scripts/build-search-index.mjs
           node --check scripts/test-content-engine.mjs
           node --check scripts/validate-content-registrations.mjs
+      - name: Validate Humanities knowledge graph
+        run: node humanities/graph/knowledge-graph.test.mjs
       - name: Discover and process content
         run: node scripts/content-engine.mjs scan
       - name: Validate registry and all routes

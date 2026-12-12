@@ -41,6 +41,10 @@
       {
         "prefix": "meta/",
         "category": "Progression"
+      },
+      {
+        "prefix": "humanities/",
+        "category": "Humanities"
       }
     ]
   },
@@ -165,6 +169,16 @@
       "route": "/game-theory/",
       "extensions": [
         ".md"
+      ]
+    },
+    {
+      "id": "humanities-knowledge-base",
+      "root": "humanities/content",
+      "category": "Humanities",
+      "route": "/humanities/",
+      "extensions": [
+        ".md",
+        ".json"
       ]
     }
   ],

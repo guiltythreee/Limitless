@@ -1,0 +1,56 @@
+# Humanities engineering handoff
+
+**Repository:** guiltythreee/Limitless  
+**Feature branch:** feature/humanities-knowledge-graph-foundation-20261213  
+**Base:** main  
+**Baseline commit:** 656ba4201e1ef97826b100acfac0b7038946ddb4  
+**Production target:** Cloudflare Worker  
+**Release state:** feature work only; not merged or deployed.
+
+## Repository findings
+- shared/studies/registrations.ts is the canonical Studies registration list.
+- studies-catalog.js is generated and must not be edited as source of truth.
+- content-engine.config.json registers source adapters and HTML categories.
+- scripts/sync-site-nav.mjs explicitly registers static index.html pages.
+- The content engine generates site-wide search and related-resource indexes.
+- Humanities should reuse these systems, not create a parallel search platform.
+- Game Theory already exists on main and must remain unchanged.
+
+## Foundation scope
+- Humanities registration, homepage card and generated catalogue entry.
+- Static Humanities route and navigation generator registration.
+- Content-engine source adapter and category rule.
+- Typed graph node/relationship vocabulary, traversal and validation tests.
+- Architecture and graph-authoring documentation.
+- Draft prototype records only; no supplied curriculum has been published.
+
+## Safety boundaries
+- Prototype nodes/edges are draft, not verified curriculum.
+- No learner progress, Supabase schema, rewards, existing course storage or account data is modified.
+- Published factual relationships require evidence and editorial review.
+- Never index private user content or imported user documents.
+- Never hand-edit generated indexes/catalogues.
+
+## Validation commands (Node 22)
+    node humanities/graph/knowledge-graph.test.mjs
+    node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs scripts/generate-studies-catalog.mjs
+    node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs scripts/validate-content-registrations.mjs
+    node scripts/content-engine.mjs scan
+    node scripts/content-engine.mjs validate
+    node scripts/test-content-engine.mjs
+    node scripts/test-search-index.mjs
+    node scripts/sync-site-nav.mjs --check
+
+Also run existing navigation, homepage and module regression workflows. Validate Cloudflare production only after approved merge/deployment.
+
+## Next work
+1. Run GitHub Actions and fix actual failures.
+2. Review generated catalogue and Humanities registration map.
+3. Replace the draft fixture with supplied, sourced curriculum.
+4. Add short lessons and quizzes with source references.
+5. Add NCERT class/subject/edition mappings without copying textbook structure.
+6. Expand graph exploration as relationship quality and volume justify it.
+7. Update this handoff after meaningful milestones.
+
+## Release boundary
+This is a foundation and section scaffold. Review the diff and checks before merge. The feature branch is the recovery point; main remains unchanged.
