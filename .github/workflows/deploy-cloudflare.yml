@@ -78,6 +78,8 @@ jobs:
           wranglerVersion: "4"
       - name: Verify deployed Bookkeys routes and static assets
         run: node scripts/verify-bookkeys-production.mjs
+      - name: Verify production search index is published
+        run: node scripts/test-production-search.mjs
 
 # Retry deployment after refreshing the Cloudflare API token.
 # Manual production deployments can also be started with workflow_dispatch.
