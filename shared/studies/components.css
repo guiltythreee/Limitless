@@ -1,6 +1,6 @@
 /* Shared Studies UI primitives. Import this single file in new disciplines. */
 @import url("./tokens.css");
-.study-ui{color:var(--study-text);font-family:var(--study-font-ui);background:var(--study-bg)}
+.study-ui{margin:0;min-height:100vh;color:var(--study-text);font-family:var(--study-font-ui);background:var(--study-bg)}
 .study-ui *,.study-ui *:before,.study-ui *:after{box-sizing:border-box}
 .study-container{width:min(100% - 40px,var(--study-content-width));margin-inline:auto}
 .study-topbar{display:flex;align-items:center;gap:20px;min-height:66px;padding:12px 22px;border-bottom:1px solid var(--study-border);background:color-mix(in srgb,var(--study-bg) 88%,transparent);backdrop-filter:blur(16px)}
