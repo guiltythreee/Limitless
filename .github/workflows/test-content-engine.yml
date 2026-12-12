@@ -55,7 +55,7 @@ jobs:
         run: |
           node --check scripts/content-engine.mjs
           node --check scripts/build-search-index.mjs
-          node --check scripts/test-content-engine.mjs
+          node --check scripts/test-content-engine.mjs\n          node --check scripts/test-content-relationships.mjs
           node --check scripts/validate-content-registrations.mjs
           node --check scripts/test-studies-visual-system.mjs
           node --check scripts/test-studies-design-system.mjs
