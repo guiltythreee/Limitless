@@ -11,13 +11,16 @@ assert.match(css, /data-theme="light"/);
 
 for (const path of [
   "probability-source/app/layout.tsx",
-  "metallurgy-source/app/layout.tsx",
   "logical-reasoning-source/app/layout.tsx",
 ]) {
   const source = read(path);
   assert.match(source, /shared\/studies\/neon-cyberpunk\.css/, path + " must import the shared study theme");
   assert.match(source, /className="study-neon"/, path + " must opt into the shared study theme");
 }
+
+const metallurgyLayout = read("metallurgy-source/app/layout.tsx");
+assert.doesNotMatch(metallurgyLayout, /neon-cyberpunk\.css/, "Metallurgy manually curated visuals must not be blanket-overridden");
+assert.doesNotMatch(metallurgyLayout, /className="study-neon"/, "Metallurgy stays outside the shared override until a reviewed redesign proves better");
 
 for (const [path, bodyClass] of [
   ["game-theory/index.html", /class="gt study-neon"/],
