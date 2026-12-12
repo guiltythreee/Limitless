@@ -38,7 +38,7 @@ export function validateKnowledgeGraph(graph = HUMANITIES_KNOWLEDGE_GRAPH) {
   }
 
   for (const node of graph.nodes) {
-    if (node.status !== "published") continue;
+    if (node.status !== "published" || node.type === "source") continue;
     if (!Array.isArray(node.sourceRefs) || node.sourceRefs.length === 0) {
       errors.push("Published node requires sourceRefs: " + node.id);
       continue;
