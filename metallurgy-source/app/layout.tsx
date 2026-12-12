@@ -8,6 +8,7 @@ import "../../shared/studies/landing.css";
 import "../../shared/studies/study-utility-nav.css";
 import "../../shared/studies/workspace-layout.css";
 import "../../shared/studies/study-navigation.css";
+import "../../shared/studies/neon-cyberpunk.css";
 import "katex/dist/katex.min.css";
 
 export const metadata: Metadata = {
@@ -27,7 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
       </head>
-      <body>
+      <body className="study-neon">
         <div className="bg" aria-hidden="true" />
         {children}
       </body>
