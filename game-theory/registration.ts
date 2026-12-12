@@ -1,10 +1,10 @@
+import { GAME_THEORY_TOPICS } from "./curriculum-data.mjs";
 import type { StudyDisciplineRegistration } from "../shared/studies/contracts";
 
 /**
  * Game Theory is registered as a theory-only Studies discipline.
- * Topic IDs and pathway entries will be added from the curriculum material
- * supplied for this section. No assessments or learner-progress store are
- * claimed by this registration.
+ * Topic IDs and pathway entries are derived from the canonical curriculum
+ * data file. No assessments or learner-progress store are claimed.
  */
 export const GAME_THEORY_STUDIES_REGISTRATION = {
   descriptor: {
@@ -24,13 +24,21 @@ export const GAME_THEORY_STUDIES_REGISTRATION = {
     route: "/",
     symbol: "♟",
     capabilities: ["theory"],
-  }],
+  }, ...GAME_THEORY_TOPICS.map((topic) => ({
+    id: topic.id,
+    disciplineId: "game-theory",
+    kind: "topic" as const,
+    title: topic.title,
+    description: topic.summary,
+    parentId: "game-theory-course",
+    capabilities: ["theory"] as const,
+  }))],
   pathways: [{
     id: "game-theory-roadmap",
     disciplineId: "game-theory",
     title: "Game Theory Curriculum",
-    description: "An ordered pathway through the stages and topics that will be added from the supplied curriculum.",
-    sequenceLabel: "Curriculum framework",
-    contentIds: [],
+    description: "An ordered pathway through the stages and topics in the canonical curriculum.",
+    sequenceLabel: GAME_THEORY_TOPICS.length + " topics",
+    contentIds: GAME_THEORY_TOPICS.map((topic) => topic.id),
   }],
 } satisfies StudyDisciplineRegistration;
