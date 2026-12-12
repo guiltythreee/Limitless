@@ -3,7 +3,8 @@
 **Repository:** guiltythreee/Limitless  
 **Feature branch:** feature/humanities-knowledge-graph-foundation-20261213  
 **Base:** main  
-**Integration base:** 35471aa584b699f0dff3ccb83f3ea079a273ca2f  
+**Integration base:** d3956e8307d345e66523cc1bc399d4f8f8fa8ffc
+**Integration commit:** 5cf505d8d68b9eeebd978cac88a510ee34454377  
 **Production target:** Cloudflare Worker  
 **Pull request:** https://github.com/guiltythreee/Limitless/pull/327  
 **Release state:** integrated with the latest main history; merge and production deployment are separate release steps.
