@@ -11,6 +11,8 @@ on:
       - "scripts/generate-studies-catalog.mjs"
       - "scripts/validate-content-registrations.mjs"
       - "scripts/test-studies-visual-system.mjs"
+      - "scripts/test-studies-design-system.mjs"
+      - "studies-design-system/**"
       - "docs/STUDIES_VISUAL_SYSTEM.md"
       - "site-search.js"
       - "shared/site-nav.mjs"
@@ -56,10 +58,13 @@ jobs:
           node --check scripts/test-content-engine.mjs
           node --check scripts/validate-content-registrations.mjs
           node --check scripts/test-studies-visual-system.mjs
+          node --check scripts/test-studies-design-system.mjs
           node --check humanities/humanities.js
           node --check humanities/curriculum-data.mjs
       - name: Verify shared Studies visual system
         run: node scripts/test-studies-visual-system.mjs
+      - name: Verify Studies design-system gallery and component contracts
+        run: node scripts/test-studies-design-system.mjs
       - name: Validate Humanities modules and knowledge graph
         run: |
           node humanities/graph/knowledge-graph.test.mjs
