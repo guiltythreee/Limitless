@@ -44,7 +44,7 @@ function flattenJson(value) {
 }
 function extractCodeText(source) {
   const literals = [];
-  const pattern = /(["'`])((?:\\.|(?!\1)[\s\S])*?)\1/g;
+  const pattern = /(["'`])((?:\\[\s\S]|(?!\1)[^\\])*?)\1/g;
   for (const match of source.matchAll(pattern)) {
     const value = match[2].replace(/\\n/g, " ").replace(/\\r/g, " ")
       .replace(/\\t/g, " ").replace(/\\(["'\x60\\])/g, "$1");
