@@ -27,38 +27,16 @@ jobs:
           test -s /tmp/linear-algebra.patch
           git switch -c feature/linear-algebra-studies-20261213 origin/main
 
-      - name: Apply source files without stale integrations or generated exports
+      - name: Apply only the Linear Algebra source and its build workflow
         run: |
           mkdir -p /tmp/la-messages
-          git mailsplit -o/tmp/la-messages /tmp/linear-algebra.patch
-          for message in /tmp/la-messages/*; do
-            echo "Processing mbox: $message"
-            git mailinfo /tmp/la-message.txt /tmp/la-diff.patch < "$message" >/dev/null
-            echo "Diff file count: $(grep -c '^diff --git ' /tmp/la-diff.patch || true)"
-            if grep -q 'linear-algebra-source/app/content/rank09.ts' /tmp/la-diff.patch; then
-              echo "rank09.ts is present in this mbox"
-            fi
-            git apply --stat /tmp/la-diff.patch | tail -n 3
-            git apply --binary \
-              --exclude='shared/rewards.mjs' \
-              --exclude='shared/studies/registrations.ts' \
-              --exclude='index.html' \
-              --exclude='meta/meta.js' \
-              --exclude='content-engine.config.json' \
-              --exclude='.github/workflows/deploy-cloudflare.yml' \
-              --exclude='.github/workflows/test-content-engine.yml' \
-              --exclude='.github/workflows/test-site-search.yml' \
-              --exclude='scripts/generate-studies-catalog.mjs' \
-              --exclude='scripts/sync-site-nav.mjs' \
-              --exclude='studies-catalog.js' \
-              --exclude='docs/PARITY.md' \
-              /tmp/la-diff.patch
-          done
-          # Remove the patch's stale prebuilt export only after all source files are applied.
-          rm -rf linear-algebra
-          echo 'Curriculum files present after patch application:'
-          find linear-algebra-source/app/content -maxdepth 1 -type f -name 'rank*.ts' -printf '%f\n' | sort
+          git mailsplit -o/tmp/la-messages /tmp/linear-algebra.patch >/dev/null
+          git mailinfo /tmp/la-message-1.txt /tmp/la-diff-1.patch < /tmp/la-messages/0001 >/dev/null
+          git apply --binary --include='linear-algebra-source/**' /tmp/la-diff-1.patch
+          git mailinfo /tmp/la-message-2.txt /tmp/la-diff-2.patch < /tmp/la-messages/0002 >/dev/null
+          git apply --binary --include='.github/workflows/build-linear-algebra.yml' /tmp/la-diff-2.patch
           test -f linear-algebra-source/app/content/rank09.ts
+          test -f .github/workflows/build-linear-algebra.yml
 
       - name: Integrate against the current Studies architecture
         run: |
