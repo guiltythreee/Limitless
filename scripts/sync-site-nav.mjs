@@ -44,7 +44,7 @@ function render(page) {
 
 // ---- Discovery: new pages and apps must be registered, or explicitly deferred ----
 // Generated output and build folders are never checked.
-const SKIP_DIRS = new Set(["node_modules", ".git", ".next", "out", "_next", "metallurgy", "probability", "logical-reasoning", "bookkeys-app"]);
+const SKIP_DIRS = new Set(["node_modules", ".git", ".next", "out", "_next", "metallurgy", "probability", "logical-reasoning", "statistics", "bookkeys-app"]);
 // Next.js apps whose pages must use <SiteHeader> (checked strictly below).
 const NEXT_APPS = ["metallurgy-source/app", "probability-source/app"];
 // Next.js apps not migrated yet. They are listed so a new app can't be forgotten.
