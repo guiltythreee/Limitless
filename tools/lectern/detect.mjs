@@ -109,9 +109,9 @@ export function detectChapterStarts(pages, outline = []) {
       matched = true;
       break;
     }
-    if (matched || lastNumber === 0) {
-      if (matched) seenPages.add(pageIndex);
-      if (matched) continue;
+    if (matched) {
+      seenPages.add(pageIndex);
+      continue;
     }
 
     const medianSize = median(lines.map(line => Number(line.size) || 0));
