@@ -1,9 +1,9 @@
 name: Deploy Limitless to Cloudflare Workers
 
 on:
-  # Deploy other main-branch changes immediately. Probability source changes
-  # must wait for the static export workflow so stale generated files cannot
-  # be published ahead of the build.
+  # Deploy other main-branch changes immediately. Generated application source
+  # changes must wait for their export workflow so stale checked-in assets are
+  # not published ahead of the build.
   push:
     branches:
       - main
@@ -11,6 +11,7 @@ on:
       - "probability-source/**"
       - "logical-reasoning-source/**"
       - "statistics-source/**"
+      - "metallurgy-source/**"
       - "shared/**"
       - "meta/**"
       - "tools.js"
@@ -78,6 +79,8 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy
           wranglerVersion: "4"
+      - name: Verify production search index is published
+        run: node scripts/test-production-search.mjs
 
 # Retry deployment after refreshing the Cloudflare API token.
 # Manual production deployments can also be started with workflow_dispatch.

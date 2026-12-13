@@ -106,7 +106,7 @@ function render() {
         h('h1', {}, 'Lectern'),
         h('p', { class: 'lc-deck' }, 'A quieter place to read deeply, keep your notes, and make steady progress.'),
         h('div', { class: 'lc-mast-actions' },
-          h('button', { class: 'lc-primary', onclick: () => { mode = 'add'; message = ''; render(); } }, '+ Add a book'),
+          h('button', { class: 'lc-primary', onclick: () => { mode = 'add'; message = ''; render(); document.querySelector('.bt-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, '+ Add a book'),
           h('span', { class: 'lc-private-note' }, 'Your library stays on this device'))),
       h('div', { class: 'lc-mast-art', 'aria-hidden': 'true' },
         h('div', { class: 'lc-art-glow' }),
