@@ -36,7 +36,6 @@ jobs:
             git apply --3way \
               --exclude='shared/rewards.mjs' \
               --exclude='shared/studies/registrations.ts' \
-              --exclude='linear-algebra/**' \
               --exclude='index.html' \
               --exclude='meta/meta.js' \
               --exclude='content-engine.config.json' \
@@ -49,6 +48,9 @@ jobs:
               --exclude='docs/PARITY.md' \
               /tmp/la-diff.patch
           done
+          # Remove the patch's stale prebuilt export only after all source files are applied.
+          rm -rf linear-algebra
+          test -f linear-algebra-source/app/content/rank09.ts
 
       - name: Integrate against the current Studies architecture
         run: |
