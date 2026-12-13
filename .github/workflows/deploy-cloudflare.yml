@@ -16,7 +16,6 @@ on:
       - ".github/workflows/deploy-cloudflare.yml"
       - "tools/typing-next-source/src/domain/rewards/shared-rewards.mjs"
       - "linear-algebra-source/**"
-      - "index.html"
       - "content-engine.config.json"
       - "scripts/generate-studies-catalog.mjs"
       - "scripts/sync-site-nav.mjs"
