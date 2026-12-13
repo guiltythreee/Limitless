@@ -24,6 +24,7 @@ on:
       - "metallurgy-source/app/studies/registration.ts"
       - "quant-trading/registration.ts"
       - "game-theory/**"
+      - "calculus/**"
       - "studies-catalog.js"
       - "docs/CONTENT_ENGINE*.md"
       - "probability/**"

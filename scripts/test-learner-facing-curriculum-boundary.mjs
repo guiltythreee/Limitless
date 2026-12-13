@@ -27,6 +27,16 @@ assert.match(gameTheoryPage, /No lessons are available/);
 assert.match(gameTheoryData, /GAME_THEORY_STAGES = \[\]/);
 assert.match(gameTheoryData, /GAME_THEORY_TOPICS = \[\]/);
 
+const calculusPage = read("calculus/index.html");
+const calculusData = read("calculus/curriculum-data.mjs");
+const calculusRegistration = read("calculus/registration.ts");
+assert.match(calculusPage, /No lessons are available/);
+assert.doesNotMatch(calculusPage, /5 stages|4 stages|13 topics|Single-variable differentiation|Sequences and series|LEARNING OBJECTIVE|PREREQUISITES|LEARNING SEQUENCE/i);
+assert.match(calculusData, /CALCULUS_STAGES = \[/);
+assert.match(calculusData, /CALCULUS_TOPICS = \[/);
+assert.match(calculusData, /id: "limits"/);
+assert.doesNotMatch(calculusRegistration, /CALCULUS_TOPICS|CALCULUS_STAGES/, "Internal outline must not be registered as published lesson content");
+
 const metallurgy = read("metallurgy-source/app/page.tsx");
 assert.doesNotMatch(metallurgy, /Courses coming soon|No courses added yet|courses for later semesters can be added|ready for courses to be added later/i);
 assert.match(metallurgy, /No courses are available in this semester/);

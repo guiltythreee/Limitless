@@ -33,6 +33,11 @@ for (const [path, bodyClass] of [
   assert.match(source, bodyClass, path + " must opt into the correct theme scope");
 }
 
+const calculusPage = read("calculus/index.html");
+assert.match(calculusPage, /shared\/studies\/components\.css/, "Calculus must use shared Studies components");
+assert.match(calculusPage, /<body class="study-ui calculus-page">/, "Calculus must use the shared Studies UI scope");
+assert.match(calculusPage, /class="study-hero"/, "Calculus must use the shared hero component");
+
 assert.match(read("docs/STUDIES_VISUAL_SYSTEM.md"), /Adding a new discipline/);
 assert.match(read("README.md"), /STUDIES_VISUAL_SYSTEM\.md/);
 
