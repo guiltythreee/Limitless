@@ -115,6 +115,54 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     ]
   },
   {
+    "id": "linear-algebra",
+    "title": "Linear Algebra",
+    "description": "A structured linear algebra curriculum from vectors and linear systems through matrix factorisations, vector spaces, eigenvalues and the singular value decomposition, with an eye to quant finance and data science.",
+    "href": "linear-algebra/studies/",
+    "status": "beta",
+    "symbol": "⊞",
+    "courses": [
+      {
+        "id": "algebra-course",
+        "title": "Algebra Archive",
+        "route": "/",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery"
+        ],
+        "symbol": "⊞"
+      }
+    ],
+    "capabilities": [
+      "theory",
+      "formulas",
+      "examples",
+      "practice",
+      "assessment",
+      "answer-review",
+      "revision",
+      "bookmarks",
+      "drafts",
+      "timers",
+      "attempt-history",
+      "analytics",
+      "goals",
+      "mastery"
+    ]
+  },
+  {
     "id": "metallurgy",
     "title": "Metallurgy",
     "description": "Testing of Materials, Metallurgical Thermodynamics, Physical Metallurgy, and Polymer Science and Technology.",
