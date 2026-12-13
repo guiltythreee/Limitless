@@ -1,4 +1,4 @@
-const endpoint = (process.env.LIMITLESS_PRODUCTION_URL || "https://limitless.beyondthelimits.workers.dev").replace(/\\/$/, "") + "/search-index.json";
+const endpoint = (process.env.LIMITLESS_PRODUCTION_URL || "https://limitless.beyondthelimits.workers.dev").replace(/\/$/, "") + "/search-index.json";
 const requiredTerms = ["probability", "metallurgy", "logical reasoning", "quant trading", "lectern", "monte"];
 const requiredCategories = ["Probability", "Metallurgy", "Logical Reasoning", "Quant Trading"];
 let lastError;

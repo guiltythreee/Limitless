@@ -10,7 +10,7 @@
 **Pull request:** https://github.com/guiltythreee/Limitless/pull/327  
 **Release state:** merged into `main` via PR #327 on 2026-12-12. Production deployment is tracked separately in the Cloudflare workflow.
 
-## Repository findings
+## Product boundary — important\n\nThe architecture and curriculum plan are internal tools for designing, researching, sequencing and validating content. They are not a learner-facing syllabus or a description of every planned teaching method. Do not expose curriculum maps, class-wise coverage tables, source-to-lesson mappings, the full teaching sequence, internal roadmap, draft graph records, candidate relationships, editorial states or engineering metadata to learners. Learner-facing pages should contain authored explanations and only the contextual connections and next steps that help at that moment.\n\nThe initial graph fixture is an internal schema/UI test fixture. It must remain invisible in the public experience until records and relationships have been sourced, reviewed and published. Do not display draft labels or placeholder concepts as curriculum.\n\n## Repository findings
 - shared/studies/registrations.ts is the canonical Studies registration list.
 - studies-catalog.js is generated and must not be edited as source of truth.
 - content-engine.config.json registers source adapters and HTML categories.
@@ -39,7 +39,7 @@
 - Architecture and graph-authoring documentation.
 - Draft prototype records only; no supplied curriculum has been published.
 
-## Safety boundaries
+## Current learner-facing behaviour\n\nThe public Humanities landing page must not expose the draft graph scaffold or the team's teaching plan. Until published material exists, show a simple, neutral empty state. When content is approved and published, expose only relevant starting points, explanations and connections. Never surface draft/reviewed records in global search or the public explorer.\n\n## Safety and data boundaries
 - Prototype nodes/edges are draft, not verified curriculum.
 - No learner progress, Supabase schema, rewards, existing course storage or account data is modified.
 - Published factual relationships require evidence and editorial review.

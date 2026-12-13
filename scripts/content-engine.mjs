@@ -153,7 +153,80 @@ function requireStat(path) {
   return process.getBuiltinModule("node:fs").statSync(path).isFile();
 }
 
-export async function buildContentRegistry() {
+export function buildContentRelationships(documents, config, onTopicProgress = () => {}, generatedAt = new Date().toISOString()) {
+  const excluded = new Set(config.relationshipExcludedSources || []);
+  const relationshipDocuments = documents.filter((document) =>
+    document.kind === "content" && !excluded.has(document.source.split("#", 1)[0]));
+  const topicCounts = Object.fromEntries(config.topicRules.map((topic) => [
+    topic.id, relationshipDocuments.filter((document) => document.topics.includes(topic.id)).length
+  ]));
+  const maxTopicFrequency = Math.max(3, Math.ceil(relationshipDocuments.length * 0.35));
+  const specificTopics = config.topicRules.filter((topic) =>
+    topicCounts[topic.id] > 1 && topicCounts[topic.id] <= maxTopicFrequency);
+  const topicLabels = new Map(config.topicRules.map((topic) => [topic.id, topic.label]));
+  const topicDocumentFrequency = new Map(specificTopics.map((topic) => [topic.id, topicCounts[topic.id]]));
+  const candidatesByIndex = new Map();
+
+  // Inverted index: only compare documents that share an eligible topic.
+  for (const [topicIndex, topic] of specificTopics.entries()) {
+    const members = [];
+    for (let index = 0; index < relationshipDocuments.length; index++) {
+      if (relationshipDocuments[index].topics.includes(topic.id)) members.push(index);
+    }
+    const topicCandidates = members.length * (members.length - 1) / 2;
+    if (topicCandidates > 0) {
+      for (let leftPosition = 0; leftPosition < members.length; leftPosition++) {
+        const leftIndex = members[leftPosition];
+        let rightMap = candidatesByIndex.get(leftIndex);
+        if (!rightMap) {
+          rightMap = new Map();
+          candidatesByIndex.set(leftIndex, rightMap);
+        }
+        for (let rightPosition = leftPosition + 1; rightPosition < members.length; rightPosition++) {
+          const rightIndex = members[rightPosition];
+          let shared = rightMap.get(rightIndex);
+          if (!shared) {
+            shared = [];
+            rightMap.set(rightIndex, shared);
+          }
+          shared.push(topic.id);
+        }
+      }
+    }
+    onTopicProgress(topic.id, topicIndex, specificTopics.length);
+  }
+
+  const relatedById = new Map(documents.map((document) => [document.id, []]));
+  let candidatePairs = 0;
+  for (const [leftIndex, rightMap] of candidatesByIndex) {
+    const left = relationshipDocuments[leftIndex];
+    for (const [rightIndex, sharedTopics] of rightMap) {
+      const right = relationshipDocuments[rightIndex];
+      const weight = sharedTopics.reduce((sum, topic) =>
+        sum + Math.log((documents.length + 1) / (topicDocumentFrequency.get(topic) + 1)) + 1, 0);
+      const score = Number((weight * (left.category === right.category ? 1 : 1.15)).toFixed(3));
+      relatedById.get(left.id).push({ id: right.id, score, sharedTopics, crossDiscipline: left.category !== right.category });
+      relatedById.get(right.id).push({ id: left.id, score, sharedTopics, crossDiscipline: left.category !== right.category });
+      candidatePairs++;
+    }
+  }
+  console.log("Relationship candidate pairs evaluated: " + candidatePairs);
+  return {
+    version: config.version,
+    generatedAt,
+    documentCount: documents.length,
+    topicCounts,
+    documents: documents.map((document) => ({
+      id: document.id,
+      related: relatedById.get(document.id)
+        .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
+        .slice(0, 5)
+        .map((item) => ({ ...item, topicLabels: item.sharedTopics.map((topic) => topicLabels.get(topic)) }))
+    }))
+  };
+}
+
+export async function buildContentRegistry({ includeRelationships = true } = {}) {
   const documents = [];
   const seen = new Set();
   const add = ({ title, url, category, content, source, sourceGroup, kind, topicText }) => {
@@ -294,45 +367,13 @@ export async function buildContentRegistry() {
     sources: CONFIG.sources.map(({ id, root, category, route }) => ({ id, root, category, route })),
     documents: documents.map(({ content, ...metadata }) => metadata)
   };
-  const excludedRelationshipSources = new Set(CONFIG.relationshipExcludedSources || []);
-  const relationshipDocuments = documents.filter((document) =>
-    document.kind === "content" && !excludedRelationshipSources.has(document.source.split("#", 1)[0]));
-  const topicCounts = Object.fromEntries(CONFIG.topicRules.map((topic) => [
-    topic.id, relationshipDocuments.filter((document) => document.topics.includes(topic.id)).length
-  ]));
-  const maxTopicFrequency = Math.max(3, Math.ceil(relationshipDocuments.length * 0.35));
-  const specificTopics = CONFIG.topicRules.filter((topic) =>
-    topicCounts[topic.id] > 1 && topicCounts[topic.id] <= maxTopicFrequency);
-  const topicLabels = new Map(CONFIG.topicRules.map((topic) => [topic.id, topic.label]));
-  const topicDocumentFrequency = new Map(specificTopics.map((topic) => [topic.id, topicCounts[topic.id]]));
-  const relatedById = new Map(documents.map((document) => [document.id, []]));
-  for (let i = 0; i < relationshipDocuments.length; i++) {
-    const left = relationshipDocuments[i];
-    for (let j = i + 1; j < relationshipDocuments.length; j++) {
-      const right = relationshipDocuments[j];
-      const sharedTopics = left.topics.filter((topic) =>
-        right.topics.includes(topic) && topicDocumentFrequency.has(topic));
-      if (!sharedTopics.length) continue;
-      const weight = sharedTopics.reduce((sum, topic) =>
-        sum + Math.log((documents.length + 1) / (topicDocumentFrequency.get(topic) + 1)) + 1, 0);
-      const score = Number((weight * (left.category === right.category ? 1 : 1.15)).toFixed(3));
-      relatedById.get(left.id).push({ id: right.id, score, sharedTopics, crossDiscipline: left.category !== right.category });
-      relatedById.get(right.id).push({ id: left.id, score, sharedTopics, crossDiscipline: left.category !== right.category });
-    }
-  }
-  const relationships = {
-    version: CONFIG.version,
-    generatedAt: registry.generatedAt,
-    documentCount: documents.length,
-    topicCounts,
-    documents: documents.map((document) => ({
-      id: document.id,
-      related: relatedById.get(document.id)
-        .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
-        .slice(0, 5)
-        .map((item) => ({ ...item, topicLabels: item.sharedTopics.map((topic) => topicLabels.get(topic)) }))
-    }))
-  };
+  const relationships = includeRelationships
+    ? buildContentRelationships(documents, CONFIG, (topic, index, total) => {
+      if (index === 0 || index === total - 1 || (index + 1) % 5 === 0) {
+        console.log("Relationship topics processed: " + (index + 1) + "/" + total + " (" + topic + ")");
+      }
+    }, registry.generatedAt)
+    : null;
   const searchIndex = {
     version: CONFIG.version,
     generatedAt: registry.generatedAt,
@@ -341,7 +382,9 @@ export async function buildContentRegistry() {
   };
   await writeFile(REGISTRY_PATH, JSON.stringify(registry, null, 2) + "\n", "utf8");
   await writeFile(SEARCH_PATH, JSON.stringify(searchIndex), "utf8");
-  await writeFile(join(ROOT, "content-relationships.json"), JSON.stringify(relationships, null, 2) + "\n", "utf8");
+  if (relationships) {
+    await writeFile(join(ROOT, "content-relationships.json"), JSON.stringify(relationships, null, 2) + "\n", "utf8");
+  }
   return { registry, searchIndex, relationships };
 }
 
@@ -470,15 +513,17 @@ export async function printContentReport() {
   }
 }
 
-const command = process.argv[2] || "build";
-if (command === "build" || command === "scan") {
-  const result = await buildContentRegistry();
-  console.log("Content engine processed " + result.registry.count + " documents from " + CONFIG.sources.length + " source adapters.");
-} else if (command === "validate") {
-  const result = await validateContentArtifacts();
-  console.log("Content registry validated: " + result.count + " documents, " + result.sources + " adapters.");
-} else if (command === "report") {
-  await printContentReport();
-} else {
-  throw new Error("Unknown command. Use: scan, build, validate, report.");
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  const command = process.argv[2] || "build";
+  if (command === "build" || command === "scan") {
+    const result = await buildContentRegistry();
+    console.log("Content engine processed " + result.registry.count + " documents from " + CONFIG.sources.length + " source adapters.");
+  } else if (command === "validate") {
+    const result = await validateContentArtifacts();
+    console.log("Content registry validated: " + result.count + " documents, " + result.sources + " adapters.");
+  } else if (command === "report") {
+    await printContentReport();
+  } else {
+    throw new Error("Unknown command. Use: scan, build, validate, report.");
+  }
 }
