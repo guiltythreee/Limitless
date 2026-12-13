@@ -7,6 +7,7 @@ on:
       - "scripts/content-engine.mjs"
       - "scripts/build-search-index.mjs"
       - "scripts/test-content-engine.mjs"
+      - "scripts/test-content-relationships.mjs"
       - "scripts/test-search-index.mjs"
       - "scripts/generate-studies-catalog.mjs"
       - "scripts/validate-content-registrations.mjs"
@@ -46,9 +47,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: limitless-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref != 'refs/heads/main') }}
+
 jobs:
   content-engine:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
