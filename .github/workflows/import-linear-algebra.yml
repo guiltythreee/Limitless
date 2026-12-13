@@ -267,7 +267,7 @@ jobs:
 
           # Verify the exact curriculum source before submitting the PR.
           npm ci --prefix linear-algebra-source --no-audit --no-fund
-          node linear-algebra-source/scripts/validate-curriculum.mjs
+          npm run validate:curriculum --prefix linear-algebra-source
           git diff --check
 
       - name: Commit and push feature branch
