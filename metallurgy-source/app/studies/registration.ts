@@ -2,6 +2,9 @@ import { MT201_MANIFEST } from "../courses/manifests/mt201";
 import { MT202_MANIFEST } from "../courses/manifests/mt202";
 import { MT203_MANIFEST } from "../courses/manifests/mt203";
 import { MT200_MANIFEST } from "../courses/manifests/mt200";
+import { WO200_MANIFEST } from "../courses/manifests/wo200";
+import { WO200_ANSWER_KEY } from "../wo200/papers";
+import { LEARN_KEY, readLearnSaved } from "../wo200/learn/types";
 import type { CourseCapabilities } from "../courses/types";
 import { ALL_QUESTION_IDS, TOPIC_OF } from "../data/qbank/meta";
 import {
@@ -14,7 +17,7 @@ import type {
   StudyDisciplineRegistration,
 } from "../../../shared/studies/contracts";
 
-const manifests = [MT200_MANIFEST, MT201_MANIFEST, MT202_MANIFEST, MT203_MANIFEST];
+const manifests = [MT200_MANIFEST, MT201_MANIFEST, MT202_MANIFEST, MT203_MANIFEST, WO200_MANIFEST];
 
 function capabilitiesFor(source: CourseCapabilities): StudyCapability[] {
   const result: StudyCapability[] = [];
@@ -93,7 +96,7 @@ export const METALLURGY_STUDIES_REGISTRATION = {
   descriptor: {
     id: "metallurgy",
     title: "Metallurgy",
-    description: "Testing of Materials, Metallurgical Thermodynamics, Physical Metallurgy, and Polymer Science and Technology.",
+    description: "Testing of Materials, Metallurgical Thermodynamics, Physical Metallurgy, Polymer Science and Technology, and Mechanics of Materials.",
     route: "/metallurgy",
     status: "active",
     capabilities: sharedCapabilities,
@@ -131,6 +134,39 @@ export const METALLURGY_STUDIES_REGISTRATION = {
         continue;
       }
 
+      if (manifest.id === "wo200") {
+        // Two independent records: the past-paper workspace and the lesson/question-bank practice.
+        let answers: Record<string, string> = {};
+        let learn: ReturnType<typeof readLearnSaved> = {};
+        let present = false;
+        try {
+          const raw = window.localStorage.getItem(manifest.storageKey);
+          if (raw !== null) {
+            const parsed: unknown = JSON.parse(raw);
+            if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) continue;
+            const entries = Object.entries(parsed as Record<string, unknown>);
+            if (entries.some(([key, value]) => !WO200_ANSWER_KEY.test(key) || typeof value !== "string")) continue;
+            answers = Object.fromEntries(entries) as Record<string, string>;
+            present = true;
+          }
+          const rawLearn = window.localStorage.getItem(LEARN_KEY);
+          if (rawLearn !== null) {
+            learn = readLearnSaved(rawLearn);
+            present = true;
+          }
+        } catch {
+          continue;
+        }
+        if (!present) continue;
+        for (const topic of manifest.topics) {
+          const prefix = `t${topic.id.slice(1)}-`;
+          const done = Object.keys(learn).filter((id) => id.startsWith(prefix)).length;
+          snapshots.push(activitySnapshot(`${manifest.id}:${topic.id}`, done));
+        }
+        const attempted = Object.values(answers).filter((value) => value.trim().length > 0).length;
+        snapshots.push(activitySnapshot(manifest.id, attempted + Object.keys(learn).length));
+        continue;
+      }
       const stored = readStoredProgress(
         (key) => window.localStorage.getItem(key),
         manifest.storageKey,
