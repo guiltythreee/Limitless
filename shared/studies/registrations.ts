@@ -5,6 +5,7 @@ import { METALLURGY_STUDIES_REGISTRATION } from "../../metallurgy-source/app/stu
 import { QUANT_TRADING_STUDIES_REGISTRATION } from "../../quant-trading/registration.ts";
 import { GAME_THEORY_STUDIES_REGISTRATION } from "../../game-theory/registration.ts";
 import { HUMANITIES_STUDIES_REGISTRATION } from "../../humanities/registration.ts";
+import { CALCULUS_STUDIES_REGISTRATION } from "../../calculus/registration.ts";
 
 /**
  * Canonical, read-only list of Studies registrations.
@@ -19,4 +20,5 @@ export const STUDY_REGISTRATIONS = [
   QUANT_TRADING_STUDIES_REGISTRATION,
   GAME_THEORY_STUDIES_REGISTRATION,
   HUMANITIES_STUDIES_REGISTRATION,
+  CALCULUS_STUDIES_REGISTRATION,
 ];
