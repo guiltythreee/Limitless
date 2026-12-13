@@ -28,6 +28,7 @@ import { createBookkeysBackupV1, parseBookkeysBackup, restoreBookkeysBackup } fr
 import { createShelf, deleteShelf, readShelves, renameShelf } from "../domain/reading/bookkeys-shelves";
 import { bookkeysArchiveSummary } from "../domain/reading/bookkeys-achievements";
 import { filterAndSortBookkeysLibrary, type BookkeysLibrarySort } from "../domain/reading/bookkeys-library-view";
+import { downloadBlob, safePdfFileName, splitPdfToZip } from "../../../../shared/pdf/chapter-splitter.mjs";
 
 
 const BOOKKEYS_ASSET_BASE = process.env.NEXT_PUBLIC_BOOKKEYS_BASE_PATH || "/tools/typing-next-preview";
@@ -1288,6 +1289,23 @@ export default function BookkeysApp() {
     setStatus("Chapter removed. Reading progress was retained.");
   }
 
+  function setChapterStartToCurrentPage(index: number) {
+    if (!book) return;
+    const chapter = book.chapters[index];
+    if (!chapter || chapter.p === pageIndex) return;
+    const previous = book.chapters[index - 1]?.p ?? -1;
+    const next = book.chapters[index + 1]?.p ?? book.sections.length;
+    if (pageIndex <= previous || pageIndex >= next) {
+      setStatus("Choose a page between this chapter and its neighbouring chapter.");
+      return;
+    }
+    saveChapters(book.chapters.map((item, itemIndex) =>
+      itemIndex === index ? { ...item, p: pageIndex } : item,
+    ));
+    setStatus('Chapter "' + chapter.title + '" now starts at page ' + (pageIndex + 1) + '.');
+  }
+
+
   function beginRenameChapter(index: number) {
     const chapter = book?.chapters[index];
     if (!chapter) return;
@@ -1348,6 +1366,34 @@ export default function BookkeysApp() {
       setBusy(false);
     }
   }
+
+  async function exportChapterPdfs() {
+    if (!book || book.isSample || book.format !== "pdf" || !database) return;
+    setBusy(true);
+    setStatus("Preparing chapter PDFs on this device…");
+    try {
+      const file = await database.getFile(book.libraryId);
+      if (!file) throw new Error("The original PDF is missing from this browser's library.");
+      const result = await splitPdfToZip(
+        await file.arrayBuffer(),
+        book.chapters.map(({ p, title }) => ({ p, title })),
+        {
+          bookTitle: book.title,
+          author: book.author,
+          onProgress: (complete, total, range) => {
+            setStatus("Creating " + range.title + " (" + complete + "/" + total + ")…");
+          },
+        },
+      );
+      downloadBlob(result.blob, safePdfFileName(book.title) + "-chapters.zip");
+      setStatus(result.count + " chapter PDFs were packaged for download. The original book and study progress are unchanged.");
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "Could not split this PDF.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
 
   function goToChapter(index: number) {
     if (!book) return;
@@ -1752,6 +1798,11 @@ export default function BookkeysApp() {
               <button className="bk-quiet" onClick={() => setAllChapterRequirements(false)} disabled={busy}>All optional</button>
               <button className="bk-quiet" onClick={resetChapterRequirements} disabled={busy}>Use defaults</button>
               <button className="bk-quiet" onClick={() => setChaptersOpen((open) => !open)}>{chaptersOpen ? "Hide chapters" : "Show chapters"}</button>
+              {book.format === "pdf" && (
+                <button className="bk-quiet" onClick={() => void exportChapterPdfs()} disabled={busy || !database}>
+                  Download chapter PDFs
+                </button>
+              )}
               {chaptersOpen && (
                 <>
                   <button className="bk-quiet" onClick={addChapter} disabled={busy}>Add chapter</button>
@@ -1786,6 +1837,7 @@ export default function BookkeysApp() {
                   )}
                   <div className="bk-chapter-row-actions">
                     <button className="bk-quiet" onClick={() => goToChapter(index)} disabled={busy || pageIndex === chapter.p} aria-label={"Go to " + chapter.title}>Go</button>
+                    <button className="bk-quiet" onClick={() => setChapterStartToCurrentPage(index)} disabled={busy || pageIndex === chapter.p} aria-label={"Set " + chapter.title + " to start on the current page"}>Start here</button>
                     <button
                       className={chapter.req ? "bk-required" : "bk-optional"}
                       aria-pressed={chapter.req}

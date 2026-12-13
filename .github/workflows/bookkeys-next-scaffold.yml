@@ -6,6 +6,8 @@ on:
       - "tools/typing-next-source/**"
       - "tools/typing/**"
       - "shared/rewards.mjs"
+      - "shared/pdf/**"
+      - "shared/pdf/**"
       - ".github/workflows/bookkeys-next-scaffold.yml"
   push:
     branches:
@@ -17,6 +19,7 @@ on:
       - "tools/typing-next-source/**"
       - "tools/typing/**"
       - "shared/rewards.mjs"
+      - "shared/pdf/**"
       - ".github/workflows/bookkeys-next-scaffold.yml"
   workflow_dispatch:
 
@@ -44,6 +47,8 @@ jobs:
       - name: Persistence tests
         working-directory: tools/typing-next-source
         run: npm test
+      - name: Shared PDF chapter splitting tests
+        run: node --test shared/pdf/chapter-splitter.test.mjs
       - name: Type-check
         working-directory: tools/typing-next-source
         run: npm run typecheck

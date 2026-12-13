@@ -321,3 +321,35 @@ body {
   .lc-library-tools .bt-small { flex-basis: 100%; }
   .bt-form { padding: 1.15rem; }
 }
+
+/* ---- local PDF chapter split review ---- */
+.bt-split-panel {
+  margin: 1rem 0 1.5rem;
+  padding: 1rem;
+  border: 1px solid rgba(232, 203, 139, .35);
+  border-radius: 8px;
+  background: rgba(12, 10, 16, .72);
+}
+.bt-split-heading { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .75rem; }
+.bt-split-heading h3 { margin: 0; color: var(--gold-bright); font-weight: normal; }
+.bt-split-heading p, .bt-split-meta { margin: .35rem 0 .75rem; opacity: .8; font-size: .88rem; }
+.bt-split-rows { display: grid; gap: .5rem; }
+.bt-split-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(7rem, 9rem) auto; align-items: end; gap: .6rem; padding: .65rem; border: 1px solid rgba(232, 203, 139, .18); border-radius: 6px; }
+.bt-split-row label { display: grid; gap: .25rem; min-width: 0; }
+.bt-split-row label span { opacity: .7; font-size: .75rem; }
+.bt-split-row input {
+  box-sizing: border-box; width: 100%; min-width: 0; padding: .4rem .5rem;
+  color: var(--text); background: rgba(10, 8, 17, .8);
+  border: 1px solid rgba(232, 203, 139, .28); border-radius: 4px; font: inherit;
+}
+.bt-split-ranges { margin: .85rem 0; padding-left: 1.4rem; display: grid; gap: .3rem; }
+.bt-split-ranges li { padding-left: .2rem; }
+.bt-split-ranges li strong { color: var(--gold-bright); font-weight: normal; }
+.bt-split-ranges li span { display: block; opacity: .7; font-size: .82rem; }
+.bt-split-error { color: #f0a3a3; }
+.bt-split-panel .bt-actions { margin-top: .75rem; }
+@media (max-width: 600px) {
+  .bt-split-panel { padding: .75rem; }
+  .bt-split-row { grid-template-columns: minmax(0, 1fr) 7.5rem; }
+  .bt-split-row > button { grid-column: 1 / -1; justify-self: start; }
+}

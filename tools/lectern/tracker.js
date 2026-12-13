@@ -6,7 +6,8 @@ import {
 import { readPdfPages } from './pdf-read.mjs';
 import { openStore } from './store.mjs';
 import { openViewer } from './viewer.js';
-import { detectBook, outlineText } from './detect.mjs';
+import { detectBook, detectChapterStarts, outlineText } from './detect.mjs';
+import { buildChapterRanges, downloadBlob, safePdfFileName, splitPdfToZip } from '../../shared/pdf/chapter-splitter.mjs';
 import { buildBackup, readBackup } from './backup.mjs';
 import { mergeAnnotations } from './annotations.mjs';
 
@@ -37,6 +38,9 @@ let viewer = null;          // the open reading view, if any
 let notes = [];             // the notes of the open book, for the badges on the problem chips
 let includeAttachments = false;   // Export option
 let notesFor = null;        // which book `notes` belongs to
+let splitPlan = null;       // editable chapter boundaries for the local PDF export
+let splitBusy = false;
+
 
 // Book files live in the browser's own storage. If it is blocked, problem tracking still works.
 let store = null;
@@ -133,7 +137,8 @@ function tabs() {
     const title = parseOutline(b.outline).book.title || b.id;
     return h('button', {
       class: b.id === currentId && mode !== 'add' ? 'is-active' : '',
-      onclick: () => { pendingPdf = null; currentId = b.id; mode = 'book'; message = ''; render(); }
+      onclick: () => { pendingPdf = null; currentId = b.id; mode = 'book'; message = ''; render(); },
+      disabled: splitBusy
     }, title);
   }));
 }
@@ -241,11 +246,204 @@ async function submitOutline(editId, text) {
 async function deleteBook(id) {
   if (!confirm('Delete this book and all its progress?')) return;
   try { await store?.deleteBook(id); } catch { /* the book is removed from the list either way */ }
+  if (splitPlan?.bookId === id) splitPlan = null;
   state = removeBook(state, id);
   currentId = state.books[0] ? state.books[0].id : null;
   mode = state.books.length ? 'book' : 'add';
   save();
   render();
+}
+
+function prepareChapterSplit() {
+  if (!currentId || !store || splitBusy) return;
+  const id = currentId;
+  splitBusy = true;
+  message = 'Reading the PDF structure on this device…';
+  render();
+  (async () => {
+    try {
+      const file = await store.getFile(id);
+      if (!file) throw new Error('The original PDF is not available in this browser.');
+      const parsed = await readPdfPages(file.data, await loadPdfjs());
+      const entry = state.books.find(b => b.id === id);
+      if (!entry) return;
+      const { book } = parseOutline(entry.outline);
+      const title = book.title || entry.id;
+      const markers = detectChapterStarts(parsed.pages, parsed.outline);
+      const ranges = buildChapterRanges(markers, parsed.pages.length, title);
+      splitPlan = {
+        bookId: id,
+        bookTitle: title,
+        pageCount: parsed.pages.length,
+        chapters: ranges.map(range => ({ p: range.startPage, title: range.title }))
+      };
+      message = markers.length
+        ? 'Review the detected chapter starts below. You can correct boundaries before downloading.'
+        : 'No reliable chapter headings or PDF bookmarks were found. A whole-book range is ready; add chapter starts manually before downloading.';
+    } catch (error) {
+      message = error instanceof Error ? error.message : 'Could not inspect this PDF.';
+    } finally {
+      splitBusy = false;
+      render();
+    }
+  })();
+}
+
+function updateSplitChapter(index, field, value) {
+  if (!splitPlan || splitPlan.bookId !== currentId) return;
+  const chapters = splitPlan.chapters.map((chapter, itemIndex) => {
+    if (itemIndex !== index) return chapter;
+    return field === 'p'
+      ? { ...chapter, p: Number(value) - 1 }
+      : { ...chapter, title: String(value).trim() };
+  });
+  chapters.sort((a, b) => a.p - b.p);
+  splitPlan = { ...splitPlan, chapters };
+  render();
+}
+
+function addSplitBoundary() {
+  if (!splitPlan || splitPlan.bookId !== currentId) return;
+  const nextDefault = Math.min(
+    splitPlan.pageCount,
+    (splitPlan.chapters[splitPlan.chapters.length - 1]?.p ?? -1) + 2,
+  );
+  const rawPage = prompt('New chapter starts on which PDF page? (1-based)', String(nextDefault));
+  if (rawPage === null) return;
+  const page = Number(rawPage);
+  if (!Number.isInteger(page) || page < 1 || page > splitPlan.pageCount) {
+    message = 'Enter a page between 1 and ' + splitPlan.pageCount + '.';
+    render();
+    return;
+  }
+  const title = prompt('Chapter title', 'New chapter');
+  if (title === null) return;
+  splitPlan = {
+    ...splitPlan,
+    chapters: [...splitPlan.chapters, { p: page - 1, title: title.trim() || 'Chapter' }]
+      .sort((a, b) => a.p - b.p)
+  };
+  message = 'Chapter boundary added. Review the page ranges before downloading.';
+  render();
+}
+
+function removeSplitBoundary(index) {
+  if (!splitPlan || splitPlan.bookId !== currentId || splitPlan.chapters.length <= 1) return;
+  splitPlan = { ...splitPlan, chapters: splitPlan.chapters.filter((_, itemIndex) => itemIndex !== index) };
+  render();
+}
+
+function redetectSplitBoundaries() {
+  if (!currentId || !splitPlan || splitBusy) return;
+  if (!confirm('Replace the chapter boundaries below with the PDF bookmarks and detected headings?')) return;
+  const plan = splitPlan;
+  const id = plan.bookId;
+  splitBusy = true;
+  message = 'Re-detecting PDF chapter boundaries…';
+  render();
+  (async () => {
+    try {
+      const file = await store.getFile(id);
+      if (!file) throw new Error('The original PDF is not available in this browser.');
+      const parsed = await readPdfPages(file.data, await loadPdfjs());
+      const markers = detectChapterStarts(parsed.pages, parsed.outline);
+      const ranges = buildChapterRanges(markers, parsed.pages.length, plan.bookTitle);
+      splitPlan = {
+        bookId: id,
+        bookTitle: plan.bookTitle,
+        pageCount: parsed.pages.length,
+        chapters: ranges.map(range => ({ p: range.startPage, title: range.title }))
+      };
+      message = markers.length ? 'Chapter boundaries were detected again.' : 'No chapter headings were found; the whole book remains one range.';
+    } catch (error) {
+      message = error instanceof Error ? error.message : 'Could not re-detect chapter boundaries.';
+    } finally {
+      splitBusy = false;
+      render();
+    }
+  })();
+}
+
+async function downloadSplitChapters() {
+  if (!splitPlan || splitPlan.bookId !== currentId || splitBusy) return;
+  const plan = splitPlan;
+  let ranges;
+  try {
+    ranges = buildChapterRanges(plan.chapters, plan.pageCount, plan.bookTitle);
+  } catch (error) {
+    message = error instanceof Error ? error.message : 'The chapter boundaries are invalid.';
+    render();
+    return;
+  }
+  if (ranges.length === 1 && ranges[0].title === plan.bookTitle &&
+      !confirm('No chapter boundaries are set. Download the complete book as one PDF?')) return;
+
+  splitBusy = true;
+  message = 'Preparing chapter PDFs on this device…';
+  render();
+  try {
+    const file = await store.getFile(plan.bookId);
+    if (!file) throw new Error('The original PDF is not available in this browser.');
+    const result = await splitPdfToZip(file.data, plan.chapters, {
+      bookTitle: plan.bookTitle,
+      onProgress: (complete, total, range) => {
+        message = 'Creating ' + range.title + ' (' + complete + '/' + total + ')…';
+      }
+    });
+    downloadBlob(result.blob, safePdfFileName(plan.bookTitle) + '-chapters.zip');
+    message = result.count + ' chapter PDFs are ready. The original book, notes and study progress were not changed.';
+  } catch (error) {
+    message = error instanceof Error ? error.message : 'Could not split this PDF.';
+  } finally {
+    splitBusy = false;
+    render();
+  }
+}
+
+function chapterSplitPanel() {
+  if (!splitPlan || splitPlan.bookId !== currentId) return '';
+  let ranges = null;
+  let rangeError = '';
+  try {
+    ranges = buildChapterRanges(splitPlan.chapters, splitPlan.pageCount, splitPlan.bookTitle);
+  } catch (error) {
+    rangeError = error instanceof Error ? error.message : 'Invalid chapter ranges.';
+  }
+
+  return h('section', { class: 'bt-split-panel' },
+    h('div', { class: 'bt-split-heading' },
+      h('div', {},
+        h('h3', {}, 'Split into chapter PDFs'),
+        h('p', {}, 'Review page boundaries before exporting. The original PDF remains in your local library.')),
+      h('button', { onclick: () => { splitPlan = null; render(); }, disabled: splitBusy }, 'Close')),
+    h('p', { class: 'bt-split-meta' }, splitPlan.pageCount + ' PDF pages · ' + splitPlan.chapters.length + ' chapter starts'),
+    h('div', { class: 'bt-split-rows' }, splitPlan.chapters.map((chapter, index) =>
+      h('div', { class: 'bt-split-row' },
+        h('label', {}, h('span', {}, 'Chapter title'),
+          h('input', {
+            type: 'text', maxlength: '100', value: chapter.title,
+            onchange: event => updateSplitChapter(index, 'title', event.target.value)
+          })),
+        h('label', {}, h('span', {}, 'Starts on page'),
+          h('input', {
+            type: 'number', min: '1', max: String(splitPlan.pageCount), value: String(chapter.p + 1),
+            onchange: event => updateSplitChapter(index, 'p', event.target.value)
+          })),
+        h('button', {
+          class: 'bt-danger', onclick: () => removeSplitBoundary(index),
+          disabled: splitBusy || splitPlan.chapters.length <= 1
+        }, 'Remove')))),
+    rangeError ? h('p', { class: 'bt-split-error' }, rangeError) :
+      h('ol', { class: 'bt-split-ranges' }, ranges.map(range =>
+        h('li', {}, h('strong', {}, range.title),
+          h('span', {}, 'Pages ' + (range.startPage + 1) + '–' + (range.endPage + 1) +
+            ' · ' + range.pageCount + ' pages')))),
+    h('div', { class: 'bt-actions' },
+      h('button', { onclick: addSplitBoundary, disabled: splitBusy }, 'Add chapter start'),
+      h('button', { onclick: redetectSplitBoundaries, disabled: splitBusy }, 'Detect again'),
+      h('button', {
+        class: 'lc-primary', onclick: () => void downloadSplitChapters(), disabled: splitBusy || Boolean(rangeError)
+      }, splitBusy ? 'Preparing…' : 'Download chapter PDFs (ZIP)')));
 }
 
 function bookView() {
@@ -269,7 +467,9 @@ function bookView() {
           onchange: e => { hideDone = e.target.checked; render(); }
         }), ' Hide done problems'),
         h('button', { onclick: openReader }, 'Read'),
-        h('button', { onclick: () => { mode = 'edit'; message = ''; render(); } }, 'Edit outline'))),
+        h('button', { onclick: () => { mode = 'edit'; message = ''; render(); } }, 'Edit outline'),
+        h('button', { onclick: prepareChapterSplit, disabled: !store || splitBusy }, 'Split chapters into PDFs'))),
+    splitPlan && splitPlan.bookId === currentId ? chapterSplitPanel() : '',
     book.chapters.map((chapter, ci) => chapterView(chapter, stats.chapters[ci], done)));
 }
 

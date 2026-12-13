@@ -50,6 +50,30 @@ test("reads PDF pages into sections and extracts metadata and chapter headings",
   assert.equal(fake.wasDestroyed(), true);
 });
 
+test("uses PDF bookmark destinations for chapter starts before text heading heuristics", async () => {
+  const fake = adapterFor([
+    pageFixture([item("ordinary opening text", 40, 720, 120)]),
+    pageFixture([item("ordinary middle text", 40, 720, 120)]),
+  ], {
+    async getOutline() {
+      return [
+        { title: "Chapter One: Introduction", dest: [{ num: 1, gen: 0 }], items: [] },
+        { title: "Chapter Two: Methods", dest: [{ num: 0, gen: 0 }], items: [] },
+        { title: "Repeated bookmark", dest: [{ num: 0, gen: 0 }], items: [] },
+      ];
+    },
+    async getPageIndex(reference: unknown) {
+      return (reference as { num: number }).num;
+    },
+  });
+  const result = await readPdf(new Uint8Array([1, 2, 3]), fake.adapter);
+  assert.deepEqual(result.chapters.map((chapter) => [chapter.p, chapter.title]), [
+    [0, "Chapter Two: Methods"],
+    [1, "Chapter One: Introduction"],
+  ]);
+  assert.equal(fake.wasDestroyed(), true);
+});
+
 test("returns a friendly empty-text error for scanned or blank PDFs", async () => {
   const fake = adapterFor([pageFixture([])]);
   await assert.rejects(readPdf(new Uint8Array([1]), fake.adapter),

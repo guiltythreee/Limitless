@@ -31,6 +31,22 @@ const bytes = new Uint8Array([1, 2, 3, 4, 5]).buffer;
   assert.equal(result.pages[0].lines[0].text, 'Hello');
 }
 
+// PDF outline bookmarks are resolved to zero-based page starts.
+{
+  const result = await readPdfPages(bytes, fakePdfjs({
+    numPages: 3,
+    getOutline: async () => [
+      { title: 'Chapter One', dest: [{ num: 0, gen: 0 }], items: [] },
+      { title: 'Chapter Two', dest: [{ num: 2, gen: 0 }], items: [] }
+    ],
+    getPageIndex: async ref => ref.num
+  }));
+  assert.deepEqual(result.outline, [
+    { p: 0, title: 'Chapter One' },
+    { p: 2, title: 'Chapter Two' }
+  ]);
+}
+
 // without one, the fingerprint comes from the file's bytes: same bytes -> same value, other bytes -> other value
 {
   const a = await readPdfPages(bytes, fakePdfjs());
