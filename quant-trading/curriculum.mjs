@@ -2,7 +2,9 @@
 // ground up with worked examples and graded exercises (answers included), a project and a closing checkpoint.
 // Every number below was checked by computation before it was written here.
 import { QUANT_CURRICULUM_MARKET_MAKING } from "./curriculum-market-making.mjs";
+import { QUANT_CURRICULUM_OPTIONS_DERIVATIVES } from "./curriculum-options-derivatives.mjs";
 export const QUANT_CURRICULUM = {
+  ...QUANT_CURRICULUM_OPTIONS_DERIVATIVES,
   ...QUANT_CURRICULUM_MARKET_MAKING,
   calculus: {
     title: "Single-variable Calculus: a complete course",
