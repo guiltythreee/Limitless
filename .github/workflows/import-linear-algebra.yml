@@ -33,7 +33,7 @@ jobs:
           git mailsplit -o/tmp/la-messages /tmp/linear-algebra.patch
           for message in /tmp/la-messages/*; do
             git mailinfo /tmp/la-message.txt /tmp/la-diff.patch < "$message" >/dev/null
-            git apply --3way \
+            git apply --binary \
               --exclude='shared/rewards.mjs' \
               --exclude='shared/studies/registrations.ts' \
               --exclude='index.html' \
@@ -50,6 +50,8 @@ jobs:
           done
           # Remove the patch's stale prebuilt export only after all source files are applied.
           rm -rf linear-algebra
+          echo 'Curriculum files present after patch application:'
+          find linear-algebra-source/app/content -maxdepth 1 -type f -name 'rank*.ts' -printf '%f\n' | sort
           test -f linear-algebra-source/app/content/rank09.ts
 
       - name: Integrate against the current Studies architecture
