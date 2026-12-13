@@ -269,14 +269,16 @@
 
 
   <script type="module">
-    import { CALCULUS_TOPICS } from "./curriculum-data.mjs";
     import { LESSONS } from "./lessons.mjs";
     import { FIGURES } from "./figures.mjs";
 
     const $ = (id) => document.getElementById(id);
-    const publishedTopics = CALCULUS_TOPICS.filter((topic) =>
-      Object.prototype.hasOwnProperty.call(LESSONS, topic.id)
-    );
+    const publishedTopics = [
+      { id: "limits", title: "Functions and limits", summary: "How a function behaves near a point" },
+      { id: "continuity", title: "Continuity", summary: "Functions with no breaks" },
+      { id: "derivatives", title: "Derivatives", summary: "Instantaneous rate of change" },
+      { id: "applications", title: "Applications of derivatives", summary: "What the derivative says about a graph" }
+    ].filter((topic) => Object.prototype.hasOwnProperty.call(LESSONS, topic.id));
     const topicNav = $("calculus-topic-nav");
     const resources = [
       {
