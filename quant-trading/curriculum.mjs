@@ -1,7 +1,9 @@
 // Original Limitless curriculum modules. A module is a full course for one topic: outcomes, lessons that teach from the
 // ground up with worked examples and graded exercises (answers included), a project and a closing checkpoint.
 // Every number below was checked by computation before it was written here.
+import { QUANT_CURRICULUM_MARKET_MAKING } from "./curriculum-market-making.mjs";
 export const QUANT_CURRICULUM = {
+  ...QUANT_CURRICULUM_MARKET_MAKING,
   calculus: {
     title: "Single-variable Calculus: a complete course",
     level: "Starts from school algebra and functions",
