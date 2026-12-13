@@ -2,6 +2,7 @@ import { MT201_MANIFEST } from "../courses/manifests/mt201";
 import { MT202_MANIFEST } from "../courses/manifests/mt202";
 import { MT203_MANIFEST } from "../courses/manifests/mt203";
 import { MT200_MANIFEST } from "../courses/manifests/mt200";
+import { WO200_MANIFEST } from "../courses/manifests/wo200";
 import type { CourseCapabilities } from "../courses/types";
 import { ALL_QUESTION_IDS, TOPIC_OF } from "../data/qbank/meta";
 import {
@@ -14,7 +15,7 @@ import type {
   StudyDisciplineRegistration,
 } from "../../../shared/studies/contracts";
 
-const manifests = [MT200_MANIFEST, MT201_MANIFEST, MT202_MANIFEST, MT203_MANIFEST];
+const manifests = [MT200_MANIFEST, WO200_MANIFEST, MT201_MANIFEST, MT202_MANIFEST, MT203_MANIFEST];
 
 function capabilitiesFor(source: CourseCapabilities): StudyCapability[] {
   const result: StudyCapability[] = [];
@@ -85,7 +86,7 @@ for (const manifest of manifests) {
 }
 
 /**
- * Metallurgy is one discipline with four separately described courses.
+ * Metallurgy is one discipline with five separately described courses.
  * Course-level capability sets are retained because the four courses do not
  * offer identical learning features.
  */
@@ -93,7 +94,7 @@ export const METALLURGY_STUDIES_REGISTRATION = {
   descriptor: {
     id: "metallurgy",
     title: "Metallurgy",
-    description: "Testing of Materials, Metallurgical Thermodynamics, Physical Metallurgy, and Polymer Science and Technology.",
+    description: "Testing of Materials, Mechanics of Materials, Metallurgical Thermodynamics, Physical Metallurgy, and Polymer Science and Technology.",
     route: "/metallurgy",
     status: "active",
     capabilities: sharedCapabilities,
@@ -110,6 +111,35 @@ export const METALLURGY_STUDIES_REGISTRATION = {
 
     const snapshots = [];
     for (const manifest of manifests) {
+      if (manifest.id === "wo200") {
+        let parsed: unknown;
+        try {
+          const raw = window.localStorage.getItem(manifest.storageKey);
+          if (raw === null) continue;
+          parsed = JSON.parse(raw);
+        } catch {
+          continue;
+        }
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) continue;
+        const entries = Object.entries(parsed as Record<string, unknown>);
+        if (entries.some(([key, value]) =>
+          !/^t[1-7]-\\d{2}$/.test(key) ||
+          !value || typeof value !== "object" || Array.isArray(value) ||
+          !["a", "b", "c", "d"].includes(String((value as { p?: unknown }).p)) ||
+          typeof (value as { c?: unknown }).c !== "boolean"
+        )) continue;
+        const counts = new Map<string, number>();
+        for (const [key] of entries) {
+          const moduleId = `m${key[1]}`;
+          counts.set(moduleId, (counts.get(moduleId) ?? 0) + 1);
+        }
+        for (const topic of manifest.topics) {
+          snapshots.push(activitySnapshot(`${manifest.id}:${topic.id}`, counts.get(topic.id) ?? 0));
+        }
+        snapshots.push(activitySnapshot(manifest.id, entries.length));
+        continue;
+      }
+
       if (manifest.id === "mt200") {
         let answers: Record<string, string>;
         try {

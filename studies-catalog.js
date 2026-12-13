@@ -142,6 +142,18 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "symbol": "⚙"
       },
       {
+        "id": "wo200",
+        "title": "WO200 — Mechanics of Materials",
+        "route": "/wo200",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "practice",
+          "answer-review"
+        ],
+        "symbol": "⌖"
+      },
+      {
         "id": "mt201",
         "title": "MT201 — Metallurgical Thermodynamics",
         "route": "/mt201",
