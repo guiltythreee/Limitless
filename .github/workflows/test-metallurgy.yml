@@ -48,6 +48,9 @@ jobs:
       - name: MT200 practice-paper and model-solution coverage
         working-directory: metallurgy-source
         run: node scripts/test-mt200-practice-coverage.mjs
+      - name: WO200 course, lessons and question-bank validation
+        working-directory: metallurgy-source
+        run: node scripts/test-wo200.mjs
       - name: MT201 regression suite
         working-directory: metallurgy-source
         run: node --import ./scripts/ts-resolve-hook.mjs scripts/test-mt201.mjs
@@ -105,7 +108,11 @@ jobs:
           test -f out/mt200/practice/index.html
           test -f out/data/mt200/papers/paper-i.md
           test -f out/data/mt200/solutions/paper-i.md
-          echo "Metallurgy static export, including MT200 routes and resources, verified."
+          test -f out/wo200/index.html
+          test -f out/wo200/learn/index.html
+          test -f out/wo200/formulas/index.html
+          test -f out/data/wo200/lessons-and-question-bank.md
+          echo "Metallurgy static export, including MT200 and WO200 routes and resources, verified."
 
       # Cloudflare serves the checked-in /metallurgy directory as static assets.
       # Keep it in sync with the source build on main; do not publish PR previews.
