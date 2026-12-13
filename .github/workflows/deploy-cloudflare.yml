@@ -10,6 +10,14 @@ on:
     paths-ignore:
       - "probability-source/**"
       - "logical-reasoning-source/**"
+      - "linear-algebra-source/**"
+      - "index.html"
+      - "content-engine.config.json"
+      - "scripts/generate-studies-catalog.mjs"
+      - "scripts/sync-site-nav.mjs"
+      - "studies-catalog.js"
+      - "docs/PARITY.md"
+      - ".github/workflows/build-linear-algebra.yml"
       - "statistics-source/**"
       - "metallurgy-source/**"
       - "shared/**"
@@ -25,6 +33,7 @@ on:
       - "Build Probability"
       - "Build Logical Reasoning"
       - "Build Statistics"
+      - "Build Linear Algebra"
       - "Metallurgy Regression Tests"
     types:
       - completed

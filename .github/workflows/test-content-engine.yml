@@ -20,6 +20,9 @@ on:
       - "shared/studies/**"
       - "probability-source/app/studies/registration.ts"
       - "logical-reasoning-source/app/studies/registration.ts"
+      - "linear-algebra-source/app/studies/registration.ts"
+      - "linear-algebra-source/app/content/**"
+      - "linear-algebra/**"
       - "statistics-source/**"
       - "statistics/**"
       - "metallurgy-source/app/studies/registration.ts"
@@ -95,6 +98,15 @@ jobs:
         run: |
           mkdir -p statistics
           rsync -a --delete statistics-source/out/ statistics/
+      - name: Build Linear Algebra routes for registry validation
+        working-directory: linear-algebra-source
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+      - name: Stage Linear Algebra export for registry validation
+        run: |
+          mkdir -p linear-algebra
+          rsync -a --delete linear-algebra-source/out/ linear-algebra/
       - name: Discover and process content
         run: node scripts/content-engine.mjs scan
       - name: Validate registry and all routes
