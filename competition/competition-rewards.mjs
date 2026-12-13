@@ -24,6 +24,7 @@ export function createCompetitionRewardAdapter(storage, options = {}) {
   const ledger = createLedgerAdapter(storage, {
     moduleId: COMPETITION_REWARD_MODULE_ID,
     storageKey: COMPETITION_REWARD_STORAGE_KEY,
+    compact: true,
   });
 
   function awardCodeforcesSubmission(submission, handle) {

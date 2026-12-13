@@ -1,15 +1,16 @@
 name: Deploy Limitless to Cloudflare Workers
 
 on:
-  # Deploy other main-branch changes immediately. Probability source changes
-  # must wait for the static export workflow so stale generated files cannot
-  # be published ahead of the build.
+  # Deploy other main-branch changes immediately. Generated application source
+  # changes must wait for their export workflow so stale checked-in assets are
+  # not published ahead of the build.
   push:
     branches:
       - main
     paths-ignore:
       - "probability-source/**"
       - "logical-reasoning-source/**"
+      - "metallurgy-source/**"
       - "shared/**"
       - "meta/**"
       - "tools.js"
@@ -17,7 +18,8 @@ on:
       - ".github/workflows/build-logical-reasoning.yml"
   # Build workflows commit generated static sites with GITHUB_TOKEN (which
   # does not trigger push workflows). Deploy after either build completes
-  # successfully so generated Metallurgy and Probability assets are published.
+  # successfully so generated Metallurgy, Probability and Logical Reasoning
+  # assets are published.
   workflow_run:
     workflows:
       - "Build Probability"
@@ -76,6 +78,8 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy
           wranglerVersion: "4"
+      - name: Verify production search index is published
+        run: node scripts/test-production-search.mjs
 
 # Retry deployment after refreshing the Cloudflare API token.
 # Manual production deployments can also be started with workflow_dispatch.
