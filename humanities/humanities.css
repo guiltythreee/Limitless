@@ -25,3 +25,8 @@ body.humanities{min-height:100vh;background:radial-gradient(ellipse at 78% 0%,rg
 @media(max-width:850px){.hm-global{gap:9px}.hm-explorer{grid-template-columns:1fr}.hm-node-list{max-height:240px}.hm-entry-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.hm-top{padding:0 12px;min-height:54px}.hm-global{display:none}.hm-main{padding:18px 11px 34px}.hm-hero{padding:23px 18px}.hm-hero-mark{right:3%;top:4%;font-size:62px}.hm-entry-grid,.hm-connection-list{grid-template-columns:1fr}.hm-entry{min-height:100px}}
 @media(prefers-reduced-motion:reduce){.hm-entry{transition:none}.hm-entry:hover{transform:none}}
+
+[hidden]{display:none!important}
+.hm-empty-state{padding:clamp(24px,4vw,42px);border:1px solid var(--hm-line);background:var(--hm-panel)}
+.hm-empty-state h2{font:400 27px Georgia,serif;margin:0 0 8px}
+.hm-empty-state .hm-intro{margin:0}

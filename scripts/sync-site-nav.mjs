@@ -48,7 +48,7 @@ const SKIP_DIRS = new Set(["node_modules", ".git", ".next", "out", "_next", "met
 // Next.js apps whose pages must use <SiteHeader> (checked strictly below).
 const NEXT_APPS = ["metallurgy-source/app", "probability-source/app"];
 // Next.js apps not migrated yet. They are listed so a new app can't be forgotten.
-const PENDING_APPS = ["tools/typing-next-source/src/app", "logical-reasoning-source/app"];
+const PENDING_APPS = ["tools/typing-next-source/src/app", "logical-reasoning-source/app", "statistics-source/app"];
 
 function findFiles(dir, match, out = []) {
   for (const name of readdirSync(dir)) {
