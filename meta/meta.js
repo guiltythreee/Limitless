@@ -291,9 +291,14 @@ function installProjectForm() {
     const status = byId("project-form-status");
     const title = byId("project-title").value.trim();
     const template = GOAL_TEMPLATES[selectedTemplate];
-    if (!title || !template) {
-      status.textContent = "Choose a goal type and enter what you want to accomplish.";
+    if (title.length < 5 || title.length > 120 || !template) {
+      status.textContent = title.length < 5
+        ? "Enter a goal using at least 5 characters."
+        : title.length > 120
+          ? "Keep the goal title to 120 characters or fewer."
+          : "Choose a goal type before adding your goal.";
       status.className = "meta-error";
+      byId("project-title").focus();
       return;
     }
     const slug = title.toLowerCase()
@@ -472,7 +477,7 @@ function render() {
   if (!summary.recentAwards.length) {
     const empty = document.createElement("p");
     empty.className = "meta-muted";
-    empty.textContent = "No EXP awards yet. Submit a Probability answer, finish an eligible Math Trainer session, type a verified Bookkeys page, practise in Metallurgy MT201–MT203, or solve a new accepted Codeforces problem.";
+    empty.textContent = "No EXP awards yet. Submit a Probability or Logical Reasoning answer, finish an eligible Math Trainer session, type a verified Bookkeys page, practise in Metallurgy MT201–MT203, or solve a new accepted Codeforces problem.";
     recent.append(empty);
   } else {
     for (const award of summary.recentAwards) {
@@ -482,6 +487,8 @@ function render() {
       let title = "Learning activity";
       if (award.moduleId === "probability") {
         title = award.completionEvidence === "submitted-answer" ? "Probability problem" : "Probability assessment";
+      } else if (award.moduleId === "logical-reasoning") {
+        title = award.completionEvidence === "submitted-answer" ? "Logical Reasoning problem" : "Logical Reasoning assessment";
       } else if (award.moduleId === "math-trainer") {
         title = award.itemId.startsWith("math-trick:")
           ? "Math Trainer · Trick Chamber"

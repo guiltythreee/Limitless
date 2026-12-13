@@ -1,0 +1,461 @@
+// Lectern page. All logic lives in books.mjs; this file only draws and saves.
+import {
+  parseOutline, itemKey, summarize, nextUp, setMany, sectionKeys,
+  emptyState, addBook, updateOutline, removeBook, sanitizeState
+} from './books.mjs';
+import { readPdfPages } from './pdf-read.mjs';
+import { openStore } from './store.mjs';
+import { openViewer } from './viewer.js';
+import { detectBook, outlineText } from './detect.mjs';
+import { buildBackup, readBackup } from './backup.mjs';
+import { mergeAnnotations } from './annotations.mjs';
+
+const STORAGE_KEY = 'limitless.bookTracker.v1';
+const HINTS_KEY = 'limitless.lectern.fingerprints';   // PDF fingerprint -> book, from an imported backup
+
+const EXAMPLE = `# Introduction to Probability - Ross
+// "# " = book, "## " = chapter, "### " = section, lines below = problems
+## Chapter 1: Combinatorial Analysis
+### Problems
+1-20
+### Theoretical Exercises
+1-15
+### Self-Test Problems and Exercises
+1-10
+## Chapter 2: Axioms of Probability
+### Problems
+1-30
+`;
+
+let state = load();
+let currentId = state.books[0] ? state.books[0].id : null;
+let mode = state.books.length ? 'book' : 'add';   // 'book' | 'add' | 'edit' | 'read'
+let hideDone = false;
+let message = '';
+let pendingPdf = null;      // the PDF chosen in the add form, stored once the book is added
+let viewer = null;          // the open reading view, if any
+let notes = [];             // the notes of the open book, for the badges on the problem chips
+let includeAttachments = false;   // Export option
+let notesFor = null;        // which book `notes` belongs to
+
+// Book files live in the browser's own storage. If it is blocked, problem tracking still works.
+let store = null;
+let storeProblem = '';
+openStore()
+  .then(s => { store = s; })
+  .catch(() => { storeProblem = 'Reading needs browser storage, which is blocked here.'; })
+  .then(() => { if (mode === 'book') render(); });
+
+let pdfjsPromise = null;
+function loadPdfjs() {
+  pdfjsPromise ||= import('./vendor/pdf.min.mjs').then(pdfjs => {
+    pdfjs.GlobalWorkerOptions.workerSrc = new URL('./vendor/pdf.worker.min.mjs', import.meta.url).href;
+    return pdfjs;
+  });
+  return pdfjsPromise;
+}
+
+function load() {
+  try { return sanitizeState(JSON.parse(localStorage.getItem(STORAGE_KEY))); }
+  catch { return emptyState(); }
+}
+
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  catch { message = 'Could not save to this browser (storage is blocked or full).'; }
+}
+
+// Small element builder. Text always goes in as text, never as HTML.
+function h(tag, props = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === 'class') el.className = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (v === true) el.setAttribute(k, '');
+    else if (v !== false && v != null) el.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) el.append(kid);
+  return el;
+}
+
+function bar(done, total) {
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  const fill = h('span', { class: 'bt-fill' });
+  fill.style.width = pct + '%';
+  return h('span', { class: 'bt-bar', title: `${pct}%` }, fill);
+}
+
+const count = (done, total) => `${done} / ${total}`;
+
+async function refreshNotes() {
+  notesFor = currentId;
+  try { notes = store && currentId ? (await store.listAnnotations(currentId)).filter(a => a.kind === 'note' && a.problemKey) : []; }
+  catch { notes = []; }
+}
+
+function render() {
+  if (mode === 'read') return;   // the reading view draws itself
+  if (mode === 'book' && currentId && store && notesFor !== currentId) {
+    refreshNotes().then(() => { if (mode === 'book') render(); });
+  }
+  const app = document.getElementById('app');
+  app.replaceChildren(
+    h('section', { class: 'lc-masthead' },
+      h('div', { class: 'lc-mast-copy' },
+        h('p', { class: 'lc-eyebrow' }, 'THE LIMITLESS READING ROOM'),
+        h('h1', {}, 'Lectern'),
+        h('p', { class: 'lc-deck' }, 'A quieter place to read deeply, keep your notes, and make steady progress.'),
+        h('div', { class: 'lc-mast-actions' },
+          h('button', { class: 'lc-primary', onclick: () => { mode = 'add'; message = ''; render(); document.querySelector('.bt-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, '+ Add a book'),
+          h('span', { class: 'lc-private-note' }, 'Your library stays on this device'))),
+      h('div', { class: 'lc-mast-art', 'aria-hidden': 'true' },
+        h('div', { class: 'lc-art-glow' }),
+        h('div', { class: 'lc-art-arch' }),
+        h('div', { class: 'lc-art-book' },
+          h('span', {}), h('span', {}), h('span', {})),
+        h('span', { class: 'lc-art-star' }, '✦')),
+      h('div', { class: 'lc-library-tools' },
+        h('label', { class: 'bt-small', title: 'Put files attached to notes in the backup (can make it large)' },
+          h('input', { type: 'checkbox', checked: includeAttachments, onchange: e => { includeAttachments = e.target.checked; } }), ' Include attachments'),
+        h('button', { onclick: exportData }, 'Export library'),
+        h('label', { class: 'bt-button' }, 'Import backup',
+          h('input', { type: 'file', accept: 'application/json', hidden: true, onchange: importData })))),
+    state.books.length ? tabs() : '',
+    message ? h('p', { class: 'bt-message' }, message) : '',
+    mode === 'add' ? addForm() : '',
+    mode === 'edit' && currentId ? outlineForm(currentId) : '',
+    mode === 'book' && currentId ? bookView() : ''
+  );
+}
+
+function tabs() {
+  return h('nav', { class: 'bt-tabs' }, state.books.map(b => {
+    const title = parseOutline(b.outline).book.title || b.id;
+    return h('button', {
+      class: b.id === currentId && mode !== 'add' ? 'is-active' : '',
+      onclick: () => { pendingPdf = null; currentId = b.id; mode = 'book'; message = ''; render(); }
+    }, title);
+  }));
+}
+
+function addForm() {
+  const status = h('p', { class: 'bt-hint' },
+    'Choose your book as a PDF. It is read on this device and never uploaded anywhere.');
+  const area = h('textarea', { class: 'bt-outline', rows: 18, spellcheck: false, placeholder: EXAMPLE, hidden: true });
+  const addBtn = h('button', { hidden: true, onclick: () => submitOutline(null, area.value) }, 'Add book');
+  const showText = () => { area.hidden = false; addBtn.hidden = false; };
+
+  const onFile = async event => {
+    const file = event.target.files[0];
+    if (!file) return;
+    message = '';
+    pendingPdf = null;               // never carry an earlier choice into this one
+    status.textContent = 'Opening the PDF…';
+    try {
+      const pdfjs = await loadPdfjs();
+      const data = await file.arrayBuffer();
+      const { title, fingerprint, pages } = await readPdfPages(data, pdfjs,
+        (n, total) => { status.textContent = `Reading page ${n} of ${total}…`; });
+      // The same PDF again: open the book it already belongs to instead of making a duplicate.
+      const known = store ? await store.findBookByFingerprint(fingerprint, id => state.books.some(b => b.id === id)) : undefined;
+      if (known) {
+        currentId = known;
+        mode = 'book';
+        message = 'This PDF is already in Lectern, so I opened that book.';
+        render();
+        return;
+      }
+      const hinted = hintedBook(fingerprint);
+      if (hinted) {
+        // A book from an imported backup, getting its PDF back: notes and highlights are already waiting for it.
+        await store.putFile(hinted, { fingerprint, name: file.name, data });
+        currentId = hinted;
+        mode = 'book';
+        message = 'That PDF matches a book from your backup. Its notes and highlights are back.';
+        render();
+        return;
+      }
+      pendingPdf = { fingerprint, name: file.name, data };
+      const name = title || file.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').trim() || 'Untitled book';
+      const { book, stats } = detectBook(pages, name);
+      if (!stats.problems) {
+        status.textContent = 'I could not find chapters with problems in this PDF. It may be scanned pages (pictures, not text) or use a layout I do not recognise. You can type the outline instead.';
+        showText();
+        return;
+      }
+      area.value = outlineText(book);
+      showText();
+      status.textContent = `Found ${stats.chapters} chapters, ${stats.sections} sections and ${stats.problems} problems. Check the list below, fix anything that is wrong, then add the book.`;
+    } catch {
+      status.textContent = 'That file could not be read as a PDF.';
+    }
+  };
+
+  return h('section', { class: 'bt-form' },
+    h('h2', {}, 'Add a book'),
+    status,
+    h('div', { class: 'bt-actions' },
+      h('label', { class: 'bt-button' }, 'Choose PDF',
+        h('input', { type: 'file', accept: 'application/pdf,.pdf', hidden: true, onchange: onFile })),
+      h('button', { onclick: showText }, 'Type an outline instead'),
+      state.books.length ? h('button', { onclick: () => { pendingPdf = null; mode = 'book'; message = ''; render(); } }, 'Cancel') : ''),
+    area,
+    h('div', { class: 'bt-actions' }, addBtn));
+}
+
+function outlineForm(editId) {
+  const existing = state.books.find(b => b.id === editId);
+  const area = h('textarea', { class: 'bt-outline', rows: 18, spellcheck: false });
+  area.value = existing ? existing.outline : '';
+  return h('section', { class: 'bt-form' },
+    h('h2', {}, 'Edit outline'),
+    h('p', { class: 'bt-hint' },
+      '# book title, ## chapter, ### section, then the problem numbers underneath (1-20, 25, 3a). Your ticks are kept when you change this.'),
+    area,
+    h('div', { class: 'bt-actions' },
+      h('button', { onclick: () => submitOutline(editId, area.value) }, 'Save changes'),
+      h('button', { onclick: () => { pendingPdf = null; mode = 'book'; message = ''; render(); } }, 'Cancel'),
+      h('button', { class: 'bt-danger', onclick: () => deleteBook(editId) }, 'Delete book')));
+}
+
+async function submitOutline(editId, text) {
+  const result = editId ? updateOutline(state, editId, text) : addBook(state, text);
+  if (result.errors.length) { message = result.errors.join(' '); render(); return; }
+  state = result.state;
+  if (!editId) currentId = result.id;
+  mode = 'book';
+  message = '';
+  save();
+  if (!editId && pendingPdf) {
+    try {
+      if (!store) throw new Error('no storage');
+      await store.putFile(result.id, pendingPdf);
+    } catch {
+      message = 'The book was added, but its PDF could not be kept on this device, so it cannot be read here.';
+    }
+  }
+  pendingPdf = null;
+  render();
+}
+
+async function deleteBook(id) {
+  if (!confirm('Delete this book and all its progress?')) return;
+  try { await store?.deleteBook(id); } catch { /* the book is removed from the list either way */ }
+  state = removeBook(state, id);
+  currentId = state.books[0] ? state.books[0].id : null;
+  mode = state.books.length ? 'book' : 'add';
+  save();
+  render();
+}
+
+function bookView() {
+  const entry = state.books.find(b => b.id === currentId);
+  if (!entry) return '';
+  const { book } = parseOutline(entry.outline);
+  const done = state.done[currentId] || {};
+  const stats = summarize(book, done);
+  const next = nextUp(book, done);
+
+  return h('section', { class: 'bt-book' },
+    h('div', { class: 'bt-summary' },
+      h('h2', {}, book.title),
+      h('div', { class: 'bt-total' }, bar(stats.done, stats.total), h('span', {}, count(stats.done, stats.total))),
+      h('p', { class: 'bt-next' }, next
+        ? `Next: ${next.chapter} › ${next.section} › ${next.label}`
+        : 'Everything in this book is done.'),
+      h('div', { class: 'bt-actions' },
+        h('label', {}, h('input', {
+          type: 'checkbox', checked: hideDone,
+          onchange: e => { hideDone = e.target.checked; render(); }
+        }), ' Hide done problems'),
+        h('button', { onclick: openReader }, 'Read'),
+        h('button', { onclick: () => { mode = 'edit'; message = ''; render(); } }, 'Edit outline'))),
+    book.chapters.map((chapter, ci) => chapterView(chapter, stats.chapters[ci], done)));
+}
+
+function chapterView(chapter, cStats, done) {
+  const details = h('details', { class: 'bt-chapter', open: cStats.done < cStats.total },
+    h('summary', {}, h('span', { class: 'bt-title' }, chapter.title),
+      bar(cStats.done, cStats.total), h('span', { class: 'bt-count' }, count(cStats.done, cStats.total))),
+    chapter.sections.map((section, si) => sectionView(chapter, section, cStats.sections[si], done)));
+  return details;
+}
+
+function sectionView(chapter, section, sStats, done) {
+  const keys = sectionKeys(chapter, section);
+  const labels = hideDone ? section.problems.filter(p => !done[itemKey(chapter.title, section.title, p)]) : section.problems;
+  return h('div', { class: 'bt-section' },
+    h('div', { class: 'bt-section-head' },
+      h('strong', {}, section.title),
+      h('span', { class: 'bt-count' }, count(sStats.done, sStats.total)),
+      h('button', { onclick: () => mark(keys, true) }, 'All'),
+      h('button', { onclick: () => mark(keys, false) }, 'None')),
+    h('div', { class: 'bt-chips' }, labels.map(label => {
+      const key = itemKey(chapter.title, section.title, label);
+      const isDone = !!done[key];
+      const chip = h('button', {
+        class: 'bt-chip' + (isDone ? ' is-done' : ''),
+        'data-key': key,
+        'aria-pressed': String(isDone),
+        onclick: () => mark([key], !isDone)
+      }, label);
+      const linked = notes.filter(n => n.problemKey === key).sort((a, b) => a.page - b.page || a.y - b.y);
+      if (!linked.length) return h('span', { class: 'bt-chip-wrap' }, chip);
+      const snippets = linked.map(n => `p.${n.page}: ${(n.text || '(empty note)').replace(/\s+/g, ' ').slice(0, 80)}`).join('\n');
+      return h('span', { class: 'bt-chip-wrap' }, chip,
+        h('button', {
+          class: 'bt-badge', title: snippets, 'aria-label': `${linked.length} note(s) on problem ${label}`,
+          onclick: () => openReader({ page: linked[0].page, noteId: linked[0].id })
+        }, String(linked.length)));
+    })));
+}
+
+function mark(keys, value) {
+  state = { ...state, done: { ...state.done, [currentId]: setMany(state.done[currentId] || {}, keys, value) } };
+  save();
+  render();
+}
+
+// ---- reading ----
+
+function problemsOf(bookId) {
+  const entry = state.books.find(b => b.id === bookId);
+  if (!entry) return [];
+  const { book } = parseOutline(entry.outline);
+  return book.chapters.flatMap(chapter => chapter.sections.flatMap(section =>
+    section.problems.map(label => ({
+      key: itemKey(chapter.title, section.title, label),
+      label: `${chapter.title} › ${section.title} › ${label}`
+    }))));
+}
+
+async function openReader(target) {
+  if (!target || target instanceof Event) target = null;
+  if (!store) { message = storeProblem || 'Reading needs browser storage, which is blocked here.'; render(); return; }
+  let stored;
+  try { stored = await store.getFile(currentId); } catch { stored = null; }
+  if (stored) { showReader(target); return; }
+  // A book added from a typed outline has no PDF yet: ask for it once.
+  const input = h('input', { type: 'file', accept: 'application/pdf,.pdf', hidden: true });
+  input.addEventListener('change', async () => {
+    const file = input.files[0];
+    if (!file) return;
+    try {
+      const data = await file.arrayBuffer();
+      const { fingerprint } = await readPdfPages(data, await loadPdfjs());
+      await store.putFile(currentId, { fingerprint, name: file.name, data });
+      showReader(target);
+    } catch {
+      message = 'That file could not be read as a PDF.';
+      render();
+    }
+  });
+  input.click();
+}
+
+async function showReader(target) {
+  const entry = state.books.find(b => b.id === currentId);
+  mode = 'read';
+  message = '';
+  const host = h('div', {});
+  const back = () => { viewer?.destroy(); viewer = null; mode = 'book'; notesFor = null; render(); };
+  document.getElementById('app').replaceChildren(
+    h('header', { class: 'bt-head' },
+      h('h1', { class: 'lc-reader-title' }, entry ? (parseOutline(entry.outline).book.title || 'Lectern') : 'Lectern'),
+      h('div', { class: 'bt-actions' }, h('button', { onclick: back }, '← Back to problems'))),
+    host);
+  try {
+    viewer = await openViewer(host, { bookId: currentId, store, pdfjs: await loadPdfjs(), getProblems: () => problemsOf(currentId) });
+    if (target) viewer.goTo(target.page, target.noteId);
+  } catch (error) {
+    mode = 'book';
+    message = error.code === 'cannot-open' ? 'This PDF cannot be opened.' : (error.message || 'This PDF cannot be opened.');
+    render();
+  }
+}
+
+const readHints = () => { try { return JSON.parse(localStorage.getItem(HINTS_KEY)) || {}; } catch { return {}; } };
+function hintedBook(fingerprint) {
+  const id = readHints()[fingerprint];
+  return id && state.books.some(b => b.id === id) ? id : null;
+}
+
+function toBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(',')[1] || '');
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+const fromBase64 = (b64, type) => new Blob([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], { type });
+
+async function exportData() {
+  let annotations = [];
+  const fingerprints = {};
+  const attachments = [];
+  if (store) {
+    try {
+      for (const book of state.books) {
+        const list = await store.listAnnotations(book.id);
+        annotations.push(...list);
+        const file = await store.getFile(book.id);
+        if (file) fingerprints[book.id] = file.fingerprint;
+        if (includeAttachments) {
+          for (const note of list) {
+            for (const a of await store.listAttachments(note.id)) {
+              attachments.push({ id: a.id, annotationId: a.annotationId, name: a.name, type: a.type || '', dataBase64: await toBase64(a.blob) });
+            }
+          }
+        }
+      }
+    } catch {
+      message = 'Could not read your notes from this browser, so the backup has only the problem lists.';
+      annotations = [];
+    }
+  }
+  const link = h('a', {
+    href: URL.createObjectURL(new Blob([JSON.stringify(buildBackup(state, annotations, fingerprints, attachments), null, 2)], { type: 'application/json' })),
+    download: 'lectern-backup.json'
+  });
+  link.click();
+  URL.revokeObjectURL(link.href);
+  if (message) render();
+}
+
+async function importData(event) {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  try {
+    const imported = readBackup(JSON.parse(await file.text()));
+    if (!imported.state.books.length) throw new Error('empty');
+    if (state.books.length && !window.confirm('Importing replaces the problem lists and ticks in this browser with the ones in the file. Continue?')) { render(); return; }
+    state = imported.state;
+    currentId = state.books[0].id;
+    mode = 'book';
+    message = '';
+    save();
+    notesFor = null;
+    try { localStorage.setItem(HINTS_KEY, JSON.stringify(Object.fromEntries(Object.entries(imported.fingerprints).map(([id, fp]) => [fp, id])))); } catch { /* hints are optional */ }
+    if (store && imported.annotations.length) {
+      // Notes are saved now, under their book; they show up when that book's PDF is added again.
+      const have = (await Promise.all(state.books.map(b => store.listAnnotations(b.id)))).flat();
+      const incoming = new Set(imported.annotations.map(a => a.id));
+      const merged = mergeAnnotations(have.filter(a => incoming.has(a.id)), imported.annotations);
+      const existing = new Map(have.map(a => [a.id, a]));
+      for (const a of merged) if (existing.get(a.id) !== a) await store.putAnnotation(a);
+      let skipped = 0;
+      for (const a of imported.attachments) {
+        try { await store.putAttachment({ id: a.id, annotationId: a.annotationId, name: a.name, type: a.type, blob: fromBase64(a.dataBase64, a.type) }); }
+        catch { skipped++; }
+      }
+      if (skipped) message = `${skipped} attached file(s) could not be restored.`;
+    }
+  } catch {
+    message = 'That file is not a Lectern backup.';
+  }
+  render();
+}
+
+render();

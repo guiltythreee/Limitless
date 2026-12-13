@@ -1,0 +1,56 @@
+/* Backup tests.
+   Run from the repository root:
+     node tools/lectern/tests/test-backup.mjs
+*/
+import assert from 'node:assert/strict';
+import { buildBackup, readBackup } from '../backup.mjs';
+import { createNote, createHighlight } from '../annotations.mjs';
+
+const state = { books: [{ id: 'b1', outline: '# Book\n## Chapter 1\n### Problems\n1-3' }], done: { b1: { 'Chapter 1::Problems::1': 1 } } };
+const note = { ...createNote({ bookId: 'b1', page: 2, x: 0.2, y: 0.3, color: 'blue' }), text: 'remember', problemKey: 'Chapter 1::Problems::1' };
+const hl = createHighlight({ bookId: 'b1', page: 1, rects: [{ x: 0.1, y: 0.1, w: 0.3, h: 0.02 }], text: 'line', color: 'green' });
+
+// ---- version 1 (the old format: just state) still imports ----
+const v1 = readBackup({ version: 1, books: state.books, done: state.done });
+assert.equal(v1.state.books.length, 1);
+assert.deepEqual(v1.annotations, []);
+assert.deepEqual(v1.fingerprints, {});
+assert.deepEqual(v1.attachments, []);
+assert.equal(readBackup(state).state.books.length, 1, 'a bare state object (no version) imports too');
+
+// ---- round trip ----
+const built = buildBackup(state, [note, hl], { b1: 'fp-123' });
+assert.equal(built.version, 2);
+const back = readBackup(JSON.parse(JSON.stringify(built)));
+assert.deepEqual(back.state, state);
+assert.equal(back.annotations.length, 2);
+assert.deepEqual(back.annotations.find(a => a.id === note.id), note, 'the note comes back exactly');
+assert.deepEqual(back.fingerprints, { b1: 'fp-123' });
+
+// ---- attachments are only there when passed in ----
+assert.deepEqual(built.attachments, []);
+const att = { id: 'a1', annotationId: note.id, name: 'x.txt', type: 'text/plain', dataBase64: 'aGVsbG8=' };
+const withAtt = readBackup(JSON.parse(JSON.stringify(buildBackup(state, [note], {}, [att]))));
+assert.deepEqual(withAtt.attachments, [att]);
+
+// ---- bad data is dropped, good data kept ----
+const messy = readBackup({
+  version: 2, books: state.books, done: state.done,
+  annotations: [{ ...note, kind: 'sticker' }, note, null, 'x', { id: 'n' }],
+  fingerprints: { b1: 'fp', b2: 42, '': 'x' },
+  attachments: [att, { id: 'a2' }, { ...att, id: 'a3', dataBase64: 5 }, { ...att, id: 'a4', annotationId: 'ghost-note' }]
+});
+assert.equal(messy.annotations.length, 1, 'only the valid annotation stays');
+assert.deepEqual(messy.fingerprints, { b1: 'fp' });
+assert.deepEqual(messy.attachments.map(a => a.id), ['a1', 'a4'].filter(id => id === 'a1'), 'attachments need a valid shape and a surviving note');
+
+// ---- annotations of books not in the backup are dropped ----
+const orphan = { ...hl, id: 'orphan', bookId: 'unknown-book' };
+assert.deepEqual(readBackup({ version: 2, books: state.books, done: {}, annotations: [orphan] }).annotations, []);
+
+// ---- garbage ----
+assert.equal(readBackup(null).state.books.length, 0);
+assert.equal(readBackup('nope').state.books.length, 0);
+assert.equal(readBackup({ version: 99, books: 'x' }).state.books.length, 0);
+
+console.log('backup: all tests passed');

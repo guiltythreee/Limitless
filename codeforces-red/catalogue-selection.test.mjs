@@ -113,3 +113,69 @@ assert.equal(shortCurated.length, 0, "with no unsolved problems left nothing is 
 assert.equal(shortCurated.droppedCount, 250, "dropped entries are reported");
 
 console.log("Codeforces handle-aware catalogue: all assertions passed.");
+
+
+// Recency window: 800-1200 prefers newer contests (id >= 1900). A rating with fewer than 250 of them is
+// topped up with the newest older problems, but never from before contest 1470 (about January 2021).
+{
+  const rows = [], stats = [];
+  const add = (rating, contestId, solved, n) => {
+    rows.push({ contestId, index: "A" + n, name: "R" + rating + "-" + contestId + "-" + n, rating,
+      tags: [["math"], ["greedy"], ["implementation"], ["dp"], ["graphs"]][n % 5] });
+    stats.push({ solvedCount: solved });
+  };
+  for (let i = 0; i < 300; i += 1) add(800, 1000 + i, 50000, i);   // old, very popular
+  for (let i = 0; i < 300; i += 1) add(800, 1900 + i, 100, i);     // newer, less popular
+  for (let i = 0; i < 100; i += 1) add(1200, 1900 + i, 100, i);    // only 100 newer
+  for (let i = 0; i < 400; i += 1) add(1200, 1300 + i, 50000, i);  // older 1300-1699: only ids >= 1470 may top up
+  for (let i = 0; i < 100; i += 1) add(900, 1900 + i, 100, i);     // sparse rating: 100 newer ...
+  for (let i = 0; i < 400; i += 1) add(900, 1000 + i, 50000, i);   // ... and only ancient ones (1000-1399)
+  for (let i = 0; i < 300; i += 1) add(1500, 1000 + i, 50000, i);  // outside the band: unchanged
+
+  const shelf = curateProblemset({ problems: rows, problemStatistics: stats }, new Set());
+  const at = rating => shelf.filter(p => p.rating === rating);
+
+  assert.equal(at(800).length, 250);
+  assert.ok(at(800).every(p => p.contestId >= 1900), "800 draws only from newer contests");
+
+  assert.equal(at(1200).length, 250, "1200 keeps its full count");
+  assert.equal(at(1200).filter(p => p.contestId >= 1900).length, 100, "all 100 newer problems are used");
+  assert.ok(at(1200).every(p => p.contestId >= 1470), "the top-up never goes before contest 1470");
+  assert.ok(at(1200).filter(p => p.contestId < 1900).every(p => p.contestId >= 1550),
+    "the top-up uses the newest 150 older contests (ids 1550-1699)");
+
+  assert.equal(at(900).length, 100, "a sparse rating shows only its newer problems when the older ones are too old");
+  assert.ok(at(900).every(p => p.contestId >= 1900));
+
+  assert.equal(at(1500).length, 250);
+  assert.ok(at(1500).every(p => p.contestId < 1900), "ratings above 1200 are untouched");
+  console.log("Recency window (800-1200): all assertions passed.");
+}
+
+// Swapping solved problems out must also stay recent: with no unsolved recent problem left, the
+// solved entry is dropped instead of being replaced by an old popular classic.
+{
+  const rows = [], stats = [];
+  const add = (rating, contestId, solved, n) => {
+    rows.push({ contestId, index: "A" + n, name: "S" + rating + "-" + contestId + "-" + n, rating,
+      tags: [["math"], ["greedy"], ["implementation"], ["dp"], ["graphs"]][n % 5] });
+    stats.push({ solvedCount: solved });
+  };
+  for (let i = 0; i < 100; i += 1) add(900, 1900 + i, 100, i);     // only 100 recent
+  for (let i = 0; i < 400; i += 1) add(900, 1000 + i, 50000, i);   // older and very popular
+  for (let i = 0; i < 300; i += 1) add(1000, 1900 + i, 100, i);    // plenty of recent at 1000
+  for (let i = 0; i < 300; i += 1) add(1000, 1000 + i, 50000, i);
+
+  const solved = new Set();
+  for (let i = 0; i < 20; i += 1) solved.add((1900 + i) + "-A" + i);       // 20 of the 900s
+  for (let i = 0; i < 10; i += 1) solved.add((1900 + i) + "-A" + i);       // (same ids at 1000 reuse keys; fine)
+  const shelf = curateProblemset({ problems: rows, problemStatistics: stats }, solved);
+  const at900 = shelf.filter(p => p.rating === 900), at1000 = shelf.filter(p => p.rating === 1000);
+
+  assert.ok(at900.every(p => p.contestId >= 1900), "900 never gets an old replacement");
+  assert.ok(at900.every(p => !solved.has(p.contestId + "-" + p.index)), "solved 900s are removed");
+  assert.equal(at900.length, 80, "no unsolved recent 900 left, so the 20 solved entries are dropped");
+  assert.ok(at1000.every(p => p.contestId >= 1900), "1000 swaps in recent problems only");
+  assert.equal(at1000.length, 250);
+  console.log("Swaps stay recent: all assertions passed.");
+}

@@ -12,12 +12,18 @@ A personal study and training hub, deployed as a Cloudflare Worker with static a
 | `competition/` | Competition tracker |
 | `codeforces-red/` | Codeforces problem and contest tracker |
 | `meta/` | Meta progression dashboard |
-| `shared/` | Shared rewards, profile, project and learning-player modules |
+| `shared/` | Shared rewards, profile, project, learning-player and Studies UI modules |
 | `supabase/` | Optional sign-in and cloud sync |
 | `probability-source/` | Next.js source for Probability |
 | `metallurgy-source/` | Next.js source for Metallurgy |
+| `quant-trading/` | Quant Trading curriculum workspace and topic registry |
+| `humanities/` | Interconnected Humanities knowledge explorer and graph foundation |
 | `probability/`, `metallurgy/` | Generated static exports; do not edit by hand |
 | `worker.js`, `wrangler.jsonc` | Cloudflare Worker and static-asset configuration |
+| `scripts/content-engine.mjs`, `content-engine.config.json` | Automatic content discovery, metadata, search and related-resource graph |
+| `docs/CONTENT_ENGINE_HANDOFF.md` | Current implementation state, validation status and next steps for continuing work |
+| `docs/HUMANITIES_KNOWLEDGE_ARCHITECTURE.md` | Humanities knowledge graph, curriculum and platform architecture |
+| `docs/HUMANITIES_IMPLEMENTATION_HANDOFF.md` | Humanities engineering status and continuation tracker |
 | `scripts/` | Catalogue generators |
 | `docs/` | Architecture notes |
 
@@ -67,6 +73,8 @@ Pushes to `main` deploy through `.github/workflows/deploy-cloudflare.yml` using 
 Probability and Metallurgy are built by their own workflows, which commit generated output into `probability/` and `metallurgy/` before deployment.
 
 ## Conventions
+
+- All Studies & Disciplines use the shared Neon Nocturne cyberpunk visual system. Follow `docs/STUDIES_VISUAL_SYSTEM.md`; import `shared/studies/neon-cyberpunk.css` after base styles and add `study-neon` to discipline page bodies.
 
 - Edit `*-source/` folders, never the generated `probability/` or `metallurgy/` folders.
 - Keep automated tests in the owning module's `tests/` directory.

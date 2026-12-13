@@ -7,7 +7,7 @@ export const SITE_NAV = [
   { key: "home", label: "Home", icon: "⌂", path: "" },
   { key: "study", label: "Study", icon: "▤", path: "#continue-learning" },
   { key: "bookkeys", label: "Bookkeys", icon: "⌨", path: "tools/typing/" },
-  { key: "booktracker", label: "Book Tracker", icon: "☰", path: "tools/book-tracker/" },
+  { key: "lectern", label: "Lectern", icon: "☰", path: "tools/lectern/" },
   { key: "competition", label: "Competition", icon: "♜", path: "competition/" },
   { key: "cp", label: "Competitive Programming", icon: "♛", path: "codeforces-red/" },
   { key: "progression", label: "Progression", icon: "✧", path: "meta/" },

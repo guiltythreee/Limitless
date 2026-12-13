@@ -8,8 +8,10 @@
   <title>Limitless — Home</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
   <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="shared/studies/neon-cyberpunk.css">
   <link rel="stylesheet" href="hub-theme.css">
   <link rel="stylesheet" href="home-dashboard.css">
+  <link rel="stylesheet" href="site-search.css">
   <script>
     (function () {
       var theme = 'dark';
@@ -18,7 +20,7 @@
     })();
   </script>
 <script src="/site-theme.js" defer></script></head>
-<body class="home-dashboard-page">
+<body class="home-dashboard-page study-neon-hub">
   <div class="background-art theme-bg" id="theme-bg" aria-hidden="true"></div>
   <div class="particle-layer" id="particles" aria-hidden="true"></div>
 
@@ -26,7 +28,7 @@
     <a class="brand" href="./" aria-label="Limitless home"><span class="brand-mark">∞</span> LIMITLESS</a>
     <label class="global-search" aria-label="Search modules">
       <span aria-hidden="true">⌕</span>
-      <input id="module-search" type="search" placeholder="Search modules, books, or topics…" autocomplete="off">
+      <input id="module-search" type="search" placeholder="Search courses, chapters, books, tools and topics…" autocomplete="off">
       <kbd>Ctrl K</kbd>
     </label>
     <div class="topbar-actions">
@@ -42,7 +44,7 @@
         <a class="side-link active" href="#home"><span>⌂</span> Home</a>
         <a class="side-link" href="#continue-learning"><span>▤</span> Study</a>
         <a class="side-link" href="tools/typing/"><span>⌨</span> Bookkeys</a>
-        <a class="side-link" href="tools/book-tracker/"><span>☰</span> Book Tracker</a>
+        <a class="side-link" href="tools/lectern/"><span>☰</span> Lectern</a>
         <a class="side-link" href="competition/"><span>♜</span> Competition</a>
         <a class="side-link" href="codeforces-red/"><span>♛</span> Competitive Programming</a>
         <a class="side-link" href="meta/"><span>✧</span> Progression</a>
@@ -83,14 +85,28 @@
         </a>
       </section>
 
+      <a class="lectern-home-feature" href="tools/lectern/" aria-label="Open Lectern, your personal reading room">
+        <span class="lectern-feature-art" aria-hidden="true"></span>
+        <span class="lectern-feature-copy">
+          <span class="lectern-feature-kicker">YOUR PERSONAL READING ROOM</span>
+          <strong>Lectern</strong>
+          <span class="lectern-feature-description">A quiet place for books, notes and focused study.</span>
+          <span class="lectern-feature-cta">Enter the reading room <b>→</b></span>
+        </span>
+        <span class="lectern-feature-seal" aria-hidden="true">L</span>
+      </a>
+
       <section class="dashboard-panel" id="continue-learning">
         <div class="panel-heading">
-          <div><span class="panel-icon">◫</span><h2>Continue learning</h2><p>Pick up where you want to work next.</p></div>
+          <div><span class="panel-icon">◫</span><h2>Studies &amp; Disciplines</h2><p>Choose a subject and continue building structured expertise.</p></div>
         </div>
         <div class="learning-grid">
           <a class="learning-card learning-blue" href="probability/studies/"><span class="learning-symbol">◇</span><span class="learning-label">STUDY</span><strong>Probability</strong><small>Build your foundations and problem-solving skills</small><span class="card-open">Open module →</span></a>
           <a class="learning-card learning-violet" href="metallurgy/"><span class="learning-symbol">⚗</span><span class="learning-label">STUDY</span><strong>Metallurgy</strong><small>Thermodynamics, physical metallurgy and polymers</small><span class="card-open">Open module →</span></a>
-          <a class="learning-card learning-green" href="tools/math/index.html"><span class="learning-symbol">∑</span><span class="learning-label">TRAINER</span><strong>Math Trainer</strong><small>Practice mental arithmetic and build speed</small><span class="card-open">Open trainer →</span></a>
+          <a class="learning-card learning-gold" href="logical-reasoning/studies/"><span class="learning-symbol">⊢</span><span class="learning-label">STUDY</span><strong>Logical Reasoning</strong><small>Formal logic, deduction, proof techniques and quant-interview puzzles</small><span class="card-open">Open archive →</span></a>
+          <a class="learning-card learning-green" href="quant-trading/"><span class="learning-symbol">⌁</span><span class="learning-label">STUDY</span><strong>Quant Trading</strong><small>Mathematics, programming, quantitative research and financial markets</small><span class="card-open">Open discipline →</span></a>
+          <a class="learning-card learning-violet" href="game-theory/"><span class="learning-symbol">♟</span><span class="learning-label">STUDY</span><strong>Game Theory</strong><small>Strategic interaction, Nash equilibrium, bargaining and mechanism design</small><span class="card-open">Open discipline →</span></a>
+          <a class="learning-card learning-gold" href="humanities/"><span class="learning-symbol">◎</span><span class="learning-label">STUDY</span><strong>Humanities</strong><small>Explore history, geography, economics and society through connected ideas</small><span class="card-open">Explore knowledge →</span></a>
         </div>
       </section>
 
@@ -119,6 +135,7 @@
   <script src="hub-theme.js" defer></script>
   <script src="limitless.js" defer></script>
   <script src="home-dashboard.js" defer></script>
+  <script src="site-search.js" defer></script>
 
   <!-- Limitless account + Supabase foundation -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

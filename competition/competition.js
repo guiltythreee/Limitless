@@ -3,6 +3,7 @@
 
   var learningIntelligencePromise = import('./learning-intelligence.mjs').catch(function () { return null; });
   var practiceRecommendationsPromise = import('./practice-recommendations.mjs').catch(function () { return null; });
+  var codeforcesSyncPromise = import('./codeforces-sync.mjs').catch(function () { return null; });
   var readinessPromise = import('./readiness-baseline.mjs').catch(function () { return null; });
   var STORAGE_KEY = 'limitless.competition.regional-qualification.v1';
   var DEFAULTS = {
@@ -1094,15 +1095,13 @@
     var host = $('concept-learning-insights');
     if (!host) return;
     var token = ++sharedInsightRenderToken;
-    Promise.all([learningIntelligencePromise, practiceRecommendationsPromise]).then(function (modules) {
-      var api = modules[0], practiceApi = modules[1];
+    Promise.all([learningIntelligencePromise, practiceRecommendationsPromise, codeforcesSyncPromise]).then(function (modules) {
+      var api = modules[0], practiceApi = modules[1], syncApi = modules[2];
       if (!api || token !== sharedInsightRenderToken) return;
       var codeforcesAttempts = [];
-      try {
-        var synced = JSON.parse(localStorage.getItem('limitless.competition.codeforces-learning.v1') || 'null');
-        if (synced && Array.isArray(synced.attempts)) codeforcesAttempts = synced.attempts;
-      } catch (_) {}
-      var analysis = api.analyzeCompetitionLearning(state.problemLog, state.revisionAttempts, Date.now(), codeforcesAttempts);
+      var syncState = syncApi ? syncApi.readCodeforcesSyncState(localStorage) : null;
+      if (syncState && syncState.attemptsArchiveValid) codeforcesAttempts = syncState.attempts;
+      var analysis = api.analyzeCompetitionLearning(state.problemLog, state.revisionAttempts, Date.now(), codeforcesAttempts, syncState ? syncState.revisionState : undefined);
       var masteryRows = analysis.mastery.slice(0, 6).map(function (item) {
         var label = item.status === 'insufficient-data' ? 'Building baseline' :
           item.status === 'developing' ? 'Developing' :
@@ -1178,34 +1177,15 @@
             var candidate = codeforcesRevisionCandidates.find(function (item) {
               return item.questionId === questionId;
             });
-            var stored = JSON.parse(localStorage.getItem('limitless.competition.codeforces-learning.v1') || 'null');
-            if (!candidate || !stored || !Array.isArray(stored.attempts)) {
-              throw new Error('The Codeforces learning record is unavailable.');
-            }
-            var sourceAttempt = stored.attempts.filter(function (attempt) {
-              return attempt && attempt.questionId === questionId &&
-                attempt.disciplineId === 'competitive-programming' && attempt.courseId === 'codeforces';
-            }).sort(function (a, b) { return a.occurredAt - b.occurredAt; }).pop();
-            if (!sourceAttempt) throw new Error('The original Codeforces attempt could not be found.');
-            var revision = {
-              id: 'codeforces:revision:' + String(Date.now()) + ':' + Math.random().toString(36).slice(2, 8),
-              disciplineId: sourceAttempt.disciplineId,
-              courseId: sourceAttempt.courseId,
-              contentId: sourceAttempt.contentId,
-              questionId: sourceAttempt.questionId,
-              subjectId: 'codeforces',
-              conceptIds: Array.isArray(candidate.conceptIds) ? candidate.conceptIds : [],
-              outcome: button.dataset.codeforcesRevisionResult,
-              occurredAt: Date.now(),
-              independent: button.dataset.codeforcesRevisionResult === 'correct',
-              hintCount: button.dataset.codeforcesRevisionResult === 'correct' ? 0 : undefined,
-              mode: 'revision'
-            };
-            stored.attempts.push(revision);
-            stored.attempts.sort(function (a, b) { return a.occurredAt - b.occurredAt; });
-            stored.attempts = stored.attempts.slice(-5000);
-            stored.lastSyncAt = Number.isFinite(stored.lastSyncAt) ? stored.lastSyncAt : 0;
-            localStorage.setItem('limitless.competition.codeforces-learning.v1', JSON.stringify(stored));
+            if (!candidate || !syncApi) throw new Error('The Codeforces learning record is unavailable.');
+            var result = syncApi.appendCodeforcesRevisionAttempt(
+              localStorage, questionId, button.dataset.codeforcesRevisionResult, Date.now()
+            );
+            if (!result.ok) throw new Error(
+              result.error === 'source-attempt-not-found'
+                ? 'The original Codeforces attempt could not be found.'
+                : 'Could not save this Codeforces revision result (' + result.error + ').'
+            );
             window.dispatchEvent(new CustomEvent('limitless:codeforces-learning-updated'));
           } catch (error) {
             button.disabled = false;
@@ -1885,15 +1865,20 @@
     });
 
     $('export-data').addEventListener('click', async function () {
-      var backupApi = await import('./competition-backup.mjs');
-      var backup = backupApi.createCompetitionBackup(localStorage, state);
-      var blob = new Blob([JSON.stringify(backup,null,2)], {type:'application/json'});
-      var url = URL.createObjectURL(blob);
-      var anchor = document.createElement('a');
-      anchor.href = url;
-      anchor.download = 'limitless-competition-progress.json';
-      anchor.click();
-      URL.revokeObjectURL(url);
+      try {
+        var backupApi = await import('./competition-backup.mjs');
+        var backup = backupApi.createCompetitionBackup(localStorage, state);
+        var blob = new Blob([JSON.stringify(backup,null,2)], {type:'application/json'});
+        var url = URL.createObjectURL(blob);
+        var anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = 'limitless-competition-progress.json';
+        anchor.click();
+        URL.revokeObjectURL(url);
+      } catch (error) {
+        console.error('Competition backup export failed:', error);
+        alert('Backup export stopped because Competition data could not be read safely. No partial backup was downloaded. Check browser storage before trying again.');
+      }
     });
     $('import-data').addEventListener('change', function () {
       var file = $('import-data').files[0];
@@ -1937,11 +1922,17 @@
       reader.readAsText(file);
       $('import-data').value = '';
     });
-    $('reset-data').addEventListener('click', function () {
-      if (!confirm('Reset all competition progress, topic mastery, mock results and settings in this browser? Export a backup first if you may need this data.')) return;
-      state = cloneDefaults();
-      localStorage.removeItem(STORAGE_KEY);
-      location.reload();
+    $('reset-data').addEventListener('click', async function () {
+      if (!confirm('Reset all Competition progress, Codeforces learning history for every saved handle, Competition rewards, topic mastery, mock results and settings in this browser? Export a backup first if you may need this data.')) return;
+      try {
+        var backupApi = await import('./competition-backup.mjs');
+        var reset = backupApi.resetCompetitionData(localStorage, STORAGE_KEY);
+        if (!reset.ok) throw new Error('Could not safely reset all Competition data.');
+        state = cloneDefaults();
+        location.reload();
+      } catch (_) {
+        alert('Could not safely reset Competition data. Your existing progress was preserved where possible.');
+      }
     });
 
     var themeButton = $('theme-toggle');

@@ -49,6 +49,54 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     ]
   },
   {
+    "id": "logical-reasoning",
+    "title": "Logical Reasoning",
+    "description": "A structured logical reasoning curriculum from truth tables and deduction through puzzles, constraint reasoning and quant-interview problem solving.",
+    "href": "logical-reasoning/studies/",
+    "status": "beta",
+    "symbol": "⊢",
+    "courses": [
+      {
+        "id": "reasoning-course",
+        "title": "Reasoning Archive",
+        "route": "/",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery"
+        ],
+        "symbol": "⊢"
+      }
+    ],
+    "capabilities": [
+      "theory",
+      "formulas",
+      "examples",
+      "practice",
+      "assessment",
+      "answer-review",
+      "revision",
+      "bookmarks",
+      "drafts",
+      "timers",
+      "attempt-history",
+      "analytics",
+      "goals",
+      "mastery"
+    ]
+  },
+  {
     "id": "metallurgy",
     "title": "Metallurgy",
     "description": "Testing of Materials, Metallurgical Thermodynamics, Physical Metallurgy, and Polymer Science and Technology.",
@@ -147,6 +195,72 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
       "attempt-history",
       "analytics",
       "goals"
+    ]
+  },
+  {
+    "id": "quant-trading",
+    "title": "Quant Trading",
+    "description": "A structured path through mathematical foundations, computational methods, quantitative research, financial applications and career readiness for quantitative trading.",
+    "href": "quant-trading/",
+    "status": "beta",
+    "symbol": "⌁",
+    "courses": [
+      {
+        "id": "quant-trading-course",
+        "title": "Quant Trading Curriculum",
+        "route": "/",
+        "capabilities": [
+          "theory"
+        ],
+        "symbol": "⌁"
+      }
+    ],
+    "capabilities": [
+      "theory"
+    ]
+  },
+  {
+    "id": "game-theory",
+    "title": "Game Theory",
+    "description": "A structured study of strategic interaction, equilibrium, sequential decisions, information and applications.",
+    "href": "game-theory/",
+    "status": "beta",
+    "symbol": "♟",
+    "courses": [
+      {
+        "id": "game-theory-course",
+        "title": "Game Theory",
+        "route": "/",
+        "capabilities": [
+          "theory"
+        ],
+        "symbol": "♟"
+      }
+    ],
+    "capabilities": [
+      "theory"
+    ]
+  },
+  {
+    "id": "humanities",
+    "title": "Humanities",
+    "description": "An interconnected study of societies, environments, places, institutions and ideas, navigable from multiple starting points.",
+    "href": "humanities/",
+    "status": "beta",
+    "symbol": "◎",
+    "courses": [
+      {
+        "id": "humanities-course",
+        "title": "Humanities Knowledge Explorer",
+        "route": "/",
+        "capabilities": [
+          "theory"
+        ],
+        "symbol": "◎"
+      }
+    ],
+    "capabilities": [
+      "theory"
     ]
   }
 ];

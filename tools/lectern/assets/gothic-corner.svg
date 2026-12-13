@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" fill="none">
+<!-- Four-way symmetrical flourish; reusable in any corner without directional mismatch. -->
+<path d="M90 12c12 25 25 38 78 78-53 40-66 53-78 78-12-25-25-38-78-78 53-40 66-53 78-78Z" stroke="#c9a568" stroke-width="1.6" stroke-opacity=".72"/>
+<path d="M90 30c9 20 20 31 60 60-40 29-51 40-60 60-9-20-20-31-60-60 40-29 51-40 60-60Z" stroke="#c9a568" stroke-opacity=".42"/>
+<path d="M90 12v42m0 72v42M12 90h42m72 0h42" stroke="#d8b779" stroke-opacity=".55"/>
+<path d="M90 62c8 12 16 20 28 28-12 8-20 16-28 28-8-12-16-20-28-28 12-8 20-16 28-28Z" stroke="#d8b779" stroke-opacity=".8"/>
+<circle cx="90" cy="90" r="4" fill="#d8b779"/><circle cx="90" cy="18" r="2" fill="#d8b779"/><circle cx="162" cy="90" r="2" fill="#d8b779"/><circle cx="90" cy="162" r="2" fill="#d8b779"/><circle cx="18" cy="90" r="2" fill="#d8b779"/>
+</svg>

@@ -14,6 +14,14 @@
   const TOPIC_BALANCE = 0.6;
   const PERSONAL_REPLACEMENT_RATING_MIN = 800;
   const PERSONAL_REPLACEMENT_RATING_MAX = 1000;
+  // Recency window: for these ratings the shelf prefers problems from newer contests, so it matches
+  // today's difficulty. Contest ids grow with time (about 1900 is late 2023). A rating with fewer than
+  // 250 newer problems is topped up with the newest older ones, but never from before RECENT_FLOOR_CONTEST_ID
+  // (about 1470 is January 2021). Below that floor nothing is shown, so a sparse rating may show fewer than 250.
+  const RECENT_RATING_MIN = 800;
+  const RECENT_RATING_MAX = 1200;
+  const RECENT_MIN_CONTEST_ID = 1900;
+  const RECENT_FLOOR_CONTEST_ID = 1470;
   const $ = id => document.getElementById(id);
   const state = { problems: [], problemsetResult: null, solved: new Set(), wrong: new Map(), saved: new Set(), mistakeTags: {}, page: 0, pageSize: 40, loaded: false, loading: false, badgeHandle: '', badgeNote: '', shelfMissing: [], notes: {}, openNotes: new Set() };
   // Two separate jobs, kept apart on purpose:
@@ -179,9 +187,23 @@
     });
 
     // Start with the original balanced catalogue: up to 250 problems at every rating.
+    const inRecentBand = rating => rating >= RECENT_RATING_MIN && rating <= RECENT_RATING_MAX;
+    const isRecent = row => Number(row.contestId) >= RECENT_MIN_CONTEST_ID;
+    const aboveFloor = row => Number(row.contestId) >= RECENT_FLOOR_CONTEST_ID;
+    // Eligible rows for one rating: inside the recency band, newer contests, topped up with the newest
+    // older problems (not before the floor) when there are fewer than MAX_PER_RATING of them.
+    function eligibleRows(rating) {
+      const all = buckets.get(rating) || [];
+      if (!inRecentBand(rating)) return all;
+      const recent = all.filter(isRecent);
+      if (recent.length >= MAX_PER_RATING) return recent;
+      const older = all.filter(row => !isRecent(row) && aboveFloor(row))
+        .sort((a, b) => Number(b.contestId) - Number(a.contestId));
+      return recent.concat(older.slice(0, MAX_PER_RATING - recent.length));
+    }
     const curated = [];
     [...buckets.keys()].sort((a,b)=>a-b).forEach(rating => {
-      curated.push(...selectBalanced(buckets.get(rating), MAX_PER_RATING));
+      curated.push(...selectBalanced(eligibleRows(rating), MAX_PER_RATING));
     });
 
     // Swap out 800–1000 entries that are in `excluded`. Each replacement keeps the exact
@@ -217,8 +239,16 @@
     let replacementCount = 0;
     slots.forEach(index => {
       let best = null, bestScore = -Infinity;
-      poolFor(curated[index].rating).forEach(candidate => {
-        if (excluded.has(candidate.key) || taken.has(candidate.key)) return;
+      const open = poolFor(curated[index].rating).filter(c => !excluded.has(c.key) && !taken.has(c.key));
+      // Inside the recency band a replacement is a recent problem, else one of the newest above the floor;
+      // if none is left, the entry is dropped.
+      let pickFrom = open;
+      if (inRecentBand(curated[index].rating)) {
+        const fresh = open.filter(c => isRecent(c.row));
+        pickFrom = fresh.length ? fresh : open.filter(c => aboveFloor(c.row))
+          .sort((a, b) => Number(b.row.contestId) - Number(a.row.contestId)).slice(0, 40);
+      }
+      pickFrom.forEach(candidate => {
         // +1 for each tag still below its target count, -1 for each tag already at or above it.
         let score = 0;
         candidate.tags.forEach(tag => { score += (current.get(tag) || 0) < (target.get(tag) || 0) ? 1 : -1; });
@@ -287,18 +317,13 @@
     return rows.filter(row=>picked.has(row)).sort(popular);
   }
   function catalogueStatus() {
-    const replaced = state.problems.replacementCount || 0;
-    const dropped = state.problems.droppedCount || 0;
-    const parts = ['Curated ' + state.problems.length.toLocaleString() + ' problems'];
-    if (state.shelfMissing.length < SHELF_HANDLES.length) {
-      parts.push(replaced.toLocaleString() + ' solved 800–1000 problems swapped for unsolved ones of the same rating, keeping the overall tag mix about the same');
-      if (dropped) parts.push(dropped.toLocaleString() + ' removed because no unsolved problem of that rating was left');
-    }
+    // Only warnings are shown. When everything worked, the line stays empty.
+    const parts = [];
     if (state.shelfMissing.length) {
       parts.push('could not read ' + state.shelfMissing.join(', ') + (state.shelfMissing.length === SHELF_HANDLES.length ? '; no swaps were applied' : '; swaps used the other handle only') + ' (press Sync to retry)');
     }
-    if (state.badgeNote) parts.push(state.badgeNote);
-    return parts.join(' · ') + '.';
+    if (state.badgeNote && !/^Solved badges follow .*(\(last synced\)| solved · \d)/.test(state.badgeNote)) parts.push(state.badgeNote);
+    return parts.length ? parts.join(' · ') + '.' : '';
   }
   // Pull one handle's accepted / failed problem keys out of a user.status payload.
   function parseSubmissions(payload) {

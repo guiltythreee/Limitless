@@ -1,13 +1,9 @@
 import { writeFile, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { PROBABILITY_STUDIES_REGISTRATION } from "../probability-source/app/studies/registration.ts";
-import { METALLURGY_STUDIES_REGISTRATION } from "../metallurgy-source/app/studies/registration.ts";
+import { STUDY_REGISTRATIONS } from "../shared/studies/registrations.ts";
 import { validateStudyRegistry } from "../shared/studies/registry.ts";
 
-const registrations = [
-  PROBABILITY_STUDIES_REGISTRATION,
-  METALLURGY_STUDIES_REGISTRATION,
-];
+const registrations = STUDY_REGISTRATIONS;
 const errors = validateStudyRegistry(registrations);
 if (errors.length) {
   throw new Error("Invalid Studies registry:\n" + errors.map((error) => "- " + error).join("\n"));
@@ -19,7 +15,7 @@ const catalogue = registrations.map(({ descriptor, content }) => ({
   description: descriptor.description,
   href: descriptor.route.split("/").filter(Boolean).join("/") + "/",
   status: descriptor.status === "active" ? "beta" : "soon",
-  symbol: descriptor.id === "probability" ? "◇" : descriptor.id === "metallurgy" ? "⚗" : "✧",
+  symbol: descriptor.id === "probability" ? "◇" : descriptor.id === "logical-reasoning" ? "⊢" : descriptor.id === "metallurgy" ? "⚗" : descriptor.id === "quant-trading" ? "⌁" : descriptor.id === "game-theory" ? "♟" : descriptor.id === "humanities" ? "◎" : "✧",
   courses: content.filter((item) => item.kind === "course").map(({ id, title, route, capabilities, symbol }) => ({
     id, title, route, capabilities: capabilities ?? [], symbol,
   })),

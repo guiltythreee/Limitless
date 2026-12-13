@@ -1,24 +1,29 @@
 name: Deploy Limitless to Cloudflare Workers
 
 on:
-  # Deploy other main-branch changes immediately. Probability source changes
-  # must wait for the static export workflow so stale generated files cannot
-  # be published ahead of the build.
+  # Deploy other main-branch changes immediately. Generated application source
+  # changes must wait for their export workflow so stale checked-in assets are
+  # not published ahead of the build.
   push:
     branches:
       - main
     paths-ignore:
       - "probability-source/**"
+      - "logical-reasoning-source/**"
+      - "metallurgy-source/**"
       - "shared/**"
       - "meta/**"
       - "tools.js"
       - ".github/workflows/build-probability.yml"
+      - ".github/workflows/build-logical-reasoning.yml"
   # Build workflows commit generated static sites with GITHUB_TOKEN (which
   # does not trigger push workflows). Deploy after either build completes
-  # successfully so generated Metallurgy and Probability assets are published.
+  # successfully so generated Metallurgy, Probability and Logical Reasoning
+  # assets are published.
   workflow_run:
     workflows:
       - "Build Probability"
+      - "Build Logical Reasoning"
       - "Metallurgy Regression Tests"
     types:
       - completed
@@ -58,6 +63,14 @@ jobs:
           cp -R tools/typing-next-source/out/. tools/typing/bookkeys-app/
           test -f tools/typing/bookkeys-app/index.html
           test -d tools/typing/bookkeys-app/_next
+      - name: Build content registry and search index
+        run: node scripts/content-engine.mjs build
+      - name: Validate content registry and published routes
+        run: node scripts/content-engine.mjs validate
+      - name: Validate Studies and navigation interoperability
+        run: node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs scripts/validate-content-registrations.mjs
+      - name: Verify search index compatibility
+        run: node scripts/test-search-index.mjs
       - name: Deploy Worker and static assets
         uses: cloudflare/wrangler-action@v3
         with:
@@ -65,6 +78,8 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy
           wranglerVersion: "4"
+      - name: Verify production search index is published
+        run: node scripts/test-production-search.mjs
 
 # Retry deployment after refreshing the Cloudflare API token.
 # Manual production deployments can also be started with workflow_dispatch.
