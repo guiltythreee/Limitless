@@ -1,3 +1,4 @@
+import { dayKey } from "../../../shared/studies/engine/time";
 import { useSyncExternalStore } from "react";
 import type { MistakeCategory } from "../../../shared/studies/mistakes";
 import { isMistakeCategory } from "../../../shared/studies/mistakes";
@@ -58,10 +59,8 @@ export type State = {
 export const DEFAULT_GOAL = 10;
 const EMPTY: State = { completed: [], tests: [], attempts: [], rewardLedger: [], bookmarks: [], drafts: {}, goal: DEFAULT_GOAL, goalByDay: {} };
 
-export const dayKey = (ts: number) => {
-  const d = new Date(ts);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
+// One local-calendar day key for every discipline (shared/studies/engine/time.ts).
+export { dayKey };
 
 const UNCHANGED_V1 = ["conditional", "bayes", "random-variables", "distributions", "limit-theorems", "markov"];
 const PROGRESS_ROOT_FIELDS = new Set([
