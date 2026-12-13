@@ -32,7 +32,13 @@ jobs:
           mkdir -p /tmp/la-messages
           git mailsplit -o/tmp/la-messages /tmp/linear-algebra.patch
           for message in /tmp/la-messages/*; do
+            echo "Processing mbox: $message"
             git mailinfo /tmp/la-message.txt /tmp/la-diff.patch < "$message" >/dev/null
+            echo "Diff file count: $(grep -c '^diff --git ' /tmp/la-diff.patch || true)"
+            if grep -q 'linear-algebra-source/app/content/rank09.ts' /tmp/la-diff.patch; then
+              echo "rank09.ts is present in this mbox"
+            fi
+            git apply --stat /tmp/la-diff.patch | tail -n 3
             git apply --binary \
               --exclude='shared/rewards.mjs' \
               --exclude='shared/studies/registrations.ts' \
