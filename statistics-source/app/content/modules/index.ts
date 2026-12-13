@@ -1,4 +1,5 @@
 import type { StatisticsModule } from "../index";
+import { meanModule } from "./topics/mean";
 
 /**
  * Single module-registration point.
@@ -6,4 +7,4 @@ import type { StatisticsModule } from "../index";
  * and append it to this array. App routes and the Studies registration consume
  * this one registry automatically; do not duplicate module metadata elsewhere.
  */
-export const statisticsModules: StatisticsModule[] = [];
+export const statisticsModules: StatisticsModule[] = [meanModule];
