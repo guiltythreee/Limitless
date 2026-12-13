@@ -16,6 +16,7 @@ on:
       - "quant-trading/topics.mjs"
       - "quant-trading/resources.mjs"
       - "game-theory/**"
+      - "calculus/**"
   workflow_dispatch:
 
 permissions:
