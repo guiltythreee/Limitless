@@ -44,6 +44,54 @@ function fallbackFingerprint(bytes) {
   return a.toString(16).padStart(8, '0') + b.toString(16).padStart(8, '0');
 }
 
+async function readOutline(doc) {
+  if (typeof doc.getOutline !== 'function') return [];
+  try {
+    const tree = await doc.getOutline();
+    if (!Array.isArray(tree) || !tree.length) return [];
+
+    async function resolvePage(item) {
+      try {
+        let destination = item?.dest;
+        if (typeof destination === 'string') {
+          if (typeof doc.getDestination !== 'function') return null;
+          destination = await doc.getDestination(destination);
+        }
+        if (!Array.isArray(destination) || !destination[0] || typeof doc.getPageIndex !== 'function') return null;
+        const page = await doc.getPageIndex(destination[0]);
+        return Number.isInteger(page) && page >= 0 && page < doc.numPages ? page : null;
+      } catch {
+        return null;
+      }
+    }
+
+    // Prefer the chapter level. If the document has only one top-level section
+    // with nested bookmarks, use its direct children instead.
+    let level = tree;
+    if (tree.length === 1 && Array.isArray(tree[0]?.items) && tree[0].items.length > 1) {
+      level = tree[0].items;
+    }
+    const out = [];
+    for (const item of level) {
+      const page = await resolvePage(item);
+      if (page === null) continue;
+      const title = clean(item?.title || '');
+      if (!title) continue;
+      out.push({ p: page, title });
+    }
+    const seen = new Set();
+    return out
+      .sort((a, b) => a.p - b.p)
+      .filter(item => {
+        if (seen.has(item.p)) return false;
+        seen.add(item.p);
+        return true;
+      });
+  } catch {
+    return [];
+  }
+}
+
 export async function readPdfPages(data, pdfjs, onProgress = () => {}) {
   const doc = await pdfjs.getDocument({
     // pdf.js may take over the buffer it is given, so it gets its own copy and the caller's stays usable.
@@ -70,7 +118,8 @@ export async function readPdfPages(data, pdfjs, onProgress = () => {}) {
     let title = '';
     try { title = clean((await doc.getMetadata())?.info?.Title || ''); } catch { /* optional */ }
     const fingerprint = doc.fingerprints?.find(Boolean) || fallbackFingerprint(new Uint8Array(data));
-    return { title, fingerprint, pages };
+    const outline = await readOutline(doc);
+    return { title, fingerprint, pages, outline };
   } finally {
     try { await doc.destroy(); } catch { /* best effort */ }
   }
