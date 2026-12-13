@@ -31,6 +31,10 @@ All Limitless **Studies & Disciplines** should share one visual language: a futu
 5. Reuse semantic shared components and tokens. Add a new shared token or component rather than introducing another isolated design system.
 6. New disciplines must import the shared stylesheet and add `study-neon`; add their route to the integration check if they are standalone pages.
 
+## Progress access pattern
+
+Keep landing pages focused on the subject and the next learning action. Do not place a full-width progress dashboard directly beneath the hero by default. Expose it through a compact, keyboard-accessible **Study progress** disclosure near the hero; the summary stays collapsed until requested. Preserve the discipline's existing read-only progress calculations and storage ownership inside the disclosure. Apply this pattern to every Studies landing page, including future disciplines. Metallurgy's manually curated visual system remains protected; this interaction change does not justify importing the shared neon stylesheet or changing its course UI.
+
 ## Subject accent guidance
 
 Use the common cyan base, then choose one restrained secondary accent per discipline: violet for mathematical abstraction, magenta for strategic interaction, electric blue for engineering/data, or green for systems and markets. Keep the shared midnight surfaces and interaction states consistent. Never hard-code a unique palette that breaks the family resemblance.

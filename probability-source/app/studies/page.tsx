@@ -77,7 +77,11 @@ export default function ProbabilityStudiesLanding() {
           </div>
         </section>
 
-        <section className="probability-studies-progress mt-5 border border-gold/20 bg-panel/70 p-6 md:p-8" aria-labelledby="probability-progress-title">
+        <details className="study-progress-disclosure mt-4">
+          <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-2 border border-gold/30 bg-panel/60 px-3 py-2 text-[11px] font-medium text-parchment transition hover:border-gold/70 hover:bg-gold/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold">
+            <span aria-hidden="true" className="text-gold">◷</span> Study progress
+          </summary>
+          <section className="probability-studies-progress mt-3 border border-gold/20 bg-panel/70 p-5 md:p-7" aria-labelledby="probability-progress-title">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div><div className="eyebrow">Your record</div><h2 id="probability-progress-title" className="serif mt-2 text-3xl text-parchment">Study progress</h2></div>
             <span className="text-[10px] text-dim">{progressReady ? "Read from your existing browser progress" : "Reading saved progress…"}</span>
@@ -99,7 +103,8 @@ export default function ProbabilityStudiesLanding() {
           </div>
           <p className="mt-5 text-[10px] leading-5 text-faint">Chapter status is read from the existing Probability progress record. Question attempts and bookmarks remain in the Probability practice workspace.</p>
           {progressReady && summary.unknown === summary.totalContent && <p className="mt-2 text-xs text-dim">No recognised progress record was found. Your saved data has not been changed.</p>}
-        </section>
+          </section>
+        </details>
 
         <section className="probability-studies-grid mt-7 grid gap-4 xl:grid-cols-[1.05fr_1fr_1fr_1fr]">
           <article className="probability-studies-card probability-studies-card--continue study-dark-surface border border-gold/35 bg-[linear-gradient(145deg,rgba(19,74,132,.42),rgba(9,25,44,.9))] p-5">
