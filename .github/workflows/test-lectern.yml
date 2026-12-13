@@ -5,11 +5,13 @@ on:
     paths:
       - "tools/lectern/**"
       - "shared/pdf/**"
+      - "shared/pdf/**"
       - ".github/workflows/test-lectern.yml"
   push:
     branches: [main]
     paths:
       - "tools/lectern/**"
+      - "shared/pdf/**"
       - ".github/workflows/test-lectern.yml"
   workflow_dispatch:
 
