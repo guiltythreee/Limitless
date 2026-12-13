@@ -24,6 +24,7 @@ on:
       - "metallurgy-source/app/studies/registration.ts"
       - "quant-trading/registration.ts"
       - "game-theory/**"
+      - "calculus/**"
       - "studies-catalog.js"
       - "docs/CONTENT_ENGINE*.md"
       - "probability/**"
@@ -68,6 +69,8 @@ jobs:
         run: node scripts/test-studies-visual-system.mjs
       - name: Verify Studies design-system gallery and component contracts
         run: node scripts/test-studies-design-system.mjs
+      - name: Verify learner-facing curriculum boundary
+        run: node scripts/test-learner-facing-curriculum-boundary.mjs
       - name: Validate Humanities modules and knowledge graph
         run: |
           node humanities/graph/knowledge-graph.test.mjs
