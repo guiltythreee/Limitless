@@ -10,6 +10,7 @@ on:
     paths-ignore:
       - "probability-source/**"
       - "logical-reasoning-source/**"
+      - "statistics-source/**"
       - "metallurgy-source/**"
       - "shared/**"
       - "meta/**"
@@ -17,13 +18,13 @@ on:
       - ".github/workflows/build-probability.yml"
       - ".github/workflows/build-logical-reasoning.yml"
   # Build workflows commit generated static sites with GITHUB_TOKEN (which
-  # does not trigger push workflows). Deploy after either build completes
-  # successfully so generated Metallurgy, Probability and Logical Reasoning
-  # assets are published.
+  # does not trigger push workflows). Deploy after a module export completes
+  # successfully so generated discipline assets are published.
   workflow_run:
     workflows:
       - "Build Probability"
       - "Build Logical Reasoning"
+      - "Build Statistics"
       - "Metallurgy Regression Tests"
     types:
       - completed

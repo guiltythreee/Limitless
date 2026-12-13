@@ -1,0 +1,60 @@
+name: Build Statistics
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "statistics-source/**"
+      - "shared/**"
+      - ".github/workflows/build-statistics.yml"
+  pull_request:
+    paths:
+      - "statistics-source/**"
+      - "shared/**"
+      - ".github/workflows/build-statistics.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        working-directory: statistics-source
+        run: npm install --no-audit --no-fund
+      - name: Build static website
+        working-directory: statistics-source
+        run: npm run build
+      - name: Type-check generated app
+        working-directory: statistics-source
+        run: npx tsc --noEmit
+      - name: Verify static export
+        run: |
+          test -f statistics-source/out/index.html
+          test -f statistics-source/out/studies/index.html
+          test -d statistics-source/out/_next
+          echo "Statistics static export verified."
+      - name: Update deployed Statistics files
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          mkdir -p statistics
+          rsync -a --delete statistics-source/out/ statistics/
+      - name: Commit updated website
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add statistics/
+          if git diff --cached --quiet; then
+            echo "No deployed files changed."
+          else
+            git commit -m "Build Statistics website"
+            git pull --rebase --autostash origin main
+            git push
+          fi
