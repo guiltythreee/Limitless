@@ -19,6 +19,10 @@
         "category": "Logical Reasoning"
       },
       {
+        "prefix": "linear-algebra/",
+        "category": "Linear Algebra"
+      },
+      {
         "prefix": "statistics/",
         "category": "Statistics"
       },
@@ -143,6 +147,19 @@
       "root": "logical-reasoning-source/app/content",
       "category": "Logical Reasoning",
       "route": "/logical-reasoning/",
+      "extensions": [
+        ".ts",
+        ".tsx",
+        ".json",
+        ".md",
+        ".txt"
+      ]
+    },
+    {
+      "id": "linear-algebra-content",
+      "root": "linear-algebra-source/app/content",
+      "category": "Linear Algebra",
+      "route": "/linear-algebra/",
       "extensions": [
         ".ts",
         ".tsx",
@@ -447,6 +464,11 @@
     "logical-reasoning-source/app/content/index.ts",
     "logical-reasoning-source/app/content/backgrounds.ts",
     "logical-reasoning-source/app/content/types.ts",
+    "linear-algebra-source/app/content/coverage.ts",
+    "linear-algebra-source/app/content/pathways.ts",
+    "linear-algebra-source/app/content/index.ts",
+    "linear-algebra-source/app/content/backgrounds.ts",
+    "linear-algebra-source/app/content/types.ts",
     "metallurgy-source/app/data/qbank/meta.ts",
     "metallurgy-source/app/data/qbank/subtopic-map.ts",
     "metallurgy-source/app/data/lessons.ts",

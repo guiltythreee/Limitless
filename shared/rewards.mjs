@@ -186,6 +186,12 @@ export const REWARD_SOURCE_REGISTRY = Object.freeze([
     shape: "rewardLedger",
   },
   {
+    moduleId: "linear-algebra",
+    label: "Linear Algebra",
+    storageKey: "la-progress-v1",
+    shape: "rewardLedger",
+  },
+  {
     moduleId: "math-trainer",
     label: "Math Trainer",
     storageKey: "limitless-math-lsr1-v1",

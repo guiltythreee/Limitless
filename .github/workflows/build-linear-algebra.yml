@@ -1,0 +1,86 @@
+name: Build Linear Algebra
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "linear-algebra-source/**"
+      - "shared/**"
+      - ".github/workflows/build-linear-algebra.yml"
+  pull_request:
+    paths:
+      - "linear-algebra-source/**"
+      - "shared/**"
+      - ".github/workflows/build-linear-algebra.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: linear-algebra-source/package-lock.json
+
+      - name: Install dependencies
+        working-directory: linear-algebra-source
+        run: npm ci
+
+      - name: Test LSR-1 reward integration
+        working-directory: linear-algebra-source
+        run: npm run test:rewards
+
+      - name: Test learning adapter, intelligence and landing page
+        working-directory: linear-algebra-source
+        run: npm run test:app
+
+      - name: Validate curriculum routes and question quality
+        working-directory: linear-algebra-source
+        run: npm run validate:curriculum
+
+      - name: Type-check
+        working-directory: linear-algebra-source
+        run: npx tsc --noEmit
+
+      - name: Build static website
+        working-directory: linear-algebra-source
+        run: npm run build
+
+      - name: Verify static export
+        run: |
+          test -f linear-algebra-source/out/index.html
+          test -d linear-algebra-source/out/_next
+          test -f linear-algebra-source/out/studies/index.html
+          test -f shared/rewards.mjs
+          echo "Linear Algebra export verified."
+
+      - name: Update deployed Linear Algebra files
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          mkdir -p linear-algebra
+          rsync -a --delete linear-algebra-source/out/ linear-algebra/
+          printf "%s\n" "$GITHUB_SHA" > linear-algebra/.source-commit
+
+      - name: Commit updated website
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add linear-algebra/
+          if git diff --cached --quiet; then
+            echo "No deployed files changed."
+          else
+            git commit -m "Build Linear Algebra website"
+            git pull --rebase --autostash origin main
+            git push
+          fi
