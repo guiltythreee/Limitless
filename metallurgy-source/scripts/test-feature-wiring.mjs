@@ -19,8 +19,8 @@ const WIRING = {
   goals: { label: "DailyGoalsPanel", test: (src) => /<DailyGoalsPanel\b/.test(src) },
   // Content-driven features. forwardOnly: the screens exist in every course's code and are only
   // reachable through a menu entry that needs the flag, so only "flag on => screen present" is checked.
-  theory: { forwardOnly: true, label: "TheoryPanel or a native lesson tab", test: (src) => /<TheoryPanel\b/.test(src) || /tab === ["']lesson["']|tab:\s*["']lesson["']/.test(src) },
-  formulas: { forwardOnly: true, label: "FormulaSheetPanel", test: (src) => /<FormulaSheetPanel\b/.test(src) },
+  theory: { forwardOnly: true, label: "TheoryPanel or a native lesson view", test: (src) => /<TheoryPanel\b/.test(src) || /tab === ["']lesson["']|tab:\s*["']lesson["']|mode === ["']lesson["']/.test(src) },
+  formulas: { forwardOnly: true, label: "FormulaSheetPanel or a native formula reference", test: (src) => /<FormulaSheetPanel\b/.test(src) || /extractFormulaSections|formulaSections/.test(src) },
   examples: { forwardOnly: true, label: "ExamplesPanel or LessonView", test: (src) => /<ExamplesPanel\b/.test(src) },
   tools: { forwardOnly: true, label: "ToolsPanel or the course's own tool view", test: (src) => /<ToolsPanel\b/.test(src) || /MANIFEST\.tools\.find/.test(src) },
   // Shared WrittenExam, or the course's own exam view (MT201-203 render one for view.kind === "exam").
