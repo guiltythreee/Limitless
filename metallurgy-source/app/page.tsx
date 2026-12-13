@@ -157,7 +157,7 @@ export default function Landing() {
                       type="button"
                       key={course.id}
                       className="semester-course-card"
-                      onClick={() => { if (course.id === "mt200") { router.push("/mt200/"); return; } window.history.pushState({ ...(window.history.state ?? {}), __limitlessMetallurgyCourse: course.id }, "", window.location.href); setSelectedId(course.id); setCourseOpen(true); setQuery(""); setStatus("all"); setSort("number"); }}
+                      onClick={() => { if (course.id === "mt200") { router.push("/mt200/"); return; } if (course.id === "wo200") { router.push("/wo200/"); return; } window.history.pushState({ ...(window.history.state ?? {}), __limitlessMetallurgyCourse: course.id }, "", window.location.href); setSelectedId(course.id); setCourseOpen(true); setQuery(""); setStatus("all"); setSort("number"); }}
                     >
                       <span className="semester-course-card-top">
                         <span className="semester-course-symbol">{course.symbol}</span>
@@ -166,7 +166,7 @@ export default function Landing() {
                       <span className="semester-course-card-code">{course.code} · SEMESTER {semester}</span>
                       <strong>{course.title}</strong>
                       <span className="semester-course-card-subtitle">{course.subtitle}</span>
-                      <span className="semester-course-card-meta">{course.id === "mt200" ? "5 modules · 4 practice papers" : `${course.topics.length} chapters · ${totalFor(course).toLocaleString("en-IN")} questions`}</span>
+                      <span className="semester-course-card-meta">{course.id === "mt200" ? "5 modules · 4 practice papers" : course.id === "wo200" ? "7 modules · 126 questions" : `${course.topics.length} chapters · ${totalFor(course).toLocaleString("en-IN")} questions`}</span>
                       {course.id === "mt202" && <span className="semester-course-card-extra">522 chapter-wise MCQs</span>}
                       <span className="semester-course-card-progress"><i style={{ width: `${completion}%` }} /></span>
                       <span className="semester-course-card-footer">{completion}% complete <b>Open course <span aria-hidden="true">→</span></b></span>

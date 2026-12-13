@@ -165,7 +165,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
   {
     "id": "metallurgy",
     "title": "Metallurgy",
-    "description": "Testing of Materials, Metallurgical Thermodynamics, Physical Metallurgy, and Polymer Science and Technology.",
+    "description": "Testing of Materials, Mechanics of Materials, Metallurgical Thermodynamics, Physical Metallurgy, and Polymer Science and Technology.",
     "href": "metallurgy/",
     "status": "beta",
     "symbol": "⚗",
@@ -188,6 +188,18 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
           "mastery"
         ],
         "symbol": "⚙"
+      },
+      {
+        "id": "wo200",
+        "title": "WO200 — Mechanics of Materials",
+        "route": "/wo200",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "practice",
+          "answer-review"
+        ],
+        "symbol": "⌖"
       },
       {
         "id": "mt201",
