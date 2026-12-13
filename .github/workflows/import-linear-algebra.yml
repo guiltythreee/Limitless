@@ -280,7 +280,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .github/workflows/build-linear-algebra.yml .github/workflows/deploy-cloudflare.yml .github/workflows/test-content-engine.yml .github/workflows/test-site-search.yml content-engine.config.json index.html linear-algebra-source meta/meta.js scripts/generate-studies-catalog.mjs scripts/sync-site-nav.mjs shared/rewards.mjs shared/studies/registrations.ts studies-catalog.js docs/PARITY.md
+          git add .github/workflows/deploy-cloudflare.yml .github/workflows/test-content-engine.yml .github/workflows/test-site-search.yml content-engine.config.json index.html linear-algebra-source meta/meta.js scripts/generate-studies-catalog.mjs scripts/sync-site-nav.mjs shared/rewards.mjs shared/studies/registrations.ts studies-catalog.js docs/PARITY.md
           git diff --cached --check
           git commit -m "Add Linear Algebra study section and build pipeline"
           git push --set-upstream origin feature/linear-algebra-studies-20261213
