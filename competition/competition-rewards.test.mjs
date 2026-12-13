@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createLedgerAdapter } from "../shared/ledger-adapter.mjs";
 import { readGlobalRewardSummary } from "../shared/rewards.mjs";
 import {
   COMPETITION_REWARD_MODULE_ID,
@@ -66,3 +67,76 @@ assert.equal(summary.byModule.find((item) => item.moduleId === COMPETITION_REWAR
 assert.equal(summary.sources.find((item) => item.moduleId === COMPETITION_REWARD_MODULE_ID).exp, 76);
 assert.equal(values.has(COMPETITION_REWARD_STORAGE_KEY), true);
 console.log("Competition LSR-1 rewards: all assertions passed.");
+
+
+// The dictionary archive keeps the logical ledger complete while bounding the
+// expanded payload to the newest twenty records.
+for (let index = 0; index < 30; index += 1) {
+  const record = adapter.awardCodeforcesSubmission({
+    ...accepted,
+    id: 8100 + index,
+    contestId: 3100 + index,
+    creationTimeSeconds: accepted.creationTimeSeconds + (index + 1) * 86400,
+    problem: { ...accepted.problem, index: "A", rating: 800 },
+  }, "examplehandle");
+  assert.equal(record?.created, true);
+}
+const compactPayload = JSON.parse(values.get(COMPETITION_REWARD_STORAGE_KEY));
+assert.equal(compactPayload.rewardLedger.length, 20);
+assert.equal(compactPayload.rewardLedgerArchive.version, 1);
+assert.equal(compactPayload.rewardLedgerArchive.records.length, 15);
+assert.equal(adapter.getRecords().length, 35,
+  "the adapter exposes all lifetime ledger evidence, including the zero-award daily-cap event");
+assert.equal(adapter.awardCodeforcesSubmission(accepted, "ExampleHandle").created, false,
+  "an archived submission remains idempotent");
+const compactSummary = readGlobalRewardSummary(storage);
+assert.equal(compactSummary.sources.find((item) => item.moduleId === COMPETITION_REWARD_MODULE_ID).awards, 34,
+  "global award totals count only awarded records, not zero-award idempotency evidence");
+
+const invalidArchiveBefore = JSON.stringify({
+  rewardLedger: compactPayload.rewardLedger,
+  rewardLedgerArchive: { version: 1, strings: [], records: [[999]] },
+});
+values.set(COMPETITION_REWARD_STORAGE_KEY, invalidArchiveBefore);
+assert.equal(adapter.awardCodeforcesSubmission({
+  ...accepted, id: 99999,
+}, "examplehandle"), null, "a corrupt reward archive must fail closed");
+assert.equal(values.get(COMPETITION_REWARD_STORAGE_KEY), invalidArchiveBefore,
+  "a corrupt archive must never be overwritten by a partial ledger");
+
+
+// A malformed or duplicate recent record must block new awards. Otherwise a
+// later compaction could silently rewrite the ledger without the bad record.
+const damagedValues = new Map([[COMPETITION_REWARD_STORAGE_KEY, JSON.stringify({
+  ...compactPayload,
+  rewardLedger: compactPayload.rewardLedger.map((record, index) =>
+    index === 0 ? { ...record, eventId: "" } : record),
+})]]);
+const damagedStorage = {
+  getItem(key) { return damagedValues.has(key) ? damagedValues.get(key) : null; },
+  setItem(key, value) { damagedValues.set(key, value); },
+};
+const damagedAdapter = createCompetitionRewardAdapter(damagedStorage);
+const damagedBefore = damagedValues.get(COMPETITION_REWARD_STORAGE_KEY);
+assert.equal(damagedAdapter.awardCodeforcesSubmission({
+  ...accepted, id: 99999, contestId: 99999,
+}, "examplehandle"), null, "malformed recent ledger records block new awards");
+assert.equal(damagedValues.get(COMPETITION_REWARD_STORAGE_KEY), damagedBefore,
+  "a rejected award leaves the damaged source bytes untouched");
+
+// Other disciplines keep their existing expanded ledger format unless they
+// explicitly opt into compaction; the CP adapter owns this migration.
+const otherValues = new Map();
+const otherLedger = createLedgerAdapter({
+  getItem(key) { return otherValues.has(key) ? otherValues.get(key) : null; },
+  setItem(key, value) { otherValues.set(key, value); },
+}, { moduleId: "other-discipline", storageKey: "other-rewards" });
+assert.equal(otherLedger.award({
+  eventId: "other:event:1", moduleId: "other-discipline", itemId: "item:1",
+  ts: accepted.creationTimeSeconds * 1000, activityClass: "focused-practice",
+  difficulty: "foundational", completionEvidence: "verified-completion",
+  completed: true, quality: 0,
+})?.created, true);
+assert.equal(JSON.parse(otherValues.get("other-rewards")).rewardLedgerArchive, undefined,
+  "shared ledger consumers do not silently change storage format");
+
