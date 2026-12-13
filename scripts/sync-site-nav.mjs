@@ -22,6 +22,7 @@ const PAGES = [
   { file: "tools/lectern/index.html", root: "../../", current: "lectern", mode: "links", indent: "      " },
   { file: "quant-trading/index.html", root: "../", current: "study", mode: "links", indent: "      " },
   { file: "game-theory/index.html", root: "../", current: "study", mode: "links", indent: "      " },
+  { file: "calculus/index.html", root: "../", current: "study", mode: "links", indent: "      " },
   { file: "humanities/index.html", root: "../", current: "study", mode: "links", indent: "      " },
   { file: "studies-design-system/index.html", root: "../", current: "study", mode: "links", indent: "      " },
 ];

@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d18">
+  <meta name="description" content="Study calculus through published learning materials on change, accumulation and mathematical modelling.">
+  <title>Calculus — Limitless Studies</title>
+  <link rel="stylesheet" href="../theme.css">
+  <link rel="stylesheet" href="../shared/studies/components.css">
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var theme = "dark";
+      try {
+        theme = localStorage.getItem("limitless.site.theme") === "light" ? "light" : "dark";
+      } catch (_) {}
+      root.setAttribute("data-theme", theme);
+      root.setAttribute("data-study-theme", theme);
+      document.addEventListener("limitless:themechange", function (event) {
+        var next = event.detail && event.detail.theme === "light" ? "light" : "dark";
+        root.setAttribute("data-study-theme", next);
+      });
+    })();
+  </script>
+  <script src="../site-theme.js" defer></script>
+  <style>
+    .calculus-page {
+      --study-accent: #a99bff;
+      --study-accent-strong: #8f7cf2;
+      --study-accent-secondary: #59e7f5;
+      --study-accent-tertiary: #d77be9;
+    }
+    .calculus-topbar-title {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 110px;
+    }
+    .calculus-topbar-title small {
+      color: var(--study-text-dim);
+      font-size: .62rem;
+      font-weight: 700;
+      letter-spacing: .15em;
+    }
+    .calculus-topbar-title strong {
+      color: var(--study-text);
+      font: 1rem var(--study-font-display);
+    }
+    .calculus-sidebar-heading {
+      margin: 22px 0 10px;
+      color: var(--study-text-dim);
+      font-size: .68rem;
+      font-weight: 750;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    .calculus-crumb {
+      margin-bottom: 18px;
+      color: var(--study-text-dim);
+      font-size: .78rem;
+    }
+    .calculus-crumb a {
+      color: var(--study-text-muted);
+      text-decoration: none;
+    }
+    .calculus-empty {
+      display: grid;
+      justify-items: center;
+      gap: 12px;
+      padding: clamp(28px, 6vw, 56px);
+      text-align: center;
+    }
+    .calculus-empty-mark {
+      color: var(--study-accent);
+      font: 3.4rem var(--study-font-display);
+      line-height: 1;
+    }
+    .calculus-empty h3 {
+      margin: 0;
+      color: var(--study-text);
+      font: 1.5rem var(--study-font-display);
+    }
+    .calculus-empty p {
+      max-width: 480px;
+      margin: 0 0 8px;
+      color: var(--study-text-muted);
+      line-height: 1.7;
+    }
+    .calculus-footer {
+      margin-top: 34px;
+      padding-top: 16px;
+      border-top: 1px solid var(--study-border);
+      color: var(--study-text-dim);
+      font-size: .75rem;
+    }
+    @media (max-width: 700px) {
+      .calculus-topbar-title { margin-right: auto; }
+      .calculus-page .study-nav { gap: 3px; }
+      .calculus-page .study-nav a { padding: 7px 8px; font-size: .8rem; }
+    }
+  </style>
+</head>
+<body class="study-ui calculus-page">
+  <header class="study-topbar">
+    <a class="study-brand" href="../" aria-label="Limitless home">∞ LIMITLESS</a>
+    <div class="calculus-topbar-title">
+      <small>STUDIES &amp; DISCIPLINES</small>
+      <strong>Calculus</strong>
+    </div>
+    <nav class="study-nav" aria-label="Global navigation">
+      <!-- site-nav:start -->
+      <a href="../">Home</a>
+      <a href="../#continue-learning" aria-current="page">Study</a>
+      <a href="../tools/typing/">Bookkeys</a>
+      <a href="../tools/lectern/">Lectern</a>
+      <a href="../competition/">Competition</a>
+      <a href="../codeforces-red/">Competitive Programming</a>
+      <a href="../meta/">Progression</a>
+      <!-- site-nav:end -->
+    </nav>
+    <button class="study-button" id="theme-toggle" type="button" aria-label="Toggle theme">◐</button>
+  </header>
+
+  <div class="study-layout">
+    <aside class="study-sidebar" aria-label="Calculus navigation">
+      <a class="study-button" href="../#continue-learning">← All studies</a>
+      <div class="calculus-sidebar-heading">Studies</div>
+      <nav class="study-sidebar-list" aria-label="Study links">
+        <a href="../#continue-learning" aria-current="page">Studies &amp; Disciplines</a>
+        <a href="../tools/lectern/">Lectern</a>
+      </nav>
+    </aside>
+
+    <main class="study-main">
+      <div class="calculus-crumb">
+        <a href="../">Limitless</a> / <a href="../#continue-learning">Studies &amp; Disciplines</a> / Calculus
+      </div>
+
+      <section class="study-hero" aria-labelledby="calculus-title">
+        <div class="study-eyebrow">Mathematics</div>
+        <h1 id="calculus-title">Calculus</h1>
+        <p>Explore how quantities change and accumulate, from functions and derivatives to integrals and differential equations.</p>
+      </section>
+
+      <section class="study-section" aria-labelledby="calculus-materials-title">
+        <div class="study-section-heading">
+          <div>
+            <div class="study-eyebrow">Calculus</div>
+            <h2 id="calculus-materials-title">Learning materials</h2>
+          </div>
+        </div>
+        <div class="study-panel calculus-empty" role="status">
+          <div class="calculus-empty-mark" aria-hidden="true">∫</div>
+          <h3>No lessons are available</h3>
+          <p>Explore another subject while this section has no lessons available.</p>
+          <a class="study-button study-button-primary" href="../#continue-learning">Browse Studies &amp; Disciplines</a>
+        </div>
+      </section>
+
+      <footer class="calculus-footer">Limitless · Calculus</footer>
+    </main>
+  </div>
+
+  <script src="../hub-theme.js" defer></script>
+</body>
+</html>

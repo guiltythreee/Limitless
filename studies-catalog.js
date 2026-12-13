@@ -280,5 +280,27 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     "capabilities": [
       "theory"
     ]
+  },
+  {
+    "id": "calculus",
+    "title": "Calculus",
+    "description": "A dedicated study space for change, accumulation and mathematical modelling.",
+    "href": "calculus/",
+    "status": "beta",
+    "symbol": "∫",
+    "courses": [
+      {
+        "id": "calculus-course",
+        "title": "Calculus",
+        "route": "/",
+        "capabilities": [
+          "theory"
+        ],
+        "symbol": "∫"
+      }
+    ],
+    "capabilities": [
+      "theory"
+    ]
   }
 ];
