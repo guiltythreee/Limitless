@@ -27,15 +27,17 @@ assert.ok(probabilityUnique < probabilityAppearances, "overlapping pathways must
 
 const metallurgy = METALLURGY_STUDIES_REGISTRATION;
 const courses = metallurgy.content.filter((item) => item.kind === "course");
-assert.deepEqual(courses.map((item) => item.id), ["mt200", "mt201", "mt202", "mt203"]);
+assert.deepEqual(courses.map((item) => item.id), ["mt200", "mt201", "mt202", "mt203", "wo200"]);
 const mt200 = courses.find((item) => item.id === "mt200");
 assert.ok(mt200.capabilities.includes("practice") && mt200.capabilities.includes("answer-review"), "MT200 must expose its written-answer practice workspace and model-solution reveal");
 const mt201 = courses.find((item) => item.id === "mt201");
 const mt202 = courses.find((item) => item.id === "mt202");
 const mt203 = courses.find((item) => item.id === "mt203");
+const wo200 = courses.find((item) => item.id === "wo200");
 assert.ok(!mt201.capabilities.includes("theory"), "MT201 must not advertise a theory reader");
 assert.ok(mt202.capabilities.includes("theory"), "MT202 theory capability must be retained");
 assert.ok(mt203.capabilities.includes("revision") && mt203.capabilities.includes("mastery"), "MT203 specialist capabilities must be retained");
+assert.ok(wo200.capabilities.includes("theory") && wo200.capabilities.includes("formulas") && wo200.capabilities.includes("practice") && wo200.capabilities.includes("answer-review"), "WO200 must expose its lessons, formula sheet, practice and worked answers");
 assert.ok(!metallurgy.descriptor.capabilities.includes("theory"), "discipline-level capabilities must not overstate every course");
 
 const quantTrading = QUANT_TRADING_STUDIES_REGISTRATION;
@@ -55,6 +57,8 @@ const records = new Map([
     attempts: [{ q: "known-question", ts: 100 }],
   })],
   ["mm-mt200-practice-v1", JSON.stringify({ "I:A1": "worked solution", "I:A2": "" })],
+  ["mm-wo200-practice-v1", JSON.stringify({ "t1-26:Q1": "worked solution", "p2:A3": "" })],
+  ["mm-wo200-learn-v1", JSON.stringify({ "t1-01": { p: "a", c: true }, "t1-02": { p: "b", c: false } })],
   ["mm-mt201-v1", JSON.stringify({
     answered: { "ch01-q1": { choice: "A", correct: true, at: 123 } },
   })],
@@ -74,11 +78,15 @@ assert.ok(probabilitySnapshots.some((item) => item.contentId === "probability-co
 
 const metallurgySnapshots = metallurgy.readProgress();
 assert.ok(metallurgySnapshots.some((item) => item.contentId === "mt200" && item.status === "in-progress"));
+assert.ok(metallurgySnapshots.some((item) => item.contentId === "wo200" && item.status === "in-progress"));
+assert.ok(metallurgySnapshots.some((item) => item.contentId === "wo200:m1" && item.status === "in-progress"));
 assert.ok(metallurgySnapshots.some((item) => item.contentId === "mt201:ch01" && item.status === "in-progress"));
 assert.ok(metallurgySnapshots.some((item) => item.contentId === "mt201" && item.status === "in-progress"));
 assert.ok(metallurgySnapshots.some((item) => item.contentId === "mt202" && item.status === "not-started"));
 
 records.set("hc3-progress-v3", "{malformed");
+records.set("mm-wo200-practice-v1", JSON.stringify({ "not-a-paper:Q1": "x" }));
+assert.ok(!metallurgy.readProgress().some((item) => item.contentId === "wo200"), "a malformed WO200 record must remain unknown");
 assert.deepEqual(probability.readProgress(), [], "malformed Probability data must remain unknown");
 records.set("mm-mt201-v1", "[]");
 assert.ok(!metallurgy.readProgress().some((item) => item.contentId === "mt201"), "malformed course data must remain unknown");
