@@ -15,8 +15,13 @@ function extractFormulaSections(source: string) {
     const start = (heading.index ?? 0) + heading[0].length;
     const end = headings[index + 1]?.index ?? source.length;
     const section = source.slice(start, end);
-    const match = section.match(/^## Formula cards\s*\n([\s\S]*?)(?=^## |\s*$)/m);
-    return match ? { id: heading[1], title: heading[2].trim(), content: match[1].trim() } : null;
+    const marker = section.search(/^## Formula cards\s*$/m);
+    if (marker < 0) return null;
+    const bodyStart = section.indexOf("\\n", marker) + 1;
+    const remainder = section.slice(bodyStart);
+    const nextHeading = remainder.search(/^## /m);
+    const content = remainder.slice(0, nextHeading < 0 ? remainder.length : nextHeading).trim();
+    return content ? { id: heading[1], title: heading[2].trim(), content } : null;
   }).filter((item): item is { id: string; title: string; content: string } => !!item && !!item.content);
 }
 

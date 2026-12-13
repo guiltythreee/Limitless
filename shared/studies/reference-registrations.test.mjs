@@ -27,9 +27,11 @@ assert.ok(probabilityUnique < probabilityAppearances, "overlapping pathways must
 
 const metallurgy = METALLURGY_STUDIES_REGISTRATION;
 const courses = metallurgy.content.filter((item) => item.kind === "course");
-assert.deepEqual(courses.map((item) => item.id), ["mt200", "mt201", "mt202", "mt203"]);
+assert.deepEqual(courses.map((item) => item.id), ["mt200", "wo200", "mt201", "mt202", "mt203"]);
 const mt200 = courses.find((item) => item.id === "mt200");
 assert.ok(mt200.capabilities.includes("practice") && mt200.capabilities.includes("answer-review"), "MT200 must expose its written-answer practice workspace and model-solution reveal");
+const wo200 = courses.find((item) => item.id === "wo200");
+assert.ok(wo200.capabilities.includes("theory") && wo200.capabilities.includes("formulas") && wo200.capabilities.includes("practice") && wo200.capabilities.includes("answer-review"), "WO200 must expose its lesson, formula and explained-question workspace");
 const mt201 = courses.find((item) => item.id === "mt201");
 const mt202 = courses.find((item) => item.id === "mt202");
 const mt203 = courses.find((item) => item.id === "mt203");
@@ -55,6 +57,7 @@ const records = new Map([
     attempts: [{ q: "known-question", ts: 100 }],
   })],
   ["mm-mt200-practice-v1", JSON.stringify({ "I:A1": "worked solution", "I:A2": "" })],
+  ["mm-wo200-learn-v1", JSON.stringify({ "t1-01": { p: "a", c: true } })],
   ["mm-mt201-v1", JSON.stringify({
     answered: { "ch01-q1": { choice: "A", correct: true, at: 123 } },
   })],
@@ -74,6 +77,8 @@ assert.ok(probabilitySnapshots.some((item) => item.contentId === "probability-co
 
 const metallurgySnapshots = metallurgy.readProgress();
 assert.ok(metallurgySnapshots.some((item) => item.contentId === "mt200" && item.status === "in-progress"));
+assert.ok(metallurgySnapshots.some((item) => item.contentId === "wo200:m1" && item.status === "in-progress"), "WO200 module progress must be projected from its own key");
+assert.ok(metallurgySnapshots.some((item) => item.contentId === "wo200" && item.status === "in-progress"), "WO200 course progress must be projected without writing");
 assert.ok(metallurgySnapshots.some((item) => item.contentId === "mt201:ch01" && item.status === "in-progress"));
 assert.ok(metallurgySnapshots.some((item) => item.contentId === "mt201" && item.status === "in-progress"));
 assert.ok(metallurgySnapshots.some((item) => item.contentId === "mt202" && item.status === "not-started"));

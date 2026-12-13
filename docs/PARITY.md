@@ -7,25 +7,25 @@ Run `node scripts/generate-parity-matrix.mjs` after registrations change; CI fai
 
 ## Matrix
 
-| Feature | probability-course | statistics-course | reasoning-course | mt200 | mt201 | mt202 | mt203 | quant-trading-course | game-theory-course | humanities-course | calculus-course | Courses with it |
-|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| theory (content) | ✅ | ❌ | ✅ | 📄 | 📄 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 8/11 |
-| formulas (content) | ✅ | ❌ | ✅ | 📄 | 📄 | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | 4/11 |
-| examples (content) | ✅ | ❌ | ✅ | 📄 | 📄 | 📄 | 📄 | ❌ | ❌ | ❌ | ❌ | 2/11 |
-| practice | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | 6/11 |
-| assessment | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | 6/11 |
-| answer-review | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | 6/11 |
-| revision | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | 6/11 |
-| subject-tools (content) | ❌ | ❌ | ❌ | 📄 | 📄 | ✅ | 📄 | ❌ | ❌ | ❌ | ❌ | 1/11 |
-| bookmarks | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | 6/11 |
-| drafts | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | 6/11 |
-| timers | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | 6/11 |
-| attempt-history | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | 6/11 |
-| analytics | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | 6/11 |
-| goals | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | 6/11 |
-| mastery | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | 6/11 |
-| **Engine features** | **11/11** | **0/11** | **11/11** | **11/11** | **11/11** | **11/11** | **11/11** | **0/11** | **0/11** | **0/11** | **0/11** | |
-| **Content features** | **3/4** | **0/4** | **3/4** | **0/4** | **0/4** | **3/4** | **2/4** | **1/4** | **1/4** | **1/4** | **1/4** | |
+| Feature | probability-course | statistics-course | reasoning-course | mt200 | wo200 | mt201 | mt202 | mt203 | quant-trading-course | game-theory-course | humanities-course | calculus-course | Courses with it |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| theory (content) | ✅ | ❌ | ✅ | 📄 | ✅ | 📄 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 9/12 |
+| formulas (content) | ✅ | ❌ | ✅ | 📄 | ✅ | 📄 | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | 5/12 |
+| examples (content) | ✅ | ❌ | ✅ | 📄 | 📄 | 📄 | 📄 | 📄 | ❌ | ❌ | ❌ | ❌ | 2/12 |
+| practice | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | 7/12 |
+| assessment | ✅ | ❌ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | 6/12 |
+| answer-review | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | 7/12 |
+| revision | ✅ | ❌ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | 6/12 |
+| subject-tools (content) | ❌ | ❌ | ❌ | 📄 | 📄 | 📄 | ✅ | 📄 | ❌ | ❌ | ❌ | ❌ | 1/12 |
+| bookmarks | ✅ | ❌ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | 6/12 |
+| drafts | ✅ | ❌ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | 6/12 |
+| timers | ✅ | ❌ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | 6/12 |
+| attempt-history | ✅ | ❌ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | 6/12 |
+| analytics | ✅ | ❌ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | 6/12 |
+| goals | ✅ | ❌ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | 6/12 |
+| mastery | ✅ | ❌ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | 6/12 |
+| **Engine features** | **11/11** | **0/11** | **11/11** | **11/11** | **2/11** | **11/11** | **11/11** | **11/11** | **0/11** | **0/11** | **0/11** | **0/11** | |
+| **Content features** | **3/4** | **0/4** | **3/4** | **0/4** | **2/4** | **0/4** | **3/4** | **2/4** | **1/4** | **1/4** | **1/4** | **1/4** | |
 
 ## Gaps by course
 
@@ -43,6 +43,10 @@ Features at least one other course has. **Engine** features are built by shared 
 
 ### mt200 (Metallurgy · MT200 — Testing of Materials)
 - **Awaiting content (4), screens already built:** theory, formulas, examples, subject-tools
+
+### wo200 (Metallurgy · WO200 — Mechanics of Materials)
+- **Engine, still to build (9):** assessment, revision, bookmarks, drafts, timers, attempt-history, analytics, goals, mastery
+- **Awaiting content (2), screens already built:** examples, subject-tools
 
 ### mt201 (Metallurgy · MT201 — Metallurgical Thermodynamics)
 - **Awaiting content (4), screens already built:** theory, formulas, examples, subject-tools
