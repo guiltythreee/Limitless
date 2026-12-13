@@ -3,7 +3,9 @@
 // Every number below was checked by computation before it was written here.
 import { QUANT_CURRICULUM_MARKET_MAKING } from "./curriculum-market-making.mjs";
 import { QUANT_CURRICULUM_OPTIONS_DERIVATIVES } from "./curriculum-options-derivatives.mjs";
+import { QUANT_CURRICULUM_STOCHASTIC_PROCESSES } from "./curriculum-stochastic-processes.mjs";
 export const QUANT_CURRICULUM = {
+  ...QUANT_CURRICULUM_STOCHASTIC_PROCESSES,
   ...QUANT_CURRICULUM_OPTIONS_DERIVATIVES,
   ...QUANT_CURRICULUM_MARKET_MAKING,
   calculus: {
