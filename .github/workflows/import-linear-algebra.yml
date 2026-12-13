@@ -260,6 +260,12 @@ jobs:
           PY
           python3 /tmp/integrate.py
           python3 -m json.tool content-engine.config.json >/dev/null
+          # The supplied TSX file has one extra blank line at EOF; keep the committed tree clean.
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("linear-algebra-source/app/components/Test.tsx")
+          p.write_text(p.read_text(encoding="utf-8").rstrip() + "\n", encoding="utf-8")
+          PY
 
           # Build generated registries from all current modules, rather than stale patch output.
           node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs scripts/generate-studies-catalog.mjs --write
