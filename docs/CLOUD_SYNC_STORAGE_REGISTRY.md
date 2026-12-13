@@ -68,10 +68,11 @@ Bookkeys IndexedDB database `bookkeys-lib` (stores `meta` and `files`) is not
 part of this registry. Original book files, EPUB/PDF bytes and artwork remain
 browser-local; this adapter only mirrors the listed localStorage records.
 
-Metallurgy's current Next.js layout does not load the Supabase client or this
-adapter. Its keys are registered here for review and future integration, but
-this PR does not activate cloud sync on Metallurgy pages. That integration
-requires a separate change with its own layout/auth regression tests.
+This PR activates the shared Supabase runtime on every Metallurgy route
+by loading the Supabase client, configuration, client wrapper, cloud-sync
+adapter and auth module in that order. The dedicated wiring test checks
+presence, order and uniqueness. Only keys in the explicit registry are
+mirrored; unknown same-origin keys remain local-only.
 
 ## Import semantics
 

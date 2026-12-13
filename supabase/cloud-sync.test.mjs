@@ -9,7 +9,7 @@ const OUTBOX_KEY = "__limitless.cloud-sync.pending.user-1";
 
 function makeStorage(seed = {}) {
   class StorageMock {
-    constructor(values) { this.values = new Map(Object.entries(values)); this.failSetKeys = new Set(); }
+    constructor(values) { this.values = new Map(Object.entries(values)); this.failSetKeys = new Set(); this.failRemoveKeys = new Set(); }
     get length() { return this.values.size; }
     key(index) { return [...this.values.keys()][index] ?? null; }
     getItem(key) { return this.values.has(String(key)) ? this.values.get(String(key)) : null; }
@@ -17,7 +17,10 @@ function makeStorage(seed = {}) {
       if (this.failSetKeys.has(String(key))) throw new Error("simulated localStorage quota failure");
       this.values.set(String(key), String(value));
     }
-    removeItem(key) { this.values.delete(String(key)); }
+    removeItem(key) {
+      if (this.failRemoveKeys.has(String(key))) throw new Error("simulated localStorage removal failure");
+      this.values.delete(String(key));
+    }
     clear() { this.values.clear(); }
     dump() { return Object.fromEntries(this.values); }
   }
@@ -27,6 +30,7 @@ function makeStorage(seed = {}) {
 async function boot(seed, remoteRows, options = {}) {
   const { StorageMock, storage } = makeStorage(seed);
   for (const key of options.failSetKeys ?? []) storage.failSetKeys.add(key);
+  for (const key of options.failRemoveKeys ?? []) storage.failRemoveKeys.add(key);
   const events = [];
   const windowListeners = new Map();
   const upserts = [];
@@ -426,6 +430,43 @@ assert.equal(signoutQuotaFailure.storage.getItem(PROGRESS_KEY), signoutValue,
 
 assert.equal(signoutQuotaFailure.storage.getItem("limitless.cloud-sync.owner"), USER_ID,
   "failed sign-out persistence does not clear the account ownership marker");
+
+/* A successful sign-out clears local account ownership; subsequent signed-out writes are guest data. */
+const successfulSignout = await boot({}, []);
+const successfulAccountValue = JSON.stringify({ completed: ["account-before-successful-signout"] });
+successfulSignout.storage.setItem(PROGRESS_KEY, successfulAccountValue);
+successfulSignout.authEvent("SIGNED_OUT", null);
+assert.equal(successfulSignout.storage.getItem(PROGRESS_KEY), null,
+  "successful sign-out removes the old account's local progress surface");
+assert.equal(successfulSignout.storage.getItem("limitless.cloud-sync.owner"), null,
+  "successful sign-out clears the previous account-owner marker");
+const signedOutReload = await boot(successfulSignout.storage.dump(), [], {
+  signedOut: true,
+  allowSyncError: true,
+});
+signedOutReload.authEvent("SIGNED_OUT", null);
+assert.equal(signedOutReload.window.LimitlessCloudSync.getStatus(), "signed-out",
+  "a clean signed-out reload is not misclassified as stale account data");
+const reloadGuestValue = JSON.stringify({ completed: ["guest-after-clean-signout"] });
+signedOutReload.storage.setItem(PROGRESS_KEY, reloadGuestValue);
+assert.ok(signedOutReload.storage.getItem("__limitless.cloud-sync.guest.v1"),
+  "signed-out edits after a reload are captured as guest progress");
+
+/* Failure to remove the guest snapshot must retain the in-memory and durable snapshot. */
+const guestCleanupRows = [{
+  storage_key: PROGRESS_KEY,
+  value_text: JSON.stringify({ completed: ["keep-this-guest-snapshot"] }),
+  is_deleted: false,
+}];
+const guestCleanup = await boot({
+  "__limitless.cloud-sync.guest.v1": JSON.stringify(guestCleanupRows),
+}, [], {
+  failRemoveKeys: ["__limitless.cloud-sync.guest.v1"],
+});
+assert.equal(await guestCleanup.window.LimitlessCloudSync.resolveGuestProgress(false), false,
+  "guest cleanup reports failure when the durable snapshot cannot be removed");
+assert.equal(guestCleanup.storage.getItem("__limitless.cloud-sync.guest.v1"), JSON.stringify(guestCleanupRows),
+  "failed guest cleanup leaves the durable guest snapshot intact");
 
 /* A reload while signed out must not delete records left behind by failed cleanup. */
 const reloadAfterFailedSignout = await boot(signoutQuotaFailure.storage.dump(), [], {

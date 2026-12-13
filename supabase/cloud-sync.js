@@ -113,20 +113,22 @@
   }
 
   function clearGuest() {
+    // Clear the retry-choice marker first. The durable guest snapshot is the
+    // source of recovery and must remain intact if either removal fails.
+    try {
+      original.removeItem.call(localStorage, GUEST_IMPORT_KEY);
+    } catch (error) {
+      console.warn("Limitless guest choice could not be cleared:", error.message || error);
+      return false;
+    }
+
     const previous = new Map(guestChanges);
     guestChanges.clear();
     if (!persistGuest()) {
       guestChanges = previous;
       return false;
     }
-    try {
-      original.removeItem.call(localStorage, GUEST_IMPORT_KEY);
-      return true;
-    } catch (error) {
-      guestChanges = previous;
-      console.warn("Limitless guest choice could not be cleared:", error.message || error);
-      return false;
-    }
+    return true;
   }
 
   async function resolveGuestProgress(importGuest, userId = activeUserId) {
@@ -539,6 +541,10 @@
       const signoutToken = String(Date.now()) + ":" + String(Math.random());
       original.setItem.call(localStorage, SIGNOUT_START_KEY, signoutToken);
       for (const key of snapshotLocal().keys()) original.removeItem.call(localStorage, key);
+      // A completed isolation no longer has an active local account owner.
+      // Removing this marker lets a fresh signed-out tab treat later local
+      // edits as guest progress instead of mistaking them for stale account data.
+      original.removeItem.call(localStorage, OWNER_KEY);
       original.setItem.call(localStorage, SIGNOUT_DONE_KEY, signoutToken);
       suppress = false;
       activeUserId = null;
