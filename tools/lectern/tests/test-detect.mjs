@@ -3,7 +3,7 @@
      node tools/lectern/tests/test-detect.mjs
 */
 import assert from 'node:assert/strict';
-import { detectBook, outlineText } from '../detect.mjs';
+import { detectBook, detectChapterStarts, outlineText } from '../detect.mjs';
 import { parseOutline, summarize, expandProblems } from '../books.mjs';
 
 const H = 800;
@@ -102,5 +102,41 @@ assert.deepEqual(book.chapters.map(c => c.sections.flatMap(s => s.problems)),
 assert.equal(book.chapters[0].sections.length, 5, 'one section per sub-list');
 assert.ok(book.chapters[0].sections[0].title.startsWith('Problems for Section 1.1'), book.chapters[0].sections[0].title);
 assert.equal(stats.problems, 8);
+
+// ---- chapter export boundaries are detected even when a chapter has no exercises ----
+const proseChapters = [
+  page('Contents', 'Chapter 1 Introduction 1', 'Chapter 2 Background 13'),
+  page('CHAPTER 1', 'Introduction', ...body(4)),
+  page('CHAPTER 2', 'Background', ...body(4)),
+  page('CHAPTER 3', 'Methods', ...body(4))
+];
+assert.deepEqual(detectChapterStarts(proseChapters), [
+  { p: 1, title: 'Chapter 1: Introduction' },
+  { p: 2, title: 'Chapter 2: Background' },
+  { p: 3, title: 'Chapter 3: Methods' }
+]);
+
+// ---- numbered academic chapter headings are also recognised ----
+const numberedChapters = [
+  { height: H, lines: [{ text: '1 Introduction', x: 72, y: H - 100, size: 24 }, ...page(...body(3)).lines] },
+  { height: H, lines: [{ text: '2 Literature Review', x: 72, y: H - 100, size: 24 }, ...page(...body(3)).lines] }
+];
+assert.deepEqual(detectChapterStarts(numberedChapters), [
+  { p: 0, title: 'Chapter 1: Introduction' },
+  { p: 1, title: 'Chapter 2: Literature Review' }
+]);
+
+// ---- PDF bookmark destinations take precedence over text heuristics ----
+assert.deepEqual(detectChapterStarts(proseChapters, [
+  { p: 0, title: 'Part One' },
+  { p: 2, title: 'Part Two' },
+  { p: 3, title: 'Appendix' },
+  { p: 3, title: 'Duplicate bookmark at the same page' },
+  { p: 99, title: 'Invalid bookmark' }
+]), [
+  { p: 0, title: 'Part One' },
+  { p: 2, title: 'Part Two' },
+  { p: 3, title: 'Appendix' }
+]);
 
 console.log('detect: all tests passed');
