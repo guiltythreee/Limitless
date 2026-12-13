@@ -69,6 +69,7 @@ jobs:
         run: |
           mkdir -p linear-algebra
           rsync -a --delete linear-algebra-source/out/ linear-algebra/
+          printf "%s\n" "$GITHUB_SHA" > linear-algebra/.source-commit
 
       - name: Commit updated website
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
