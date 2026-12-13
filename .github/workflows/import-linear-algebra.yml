@@ -278,6 +278,7 @@ jobs:
           node scripts/generate-parity-matrix.mjs
 
           # Verify the exact curriculum source before submitting the PR.
+          npm ci --prefix linear-algebra-source --no-audit --no-fund
           node linear-algebra-source/scripts/validate-curriculum.mjs
           git diff --check
 
