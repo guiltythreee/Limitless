@@ -45,6 +45,97 @@ function median(values) {
   return v.length % 2 ? v[mid] : (v[mid - 1] + v[mid]) / 2;
 }
 
+/**
+ * Finds general chapter starts for PDF splitting, independent of whether a
+ * chapter contains exercises. PDF bookmarks win; page typography is the
+ * fallback. Returned page indices are zero-based.
+ */
+export function detectChapterStarts(pages, outline = []) {
+  const pageCount = Array.isArray(pages) ? pages.length : 0;
+  if (!pageCount) return [];
+
+  const validOutline = (Array.isArray(outline) ? outline : [])
+    .filter(item => item && Number.isInteger(item.p) && item.p >= 0 && item.p < pageCount)
+    .map(item => ({ p: item.p, title: clean(item.title) }))
+    .filter(item => item.title)
+    .sort((a, b) => a.p - b.p);
+
+  if (validOutline.length) {
+    const seen = new Set();
+    return validOutline.filter(item => {
+      if (seen.has(item.p)) return false;
+      seen.add(item.p);
+      return true;
+    });
+  }
+
+  const found = [];
+  let lastNumber = 0;
+  const seenPages = new Set();
+
+  for (let pageIndex = 0; pageIndex < pageCount; pageIndex++) {
+    const page = pages[pageIndex] || {};
+    const lines = Array.isArray(page.lines) ? page.lines : [];
+    const height = Number(page.height) || 800;
+    if (!lines.length) continue;
+
+    const topLines = lines.filter(line => Number(line.y) >= height * 0.6);
+    const chapterHeadings = topLines
+      .map((line, index) => ({ line, index, match: CHAPTER_RE.exec(clean(line.text)) }))
+      .filter(item => item.match);
+    const largestChapterHeading = chapterHeadings.length
+      ? Math.max(...chapterHeadings.map(item => Number(item.line.size) || 0))
+      : 0;
+
+    let matched = false;
+    for (const item of chapterHeadings) {
+      const line = item.line;
+      if ((Number(line.size) || 0) < largestChapterHeading * 0.9) continue;
+      const number = chapterNumber(item.match[1]);
+      const rest = clean(item.match[2]);
+      const looksLikeContents = /\.{3,}|\s\d{1,4}$/.test(rest);
+      if (!Number.isFinite(number) || looksLikeContents || number <= lastNumber || number > lastNumber + 3) continue;
+
+      let title = rest;
+      if (!title) {
+        const nextLine = topLines[topLines.indexOf(line) + 1];
+        const nextText = clean(nextLine?.text);
+        if (nextText && nextText.length <= 80 && !/^\d+$/.test(nextText) && !CHAPTER_RE.test(nextText)) {
+          title = nextText;
+        }
+      }
+      found.push({ p: pageIndex, title: title ? 'Chapter ' + number + ': ' + title : 'Chapter ' + number });
+      lastNumber = number;
+      matched = true;
+      break;
+    }
+    if (matched || lastNumber === 0) {
+      if (matched) seenPages.add(pageIndex);
+      if (matched) continue;
+    }
+
+    const medianSize = median(lines.map(line => Number(line.size) || 0));
+    for (const line of topLines) {
+      const match = NUMBERED_HEADING_RE.exec(clean(line.text));
+      if (!match || !medianSize || (Number(line.size) || 0) < medianSize * 1.4) continue;
+      const number = Number(match[1]);
+      const title = clean(match[2]);
+      if (number !== lastNumber + 1 || /\s\d{1,4}$/.test(title)) continue;
+      if (seenPages.has(pageIndex)) continue;
+      found.push({ p: pageIndex, title: 'Chapter ' + number + ': ' + title });
+      lastNumber = number;
+      seenPages.add(pageIndex);
+      break;
+    }
+  }
+
+  const unique = new Map();
+  for (const item of found.sort((a, b) => a.p - b.p)) {
+    if (!unique.has(item.p)) unique.set(item.p, item);
+  }
+  return [...unique.values()];
+}
+
 export function detectBook(pages, fallbackTitle = 'Untitled book') {
   const medianSize = median(pages.flatMap(p => p.lines.map(l => l.size)));
   const chapters = [];
