@@ -49,6 +49,7 @@ assert.match(landing, /router\.push\("\/wo200\/"\)/);
 assert.match(landing, /7 modules · 126 questions/);
 assert.match(registration, /WO200_MANIFEST/);
 assert.match(registration, /manifest\.id === "wo200"/);
+assert.match(registration, /t\\[1-7\\]-\\\\d\\{2\\}/);
 assert.match(manifest, /storageKey: "mm-wo200-learn-v1"/);
 
 assert.ok(existsSync(root("app/wo200/page.tsx")));

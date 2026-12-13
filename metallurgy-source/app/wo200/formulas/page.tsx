@@ -17,7 +17,7 @@ function extractFormulaSections(source: string) {
     const section = source.slice(start, end);
     const marker = section.search(/^## Formula cards\s*$/m);
     if (marker < 0) return null;
-    const bodyStart = section.indexOf("\\n", marker) + 1;
+    const bodyStart = section.indexOf("\n", marker) + 1;
     const remainder = section.slice(bodyStart);
     const nextHeading = remainder.search(/^## /m);
     const content = remainder.slice(0, nextHeading < 0 ? remainder.length : nextHeading).trim();

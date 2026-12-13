@@ -123,7 +123,7 @@ export const METALLURGY_STUDIES_REGISTRATION = {
         if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) continue;
         const entries = Object.entries(parsed as Record<string, unknown>);
         if (entries.some(([key, value]) =>
-          !/^t[1-7]-\\d{2}$/.test(key) ||
+          !/^t[1-7]-\d{2}$/.test(key) ||
           !value || typeof value !== "object" || Array.isArray(value) ||
           !["a", "b", "c", "d"].includes(String((value as { p?: unknown }).p)) ||
           typeof (value as { c?: unknown }).c !== "boolean"
