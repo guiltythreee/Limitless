@@ -137,7 +137,8 @@ function tabs() {
     const title = parseOutline(b.outline).book.title || b.id;
     return h('button', {
       class: b.id === currentId && mode !== 'add' ? 'is-active' : '',
-      onclick: () => { pendingPdf = null; currentId = b.id; mode = 'book'; message = ''; render(); }
+      onclick: () => { pendingPdf = null; currentId = b.id; mode = 'book'; message = ''; render(); },
+      disabled: splitBusy
     }, title);
   }));
 }
@@ -254,22 +255,23 @@ async function deleteBook(id) {
 
 function prepareChapterSplit() {
   if (!currentId || !store || splitBusy) return;
+  const id = currentId;
   splitBusy = true;
   message = 'Reading the PDF structure on this device…';
   render();
   (async () => {
     try {
-      const file = await store.getFile(currentId);
+      const file = await store.getFile(id);
       if (!file) throw new Error('The original PDF is not available in this browser.');
       const parsed = await readPdfPages(file.data, await loadPdfjs());
-      const entry = state.books.find(b => b.id === currentId);
+      const entry = state.books.find(b => b.id === id);
       if (!entry) return;
       const { book } = parseOutline(entry.outline);
       const title = book.title || entry.id;
       const markers = detectChapterStarts(parsed.pages, parsed.outline);
       const ranges = buildChapterRanges(markers, parsed.pages.length, title);
       splitPlan = {
-        bookId: currentId,
+        bookId: id,
         bookTitle: title,
         pageCount: parsed.pages.length,
         chapters: ranges.map(range => ({ p: range.startPage, title: range.title }))
@@ -333,7 +335,8 @@ function removeSplitBoundary(index) {
 function redetectSplitBoundaries() {
   if (!currentId || !splitPlan || splitBusy) return;
   if (!confirm('Replace the chapter boundaries below with the PDF bookmarks and detected headings?')) return;
-  const id = currentId;
+  const plan = splitPlan;
+  const id = plan.bookId;
   splitBusy = true;
   message = 'Re-detecting PDF chapter boundaries…';
   render();
@@ -343,10 +346,10 @@ function redetectSplitBoundaries() {
       if (!file) throw new Error('The original PDF is not available in this browser.');
       const parsed = await readPdfPages(file.data, await loadPdfjs());
       const markers = detectChapterStarts(parsed.pages, parsed.outline);
-      const ranges = buildChapterRanges(markers, parsed.pages.length, splitPlan.bookTitle);
+      const ranges = buildChapterRanges(markers, parsed.pages.length, plan.bookTitle);
       splitPlan = {
         bookId: id,
-        bookTitle: splitPlan.bookTitle,
+        bookTitle: plan.bookTitle,
         pageCount: parsed.pages.length,
         chapters: ranges.map(range => ({ p: range.startPage, title: range.title }))
       };
