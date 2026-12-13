@@ -246,6 +246,7 @@ async function submitOutline(editId, text) {
 async function deleteBook(id) {
   if (!confirm('Delete this book and all its progress?')) return;
   try { await store?.deleteBook(id); } catch { /* the book is removed from the list either way */ }
+  if (splitPlan?.bookId === id) splitPlan = null;
   state = removeBook(state, id);
   currentId = state.books[0] ? state.books[0].id : null;
   mode = state.books.length ? 'book' : 'add';
@@ -365,30 +366,31 @@ function redetectSplitBoundaries() {
 
 async function downloadSplitChapters() {
   if (!splitPlan || splitPlan.bookId !== currentId || splitBusy) return;
+  const plan = splitPlan;
   let ranges;
   try {
-    ranges = buildChapterRanges(splitPlan.chapters, splitPlan.pageCount, splitPlan.bookTitle);
+    ranges = buildChapterRanges(plan.chapters, plan.pageCount, plan.bookTitle);
   } catch (error) {
     message = error instanceof Error ? error.message : 'The chapter boundaries are invalid.';
     render();
     return;
   }
-  if (ranges.length === 1 && ranges[0].title === splitPlan.bookTitle &&
+  if (ranges.length === 1 && ranges[0].title === plan.bookTitle &&
       !confirm('No chapter boundaries are set. Download the complete book as one PDF?')) return;
 
   splitBusy = true;
   message = 'Preparing chapter PDFs on this device…';
   render();
   try {
-    const file = await store.getFile(splitPlan.bookId);
+    const file = await store.getFile(plan.bookId);
     if (!file) throw new Error('The original PDF is not available in this browser.');
-    const result = await splitPdfToZip(file.data, splitPlan.chapters, {
-      bookTitle: splitPlan.bookTitle,
+    const result = await splitPdfToZip(file.data, plan.chapters, {
+      bookTitle: plan.bookTitle,
       onProgress: (complete, total, range) => {
         message = 'Creating ' + range.title + ' (' + complete + '/' + total + ')…';
       }
     });
-    downloadBlob(result.blob, safePdfFileName(splitPlan.bookTitle) + '-chapters.zip');
+    downloadBlob(result.blob, safePdfFileName(plan.bookTitle) + '-chapters.zip');
     message = result.count + ' chapter PDFs are ready. The original book, notes and study progress were not changed.';
   } catch (error) {
     message = error instanceof Error ? error.message : 'Could not split this PDF.';
