@@ -60,7 +60,7 @@ async function readPdfOutline(document: PdfDocumentLike): Promise<PdfChapter[]> 
         }
         if (!Array.isArray(destination) || !destination[0]) continue;
         const page = await document.getPageIndex(destination[0]);
-        const title = String(item.title ?? "").replace(/\\s+/g, " ").trim();
+        const title = String(item.title ?? "").replace(/\s+/g, " ").trim();
         if (!title || !Number.isInteger(page) || page < 0 || page >= document.numPages || seen.has(page)) continue;
         seen.add(page);
         chapters.push({ p: page, title });
