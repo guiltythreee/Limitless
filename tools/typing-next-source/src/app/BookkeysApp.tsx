@@ -1302,7 +1302,7 @@ export default function BookkeysApp() {
     saveChapters(book.chapters.map((item, itemIndex) =>
       itemIndex === index ? { ...item, p: pageIndex } : item,
     ));
-    setStatus('"' + 'Chapter "' + '" + chapter.title + " now starts at page " + (pageIndex + 1) + ".");
+    setStatus('Chapter "' + chapter.title + '" now starts at page ' + (pageIndex + 1) + '.');
   }
 
 
