@@ -8,11 +8,20 @@ export interface PdfPageLike {
   getTextContent(): Promise<{ items: readonly unknown[] }>;
 }
 
+export interface PdfOutlineItemLike {
+  readonly title?: string;
+  readonly dest?: string | readonly unknown[] | null;
+  readonly items?: readonly PdfOutlineItemLike[];
+}
+
 export interface PdfDocumentLike {
   readonly numPages: number;
   readonly fingerprints?: readonly string[];
   getPage(pageNumber: number): Promise<PdfPageLike>;
   getMetadata?(): Promise<{ info?: { Title?: string } }>;
+  getOutline?(): Promise<readonly PdfOutlineItemLike[] | null>;
+  getDestination?(name: string): Promise<readonly unknown[] | null>;
+  getPageIndex?(reference: unknown): Promise<number>;
   destroy?(): Promise<void> | void;
 }
 
@@ -30,6 +39,39 @@ export interface PdfImportResult {
 
 function pdfError(message: string, flag: "pdfInvalid" | "pdfEmpty"): Error {
   return Object.assign(new Error(message), { [flag]: true });
+}
+
+async function readPdfOutline(document: PdfDocumentLike): Promise<PdfChapter[]> {
+  if (!document.getOutline || !document.getPageIndex) return [];
+  try {
+    const tree = await document.getOutline();
+    if (!tree?.length) return [];
+    const level = tree.length === 1 && (tree[0].items?.length ?? 0) > 1
+      ? tree[0].items ?? []
+      : tree;
+    const chapters: PdfChapter[] = [];
+    const seen = new Set<number>();
+    for (const item of level) {
+      try {
+        let destination = item.dest;
+        if (typeof destination === "string") {
+          if (!document.getDestination) continue;
+          destination = await document.getDestination(destination);
+        }
+        if (!Array.isArray(destination) || !destination[0]) continue;
+        const page = await document.getPageIndex(destination[0]);
+        const title = String(item.title ?? "").replace(/\\s+/g, " ").trim();
+        if (!title || !Number.isInteger(page) || page < 0 || page >= document.numPages || seen.has(page)) continue;
+        seen.add(page);
+        chapters.push({ p: page, title });
+      } catch {
+        // A malformed bookmark must not prevent the other outline entries from being read.
+      }
+    }
+    return chapters.sort((a, b) => a.p - b.p);
+  } catch {
+    return [];
+  }
 }
 
 async function defaultPdfJs(): Promise<PdfJsAdapter> {
@@ -86,11 +128,12 @@ export async function readPdf(
 
     let title = "";
     try { title = (await document.getMetadata?.())?.info?.Title?.trim() ?? ""; } catch { /* metadata is optional */ }
+    const outlineChapters = await readPdfOutline(document);
     return {
       title: title || "Untitled PDF",
       fingerprint: document.fingerprints?.[0] || fallbackFingerprint(bytes),
       pages,
-      chapters: pickChapters(headsByPage, pages.length),
+      chapters: outlineChapters.length ? outlineChapters : pickChapters(headsByPage, pages.length),
     };
   } catch (error) {
     if (typeof error === "object" && error !== null &&
