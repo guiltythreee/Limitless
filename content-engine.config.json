@@ -19,6 +19,10 @@
         "category": "Logical Reasoning"
       },
       {
+        "prefix": "statistics/",
+        "category": "Statistics"
+      },
+      {
         "prefix": "tools/",
         "category": "Tools"
       },
@@ -141,6 +145,18 @@
         ".json",
         ".md",
         ".txt"
+      ]
+    },
+    {
+      "id": "statistics-modules",
+      "root": "statistics-source/app/content/modules/topics",
+      "category": "Statistics",
+      "route": "/statistics/studies/",
+      "extensions": [
+        ".ts",
+        ".tsx",
+        ".json",
+        ".md"
       ]
     },
     {
@@ -451,6 +467,8 @@
     "metallurgy/data/mt200/papers/paper-iii.txt",
     "metallurgy/data/mt200/solutions/paper-iii.md",
     "metallurgy/data/mt200/solutions/paper-iii.txt",
-    "humanities/graph/graph-data.mjs"
+    "humanities/graph/graph-data.mjs",
+    "statistics-source/app/content/index.ts",
+    "statistics-source/app/content/modules/index.ts"
   ]
 }

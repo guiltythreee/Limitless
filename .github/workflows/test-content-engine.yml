@@ -11,12 +11,16 @@ on:
       - "scripts/generate-studies-catalog.mjs"
       - "scripts/validate-content-registrations.mjs"
       - "scripts/test-studies-visual-system.mjs"
+      - "scripts/test-studies-design-system.mjs"
+      - "studies-design-system/**"
       - "docs/STUDIES_VISUAL_SYSTEM.md"
       - "site-search.js"
       - "shared/site-nav.mjs"
       - "shared/studies/**"
       - "probability-source/app/studies/registration.ts"
       - "logical-reasoning-source/app/studies/registration.ts"
+      - "statistics-source/**"
+      - "statistics/**"
       - "metallurgy-source/app/studies/registration.ts"
       - "quant-trading/registration.ts"
       - "game-theory/**"
@@ -54,16 +58,34 @@ jobs:
           node --check scripts/content-engine.mjs
           node --check scripts/build-search-index.mjs
           node --check scripts/test-content-engine.mjs
+          node --check scripts/test-content-relationships.mjs
           node --check scripts/validate-content-registrations.mjs
           node --check scripts/test-studies-visual-system.mjs
+          node --check scripts/test-studies-design-system.mjs
           node --check humanities/humanities.js
           node --check humanities/curriculum-data.mjs
       - name: Verify shared Studies visual system
         run: node scripts/test-studies-visual-system.mjs
+      - name: Verify Studies design-system gallery and component contracts
+        run: node scripts/test-studies-design-system.mjs
       - name: Validate Humanities modules and knowledge graph
         run: |
           node humanities/graph/knowledge-graph.test.mjs
           node humanities/graph/search-adapter.test.mjs
+      - name: Test relationship graph algorithm
+        run: node scripts/test-content-relationships.mjs
+      - name: Build Statistics routes for registry validation
+        working-directory: statistics-source
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+      - name: Type-check Statistics scaffold
+        working-directory: statistics-source
+        run: npx tsc --noEmit
+      - name: Stage Statistics export for registry validation
+        run: |
+          mkdir -p statistics
+          rsync -a --delete statistics-source/out/ statistics/
       - name: Discover and process content
         run: node scripts/content-engine.mjs scan
       - name: Validate registry and all routes

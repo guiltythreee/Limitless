@@ -87,8 +87,8 @@ assert.ok(curated.some(problem => problem.rating === 1000), "unsolved 1000-rated
 assert.equal(curated.filter(problem => problem.rating === 1100).length, 250,
   "other ratings are not used as replacement pools");
 
-// Tag mix: solved problems carry tags A; the only unsolved ones carry tags B.
-// Exact-tag matching is impossible, but the swap must still happen without throwing.
+// Exact-tag replacements can be drawn from catalogue slots already selected.
+// A different-tag unsolved filler may occupy the displaced slot, but never the solved slot.
 const mixRows = [], mixStats = [];
 for (let i = 0; i < 252; i += 1) {
   mixRows.push({contestId: 7000 + i, index: "A", name: "Mix " + i, rating: 800,
@@ -128,7 +128,8 @@ assert.equal(shortCurated.droppedCount, 250, "dropped entries are reported");
   assert.equal(result.replacementCount, 0, "different-tag candidates are not used as replacements");
   assert.equal(result.droppedCount, 248, "all unreplaceable solved entries are reported");
   assert.ok(result.every(problem => !solved.has(problem.contestId + "-A")));
-  assert.ok(result.every(problem => JSON.stringify(problem.tags.slice().sort()) === JSON.stringify(["math", "number theory"])));
+  assert.ok(result.every(problem => JSON.stringify(problem.tags.slice().sort()) === JSON.stringify(["implementation"])),
+    "the only unexcluded problems have different tags and remain untouched, not replacements");
 }
 
 // Exact-tag alternatives already selected in the catalogue are moved into the solved
