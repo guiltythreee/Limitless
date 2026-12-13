@@ -65,6 +65,7 @@ export function loadPdfLib() {
   pdfLibPromise = new Promise((resolve, reject) => {
     let script = document.getElementById(PDF_LIB_SCRIPT_ID);
     const fail = () => {
+      script?.remove();
       pdfLibPromise = null;
       reject(new Error("The PDF splitting library could not be loaded. Check your internet connection and try again."));
     };
@@ -72,9 +73,17 @@ export function loadPdfLib() {
       if (window.PDFLib?.PDFDocument) resolve(window.PDFLib);
       else fail();
     };
+    const loaded = () => {
+      if (script) script.dataset.loaded = "true";
+      ready();
+    };
 
     if (script) {
-      script.addEventListener("load", ready, { once: true });
+      if (script.dataset.loaded === "true") {
+        ready();
+        return;
+      }
+      script.addEventListener("load", loaded, { once: true });
       script.addEventListener("error", fail, { once: true });
       if (window.PDFLib?.PDFDocument) resolve(window.PDFLib);
       return;
@@ -86,7 +95,7 @@ export function loadPdfLib() {
     script.async = true;
     script.crossOrigin = "anonymous";
     script.referrerPolicy = "no-referrer";
-    script.addEventListener("load", ready, { once: true });
+    script.addEventListener("load", loaded, { once: true });
     script.addEventListener("error", fail, { once: true });
     document.head.append(script);
   });
