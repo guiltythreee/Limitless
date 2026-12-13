@@ -32,17 +32,22 @@ const calculusData = read("calculus/curriculum-data.mjs");
 const calculusRegistration = read("calculus/registration.ts");
 const calculusLessons = read("calculus/lessons.mjs");
 const calculusFigures = read("calculus/figures.mjs");
+const { LESSONS } = await import("../calculus/lessons.mjs");
+const { FIGURES } = await import("../calculus/figures.mjs");
 assert.match(calculusPage, /import \{ LESSONS \} from "\.\/lessons\.mjs"/);
 assert.match(calculusPage, /import \{ FIGURES \} from "\.\/figures\.mjs"/);
-assert.match(calculusPage, /CALCULUS_TOPICS\.filter/);
+assert.doesNotMatch(calculusPage, /curriculum-data\.mjs|CALCULUS_STAGES|5 stages|4 stages|13 topics|Single-variable differentiation|Sequences and series|PREREQUISITES|LEARNING SEQUENCE/i);
+assert.match(calculusPage, /const publishedTopics = \[/);
 assert.match(calculusPage, /hasOwnProperty\.call\(LESSONS, topic\.id\)/);
 assert.match(calculusPage, /id="calculus-topic-nav"/);
-assert.doesNotMatch(calculusPage, /5 stages|4 stages|13 topics|Single-variable differentiation|Sequences and series|PREREQUISITES|LEARNING SEQUENCE/i);
-assert.match(calculusLessons, /limits:\s*\{/);
-assert.match(calculusLessons, /continuity:\s*\{/);
-assert.match(calculusLessons, /derivatives:\s*\{/);
-assert.match(calculusLessons, /applications:\s*\{/);
-assert.match(calculusFigures, /export const FIGURES = \{/);
+assert.deepEqual(Object.keys(LESSONS), ["limits", "continuity", "derivatives", "applications"]);
+assert.deepEqual(Object.keys(FIGURES), ["limits", "continuity", "derivatives", "applications"]);
+for (const [topicId, lesson] of Object.entries(LESSONS)) {
+  assert.equal(lesson.quiz.length, 3, topicId + " should have three check questions");
+  for (const [question, options, answerIndex, explanation] of lesson.quiz) {
+    assert.ok(question && options.length === 4 && Number.isInteger(answerIndex) && answerIndex >= 0 && answerIndex < options.length && explanation);
+  }
+}
 assert.match(calculusData, /CALCULUS_STAGES = \[/);
 assert.match(calculusData, /CALCULUS_TOPICS = \[/);
 assert.match(calculusData, /id: "limits"/);
