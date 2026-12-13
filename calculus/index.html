@@ -246,10 +246,6 @@
               <h3 id="calculus-lesson-title"></h3>
               <p id="calculus-lesson-summary"></p>
             </header>
-            <div class="calculus-objective">
-              <strong>Learning objective</strong>
-              <p id="calculus-lesson-objective"></p>
-            </div>
             <div id="calculus-lesson-content" class="calculus-lesson-content"></div>
             <section class="calculus-subsection" aria-labelledby="calculus-illustrations-title">
               <h3 id="calculus-illustrations-title">Visual examples</h3>
@@ -379,7 +375,6 @@
       if (!topic) return;
       $("calculus-lesson-title").textContent = topic.title;
       $("calculus-lesson-summary").textContent = topic.summary;
-      $("calculus-lesson-objective").textContent = topic.objective;
       $("calculus-lesson-content").innerHTML = LESSONS[topicId].html;
       $("calculus-illustrations").innerHTML = (FIGURES[topicId] || []).join("");
       renderMath($("calculus-lesson-content"));
