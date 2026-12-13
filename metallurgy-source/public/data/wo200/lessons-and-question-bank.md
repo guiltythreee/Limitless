@@ -998,6 +998,7 @@ A rectangular beam section 100 mm wide and 150 mm deep carries a shear force of 
 *Reference:* $\tau_{max}=\dfrac{3V}{2BD}$
 
 ### Q5 (t3-05) · Advanced · numerical
+
 A solid circular shaft-like beam of diameter 100 mm carries a shear force of 20 kN. The maximum shear stress is:
 
 - (a) 3.40 MPa  ← **correct**
@@ -1996,7 +1997,8 @@ A shaft transmits 50 kW at 120 rpm. The maximum torque may exceed the mean by 20
 The diameter of a solid shaft is doubled, with the same material and length. The torque it can carry at the same maximum shear stress, and its torsional stiffness, change by factors of:
 
 - (a) 4 and 8
-- (b) 16 and 8- (c) 2 and 4
+- (b) 16 and 8
+- (c) 2 and 4
 - (d) 8 and 16  ← **correct**
 
 **Why:** $T=\dfrac{\pi d^3}{16}\tau\propto d^3$ and $K=\dfrac{GJ}{l}=\dfrac{G\pi d^4}{32l}\propto d^4$. Doubling $d$ gives $2^3=8$ and $2^4=16$.
