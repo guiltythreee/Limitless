@@ -28,9 +28,9 @@ const groupTitles=QUANT_TRADING_GROUPS.map((group)=>group.title);
 assert.ok(QUANT_TRADING_TOPICS.every((topic)=>groupTitles.includes(topic.group)),"every topic needs a known group");
 const seen=[];for(const topic of QUANT_TRADING_TOPICS){if(seen[seen.length-1]!==topic.group)seen.push(topic.group);}
 assert.deepEqual(seen,groupTitles,"topics must be ordered contiguously by stage");
-// page counts must match the data
-assert.ok(html.includes("<strong>"+QUANT_TRADING_TOPICS.length+" topics</strong>"),"sidebar topic count must match the data");
-assert.ok(html.includes("<span>"+QUANT_TRADING_GROUPS.length+" stages</span><span>"+QUANT_TRADING_TOPICS.length+" topics</span>"),"hero counts must match the data");
+// Topic and group totals remain internal validation data, not learner-facing page copy.
+assert.doesNotMatch(html, /<strong>\s*\d+\s+topics<\/strong>/i, "sidebar must not expose an implementation topic total");
+assert.doesNotMatch(html, /<span>\s*\d+\s+stages<\/span>\s*<span>\s*\d+\s+topics<\/span>/i, "hero must not expose internal stage/topic totals");
 // no duplicate resource URLs within a topic, and no search or catalogue pages as resources
 for(const topic of QUANT_TRADING_TOPICS){const urls=QUANT_TOPIC_RESOURCES[topic.id].items.map((item)=>item.url);assert.equal(new Set(urls).size,urls.length,topic.id+" has a duplicate resource URL");}
 for(const topic of QUANT_TRADING_TOPICS)for(const item of QUANT_TOPIC_RESOURCES[topic.id].items)assert.ok(!/search\/\?q=|learn\.mit\.edu\/?$/.test(item.url),topic.id+" must not link to a generic search page: "+item.url);
