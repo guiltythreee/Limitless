@@ -4,7 +4,9 @@
 import { QUANT_CURRICULUM_MARKET_MAKING } from "./curriculum-market-making.mjs";
 import { QUANT_CURRICULUM_OPTIONS_DERIVATIVES } from "./curriculum-options-derivatives.mjs";
 import { QUANT_CURRICULUM_STOCHASTIC_PROCESSES } from "./curriculum-stochastic-processes.mjs";
+import { QUANT_CURRICULUM_POSITION_SIZING_KELLY } from "./curriculum-position-sizing-kelly.mjs";
 export const QUANT_CURRICULUM = {
+  ...QUANT_CURRICULUM_POSITION_SIZING_KELLY,
   ...QUANT_CURRICULUM_STOCHASTIC_PROCESSES,
   ...QUANT_CURRICULUM_OPTIONS_DERIVATIVES,
   ...QUANT_CURRICULUM_MARKET_MAKING,
