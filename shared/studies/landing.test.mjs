@@ -35,9 +35,9 @@ const metallurgy = flatten(createStudiesLanding(createElement, "Link", {
   ready: true,
 }));
 const courseLinks = metallurgy.filter((node) =>
-  node.type === "Link" && typeof node.props.href === "string" && node.props.href.startsWith("/mt")
+  node.type === "Link" && typeof node.props.href === "string" && /^\/(?:mt|wo)\d/.test(node.props.href)
 );
-assert.deepEqual(courseLinks.map((node) => node.props.href), ["/mt200", "/mt201", "/mt202", "/mt203"]);
+assert.deepEqual(courseLinks.map((node) => node.props.href), ["/mt200", "/mt201", "/mt202", "/mt203", "/wo200"]);
 const progressDisclosure = metallurgy.find((node) => node.type === "details" && node.props.className === "studies-landing__progress-disclosure");
 assert.ok(progressDisclosure, "study progress is tucked behind a native disclosure control");
 assert.equal(progressDisclosure.props.open, undefined, "study progress starts collapsed");
