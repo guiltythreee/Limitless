@@ -1,0 +1,291 @@
+name: Prepare Linear Algebra Import
+
+on:
+  push:
+    branches:
+      - transfer/linear-algebra-import-20261213
+    paths:
+      - ".github/workflows/import-linear-algebra.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out current main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Fetch uploaded patch
+        run: |
+          git fetch origin transfer/linear-algebra-import-20261213
+          git show 'origin/transfer/linear-algebra-import-20261213:linear-algebra-section-full(1).patch' > /tmp/linear-algebra.patch
+          test -s /tmp/linear-algebra.patch
+          git switch -c feature/linear-algebra-studies-20261213 origin/main
+
+      - name: Apply source files without stale integrations or generated exports
+        run: |
+          mkdir -p /tmp/la-messages
+          git mailsplit -o/tmp/la-messages /tmp/linear-algebra.patch
+          for message in /tmp/la-messages/*; do
+            git mailinfo /tmp/la-message.txt /tmp/la-diff.patch < "$message" >/dev/null
+            git apply --3way \
+              --exclude='shared/rewards.mjs' \
+              --exclude='shared/studies/registrations.ts' \
+              --exclude='linear-algebra/**' \
+              --exclude='index.html' \
+              --exclude='meta/meta.js' \
+              --exclude='content-engine.config.json' \
+              --exclude='.github/workflows/deploy-cloudflare.yml' \
+              --exclude='.github/workflows/test-content-engine.yml' \
+              --exclude='.github/workflows/test-site-search.yml' \
+              --exclude='scripts/generate-studies-catalog.mjs' \
+              --exclude='scripts/sync-site-nav.mjs' \
+              --exclude='studies-catalog.js' \
+              --exclude='docs/PARITY.md' \
+              /tmp/la-diff.patch
+          done
+
+      - name: Integrate against the current Studies architecture
+        run: |
+          cat > /tmp/integrate.py <<'PY'
+          import json
+          from pathlib import Path
+
+          def read(path):
+              return Path(path).read_text(encoding="utf-8")
+
+          def write(path, value):
+              Path(path).write_text(value, encoding="utf-8")
+
+          def replace_once(path, old, new):
+              value = read(path)
+              count = value.count(old)
+              if count != 1:
+                  raise SystemExit(f"{path}: expected one integration anchor, found {count}: {old[:100]!r}")
+              write(path, value.replace(old, new, 1))
+
+          # Preserve every current registration and add Linear Algebra as one more module.
+          replace_once(
+              "shared/studies/registrations.ts",
+              'import { LOGICAL_REASONING_STUDIES_REGISTRATION } from "../../logical-reasoning-source/app/studies/registration.ts";\n',
+              'import { LOGICAL_REASONING_STUDIES_REGISTRATION } from "../../logical-reasoning-source/app/studies/registration.ts";\n'
+              'import { LINEAR_ALGEBRA_STUDIES_REGISTRATION } from "../../linear-algebra-source/app/studies/registration.ts";\n'
+          )
+          replace_once(
+              "shared/studies/registrations.ts",
+              "  LOGICAL_REASONING_STUDIES_REGISTRATION,\n",
+              "  LOGICAL_REASONING_STUDIES_REGISTRATION,\n  LINEAR_ALGEBRA_STUDIES_REGISTRATION,\n"
+          )
+
+          # Add only the new reward source; do not replace the current LSR-1 registry.
+          replace_once(
+              "shared/rewards.mjs",
+              '    moduleId: "logical-reasoning",\n    label: "Logical Reasoning",\n    storageKey: "lr-progress-v1",\n    shape: "rewardLedger",\n  },\n',
+              '    moduleId: "logical-reasoning",\n    label: "Logical Reasoning",\n    storageKey: "lr-progress-v1",\n    shape: "rewardLedger",\n  },\n'
+              '  {\n    moduleId: "linear-algebra",\n    label: "Linear Algebra",\n    storageKey: "la-progress-v1",\n    shape: "rewardLedger",\n  },\n'
+          )
+
+          # Add the source registry entry and category rule without altering existing topics/rules.
+          cfg_path = Path("content-engine.config.json")
+          cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+          rules = cfg["html"]["categoryRules"]
+          if not any(x.get("prefix") == "linear-algebra/" for x in rules):
+              after = next((i for i,x in enumerate(rules) if x.get("prefix") == "logical-reasoning/"), -1)
+              if after < 0:
+                  raise SystemExit("Missing Logical Reasoning HTML category anchor")
+              rules.insert(after+1, {"prefix":"linear-algebra/","category":"Linear Algebra"})
+          sources = cfg["sources"]
+          if not any(x.get("id") == "linear-algebra-content" for x in sources):
+              after = next((i for i,x in enumerate(sources) if x.get("id") == "logical-reasoning-content"), -1)
+              if after < 0:
+                  raise SystemExit("Missing logical-reasoning-content source anchor")
+              sources.insert(after+1, {
+                  "id":"linear-algebra-content",
+                  "root":"linear-algebra-source/app/content",
+                  "category":"Linear Algebra",
+                  "route":"/linear-algebra/",
+                  "extensions":[".ts",".tsx",".json",".md",".txt"]
+              })
+          def add_la_source_paths(node):
+              if isinstance(node, list):
+                  if "logical-reasoning-source/app/content/index.ts" in node and "logical-reasoning-source/app/content/types.ts" in node:
+                      additions = [
+                          "linear-algebra-source/app/content/coverage.ts",
+                          "linear-algebra-source/app/content/pathways.ts",
+                          "linear-algebra-source/app/content/index.ts",
+                          "linear-algebra-source/app/content/backgrounds.ts",
+                          "linear-algebra-source/app/content/types.ts",
+                      ]
+                      anchor = node.index("logical-reasoning-source/app/content/types.ts")
+                      for item in additions:
+                          if item not in node:
+                              node.insert(anchor+1, item)
+                              anchor += 1
+                      return True
+                  return any(add_la_source_paths(x) for x in node)
+              if isinstance(node, dict):
+                  return any(add_la_source_paths(x) for x in node.values())
+              return False
+          if not add_la_source_paths(cfg):
+              raise SystemExit("Could not find content-engine source-file registration list")
+          cfg_path.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
+
+          # Homepage card: add beside the other Studies entries.
+          replace_once(
+              "index.html",
+              '<a class="learning-card learning-gold" href="logical-reasoning/studies/"><span class="learning-symbol">⊢</span><span class="learning-label">STUDY</span><strong>Logical Reasoning</strong><small>Formal logic, deduction, proof techniques and quant-interview puzzles</small><span class="card-open">Open archive →</span></a>',
+              '<a class="learning-card learning-gold" href="logical-reasoning/studies/"><span class="learning-symbol">⊢</span><span class="learning-label">STUDY</span><strong>Logical Reasoning</strong><small>Formal logic, deduction, proof techniques and quant-interview puzzles</small><span class="card-open">Open archive →</span></a>\n'
+              '          <a class="learning-card learning-blue" href="linear-algebra/studies/"><span class="learning-symbol">⊞</span><span class="learning-label">STUDY</span><strong>Linear Algebra</strong><small>Vectors, linear systems, matrix factorisations, eigenvalues and the SVD</small><span class="card-open">Open archive →</span></a>'
+          )
+
+          # Reward activity labels, while preserving current meta-page behaviour.
+          replace_once(
+              "meta/meta.js",
+              'No EXP awards yet. Submit a Probability or Logical Reasoning answer, finish an eligible Math Trainer session',
+              'No EXP awards yet. Submit a Probability, Logical Reasoning or Linear Algebra answer, finish an eligible Math Trainer session'
+          )
+          replace_once(
+              "meta/meta.js",
+              '      } else if (award.moduleId === "math-trainer") {',
+              '      } else if (award.moduleId === "linear-algebra") {\n'
+              '        title = award.completionEvidence === "submitted-answer" ? "Linear Algebra problem" : "Linear Algebra assessment";\n'
+              '      } else if (award.moduleId === "math-trainer") {'
+          )
+
+          # Add the symbol in the generator; catalogue output is regenerated below.
+          replace_once(
+              "scripts/generate-studies-catalog.mjs",
+              'descriptor.id === "logical-reasoning" ? "⊢" :',
+              'descriptor.id === "logical-reasoning" ? "⊢" : descriptor.id === "linear-algebra" ? "⊞" :'
+          )
+
+          # Keep generated exports out of nav discovery; the source is deliberately pending header migration.
+          replace_once(
+              "scripts/sync-site-nav.mjs",
+              '"logical-reasoning", "statistics", "bookkeys-app"',
+              '"logical-reasoning", "linear-algebra", "statistics", "bookkeys-app"'
+          )
+          replace_once(
+              "scripts/sync-site-nav.mjs",
+              '"logical-reasoning-source/app", "statistics-source/app"',
+              '"logical-reasoning-source/app", "linear-algebra-source/app", "statistics-source/app"'
+          )
+
+          # Do not let a direct main push publish the homepage/config before the module export is ready.
+          deploy_path = Path(".github/workflows/deploy-cloudflare.yml")
+          deploy = read(deploy_path)
+          if '- "linear-algebra-source/**"' not in deploy:
+              replace_once(
+                  ".github/workflows/deploy-cloudflare.yml",
+                  '      - "logical-reasoning-source/**"\n',
+                  '      - "logical-reasoning-source/**"\n'
+                  '      - "linear-algebra-source/**"\n'
+                  '      - "index.html"\n'
+                  '      - "content-engine.config.json"\n'
+                  '      - "scripts/generate-studies-catalog.mjs"\n'
+                  '      - "scripts/sync-site-nav.mjs"\n'
+                  '      - "studies-catalog.js"\n'
+                  '      - "docs/PARITY.md"\n'
+                  '      - ".github/workflows/build-linear-algebra.yml"\n'
+              )
+          if '"Build Linear Algebra"' not in deploy:
+              replace_once(
+                  ".github/workflows/deploy-cloudflare.yml",
+                  '      - "Build Statistics"\n',
+                  '      - "Build Statistics"\n      - "Build Linear Algebra"\n'
+              )
+          write(deploy_path, read(deploy_path))
+
+          # Search/content workflows must validate the new discipline and build its route before scanning.
+          ce_path = Path(".github/workflows/test-content-engine.yml")
+          ce = read(ce_path)
+          if '"linear-algebra-source/app/studies/registration.ts"' not in ce:
+              replace_once(
+                  ".github/workflows/test-content-engine.yml",
+                  '      - "logical-reasoning-source/app/studies/registration.ts"\n',
+                  '      - "logical-reasoning-source/app/studies/registration.ts"\n'
+                  '      - "linear-algebra-source/app/studies/registration.ts"\n'
+                  '      - "linear-algebra-source/app/content/**"\n'
+                  '      - "linear-algebra/**"\n'
+              )
+          build_step = (
+              '      - name: Build Linear Algebra routes for registry validation\n'
+              '        working-directory: linear-algebra-source\n'
+              '        run: |\n'
+              '          npm ci --no-audit --no-fund\n'
+              '          npm run build\n'
+              '      - name: Stage Linear Algebra export for registry validation\n'
+              '        run: |\n'
+              '          mkdir -p linear-algebra\n'
+              '          rsync -a --delete linear-algebra-source/out/ linear-algebra/\n'
+          )
+          if "Build Linear Algebra routes for registry validation" not in ce:
+              replace_once(
+                  ".github/workflows/test-content-engine.yml",
+                  '      - name: Discover and process content\n',
+                  build_step + '      - name: Discover and process content\n'
+              )
+          write(ce_path, read(ce_path))
+
+          ss_path = Path(".github/workflows/test-site-search.yml")
+          ss = read(ss_path)
+          if '"linear-algebra-source/app/content/**"' not in ss:
+              replace_once(
+                  ".github/workflows/test-site-search.yml",
+                  '      - "logical-reasoning-source/app/content/**"\n',
+                  '      - "logical-reasoning-source/app/content/**"\n'
+                  '      - "linear-algebra-source/app/content/**"\n'
+              )
+          write(ss_path, read(ss_path))
+
+          # Correct stale README wording inherited from the supplied patch.
+          write("linear-algebra-source/README.md", """# Linear Algebra — Limitless
+
+          A Next.js static learning application for the Linear Algebra study area in Limitless.
+
+          ## Local development
+
+          Requires Node.js 22 and npm.
+
+          ```bash
+          npm ci
+          npm run dev
+          ```
+
+          ## Validation
+
+          ```bash
+          npm run validate:curriculum
+          npm run test:app
+          npm run test:rewards
+          npx tsc --noEmit
+          npm run build
+          ```
+
+          The canonical lesson catalogue is in `app/content/index.ts`; pathways are defined separately in `app/content/pathways.ts`. The static export is generated into `out/` and published under `/linear-algebra/` by the repository's build workflow. Generated deployment output is not committed from the source-import step.
+          """)
+          PY
+          python3 /tmp/integrate.py
+          python3 -m json.tool content-engine.config.json >/dev/null
+
+          # Build generated registries from all current modules, rather than stale patch output.
+          node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs scripts/generate-studies-catalog.mjs --write
+          node scripts/generate-parity-matrix.mjs
+
+          # Verify the exact curriculum source before submitting the PR.
+          node linear-algebra-source/scripts/validate-curriculum.mjs
+          git diff --check
+
+      - name: Commit and push feature branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/workflows/build-linear-algebra.yml .github/workflows/deploy-cloudflare.yml .github/workflows/test-content-engine.yml .github/workflows/test-site-search.yml content-engine.config.json index.html linear-algebra-source meta/meta.js scripts/generate-studies-catalog.mjs scripts/sync-site-nav.mjs shared/rewards.mjs shared/studies/registrations.ts studies-catalog.js docs/PARITY.md
+          git diff --cached --check
+          git commit -m "Add Linear Algebra study section and build pipeline"
+          git push --set-upstream origin feature/linear-algebra-studies-20261213
