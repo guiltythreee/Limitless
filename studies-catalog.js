@@ -49,6 +49,24 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     ]
   },
   {
+    "id": "statistics",
+    "title": "Statistics",
+    "description": "A dedicated workspace for statistical methods and data analysis.",
+    "href": "statistics/studies/",
+    "status": "beta",
+    "symbol": "σ",
+    "courses": [
+      {
+        "id": "statistics-course",
+        "title": "Statistics Workspace",
+        "route": "/",
+        "capabilities": [],
+        "symbol": "σ"
+      }
+    ],
+    "capabilities": []
+  },
+  {
     "id": "logical-reasoning",
     "title": "Logical Reasoning",
     "description": "A structured logical reasoning curriculum from truth tables and deduction through puzzles, constraint reasoning and quant-interview problem solving.",
@@ -257,6 +275,28 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
           "theory"
         ],
         "symbol": "◎"
+      }
+    ],
+    "capabilities": [
+      "theory"
+    ]
+  },
+  {
+    "id": "calculus",
+    "title": "Calculus",
+    "description": "A dedicated study space for change, accumulation and mathematical modelling.",
+    "href": "calculus/",
+    "status": "beta",
+    "symbol": "∫",
+    "courses": [
+      {
+        "id": "calculus-course",
+        "title": "Calculus",
+        "route": "/",
+        "capabilities": [
+          "theory"
+        ],
+        "symbol": "∫"
       }
     ],
     "capabilities": [

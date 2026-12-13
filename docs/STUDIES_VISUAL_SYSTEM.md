@@ -4,9 +4,13 @@ All Limitless **Studies & Disciplines** should share one visual language: a futu
 
 ## Canonical implementation
 
-- Shared stylesheet: `shared/studies/neon-cyberpunk.css`.
-- Import it after each app's base/global styles, or link it after `theme.css` on a plain HTML discipline page.
-- Add `study-neon` to the discipline page's body class. The home dashboard uses `study-neon-hub`.
+- **Live reference and component gallery:** `studies-design-system/` (open `/studies-design-system/` on the deployed site).
+- **Design tokens:** `shared/studies/tokens.css`.
+- **Reusable structural components:** `shared/studies/components.css` (imports the token file).
+- **Existing Neon Nocturne compatibility layer:** `shared/studies/neon-cyberpunk.css`. This currently styles legacy discipline markup and should not be treated as a substitute for reusable components.
+- New interfaces should import `shared/studies/components.css` after base styles, use the `study-ui` scope and build with the documented `study-*` classes.
+- Existing disciplines should be migrated incrementally, one surface at a time. Do not replace their page structure or local styles wholesale. The legacy `study-neon` opt-in remains supported during migration.
+- The home dashboard uses `study-neon-hub`; it is not a discipline template.
 - **Protected exception — Metallurgy:** its manually curated blue engineering visual system is intentionally left untouched. Do not import this stylesheet into `metallurgy-source/app/layout.tsx` or add `study-neon` there unless a side-by-side visual review demonstrates a clear improvement and regression checks pass. Its existing `globals.css` is the source of truth.
 - The global theme preference remains authoritative. Neon Nocturne is the dark-mode signature; existing light mode remains available and must remain readable.
 - Do not duplicate the shared tokens or paste one-off copies of these rules into discipline stylesheets.
@@ -31,17 +35,26 @@ All Limitless **Studies & Disciplines** should share one visual language: a futu
 5. Reuse semantic shared components and tokens. Add a new shared token or component rather than introducing another isolated design system.
 6. New disciplines must import the shared stylesheet and add `study-neon`; add their route to the integration check if they are standalone pages.
 
+## Progress access pattern
+
+Keep landing pages focused on the subject and the next learning action. Do not place a full-width progress dashboard directly beneath the hero by default. Expose it through a compact, keyboard-accessible **Study progress** disclosure near the hero; the summary stays collapsed until requested. Preserve the discipline's existing read-only progress calculations and storage ownership inside the disclosure. Apply this pattern to every Studies landing page, including future disciplines. Metallurgy's manually curated visual system remains protected; this interaction change does not justify importing the shared neon stylesheet or changing its course UI.
+
 ## Subject accent guidance
 
 Use the common cyan base, then choose one restrained secondary accent per discipline: violet for mathematical abstraction, magenta for strategic interaction, electric blue for engineering/data, or green for systems and markets. Keep the shared midnight surfaces and interaction states consistent. Never hard-code a unique palette that breaks the family resemblance.
 
 ## Adding a new discipline
 
-1. Build the content and navigation structure using the existing Studies patterns.
-2. Import/link `shared/studies/neon-cyberpunk.css` after the page's base styles.
-3. Add `study-neon` to the body class.
-4. Use the existing shared variables and components; add subject-specific accents only as small overrides.
-5. Check dark and light modes, keyboard focus, mobile layout, reduced motion, equations/tables and long titles.
-6. Compare against the existing production UI at desktop and mobile sizes. If the new treatment is not clearly better, preserve the existing design rather than forcing consistency.
-7. Run the relevant build and regression checks before merging.
+1. Start with the live gallery at `studies-design-system/` and select the closest page pattern.
+2. Import `shared/studies/components.css` after the discipline's base styles. It imports the canonical tokens.
+3. Use `study-ui` on the application root and the shared structural classes: `study-topbar`, `study-layout`, `study-sidebar`, `study-main`, `study-hero`, `study-section`, `study-grid`, `study-card`, `study-button`, `study-tabs`, `study-field`, `study-table`, `study-callout` and `study-progress`.
+4. Use the CSS variables in `tokens.css`; do not copy colour, spacing, radius or shadow values into a new local design system.
+5. Add a restrained subject accent by overriding only `--study-accent`, `--study-accent-secondary` and, where necessary, `--study-accent-tertiary` on the discipline root.
+6. Check dark and light modes, keyboard focus, mobile layout, reduced motion, equations/tables and long titles.
+7. Compare against the live gallery and the existing production UI at desktop and mobile sizes. If the new treatment is not clearly better, preserve the existing design rather than forcing consistency.
+8. Run `node scripts/test-studies-visual-system.mjs` and `node scripts/test-studies-design-system.mjs`, plus the discipline's own build and regression checks before merging.
+
+## Migration policy
+
+The gallery is the design reference; the shared token and component files are the implementation contract. Existing pages are not automatically converted merely by importing the stylesheet. Migrate page structure deliberately, verify all routes and interactions, and preserve local functionality. Metallurgy is excluded until the owner explicitly approves a side-by-side redesign.
 

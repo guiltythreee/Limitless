@@ -77,10 +77,15 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: limitless-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref != 'refs/heads/main') }}
+
 jobs:
   typecheck:
     name: "Type-check shared contracts (${{ matrix.project }})"
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -180,6 +185,7 @@ jobs:
   app-build:
     name: "Production build (${{ matrix.project }})"
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -208,6 +214,7 @@ jobs:
   studies-catalogue:
     name: "Validate generated Studies homepage catalogue"
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Check out repository
         uses: actions/checkout@v4

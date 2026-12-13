@@ -22,7 +22,9 @@ const PAGES = [
   { file: "tools/lectern/index.html", root: "../../", current: "lectern", mode: "links", indent: "      " },
   { file: "quant-trading/index.html", root: "../", current: "study", mode: "links", indent: "      " },
   { file: "game-theory/index.html", root: "../", current: "study", mode: "links", indent: "      " },
+  { file: "calculus/index.html", root: "../", current: "study", mode: "links", indent: "      " },
   { file: "humanities/index.html", root: "../", current: "study", mode: "links", indent: "      " },
+  { file: "studies-design-system/index.html", root: "../", current: "study", mode: "links", indent: "      " },
 ];
 
 function render(page) {
@@ -43,11 +45,11 @@ function render(page) {
 
 // ---- Discovery: new pages and apps must be registered, or explicitly deferred ----
 // Generated output and build folders are never checked.
-const SKIP_DIRS = new Set(["node_modules", ".git", ".next", "out", "_next", "metallurgy", "probability", "logical-reasoning", "bookkeys-app"]);
+const SKIP_DIRS = new Set(["node_modules", ".git", ".next", "out", "_next", "metallurgy", "probability", "logical-reasoning", "statistics", "bookkeys-app"]);
 // Next.js apps whose pages must use <SiteHeader> (checked strictly below).
 const NEXT_APPS = ["metallurgy-source/app", "probability-source/app"];
 // Next.js apps not migrated yet. They are listed so a new app can't be forgotten.
-const PENDING_APPS = ["tools/typing-next-source/src/app", "logical-reasoning-source/app"];
+const PENDING_APPS = ["tools/typing-next-source/src/app", "logical-reasoning-source/app", "statistics-source/app"];
 
 function findFiles(dir, match, out = []) {
   for (const name of readdirSync(dir)) {
