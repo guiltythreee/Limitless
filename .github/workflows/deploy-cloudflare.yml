@@ -79,6 +79,8 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy
           wranglerVersion: "4"
+      - name: Verify deployed Bookkeys routes and static assets
+        run: node scripts/verify-bookkeys-production.mjs
       - name: Verify production search index is published
         run: node scripts/test-production-search.mjs
 
