@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { SITE_NAV, hrefFor } from "../../../shared/site-nav.mjs";
+import { buildGlobalNav, homeHref, themeButtonLabel } from "../../../shared/studies/site-header-model";
+import type { SiteTheme } from "../../../shared/studies/site-theme";
 import { HUB_COURSES } from "../courses/hub-courses";
 
 // One header for every Metallurgy page. Global links come from the shared
@@ -9,7 +11,7 @@ export type LocalNavItem = { label: string; href: string; current?: boolean };
 type Props = {
   /** Relative path from this page back to the Limitless site root, e.g. "../../". */
   root: string;
-  theme: "dark" | "light";
+  theme: SiteTheme;
   onToggleTheme: () => void;
   /** Section-local links (Next routes inside Metallurgy). */
   local?: LocalNavItem[];
@@ -28,19 +30,19 @@ export const METALLURGY_COURSE_LINKS = (currentId?: string): LocalNavItem[] => [
 export default function SiteHeader({ root, theme, onToggleTheme, local = [] }: Props) {
   return (
     <header className="navbar site-header-shared">
-      <a className="brand" href={hrefFor(SITE_NAV[0], root)} aria-label="Limitless home">∞ Limitless</a>
+      <a className="brand" href={homeHref(SITE_NAV, hrefFor, root)} aria-label="Limitless home">∞ Limitless</a>
       <nav className="nav-links" aria-label="Site navigation">
-        {SITE_NAV.map((item: { key: string; label: string }) => (
+        {buildGlobalNav(SITE_NAV, hrefFor, root).map((item) => (
           <a
             key={item.key}
-            href={hrefFor(item as never, root)}
-            aria-current={item.key === "study" ? "true" : undefined}
+            href={item.href}
+            aria-current={item.current ? "true" : undefined}
           >
             {item.label}
           </a>
         ))}
         <button className="theme-toggle" onClick={onToggleTheme} aria-label="Switch theme">
-          {theme === "dark" ? "◐" : "◑"}
+          {themeButtonLabel(theme, "glyph")}
         </button>
       </nav>
       {local.length > 0 && (

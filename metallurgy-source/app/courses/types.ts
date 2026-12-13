@@ -1,3 +1,5 @@
+import type { CourseId, TopicId, UnitId, Difficulty } from "../../../shared/studies/engine/core-types";
+export type { CourseId, TopicId, UnitId, Difficulty };
 // app/courses/types.ts
 //
 // Canonical, course-agnostic schema for the Metallurgy learning platform.
@@ -15,14 +17,14 @@
 import type { ComponentType } from "react";
 
 /** Stable course identifier. Never reused for a different course. */
-export type CourseId = string;
+
 /** Topic identifier inside a course, e.g. "t4" (MT203) or "ch01" (MT201/MT202). */
-export type TopicId = string;
+
 /** Unit identifier (a module), e.g. "m1" (MT203 only). */
-export type UnitId = string;
+
 
 /** Normalised difficulty. JSON courses map their 0–3 `stars`; MT203 uses 1–4. */
-export type Difficulty = 1 | 2 | 3 | 4;
+
 
 // --------------------------------------------------------------- questions
 

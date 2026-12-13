@@ -1,28 +1,19 @@
 import type { Difficulty } from "../content";
 import { questionByKey } from "./questions";
 import { dayKey, type Attempt, type State } from "./store";
+import { dailyGoalInfo, recentGoalDays } from "../../../shared/studies/engine/goals";
+import { PERIODS, periodStart, startOfDay } from "../../../shared/studies/engine/time";
+import type { Period } from "../../../shared/studies/engine/types";
 
-export type Period = "today" | "week" | "month" | "3m" | "all";
-export const PERIODS: { id: Period; label: string }[] = [
-  { id: "today", label: "Today" },
-  { id: "week", label: "This Week" },
-  { id: "month", label: "This Month" },
-  { id: "3m", label: "Last 3 Months" },
-  { id: "all", label: "All time" },
-];
+// Periods, local-day maths and goal/streak maths are the shared study engine's (one source for every
+// discipline); Probability keeps its own attempt model, scopes and chart shapes.
+export { PERIODS, periodStart, startOfDay };
+export type { Period };
+// Probability lets a learner set up to 500 questions a day (the shared default cap is 200).
+const MAX_GOAL = 500;
 export type Scope = { kind: "all" } | { kind: "rank"; rank: number } | { kind: "lesson"; id: string };
 
 const DAY = 86_400_000;
-export function startOfDay(ts: number) { const d = new Date(ts); d.setHours(0, 0, 0, 0); return d.getTime(); }
-export function periodStart(p: Period, now = Date.now()): number {
-  const today = startOfDay(now);
-  if (p === "today") return today;
-  if (p === "week") { const dow = (new Date(now).getDay() + 6) % 7; return today - dow * DAY; } // weeks start on Monday
-  if (p === "month") { const d = new Date(now); d.setDate(1); d.setHours(0, 0, 0, 0); return d.getTime(); }
-  if (p === "3m") return today - 89 * DAY;
-  return 0;
-}
-
 export function inScope(a: Attempt, scope: Scope): boolean {
   const q = questionByKey[a.q];
   if (!q) return false;
@@ -87,38 +78,13 @@ export function history(list: Attempt[], period: Period, now = Date.now()): DayB
 export function attemptsOnDay(attempts: Attempt[], day: string) {
   return attempts.filter((a) => a.ts > 0 && dayKey(a.ts) === day).length;
 }
-export function goalMet(state: State, day: string, counts: Record<string, number>) {
-  return (counts[day] ?? 0) >= (state.goalByDay[day] ?? state.goal);
-}
+const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 export function goalInfo(state: State, now = Date.now()) {
-  const counts: Record<string, number> = {};
-  for (const a of state.attempts) if (a.ts > 0) { const k = dayKey(a.ts); counts[k] = (counts[k] ?? 0) + 1; }
-  const today = dayKey(now);
-  const todayCount = counts[today] ?? 0;
-  const goal = state.goalByDay[today] ?? state.goal;
-  // Streak: consecutive days that reached their goal. Today does not break the streak until it has passed.
-  let streak = 0;
-  let ts = startOfDay(now);
-  if (!goalMet(state, today, counts)) ts -= DAY;
-  while (goalMet(state, dayKey(ts), counts)) { streak++; ts -= DAY; }
-  let best = 0, run = 0, prev = 0;
-  for (const day of Object.keys(counts).sort()) {
-    const t = new Date(day + "T00:00:00").getTime();
-    if (goalMet(state, day, counts)) { run = prev && Math.round((t - prev) / DAY) === 1 ? run + 1 : 1; prev = t; best = Math.max(best, run); }
-    else { run = 0; prev = 0; }
-  }
-  const monday = periodStart("week", now);
-  const week = Array.from({ length: 7 }, (_, i) => {
-    const t = monday + i * DAY;
-    const k = dayKey(t);
-    return { day: k, name: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][i], count: counts[k] ?? 0, met: goalMet(state, k, counts), isToday: k === today, future: t > startOfDay(now) };
-  });
-  const recent = Array.from({ length: 14 }, (_, i) => {
-    const t = startOfDay(now) - (13 - i) * DAY;
-    const k = dayKey(t);
-    return { day: k, met: goalMet(state, k, counts), count: counts[k] ?? 0 };
-  });
-  return { week, today: todayCount, goal, reached: todayCount >= goal, streak, best: Math.max(best, streak), recent };
+  const info = dailyGoalInfo(state.attempts, state.goal, state.goalByDay, now, { maxGoal: MAX_GOAL });
+  const recent = recentGoalDays(state.attempts, state.goal, state.goalByDay, 14, now, { maxGoal: MAX_GOAL })
+    .map((d) => ({ day: d.key, met: d.met, count: d.count }));
+  const week = info.week.map((d, i) => ({ day: d.key, name: WEEKDAYS[i], count: d.count, met: d.met, isToday: d.today, future: d.future }));
+  return { week, today: info.todayCount, goal: info.goal, reached: info.reached, streak: info.streak, best: Math.max(info.bestStreak, info.streak), recent };
 }
 
 export const fmtTime = (ms: number) => {

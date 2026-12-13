@@ -130,3 +130,25 @@ A new discipline should be able to register its own content and adapters without
 - Creating a second global XP ledger or changing LSR-1.
 - A root workspace conversion, shared React package, cloud sync, or database migration.
 - Redesigning every discipline's content UI before the registry and adapters are validated.
+
+
+## 10. Shared engine: current state (S4 progress)
+
+One place for code that more than one study app needs: `shared/studies/`. Apps import it by relative path and keep only their own content, markup and persistence. Shared files never import React or Next; where UI is needed they take `createElement` as an argument (see `StudyUtilityNav.ts`).
+
+**Shared today**
+- `site-theme.ts`: the one `limitless.site.theme` read/apply/toggle/subscribe contract (key and `limitless:themechange` event match the account menu).
+- `site-header-model.ts`: global nav links (from `shared/site-nav.mjs`), current-link rules, local section links, theme-button label. Each app renders its own markup from this model.
+- `engine/`: `time` (local day key, week/month/3m windows), `goals` (daily goal, streak, best streak, recent days; optional `maxGoal`), `activities`, `storage`, `revision`, `course-drafts`, `self-grade`, `intelligence`, `core-types`. Pure and storage-agnostic: the caller owns persistence.
+- Metallurgy re-exports these from its old `app/platform/**` paths, so its callers did not change.
+- Probability's `lib/stats.ts` and `lib/store.ts` take day/period/goal/streak maths from `engine/`. `scripts/test-shared-engine-parity.mjs` proves old and new results are identical on random histories in five time zones. The one intended difference: across a DST change, the old fixed-24h-day arithmetic started the week and "last 3 months" windows an hour off local midnight; the shared engine lands on local midnight.
+- Daily goal cap is a parameter: default 200 (Metallurgy), 500 for Probability. Probability's cap is preserved.
+
+**Still duplicated (not yet shared)**
+- Probability keeps drafts inside its single `hc3-progress-v3` record; Metallurgy uses a separate drafts key. Unifying needs a storage adapter, not a data migration.
+- Bookmarks, spaced revision, weak-area and mastery views exist as UI only for Metallurgy; Probability has its own analysis screens.
+- Back-button view history (`view-history.ts`) is used by Metallurgy only.
+- The two `SiteHeader` components still have separate JSX, driven by the same model.
+- Vanilla pages (`site-theme.js`, `hub-theme.js`, `tools/math/math-theme.js`, `supabase/auth.js`, `competition/competition.js`) and MT201/MT203's legacy `mm-theme-v1` key carry their own theme code.
+
+CI: `.github/workflows/test-shared-engine.yml` type-checks both apps and runs the engine tests and the parity proof.

@@ -1,5 +1,6 @@
 import { PROBABILITY_STUDIES_REGISTRATION } from "../../probability-source/app/studies/registration.ts";
 import { LOGICAL_REASONING_STUDIES_REGISTRATION } from "../../logical-reasoning-source/app/studies/registration.ts";
+import { STATISTICS_STUDIES_REGISTRATION } from "../../statistics-source/app/studies/registration.ts";
 import { METALLURGY_STUDIES_REGISTRATION } from "../../metallurgy-source/app/studies/registration.ts";
 import { QUANT_TRADING_STUDIES_REGISTRATION } from "../../quant-trading/registration.ts";
 import { GAME_THEORY_STUDIES_REGISTRATION } from "../../game-theory/registration.ts";
@@ -12,6 +13,7 @@ import { HUMANITIES_STUDIES_REGISTRATION } from "../../humanities/registration.t
  */
 export const STUDY_REGISTRATIONS = [
   PROBABILITY_STUDIES_REGISTRATION,
+  STATISTICS_STUDIES_REGISTRATION,
   LOGICAL_REASONING_STUDIES_REGISTRATION,
   METALLURGY_STUDIES_REGISTRATION,
   QUANT_TRADING_STUDIES_REGISTRATION,

@@ -104,28 +104,28 @@ export default function Landing() {
           <a className="semester-back" href="../">← <span>Home</span></a>
           <div className="semester-brand">
             <span className="semester-brand-mark">⚗</span>
-            <div><strong>Metallurgy</strong><small>6 semesters · {COURSES.length} courses</small></div>
+            <div><strong>Metallurgy</strong><small>Programme courses · {COURSES.length} available</small></div>
           </div>
-          <div className="semester-sidebar-label">SEMESTERS</div>
+          <div className="semester-sidebar-label">SEMESTER</div>
           <div className="semester-year-list">
             {semesters.map((number) => (
               <button key={number} className={"semester-year " + (semester === number ? "is-active" : "")} aria-pressed={semester === number} onClick={() => { setSemester(number); setCourseOpen(false); }}>
                 <span className="semester-year-number">{number}</span>
-                <span className="semester-year-copy"><strong>Semester {number}</strong><small>{number === "3" ? `${COURSES.length} courses available` : "No courses added yet"}</small></span>
+                <span className="semester-year-copy"><strong>Semester {number}</strong><small>{number === "3" ? `${COURSES.length} courses available` : "No courses available"}</small></span>
                 <span className="semester-year-arrow">{semester === number ? "−" : "+"}</span>
               </button>
             ))}
           </div>
 
           <div className="semester-sidebar-note">
-            <span>PROGRAMME STRUCTURE</span>
+            <span>YOUR PROGRAMME</span>
             <strong>6 semesters</strong>
-            <small>Metallurgy begins in Semester 3 and continues through Semester 8. Courses for later semesters can be added when ready.</small>
+            <small>Select a semester to view its available courses and learning materials.</small>
           </div>
         </aside>
 
         <main className="semester-main">
-          {semester === "3" && !courseOpen ? <>
+          {semester !== "3" ? <section className="semester-course-panel" aria-live="polite"><div className="semester-panel-heading"><div><span className="semester-eyebrow">SEMESTER {semester}</span><h2>Learning materials</h2></div></div><p className="semester-empty">No courses are available in this semester.</p></section> : semester === "3" && !courseOpen ? <>
             <div className="semester-main-heading">
               <div className="semester-breadcrumb">LIMITLESS <span>/</span> METALLURGY <span>/</span> SEMESTER {semester}</div>
               <div className="semester-title-row">
@@ -258,9 +258,8 @@ export default function Landing() {
           </> : <section className="semester-empty-panel">
             <div className="semester-empty-icon">＋</div>
             <span className="semester-eyebrow">SEMESTER {semester}</span>
-            <h1>Courses coming soon</h1>
-            <p>No Metallurgy courses have been added to Semester {semester} yet.</p>
-            <small>This semester is part of your six-semester programme structure and is ready for courses to be added later.</small>
+            <h1>Semester {semester}</h1>
+            <p>No courses are available in this semester.</p>
           </section>}
         </main>
       </div>
