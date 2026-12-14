@@ -1,7 +1,7 @@
 # Regional Qualification — human learning flow handoff
 
 **Updated:** 2026-12-14  
-**Main baseline:** `91c67c2572fbfbc484c38f636f0186b6c0cbac93`  
+**Main baseline:** `c55d3f38ae0bd9f5350d1182837a8d41963147e9`  
 **Source:** `competition/`  
 **Production target:** Cloudflare Worker
 
