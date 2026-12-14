@@ -10,6 +10,9 @@ on:
       - "scripts/test-content-relationships.mjs"
       - "scripts/test-search-index.mjs"
       - "scripts/generate-studies-catalog.mjs"
+      - "scripts/render-academic-directories.mjs"
+      - "scripts/test-academic-taxonomy.mjs"
+      - "scripts/sync-site-nav.mjs"
       - "scripts/validate-content-registrations.mjs"
       - "scripts/test-studies-visual-system.mjs"
       - "scripts/test-studies-design-system.mjs"
@@ -44,6 +47,8 @@ on:
       - "humanities/**"
       - "docs/HUMANITIES_*.md"
       - "codeforces-red/cp-learning-centre.js"
+      - "codeforces-red/icpc-regional.js"
+      - "codeforces-red/icpc-regional.test.mjs"
       - "**/*.html"
   workflow_dispatch:
 
@@ -72,8 +77,17 @@ jobs:
           node --check scripts/validate-content-registrations.mjs
           node --check scripts/test-studies-visual-system.mjs
           node --check scripts/test-studies-design-system.mjs
+          node --check scripts/render-academic-directories.mjs
+          node --check scripts/test-academic-taxonomy.mjs
+          node --check codeforces-red/icpc-regional.js
           node --check humanities/humanities.js
           node --check humanities/curriculum-data.mjs
+      - name: Validate academic taxonomy and generated directory output
+        run: |
+          node scripts/render-academic-directories.mjs --check
+          node scripts/test-academic-taxonomy.mjs
+          node scripts/sync-site-nav.mjs --check
+          node codeforces-red/icpc-regional.test.mjs
       - name: Verify shared Studies visual system
         run: node scripts/test-studies-visual-system.mjs
       - name: Verify Studies design-system gallery and component contracts
