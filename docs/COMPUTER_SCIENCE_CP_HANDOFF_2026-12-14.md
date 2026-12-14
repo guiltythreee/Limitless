@@ -15,7 +15,7 @@
 - Its route is a curated external-resource entry point, not an empty lesson shell. External resources are linked, not copied. Subject-level Limitless curricula remain explicitly planned.
 - Mathematics remains the canonical owner of mathematical foundations. CP/CS links to Mathematics rather than duplicating its lessons.
 - ICPC Regional Qualification is a distinct CP workspace with five stages and 25 team-readiness checks: foundations, regional algorithms, advanced breadth, team contest engineering, and timed simulations.
-- ICPC progress uses `limitless.cp.icpc-regional.v1`; existing Road to Red and Learning Centre keys are not changed.
+- ICPC team checklist is a namespaced `icpcTeam` subrecord inside the existing cloud-synced `limitless.competition.regional-qualification.v1` record. The existing regional plan and all of its fields remain intact; no competing ICPC storage key is introduced. Road to Red and Learning Centre keys are unchanged.
 - Existing Codeforces problem explorer, rating, account, submissions, virtual contests, mistake tags and history are not rewritten.
 
 ## Validation
