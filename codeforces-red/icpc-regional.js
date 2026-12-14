@@ -76,7 +76,7 @@
   function normalize(saved) {
     const checks = saved && saved.checks && typeof saved.checks === 'object' && !Array.isArray(saved.checks)
       ? Object.fromEntries(Object.entries(saved.checks).filter(([key, value]) =>
-          /^\\d+:\\d+$/.test(key) && typeof value === 'boolean'))
+          /^\d+:\d+$/.test(key) && typeof value === 'boolean'))
       : {};
     const ready = saved && Array.isArray(saved.ready)
       ? [...new Set(saved.ready.filter((index) =>
