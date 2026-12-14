@@ -21,6 +21,7 @@ export function flattenAcademicTaxonomy(taxonomy) {
     const node = {
       id: source.id,
       title: source.title,
+      breadcrumbTitle: source.breadcrumbTitle ?? source.title,
       description: source.description ?? "",
       kind,
       parentId: parentId ?? null,
@@ -91,7 +92,7 @@ export function buildAcademicRouteEntries(taxonomy) {
     while (current) {
       breadcrumbs.unshift({
         id: current.id,
-        title: current.title,
+        title: current.breadcrumbTitle ?? current.title,
         href: current.id === node.id ? null : current.href,
         kind: current.kind,
       });
