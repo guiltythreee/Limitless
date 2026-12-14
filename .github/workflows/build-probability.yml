@@ -187,7 +187,7 @@ jobs:
 
           Validation evidence is linked to the source build run below. The post-merge Cloudflare run is the final publication check.
           EOF
-          printf '\\nSource build run: %s/%s/actions/runs/%s\\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" >> "$body_file"
+          printf '\nSource build run: %s/%s/actions/runs/%s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" >> "$body_file"
 
           existing_pr="$(gh pr list --state open --base main --head "$GITHUB_REPOSITORY_OWNER:$branch" --json number --jq '.[0].number // empty')"
           if [[ -n "$existing_pr" ]]; then
