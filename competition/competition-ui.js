@@ -2,6 +2,10 @@
   'use strict';
   var links = Array.prototype.slice.call(document.querySelectorAll('[data-screen-link]'));
   var screens = Array.prototype.slice.call(document.querySelectorAll('[data-screen]'));
+  var fullRoadmap = document.getElementById('full-roadmap-details');
+  // Direct legacy links to #roadmap should reveal the requested syllabus;
+  // normal entry to Learning path keeps it collapsed behind the next session.
+  if (fullRoadmap && location.hash === '#roadmap') fullRoadmap.open = true;
   var initial = (location.hash === '#daily-plan' || location.hash === '#roadmap') ? 'learning' :
     (location.hash === '#codeforces-problems' || location.hash === '#problem-review' || location.hash === '#learning-system' || location.hash === '#mock-tests') ? 'practice' :
     (location.hash === '#resources' || location.hash === '#linked-accounts') ? 'resources' :
@@ -39,6 +43,7 @@
   document.querySelectorAll('[data-subject-roadmap]').forEach(function (link) {
     link.addEventListener('click', function (event) {
       event.preventDefault();
+      if (fullRoadmap) fullRoadmap.open = true;
       var filter = document.getElementById('roadmap-subject-filter');
       if (filter) {
         filter.value = link.getAttribute('data-subject-roadmap');
