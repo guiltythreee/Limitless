@@ -66,17 +66,15 @@ jobs:
         run: |
           source_sha="$(cat linear-algebra/.source-commit 2>/dev/null || true)"
           if [[ -z "$source_sha" ]] || ! git cat-file -e "${source_sha}^{commit}" 2>/dev/null; then
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "Linear Algebra export is not available yet; skipping this deployment until its build completes."
-            exit 0
+            echo "::error::Linear Algebra export is missing or its source commit is unavailable. Run Build Linear Algebra on main and merge its generated export PR before deploying."
+            exit 1
           fi
-          if git diff --quiet "$source_sha" HEAD -- linear-algebra-source/ shared/ .github/workflows/build-linear-algebra.yml; then
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-            echo "Linear Algebra export matches the current source inputs."
-          else
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "Linear Algebra inputs changed after the published export; skipping this deployment until Build Linear Algebra completes."
+          if ! git diff --quiet "$source_sha" HEAD -- linear-algebra-source/ shared/ .github/workflows/build-linear-algebra.yml; then
+            echo "::error::Linear Algebra export is stale relative to current source inputs. Merge the generated Linear Algebra export PR before deploying; no deployment was attempted."
+            exit 1
           fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+          echo "Linear Algebra export matches the current source inputs."
       - name: Set up Node.js
         if: steps.linear-algebra-freshness.outputs.ready == 'true'
         uses: actions/setup-node@v4
@@ -122,6 +120,17 @@ jobs:
       - name: Verify deployed Bookkeys routes and static assets
         if: steps.linear-algebra-freshness.outputs.ready == 'true'
         run: node scripts/verify-bookkeys-production.mjs
+
+      - name: Install Chromium for Bookkeys browser verification
+        if: steps.linear-algebra-freshness.outputs.ready == 'true'
+        working-directory: tools/typing-next-source
+        run: npx playwright install chromium
+      - name: Verify Bookkeys renders inside the production iframe
+        if: steps.linear-algebra-freshness.outputs.ready == 'true'
+        working-directory: tools/typing-next-source
+        env:
+          BOOKKEYS_PRODUCTION_ORIGIN: https://limitless.beyondthelimits.workers.dev
+        run: npx playwright test --grep "Bookkeys production-path export renders inside the host iframe"
       - name: Verify production search index is published
         if: steps.linear-algebra-freshness.outputs.ready == 'true'
         run: node scripts/test-production-search.mjs
