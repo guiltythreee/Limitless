@@ -52,6 +52,12 @@ assert.ok(cpPractice.includes("https://codeforces.com/problemset?tags="));
 assert.ok(cpPractice.includes("https://cses.fi/problemset/task/"));
 
 assert.ok(homeHtml.includes('id="learning-intelligence-content"'));
+assert.ok(homeHtml.includes('class="lectern-home-feature"'), "homepage must retain the Lectern reading-room entry");
+assert.match(homeCss, /\.lectern-home-feature\s*\{[^}]*\bdisplay\s*:\s*flex/, "Lectern home entry must remain a contained feature panel");
+assert.match(homeCss, /\.lectern-feature-copy\s*\{[^}]*\bdisplay\s*:\s*grid/, "Lectern feature copy must stack its kicker, title, description and action");
+assert.ok(homeCss.includes(".lectern-feature-description"), "Lectern description must retain its dedicated text treatment");
+assert.ok(homeCss.includes(".lectern-feature-cta"), "Lectern entry must retain a visible call to action");
+assert.ok(homeCss.includes("@media(max-width:480px)"), "Lectern home entry must retain its narrow-screen layout");
 assert.ok(homeHtml.includes("See how much of each tracked course you have finished, what remains, and what to practise next."));
 assert.ok(homeHtml.includes('<script src="studies-catalog.js" defer></script>'));
 assert.ok(homeHtml.indexOf('<script src="studies-catalog.js" defer></script>') < homeHtml.indexOf('<script src="home-dashboard.js" defer></script>'), "the generated progress catalogue must load before the homepage module");
