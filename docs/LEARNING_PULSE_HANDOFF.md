@@ -1,14 +1,14 @@
 # Learning Pulse — implementation handoff
 
-**Last updated:** 2026-12-14 14:39 UTC  
-**Status:** Implemented, merged and deployed to Cloudflare.  
+**Last updated:** 2026-12-14 14:50 UTC  
+**Status:** Existing Learning Pulse implementation merged and deployed; readability refinement proposed in PR #390.  
 **Repository:** `guiltythreee/Limitless`  
 **Production target:** Cloudflare Worker — https://limitless.beyondthelimits.workers.dev  
 **Implementation PR:** [#370 — Make Learning Pulse progress clearer and easier to scan](https://github.com/guiltythreee/Limitless/pull/370) — merged as `2070d30ab7afdc0d3599b5b0921d68dea6cfb0f4`.  
 **Deployment pipeline PR:** [#383](https://github.com/guiltythreee/Limitless/pull/383) — merged as `de1e593475878bd03f48748baf956b0e8ccaf596`.  
 **Generated Linear Algebra export PR:** [#384](https://github.com/guiltythreee/Limitless/pull/384) — merged as `8b96938c7158ad9cca6700645a864ba03e621034`.  
 **Fail-closed deployment and production smoke hardening:** [#385](https://github.com/guiltythreee/Limitless/pull/385) — merged; main code commit `a6d3cb7f19f97b3d12dc9eac3633f5bdc2bc8471`.  
-**Current main:** `251bf8633e8cd9522024c70dde49571cdf1a9537` after documentation-only PR #387.  
+**Current main:** `8e3f19c52f4d60bdf396e19f15ebdc05f40ee55f` after documentation-only PR #388.  
 **Latest fully successful production deployment:** [Cloudflare run #49310267022](https://github.com/guiltythreee/Limitless/actions/runs/49310267022), on main `a6d3cb7f`.  
 **Linear Algebra source marker:** `de1e593475878bd03f48748baf956b0e8ccaf596`.  
 **Original feature branch:** `feature/home-learning-pulse-clarity-20261214`  
@@ -65,6 +65,20 @@ The overall percentage is a lesson-count-weighted percentage across tracked curr
 
 **Remaining visual acceptance:** automated UI-contract and production deployment checks passed, but a direct desktop/mobile visual inspection of the Learning Pulse panel was not possible in this session because no connected browser was available and the production URL could not be fetched from the tool environment. Do not claim pixel-level visual sign-off until that inspection is done.
 
+## MIT dashboard-pattern adoption — PR #390
+
+A separate, scoped readability refinement now borrows Tabler Core 1.8.2 (MIT) card, metric and progress presentation patterns. The existing Limitless rendering, completion calculations, activity adapters, theme system and localStorage contracts remain the owners.
+
+- Upstream: `tabler/tabler`, release `@tabler/core@1.8.2`, inspected at commit `4564dd9655b8ab8ef4296a781f84dc5e50252254`.
+- Decision: **Borrow** its composable card/progress hierarchy and accessible bar treatment; adapt into scoped Limitless CSS. No package, JavaScript runtime, Bootstrap layer or chart framework is added.
+- Inspected behavior: `shared/ui/Progress.astro`, `Card.astro`, `CardBody.astro`, `ProjectProgress.astro`, the progress/card SCSS and `preview/pages/progress.astro`. The upstream root MIT license is preserved in `third-party-licenses/TABLER-MIT.txt`.
+- Alternatives: the screened activity heatmap and Cal-Heatmap were not adopted; the former had an incomplete license receipt and the latter was unnecessary/heavier. Limitless already owns activity-day aggregation in `shared/studies/activity.mjs`.
+- Actual change: Learning Pulse text sizes and spacing increased; key typography minimums are enforced in `scripts/test-learning-intelligence-ui-contract.mjs`.
+- Branch: `feat/learning-pulse-mit-ui-adoption-current-main-20261214`; pre-edit backup remains `backup/learning-pulse-pre-mit-adoption-20261214`.
+- Validation: exact-head CI pending; no deployment or visual sign-off claimed yet. Progress model, storage keys and user records are unchanged.
+
+The broader repository-wide OSS adoption audit remains a separate ongoing activity; this PR is the first concrete UI adoption rather than another policy change.
+
 ## Deferred
 
-The broader repository-wide enforcement of open-source reuse audits is explicitly deferred. It is not part of this Learning Pulse change.
+The broader repository-wide enforcement of open-source reuse audits is now in place as agent policy; the remaining work is to apply it to more product areas.
