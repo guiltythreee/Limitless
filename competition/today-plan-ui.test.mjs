@@ -28,6 +28,8 @@ assert.match(ui, /activate\('practice', true\)/);
 assert.match(html, /id="daily-plan"/, "the original daily plan route must remain available");
 assert.match(html, /id="daily-plan-panel"/, "the planner needs its render host");
 assert.match(js, /selectedDay: 1/, "the selected session remains persisted under the existing state field");
+assert.match(js, /icpcTeam: \{ checks:\{\}, ready:\[\] \}/, "the merged ICPC team subrecord remains in the shared Regional Qualification state");
+assert.match(js, /if \(!merged\.icpcTeam \|\| typeof merged\.icpcTeam !== 'object'\)/, "existing regional saves gain a safe default for the ICPC subrecord");
 assert.match(js, /function dailyPlanCoordinates\(dayNumber\)/);
 assert.match(js, /offset % 7/, "session selection must not depend on the current date");
 assert.match(js, /Array\.from\(\{length:16\}/, "navigation should jump by week rather than present 120 day choices");
