@@ -8,6 +8,7 @@ on:
 
 # The action authenticates to Projects with ADD_TO_PROJECT_PAT.
 # Keep the default repository token read-only.
+# Existing items are intentionally not backfilled by this event-driven workflow.
 permissions:
   contents: read
 
