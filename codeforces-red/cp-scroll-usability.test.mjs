@@ -26,7 +26,7 @@ const referenceStart = html.indexOf('<section class="cr-book-references">');
 const referenceEnd = html.indexOf("</section>", referenceStart);
 assert.ok(referenceStart >= 0 && referenceEnd > referenceStart, "reference section must be present");
 const referenceHtml = html.slice(referenceStart, referenceEnd);
-const referenceCards = [...referenceHtml.matchAll(/<article class="cr-book-reference">([\\s\\S]*?)<\\/article>/g)];
+const referenceCards = [...referenceHtml.matchAll(/<article class="cr-book-reference">([\s\S]*?)<\/article>/g)];
 assert.equal(referenceCards.length, 3, "all three reference cards must be present");
 assert.ok(referenceCards.every((match) => /<details class="cr-book-detail">/.test(match[1])),
   "each reference card must include its own expandable reading map");
