@@ -139,8 +139,9 @@
       const code = section.code
         ? '<pre><code>' + esc(section.code) + '</code></pre>'
         : '';
-      return '<section class="lc-lesson-section"><h4>' + esc(section.heading) + '</h4><p>' +
-        esc(section.body || '') + '</p>' + points + code + '</section>';
+      const body = section.body ? '<p>' + esc(section.body) + '</p>' : '';
+      return '<section class="lc-lesson-section"><h4>' + esc(section.heading) + '</h4>' +
+        body + points + code + '</section>';
     }).join('');
     const example = lesson.workedExample
       ? '<section class="lc-lesson-example"><h4>Worked example · ' + esc(lesson.workedExample.title) +
@@ -194,7 +195,7 @@
   }
   function render(){
     renderVisualDashboard();
-    const filtered=modules.filter(m=>(stage==='all'||m.stage===stage)&&((m.title+' '+m.tags+' '+m.concept+' '+m.cpp+' '+(m.lesson?.title||'')+' '+(m.lesson?.lead||'')).toLowerCase().includes(query)));
+    const filtered=modules.filter(m=>(stage==='all'||m.stage===stage)&&((m.title+' '+m.tags+' '+m.concept+' '+m.cpp+' '+(m.lesson?JSON.stringify(m.lesson):'')).toLowerCase().includes(query)));
     const done=Object.keys(state.checks).filter(k=>state.checks[k]).length,total=modules.length*3;
     $('lc-overall').textContent=done+' / '+total+' learning steps completed';
     $('lc-progress').style.width=(done/total*100)+'%';
