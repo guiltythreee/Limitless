@@ -86,13 +86,13 @@ const rows: DegreeCourse[] = [
   { code: "MT451", title: "Composite Materials", credits: 3, category: "Programme Specific Elective" },
   { code: "MT452", title: "Advanced Welding Technology", credits: 3, category: "Programme Specific Elective" },
   { code: "MT453", title: "Surface Engineering", credits: 3, category: "Programme Specific Elective" },
-  { code: "MT454", title: "Modelling & Simulation in Materials Processes", credits: 3, category: "Programme Specific Elective" },
+  { code: "MT454", title: "Modeling & Simulation in Materials Processes", credits: 3, category: "Programme Specific Elective" },
   { code: "MT455", title: "Science & Technology of Nanomaterials", credits: 3, category: "Programme Specific Elective" },
   { code: "MT456", title: "Advanced Microscopic Techniques", credits: 3, category: "Programme Specific Elective" },
   { code: "MT457", title: "Smart Materials and Sensors", credits: 3, category: "Programme Specific Elective" },
 
   // Project
-  { code: "MT493", title: "Cornerstone / Capstone Project", credits: 4, category: "Project" },
+  { code: "MT493", title: "Cornerstone / Capstone Project", credits: 4, category: "Programme Specific Elective" },
   { code: "MT442", title: "Major Project – I", credits: 1, category: "Project" },
   { code: "MT492", title: "Major Project – II", credits: 3, category: "Project" },
 
