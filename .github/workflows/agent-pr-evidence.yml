@@ -64,9 +64,9 @@ jobs:
             if (reuseDecision === null) {
               failures.push("Missing 'Reuse decision' section. State Take, Borrow, Build, Blocked, or Not applicable.");
             } else {
-              const decision = reuseDecision.match(/^\s*(?:\*\*)?Decision(?:\*\*)?:\s*(Take|Borrow|Build|Blocked|Not applicable)\b/im);
-              const evidence = reuseDecision.match(/^\s*(?:\*\*)?Evidence inspected(?:\*\*)?:\s*(.+)$/im);
-              const reason = reuseDecision.match(/^\s*(?:\*\*)?Reason(?:\s*\/\s*boundary)?(?:\*\*)?:\s*(.+)$/im);
+              const decision = reuseDecision.match(/^\s*(?:\*\*)?Decision:(?:\*\*)?\s*(Take|Borrow|Build|Blocked|Not applicable)\b/im);
+              const evidence = reuseDecision.match(/^\s*(?:\*\*)?Evidence inspected:(?:\*\*)?\s*(.+)$/im);
+              const reason = reuseDecision.match(/^\s*(?:\*\*)?Reason\s*\/\s*boundary:(?:\*\*)?\s*(.+)$/im);
               if (!decision) failures.push("Choose an explicit Take / Borrow / Build / Blocked / Not applicable reuse decision.");
               if (!evidence || evidence[1].trim().length < 20) failures.push("Record at least 20 characters of actual evidence inspected in the Reuse decision section.");
               if (!reason || reason[1].trim().length < 20) failures.push("Explain the reason or boundary for the reuse decision.");
