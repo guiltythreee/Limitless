@@ -2,7 +2,7 @@ import type { BookkeysChapter } from "../persistence/bookkeys-v1-contracts";
 import { normalize } from "../epub/epub-domain";
 
 const OPTIONAL_HEADINGS = [
-  "cover", "title page", "half title", "frontispiece", "copyright", "publication",
+  "cover", "title page", "half title", "frontispiece", "copyright", "publication", "front matter", "unassigned pages", "end matter",
   "contents", "table of contents", "list of illustrations", "list of figures",
   "list of plates", "list of maps", "list of tables", "epigraph", "dedication",
   "foreword", "preface", "acknowledgements", "acknowledgments", "introduction",
