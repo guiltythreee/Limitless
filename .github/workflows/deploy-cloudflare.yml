@@ -28,20 +28,8 @@ on:
       - "tools.js"
       - ".github/workflows/build-probability.yml"
       - ".github/workflows/build-logical-reasoning.yml"
-  # Build workflows commit generated static sites with GITHUB_TOKEN (which
-  # does not trigger push workflows). Deploy after a module export completes
-  # successfully so generated discipline assets are published.
-  workflow_run:
-    workflows:
-      - "Build Probability"
-      - "Build Logical Reasoning"
-      - "Build Statistics"
-      - "Build Linear Algebra"
-      - "Metallurgy Regression Tests"
-    types:
-      - completed
-    branches:
-      - main
+      - ".github/workflows/build-statistics.yml"
+      - ".github/workflows/test-metallurgy.yml"
   workflow_dispatch:
 
 permissions:
@@ -53,64 +41,99 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Check Linear Algebra export freshness
-        id: linear-algebra-freshness
+      - name: Check all published static exports are fresh
+        id: export-freshness
         shell: bash
         run: |
-          source_sha="$(cat linear-algebra/.source-commit 2>/dev/null || true)"
-          if [[ -z "$source_sha" ]] || ! git cat-file -e "${source_sha}^{commit}" 2>/dev/null; then
-            echo "::error::Linear Algebra export is missing or its source commit is unavailable. Run Build Linear Algebra on main and merge its generated export PR before deploying."
-            exit 1
+          set -euo pipefail
+
+          missing=()
+          check_export() {
+            local name="$1"
+            local marker="$2"
+            shift 2
+            local source_sha
+            source_sha="$(cat "$marker" 2>/dev/null || true)"
+
+            if [[ -z "$source_sha" ]]; then
+              echo "::notice::$name export has not been bootstrapped yet ($marker is missing)."
+              missing+=("$name ($marker)")
+              return 0
+            fi
+
+            if ! git cat-file -e "${source_sha}^{commit}" 2>/dev/null; then
+              echo "::error::$name export source commit $source_sha is not available in this checkout."
+              exit 1
+            fi
+
+            if ! git diff --quiet "$source_sha" HEAD -- "$@"; then
+              echo "::error::$name export is stale relative to current source inputs. Merge a fresh generated-export PR before deploying."
+              exit 1
+            fi
+
+            echo "$name export matches its source inputs ($source_sha)."
+          }
+
+          check_export "Probability" "probability/.source-commit" probability-source/ supabase/ shared/ meta/ tools.js .github/workflows/build-probability.yml
+          check_export "Logical Reasoning" "logical-reasoning/.source-commit" logical-reasoning-source/ supabase/ shared/ meta/ tools.js .github/workflows/build-logical-reasoning.yml
+          check_export "Statistics" "statistics/.source-commit" statistics-source/ shared/ .github/workflows/build-statistics.yml
+          check_export "Linear Algebra" "linear-algebra/.source-commit" linear-algebra-source/ shared/ .github/workflows/build-linear-algebra.yml
+          check_export "Metallurgy" "metallurgy/.source-commit" metallurgy-source/ shared/ .github/workflows/test-metallurgy.yml
+
+          if (("${#missing[@]}" > 0)); then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "## Deployment skipped: generated exports not bootstrapped"
+              echo "Cloudflare deployment will remain disabled until every protected-main export PR has been merged."
+              printf -- '- %s\n' "${missing[@]}"
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
           fi
-          if ! git diff --quiet "$source_sha" HEAD -- linear-algebra-source/ shared/ .github/workflows/build-linear-algebra.yml; then
-            echo "::error::Linear Algebra export is stale relative to current source inputs. Merge the generated Linear Algebra export PR before deploying; no deployment was attempted."
-            exit 1
-          fi
+
           echo "ready=true" >> "$GITHUB_OUTPUT"
-          echo "Linear Algebra export matches the current source inputs."
+          echo "All five generated static exports match the current source inputs."
       - name: Set up Node.js
-        if: steps.linear-algebra-freshness.outputs.ready == 'true'
+        if: steps.export-freshness.outputs.ready == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Install Bookkeys dependencies
-        if: steps.linear-algebra-freshness.outputs.ready == 'true'
+        if: steps.export-freshness.outputs.ready == 'true'
         working-directory: tools/typing-next-source
         run: npm install --no-audit --no-fund
       - name: Build production Bookkeys app
-        if: steps.linear-algebra-freshness.outputs.ready == 'true'
+        if: steps.export-freshness.outputs.ready == 'true'
         working-directory: tools/typing-next-source
         env:
           NEXT_PUBLIC_BOOKKEYS_BASE_PATH: /tools/typing/bookkeys-app
         run: npm run build
       - name: Stage production Bookkeys app
-        if: steps.linear-algebra-freshness.outputs.ready == 'true'
+        if: steps.export-freshness.outputs.ready == 'true'
         run: |
           mkdir -p tools/typing/bookkeys-app
           cp -R tools/typing-next-source/out/. tools/typing/bookkeys-app/
           test -f tools/typing/bookkeys-app/index.html
           test -d tools/typing/bookkeys-app/_next
       - name: Build content registry and search index
-        if: steps.linear-algebra-freshness.outputs.ready == 'true'
+        if: steps.export-freshness.outputs.ready == 'true'
         run: node scripts/content-engine.mjs build
       - name: Validate content registry and published routes
-        if: steps.linear-algebra-freshness.outputs.ready == 'true'
+        if: steps.export-freshness.outputs.ready == 'true'
         run: node scripts/content-engine.mjs validate
       - name: Validate Studies and navigation interoperability
-        if: steps.linear-algebra-freshness.outputs.ready == 'true'
+        if: steps.export-freshness.outputs.ready == 'true'
         run: node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs scripts/validate-content-registrations.mjs
       - name: Verify search index compatibility
-        if: steps.linear-algebra-freshness.outputs.ready == 'true'
+        if: steps.export-freshness.outputs.ready == 'true'
         run: node scripts/test-search-index.mjs
       - name: Deploy Worker and static assets
-        if: steps.linear-algebra-freshness.outputs.ready == 'true'
+        if: steps.export-freshness.outputs.ready == 'true'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -118,21 +141,21 @@ jobs:
           command: deploy
           wranglerVersion: "4"
       - name: Verify deployed Bookkeys routes and static assets
-        if: steps.linear-algebra-freshness.outputs.ready == 'true'
+        if: steps.export-freshness.outputs.ready == 'true'
         run: node scripts/verify-bookkeys-production.mjs
 
       - name: Install Chromium for Bookkeys browser verification
-        if: steps.linear-algebra-freshness.outputs.ready == 'true'
+        if: steps.export-freshness.outputs.ready == 'true'
         working-directory: tools/typing-next-source
         run: npx playwright install chromium
       - name: Verify Bookkeys renders inside the production iframe
-        if: steps.linear-algebra-freshness.outputs.ready == 'true'
+        if: steps.export-freshness.outputs.ready == 'true'
         working-directory: tools/typing-next-source
         env:
           BOOKKEYS_PRODUCTION_ORIGIN: https://limitless.beyondthelimits.workers.dev
         run: npx playwright test --grep "Bookkeys production-path export renders inside the host iframe"
       - name: Verify production search index is published
-        if: steps.linear-algebra-freshness.outputs.ready == 'true'
+        if: steps.export-freshness.outputs.ready == 'true'
         run: node scripts/test-production-search.mjs
 
 # Retry deployment after refreshing the Cloudflare API token.
