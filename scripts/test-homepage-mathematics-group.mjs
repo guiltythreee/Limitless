@@ -1,32 +1,15 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-
-const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
-const categoryStart = html.indexOf('<section class="mathematics-group" id="mathematics"');
-assert.ok(categoryStart >= 0, "Mathematics category must exist in Studies & Disciplines");
-
-const categoryEnd = html.indexOf('\n          </section>\n          <a class="learning-card learning-violet" href="metallurgy/">', categoryStart);
-assert.ok(categoryEnd > categoryStart, "Mathematics category must end before the other top-level disciplines");
-const category = html.slice(categoryStart, categoryEnd);
-
-const subjects = [
-  ["Probability", "probability/studies/"],
-  ["Statistics", "statistics/studies/"],
-  ["Logical Reasoning", "logical-reasoning/studies/"],
-  ["Calculus", "calculus/"],
-  ["Linear Algebra", "linear-algebra/studies/"],
-];
-for (const [name, href] of subjects) {
-  assert.ok(category.includes(`href="${href}"`), `${name} must be nested inside Mathematics`);
-  assert.equal(html.split(`href="${href}"`).length - 1, 1, `${name} must have one homepage destination`);
+const home=readFileSync(new URL("../index.html",import.meta.url),"utf8");
+const math=readFileSync(new URL("../mathematics/index.html",import.meta.url),"utf8");
+const card=home.match(/<a class="learning-card learning-blue mathematics-home-card" href="mathematics\/">([\s\S]*?)<\/a>/);
+assert.ok(card,"Mathematics must be one ordinary top-level card");
+assert.match(card[1],/<strong>Mathematics<\/strong>/);
+for(const href of ["probability/studies/","statistics/studies/","logical-reasoning/studies/","calculus/","linear-algebra/studies/"]){
+ assert.equal(home.split('href="'+href+'"').length-1,0,href+" must not be linked directly from Studies & Disciplines");
+ assert.ok(math.includes('href="../'+href+'"'),href+" must be nested inside Mathematics");
 }
-assert.equal((category.match(/class="learning-card/g) || []).length, 5, "Mathematics must contain exactly five discipline cards");
-assert.match(category, /<h3[^>]*id="mathematics-title">Mathematics<\/h3>/);
-assert.match(html, /href="#mathematics"/, "Featured shortcut must point to the Mathematics category");
-assert.doesNotMatch(html, /shortcut-probability/, "Probability must no longer appear as a separate featured shortcut");
-
-for (const href of ["metallurgy/", "quant-trading/", "game-theory/", "humanities/"]) {
-  const position = html.indexOf(`href="${href}"`);
-  assert.ok(position > categoryEnd, `${href} must remain a separate top-level discipline`);
-}
-console.log("Homepage Mathematics grouping: all five disciplines are nested once, linked, and other disciplines remain independent.");
+assert.equal((math.match(/class="learning-card learning-/g)||[]).length,5);
+for(const href of ["metallurgy/","quant-trading/","game-theory/","humanities/"]) assert.ok(home.includes('href="'+href+'"'));
+assert.match(math,/Studies &amp; Disciplines/);
+console.log("Mathematics hierarchy: one top-level card; five disciplines nested in Mathematics; other disciplines remain top-level.");
