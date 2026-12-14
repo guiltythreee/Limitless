@@ -1,11 +1,12 @@
 # Academic taxonomy registry — handoff
 
-**Last updated:** 2026-12-14 13:26 UTC  
+**Last updated:** 2026-12-14 13:40 UTC  
 **Repository:** `guiltythreee/Limitless`  
-**Main base:** `dac77489841a1dbf3f445dd48b83143448f56be8`  
-**Branch:** `feat/academic-taxonomy-registry-20261214`  
+**Main base:** `19ed8c2e6320552237a52ac1bd3c4323f8d87c91`  
+**Registry PR:** [#368 — establish canonical academic taxonomy registry](https://github.com/guiltythreee/Limitless/pull/368), merged at `19ed8c2e6320552237a52ac1bd3c4323f8d87c91`.
+**Follow-up branch:** `feat/registry-driven-study-directories-20261214`  
 **PR:** [#368 — establish canonical academic taxonomy registry](https://github.com/guiltythreee/Limitless/pull/368)  
-**Latest verified PR head:** `9ab0a73e871fdff32166aa01a5990db24b7d0189`  
+**Follow-up implementation:** homepage and Mathematics directory generation in progress.  
 **Production:** Cloudflare Worker; no post-#366 deployment verification is claimed.
 
 ## Goal
@@ -19,7 +20,7 @@ Establish one authoritative map of academic placement without duplicating the ex
 - `shared/studies/academic-taxonomy.json` (introduced in PR #368) models where disciplines, subjects and tools belong in the academic hierarchy.
 - `shared/site-nav.mjs` remains the independent global navigation source.
 - `content-engine.config.json` remains the search category configuration.
-- Homepage and Mathematics pages are still hand-authored renderers in this phase. PR #368 validates their consistency with the taxonomy; it does not yet generate them.
+- PR #368 established and validated the academic hierarchy. The follow-up branch adds `scripts/render-academic-directories.mjs`, which generates the Studies & Disciplines cards, Interdisciplinary Paths cards and Mathematics branch/subject cards from the taxonomy. Existing wrappers, copy, CSS classes, routes, subject descriptions and visual hierarchy are retained.
 
 ## Taxonomy recorded
 
