@@ -46,8 +46,8 @@ class FakeHost {
     this._html = value;
     this.checks = [...value.matchAll(/<input type="checkbox" data-icpc-check="([^"]+)"([^>]*)>/g)]
       .map((match) => new FakeControl({ icpcCheck: match[1] }));
-    this.buttons = [...value.matchAll(/<button type="button" class="icpc-ready" data-icpc-ready="(\\d+)"([^>]*)>/g)]
-      .map((match) => new FakeControl({ icpcReady: match[1] }, /\\bdisabled\\b/.test(match[2])));
+    this.buttons = [...value.matchAll(/<button type="button" class="icpc-ready" data-icpc-ready="(\d+)"([^>]*)>/g)]
+      .map((match) => new FakeControl({ icpcReady: match[1] }, /\bdisabled\b/.test(match[2])));
   }
   get innerHTML() { return this._html; }
   querySelectorAll(selector) {
