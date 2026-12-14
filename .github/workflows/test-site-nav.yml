@@ -25,3 +25,5 @@ jobs:
         run: node scripts/test-homepage-mathematics-group.mjs
       - name: Academic taxonomy matches routes, registrations, directories and search
         run: node scripts/test-academic-taxonomy.mjs
+      - name: Homepage and Mathematics directories are generated from the taxonomy
+        run: node scripts/render-academic-directories.mjs --check
