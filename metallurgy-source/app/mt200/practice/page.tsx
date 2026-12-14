@@ -242,7 +242,6 @@ export default function Mt200Practice() {
               </header>
               <div className="mt200-question-head">
                 <span className="chip chip-gold">Question {index + 1} of {questions.length}</span>
-                <span className="mt200-question-id">{current.id}</span>
                 {caps.bookmarks ? <button className="btn" aria-pressed={bookmarked} onClick={toggleBookmarkHere}>{bookmarked ? "★ Bookmarked" : "☆ Bookmark"}</button> : null}
               </div>
               <MarkdownMath source={current.text} className="mt200-question-text" />
@@ -278,7 +277,7 @@ export default function Mt200Practice() {
             <div className="mt200-question-jump" aria-label="Jump to question">
               {questions.map((q, i) => <button key={q.id} className={i === index ? "active" : (answers[`${paperId}:${q.id}`] ?? "").trim() ? "answered" : ""} onClick={() => { setIndex(i); setRevealed(false); }} aria-label={`Go to question ${q.id}`}>{q.id}</button>)}
             </div>
-            <p className="mt200-note">Progress is stored locally in this browser only. It is separate from MT201, MT202 and MT203 progress. Paper IV includes curve-reading questions; refer to the figure descriptions and data included in the Markdown question.</p>
+            <p className="mt200-note">Progress is stored locally in this browser only. It is separate from MT201, MT202 and MT203 progress. Paper IV's stress–strain figures are displayed with each question. Read the axis labels carefully; readings identified as approximate should be treated as estimates.</p>
           </>
         ) : null}
           </>
