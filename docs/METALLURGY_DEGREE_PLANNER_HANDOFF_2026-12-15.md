@@ -85,17 +85,17 @@ New key: `mm-degree-planner-v1`.
 - [x] Exact-head source regression, TypeScript and production static-export build passed in [run #49371311448](https://github.com/guiltythreee/Limitless/actions/runs/49371311448).
 - [x] Source PR #447 merged as `bfecd7e7e13f7888152b6227aa7444eb38988082`.
 - [x] Export PR #449 merged as `575b0e0f84fac016177a77910b17afc9044a8706`; the generated route and home-page link were inspected in the export branch before merge.
-- [ ] Verify the post-export Cloudflare deployment run and directly inspect the live route on desktop/mobile and dark/light themes.
+- [x] Probability export PR #451 and Logical Reasoning export PR #452 merged to refresh other generated assets that initially blocked the global deployment gate.
+- [x] Cloudflare deployment [run #49372983204](https://github.com/guiltythreee/Limitless/actions/runs/49372983204) completed successfully. The five-export freshness gate, Bookkeys production build/staging, content registry and route validation, Studies/navigation checks, search compatibility, Worker/static-asset deployment, deployed asset checks, Bookkeys iframe smoke and production search-index verification all passed.
+- [ ] Direct visual acceptance of the Degree Planner route on desktop/mobile and dark/light themes remains outstanding.
 - [ ] Complete authenticated real-account sync acceptance for the new planner key.
 
-The first post-source-merge Cloudflare attempt, [run #49371311455](https://github.com/guiltythreee/Limitless/actions/runs/49371311455), stopped at the repository-wide static-export freshness gate because another export (Probability) was stale. It did not reach the deployment step. The Metallurgy export was subsequently refreshed and merged via PR #449. Current post-export deployment verification is tracked from [run #49372051247](https://github.com/guiltythreee/Limitless/actions/runs/49372051247); check its final result before reporting the feature live.
+Earlier deployment attempts [#49371311455](https://github.com/guiltythreee/Limitless/actions/runs/49371311455) and [#49372051247](https://github.com/guiltythreee/Limitless/actions/runs/49372051247) stopped before deployment because the Probability export was stale. This was resolved by merging generated-export PRs #451 and #452. The successful production deployment is [run #49372983204](https://github.com/guiltythreee/Limitless/actions/runs/49372983204) on main `07a6ab46cd2d0e70703055ec709c0271557ba934`.
 
 ## Resume checklist
 
-1. Read this handoff and verify the current `main` and `metallurgy/.source-commit`.
-2. The global five-export freshness gate and Cloudflare deployment already passed in run #49372983204; rerun only if source or generated assets change.
-3. Complete the outstanding direct visual acceptance at `https://limitless.beyondthelimits.workers.dev/metallurgy/degree-planner/` on desktop/mobile and dark/light themes. Test the landing-page sidebar link.
-4. Later verify signed-in account A → sign out → account B / second-device sync for `mm-degree-planner-v1`; do not reset any existing learner records.
-4. Check responsive desktop/mobile layout and dark/light themes.
-5. Verify plan persistence across reload; later perform the authenticated cross-account/second-device acceptance without resetting any existing progress.
-6. Preserve the 78-course catalogue and the distinction between programme-specific elective MT493 and the separate MP courses.
+1. Read this handoff and verify current `main` and `metallurgy/.source-commit`.
+2. The five-export freshness gate and Cloudflare deployment have passed in run #49372983204. Rerun only if source or generated assets change.
+3. Complete direct visual acceptance at `https://limitless.beyondthelimits.workers.dev/metallurgy/degree-planner/` on desktop/mobile and dark/light themes, including the landing-page sidebar link.
+4. Verify plan persistence across reload, then perform authenticated account A → sign out → account B / second-device sync for `mm-degree-planner-v1` without resetting existing learner data.
+5. Preserve the 78-course catalogue and the distinction between programme-specific elective MT493 and the separate MP courses.
