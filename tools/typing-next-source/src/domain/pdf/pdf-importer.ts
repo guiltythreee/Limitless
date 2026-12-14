@@ -156,6 +156,7 @@ export async function readPdf(
     let title = "";
     try { title = (await document.getMetadata?.())?.info?.Title?.trim() ?? ""; } catch { /* metadata is optional */ }
     const outlineChapters = await readPdfOutline(document);
+    const detectedChapters = detectChapterStarts(detectionPages, outlineChapters);
     return {
       title: title || "Untitled PDF",
       fingerprint: document.fingerprints?.[0] || fallbackFingerprint(bytes),
