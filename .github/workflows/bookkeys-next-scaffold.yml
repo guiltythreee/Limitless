@@ -48,6 +48,8 @@ jobs:
         run: npm test
       - name: Shared PDF chapter splitting tests
         run: node --test shared/pdf/chapter-splitter.test.mjs
+      - name: Shared PDF chapter detection tests
+        run: node --test shared/pdf/chapter-detection.test.mjs
       - name: DOI chapter metadata tests
         run: node --test shared/pdf/chapter-metadata.test.mjs
       - name: Type-check

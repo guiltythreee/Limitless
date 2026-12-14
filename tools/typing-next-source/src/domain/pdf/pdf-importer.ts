@@ -1,6 +1,7 @@
+import { detectChapterStarts } from "../../../../../shared/pdf/chapter-detection.mjs";
 import {
-  PdfBlock, PdfChapter, PdfTextItem, blocksFromLines, chapterHeadsOnPage,
-  extractLines, median, pickChapters,
+  PdfBlock, PdfChapter, PdfTextItem, blocksFromLines, evenChapters,
+  extractLines, median, tidyChapters,
 } from "./pdf-domain";
 
 export interface PdfPageLike {
@@ -127,7 +128,7 @@ export async function readPdf(
     }).promise;
 
     const pages: PdfBlock[][] = [];
-    const headsByPage: { key: string; title: string }[][] = [];
+    const detectionPages: { height: number; lines: ReturnType<typeof extractLines> }[] = [];
     for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber++) {
       try {
         const page = await document.getPage(pageNumber);
@@ -139,12 +140,12 @@ export async function readPdf(
         const lines = extractLines(items, viewport.width);
         const medianSize = median(lines.map((line) => line.size));
         pages.push(blocksFromLines(lines, medianSize, viewport.height));
-        headsByPage.push(chapterHeadsOnPage(lines, medianSize, viewport.height));
+        detectionPages.push({ height: viewport.height, lines });
       } catch {
         // Preserve the original page slot. The reader records it as empty so
         // a damaged page cannot strand navigation or book completion.
         pages.push([]);
-        headsByPage.push([]);
+        detectionPages.push({ height: 800, lines: [] });
       }
     }
 
@@ -155,11 +156,12 @@ export async function readPdf(
     let title = "";
     try { title = (await document.getMetadata?.())?.info?.Title?.trim() ?? ""; } catch { /* metadata is optional */ }
     const outlineChapters = await readPdfOutline(document);
+    const detectedChapters = detectChapterStarts(detectionPages, outlineChapters);
     return {
       title: title || "Untitled PDF",
       fingerprint: document.fingerprints?.[0] || fallbackFingerprint(bytes),
       pages,
-      chapters: outlineChapters.length ? outlineChapters : pickChapters(headsByPage, pages.length),
+      chapters: tidyChapters(detectedChapters.length ? detectedChapters : evenChapters(pages.length), pages.length),
     };
   } catch (error) {
     if (typeof error === "object" && error !== null &&

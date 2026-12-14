@@ -73,7 +73,7 @@ test("reads PDF pages into sections and extracts metadata and chapter headings",
     ["h", "CHAPTER 1"], ["p", "First chapter text."],
   ]);
   assert.deepEqual(result.chapters.map((chapter) => [chapter.p, chapter.title]), [
-    [0, "CHAPTER 1"], [1, "CHAPTER 2"],
+    [0, "Chapter 1: First chapter text."], [1, "Chapter 2: Second chapter text."],
   ]);
   assert.equal(fake.wasDestroyed(), true);
 });
