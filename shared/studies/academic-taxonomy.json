@@ -495,7 +495,8 @@
           "kind": "interdisciplinary-pathway",
           "registrationId": "quant-trading",
           "searchCategory": "Quantitative Finance",
-          "description": "Mathematics, statistics, programming, quantitative research and financial markets"
+          "description": "Mathematics, statistics, programming, quantitative research and financial markets",
+          "breadcrumbTitle": "Quant Trading"
         }
       ],
       "anchor": "interdisciplinary-paths"
@@ -507,7 +508,8 @@
       "title": "Math Trainer",
       "route": "tools/math/index.html",
       "kind": "learning-tool",
-      "academicDiscipline": false
+      "academicDiscipline": false,
+      "searchCategory": "Tools"
     }
   ]
 }
