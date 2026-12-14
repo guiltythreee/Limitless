@@ -231,7 +231,7 @@ export default function Mt200Practice() {
             </div>
             <div className="mt200-progress-track"><span style={{ width: `${questions.length ? completed / questions.length * 100 : 0}%` }} /></div>
             <section className="panel mt200-practice-panel">
-              <header className="mt200-document-heading">
+              <div className="mt200-document-heading">
                 <div className="mt200-document-kicker">MT200 · TESTING OF MATERIALS</div>
                 <h2>{paper.title}</h2>
                 <div className="mt200-document-meta">
@@ -239,7 +239,7 @@ export default function Mt200Practice() {
                   <span>{paper.duration}</span>
                   <span>{paper.marks}</span>
                 </div>
-              </header>
+              </div>
               <div className="mt200-question-head">
                 <span className="chip chip-gold">Question {index + 1} of {questions.length}</span>
                 {caps.bookmarks ? <button className="btn" aria-pressed={bookmarked} onClick={toggleBookmarkHere}>{bookmarked ? "★ Bookmarked" : "☆ Bookmark"}</button> : null}
