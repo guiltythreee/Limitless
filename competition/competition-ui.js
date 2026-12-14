@@ -2,10 +2,8 @@
   'use strict';
   var links = Array.prototype.slice.call(document.querySelectorAll('[data-screen-link]'));
   var screens = Array.prototype.slice.call(document.querySelectorAll('[data-screen]'));
-  var initial = location.hash === '#daily-plan' ? 'daily' :
-    location.hash === '#roadmap' ? 'roadmap' :
-    (location.hash === '#codeforces-problems' || location.hash === '#problem-review') ? 'problems' :
-    location.hash === '#mock-tests' ? 'mocks' :
+  var initial = (location.hash === '#daily-plan' || location.hash === '#roadmap') ? 'learning' :
+    (location.hash === '#codeforces-problems' || location.hash === '#problem-review' || location.hash === '#learning-system' || location.hash === '#mock-tests') ? 'practice' :
     (location.hash === '#resources' || location.hash === '#linked-accounts') ? 'resources' :
     location.hash === '#settings' ? 'settings' : 'overview';
 
@@ -33,6 +31,11 @@
       activate(link.getAttribute('data-screen-link'), true);
     });
   });
+  document.addEventListener('click', function (event) {
+    var start = event.target.closest ? event.target.closest('[data-start-learning]') : null;
+    if (!start) return;
+    activate('learning', true);
+  });
   document.querySelectorAll('[data-subject-roadmap]').forEach(function (link) {
     link.addEventListener('click', function (event) {
       event.preventDefault();
@@ -41,7 +44,7 @@
         filter.value = link.getAttribute('data-subject-roadmap');
         filter.dispatchEvent(new Event('change', { bubbles: true }));
       }
-      activate('roadmap', true);
+      activate('learning', true);
     });
   });
   activate(initial, false);
@@ -136,7 +139,7 @@
   if (activityTarget) activityTarget.addEventListener('click', function(event){
     var action = event.target.closest('[data-activity-problems]');
     if (!action) return;
-    activate('problems', true);
+    activate('practice', true);
     var logButton = document.querySelector('#problem-review .section-heading-row .action-button');
     if (logButton) logButton.click();
   });
