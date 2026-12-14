@@ -57,7 +57,7 @@ assert.ok(problemCss.includes("scrollbar-color:rgba(106,157,212,.62)"));
 assert.ok(problemCss.includes("html[data-theme=\"light\"] #cf-problem-list[role=\"region\"]"));
 assert.ok(problemCss.includes("@media(prefers-reduced-motion:reduce)"));
 
-assert.ok(learningCss.includes(".lc-full-lesson") && learningCss.includes("html[data-theme=\\"light\\"] .lc-full-lesson"),
+assert.ok(learningCss.includes(".lc-full-lesson") && learningCss.includes('html[data-theme="light"] .lc-full-lesson'),
   "expanded lessons need dark- and light-theme styling");
 for (const css of [redCss, problemCss, learningCss]) {
   let depth = 0;
