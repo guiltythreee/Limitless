@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { buildAcademicSearchCategoryRules } from "../shared/studies/academic-taxonomy.mjs";
 
 const home = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const mathematics = readFileSync(new URL("../mathematics/index.html", import.meta.url), "utf8");
-const contentConfig = JSON.parse(readFileSync(new URL("../content-engine.config.json", import.meta.url), "utf8"));
+const academicTaxonomy = JSON.parse(readFileSync(new URL("../shared/studies/academic-taxonomy.json", import.meta.url), "utf8"));
+const academicSearchRules = buildAcademicSearchCategoryRules(academicTaxonomy);
 
 assert.ok(home.includes("<h2>Studies &amp; Disciplines</h2>"));
 assert.ok(home.includes('class="shortcut-card shortcut-mathematics" href="mathematics/'), "Mathematics shortcut must remain available");
@@ -175,9 +177,9 @@ assert.ok(mathematics.includes('href="../game-theory/"'), "Game Theory must rema
 assert.ok(mathematics.includes('href="../quant-trading/"'), "Quant Trading must remain discoverable as a separate interdisciplinary pathway");
 assert.ok(mathematics.includes("Applied Mathematics, Mathematical Economics and Operations Research"), "Applied Mathematics branch must use the full academic classification");
 assert.equal(home.split('href="quant-trading/"').length - 1, 1, "Quant Trading must appear exactly once in the separate interdisciplinary directory");
-assert.ok(contentConfig.html.categoryRules.some(rule => rule.prefix === "game-theory/" && rule.category === "Mathematics"), "Game Theory search entries must be classified under Mathematics");
-assert.ok(contentConfig.html.categoryRules.some(rule => rule.prefix === "quant-trading/" && rule.category === "Quantitative Finance"), "Quant Trading search entries must be classified under Quantitative Finance");
-assert.ok(contentConfig.html.categoryRules.some(rule => rule.prefix === "mathematics/" && rule.category === "Mathematics"),
+assert.ok(academicSearchRules.some(rule => rule.prefix === "game-theory/" && rule.category === "Mathematics"), "Game Theory search entries must be classified under Mathematics");
+assert.ok(academicSearchRules.some(rule => rule.prefix === "quant-trading/" && rule.category === "Quantitative Finance"), "Quant Trading search entries must be classified under Quantitative Finance");
+assert.ok(academicSearchRules.some(rule => rule.prefix === "mathematics/" && rule.category === "Mathematics"),
   "Mathematics landing page must be indexed in the Mathematics search category");
 for (const route of ["probability/studies/", "statistics/studies/", "logical-reasoning/studies/", "calculus/", "linear-algebra/studies/"]) {
   assert.equal(home.split('href="' + route + '"').length - 1, 0, route + " must remain nested under the Mathematics landing page");
