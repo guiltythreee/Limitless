@@ -69,7 +69,7 @@ The overall percentage is a lesson-count-weighted percentage across tracked curr
 
 A separate, scoped readability refinement now borrows Tabler Core 1.8.2 (MIT) card, metric and progress presentation patterns. The existing Limitless rendering, completion calculations, activity adapters, theme system and localStorage contracts remain the owners.
 
-- Upstream: `tabler/tabler`, release `@tabler/core@1.8.2`, inspected at commit `4564dd9655b8ab8ef4296a781f84dc5e50252254`.
+- Upstream: `tabler/tabler`, release `v1.8.2` / `@tabler/core@1.8.2`, pinned to its signed release commit `b040224aced2f74246ad65f7e0217a9fa22c7a9e`.
 - Decision: **Borrow** its composable card/progress hierarchy and accessible bar treatment; adapt into scoped Limitless CSS. No package, JavaScript runtime, Bootstrap layer or chart framework is added.
 - Inspected behavior: `shared/ui/Progress.astro`, `Card.astro`, `CardBody.astro`, `ProjectProgress.astro`, the progress/card SCSS and `preview/pages/progress.astro`. The upstream root MIT license is preserved in `third-party-licenses/TABLER-MIT.txt`.
 - Alternatives: the screened activity heatmap and Cal-Heatmap were not adopted; the former had an incomplete license receipt and the latter was unnecessary/heavier. Limitless already owns activity-day aggregation in `shared/studies/activity.mjs`.
