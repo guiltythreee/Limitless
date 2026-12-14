@@ -1,5 +1,8 @@
 import { defineConfig } from "@playwright/test";
 
+const bookkeysBasePath = (process.env.BOOKKEYS_BASE_PATH || "/tools/typing-next-preview").replace(/\/+$/, "");
+const productionOrigin = process.env.BOOKKEYS_PRODUCTION_ORIGIN?.replace(/\/+$/, "");
+
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: false,
@@ -7,14 +10,14 @@ export default defineConfig({
   timeout: 45_000,
   expect: { timeout: 10_000 },
   use: {
-    baseURL: "http://127.0.0.1:4173",
+    baseURL: productionOrigin || "http://127.0.0.1:4173",
     browserName: "chromium",
     headless: true,
     trace: "retain-on-failure",
   },
-  webServer: {
+  webServer: productionOrigin ? undefined : {
     command: "node scripts/serve-static.mjs",
-    url: "http://127.0.0.1:4173/tools/typing-next-preview/",
+    url: `http://127.0.0.1:4173${bookkeysBasePath}/`,
     reuseExistingServer: !process.env.CI,
     timeout: 30_000,
   },

@@ -17,7 +17,7 @@ Every AI agent must read root `AGENTS.md` and its provider-specific entry point 
 ## Current operating baseline
 
 - Default branch: `main`.
-- **Main baseline observed:** `4e6c002c1af7386630bbf6b7233a93356bd7cab5` (2026-12-14; after PRs #375, #377 and #378).
+- **Main baseline observed:** `de1e593475878bd03f48748baf956b0e8ccaf596` (2026-12-14; after PR #383).
 - **Last verified deployment evidence:** [Cloudflare run #49300300153](https://github.com/guiltythreee/Limitless/actions/runs/49300300153) and [site-nav run #49300298883](https://github.com/guiltythreee/Limitless/actions/runs/49300298883) completed successfully on earlier main SHA `ee815874`. These are historical relative to the current baseline; no post-PR #378 Cloudflare deployment result was confirmed in this reconciliation.
 - **Open PRs observed:** [#371 — Mathematics curriculum gap audit](https://github.com/guiltythreee/Limitless/pull/371) and [#376 — Bookkeys production iframe browser smoke](https://github.com/guiltythreee/Limitless/pull/376). Both need branch/base reconciliation before merge; GitHub currently reports them as not mergeable.
 - PRs #364, #366, #368, #370, #375, #377 and #378 are merged; #373 and #374 were closed as superseded after their useful work was recovered.
@@ -57,7 +57,7 @@ These PRs were found merged on 2026-12-14 and are part of the recent integration
 | Work area | Main source / known location | Existing evidence / branch families found | Next action |
 | --- | --- | --- | --- |
 | Hub, navigation and deployment | `index.html`, `tools.js`, `worker.js`, `wrangler.jsonc`, `.github/workflows/` | Main deployment #49288304793 and site-nav check #49288304914 succeeded. | Confirm actual live routes when changing the hub; keep Cloudflare as release truth. |
-| Bookkeys | `tools/typing/` | Production Bookkeys build and route smoke checks passed in deployment #49288304793. Several historical `fix/bookkeys-*` and `backup/bookkeys-*` branches are present. | Audit current UX against production; identify any remaining issue, then map branch checkpoints to merged PRs before touching them. |
+| Bookkeys | `tools/typing/`, `tools/typing-next-source/` | React/TypeScript reader source and legacy backup remain intact. PR #376 has useful iframe smoke coverage but is 6 commits ahead / 5 behind the then-current main; its migration workflow passed. Cloudflare run #49303702355 was green overall but skipped every deployment step because the Linear Algebra export was stale. PR #383 has since changed export publication to a protected-main PR flow. | Selectively transplant #376 onto current main; add production iframe browser verification; make stale-export blocks fail visibly; merge the generated Linear Algebra export PR before the next production deploy. See Bookkeys migration handoff. |
 | Lectern and shared chapter splitting | Locate current Lectern source; inspect `tools/lectern/` and shared PDF modules | Branches include `feature/bookkeys-lectern-chapter-splitting-20261213`, `feature/doi-chapter-metadata`, `feature/lectern`, `feature/lectern-reading-room-redesign`, `feature/lectern-visual-assets`, `feature/home-lectern-visuals`, and `feat/bookkeys-chapter-segmentation`. PR [#357](https://github.com/guiltythreee/Limitless/pull/357) already merged shared chapter-author metadata across the PDF splitter, Lectern and Bookkeys. | Salvage-audit all splitter and Lectern branches against the #357 implementation and current main. Evaluate the user's chapter-splitter open-source reference before building equivalent logic. |
 | Probability | `probability-source/`; generated `probability/` export | Multiple historical `feature/probability-*` and `fix/probability-*` branches are present. | Group branches by user-facing feature; preserve the current production design and identify unmerged work with real value. |
 | Metallurgy | `metallurgy-source/`; generated `metallurgy/` export | PR [#358](https://github.com/guiltythreee/Limitless/pull/358) merged MT203 ingestion. Branches remain for MT201/MT203, WO200, semester navigation and visual work. | Audit current curriculum/export/quality state; salvage each remaining content branch without replacing current main assets. |
@@ -127,3 +127,14 @@ For each active project, record:
 - [ ] Record commits, branch/PR links, exact test results and deployment evidence.
 - [ ] Preserve the last known-good implementation before extending it.
 - [ ] Leave one explicit next action so another session can resume immediately.
+
+
+## Bookkeys incident update — 14 December 2026
+
+- Current main baseline: `de1e593475878bd03f48748baf956b0e8ccaf596`.
+- Exact pre-edit state preserved at `backup/bookkeys-pre-production-iframe-recovery-main-20261214`.
+- Active recovery branch: `fix/bookkeys-production-iframe-recovery-main-20261214`.
+- PR #376 was not merged wholesale because it diverged from main (6 ahead / 5 behind); its relevant production-path Playwright work is being reapplied selectively.
+- Cloudflare run #49303702355 was a successful no-op: Linear Algebra freshness check blocked all build/stage/deploy/verification steps. PR #383 subsequently changed the Linear Algebra export publication flow to a generated PR and enabled deployment on changes under `linear-algebra/**`.
+- Recovery acceptance: exact-head migration checks pass; the production-path browser test renders the actual host iframe; the generated Linear Algebra export PR is merged; Cloudflare deployment completes; deployed iframe browser verification passes.
+- No browser storage, IndexedDB, books, annotations, progress, reward state, Supabase records, or legacy backup data is modified.
