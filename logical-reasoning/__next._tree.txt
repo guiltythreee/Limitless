@@ -1,3 +1,3 @@
 :HL["/logical-reasoning/_next/static/chunks/0v4fzkuy392ms.css","style"]
 1:[["children",{"s":"__PAGE__","h":160}]]
-0:{"b":"6Tn-BWsxwJ3HJId11i5aI","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"FpaF22K3Iz2G4sAvOrH27","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
