@@ -1,6 +1,6 @@
 # Limitless project tracker
 
-**Last updated:** 2026-12-14 16:02 UTC
+**Last updated:** 2026-12-14 16:10 UTC
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
@@ -17,9 +17,9 @@ Every AI agent must read root `AGENTS.md` and its provider-specific entry point 
 ## Current operating baseline
 
 - Default branch: `main`.
-- **Main baseline observed:** `3432e9b69a86d51dafe2b72a99d9b246c5c0210d` (2026-12-14; includes chapter splitting and chapter-author metadata integrations, Mathematics audit, MT200 export and subsequent documentation updates).
-- **Latest successful production deployment:** [Cloudflare run #49325831650](https://github.com/guiltythreee/Limitless/actions/runs/49325831650) completed successfully for current main. The workflow builds Bookkeys from tools/typing-next-source, stages the generated app at tools/typing/bookkeys-app/, deploys Worker/static assets, and verifies the production iframe and search index.
-- **Open PRs observed:** none at this tracker snapshot. PR #397 merged the recovered Mathematics audit/handoff and MT200 release status; stale PR #371 was closed as superseded, with its branch retained.
+- **Main baseline observed:** `e5de0e3b243fdbcf2b0bb535364eb54eac7d0b49` (2026-12-14; includes merged Lectern homepage-style recovery #400 plus the chapter-splitting and chapter-author integrations).
+- **Latest successful production deployment:** [Cloudflare run #49330767733](https://github.com/guiltythreee/Limitless/actions/runs/49330767733) completed successfully on current main. The workflow builds Bookkeys from tools/typing-next-source, stages the generated app at tools/typing/bookkeys-app/, deploys Worker/static assets, and verifies the production iframe and search index.
+- **Open PRs observed at 2026-12-14 16:10 UTC:** [#401](https://github.com/guiltythreee/Limitless/pull/401) (Calculus ODE publication) and [#402](https://github.com/guiltythreee/Limitless/pull/402) (this chapter-splitting handoff correction). PR #397 merged the recovered Mathematics audit/handoff and MT200 release status; stale PR #371 was closed as superseded, with its branch retained.
 - PRs #364, #366, #368, #370, #375, #377, #378, #380, #381, #383, #384, #385, #386, #387, #388, #390, #392, #393, #395, #396, #397 and #398 are merged;
 - PR #368 merged on 2026-12-14 as `19ed8c2e6320552237a52ac1bd3c4323f8d87c91`; its 10 exact-head checks passed. The latest main deployment and site navigation checks passed, while the current push also reports failures in Probability, Linear Algebra, Logical Reasoning, Statistics and Metallurgy build/regression workflows; triage these independently before their next releases.
 - Root instructions: [`AGENTS.md`](../AGENTS.md).
