@@ -31,7 +31,6 @@ If the user explicitly asks for a plan or architecture document, produce that in
 
 
 Treat the **Limitless ecosystem and its deployed user experience** as the unit of progress, not an isolated task or PR. Before writing substantial new code:
-- Ask explicitly: **Are we using an existing architecture, or are we creating a competing one?** Identify the canonical architecture/module already responsible for this capability, its ownership boundaries, contracts, extension points and known limitations. Reuse or extend it by default; introduce a new architecture only when evidence shows a concrete unmet requirement.
 - Inspect current `main`, production where relevant, related source modules, open PRs, branches, commit history, tests, and project handoffs.
 - Search this repository, related user repositories, prior work, and maintained open-source projects for reusable implementations.
 - For UI work, inspect the live interface and shared design system; recommend concrete external visual/interaction references when useful.
