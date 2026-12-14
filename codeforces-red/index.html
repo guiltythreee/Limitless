@@ -73,6 +73,25 @@
           <article><b>20–30 min · Topic study</b><span>Study one focused topic from the current stage using its linked chapter/reference, then solve a related problem.</span></article>
           <article><b>Weekly · Contest + review</b><span>Take one live or virtual contest and upsolve missed problems within 24 hours. Record why each attempt failed.</span></article>
         </div>
+        <details class="cr-book-detail" id="cr-contest-strategy-lesson">
+          <summary>Open the full lesson · Contest strategy and systematic upsolving</summary>
+          <div class="cr-book-detail-group">
+            <b>Before the contest · Build a decision map</b>
+            <p>Read every problem once before committing to a long implementation. For each one, record the likely model, the key observation, the complexity target, the main uncertainty and a rough effort estimate. Start with a problem whose solution path you can explain, not merely the one with the largest point value.</p>
+            <p>Separate certainty from optimism: “I know the algorithm and need to code it” is different from “I have no model yet”. Keep the second category visible so it does not consume the whole round by accident.</p>
+          </div>
+          <div class="cr-book-detail-group">
+            <b>During the contest · Allocate attention deliberately</b>
+            <p>Use short, explicit checkpoints. If a problem has produced no new observation, proof or working code after a meaningful block of time, write down the current blocker and switch to a better-understood task. Return when a new idea or a fresh test can change the situation.</p>
+            <p>Before submitting, verify the proof, worst-case complexity, integer bounds, indexing and adversarial cases. A rushed speculative submission can cost more time than one final test pass. Keep a small queue of “ready to code”, “needs proof” and “blocked” problems.</p>
+          </div>
+          <div class="cr-book-detail-group">
+            <b>After the contest · Upsolve for transfer, not completion</b>
+            <p>For each unsolved or incorrectly solved problem, record the first point where your reasoning stopped: model recognition, missing observation, proof, complexity, implementation or syntax. This is more useful than writing only “could not solve”.</p>
+            <p>Make a serious independent attempt before reading an editorial. After reading it, close it and derive the solution from a blank page; then implement and test it. Re-solve the problem after a delay without the editorial. A solution you can only recognise while reading is not yet a reusable skill.</p>
+            <p>Use the existing mistake categories—Conceptual, Observation, Mathematical, Implementation and Syntax gap—to choose the next practice task. Repeated error patterns should change the next week's study, not just the contest log.</p>
+          </div>
+        </details>
       </section>
       <section class="cr-book-references">
         <div class="cr-eyebrow">BOOKS & STUDY REFERENCES</div><h3>Use one focused chapter at a time</h3>
@@ -219,10 +238,60 @@ sort(a.begin(), a.end());</code></pre></div>
 
     <section class="cr-learning-view" id="cf-icpc-view" hidden>
       <div class="cr-learning-header"><div><div class="cr-eyebrow">ICPC REGIONAL QUALIFICATION</div><h1>Prepare as a team. Compete as a team.</h1><p>A regional-focused pathway that shares the existing Learning Centre and contest tools while tracking team preparation independently from Road to Red.</p></div><button class="cr-learning-back" type="button" id="cf-icpc-back-home">← Back to CP Home</button></div>
-      <div class="icpc-intro"><strong>Three-person team standard</strong><p>Build broad algorithmic coverage, practise parallel problem solving, keep one shared codebase reliable, and review every timed simulation. This checklist is a readiness aid, not an official ICPC qualification guarantee.</p><div class="icpc-links"><a href="https://u.icpc.global/curriculum/" target="_blank" rel="noopener noreferrer">ICPC curriculum ↗</a><a href="https://cses.fi/problemset/" target="_blank" rel="noopener noreferrer">CSES practice ↗</a><a href="../mathematics/">Mathematics foundations ↗</a><a href="#cf-vc-section" data-icpc-contests>Open virtual contests ↓</a></div></div>
+      <div class="icpc-intro"><strong>Three-person team standard</strong><p>Build broad algorithmic coverage, practise parallel problem solving, keep one shared codebase reliable, and review every timed simulation. This checklist is a readiness aid, not an official ICPC qualification guarantee.</p><div class="icpc-links"><a href="https://u.icpc.global/curriculum/" target="_blank" rel="noopener noreferrer">ICPC curriculum ↗</a><a href="https://cp-algorithms.com/" target="_blank" rel="noopener noreferrer">CP-Algorithms ↗</a><a href="https://usaco.guide/" target="_blank" rel="noopener noreferrer">USACO Guide ↗</a><a href="https://cses.fi/problemset/" target="_blank" rel="noopener noreferrer">CSES practice ↗</a><a href="../mathematics/">Mathematics foundations ↗</a><a href="#cf-vc-section" data-icpc-contests>Open virtual contests ↓</a></div></div>
       <div class="icpc-progress"><div><span>Team preparation</span><strong id="icpc-progress-label">0 / 25 complete</strong></div><div class="lc-progress"><span id="icpc-progress-bar"></span></div></div>
+      <section class="icpc-stage icpc-lesson" id="icpc-team-problem-solving">
+        <header><div><h2>Lesson · Three people, one computer</h2><p>Build a shared operating protocol so parallel thinking produces one correct submission instead of three competing implementations.</p></div></header>
+        <details class="cr-book-detail">
+          <summary>Open the team problem-solving lesson</summary>
+          <div class="cr-book-detail-group">
+            <b>1 · Assign responsibilities, not silos</b>
+            <p>Use three flexible roles: the analyst extracts the model and constraints; the verifier challenges the proof, edge cases and complexity; the driver owns the keyboard and translates the agreed design into code. Rotate the driver across problems or contest blocks so the team does not depend on one person. All three remain responsible for understanding the final algorithm.</p>
+            <p>For a second problem, one teammate may investigate independently while another reviews a candidate solution, but only one person should own edits to the shared source at a time. Parallelise reasoning; serialize changes to the one-computer codebase.</p>
+          </div>
+          <div class="cr-book-detail-group">
+            <b>2 · Use a concise problem handoff</b>
+            <p>A handoff should state: problem identifier; input model; key observation; chosen algorithm; correctness argument; time and memory complexity; boundary cases; and implementation risks. The receiver repeats the algorithm and invariants before coding. If the receiver cannot explain it back, the design is not ready.</p>
+            <p>Keep a visible queue with statuses such as unread, analysing, proof-ready, coding, testing, submitted and blocked. Name one owner for every active problem and announce status changes so two teammates do not unknowingly duplicate work.</p>
+          </div>
+          <div class="cr-book-detail-group">
+            <b>3 · Protect the shared codebase</b>
+            <p>Agree on compiler version, language standard, template, naming conventions and helper interfaces before the contest. Keep snippets tested and small. Before a submission, the driver reads the final diff or affected function aloud; the verifier checks bounds, integer types, indexing and stale debug code.</p>
+            <p>After a wrong answer, preserve the failing case and stop speculative edits. Reproduce, isolate and test one hypothesis at a time. Do not overwrite a teammate's in-progress implementation or submit a second unreviewed version.</p>
+          </div>
+          <div class="cr-book-detail-group">
+            <b>4 · Treat penalty as a team resource</b>
+            <p>Know the event's scoring and penalty rules before starting. A submission is a team decision: require a proof-level explanation and targeted edge-case checks, but do not let endless polishing block a well-understood solution. Near the end, compare the expected value of another attempt against the time and penalty cost under that event's rules.</p>
+          </div>
+        </details>
+      </section>
+      <section class="icpc-stage icpc-lesson" id="icpc-team-simulation">
+        <header><div><h2>Lesson · Full-team simulations and readiness</h2><p>Measure whether the team can execute its method for an entire contest, then turn the retrospective into the next training cycle.</p></div></header>
+        <details class="cr-book-detail">
+          <summary>Open the simulation and readiness lesson</summary>
+          <div class="cr-book-detail-group">
+            <b>1 · Run a realistic simulation</b>
+            <p>Choose a past regional or ICPC problem set with a published statement, and match the event's stated duration, language, tool restrictions, one-computer setup and scoring rules. Use the existing Codeforces virtual-contest workspace for individual practice; for regional simulations, select an ICPC set and run its published duration separately on one shared machine. Complete at least three full-length simulations rather than treating a short practice session as a full mock.</p>
+            <p>Do not open editorials, solutions or external discussion during the timed attempt. Record the start time, each problem's first read, first accepted submission, wrong attempts and final status. Keep the same rules across mocks so comparisons mean something.</p>
+          </div>
+          <div class="cr-book-detail-group">
+            <b>2 · Record evidence, not impressions</b>
+            <p>For each simulation, record problems solved, time to first accepted solution, solve time per problem, wrong submissions and penalty, problems left unresolved, compile/runtime defects, handoff delays and any period when the team had no agreed priority. Note which teammate drove each implementation and whether the proof was communicated before coding.</p>
+            <p>Do not invent an official “qualification percentage”. Regional formats and team strength vary. Readiness is a trend supported by repeated full-duration evidence, not a badge produced by one checklist.</p>
+          </div>
+          <div class="cr-book-detail-group">
+            <b>3 · Run a structured retrospective</b>
+            <p>For every unsolved problem, identify the earliest missing step: model, observation, algorithm, proof, complexity, implementation or time allocation. For every wrong answer, keep the smallest failing input and classify the defect. For team-process failures, identify whether ownership, communication, code integration or submission review broke down.</p>
+            <p>Choose at most three concrete changes for the next training block. Assign an owner and a measurable test for each change. Re-solve selected problems after the editorial is closed, then repeat a full simulation to see whether the change improved performance.</p>
+          </div>
+          <div class="cr-book-detail-group">
+            <b>Post-contest review sheet</b>
+            <p>Mock number and date · problem set and rules · solved count · first-AC time · wrong attempts and penalty · unresolved problems · main knowledge gaps · implementation defects · communication/handoff failures · three next actions · owner and review date.</p>
+          </div>
+        </details>
+      </section>
       <div id="icpc-stage-list" class="icpc-stage-list"></div>
-      <p class="cr-roadmap-disclaimer">ICPC progress is stored separately in this browser. It does not modify Codeforces Road to Red, Learning Centre progress, linked accounts, ratings, submissions or contest history.</p>
+      <p class="cr-roadmap-disclaimer">ICPC team checklist progress is saved in the existing Regional Qualification record. It remains separate from Codeforces Road to Red and Learning Centre completion, ratings, submissions and contest history.</p>
     </section>
     <section id="cf-home-view">
     <section class="cr-account">
