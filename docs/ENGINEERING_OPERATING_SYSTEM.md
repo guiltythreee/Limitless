@@ -86,6 +86,8 @@ For each PR, maintain:
 
 After a merge, rebase or reconcile dependent work against the new `main` and rerun affected checks. A passing check on an old head or old base does not validate newer code.
 
+The [Agent PR evidence gate](../.github/workflows/agent-pr-evidence.yml) rejects PR descriptions with missing or empty outcome, product-acceptance, reuse, or validation sections. It is an evidence-shape check, not a semantic quality evaluator. Keep real implementation review and user-outcome testing mandatory. Require this check through `main` branch protection/rulesets after the workflow is merged.
+
 ## 5. Preserve data and established contracts
 
 Treat localStorage, IndexedDB, imported books, annotations, learning progress, account snapshots, rewards, Supabase rows and migrations as protected data surfaces. Do not read, rewrite, delete, upload, merge or migrate user-owned data without a scoped reason and explicit tests.
