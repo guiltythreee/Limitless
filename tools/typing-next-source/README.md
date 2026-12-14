@@ -17,7 +17,7 @@ Bookkeys and Lectern use one shared PDF pipeline while retaining separate reader
 - `shared/pdf/chapter-splitter.mjs` — validated page ranges, PDF page copying, chapter metadata and ZIP output.
 - `shared/pdf/chapter-metadata.mjs` — optional Crossref/Thoth DOI metadata, chapter-author mapping and embedded page-label matching.
 
-Bookkeys keeps its PDF.js extraction and outline adapter in `src/domain/pdf/pdf-importer.ts`; Lectern uses the same detector through `tools/lectern/detect.mjs` and its existing PDF reader. Each app owns its own review/editing interface. See [the shared Bookkeys/Lectern handoff](../../docs/BOOKKEYS_LECTERN_SHARED_PDF_HANDOFF_2026-12-14.md).
+Bookkeys keeps its PDF.js document lifecycle and outline adapter in `src/domain/pdf/pdf-importer.ts`; `src/domain/pdf/pdf-domain.ts` converts text runs into page lines/blocks and retains its legacy navigation fallback. Lectern uses the same detector through `tools/lectern/detect.mjs` and its existing PDF reader. Each app owns its own review/editing interface; neither reader duplicates the shared PDF export engine. See [the shared Bookkeys/Lectern handoff](../../docs/BOOKKEYS_LECTERN_SHARED_PDF_HANDOFF_2026-12-14.md).
 
 The Bookkeys importer retains its existing generic approximately 20-page navigation sections when it cannot identify chapter headings. Those fallback sections preserve the existing reader flow; they are not claimed to be publisher-authored chapter titles. Users can review/edit chapter boundaries before export. EPUB continues to use its native spine/navigation and TXT remains section-based.
 
