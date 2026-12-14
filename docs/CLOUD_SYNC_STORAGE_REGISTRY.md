@@ -15,7 +15,8 @@ merge module payloads.
 | `limitless.global-activity-goal.v1` | Meta / activity | Preference | Daily activity target |
 | `limitless.competition.regional-qualification.v1` | Competition | Learning progress | Regional qualification plan and progress |
 | `limitless.competition.linked-accounts.v1` | Competition / account links | External account identifiers | Codeforces handle and numeric CSES profile ID |
-| `limitless.competition.codeforces-learning.v1` | Competition / Codeforces | Learning progress | Imported submission-derived learning records |
+| `limitless.competition.codeforces-learning.v1` | Competition / Codeforces | Learning progress | Active selected-handle submission-derived learning records |
+| `limitless.competition.codeforces-learning-accounts.v1` | Competition / Codeforces | Learning progress archive | Per-handle archived attempts, seen IDs, cursors and durable revision state; required to restore inactive handles across devices |
 | `limitless-competitive-programming-lsr1-v1` | Competitive Programming / rewards | Reward ledger | LSR-1 awards |
 | `limitless.competition.codeforces-problemset.v2` | Competitive Programming | Learning progress | Saved problem set |
 | `limitless.competition.codeforces-mistake-tags.v1` | Competitive Programming | User-authored learning metadata | Per-problem mistake classifications |
