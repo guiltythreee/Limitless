@@ -2,6 +2,8 @@ import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import JSZip from "jszip";
 
+const BOOKKEYS_BASE_PATH = (process.env.BOOKKEYS_BASE_PATH || "/tools/typing-next-preview").replace(/\/+$/, "");
+
 async function makeFixtureEpub(twoChapters = false, withCover = false): Promise<Buffer> {
   const zip = new JSZip();
   const paragraph = (
@@ -83,7 +85,7 @@ async function makeFixturePdf(): Promise<Buffer> {
 }
 
 test("home composition keeps the production header, hero and demo visible over a transparent shelf", async ({ page }) => {
-  await page.goto("/tools/typing-next-preview/");
+  await page.goto(`${BOOKKEYS_BASE_PATH}/`);
 
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await expect(page.locator("html")).toHaveAttribute("data-deco", "garden");
@@ -176,7 +178,7 @@ test("home composition keeps the production header, hero and demo visible over a
 });
 
 test("procedural Bookkeys backgrounds render when selected", async ({ page }) => {
-  await page.goto("/tools/typing-next-preview/");
+  await page.goto(`${BOOKKEYS_BASE_PATH}/`);
 
   await page.getByRole("button", { name: "Settings" }).click();
   const dialog = page.getByRole("dialog", { name: "Settings" });
@@ -192,7 +194,7 @@ test("procedural Bookkeys backgrounds render when selected", async ({ page }) =>
 });
 
 test("EPUB covers persist in the library and chapter titles edit inline", async ({ page }) => {
-  await page.goto("/tools/typing-next-preview/");
+  await page.goto(`${BOOKKEYS_BASE_PATH}/`);
   const epub = await makeFixtureEpub(true, true);
   await page.locator("#bk-library-files").setInputFiles({
     name: "cover-and-chapter-fixture.epub",
@@ -213,7 +215,7 @@ test("EPUB covers persist in the library and chapter titles edit inline", async 
   await expect(card.locator(".bk-book-cover")).toHaveAttribute("src", /^data:image\/jpeg;base64,/);
 });
 test("EPUB import, progress, rewards and backup round-trip survive reload", async ({ page, browser }) => {
-  await page.goto("/tools/typing-next-preview/");
+  await page.goto(`${BOOKKEYS_BASE_PATH}/`);
   await expect(page.getByRole("heading", { name: "Type your way through the books you love. Pick one below to get started, or add your own PDFs and EPUBs." })).toBeVisible();
 
   const epub = await makeFixtureEpub();
@@ -337,7 +339,7 @@ test("theme and reader settings are interactive and persist without overwriting 
     localStorage.setItem("bookkeys:bgdef2", "1");
     sessionStorage.setItem("__bookkeysLegacySettingsSeeded", "1");
   });
-  await page.goto("/tools/typing-next-preview/");
+  await page.goto(`${BOOKKEYS_BASE_PATH}/`);
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 
   await page.getByRole("button", { name: "Settings" }).click();
@@ -416,7 +418,7 @@ test("theme and reader settings are interactive and persist without overwriting 
 });
 
 test("library supports Recent, moving books between shelves and removing a book from its card", async ({ page }) => {
-  await page.goto("/tools/typing-next-preview/");
+  await page.goto(`${BOOKKEYS_BASE_PATH}/`);
   const epub = await makeFixtureEpub();
   await page.locator("#bk-library-files").setInputFiles({
     name: "library-actions-fixture.epub",
@@ -461,7 +463,7 @@ test("library supports Recent, moving books between shelves and removing a book 
 });
 
 test("deleting a shelf keeps it intact when one of its original book files is missing", async ({ page }) => {
-  await page.goto("/tools/typing-next-preview/");
+  await page.goto(`${BOOKKEYS_BASE_PATH}/`);
   await expect(page.locator(".bk-library")).toHaveAttribute("data-storage-ready", "true");
   const epub = await makeFixtureEpub();
   await page.locator("#bk-library-files").setInputFiles({
@@ -516,7 +518,7 @@ test("deleting a shelf keeps it intact when one of its original book files is mi
 });
 
 test("multiple EPUBs can be imported together without opening each one", async ({ page }) => {
-  await page.goto("/tools/typing-next-preview/");
+  await page.goto(`${BOOKKEYS_BASE_PATH}/`);
   await expect(page.locator(".bk-library")).toHaveAttribute("data-storage-ready", "true");
   const first = await makeFixtureEpub(false);
   const second = await makeFixtureEpub(true);
@@ -531,7 +533,7 @@ test("multiple EPUBs can be imported together without opening each one", async (
 });
 
 test("PDF import extracts readable text and records page completion", async ({ page }) => {
-  await page.goto("/tools/typing-next-preview/");
+  await page.goto(`${BOOKKEYS_BASE_PATH}/`);
   const pdf = await makeFixturePdf();
   await page.locator("#bk-library-files").setInputFiles({
     name: "bookkeys-pdf-fixture.pdf",
@@ -552,7 +554,7 @@ test("PDF import extracts readable text and records page completion", async ({ p
 
 test("reader remains usable without horizontal overflow on a phone viewport", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/tools/typing-next-preview/");
+  await page.goto(`${BOOKKEYS_BASE_PATH}/`);
   const epub = await makeFixtureEpub();
   await page.locator("#bk-library-files").setInputFiles({
     name: "mobile-fixture.epub",
@@ -597,7 +599,7 @@ test("reader remains usable without horizontal overflow on a phone viewport", as
 });
 
 test("last section and unfinished typing draft restore after reopening a book", async ({ page }) => {
-  await page.goto("/tools/typing-next-preview/");
+  await page.goto(`${BOOKKEYS_BASE_PATH}/`);
   await expect(page.locator(".bk-library")).toHaveAttribute("data-storage-ready", "true");
   const epub = await makeFixtureEpub(true);
   await page.locator("#bk-library-files").setInputFiles({
@@ -635,7 +637,7 @@ test("last section and unfinished typing draft restore after reopening a book", 
 });
 
 test("sample text is typable but never writes XP, reward or book progress", async ({ page }) => {
-  await page.goto("/tools/typing-next-preview/");
+  await page.goto(`${BOOKKEYS_BASE_PATH}/`);
   await page.getByRole("button", { name: "Try the sample text" }).click();
   await expect(page.locator(".bk-book-title strong")).toHaveText("Sample Passage");
 
@@ -660,7 +662,7 @@ test("sample text is typable but never writes XP, reward or book progress", asyn
 
 test("legacy bookkeys:size is used when the settings object has no size", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("bookkeys:size", "22"));
-  await page.goto("/tools/typing-next-preview/");
+  await page.goto(`${BOOKKEYS_BASE_PATH}/`);
   await page.getByRole("button", { name: "Settings" }).click();
   await page.getByRole("dialog", { name: "Settings" }).getByRole("button", { name: "Font", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Settings" }).locator(".bk-setting").filter({ hasText: "Size" }).locator('input[type="range"]'))
@@ -668,7 +670,7 @@ test("legacy bookkeys:size is used when the settings object has no size", async 
 });
 
 test("removing a book deletes its local library entry but retains typing progress", async ({ page }) => {
-  await page.goto("/tools/typing-next-preview/");
+  await page.goto(`${BOOKKEYS_BASE_PATH}/`);
   const epub = await makeFixtureEpub();
   await page.locator("#bk-library-files").setInputFiles({
     name: "remove-fixture.epub",
@@ -692,7 +694,7 @@ test("removing a book deletes its local library entry but retains typing progres
 });
 
 test("manual chapter edits save to both legacy keys and restore after reload", async ({ page }) => {
-  await page.goto("/tools/typing-next-preview/");
+  await page.goto(`${BOOKKEYS_BASE_PATH}/`);
   const epub = await makeFixtureEpub(true);
   await page.locator("#bk-library-files").setInputFiles({
     name: "chapter-editor-fixture.epub",
@@ -724,7 +726,7 @@ test("manual chapter edits save to both legacy keys and restore after reload", a
 });
 
 test("chapter editor can jump to a chapter and re-detect EPUB headings", async ({ page }) => {
-  await page.goto("/tools/typing-next-preview/");
+  await page.goto(`${BOOKKEYS_BASE_PATH}/`);
   const epub = await makeFixtureEpub(true);
   await page.locator("#bk-library-files").setInputFiles({
     name: "chapter-detection-fixture.epub",
@@ -772,7 +774,7 @@ test("Bookkeys EXP display uses LSR-1 and never imports the legacy module XP tot
       }],
     }));
   });
-  await page.goto("/tools/typing-next-preview/");
+  await page.goto(`${BOOKKEYS_BASE_PATH}/`);
   const display = page.locator(".bk-xp strong");
   await expect(display).toHaveText("10");
 
@@ -821,7 +823,7 @@ test("Bookkeys EXP display uses LSR-1 and never imports the legacy module XP tot
 });
 
 test("opens a pre-populated Bookkeys IndexedDB v1 library without upgrading its schema", async ({ page }) => {
-  await page.goto("/tools/typing-next-preview/");
+  await page.goto(`${BOOKKEYS_BASE_PATH}/`);
   await expect(page.getByRole("heading", { name: "Type your way through the books you love. Pick one below to get started, or add your own PDFs and EPUBs." })).toBeVisible();
 
   const epub = await makeFixtureEpub();
@@ -929,7 +931,7 @@ test("opens a pre-populated Bookkeys IndexedDB v1 library without upgrading its 
 });
 
 test("pasted text becomes a persistent local text book with reading progress", async ({ page }) => {
-  await page.goto("/tools/typing-next-preview/");
+  await page.goto(`${BOOKKEYS_BASE_PATH}/`);
   await page.getByRole("button", { name: "Open book" }).click();
   const pasted = [
     "Pasted-text import regression. This passage checks that plain text can be turned into a local Bookkeys reading session.",
@@ -968,7 +970,7 @@ test("Akashic Archive restores saved Bookkeys achievements without changing thei
       book: {},
     }));
   });
-  await page.goto("/tools/typing-next-preview/");
+  await page.goto(`${BOOKKEYS_BASE_PATH}/`);
   await page.getByRole("button", { name: /Chronicle · Lv 3/ }).click();
   const archive = page.getByRole("dialog", { name: "The Akashic Archive" });
   await expect(archive).toBeVisible();
@@ -984,7 +986,7 @@ test("Akashic Archive restores saved Bookkeys achievements without changing thei
 
 
 test("fresh Bookkeys settings initialize the complete legacy defaults contract", async ({ page }) => {
-  await page.goto("/tools/typing-next-preview/");
+  await page.goto(`${BOOKKEYS_BASE_PATH}/`);
   await page.getByRole("button", { name: "Settings" }).click();
   await page.getByRole("dialog", { name: "Settings" }).getByRole("button", { name: "Font", exact: true }).click();
   const size = page.getByRole("dialog", { name: "Settings" }).locator(".bk-setting").filter({ hasText: "Size" }).locator('input[type="range"]');
@@ -1014,7 +1016,7 @@ test("unknown legacy settings extensions survive ordinary settings edits and rel
     localStorage.setItem("bookkeys:bgdef1", "1");
     localStorage.setItem("bookkeys:bgdef2", "1");
   });
-  await page.goto("/tools/typing-next-preview/");
+  await page.goto(`${BOOKKEYS_BASE_PATH}/`);
   await page.getByRole("button", { name: "Settings" }).click();
   const dialog = page.getByRole("dialog", { name: "Settings" });
   await dialog.getByRole("button", { name: "Font", exact: true }).click();
@@ -1039,7 +1041,7 @@ test("unknown legacy settings extensions survive ordinary settings edits and rel
 });
 
 test("centered reading preference changes reader layout and persists", async ({ page }) => {
-  await page.goto("/tools/typing-next-preview/");
+  await page.goto(`${BOOKKEYS_BASE_PATH}/`);
   const epub = await makeFixtureEpub();
   await page.locator("#bk-library-files").setInputFiles({
     name: "centered-reading-fixture.epub",
@@ -1064,7 +1066,7 @@ test("centered reading preference changes reader layout and persists", async ({ 
 });
 
 test("IME composition commits once, saves the draft and does not count intermediate composition input", async ({ page }) => {
-  await page.goto("/tools/typing-next-preview/");
+  await page.goto(`${BOOKKEYS_BASE_PATH}/`);
   const epub = await makeFixtureEpub();
   await page.locator("#bk-library-files").setInputFiles({
     name: "ime-composition-fixture.epub",
@@ -1105,7 +1107,7 @@ test("IME composition commits once, saves the draft and does not count intermedi
 });
 
 test("reader preserves the original canvas scenes, photo crops, Time of Day and reduced motion", async ({ page }) => {
-  await page.goto("/tools/typing-next-preview/");
+  await page.goto(`${BOOKKEYS_BASE_PATH}/`);
   const epub = await makeFixtureEpub();
   await page.locator("#bk-library-files").setInputFiles({
     name: "visual-parity-fixture.epub",
@@ -1185,7 +1187,7 @@ test("legacy background migration flags run once and preserve subsequent user ch
     localStorage.removeItem("bookkeys:bgdef2");
     sessionStorage.setItem("__bookkeysBackgroundMigrationSeeded", "1");
   });
-  await page.goto("/tools/typing-next-preview/");
+  await page.goto(`${BOOKKEYS_BASE_PATH}/`);
   await page.getByRole("button", { name: "Settings" }).click();
   await page.getByRole("dialog", { name: "Settings" }).getByRole("button", { name: "Background", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Settings" });
@@ -1210,7 +1212,7 @@ test("legacy background migration flags run once and preserve subsequent user ch
 
 test("original background palettes, theme tiles and accent swatches apply consistently", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("limitless.typing.v1.theme", "dark"));
-  await page.goto("/tools/typing-next-preview/");
+  await page.goto(`${BOOKKEYS_BASE_PATH}/`);
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   const readRootToken = (token: string) => page.evaluate((name) =>
     getComputedStyle(document.documentElement).getPropertyValue(name).trim(), token
@@ -1262,7 +1264,7 @@ test("all selectable reader fonts load from embedded offline font faces", async 
       externalFontRequests.push(request.url());
     }
   });
-  await page.goto("/tools/typing-next-preview/");
+  await page.goto(`${BOOKKEYS_BASE_PATH}/`);
   const families = [
     "Newsreader", "Literata", "Lora", "Source Serif 4", "Libre Baskerville",
     "Atkinson Hyperlegible", "IBM Plex Mono", "JetBrains Mono", "Courier Prime", "Special Elite",
@@ -1285,7 +1287,7 @@ test("backup without valid appearance choices preserves the site-wide theme over
     localStorage.setItem("limitless.typing.v1.theme", "dark");
     localStorage.setItem("limitless.typing.v1.themeOverride", "1");
   });
-  await page.goto("/tools/typing-next-preview/");
+  await page.goto(`${BOOKKEYS_BASE_PATH}/`);
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 
   await page.locator('input[aria-label="Import Bookkeys backup"]').setInputFiles({
@@ -1310,7 +1312,7 @@ test("backup without valid appearance choices preserves the site-wide theme over
 
 
 test("PDF and TXT files can be batch-imported into the local library", async ({ page }) => {
-  await page.goto("/tools/typing-next-preview/");
+  await page.goto(`${BOOKKEYS_BASE_PATH}/`);
   await expect(page.locator(".bk-library")).toHaveAttribute("data-storage-ready", "true");
   const pdf = await makeFixturePdf();
   const text = Buffer.from(
@@ -1330,7 +1332,7 @@ test("PDF and TXT files can be batch-imported into the local library", async ({ 
 });
 
 test("dropping a TXT file onto the library imports it into local storage", async ({ page }) => {
-  await page.goto("/tools/typing-next-preview/");
+  await page.goto(`${BOOKKEYS_BASE_PATH}/`);
   await expect(page.locator(".bk-library")).toHaveAttribute("data-storage-ready", "true");
   await page.locator(".bk-library").evaluate((target) => {
     const transfer = new DataTransfer();
@@ -1353,7 +1355,7 @@ test("dropping a TXT file onto the library imports it into local storage", async
 
 test("home shelf owns vertical scrolling and visual panels stay anchored across settings tabs", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/tools/typing-next-preview/");
+  await page.goto(`${BOOKKEYS_BASE_PATH}/`);
   const shell = page.locator(".bk-shell");
   const shelf = page.locator(".bk-book-grid");
   const demo = page.locator(".bk-home-demo");
@@ -1400,7 +1402,7 @@ test("home shelf owns vertical scrolling and visual panels stay anchored across 
 
 test("short library view keeps full book cards reachable by document scrolling", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 367 });
-  await page.goto("/tools/typing-next-preview/");
+  await page.goto(`${BOOKKEYS_BASE_PATH}/`);
   const epub = await makeFixtureEpub();
   await page.locator("#bk-library-files").setInputFiles({
     name: "short-library-layout.epub",
@@ -1427,7 +1429,7 @@ test("short library view keeps full book cards reachable by document scrolling",
 
 test("reader controls remain reachable below the reading surface on short viewports", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 520 });
-  await page.goto("/tools/typing-next-preview/");
+  await page.goto(`${BOOKKEYS_BASE_PATH}/`);
   const epub = await makeFixtureEpub(true);
   await page.locator("#bk-library-files").setInputFiles({
     name: "short-reader-layout.epub",
@@ -1450,3 +1452,37 @@ test("reader controls remain reachable below the reading surface on short viewpo
   await expect(readerBottom).toBeInViewport();
 });
 
+
+
+test("Bookkeys production-path export renders inside the host iframe", async ({ page }) => {
+  const pageErrors: string[] = [];
+  const failedStaticAssets: string[] = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  page.on("requestfailed", (request) => {
+    if (request.url().includes("/_next/")) {
+      failedStaticAssets.push(request.url() + ": " + (request.failure()?.errorText || "request failed"));
+    }
+  });
+
+  const productionOrigin = process.env.BOOKKEYS_PRODUCTION_ORIGIN?.replace(/\/+$/, "");
+  if (productionOrigin) {
+    await page.goto(`${productionOrigin}/tools/typing/`, { waitUntil: "domcontentloaded" });
+  } else {
+    await page.goto("/__bookkeys-host-smoke.html");
+  }
+
+  const frameTitle = productionOrigin
+    ? "Bookkeys — Typing Trainer"
+    : "Bookkeys production smoke";
+  const bookkeys = page.frameLocator(`iframe[title="${frameTitle}"]`);
+
+  await expect(bookkeys.locator(".bk-shell")).toBeVisible({ timeout: 30_000 });
+  await expect(bookkeys.locator(".bk-home-hero h1"))
+    .toContainText("Type your way through the books you love.");
+  await expect(bookkeys.locator(".bk-home-demo")).toBeVisible();
+  await expect(bookkeys.getByRole("button", { name: "Settings" })).toBeVisible();
+  await expect(bookkeys.getByRole("tablist", { name: "Shelves" })).toBeVisible();
+
+  expect(failedStaticAssets, "Bookkeys JavaScript/CSS assets must load in the iframe").toEqual([]);
+  expect(pageErrors, "Bookkeys must not throw uncaught browser exceptions").toEqual([]);
+});
