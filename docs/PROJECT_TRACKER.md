@@ -1,6 +1,6 @@
 # Limitless project tracker
 
-**Last updated:** 2026-12-14 17:58 UTC
+**Last updated:** 2026-12-14 18:01 UTC
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
@@ -17,7 +17,7 @@ Every AI agent must read root `AGENTS.md` and its provider-specific entry point 
 ## Current operating baseline
 
 - Default branch: `main`.
-- **Main baseline observed:** `91c67c2572fbfbc484c38f636f0186b6c0cbac93` (2026-12-14; includes merged PR #435's Computer Science taxonomy and ICPC team pathway, plus PR #436's Engineering Backlog status updates).
+- **Main baseline observed:** `c55d3f38ae0bd9f5350d1182837a8d41963147e9` (2026-12-14; includes merged PR #435's Computer Science taxonomy and ICPC team pathway, PR #436's Engineering Backlog workflow, and the refreshed Statistics, Probability, Logical Reasoning, Linear Algebra and Metallurgy exports from PRs #438–#442).
 - **Latest successful Cloudflare production deployment:** [Run #49342719067, attempt 2](https://github.com/guiltythreee/Limitless/actions/runs/49342719067) on `5240e784`. Attempt 1 deployed Worker/static assets and passed route checks but its final Bookkeys iframe smoke saw three transient chunk 404s. Attempt 2 succeeded, including the iframe smoke and production search-index verification. PR #412 is a small navigation-link change merged after the deployment; it has not changed the Bookkeys source.
 - **Open PRs observed:** #437 — Regional Qualification human-centred learning flow; related static-export and Engineering Backlog follow-up PRs are also open. PR #435 (Computer Science and ICPC pathway) and PR #436 (safe Engineering Backlog status updates) are merged.
 - **Static export pipeline blocker:** Build Probability [run #49342719143](https://github.com/guiltythreee/Limitless/actions/runs/49342719143) and Build Logical Reasoning [run #49342719044](https://github.com/guiltythreee/Limitless/actions/runs/49342719044) passed their curriculum validation, TypeScript, Next.js build and export checks, then failed only when attempting to push generated exports directly to protected `main` (GitHub GH006: changes must be made through a pull request). Issue [#420](https://github.com/guiltythreee/Limitless/issues/420) tracks conversion to the existing protected-main export-PR pattern. The generated exports from those runs were not published by those failed jobs.
