@@ -3,25 +3,164 @@ import { readFileSync } from "node:fs";
 
 const home = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const mathematics = readFileSync(new URL("../mathematics/index.html", import.meta.url), "utf8");
+const contentConfig = JSON.parse(readFileSync(new URL("../content-engine.config.json", import.meta.url), "utf8"));
 
-assert.match(home, /<h2>Studies &amp; Disciplines<\/h2>/);
-assert.equal((home.match(/href="mathematics\//g) || []).length, 1, "Mathematics must appear once as a top-level card");
-assert.match(home, /class="shortcut-card shortcut-mathematics" href="mathematics\//);
-assert.doesNotMatch(home, /class="mathematics-group"/, "Mathematics subjects must not be expanded on the homepage");
+assert.ok(home.includes("<h2>Studies &amp; Disciplines</h2>"));
+assert.equal(home.split('href="mathematics/').length - 1, 1, "Mathematics must appear once as a top-level card");
+assert.ok(home.includes('class="shortcut-card shortcut-mathematics" href="mathematics/'));
+assert.ok(!home.includes('class="mathematics-group"'), "Mathematics branches must not be expanded on the homepage");
 
-const subjects = [
-  ["Probability", "probability/studies/"],
-  ["Statistics", "statistics/studies/"],
-  ["Logical Reasoning", "logical-reasoning/studies/"],
-  ["Calculus", "calculus/"],
-  ["Linear Algebra", "linear-algebra/studies/"],
+const branches = [
+  {
+    "id": "analysis",
+    "title": "Analysis",
+    "available": [
+      [
+        "Calculus",
+        "../calculus/"
+      ]
+    ],
+    "planned": [
+      "Real Analysis",
+      "Complex Analysis",
+      "Functional Analysis"
+    ]
+  },
+  {
+    "id": "algebra",
+    "title": "Algebra",
+    "available": [
+      [
+        "Linear Algebra",
+        "../linear-algebra/studies/"
+      ]
+    ],
+    "planned": [
+      "Abstract Algebra",
+      "Group Theory",
+      "Ring Theory"
+    ]
+  },
+  {
+    "id": "number-theory",
+    "title": "Number Theory",
+    "available": [],
+    "planned": [
+      "Elementary Number Theory",
+      "Analytic Number Theory"
+    ]
+  },
+  {
+    "id": "geometry-topology",
+    "title": "Geometry and Topology",
+    "available": [],
+    "planned": [
+      "Euclidean Geometry",
+      "Differential Geometry",
+      "Topology"
+    ]
+  },
+  {
+    "id": "probability-stochastic",
+    "title": "Probability and Stochastic Mathematics",
+    "available": [
+      [
+        "Probability",
+        "../probability/studies/"
+      ]
+    ],
+    "planned": [
+      "Stochastic Processes"
+    ]
+  },
+  {
+    "id": "statistics",
+    "title": "Statistics",
+    "available": [
+      [
+        "Statistics",
+        "../statistics/studies/"
+      ]
+    ],
+    "planned": [
+      "Mathematical Statistics",
+      "Statistical Inference"
+    ]
+  },
+  {
+    "id": "logic-foundations",
+    "title": "Logic and Foundations",
+    "available": [
+      [
+        "Logical Reasoning",
+        "../logical-reasoning/studies/"
+      ]
+    ],
+    "planned": [
+      "Mathematical Logic",
+      "Set Theory",
+      "Proof Theory"
+    ]
+  },
+  {
+    "id": "discrete-mathematics",
+    "title": "Discrete Mathematics",
+    "available": [],
+    "planned": [
+      "Combinatorics",
+      "Graph Theory",
+      "Discrete Structures"
+    ]
+  },
+  {
+    "id": "applied-mathematics",
+    "title": "Applied Mathematics",
+    "available": [
+      [
+        "Game Theory",
+        "../game-theory/"
+      ]
+    ],
+    "planned": [
+      "Optimization",
+      "Numerical Analysis",
+      "Mathematical Modelling",
+      "Operations Research"
+    ]
+  }
 ];
-for (const [name, href] of subjects) {
-  assert.ok(mathematics.includes(`href="../${href}"`), `${name} must be inside the Mathematics page`);
-  assert.equal((home.match(new RegExp(`href="${href}"`, "g")) || []).length, 0, `${name} must not be a top-level homepage destination`);
+assert.equal((mathematics.match(/class="math-branch"/g) || []).length, 9, "Mathematics must expose exactly nine academic branches");
+assert.equal((mathematics.match(/class="math-subject-card math-subject-available/g) || []).length, 6, "All six existing mathematical study routes must remain available");
+assert.equal((mathematics.match(/class="math-subject-card math-subject-planned"/g) || []).length, 24, "New subjects must be visible as planned, non-clickable entries");
+assert.ok(mathematics.includes("<h1>Mathematics</h1>"));
+assert.ok(mathematics.includes('href="../" aria-label="Limitless home"'));
+assert.ok(mathematics.includes("<!-- site-nav:start -->") && mathematics.includes("<!-- site-nav:end -->"));
+
+for (const branch of branches) {
+  const marker = '<section class="math-branch" id="' + branch.id + '"';
+  const start = mathematics.indexOf(marker);
+  assert.ok(start >= 0, "Missing mathematics branch: " + branch.title);
+  const end = mathematics.indexOf("</section>", start);
+  assert.ok(end > start, "Unclosed mathematics branch: " + branch.title);
+  const section = mathematics.slice(start, end);
+  assert.ok(section.includes('<h3 id="' + branch.id + '-title">' + branch.title + "</h3>"), "Incorrect branch heading: " + branch.title);
+  for (const [name, href] of branch.available) {
+    assert.ok(section.includes('href="' + href + '"'), name + " must retain its existing route");
+    assert.ok(section.includes("<strong>" + name + "</strong>"), name + " must be nested under " + branch.title);
+  }
+  for (const name of branch.planned) {
+    const titleAt = section.indexOf("<strong>" + name + "</strong>");
+    assert.ok(titleAt >= 0, name + " must be listed under " + branch.title);
+    const cardStart = section.lastIndexOf('<div class="math-subject-card math-subject-planned"', titleAt);
+    const cardEnd = section.indexOf("</div>", titleAt);
+    assert.ok(cardStart >= 0 && cardEnd > titleAt, name + " must be a planned subject card");
+    assert.ok(!section.slice(cardStart, cardEnd).includes("href="), name + " must not link to an unbuilt page");
+  }
 }
-assert.equal((mathematics.match(/class="learning-card/g) || []).length, 5, "Mathematics must contain exactly five discipline cards");
-assert.match(mathematics, /<h1[^>]*>Mathematics<\/h1>/);
-assert.match(mathematics, /href="\.\.\/"[^>]*>Home<\/a>/);
-assert.match(mathematics, /<!-- site-nav:start -->[\s\S]*?<!-- site-nav:end -->/, "Mathematics page must use the shared navigation registry");
-console.log("Mathematics parent navigation: one homepage card; five disciplines nested on its landing page; original subject routes retained.");
+assert.ok(mathematics.includes('href="../quant-trading/"'), "Quant Trading must remain discoverable as a separate interdisciplinary pathway");
+assert.ok(contentConfig.html.categoryRules.some(rule => rule.prefix === "mathematics/" && rule.category === "Mathematics"),
+  "Mathematics landing page must be indexed in the Mathematics search category");
+for (const route of ["probability/studies/", "statistics/studies/", "logical-reasoning/studies/", "calculus/", "linear-algebra/studies/"]) {
+  assert.equal(home.split('href="' + route + '"').length - 1, 0, route + " must remain nested under the Mathematics landing page");
+}
+console.log("Mathematics architecture: nine branches; all current routes retained; future subjects marked planned; search category registered.");
