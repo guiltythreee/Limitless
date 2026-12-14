@@ -23,3 +23,5 @@ jobs:
         run: node scripts/generate-parity-matrix.mjs --check
       - name: Mathematics category contains the intended disciplines
         run: node scripts/test-homepage-mathematics-group.mjs
+      - name: Academic taxonomy matches routes, registrations, directories and search
+        run: node scripts/test-academic-taxonomy.mjs
