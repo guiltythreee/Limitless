@@ -1,46 +1,44 @@
-# Bookkeys TypeScript migration workspace
+# Bookkeys application source
 
-This is an isolated Next.js/React/TypeScript source project, separate from the active application at `tools/typing/`.
+This Next.js/React/TypeScript workspace is the **canonical source for the production Bookkeys application**.
 
-## Current migration checkpoint
+## Production and preview routes
 
-- Active current-main reconciliation branch: `work/bookkeys-current-main-reconciliation-20261114`, tracked by draft PR [#166](https://github.com/guiltythreee/Limitless/pull/166).
-- Latest PR head: `24ed311b2ec1f9d8346eea4bfe48c436b63a6dbf`; latest code fix preserves the legacy game-record shape during backup merge when no local record exists.
-- Latest GitHub Actions validation on that head: migration workflow passed (legacy preservation, persistence, type-check, static build and Chromium browser regressions); separate Bookkeys regression workflow passed.
-- The PR validation history includes **99/99 legacy preservation tests** and **26/26 Chromium browser tests**. The current run confirms the two workflows succeeded on the latest head.
-- PR #166 currently contains 67 added files and is 173 commits ahead / 31 behind current `main`. The diff is isolated to Bookkeys migration/preview files and migration-specific workflow/docs; production application files are not modified.
-- The original standalone reader remains at `tools/typing/bookkeys.html`; the production shell remains at `tools/typing/index.html`.
-- The preview remains isolated at `/tools/typing-next-preview/`. No production cutover or deployment has been performed.
-- External Vercel status is failing due to a build-rate-limit response; the GitHub migration and regression workflows themselves passed.
+- The production shell is tools/typing/index.html. Its iframe loads the generated application at /tools/typing/bookkeys-app/.
+- .github/workflows/deploy-cloudflare.yml installs this workspace's dependencies, builds it with NEXT_PUBLIC_BOOKKEYS_BASE_PATH=/tools/typing/bookkeys-app, stages out/ into tools/typing/bookkeys-app/, deploys the Worker/static assets, and verifies the production iframe with Playwright.
+- The separate preview workflow .github/workflows/deploy-bookkeys-preview.yml builds isolated migration previews at /tools/typing-next-preview/. Preview isolation does not mean the production reader is still the legacy HTML application.
+- Treat tools/typing/bookkeys-app/ as generated output. Edit source here and let the production workflow build and stage it; do not hand-edit generated files.
 
-## Safety boundary
+## Shared PDF chapter splitting
 
-- This project is an isolated migration preview, not the production reader. It is not wired into the live `/tools/typing/` route.
-- Do not rewrite production Bookkeys until the remaining parity and real-data acceptance gates are complete.
-- Do not change `tools/typing/index.html` or `tools/typing/bookkeys.html` as part of this migration.
-- Preserve localStorage keys, `bookkeys-lib` IndexedDB v1, backup v1 and shared theme integration.
-- Book files and artwork remain browser-local; reward records store only verified page fingerprints and character counts, never book text.
-- Keep browser Back/Forward and native touch/trackpad navigation browser-owned.
-- A passing build or fixture-based test suite does not authorize production cutover.
+Bookkeys imports the canonical shared implementation:
 
-## Commands
+- shared/pdf/chapter-splitter.mjs — validated page ranges, chapter PDF creation, metadata and ZIP download.
+- shared/pdf/chapter-metadata.mjs — optional Crossref/Thoth DOI metadata lookup and safe mapping to PDF page labels.
 
-- `npm install`
-- `npm test`
-- `npm run typecheck`
-- `npm run build`
-- `npm run e2e`
+Lectern consumes the same shared modules from tools/lectern/tracker.js. See docs/CHAPTER_SPLITTING_INTEGRATION.md. Keep the Bookkeys and Lectern reading experiences distinct while maintaining one owner for PDF extraction and output packaging.
 
-Extract one subsystem at a time with parity tests against the existing application. PDF/EPUB rendering, local data continuity, real input hardware and reader interaction still require manual acceptance before production cutover.
+## Data-preservation boundary
 
+- Preserve the existing Bookkeys IndexedDB v1 database, object stores, keys, library file bytes, book metadata, reading positions, chapter settings, typing progress, rewards and backup format.
+- Preserve existing localStorage keys and the Supabase account/cloud-sync contracts.
+- Do not clear, migrate, rewrite or seed user storage in tests or deployment.
+- Keep PDFs browser-local. Only optional DOI identifiers may be sent to Crossref/Thoth; never upload the source PDF for chapter detection or splitting.
+- Keep EPUB chapters sourced from the EPUB navigation/spine. The PDF splitter must not replace or flatten EPUB navigation or TXT section semantics.
 
-## Automated continuation checkpoint — 15 November 2026
+## Verification
 
-- Latest commit: `a90e8e4c611343abc0cd450d4ea2c5ae88a06008`.
-- Both Bookkeys GitHub Actions workflows passed on this exact commit: regression run [43655018469](https://github.com/guiltythreee/Limitless/actions/runs/43655018469) and TypeScript migration run [43655018457](https://github.com/guiltythreee/Limitless/actions/runs/43655018457).
-- The migration workflow passed persistence tests, type-check, static export build and Chromium browser regressions.
-- Added a populated legacy IndexedDB v1 fixture covering metadata extension fields, original file bytes and artwork retention.
-- Current `main` head is `7b73fed7e3aef13a20e34bac8c83443906c9f3ef`. The branch is 181 commits ahead / 49 behind; path comparison found no overlap between the 67 Bookkeys PR files and the 105 paths changed on `main` since the PR base.
-- Vercel's separate status remains a build-rate-limit failure; GitHub Actions are green.
-- The user prefers not to perform a separate manual test pass and will report defects encountered during ordinary use. Continue automated verification. This is not authorization to deploy or cut over the production reader.
+The production workflow runs legacy Bookkeys preservation and regression tests; TypeScript persistence/domain tests; type-check and static export build; shared PDF splitter and DOI metadata tests; Chromium end-to-end tests, including the production-path iframe test.
 
+Lectern's separate workflow also runs detection, PDF reader, storage, annotation, backup and shared chapter-splitting tests.
+
+Focused commands:
+
+- node --test shared/pdf/chapter-splitter.test.mjs
+- node --test shared/pdf/chapter-metadata.test.mjs
+- node tools/lectern/tests/test-detect.mjs
+- node tools/lectern/tests/test-pdf-read.mjs
+
+## Historical migration notes
+
+PR #166 was a closed, unmerged migration reconciliation attempt. Its November 2026 checkpoint below is retained as historical context only; its branch state, preview deployment and 'not cut over' conclusions are not the current production status. Revalidate current main, the production deployment workflow and exact-commit CI before acting on old checkpoints.
