@@ -46,7 +46,7 @@ assert.ok(directoryById.has("studies-disciplines"), "Academic directory is missi
 assert.ok(directoryById.has("interdisciplinary-paths"), "Interdisciplinary directory is missing");
 const academic = directoryById.get("studies-disciplines");
 const interdisciplinary = directoryById.get("interdisciplinary-paths");
-assert.deepEqual(academic.items.map((item) => item.id), ["mathematics", "metallurgy", "humanities"],
+assert.deepEqual(academic.items.map((item) => item.id), ["metallurgy", "mathematics", "humanities"],
   "Studies & Disciplines must contain only academic disciplines");
 assert.deepEqual(interdisciplinary.items.map((item) => item.id), ["quant-trading"],
   "Quantitative Finance & Trading must remain a separate interdisciplinary pathway");
