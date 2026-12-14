@@ -7,6 +7,7 @@ const competition=readFileSync(new URL("../competition/competition.js",import.me
 assert.ok(html.includes('id="cf-icpc-view"') && html.includes('data-cf-view="icpc"'),"ICPC pathway must be reachable from the CP home");
 assert.ok(html.includes('id="icpc-stage-list"') && html.includes('icpc-regional.js'),"ICPC workspace and controller must be wired");
 assert.ok(script.includes("limitless.competition.regional-qualification.v1") && script.includes("root[SLOT]"),"ICPC progress must reuse the existing cloud-synced regional qualification record");
+assert.ok(script.includes("function updateState(change)") && script.includes("state=normalize(readRoot()[SLOT])"),"ICPC writes must merge into the latest shared record instead of replacing stale root state");
 assert.ok(competition.includes("icpcTeam: { checks:{}, ready:[] }"),"The canonical regional qualification state must preserve the ICPC subrecord");
 assert.ok(!script.includes("limitless.cp.icpc-regional.v1"),"Do not create a competing ICPC localStorage key");
 assert.ok(script.includes("three full-length team simulations"),"Readiness must require repeated full-team simulations");
