@@ -116,6 +116,7 @@ Use canonical shared design systems and component libraries where applicable. In
 The repository is the source of truth across chats:
 
 - `AGENTS.md` and provider-specific instruction files: rules every coding agent must follow.
+- `CHATGPT.md`: ChatGPT conversation/Work instructions and a reusable Project-instructions block. ChatGPT does not automatically load arbitrary repository files in every ordinary conversation; retrieve this file when repository context is available and use the saved ChatGPT memory as a behavioural reminder, not as a source of current repository facts.
 - `docs/PRODUCT_EXPERIENCE_STANDARD.md`: user-facing experience acceptance criteria.
 - `docs/ENGINEERING_OPERATING_SYSTEM.md`: detailed development and integration process.
 - `docs/PROJECT_TRACKER.md`: current cross-project status, dependencies, blockers and next actions.
@@ -124,7 +125,21 @@ The repository is the source of truth across chats:
 
 Update the tracker and relevant handoff after every material milestone, not only at the end of a chat. Every active project entry must identify its last verified main base, branch/PR, last known-good commit, checks, deployment state and next concrete action. Mark unknown or stale data explicitly; never fill gaps with guesses.
 
-## 9. Decision and communication policy
+## 9. ChatGPT sessions and delegated agents
+
+### ChatGPT
+
+- At the start of a Limitless task in ChatGPT, load `CHATGPT.md`, root `AGENTS.md`, the Product Experience Standard, this operating system, the project tracker, and the target project's current handoff.
+- Do not assume a normal ChatGPT conversation has automatically loaded repository instructions just because they exist in GitHub. If the repo or files are not in context, retrieve them through the available repository/file connection before making repository claims or changes.
+- Use saved ChatGPT memory to retain the owner's standing priorities and working preferences. Memory is not a live repository index: re-check current `main`, PRs, branches, CI, and Cloudflare deployment before acting.
+- When ChatGPT is used through a Project, place the concise block in `CHATGPT.md` under **Project-instructions block** into that Project's instructions as well. Keep the full canonical rules in the repository; do not let a shorter Project prompt contradict them.
+- Do not claim a PR is merged, a workflow passed, a file exists, or production is updated until the exact state has been checked.
+
+### Delegation and multi-agent work
+
+Before launching a delegated agent, provide a context packet containing the user outcome, mandatory priorities, current main SHA, relevant source paths and handoff, existing PR/branch overlap, data-preservation constraints, expected deliverable, and exact validation requirements. The delegated agent must confirm which existing work it inspected and return its branch/commit, changed files, test commands/results, deployment status (if applicable), and unresolved risks. The coordinating agent must inspect the actual diff, independently validate the user journey and important tests, reconcile integration conflicts, and update the tracker. Never treat a subagent's summary, green local test claim, or generated checklist as proof without evidence.
+
+## 10. Decision and communication policy
 
 Proceed independently on reversible engineering decisions after inspecting the evidence. Ask the owner only for genuine product preferences, material trade-offs, irreversible actions, or missing access/credentials. Challenge a proposed implementation when an existing approach is safer or materially cheaper. Do not create work merely to appear productive.
 
