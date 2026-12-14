@@ -19,6 +19,48 @@ const navigationNodes = flattenAcademicTaxonomy(taxonomy);
 const navigationById = new Map(navigationNodes.map((item) => [item.id, item]));
 const academicSearchRules = buildAcademicSearchCategoryRules(taxonomy);
 
+// The hierarchy and route-category builders must fail closed on malformed inputs.
+const duplicateIdFixture = {
+  directories: [{
+    id: "studies",
+    items: [{
+      id: "discipline",
+      title: "Discipline",
+      kind: "academic-discipline",
+      branches: [{ id: "duplicate", title: "Branch", subjects: [{ id: "duplicate", title: "Subject" }] }],
+    }],
+  }],
+  tools: [],
+};
+assert.throws(() => flattenAcademicTaxonomy(duplicateIdFixture), /duplicate academic taxonomy ID/,
+  "Duplicate IDs anywhere in the hierarchy must fail validation");
+
+const conflictingSearchFixture = {
+  directories: [{
+    id: "studies",
+    items: [{
+      id: "catalog",
+      title: "Catalog",
+      kind: "academic-discipline",
+      route: "catalog/",
+      searchCategory: "Catalog",
+      branches: [{
+        id: "catalog-branch",
+        title: "Catalog branch",
+        subjects: [{
+          id: "catalog-special",
+          title: "Special catalog",
+          route: "catalog/special/",
+          searchCategory: "Special",
+        }],
+      }],
+    }],
+  }],
+  tools: [],
+};
+assert.throws(() => buildAcademicSearchCategoryRules(conflictingSearchFixture), /Conflicting academic search categories/,
+  "Overlapping routes must not silently inherit conflicting search categories");
+
 // The generated navigation is a projection, never a competing source of truth.
 assert.deepEqual(generatedNavigation, navigation, "Generated academic navigation is stale; run scripts/render-academic-navigation.mjs");
 assert.equal(navigationNodes.length, navigation.nodes.length, "Every taxonomy node must appear in the navigation projection");
@@ -39,7 +81,7 @@ for (const node of navigationNodes) {
     ancestors.add(parentId);
     parentId = navigationById.get(parentId)?.parentId ?? null;
   }
-  if (node.kind !== "directory" && node.kind !== "learning-tool") {
+  if (node.kind !== "directory") {
     assert.ok(node.description.trim(), node.id + " must own its display description in the taxonomy");
   }
   if (node.route && node.kind !== "learning-tool") {
