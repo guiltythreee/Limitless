@@ -1,6 +1,6 @@
 # Limitless project tracker
 
-**Last updated:** 2026-12-14 13:28 UTC  
+**Last updated:** 2026-12-14 13:41 UTC  
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
@@ -17,11 +17,17 @@ Every AI agent must read root `AGENTS.md` and its provider-specific entry point 
 ## Current operating baseline
 
 - Default branch: `main`.
-- **Main baseline observed:** `dac77489841a1dbf3f445dd48b83143448f56be8` (2026-12-14; includes merged PR #366).
-- **Latest deployment evidence:** [Cloudflare run #49291303185](https://github.com/guiltythreee/Limitless/actions/runs/49291303185) and [site-nav run #49291303355](https://github.com/guiltythreee/Limitless/actions/runs/49291303355) succeeded on pre-#366 main SHA `e8d7341`. A deployment after PR #366's merge has not yet been verified.
-- **Latest site navigation validation on pre-#366 main:** [run #49291303355](https://github.com/guiltythreee/Limitless/actions/runs/49291303355), completed successfully.
-- **Open PRs observed:** [#364 — ChatGPT operating instructions](https://github.com/guiltythreee/Limitless/pull/364) and [#368 — academic taxonomy registry](https://github.com/guiltythreee/Limitless/pull/368). PR #366 was merged at `dac7748`; PRs #361 and #362 are no longer open.
-- PR #366 exact-head checks all passed before merge: Site-wide Search Validation, Content Processing Engine, P6 Learning Player Contract Types and Site navigation contract. PR #368 latest-head Site navigation contract passed in run #49297127646; other broad workflows were still pending at last check.
+- **Main baseline observed:** `19ed8c2e6320552237a52ac1bd3c4323f8d87c91` (2026-12-14; includes merged PR #368).
+- **Latest deployment evidence:** [Cloudflare run #49299107031](https://github.com/guiltythreee/Limitless/actions/runs/49299107031) and [site-nav run #49299107107](https://github.com/guiltythreee/Limitless/actions/runs/49299107107) both succeeded on exact main SHA `19ed8c2` after PR #368 merged. Separate Probability, Linear Algebra, Logical Reasoning, Statistics and Metallurgy workflows failed on this commit; triage these module-specific failures before their next releases.
+- **Latest site navigation validation on current main:** [run #49299107107](https://github.com/guiltythreee/Limitless/actions/runs/49299107107), completed successfully on `19ed8c2`.
+- **Open PRs observed:** [#364 — ChatGPT operating instructions and delegated-agent safeguards](https://github.com/guiltythreee/Limitless/pull/364) and [#369 — generate academic directories from the taxonomy](https://github.com/guiltythreee/Limitless/pull/369). PR #368 merged at `19ed8c2`; PR #366 merged at `dac7748`; PRs #361 and #362 are no longer open.
+- PR #366 exact-head checks all passed before merge: Site-wide Search Validation, Content Processing Engine, P6 Learning Player Contract Types and Site navigation contract. PR #368 merged at `19ed8c2` after its Site navigation contract passed. PR #364 must be reconciled against the current main baseline before merge.
+## Agent policy and merge workflow
+
+- Classic branch protection is enabled for `main`; repository auto-merge is enabled. The branch protection API currently reports no required status checks (`contexts: []`, `checks: []`). Thus PR checks run, but GitHub is not yet requiring the Agent PR evidence check or module checks before merge.
+- PR #364 carries the ChatGPT-specific adapter, delegated-agent accountability rules and `.github/workflows/agent-pr-evidence.yml`. The evidence job checks PR-description structure only; it cannot validate whether an agent truly researched/reused a candidate or whether the implementation meets the user outcome.
+- Do not add a required check until its exact check name and behaviour are verified; do not require human approvals that prevent agents from auto-merging.
+
 - Root instructions: [`AGENTS.md`](../AGENTS.md).
 - Product acceptance criteria: [Product Experience Standard](PRODUCT_EXPERIENCE_STANDARD.md).
 - Full process: [Engineering operating system](ENGINEERING_OPERATING_SYSTEM.md).
@@ -77,14 +83,13 @@ This is evidence of a large reconciliation backlog, not proof that every branch 
 
 ## Required next actions — in priority order
 
-1. Verify PR #362's exact-head checks and merge only after its directory regression test passes.
-2. Verify PR #361's exact-head checks and merge the engineering/product-agent standards when valid.
-3. Complete the branch-to-PR inventory, separating merged source branches, backup checkpoints, superseded branches and salvageable unmerged work.
-5. Audit the Bookkeys/Lectern splitter family, using PR #357 as the current mainline foundation and assessing the user's open-source chapter-splitter reference.
-6. Reconcile CP's older branch/PR chain against current main, starting with issue #297's dependency map and the current merged exact-tag logic.
-7. Reconcile remaining Probability, Metallurgy, Mathematics/Statistics, Quant and shared-learning branches.
-8. Correct stale project handoffs and verify outstanding work against the latest Cloudflare deployment.
-9. Turn the recovered work into a prioritised integration queue; avoid starting new parallel projects until the recovery queue is understood.
+1. Reconcile PR #364 against current main `19ed8c2`, rerun its exact-head evidence and Cloudflare preview checks, then merge.
+2. Complete the branch-to-PR inventory, separating merged source branches, backup checkpoints, superseded branches and salvageable unmerged work.
+3. Audit the Bookkeys/Lectern splitter family, using PR #357 as the current mainline foundation and assessing the user's open-source chapter-splitter reference.
+4. Reconcile CP's older branch/PR chain against current main, starting with issue #297's dependency map and the current merged exact-tag logic.
+5. Reconcile remaining Probability, Metallurgy, Mathematics/Statistics, Quant and shared-learning branches; triage the module workflow failures recorded above.
+6. Correct stale project handoffs and verify outstanding work against the latest Cloudflare deployment.
+7. Turn the recovered work into a prioritised integration queue; avoid starting new parallel projects until the recovery queue is understood.
 
 ## Project status template
 
