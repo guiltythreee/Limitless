@@ -7,7 +7,7 @@ export function normalizeDoi(value) {
   doi = doi.replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, "");
   try { doi = decodeURIComponent(doi); } catch { /* retain the literal DOI */ }
   doi = doi.trim().replace(/^\/+|\/+$/g, "");
-  if (doi.length > 255 || !/^10\.\d{4,9}\/[A-Za-z0-9._;()/:+!  if (doi.length > 255 || !/^10\.\d{4,9}\/[A-Za-z0-9._;()/:\-]+$/.test(doi)) {=,@#?\-]+$/.test(doi)) {
+  if (doi.length > 255 || !/^10\.\d{4,9}\/[A-Za-z0-9._;()/:+!$&=#?@,\-]+$/.test(doi)) {
     throw new TypeError("Enter a valid DOI, for example 10.11647/obp.0309.");
   }
   return doi;
