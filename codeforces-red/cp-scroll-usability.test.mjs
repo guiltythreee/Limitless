@@ -22,10 +22,17 @@ assert.match(results, /role="region"/, "problem results must be an accessible re
 assert.match(results, /aria-label="Codeforces problem search results"/);
 assert.match(results, /tabindex="0"/, "problem results must be keyboard focusable");
 
-assert.equal((html.match(/class="cr-book-reference"/g) || []).length, 3,
-  "all three reference cards must be present");
-assert.equal((html.match(/class="cr-book-detail"/g) || []).length, 3,
-  "each reference card must include its expandable reading map");
+const referenceStart = html.indexOf('<section class="cr-book-references">');
+const referenceEnd = html.indexOf("</section>", referenceStart);
+assert.ok(referenceStart >= 0 && referenceEnd > referenceStart, "reference section must be present");
+const referenceHtml = html.slice(referenceStart, referenceEnd);
+const referenceCards = [...referenceHtml.matchAll(/<article class="cr-book-reference">([\\s\\S]*?)<\\/article>/g)];
+assert.equal(referenceCards.length, 3, "all three reference cards must be present");
+assert.ok(referenceCards.every((match) => /<details class="cr-book-detail">/.test(match[1])),
+  "each reference card must include its own expandable reading map");
+assert.ok(html.includes('id="cr-contest-strategy-lesson"'), "contest strategy lesson must remain available outside the book cards");
+assert.ok(html.includes('id="icpc-team-problem-solving"') && html.includes('id="icpc-team-simulation"'),
+  "ICPC team lessons must remain available outside the book cards");
 assert.ok(html.includes("Open exact sections and page numbers"));
 assert.ok(html.includes("Ch. 30 — Sweep line algorithms"));
 
