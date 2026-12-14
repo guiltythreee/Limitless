@@ -46,7 +46,14 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
       "analytics",
       "goals",
       "mastery"
-    ]
+    ],
+    "completion": {
+      "type": "explicit-id-array",
+      "storageKey": "hc3-progress-v3",
+      "field": "completed",
+      "contentKind": "lesson",
+      "totalContent": 57
+    }
   },
   {
     "id": "statistics",
@@ -112,7 +119,14 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
       "analytics",
       "goals",
       "mastery"
-    ]
+    ],
+    "completion": {
+      "type": "explicit-id-array",
+      "storageKey": "lr-progress-v1",
+      "field": "completed",
+      "contentKind": "lesson",
+      "totalContent": 30
+    }
   },
   {
     "id": "linear-algebra",
@@ -160,7 +174,14 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
       "analytics",
       "goals",
       "mastery"
-    ]
+    ],
+    "completion": {
+      "type": "explicit-id-array",
+      "storageKey": "la-progress-v1",
+      "field": "completed",
+      "contentKind": "lesson",
+      "totalContent": 36
+    }
   },
   {
     "id": "metallurgy",
@@ -364,3 +385,47 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     ]
   }
 ];
+globalThis.LIMITLESS_STUDY_PROGRESS_TRACKERS = {
+  "cpLearningCentre": {
+    "title": "Competitive Programming Learning Centre",
+    "href": "codeforces-red/#learning",
+    "storageKey": "limitless.cp.learning-centre.v1",
+    "moduleIds": [
+      "complexity",
+      "io-functions",
+      "arrays-vectors",
+      "sorting",
+      "brute-force",
+      "prefix-sums",
+      "two-pointers",
+      "greedy",
+      "elementary-math",
+      "binary-search",
+      "stl-containers",
+      "dsu",
+      "hashing",
+      "kmp",
+      "combinatorics",
+      "bfs-dfs",
+      "shortest-paths",
+      "dp",
+      "fenwick-segtree",
+      "constructive",
+      "bitmask-dp",
+      "trees-lca",
+      "scc-bridges",
+      "offline-lazy",
+      "advanced-strings",
+      "game-theory",
+      "flows-matching",
+      "fft-ntt",
+      "geometry",
+      "advanced-ds"
+    ],
+    "checkpoints": [
+      "concept",
+      "cpp",
+      "practice"
+    ]
+  }
+};
