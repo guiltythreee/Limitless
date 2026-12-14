@@ -39,7 +39,7 @@
 .dp-add-title strong{color:var(--paper);font-size:.85rem}
 .dp-add-title span{color:var(--faint);font-size:.66rem}
 .dp-add-controls{display:grid;grid-template-columns:minmax(150px,.85fr) minmax(220px,1.4fr) auto;align-items:end;gap:.65rem}
-.dp-primary-button,.dp-secondary-button{min-height:39px;padding:.6rem .85rem;border:1px solid var(--gold);border-radius:8px;background:var(--gold);color:var(--ongold);font:700 .72rem inherit;cursor:pointer}
+.dp-primary-button,.dp-secondary-button{min-height:39px;padding:.6rem .85rem;border:1px solid var(--gold);border-radius:8px;background:var(--gold);color:var(--ongold);font:700 .72rem/1.2 system-ui,sans-serif;cursor:pointer}
 .dp-primary-button:disabled{opacity:.45;cursor:not-allowed}
 .dp-secondary-button{background:transparent;color:var(--gold)}
 .dp-text-button{margin-top:.7rem;padding:0;border:0;background:none;color:var(--gold);font:inherit;font-size:.72rem;cursor:pointer}
@@ -52,7 +52,7 @@
 .dp-course-code span{margin-left:.45rem;color:var(--faint);font-weight:500;letter-spacing:0}
 .dp-course-identity>strong{color:var(--paper);font-size:.88rem;font-weight:650}
 .dp-course-identity>small{color:var(--faint);font-size:.63rem}
-.dp-course-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem}
+.dp-course-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:.6rem}
 .dp-course-controls .dp-field>span{font-size:.59rem}
 .dp-course-footer{display:flex;align-items:center;gap:.6rem;margin-top:.7rem;padding-top:.6rem;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);color:var(--faint);font-size:.65rem}
 .dp-course-footer strong{color:var(--gold);font-size:.7rem}
