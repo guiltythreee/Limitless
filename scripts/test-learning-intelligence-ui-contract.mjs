@@ -68,6 +68,8 @@ assert.ok(homeModule.includes("Repeated patterns to revisit"), "recurring patter
 assert.ok(!homeModule.includes("concepts secure or mastered</span></div>"), "mastery must not be presented as a curriculum-completion numerator");
 assert.ok(homeCompletion.includes("readExplicitCompletion"), "syllabus percentages must use explicit saved completion IDs");
 assert.ok(homeCompletion.includes("readChecklistProgress"), "the CP Learning Centre checklist must be reported separately");
+assert.ok(homeCompletion.includes("overallPercent: totalLessons > 0"), "the aggregate syllabus percentage must use only explicit completed lessons");
+assert.ok(homeModule.includes("tracked syllabus complete"), "the aggregate syllabus percentage must be visible in the summary");
 assert.ok(homeCompletion.includes("completedSteps / totalSteps"), "checklist completion must use checked steps over all declared steps");
 assert.ok(studiesCatalog.includes('"totalContent": 57'), "Probability syllabus denominator must match its canonical 57 lessons");
 assert.ok(studiesCatalog.includes('"totalContent": 36'), "Linear Algebra syllabus denominator must match its canonical 36 lessons");
@@ -75,6 +77,7 @@ assert.ok(studiesCatalog.includes('"totalContent": 30'), "Logical Reasoning syll
 assert.ok(studiesCatalog.includes("LIMITLESS_STUDY_PROGRESS_TRACKERS"), "the generated catalogue must expose the separate CP checklist");
 assert.ok(homeCss.includes(".learning-pulse-syllabus-grid"), "syllabus completion must use its own visual group");
 assert.ok(homeCss.includes(".learning-pulse-activity-grid"), "practice activity must have a separate visual group");
+assert.ok(homeCss.includes("@media(max-width:600px)"), "the completion summary must retain a two-column mobile layout");
 assert.ok(homeCss.includes(".learning-pulse-layout"), "Learning Pulse must use the side-by-side responsive layout");
 assert.ok(homeCss.includes("@media(max-width: 920px)"), "Learning Pulse must stack cleanly on narrower screens");
 assert.ok(homeModule.includes('tools/math/index.html'), "homepage focus must use the current Math Trainer route");
