@@ -1,6 +1,7 @@
 # Limitless agent instructions
 
 **These instructions are mandatory for every AI agent and every substantial contribution.** Read this file before acting, then read:
+- [ChatGPT session instructions](CHATGPT.md) when using ChatGPT or ChatGPT Work; this explains the context-loading limitation and the persistent ChatGPT workflow.
 - [Product Experience Standard](docs/PRODUCT_EXPERIENCE_STANDARD.md)
 - [Engineering Operating System](docs/ENGINEERING_OPERATING_SYSTEM.md)
 - [Project Tracker](docs/PROJECT_TRACKER.md)
@@ -71,6 +72,10 @@ Every substantial PR must explain:
 - **Integration:** related PRs/branches, current base SHA, data risks, and deployment impact.
 
 For documentation-only or infrastructure-only changes, state why a direct user interaction is not applicable and identify the capability or safety property the change enables. Do not invent a user-facing claim.
+
+## Delegated and parallel agents
+
+When delegating any work to a subagent, parallel agent, or external coding agent, the coordinating agent must pass the same non-negotiable priorities and a complete context packet: task outcome, current `main` SHA, relevant handoff and source paths, constraints/data risks, branch/PR ownership, required tests, and expected evidence. Every delegated agent must read and follow this file and the relevant standards. Do not delegate implementation with only a vague task description. The coordinator remains responsible for inspecting the resulting diff, checking that no work was duplicated or lost, independently verifying tests and user outcomes, and updating the tracker. A delegated agent's assertion that work is complete is not validation.
 
 ## End-of-session requirement
 
