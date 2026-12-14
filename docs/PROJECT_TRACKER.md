@@ -6,6 +6,14 @@
 
 > This is the cross-project entry point for every new development session. It is a live register, not a substitute for project-specific handoffs. Every status must be tied to a date, commit, PR or workflow. Revalidate it before acting.
 
+## Highest-priority working rules
+
+1. **Experience-first product delivery:** build the actual user outcome, not a page describing the architecture, curriculum plan, design rationale, or intended capabilities. See [Product Experience Standard](PRODUCT_EXPERIENCE_STANDARD.md). Internal plans remain internal unless the user explicitly requests them.
+2. **Ecosystem-first engineering:** inspect existing code, related repositories, upstream open-source projects, UI references, PRs and branches before rebuilding. Salvage valuable unfinished work against current `main`.
+3. **Preservation and validation:** protect working checkpoints and user data, coordinate overlapping work, test the real user journey, and verify Cloudflare production where relevant.
+
+Every AI agent must read root `AGENTS.md` and its provider-specific entry point before working. PRs must evidence the delivered user outcome and validation; a documentation or backend-only change must state why direct UI validation does not apply.
+
 ## Current operating baseline
 
 - Default branch: `main`.
@@ -15,6 +23,7 @@
 - **Open PRs observed:** [#361 — engineering operating system](https://github.com/guiltythreee/Limitless/pull/361) and [#362 — Mathematics directory card](https://github.com/guiltythreee/Limitless/pull/362). Both target `main` at the baseline SHA above.
 - Exact-head workflow lookup returned no workflow runs/status records for the PR #361 and #362 head commits at the time of this audit. Check the live PR checks again before merging; do not interpret the absence of returned records as a passing check.
 - Root instructions: [`AGENTS.md`](../AGENTS.md).
+- Product acceptance criteria: [Product Experience Standard](PRODUCT_EXPERIENCE_STANDARD.md).
 - Full process: [Engineering operating system](ENGINEERING_OPERATING_SYSTEM.md).
 
 ## Recent mainline integration snapshot
@@ -69,7 +78,7 @@ This is evidence of a large reconciliation backlog, not proof that every branch 
 ## Required next actions — in priority order
 
 1. Verify PR #362's exact-head checks and merge only after its directory regression test passes.
-2. Verify PR #361's documentation diff and checks; merge the operating-system documents so future sessions have a durable entry point.
+2. Verify PR #361's exact-head checks and merge the engineering/product-agent standards when valid.
 3. Complete the branch-to-PR inventory, separating merged source branches, backup checkpoints, superseded branches and salvageable unmerged work.
 4. Audit the Bookkeys/Lectern splitter family, using PR #357 as the current mainline foundation and assessing the user's open-source chapter-splitter reference.
 5. Reconcile CP's older branch/PR chain against current main, starting with issue #297's dependency map and the current merged exact-tag logic.

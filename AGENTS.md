@@ -1,41 +1,77 @@
-# Agent instructions for Limitless
+# Limitless agent instructions
 
-Before changing code, read this file, [the engineering operating system](docs/ENGINEERING_OPERATING_SYSTEM.md), [the project tracker](docs/PROJECT_TRACKER.md), and the handoff for the target module if one exists.
+**These instructions are mandatory for every AI agent and every substantial contribution.** Read this file before acting, then read:
+- [Product Experience Standard](docs/PRODUCT_EXPERIENCE_STANDARD.md)
+- [Engineering Operating System](docs/ENGINEERING_OPERATING_SYSTEM.md)
+- [Project Tracker](docs/PROJECT_TRACKER.md)
+- The current handoff for the target project, if one exists.
 
-## Core rule
+## Non-negotiable priority order
 
-Treat the **Limitless ecosystem and its deployed user experience** as the unit of progress, not an isolated task or pull request. Do not start implementing until you know what already exists, what is in progress, and whether existing work can be reused.
+### Priority 0 — Deliver the experience, not a description of it
+
+The most important product requirement is that users should directly experience and accomplish the purpose of a section or feature. Do not turn internal architecture, curriculum planning, feature specifications, design rationale, roadmaps, or implementation notes into user-facing content.
+
+Before implementation, identify:
+1. The real task or outcome the user is meant to achieve.
+2. The action the user can take in the product.
+3. The substantive content, tool, exercise, simulation, workflow, feedback, or artifact that makes the outcome possible.
+4. How the user can tell they have made progress or completed the task.
+
+Build that experience into the interface. Do not substitute introductory essays, feature descriptions, lists of intended capabilities, generic resource links, empty dashboards, or promises of future functionality. Explanations are supporting material: keep them concise, contextual, and progressively disclosed. A substantive lesson or reference work can itself be the experience when learning or reading is the intended activity; do not add pointless interactivity. See the Product Experience Standard for acceptance criteria.
+
+**A feature is not done because its architecture is documented, its headings exist, or its UI looks polished. It is done when the intended user outcome is usable and has been validated.**
+
+If the user explicitly asks for a plan or architecture document, produce that internal deliverable, but do not present it as implementation or move it into the product UI unless that is explicitly intended.
+
+### Priority 1 — Improve the whole ecosystem, reuse and recover before rebuilding
+
+Treat the **Limitless ecosystem and its deployed user experience** as the unit of progress, not an isolated task or PR. Before writing substantial new code:
+- Inspect current `main`, production where relevant, related source modules, open PRs, branches, commit history, tests, and project handoffs.
+- Search this repository, related user repositories, prior work, and maintained open-source projects for reusable implementations.
+- For UI work, inspect the live interface and shared design system; recommend concrete external visual/interaction references when useful.
+- Audit unfinished branches and previous implementations before restarting. Classify components as reusable, adaptable, superseded, or unsafe. Preserve original branches and known-good commits.
+- Map overlapping PRs, duplicate features, shared infrastructure, dependencies, and CI runs. Integrate coherent work rather than creating competing systems.
+
+Never restart a project merely because its branch is behind `main`. Never assume old work is useless without inspecting it.
+
+### Priority 2 — Preserve working systems and user data
+
+- Work from a branch based on current `main`; do not push directly to `main`.
+- Preserve a known-good compiling/tested checkpoint before extending it.
+- Protect localStorage, IndexedDB books and annotations, study progress, account state, Supabase records, and migrations.
+- Edit source files, not generated exports or registries; regenerate through documented workflows.
+- Keep unrelated changes out of a PR. Avoid browser automation for repository work.
+
+### Priority 3 — Validate the real result
+
+- Test the actual user flow, not only the presence of markup, headings, prose, or routes.
+- Run focused tests, affected module tests/builds, shared-contract tests, and relevant end-to-end checks.
+- Verify checks against the exact PR head.
+- A green PR does not prove production is correct. Verify the Cloudflare deployment and affected production routes when feasible.
+- Cloudflare is the production target; Vercel is not the source of truth.
+- Clearly report what was and was not tested.
 
 ## Required preflight
 
-1. Read the relevant project handoff and tracker entry. Treat old chat summaries and old handoff claims as leads, not current truth.
-2. Inspect current `main`, its latest commit, the target files and their callers, relevant open PRs, related branches, recent merges, and CI runs. Check whether the production Cloudflare deployment contains the current main state when deployment matters.
-3. Search this repository and the user's related repositories for existing implementations, shared modules, utilities, tests, assets, and previous attempts.
-4. Search for maintained open-source projects and libraries before building substantial functionality. Review license, maintenance, security, framework compatibility, dependencies, test quality, and extraction/integration cost. Reuse or adapt suitable work; do not copy blindly.
-5. For UI work, inspect the current production interface and established design system. When useful, propose concrete external websites as visual references for the user to inspect rather than inventing a design direction in isolation.
+1. Read the target project's handoff and tracker entry; revalidate old claims.
+2. Inspect current `main`, relevant production routes, PRs, branches, recent merges, and exact-commit CI runs.
+3. Search for existing code, components, data models, utilities, assets, tests, prior attempts, and upstream implementations.
+4. For substantial UI/features, inspect relevant visual and interaction references before inventing a design.
+5. Write a short internal acceptance statement describing the intended user outcome and the actual product interaction. Do not expose this planning as filler in the product UI.
 
-## Salvage before restart
+## Pull request acceptance gate
 
-A restart is prohibited until the existing work has been audited. Inspect relevant branches and PRs, commit history, merge bases against current `main`, changed files, implementation quality, assets, documentation, and tests. Classify each part as reusable, adaptable, superseded, or unsafe. Preserve original branches and working commits. Prefer a small reconciliation branch based on current `main` over wholesale merging or copying a stale branch. Never delete or force-update existing work as a shortcut.
+Every substantial PR must explain:
+- **User outcome:** what can the user actually accomplish?
+- **Experience delivered:** the concrete interaction, usable content, workflow, exercise, tool, simulation, or artifact.
+- **First-use path:** how a user starts and completes the core task.
+- **Validation evidence:** tests or direct inspection proving the task works.
+- **Reuse and recovery:** what existing work/upstream projects were inspected and what was reused or rejected, with reasons.
+- **Integration:** related PRs/branches, current base SHA, data risks, and deployment impact.
 
-## Integration and change control
-
-- Check for overlapping PRs, duplicate implementations, shared infrastructure opportunities, dependency order, and conflicting edits before creating another PR.
-- Prefer one coherent integration over multiple competing implementations. Do not create a parallel subsystem when an existing canonical module can be extended.
-- Work from a branch based on current `main`. Do not push directly to `main`.
-- Preserve a known-good compiling/tested checkpoint before extending it. Do not discard user data, local progress, IndexedDB books/annotations, Supabase records, or account state.
-- Do not edit generated exports or generated registries by hand; modify their source and run the generator.
-- Keep unrelated features and modules out of a PR unless a shared change genuinely requires them.
-- Avoid browser automation for repository work. Use GitHub code inspection, diffs, workflow logs, and executable tests.
-
-## Validation and release
-
-- Select tests based on the actual change and its dependency surface. Run focused tests first, then affected module builds and shared-contract/regression tests.
-- Diagnose the root cause of CI failures. Distinguish relevant failures from unrelated or stale queued workflows, but never describe a required failing check as passing.
-- A green PR is not proof that the production site is correct. Verify the Cloudflare deployment workflow and the actual production route/behaviour where feasible.
-- Cloudflare is the production deployment target for Limitless. Do not treat Vercel as the source of truth.
-- Report exactly what was tested, what passed/failed, what was deployed, and what remains unverified.
+For documentation-only or infrastructure-only changes, state why a direct user interaction is not applicable and identify the capability or safety property the change enables. Do not invent a user-facing claim.
 
 ## End-of-session requirement
 
-After every meaningful milestone, update the central [project tracker](docs/PROJECT_TRACKER.md) and the target project's handoff. Record the current main base, branch/PR, last known-good commit, completed work, tests, deployment result, blockers, dependencies, and the next concrete action. A new session must be able to resume from repository documentation without relying on chat history.
+After every meaningful milestone, update [the project tracker](docs/PROJECT_TRACKER.md) and the target project's handoff with the current base SHA, branch/PR, known-good commit, completed work, exact tests, deployment state, blockers, dependencies, and next action. The repository must retain enough context for a new agent to resume without chat history.
