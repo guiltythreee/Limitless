@@ -31,6 +31,16 @@ export function parseStatusMarker(body) {
   };
 }
 
+export function findStatusOption(options, requestedStatus) {
+  const normalize = (value) => String(value ?? "").trim().replace(/\s+/g, " ").toLowerCase();
+  const requested = normalize(requestedStatus);
+  const matches = (options ?? []).filter((option) => normalize(option.name) === requested);
+  if (matches.length > 1) {
+    throw new Error(`Project #1 has multiple Status options matching "${requestedStatus}": ${matches.map((option) => option.name).join(", ")}.`);
+  }
+  return matches[0] ?? null;
+}
+
 export function resolveStatusRequest(payload, eventName, owner, repository) {
   if (!payload || payload.sender?.login !== owner) return null;
   if (payload.repository?.full_name !== repository) return null;
@@ -227,9 +237,10 @@ export async function applyStatusRequest({
   }
 
   const { project, statusField } = await getProject(projectToken, owner, projectNumber);
-  const option = statusField.options.find((item) => item.name === request.status);
+  const option = findStatusOption(statusField.options, request.status);
   if (!option) {
-    throw new Error(`Project #${projectNumber} Status field has no option named "${request.status}".`);
+    const available = statusField.options.map((item) => item.name).join(", ");
+    throw new Error(`Project #${projectNumber} Status field has no option matching "${request.status}". Available options: ${available || "(none)"}.`);
   }
 
   const itemId = await ensureProjectItem(projectToken, project.id, request.nodeId);
