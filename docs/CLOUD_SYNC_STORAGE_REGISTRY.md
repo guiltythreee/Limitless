@@ -39,6 +39,7 @@ merge module payloads.
 | `mm-mt201-v1` | Metallurgy / MT201 | Learning progress | Course progress and reward ledger |
 | `mm-mt202-v1` | Metallurgy / MT202 | Learning progress | Course progress and reward ledger |
 | `mm-mt203-v1` | Metallurgy / MT203 | Learning progress | Course progress and reward ledger |
+| `mm-degree-planner-v1` | Metallurgy / Degree Planner | User-authored academic plan | CGPA baseline, target, planned courses, grade-point scenarios and study-hour allocation |
 | `mm-mt201-drafts-v1` | Metallurgy / MT201 | User-authored content | Question drafts |
 | `mm-mt202-drafts-v1` | Metallurgy / MT202 | User-authored content | Question drafts |
 | `mm-mt203-drafts-v1` | Metallurgy / MT203 | User-authored content | Question drafts |
