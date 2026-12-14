@@ -23,7 +23,8 @@
     weekChecks: {},
     resourceChecks: {},
     revisionChecks: {},
-    revisionAttempts: []
+    revisionAttempts: [],
+    icpcTeam: { checks:{}, ready:[] }
   };
 
   var SUBJECTS = [
@@ -288,6 +289,9 @@
       if (!merged.weekChecks || typeof merged.weekChecks !== 'object') merged.weekChecks = {};
       if (!merged.resourceChecks || typeof merged.resourceChecks !== 'object') merged.resourceChecks = {};
       if (!merged.revisionChecks || typeof merged.revisionChecks !== 'object') merged.revisionChecks = {};
+      if (!merged.icpcTeam || typeof merged.icpcTeam !== 'object') merged.icpcTeam = { checks:{}, ready:[] };
+      if (!merged.icpcTeam.checks || typeof merged.icpcTeam.checks !== 'object') merged.icpcTeam.checks = {};
+      if (!Array.isArray(merged.icpcTeam.ready)) merged.icpcTeam.ready = [];
       // Migrate the old binary checklist conservatively: a checked topic becomes
       // "practiced", never "mastered", because the old tracker had no mastery test.
       if (saved.completed && typeof saved.completed === 'object') {

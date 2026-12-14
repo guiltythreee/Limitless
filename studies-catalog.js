@@ -383,6 +383,18 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     "capabilities": [
       "theory"
     ]
+  },
+  {
+    "id": "computer-science",
+    "title": "Computer Science",
+    "description": "A curated academic directory spanning theory, algorithms, programming languages, systems and software engineering.",
+    "href": "computer-science/",
+    "status": "beta",
+    "symbol": "⌘",
+    "courses": [],
+    "capabilities": [
+      "theory"
+    ]
   }
 ];
 globalThis.LIMITLESS_STUDY_PROGRESS_TRACKERS = {
