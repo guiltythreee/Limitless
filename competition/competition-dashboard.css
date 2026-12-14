@@ -1117,3 +1117,143 @@ html[data-theme="light"] .week-compartment-body .roadmap-topic{background:color-
 
 /* Persistent completion controls for weekly learning resources */
 .resource-completion{display:inline-flex;align-items:center;gap:7px;width:fit-content;color:var(--comp-muted);font:11px Arial,sans-serif;cursor:pointer}.resource-completion input{width:15px;height:15px;accent-color:#55b7ff;cursor:pointer}.weekly-resource-book{gap:.45rem}
+
+
+
+/* =========================================================
+   Regional Qualification: one clear learning focus at a time
+   ========================================================= */
+.next-session-section{margin-top:20px}
+.next-session-card{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:24px;
+  padding:22px 24px;border:1px solid rgba(101,184,255,.32);border-radius:15px;
+  background:linear-gradient(115deg,rgba(28,83,130,.26),rgba(9,24,42,.94) 58%,rgba(14,31,51,.96));
+  box-shadow:0 12px 32px rgba(0,0,0,.12)
+}
+.next-session-copy{min-width:0}
+.next-session-eyebrow{color:#7fc2ff;font-size:9px;font-weight:700;letter-spacing:1.5px}
+.next-session-card h2{margin:7px 0 4px;color:var(--comp-ink);font-size:23px;font-weight:650}
+.next-session-card p{margin:0;color:var(--comp-muted);font-size:12px;line-height:1.6}
+.next-session-progress{display:flex;justify-content:space-between;gap:12px;margin-top:15px;color:#b7d9f7;font-size:10px}
+.next-session-track{height:5px;margin-top:7px;overflow:hidden;border-radius:8px;background:rgba(130,174,214,.16)}
+.next-session-track i{display:block;height:100%;border-radius:inherit;background:#62c9b7;transition:width .2s ease}
+.next-session-action{
+  display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:44px;
+  padding:0 17px;border:1px solid rgba(106,190,255,.48);border-radius:9px;
+  background:linear-gradient(120deg,rgba(51,139,208,.27),rgba(55,108,161,.19));
+  color:#d5eaff;font:600 12px Arial,sans-serif;cursor:pointer;white-space:nowrap
+}
+.next-session-action:hover{background:rgba(57,144,214,.34);border-color:#76c4ff}
+.next-session-action span{font-size:17px}
+.overview-syllabus,.mastery-guide-details{
+  overflow:hidden;border:1px solid var(--comp-border);border-radius:13px;background:var(--comp-panel)
+}
+.overview-syllabus{margin-top:27px}
+.overview-syllabus-summary,.mastery-guide-details>summary{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:16px 18px;cursor:pointer;list-style:none;color:var(--comp-ink)
+}
+.overview-syllabus-summary::-webkit-details-marker,.mastery-guide-details>summary::-webkit-details-marker{display:none}
+.overview-syllabus-summary>span:first-child{display:grid;gap:5px}
+.overview-syllabus-summary strong{font-size:14px}
+.overview-syllabus-summary small{color:var(--comp-muted);font-size:10px}
+.syllabus-summary-action{display:flex;align-items:center;gap:10px;color:var(--comp-accent);font-size:11px;white-space:nowrap}
+.syllabus-summary-action b{font-size:16px;transition:transform .18s}
+.overview-syllabus[open] .syllabus-summary-action b{transform:rotate(180deg)}
+.overview-syllabus[open]>.overview-syllabus-summary,.mastery-guide-details[open]>summary{
+  border-bottom:1px solid var(--comp-border);background:rgba(93,163,222,.055)
+}
+.overview-syllabus-body{padding:15px}
+.mastery-guide-details{margin-top:15px}
+.mastery-guide-details>summary{font-size:11px;font-weight:700}
+.mastery-guide-details .mastery-key{margin:0;padding:14px 17px;border:0;border-radius:0;background:transparent}
+.mastery-guide-details[open]>summary{color:var(--comp-accent)}
+.daily-plan-section .section-heading-row{margin-bottom:14px}
+.daily-plan-section .section-heading-row>p{max-width:570px}
+.focus-task-count{margin:16px 0 7px;color:#b9e5dc;font-size:12px;font-weight:700}
+.focus-task-intro{margin:11px 0 13px;color:var(--comp-muted);font-size:11px;line-height:1.55}
+.focus-task-list{margin-bottom:14px}
+.focus-task-list .daily-task{
+  padding:13px 15px;border-color:rgba(86,190,169,.2);border-radius:10px;
+  background:linear-gradient(100deg,rgba(55,155,139,.09),rgba(23,42,59,.23))
+}
+.focus-task-list .daily-task span{color:var(--comp-ink);font-size:12px;line-height:1.55}
+.focus-task-list .daily-task input{width:16px;height:16px;flex:0 0 16px;margin-top:2px;accent-color:#56c7b3}
+.optional-review{
+  margin:12px 0 0;border:1px solid rgba(155,174,199,.2);border-radius:11px;
+  background:rgba(119,145,173,.045);overflow:hidden
+}
+.optional-review>summary{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:13px 15px;color:var(--comp-muted);font-size:11px;font-weight:700;cursor:pointer;list-style:none
+}
+.optional-review>summary::-webkit-details-marker{display:none}
+.optional-review>summary small{color:var(--comp-muted);font-size:10px;font-weight:400}
+.optional-review[open]>summary{border-bottom:1px solid var(--comp-border);color:var(--comp-ink)}
+.optional-review .today-task-list{padding:12px 14px}
+.optional-review .daily-task{padding:10px 12px;border-radius:8px;background:rgba(130,150,176,.045)}
+.optional-review .daily-task span{font-size:11px;line-height:1.5}
+.optional-resource-details{margin:0 13px 13px}
+.daily-plan-assignments{margin-top:12px}
+.daily-plan-assignments>summary{font-size:11px}
+.daily-plan-navigation label{font-size:10px}
+.daily-plan-navigation select{min-width:95px}
+.roadmap-insights{
+  margin:14px 0 18px;border:1px solid var(--comp-border);border-radius:12px;
+  background:rgba(89,139,190,.045);overflow:hidden
+}
+.roadmap-insights>summary{
+  padding:12px 15px;color:var(--comp-muted);font-size:11px;font-weight:700;cursor:pointer;list-style:none
+}
+.roadmap-insights>summary::-webkit-details-marker{display:none}
+.roadmap-insights[open]>summary{border-bottom:1px solid var(--comp-border);color:var(--comp-accent)}
+.roadmap-insights .roadmap-analytics,.roadmap-insights .roadmap-controls,.roadmap-insights .phase-legend{margin:13px 15px}
+.roadmap-sequence-list{position:relative;display:grid;gap:9px;margin-top:13px}
+.roadmap-sequence-list::before{
+  content:"";position:absolute;top:19px;bottom:19px;left:19px;width:1px;background:rgba(100,172,225,.24)
+}
+.roadmap-sequence-list .roadmap-topic{position:relative;z-index:1;border-radius:10px}
+.roadmap-sequence-day{
+  display:block;margin-bottom:4px;color:#78c6b7;font-size:8px;font-weight:700;letter-spacing:1px
+}
+.roadmap-sequence-list .topic-study-summary{align-items:center}
+.roadmap-sequence-list .topic-study-heading{gap:4px}
+.roadmap-sequence-list .topic-study-heading>strong{font-size:12px}
+.roadmap-sequence-list .topic-study-heading>small:last-child{font-size:9px}
+.week-compartment-body .roadmap-sequence-list{margin-top:12px}
+html[data-theme="light"] .next-session-card{
+  border-color:#c5dceb;background:linear-gradient(115deg,#edf7ff,#fff 62%,#f3faf9);box-shadow:0 8px 24px rgba(48,86,118,.08)
+}
+html[data-theme="light"] .next-session-card h2{color:#1e3c5a}
+html[data-theme="light"] .next-session-card p,html[data-theme="light"] .next-session-progress{color:#58718b}
+html[data-theme="light"] .next-session-track{background:#dfeaf2}
+html[data-theme="light"] .next-session-action{border-color:#b8d4e9;background:#eaf4fc;color:#1e6095}
+html[data-theme="light"] .overview-syllabus,html[data-theme="light"] .mastery-guide-details{background:#fff;border-color:#d3dfeb}
+html[data-theme="light"] .overview-syllabus-summary,html[data-theme="light"] .mastery-guide-details>summary{color:#24435f}
+html[data-theme="light"] .optional-review{background:#f8fbfe;border-color:#d6e2ed}
+html[data-theme="light"] .optional-review>summary{color:#45627d}
+html[data-theme="light"] .focus-task-list .daily-task{background:linear-gradient(100deg,#f0faf7,#f9fcff);border-color:#cde7df}
+html[data-theme="light"] .focus-task-list .daily-task span{color:#223e56}
+html[data-theme="light"] .roadmap-insights{background:#f8fbfe;border-color:#d3dfeb}
+html[data-theme="light"] .roadmap-insights>summary{color:#45627d}
+html[data-theme="light"] .roadmap-sequence-day{color:#227b6b}
+@media(max-width:760px){
+  .next-session-card{grid-template-columns:1fr;gap:16px;padding:18px}
+  .next-session-action{width:100%}
+  .overview-syllabus-summary{align-items:flex-start}
+}
+@media(max-width:620px){
+  .next-session-card h2{font-size:20px}
+  .overview-syllabus-summary{padding:14px}
+  .syllabus-summary-action{font-size:0}
+  .syllabus-summary-action b{font-size:18px}
+  .daily-plan-navigation{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .daily-plan-navigation label{grid-column:1/-1;grid-row:1}
+  .daily-plan-navigation [data-day-prev]{grid-column:1;grid-row:2}
+  .daily-plan-navigation [data-day-next]{grid-column:2;grid-row:2}
+  .roadmap-insights .roadmap-controls{grid-template-columns:1fr}
+  .roadmap-sequence-list::before{left:14px}
+}
+@media(prefers-reduced-motion:reduce){
+  .next-session-track i,.syllabus-summary-action b{transition:none}
+}
