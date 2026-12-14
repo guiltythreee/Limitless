@@ -20,6 +20,15 @@ if (cpModules.length < 30 || new Set(cpIds).size !== cpModules.length
 console.log("Categories: " + result.categories.join(", "));
 console.log("Related-resource links: " + result.relationships);
 console.log("Cross-discipline links: " + result.crossDisciplineLinks);
+const cpPage = search.documents.find((document) => document.source === "codeforces-red/index.html");
+if (!cpPage) throw new Error("Competitive Programming page is missing from global search.");
+for (const title of [
+  "Contest strategy and systematic upsolving",
+  "Three people, one computer",
+  "Full-team simulations and readiness"
+]) {
+  if (!cpPage.content.includes(title)) throw new Error("CP/ICPC lesson missing from page search index: " + title);
+}
 const cpLessonText = cpSearchDocuments.map((document) => document.content).join(" ");
 for (const title of [
   "Problem modelling and algorithm selection",
