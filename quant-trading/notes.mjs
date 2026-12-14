@@ -310,7 +310,7 @@ export const QUANT_TOPIC_NOTES = {
       {
         "title": "4. Why people bet a fraction of Kelly",
         "text": [
-          "Kelly assumes you know μ and σ exactly. In practice both are estimates, and the Sharpe ratio estimated from a few years of data has standard error about √((1 + SR²/2) / years). Over-estimating μ pushes you past the optimum, where the curve falls steeply, while under-estimating only costs a little growth. The curve is lopsided, so fractional Kelly (a half or a third) is the safer side to err on. It also cuts drawdowns."
+          "Kelly assumes you know μ and σ exactly. In practice both are estimates, and the Sharpe ratio estimated from a few years of data has standard error of about 1/√years when it is built from daily or monthly returns (0.58 for a Sharpe of 1 measured over three years, so the 95% range is roughly −0.1 to 2.1). Over-estimating μ pushes you past the optimum, where the curve falls steeply, while under-estimating only costs a little growth. The curve is lopsided, so fractional Kelly (a half or a third) is the safer side to err on. It also cuts drawdowns."
         ]
       },
       {

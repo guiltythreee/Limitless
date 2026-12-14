@@ -309,9 +309,9 @@ export const QUANT_TOPIC_LABS = {
       "A bet wins with probability 0.6 and pays even money. Compute the Kelly fraction f* = (bp − q)/b and the growth rate g(f) = p·ln(1 + f) + q·ln(1 − f) at f*, f*/2 and 2f*.",
       "Simulate 1,000 paths of 500 bets at f = 0.1, 0.2, 0.3, 0.4. Report median wealth and worst drawdown.",
       "Suppose p is uncertain between 0.5 and 0.7. Choose a fraction and defend it.",
-      "A strategy has 20% volatility and your target is 10%. Compute the volatility-targeted leverage. Estimate the standard error of a Sharpe ratio of 1 measured over 3 years."
+      "A strategy has 20% volatility and your target is 10%. Compute the volatility-targeted leverage. Estimate the standard error of an annualised Sharpe ratio of 1 measured over 3 years of daily returns."
     ],
-    check: "f* = 0.2, g(f*) ≈ 0.0201, half-Kelly g ≈ 0.0150 (about 75% of the growth with half the bet) and double-Kelly g ≈ −0.0025: negative growth. Leverage 0.5. The Sharpe standard error is about √((1 + SR²/2)/years) ≈ 0.71, so the 95% interval is roughly −0.4 to 2.4."
+    check: "f* = 0.2, g(f*) ≈ 0.0201, half-Kelly g ≈ 0.0150 (about 75% of the growth with half the bet) and double-Kelly g ≈ −0.0025: negative growth. Leverage 0.5. With daily returns the Sharpe standard error is about √((1 + SR²/(2 × 252))/years) ≈ 1/√years = 0.58, so the 95% interval is roughly −0.1 to 2.1."
   }],
   "backtesting": [{
     title: "A backtest that tries to catch its own mistakes",
