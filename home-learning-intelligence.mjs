@@ -151,7 +151,7 @@ function renderChecklistCard(checklist) {
   );
 }
 
-function focusExplanation(item) {function focusExplanation(item) {
+function focusExplanation(item) {
   if (item.status === "insufficient-data") {
     return "Only " + plural(item.attempts, "attempt") +
       " recorded. Try a few more questions to build a reliable baseline.";
@@ -311,7 +311,7 @@ function render(report, completion, host) {
     '<p class="learning-pulse-footnote">Read-only overview. It reads existing progress records and never rewrites saved study data.</p>';
 }
 
-/** Render a read-only overview from existing same-origin progress stores. *//** Render a read-only overview from existing same-origin progress stores. */
+/** Render a read-only overview from existing same-origin progress stores. */
 export function renderLearningIntelligence() {
   const host = document.getElementById("learning-intelligence-content");
   if (!host) return;
