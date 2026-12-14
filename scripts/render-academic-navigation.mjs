@@ -48,8 +48,11 @@ function renderBreadcrumb(page) {
       : node?.anchor
         ? "../#" + node.anchor
         : node?.href;
-    if (!href) throw new Error("Academic breadcrumb has no navigable parent: " + crumb.id);
-    parts.push('<a href="' + escapeHtml(href) + '">' + escapeHtml(crumb.title) + "</a>");
+    if (href) {
+      parts.push('<a href="' + escapeHtml(href) + '">' + escapeHtml(crumb.title) + "</a>");
+    } else {
+      parts.push("<span>" + escapeHtml(crumb.title) + "</span>");
+    }
   }
   return '<' + page.element + ' class="' + page.className + '" aria-label="Breadcrumb">'
     + parts.join("") + "</" + page.element + ">";
