@@ -42,3 +42,4 @@ jobs:
       - run: node tools/lectern/tests/test-pdf-read.mjs
       - run: node --test shared/pdf/chapter-splitter.test.mjs
       - run: node --test shared/pdf/chapter-metadata.test.mjs
+      - run: node --test shared/pdf/chapter-detection.test.mjs
