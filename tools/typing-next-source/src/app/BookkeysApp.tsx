@@ -1260,16 +1260,18 @@ export default function BookkeysApp() {
     }
   }
 
-  function saveChapters(next: BookkeysChapter[]) {
-    if (!book) return;
+  function saveChapters(next: BookkeysChapter[]): boolean {
+    if (!book) return false;
     const cleaned = tidyChapters(next, book.sections.length);
     const updatedBook = { ...book, chapters: cleaned };
     bookCache.current[book.bookKey] = updatedBook;
     setBook(updatedBook);
     try {
       writeBookkeysChapterSettings(window.localStorage, book.bookKey, book.libraryId, cleaned);
+      return true;
     } catch {
       setStatus("Chapter choices could not be saved in this browser.");
+      return false;
     }
   }
 
@@ -1389,7 +1391,7 @@ export default function BookkeysApp() {
       ]);
       const markers = mapChapterMetadataToMarkers(metadata.chapters, pageLabels, book.sections.length);
       if (activeBookRef.current?.bookKey !== requestedBookKey) return;
-      saveChapters(withRequirements(markers));
+      if (!saveChapters(withRequirements(markers))) return;
       setStatus(
         "Loaded " + markers.filter((chapter) => chapter.title !== "Front matter" &&
           chapter.title !== "End matter" && chapter.title !== "Unassigned pages").length +
