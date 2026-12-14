@@ -116,13 +116,15 @@ For Computer Science, discovery candidates include university courseware, [Teach
 
 ## 6. ICPC qualification pathway
 
-Keep Codeforces Road to Red as the existing rating track. Add ICPC Regional Qualification as a second goal over shared topic IDs:
+Keep Codeforces Road to Red as the existing rating track. ICPC Regional Qualification now exists as a second goal over the shared topic modules:
 
 1. Foundations and implementation.
 2. Core regional algorithms and data structures.
 3. Advanced regional breadth.
 4. Team contest engineering and three-person coordination.
 5. Timed regional simulations, upsolving and readiness evaluation.
+
+The ICPC view links the official curriculum, CP-Algorithms, USACO Guide, CSES and Mathematics foundations. It includes dedicated team-workflow and simulation lessons; the five-stage checklist remains the readiness tracker.
 
 Do not duplicate the existing 30 modules or replace the Codeforces ladder. ICPC checks live in the `icpcTeam` subrecord of the existing Competition regional-qualification record; preserve the parent plan and merge each edit into the latest record. Never introduce a second ICPC storage key.
 
