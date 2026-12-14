@@ -1344,7 +1344,7 @@ export default function BookkeysApp() {
 
   function resetChapterRequirements() {
     if (!book) return;
-    saveChapters(withRequirements(book.chapters.map(({ p, title }) => ({ p, title }))));
+    saveChapters(withRequirements(book.chapters.map(({ p, title, author }) => ({ p, title, author }))));
   }
 
   function splitChaptersEvenly() {
@@ -1415,7 +1415,7 @@ export default function BookkeysApp() {
       if (!file) throw new Error("The original PDF is missing from this browser's library.");
       const result = await splitPdfToZip(
         await file.arrayBuffer(),
-        book.chapters.map(({ p, title }) => ({ p, title })),
+        book.chapters.map(({ p, title, author }) => ({ p, title, author })),
         {
           bookTitle: book.title,
           author: book.author,

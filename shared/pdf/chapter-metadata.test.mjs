@@ -23,13 +23,13 @@ test("parses numeric and roman page intervals", () => {
 
 test("maps publisher labels to physical zero-based indices and preserves gaps", () => {
   const markers = mapChapterMetadataToMarkers([
-    { title: "Preface", pages: "i-ii" },
-    { title: "Chapter 1", pages: "1-4" },
+    { title: "Preface", pages: "i-ii", author: "R. Editor" },
+    { title: "Chapter 1", pages: "1-4", author: "A. Author" },
     { title: "Chapter 2", pages: "7-9" },
   ], ["cover", "i", "ii", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"], 13);
   assert.deepEqual(markers, [
-    { p: 1, title: "Preface" },
-    { p: 3, title: "Chapter 1" },
+    { p: 1, title: "Preface", author: "R. Editor" },
+    { p: 3, title: "Chapter 1", author: "A. Author" },
     { p: 7, title: "Unassigned pages" },
     { p: 9, title: "Chapter 2" },
     { p: 12, title: "End matter" },
@@ -97,7 +97,14 @@ test("falls back to Thoth when Crossref has no linked chapter records", async ()
       data: { workByDoi: {
         fullTitle: "Parent",
         titles: [{ title: "Parent canonical", fullTitle: "Parent canonical", canonical: true }],
-        relations: [{ relatedWork: { fullTitle: "Chapter A", pageInterval: "iv-viii", doi: "https://doi.org/10.1000/chapter-a" } }],
+        relations: [{ relatedWork: {
+          fullTitle: "Chapter A", pageInterval: "iv-viii", doi: "https://doi.org/10.1000/chapter-a",
+          copyrightHolder: "Publisher (not an author)",
+          contributions: [
+            { fullName: "Chapter Author", contributionType: "AUTHOR" },
+            { fullName: "Chapter Editor", contributionType: "EDITOR" },
+          ],
+        } }],
       } },
     }) };
   };
@@ -105,6 +112,7 @@ test("falls back to Thoth when Crossref has no linked chapter records", async ()
   assert.equal(result.provider, "Thoth");
   assert.equal(result.bookTitle, "Parent canonical");
   assert.equal(result.chapters[0].pages, "iv-viii");
+  assert.equal(result.chapters[0].author, "Chapter Author");
 });
 
 test("reports unavailable metadata providers without mutating local book data", async () => {

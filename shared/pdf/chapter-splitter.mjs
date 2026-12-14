@@ -41,7 +41,9 @@ export function buildChapterRanges(chapters, pageCount, bookTitle = "Whole book"
     }
     if (seen.has(page)) throw new Error("More than one chapter starts on PDF page " + (page + 1) + ".");
     seen.add(page);
-    markers.push({ p: page, title: cleanTitle(chapter.title, "Chapter " + (index + 1)) });
+    const title = cleanTitle(chapter.title, "Chapter " + (index + 1));
+    const author = cleanTitle(chapter.author, "");
+    markers.push({ p: page, title, ...(author ? { author } : {}) });
   }
 
   if (!markers.length) markers.push({ p: 0, title: cleanTitle(bookTitle, "Whole book") });
@@ -51,7 +53,13 @@ export function buildChapterRanges(chapters, pageCount, bookTitle = "Whole book"
   return markers.map((marker, index) => {
     const endPage = index + 1 < markers.length ? markers[index + 1].p - 1 : count - 1;
     if (endPage < marker.p) throw new Error('Chapter "' + marker.title + '" has an empty page range.');
-    return { title: marker.title, startPage: marker.p, endPage, pageCount: endPage - marker.p + 1 };
+    return {
+      title: marker.title,
+      startPage: marker.p,
+      endPage,
+      pageCount: endPage - marker.p + 1,
+      ...(marker.author ? { author: marker.author } : {}),
+    };
   });
 }
 
@@ -233,7 +241,8 @@ export async function splitPdfToZip(sourceBytes, chapters, options = {}) {
     for (const page of copiedPages) output.addPage(page);
 
     output.setTitle(sourceTitle + " — " + range.title);
-    if (author) output.setAuthor(author);
+    const chapterAuthor = cleanTitle(range.author, author);
+    if (chapterAuthor) output.setAuthor(chapterAuthor);
     output.setSubject("Chapter extract from " + sourceTitle);
     output.setCreator("Limitless — local chapter study export");
     output.setProducer("pdf-lib");

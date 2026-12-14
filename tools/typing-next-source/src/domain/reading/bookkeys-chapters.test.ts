@@ -72,18 +72,20 @@ test("withRequirements fills defaults but preserves a reader's explicit choice",
   const chapters = withRequirements([
     { p: 0, title: "Contents" },
     { p: 1, title: "Chapter One", req: false },
-    { p: 2, title: "Chapter Two", req: true },
+    { p: 2, title: "Chapter Two", req: true, author: "Second Author" },
   ]);
   assert.deepEqual(chapters.map((chapter) => chapter.req), [false, false, true]);
   assert.deepEqual(chapters.map((chapter) => chapter.title), ["Contents", "Chapter One", "Chapter Two"]);
+  assert.equal(chapters[2].author, "Second Author");
 });
 
 test("tidyChapters adds optional Beginning and classifies the rest", () => {
   const chapters = tidyChapters([
-    { p: 5, title: "Chapter One" }, { p: 5, title: "duplicate" }, { p: 8, title: "Notes" },
+    { p: 5, title: "Chapter One", author: "First Author" }, { p: 5, title: "duplicate" }, { p: 8, title: "Notes" },
   ], 12);
   assert.deepEqual(chapters.map((chapter) => chapter.p), [0, 5, 8]);
   assert.deepEqual(chapters.map((chapter) => chapter.req), [false, true, false]);
+  assert.equal(chapters[1].author, "First Author");
 });
 
 test("even sections match the legacy target of about 20 pages per section", () => {

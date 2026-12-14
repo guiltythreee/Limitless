@@ -20,4 +20,4 @@ export function mapChapterMetadataToMarkers(
   chapters: readonly DoiChapterRecord[],
   pageLabels: readonly string[] | null | undefined,
   pageCount: number,
-): { p: number; title: string }[];
+): { p: number; title: string; author?: string }[];

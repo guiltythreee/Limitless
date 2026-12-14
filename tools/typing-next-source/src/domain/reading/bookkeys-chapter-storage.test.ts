@@ -46,12 +46,17 @@ test("prefers the book fingerprint chapter record over the library fallback", ()
 
 test("writes edited chapter settings to both v3 lookup keys", () => {
   const storage = new MemoryStorage();
-  const chapters = [{ p: 0, title: "Beginning", req: false }, { p: 2, title: "Part Two", req: true }];
+  const chapters = [
+    { p: 0, title: "Beginning", req: false },
+    { p: 2, title: "Part Two", author: "Chapter Author", req: true },
+  ];
   writeBookkeysChapterSettings(storage, "fingerprint-1", "library-1", chapters);
   const byBook = storage.getItem(chapterRecordKey("fingerprint-1"));
   const byLibrary = storage.getItem(libraryChapterKey("library-1"));
   assert.equal(byBook, byLibrary);
   assert.deepEqual(JSON.parse(byBook!).list, chapters);
+  const restored = readBookkeysChapterSettings(storage, "fingerprint-1", "library-1", defaults, 6);
+  assert.equal(restored[1].author, "Chapter Author");
 });
 
 test("malformed book and library chapter records fall back to detected defaults", () => {

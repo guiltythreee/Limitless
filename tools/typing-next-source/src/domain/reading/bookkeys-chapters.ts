@@ -44,11 +44,15 @@ export function defaultReq(chapter: Pick<BookkeysChapter, "p" | "title">): boole
 export function withRequirements(
   chapters: readonly (Omit<BookkeysChapter, "req"> & { readonly req?: boolean })[],
 ): BookkeysChapter[] {
-  return chapters.map((chapter) => ({
-    p: chapter.p,
-    title: normalize(chapter.title) || ("Part " + (chapter.p + 1)),
-    req: typeof chapter.req === "boolean" ? chapter.req : defaultReq(chapter),
-  }));
+  return chapters.map((chapter) => {
+    const author = normalize(chapter.author ?? "");
+    return {
+      p: chapter.p,
+      title: normalize(chapter.title) || ("Part " + (chapter.p + 1)),
+      ...(author ? { author } : {}),
+      req: typeof chapter.req === "boolean" ? chapter.req : defaultReq(chapter),
+    };
+  });
 }
 
 export function tidyChapters(
@@ -65,7 +69,8 @@ export function tidyChapters(
     seen.add(chapter.p);
     const title = normalize(chapter.title) || ("Part " + (out.length + 1));
     const req = typeof chapter.req === "boolean" ? chapter.req : defaultReq({ p: chapter.p, title });
-    out.push({ p: chapter.p, title, req });
+    const author = normalize(chapter.author ?? "");
+    out.push({ p: chapter.p, title, ...(author ? { author } : {}), req });
   }
   if (!seen.has(0)) out.unshift({ p: 0, title: "Beginning", req: false });
   return out;
