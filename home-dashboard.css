@@ -355,3 +355,212 @@ html[data-theme="light"] .lectern-feature-cta { color:#5b4b2d;background:rgba(25
 /* Mathematics featured shortcut uses the parent discipline accent. */
 .shortcut-mathematics .shortcut-icon { background:rgba(125,91,215,.17); color:#b99aff; }
 html[data-theme="light"] .shortcut-mathematics .shortcut-icon { background:#efe7ff; color:#6741a7; }
+
+
+/* Learning Pulse redesign: explain the data first, then place subject progress and next actions side by side. */
+.learning-intelligence-panel {
+  padding: 20px;
+  background: linear-gradient(125deg,rgba(7,19,34,.91),rgba(9,24,42,.82));
+  border-color: rgba(105,166,225,.22);
+}
+.learning-intelligence-panel .panel-heading { margin-bottom: 16px; }
+.learning-intelligence-panel .panel-heading h2 { font-size: 16px; letter-spacing: -.2px; }
+.learning-intelligence-panel .panel-heading p { max-width: 620px; font-size: 11px; line-height: 1.55; }
+
+.learning-pulse-summary {
+  display: grid;
+  grid-template-columns: auto 1px auto minmax(180px,1fr);
+  align-items: center;
+  gap: 20px;
+  padding: 15px 17px;
+  border: 1px solid rgba(103,167,226,.18);
+  border-radius: 11px;
+  background: linear-gradient(105deg,rgba(32,86,137,.25),rgba(9,23,40,.28));
+}
+.learning-pulse-summary-stat { display: grid; gap: 3px; min-width: 94px; }
+.learning-pulse-summary-stat strong { color: #f1f7ff; font: 700 25px/1 Arial,sans-serif; font-variant-numeric: tabular-nums; }
+.learning-pulse-summary-stat span { color: #a9c4df; font-size: 10px; }
+.learning-pulse-summary-divider { width: 1px; height: 35px; background: var(--home-border); }
+.learning-pulse-summary>p { max-width: 500px; margin: 0 0 0 auto; color: #b5c9dd; font-size: 10px; line-height: 1.65; }
+
+.learning-pulse-layout {
+  display: grid;
+  grid-template-columns: minmax(0,1.2fr) minmax(290px,.8fr);
+  gap: 14px;
+  align-items: stretch;
+  margin-top: 14px;
+}
+.learning-pulse-progress,
+.learning-pulse-focus {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--home-border);
+  border-radius: 11px;
+  background: rgba(4,15,28,.38);
+}
+.learning-pulse-section-heading { margin-bottom: 13px; }
+.learning-pulse-section-heading h3 { margin: 0; color: #edf5ff; font: 700 13px/1.35 Arial,sans-serif; }
+.learning-pulse-section-heading p { margin: 4px 0 0; color: #9fb6ce; font-size: 10px; line-height: 1.5; }
+
+.learning-pulse-subject-list { display: grid; gap: 8px; }
+.learning-pulse-subject {
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid rgba(104,157,207,.14);
+  border-radius: 8px;
+  background: rgba(12,30,49,.58);
+}
+.learning-pulse-subject-top,
+.learning-pulse-meter-row,
+.learning-pulse-subject-detail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.learning-pulse-subject-top h4 { min-width: 0; margin: 0; color: #eaf3ff; font: 600 11px/1.4 Arial,sans-serif; }
+.learning-pulse-subject-link { color: inherit; text-decoration: none; }
+.learning-pulse-subject-link:hover { color: #8bc8ff; text-decoration: underline; text-underline-offset: 3px; }
+.learning-pulse-subject-link:focus-visible,
+.learning-pulse-focus-title:focus-visible,
+.learning-pulse-start-links a:focus-visible { outline: 2px solid #8bc8ff; outline-offset: 3px; border-radius: 3px; }
+.learning-pulse-attempt-count { flex: 0 0 auto; color: #93b3d4; font-size: 9px; }
+.learning-pulse-meter-row { gap: 9px; margin-top: 9px; }
+.learning-pulse-meter {
+  flex: 1;
+  height: 7px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: rgba(129,163,195,.19);
+}
+.learning-pulse-meter span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg,#3e9de8,#70d7ba);
+  transition: width .35s ease;
+}
+.learning-pulse-meter-row>strong { min-width: 32px; color: #c7e1f7; font: 700 10px Arial,sans-serif; text-align: right; font-variant-numeric: tabular-nums; }
+.learning-pulse-subject-detail { align-items: baseline; margin-top: 6px; flex-wrap: wrap; }
+.learning-pulse-subject-detail strong { color: #d5e8f8; font-size: 9px; font-weight: 600; }
+.learning-pulse-subject-detail span { color: #8faac4; font-size: 9px; }
+.learning-pulse-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 11px 0 0; color: #b5cde2; font-size: 9px; }
+.learning-pulse-legend-dot { width: 7px; height: 7px; border-radius: 50%; background: #64cfae; }
+.learning-pulse-legend-note { color: #8faac4; }
+
+.learning-pulse-focus { background: linear-gradient(155deg,rgba(18,46,72,.55),rgba(7,19,33,.45)); }
+.learning-pulse-focus-card {
+  display: grid;
+  gap: 7px;
+  padding: 11px 12px;
+  border: 1px solid rgba(107,170,222,.17);
+  border-radius: 8px;
+  background: rgba(8,22,39,.62);
+}
+.learning-pulse-focus-card + .learning-pulse-focus-card { margin-top: 8px; }
+.learning-pulse-focus-top { display: flex; justify-content: space-between; gap: 8px; color: #8fbde5; font-size: 9px; }
+.learning-pulse-focus-top span:first-child { color: #73d7ba; font-weight: 700; }
+.learning-pulse-focus-title { color: #edf5ff; font-size: 11px; font-weight: 700; line-height: 1.45; text-decoration: none; }
+.learning-pulse-focus-title:hover { color: #8bc8ff; text-decoration: underline; text-underline-offset: 3px; }
+.learning-pulse-focus-title span { color: #78bdf0; }
+.learning-pulse-focus-card p { margin: 0; color: #a9bfd5; font-size: 9px; line-height: 1.55; }
+.learning-pulse-reassurance { margin: 0; color: #a9bfd5; font-size: 10px; line-height: 1.65; }
+
+.learning-pulse-mistakes { margin-top: 13px; border: 1px solid var(--home-border); border-radius: 9px; background: rgba(5,17,30,.3); }
+.learning-pulse-mistakes summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 13px;
+  color: #d9eaff;
+  cursor: pointer;
+  list-style: none;
+  font-size: 10px;
+  font-weight: 700;
+}
+.learning-pulse-mistakes summary::-webkit-details-marker { display: none; }
+.learning-pulse-mistakes summary::before { content: "+"; color: #7ebeff; font-size: 16px; }
+.learning-pulse-mistakes[open] summary::before { content: "−"; }
+.learning-pulse-mistakes summary span:last-child { margin-left: auto; color: #93afca; font-size: 9px; font-weight: 400; }
+.learning-pulse-mistake-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; padding: 0 13px 13px; }
+.learning-pulse-mistake { display: grid; gap: 4px; min-width: 0; padding: 9px 10px; border-radius: 7px; background: rgba(112,143,174,.09); }
+.learning-pulse-mistake strong { color: #dbeafa; font-size: 9px; line-height: 1.45; overflow-wrap: anywhere; }
+.learning-pulse-mistake span { color: #91aac2; font-size: 9px; }
+.learning-pulse-footnote { margin: 10px 0 0; color: #839cb6; font-size: 9px; line-height: 1.5; }
+.learning-pulse-warning,
+.learning-pulse-error { margin: 10px 0 0; color: #e7bd77; font-size: 10px; line-height: 1.5; }
+
+.learning-pulse-empty {
+  padding: 22px;
+  border: 1px dashed rgba(112,172,226,.32);
+  border-radius: 11px;
+  background: rgba(7,22,39,.48);
+}
+.learning-pulse-empty-kicker { color: #79baff; font-size: 9px; font-weight: 700; letter-spacing: 1.8px; }
+.learning-pulse-empty h3 { margin: 8px 0 6px; color: #edf5ff; font: 600 16px Arial,sans-serif; }
+.learning-pulse-empty p { max-width: 620px; margin: 0; color: #a9bfd5; font-size: 10px; line-height: 1.7; }
+.learning-pulse-start-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px; }
+.learning-pulse-start-links a { padding: 8px 10px; border: 1px solid var(--home-border); border-radius: 7px; color: #b8dcfb; background: rgba(35,100,158,.15); font-size: 9px; font-weight: 600; }
+.learning-pulse-start-links a:hover { border-color: rgba(112,184,245,.55); background: rgba(35,100,158,.24); }
+
+html[data-theme="light"] .learning-intelligence-panel { background: rgba(255,255,255,.96); border-color: #b1c5d8; }
+html[data-theme="light"] .learning-pulse-summary { background: linear-gradient(110deg,#edf6ff,#f6faff); border-color: #c0d2e3; }
+html[data-theme="light"] .learning-pulse-summary-stat strong { color: #183957; }
+html[data-theme="light"] .learning-pulse-summary-stat span,
+html[data-theme="light"] .learning-pulse-summary>p { color: #496781; }
+html[data-theme="light"] .learning-pulse-progress,
+html[data-theme="light"] .learning-pulse-focus { background: #f8fbff; border-color: #c4d4e2; }
+html[data-theme="light"] .learning-pulse-section-heading h3 { color: #173653; }
+html[data-theme="light"] .learning-pulse-section-heading p { color: #526f89; }
+html[data-theme="light"] .learning-pulse-subject { background: #fff; border-color: #d0dce7; }
+html[data-theme="light"] .learning-pulse-subject-top h4,
+html[data-theme="light"] .learning-pulse-focus-title { color: #1d3c59; }
+html[data-theme="light"] .learning-pulse-subject-link:hover,
+html[data-theme="light"] .learning-pulse-focus-title:hover { color: #145d96; }
+html[data-theme="light"] .learning-pulse-attempt-count,
+html[data-theme="light"] .learning-pulse-subject-detail span,
+html[data-theme="light"] .learning-pulse-focus-top { color: #55718b; }
+html[data-theme="light"] .learning-pulse-meter { background: #e2eaf1; }
+html[data-theme="light"] .learning-pulse-meter-row>strong,
+html[data-theme="light"] .learning-pulse-subject-detail strong { color: #294e6e; }
+html[data-theme="light"] .learning-pulse-legend { color: #315d7f; }
+html[data-theme="light"] .learning-pulse-legend-note { color: #617d95; }
+html[data-theme="light"] .learning-pulse-focus-card { background: #fff; border-color: #d0dce7; }
+html[data-theme="light"] .learning-pulse-focus-top span:first-child { color: #137456; }
+html[data-theme="light"] .learning-pulse-focus-card p,
+html[data-theme="light"] .learning-pulse-reassurance { color: #536f88; }
+html[data-theme="light"] .learning-pulse-mistakes { background: #f7faff; border-color: #c4d4e2; }
+html[data-theme="light"] .learning-pulse-mistakes summary { color: #1d3c59; }
+html[data-theme="light"] .learning-pulse-mistakes summary span:last-child,
+html[data-theme="light"] .learning-pulse-mistake span,
+html[data-theme="light"] .learning-pulse-footnote { color: #5d7891; }
+html[data-theme="light"] .learning-pulse-mistake { background: #edf3f8; }
+html[data-theme="light"] .learning-pulse-mistake strong { color: #294863; }
+html[data-theme="light"] .learning-pulse-empty { background: #f8fbff; border-color: #9ebbd4; }
+html[data-theme="light"] .learning-pulse-empty h3 { color: #183957; }
+html[data-theme="light"] .learning-pulse-empty p { color: #526f89; }
+html[data-theme="light"] .learning-pulse-start-links a { color: #1d5c91; background: #edf6ff; border-color: #c3d6e8; }
+html[data-theme="light"] .learning-pulse-warning,
+html[data-theme="light"] .learning-pulse-error { color: #835514; }
+
+@media(max-width: 920px) {
+  .learning-pulse-summary { grid-template-columns: auto 1px auto; }
+  .learning-pulse-summary>p { grid-column: 1/-1; max-width: none; margin: 0; }
+  .learning-pulse-layout { grid-template-columns: 1fr; }
+}
+@media(max-width: 600px) {
+  .learning-intelligence-panel { padding: 14px; }
+  .learning-pulse-summary { grid-template-columns: minmax(0,1fr) 1px minmax(0,1fr); gap: 12px; padding: 13px; }
+  .learning-pulse-summary-stat { min-width: 0; }
+  .learning-pulse-summary-stat strong { font-size: 21px; }
+  .learning-pulse-summary-stat span { font-size: 9px; }
+  .learning-pulse-summary>p { font-size: 9px; }
+  .learning-pulse-progress,.learning-pulse-focus { padding: 12px; }
+  .learning-pulse-subject { padding: 10px; }
+  .learning-pulse-mistake-list { grid-template-columns: 1fr; }
+  .learning-pulse-mistakes summary { align-items: flex-start; flex-wrap: wrap; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .learning-pulse-meter span { transition: none; }
+}
