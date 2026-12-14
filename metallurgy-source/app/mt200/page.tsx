@@ -5,12 +5,11 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { loadTheme, saveTheme } from "../lib/progress";
 
-const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const papers = [
-  { id: "I", title: "Rigorous Practice Paper", file: "papers/paper-i.md", solution: "solutions/paper-i.md", scope: "Full-course foundations; derivations, theory and numericals", duration: "3 hours", marks: "100 + 8 bonus" },
-  { id: "II", title: "Rigorous Practice Paper II", file: "papers/paper-ii.md", solution: "solutions/paper-ii.md", scope: "Torsion, impact, fatigue, creep, materials classification and mechanical behaviour", duration: "3 hours", marks: "100 + 8 bonus" },
-  { id: "III", title: "Rigorous Practice Paper III", file: "papers/paper-iii.md", solution: "solutions/paper-iii.md", scope: "Modules 1–3: materials world, tension/compression and hardness", duration: "3 hours", marks: "100 + 8 bonus" },
-  { id: "IV", title: "Exam-Format Practice Paper IV", file: "papers/paper-iv.md", solution: "solutions/paper-iv.md", scope: "Midsem-style statements, matching, empirical relations and applied curve-reading", duration: "2.5 hours", marks: "100" },
+  { id: "I", title: "Rigorous Practice Paper", scope: "Full-course foundations; derivations, theory and numericals", duration: "3 hours", marks: "100 + 8 bonus" },
+  { id: "II", title: "Rigorous Practice Paper II", scope: "Torsion, impact, fatigue, creep, materials classification and mechanical behaviour", duration: "3 hours", marks: "100 + 8 bonus" },
+  { id: "III", title: "Rigorous Practice Paper III", scope: "Modules 1–3: materials world, tension/compression and hardness", duration: "3 hours", marks: "100 + 8 bonus" },
+  { id: "IV", title: "Exam-Format Practice Paper IV", scope: "Midsem-style statements, matching, empirical relations and applied curve-reading", duration: "2.5 hours", marks: "100" },
 ];
 
 const modules = [
@@ -30,8 +29,6 @@ export default function Mt200Course() {
     saveTheme(next);
     document.documentElement.setAttribute("data-theme", next);
   };
-  const asset = (name: string) => `${basePath}/data/mt200/${name}`;
-
   return (
     <>
       <SiteHeader root="../../" theme={theme} onToggleTheme={toggle} local={METALLURGY_COURSE_LINKS("mt200")} />
@@ -56,17 +53,15 @@ export default function Mt200Course() {
 
         <section className="mt200-section">
           <div className="eyebrow">Practice library</div>
-          <h2>Practice papers and solutions</h2>
-          <p><Link className="btn btn-gold" href="/mt200/practice">Open question-by-question practice workspace</Link></p>
-          <p className="mt200-note">Attempt each paper before opening its companion model solutions and marking scheme. The questions and model solutions are maintained as Markdown learning resources. Mathematical expressions are being standardized in LaTeX; any source-referenced figures are identified in the relevant question text.</p>
+          <h2>Practice papers</h2>
+          <p className="mt200-note">Choose a paper to open it inside the MT200 practice workspace. Questions are formatted for reading, your working is saved in the browser, and you can reveal each model solution or view the complete marking scheme without leaving Testing of Materials.</p>
           <div className="mt200-papers">
             {papers.map((p) => <article className="panel mt200-paper" key={p.id}>
               <div className="mt200-paper-top"><span className="chip chip-gold">Paper {p.id}</span><span className="mt200-paper-meta">{p.duration} · {p.marks}</span></div>
               <h3>{p.title}</h3>
               <p>{p.scope}</p>
               <div className="mt200-actions">
-                <a className="btn btn-gold" href={asset(p.file)} target="_blank" rel="noreferrer">Open questions</a>
-                <a className="btn" href={asset(p.solution)} target="_blank" rel="noreferrer">Open solutions</a>
+                <Link className="btn btn-gold" href={`/mt200/practice/?paper=${p.id}`}>Start paper</Link>
               </div>
             </article>)}
           </div>

@@ -46,6 +46,7 @@ export default function Mt200Practice() {
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<SavedAnswers>({});
   const [revealed, setRevealed] = useState(false);
+  const [fullMarkingSchemeOpen, setFullMarkingSchemeOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -82,6 +83,12 @@ export default function Mt200Practice() {
     () => current ? solutionFor(solutionText, current.id) : "",
     [current, solutionText],
   );
+
+  useEffect(() => {
+    const requestedPaper = new URLSearchParams(window.location.search).get("paper");
+    const matchedPaper = papers.find((item) => item.id === requestedPaper);
+    if (matchedPaper) setPaperId(matchedPaper.id);
+  }, []);
 
   useEffect(() => {
     try {
@@ -140,7 +147,10 @@ export default function Mt200Practice() {
   }, [answerKey]);
 
   // Time on task restarts whenever the question on screen changes.
-  useEffect(() => { startedAt.current = Date.now(); }, [answerKey]);
+  useEffect(() => {
+    startedAt.current = Date.now();
+    setFullMarkingSchemeOpen(false);
+  }, [answerKey]);
 
   const gradingOn = caps.attemptHistory || caps.mistakes || caps.goals;
   const bookmarked = !!answerKey && (progress?.bookmarks ?? []).includes(answerKey);
@@ -217,14 +227,21 @@ export default function Mt200Practice() {
         {!loading && !error && current ? (
           <>
             <div className="mt200-practice-status">
-              <span>Paper {paper.id} · {paper.duration} · {paper.marks}</span>
               <span>{completed} / {questions.length} questions attempted</span>
             </div>
             <div className="mt200-progress-track"><span style={{ width: `${questions.length ? completed / questions.length * 100 : 0}%` }} /></div>
             <section className="panel mt200-practice-panel">
+              <div className="mt200-document-heading">
+                <div className="mt200-document-kicker">MT200 · TESTING OF MATERIALS</div>
+                <h2>{paper.title}</h2>
+                <div className="mt200-document-meta">
+                  <span>Practice Paper {paper.id}</span>
+                  <span>{paper.duration}</span>
+                  <span>{paper.marks}</span>
+                </div>
+              </div>
               <div className="mt200-question-head">
                 <span className="chip chip-gold">Question {index + 1} of {questions.length}</span>
-                <span className="mt200-question-id">{current.id}</span>
                 {caps.bookmarks ? <button className="btn" aria-pressed={bookmarked} onClick={toggleBookmarkHere}>{bookmarked ? "★ Bookmarked" : "☆ Bookmark"}</button> : null}
               </div>
               <MarkdownMath source={current.text} className="mt200-question-text" />
@@ -239,7 +256,13 @@ export default function Mt200Practice() {
                 <div className="mt200-solution">
                   <h2>Model solution · {current.id}</h2>
                   {currentSolution ? <MarkdownMath source={currentSolution} className="mt200-solution-content" /> : <p>The solution file does not use a separate heading for this item. Open the complete companion solution to locate it.</p>}
-                  <a className="btn" href={`${basePath}/data/mt200/${paper.solutions}`} target="_blank" rel="noreferrer">Open complete marking scheme</a>
+                  <button type="button" className="btn" aria-expanded={fullMarkingSchemeOpen} aria-controls="mt200-full-marking-scheme" onClick={() => setFullMarkingSchemeOpen((value) => !value)}>{fullMarkingSchemeOpen ? "Hide complete marking scheme" : "View complete marking scheme"}</button>
+                  {fullMarkingSchemeOpen ? (
+                    <div id="mt200-full-marking-scheme" className="mt200-full-marking-scheme">
+                      <h3>Complete marking scheme · Paper {paper.id}</h3>
+                      <MarkdownMath source={solutionText} className="mt200-solution-content" />
+                    </div>
+                  ) : null}
                   {gradingOn ? (
                     <div className="mt200-selfgrade" role="group" aria-label="Mark your answer">
                       <span>How did you do?</span>
@@ -254,7 +277,7 @@ export default function Mt200Practice() {
             <div className="mt200-question-jump" aria-label="Jump to question">
               {questions.map((q, i) => <button key={q.id} className={i === index ? "active" : (answers[`${paperId}:${q.id}`] ?? "").trim() ? "answered" : ""} onClick={() => { setIndex(i); setRevealed(false); }} aria-label={`Go to question ${q.id}`}>{q.id}</button>)}
             </div>
-            <p className="mt200-note">Progress is stored locally in this browser only. It is separate from MT201, MT202 and MT203 progress. Paper IV includes curve-reading questions; refer to the figure descriptions and data included in the Markdown question.</p>
+            <p className="mt200-note">Progress is stored locally in this browser only. It is separate from MT201, MT202 and MT203 progress. Paper IV's stress–strain figures are displayed with each question. Read the axis labels carefully; readings identified as approximate should be treated as estimates.</p>
           </>
         ) : null}
           </>
