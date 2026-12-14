@@ -31,6 +31,8 @@ Complete this before substantial implementation. Keep it concise but evidence-ba
 
 **Evidence:** Existing Limitless paths/symbols, prior PRs/branches, platform/dependency options, and (only when a material gap remained) external repository + pinned revision and inspected files. State when external search was not warranted because local evidence already satisfied the requirement.
 
+**Architecture reuse:** Are we using an existing architecture? Name its canonical owner/modules, boundaries, contracts and extension points. State what is reused/extended/adapted. If introducing a new architecture, identify the proven gap that existing systems cannot meet and explain coexistence/migration.
+
 **Decision:** Take | Borrow | Build | Blocked | Needs human approval — explain why. For Build, name the strongest rejected reuse options and the incompatibility/gap. Do not call an unread candidate rejected or suitable.
 
 **Tests:** Existing coverage, the real gap (if any), and what will be reused or extended.
