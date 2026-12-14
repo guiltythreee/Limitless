@@ -73,7 +73,7 @@ jobs:
             if (validation === null) failures.push("Missing 'Validation' section.");
             else {
               if (checkedCount(validation) < 1 && !/not applicable|n\/a/i.test(validation)) failures.push("Mark applicable validation checks or explain why they are not applicable.");
-              if (!/validation evidence|test evidence|test results|not applicable|n\/a/i.test(validation) || meaningfulText(validation).length < 40) failures.push("Provide specific test/inspection evidence and identify anything not verified.");
+              if (!/validation evidence|test evidence|test results|tests?:|not applicable|n\/a/i.test(validation) || meaningfulText(validation).length < 40) failures.push("Provide specific test/inspection evidence and identify anything not verified.");
             }
 
             if (failures.length) {
