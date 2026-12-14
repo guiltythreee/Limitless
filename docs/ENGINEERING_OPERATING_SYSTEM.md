@@ -31,6 +31,14 @@ Before implementation, establish a current baseline:
 
 Do not trust an old handoff's "current" section until its branch, PR, CI and main-branch assumptions have been rechecked. Record the date and commit for every status claim.
 
+## 2. Mandatory reuse decision before building
+
+For every substantial feature, architecture decision, integration, test expansion, or resumed project, first load and follow [the vendored Reuse Before Build skill](../.agents/skills/reuse-before-build/SKILL.md). This applies automatically; the user does not need to request it. Small bounded edits such as typos and renames are exempt.
+
+The skill's order is mandatory: existing project code/tests and prior work → platform/standard library → installed dependencies → external open-source candidates. Do not search externally when a verified local option already satisfies the requirement. Do not claim an external candidate is suitable until its pinned implementation, manifest, tests/call site and license have been inspected. Keep an explicit decision: Take, Borrow, Build, Blocked, or Needs human approval. Missing evidence is not permission to Build.
+
+A substantial PR must include a concise **Reuse Decision** record with scope, concrete evidence (paths/symbols and inspected upstream revisions), decision, rejected alternatives/reasons, existing test coverage/gaps, and verification. If no external search was warranted because local reuse was sufficient, say so and identify the local implementation. If an external search was required but not completed, mark it unverified/blocked rather than implying it was done.
+
 ## 2. Search before building
 
 For substantial functionality, perform a reuse review before writing a new implementation:
