@@ -68,8 +68,14 @@ export const QUANT_TOPIC_RESOURCES = {
   },
   "probability": {
     "status": "sufficient",
-    "gap": "No major gap in the listed introductory probability scope; add more interview-style probability problems after the course.",
+    "gap": "Probability is taught in full in the Probability section on Limitless; the items below are the outside course and lectures that go with it. Add more interview-style probability problems after the course.",
     "items": [
+      {
+        "title": "Limitless Probability section",
+        "url": "https://limitless.beyondthelimits.workers.dev/probability/",
+        "type": "Limitless course (in this site)",
+        "use": "Do the full probability course here first: conditioning, Bayes, random variables, expectation and distributions. Return to the Quant Trading labs and the interview notes for trading-style problems."
+      },
       {
         "title": "Harvard Statistics 110 — Probability",
         "url": "https://stat110.hsites.harvard.edu/",
@@ -104,8 +110,14 @@ export const QUANT_TOPIC_RESOURCES = {
   },
   "game-theory": {
     "status": "partial",
-    "gap": "No verified free auction-theory notes or poker and market-game problem set were found; the Labs section adds trading-style games.",
+    "gap": "Core game theory is taught in the Game Theory section on Limitless. No verified free auction-theory notes or poker and market-game problem set were found; the Labs section adds trading-style games.",
     "items": [
+      {
+        "title": "Limitless Game Theory section",
+        "url": "https://limitless.beyondthelimits.workers.dev/game-theory/",
+        "type": "Limitless course (in this site)",
+        "use": "Study the strategic-interaction course here first: equilibrium, mixed strategies, sequential games and information. Then use the outside lectures below for adverse selection and auctions, and the Labs section for the trading games."
+      },
       {
         "title": "Open Yale Courses ECON 159 - Game Theory (Polak)",
         "url": "https://oyc.yale.edu/node/668",
