@@ -1,8 +1,8 @@
 # Academic taxonomy and Mathematics curriculum — handoff
 
-**Last updated:** 2026-12-15 00:42 IST  
+**Last updated:** 2026-12-15 01:03 IST  
 **Repository:** `guiltythreee/Limitless`  
-**Main baseline observed for PR #450:** `bfecd7e7e13f7888152b6227aa7444eb38988082`  
+**Main baseline observed for PR #454:** `07a6ab46cd2d0e70703055ec709c0271557ba934`  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
 ## Canonical implementation and merged milestones
@@ -18,7 +18,7 @@
 - `shared/studies/academic-taxonomy.json` is the canonical academic/interdisciplinary hierarchy and learner-facing readiness source. It now also owns display descriptions and the search-category label for each academic route.
 - `shared/studies/registrations.ts` and discipline-owned source registries remain authoritative for actual lessons, exercises, grading, capabilities and progress.
 - `scripts/render-academic-directories.mjs` generates the homepage and Mathematics directory using existing markup wrappers and classes; their descriptions are read from the taxonomy.
-- **PR [#450](https://github.com/guiltythreee/Limitless/pull/450), linked to issue #415,** adds `shared/studies/academic-taxonomy.mjs` and deterministic `shared/studies/academic-navigation.json` output. It derives IDs, parent/child relationships, route ancestry, breadcrumb data and search-category rules from the taxonomy.
+- **PR [#454](https://github.com/guiltythreee/Limitless/pull/454), linked to issue #415,** adds `shared/studies/academic-taxonomy.mjs` and deterministic `shared/studies/academic-navigation.json` output. It derives IDs, parent/child relationships, route ancestry, breadcrumb data and search-category rules from the taxonomy.
 - `scripts/render-academic-navigation.mjs` generates taxonomy-backed Mathematics and Quant Trading breadcrumb blocks. The route hierarchy is stored for all taxonomy routes; the two existing breadcrumb consumers are the first integrated page consumers.
 - `scripts/content-engine.mjs` combines taxonomy-derived academic search categories with the non-academic rules left in `content-engine.config.json` (`tools/`, `competition/`, `codeforces-red/`, `meta/`).
 - `shared/site-nav.mjs` remains the owner of global site-wide navigation. It is intentionally not merged into the academic taxonomy.
