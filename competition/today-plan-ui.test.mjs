@@ -16,6 +16,18 @@ assert.doesNotMatch(html, /data-screen-link="daily"|data-screen-link="roadmap"|d
 assert.match(html, /id="subjects"[^>]*data-screen="overview"/, "the subject mastery catalogue remains available from the overview");
 assert.match(html, /<details class="section-block overview-syllabus"/, "the full subject catalogue should be collapsed until requested");
 assert.match(html, /<details class="roadmap-insights"/, "phase analytics and subject filters should be progressively disclosed");
+assert.match(html, /<details class="full-roadmap-details" id="full-roadmap-details">/,
+  "the long weekly syllabus should be behind one optional disclosure");
+assert.match(html, /<details class="full-roadmap-details" id="full-roadmap-details">[\s\S]*?<div id="week-list" class="week-list"><\/div>[\s\S]*?<\/details>\s*<\/section>/,
+  "all 16 weekly cards and their supporting references should stay inside the collapsed syllabus");
+assert.equal((html.match(/id="week-list"/g) || []).length, 1,
+  "the syllabus must retain one canonical weekly roadmap render host");
+assert.match(ui, /var fullRoadmap = document.getElementById\('full-roadmap-details'\)/,
+  "the screen controller must use the existing syllabus disclosure");
+assert.match(ui, /location\.hash === '#roadmap'\) fullRoadmap\.open = true/,
+  "legacy direct links to #roadmap should still reveal the requested syllabus");
+assert.match(ui, /if \(fullRoadmap\) fullRoadmap\.open = true/,
+  "subject-specific roadmap links should reveal the matching syllabus filter");
 
 // Legacy URLs must continue to open their new parent screen.
 assert.match(ui, /location\.hash === '#daily-plan' \|\| location\.hash === '#roadmap'\) \? 'learning'/);
@@ -79,5 +91,7 @@ assert.match(dashboardCss, /\.next-session-card/, "the overview's next session m
 assert.match(dashboardCss, /\.focus-task-intro/, "the main focus needs explanatory hierarchy");
 assert.match(dashboardCss, /\.optional-review/, "secondary study tasks must remain accessible but collapsed");
 assert.match(dashboardCss, /\.roadmap-sequence-list/, "the weekly curriculum must read as a sequence");
+assert.match(dashboardCss, /\.full-roadmap-details/, "the full syllabus needs a distinct optional container");
+assert.match(dashboardCss, /\.full-roadmap-summary-action/, "the syllabus entry point needs a clear action");
 
 console.log("Regional Qualification human learning flow and progress-preservation contracts: all assertions passed.");
