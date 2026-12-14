@@ -29,6 +29,7 @@ const bytes = new Uint8Array([1, 2, 3, 4, 5]).buffer;
   assert.equal(result.title, 'My Book');
   assert.equal(result.pages.length, 1);
   assert.equal(result.pages[0].lines[0].text, 'Hello');
+  assert.equal(result.pageLabels, null);
 }
 
 // PDF outline bookmarks are resolved to zero-based page starts.
@@ -45,6 +46,14 @@ const bytes = new Uint8Array([1, 2, 3, 4, 5]).buffer;
     { p: 0, title: 'Chapter One' },
     { p: 2, title: 'Chapter Two' }
   ]);
+}
+
+// Embedded page labels are returned for publisher DOI page-range mapping.
+{
+  const result = await readPdfPages(bytes, fakePdfjs({
+    getPageLabels: async () => ['i']
+  }));
+  assert.deepEqual(result.pageLabels, ['i']);
 }
 
 // without one, the fingerprint comes from the file's bytes: same bytes -> same value, other bytes -> other value
