@@ -73,6 +73,8 @@ Every substantial PR must explain:
 
 For documentation-only or infrastructure-only changes, state why a direct user interaction is not applicable and identify the capability or safety property the change enables. Do not invent a user-facing claim.
 
+The CI workflow [Agent PR evidence gate](.github/workflows/agent-pr-evidence.yml) checks that these sections contain minimum evidence and applicable acceptance items are marked. A passing result validates the completeness of the PR description only; reviewers must still inspect the actual implementation, user journey, and supporting test evidence. The check becomes a hard merge requirement only when `main` branch protection/rulesets require it.
+
 ## Delegated and parallel agents
 
 When delegating any work to a subagent, parallel agent, or external coding agent, the coordinating agent must pass the same non-negotiable priorities and a complete context packet: task outcome, current `main` SHA, relevant handoff and source paths, constraints/data risks, branch/PR ownership, required tests, and expected evidence. Every delegated agent must read and follow this file and the relevant standards. Do not delegate implementation with only a vague task description. The coordinator remains responsible for inspecting the resulting diff, checking that no work was duplicated or lost, independently verifying tests and user outcomes, and updating the tracker. A delegated agent's assertion that work is complete is not validation.
