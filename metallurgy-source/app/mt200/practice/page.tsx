@@ -46,6 +46,7 @@ export default function Mt200Practice() {
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<SavedAnswers>({});
   const [revealed, setRevealed] = useState(false);
+  const [fullMarkingSchemeOpen, setFullMarkingSchemeOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -82,6 +83,12 @@ export default function Mt200Practice() {
     () => current ? solutionFor(solutionText, current.id) : "",
     [current, solutionText],
   );
+
+  useEffect(() => {
+    const requestedPaper = new URLSearchParams(window.location.search).get("paper");
+    const matchedPaper = papers.find((item) => item.id === requestedPaper);
+    if (matchedPaper) setPaperId(matchedPaper.id);
+  }, []);
 
   useEffect(() => {
     try {
@@ -140,7 +147,10 @@ export default function Mt200Practice() {
   }, [answerKey]);
 
   // Time on task restarts whenever the question on screen changes.
-  useEffect(() => { startedAt.current = Date.now(); }, [answerKey]);
+  useEffect(() => {
+    startedAt.current = Date.now();
+    setFullMarkingSchemeOpen(false);
+  }, [answerKey]);
 
   const gradingOn = caps.attemptHistory || caps.mistakes || caps.goals;
   const bookmarked = !!answerKey && (progress?.bookmarks ?? []).includes(answerKey);
@@ -239,7 +249,13 @@ export default function Mt200Practice() {
                 <div className="mt200-solution">
                   <h2>Model solution · {current.id}</h2>
                   {currentSolution ? <MarkdownMath source={currentSolution} className="mt200-solution-content" /> : <p>The solution file does not use a separate heading for this item. Open the complete companion solution to locate it.</p>}
-                  <a className="btn" href={`${basePath}/data/mt200/${paper.solutions}`} target="_blank" rel="noreferrer">Open complete marking scheme</a>
+                  <button type="button" className="btn" aria-expanded={fullMarkingSchemeOpen} aria-controls="mt200-full-marking-scheme" onClick={() => setFullMarkingSchemeOpen((value) => !value)}>{fullMarkingSchemeOpen ? "Hide complete marking scheme" : "View complete marking scheme"}</button>
+                  {fullMarkingSchemeOpen ? (
+                    <div id="mt200-full-marking-scheme" className="mt200-full-marking-scheme">
+                      <h3>Complete marking scheme · Paper {paper.id}</h3>
+                      <MarkdownMath source={solutionText} className="mt200-solution-content" />
+                    </div>
+                  ) : null}
                   {gradingOn ? (
                     <div className="mt200-selfgrade" role="group" aria-label="Mark your answer">
                       <span>How did you do?</span>
