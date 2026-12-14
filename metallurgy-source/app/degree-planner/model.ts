@@ -1,5 +1,3 @@
-import type { DegreeCourse } from "./catalog";
-
 export const DEGREE_PLANNER_STORAGE_KEY = "mm-degree-planner-v1";
 
 export type PlannedCourse = {
@@ -46,7 +44,7 @@ const VALID_GRADE_POINTS = new Set<number>(GRADE_POINT_OPTIONS.map((option) => o
 const VALID_SEMESTERS = new Set([4, 5, 6, 7, 8]);
 
 export function createPlannedCourse(
-  course: DegreeCourse,
+  course: { code: string; title: string; credits: number; category: string; confirmGpaTreatment?: boolean },
   semester: number,
   id = `${course.code.toLowerCase()}-s${semester}`,
 ): PlannedCourse {
