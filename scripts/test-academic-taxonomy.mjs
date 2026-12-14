@@ -123,7 +123,8 @@ for (const subject of subjects) {
   const titleAt = mathematics.indexOf(title);
   assert.ok(titleAt >= 0, "Missing rendered Mathematics subject " + subject.id);
   const linkStart = mathematics.lastIndexOf('<a class="math-subject-card ', titleAt);
-  const cardStart = linkStart >= 0 ? linkStart : mathematics.lastIndexOf('<div class="math-subject-card ', titleAt);
+  const divStart = mathematics.lastIndexOf('<div class="math-subject-card ', titleAt);
+  const cardStart = Math.max(linkStart, divStart);
   const card = mathematics.slice(cardStart, mathematics.indexOf("</", titleAt));
   const expectedLabel = subject.id === "game-theory" && subject.status === "available"
     ? "No lessons published · Related"
