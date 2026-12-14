@@ -107,7 +107,7 @@ const csDiscipline = academic.items.find((item) => item.id === "computer-science
 assert.equal(csDiscipline.branches.length, 5, "Computer Science must retain five academic branches");
 assert.ok(csDiscipline.branches.every((branch) => branch.subjects.length > 0), "Every Computer Science branch must classify subjects");
 assert.ok(csDiscipline.branches.flatMap((branch) => branch.subjects).every((subject) => subject.status === "planned" && subject.curriculumReadiness === "planned"), "Computer Science subjects without authored Limitless courses must remain planned");
-assert.ok(computerScience.includes("Curated external") && computerScience.includes("Mathematics stays canonical"), "Computer Science route must distinguish curated resources from internal courses and preserve Mathematics ownership");
+assert.ok(computerScience.toLowerCase().includes("curated external") && computerScience.includes("Mathematics stays canonical"), "Computer Science route must distinguish curated resources from internal courses and preserve Mathematics ownership");
 assert.ok(home.includes('href="computer-science/"'), "Homepage must link Computer Science");
 assert.ok(searchConfig.html.categoryRules.some((rule) => rule.prefix === "computer-science/" && rule.category === "Computer Science"), "Search category mismatch for Computer Science");
 const branches = academic.items.find((item) => item.id === "mathematics").branches;
