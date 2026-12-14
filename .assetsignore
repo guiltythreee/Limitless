@@ -1,5 +1,17 @@
 .git
 .github
+
+# AI-agent instructions, local agent configuration, and vendored skills are repository-only.
+.agents/
+.claude/
+.cursor/
+.roo/
+.windsurfrules
+AGENTS.md
+CHATGPT.md
+CLAUDE.md
+GEMINI.md
+
 probability-source
 metallurgy-source
 node_modules
