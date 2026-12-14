@@ -51,6 +51,7 @@ assert.ok(cpPractice.includes("https://cses.fi/problemset/task/"));
 
 assert.ok(homeHtml.includes('id="learning-intelligence-content"'));
 assert.ok(homeHtml.includes("Your progress by subject, what to practise next, and patterns worth revisiting."));
+assert.ok(homeHtml.includes('aria-label="Learning Pulse progress overview"'), "Learning Pulse must expose a clear accessible label");
 assert.ok(homeModule.includes("learning-pulse-summary"), "Learning Pulse must explain its headline metrics");
 assert.ok(homeModule.includes("Progress by subject"), "Learning Pulse must label the subject progress section plainly");
 assert.ok(homeModule.includes("Good topics to practise next"), "Learning Pulse must present an actionable practice area");
