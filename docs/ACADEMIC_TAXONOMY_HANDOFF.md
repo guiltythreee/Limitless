@@ -5,6 +5,7 @@
 **Main base:** `dac77489841a1dbf3f445dd48b83143448f56be8`  
 **Branch:** `feat/academic-taxonomy-registry-20261214`  
 **PR:** [#368 — establish canonical academic taxonomy registry](https://github.com/guiltythreee/Limitless/pull/368)  
+**Latest verified PR head:** `8803c37ec6c1899fe702f748eff453afd47504be`  
 **Production:** Cloudflare Worker; no post-#366 deployment verification is claimed.
 
 ## Goal
