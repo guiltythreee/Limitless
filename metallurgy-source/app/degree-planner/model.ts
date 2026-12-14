@@ -142,6 +142,7 @@ export type DegreePlanMetrics = {
   plannedCourseCount: number;
   plannedCredits: number;
   gpaCredits: number;
+  repeatCredits: number;
   unconfirmedGpaCourses: number;
   pendingGradeCourses: number;
   assignedGradeCredits: number;
