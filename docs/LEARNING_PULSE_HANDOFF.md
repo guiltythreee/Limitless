@@ -6,6 +6,8 @@
 **Active PR:** [#370 — Make Learning Pulse progress clearer and easier to scan](https://github.com/guiltythreee/Limitless/pull/370)  
 **Branch:** `feature/home-learning-pulse-clarity-20261214`  
 **Base at PR creation:** `19ed8c2e6320552237a52ac1bd3c4323f8d87c91`  
+**Latest main reconciliation:** `6c6295b3b9d924b15fb13883069aaa8ed4e8961a`  
+**Current PR head at handoff update:** `bee84cf76700d6e6fb6eb971814b14f5688163da`  
 **Backup branch:** `backup/home-learning-pulse-before-clarity-20261214`
 
 ## Product outcome
@@ -44,6 +46,13 @@ The overall percentage is a lesson-count-weighted percentage across tracked curr
 - Preserved storage keys, local progress data, grading, routes and module-owned state. This is a read-only presentation change.
 
 ## Validation and release
+
+**Latest exact-head check snapshot before this handoff update** (PR head `bee84cf76700d6e6fb6eb971814b14f5688163da`):
+- P6 Learning Player Contract Types: [run #49301285984](https://github.com/guiltythreee/Limitless/actions/runs/49301285984) passed, including both curriculum builds, both shared-contract test jobs, and generated Studies catalogue validation.
+- Site navigation contract: [run #49301284529](https://github.com/guiltythreee/Limitless/actions/runs/49301284529) passed.
+- Site-wide Search Validation: [run #49301284523](https://github.com/guiltythreee/Limitless/actions/runs/49301284523) passed.
+- Content Processing Engine: [run #49301284605](https://github.com/guiltythreee/Limitless/actions/runs/49301284605) passed.
+- Agent PR evidence gate [run #49301284545](https://github.com/guiltythreee/Limitless/actions/runs/49301284545) initially evaluated the PR-open event before the required evidence headings were supplied, and failed. The PR body has since been revised to contain the exact required sections and checked evidence; a synchronize event is needed to evaluate the corrected body. This does not indicate a code or test failure.
 
 - Mainline source checks already passed for PR #367, including the explicit completion calculation and the CP checklist.
 - PR #370 extends `scripts/test-learning-intelligence-ui-contract.mjs` for summary semantics, exact lesson counts, checklist separation, untracked-curriculum grouping, and responsive breakpoints.
