@@ -28,7 +28,7 @@ The six route-backed Mathematics subjects currently resolve as follows:
 | Readiness | Subjects | Evidence |
 |---|---|---|
 | Published | Probability, Logical Reasoning | Existing discipline-owned lesson arrays and pathways; Logical Reasoning has 30 lessons across ten ranks. |
-| Partial | Calculus, Linear Algebra | Calculus has 12 published lessons on current main; PR [#401](https://github.com/guiltythreee/Limitless/pull/401) proposes the 13th lesson (Differential equations). Linear Algebra has six lessons across sequences 09 and 08. |
+| Partial | Calculus, Linear Algebra | Calculus now has 13 published lessons, including Differential equations, merged in [PR #401](https://github.com/guiltythreee/Limitless/pull/401). Linear Algebra has six lessons across sequences 09 and 08. |
 | Empty | Statistics, Game Theory | Statistics' Mean module has an empty lesson array; Game Theory's stage and topic arrays are empty. |
 
 The taxonomy also contains 24 planned Mathematics subjects. Their planned status is intentional and must not be interpreted as data loss.
@@ -40,7 +40,7 @@ The readiness signalling problem is already fixed by PR #372. The remaining work
 1. Recover the intended Game Theory stages/topics and resources from earlier user-approved work before authoring anything new.
 2. Build a substantive Statistics foundation in the existing `statistics-source/app/content/modules/` registration system.
 3. Continue Linear Algebra from sequence 07 while preserving all six published lessons.
-4. ODE placement is resolved: PR #401 adds the supplied Differential equations lesson through the existing Calculus lesson registry. Complete exact-head checks, merge, and verify the deployed Calculus route.
+4. ODE placement is resolved and Differential equations is published through the existing Calculus lesson registry. PR #401 passed exact-head checks and Cloudflare deployment #49331499676; retain the current lesson and progress contracts.
 
 The read-only evidence and preservation constraints are recorded in [the Mathematics curriculum gap audit](MATHEMATICS_CURRICULUM_GAP_AUDIT_2026-12-14.md). No course content is authored or changed by that audit.
 
@@ -50,7 +50,7 @@ Do not change routes, registration IDs, lesson/question/pathway IDs, grading, ex
 
 ## Validation reference
 
-The canonical taxonomy and generated directory workflows were validated in PRs #368 and #369. PR #372 added the readiness assertions and preserved active route links. This handoff is documentation only; direct UI validation is not applicable to the audit itself. Verify the latest Cloudflare deployment before claiming a new learner-facing change is live.
+The canonical taxonomy and generated directory workflows were validated in PRs #368 and #369. PR #372 added the readiness assertions and preserved active route links. This handoff is documentation only; direct UI validation is not applicable to the audit itself. Calculus PR #401 merged as `07744019ab52a31eae2ec9097ea8d17450859ad7`; exact-head checks `site-nav`, `validate`, `content-engine` (including the learner-facing curriculum-boundary test), and `Agent PR evidence` all passed on `b8e636ecba2b6c89ca6512c0752992ef2f4711ef`. Cloudflare deployment [#49331499676](https://github.com/guiltythreee/Limitless/actions/runs/49331499676) completed successfully; content registry and published routes, Studies/navigation interoperability, Worker/static asset deployment, Bookkeys production iframe smoke, and 292-document production search index verification passed.
 
 
 ## Historical recovery findings
@@ -62,4 +62,4 @@ The follow-up source-history check found no hidden course material to restore:
 - The old `audit-math-skill-progression` branch concerns the retired `tools/math-refactored/` Math Trainer implementation (17 commits ahead, 1,625 behind main). Closed PR #13 says it was not merged because the current Math Trainer has moved on. Preserve the branch but do not treat it as Mathematics course curriculum or merge it wholesale.
 - Quant Trading's merged PR #352 includes its own Stochastic Processes module. Keep that within the Quant Trading owner unless a separate Mathematics course is explicitly scoped.
 
-**Current recommendation:** do not start Game Theory content without source material/authorization. Statistics is the clearest empty-course candidate, but curriculum authoring remains a separate decision from this audit. Linear Algebra's six lessons and the 12 existing Calculus lessons remain intact; the ODE addition is isolated in PR #401 and has not yet merged.
+**Current recommendation:** do not start Game Theory content without source material/authorization. Statistics is the clearest empty-course candidate, but curriculum authoring remains a separate decision from this audit. Linear Algebra's six existing lessons and Calculus' 12 pre-existing lessons remain intact. PR #401 added the 13th Calculus lesson without changing the existing lessons or learner progress model.
