@@ -64,6 +64,10 @@ Never restart a project merely because its branch is behind `main`. Never assume
 4. For substantial UI/features, inspect relevant visual and interaction references before inventing a design.
 5. Write a short internal acceptance statement describing the intended user outcome and the actual product interaction. Do not expose this planning as filler in the product UI.
 
+## Content placement and curriculum ownership
+
+Before adding, moving or splitting a course, topic or lesson, read [the content placement policy](docs/CONTENT_PLACEMENT.md). Use the existing academic taxonomy and discipline-owned source registries. General mathematical/statistical theory belongs in its canonical discipline; Quant Trading owns financial applications and concise links to shared foundations. Never overwrite existing agent instructions, duplicate a curriculum registry, or remove content/IDs/progress before the destination and migration are validated.
+
 ## Pull request acceptance gate
 
 Every substantial PR must explain:
