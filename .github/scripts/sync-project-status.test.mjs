@@ -22,7 +22,7 @@ test("accepts every existing Project #1 status without changing its spelling", (
 
 test("removes only the temporary marker and its inserted line break", () => {
   const original = "First line\r\nSecond line\r\n";
-  assert.deepEqual(parseStatusMarker(original + marker("Todo")), {
+  assert.deepEqual(parseStatusMarker(original + "\n" + marker("Todo")), {
     status: "Todo",
     cleanBody: original,
   });
