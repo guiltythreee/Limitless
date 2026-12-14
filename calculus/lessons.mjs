@@ -7,6 +7,7 @@ import taylor from "./lesson-extensions/taylor.mjs";
 import partials from "./lesson-extensions/partials.mjs";
 import multiple from "./lesson-extensions/multiple.mjs";
 import vector from "./lesson-extensions/vector.mjs";
+import odes from "./lesson-extensions/odes.mjs";
 const r = String.raw;
 export const LESSONS = {
 limits: { html: r`
@@ -98,4 +99,4 @@ quiz: [
 };
 
 // Publish only the reviewed extensions supplied for the Calculus section.
-Object.assign(LESSONS, { integrals, techniques, "int-apps": intApps, sequences, taylor, partials, multiple, vector });
+Object.assign(LESSONS, { integrals, techniques, "int-apps": intApps, sequences, taylor, partials, multiple, vector, odes });

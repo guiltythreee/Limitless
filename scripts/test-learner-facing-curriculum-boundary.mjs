@@ -36,13 +36,13 @@ const { LESSONS } = await import("../calculus/lessons.mjs");
 const { FIGURES } = await import("../calculus/figures.mjs");
 assert.match(calculusPage, /import \{ LESSONS \} from "\.\/lessons\.mjs"/);
 assert.match(calculusPage, /import \{ FIGURES \} from "\.\/figures\.mjs"/);
-assert.doesNotMatch(calculusPage, /curriculum-data\.mjs|CALCULUS_STAGES|5 stages|4 stages|13 topics|Single-variable differentiation|PREREQUISITES|LEARNING SEQUENCE|\bodes\b|Differential equations/i);
+assert.doesNotMatch(calculusPage, /curriculum-data\.mjs|CALCULUS_STAGES|5 stages|4 stages|13 topics|Single-variable differentiation|PREREQUISITES|LEARNING SEQUENCE/i);
 assert.match(calculusPage, /const publishedTopics = \[/);
 assert.match(calculusPage, /hasOwnProperty\.call\(LESSONS, topic\.id\)/);
 assert.match(calculusPage, /id="calculus-topic-nav"/);
-assert.deepEqual(Object.keys(LESSONS), ["limits", "continuity", "derivatives", "applications", "integrals", "techniques", "int-apps", "sequences", "taylor", "partials", "multiple", "vector"]);
+assert.deepEqual(Object.keys(LESSONS), ["limits", "continuity", "derivatives", "applications", "integrals", "techniques", "int-apps", "sequences", "taylor", "partials", "multiple", "vector", "odes"]);
 assert.deepEqual(Object.keys(FIGURES), ["limits", "continuity", "derivatives", "applications", "integrals", "int-apps", "sequences", "taylor", "multiple"]);
-assert.equal(LESSONS.odes, undefined, "Differential equations remain unpublished because the supplied archive has no lesson for them");
+assert.equal(LESSONS.odes.quiz.length, 3, "Differential equations publish three check questions");
 assert.deepEqual([...calculusPage.matchAll(/\{ id: "([^"]+)"/g)].map((match) => match[1]), Object.keys(LESSONS));
 for (const topicId of ["integrals", "int-apps", "sequences", "taylor", "multiple"]) assert.ok(FIGURES[topicId]?.length, topicId + " should have published illustrations");
 for (const [topicId, lesson] of Object.entries(LESSONS)) {
@@ -61,5 +61,5 @@ assert.doesNotMatch(metallurgy, /Courses coming soon|No courses added yet|course
 assert.match(metallurgy, /No courses are available in this semester/);
 assert.match(metallurgy, /readProgress/);
 
-// Archive extensions are opt-in publications; the absent ODE lesson must stay absent.
+// Published Calculus lessons are registered only when their complete lesson extension exists.
 console.log("Learner-facing curriculum boundary: all visibility and preservation contracts passed.");
