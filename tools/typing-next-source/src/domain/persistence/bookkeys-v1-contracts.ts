@@ -30,6 +30,8 @@ export interface BookkeysChapter {
   /** Zero-based page or section index. */
   p: number;
   title: string;
+  /** Optional chapter-specific contributor used in exported PDF metadata. */
+  author?: string;
   req: boolean;
 }
 
