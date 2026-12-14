@@ -151,7 +151,7 @@ export function calculateDegreePlanMetrics(plan: DegreePlan): DegreePlanMetrics 
   const repeatEntries = gpaEntries.filter((entry) => entry.repeatOfBaseline);
   const assignedNewEntries = newGpaEntries.filter((entry) => entry.gradePoint !== null && isValidGradePoint(entry.gradePoint));
   const assignedRepeatEntries = repeatEntries.filter((entry) =>
-    entry.gradePoint !== null && VALID_GRADE_POINTS.has(entry.gradePoint) &&
+    entry.gradePoint !== null && isValidGradePoint(entry.gradePoint) &&
     entry.previousGradePoint !== null && isValidGradePoint(entry.previousGradePoint));
   const plannedCredits = entries.reduce((sum, entry) => sum + entry.credits, 0);
   // Retaken course credits are already in the starting CGPA denominator.
@@ -175,7 +175,7 @@ export function calculateDegreePlanMetrics(plan: DegreePlan): DegreePlanMetrics 
   const semesters = [4, 5, 6, 7, 8].map((semester) => {
     const semesterEntries = entries.filter((entry) => entry.semester === semester);
     const semesterGpaEntries = semesterEntries.filter((entry) => entry.gpaIncluded === true);
-    const semesterGraded = semesterGpaEntries.filter((entry) => entry.gradePoint !== null && VALID_GRADE_POINTS.has(entry.gradePoint));
+    const semesterGraded = semesterGpaEntries.filter((entry) => entry.gradePoint !== null && isValidGradePoint(entry.gradePoint));
     const gradedCredits = semesterGraded.reduce((sum, entry) => sum + entry.credits, 0);
     const gradePoints = semesterGraded.reduce((sum, entry) => sum + entry.credits * (entry.gradePoint ?? 0), 0);
     return {
