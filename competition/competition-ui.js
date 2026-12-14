@@ -115,6 +115,7 @@
   var activity = document.createElement('section');
   activity.className = 'recent-activity';
   activity.setAttribute('data-screen', 'overview');
+  activity.hidden = initial !== 'overview';
   screens.push(activity);
   activity.innerHTML = '<div class="card-label">RECENT ACTIVITY</div><h2>Recent activity</h2><div id="overview-activity"></div>';
   var subjects = document.getElementById('subjects');
