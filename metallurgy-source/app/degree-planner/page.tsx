@@ -11,7 +11,6 @@ import {
   createPlannedCourse,
   DEFAULT_DEGREE_PLAN,
   DEGREE_PLANNER_STORAGE_KEY,
-  GRADE_POINT_OPTIONS,
   sanitiseDegreePlan,
   type DegreePlan,
   type PlannedCourse,
@@ -233,7 +232,7 @@ export default function DegreePlannerPage() {
                 />
               </label>
             </div>
-            <p className="dp-help">Use the CGPA and its credit denominator shown by NITK/IRIS. Do not enter raw marks here: grade assignment is not a fixed marks-to-grade conversion. Include failed-course credits or repeat adjustments exactly as your admission-batch regulations and IRIS calculation do.</p>
+            <p className="dp-help">Use the CGPA and its credit denominator shown by NITK/IRIS. Do not enter raw marks here: this planner does not assume a marks-to-grade conversion. Include failed-course credits or repeat adjustments exactly as your admission-batch regulations and IRIS calculation do.</p>
           </section>
 
           <section className="dp-panel" aria-labelledby="dp-plan-title">
@@ -301,10 +300,7 @@ export default function DegreePlannerPage() {
                   </div>
                   <div className="dp-course-controls">
                     <label className="dp-field"><span>Grade point</span>
-                      <select value={entry.gradePoint ?? ""} onChange={(event) => updateEntry(entry.id, { gradePoint: event.target.value === "" ? null : Number(event.target.value) })}>
-                        <option value="">Not set</option>
-                        {GRADE_POINT_OPTIONS.map((option) => <option value={option.point} key={option.point}>{option.label}</option>)}
-                      </select>
+                      <input type="number" min="0" max="10" step="0.1" inputMode="decimal" placeholder="0–10" value={entry.gradePoint ?? ""} onChange={(event) => updateEntry(entry.id, { gradePoint: parseInput(event.target.value) })}/>
                     </label>
                     <label className="dp-field"><span>Attempt type</span>
                       <select value={entry.repeatOfBaseline ? "repeat" : "new"} onChange={(event) => updateEntry(entry.id, { repeatOfBaseline: event.target.value === "repeat", previousGradePoint: event.target.value === "repeat" ? entry.previousGradePoint : null })}>
@@ -313,10 +309,7 @@ export default function DegreePlannerPage() {
                       </select>
                     </label>
                     {entry.repeatOfBaseline && <label className="dp-field"><span>Previous grade point</span>
-                      <select value={entry.previousGradePoint ?? ""} onChange={(event) => updateEntry(entry.id, { previousGradePoint: event.target.value === "" ? null : Number(event.target.value) })}>
-                        <option value="">Not set</option>
-                        {GRADE_POINT_OPTIONS.map((option) => <option value={option.point} key={option.point}>{option.label}</option>)}
-                      </select>
+                      <input type="number" min="0" max="10" step="0.1" inputMode="decimal" placeholder="0–10" value={entry.previousGradePoint ?? ""} onChange={(event) => updateEntry(entry.id, { previousGradePoint: parseInput(event.target.value) })}/>
                     </label>}
                     <label className="dp-field"><span>Difficulty</span>
                       <select value={entry.difficulty} onChange={(event) => updateEntry(entry.id, { difficulty: Number(event.target.value) })}>
