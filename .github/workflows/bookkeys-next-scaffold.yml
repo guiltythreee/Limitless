@@ -74,3 +74,10 @@ jobs:
           test -d out/_next
           grep -q '/tools/typing/bookkeys-app/_next/' out/index.html
           grep -R -q 'backgrounds/morning.webp' out/_next
+
+      - name: Production-path iframe browser regression
+        working-directory: tools/typing-next-source
+        env:
+          BOOKKEYS_BASE_PATH: /tools/typing/bookkeys-app
+        run: npx playwright test --grep "Bookkeys production-path export renders inside the host iframe"
+
