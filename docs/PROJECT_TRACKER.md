@@ -1,6 +1,6 @@
 # Limitless project tracker
 
-**Last updated:** 2026-12-14 14:00 UTC
+**Last updated:** 2026-12-14 14:36 UTC
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
@@ -17,10 +17,10 @@ Every AI agent must read root `AGENTS.md` and its provider-specific entry point 
 ## Current operating baseline
 
 - Default branch: `main`.
-- **Main baseline observed:** `de1e593475878bd03f48748baf956b0e8ccaf596` (2026-12-14; after PR #383).
-- **Last verified deployment evidence:** [Cloudflare run #49300300153](https://github.com/guiltythreee/Limitless/actions/runs/49300300153) and [site-nav run #49300298883](https://github.com/guiltythreee/Limitless/actions/runs/49300298883) completed successfully on earlier main SHA `ee815874`. These are historical relative to the current baseline; no post-PR #378 Cloudflare deployment result was confirmed in this reconciliation.
-- **Open PRs observed:** [#371 — Mathematics curriculum gap audit](https://github.com/guiltythreee/Limitless/pull/371) and [#376 — Bookkeys production iframe browser smoke](https://github.com/guiltythreee/Limitless/pull/376). Both need branch/base reconciliation before merge; GitHub currently reports them as not mergeable.
-- PRs #364, #366, #368, #370, #375, #377 and #378 are merged; #373 and #374 were closed as superseded after their useful work was recovered.
+- **Main baseline observed:** `a6d3cb7f19f97b3d12dc9eac3633f5bdc2bc8471` (2026-12-14; after PR #385).
+- **Latest verified production deployment:** [Cloudflare run #49310267022](https://github.com/guiltythreee/Limitless/actions/runs/49310267022) completed successfully on main SHA `a6d3cb7f`; its deployed Bookkeys route/static-asset checks and real production iframe Playwright smoke both passed. The earlier [run #49309856625](https://github.com/guiltythreee/Limitless/actions/runs/49309856625) also deployed the freshly generated Linear Algebra export successfully.
+- **Open PRs observed:** [#371 — Mathematics curriculum gap audit](https://github.com/guiltythreee/Limitless/pull/371). Bookkeys PR #385 and Linear Algebra export PR #384 are merged; stale PR #376 was closed as superseded after its useful work was transplanted.
+- PRs #364, #366, #368, #370, #375, #377, #378, #383, #384 and #385 are merged; #373, #374 and #376 were closed as superseded after their useful work was recovered.
 - PR #368 merged on 2026-12-14 as `19ed8c2e6320552237a52ac1bd3c4323f8d87c91`; its 10 exact-head checks passed. The latest main deployment and site navigation checks passed, while the current push also reports failures in Probability, Linear Algebra, Logical Reasoning, Statistics and Metallurgy build/regression workflows; triage these independently before their next releases.
 - Root instructions: [`AGENTS.md`](../AGENTS.md).
 - Product acceptance criteria: [Product Experience Standard](PRODUCT_EXPERIENCE_STANDARD.md).
@@ -57,7 +57,7 @@ These PRs were found merged on 2026-12-14 and are part of the recent integration
 | Work area | Main source / known location | Existing evidence / branch families found | Next action |
 | --- | --- | --- | --- |
 | Hub, navigation and deployment | `index.html`, `tools.js`, `worker.js`, `wrangler.jsonc`, `.github/workflows/` | Main deployment #49288304793 and site-nav check #49288304914 succeeded. | Confirm actual live routes when changing the hub; keep Cloudflare as release truth. |
-| Bookkeys | `tools/typing/`, `tools/typing-next-source/` | React/TypeScript reader source and legacy backup remain intact. PR #376 has useful iframe smoke coverage but is 6 commits ahead / 5 behind the then-current main; its migration workflow passed. Cloudflare run #49303702355 was green overall but skipped every deployment step because the Linear Algebra export was stale. PR #383 has since changed export publication to a protected-main PR flow. | Selectively transplant #376 onto current main; add production iframe browser verification; make stale-export blocks fail visibly; merge the generated Linear Algebra export PR before the next production deploy. See Bookkeys migration handoff. |
+| Bookkeys | `tools/typing/`, `tools/typing-next-source/` | PR #385 merged. Exact-head Bookkeys migration workflow #49309773487 passed legacy preservation, persistence, shared chapter-splitter tests, DOI metadata tests, typecheck, static build, all browser regressions, production-path export and local iframe smoke. Production deploy #49310267022 succeeded; the actual `/tools/typing/` host iframe rendered the Bookkeys shell, hero, demo, Settings and shelf tabs with no browser exceptions or failed Next assets. PR #376 is closed as superseded. Legacy HTML backup remains preserved. | User hard-refreshes `/tools/typing/` and confirms their existing library still appears in their browser. If it remains blank, collect the exact browser console/network error; do not clear storage or restore legacy HTML. See Bookkeys migration handoff. |
 | Lectern and shared chapter splitting | Locate current Lectern source; inspect `tools/lectern/` and shared PDF modules | Branches include `feature/bookkeys-lectern-chapter-splitting-20261213`, `feature/doi-chapter-metadata`, `feature/lectern`, `feature/lectern-reading-room-redesign`, `feature/lectern-visual-assets`, `feature/home-lectern-visuals`, and `feat/bookkeys-chapter-segmentation`. PR [#357](https://github.com/guiltythreee/Limitless/pull/357) already merged shared chapter-author metadata across the PDF splitter, Lectern and Bookkeys. | Salvage-audit all splitter and Lectern branches against the #357 implementation and current main. Evaluate the user's chapter-splitter open-source reference before building equivalent logic. |
 | Probability | `probability-source/`; generated `probability/` export | Multiple historical `feature/probability-*` and `fix/probability-*` branches are present. | Group branches by user-facing feature; preserve the current production design and identify unmerged work with real value. |
 | Metallurgy | `metallurgy-source/`; generated `metallurgy/` export | PR [#358](https://github.com/guiltythreee/Limitless/pull/358) merged MT203 ingestion. Branches remain for MT201/MT203, WO200, semester navigation and visual work. | Audit current curriculum/export/quality state; salvage each remaining content branch without replacing current main assets. |
@@ -129,12 +129,14 @@ For each active project, record:
 - [ ] Leave one explicit next action so another session can resume immediately.
 
 
-## Bookkeys incident update — 14 December 2026
+## Bookkeys production recovery — 14 December 2026
 
-- Current main baseline: `de1e593475878bd03f48748baf956b0e8ccaf596`.
-- Exact pre-edit state preserved at `backup/bookkeys-pre-production-iframe-recovery-main-20261214`.
-- Active recovery branch: `fix/bookkeys-production-iframe-recovery-main-20261214`.
-- PR #376 was not merged wholesale because it diverged from main (6 ahead / 5 behind); its relevant production-path Playwright work is being reapplied selectively.
-- Cloudflare run #49303702355 was a successful no-op: Linear Algebra freshness check blocked all build/stage/deploy/verification steps. PR #383 subsequently changed the Linear Algebra export publication flow to a generated PR and enabled deployment on changes under `linear-algebra/**`.
-- Recovery acceptance: exact-head migration checks pass; the production-path browser test renders the actual host iframe; the generated Linear Algebra export PR is merged; Cloudflare deployment completes; deployed iframe browser verification passes.
-- No browser storage, IndexedDB, books, annotations, progress, reward state, Supabase records, or legacy backup data is modified.
+- Current main baseline: `a6d3cb7f19f97b3d12dc9eac3633f5bdc2bc8471`.
+- Exact pre-edit backup: `backup/bookkeys-pre-production-iframe-recovery-main-20261214` → `de1e593475878bd03f48748baf956b0e8ccaf596`. The earlier checkpoint `backup/bookkeys-pre-production-iframe-recovery-20261214` is also retained.
+- Recovery PR [#385](https://github.com/guiltythreee/Limitless/pull/385) merged as `a6d3cb7f19f97b3d12dc9eac3633f5bdc2bc8471`. Stale PR #376 was closed after its useful changes were selectively reapplied.
+- The generated Linear Algebra export PR [#384](https://github.com/guiltythreee/Limitless/pull/384) merged as `8b96938c7158ad9cca6700645a864ba03e621034`; deployment #49309856625 passed.
+- Exact-head Bookkeys migration run [#49309773487](https://github.com/guiltythreee/Limitless/actions/runs/49309773487) passed all stages: legacy preservation, persistence, chapter splitter/DOI tests, typecheck, static build, full browser suite, production-path build, asset path validation and local iframe smoke.
+- Production Cloudflare run [#49310267022](https://github.com/guiltythreee/Limitless/actions/runs/49310267022) passed. It rebuilt and staged the React app, deployed the Worker/static assets, passed Bookkeys route/static asset verification, and passed a Playwright test against the actual production `/tools/typing/` host iframe. The test verified the app shell, hero, demo, Settings control and shelf tabs; no uncaught browser exceptions or failed Next assets were observed.
+- Earlier Cloudflare run #49303702355 was a green no-op because a stale Linear Algebra export caused all deploy steps to be skipped. The generated export PR plus fresh deployment resolved that release blocker. The previous screenshot's exact original runtime fault was not captured; the current production state is now verified working by the real-browser smoke.
+- No Bookkeys UI, IndexedDB schema, localStorage key, book files, annotations, reading progress, reward state, Supabase records, or legacy backup data was modified. No browser storage was cleared and no user library data was copied.
+- **User verification:** hard-refresh `https://limitless.beyondthelimits.workers.dev/tools/typing/`. Confirm existing library entries remain present in the same browser. If the screen is still blank, capture console and failed network requests before any storage action.
