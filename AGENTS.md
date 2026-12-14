@@ -27,6 +27,9 @@ If the user explicitly asks for a plan or architecture document, produce that in
 
 ### Priority 1 — Improve the whole ecosystem, reuse and recover before rebuilding
 
+**Mandatory skill gate:** Before any substantial implementation, architecture, integration, test expansion, or project-resumption task, read and apply [Reuse Before Build](.agents/skills/reuse-before-build/SKILL.md), including its external-candidate and checkpoint references when applicable. This is not optional and does not depend on the user mentioning reuse. Use its local-first search order and explicit `Take`, `Borrow`, `Build`, `Blocked`, or `Needs human approval` decision. Do not start implementation until the decision and supporting evidence are recorded in the task/PR context. Small bounded edits (typos, renames) are exempt.
+
+
 Treat the **Limitless ecosystem and its deployed user experience** as the unit of progress, not an isolated task or PR. Before writing substantial new code:
 - Inspect current `main`, production where relevant, related source modules, open PRs, branches, commit history, tests, and project handoffs.
 - Search this repository, related user repositories, prior work, and maintained open-source projects for reusable implementations.
