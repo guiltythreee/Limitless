@@ -6,9 +6,15 @@ const mathematics = readFileSync(new URL("../mathematics/index.html", import.met
 const contentConfig = JSON.parse(readFileSync(new URL("../content-engine.config.json", import.meta.url), "utf8"));
 
 assert.ok(home.includes("<h2>Studies &amp; Disciplines</h2>"));
-assert.equal(home.split('href="mathematics/').length - 1, 1, "Mathematics must appear once as a top-level card");
-assert.ok(home.includes('class="shortcut-card shortcut-mathematics" href="mathematics/'));
-assert.ok(!home.includes('class="mathematics-group"'), "Mathematics branches must not be expanded on the homepage");
+assert.ok(home.includes('class="shortcut-card shortcut-mathematics" href="mathematics/'), "Mathematics shortcut must remain available");
+const studiesStart = home.indexOf('<section class="dashboard-panel" id="continue-learning">');
+const studiesEnd = home.indexOf("</section>", studiesStart);
+assert.ok(studiesStart >= 0 && studiesEnd > studiesStart, "Studies & Disciplines section must exist");
+const studiesSection = home.slice(studiesStart, studiesEnd);
+assert.ok(studiesSection.includes('class="learning-card learning-blue" href="mathematics/"'), "Mathematics must appear in the Studies & Disciplines directory");
+assert.ok(studiesSection.includes("<strong>Mathematics</strong>"), "Mathematics directory card must have a visible title");
+assert.equal(home.split('href="mathematics/').length - 1, 2, "Mathematics must appear once in Featured Modules and once in Studies & Disciplines");
+assert.ok(!studiesSection.includes('class="mathematics-group"'), "Mathematics branches must not be expanded on the homepage");
 
 const branches = [
   {
