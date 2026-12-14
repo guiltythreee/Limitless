@@ -6,7 +6,7 @@
  */
 
 function routePrefix(route) {
-  const clean = String(route ?? "").replace(/^\\/+/, "");
+  const clean = String(route ?? "").replace(/^\/+/, "");
   const first = clean.split("/").filter(Boolean)[0];
   return first ? first + "/" : "";
 }
@@ -29,7 +29,7 @@ export function flattenAcademicTaxonomy(taxonomy) {
       registrationId: source.registrationId ?? null,
       status: source.status ?? null,
       curriculumReadiness: source.curriculumReadiness ?? null,
-      href: source.route ? "/" + source.route.replace(/^\\/+/, "") : (source.anchor ? "/#" + source.anchor : null),
+      href: source.route ? "/" + source.route.replace(/^\/+/, "") : (source.anchor ? "/#" + source.anchor : null),
       ...extra,
       childIds: [],
     };
