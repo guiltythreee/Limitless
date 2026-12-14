@@ -327,3 +327,34 @@ Next action:
 - If the current screenshot still shows a discrepancy, capture both current pages at the same viewport and make the smallest source-backed correction. Do not change theme defaults or shell behavior solely from stale screenshots.
 - Before any further product-source edit, create a new exact-head backup; after a compiling and verified milestone, immediately create another exact-head backup.
 
+
+
+---
+
+## Production React cutover and blank-screen investigation — 14 December 2026
+
+The earlier sections record the 15–16 November preview-only state. They are historical and no longer describe production: PR #263 switched the production route to the React/TypeScript reader, and PR #322 later changed the host iframe to point directly at the static export under `/tools/typing/bookkeys-app/`. The current production deploy workflow builds the export with `NEXT_PUBLIC_BOOKKEYS_BASE_PATH=/tools/typing/bookkeys-app`, stages it, deploys the Cloudflare Worker, and runs a static route/asset smoke check.
+
+### Incident evidence
+
+- The user reported that `/tools/typing/` showed only the shared scenic background and a floating profile control, with no visible Bookkeys interface.
+- The outer host page is present: `tools/typing/index.html` hides the global navbar, fills the viewport with the iframe, syncs the site artwork/theme into the child document, and uses the iframe title `Bookkeys — Typing Trainer`.
+- The floating profile control is created by `supabase/auth.js` when the navbar is hidden; it is not Bookkeys UI.
+- The React source still contains the complete library/reader UI in `tools/typing-next-source/src/app/BookkeysApp.tsx`, with the home composition in `src/app/globals.css`. The production static export is generated during deployment; do not edit generated output by hand.
+- The legacy implementation remains recoverable on `backup/bookkeys-legacy-suite-20261119` at `tools/typing/bookkeys-legacy.html` (5,471,836 bytes; blob `310da8014c6c1ca9c80a75bce89b4ff1b2aa1e28`). Do not restore it over the React app without a confirmed runtime diagnosis.
+- The original and migrated readers retain the same IndexedDB database name/version (`bookkeys-lib`, version 1) and `meta`/`files` stores; both use the existing `bookkeys:` localStorage namespace. No evidence in this source audit shows that the migration deleted browser-local books or progress. Do not clear/reset browser storage.
+
+### Validation gap identified
+
+The successful deployment run `49296298377` included the React build, staging, Worker deployment, and a static smoke check. That smoke check verified the host iframe reference, app HTML, and referenced static asset URLs, but it did **not** execute the app in a browser or assert that the UI rendered inside the iframe. The existing Playwright suite exercised only the preview base path; the production base-path build was only checked with file/grep assertions. A successful static smoke therefore did not prove the user-visible app booted.
+
+### Recovery verification work
+
+- A follow-up branch adds a configurable base path to the static test server and runs the existing Bookkeys browser tests against the production export path.
+- It adds a host-iframe browser regression that checks the actual home shell, hero, demo, Settings control, and shelf tabs, and reports uncaught exceptions or failed Next.js assets.
+- The same focused test is scheduled against the actual `/tools/typing/` host after a Cloudflare deployment, so future deploys cannot pass solely because HTML/assets return HTTP 200.
+- This is diagnostic/verification work only. It does not change Bookkeys data schemas, browser storage, reader UI, routes, user library records, or the Cloudflare production code itself.
+
+### Current status
+
+The blank-screen root cause is **not yet proven**. The application source and legacy recovery point are present; the current missing evidence is browser execution of the production-path export inside the production host iframe. Use the new exact-head browser test result to distinguish a base-path/asset failure, browser exception, iframe policy problem, or a successful app boot. Only then apply a narrowly scoped product fix. Keep the legacy backup branch and its contents untouched.
