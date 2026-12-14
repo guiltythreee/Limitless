@@ -47,8 +47,8 @@ No course content, lesson IDs, grading, progress formats, localStorage/IndexedDB
 ## Validation and current state
 
 - PR #368 merged on 2026-12-14 as `19ed8c2e6320552237a52ac1bd3c4323f8d87c91`; all 10 exact-head workflows passed.
-- PR #369 contains the renderer and deterministic generated-output check; exact-head CI is pending.
-- No Cloudflare deployment after PR #368 is verified here.
+- PR #369 head `da5f001f46348f5cdcad02a2f63e51c772090299`: Site navigation contract [#49299571782](https://github.com/guiltythreee/Limitless/actions/runs/49299571782) passed, including the renderer `--check`; Site-wide Search Validation [#49299571708](https://github.com/guiltythreee/Limitless/actions/runs/49299571708) passed; Bookkeys Regression Tests [#49299571743](https://github.com/guiltythreee/Limitless/actions/runs/49299571743) passed; Statistics build [#49299571996](https://github.com/guiltythreee/Limitless/actions/runs/49299571996) passed. Shared engine, Probability, Linear Algebra, Logical Reasoning, Metallurgy, Content Processing Engine and P6 contract workflows remain in progress.
+- Cloudflare deployment workflow [#49299107031](https://github.com/guiltythreee/Limitless/actions/runs/49299107031) succeeded for the merged #368 commit. Direct live-route verification remains unconfirmed.
 - Local execution was not available through the GitHub connector; the renderer is wired into the existing Node 22 Site navigation contract workflow.
 
 ## Known limitation / next phase
