@@ -1,0 +1,29 @@
+# Computer Science and Competitive Programming — implementation handoff
+
+**Updated:** 2026-12-14 17:40 UTC  
+**Branch:** `feat/computer-science-icpc-pathways`  
+**Base:** `37ed5339f4da1da5e965909a13576003163d10a0`  
+**Related issue:** [#424](https://github.com/guiltythreee/Limitless/issues/424)
+
+## Reuse decision
+
+**Decision: Borrow.** Computer Science uses the canonical taxonomy, registration manifest, registry contract, generated Studies homepage and taxonomy test. Competitive Programming extends the existing `codeforces-red/` workspace and its existing view switcher. No second curriculum registry, CP application or progress engine is introduced.
+
+## Delivered in this branch
+
+- Computer Science is registered as an academic discipline with five branches: Theoretical Computer Science; Algorithms and Data Structures; Programming Languages; Computer Systems; Software Engineering.
+- Its route is a curated external-resource entry point, not an empty lesson shell. External resources are linked, not copied. Subject-level Limitless curricula remain explicitly planned.
+- Mathematics remains the canonical owner of mathematical foundations. CP/CS links to Mathematics rather than duplicating its lessons.
+- ICPC Regional Qualification is a distinct CP workspace with five stages and 25 team-readiness checks: foundations, regional algorithms, advanced breadth, team contest engineering, and timed simulations.
+- ICPC progress uses `limitless.cp.icpc-regional.v1`; existing Road to Red and Learning Centre keys are not changed.
+- Existing Codeforces problem explorer, rating, account, submissions, virtual contests, mistake tags and history are not rewritten.
+
+## Validation
+
+- `scripts/test-academic-taxonomy.mjs`: expanded to validate CS branch classification, planned readiness, route, registration and search category.
+- `codeforces-red/icpc-regional.test.mjs`: asserts workspace navigation, independent ICPC progress key and unchanged Road to Red/account keys.
+- Exact-head GitHub Actions and Cloudflare deployment remain pending until PR checks complete.
+
+## Next
+
+Run the focused tests and full PR checks; fix any failures; verify the Computer Science route and CP ICPC workspace on the Cloudflare production deployment after merge.
