@@ -10,7 +10,6 @@ on:
     paths-ignore:
       - "probability-source/**"
       - "logical-reasoning-source/**"
-      - "linear-algebra/**"
       - ".github/workflows/test-site-search.yml"
       - ".github/workflows/test-content-engine.yml"
       - ".github/workflows/deploy-cloudflare.yml"
