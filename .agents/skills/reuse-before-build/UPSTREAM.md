@@ -4,7 +4,7 @@ This directory vendors the upstream **Reuse Before Build** Agent Skill by Ai-Eas
 
 - Upstream: https://github.com/Ai-Eastern/reuse-before-build
 - Upstream path: `skills/reuse-before-build/`
-- Upstream revision: source files fetched from the upstream `main` branch on 2026-12-14.
+- Upstream revision: `c619ba176c9a644273c787a052b3948c46de9a33` (2026-10-11). The four vendored files below were fetched at this immutable commit and their blob IDs are recorded.
 - Exact upstream blob IDs:
   - `SKILL.md`: `cd128987f3024ed1fec6c4f5d64bf2f77e14f778`
   - `references/external-candidates.md`: `8b076a32e973348c86c7a4eacd39a251ed54cf54`
