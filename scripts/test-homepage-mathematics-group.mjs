@@ -16,6 +16,12 @@ assert.ok(studiesSection.includes("<strong>Mathematics</strong>"), "Mathematics 
 assert.equal(home.split('href="mathematics/').length - 1, 2, "Mathematics must appear once in Featured Modules and once in Studies & Disciplines");
 assert.ok(!studiesSection.includes('href="game-theory/"'), "Game Theory must not appear as a standalone academic discipline");
 assert.ok(!studiesSection.includes('href="quant-trading/"'), "Quant Trading must not appear as a standalone academic discipline");
+const interdisciplinaryStart = home.indexOf('<section class="dashboard-panel" id="interdisciplinary-paths"');
+const interdisciplinaryEnd = home.indexOf("</section>", interdisciplinaryStart);
+assert.ok(interdisciplinaryStart >= 0 && interdisciplinaryEnd > interdisciplinaryStart, "Interdisciplinary Paths directory must exist");
+const interdisciplinarySection = home.slice(interdisciplinaryStart, interdisciplinaryEnd);
+assert.ok(interdisciplinarySection.includes('href="quant-trading/"'), "Quant Trading must remain available in Interdisciplinary Paths");
+assert.ok(interdisciplinarySection.includes("<strong>Quantitative Finance &amp; Trading</strong>"), "Quant Trading must be labelled as a quantitative-finance pathway");
 assert.ok(studiesSection.includes('href="humanities/"') && studiesSection.includes('href="metallurgy/"'), "Unrelated disciplines must remain in place");
 
 const branches = [
