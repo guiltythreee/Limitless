@@ -35,7 +35,7 @@ const interdisciplinary = allItems("interdisciplinary-paths");
 function homeCard(item, label) {
   const meta = cards[item.id];
   if (!meta) throw new Error("Missing homepage presentation metadata: " + item.id);
-  return '          <a class="learning-card ' + meta[1] + '" href="' + esc(item.route) + '"><span class="learning-symbol">' + meta + '</span><span class="learning-label">' + label + '</span><strong>' + esc(item.title) + '</strong><small>' + esc(item.description) + '</small><span class="card-open">' + esc(meta[2]) + ' →</span></a>';
+  return '          <a class="learning-card ' + meta[1] + '" href="' + esc(item.route) + '"><span class="learning-symbol">' + meta[0] + '</span><span class="learning-label">' + label + '</span><strong>' + esc(item.title) + '</strong><small>' + esc(item.description) + '</small><span class="card-open">' + esc(meta[2]) + ' →</span></a>';
 }
 function replaceBetween(source, start, end, content, label) {
   const i = source.indexOf(start), j = source.indexOf(end);
@@ -77,7 +77,7 @@ function renderMathBranch(branch, index) {
   }).join("\n");
   return '        <section class="math-branch" id="' + esc(branch.id) + '" aria-labelledby="' + esc(branch.id) + '-title">\n' +
     '          <header class="math-branch-header">\n' +
-    '            <span class="math-branch-symbol" aria-hidden="true">' + meta[0] + '</span>\n' +
+    '            <span class="math-branch-symbol" aria-hidden="true">' + meta + '</span>\n' +
     '            <div><span class="math-branch-index">BRANCH ' + String(index + 1).padStart(2, "0") + '</span><h3 id="' + esc(branch.id) + '-title">' + esc(branch.title) + '</h3><p>' + esc(branch.description) + '</p></div>\n' +
     '          </header>\n          <div class="math-subject-grid">\n' + subjectCards + '\n          </div>\n        </section>';
 }
