@@ -66,7 +66,7 @@ These PRs were found merged on 2026-12-14 and are part of the recent integration
 
 ## Agent-policy enforcement gap
 
-The repository currently reports `main` as unprotected (`protected: false`), and the rulesets endpoint returned an empty list during this audit on 2026-12-14. Therefore `AGENTS.md`, provider adapters and the PR template are strong instructions but are not hard merge gates. A maintainer with repository administration access must configure branch protection or a ruleset for `main`, require the appropriate PR validation checks, and disallow direct pushes/bypasses. Until that is done, report the standards as mandatory team policy but do not claim GitHub technically enforces them.
+The repository currently reports `main` as unprotected (`protected: false`), and the rulesets endpoint returned an empty list during this audit on 2026-12-14. PR #364 adds `.github/workflows/agent-pr-evidence.yml`, which checks that required PR sections contain minimum outcome, reuse and validation evidence. This is only an evidence-shape check; it cannot judge whether the feature truly works or whether the explanation is honest. A maintainer with repository administration access must configure branch protection or a ruleset for `main`, require `Agent PR evidence` plus relevant module checks, and disallow direct pushes/bypasses. Until then, all instructions and CI results remain bypassable and are not hard merge gates.
 
 ChatGPT-specific entry point: [`CHATGPT.md`](../CHATGPT.md). Ordinary ChatGPT conversations do not necessarily load repository files automatically; use saved memory plus an explicit file/repository load. Memory carries standing priorities, not current GitHub state.
 
