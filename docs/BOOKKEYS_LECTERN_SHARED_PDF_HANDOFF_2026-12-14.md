@@ -1,10 +1,10 @@
 # Bookkeys and Lectern — shared PDF chapter detection handoff
 
-**Date:** 2026-12-14 16:27 UTC  
-**Verified main:** `62f4f118fff49dc5d7decb76a495f3b2cdba4f8c`  
+**Date:** 2026-12-14 17:10 UTC  
+**Verified main:** `fe7599c72fc4aa90be543c2013544e8254e9e7c1`  
 **Implementation PR:** [#406](https://github.com/guiltythreee/Limitless/pull/406)  
 **Generated-export PR:** [#408](https://github.com/guiltythreee/Limitless/pull/408)  
-**Production deployment:** [#49334624850](https://github.com/guiltythreee/Limitless/actions/runs/49334624850)
+**Latest production deployment:** [#49342719067, attempt 2](https://github.com/guiltythreee/Limitless/actions/runs/49342719067)
 
 ## Delivered
 
@@ -39,6 +39,13 @@ Existing shared modules remain distinct:
 ## Data preservation
 
 No Bookkeys IndexedDB/localStorage schema, book IDs, reading positions, chapter setting keys, annotations, source PDF bytes, Lectern storage schema, or existing bookmarks were migrated or rewritten. The detector supplies chapter markers to the existing application workflows. No browser storage was cleared.
+
+## Production status update — 2026-12-14
+
+- PR #410 corrected `tools/typing-next-source/README.md` to identify the current production source and corrected the tracker ownership/deployment path.
+- The mainline Cloudflare deployment after PR #411, [run #49342719067 attempt 2](https://github.com/guiltythreee/Limitless/actions/runs/49342719067), passed the Bookkeys build/staging, route/static-asset smoke, production iframe Playwright test and production search-index verification.
+- The first attempt saw three transient chunk 404s inside the iframe. A retry on the same main SHA passed without source or storage changes. Treat attempt 2 as the successful current production verification; don't change Bookkeys code or clear browser storage based on the first attempt alone.
+- Bookkeys personal-library automated coverage includes reload persistence and a populated IndexedDB v1 record/file/artwork round trip without a schema upgrade. Original PDF/EPUB bytes and artwork stay in the browser's IndexedDB and are not synced across devices. LocalStorage progress/settings sync remains on the explicit Supabase allowlist.
 
 ## Remaining validation
 
