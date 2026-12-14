@@ -31,15 +31,15 @@ const renderedDocument = mdToHtml([
   "## Section heading",
   "",
   "**Bold text** and *italic text*."
-].join("\\n"));
-assert.match(renderedDocument, /<h4 class="md-question-heading"><span>A1<\\/span>/);
+].join("\n"));
+assert.match(renderedDocument, /<h4 class="md-question-heading"><span>A1<\/span>/);
 assert.match(renderedDocument, /<ol class="md-list md-list-upper-alpha">/);
 assert.match(renderedDocument, /<ol class="md-list md-list-decimal">/);
-assert.match(renderedDocument, /src="\\/metallurgy\\/data\\/mt200\\/figures\\/d1-ring-shaft\\.svg"/);
-assert.match(renderedDocument, /<h3>Section heading<\\/h3>/);
-assert.match(renderedDocument, /<strong>Bold text<\\/strong>/);
-assert.match(renderedDocument, /<em>italic text<\\/em>/);
-assert.doesNotMatch(mdToHtml("![remote](https://example.com/plot.svg)"), /<img\\b/, "remote Markdown images are not emitted");
+assert.match(renderedDocument, /src="\/metallurgy\/data\/mt200\/figures\/d1-ring-shaft\\.svg"/);
+assert.match(renderedDocument, /<h3>Section heading<\/h3>/);
+assert.match(renderedDocument, /<strong>Bold text<\/strong>/);
+assert.match(renderedDocument, /<em>italic text<\/em>/);
+assert.doesNotMatch(mdToHtml("![remote](https://example.com/plot.svg)"), /<img\b/, "remote Markdown images are not emitted");
 if (previousBasePath === undefined) delete process.env.NEXT_PUBLIC_BASE_PATH;
 else process.env.NEXT_PUBLIC_BASE_PATH = previousBasePath;
 
