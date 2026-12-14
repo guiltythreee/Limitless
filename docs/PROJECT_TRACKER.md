@@ -1,6 +1,6 @@
 # Limitless project tracker
 
-**Last updated:** 2026-12-14 17:47 UTC
+**Last updated:** 2026-12-14 17:50 UTC
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
@@ -56,7 +56,7 @@ These PRs were found merged on 2026-12-14 and are part of the recent integration
 
 ## Current active work — Computer Science and Competitive Programming
 
-- Issue [#424](https://github.com/guiltythreee/Limitless/issues/424): implementation branch `feat/computer-science-icpc-pathways` is adding Computer Science to the canonical academic taxonomy with an external-resource entry route, and a separate ICPC Regional Qualification checklist inside the existing CP workspace.
+- Issue [#424](https://github.com/guiltythreee/Limitless/issues/424): PR [#435](https://github.com/guiltythreee/Limitless/pull/435) adds Computer Science to the canonical academic taxonomy with a curated resource route, and an ICPC Regional Qualification team checklist inside the existing CP workspace. Exact-head CI passed on `c0cf07dc73af56587e4efa39883f6da1719abf41`; Cloudflare production verification awaits merge.
 - Reuse decision: **Borrow** existing taxonomy/registration/generator/test contracts and existing CP view navigation; add only a distinct ICPC progress key (`limitless.cp.icpc-regional.v1`). No Mathematics, Road to Red, Learning Centre, account, submission or contest-history state is migrated or reset.
 - Computer Science course branches remain explicitly planned; the route is a curated resource entry point, not a claim that Limitless-authored CS courses are published. ICPC uses the existing problem/virtual-contest tools; timed readiness simulations remain a team-run workflow rather than a new contest engine.
 
