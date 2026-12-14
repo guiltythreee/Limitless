@@ -5,7 +5,7 @@
 **Main base:** `19ed8c2e6320552237a52ac1bd3c4323f8d87c91`  
 **Registry PR:** [#368 — establish canonical academic taxonomy registry](https://github.com/guiltythreee/Limitless/pull/368), merged at `19ed8c2e6320552237a52ac1bd3c4323f8d87c91`.
 **Follow-up branch:** `feat/registry-driven-study-directories-20261214`  
-**PR:** [#368 — establish canonical academic taxonomy registry](https://github.com/guiltythreee/Limitless/pull/368)  
+**Follow-up PR:** [#369 — generate academic directories from the registry](https://github.com/guiltythreee/Limitless/pull/369)  
 **Follow-up implementation:** homepage and Mathematics directory generation in progress.  
 **Production:** Cloudflare Worker; no post-#366 deployment verification is claimed.
 
@@ -46,11 +46,10 @@ No course content, lesson IDs, grading, progress formats, localStorage/IndexedDB
 
 ## Validation and current state
 
-- PR #366 merged on 2026-12-14 as `dac77489841a1dbf3f445dd48b83143448f56be8`; its exact-head Search Validation, Content Processing Engine, P6 Learning Player Contract Types and Site navigation contract checks all passed.
-- PR #368 opened against that exact main SHA.
-- Initial exact-head workflow lookup returned no runs yet. Recheck PR checks after GitHub Actions starts; do not treat missing runs as success.
-- No Cloudflare deployment after #366 is verified here.
-- Local execution was not available through the GitHub connector; the new Node 22 test is intended to run in the existing Site navigation contract workflow.
+- PR #368 merged on 2026-12-14 as `19ed8c2e6320552237a52ac1bd3c4323f8d87c91`; all 10 exact-head workflows passed.
+- PR #369 contains the renderer and deterministic generated-output check; exact-head CI is pending.
+- No Cloudflare deployment after PR #368 is verified here.
+- Local execution was not available through the GitHub connector; the renderer is wired into the existing Node 22 Site navigation contract workflow.
 
 ## Known limitation / next phase
 
