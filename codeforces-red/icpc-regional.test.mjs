@@ -13,4 +13,4 @@ assert.ok(script.includes("three full-length team simulations"),"Readiness must 
 assert.ok(script.includes("!stages[i].tasks.every"),"A stage cannot be reviewed before its checks are complete");
 assert.ok(cf.includes("limitless.codeforces-red.training.v1"),"Road to Red progress key must remain unchanged");
 assert.ok(cf.includes("limitless.competition.linked-accounts.v1"),"Linked account storage key must remain unchanged");
-console.log("ICPC pathway wiring and independent progress contract passed.");
+console.log("ICPC pathway wiring and shared regional-qualification storage contract passed.");
