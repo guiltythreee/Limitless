@@ -15,6 +15,9 @@ import { texToHtml } from "./tex";
 const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
+const escAttr = (s: string) =>
+  esc(s).replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+
 function inline(raw: string): string {
   const codes: string[] = [];
   let t = raw.replace(/`([^`]+)`/g, (_m, c: string) => {
@@ -86,6 +89,27 @@ export function mdToHtml(md: string): string {
       continue;
     }
 
+    // Local course figures. External image URLs and arbitrary paths are deliberately not rendered.
+    const image = t.match(/^!\[([^\]]*)\]\((\/data\/[a-z0-9-]+\/figures\/[a-z0-9._/-]+\.(?:svg|png|jpe?g|webp))\)$/i);
+    if (image && !image[2].split("/").includes("..")) {
+      const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+      const src = escAttr(basePath + image[2]);
+      const alt = escAttr(image[1]);
+      out.push(
+        `<figure class="md-figure"><img src="${src}" alt="${alt}" loading="lazy" decoding="async"><figcaption>${alt}</figcaption></figure>`
+      );
+      i++;
+      continue;
+    }
+
+    // MT200's stable A1/B2-style question identifiers become document headings.
+    const question = t.match(/^([A-D]\d{1,2})\.\s*(.*)$/);
+    if (question) {
+      out.push(`<h4 class="md-question-heading"><span>${question[1]}</span> ${inline(question[2])}</h4>`);
+      i++;
+      continue;
+    }
+
     // semantic containers
     const cm = L.trim().match(CONTAINER_RE);
     if (cm) {
@@ -124,6 +148,34 @@ export function mdToHtml(md: string): string {
       const level = Math.min(4, L.match(/^#+/)![0].length + 1);
       out.push(`<h${level}>${inline(L.replace(/^#+\s*/, ""))}</h${level}>`);
       i++;
+      continue;
+    }
+
+    // Parenthesised subparts and multiple-choice statements: (a), (A), (1), …
+    const parenthesised = t.match(/^\(([A-Za-z]|\d{1,2})\)\s+(.*)$/);
+    if (parenthesised) {
+      const token = parenthesised[1];
+      const mode = /^\d/.test(token) ? "decimal" : token === token.toUpperCase() ? "upper-alpha" : "lower-alpha";
+      const items: string[] = [];
+      while (i < lines.length) {
+        const current = lines[i].trim();
+        const match = current.match(/^\(([A-Za-z]|\d{1,2})\)\s+(.*)$/);
+        const currentMode = match
+          ? (/^\d/.test(match[1]) ? "decimal" : match[1] === match[1].toUpperCase() ? "upper-alpha" : "lower-alpha")
+          : null;
+        if (match && currentMode === mode) {
+          items.push(inline(match[2]));
+          i++;
+          continue;
+        }
+        if (items.length && /^\s{2,}\S/.test(lines[i]) && current && !/^\(|^#{1,4}\s|^\$\$/.test(current)) {
+          items[items.length - 1] += " " + inline(current);
+          i++;
+          continue;
+        }
+        break;
+      }
+      out.push("<ol class=\"md-list md-list-" + mode + "\">" + items.map((item) => "<li>" + item + "</li>").join("") + "</ol>");
       continue;
     }
 
@@ -170,6 +222,9 @@ export function mdToHtml(md: string): string {
       lines[i].trim() &&
       !/^```|^#{1,4}\s|^---\s|^-\s|^\d+\.\s/.test(lines[i]) &&
       !/^:::|^\$\$/.test(lines[i].trim()) &&
+      !/^\(([A-Za-z]|\d{1,2})\)\s+/.test(lines[i].trim()) &&
+      !/^([A-D]\d{1,2})\.\s+/.test(lines[i].trim()) &&
+      !/^!\[[^\]]*\]\(/.test(lines[i].trim()) &&
       !isTableRow(lines[i])
     ) {
       buf.push(lines[i].trim());
