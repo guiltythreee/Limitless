@@ -1,4 +1,6 @@
 /* Competitive Programming Learning Centre */
+.cr-launch-icpc{border-color:rgba(65,205,205,.28)}
+.cr-launch-icpc .cr-launch-icon{color:#62d8d3}
 .cr-learning-view{width:min(1120px,calc(100% - 36px));margin:0 auto;padding:28px 0 60px}
 .cr-learning-header{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:20px}
 .cr-learning-header h1{margin:7px 0;color:#edf6ff;font-size:clamp(27px,4vw,38px)}
@@ -89,3 +91,5 @@ html[data-theme="light"] .lc-toolbar input,html[data-theme="light"] .lc-toolbar 
 @media(max-width:900px){.lc-visual-dashboard{grid-template-columns:1fr 1fr}.lc-practice-card{transform:none;grid-column:1/-1;grid-row:1;min-height:410px}.lc-courses-card,.lc-reference-card{min-height:410px}}
 @media(max-width:620px){.lc-visual-dashboard{grid-template-columns:1fr;gap:13px;padding:8px 0}.lc-visual-card,.lc-practice-card{grid-column:auto;grid-row:auto;min-height:390px;padding:20px}.lc-card-title{min-height:100px}.lc-skill-row{grid-template-columns:20px minmax(75px,1fr) minmax(50px,1fr) 31px}}
 html[data-theme="light"] .lc-visual-card{background:linear-gradient(155deg,rgba(15,40,65,.98),rgba(8,25,43,.99));color:#edf6ff}
+
+.icpc-intro,.icpc-progress,.icpc-stage{margin:14px 0;padding:18px;border:1px solid rgba(105,158,213,.22);border-radius:13px;background:rgba(8,20,36,.88);color:#c7d9eb}.icpc-intro strong{color:#8dd9e8}.icpc-intro p,.icpc-stage header p{color:#9fb7cd;line-height:1.65;font-size:12px}.icpc-links{display:flex;flex-wrap:wrap;gap:16px}.icpc-links a{color:#73d6e5;font-size:12px}.icpc-progress>div:first-child{display:flex;justify-content:space-between;gap:12px;font-size:12px;margin-bottom:9px}.icpc-progress strong{color:#8dd9e8}.icpc-stage header{display:flex;justify-content:space-between;gap:14px;align-items:start}.icpc-stage h2{font-size:17px;margin:0}.icpc-stage header strong{color:#8dd9e8;white-space:nowrap}.icpc-tasks{display:grid;gap:8px;margin:14px 0}.icpc-task{display:flex;gap:10px;align-items:start;padding:10px;border-radius:8px;background:rgba(31,62,91,.28);color:#c0d0df;font-size:12px;line-height:1.55}.icpc-task input{margin-top:3px;accent-color:#55c8dc}.icpc-ready:disabled{opacity:.45;cursor:not-allowed}.icpc-ready{padding:8px 12px;border:1px solid rgba(105,158,213,.3);border-radius:8px;background:rgba(28,70,100,.4);color:#a9dbe8;cursor:pointer}@media(max-width:600px){.icpc-stage header{flex-direction:column}}

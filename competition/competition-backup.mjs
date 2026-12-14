@@ -113,7 +113,24 @@ export function restoreCompetitionBackup(storage, primaryKey, state, parsed) {
   const extras = inspectBackupExtras(parsed);
   if (!extras.ok) return extras;
 
-  const updates = [{ key: primaryKey, value: JSON.stringify(state) }];
+  let primaryState = state;
+  const backupData = isRecord(parsed.data) ? parsed.data : null;
+  // Legacy backups predate the ICPC team checklist. Preserve the current nested
+  // record when importing one, rather than replacing it with the new empty default.
+  if (!backupData || !Object.prototype.hasOwnProperty.call(backupData, "icpcTeam")) {
+    try {
+      const currentState = readStoredJsonForBackup(storage, primaryKey);
+      if (isRecord(currentState) && isRecord(currentState.icpcTeam)) {
+        primaryState = { ...state, icpcTeam: currentState.icpcTeam };
+      }
+    } catch (error) {
+      if (String(error && error.message).includes("could not read storage key")) {
+        return { ok: false, error: "storage-read-failed" };
+      }
+    }
+  }
+
+  const updates = [{ key: primaryKey, value: JSON.stringify(primaryState) }];
   if (extras.hasLearning) updates.push({
     key: CODEFORCES_SYNC_STORAGE_KEY,
     value: extras.codeforcesLearning === null ? null : JSON.stringify(extras.codeforcesLearning),

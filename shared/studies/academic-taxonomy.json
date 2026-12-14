@@ -268,6 +268,160 @@
           ]
         },
         {
+          "id": "computer-science",
+          "title": "Computer Science",
+          "route": "computer-science/",
+          "kind": "academic-discipline",
+          "registrationId": "computer-science",
+          "curriculumReadiness": "partial",
+          "branches": [
+            {
+              "id": "cs-theory",
+              "title": "Theoretical Computer Science",
+              "subjects": [
+                {
+                  "id": "cs-algorithms-complexity",
+                  "title": "Algorithms and Complexity",
+                  "status": "planned",
+                  "curriculumReadiness": "planned"
+                },
+                {
+                  "id": "cs-automata",
+                  "title": "Automata and Formal Languages",
+                  "status": "planned",
+                  "curriculumReadiness": "planned"
+                },
+                {
+                  "id": "cs-computability",
+                  "title": "Computability and Complexity Theory",
+                  "status": "planned",
+                  "curriculumReadiness": "planned"
+                }
+              ]
+            },
+            {
+              "id": "cs-algorithms-data-structures",
+              "title": "Algorithms and Data Structures",
+              "subjects": [
+                {
+                  "id": "cs-algorithm-design",
+                  "title": "Algorithm Design and Analysis",
+                  "status": "planned",
+                  "curriculumReadiness": "planned"
+                },
+                {
+                  "id": "cs-data-structures",
+                  "title": "Data Structures",
+                  "status": "planned",
+                  "curriculumReadiness": "planned"
+                },
+                {
+                  "id": "cs-graph-algorithms",
+                  "title": "Graph Algorithms",
+                  "status": "planned",
+                  "curriculumReadiness": "planned"
+                },
+                {
+                  "id": "cs-string-algorithms",
+                  "title": "String Algorithms",
+                  "status": "planned",
+                  "curriculumReadiness": "planned"
+                }
+              ]
+            },
+            {
+              "id": "cs-programming-languages",
+              "title": "Programming Languages",
+              "subjects": [
+                {
+                  "id": "cs-programming-paradigms",
+                  "title": "Programming Paradigms",
+                  "status": "planned",
+                  "curriculumReadiness": "planned"
+                },
+                {
+                  "id": "cs-cpp",
+                  "title": "C and C++",
+                  "status": "planned",
+                  "curriculumReadiness": "planned"
+                },
+                {
+                  "id": "cs-language-semantics",
+                  "title": "Language Semantics",
+                  "status": "planned",
+                  "curriculumReadiness": "planned"
+                },
+                {
+                  "id": "cs-compilers",
+                  "title": "Compilers and Interpreters",
+                  "status": "planned",
+                  "curriculumReadiness": "planned"
+                }
+              ]
+            },
+            {
+              "id": "cs-computer-systems",
+              "title": "Computer Systems",
+              "subjects": [
+                {
+                  "id": "cs-architecture",
+                  "title": "Computer Architecture",
+                  "status": "planned",
+                  "curriculumReadiness": "planned"
+                },
+                {
+                  "id": "cs-operating-systems",
+                  "title": "Operating Systems",
+                  "status": "planned",
+                  "curriculumReadiness": "planned"
+                },
+                {
+                  "id": "cs-memory-systems",
+                  "title": "Memory and Systems Programming",
+                  "status": "planned",
+                  "curriculumReadiness": "planned"
+                },
+                {
+                  "id": "cs-distributed-systems",
+                  "title": "Parallel and Distributed Systems",
+                  "status": "planned",
+                  "curriculumReadiness": "planned"
+                }
+              ]
+            },
+            {
+              "id": "cs-software-engineering",
+              "title": "Software Engineering",
+              "subjects": [
+                {
+                  "id": "cs-software-design",
+                  "title": "Software Design and Architecture",
+                  "status": "planned",
+                  "curriculumReadiness": "planned"
+                },
+                {
+                  "id": "cs-testing",
+                  "title": "Testing and Verification",
+                  "status": "planned",
+                  "curriculumReadiness": "planned"
+                },
+                {
+                  "id": "cs-version-control",
+                  "title": "Version Control and Collaboration",
+                  "status": "planned",
+                  "curriculumReadiness": "planned"
+                },
+                {
+                  "id": "cs-reliability",
+                  "title": "Software Reliability",
+                  "status": "planned",
+                  "curriculumReadiness": "planned"
+                }
+              ]
+            }
+          ]
+        },
+        {
           "id": "humanities",
           "title": "Humanities",
           "route": "humanities/",

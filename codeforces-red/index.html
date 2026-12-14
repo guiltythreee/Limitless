@@ -217,6 +217,13 @@ sort(a.begin(), a.end());</code></pre></div>
       <div id="lc-list" aria-live="polite"></div>
     </section>
 
+    <section class="cr-learning-view" id="cf-icpc-view" hidden>
+      <div class="cr-learning-header"><div><div class="cr-eyebrow">ICPC REGIONAL QUALIFICATION</div><h1>Prepare as a team. Compete as a team.</h1><p>A regional-focused pathway that shares the existing Learning Centre and contest tools while tracking team preparation independently from Road to Red.</p></div><button class="cr-learning-back" type="button" id="cf-icpc-back-home">← Back to CP Home</button></div>
+      <div class="icpc-intro"><strong>Three-person team standard</strong><p>Build broad algorithmic coverage, practise parallel problem solving, keep one shared codebase reliable, and review every timed simulation. This checklist is a readiness aid, not an official ICPC qualification guarantee.</p><div class="icpc-links"><a href="https://u.icpc.global/curriculum/" target="_blank" rel="noopener noreferrer">ICPC curriculum ↗</a><a href="https://cses.fi/problemset/" target="_blank" rel="noopener noreferrer">CSES practice ↗</a><a href="../mathematics/">Mathematics foundations ↗</a><a href="#cf-vc-section" data-icpc-contests>Open virtual contests ↓</a></div></div>
+      <div class="icpc-progress"><div><span>Team preparation</span><strong id="icpc-progress-label">0 / 25 complete</strong></div><div class="lc-progress"><span id="icpc-progress-bar"></span></div></div>
+      <div id="icpc-stage-list" class="icpc-stage-list"></div>
+      <p class="cr-roadmap-disclaimer">ICPC progress is stored separately in this browser. It does not modify Codeforces Road to Red, Learning Centre progress, linked accounts, ratings, submissions or contest history.</p>
+    </section>
     <section id="cf-home-view">
     <section class="cr-account">
       <div class="cr-account-actions">
@@ -269,6 +276,13 @@ sort(a.begin(), a.end());</code></pre></div>
         <strong>Learning Centre</strong>
         <span class="cr-launch-copy">Study algorithms and data structures alongside the exact C++ and STL needed to implement them.</span>
         <span class="cr-launch-action">Explore learning tracks <span aria-hidden="true">→</span></span>
+      </button>
+      <button class="cr-training-launch-tile cr-launch-icpc" type="button" data-cf-view="icpc" aria-controls="cf-icpc-view">
+        <span class="cr-launch-icon" aria-hidden="true">⌁</span>
+        <span class="cr-eyebrow">TEAM CONTEST PATH</span>
+        <strong>ICPC Regional Qualification</strong>
+        <span class="cr-launch-copy">Prepare as a three-person team: breadth, collaboration, timed practice and readiness reviews.</span>
+        <span class="cr-launch-action">Open ICPC pathway <span aria-hidden="true">→</span></span>
       </button>
       <a class="cr-training-launch-tile cr-launch-contests" href="#cf-vc-section">
         <span class="cr-launch-icon" aria-hidden="true">◷</span>
@@ -357,17 +371,20 @@ sort(a.begin(), a.end());</code></pre></div>
       const homeView = document.getElementById('cf-home-view');
       const trainingView = document.getElementById('cf-training-view');
       const learningView = document.getElementById('cf-learning-view');
+      const icpcView = document.getElementById('cf-icpc-view');
+      const icpcBack = document.getElementById('cf-icpc-back-home');
       const launchers = document.querySelectorAll('[data-cf-view]');
       const trainingBack = document.getElementById('cf-training-back-home');
       const learningBack = document.getElementById('cf-learning-back-home');
-      if (!homeView || !trainingView || !learningView || !launchers.length || !trainingBack || !learningBack) return;
+      if (!homeView || !trainingView || !learningView || !icpcView || !launchers.length || !trainingBack || !learningBack || !icpcBack) return;
 
       function showView(view) {
         homeView.hidden = view !== 'home';
         trainingView.hidden = view !== 'training';
         learningView.hidden = view !== 'learning';
+        icpcView.hidden = view !== 'icpc';
         document.body.classList.toggle('cf-training-active', view === 'training');
-        document.body.classList.toggle('cf-learning-active', view === 'learning');
+        document.body.classList.toggle('cf-learning-active', view === 'learning' || view === 'icpc');
         window.scrollTo({ top: 0, behavior: 'auto' });
       }
 
@@ -386,13 +403,15 @@ sort(a.begin(), a.end());</code></pre></div>
       }
       trainingBack.addEventListener('click', goHome);
       learningBack.addEventListener('click', goHome);
+      icpcBack.addEventListener('click', goHome);
 
       window.addEventListener('popstate', function () {
-        showView(location.hash === '#training' ? 'training' : location.hash === '#learning' ? 'learning' : 'home');
+        showView(location.hash === '#training' ? 'training' : location.hash === '#learning' ? 'learning' : location.hash === '#icpc' ? 'icpc' : 'home');
       });
 
       if (location.hash === '#training') showView('training');
       else if (location.hash === '#learning') showView('learning');
+      else if (location.hash === '#icpc') showView('icpc');
     })();
   </script>
   <script src="../hub-theme.js" defer></script>
@@ -400,6 +419,7 @@ sort(a.begin(), a.end());</code></pre></div>
   <script src="./codeforces-problems.js" defer></script>
   <script src="./codeforces-contests.js" defer></script>
   <script src="./cp-learning-centre.js" defer></script>
+  <script src="./icpc-regional.js" defer></script>
   <script src="../supabase/config.js"></script>
   <script src="../supabase/client.js"></script>
   <script src="../supabase/cloud-sync.js"></script>

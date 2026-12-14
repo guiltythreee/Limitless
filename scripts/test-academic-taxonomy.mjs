@@ -6,6 +6,7 @@ const root = resolve(".");
 const taxonomy = JSON.parse(readFileSync(resolve(root, "shared/studies/academic-taxonomy.json"), "utf8"));
 const home = readFileSync(resolve(root, "index.html"), "utf8");
 const mathematics = readFileSync(resolve(root, "mathematics/index.html"), "utf8");
+const computerScience = readFileSync(resolve(root, "computer-science/index.html"), "utf8");
 const searchConfig = JSON.parse(readFileSync(resolve(root, "content-engine.config.json"), "utf8"));
 
 assert.equal(taxonomy.version, 1, "Academic taxonomy schema version must be explicit");
@@ -46,7 +47,7 @@ assert.ok(directoryById.has("studies-disciplines"), "Academic directory is missi
 assert.ok(directoryById.has("interdisciplinary-paths"), "Interdisciplinary directory is missing");
 const academic = directoryById.get("studies-disciplines");
 const interdisciplinary = directoryById.get("interdisciplinary-paths");
-assert.deepEqual(academic.items.map((item) => item.id), ["metallurgy", "mathematics", "humanities"],
+assert.deepEqual(academic.items.map((item) => item.id), ["metallurgy", "mathematics", "computer-science", "humanities"],
   "Studies & Disciplines must contain only academic disciplines");
 assert.deepEqual(interdisciplinary.items.map((item) => item.id), ["quant-trading"],
   "Quantitative Finance & Trading must remain a separate interdisciplinary pathway");
@@ -65,7 +66,7 @@ for (const directory of taxonomy.directories) {
       registeredRoutes.add(item.registrationId);
     }
     if (item.branches) {
-      assert.equal(item.id, "mathematics", "Only Mathematics currently owns academic branches");
+      assert.ok(["mathematics", "computer-science"].includes(item.id), "Only Mathematics and Computer Science currently own academic branches");
       for (const branch of item.branches) {
         addId(branch);
         for (const subject of branch.subjects) {
@@ -102,6 +103,13 @@ for (const tool of taxonomy.tools) {
 assert.deepEqual([...registeredRoutes].sort(), [...registrations.keys()].sort(),
   "Every app-owned Studies registration must have exactly one academic/interdisciplinary placement");
 
+const csDiscipline = academic.items.find((item) => item.id === "computer-science");
+assert.equal(csDiscipline.branches.length, 5, "Computer Science must retain five academic branches");
+assert.ok(csDiscipline.branches.every((branch) => branch.subjects.length > 0), "Every Computer Science branch must classify subjects");
+assert.ok(csDiscipline.branches.flatMap((branch) => branch.subjects).every((subject) => subject.status === "planned" && subject.curriculumReadiness === "planned"), "Computer Science subjects without authored Limitless courses must remain planned");
+assert.ok(computerScience.toLowerCase().includes("curated external") && computerScience.includes("Mathematics stays canonical"), "Computer Science route must distinguish curated resources from internal courses and preserve Mathematics ownership");
+assert.ok(home.includes('href="computer-science/"'), "Homepage must link Computer Science");
+assert.ok(searchConfig.html.categoryRules.some((rule) => rule.prefix === "computer-science/" && rule.category === "Computer Science"), "Search category mismatch for Computer Science");
 const branches = academic.items.find((item) => item.id === "mathematics").branches;
 assert.equal(branches.length, 9, "Mathematics must retain nine branches");
 const subjects = branches.flatMap((branch) => branch.subjects);
@@ -169,4 +177,4 @@ for (const [prefix, category] of [
   assert.ok(searchConfig.html.categoryRules.some((rule) => rule.prefix === prefix && rule.category === category),
     "Search category mismatch for " + prefix);
 }
-console.log("Academic taxonomy valid: 3 academic disciplines, 1 interdisciplinary path, 9 Mathematics branches, 6 routes (2 published, 2 partial, 2 empty), 24 planned subjects, 9 registrations and Math Trainer classified as a tool.");
+console.log("Academic taxonomy valid: 4 academic disciplines, 1 interdisciplinary path, 9 Mathematics branches, 5 Computer Science branches, 10 registrations and Math Trainer classified as a tool.");
