@@ -32,18 +32,9 @@ export const DEFAULT_DEGREE_PLAN: DegreePlan = {
   entries: [],
 };
 
-export const GRADE_POINT_OPTIONS = [
-  { point: 10, label: "10 · AA" },
-  { point: 9, label: "9 · AB" },
-  { point: 8, label: "8 · BB" },
-  { point: 7, label: "7 · BC" },
-  { point: 6, label: "6 · CC" },
-  { point: 5, label: "5 · CD" },
-  { point: 4, label: "4 · DD" },
-  { point: 0, label: "0 · zero-point / failed grade" },
-] as const;
-
-const VALID_GRADE_POINTS = new Set<number>(GRADE_POINT_OPTIONS.map((option) => option.point));
+export function isValidGradePoint(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 10;
+}
 const VALID_SEMESTERS = new Set([4, 5, 6, 7, 8]);
 
 export function createPlannedCourse(
@@ -106,10 +97,10 @@ export function sanitiseDegreePlan(value: unknown): DegreePlan {
       credits,
       category: typeof item.category === "string" ? item.category.slice(0, 80) : "Custom course",
       semester,
-      gradePoint: grade !== null && VALID_GRADE_POINTS.has(grade) ? grade : null,
+      gradePoint: grade !== null && isValidGradePoint(grade) ? grade : null,
       gpaIncluded,
       repeatOfBaseline: item.repeatOfBaseline === true,
-      previousGradePoint: previousGrade !== null && VALID_GRADE_POINTS.has(previousGrade) ? previousGrade : null,
+      previousGradePoint: previousGrade !== null && isValidGradePoint(previousGrade) ? previousGrade : null,
       difficulty,
       confidence,
     });
@@ -158,10 +149,10 @@ export function calculateDegreePlanMetrics(plan: DegreePlan): DegreePlanMetrics 
   const gpaEntries = entries.filter((entry) => entry.gpaIncluded === true);
   const newGpaEntries = gpaEntries.filter((entry) => !entry.repeatOfBaseline);
   const repeatEntries = gpaEntries.filter((entry) => entry.repeatOfBaseline);
-  const assignedNewEntries = newGpaEntries.filter((entry) => entry.gradePoint !== null && VALID_GRADE_POINTS.has(entry.gradePoint));
+  const assignedNewEntries = newGpaEntries.filter((entry) => entry.gradePoint !== null && isValidGradePoint(entry.gradePoint));
   const assignedRepeatEntries = repeatEntries.filter((entry) =>
     entry.gradePoint !== null && VALID_GRADE_POINTS.has(entry.gradePoint) &&
-    entry.previousGradePoint !== null && VALID_GRADE_POINTS.has(entry.previousGradePoint));
+    entry.previousGradePoint !== null && isValidGradePoint(entry.previousGradePoint));
   const plannedCredits = entries.reduce((sum, entry) => sum + entry.credits, 0);
   // Retaken course credits are already in the starting CGPA denominator.
   const gpaCredits = newGpaEntries.reduce((sum, entry) => sum + entry.credits, 0);
