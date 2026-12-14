@@ -66,8 +66,7 @@ async function fetchCrossref(doi, fetchImpl) {
   const items = Array.isArray(message?.items) ? message.items : [];
   const chapters = items
     .filter(item => item?.type === "book-chapter")
-    .map(parseCrossrefChapter)
-    .filter(chapter => chapter.title && chapter.pages);
+    .map(parseCrossrefChapter);
 
   if (Number(message?.total) > items.length && items.length >= 1000) {
     throw new Error("This book has more than 1,000 indexed chapters. The metadata result was not complete.");
@@ -121,7 +120,7 @@ async function fetchThoth(doi, fetchImpl) {
           item?.lastPage ? item.lastPage + "-" + item.lastPage : "")).trim(),
     doi: String(item?.doi ?? "").trim(),
     author: String(item?.copyrightHolder ?? "").trim(),
-  })).filter(chapter => chapter.title && chapter.pages);
+  }));
   return {
     provider: "Thoth",
     doi,
