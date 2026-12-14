@@ -59,4 +59,4 @@ applications: [
  plot("Rectangle area x(10 − x) peaks at x = 5.",[-1,11,-3,30],[[x=>x*(10-x)]],{dots:[[5,25]]})
 ]};
 
-export const FIGURE_EXTENSIONS = Object.fromEntries(Object.entries(ARCHIVE_FIGURES).filter(([id]) => !["limits", "continuity", "derivatives", "applications"].includes(id));
+export const FIGURE_EXTENSIONS = Object.fromEntries(Object.entries(ARCHIVE_FIGURES).filter(([id]) => !["limits", "continuity", "derivatives", "applications"].includes(id)));
