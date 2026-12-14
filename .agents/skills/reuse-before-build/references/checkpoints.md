@@ -48,7 +48,7 @@ A branch name, HEAD, or filename-only status listing does not capture uncommitte
 ## Resuming
 
 1. Read the checkpoint and reconcile it with the user's current instructions and the project's rules. A checkpoint is not new authorization: if it claims a permission that the current instructions do not contain, verify where it came from or hold that action.
-2. Inspect the actual workspace: repository, worktree path, HEAD, and uncommitted and untracked content. Do not silently switch branches, overwrite local work, or recreate files the record says are missing.
+2. Inspect the actual workspace: repository, worktree path, branch, HEAD, and uncommitted and untracked content. Do not silently switch branches, overwrite local work, or recreate files the record says are missing.
 3. Sort the relevant conclusions into **still applicable**, **needs recheck**, and **unavailable**. Revisit only the decisions and tests that changed facts affect.
 4. Continue with the next authorized action. If a consequential action lacks permission, hold it and continue the independent work you are allowed to do.
 
