@@ -118,11 +118,27 @@ for (const [readiness, label] of [
 ]) {
   assert.ok(mathematics.includes(label), "Mathematics directory must visibly distinguish " + readiness + " curriculum readiness");
 }
-for (const id of ["calculus", "linear-algebra", "probability", "statistics-subject", "logical-reasoning", "game-theory"]) {
-  const subject = subjects.find((item) => item.id === id);
-  assert.ok(subject, "Missing readiness-audited subject " + id);
-  assert.ok(mathematics.includes('href="../' + (subject.route ?? "__missing__") + '"') || subject.status === "planned",
-    id + " must keep its existing route when available");
+for (const subject of subjects) {
+  const title = "<strong>" + subject.title + "</strong>";
+  const titleAt = mathematics.indexOf(title);
+  assert.ok(titleAt >= 0, "Missing rendered Mathematics subject " + subject.id);
+  const linkStart = mathematics.lastIndexOf('<a class="math-subject-card ', titleAt);
+  const cardStart = linkStart >= 0 ? linkStart : mathematics.lastIndexOf('<div class="math-subject-card ', titleAt);
+  const card = mathematics.slice(cardStart, mathematics.indexOf("</", titleAt));
+  const expectedLabel = subject.id === "game-theory" && subject.status === "available"
+    ? "No lessons published · Related"
+    : ({
+        published: "Curriculum published",
+        partial: "Partial curriculum",
+        empty: "No lessons published",
+        planned: "Planned",
+      })[subject.curriculumReadiness];
+  assert.ok(card.includes(expectedLabel), subject.title + " rendered readiness label must match taxonomy");
+  if (subject.status === "available") {
+    assert.ok(card.includes('href="../' + subject.route + '"'), subject.title + " must keep its existing route");
+  } else {
+    assert.ok(!card.includes("href="), subject.title + " planned entry must not link to a nonexistent route");
+  }
 }
 assert.equal(subjects.find((item) => item.id === "game-theory")?.route, "game-theory/",
   "Game Theory must remain under Applied Mathematics with its existing route");
