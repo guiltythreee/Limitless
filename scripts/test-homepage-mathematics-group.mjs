@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
-const categoryStart = html.indexOf('<section class="mathematics-group" id="mathematics"');
-assert.ok(categoryStart >= 0, "Mathematics category must exist in Studies & Disciplines");
+const home = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const mathematics = readFileSync(new URL("../mathematics/index.html", import.meta.url), "utf8");
 
-const categoryEnd = html.indexOf('\n          </section>\n          <a class="learning-card learning-violet" href="metallurgy/">', categoryStart);
-assert.ok(categoryEnd > categoryStart, "Mathematics category must end before the other top-level disciplines");
-const category = html.slice(categoryStart, categoryEnd);
+assert.match(home, /<h2>Studies &amp; Disciplines<\/h2>/);
+assert.equal((home.match(/href="mathematics\//g) || []).length, 1, "Mathematics must appear once as a top-level card");
+assert.match(home, /class="shortcut-card shortcut-mathematics" href="mathematics\//);
+assert.doesNotMatch(home, /class="mathematics-group"/, "Mathematics subjects must not be expanded on the homepage");
 
 const subjects = [
   ["Probability", "probability/studies/"],
@@ -17,16 +17,11 @@ const subjects = [
   ["Linear Algebra", "linear-algebra/studies/"],
 ];
 for (const [name, href] of subjects) {
-  assert.ok(category.includes(`href="${href}"`), `${name} must be nested inside Mathematics`);
-  assert.equal(html.split(`href="${href}"`).length - 1, 1, `${name} must have one homepage destination`);
+  assert.ok(mathematics.includes(`href="../${href}"`), `${name} must be inside the Mathematics page`);
+  assert.equal((home.match(new RegExp(`href="${href}"`, "g")) || []).length, 0, `${name} must not be a top-level homepage destination`);
 }
-assert.equal((category.match(/class="learning-card/g) || []).length, 5, "Mathematics must contain exactly five discipline cards");
-assert.match(category, /<h3[^>]*id="mathematics-title">Mathematics<\/h3>/);
-assert.match(html, /href="#mathematics"/, "Featured shortcut must point to the Mathematics category");
-assert.doesNotMatch(html, /shortcut-probability/, "Probability must no longer appear as a separate featured shortcut");
-
-for (const href of ["metallurgy/", "quant-trading/", "game-theory/", "humanities/"]) {
-  const position = html.indexOf(`href="${href}"`);
-  assert.ok(position > categoryEnd, `${href} must remain a separate top-level discipline`);
-}
-console.log("Homepage Mathematics grouping: all five disciplines are nested once, linked, and other disciplines remain independent.");
+assert.equal((mathematics.match(/class="learning-card/g) || []).length, 5, "Mathematics must contain exactly five discipline cards");
+assert.match(mathematics, /<h1[^>]*>Mathematics<\/h1>/);
+assert.match(mathematics, /href="\.\.\/"[^>]*>Home<\/a>/);
+assert.match(mathematics, /<!-- site-nav:start -->[\s\S]*?<!-- site-nav:end -->/, "Mathematics page must use the shared navigation registry");
+console.log("Mathematics parent navigation: one homepage card; five disciplines nested on its landing page; original subject routes retained.");

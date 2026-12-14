@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // Generates the site-wide nav links on every plain-HTML page from shared/site-nav.mjs.
+// Mathematics is registered as a parent landing page; its five study routes remain separate.
 //   node scripts/sync-site-nav.mjs          rewrite pages
 //   node scripts/sync-site-nav.mjs --check  fail if any page differs from the registry
 import { readFileSync, writeFileSync, readdirSync, statSync } from "node:fs";
@@ -23,6 +24,7 @@ const PAGES = [
   { file: "quant-trading/index.html", root: "../", current: "study", mode: "links", indent: "      " },
   { file: "game-theory/index.html", root: "../", current: "study", mode: "links", indent: "      " },
   { file: "calculus/index.html", root: "../", current: "study", mode: "links", indent: "      " },
+  { file: "mathematics/index.html", root: "../", current: "study", mode: "links", indent: "        " },
   { file: "humanities/index.html", root: "../", current: "study", mode: "links", indent: "      " },
   { file: "studies-design-system/index.html", root: "../", current: "study", mode: "links", indent: "      " },
 ];

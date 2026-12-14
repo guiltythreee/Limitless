@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d18">
+  <meta name="description" content="Explore Probability, Statistics, Logical Reasoning, Calculus and Linear Algebra in the Limitless Mathematics hub.">
+  <title>Mathematics — Limitless Studies</title>
+  <link rel="stylesheet" href="../theme.css">
+  <link rel="stylesheet" href="../home-dashboard.css">
+  <link rel="stylesheet" href="./mathematics.css">
+  <script>
+    (function () {
+      var theme = "dark";
+      try { theme = localStorage.getItem("limitless.site.theme") === "light" ? "light" : "dark"; } catch (_) {}
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script src="../site-theme.js" defer></script>
+</head>
+<body class="home-dashboard-page mathematics-page">
+  <div class="background-art theme-bg" id="theme-bg" aria-hidden="true"></div>
+  <div class="particle-layer" id="particles" aria-hidden="true"></div>
+  <header class="home-topbar">
+    <a class="brand" href="../" aria-label="Limitless home"><span class="brand-mark">∞</span> LIMITLESS</a>
+    <div class="mathematics-top-title"><small>STUDIES &amp; DISCIPLINES</small><strong>Mathematics</strong></div>
+    <div class="topbar-actions">
+      <nav class="mathematics-global" aria-label="Global navigation">
+        <!-- site-nav:start -->
+        <a href="../">Home</a>
+        <a href="../#continue-learning" aria-current="page">Study</a>
+        <a href="../tools/typing/">Bookkeys</a>
+        <a href="../tools/lectern/">Lectern</a>
+        <a href="../competition/">Competition</a>
+        <a href="../codeforces-red/">Competitive Programming</a>
+        <a href="../meta/">Progression</a>
+        <!-- site-nav:end -->
+      </nav>
+      <button class="icon-action" type="button" aria-label="Toggle theme" id="theme-toggle">◐</button>
+    </div>
+  </header>
+  <main class="home-main mathematics-main">
+    <div class="mathematics-breadcrumb"><a href="../">Home</a><span>/</span><a href="../#continue-learning">Studies &amp; Disciplines</a><span>/</span><strong>Mathematics</strong></div>
+    <section class="mathematics-hero">
+      <div class="mathematics-hero-symbol" aria-hidden="true">∑</div>
+      <div class="mathematics-hero-copy">
+        <span class="mathematics-eyebrow">MATHEMATICAL SCIENCES</span>
+        <h1>Mathematics</h1>
+        <p>Explore the disciplines that build mathematical reasoning, describe uncertainty, analyse data, model change and structure quantitative problems.</p>
+        <span class="mathematics-meta">Five connected disciplines · Independent study spaces</span>
+      </div>
+    </section>
+    <section class="dashboard-panel mathematics-disciplines" aria-labelledby="mathematics-disciplines-title">
+      <div class="panel-heading">
+        <div><span class="panel-icon">∑</span><h2 id="mathematics-disciplines-title">Disciplines</h2><p>Choose a subject to enter its dedicated learning space.</p></div>
+      </div>
+      <div class="learning-grid mathematics-grid">
+        <a class="learning-card learning-blue" href="../probability/studies/"><span class="learning-symbol">◇</span><span class="learning-label">DISCIPLINE 01</span><strong>Probability</strong><small>Build foundations in uncertainty, events and random phenomena.</small><span class="card-open">Open discipline →</span></a>
+        <a class="learning-card learning-violet" href="../statistics/studies/"><span class="learning-symbol">σ</span><span class="learning-label">DISCIPLINE 02</span><strong>Statistics</strong><small>Statistical methods, data analysis and inference.</small><span class="card-open">Open discipline →</span></a>
+        <a class="learning-card learning-gold" href="../logical-reasoning/studies/"><span class="learning-symbol">⊢</span><span class="learning-label">DISCIPLINE 03</span><strong>Logical Reasoning</strong><small>Formal logic, deduction, proof techniques and problem solving.</small><span class="card-open">Open discipline →</span></a>
+        <a class="learning-card learning-gold" href="../calculus/"><span class="learning-symbol">∫</span><span class="learning-label">DISCIPLINE 04</span><strong>Calculus</strong><small>Change, accumulation, derivatives, integrals and modelling.</small><span class="card-open">Open discipline →</span></a>
+        <a class="learning-card learning-blue" href="../linear-algebra/studies/"><span class="learning-symbol">⊞</span><span class="learning-label">DISCIPLINE 05</span><strong>Linear Algebra</strong><small>Vectors, linear systems, matrices, eigenvalues and the SVD.</small><span class="card-open">Open discipline →</span></a>
+      </div>
+    </section>
+    <footer class="mathematics-footer"><a href="../#continue-learning">← Back to Studies &amp; Disciplines</a><span>Limitless · Mathematics</span></footer>
+  </main>
+  <script src="../hub-theme.js" defer></script>
+</body>
+</html>
