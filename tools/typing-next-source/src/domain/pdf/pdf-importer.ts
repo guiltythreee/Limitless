@@ -84,7 +84,6 @@ async function defaultPdfJs(): Promise<PdfJsAdapter> {
   return pdfjs as unknown as PdfJsAdapter;
 }
 
-/** Extracts local PDF text into one typing section per original PDF page. */
 /** Read embedded PDF page labels without extracting the book's text. */
 export async function readPdfPageLabels(
   input: ArrayBuffer | Uint8Array,
