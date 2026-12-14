@@ -23,6 +23,16 @@
 - [ ] Unfinished work was audited and salvaged where possible before any restart.
 - [ ] Overlapping PRs, shared components, data risks, and dependencies were checked.
 
+## Reuse decision
+
+**Decision:** Take | Borrow | Build | Blocked | Not applicable
+
+**Scope:** What capability, component, library, or implementation choice is being decided?
+
+**Evidence inspected:** Identify actual local paths/platform/dependencies and, when relevant, pinned external repositories, revisions, implementation symbols, tests/call sites and license files. Do not list searches that were not performed.
+
+**Reason / boundary:** Why does this decision fit? For Build, what is the real gap and why were existing options unsuitable? For Not applicable, why is this only a trivial local edit or non-technical change?
+
 ## Validation
 
 - [ ] Focused tests passed.

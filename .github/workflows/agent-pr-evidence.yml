@@ -49,6 +49,7 @@ jobs:
             const outcome = section("User outcome and experience");
             const product = section("Product experience acceptance");
             const ecosystem = section("Ecosystem and reuse review");
+            const reuseDecision = section("Reuse decision");
             const validation = section("Validation");
 
             if (outcome === null) failures.push("Missing 'User outcome and experience' section.");
@@ -59,6 +60,19 @@ jobs:
 
             if (ecosystem === null) failures.push("Missing 'Ecosystem and reuse review' section.");
             else if (checkedCount(ecosystem) < 2 && meaningfulText(ecosystem).length < 100) failures.push("Record evidence that current code, related PRs/branches, reusable upstream work and overlap were considered; check applicable review items.");
+
+            if (reuseDecision === null) {
+              failures.push("Missing 'Reuse decision' section. State Take, Borrow, Build, Blocked, or Not applicable.");
+            } else {
+              const decision = reuseDecision.match(/^\s*(?:\*\*)?Decision(?:\*\*)?:\s*(Take|Borrow|Build|Blocked|Not applicable)\b/im);
+              const evidence = reuseDecision.match(/^\s*(?:\*\*)?Evidence inspected(?:\*\*)?:\s*(.+)$/im);
+              const reason = reuseDecision.match(/^\s*(?:\*\*)?Reason(?:\s*\/\s*boundary)?(?:\*\*)?:\s*(.+)$/im);
+              if (!decision) failures.push("Choose an explicit Take / Borrow / Build / Blocked / Not applicable reuse decision.");
+              if (!evidence || evidence[1].trim().length < 20) failures.push("Record at least 20 characters of actual evidence inspected in the Reuse decision section.");
+              if (!reason || reason[1].trim().length < 20) failures.push("Explain the reason or boundary for the reuse decision.");
+              if (decision && decision[1].toLowerCase() === "build" && !/(gap|candidate|alternative|platform|dependency|unavailable|does not fit|not suitable)/i.test(reuseDecision)) failures.push("A Build decision must identify the missing capability and why existing options do not fit.");
+              if (decision && decision[1].toLowerCase() === "not applicable" && !/(typo|rename|small local|trivial|non-technical|docs-only)/i.test(reuseDecision)) failures.push("Not applicable is reserved for trivial local edits or genuinely non-technical changes; explain which applies.");
+            }
 
             if (validation === null) failures.push("Missing 'Validation' section.");
             else {

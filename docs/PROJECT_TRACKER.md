@@ -1,6 +1,6 @@
 # Limitless project tracker
 
-**Last updated:** 2026-12-14
+**Last updated:** 2026-12-14 13:40 UTC  
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
@@ -17,10 +17,10 @@ Every AI agent must read root `AGENTS.md` and its provider-specific entry point 
 ## Current operating baseline
 
 - Default branch: `main`.
-- **Main baseline observed:** `ee8158740ba0126b6409acb61ec69b1a0972f8ed` (2026-12-14; current main tip at this reconciliation).
-- **Latest deployment evidence:** [Cloudflare run #49300300153](https://github.com/guiltythreee/Limitless/actions/runs/49300300153) and [site-nav run #49300298883](https://github.com/guiltythreee/Limitless/actions/runs/49300298883) completed successfully on current main SHA `ee815874`.
-- **Latest site navigation validation on current main:** [run #49300298883](https://github.com/guiltythreee/Limitless/actions/runs/49300298883), completed successfully on `ee815874`.
-- **Open PRs observed:** [#364 — ChatGPT operating instructions](https://github.com/guiltythreee/Limitless/pull/364), [#370 — Learning Pulse clarity](https://github.com/guiltythreee/Limitless/pull/370), and [#371 — Mathematics curriculum gap audit](https://github.com/guiltythreee/Limitless/pull/371). PRs #366 and #368 are merged.
+- **Main baseline observed:** `6c6295b3b9d924b15fb13883069aaa8ed4e8961a` (2026-12-14; PR #364 merged).
+- **Latest deployment evidence:** [Cloudflare run #49300946051](https://github.com/guiltythreee/Limitless/actions/runs/49300946051) completed successfully on exact main SHA `6c6295b3` after PR #364 merged.
+- **Latest site navigation validation:** PR #364's exact-head `site-nav` check [run #49300825805](https://github.com/guiltythreee/Limitless/actions/runs/49300825805) passed before merge; a separate site-nav run on post-merge main has not yet been observed.
+- **Open PRs observed:** [#370 — Learning Pulse clarity](https://github.com/guiltythreee/Limitless/pull/370), [#371 — Mathematics curriculum gap audit](https://github.com/guiltythreee/Limitless/pull/371), and [#372 — curriculum readiness status](https://github.com/guiltythreee/Limitless/pull/372). PR #364 is merged as `6c6295b3`; PRs #366 and #368 are also merged.
 - PR #368 merged on 2026-12-14 as `19ed8c2e6320552237a52ac1bd3c4323f8d87c91`; its 10 exact-head checks passed. The latest main deployment and site navigation checks passed, while the current push also reports failures in Probability, Linear Algebra, Logical Reasoning, Statistics and Metallurgy build/regression workflows; triage these independently before their next releases.
 - Root instructions: [`AGENTS.md`](../AGENTS.md).
 - Product acceptance criteria: [Product Experience Standard](PRODUCT_EXPERIENCE_STANDARD.md).
@@ -28,9 +28,12 @@ Every AI agent must read root `AGENTS.md` and its provider-specific entry point 
 
 ## Agent policy and automatic merge workflow
 
+- **Reuse-before-build adoption:** this PR vendors `Ai-Eastern/reuse-before-build` at pinned commit `c619ba176c9a644273c787a052b3948c46de9a33` (MIT), and updates agent instructions, ChatGPT procedure, PR template and CI evidence gate to require a proportional, evidence-backed reuse decision.
+
 - Classic branch protection is enabled on `main`; repository auto-merge is enabled. The branch-protection metadata currently reports no required status checks (`contexts: []`, `checks: []`).
-- PR #364 adds ChatGPT-specific instructions, delegated-agent accountability and `.github/workflows/agent-pr-evidence.yml`. The evidence workflow checks PR-description structure, not whether an agent actually reused a suitable project or whether the implementation delivers the promised experience.
-- `Agent PR evidence` passed on the #364 head before reconciliation. The workflow is not configured as a required status check yet. Do not claim successful CI is enforced by branch protection until the owner adds the exact check name to the classic rule.
+- PR #364 merged the ChatGPT-specific instructions, delegated-agent accountability and `.github/workflows/agent-pr-evidence.yml`. The evidence workflow checks PR-description structure, not whether an agent actually reused a suitable project or whether the implementation delivers the promised experience.
+- The reuse-skill follow-up vendors a pinned upstream Agent Skill and makes a documented Take / Borrow / Build / Blocked receipt part of substantial PRs. The workflow only checks that the receipt exists and has minimum content; reviewers must inspect the underlying evidence.
+- `Agent PR evidence` is not configured as a required status check yet. Do not claim successful CI is enforced by branch protection until the owner adds the exact check name to the classic rule.
 - Agents retain repository auto-merge capability; do not require human approvals or create bypass-dependent process assumptions.
 
 ## Recent mainline integration snapshot
@@ -63,7 +66,6 @@ These PRs were found merged on 2026-12-14 and are part of the recent integration
 | Content discovery and global search | `scripts/content-engine.mjs`, `content-engine.config.json`, generated registries | PRs #309–#314 are merged; issue [#311](https://github.com/guiltythreee/Limitless/issues/311) remains open for later relationship UI/reporting milestones. | Correct stale handoff sections, then continue only from the first genuinely incomplete milestone. |
 | Shared Studies UI and design system | `shared/studies/`, `studies-design-system/` | [Studies visual system](STUDIES_VISUAL_SYSTEM.md); many prior visual/design-system branches remain. | Identify the single canonical implementation and map incomplete migrations; do not start a parallel design system. |
 | Account sync and data integrity | `supabase/` | PR [#359](https://github.com/guiltythreee/Limitless/pull/359) merged the rebuilt key registry/account isolation work; issue [#290](https://github.com/guiltythreee/Limitless/issues/290) remains open as historical risk/acceptance record. | Verify actual merged tests and sign-in choice on main; then update/close issue only when acceptance criteria are proven. |
-| Learning Pulse / homepage learning intelligence | `home-learning-intelligence.mjs`, `home-learning-completion.mjs`, `home-dashboard.css`, `index.html` | PR [#363](https://github.com/guiltythreee/Limitless/pull/363) delivered the side-by-side redesign; PR [#367](https://github.com/guiltythreee/Limitless/pull/367) corrected completion semantics. PR [#370](https://github.com/guiltythreee/Limitless/pull/370) refines the aggregate completion summary, tracked-course list, untracked-area disclosure and responsive layout. | Complete exact-head CI; merge only if green; verify the Cloudflare deployment and inspect desktop/mobile output. See [Learning Pulse handoff](LEARNING_PULSE_HANDOFF.md). |
 | Shared learning/player/reward infrastructure | `shared/` | Multiple historical shared-learning and reward branches exist. | Identify canonical contracts and active dependents before making shared changes. |
 
 ## Stale handoff findings
@@ -87,15 +89,16 @@ This is evidence of a large reconciliation backlog, not proof that every branch 
 
 ## Required next actions — in priority order
 
-1. Finish PR #364 from the reconciled ChatGPT/agent-instructions diff; verify exact-head evidence and Cloudflare preview checks.
+1. Merge the pinned Reuse Before Build Agent Skill and its evidence-backed PR decision gate after exact-head checks pass.
 2. Review PR #370's Learning Pulse experience against the actual learner workflow and its exact-head tests.
 3. Review PR #371's Mathematics curriculum gap audit; distinguish findings from user-facing implementation.
-4. Complete the branch-to-PR inventory, separating merged source branches, backup checkpoints, superseded branches and salvageable unmerged work.
-5. Audit the Bookkeys/Lectern splitter family, using PR #357 as the current mainline foundation and assessing the user's chapter-splitter open-source reference.
-6. Reconcile Competitive Programming's older branch/PR chain against current main, starting with issue #297's dependency map and merged exact-tag logic.
-7. Triage current Probability, Linear Algebra, Logical Reasoning, Statistics and Metallurgy workflow failures; separate known baseline issues from regressions.
-8. Reconcile remaining Probability, Metallurgy, Mathematics/Statistics, Quant and shared-learning branches; correct stale handoffs and update Cloudflare verification.
-9. Convert the recovered work into a prioritised integration queue; avoid starting parallel replacements until the salvage audit is understood.
+4. Review PR #372's curriculum readiness status implementation and verify that readiness is derived from real content rather than route existence alone.
+5. Complete the branch-to-PR inventory, separating merged source branches, backup checkpoints, superseded branches and salvageable unmerged work.
+6. Audit the Bookkeys/Lectern splitter family, using PR #357 as the current mainline foundation and assessing the user's chapter-splitter open-source reference.
+7. Reconcile Competitive Programming's older branch/PR chain against current main, starting with issue #297's dependency map and merged exact-tag logic.
+8. Triage current Probability, Linear Algebra, Logical Reasoning, Statistics and Metallurgy workflow failures; separate known baseline issues from regressions.
+9. Reconcile remaining Probability, Metallurgy, Mathematics/Statistics, Quant and shared-learning branches; correct stale handoffs and update Cloudflare verification.
+10. Convert the recovered work into a prioritised integration queue; avoid starting parallel replacements until the salvage audit is understood.
 
 ## Project status template
 
