@@ -31,6 +31,7 @@ If the user explicitly asks for a plan or architecture document, produce that in
 
 
 Treat the **Limitless ecosystem and its deployed user experience** as the unit of progress, not an isolated task or PR. Before writing substantial new code:
+- Ask explicitly: **Are we using an existing architecture, or are we creating a competing one?** Identify the canonical architecture/module already responsible for this capability, its ownership boundaries, contracts, extension points and known limitations. Reuse or extend it by default; introduce a new architecture only when evidence shows a concrete unmet requirement.
 - Inspect current `main`, production where relevant, related source modules, open PRs, branches, commit history, tests, and project handoffs.
 - Search this repository, related user repositories, prior work, and maintained open-source projects for reusable implementations.
 - For UI work, inspect the live interface and shared design system; recommend concrete external visual/interaction references when useful.
@@ -67,6 +68,7 @@ Never restart a project merely because its branch is behind `main`. Never assume
 ## Pull request acceptance gate
 
 Every substantial PR must explain:
+- **Architecture reuse:** which existing architecture/system owns this capability; whether it is being reused, extended or adapted; and, if a new architecture is proposed, the specific gap that prevents reuse and the migration/interop plan.
 - **User outcome:** what can the user actually accomplish?
 - **Experience delivered:** the concrete interaction, usable content, workflow, exercise, tool, simulation, or artifact.
 - **First-use path:** how a user starts and completes the core task.
