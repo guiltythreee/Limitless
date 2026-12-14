@@ -168,6 +168,7 @@
     "limitless.competition.regional-qualification.v1",
     "limitless.competition.linked-accounts.v1",
     "limitless.competition.codeforces-learning.v1",
+    "limitless.competition.codeforces-learning-accounts.v1",
     "limitless-competitive-programming-lsr1-v1",
     "limitless.competition.codeforces-problemset.v2",
     "limitless.competition.codeforces-mistake-tags.v1",
