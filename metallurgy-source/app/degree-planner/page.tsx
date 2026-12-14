@@ -197,7 +197,7 @@ export default function DegreePlannerPage() {
             <article className="dp-metric"><span>Current CGPA</span><strong>{currentCgpaLabel}</strong><small>From your latest grade card</small></article>
             <article className="dp-metric"><span>Provisional projection</span><strong>{projectionLabel}</strong><small>{metrics.assignedGradeCredits} future graded credits assigned</small></article>
             <article className="dp-metric"><span>Average needed</span><strong>{requiredAverageLabel}</strong><small>Across the GPA-counted credits in this plan</small></article>
-            <article className="dp-metric"><span>Planned credits</span><strong>{metrics.plannedCredits}</strong><small>{metrics.gpaCredits} new CGPA credits counted (repeat credits excluded)</small></article>
+            <article className="dp-metric"><span>Planned credits</span><strong>{metrics.plannedCredits}</strong><small>{metrics.gpaCredits} new CGPA credits + {metrics.repeatCredits} repeat credits</small></article>
           </section>
 
           <section className="dp-panel dp-baseline" aria-labelledby="dp-baseline-title">
