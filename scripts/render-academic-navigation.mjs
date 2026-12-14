@@ -64,7 +64,9 @@ function replaceMarkerBlock(source, start, end, replacement, path) {
   if (startAt < 0 || endAt < startAt) {
     throw new Error("Academic breadcrumb markers missing or out of order in " + path);
   }
-  return source.slice(0, startAt + start.length) + "\n    " + replacement + "\n    "
+  const lineStart = source.lastIndexOf("\n", startAt - 1) + 1;
+  const indent = source.slice(lineStart, startAt);
+  return source.slice(0, startAt + start.length) + "\n" + indent + replacement + "\n" + indent
     + source.slice(endAt);
 }
 
