@@ -68,3 +68,15 @@ This PR is an audit and handoff only. It does not author or alter any course con
 ## Audit conclusion
 
 The catalogue now communicates course readiness honestly. The next valuable work is to recover and build actual Game Theory and Statistics learning experiences in their existing owners, then continue Linear Algebra and close Calculus scope. No new curriculum content is included in this audit.
+
+
+## Historical recovery check — 2026-12-14
+
+Before recommending any new Game Theory or Statistics content, the available local Git history and related PRs were checked for recoverable work:
+
+- **Game Theory:** the only commit in the history of `game-theory/curriculum-data.mjs` is `564c2fe6ea39f1cfb3e6bcccbc26ee6801364f55` (2026-12-12). Its commit message explicitly says the section structure and canonical curriculum data model were added while syllabus content was left empty pending user-provided material. The current arrays are still empty. No earlier Game Theory stage/topic set was found in this file history or the inspected related PR history. **Status: blocked on user-provided syllabus/stage/topic material or explicit authoring direction.** Do not invent a syllabus and present it as recovered.
+- **Statistics:** the only commit in the history of `statistics-source/app/content/modules/topics/mean.ts` is PR #332's scaffold commit (`b6b31d96a9c7b9d134e05d6ee00d24f4d666a033`). It created the Mean module with an empty lessons array. The app's single module registry and module-local source remain the correct extension points, but no earlier published Mean lessons were found. **Status: empty scaffold; substantive Statistics content has not yet been authored/published.**
+- **Math Trainer is separate:** branch `audit-math-skill-progression` has 17 commits ahead but 1,625 behind current main, dated 2026-10-28, and its diff targets only the retired `tools/math-refactored/` implementation. Closed PR #13 records that `tools/math-refactored` now redirects to the current Math Trainer and explicitly preserves the old branch as a recovery reference. Do not merge/cherry-pick this branch wholesale into Mathematics/Calculus/Statistics or the current Math Trainer.
+- **Quant curriculum is separate:** merged PR #352 includes a Stochastic Processes module inside Quant Trading. That existing material belongs to the Quant Trading curriculum and should not be duplicated as a Mathematics Stochastic Processes course without a deliberate scope decision.
+
+This narrows the next action: Game Theory needs user-provided material or explicit authoring permission; Statistics can be developed only as a new, reviewed curriculum in its existing module owner. The audit itself remains read-only.

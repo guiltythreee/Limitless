@@ -51,3 +51,15 @@ Do not change routes, registration IDs, lesson/question/pathway IDs, grading, ex
 ## Validation reference
 
 The canonical taxonomy and generated directory workflows were validated in PRs #368 and #369. PR #372 added the readiness assertions and preserved active route links. This handoff is documentation only; direct UI validation is not applicable to the audit itself. Verify the latest Cloudflare deployment before claiming a new learner-facing change is live.
+
+
+## Historical recovery findings
+
+The follow-up source-history check found no hidden course material to restore:
+
+- Game Theory's only `curriculum-data.mjs` commit is `564c2fe6ea39f1cfb3e6bcccbc26ee6801364f55` (2026-12-12), whose commit message says the stage/topic data was intentionally left empty pending user-provided material. Do not invent or claim to recover an old syllabus; wait for user-provided material or explicit authoring direction.
+- Statistics' Mean module history contains only the initial scaffold from PR #332; the registered module's `lessons` array remains empty. Keep future Statistics content inside `statistics-source/app/content/modules/`.
+- The old `audit-math-skill-progression` branch concerns the retired `tools/math-refactored/` Math Trainer implementation (17 commits ahead, 1,625 behind main). Closed PR #13 says it was not merged because the current Math Trainer has moved on. Preserve the branch but do not treat it as Mathematics course curriculum or merge it wholesale.
+- Quant Trading's merged PR #352 includes its own Stochastic Processes module. Keep that within the Quant Trading owner unless a separate Mathematics course is explicitly scoped.
+
+**Current recommendation:** do not start Game Theory content without source material/authorization. Statistics is the clearest empty-course candidate, but curriculum authoring remains a separate decision from this audit. Linear Algebra's six lessons and Calculus' twelve published lessons remain intact.
