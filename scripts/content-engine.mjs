@@ -289,7 +289,8 @@ export async function buildContentRegistry({ includeRelationships = true } = {})
           .map((field) => [field, extractJsStringField(block, field)]));
         if (!topic.id || !topic.title) throw new Error("Invalid Competitive Programming module in " + adapter.sourceFile);
         const topicText = [topic.stage, topic.title, topic.tags].filter(Boolean).join(" ");
-        const content = [topicText, topic.concept, topic.cpp, topic.cf, topic.gfg, topic.learn]
+        const lessonText = block.includes("lesson:") ? extractCodeText(block) : "";
+        const content = [topicText, topic.concept, topic.cpp, topic.cf, topic.gfg, topic.learn, lessonText]
           .filter(Boolean).join(" ");
         add({
           title: topic.title,
