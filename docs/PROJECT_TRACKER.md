@@ -17,10 +17,10 @@ Every AI agent must read root `AGENTS.md` and its provider-specific entry point 
 ## Current operating baseline
 
 - Default branch: `main`.
-- **Main baseline observed:** `a6d3cb7f19f97b3d12dc9eac3633f5bdc2bc8471` (2026-12-14; after PR #385).
+- **Main baseline observed:** `01d829b1fed85e199c7061e837f749b09221de69` (2026-12-14; after PR #386).
 - **Latest verified production deployment:** [Cloudflare run #49310267022](https://github.com/guiltythreee/Limitless/actions/runs/49310267022) completed successfully on main SHA `a6d3cb7f`; its deployed Bookkeys route/static-asset checks and real production iframe Playwright smoke both passed. The earlier [run #49309856625](https://github.com/guiltythreee/Limitless/actions/runs/49309856625) also deployed the freshly generated Linear Algebra export successfully.
 - **Open PRs observed:** [#371 — Mathematics curriculum gap audit](https://github.com/guiltythreee/Limitless/pull/371). Bookkeys PR #385 and Linear Algebra export PR #384 are merged; stale PR #376 was closed as superseded after its useful work was transplanted.
-- PRs #364, #366, #368, #370, #375, #377, #378, #383, #384 and #385 are merged; #373, #374 and #376 were closed as superseded after their useful work was recovered.
+- PRs #364, #366, #368, #370, #375, #377, #378, #383, #384, #385 and #386 are merged; #373, #374 and #376 were closed as superseded after their useful work was recovered.
 - PR #368 merged on 2026-12-14 as `19ed8c2e6320552237a52ac1bd3c4323f8d87c91`; its 10 exact-head checks passed. The latest main deployment and site navigation checks passed, while the current push also reports failures in Probability, Linear Algebra, Logical Reasoning, Statistics and Metallurgy build/regression workflows; triage these independently before their next releases.
 - Root instructions: [`AGENTS.md`](../AGENTS.md).
 - Product acceptance criteria: [Product Experience Standard](PRODUCT_EXPERIENCE_STANDARD.md).
@@ -131,7 +131,7 @@ For each active project, record:
 
 ## Bookkeys production recovery — 14 December 2026
 
-- Current main baseline: `a6d3cb7f19f97b3d12dc9eac3633f5bdc2bc8471`.
+- Current main baseline: `01d829b1fed85e199c7061e837f749b09221de69` (after the generated Linear Algebra export refresh in PR #386).
 - Exact pre-edit backup: `backup/bookkeys-pre-production-iframe-recovery-main-20261214` → `de1e593475878bd03f48748baf956b0e8ccaf596`. The earlier checkpoint `backup/bookkeys-pre-production-iframe-recovery-20261214` is also retained.
 - Recovery PR [#385](https://github.com/guiltythreee/Limitless/pull/385) merged as `a6d3cb7f19f97b3d12dc9eac3633f5bdc2bc8471`. Stale PR #376 was closed after its useful changes were selectively reapplied.
 - The generated Linear Algebra export PR [#384](https://github.com/guiltythreee/Limitless/pull/384) merged as `8b96938c7158ad9cca6700645a864ba03e621034`; deployment #49309856625 passed.
