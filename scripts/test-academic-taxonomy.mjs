@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { STUDY_REGISTRATIONS } from "../shared/studies/registrations.ts";
 
 const root = resolve(".");
 const taxonomy = JSON.parse(readFileSync(resolve(root, "shared/studies/academic-taxonomy.json"), "utf8"));
@@ -11,7 +10,25 @@ const searchConfig = JSON.parse(readFileSync(resolve(root, "content-engine.confi
 
 assert.equal(taxonomy.version, 1, "Academic taxonomy schema version must be explicit");
 assert.ok(Array.isArray(taxonomy.directories), "Academic directories must be declared");
-const registrations = new Map(STUDY_REGISTRATIONS.map((item) => [item.descriptor.id, item]));
+// Parse the registration manifest and descriptor literals without importing or executing
+// discipline modules (some app-owned registrations have bundler-resolved directory imports).
+const manifest = readFileSync(resolve(root, "shared/studies/registrations.ts"), "utf8");
+const importEntries = [...manifest.matchAll(/import\\s*\\{\\s*(\\w+)\\s*\\}\\s*from\\s*["']([^"']+)["']/g)]
+  .map((match) => ({ symbol: match[1], path: match[2] }));
+const registryArray = /export\\s+const\\s+STUDY_REGISTRATIONS\\s*=\\s*\\[([\\s\\S]*?)\\]\\s*;/m.exec(manifest);
+assert.ok(registryArray, "STUDY_REGISTRATIONS array must be declared");
+const listedSymbols = [...registryArray[1].matchAll(/\\b([A-Z0-9_]+_STUDIES_REGISTRATION)\\b/g)].map((match) => match[1]);
+assert.deepEqual([...listedSymbols].sort(), importEntries.map((item) => item.symbol).sort(),
+  "Every imported Studies registration must appear exactly once in the canonical manifest");
+const registrations = new Map();
+for (const entry of importEntries) {
+  const registrationPath = resolve(root, "shared/studies", entry.path);
+  const source = readFileSync(registrationPath, "utf8");
+  const descriptor = /descriptor\\s*:\\s*\\{\\s*id\\s*:\\s*["']([^"']+)["'][\\s\\S]*?route\\s*:\\s*["']([^"']+)["']/m.exec(source);
+  assert.ok(descriptor, "Could not statically read descriptor id/route from " + entry.path);
+  assert.ok(!registrations.has(descriptor[1]), "Duplicate Studies registration ID: " + descriptor[1]);
+  registrations.set(descriptor[1], { descriptor: { id: descriptor[1], route: descriptor[2] } });
+}
 const ids = new Set();
 const registeredRoutes = new Set();
 const addId = (item) => {
