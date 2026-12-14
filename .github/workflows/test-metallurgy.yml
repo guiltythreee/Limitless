@@ -116,6 +116,7 @@ jobs:
           test -d out/_next
           test -f out/mt200/index.html
           test -f out/mt200/practice/index.html
+          test -f out/degree-planner/index.html
           test -f out/data/mt200/papers/paper-i.md
           test -f out/data/mt200/solutions/paper-i.md
           test -f out/wo200/index.html
