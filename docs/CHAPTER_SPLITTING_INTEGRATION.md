@@ -31,6 +31,8 @@ Use sources in this order:
 
 The optional DOI lookup follows the parent book's registered child-work relationships. Crossref is queried using the `relation.type:is-part-of` and `relation.object:https://doi.org/{DOI}` filters; Thoth's public GraphQL endpoint is the fallback. This avoids title-only matching, which could mix chapters from different books that share a title. Only the DOI is sent to metadata services. The PDF itself remains local.
 
+Chapter-level author attribution is retained when the provider supplies it. Crossref's chapter `author` contributors are used directly; Thoth contributors are used only when their contribution type is `AUTHOR` (copyright holders and editors are not silently labelled as authors). The author is carried through Bookkeys chapter settings and the Lectern split plan, then written into each chapter PDF's metadata. When a chapter has no chapter-specific author, the book-level author from the source PDF or Bookkeys book record is used as a fallback.
+
 Publisher page intervals must map to embedded PDF page labels. When a PDF has no embedded labels, the importer accepts numeric ranges only when they prove a contiguous, one-to-one mapping from page 1 through the physical end of the PDF. It does not guess offsets for cover pages, roman-numbered front matter or unlabelled scans. Gaps in publisher page ranges are preserved as separate unassigned ranges; trailing pages are preserved as end matter. Overlapping or unmappable metadata is rejected so users can fall back to PDF bookmarks, heading detection or manual boundaries.
 
 A user must be able to correct the detected titles and start pages before export. Page numbers in the editor are human-facing and 1-based; stored chapter starts remain zero-based.
@@ -55,7 +57,7 @@ If no chapters can be detected, the tool must not invent splits. Present the who
 ## Safety and acceptance
 
 - Source PDF bytes are never uploaded.
-- No Crossref/Thoth API call is required for ordinary user books. A future DOI lookup can be added as an optional metadata source, not as a dependency.
+- No Crossref/Thoth API call is required for ordinary user books. DOI metadata lookup is optional; bookmarks, heading detection and manual boundaries remain available without a DOI.
 - No Bookkeys or Lectern user data is migrated or rewritten.
 - Verify ordinary PDFs with bookmarks, ordinary PDFs without bookmarks, unusual numbering, front matter, duplicate/invalid boundaries, and scanned/image-only PDFs. Scanned PDFs need manual boundaries because text detection cannot reliably infer their chapter headings.
 - Verify that split output opens as valid PDFs and that every source page belongs to exactly one output range.
