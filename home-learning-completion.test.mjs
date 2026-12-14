@@ -83,8 +83,10 @@ assert.equal(overview.trackedCurricula, 1);
 assert.equal(overview.availableCurricula, 1);
 assert.equal(overview.completedLessons, 2);
 assert.equal(overview.totalLessons, 4);
+assert.equal(overview.overallPercent, 50);
 assert.equal(overview.disciplines[1].progress.status, "untracked");
 assert.equal(overview.checklist.status, "available");
 assert.equal(overview.checklist.percent, 0);
+assert.equal(buildCompletionOverview([], {}, storage()).overallPercent, null);
 
 console.log("Learning Pulse completion projection checks passed.");
