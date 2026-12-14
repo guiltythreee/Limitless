@@ -82,8 +82,24 @@ function renderMathBranch(branch, index) {
   if (!meta) throw new Error("Missing Mathematics branch presentation metadata: " + branch.id);
   const subjectCards = branch.subjects.map((subject) => {
     const available = subject.status === "available";
-    const label = subject.id === "game-theory" ? "Available · Related" : available ? "Available" : "Planned";
-    const className = available ? "math-subject-card math-subject-available" + (subject.id === "game-theory" ? " math-subject-related" : "") : "math-subject-card math-subject-planned";
+    const readinessLabels = {
+      published: "Curriculum published",
+      partial: "Partial curriculum",
+      empty: "No lessons published",
+      planned: "Planned",
+    };
+    const readinessClass = {
+      published: "math-subject-published",
+      partial: "math-subject-partial",
+      empty: "math-subject-empty",
+      planned: "math-subject-planned",
+    };
+    const label = subject.id === "game-theory" && available
+      ? "No lessons published · Related"
+      : readinessLabels[subject.curriculumReadiness];
+    const className = "math-subject-card " + readinessClass[subject.curriculumReadiness] +
+      (available ? " math-subject-available" : "") +
+      (subject.id === "game-theory" ? " math-subject-related" : "");
     const content = '<span class="math-subject-state">' + label + '</span><strong>' + esc(subject.title) + '</strong><small>' + esc(descriptions[subject.id] ?? "") + '</small>';
     return available
       ? '            <a class="' + className + '" href="../' + esc(subject.route) + '">' + content + '</a>'
