@@ -137,6 +137,12 @@ Before moving or retiring any substantial Quant lesson, add a topic-level transf
 - how learners reach the destination from both Mathematics and Quant Trading, including working links and usable fallbacks;
 - the exact tests/build/export checks for both owning systems, including checks for preserved topic IDs, progress keys and stored learner data.
 
+A transfer PR should include a compact record like this for each moved topic:
+
+| Topic ID | Quant source lesson(s) | Mathematics destination lesson(s) | Reuse/duplicate/application decision | Destination readiness | Validation |
+|---|---|---|---|---|---|
+| `<topic-id>` | `<file + stable lesson IDs>` | `<owner + route + lesson IDs>` | `<map each unit>` | `<published / partial / empty / planned>` | `<exact tests and user-path checks>` |
+
 Do not remove or hide the Quant version until the destination's mapped lessons are published, the reverse and forward entry paths work, the required checks pass, and any migration of identifiers or progress has an explicit compatibility plan. When the target destination is empty or planned, record the transfer as blocked and leave the existing Quant learning material available.
 
 ## 6. Recommended migration order
