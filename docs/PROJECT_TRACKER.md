@@ -1,6 +1,6 @@
 # Limitless project tracker
 
-**Last updated:** 2026-12-14 13:27 UTC  
+**Last updated:** 2026-12-14 13:28 UTC  
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
@@ -21,7 +21,7 @@ Every AI agent must read root `AGENTS.md` and its provider-specific entry point 
 - **Latest deployment evidence:** [Cloudflare run #49291303185](https://github.com/guiltythreee/Limitless/actions/runs/49291303185) and [site-nav run #49291303355](https://github.com/guiltythreee/Limitless/actions/runs/49291303355) succeeded on pre-#366 main SHA `e8d7341`. A deployment after PR #366's merge has not yet been verified.
 - **Latest site navigation validation on pre-#366 main:** [run #49291303355](https://github.com/guiltythreee/Limitless/actions/runs/49291303355), completed successfully.
 - **Open PRs observed:** [#364 — ChatGPT operating instructions](https://github.com/guiltythreee/Limitless/pull/364) and [#368 — academic taxonomy registry](https://github.com/guiltythreee/Limitless/pull/368). PR #366 was merged at `dac7748`; PRs #361 and #362 are no longer open.
-- PR #366 exact-head checks all passed before merge: Site-wide Search Validation, Content Processing Engine, P6 Learning Player Contract Types and Site navigation contract. PR #368's exact-head checks are pending first CI observation.
+- PR #366 exact-head checks all passed before merge: Site-wide Search Validation, Content Processing Engine, P6 Learning Player Contract Types and Site navigation contract. PR #368 latest-head Site navigation contract passed in run #49297127646; other broad workflows were still pending at last check.
 - Root instructions: [`AGENTS.md`](../AGENTS.md).
 - Product acceptance criteria: [Product Experience Standard](PRODUCT_EXPERIENCE_STANDARD.md).
 - Full process: [Engineering operating system](ENGINEERING_OPERATING_SYSTEM.md).
