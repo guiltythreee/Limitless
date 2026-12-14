@@ -1,6 +1,6 @@
 # Limitless project tracker
 
-**Last updated:** 2026-12-14 15:31 UTC
+**Last updated:** 2026-12-14 15:36 UTC
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
@@ -17,10 +17,10 @@ Every AI agent must read root `AGENTS.md` and its provider-specific entry point 
 ## Current operating baseline
 
 - Default branch: `main`.
-- **Main baseline observed:** `87e45caf08dec7d9f370c3dfe724d4f65308c8ff` (2026-12-14; includes the MT200 source, protected-main Metallurgy publisher and generated static export).
-- **Latest main production deployment:** [Run #49322177298](https://github.com/guiltythreee/Limitless/actions/runs/49322177298) completed successfully on `87e45caf`. Worker/static assets, Bookkeys routes and production iframe, and search-index verification all passed. The regenerated `metallurgy/` export from PR #396 is included; the direct MT200 page/reader visual check remains pending.
-- **Open PRs observed:** [#371 — Mathematics curriculum gap audit](https://github.com/guiltythreee/Limitless/pull/371), whose original base is stale and whose useful audit is being ported to current main. PRs #380, #381, #390, #392, #393, #395 and #396 are merged.
-- PRs #364, #366, #368, #370, #375, #377, #378, #380, #381, #383, #384, #385, #386, #387, #388, #390, #392, #393, #395 and #396 are merged;
+- **Main baseline observed:** `009cdc0c163e4c84d40cc1a2fcc5f38989d32706` (2026-12-14; includes merged MT200 production export and current-main Mathematics audit/handoff recovery).
+- **Latest successful code-bearing production deployment:** [Run #49322177298](https://github.com/guiltythreee/Limitless/actions/runs/49322177298) completed successfully on `87e45caf`; Worker/static assets, Bookkeys iframe and search-index verification passed. The docs-only follow-up deployment triggered by PR #397 is [run #49323623144](https://github.com/guiltythreee/Limitless/actions/runs/49323623144) and was still in progress at this tracker snapshot.
+- **Open PRs observed:** none at this tracker snapshot. PR #397 merged the recovered Mathematics audit/handoff and MT200 release status; stale PR #371 was closed as superseded, with its branch retained.
+- PRs #364, #366, #368, #370, #375, #377, #378, #380, #381, #383, #384, #385, #386, #387, #388, #390, #392, #393, #395, #396 and #397 are merged;
 - PR #368 merged on 2026-12-14 as `19ed8c2e6320552237a52ac1bd3c4323f8d87c91`; its 10 exact-head checks passed. The latest main deployment and site navigation checks passed, while the current push also reports failures in Probability, Linear Algebra, Logical Reasoning, Statistics and Metallurgy build/regression workflows; triage these independently before their next releases.
 - Root instructions: [`AGENTS.md`](../AGENTS.md).
 - Product acceptance criteria: [Product Experience Standard](PRODUCT_EXPERIENCE_STANDARD.md).
@@ -62,7 +62,7 @@ These PRs were found merged on 2026-12-14 and are part of the recent integration
 | Probability | `probability-source/`; generated `probability/` export | Multiple historical `feature/probability-*` and `fix/probability-*` branches are present. | Group branches by user-facing feature; preserve the current production design and identify unmerged work with real value. |
 | Metallurgy | `metallurgy-source/`; generated `metallurgy/` export | PR #381 merged the in-course MT200 practice workspace. PR #395 fixed protected-main export publication by adapting the existing Linear Algebra publisher. PR #396 merged the generated `metallurgy/**` export and source marker. Source regression/static export [#49321563674](https://github.com/guiltythreee/Limitless/actions/runs/49321563674) passed; production deploy [#49322177298](https://github.com/guiltythreee/Limitless/actions/runs/49322177298) passed on main `87e45caf`. Existing paper/solution files and learner records remain unchanged. See [MT200 practice handoff](MT200_PRACTICE_HANDOFF.md). | Deployment is complete. Obtain direct visual confirmation of `/metallurgy/mt200/` and `/metallurgy/mt200/practice/` in a connected browser; do not alter storage if an issue is reported. |
 | Competitive Programming | `codeforces-red/` | PR [#338](https://github.com/guiltythreee/Limitless/pull/338) merged exact-tag replacement. Issue [#297](https://github.com/guiltythreee/Limitless/issues/297) remains an integration reference. Many `fix/cp-*`, `feat/cp-*`, `feature/cp-*` and backup branches remain. | Build a dependency/overlap map for history, backup, account switching, revision, rewards, reset and mistake tags. Compare all branches against current main; do not merge stale chains wholesale. |
-| Mathematics / Studies catalogue | `shared/studies/academic-taxonomy.json`, `shared/studies/registrations.ts`, Mathematics landing route, `studies-catalog.js` | PR #366 corrected placement; #368 added the canonical hierarchy; #369 generates the directories; #372 now separates route availability from curriculum readiness (`published`, `partial`, `empty`, `planned`). A current-main read-only gap audit is being ported from stale PR #371 into `docs/MATHEMATICS_CURRICULUM_GAP_AUDIT_2026-12-14.md`. Current route-backed status: Probability and Logical Reasoning published; Calculus and Linear Algebra partial; Statistics and Game Theory empty. | Recover intended Game Theory curriculum and establish a real Statistics foundation in their existing source owners when content work is authorised; preserve all routes, IDs and progress. Continue Linear Algebra from sequence 07 and decide whether ODEs belongs in Calculus. |
+| Mathematics / Studies catalogue | `shared/studies/academic-taxonomy.json`, `shared/studies/registrations.ts`, Mathematics landing route, `studies-catalog.js` | PRs #368/#369 establish the canonical taxonomy and generated directories; #372 separates route status from curriculum readiness. Current-main read-only audit and handoff are in `docs/MATHEMATICS_CURRICULUM_GAP_AUDIT_2026-12-14.md` and `docs/ACADEMIC_TAXONOMY_HANDOFF.md`. Probability and Logical Reasoning are published; Calculus and Linear Algebra are partial; Statistics and Game Theory are empty. History check: Game Theory's original commit intentionally left syllabus data empty pending user-provided material; Statistics has only its Mean scaffold with an empty lessons array. The old `audit-math-skill-progression` branch targets retired `tools/math-refactored/` and is 1,625 commits behind main; it is not a course-content source. | Do not invent Game Theory material: wait for user-provided content or explicit authoring direction. Statistics can be developed only as new reviewed content in its existing module registry when authorized. Continue Linear Algebra from sequence 07 and decide whether ODEs belongs in Calculus. |
 | Quant Trading | `quant-trading/` | PR #317 is recorded merged in the recent PR search; older quant lesson/resource branches remain. | Compare remaining topic branches against the current curriculum and resource registry; reuse existing topics before adding duplicates. |
 | Humanities | `humanities/` | [Humanities handoff](HUMANITIES_IMPLEMENTATION_HANDOFF.md) says PR #327 merged on 2026-12-12. | Revalidate its deployment and next-content boundary against current main; don't surface internal curriculum planning to learners. |
 | Content discovery and global search | `scripts/content-engine.mjs`, `content-engine.config.json`, generated registries | PRs #309–#314 are merged; issue [#311](https://github.com/guiltythreee/Limitless/issues/311) remains open for later relationship UI/reporting milestones. | Correct stale handoff sections, then continue only from the first genuinely incomplete milestone. |
@@ -92,13 +92,12 @@ This is evidence of a large reconciliation backlog, not proof that every branch 
 
 ## Required next actions — in priority order
 
-1. Complete direct desktop/mobile visual acceptance for Learning Pulse PR #390 in light and dark themes.
-2. Visually confirm the deployed MT200 learner flow at `/metallurgy/mt200/` and `/metallurgy/mt200/practice/?paper=I`; deployment and static export checks passed, but direct visual inspection is pending.
-3. Merge the current-main Mathematics gap-audit documentation update after its exact-head evidence and navigation checks pass; close stale PR #371 only after its useful audit has been recovered.
-4. Recover the intended Game Theory curriculum structure and audit the existing Statistics/Linear Algebra source branches before starting course-content work.
-5. Complete the branch-to-PR inventory, separating merged source branches, backup checkpoints, superseded branches and salvageable unmerged work.
-6. Audit the Bookkeys/Lectern splitter family using PR #357 and the production iframe test as foundations; assess the user's chapter-splitter open-source reference.
-7. Reconcile Competitive Programming's older branch/PR chain against current main, starting with issue #297's dependency map and merged exact-tag logic.
+1. Complete direct desktop/mobile visual acceptance for Learning Pulse in light and dark themes when a connected browser is available.
+2. Visually confirm the deployed MT200 learner flow at `/metallurgy/mt200/` and `/metallurgy/mt200/practice/?paper=I`; deployment and static export checks passed, but direct visual inspection remains pending.
+3. Do not author Game Theory content until the user supplies curriculum material or explicitly authorizes creation; its only curriculum-data commit intentionally left the syllabus empty.
+4. When content work is authorized, establish a substantive Statistics foundation inside `statistics-source/app/content/modules/`; the current Mean module is only an empty scaffold.
+5. Audit the Linear Algebra sequence 07–00 backlog and Calculus ODE decision without changing the six current Linear Algebra lessons or 12 published Calculus lessons.
+6. Complete the branch-to-PR inventory, then audit the Bookkeys/Lectern splitter family and Competitive Programming branch chain against their merged foundations.
 ## Project status template
 
 For each active project, record:
