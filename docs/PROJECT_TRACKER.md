@@ -20,7 +20,7 @@ Every AI agent must read root `AGENTS.md` and its provider-specific entry point 
 - **Main baseline observed:** `e8d7341b0d3432b66877242bf39cb4a889033f06` (2026-12-14; current `main` tip at this audit).
 - **Latest main deployment observed:** [Cloudflare deployment run #49291303185](https://github.com/guiltythreee/Limitless/actions/runs/49291303185), completed successfully for the exact current `main` tip `e8d7341b0d3432b66877242bf39cb4a889033f06` (2026-12-14).
 - **Latest site navigation validation observed:** [run #49291303355](https://github.com/guiltythreee/Limitless/actions/runs/49291303355), completed successfully for current `main` tip `e8d7341`.
-- **Open PRs observed:** a repository-scoped search returned no open PRs on 2026-12-14 after PRs #361 and #362 were merged. Re-run the search before starting new work.
+- **Open PRs observed:** [#364 — ChatGPT-specific operating instructions and delegation safeguards](https://github.com/guiltythreee/Limitless/pull/364) is open, based on main `e8d7341`; its exact-head checks must be inspected before merge.
 - **Recent integration:** [#361 — experience-first product and ecosystem-first agent standards](https://github.com/guiltythreee/Limitless/pull/361) merged at `a25e7e8`; [#362 — Mathematics Studies directory card](https://github.com/guiltythreee/Limitless/pull/362) is also merged.
 - Root instructions: [`AGENTS.md`](../AGENTS.md).
 - Product acceptance criteria: [Product Experience Standard](PRODUCT_EXPERIENCE_STANDARD.md).
