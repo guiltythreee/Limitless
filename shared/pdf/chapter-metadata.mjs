@@ -126,7 +126,7 @@ async function fetchThoth(doi, fetchImpl) {
     author: Array.isArray(item?.contributions)
       ? item.contributions
         .filter(contribution => String(contribution?.contributionType ?? "").toUpperCase() === "AUTHOR")
-        .map(contribution => String(contribution?.fullName ?? "").replace(/\\s+/g, " ").trim())
+        .map(contribution => String(contribution?.fullName ?? "").replace(/\s+/g, " ").trim())
         .filter(Boolean)
         .join("; ")
       : "",
@@ -201,7 +201,7 @@ export function mapChapterMetadataToMarkers(chapters, pageLabels, pageCount) {
     if (!interval || !title) {
       throw new Error("Chapter metadata is missing a title or valid page interval (chapter " + (index + 1) + ").");
     }
-    const author = String(chapter?.author ?? "").replace(/\\s+/g, " ").trim();
+    const author = String(chapter?.author ?? "").replace(/\s+/g, " ").trim();
     return { title, first: interval.first, last: interval.last, ...(author ? { author } : {}) };
   });
 
