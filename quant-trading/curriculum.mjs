@@ -1,3 +1,6 @@
+// Placement policy: read ../docs/CONTENT_PLACEMENT.md before adding or moving a module.
+// General mathematical foundations belong in their canonical discipline; Quant Trading keeps
+// finance-specific teaching and links. Retain existing material until its destination is usable.
 // Original Limitless curriculum modules. A module is a full course for one topic: outcomes, lessons that teach from the
 // ground up with worked examples and graded exercises (answers included), a project and a closing checkpoint.
 // Every number below was checked by computation before it was written here.
