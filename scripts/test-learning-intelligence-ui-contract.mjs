@@ -57,6 +57,8 @@ assert.ok(homeModule.includes("Progress by subject"), "Learning Pulse must label
 assert.ok(homeModule.includes("Good topics to practise next"), "Learning Pulse must present an actionable practice area");
 assert.ok(homeModule.includes('role="progressbar"'), "subject confidence bars must expose accessible progress semantics");
 assert.ok(homeModule.includes("Repeated patterns to revisit"), "recurring patterns must use learner-facing language");
+assert.ok(homeModule.includes("item.occurrences > 1"), "the repeated-pattern list must exclude one-off mistakes");
+assert.ok(homeModule.includes("need more evidence"), "low-evidence concepts must be explained in plain language");
 assert.ok(homeCss.includes(".learning-pulse-layout"), "Learning Pulse must use the side-by-side responsive layout");
 assert.ok(homeCss.includes("@media(max-width: 920px)"), "Learning Pulse must stack cleanly on narrower screens");
 assert.ok(homeModule.includes('tools/math/index.html'), "homepage focus must use the current Math Trainer route");
