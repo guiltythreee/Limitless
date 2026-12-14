@@ -1,6 +1,6 @@
 # Limitless project tracker
 
-**Last updated:** 2026-12-14 15:43 UTC
+**Last updated:** 2026-12-14 16:02 UTC
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
@@ -17,8 +17,8 @@ Every AI agent must read root `AGENTS.md` and its provider-specific entry point 
 ## Current operating baseline
 
 - Default branch: `main`.
-- **Main baseline observed:** `78463693f389d7c7d9bed4f6a3a2f4e76e202d5f` (2026-12-14; includes merged MT200 production export and current-main Mathematics audit/handoff recovery).
-- **Latest successful code-bearing production deployment:** [Run #49322177298](https://github.com/guiltythreee/Limitless/actions/runs/49322177298) completed successfully on `87e45caf`; Worker/static assets, Bookkeys iframe and search-index verification passed. The docs-only follow-up deployment triggered by PR #397 is [run #49323623144](https://github.com/guiltythreee/Limitless/actions/runs/49323623144) and also completed successfully. Latest `main` is `78463693`; the later change is documentation-only.
+- **Main baseline observed:** `3432e9b69a86d51dafe2b72a99d9b246c5c0210d` (2026-12-14; includes chapter splitting and chapter-author metadata integrations, Mathematics audit, MT200 export and subsequent documentation updates).
+- **Latest successful production deployment:** [Cloudflare run #49325831650](https://github.com/guiltythreee/Limitless/actions/runs/49325831650) completed successfully for current main. The workflow builds Bookkeys from tools/typing-next-source, stages the generated app at tools/typing/bookkeys-app/, deploys Worker/static assets, and verifies the production iframe and search index.
 - **Open PRs observed:** none at this tracker snapshot. PR #397 merged the recovered Mathematics audit/handoff and MT200 release status; stale PR #371 was closed as superseded, with its branch retained.
 - PRs #364, #366, #368, #370, #375, #377, #378, #380, #381, #383, #384, #385, #386, #387, #388, #390, #392, #393, #395, #396, #397 and #398 are merged;
 - PR #368 merged on 2026-12-14 as `19ed8c2e6320552237a52ac1bd3c4323f8d87c91`; its 10 exact-head checks passed. The latest main deployment and site navigation checks passed, while the current push also reports failures in Probability, Linear Algebra, Logical Reasoning, Statistics and Metallurgy build/regression workflows; triage these independently before their next releases.
@@ -45,7 +45,8 @@ These PRs were found merged on 2026-12-14 and are part of the recent integration
 | PR | Integrated work | Why it matters for follow-up |
 | --- | --- | --- |
 | [#338](https://github.com/guiltythreee/Limitless/pull/338) | Codeforces exact-tag replacement behaviour | Recheck old #285/related branches before reimplementing exact-tag logic. |
-| [#357](https://github.com/guiltythreee/Limitless/pull/357) | Chapter-level author metadata through shared PDF splitting, Lectern and Bookkeys | Existing chapter-splitting work is already in main; compare the remaining splitter branch family against this integration before adding more. |
+| [#351](https://github.com/guiltythreee/Limitless/pull/351) | Shared local PDF chapter splitting for Bookkeys and Lectern | Delivered shared splitting, editable boundaries, bookmark/heading detection and both app integrations. Do not rebuild or cherry-pick its source branch. |
+| [#357](https://github.com/guiltythreee/Limitless/pull/357) | Chapter-level author metadata and Crossref/Thoth author-role handling | Adds DOI metadata mapping, chapter-author preservation and an opt-in real-file validation harness. Automated tests passed; one live publisher PDF run remains outstanding. |
 | [#358](https://github.com/guiltythreee/Limitless/pull/358) | Source-reviewed MT203 coverage and resource ingestion | Do not restart MT203 ingestion from its older branch; inspect the merged tests, manifests and content first. |
 | [#359](https://github.com/guiltythreee/Limitless/pull/359) | Explicit cloud-sync storage registry and guest/account isolation | Reconcile closed #295 and related cloud-sync branches against this mainline implementation. |
 | [#360](https://github.com/guiltythreee/Limitless/pull/360) | Mathematics nine-branch architecture | Follow-up #366 placed Game Theory under Applied Mathematics and Quant Trading under Interdisciplinary Paths; #368 adds a validated academic taxonomy map. |
@@ -90,6 +91,17 @@ A name-based GitHub branch search surfaced dozens of old feature/fix branches an
 
 This is evidence of a large reconciliation backlog, not proof that every branch contains unfinished work. The branch inventory and branch-to-PR mapping remain incomplete. Preserve all branches until they have been classified against merged PRs and current main.
 
+## Bookkeys and Lectern chapter splitting — verified 14 December 2026
+
+- **Reuse decision — Borrow the workflow; reject upstream code reuse.** OpenBookPublishers/chapter-splitter is a Python CLI for DOI-indexed publisher PDFs, licensed GPL-3.0 and dependent on PyMuPDF, exiftool and Crossref/Thoth client packages. Do not copy or bundle it into Limitless. Its publisher-metadata workflow informed the feature; the browser implementation is independently implemented.
+- **Canonical architecture:** shared/pdf/chapter-splitter.mjs owns range validation, page copying, PDF metadata and ZIP output; shared/pdf/chapter-metadata.mjs owns optional Crossref/Thoth lookups and page-label mapping. tools/lectern/tracker.js and tools/typing-next-source/src/app/BookkeysApp.tsx consume the shared modules.
+- **User outcomes:** Lectern detects PDF bookmarks/headings, lets users review/edit boundaries, optionally loads publisher DOI metadata and exports chapter PDFs. Bookkeys exports saved/reviewed PDF chapter positions. EPUB keeps its native spine/navigation; TXT stays section-based.
+- **Privacy/data:** PDF bytes stay in the browser. Only an optional DOI is sent to Crossref/Thoth. No Bookkeys or Lectern IndexedDB schema, library data, annotations, bookmarks, progress or backups were migrated or rewritten.
+- **Merged work:** PR #351 delivered the shared splitter and both app integrations; PR #357 added chapter-author preservation and the live validation harness. Exact commit 7b789e5d8772c2a336b787e25da9d833db5ecefe passed Bookkeys migration, Bookkeys regression, Lectern, shared study and Cloudflare workflows. Current production deployment #49325831650 passed.
+- **Remaining acceptance gap:** tools/lectern/tests/test-live-chapter-metadata.mjs has not yet been run with a real local publisher PDF. PR #357 records that the publisher endpoint returned an anti-bot page and the attempted Zenodo file endpoint was inaccessible in that environment. This does not block ordinary bookmark/heading/manual splitting; it leaves real Crossref/Thoth-to-PDF matching unverified.
+- **Branch disposition:** feature/bookkeys-lectern-chapter-splitting-20261213 and feature/doi-chapter-metadata are historical/diverged after squash merges and follow-up #357. Do not merge them again. The old Lectern visual branches remain separate work. Preserve all branches; no deletion or bulk cherry-pick.
+- **Current source of truth:** the production tools/typing/ shell loads bookkeys-app/ in an iframe. .github/workflows/deploy-cloudflare.yml builds tools/typing-next-source with /tools/typing/bookkeys-app as base path, stages generated static output and runs the production iframe browser test. tools/typing-next-source/README.md is corrected to reflect this; PR #166 is a closed, unmerged historical migration attempt, not current deployment status.
+
 ## Required next actions — in priority order
 
 1. Complete direct desktop/mobile visual acceptance for Learning Pulse in light and dark themes when a connected browser is available.
@@ -97,7 +109,7 @@ This is evidence of a large reconciliation backlog, not proof that every branch 
 3. Do not author Game Theory content until the user supplies curriculum material or explicitly authorizes creation; its only curriculum-data commit intentionally left the syllabus empty.
 4. When content work is authorized, establish a substantive Statistics foundation inside `statistics-source/app/content/modules/`; the current Mean module is only an empty scaffold.
 5. Audit the Linear Algebra sequence 07–00 backlog and Calculus ODE decision without changing the six current Linear Algebra lessons or 12 published Calculus lessons.
-6. Complete the branch-to-PR inventory, then audit the Bookkeys/Lectern splitter family and Competitive Programming branch chain against their merged foundations.
+6. Continue the branch-to-PR inventory and Competitive Programming branch-chain audit. Bookkeys/Lectern chapter splitting is already integrated and deployed; do not create a second splitter.
 ## Project status template
 
 For each active project, record:
