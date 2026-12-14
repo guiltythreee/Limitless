@@ -22,6 +22,7 @@ A personal study and training hub, deployed as a Cloudflare Worker with static a
 | `probability/`, `metallurgy/` | Generated static exports; do not edit by hand |
 | `worker.js`, `wrangler.jsonc` | Cloudflare Worker and static-asset configuration |
 | `scripts/content-engine.mjs`, `content-engine.config.json` | Automatic content discovery, metadata, search and related-resource graph |
+| `CHATGPT.md` | ChatGPT-specific session rules and reusable Project instructions |
 | `docs/CONTENT_ENGINE_HANDOFF.md` | Current implementation state, validation status and next steps for continuing work |
 | `docs/HUMANITIES_KNOWLEDGE_ARCHITECTURE.md` | Humanities knowledge graph, curriculum and platform architecture |
 | `docs/HUMANITIES_IMPLEMENTATION_HANDOFF.md` | Humanities engineering status and continuation tracker |
@@ -30,7 +31,7 @@ A personal study and training hub, deployed as a Cloudflare Worker with static a
 
 ## Before starting development
 
-Read [`AGENTS.md`](AGENTS.md), then [`docs/PROJECT_TRACKER.md`](docs/PROJECT_TRACKER.md) and [`docs/ENGINEERING_OPERATING_SYSTEM.md`](docs/ENGINEERING_OPERATING_SYSTEM.md). These define the mandatory ecosystem-first workflow: inspect current main and open work, search for reusable implementations and visual references, salvage unfinished projects before restarting, coordinate overlapping PRs, and update durable handoffs so work can continue across sessions.
+Read [`AGENTS.md`](AGENTS.md), [`CHATGPT.md`](CHATGPT.md) when working in ChatGPT, then [`docs/PROJECT_TRACKER.md`](docs/PROJECT_TRACKER.md) and [`docs/ENGINEERING_OPERATING_SYSTEM.md`](docs/ENGINEERING_OPERATING_SYSTEM.md). These define the mandatory ecosystem-first workflow: inspect current main and open work, search for reusable implementations and visual references, salvage unfinished projects before restarting, coordinate overlapping PRs, and update durable handoffs so work can continue across sessions.
 
 ## Run and test locally
 
