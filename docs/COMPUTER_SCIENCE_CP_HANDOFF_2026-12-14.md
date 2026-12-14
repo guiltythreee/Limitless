@@ -1,6 +1,6 @@
 # Computer Science and Competitive Programming — implementation handoff
 
-**Updated:** 2026-12-14 17:40 UTC  
+**Updated:** 2026-12-14 17:50 UTC  
 **Branch:** `feat/computer-science-icpc-pathways`  
 **Base:** `9159757a5e0cac5325fe6942cfa35736ca7bbf18`  
 **Related issue:** [#424](https://github.com/guiltythreee/Limitless/issues/424)
@@ -21,8 +21,8 @@
 ## Validation
 
 - `scripts/test-academic-taxonomy.mjs`: expanded to validate CS branch classification, planned readiness, route, registration and search category.
-- `codeforces-red/icpc-regional.test.mjs`: asserts workspace navigation, shared cloud-synced regional-qualification storage reuse and unchanged Road to Red/account keys.
-- Exact-head GitHub Actions and Cloudflare deployment remain pending until PR checks complete.
+- `codeforces-red/icpc-regional.test.mjs`: asserts workspace navigation, shared cloud-synced regional-qualification storage reuse, latest-state merging and unchanged Road to Red/account keys.
+- Exact-head GitHub Actions passed on `c0cf07dc73af56587e4efa39883f6da1719abf41` (12 workflows). Cloudflare production deployment and route smoke remain pending merge.
 
 ## Next
 
