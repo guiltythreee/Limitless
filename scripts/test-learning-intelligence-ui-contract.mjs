@@ -85,6 +85,16 @@ assert.ok(homeCss.includes(".learning-pulse-layout"), "Learning Pulse must use t
 assert.ok(homeCss.includes("@media (max-width: 920px)"), "the two-column layout must stack at tablet widths");
 assert.ok(homeCss.includes("@media (max-width: 600px)"), "the mobile summary and activity layout must remain readable");
 assert.ok(homeCss.includes(".learning-pulse-activity-grid"), "practice activity must have a separate visual group");
+
+const pulseCss = homeCss.slice(homeCss.indexOf("/* Learning Pulse:"));
+assert.match(pulseCss, /\.learning-pulse-summary-primary strong\s*\{[^}]*font:\s*750 48px/, "the headline completion figure must be large enough to scan");
+assert.match(pulseCss, /\.learning-pulse-completion-identity h4\s*\{[^}]*font:\s*750 15px/, "course titles must be comfortably readable");
+assert.match(pulseCss, /\.learning-pulse-completion-detail strong\s*\{[^}]*font-size:\s*12px/, "course completion counts must not use microcopy sizing");
+assert.match(pulseCss, /\.learning-pulse-focus-card p,\s*\.learning-pulse-reassurance\s*\{[^}]*font-size:\s*12px/, "next-practice explanations must be readable");
+assert.match(pulseCss, /\.learning-pulse-activity-card p\s*\{[^}]*font-size:\s*12px/, "practice activity descriptions must be readable");
+assert.doesNotMatch(pulseCss, /font-size:\s*[7-9]px/, "Learning Pulse must not regress to 7–9 px text");
+const pulseFontDeclarations = [...pulseCss.matchAll(/\bfont(?:-size)?\s*:\s*([^;]+);/g)].map(([, declaration]) => declaration);
+assert.ok(pulseFontDeclarations.every((declaration) => !/(?:^|\s)[7-9](?:\.\d+)?px(?:\s|\/|$)/.test(declaration)), "Learning Pulse must not use 7–9 px type in font shorthand or font-size declarations");
 assert.ok(homeModule.includes("tracked lessons remaining"), "the remaining count must be scoped to tracked syllabi");
 assert.ok(homeModule.includes("No tracked course syllabi yet"), "an absent denominator must not be displayed as zero lessons remaining");
 assert.ok(homeModule.includes('tools/math/index.html'), "homepage focus must use the current Math Trainer route");
