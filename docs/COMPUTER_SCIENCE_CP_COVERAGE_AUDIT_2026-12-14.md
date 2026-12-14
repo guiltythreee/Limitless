@@ -144,3 +144,8 @@ Do not duplicate the existing 30 modules or replace the Codeforces ladder. Any I
 - Verify search/navigation categories and static export.
 - Exact-head CI and Cloudflare route smoke after merge/deploy.
 - No learner-data migration is in scope.
+
+
+## Ownership clarification
+
+Computer Science is the academic discipline and owns the conceptual curriculum. Competitive Programming is the applied practice workspace and owns contest-specific progression, problem selection, rating goals and contest tooling. Road to Red and ICPC Regional Qualification are two distinct goals within that workspace; they share topic modules but must not share or overwrite goal-specific completion state. Mathematics remains the canonical source for mathematical theory, with CP linking to it for contest applications.
