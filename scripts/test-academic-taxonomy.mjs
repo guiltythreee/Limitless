@@ -1,0 +1,116 @@
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { STUDY_REGISTRATIONS } from "../shared/studies/registrations.ts";
+
+const root = resolve(".");
+const taxonomy = JSON.parse(readFileSync(resolve(root, "shared/studies/academic-taxonomy.json"), "utf8"));
+const home = readFileSync(resolve(root, "index.html"), "utf8");
+const mathematics = readFileSync(resolve(root, "mathematics/index.html"), "utf8");
+const searchConfig = JSON.parse(readFileSync(resolve(root, "content-engine.config.json"), "utf8"));
+
+assert.equal(taxonomy.version, 1, "Academic taxonomy schema version must be explicit");
+assert.ok(Array.isArray(taxonomy.directories), "Academic directories must be declared");
+const registrations = new Map(STUDY_REGISTRATIONS.map((item) => [item.descriptor.id, item]));
+const ids = new Set();
+const registeredRoutes = new Set();
+const addId = (item) => {
+  assert.ok(item.id && !ids.has(item.id), "Missing or duplicate taxonomy ID: " + item.id);
+  ids.add(item.id);
+};
+const normalize = (route) => "/" + String(route).replace(/^\/+|\/+$/g, "") + "/";
+const assertRoute = (route, label) => {
+  assert.ok(route, label + " must declare a route");
+  assert.ok(existsSync(resolve(root, route)), label + " route does not exist: " + route);
+};
+
+const directoryById = new Map(taxonomy.directories.map((item) => [item.id, item]));
+assert.ok(directoryById.has("studies-disciplines"), "Academic directory is missing");
+assert.ok(directoryById.has("interdisciplinary-paths"), "Interdisciplinary directory is missing");
+const academic = directoryById.get("studies-disciplines");
+const interdisciplinary = directoryById.get("interdisciplinary-paths");
+assert.deepEqual(academic.items.map((item) => item.id), ["mathematics", "metallurgy", "humanities"],
+  "Studies & Disciplines must contain only academic disciplines");
+assert.deepEqual(interdisciplinary.items.map((item) => item.id), ["quant-trading"],
+  "Quantitative Finance & Trading must remain a separate interdisciplinary pathway");
+
+for (const directory of taxonomy.directories) {
+  addId(directory);
+  for (const item of directory.items) {
+    addId(item);
+    assertRoute(item.route, item.title);
+    if (item.registrationId) {
+      const registration = registrations.get(item.registrationId);
+      assert.ok(registration, item.title + " references a missing Studies registration");
+      assert.equal(normalize(registration.descriptor.route), normalize("/" + item.route),
+        item.title + " route differs from its app-owned registration");
+      assert.ok(!registeredRoutes.has(item.registrationId), "Registration placed more than once: " + item.registrationId);
+      registeredRoutes.add(item.registrationId);
+    }
+    if (item.branches) {
+      assert.equal(item.id, "mathematics", "Only Mathematics currently owns academic branches");
+      for (const branch of item.branches) {
+        addId(branch);
+        for (const subject of branch.subjects) {
+          addId(subject);
+          if (subject.status === "available") {
+            assertRoute(subject.route, subject.title);
+            assert.ok(subject.registrationId, subject.title + " must point to its app-owned registration");
+            const registration = registrations.get(subject.registrationId);
+            assert.ok(registration, subject.title + " registration is missing");
+            assert.equal(normalize(registration.descriptor.route), normalize("/" + subject.route),
+              subject.title + " route differs from its registration");
+            assert.ok(!registeredRoutes.has(subject.registrationId), "Registration placed more than once: " + subject.registrationId);
+            registeredRoutes.add(subject.registrationId);
+          } else {
+            assert.equal(subject.status, "planned", subject.title + " has an invalid status");
+            assert.ok(!subject.route && !subject.registrationId, subject.title + " planned subject must not expose a route or registration");
+          }
+        }
+      }
+    }
+  }
+}
+
+for (const tool of taxonomy.tools) {
+  addId(tool);
+  assertRoute(tool.route, tool.title);
+  assert.equal(tool.academicDiscipline, false, tool.title + " must remain classified as a tool");
+}
+assert.deepEqual([...registeredRoutes].sort(), [...registrations.keys()].sort(),
+  "Every app-owned Studies registration must have exactly one academic/interdisciplinary placement");
+
+const branches = academic.items.find((item) => item.id === "mathematics").branches;
+assert.equal(branches.length, 9, "Mathematics must retain nine branches");
+const subjects = branches.flatMap((branch) => branch.subjects);
+assert.equal(subjects.filter((item) => item.status === "available").length, 6, "Mathematics must retain six available study routes");
+assert.equal(subjects.filter((item) => item.status === "planned").length, 24, "Mathematics must retain 24 planned subjects");
+assert.equal(subjects.find((item) => item.id === "game-theory")?.route, "game-theory/",
+  "Game Theory must remain under Applied Mathematics with its existing route");
+
+for (const item of academic.items) {
+  assert.ok(home.includes('href="' + item.route + '"'), item.title + " must remain linked from Studies & Disciplines");
+}
+const quant = interdisciplinary.items[0];
+assert.ok(home.includes('id="interdisciplinary-paths"'), "Homepage must retain the Interdisciplinary Paths section");
+assert.ok(home.includes('href="' + quant.route + '"'), "Quantitative Finance & Trading must remain linked from Interdisciplinary Paths");
+assert.ok(mathematics.includes('href="../game-theory/"'), "Game Theory must remain linked from the Mathematics branch page");
+for (const branch of branches) {
+  assert.ok(mathematics.includes('id="' + branch.id + '"'), "Mathematics page is missing branch " + branch.title);
+  for (const subject of branch.subjects) {
+    assert.ok(mathematics.includes("<strong>" + subject.title + "</strong>"), "Mathematics page is missing " + subject.title);
+    if (subject.status === "available") {
+      assert.ok(mathematics.includes('href="../' + subject.route + '"'), subject.title + " must retain its working route");
+    } else {
+      assert.ok(!mathematics.includes('href="../' + subject.route + '"'), subject.title + " must not become a dead link");
+    }
+  }
+}
+for (const [prefix, category] of [
+  ["game-theory/", "Mathematics"],
+  ["quant-trading/", "Quantitative Finance"],
+]) {
+  assert.ok(searchConfig.html.categoryRules.some((rule) => rule.prefix === prefix && rule.category === category),
+    "Search category mismatch for " + prefix);
+}
+console.log("Academic taxonomy valid: 3 academic disciplines, 1 interdisciplinary path, 9 Mathematics branches, 6 active routes, 24 planned subjects, 9 registrations and Math Trainer classified as a tool.");
