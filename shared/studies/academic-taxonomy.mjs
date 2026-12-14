@@ -18,6 +18,8 @@ export function flattenAcademicTaxonomy(taxonomy) {
 
   const nodes = [];
   const add = (source, parentId, kind, extra = {}) => {
+    const parent = parentId ? nodes.find((item) => item.id === parentId) : null;
+    if (parentId && !parent) throw new Error("Academic taxonomy parent is missing: " + parentId);
     const node = {
       id: source.id,
       title: source.title,
@@ -26,7 +28,7 @@ export function flattenAcademicTaxonomy(taxonomy) {
       kind,
       parentId: parentId ?? null,
       route: source.route ?? null,
-      searchCategory: source.searchCategory ?? null,
+      searchCategory: source.searchCategory ?? parent?.searchCategory ?? null,
       registrationId: source.registrationId ?? null,
       status: source.status ?? null,
       curriculumReadiness: source.curriculumReadiness ?? null,
@@ -35,11 +37,7 @@ export function flattenAcademicTaxonomy(taxonomy) {
       childIds: [],
     };
     nodes.push(node);
-    if (parentId) {
-      const parent = nodes.find((item) => item.id === parentId);
-      if (!parent) throw new Error("Academic taxonomy parent is missing: " + parentId);
-      parent.childIds.push(source.id);
-    }
+    if (parent) parent.childIds.push(source.id);
     return node;
   };
 
