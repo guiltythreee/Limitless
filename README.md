@@ -83,6 +83,7 @@ Probability and Metallurgy are built by their own workflows, which commit genera
 ## Conventions
 
 - New Studies & Disciplines must follow `studies-design-system/` and `docs/STUDIES_VISUAL_SYSTEM.md`; use `shared/studies/components.css` and its canonical tokens. Existing pages migrate incrementally. Metallurgy remains protected pending explicit visual approval.
-- Before adding or moving curriculum content, follow [the content placement policy](docs/CONTENT_PLACEMENT.md) and the canonical academic taxonomy; preserve existing learner data and stable IDs.\n- Edit `*-source/` folders, never the generated `probability/` or `metallurgy/` folders.
+- Before adding or moving curriculum content, follow [the content placement policy](docs/CONTENT_PLACEMENT.md) and the canonical academic taxonomy; preserve existing learner data and stable IDs.
+- Edit `*-source/` folders, never the generated `probability/` or `metallurgy/` folders.
 - Keep automated tests in the owning module's `tests/` directory.
 - Progress is stored in `localStorage` first; Supabase sync mirrors it only when signed in.
