@@ -564,3 +564,271 @@ html[data-theme="light"] .learning-pulse-error { color: #835514; }
 @media(prefers-reduced-motion:reduce) {
   .learning-pulse-meter span { transition: none; }
 }
+
+
+/* Learning Pulse: syllabus completion is distinct from practice and mastery. */
+.learning-intelligence-panel {
+  padding: 20px;
+  background: linear-gradient(125deg,rgba(7,19,34,.94),rgba(9,24,42,.88));
+  border-color: rgba(105,166,225,.24);
+}
+.learning-intelligence-panel .panel-heading { margin-bottom: 15px; }
+.learning-intelligence-panel .panel-heading p { font-size: 11px; line-height: 1.55; }
+
+.learning-pulse-summary {
+  grid-template-columns: minmax(90px,auto) 1px minmax(120px,auto) 1px minmax(90px,auto) minmax(190px,1fr);
+  gap: 15px;
+  padding: 14px 16px;
+}
+.learning-pulse-summary-stat strong { font-size: 23px; }
+.learning-pulse-summary>p { max-width: none; margin: 0; }
+
+.learning-pulse-syllabus-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 9px;
+}
+.learning-pulse-completion-card,
+.learning-pulse-checklist-card {
+  display: grid;
+  align-content: start;
+  gap: 9px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid rgba(104,157,207,.18);
+  border-radius: 9px;
+  background: rgba(8,23,40,.56);
+}
+.learning-pulse-completion-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.learning-pulse-completion-top h4 {
+  min-width: 0;
+  margin: 0;
+  color: #eaf3ff;
+  font: 700 11px/1.45 Arial,sans-serif;
+}
+.learning-pulse-completion-kind {
+  flex: 0 0 auto;
+  padding: 4px 6px;
+  border: 1px solid rgba(107,170,222,.2);
+  border-radius: 5px;
+  color: #92b9db;
+  font: 700 7px/1.2 Arial,sans-serif;
+  letter-spacing: .6px;
+}
+.learning-pulse-completion-metric {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+.learning-pulse-completion-value,
+.learning-pulse-checklist-value {
+  color: #dff2ff;
+  font: 700 22px/1 Arial,sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.learning-pulse-completion-metric .learning-pulse-meter {
+  grid-column: 1/-1;
+  width: 100%;
+  height: 7px;
+}
+.learning-pulse-completion-card .learning-pulse-meter {
+  margin-top: 0;
+}
+.learning-pulse-completion-detail {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.learning-pulse-completion-detail strong {
+  color: #d3e7f8;
+  font-size: 9px;
+  font-weight: 700;
+}
+.learning-pulse-completion-detail span {
+  color: #91abc4;
+  font-size: 9px;
+}
+.learning-pulse-tracking-state {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  color: #c2d4e5;
+  font-size: 10px;
+  font-weight: 700;
+}
+.learning-pulse-untracked-copy {
+  margin: 0;
+  color: #9db4ca;
+  font-size: 9px;
+  line-height: 1.55;
+}
+.learning-pulse-completion-card.is-untracked,
+.learning-pulse-completion-card.is-activity-only {
+  border-style: dashed;
+  background: rgba(9,22,37,.35);
+}
+.learning-pulse-completion-card.is-unavailable,
+.learning-pulse-checklist-card.is-unavailable {
+  border-color: rgba(207,158,84,.35);
+}
+.learning-pulse-completion-card.is-untracked .learning-pulse-completion-kind {
+  color: #9baec0;
+}
+.learning-pulse-checklist-wrap { margin-top: 9px; }
+.learning-pulse-checklist-card {
+  border-color: rgba(91,198,166,.28);
+  background: linear-gradient(115deg,rgba(13,60,56,.36),rgba(7,23,38,.54));
+}
+.learning-pulse-checklist-card .learning-pulse-meter {
+  width: 100%;
+  height: 8px;
+  margin-top: 0;
+}
+.learning-pulse-checklist-card .learning-pulse-checklist-value {
+  color: #83e2c3;
+}
+.learning-pulse-legend {
+  margin: 11px 0 0;
+  color: #91abc4;
+  font-size: 9px;
+  line-height: 1.55;
+}
+
+.learning-pulse-activity {
+  margin-top: 14px;
+  padding: 15px;
+  border: 1px solid var(--home-border);
+  border-radius: 11px;
+  background: rgba(5,17,30,.35);
+}
+.learning-pulse-activity .learning-pulse-section-heading { margin-bottom: 10px; }
+.learning-pulse-activity-grid {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 8px;
+}
+.learning-pulse-activity-card {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid rgba(104,157,207,.14);
+  border-radius: 8px;
+  background: rgba(10,29,47,.5);
+}
+.learning-pulse-activity-card>div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+.learning-pulse-activity-card strong {
+  color: #e1edf9;
+  font-size: 10px;
+}
+.learning-pulse-activity-card span {
+  flex: 0 0 auto;
+  color: #90abc4;
+  font-size: 9px;
+}
+.learning-pulse-activity-card p {
+  margin: 0;
+  color: #9fb5ca;
+  font-size: 9px;
+  line-height: 1.55;
+}
+
+html[data-theme="light"] .learning-intelligence-panel {
+  background: rgba(255,255,255,.97);
+  border-color: #b1c5d8;
+}
+html[data-theme="light"] .learning-pulse-summary {
+  background: linear-gradient(110deg,#edf6ff,#f6faff);
+  border-color: #c0d2e3;
+}
+html[data-theme="light"] .learning-pulse-summary-stat strong { color: #183957; }
+html[data-theme="light"] .learning-pulse-summary-stat span,
+html[data-theme="light"] .learning-pulse-summary>p { color: #496781; }
+html[data-theme="light"] .learning-pulse-completion-card,
+html[data-theme="light"] .learning-pulse-checklist-card {
+  background: #fff;
+  border-color: #cbd9e5;
+}
+html[data-theme="light"] .learning-pulse-completion-top h4 { color: #1d3c59; }
+html[data-theme="light"] .learning-pulse-completion-kind {
+  color: #55728a;
+  border-color: #d0dce7;
+}
+html[data-theme="light"] .learning-pulse-completion-value { color: #1b5b87; }
+html[data-theme="light"] .learning-pulse-checklist-card {
+  background: linear-gradient(115deg,#eaf8f3,#f8fcff);
+  border-color: #aed5c8;
+}
+html[data-theme="light"] .learning-pulse-checklist-value { color: #176c54; }
+html[data-theme="light"] .learning-pulse-tracking-state { color: #345975; }
+html[data-theme="light"] .learning-pulse-untracked-copy,
+html[data-theme="light"] .learning-pulse-completion-detail span,
+html[data-theme="light"] .learning-pulse-legend { color: #5a758c; }
+html[data-theme="light"] .learning-pulse-completion-detail strong { color: #294e6e; }
+html[data-theme="light"] .learning-pulse-completion-card.is-untracked,
+html[data-theme="light"] .learning-pulse-completion-card.is-activity-only {
+  background: #f7faff;
+  border-color: #c8d6e2;
+}
+html[data-theme="light"] .learning-pulse-activity {
+  background: #f8fbff;
+  border-color: #c4d4e2;
+}
+html[data-theme="light"] .learning-pulse-activity-card {
+  background: #fff;
+  border-color: #d0dce7;
+}
+html[data-theme="light"] .learning-pulse-activity-card strong { color: #1d3c59; }
+html[data-theme="light"] .learning-pulse-activity-card span,
+html[data-theme="light"] .learning-pulse-activity-card p { color: #536f88; }
+
+@media(max-width: 1100px) {
+  .learning-pulse-summary {
+    grid-template-columns: minmax(80px,auto) 1px minmax(100px,auto) 1px minmax(80px,auto);
+  }
+  .learning-pulse-summary>p { grid-column: 1/-1; }
+  .learning-pulse-activity-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media(max-width: 760px) {
+  .learning-pulse-syllabus-grid { grid-template-columns: 1fr; }
+  .learning-pulse-layout { grid-template-columns: 1fr; }
+}
+@media(max-width: 600px) {
+  .learning-intelligence-panel { padding: 14px; }
+  .learning-pulse-summary {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 12px;
+    padding: 13px;
+  }
+  .learning-pulse-summary-divider { display: none; }
+  .learning-pulse-summary-stat strong { font-size: 20px; }
+  .learning-pulse-summary>p { grid-column: 1/-1; font-size: 9px; }
+  .learning-pulse-activity { padding: 12px; }
+  .learning-pulse-activity-grid { grid-template-columns: 1fr; }
+}
+
+.learning-pulse-summary-primary strong { color:#83e2c3; font-size:29px; }
+html[data-theme="light"] .learning-pulse-summary-primary strong { color:#176c54; }
+@media(max-width:1100px) {
+  .learning-pulse-summary { grid-template-columns: minmax(80px,auto) 1px minmax(100px,auto) 1px minmax(80px,auto); }
+}
+
+@media(max-width:600px) {
+  .learning-pulse-summary {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+  .learning-pulse-summary-divider { display: none; }
+}

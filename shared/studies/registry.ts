@@ -34,6 +34,17 @@ export function validateStudyRegistration(
     seenCapabilities.add(capability);
   }
 
+  if (registration.completionSource) {
+    const source = registration.completionSource;
+    if (source.type !== "explicit-id-array") errors.push("completionSource.type is invalid");
+    if (!isNonEmpty(source.storageKey)) errors.push("completionSource.storageKey is required");
+    if (source.field !== "completed") errors.push("completionSource.field must be completed");
+    if (source.contentKind !== "lesson") errors.push("completionSource.contentKind must be lesson");
+    if (Array.isArray(registration.content) && !registration.content.some((item) => item.kind === source.contentKind)) {
+      errors.push("completionSource must reference a content kind present in the registration");
+    }
+  }
+
   const contentIds = new Set<StudyContentId>();
   for (const item of registration.content ?? []) {
     if (!isNonEmpty(item.id)) {

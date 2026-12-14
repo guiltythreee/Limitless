@@ -124,6 +124,8 @@ jobs:
           node --check ../meta/meta.js
           node ../meta/test-meta.mjs
           node --check ../home-learning-intelligence.mjs
+          node --check ../home-learning-completion.mjs
+          node ../home-learning-completion.test.mjs
           node --check ../home-dashboard.js
           node ../competition/learning-intelligence.test.mjs
           node ../competition/practice-recommendations.test.mjs

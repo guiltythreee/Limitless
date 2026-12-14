@@ -86,6 +86,12 @@ export const LOGICAL_REASONING_STUDIES_REGISTRATION = {
    * its normal hydration path may initialise reward metadata or persist a
    * migration. A missing key is an empty record; malformed data stays unknown.
    */
+  completionSource: {
+    type: "explicit-id-array",
+    storageKey: "lr-progress-v1",
+    field: "completed",
+    contentKind: "lesson",
+  },
   readProgress: () => {
     if (typeof window === "undefined") return [];
     const stored = readStoredProgress(

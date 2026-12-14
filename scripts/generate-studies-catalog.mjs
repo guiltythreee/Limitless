@@ -9,7 +9,7 @@ if (errors.length) {
   throw new Error("Invalid Studies registry:\n" + errors.map((error) => "- " + error).join("\n"));
 }
 
-const catalogue = registrations.map(({ descriptor, content }) => ({
+const catalogue = registrations.map(({ descriptor, content, completionSource }) => ({
   id: descriptor.id,
   title: descriptor.title,
   description: descriptor.description,
@@ -20,11 +20,46 @@ const catalogue = registrations.map(({ descriptor, content }) => ({
     id, title, route, capabilities: capabilities ?? [], symbol,
   })),
   capabilities: [...descriptor.capabilities],
+  ...(completionSource ? {
+    completion: {
+      type: completionSource.type,
+      storageKey: completionSource.storageKey,
+      field: completionSource.field,
+      contentKind: completionSource.contentKind,
+      totalContent: content.filter((item) => item.kind === completionSource.contentKind).length,
+    },
+  } : {}),
 }));
+
+// The CP Learning Centre is a separate checklist, not a Studies registration.
+// Derive its valid module IDs from the source catalogue so the homepage uses
+// the same denominator and keys as the interactive checklist.
+const cpSource = await readFile(resolve("codeforces-red/cp-learning-centre.js"), "utf8");
+const cpModulesMatch = /const modules=\[([\s\S]*?)\n  \];/.exec(cpSource);
+const cpKeyMatch = /const KEY='([^']+)'/.exec(cpSource);
+if (!cpModulesMatch || !cpKeyMatch) {
+  throw new Error("Could not read the CP Learning Centre progress contract.");
+}
+const cpModuleIds = [...cpModulesMatch[1].matchAll(/\{stage:'[^']+',id:'([^']+)'/g)].map((match) => match[1]);
+if (cpModuleIds.length !== 30 || new Set(cpModuleIds).size !== cpModuleIds.length) {
+  throw new Error("CP Learning Centre module catalogue must contain exactly 30 unique IDs.");
+}
+const progressTrackers = {
+  cpLearningCentre: {
+    title: "Competitive Programming Learning Centre",
+    href: "codeforces-red/#learning",
+    storageKey: cpKeyMatch[1],
+    moduleIds: cpModuleIds,
+    checkpoints: ["concept", "cpp", "practice"],
+  },
+};
 
 const output = "/* Generated from app-owned Studies registrations. Do not edit by hand. */\n"
   + "globalThis.LIMITLESS_STUDIES_CATALOG = "
   + JSON.stringify(catalogue, null, 2)
+  + ";\n"
+  + "globalThis.LIMITLESS_STUDY_PROGRESS_TRACKERS = "
+  + JSON.stringify(progressTrackers, null, 2)
   + ";\n";
 const outputPath = resolve("studies-catalog.js");
 
