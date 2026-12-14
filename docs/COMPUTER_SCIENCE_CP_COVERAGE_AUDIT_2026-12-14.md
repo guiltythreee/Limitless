@@ -2,7 +2,7 @@
 
 **Audit date:** 2026-12-14  
 **Baseline:** `1c8f5348e6612a8caf1febc540953f8e20b21ae4`  
-**Boundary:** Mathematics is already arranged and is not changed. This is a source-backed audit; it does not alter learner-facing content, routes, progress, or CP runtime code.
+**Boundary:** Mathematics is already arranged and is not changed. This document records the source audit and the follow-on implementation; new lessons are embedded in existing CP/ICPC surfaces without adding module IDs or changing learner-progress denominators.
 
 ## Reuse decision
 
@@ -25,7 +25,7 @@ Mathematics remains the canonical owner of mathematical foundations. Computer Sc
 | Computer Systems | Computer architecture; operating systems; memory and systems programming; parallel/distributed systems; networks | Preserve existing domain-specific systems courses |
 | Software Engineering | Software design; testing and verification; version control; software architecture; reliability | Limitless's internal engineering docs are not learner-facing CS lessons |
 
-Register Computer Science through the existing taxonomy/registration architecture. Do not create an empty course shell or mark planned branches as published. Its route should offer a genuinely useful curated entry point and honest readiness state.
+Computer Science is registered through the existing taxonomy/registration architecture and has a curated entry route with an honest readiness state. Do not create a second catalogue or mark planned branches as published.
 
 ## 2. Existing Competitive Programming inventory
 
