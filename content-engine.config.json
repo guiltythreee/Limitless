@@ -44,7 +44,7 @@
       },
       {
         "prefix": "game-theory/",
-        "category": "Game Theory"
+        "category": "Mathematics"
       },
       {
         "prefix": "calculus/",
@@ -52,7 +52,7 @@
       },
       {
         "prefix": "quant-trading/",
-        "category": "Quant Trading"
+        "category": "Quantitative Finance"
       },
       {
         "prefix": "meta/",
