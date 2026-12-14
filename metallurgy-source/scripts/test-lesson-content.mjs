@@ -11,7 +11,37 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "..");
 const { parseLessonFile, parseExamplesFile, combineLesson, summariseLessons } = await import("../app/platform/lesson-content.ts");
+const { mdToHtml } = await import("../app/lib/md.ts");
 const { loadCourseLessons } = await import("../app/platform/course-lessons.ts");
+
+// ---- 0. shared Markdown document renderer: typography, maths, paper lists and local figures
+const previousBasePath = process.env.NEXT_PUBLIC_BASE_PATH;
+process.env.NEXT_PUBLIC_BASE_PATH = "/metallurgy";
+const renderedDocument = mdToHtml([
+  "A1. Derive the relation $\\sigma = E\\varepsilon$.",
+  "",
+  "(A) Young's modulus is structure-insensitive.",
+  "(B) Yield strength is structure-sensitive.",
+  "",
+  "(1) First option.",
+  "(2) Second option.",
+  "",
+  "![Stress–strain plot](/data/mt200/figures/d1-ring-shaft.svg)",
+  "",
+  "## Section heading",
+  "",
+  "**Bold text** and *italic text*."
+].join("\\n"));
+assert.match(renderedDocument, /<h4 class="md-question-heading"><span>A1<\\/span>/);
+assert.match(renderedDocument, /<ol class="md-list md-list-upper-alpha">/);
+assert.match(renderedDocument, /<ol class="md-list md-list-decimal">/);
+assert.match(renderedDocument, /src="\\/metallurgy\\/data\\/mt200\\/figures\\/d1-ring-shaft\\.svg"/);
+assert.match(renderedDocument, /<h3>Section heading<\\/h3>/);
+assert.match(renderedDocument, /<strong>Bold text<\\/strong>/);
+assert.match(renderedDocument, /<em>italic text<\\/em>/);
+assert.doesNotMatch(mdToHtml("![remote](https://example.com/plot.svg)"), /<img\\b/, "remote Markdown images are not emitted");
+if (previousBasePath === undefined) delete process.env.NEXT_PUBLIC_BASE_PATH;
+else process.env.NEXT_PUBLIC_BASE_PATH = previousBasePath;
 
 // ---- 1. lesson files: valid shapes are accepted, both section styles work
 const good = parseLessonFile({
