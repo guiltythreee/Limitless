@@ -144,14 +144,14 @@ export default function DegreePlannerPage() {
         theme={theme}
         onToggleTheme={toggleTheme}
         local={[
-          { label: "Programme", href: "/metallurgy/", current: false },
-          { label: "Degree planner", href: "/metallurgy/degree-planner/", current: true },
+          { label: "Programme", href: "/", current: false },
+          { label: "Degree planner", href: "/degree-planner/", current: true },
         ]}
       />
 
       <div className="semester-layout">
         <aside className="semester-sidebar" aria-label="Degree planner navigation">
-          <Link className="semester-back" href="/metallurgy/">← <span>Metallurgy programme</span></Link>
+          <Link className="semester-back" href="/">← <span>Metallurgy programme</span></Link>
           <div className="semester-brand">
             <span className="semester-brand-mark">∑</span>
             <div><strong>Degree planner</strong><small>CGPA · credits · study load</small></div>
@@ -183,7 +183,7 @@ export default function DegreePlannerPage() {
         </aside>
 
         <main className="semester-main dp-main">
-          <div className="dp-breadcrumb"><Link href="/metallurgy/">METALLURGY</Link> <span>/</span> DEGREE PLANNER</div>
+          <div className="dp-breadcrumb"><Link href="/">METALLURGY</Link> <span>/</span> DEGREE PLANNER</div>
           <section className="dp-hero">
             <div>
               <div className="semester-eyebrow">NITK · METALLURGICAL AND MATERIALS ENGINEERING</div>
@@ -197,7 +197,7 @@ export default function DegreePlannerPage() {
             <article className="dp-metric"><span>Current CGPA</span><strong>{currentCgpaLabel}</strong><small>From your latest grade card</small></article>
             <article className="dp-metric"><span>Provisional projection</span><strong>{projectionLabel}</strong><small>{metrics.assignedGradeCredits} future graded credits assigned</small></article>
             <article className="dp-metric"><span>Average needed</span><strong>{requiredAverageLabel}</strong><small>Across the GPA-counted credits in this plan</small></article>
-            <article className="dp-metric"><span>Planned credits</span><strong>{metrics.plannedCredits}</strong><small>{metrics.gpaCredits} marked as CGPA-counted</small></article>
+            <article className="dp-metric"><span>Planned credits</span><strong>{metrics.plannedCredits}</strong><small>{metrics.gpaCredits} new CGPA credits counted (repeat credits excluded)</small></article>
           </section>
 
           <section className="dp-panel dp-baseline" aria-labelledby="dp-baseline-title">
@@ -216,12 +216,12 @@ export default function DegreePlannerPage() {
                 />
               </label>
               <label className="dp-field">
-                <span>Completed graded credits</span>
+                <span>Credits included in current CGPA</span>
                 <input
                   type="number" min="0" max="500" step="1" inputMode="numeric"
-                  value={plan.completedGradedCredits ?? ""}
-                  placeholder="From your grade card"
-                  onChange={(event) => updatePlan({ completedGradedCredits: parseInput(event.target.value) })}
+                  value={plan.currentCgpaCredits ?? ""}
+                  placeholder="IRIS CGPA denominator"
+                  onChange={(event) => updatePlan({ currentCgpaCredits: parseInput(event.target.value) })}
                 />
               </label>
               <label className="dp-field">
@@ -233,7 +233,7 @@ export default function DegreePlannerPage() {
                 />
               </label>
             </div>
-            <p className="dp-help">Use the CGPA and credit total shown by NITK/IRIS. Do not enter raw marks here: NITK grade assignment is not a fixed marks-to-grade conversion. Check your admission-batch regulations for the exact grade-point and repeat-course rules.</p>
+            <p className="dp-help">Use the CGPA and its credit denominator shown by NITK/IRIS. Do not enter raw marks here: grade assignment is not a fixed marks-to-grade conversion. Include failed-course credits or repeat adjustments exactly as your admission-batch regulations and IRIS calculation do.</p>
           </section>
 
           <section className="dp-panel" aria-labelledby="dp-plan-title">
@@ -306,6 +306,18 @@ export default function DegreePlannerPage() {
                         {GRADE_POINT_OPTIONS.map((option) => <option value={option.point} key={option.point}>{option.label}</option>)}
                       </select>
                     </label>
+                    <label className="dp-field"><span>Attempt type</span>
+                      <select value={entry.repeatOfBaseline ? "repeat" : "new"} onChange={(event) => updateEntry(entry.id, { repeatOfBaseline: event.target.value === "repeat", previousGradePoint: event.target.value === "repeat" ? entry.previousGradePoint : null })}>
+                        <option value="new">New course</option>
+                        <option value="repeat">Repeat already in CGPA</option>
+                      </select>
+                    </label>
+                    {entry.repeatOfBaseline && <label className="dp-field"><span>Previous grade point</span>
+                      <select value={entry.previousGradePoint ?? ""} onChange={(event) => updateEntry(entry.id, { previousGradePoint: event.target.value === "" ? null : Number(event.target.value) })}>
+                        <option value="">Not set</option>
+                        {GRADE_POINT_OPTIONS.map((option) => <option value={option.point} key={option.point}>{option.label}</option>)}
+                      </select>
+                    </label>}
                     <label className="dp-field"><span>Difficulty</span>
                       <select value={entry.difficulty} onChange={(event) => updateEntry(entry.id, { difficulty: Number(event.target.value) })}>
                         {[1, 2, 3, 4, 5].map((value) => <option key={value} value={value}>{value} / 5</option>)}
@@ -353,12 +365,12 @@ export default function DegreePlannerPage() {
             <ul>
               <li>The catalogue reproduces the course names and credit values from the curriculum you supplied. It does not assign courses to semesters; add only courses you actually register for.</li>
               <li>Mandatory Learning Courses are left unclassified for CGPA until you confirm whether your batch records them as graded or S / N. Check the transcript before selecting the treatment.</li>
-              <li>Only one row per course code is allowed across Semesters 4–8, preventing accidental double-counting. Confirm your regulation's repeat-course treatment before using the result for a repeated course.</li>
+              <li>Only one planned row per course code is allowed. For a permitted repeat already included in your starting CGPA, select “Repeat already in CGPA” and enter its previous grade point. The model applies the grade-point difference without adding the credits again; use this only if your batch regulations treat a repeat this way.</li>
               <li>Honors: {HONORS_REQUIREMENT_NOTE}</li>
               <li>Projections are planning estimates. Your official SGPA/CGPA is determined by NITK's applicable academic regulations and published results.</li>
             </ul>
           </section>
-          <div className="dp-save-status">{loaded ? "Plan saved in this browser · signed-in sync is supported" : "Loading saved plan…" } <Link href="/metallurgy/">Back to Metallurgy</Link></div>
+          <div className="dp-save-status">{loaded ? "Plan saved in this browser · signed-in sync is supported" : "Loading saved plan…" } <Link href="/">Back to Metallurgy</Link></div>
         </main>
       </div>
     </div>
