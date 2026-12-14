@@ -1,0 +1,12 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const html=readFileSync(new URL("./index.html",import.meta.url),"utf8");
+const script=readFileSync(new URL("./icpc-regional.js",import.meta.url),"utf8");
+const cf=readFileSync(new URL("./codeforces-red.js",import.meta.url),"utf8");
+assert.ok(html.includes('id="cf-icpc-view"') && html.includes('data-cf-view="icpc"'),"ICPC pathway must be reachable from the CP home");
+assert.ok(html.includes('id="icpc-stage-list"') && html.includes('icpc-regional.js'),"ICPC workspace and controller must be wired");
+assert.ok(script.includes("limitless.cp.icpc-regional.v1"),"ICPC progress must have an independent namespaced key");
+assert.ok(script.includes("three full-length team simulations"),"Readiness must require repeated full-team simulations");
+assert.ok(cf.includes("limitless.codeforces-red.training.v1"),"Road to Red progress key must remain unchanged");
+assert.ok(cf.includes("limitless.competition.linked-accounts.v1"),"Linked account storage key must remain unchanged");
+console.log("ICPC pathway wiring and independent progress contract passed.");
