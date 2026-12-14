@@ -1,4 +1,12 @@
 /** Calculus lessons: HTML + TeX. quiz = [question, options, answerIndex, explanation] */
+import integrals from "./lesson-extensions/integrals.mjs";
+import techniques from "./lesson-extensions/techniques.mjs";
+import intApps from "./lesson-extensions/int-apps.mjs";
+import sequences from "./lesson-extensions/sequences.mjs";
+import taylor from "./lesson-extensions/taylor.mjs";
+import partials from "./lesson-extensions/partials.mjs";
+import multiple from "./lesson-extensions/multiple.mjs";
+import vector from "./lesson-extensions/vector.mjs";
 const r = String.raw;
 export const LESSONS = {
 limits: { html: r`
@@ -88,3 +96,6 @@ quiz: [
 [r`Maximum of \(x^2\) on \([-1,3]\)`,["0","1","9","3"],2,"Compare −1, 0 and 3: values 1, 0, 9."],
 [r`For \(f=x^2\) on \([0,4]\), the mean value point \(c\) is`,["1","2","3","4"],1,r`Average slope is 4, and \(2c=4\).`]]}
 };
+
+// Publish only the reviewed extensions supplied for the Calculus section.
+Object.assign(LESSONS, { integrals, techniques, "int-apps": intApps, sequences, taylor, partials, multiple, vector });

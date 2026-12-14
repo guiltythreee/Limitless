@@ -36,12 +36,15 @@ const { LESSONS } = await import("../calculus/lessons.mjs");
 const { FIGURES } = await import("../calculus/figures.mjs");
 assert.match(calculusPage, /import \{ LESSONS \} from "\.\/lessons\.mjs"/);
 assert.match(calculusPage, /import \{ FIGURES \} from "\.\/figures\.mjs"/);
-assert.doesNotMatch(calculusPage, /curriculum-data\.mjs|CALCULUS_STAGES|5 stages|4 stages|13 topics|Single-variable differentiation|Sequences and series|PREREQUISITES|LEARNING SEQUENCE/i);
+assert.doesNotMatch(calculusPage, /curriculum-data\.mjs|CALCULUS_STAGES|5 stages|4 stages|13 topics|Single-variable differentiation|PREREQUISITES|LEARNING SEQUENCE|\bodes\b|Differential equations/i);
 assert.match(calculusPage, /const publishedTopics = \[/);
 assert.match(calculusPage, /hasOwnProperty\.call\(LESSONS, topic\.id\)/);
 assert.match(calculusPage, /id="calculus-topic-nav"/);
-assert.deepEqual(Object.keys(LESSONS), ["limits", "continuity", "derivatives", "applications"]);
-assert.deepEqual(Object.keys(FIGURES), ["limits", "continuity", "derivatives", "applications"]);
+assert.deepEqual(Object.keys(LESSONS), ["limits", "continuity", "derivatives", "applications", "integrals", "techniques", "int-apps", "sequences", "taylor", "partials", "multiple", "vector"]);
+assert.deepEqual(Object.keys(FIGURES), ["limits", "continuity", "derivatives", "applications", "integrals", "int-apps", "sequences", "taylor", "multiple"]);
+assert.equal(LESSONS.odes, undefined, "Differential equations remain unpublished because the supplied archive has no lesson for them");
+assert.deepEqual([...calculusPage.matchAll(/\{ id: "([^"]+)"/g)].map((match) => match[1]), Object.keys(LESSONS));
+for (const topicId of ["integrals", "int-apps", "sequences", "taylor", "multiple"]) assert.ok(FIGURES[topicId]?.length, topicId + " should have published illustrations");
 for (const [topicId, lesson] of Object.entries(LESSONS)) {
   assert.equal(lesson.quiz.length, 3, topicId + " should have three check questions");
   for (const [question, options, answerIndex, explanation] of lesson.quiz) {
@@ -58,4 +61,5 @@ assert.doesNotMatch(metallurgy, /Courses coming soon|No courses added yet|course
 assert.match(metallurgy, /No courses are available in this semester/);
 assert.match(metallurgy, /readProgress/);
 
+// Archive extensions are opt-in publications; the absent ODE lesson must stay absent.
 console.log("Learner-facing curriculum boundary: all visibility and preservation contracts passed.");

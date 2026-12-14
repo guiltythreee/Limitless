@@ -1,3 +1,4 @@
+import { FIGURE_EXTENSIONS } from "./figures-extension.mjs";
 /** Standard textbook graphs, drawn as inline SVG. */
 const { sin, abs, floor } = Math;
 function plot(cap, [a,b,c,d], curves, { dots = [], holes = [] } = {}) {
@@ -46,3 +47,5 @@ applications: [
   plot("Mean value theorem on x²: tangent at 2 is parallel to the chord from 0 to 4.",[-.5,4.5,-5,18],[[x=>x*x],[x=>4*x,O],[x=>4*x-4,G]],{dots:[[0,0],[4,16],[2,4]]}),
   plot("Rectangle area x(10 − x) peaks at x = 5.",[-1,11,-3,30],[[x=>x*(10-x)]],{dots:[[5,25]]})
 ]};
+
+Object.assign(FIGURES, FIGURE_EXTENSIONS);
