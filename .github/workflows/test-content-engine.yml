@@ -89,6 +89,7 @@ jobs:
           node scripts/test-academic-taxonomy.mjs
           node scripts/sync-site-nav.mjs --check
           node codeforces-red/icpc-regional.test.mjs
+          node codeforces-red/cp-scroll-usability.test.mjs
       - name: Verify shared Studies visual system
         run: node scripts/test-studies-visual-system.mjs
       - name: Verify Studies design-system gallery and component contracts
