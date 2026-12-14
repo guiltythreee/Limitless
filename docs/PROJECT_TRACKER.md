@@ -1,6 +1,6 @@
 # Limitless project tracker
 
-**Last updated:** 2026-12-14 17:35 UTC
+**Last updated:** 2026-12-14 17:47 UTC
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
@@ -17,11 +17,11 @@ Every AI agent must read root `AGENTS.md` and its provider-specific entry point 
 ## Current operating baseline
 
 - Default branch: `main`.
-- **Main baseline observed:** `fe7599c72fc4aa90be543c2013544e8254e9e7c1` (2026-12-14; includes PR #411, the missing per-account Codeforces history cloud-sync registration, and PR #412's navigation-link update).
+- **Main baseline observed:** `9159757a5e0cac5325fe6942cfa35736ca7bbf18` (2026-12-14; includes the Computer Science/CP content-ownership policy from PR #425 and the CS/CP coverage audit from PR #426).
 - **Latest successful Cloudflare production deployment:** [Run #49342719067, attempt 2](https://github.com/guiltythreee/Limitless/actions/runs/49342719067) on `5240e784`. Attempt 1 deployed Worker/static assets and passed route checks but its final Bookkeys iframe smoke saw three transient chunk 404s. Attempt 2 succeeded, including the iframe smoke and production search-index verification. PR #412 is a small navigation-link change merged after the deployment; it has not changed the Bookkeys source.
-- **Open PRs observed:** none at this snapshot. PRs #407, #410, #411 and #412 are merged.
+- **Open PRs observed:** #435 — Computer Science taxonomy and ICPC Regional Qualification pathway (implementation/validation in progress). PRs #407, #410, #411, #412, #425 and #426 are merged.
 - **Static export pipeline blocker:** Build Probability [run #49342719143](https://github.com/guiltythreee/Limitless/actions/runs/49342719143) and Build Logical Reasoning [run #49342719044](https://github.com/guiltythreee/Limitless/actions/runs/49342719044) passed their curriculum validation, TypeScript, Next.js build and export checks, then failed only when attempting to push generated exports directly to protected `main` (GitHub GH006: changes must be made through a pull request). Issue [#420](https://github.com/guiltythreee/Limitless/issues/420) tracks conversion to the existing protected-main export-PR pattern. The generated exports from those runs were not published by those failed jobs.
-- PRs #364, #366, #368, #370, #375, #377, #378, #380, #381, #383, #384, #385, #386, #387, #388, #390, #392, #393, #395, #396, #397, #398, #400, #401, #404, #406, #407, #408, #410, #411 and #412 are merged.
+- PRs #364, #366, #368, #370, #375, #377, #378, #380, #381, #383, #384, #385, #386, #387, #388, #390, #392, #393, #395, #396, #397, #398, #400, #401, #404, #406, #407, #408, #410, #411, #412, #425 and #426 are merged.
 - PR #411 exact-head checks passed: Agent PR evidence, Build Probability cloud-sync regression, Build Logical Reasoning and backlog intake. Cloudflare run #49342719067 attempt 2 passed on its merge commit.
 - Root instructions: [`AGENTS.md`](../AGENTS.md).
 - Product acceptance criteria: [Product Experience Standard](PRODUCT_EXPERIENCE_STANDARD.md).
