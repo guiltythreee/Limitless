@@ -5,6 +5,7 @@ import vm from "node:vm";
 const source = readFileSync(new URL("./cloud-sync.js", import.meta.url), "utf8");
 const USER_ID = "user-1";
 const PROGRESS_KEY = "hc3-progress-v3";
+const CODEFORCES_ACCOUNT_HISTORY_KEY = "limitless.competition.codeforces-learning-accounts.v1";
 const OUTBOX_KEY = "__limitless.cloud-sync.pending.user-1";
 
 function makeStorage(seed = {}) {
@@ -201,6 +202,7 @@ const expectedRegistryKeys = [
   "limitless.competition.regional-qualification.v1",
   "limitless.competition.linked-accounts.v1",
   "limitless.competition.codeforces-learning.v1",
+  CODEFORCES_ACCOUNT_HISTORY_KEY,
   "limitless-competitive-programming-lsr1-v1",
   "limitless.competition.codeforces-problemset.v2",
   "limitless.competition.codeforces-mistake-tags.v1",
@@ -243,7 +245,23 @@ const expectedRegistryKeys = [
   "bookkeys:lib:library-a",
   "bookkeys:book-a",
 ];
+const archivedAccountHistory = JSON.stringify({
+  version: 1,
+  accounts: {
+    accounta: {
+      version: 1,
+      handle: "accounta",
+      baselineAt: 1795000000000,
+      lastSyncAt: 1796000000000,
+      seenSubmissionIds: [500001],
+      seenContestIds: [9001],
+      attempts: [{ id: "codeforces:9001A", outcome: "incorrect", occurredAt: 1795000001000 }],
+      revisionState: [{ problemKey: "codeforces:9001A", failures: 1, successfulRevisions: 0 }],
+    },
+  },
+});
 const registrySeed = Object.fromEntries(expectedRegistryKeys.map((key) => [key, "registered"]));
+registrySeed[CODEFORCES_ACCOUNT_HISTORY_KEY] = archivedAccountHistory;
 Object.assign(registrySeed, {
   "limitless.cloud-sync.owner": USER_ID,
   "unrelated-app.private-state": "must-stay-local",
@@ -261,6 +279,15 @@ assert.deepEqual(
 assert.equal(registry.storage.getItem("unrelated-app.private-state"), "must-stay-local");
 assert.equal(registry.storage.getItem("limitless.site.theme"), "light");
 assert.equal(registry.storage.getItem("limitless.typing.v1.theme"), "dark");
+
+const archivedAccountRow = registryRows.find((row) => row.storage_key === CODEFORCES_ACCOUNT_HISTORY_KEY);
+assert.equal(archivedAccountRow?.value_text, archivedAccountHistory,
+  "inactive Codeforces account history is uploaded as an account-owned cloud record");
+
+// A second browser/device must hydrate the archived handles from the same account.
+const secondDevice = await boot({ "limitless.cloud-sync.owner": USER_ID }, registryRows);
+assert.equal(secondDevice.storage.getItem(CODEFORCES_ACCOUNT_HISTORY_KEY), archivedAccountHistory,
+  "per-account Codeforces history is restored on another device after sign-in");
 
 // Unknown keys survive the old-owner cleanup path too.
 const isolated = await boot({
