@@ -5,6 +5,17 @@ metallurgy-source
 node_modules
 
 # Repository documentation and build-time tooling; never needed by the browser.
+
+# AI-agent instructions, local agent configuration, and vendored skills are repository-only.
+.agents/
+.claude/
+.cursor/
+.roo/
+AGENTS.md
+CHATGPT.md
+CLAUDE.md
+GEMINI.md
+.windsurfrules
 README.md
 docs/
 scripts/
