@@ -351,3 +351,7 @@ html[data-theme="light"] .lectern-feature-cta { color:#5b4b2d;background:rgba(25
   }
 }
 
+
+/* Mathematics featured shortcut uses the parent discipline accent. */
+.shortcut-mathematics .shortcut-icon { background:rgba(125,91,215,.17); color:#b99aff; }
+html[data-theme="light"] .shortcut-mathematics .shortcut-icon { background:#efe7ff; color:#6741a7; }
