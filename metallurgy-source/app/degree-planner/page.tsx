@@ -20,7 +20,7 @@ import {
 const SEMESTERS = [4, 5, 6, 7, 8];
 const formatNumber = (value: number | null, digits = 2) =>
   value === null || !Number.isFinite(value) ? "—" : value.toFixed(digits);
-const parseInput = (value: string) => value.trim() === "" ? null : Number(value);
+const parseInput = (value: string) => { if (value.trim() === "") return null; const parsed = Number(value); return Number.isFinite(parsed) ? parsed : null; };
 
 export default function DegreePlannerPage() {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
