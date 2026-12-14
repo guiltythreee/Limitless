@@ -28,7 +28,7 @@ const entry = (code, semester, credits, gradePoint, gpaIncluded = true, difficul
 });
 const plan = {
   currentCgpa: 7.2,
-  completedGradedCredits: 80,
+  currentCgpaCredits: 80,
   targetCgpa: 8,
   weeklyStudyHours: 24,
   entries: [
@@ -65,6 +65,22 @@ const already = calculateDegreePlanMetrics({
 });
 assert.equal(already.targetAlreadyMet, true);
 
+const repeat = calculateDegreePlanMetrics({
+  currentCgpa: 7.2,
+  currentCgpaCredits: 80,
+  targetCgpa: 8,
+  weeklyStudyHours: 24,
+  entries: [{
+    ...entry("MT201", 4, 4, 8),
+    repeatOfBaseline: true,
+    previousGradePoint: 4,
+  }],
+});
+assert.equal(repeat.gpaCredits, 0, "repeat credits must not be added to the CGPA denominator");
+assert.equal(repeat.repeatCredits, 4);
+assert.ok(Math.abs((repeat.projectedCgpa ?? 0) - 7.4) < 1e-10, "repeat should apply only the grade-point delta");
+assert.equal(repeat.requiredAverage, null, "a repeat alone does not create new denominator credits");
+
 const weekly = calculateWeeklyAllocations([
   entry("A", 4, 4, null, true, 5, 1),
   entry("B", 4, 4, null, true, 2, 5),
@@ -78,10 +94,12 @@ const custom = createPlannedCourse(byCode.get("UC401"), 4);
 assert.equal(custom.gpaIncluded, null, "MLC GPA treatment must be confirmed by the learner");
 assert.equal(custom.gradePoint, null);
 assert.equal(createPlannedCourse(byCode.get("MT201"), 4).gpaIncluded, true);
+assert.equal(createPlannedCourse(byCode.get("MT201"), 4).repeatOfBaseline, false);
 
 const sanitised = sanitiseDegreePlan({
   ...DEFAULT_DEGREE_PLAN,
   currentCgpa: 15,
+  currentCgpaCredits: 80,
   targetCgpa: 12,
   weeklyStudyHours: 400,
   entries: [
@@ -91,6 +109,7 @@ const sanitised = sanitiseDegreePlan({
   ],
 });
 assert.equal(sanitised.currentCgpa, null);
+assert.equal(sanitised.currentCgpaCredits, 80);
 assert.equal(sanitised.targetCgpa, 10);
 assert.equal(sanitised.weeklyStudyHours, 100);
 assert.equal(sanitised.entries.length, 1, "duplicate courses and invalid semester values are discarded");
