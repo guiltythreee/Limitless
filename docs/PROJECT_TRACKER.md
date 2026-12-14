@@ -1,53 +1,81 @@
 # Limitless project tracker
 
-**Last register setup:** 2026-12-14  
+**Last updated:** 2026-12-14  
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
-> This is the cross-project entry point for every new development session. The register below is an inventory of known work areas, not a claim that their current branches, PRs or deployments have been verified. Complete the baseline audit before relying on any status. Update this file after each material milestone.
+> This is the cross-project entry point for every new development session. It is a live register, not a substitute for project-specific handoffs. Every status must be tied to a date, commit, PR or workflow. Revalidate it before acting.
 
 ## Current operating baseline
 
 - Default branch: `main`.
-- Production source of truth: Cloudflare deployment from the repository's main-branch workflow.
-- Do not assume the live site equals current `main`; verify the deployment workflow and affected production route.
+- **Main baseline observed:** `f1cb9ca814264991c6ba662ccf20caac584b7426` (2026-12-14; used as the base SHA by PRs #361 and #362).
+- **Latest main deployment observed:** [Cloudflare deployment run #49288304793](https://github.com/guiltythreee/Limitless/actions/runs/49288304793), completed successfully on that baseline. Its job built the production Bookkeys app, generated/validated the content registry and search index, validated Studies/navigation interoperability, deployed Worker/static assets, and verified Bookkeys routes and the production search index.
+- **Latest site navigation validation observed:** [run #49288304914](https://github.com/guiltythreee/Limitless/actions/runs/49288304914), completed successfully. It checked global navigation, the feature-parity matrix and Mathematics' discipline grouping.
+- **Open PRs observed:** [#361 — engineering operating system](https://github.com/guiltythreee/Limitless/pull/361) and [#362 — Mathematics directory card](https://github.com/guiltythreee/Limitless/pull/362). Both target `main` at the baseline SHA above.
+- Exact-head workflow lookup returned no workflow runs/status records for the PR #361 and #362 head commits at the time of this audit. Check the live PR checks again before merging; do not interpret the absence of returned records as a passing check.
 - Root instructions: [`AGENTS.md`](../AGENTS.md).
 - Full process: [Engineering operating system](ENGINEERING_OPERATING_SYSTEM.md).
 
-## Cross-project inventory
+## Recent mainline integration snapshot
 
-Use one row per independently deployable or maintainable subsystem. Add or remove rows only after checking the repository and related repositories.
+These PRs were found merged on 2026-12-14 and are part of the recent integration history:
 
-| Work area | Main source / known location | Project handoff / reference | Current status |
+| PR | Integrated work | Why it matters for follow-up |
+| --- | --- | --- |
+| [#338](https://github.com/guiltythreee/Limitless/pull/338) | Codeforces exact-tag replacement behaviour | Recheck old #285/related branches before reimplementing exact-tag logic. |
+| [#357](https://github.com/guiltythreee/Limitless/pull/357) | Chapter-level author metadata through shared PDF splitting, Lectern and Bookkeys | Existing chapter-splitting work is already in main; compare the remaining splitter branch family against this integration before adding more. |
+| [#358](https://github.com/guiltythreee/Limitless/pull/358) | Source-reviewed MT203 coverage and resource ingestion | Do not restart MT203 ingestion from its older branch; inspect the merged tests, manifests and content first. |
+| [#359](https://github.com/guiltythreee/Limitless/pull/359) | Explicit cloud-sync storage registry and guest/account isolation | Reconcile closed #295 and related cloud-sync branches against this mainline implementation. |
+| [#360](https://github.com/guiltythreee/Limitless/pull/360) | Mathematics nine-branch architecture | #362 is a follow-up correcting the homepage directory card; do not rebuild the Mathematics hierarchy. |
+
+## Cross-project inventory and immediate reconciliation queue
+
+| Work area | Main source / known location | Existing evidence / branch families found | Next action |
 | --- | --- | --- | --- |
-| Hub, navigation and deployment | `index.html`, `tools.js`, `worker.js`, `wrangler.jsonc`, `.github/workflows/` | Repository README | Baseline audit required |
-| Bookkeys | `tools/typing/` | README test instructions; relevant migration handoff/PRs must be located | Baseline audit required |
-| Lectern | Locate current source and assets before changing | Locate existing handoff, branches and PRs | Baseline audit required |
-| Probability | `probability-source/`; generated `probability/` export | Existing Probability handoff and workflow history | Baseline audit required |
-| Metallurgy | `metallurgy-source/`; generated `metallurgy/` export | Existing Metallurgy handoff and workflow history | Baseline audit required |
-| Competitive Programming | `codeforces-red/` | Issue [#297](https://github.com/guiltythreee/Limitless/issues/297) is a historical integration reference; recheck current state | Baseline audit required |
-| Quant Trading | `quant-trading/` | Quant Trading topic/resource registry and related PRs | Baseline audit required |
-| Humanities | `humanities/` | [Humanities implementation handoff](HUMANITIES_IMPLEMENTATION_HANDOFF.md) | Reconcile handoff against current main |
-| Content discovery and global search | `scripts/content-engine.mjs`, `content-engine.config.json`, generated registries | Issue [#311](https://github.com/guiltythreee/Limitless/issues/311); [content-engine handoff](CONTENT_ENGINE_HANDOFF.md) | Reconcile handoff against current main |
-| Shared Studies UI and design system | `shared/studies/`, `studies-design-system/` | [Studies visual system](STUDIES_VISUAL_SYSTEM.md) | Baseline audit required |
-| Account sync and data integrity | `supabase/` | Issue [#290](https://github.com/guiltythreee/Limitless/issues/290) is a historical risk/acceptance reference; recheck current state | Baseline audit required |
-| Shared learning/player/reward infrastructure | `shared/` | Find canonical contracts and active dependents before editing | Baseline audit required |
+| Hub, navigation and deployment | `index.html`, `tools.js`, `worker.js`, `wrangler.jsonc`, `.github/workflows/` | Main deployment #49288304793 and site-nav check #49288304914 succeeded. | Confirm actual live routes when changing the hub; keep Cloudflare as release truth. |
+| Bookkeys | `tools/typing/` | Production Bookkeys build and route smoke checks passed in deployment #49288304793. Several historical `fix/bookkeys-*` and `backup/bookkeys-*` branches are present. | Audit current UX against production; identify any remaining issue, then map branch checkpoints to merged PRs before touching them. |
+| Lectern and shared chapter splitting | Locate current Lectern source; inspect `tools/lectern/` and shared PDF modules | Branches include `feature/bookkeys-lectern-chapter-splitting-20261213`, `feature/doi-chapter-metadata`, `feature/lectern`, `feature/lectern-reading-room-redesign`, `feature/lectern-visual-assets`, `feature/home-lectern-visuals`, and `feat/bookkeys-chapter-segmentation`. PR [#357](https://github.com/guiltythreee/Limitless/pull/357) already merged shared chapter-author metadata across the PDF splitter, Lectern and Bookkeys. | Salvage-audit all splitter and Lectern branches against the #357 implementation and current main. Evaluate the user's chapter-splitter open-source reference before building equivalent logic. |
+| Probability | `probability-source/`; generated `probability/` export | Multiple historical `feature/probability-*` and `fix/probability-*` branches are present. | Group branches by user-facing feature; preserve the current production design and identify unmerged work with real value. |
+| Metallurgy | `metallurgy-source/`; generated `metallurgy/` export | PR [#358](https://github.com/guiltythreee/Limitless/pull/358) merged MT203 ingestion. Branches remain for MT201/MT203, WO200, semester navigation and visual work. | Audit current curriculum/export/quality state; salvage each remaining content branch without replacing current main assets. |
+| Competitive Programming | `codeforces-red/` | PR [#338](https://github.com/guiltythreee/Limitless/pull/338) merged exact-tag replacement. Issue [#297](https://github.com/guiltythreee/Limitless/issues/297) remains an integration reference. Many `fix/cp-*`, `feat/cp-*`, `feature/cp-*` and backup branches remain. | Build a dependency/overlap map for history, backup, account switching, revision, rewards, reset and mistake tags. Compare all branches against current main; do not merge stale chains wholesale. |
+| Mathematics / Studies catalogue | Mathematics landing route, `shared/studies/`, `studies-catalog.js` generator | PR [#360](https://github.com/guiltythreee/Limitless/pull/360) merged the nine-branch Mathematics architecture; PR [#362](https://github.com/guiltythreee/Limitless/pull/362) is open for the parent card. Related calculus, linear algebra, statistics and directory branches remain. | Verify #362 checks; then reconcile the remaining subject/course branches and the Statistics skeleton with the new hierarchy. |
+| Quant Trading | `quant-trading/` | PR #317 is recorded merged in the recent PR search; older quant lesson/resource branches remain. | Compare remaining topic branches against the current curriculum and resource registry; reuse existing topics before adding duplicates. |
+| Humanities | `humanities/` | [Humanities handoff](HUMANITIES_IMPLEMENTATION_HANDOFF.md) says PR #327 merged on 2026-12-12. | Revalidate its deployment and next-content boundary against current main; don't surface internal curriculum planning to learners. |
+| Content discovery and global search | `scripts/content-engine.mjs`, `content-engine.config.json`, generated registries | PRs #309–#314 are merged; issue [#311](https://github.com/guiltythreee/Limitless/issues/311) remains open for later relationship UI/reporting milestones. | Correct stale handoff sections, then continue only from the first genuinely incomplete milestone. |
+| Shared Studies UI and design system | `shared/studies/`, `studies-design-system/` | [Studies visual system](STUDIES_VISUAL_SYSTEM.md); many prior visual/design-system branches remain. | Identify the single canonical implementation and map incomplete migrations; do not start a parallel design system. |
+| Account sync and data integrity | `supabase/` | PR [#359](https://github.com/guiltythreee/Limitless/pull/359) merged the rebuilt key registry/account isolation work; issue [#290](https://github.com/guiltythreee/Limitless/issues/290) remains open as historical risk/acceptance record. | Verify actual merged tests and sign-in choice on main; then update/close issue only when acceptance criteria are proven. |
+| Shared learning/player/reward infrastructure | `shared/` | Multiple historical shared-learning and reward branches exist. | Identify canonical contracts and active dependents before making shared changes. |
 
-## Required baseline audit
+## Stale handoff findings
 
-This audit is the first cross-project task after establishing this operating system.
+- `docs/CONTENT_ENGINE_HANDOFF.md` is not a reliable current-status source as written. Its "Current pull request" section still calls PR #314 open and earlier sections identify PR #313's feature branch as active, while the PR search shows #313 and #314 merged on 2026-12-09. Its recorded main baseline (`da165bd...`) is also behind the 2026-12-14 main baseline above. Update it before further content-engine changes.
+- `docs/HUMANITIES_IMPLEMENTATION_HANDOFF.md` records PR #327 as merged on 2026-12-12, but its validation/deployment statements still need to be rechecked against current main and the actual Cloudflare run.
+- Branch names are not status. A branch may be a merged source branch, a preserved checkpoint, superseded work, or unreviewed implementation. Do not delete any branch based only on age/name.
 
-1. Capture the current `main` SHA and date.
-2. Enumerate every open PR, including drafts; record head/base SHA, changed paths, checks, reviews and mergeability.
-3. Enumerate active feature branches that have no open PR, plus old branches with meaningful unmerged work.
-4. Compare each open PR and salvageable branch with current `main`; identify stale bases, conflicts, duplicate implementations and PR dependency chains.
-5. Inspect currently queued/running/failed workflows and map each to its exact commit. Separate active validation from obsolete/stuck runs.
-6. Verify the latest Cloudflare deployment and compare it with current main. Record affected production routes and any deployment mismatch.
-7. Read all project handoffs and mark stale claims. Recover abandoned project work before opening replacement implementations.
-8. Search for suitable upstream repositories, libraries and concrete UI references for active unfinished work.
-9. Produce a prioritised recovery/integration queue. Prioritise user/data safety, production breakage, mergeable work, blocked dependencies and work that unlocks several projects.
+## Branch reconnaissance — partial, not yet exhaustive
 
-Do not report the audit as complete until each item has evidence or an explicit access limitation.
+A name-based GitHub branch search surfaced dozens of old feature/fix branches and extensive `backup/*` checkpoints. Notable groups include:
+
+- Bookkeys/Lectern chapter splitting and reader work.
+- Competitive Programming account/history, backup, revisions, rewards, reset and mistake-tag work.
+- Probability archive/design/progress work.
+- Mathematics, Calculus, Linear Algebra and Statistics sections.
+- Metallurgy MT201/MT203 and WO200 course/visual work.
+- Shared learning intelligence, shared Studies UI and theme/design-system migrations.
+
+This is evidence of a large reconciliation backlog, not proof that every branch contains unfinished work. The branch inventory and branch-to-PR mapping remain incomplete. Preserve all branches until they have been classified against merged PRs and current main.
+
+## Required next actions — in priority order
+
+1. Verify PR #362's exact-head checks and merge only after its directory regression test passes.
+2. Verify PR #361's documentation diff and checks; merge the operating-system documents so future sessions have a durable entry point.
+3. Complete the branch-to-PR inventory, separating merged source branches, backup checkpoints, superseded branches and salvageable unmerged work.
+4. Audit the Bookkeys/Lectern splitter family, using PR #357 as the current mainline foundation and assessing the user's open-source chapter-splitter reference.
+5. Reconcile CP's older branch/PR chain against current main, starting with issue #297's dependency map and the current merged exact-tag logic.
+6. Reconcile remaining Probability, Metallurgy, Mathematics/Statistics, Quant and shared-learning branches.
+7. Correct stale project handoffs and verify outstanding work against the latest Cloudflare deployment.
+8. Turn the recovered work into a prioritised integration queue; avoid starting new parallel projects until the recovery queue is understood.
 
 ## Project status template
 
