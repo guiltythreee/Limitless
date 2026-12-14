@@ -1,6 +1,6 @@
 # Limitless project tracker
 
-**Last updated:** 2026-12-14 14:00 UTC
+**Last updated:** 2026-12-14 14:20 UTC
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
@@ -17,11 +17,11 @@ Every AI agent must read root `AGENTS.md` and its provider-specific entry point 
 ## Current operating baseline
 
 - Default branch: `main`.
-- **Main baseline observed:** `4e6c002c1af7386630bbf6b7233a93356bd7cab5` (2026-12-14; after PRs #375, #377 and #378).
+- **Main baseline observed:** `2a38611ef805c532f99a1db1c44f82658d96cf00` (2026-12-14; after PR #379).
 - **Last verified deployment evidence:** [Cloudflare run #49300300153](https://github.com/guiltythreee/Limitless/actions/runs/49300300153) and [site-nav run #49300298883](https://github.com/guiltythreee/Limitless/actions/runs/49300298883) completed successfully on earlier main SHA `ee815874`. These are historical relative to the current baseline; no post-PR #378 Cloudflare deployment result was confirmed in this reconciliation.
-- **Open PRs observed:** [#371 — Mathematics curriculum gap audit](https://github.com/guiltythreee/Limitless/pull/371) and [#376 — Bookkeys production iframe browser smoke](https://github.com/guiltythreee/Limitless/pull/376). Both need branch/base reconciliation before merge; GitHub currently reports them as not mergeable.
-- PRs #364, #366, #368, #370, #375, #377 and #378 are merged; #373 and #374 were closed as superseded after their useful work was recovered.
-- PR #368 merged on 2026-12-14 as `19ed8c2e6320552237a52ac1bd3c4323f8d87c91`; its 10 exact-head checks passed. The latest main deployment and site navigation checks passed, while the current push also reports failures in Probability, Linear Algebra, Logical Reasoning, Statistics and Metallurgy build/regression workflows; triage these independently before their next releases.
+- **Open PRs observed:** [#380 — exclude agent instructions from public assets](https://github.com/guiltythreee/Limitless/pull/380), [#381 — MT200 practice papers workspace](https://github.com/guiltythreee/Limitless/pull/381), [#376 — Bookkeys production iframe browser smoke](https://github.com/guiltythreee/Limitless/pull/376), [#371 — Mathematics curriculum gap audit](https://github.com/guiltythreee/Limitless/pull/371), and [#382 — explicit architecture-reuse review](https://github.com/guiltythreee/Limitless/pull/382). Reconcile each against current `main` and verify exact-head checks before merge.
+- PRs #364, #366, #368, #370, #375, #377, #378 and #379 are merged; #373 and #374 were closed as superseded after their useful work was recovered.
+- PR #368 merged on 2026-12-14 as `19ed8c2e6320552237a52ac1bd3c4323f8d87c91`; its 10 exact-head checks passed. PR #379 subsequently refreshed this tracker; its merge produced the current baseline above. The latest main deployment and site navigation checks passed, while the current push also reports failures in Probability, Linear Algebra, Logical Reasoning, Statistics and Metallurgy build/regression workflows; triage these independently before their next releases.
 - Root instructions: [`AGENTS.md`](../AGENTS.md).
 - Product acceptance criteria: [Product Experience Standard](PRODUCT_EXPERIENCE_STANDARD.md).
 - Full process: [Engineering operating system](ENGINEERING_OPERATING_SYSTEM.md).
@@ -34,7 +34,7 @@ Every AI agent must read root `AGENTS.md` and its provider-specific entry point 
 
 
 - Classic branch protection is enabled on `main`; repository auto-merge is enabled. The branch-protection metadata currently reports no required status checks (`contexts: []`, `checks: []`).
-- PR #364 established ChatGPT-specific instructions and delegated-agent accountability. PR #375 then vendored the reuse skill, added the mandatory decision gate and expanded the PR evidence workflow; its `Agent PR evidence` run passed on the exact PR head. PR #377 documented the immutable upstream pin and agent-host limits; PR #378 corrected the vendored files to match the upstream commit byte-for-byte. The exact-head evidence runs passed for all three PRs.
+- PR #364 established ChatGPT-specific instructions and delegated-agent accountability. PR #375 vendored the reuse skill, added the mandatory decision gate and expanded the PR evidence workflow; its `Agent PR evidence` run passed on the exact PR head. PR #377 documented the immutable upstream pin and agent-host limits; PR #378 corrected the vendored files to match the upstream commit byte-for-byte. PR #379 refreshed this tracker. PR #382 now makes architecture ownership/reuse an explicit PR field and strengthens structural validation; exact-head checks are still pending and the PR remains unmerged.
 - The evidence workflow checks PR-description structure, not the truth of the research or implementation quality. It is not configured as a required branch-protection status check; do not claim CI is a hard merge gate until the owner selects the exact check name in classic protection.
 - Agents retain repository auto-merge capability; do not require human approvals or create bypass-dependent process assumptions.
 
@@ -92,10 +92,12 @@ This is evidence of a large reconciliation backlog, not proof that every branch 
 
 ## Required next actions — in priority order
 
-1. Finish PR #364 from the reconciled ChatGPT/agent-instructions diff; verify exact-head evidence and Cloudflare preview checks.
-2. Review PR #370's Learning Pulse experience against the actual learner workflow and its exact-head tests.
-3. Review PR #371's Mathematics curriculum gap audit; distinguish findings from user-facing implementation.
-4. Complete the branch-to-PR inventory, separating merged source branches, backup checkpoints, superseded branches and salvageable unmerged work.
+1. Review PR #380's `.assetsignore` change and verify Cloudflare excludes private agent instructions from public assets; inspect exact-head checks before merging.
+2. Review PR #381's MT200 practice workspace, including exact-head regression checks and production-export behaviour.
+3. Reconcile PR #376's Bookkeys iframe smoke against current `main`; preserve its Playwright work and verify the latest production-path checks.
+4. Reconcile PR #371's Mathematics gap audit against current `main`; retain the audit without duplicating the canonical taxonomy.
+5. Validate PR #382's architecture-reuse field and strengthened CI check. The last recorded branch-protection configuration had no required status checks; recheck live settings and require the exact passing `Agent PR evidence` check before treating it as a hard merge gate.
+6. Complete the branch-to-PR inventory, separating merged source branches, backup checkpoints, superseded branches and salvageable unmerged work.
 5. Audit the Bookkeys/Lectern splitter family, using PR #357 as the current mainline foundation and assessing the user's chapter-splitter open-source reference.
 6. Reconcile Competitive Programming's older branch/PR chain against current main, starting with issue #297's dependency map and merged exact-tag logic.
 7. Triage current Probability, Linear Algebra, Logical Reasoning, Statistics and Metallurgy workflow failures; separate known baseline issues from regressions.
