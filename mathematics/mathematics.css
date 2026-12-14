@@ -35,6 +35,8 @@
 .math-subject-empty{border-color:rgba(225,126,126,.34);background:linear-gradient(145deg,rgba(92,35,43,.2),rgba(8,24,35,.82))}
 .math-subject-partial .math-subject-state{color:#e8b15b}
 .math-subject-empty .math-subject-state{color:#ef9999}
+.math-subject-partial:hover{transform:translateY(-2px);border-color:rgba(232,177,91,.62);background:rgba(100,67,22,.3)}
+.math-subject-empty:hover{transform:translateY(-2px);border-color:rgba(225,126,126,.62);background:rgba(92,35,43,.28)}
 .math-subject-planned{border-style:dashed;border-color:rgba(142,160,183,.2);background:rgba(6,15,27,.48)}
 .math-subject-state{display:inline-flex;align-self:flex-start;margin-bottom:7px;color:#65d5ad;font-size:7px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase}
 .math-subject-planned .math-subject-state{color:#9aaec5}
@@ -71,6 +73,8 @@ html[data-theme="light"] .math-subject-partial{background:linear-gradient(145deg
 html[data-theme="light"] .math-subject-empty{background:linear-gradient(145deg,#fff1f1,#fff);border-color:rgba(175,75,75,.3)}
 html[data-theme="light"] .math-subject-partial .math-subject-state{color:#956018}
 html[data-theme="light"] .math-subject-empty .math-subject-state{color:#a33f3f}
+html[data-theme="light"] .math-subject-partial:hover{background:#fff4dc;border-color:#b77b2b}
+html[data-theme="light"] .math-subject-empty:hover{background:#ffecec;border-color:#b85a5a}
 html[data-theme="light"] .mathematics-branch-count{border-color:#c5b3e4;background:#f4efff;color:#6741a7}
 html[data-theme="light"] .math-cross-disciplinary{border-color:#a7d8c6;background:linear-gradient(100deg,#eefaf5,#fff)}
 html[data-theme="light"] .math-cross-disciplinary-copy h2{color:#234c40}
