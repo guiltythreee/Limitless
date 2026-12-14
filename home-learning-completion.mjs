@@ -126,6 +126,7 @@ export function buildCompletionOverview(catalogue, trackers, storage) {
     availableCurricula: available.length,
     completedLessons,
     totalLessons,
+    overallPercent: totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : null,
     checklist: checklistSource ? {
       title: checklistSource.title,
       href: checklistSource.href,
