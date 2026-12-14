@@ -28,7 +28,7 @@ Merged PR [#435](https://github.com/guiltythreee/Limitless/pull/435) added a sep
 5. The weekly topic map is presented in a fixed Monday–Saturday sequence: Logical Reasoning, Combinatorics, Probability, Graph Theory, Dynamic Programming, then implementation support. Week/topic positions are unchanged.
 6. Practice log, revision and mock-test screens are grouped under one navigation destination.
 7. Existing direct URLs continue to resolve to the new parent screens.
-8. The full weekly roadmap, phase analytics, course library and mastery filters sit behind one collapsed **Explore the full 16-week plan** disclosure. The default path presents the current session first; the roadmap remains available on demand. Direct #roadmap and subject-specific roadmap links automatically open the disclosure.
+8. The full weekly roadmap, phase analytics, course library and mastery filters sit behind one collapsed **Explore the full 16-week plan** disclosure. The default path presents the current session first; the roadmap remains available on demand. Direct #roadmap and subject-specific roadmap links automatically open the disclosure. Follow-up implementation is in [PR #448](https://github.com/guiltythreee/Limitless/pull/448).
 
 ## Data preservation contract
 
@@ -41,13 +41,14 @@ Merged PR [#435](https://github.com/guiltythreee/Limitless/pull/435) added a sep
 ## Validation
 
 - PR [#437](https://github.com/guiltythreee/Limitless/pull/437) merged on 2026-12-14 as `a8611cc5eaf81ef9cd50199031b54e77932fca24`. Its Cloudflare production deployment completed successfully in run [#49366138737](https://github.com/guiltythreee/Limitless/actions/runs/49366138737).
+- Follow-up [PR #448](https://github.com/guiltythreee/Limitless/pull/448) keeps the weekly map behind an optional disclosure and adds UI contract assertions for the collapsed default, retained map content and legacy deep links.
 - Static contract assertions are maintained in `competition/today-plan-ui.test.mjs`. The follow-up focus-first change extends them to assert that the 16-week roadmap is inside one closed-by-default disclosure and that legacy direct links still open it.
 - The P6 workflow runs `competition/today-plan-ui.test.mjs` and `competition/competition-backup.test.mjs`, alongside shared Probability/Metallurgy contracts and builds. These checks protect focus flow, stale-tab ICPC subrecord preservation and legacy ICPC-backup preservation.
 - Direct visual acceptance of the first-use path on desktop and mobile, both themes, remains unverified. Do not report it as complete until inspected.
 
 ## Resume
 
-1. Run the focused Regional Qualification UI/progress test and the exact-head P6, Content Processing Engine, Agent evidence and navigation checks.
+1. Validate [PR #448](https://github.com/guiltythreee/Limitless/pull/448) against its exact head: focused Regional Qualification UI/progress test, P6, Content Processing Engine, Agent evidence and navigation checks.
 2. Inspect the default Learning path: one current session and no full weekly topic list until **Explore the full 16-week plan** is opened.
 3. Check the full syllabus disclosure, progress filters, course shelf, previous/next focus, direct #roadmap link and subject-specific roadmap links on desktop/mobile and dark/light themes.
 4. Verify `/competition/` on Cloudflare after the follow-up is merged.
