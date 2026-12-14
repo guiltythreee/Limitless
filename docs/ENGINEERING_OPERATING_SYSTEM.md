@@ -33,6 +33,14 @@ Do not trust an old handoff's "current" section until its branch, PR, CI and mai
 
 ## 2. Search before building
 
+For architecture, technology/library choices, non-trivial features or integrations, test changes, and resumed work, agents **must read and apply** the vendored [Reuse Before Build Agent Skill](../.agents/skills/reuse-before-build/SKILL.md). Its referenced [external-candidate inspection procedure](../.agents/skills/reuse-before-build/references/external-candidates.md) and [checkpoint procedure](../.agents/skills/reuse-before-build/references/checkpoints.md) define the evidence standard. The skill is pinned to upstream commit `c619ba176c9a644273c787a052b3948c46de9a33` and retained with its MIT license.
+
+The operating sequence is local-first: inspect Limitless and sibling repositories, platform/standard-library capabilities, and already-installed dependencies before searching externally. External research is justified when a material capability or compatibility gap remains; screen no more than three candidates (up to five with a reason), inspect the strongest one or two at a pinned revision, and read their relevant implementation, tests/call sites, compatibility/manifest and license. Do not treat a README, stars, a search result, or a failed fetch as proof. Small typos, renames and bounded local edits do not need heavyweight external research.
+
+For every qualifying decision, record a short **Reuse Decision** in the PR or handoff using **Take / Borrow / Build / Blocked**. Use **Not applicable** only for trivial local edits or genuinely non-technical changes, with a reason. A Build decision must identify the missing capability and why existing options do not fit. An unverified candidate stays unverified; missing evidence is not a reason to Build.
+
+The upstream skill is vendored under `.agents/skills/reuse-before-build/`. See [adoption and update policy](REUSE_BEFORE_BUILD_ADOPTION.md).
+
 For substantial functionality, perform a reuse review before writing a new implementation:
 
 1. Search Limitless itself, sibling projects, previous PRs, branches, assets and uploaded research.

@@ -29,7 +29,8 @@ If the user explicitly asks for a plan or architecture document, produce that in
 
 Treat the **Limitless ecosystem and its deployed user experience** as the unit of progress, not an isolated task or PR. Before writing substantial new code:
 - Inspect current `main`, production where relevant, related source modules, open PRs, branches, commit history, tests, and project handoffs.
-- Search this repository, related user repositories, prior work, and maintained open-source projects for reusable implementations.
+- Apply the vendored [Reuse Before Build Agent Skill](.agents/skills/reuse-before-build/SKILL.md) for architecture choices, non-trivial features/integrations, technology/library decisions, test additions, and handoff recovery. It requires a local/platform/dependency-first search, then a proportionate external search when a material gap remains, and an explicit **Take / Borrow / Build / Blocked** decision.
+- Search this repository, related user repositories, prior work, and maintained open-source projects for reusable implementations. Do not require heavyweight external research for typos, renames, or small bounded local edits; the skill defines these exemptions.
 - For UI work, inspect the live interface and shared design system; recommend concrete external visual/interaction references when useful.
 - Audit unfinished branches and previous implementations before restarting. Classify components as reusable, adaptable, superseded, or unsafe. Preserve original branches and known-good commits.
 - Map overlapping PRs, duplicate features, shared infrastructure, dependencies, and CI runs. Integrate coherent work rather than creating competing systems.
@@ -57,7 +58,7 @@ Never restart a project merely because its branch is behind `main`. Never assume
 
 1. Read the target project's handoff and tracker entry; revalidate old claims.
 2. Inspect current `main`, relevant production routes, PRs, branches, recent merges, and exact-commit CI runs.
-3. Search for existing code, components, data models, utilities, assets, tests, prior attempts, and upstream implementations.
+3. For qualifying work, read and apply `.agents/skills/reuse-before-build/SKILL.md` and its referenced external-candidate/checkpoint guidance; inspect existing code, components, platform capabilities, dependencies, assets, tests, prior attempts, and upstream implementations in the order it specifies.
 4. For substantial UI/features, inspect relevant visual and interaction references before inventing a design.
 5. Write a short internal acceptance statement describing the intended user outcome and the actual product interaction. Do not expose this planning as filler in the product UI.
 
@@ -68,6 +69,7 @@ Every substantial PR must explain:
 - **Experience delivered:** the concrete interaction, usable content, workflow, exercise, tool, simulation, or artifact.
 - **First-use path:** how a user starts and completes the core task.
 - **Validation evidence:** tests or direct inspection proving the task works.
+- **Reuse decision:** record **Take / Borrow / Build / Blocked / Not applicable**, evidence actually inspected, and why. For Build, identify the gap and why existing options do not fit; for Not applicable, explain why the change is a trivial local edit.
 - **Reuse and recovery:** what existing work/upstream projects were inspected and what was reused or rejected, with reasons.
 - **Integration:** related PRs/branches, current base SHA, data risks, and deployment impact.
 
