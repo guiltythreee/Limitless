@@ -17,6 +17,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
   build:
@@ -64,23 +65,77 @@ jobs:
           test -f shared/rewards.mjs
           echo "Linear Algebra export verified."
 
-      - name: Update deployed Linear Algebra files
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      - name: Stage Linear Algebra export
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         run: |
           mkdir -p linear-algebra
           rsync -a --delete linear-algebra-source/out/ linear-algebra/
           printf "%s\n" "$GITHUB_SHA" > linear-algebra/.source-commit
 
-      - name: Commit updated website
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      - name: Publish Linear Algebra export through a pull request
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
         run: |
+          set -euo pipefail
+
+          branch="automation/linear-algebra-export"
+          export_dir="$RUNNER_TEMP/linear-algebra-export"
+          mkdir -p "$export_dir"
+          rsync -a --delete linear-algebra/ "$export_dir/"
+
+          git fetch origin main
+          if ! git diff --quiet "$GITHUB_SHA" origin/main -- linear-algebra-source/ shared/ .github/workflows/build-linear-algebra.yml; then
+            echo "::error::Linear Algebra inputs changed while this export was building. The newer main-branch build must publish instead."
+            exit 1
+          fi
+
+          git checkout -B "$branch" origin/main
+          rsync -a --delete "$export_dir/" linear-algebra/
+          git add linear-algebra/
+
+          if git diff --cached --quiet; then
+            echo "The published Linear Algebra export is already current."
+            exit 0
+          fi
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add linear-algebra/
-          if git diff --cached --quiet; then
-            echo "No deployed files changed."
+          git commit -m "build(linear-algebra): refresh published static export"
+          git push --force origin "HEAD:refs/heads/$branch"
+
+          body_file="$RUNNER_TEMP/linear-algebra-export-pr.md"
+          cat > "$body_file" <<'EOF'
+          ## User outcome and experience
+
+          Publishes the tested Linear Algebra static site to the production asset tree so learners receive the latest home, practice and studies pages.
+
+          **First-use path:** Open the Linear Algebra section from Limitless after this export PR is merged and deployed.
+
+          ## Product experience acceptance
+
+          - [x] Static export contains the home, practice and studies routes.
+          - [x] Existing Linear Algebra source, curriculum, rewards and learner-progress contracts remain unchanged.
+          - [x] Generated output is based on a successful source build; no learner data is modified.
+
+          ## Ecosystem and reuse review
+
+          - Reuses the existing Linear Algebra build, static-export validation, GitHub runner Git tooling and protected-main PR process.
+          - No new dependency, datastore, or alternate deployment target is introduced.
+          - Generated output is kept separate from source changes and is submitted as a narrow export-only PR.
+
+          ## Validation
+
+          - Source tests, curriculum validation, TypeScript check, production build and static-export verification passed in the linked Build Linear Algebra run.
+          - The source commit recorded in linear-algebra/.source-commit is checked against current main inputs before the PR is published.
+          EOF
+          printf '\nSource build run: %s/%s/actions/runs/%s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" >> "$body_file"
+
+          existing_pr="$(gh pr list --state open --base main --head "$branch" --json number --jq '.[0].number // empty')"
+          if [[ -n "$existing_pr" ]]; then
+            gh pr edit "$existing_pr" --title "build(linear-algebra): refresh published static export" --body-file "$body_file"
+            echo "Updated existing Linear Algebra export PR #$existing_pr."
           else
-            git commit -m "Build Linear Algebra website"
-            git pull --rebase --autostash origin main
-            git push
+            gh pr create --base main --head "$branch" --title "build(linear-algebra): refresh published static export" --body-file "$body_file"
           fi
