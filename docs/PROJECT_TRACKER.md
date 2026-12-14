@@ -1,6 +1,6 @@
 # Limitless project tracker
 
-**Last updated:** 2026-12-14 14:00 UTC
+**Last updated:** 2026-12-14 14:39 UTC
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
@@ -17,10 +17,10 @@ Every AI agent must read root `AGENTS.md` and its provider-specific entry point 
 ## Current operating baseline
 
 - Default branch: `main`.
-- **Main baseline observed:** `4e6c002c1af7386630bbf6b7233a93356bd7cab5` (2026-12-14; after PRs #375, #377 and #378).
-- **Last verified deployment evidence:** [Cloudflare run #49300300153](https://github.com/guiltythreee/Limitless/actions/runs/49300300153) and [site-nav run #49300298883](https://github.com/guiltythreee/Limitless/actions/runs/49300298883) completed successfully on earlier main SHA `ee815874`. These are historical relative to the current baseline; no post-PR #378 Cloudflare deployment result was confirmed in this reconciliation.
-- **Open PRs observed:** [#371 — Mathematics curriculum gap audit](https://github.com/guiltythreee/Limitless/pull/371) and [#376 — Bookkeys production iframe browser smoke](https://github.com/guiltythreee/Limitless/pull/376). Both need branch/base reconciliation before merge; GitHub currently reports them as not mergeable.
-- PRs #364, #366, #368, #370, #375, #377 and #378 are merged; #373 and #374 were closed as superseded after their useful work was recovered.
+- **Main baseline observed:** `251bf8633e8cd9522024c70dde49571cdf1a9537` (2026-12-14; after documentation-only PR #387). The most recent code-bearing deployment is main `a6d3cb7f`.
+- **Latest fully successful production deployment:** [Cloudflare run #49310267022](https://github.com/guiltythreee/Limitless/actions/runs/49310267022) completed successfully on main SHA `a6d3cb7f`; its Linear Algebra freshness guard, Worker/static-asset deploy, deployed-route checks, production Bookkeys iframe Playwright smoke and search-index verification all passed. Documentation-only PR #387 then advanced main to `251bf863`; the redundant follow-up run #49310894233 deployed the Worker and passed route checks but failed the Bookkeys iframe smoke, without changing homepage code/assets.
+- **Open PRs observed:** [#371 — Mathematics curriculum gap audit](https://github.com/guiltythreee/Limitless/pull/371). PRs #383–#387 are merged; #385 contains the Bookkeys iframe and fail-closed deployment hardening, and #384 publishes the regenerated Linear Algebra export.
+- PRs #364, #366, #368, #370, #375, #377, #378, #383, #384, #385, #386 and #387 are merged; #373, #374 and #376 were closed as superseded after their useful work was recovered.
 - PR #368 merged on 2026-12-14 as `19ed8c2e6320552237a52ac1bd3c4323f8d87c91`; its 10 exact-head checks passed. The latest main deployment and site navigation checks passed, while the current push also reports failures in Probability, Linear Algebra, Logical Reasoning, Statistics and Metallurgy build/regression workflows; triage these independently before their next releases.
 - Root instructions: [`AGENTS.md`](../AGENTS.md).
 - Product acceptance criteria: [Product Experience Standard](PRODUCT_EXPERIENCE_STANDARD.md).
@@ -57,10 +57,10 @@ These PRs were found merged on 2026-12-14 and are part of the recent integration
 | Work area | Main source / known location | Existing evidence / branch families found | Next action |
 | --- | --- | --- | --- |
 | Hub, navigation and deployment | `index.html`, `tools.js`, `worker.js`, `wrangler.jsonc`, `.github/workflows/` | Main deployment #49288304793 and site-nav check #49288304914 succeeded. | Confirm actual live routes when changing the hub; keep Cloudflare as release truth. |
-| Bookkeys | `tools/typing/` | Production Bookkeys build and route smoke checks passed in deployment #49288304793. Several historical `fix/bookkeys-*` and `backup/bookkeys-*` branches are present. | Audit current UX against production; identify any remaining issue, then map branch checkpoints to merged PRs before touching them. |
+| Bookkeys | `tools/typing/`, `tools/typing-next-source/` | PR #385 merged. Exact-head Bookkeys migration workflow #49309773487 passed legacy preservation, persistence, shared chapter-splitter tests, DOI metadata tests, typecheck, static build, all browser regressions, production-path export and local iframe smoke. Production deploy #49310267022 succeeded; the actual `/tools/typing/` host iframe rendered the Bookkeys shell, hero, demo, Settings and shelf tabs with no browser exceptions or failed Next assets. PR #376 is closed as superseded. Legacy HTML backup remains preserved. | User hard-refreshes `/tools/typing/` and confirms their existing library still appears in their browser. If it remains blank, collect the exact browser console/network error; do not clear storage or restore legacy HTML. See Bookkeys migration handoff. |
 | Lectern and shared chapter splitting | Locate current Lectern source; inspect `tools/lectern/` and shared PDF modules | Branches include `feature/bookkeys-lectern-chapter-splitting-20261213`, `feature/doi-chapter-metadata`, `feature/lectern`, `feature/lectern-reading-room-redesign`, `feature/lectern-visual-assets`, `feature/home-lectern-visuals`, and `feat/bookkeys-chapter-segmentation`. PR [#357](https://github.com/guiltythreee/Limitless/pull/357) already merged shared chapter-author metadata across the PDF splitter, Lectern and Bookkeys. | Salvage-audit all splitter and Lectern branches against the #357 implementation and current main. Evaluate the user's chapter-splitter open-source reference before building equivalent logic. |
 | Probability | `probability-source/`; generated `probability/` export | Multiple historical `feature/probability-*` and `fix/probability-*` branches are present. | Group branches by user-facing feature; preserve the current production design and identify unmerged work with real value. |
-| Metallurgy | `metallurgy-source/`; generated `metallurgy/` export | PR [#358](https://github.com/guiltythreee/Limitless/pull/358) merged MT203 ingestion. Draft [#381](https://github.com/guiltythreee/Limitless/pull/381) routes all four MT200 practice papers into the existing in-course Markdown/KaTeX workspace; no paper data or learner records are rewritten. See [MT200 practice handoff](MT200_PRACTICE_HANDOFF.md). | Complete exact-head Metallurgy regression/static-export CI for #381, then review and verify the two MT200 Cloudflare routes after merge; continue the separate curriculum/export/quality audit. |
+| Metallurgy | `metallurgy-source/`; generated `metallurgy/` export | PR [#358](https://github.com/guiltythreee/Limitless/pull/358) merged MT203 ingestion. Draft [#381](https://github.com/guiltythreee/Limitless/pull/381) routes the four MT200 papers into the existing in-course workspace and now reuses Limitless `.prose` + `mdToHtml`/KaTeX document rendering, including structured subparts and local Paper IV figures. Source paper/solution files and learner records remain unchanged. See [MT200 practice handoff](MT200_PRACTICE_HANDOFF.md). | Complete exact-head CI for #381, then verify the in-course paper and solution flow on Cloudflare after merge; continue the separate curriculum/export/quality audit. |
 | Competitive Programming | `codeforces-red/` | PR [#338](https://github.com/guiltythreee/Limitless/pull/338) merged exact-tag replacement. Issue [#297](https://github.com/guiltythreee/Limitless/issues/297) remains an integration reference. Many `fix/cp-*`, `feat/cp-*`, `feature/cp-*` and backup branches remain. | Build a dependency/overlap map for history, backup, account switching, revision, rewards, reset and mistake tags. Compare all branches against current main; do not merge stale chains wholesale. |
 | Mathematics / Studies catalogue | `shared/studies/academic-taxonomy.json`, `shared/studies/registrations.ts`, Mathematics landing route, `studies-catalog.js` | PR #366 corrected placement; PR #368 merged the canonical hierarchy and CI integrity checks. Follow-up branch `feat/registry-driven-study-directories-20261214` generates homepage and Mathematics directory markup from that registry. | Validate generated HTML against existing content and routes; then deploy-smoke-test both directories. |
 | Quant Trading | `quant-trading/` | PR #317 is recorded merged in the recent PR search; older quant lesson/resource branches remain. | Compare remaining topic branches against the current curriculum and resource registry; reuse existing topics before adding duplicates. |
@@ -68,7 +68,7 @@ These PRs were found merged on 2026-12-14 and are part of the recent integration
 | Content discovery and global search | `scripts/content-engine.mjs`, `content-engine.config.json`, generated registries | PRs #309–#314 are merged; issue [#311](https://github.com/guiltythreee/Limitless/issues/311) remains open for later relationship UI/reporting milestones. | Correct stale handoff sections, then continue only from the first genuinely incomplete milestone. |
 | Shared Studies UI and design system | `shared/studies/`, `studies-design-system/` | [Studies visual system](STUDIES_VISUAL_SYSTEM.md); many prior visual/design-system branches remain. | Identify the single canonical implementation and map incomplete migrations; do not start a parallel design system. |
 | Account sync and data integrity | `supabase/` | PR [#359](https://github.com/guiltythreee/Limitless/pull/359) merged the rebuilt key registry/account isolation work; issue [#290](https://github.com/guiltythreee/Limitless/issues/290) remains open as historical risk/acceptance record. | Verify actual merged tests and sign-in choice on main; then update/close issue only when acceptance criteria are proven. |
-| Learning Pulse / homepage learning intelligence | `home-learning-intelligence.mjs`, `home-learning-completion.mjs`, `home-dashboard.css`, `index.html` | PR [#363](https://github.com/guiltythreee/Limitless/pull/363) delivered the side-by-side redesign; PR [#367](https://github.com/guiltythreee/Limitless/pull/367) corrected completion semantics. PR [#370](https://github.com/guiltythreee/Limitless/pull/370) refines the aggregate completion summary, tracked-course list, untracked-area disclosure and responsive layout. | Complete exact-head CI; merge only if green; verify the Cloudflare deployment and inspect desktop/mobile output. See [Learning Pulse handoff](LEARNING_PULSE_HANDOFF.md). |
+| Learning Pulse / homepage learning intelligence | `home-learning-intelligence.mjs`, `home-learning-completion.mjs`, `home-dashboard.css`, `index.html` | PRs #363/#367/#370 are merged; #370 delivers the clearer tracked-syllabus summary and responsive layout. Export publication was repaired by #383/#384; #385 added fail-closed freshness checks. Cloudflare run [#49310267022](https://github.com/guiltythreee/Limitless/actions/runs/49310267022) passed on code-bearing main `a6d3cb7f`; current main `251bf863` includes only documentation changes since. | Implementation, export and production deployment are complete. The only remaining acceptance is a direct desktop/mobile visual pass with a connected browser; no data migration or storage rewrite was performed. See [Learning Pulse handoff](LEARNING_PULSE_HANDOFF.md). |
 | Shared learning/player/reward infrastructure | `shared/` | Multiple historical shared-learning and reward branches exist. | Identify canonical contracts and active dependents before making shared changes. |
 
 ## Stale handoff findings
@@ -92,15 +92,14 @@ This is evidence of a large reconciliation backlog, not proof that every branch 
 
 ## Required next actions — in priority order
 
-1. Finish PR #364 from the reconciled ChatGPT/agent-instructions diff; verify exact-head evidence and Cloudflare preview checks.
-2. Review PR #370's Learning Pulse experience against the actual learner workflow and its exact-head tests.
-3. Review PR #371's Mathematics curriculum gap audit; distinguish findings from user-facing implementation.
-4. Complete the branch-to-PR inventory, separating merged source branches, backup checkpoints, superseded branches and salvageable unmerged work.
-5. Audit the Bookkeys/Lectern splitter family, using PR #357 as the current mainline foundation and assessing the user's chapter-splitter open-source reference.
-6. Reconcile Competitive Programming's older branch/PR chain against current main, starting with issue #297's dependency map and merged exact-tag logic.
-7. Triage current Probability, Linear Algebra, Logical Reasoning, Statistics and Metallurgy workflow failures; separate known baseline issues from regressions.
-8. Reconcile remaining Probability, Metallurgy, Mathematics/Statistics, Quant and shared-learning branches; correct stale handoffs and update Cloudflare verification.
-9. Convert the recovered work into a prioritised integration queue; avoid starting parallel replacements until the salvage audit is understood.
+1. Complete direct desktop/mobile visual acceptance of Learning Pulse when a connected browser is available; its exact-head UI contract and production deployment are already verified.
+2. Review PR #371's Mathematics curriculum gap audit against current main; distinguish findings from user-facing implementation.
+3. Complete the branch-to-PR inventory, separating merged source branches, backup checkpoints, superseded branches and salvageable unmerged work.
+4. Audit the Bookkeys/Lectern splitter family, using PR #357 and the merged #385 production iframe test as current foundations; assess the user's chapter-splitter open-source reference.
+5. Reconcile Competitive Programming's older branch/PR chain against current main, starting with issue #297's dependency map and merged exact-tag logic.
+6. Triage Probability, Linear Algebra, Logical Reasoning, Statistics and Metallurgy workflow failures; separate known baseline issues from regressions.
+7. Reconcile remaining Probability, Metallurgy, Mathematics/Statistics, Quant and shared-learning branches; correct stale handoffs and update Cloudflare verification.
+8. Convert the recovered work into a prioritised integration queue; avoid starting parallel replacements until the salvage audit is understood.
 
 ## Project status template
 
@@ -127,3 +126,16 @@ For each active project, record:
 - [ ] Record commits, branch/PR links, exact test results and deployment evidence.
 - [ ] Preserve the last known-good implementation before extending it.
 - [ ] Leave one explicit next action so another session can resume immediately.
+
+
+## Bookkeys production recovery — 14 December 2026
+
+- Current main baseline: `01d829b1fed85e199c7061e837f749b09221de69` (after the generated Linear Algebra export refresh in PR #386).
+- Exact pre-edit backup: `backup/bookkeys-pre-production-iframe-recovery-main-20261214` → `de1e593475878bd03f48748baf956b0e8ccaf596`. The earlier checkpoint `backup/bookkeys-pre-production-iframe-recovery-20261214` is also retained.
+- Recovery PR [#385](https://github.com/guiltythreee/Limitless/pull/385) merged as `a6d3cb7f19f97b3d12dc9eac3633f5bdc2bc8471`. Stale PR #376 was closed after its useful changes were selectively reapplied.
+- The generated Linear Algebra export PR [#384](https://github.com/guiltythreee/Limitless/pull/384) merged as `8b96938c7158ad9cca6700645a864ba03e621034`; deployment #49309856625 passed.
+- Exact-head Bookkeys migration run [#49309773487](https://github.com/guiltythreee/Limitless/actions/runs/49309773487) passed all stages: legacy preservation, persistence, chapter splitter/DOI tests, typecheck, static build, full browser suite, production-path build, asset path validation and local iframe smoke.
+- Production Cloudflare run [#49310267022](https://github.com/guiltythreee/Limitless/actions/runs/49310267022) passed. It rebuilt and staged the React app, deployed the Worker/static assets, passed Bookkeys route/static asset verification, and passed a Playwright test against the actual production `/tools/typing/` host iframe. The test verified the app shell, hero, demo, Settings control and shelf tabs; no uncaught browser exceptions or failed Next assets were observed.
+- Earlier Cloudflare run #49303702355 was a green no-op because a stale Linear Algebra export caused all deploy steps to be skipped. The generated export PR plus fresh deployment resolved that release blocker. The previous screenshot's exact original runtime fault was not captured; the current production state is now verified working by the real-browser smoke.
+- No Bookkeys UI, IndexedDB schema, localStorage key, book files, annotations, reading progress, reward state, Supabase records, or legacy backup data was modified. No browser storage was cleared and no user library data was copied.
+- **User verification:** hard-refresh `https://limitless.beyondthelimits.workers.dev/tools/typing/`. Confirm existing library entries remain present in the same browser. If the screen is still blank, capture console and failed network requests before any storage action.
