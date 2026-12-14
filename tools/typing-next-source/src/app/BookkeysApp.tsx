@@ -330,9 +330,11 @@ export default function BookkeysApp() {
   const [libraryQuery, setLibraryQuery] = useState("");
   const [librarySort, setLibrarySort] = useState<BookkeysLibrarySort>("recent");
   const [book, setBook] = useState<ReaderBook | null>(null);
+  const activeBookRef = useRef<ReaderBook | null>(null);
   const [view, setView] = useState<"home" | "book">("home");
   const navState = useRef({ i: 0, max: 0 });
   const bookCache = useRef<Record<string, ReaderBook>>({});
+  useEffect(() => { activeBookRef.current = book; }, [book]);
   const [pageIndex, setPageIndex] = useState(0);
   const [typed, setTyped] = useState("");
   const [status, setStatus] = useState("Import a PDF, EPUB or text file, or paste text to begin.");
@@ -1370,6 +1372,7 @@ export default function BookkeysApp() {
 
   async function loadChaptersFromDoi() {
     if (!book || book.isSample || book.format !== "pdf" || !database) return;
+    const requestedBookKey = book.bookKey;
     const doi = window.prompt("Enter this book's DOI (Crossref or Thoth):");
     if (doi === null || !doi.trim()) return;
     if (!window.confirm("Replace the current chapter list with publisher DOI metadata? You can still edit the imported boundaries afterward.")) return;
@@ -1385,6 +1388,7 @@ export default function BookkeysApp() {
         readPdfPageLabels(bytes),
       ]);
       const markers = mapChapterMetadataToMarkers(metadata.chapters, pageLabels, book.sections.length);
+      if (activeBookRef.current?.bookKey !== requestedBookKey) return;
       saveChapters(withRequirements(markers));
       setStatus(
         "Loaded " + markers.filter((chapter) => chapter.title !== "Front matter" &&
@@ -1392,7 +1396,9 @@ export default function BookkeysApp() {
         " chapters from " + metadata.provider + ". Review the page boundaries before exporting."
       );
     } catch (error) {
-      setStatus(error instanceof Error ? error.message : "Could not load chapter metadata from this DOI.");
+      if (activeBookRef.current?.bookKey === requestedBookKey) {
+        setStatus(error instanceof Error ? error.message : "Could not load chapter metadata from this DOI.");
+      }
     } finally {
       setBusy(false);
     }
