@@ -82,7 +82,11 @@ assert.ok(homeModule.includes("CHECKLIST · NOT SYLLABUS"), "the CP checklist mu
 assert.ok(homeCss.includes(".learning-pulse-syllabus-list"), "tracked courses must use a clear progress list");
 assert.ok(homeCss.includes(".learning-pulse-summary-meter"), "overall completion must have a visible aggregate progress bar");
 assert.ok(homeCss.includes(".learning-pulse-layout"), "Learning Pulse must use the side-by-side responsive layout");
+assert.ok(homeCss.includes("@media (max-width: 920px)"), "the two-column layout must stack at tablet widths");
+assert.ok(homeCss.includes("@media (max-width: 600px)"), "the mobile summary and activity layout must remain readable");
 assert.ok(homeCss.includes(".learning-pulse-activity-grid"), "practice activity must have a separate visual group");
+assert.ok(homeModule.includes("tracked lessons remaining"), "the remaining count must be scoped to tracked syllabi");
+assert.ok(homeModule.includes("No tracked course syllabi yet"), "an absent denominator must not be displayed as zero lessons remaining");
 assert.ok(homeModule.includes('tools/math/index.html'), "homepage focus must use the current Math Trainer route");
 
 assert.ok(mathHtml.includes('id="math-learning-insights"'));
