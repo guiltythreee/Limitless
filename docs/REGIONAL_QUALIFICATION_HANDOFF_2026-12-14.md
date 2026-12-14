@@ -1,7 +1,7 @@
 # Regional Qualification — human learning flow handoff
 
 **Updated:** 2026-12-14  
-**Main baseline:** `c55d3f38ae0bd9f5350d1182837a8d41963147e9`  
+**Main baseline:** `2eaaeef22cfb8df79b126f37de1d7adb87452c2f`  
 **Source:** `competition/`  
 **Production target:** Cloudflare Worker
 
@@ -17,7 +17,7 @@ Make the Regional Qualification workspace easier for a person to study from. The
 - `competition/competition-dashboard.css` remains the existing dashboard skin.
 - `competition/readiness-baseline.mjs` remains the source of the task-coverage/mastery/mock calculation. No new scoring model or progress store was introduced.
 
-Merged PR [#435](https://github.com/guiltythreee/Limitless/pull/435) added a separate ICPC Regional Qualification team workspace under `codeforces-red/`. It is distinct from this five-subject individual preparation experience in `competition/`. The two intentionally share the existing `limitless.competition.regional-qualification.v1` root record: ICPC team checks live in the nested `icpcTeam` subrecord. Main-branch Competition defaults and hydration normalize that subrecord, and backup restoration preserves it when importing older backups that predate ICPC. This redesign retains those protections; it does not introduce another progress key or alter Road to Red, the Learning Centre or account/contest records.
+Merged PR [#435](https://github.com/guiltythreee/Limitless/pull/435) added a separate ICPC Regional Qualification team workspace under `codeforces-red/`. It is distinct from this five-subject individual preparation experience in `competition/`. The two intentionally share the existing `limitless.competition.regional-qualification.v1` root record: ICPC team checks live in the nested `icpcTeam` subrecord. Main-branch Competition defaults and hydration normalize that subrecord, the individual Competition page rereads and merges the latest `icpcTeam` subrecord before persisting its own changes, and backup restoration preserves it when importing older backups that predate ICPC. Merged PR [#444](https://github.com/guiltythreee/Limitless/pull/444) also makes ICPC-side edits merge into the latest root record so a stale ICPC tab cannot replace the individual plan. This redesign retains those protections; it does not introduce another progress key or alter Road to Red, the Learning Centre or account/contest records.
 
 ## Learner-facing changes
 
@@ -31,7 +31,7 @@ Merged PR [#435](https://github.com/guiltythreee/Limitless/pull/435) added a sep
 
 ## Data preservation contract
 
-- Keep `STORAGE_KEY`, the nested `icpcTeam` subrecord, and the persisted `selectedDay`, `dayChecks`, mastery, week/resource/revision checks, mocks, and problem-log fields unchanged.
+- Keep `STORAGE_KEY`, the nested `icpcTeam` subrecord, merge-latest behavior on both individual and ICPC writes, and the persisted `selectedDay`, `dayChecks`, mastery, week/resource/revision checks, mocks, and problem-log fields unchanged.
 - Daily task text and ordering are unchanged.
 - Daily task checkboxes keep their existing `wN-exec2-day-index` keys (and the existing Week 16 extra-session key convention).
 - Week order, topic order, topic IDs and `topicKey(wi, ti)` identity are unchanged. The roadmap only changes display order to the existing logical sequence; mastery lookup continues to use the original topic index.
@@ -40,7 +40,7 @@ Merged PR [#435](https://github.com/guiltythreee/Limitless/pull/435) added a sep
 ## Validation
 
 - Static contract assertions are in `competition/today-plan-ui.test.mjs`.
-- The P6 workflow runs `competition/today-plan-ui.test.mjs` and `competition/competition-backup.test.mjs`, alongside shared Probability/Metallurgy contracts and builds. The final head must pass both focus-flow and legacy ICPC-backup preservation assertions.
+- The P6 workflow runs `competition/today-plan-ui.test.mjs` and `competition/competition-backup.test.mjs`, alongside shared Probability/Metallurgy contracts and builds. The tests cover focus flow, stale-tab ICPC subrecord preservation and legacy ICPC-backup preservation.
 - Run content-engine validation and inspect exact-head checks before merge.
 - Direct visual acceptance of the first-use path on desktop and mobile, both themes, remains required before claiming production UX completion.
 - No Cloudflare deployment is claimed by this handoff.
