@@ -25,7 +25,7 @@
 
 Do not create another catalogue, subject directory, registration system or shared progress store.
 
-## Academic registry consumer convergence — PR #450
+## Academic registry consumer convergence — PR #454
 
 The implementation is under review and must not be treated as merged or production-deployed until its exact-head CI and Cloudflare checks pass. It does not change the academic route URLs, global nav labels, discipline registrations, course content or learner progress. The generated navigation file is a deterministic projection, not another editable registry.
 
