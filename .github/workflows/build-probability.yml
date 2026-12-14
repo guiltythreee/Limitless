@@ -25,6 +25,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
   group: limitless-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -110,24 +111,90 @@ jobs:
           fi
           echo "Probability export and shared Meta assets verified."
 
-      - name: Update deployed Probability files
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      # main is protected: publish generated output from an automation branch and submit it through a PR.
+      - name: Publish Probability export through a pull request
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
         run: |
-          mkdir -p probability
-          rsync -a --delete probability-source/out/ probability/
+          set -euo pipefail
 
-      - name: Commit updated website
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: |
+          branch="automation/probability-export"
+          export_dir="$RUNNER_TEMP/probability-export"
+          mkdir -p "$export_dir"
+          rsync -a --delete probability-source/out/ "$export_dir/"
+          printf "%s\\n" "$GITHUB_SHA" > "$export_dir/.source-commit"
+
+          git fetch origin main
+          if ! git diff --quiet "$GITHUB_SHA" origin/main -- probability-source/ supabase/ shared/ meta/ tools.js .github/workflows/build-probability.yml; then
+            echo "::error::Probability inputs changed while this export was building. The newer main-branch build must publish instead."
+            exit 1
+          fi
+
+          git checkout -B "$branch" origin/main
+          rsync -a --delete "$export_dir/" probability/
+          git add probability/
+
+          if git diff --cached --quiet; then
+            echo "The published Probability export is already current."
+            exit 0
+          fi
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add probability/
-          if git diff --cached --quiet; then
-            echo "No deployed files changed."
+          git commit -m "build(probability): refresh published static export"
+          git push --force origin "HEAD:refs/heads/$branch"
+
+          body_file="$RUNNER_TEMP/probability-export-pr.md"
+          cat > "$body_file" <<'EOF'
+          ## User outcome and experience
+
+          Publishes the validated Probability static export to the production asset tree so learners receive the current Probability section.
+
+          **First-use path:** Open Probability section from Limitless after this export PR is merged and Cloudflare deploys it.
+
+          The existing Probability route tree, static assets and Book 02 generated output (when available) are preserved as the module build produces them.
+
+          ## Product experience acceptance
+
+          - [x] The source workflow verifies the generated static export and required route/assets.
+          - [x] This PR changes generated deployment output only; curriculum source and learner data remain unchanged.
+          - [x] The export is based on the exact source commit recorded in `.source-commit`.
+
+          ## Ecosystem and reuse review
+
+          - [x] Reuses the existing Probability application source, Next.js build, validation and static output directory.
+          - [x] Reuses the protected-main export-PR pattern already implemented by the Linear Algebra and Metallurgy publishers.
+          - [x] Preserves the existing Cloudflare deployment owner and module-specific rendering; no alternate build system or datastore is added.
+
+          ## Reuse Decision
+
+          **Scope:** Publish the tested Probability static export without attempting a direct push to protected main.
+
+          **Evidence:** `probability-source/` owns the source application and `probability-source/out/` is its validated export. `probability/` is the deployed static asset directory. The existing Linear Algebra and Metallurgy workflows stage output to a dedicated automation branch, stamp the source SHA, reject stale builds and submit a narrow export PR.
+
+          **Architecture reuse:** The Probability source module and renderer remain the owners of the learner experience and build contract. This adapts the existing protected-main publisher boundary; the automation workflow owns only generated-output transport and source freshness, not curriculum or learner state.
+
+          **Decision: Borrow.** Reuse the module build and existing protected-main publication pattern; no competing release architecture is introduced.
+
+          ## Validation
+
+          - [x] The module source workflow's validation, type-check/build and static-export verification passed before publication.
+          - [x] The publisher checks that source inputs have not changed since the export build.
+          - [x] The generated output is committed to a separate automation branch, never directly to main.
+          - [ ] Cloudflare deployment and production route verification complete after this PR is merged.
+
+          Validation evidence is linked to the source build run below. The post-merge Cloudflare run is the final publication check.
+          EOF
+          printf '\\nSource build run: %s/%s/actions/runs/%s\\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" >> "$body_file"
+
+          existing_pr="$(gh pr list --state open --base main --head "$GITHUB_REPOSITORY_OWNER:$branch" --json number --jq '.[0].number // empty')"
+          if [[ -n "$existing_pr" ]]; then
+            gh pr edit "$existing_pr" --title "build(probability): refresh published static export" --body-file "$body_file"
+            echo "Updated existing Probability export PR #$existing_pr."
+          elif gh pr create --base main --head "$branch" --title "build(probability): refresh published static export" --body-file "$body_file"; then
+            echo "Created Probability export PR."
           else
-            git commit -m "Build Probability website"
-            # Another module's deployment may update main while this build runs.
-            # Rebase the generated-site commit onto the latest main before pushing.
-            git pull --rebase --autostash origin main
-            git push
+            echo "::warning::Generated Probability export branch was pushed, but GitHub Actions is not permitted to create pull requests. Open a PR from $branch into main."
           fi
