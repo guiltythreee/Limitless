@@ -33,6 +33,7 @@ assert.match(js, /offset % 7/, "session selection must not depend on the current
 assert.match(js, /Array\.from\(\{length:16\}/, "navigation should jump by week rather than present 120 day choices");
 assert.match(js, /focusIndices:\[2,3\]/, "Monday keeps Logic as the main focus while Probability remains optional");
 assert.match(js, /focusIndices:\[0,1\]/, "the main subject's original task indexes remain explicit");
+assert.match(js, /focusLabel:'Timed assessment', focusIndices:\[0\]/, "Saturday keeps timed assessment as the main task and upsolving as optional review");
 assert.match(js, /function focusTaskIndices\(day, tasks\)/);
 assert.match(js, /var reviewIndices = tasks\.map/);
 assert.match(js, /data-day-task="\' \+ key/);
