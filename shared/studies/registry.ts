@@ -40,7 +40,7 @@ export function validateStudyRegistration(
     if (!isNonEmpty(source.storageKey)) errors.push("completionSource.storageKey is required");
     if (source.field !== "completed") errors.push("completionSource.field must be completed");
     if (source.contentKind !== "lesson") errors.push("completionSource.contentKind must be lesson");
-    if (!registration.content.some((item) => item.kind === source.contentKind)) {
+    if (Array.isArray(registration.content) && !registration.content.some((item) => item.kind === source.contentKind)) {
       errors.push("completionSource must reference a content kind present in the registration");
     }
   }
