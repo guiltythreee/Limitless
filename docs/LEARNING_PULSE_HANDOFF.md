@@ -1,13 +1,17 @@
 # Learning Pulse — implementation handoff
 
-**Last updated:** 2026-12-14 13:48 UTC  
+**Last updated:** 2026-12-14 14:39 UTC  
+**Status:** Implemented, merged and deployed to Cloudflare.  
 **Repository:** `guiltythreee/Limitless`  
 **Production target:** Cloudflare Worker — https://limitless.beyondthelimits.workers.dev  
-**Active PR:** [#370 — Make Learning Pulse progress clearer and easier to scan](https://github.com/guiltythreee/Limitless/pull/370)  
-**Branch:** `feature/home-learning-pulse-clarity-20261214`  
-**Base at PR creation:** `19ed8c2e6320552237a52ac1bd3c4323f8d87c91`  
-**Latest main reconciliation:** `6c6295b3b9d924b15fb13883069aaa8ed4e8961a`  
-**Current PR head at handoff update:** `bee84cf76700d6e6fb6eb971814b14f5688163da`  
+**Implementation PR:** [#370 — Make Learning Pulse progress clearer and easier to scan](https://github.com/guiltythreee/Limitless/pull/370) — merged as `2070d30ab7afdc0d3599b5b0921d68dea6cfb0f4`.  
+**Deployment pipeline PR:** [#383](https://github.com/guiltythreee/Limitless/pull/383) — merged as `de1e593475878bd03f48748baf956b0e8ccaf596`.  
+**Generated Linear Algebra export PR:** [#384](https://github.com/guiltythreee/Limitless/pull/384) — merged as `8b96938c7158ad9cca6700645a864ba03e621034`.  
+**Fail-closed deployment and production smoke hardening:** [#385](https://github.com/guiltythreee/Limitless/pull/385) — merged; main code commit `a6d3cb7f19f97b3d12dc9eac3633f5bdc2bc8471`.  
+**Current main:** `251bf8633e8cd9522024c70dde49571cdf1a9537` after documentation-only PR #387.  
+**Latest fully successful production deployment:** [Cloudflare run #49310267022](https://github.com/guiltythreee/Limitless/actions/runs/49310267022), on main `a6d3cb7f`.  
+**Linear Algebra source marker:** `de1e593475878bd03f48748baf956b0e8ccaf596`.  
+**Original feature branch:** `feature/home-learning-pulse-clarity-20261214`  
 **Backup branch:** `backup/home-learning-pulse-before-clarity-20261214`
 
 ## Product outcome
@@ -47,19 +51,19 @@ The overall percentage is a lesson-count-weighted percentage across tracked curr
 
 ## Validation and release
 
-**Latest exact-head check snapshot before this handoff update** (PR head `bee84cf76700d6e6fb6eb971814b14f5688163da`):
-- P6 Learning Player Contract Types: [run #49301285984](https://github.com/guiltythreee/Limitless/actions/runs/49301285984) passed, including both curriculum builds, both shared-contract test jobs, and generated Studies catalogue validation.
-- Site navigation contract: [run #49301284529](https://github.com/guiltythreee/Limitless/actions/runs/49301284529) passed.
-- Site-wide Search Validation: [run #49301284523](https://github.com/guiltythreee/Limitless/actions/runs/49301284523) passed.
-- Content Processing Engine: [run #49301284605](https://github.com/guiltythreee/Limitless/actions/runs/49301284605) passed.
-- Agent PR evidence gate [run #49301284545](https://github.com/guiltythreee/Limitless/actions/runs/49301284545) initially evaluated the PR-open event before the required evidence headings were supplied, and failed. The PR body has since been revised to contain the exact required sections and checked evidence; a synchronize event is needed to evaluate the corrected body. This does not indicate a code or test failure.
+**Release status: merged and deployed.**
 
-- Mainline source checks already passed for PR #367, including the explicit completion calculation and the CP checklist.
-- PR #370 extends `scripts/test-learning-intelligence-ui-contract.mjs` for summary semantics, exact lesson counts, checklist separation, untracked-curriculum grouping, and responsive breakpoints.
-- The applicable workflows are P6 Learning Player Contract Types, Site navigation contract, Site-wide Search Validation and Content Processing Engine, plus their dependent curriculum builds.
-- Check exact-head statuses on PR #370 before merging. Do not merge based on an earlier failed attempt or stale SHA.
-- After merge, verify the Cloudflare deployment run for the merge SHA. Then inspect the live homepage at desktop and mobile widths, and verify link navigation, light/dark themes and the rendered progress display. Direct live visual inspection was not available during this implementation session.
-- No migration or storage write is part of this PR; existing local user data remains untouched.
+- PR [#370](https://github.com/guiltythreee/Limitless/pull/370) merged the Learning Pulse experience on 2026-12-14. It preserves the canonical completion sources and separates syllabus completion from practice activity, mastery and checklist progress.
+- PR [#383](https://github.com/guiltythreee/Limitless/pull/383) changed the Linear Algebra export publisher to respect protected `main`; PR [#384](https://github.com/guiltythreee/Limitless/pull/384) merged the regenerated static export. The source marker in that export matches the source build commit.
+- PR [#385](https://github.com/guiltythreee/Limitless/pull/385) changed stale Linear Algebra exports from silent deployment skips into explicit failures and added production Bookkeys iframe browser verification.
+- Build Linear Algebra run [#49309377277](https://github.com/guiltythreee/Limitless/actions/runs/49309377277) passed reward tests, learning adapter/intelligence tests, curriculum validation, TypeScript, the Next.js production build and static-export verification. It pushed the generated output to `automation/linear-algebra-export`, but GitHub rejected the workflow's attempt to create a PR because the repository setting does not allow GitHub Actions to create pull requests. PR #384 was then created through the GitHub integration and merged after validation. **Future export refreshes still require either enabling “Allow GitHub Actions to create and approve pull requests” or manually opening the PR from that automation branch.**
+- The export PR passed Content Processing Engine [run #49309586632](https://github.com/guiltythreee/Limitless/actions/runs/49309586632) and Agent PR evidence gate [run #49309696586](https://github.com/guiltythreee/Limitless/actions/runs/49309696586).
+- Cloudflare run [#49309856625](https://github.com/guiltythreee/Limitless/actions/runs/49309856625) deployed the regenerated Linear Algebra export and passed the route and production search-index checks.
+- Latest fully successful production run [#49310267022](https://github.com/guiltythreee/Limitless/actions/runs/49310267022) on `a6d3cb7f` passed the Linear Algebra freshness guard, Cloudflare Worker/static-assets deployment, deployed route checks, production Bookkeys iframe browser test and production search-index verification.
+- The subsequent documentation-only PR #387 advanced main to `251bf863` without changing homepage code or static assets. Its redundant deployment run [#49310894233](https://github.com/guiltythreee/Limitless/actions/runs/49310894233) successfully deployed the Worker and passed route/static-asset checks, but the Bookkeys iframe browser smoke failed on that later run; this is a Bookkeys-only check, not a Learning Pulse code change.
+- Current `index.html` contains the revised Learning Pulse subtitle and the `learning-intelligence` homepage panel. Existing localStorage keys, saved progress, grading, routes and module-owned data were not migrated or rewritten.
+
+**Remaining visual acceptance:** automated UI-contract and production deployment checks passed, but a direct desktop/mobile visual inspection of the Learning Pulse panel was not possible in this session because no connected browser was available and the production URL could not be fetched from the tool environment. Do not claim pixel-level visual sign-off until that inspection is done.
 
 ## Deferred
 
