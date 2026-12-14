@@ -20,6 +20,14 @@ if (cpModules.length < 30 || new Set(cpIds).size !== cpModules.length
 console.log("Categories: " + result.categories.join(", "));
 console.log("Related-resource links: " + result.relationships);
 console.log("Cross-discipline links: " + result.crossDisciplineLinks);
+const cpLessonText = cpSearchDocuments.map((document) => document.content).join(" ");
+for (const title of [
+  "Problem modelling and algorithm selection",
+  "Correctness proofs and invariants",
+  "Debugging, stress testing and differential testing"
+]) {
+  if (!cpLessonText.includes(title)) throw new Error("Expanded CP lesson missing from search index: " + title);
+}
 console.log("Competitive Programming curriculum modules: " + cpModules.length);
 console.log("Content engine tests passed.");
 
