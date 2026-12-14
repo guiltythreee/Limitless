@@ -318,8 +318,25 @@
     }
   }
 
+  function preserveLatestIcpcTeam() {
+    try {
+      var latest = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (!latest || typeof latest !== 'object' || Array.isArray(latest)) return;
+      var team = latest.icpcTeam;
+      if (!team || typeof team !== 'object' || Array.isArray(team)) return;
+      state.icpcTeam = {
+        checks: team.checks && typeof team.checks === 'object' && !Array.isArray(team.checks)
+          ? Object.assign({}, team.checks) : {},
+        ready: Array.isArray(team.ready) ? team.ready.slice() : []
+      };
+    } catch (_) {
+      // Keep the in-memory state; load() already preserves any unreadable record as a recovery copy.
+    }
+  }
+
   function persist() {
     try {
+      preserveLatestIcpcTeam();
       var payload = JSON.stringify(state);
       localStorage.setItem(STORAGE_KEY, payload);
       if (localStorage.getItem(STORAGE_KEY) !== payload) throw new Error('Storage verification failed');
