@@ -18,7 +18,7 @@ const subjects = [
 ];
 for (const [name, href] of subjects) {
   assert.ok(mathematics.includes(`href="../${href}"`), `${name} must be inside the Mathematics page`);
-  assert.equal((home.match(new RegExp(`href="${href.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&")}"`, "g")) || []).length, 0, `${name} must not be a top-level homepage destination`);
+  assert.equal((home.match(new RegExp(`href="${href}"`, "g")) || []).length, 0, `${name} must not be a top-level homepage destination`);
 }
 assert.equal((mathematics.match(/class="learning-card/g) || []).length, 5, "Mathematics must contain exactly five discipline cards");
 assert.match(mathematics, /<h1[^>]*>Mathematics<\/h1>/);
