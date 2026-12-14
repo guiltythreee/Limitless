@@ -226,17 +226,19 @@ function render(report, completion, host) {
 
   host.innerHTML =
     '<div class="learning-pulse-summary">' +
-      '<div class="learning-pulse-summary-stat"><strong>' + completion.trackedCurricula +
-        '</strong><span>curricula with explicit completion tracking</span></div>' +
+      '<div class="learning-pulse-summary-stat learning-pulse-summary-primary"><strong>' +
+        (completion.overallPercent === null ? "—" : completion.overallPercent + "%") +
+        '</strong><span>tracked syllabus complete</span></div>' +
       '<div class="learning-pulse-summary-divider" aria-hidden="true"></div>' +
       '<div class="learning-pulse-summary-stat"><strong>' + completion.completedLessons.toLocaleString() +
         ' / ' + completion.totalLessons.toLocaleString() + '</strong><span>lessons marked complete</span></div>' +
       '<div class="learning-pulse-summary-divider" aria-hidden="true"></div>' +
       '<div class="learning-pulse-summary-stat"><strong>' + report.totalAttempts.toLocaleString() +
         '</strong><span>practice attempts recorded</span></div>' +
-      '<p>' + completion.availableCurricula + ' of ' + completion.trackedCurricula +
-        ' completion records are readable across ' + totalDisciplines +
-        ' study areas. Percentages are shown only when the source records completion; practice and mastery are separate.</p>' +
+      '<p>Overall completion is weighted by lesson count across ' + completion.availableCurricula +
+        ' readable curricula with explicit completion records. ' + (completion.trackedCurricula - completion.availableCurricula) +
+        ' tracked curriculum record(s) are unavailable, across ' + totalDisciplines +
+        ' study areas. Practice and mastery are separate.</p>' +
     '</div>' +
     '<div class="learning-pulse-layout">' +
       '<section class="learning-pulse-progress" aria-labelledby="learning-pulse-progress-title">' +
