@@ -193,7 +193,8 @@ jobs:
           - [x] The publisher checks that source inputs have not changed since the build.
           - [ ] Exact export PR checks and post-merge Cloudflare route/iframe verification complete after publication.
 
-          Source build run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
+          EOF
+          printf '\nSource build run: %s/%s/actions/runs/%s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" >> "$body_file"
           EOF
 
           existing_pr="$(gh pr list --state open --base main --head "$GITHUB_REPOSITORY_OWNER:$branch" --json number --jq '.[0].number // empty')"
@@ -201,5 +202,9 @@ jobs:
             gh pr edit "$existing_pr" --title "build(metallurgy): refresh published static export" --body-file "$body_file"
             echo "Updated existing Metallurgy export PR #$existing_pr."
           else
-            gh pr create --base main --head "$branch" --title "build(metallurgy): refresh published static export" --body-file "$body_file"
+            if gh pr create --base main --head "$branch" --title "build(metallurgy): refresh published static export" --body-file "$body_file"; then
+              echo "Created Metallurgy export PR."
+            else
+              echo "::warning::Generated export branch was pushed, but GitHub Actions is not permitted to create pull requests. Open a PR from automation/metallurgy-export into main."
+            fi
           fi
