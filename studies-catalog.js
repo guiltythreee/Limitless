@@ -395,7 +395,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     "capabilities": [
       "theory"
     ]
-  },
+  }
 ];
 globalThis.LIMITLESS_STUDY_PROGRESS_TRACKERS = {
   "cpLearningCentre": {
