@@ -22,4 +22,4 @@ jobs:
       - name: Feature-parity matrix (docs/PARITY.md) is up to date
         run: node scripts/generate-parity-matrix.mjs --check
       - name: Mathematics parent page contains its disciplines
-        run: node scripts/test-homepage-mathematics-group.mjs", "mathematics/**
+        run: node scripts/test-homepage-mathematics-group.mjs
