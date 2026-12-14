@@ -1,12 +1,14 @@
-# Competitive Programming PR Reconciliation — 2026-12-04
+# Competitive Programming PR Reconciliation — completed 2026-12-12; updated 2026-12-14
 
-## Working branch
+## Historical integration branch (preserved)
 
-- Branch: `integration/cp-reconciliation-main-20261204`
-- Base: current `main` at `de2019fe17599669a4315e94bcf6b26bc79d59a0`
-- Draft PR: #298 — `[Draft] CP: preserve per-account Codeforces learning history`
-- Current branch head at this handoff update: `4907ea0c2bbe01c600408248e9ffb00f17eafd6d`
-- Original CP PR branches remain untouched; nothing has been merged into `main`.
+- Integration branch: `integration/cp-reconciliation-main-20261204`.
+- Original integration base: `main` at `de2019fe17599669a4315e94bcf6b26bc79d59a0`.
+- Integrated code PR: [#298 — preserve per-account Codeforces learning history](https://github.com/guiltythreee/Limitless/pull/298), merged on 2026-12-12. Its consolidated code owns the account-history, durable revisions, incremental sync, backup/restore, reset and reward archive behavior described below.
+- The earlier source branches and PRs were not merged wholesale. They remain preserved as historical recovery/source branches.
+- PR [#411 — persist per-account Codeforces history across devices](https://github.com/guiltythreee/Limitless/pull/411) merged on 2026-12-14 as main commit `5240e78493c2896626fe6a86ffae1dcf8c207405`. It added the existing `limitless.competition.codeforces-learning-accounts.v1` archive to the explicit Supabase cloud-sync registry, documented it, and added an upload/second-device hydration regression.
+- Issue #297 is closed as completed. Issue [#290](https://github.com/guiltythreee/Limitless/issues/290) remains open for authenticated production acceptance; no user account or Supabase data was accessed or changed in this work.
+
 
 ## Implemented on the integration branch
 
@@ -76,13 +78,14 @@ The Codeforces API test suite was upgraded with the #262 pagination cases. On he
 - Missing incremental-pagination state initialization.
 - Reward backup assertions that compared normalized records too strictly.
 
-## Remaining before merge
+## Post-merge verification and current follow-ups
 
-1. Confirm the latest P6, Probability, Metallurgy and Bookkeys workflows pass on the current PR head.
-2. Fix any remaining failures; do not waive unrelated regression checks.
-3. Review the complete diff against current `main`, especially reward-ledger compatibility and account-switch rollback.
-4. Run the Cloudflare production-path checks. Do not deploy or merge from this branch before the full validation is green.
-5. Only then request review and merge the consolidated PR.
+1. **Integration status:** PR #298 is merged. Its original acceptance scope is now the canonical current-main implementation; do not revive the stacked PR chain.
+2. **Cloud-sync portability:** PR #411 closes the missing archive-key registration gap. The exact-head Build Probability cloud-sync regression passed, including a second-device hydration assertion for archived handles, and Agent PR evidence passed. Cloudflare run [#49342719067, attempt 2](https://github.com/guiltythreee/Limitless/actions/runs/49342719067) deployed successfully.
+3. **Unverified real-account acceptance:** the tests use the existing Supabase/localStorage mock harness. No authenticated production account A → sign out → guest → account B flow or real second-device sign-in was performed. Issue #290 stays open until that test is completed in the actual signed-in product context.
+4. **Backup and data safety:** existing export/restore/reset tests prove the app-level schemas and rollback cases; this work has not read, altered, migrated or reset user-owned CP records.
+5. **Historical source branches:** the old CP account-history, reset, backup, reward and revision branches overlap PR #298 and are not wholesale merge candidates. Issue [#414](https://github.com/guiltythreee/Limitless/issues/414) tracks the broader 700-branch census and the remaining separate UI salvage candidates.
+
 
 ## Data-safety constraints
 
@@ -91,3 +94,8 @@ The Codeforces API test suite was upgraded with the #262 pagination cases. On he
 - A backup must include every Competition-owned Codeforces and reward store or fail explicitly.
 - A reset must touch only Competition-owned keys and roll back on failure.
 - Preserve all original PR branches until the consolidated replacement is merged and verified.
+
+
+## Current mainline data contract follow-up — 2026-12-14
+
+The canonical account-history implementation writes two distinct localStorage records: the active selected-handle record `limitless.competition.codeforces-learning.v1` and the inactive per-handle archive `limitless.competition.codeforces-learning-accounts.v1`. PR #359 had registered the first key but omitted the second. PR #411 adds the archive key to `supabase/cloud-sync.js` and `docs/CLOUD_SYNC_STORAGE_REGISTRY.md`, and extends `supabase/cloud-sync.test.mjs` to prove that archived records upload and hydrate in a second session for the same account. The adapter treats the archive payload as an opaque string; the account-history schema remains owned by `competition/codeforces-sync.mjs`.
