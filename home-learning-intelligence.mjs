@@ -52,57 +52,65 @@ function plural(value, singular, pluralForm = singular + "s") {
   return value + " " + (value === 1 ? singular : pluralForm);
 }
 
-function renderCurriculumCard(item, report) {
+function renderCurriculumCard(item) {
   const progress = item.progress;
   const href = item.href ? escapeHtml(item.href) : "";
   const title = href
     ? '<a class="learning-pulse-subject-link" href="' + href + '">' + escapeHtml(item.title) + ' <span aria-hidden="true">↗</span></a>'
     : escapeHtml(item.title);
-  let detail = "";
-  let metric = "";
-  let stateClass = "";
 
-  if (progress.status === "available") {
-    const percent = Math.max(0, Math.min(100, progress.percent));
-    metric =
-      '<div class="learning-pulse-completion-value">' + percent + '%</div>' +
+  if (progress.status !== "available") {
+    return (
+      '<article class="learning-pulse-completion-card is-unavailable">' +
+        '<div class="learning-pulse-completion-top"><div class="learning-pulse-completion-identity"><h4>' + title + '</h4>' +
+          '<span class="learning-pulse-completion-kind">TRACKED COURSE</span></div></div>' +
+        '<span class="learning-pulse-tracking-state">Saved progress unavailable</span>' +
+        '<p class="learning-pulse-untracked-copy">' + escapeHtml(progress.reason || "The saved lesson list could not be read. This course is excluded from the overall percentage.") + '</p>' +
+      '</article>'
+    );
+  }
+
+  const percent = Math.max(0, Math.min(100, progress.percent));
+  return (
+    '<article class="learning-pulse-completion-card">' +
+      '<div class="learning-pulse-completion-top">' +
+        '<div class="learning-pulse-completion-identity"><h4>' + title + '</h4>' +
+          '<span class="learning-pulse-completion-kind">TRACKED COURSE</span></div>' +
+        '<strong class="learning-pulse-completion-value">' + percent + '%</strong>' +
+      '</div>' +
       '<div class="learning-pulse-meter" role="progressbar" aria-label="' +
         escapeHtml(item.title) + ': ' + progress.completed + ' of ' + progress.total +
         ' lessons completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + percent + '">' +
-        '<span style="width:' + percent + '%"></span></div>';
-    detail =
+        '<span style="width:' + percent + '%"></span></div>' +
       '<div class="learning-pulse-completion-detail"><strong>' +
-        progress.completed + ' / ' + progress.total + ' lessons completed</strong><span>' +
-        progress.remaining + ' remaining</span></div>';
-    stateClass = "is-tracked";
-  } else if (progress.status === "unavailable") {
-    metric = '<span class="learning-pulse-tracking-state">Saved progress unavailable</span>';
-    detail = '<p class="learning-pulse-untracked-copy">' + escapeHtml(progress.reason || "The saved completion record could not be read.") + '</p>';
-    stateClass = "is-unavailable";
-  } else if (item.id === "metallurgy") {
-    const attempts = report.attempts.filter((attempt) => attempt.disciplineId === "metallurgy");
-    const topics = new Set(attempts.map((attempt) => attempt.contentId).filter(Boolean));
-    metric = '<span class="learning-pulse-tracking-state">Practice activity only</span>';
-    detail = '<p class="learning-pulse-untracked-copy">' +
-      plural(attempts.length, "practice attempt") + ' across ' + plural(topics.size, "topic") +
-      '. The current course records do not confirm lesson completion.</p>';
-    stateClass = "is-activity-only";
-  } else {
-    metric = '<span class="learning-pulse-tracking-state">Completion not tracked yet</span>';
-    detail = '<p class="learning-pulse-untracked-copy">This study area does not currently provide an explicit completion record. No percentage is estimated.</p>';
-    stateClass = "is-untracked";
-  }
+        progress.completed + ' of ' + progress.total + ' lessons completed</strong><span>' +
+        progress.remaining + ' remaining</span></div>' +
+    '</article>'
+  );
+}
+
+function renderUntrackedArea(items) {
+  if (!items.length) return "";
+  const rows = items.map((item) => {
+    const href = item.href ? escapeHtml(item.href) : "";
+    const title = href
+      ? '<a class="learning-pulse-subject-link" href="' + href + '">' + escapeHtml(item.title) + ' <span aria-hidden="true">↗</span></a>'
+      : escapeHtml(item.title);
+    const explanation = item.id === "metallurgy"
+      ? "Practice activity is recorded, but lesson completion is not confirmed."
+      : "Lesson completion is not currently recorded for this study area.";
+    return (
+      '<li><div><strong>' + title + '</strong><span>' + explanation + '</span></div>' +
+        '<span class="learning-pulse-untracked-tag">Not counted</span></li>'
+    );
+  }).join("");
 
   return (
-    '<article class="learning-pulse-completion-card ' + stateClass + '">' +
-      '<div class="learning-pulse-completion-top"><h4>' + title + '</h4>' +
-        '<span class="learning-pulse-completion-kind">' +
-          (progress.status === "available" ? "LESSON COMPLETION" :
-           item.id === "metallurgy" ? "ACTIVITY" : "TRACKING STATUS") +
-        '</span></div>' +
-      '<div class="learning-pulse-completion-metric">' + metric + '</div>' +
-      detail +
-    '</article>'
+    '<details class="learning-pulse-untracked">' +
+      '<summary><span>Other study areas</span><span>' + items.length + ' without a lesson percentage</span></summary>' +
+      '<p>These areas are not included in the overall syllabus figure because they do not provide a canonical lesson-completion list yet.</p>' +
+      '<ul>' + rows + '</ul>' +
+    '</details>'
   );
 }
 
@@ -116,8 +124,8 @@ function renderChecklistCard(checklist) {
   if (checklist.status !== "available") {
     return (
       '<article class="learning-pulse-checklist-card is-unavailable">' +
-        '<div class="learning-pulse-completion-top"><h4>' + title + '</h4>' +
-          '<span class="learning-pulse-completion-kind">CHECKLIST</span></div>' +
+        '<div class="learning-pulse-completion-identity"><h4>' + title + '</h4>' +
+          '<span class="learning-pulse-completion-kind">SEPARATE CHECKLIST</span></div>' +
         '<span class="learning-pulse-tracking-state">Saved checklist unavailable</span>' +
         '<p class="learning-pulse-untracked-copy">' + escapeHtml(checklist.reason || "The saved checklist could not be read.") + '</p>' +
       '</article>'
@@ -126,23 +134,24 @@ function renderChecklistCard(checklist) {
 
   return (
     '<article class="learning-pulse-checklist-card">' +
-      '<div class="learning-pulse-completion-top"><h4>' + title + '</h4>' +
-        '<span class="learning-pulse-completion-kind">CHECKLIST COMPLETION</span></div>' +
-      '<div class="learning-pulse-checklist-value">' + checklist.percent + '%</div>' +
+      '<div class="learning-pulse-checklist-top"><div class="learning-pulse-completion-identity"><h4>' + title + '</h4>' +
+        '<span class="learning-pulse-completion-kind">CHECKLIST · NOT SYLLABUS</span></div>' +
+        '<strong class="learning-pulse-checklist-value">' + checklist.percent + '%</strong></div>' +
+      '<p class="learning-pulse-checklist-note">Checklist steps checked off. This is separate from course lesson completion.</p>' +
       '<div class="learning-pulse-meter" role="progressbar" aria-label="Competitive Programming Learning Centre: ' +
         checklist.completedSteps + ' of ' + checklist.totalSteps + ' checklist steps completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' +
         checklist.percent + '"><span style="width:' + checklist.percent + '%"></span></div>' +
       '<div class="learning-pulse-completion-detail"><strong>' +
-        checklist.completedSteps + ' / ' + checklist.totalSteps + ' learning steps checked</strong><span>' +
-        checklist.completedModules + ' / ' + checklist.totalModules + ' topics fully checked</span></div>' +
+        checklist.completedSteps + ' of ' + checklist.totalSteps + ' steps checked</strong><span>' +
+        checklist.completedModules + ' of ' + checklist.totalModules + ' topics fully checked</span></div>' +
       '<p class="learning-pulse-untracked-copy">' +
         checklist.inProgressModules + ' topics partly checked · ' + checklist.remainingModules +
-        ' not started. Each topic has three checkpoints: concept, C++ and practice.</p>' +
+        ' not started. Each topic has concept, C++ and practice checkpoints.</p>' +
     '</article>'
   );
 }
 
-function focusExplanation(item) {
+function focusExplanation(item) {function focusExplanation(item) {
   if (item.status === "insufficient-data") {
     return "Only " + plural(item.attempts, "attempt") +
       " recorded. Try a few more questions to build a reliable baseline.";
@@ -186,8 +195,15 @@ function renderMistake(item, report) {
 }
 
 function renderPracticeCard(section, report) {
+  const href = MODULE_LINKS[section.id];
+  const label = href
+    ? '<a class="learning-pulse-subject-link" href="' + href + '">' + escapeHtml(section.label) + ' <span aria-hidden="true">↗</span></a>'
+    : escapeHtml(section.label);
   let detail;
-  if (section.id === "metallurgy") {
+
+  if (!section.attempts) {
+    detail = "No practice attempts recorded yet.";
+  } else if (section.id === "metallurgy") {
     const topics = new Set(report.attempts
       .filter((attempt) => attempt.disciplineId === "metallurgy")
       .map((attempt) => attempt.contentId)
@@ -199,14 +215,14 @@ function renderPracticeCard(section, report) {
       section.secure + " of " + section.concepts + " concepts currently secure or mastered. Mastery is not completion.";
   } else if (section.id === "competitive-programming") {
     detail = plural(section.attempts, "problem or revision attempt") + " · " +
-      section.concepts + " concepts observed. This does not measure the learning-centre checklist above.";
+      section.concepts + " concepts observed. This does not measure the Learning Centre checklist.";
   } else {
     detail = plural(section.attempts, "practice attempt") + " recorded separately from lesson completion.";
   }
 
   return (
     '<article class="learning-pulse-activity-card">' +
-      '<div><strong>' + escapeHtml(section.label) + '</strong>' +
+      '<div><strong>' + label + '</strong>' +
         '<span>' + plural(section.attempts, "attempt") + '</span></div>' +
       '<p>' + escapeHtml(detail) + '</p>' +
     '</article>'
@@ -218,47 +234,64 @@ function render(report, completion, host) {
   const repeatedMistakes = report.recurringMistakes.filter((item) => item.occurrences > 1);
   const mistakes = repeatedMistakes.slice(0, 4)
     .map((item) => renderMistake(item, report)).join("");
-  const totalDisciplines = completion.disciplines.length;
-  const curriculumCards = completion.disciplines
-    .map((item) => renderCurriculumCard(item, report)).join("");
+  const trackedCourses = completion.disciplines.filter((item) => item.progress.status !== "untracked");
+  const untrackedCourses = completion.disciplines.filter((item) => item.progress.status === "untracked");
+  const curriculumCards = trackedCourses.map((item) => renderCurriculumCard(item)).join("");
+  const untrackedArea = renderUntrackedArea(untrackedCourses);
   const checklistCard = renderChecklistCard(completion.checklist);
   const activityCards = report.sections.map((section) => renderPracticeCard(section, report)).join("");
+  const remainingLessons = Math.max(0, completion.totalLessons - completion.completedLessons);
+  const unreadableCurricula = Math.max(0, completion.trackedCurricula - completion.availableCurricula);
+  const scopeCopy = completion.trackedCurricula === 0
+    ? "No course currently provides a saved lesson-completion list, so an overall percentage is not shown."
+    : "Calculated across " + completion.availableCurricula + " of " + completion.trackedCurricula +
+      " tracked course syllabi with readable saved progress." +
+      (unreadableCurricula ? " " + unreadableCurricula + " saved course record(s) could not be read and are excluded." : "");
+  const overallProgress = completion.overallPercent === null
+    ? '<div class="learning-pulse-summary-unavailable">No readable lesson-completion data yet.</div>'
+    : '<div class="learning-pulse-summary-primary"><strong>' + completion.overallPercent +
+      '%</strong><span>of tracked lessons completed</span></div>' +
+      '<div class="learning-pulse-meter learning-pulse-summary-meter" role="progressbar" aria-label="Overall syllabus completion: ' +
+      completion.completedLessons + ' of ' + completion.totalLessons + ' lessons completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' +
+      completion.overallPercent + '"><span style="width:' + completion.overallPercent + '%"></span></div>' +
+      '<div class="learning-pulse-summary-counts"><strong>' + completion.completedLessons.toLocaleString() +
+      ' of ' + completion.totalLessons.toLocaleString() + ' lessons completed</strong><span>' +
+      remainingLessons.toLocaleString() + ' remaining</span></div>';
 
   host.innerHTML =
     '<div class="learning-pulse-summary">' +
-      '<div class="learning-pulse-summary-stat learning-pulse-summary-primary"><strong>' +
-        (completion.overallPercent === null ? "—" : completion.overallPercent + "%") +
-        '</strong><span>tracked syllabus complete</span></div>' +
-      '<div class="learning-pulse-summary-divider" aria-hidden="true"></div>' +
-      '<div class="learning-pulse-summary-stat"><strong>' + completion.completedLessons.toLocaleString() +
-        ' / ' + completion.totalLessons.toLocaleString() + '</strong><span>lessons marked complete</span></div>' +
-      '<div class="learning-pulse-summary-divider" aria-hidden="true"></div>' +
-      '<div class="learning-pulse-summary-stat"><strong>' + report.totalAttempts.toLocaleString() +
-        '</strong><span>practice attempts recorded</span></div>' +
-      '<p>Overall completion is weighted by lesson count across ' + completion.availableCurricula +
-        ' readable curricula with explicit completion records. ' + (completion.trackedCurricula - completion.availableCurricula) +
-        ' tracked curriculum record(s) are unavailable, across ' + totalDisciplines +
-        ' study areas. Practice and mastery are separate.</p>' +
+      '<div class="learning-pulse-summary-main">' +
+        '<div class="learning-pulse-summary-heading"><span>OVERALL SYLLABUS COMPLETION</span>' +
+          '<span>' + completion.availableCurricula + ' of ' + completion.trackedCurricula + ' tracked courses readable</span></div>' +
+        overallProgress +
+        '<p>' + escapeHtml(scopeCopy) + ' Practice attempts and mastery are reported separately.</p>' +
+      '</div>' +
+      '<div class="learning-pulse-summary-stats">' +
+        '<div><strong>' + remainingLessons.toLocaleString() + '</strong><span>lessons remaining</span></div>' +
+        '<div><strong>' + report.totalAttempts.toLocaleString() + '</strong><span>practice attempts</span></div>' +
+      '</div>' +
     '</div>' +
     '<div class="learning-pulse-layout">' +
       '<section class="learning-pulse-progress" aria-labelledby="learning-pulse-progress-title">' +
-        '<div class="learning-pulse-section-heading"><div><h3 id="learning-pulse-progress-title">Syllabus completion</h3>' +
-          '<p>Completed lessons, based on each curriculum’s own saved completion list.</p></div></div>' +
-        '<div class="learning-pulse-syllabus-grid">' + curriculumCards + '</div>' +
+        '<div class="learning-pulse-section-heading"><div><h3 id="learning-pulse-progress-title">Course completion</h3>' +
+          '<p>Each percentage comes from lessons you have explicitly marked complete.</p></div></div>' +
+        '<div class="learning-pulse-syllabus-list">' +
+          (curriculumCards || '<p class="learning-pulse-reassurance">No tracked course completion is available yet.</p>') +
+        '</div>' +
         (checklistCard ? '<div class="learning-pulse-checklist-wrap">' + checklistCard + '</div>' : '') +
-        '<p class="learning-pulse-legend">No percentage is shown for subjects that do not yet save explicit completion. Metallurgy currently reports practice activity only.</p>' +
+        untrackedArea +
       '</section>' +
       '<aside class="learning-pulse-focus" aria-labelledby="learning-pulse-focus-title">' +
-        '<div class="learning-pulse-section-heading"><div><h3 id="learning-pulse-focus-title">Good topics to practise next</h3>' +
-          '<p>Recommendations from your question history, not a completion score.</p></div></div>' +
+        '<div class="learning-pulse-section-heading"><div><h3 id="learning-pulse-focus-title">What to practise next</h3>' +
+          '<p>Suggestions come from your question history, not from syllabus completion.</p></div></div>' +
         (focus || (!report.totalAttempts
-          ? '<p class="learning-pulse-reassurance">Practice recommendations will appear after the first recorded attempt.</p>'
-          : '<p class="learning-pulse-reassurance">No developing concepts are currently queued. Keep practising to maintain consistency.</p>')) +
+          ? '<p class="learning-pulse-reassurance">Record a few practice attempts in <a href="competition/">Competitive Programming</a>, <a href="tools/math/index.html">Math Trainer</a> or <a href="probability/studies/">Probability</a> to see focused recommendations here.</p>'
+          : '<p class="learning-pulse-reassurance">No developing topics are currently prioritised. Keep practising to maintain consistency.</p>')) +
       '</aside>' +
     '</div>' +
     '<section class="learning-pulse-activity" aria-labelledby="learning-pulse-activity-title">' +
-      '<div class="learning-pulse-section-heading"><div><h3 id="learning-pulse-activity-title">Practice and mastery</h3>' +
-        '<p>These show activity and performance. They do not increase syllabus completion.</p></div></div>' +
+      '<div class="learning-pulse-section-heading"><div><h3 id="learning-pulse-activity-title">Practice activity and mastery</h3>' +
+        '<p>These figures describe recorded attempts and performance. They do not change course completion.</p></div></div>' +
       '<div class="learning-pulse-activity-grid">' + activityCards + '</div>' +
     '</section>' +
     '<details class="learning-pulse-mistakes">' +
@@ -271,10 +304,10 @@ function render(report, completion, host) {
         (mistakes || '<p class="learning-pulse-reassurance">Only classified mistakes that occur more than once appear here.</p>') +
       '</div>' +
     '</details>' +
-    '<p class="learning-pulse-footnote">Read-only tracker. It reads the existing progress records; it does not rewrite them or change module grading.</p>';
+    '<p class="learning-pulse-footnote">Read-only overview. It reads existing progress records and never rewrites saved study data.</p>';
 }
 
-/** Render a read-only overview from existing same-origin progress stores. */
+/** Render a read-only overview from existing same-origin progress stores. *//** Render a read-only overview from existing same-origin progress stores. */
 export function renderLearningIntelligence() {
   const host = document.getElementById("learning-intelligence-content");
   if (!host) return;
