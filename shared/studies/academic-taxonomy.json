@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "description": "Canonical academic placement for the Limitless Studies directory. Discipline registrations remain authoritative for course content and learning capabilities.",
+  "directories": [
+    {
+      "id": "studies-disciplines",
+      "title": "Studies & Disciplines",
+      "items": [
+        { "id": "mathematics", "title": "Mathematics", "route": "mathematics/", "kind": "academic-discipline", "branches": [
+          { "id": "analysis", "title": "Analysis", "subjects": [
+            { "id": "calculus", "title": "Calculus", "status": "available", "route": "calculus/", "registrationId": "calculus" },
+            { "id": "real-analysis", "title": "Real Analysis", "status": "planned" },
+            { "id": "complex-analysis", "title": "Complex Analysis", "status": "planned" },
+            { "id": "functional-analysis", "title": "Functional Analysis", "status": "planned" }
+          ]},
+          { "id": "algebra", "title": "Algebra", "subjects": [
+            { "id": "linear-algebra", "title": "Linear Algebra", "status": "available", "route": "linear-algebra/studies/", "registrationId": "linear-algebra" },
+            { "id": "abstract-algebra", "title": "Abstract Algebra", "status": "planned" },
+            { "id": "group-theory", "title": "Group Theory", "status": "planned" },
+            { "id": "ring-theory", "title": "Ring Theory", "status": "planned" }
+          ]},
+          { "id": "number-theory", "title": "Number Theory", "subjects": [
+            { "id": "elementary-number-theory", "title": "Elementary Number Theory", "status": "planned" },
+            { "id": "analytic-number-theory", "title": "Analytic Number Theory", "status": "planned" }
+          ]},
+          { "id": "geometry-topology", "title": "Geometry and Topology", "subjects": [
+            { "id": "euclidean-geometry", "title": "Euclidean Geometry", "status": "planned" },
+            { "id": "differential-geometry", "title": "Differential Geometry", "status": "planned" },
+            { "id": "topology", "title": "Topology", "status": "planned" }
+          ]},
+          { "id": "probability-stochastic", "title": "Probability and Stochastic Mathematics", "subjects": [
+            { "id": "probability", "title": "Probability", "status": "available", "route": "probability/studies/", "registrationId": "probability" },
+            { "id": "stochastic-processes", "title": "Stochastic Processes", "status": "planned" }
+          ]},
+          { "id": "statistics", "title": "Statistics", "subjects": [
+            { "id": "statistics-subject", "title": "Statistics", "status": "available", "route": "statistics/studies/", "registrationId": "statistics" },
+            { "id": "mathematical-statistics", "title": "Mathematical Statistics", "status": "planned" },
+            { "id": "statistical-inference", "title": "Statistical Inference", "status": "planned" }
+          ]},
+          { "id": "logic-foundations", "title": "Logic and Foundations", "subjects": [
+            { "id": "logical-reasoning", "title": "Logical Reasoning", "status": "available", "route": "logical-reasoning/studies/", "registrationId": "logical-reasoning" },
+            { "id": "mathematical-logic", "title": "Mathematical Logic", "status": "planned" },
+            { "id": "set-theory", "title": "Set Theory", "status": "planned" },
+            { "id": "proof-theory", "title": "Proof Theory", "status": "planned" }
+          ]},
+          { "id": "discrete-mathematics", "title": "Discrete Mathematics", "subjects": [
+            { "id": "combinatorics", "title": "Combinatorics", "status": "planned" },
+            { "id": "graph-theory", "title": "Graph Theory", "status": "planned" },
+            { "id": "discrete-structures", "title": "Discrete Structures", "status": "planned" }
+          ]},
+          { "id": "applied-mathematics", "title": "Applied Mathematics, Mathematical Economics and Operations Research", "subjects": [
+            { "id": "game-theory", "title": "Game Theory", "status": "available", "route": "game-theory/", "registrationId": "game-theory" },
+            { "id": "optimization", "title": "Optimization", "status": "planned" },
+            { "id": "numerical-analysis", "title": "Numerical Analysis", "status": "planned" },
+            { "id": "mathematical-modelling", "title": "Mathematical Modelling", "status": "planned" },
+            { "id": "operations-research", "title": "Operations Research", "status": "planned" }
+          ]}
+        ]},
+        { "id": "metallurgy", "title": "Metallurgy", "route": "metallurgy/", "kind": "academic-discipline", "registrationId": "metallurgy" },
+        { "id": "humanities", "title": "Humanities", "route": "humanities/", "kind": "academic-discipline", "registrationId": "humanities" }
+      ]
+    },
+    {
+      "id": "interdisciplinary-paths",
+      "title": "Interdisciplinary Paths",
+      "items": [
+        { "id": "quant-trading", "title": "Quantitative Finance & Trading", "route": "quant-trading/", "kind": "interdisciplinary-pathway", "registrationId": "quant-trading", "searchCategory": "Quantitative Finance" }
+      ]
+    }
+  ],
+  "tools": [
+    { "id": "math-trainer", "title": "Math Trainer", "route": "tools/math/index.html", "kind": "learning-tool", "academicDiscipline": false }
+  ]
+}
