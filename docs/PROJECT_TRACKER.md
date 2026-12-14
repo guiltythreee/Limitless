@@ -18,9 +18,9 @@ Every AI agent must read root `AGENTS.md` and its provider-specific entry point 
 
 - Default branch: `main`.
 - **Main baseline observed:** `19ed8c2e6320552237a52ac1bd3c4323f8d87c91` (2026-12-14; includes merged PR #368 and its validated academic taxonomy registry).
-- **Latest deployment evidence:** [Cloudflare run #49291303185](https://github.com/guiltythreee/Limitless/actions/runs/49291303185) and [site-nav run #49291303355](https://github.com/guiltythreee/Limitless/actions/runs/49291303355) succeeded on pre-#366 main SHA `e8d7341`. A deployment after PR #366's merge has not yet been verified.
+- **Latest deployment evidence:** [Cloudflare run #49291303185](https://github.com/guiltythreee/Limitless/actions/runs/49291303185) and [site-nav run #49291303355](https://github.com/guiltythreee/Limitless/actions/runs/49291303355) succeeded on pre-#366 main SHA `e8d7341`. A deployment after PR #368's merge has not yet been verified.
 - **Latest site navigation validation on pre-#366 main:** [run #49291303355](https://github.com/guiltythreee/Limitless/actions/runs/49291303355), completed successfully.
-- **Open PRs observed:** [#364 — ChatGPT operating instructions](https://github.com/guiltythreee/Limitless/pull/364) and [#368 — academic taxonomy registry](https://github.com/guiltythreee/Limitless/pull/368). PR #366 was merged at `dac7748`; PRs #361 and #362 are no longer open.
+- **Open PRs observed:** [#364 — ChatGPT operating instructions](https://github.com/guiltythreee/Limitless/pull/364) and [#369 — registry-driven academic directories](https://github.com/guiltythreee/Limitless/pull/369). PRs #366 and #368 are merged.
 - PR #368 merged on 2026-12-14 as `19ed8c2e6320552237a52ac1bd3c4323f8d87c91`; all 10 exact-head workflows passed, including Site navigation, all affected module builds, shared study engine, Bookkeys, Metallurgy and Content Processing Engine. Follow-up PR is generating the homepage and Mathematics directory from the registry.
 - Root instructions: [`AGENTS.md`](../AGENTS.md).
 - Product acceptance criteria: [Product Experience Standard](PRODUCT_EXPERIENCE_STANDARD.md).
