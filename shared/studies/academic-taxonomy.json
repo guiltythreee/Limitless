@@ -332,21 +332,25 @@
                   "id": "cs-algorithms-complexity",
                   "title": "Algorithms and Complexity",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Algorithmic problem solving, asymptotic analysis and computational tractability."
                 },
                 {
                   "id": "cs-automata",
                   "title": "Automata and Formal Languages",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Finite automata, regular languages, grammars and formal language recognition."
                 },
                 {
                   "id": "cs-computability",
                   "title": "Computability and Complexity Theory",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Decidability, reductions, computable functions and complexity classes."
                 }
-              ]
+              ],
+              "description": "Logic, formal computation models, automata and the limits of computation."
             },
             {
               "id": "cs-algorithms-data-structures",
@@ -356,27 +360,32 @@
                   "id": "cs-algorithm-design",
                   "title": "Algorithm Design and Analysis",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Algorithmic strategies, correctness proofs and asymptotic performance analysis."
                 },
                 {
                   "id": "cs-data-structures",
                   "title": "Data Structures",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Representations and operations for arrays, trees, heaps, hash tables and related structures."
                 },
                 {
                   "id": "cs-graph-algorithms",
                   "title": "Graph Algorithms",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Traversal, shortest paths, spanning trees, connectivity and network optimisation."
                 },
                 {
                   "id": "cs-string-algorithms",
                   "title": "String Algorithms",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Pattern matching, string indexing, suffix structures and sequence processing."
                 }
-              ]
+              ],
+              "description": "Efficient algorithms and the data structures that support them."
             },
             {
               "id": "cs-programming-languages",
@@ -386,27 +395,32 @@
                   "id": "cs-programming-paradigms",
                   "title": "Programming Paradigms",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Imperative, functional, object-oriented and generic programming models."
                 },
                 {
                   "id": "cs-cpp",
                   "title": "C and C++",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "C and C++ language features, memory, abstractions and systems-level programming."
                 },
                 {
                   "id": "cs-language-semantics",
                   "title": "Language Semantics",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Formal meaning of programs, evaluation models, types and program equivalence."
                 },
                 {
                   "id": "cs-compilers",
                   "title": "Compilers and Interpreters",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Lexing, parsing, semantic analysis, optimisation and code generation."
                 }
-              ]
+              ],
+              "description": "Language models, paradigms, semantics, compilers and runtime behaviour."
             },
             {
               "id": "cs-computer-systems",
@@ -416,27 +430,32 @@
                   "id": "cs-architecture",
                   "title": "Computer Architecture",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Instruction sets, processor organisation, memory hierarchy and performance."
                 },
                 {
                   "id": "cs-operating-systems",
                   "title": "Operating Systems",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Processes, threads, scheduling, virtual memory, filesystems and synchronisation."
                 },
                 {
                   "id": "cs-memory-systems",
                   "title": "Memory and Systems Programming",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Memory models, allocation, caches, ownership and low-level system interfaces."
                 },
                 {
                   "id": "cs-distributed-systems",
                   "title": "Parallel and Distributed Systems",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Coordination, replication, fault tolerance and consistency across networked systems."
                 }
-              ]
+              ],
+              "description": "Hardware, operating systems, memory, concurrency and distributed execution."
             },
             {
               "id": "cs-software-engineering",
@@ -446,27 +465,32 @@
                   "id": "cs-software-design",
                   "title": "Software Design and Architecture",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Modularity, interfaces, architecture patterns and maintainable software design."
                 },
                 {
                   "id": "cs-testing",
                   "title": "Testing and Verification",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Test design, property-based testing, verification and debugging strategies."
                 },
                 {
                   "id": "cs-version-control",
                   "title": "Version Control and Collaboration",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Version-control workflows, code review and collaborative development practices."
                 },
                 {
                   "id": "cs-reliability",
                   "title": "Software Reliability",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Fault handling, observability, resilience and dependable software operation."
                 }
-              ]
+              ],
+              "description": "Design, implementation, verification, collaboration and reliability of software systems."
             }
           ],
           "description": "Algorithms, programming languages, computer systems and software engineering",
@@ -509,7 +533,8 @@
       "route": "tools/math/index.html",
       "kind": "learning-tool",
       "academicDiscipline": false,
-      "searchCategory": "Tools"
+      "searchCategory": "Tools",
+      "description": "Interactive arithmetic, algebra and mathematical problem-solving practice."
     }
   ]
 }
