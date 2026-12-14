@@ -61,7 +61,7 @@ const reward = {
   passBonus: 0,
   totalExp: 20,
 };
-const state = { mastery: { "w1-t0": "practiced" }, problemLog: [], mocks: [] };
+const state = { mastery: { "w1-t0": "practiced" }, problemLog: [], mocks: [], icpcTeam: { checks: { "0:0": true }, ready: [0] } };
 const source = makeStorage();
 const histories = { version: 1, accounts: { other: { ...learning, handle: "other" } } };
 source.setItem(CODEFORCES_SYNC_STORAGE_KEY, JSON.stringify(learning));
@@ -70,6 +70,7 @@ source.setItem(COMPETITION_REWARD_STORAGE_KEY, JSON.stringify({ rewardLedger: [r
 
 const backup = createCompetitionBackup(source, state, "2026-11-15T00:00:00.000Z");
 assert.equal(backup.version, 3);
+assert.deepEqual(backup.data.icpcTeam, state.icpcTeam, "Competition backup includes the ICPC team subrecord");
 assert.deepEqual(backup.codeforcesLearning, learning);
 assert.deepEqual(backup.codeforcesAccountHistories, histories);
 
@@ -147,11 +148,17 @@ assert.equal(invalidTarget.getItem("competition-state"), "keep-me",
   "invalid optional backup data must be rejected before any writes");
 
 const legacyTarget = makeStorage();
+const existingIcpcTeam = { checks: { "1:2": true }, ready: [1] };
+legacyTarget.setItem("competition-state", JSON.stringify({ ...state, icpcTeam: existingIcpcTeam }));
 legacyTarget.setItem(CODEFORCES_SYNC_STORAGE_KEY, "keep-learning");
 legacyTarget.setItem(COMPETITION_REWARD_STORAGE_KEY, "keep-rewards");
-assert.equal(restoreCompetitionBackup(legacyTarget, "competition-state", state, {
-  version: 2, data: state,
+const legacyData = { mastery: state.mastery, problemLog: [], mocks: [] };
+const legacyState = { ...legacyData, icpcTeam: { checks: {}, ready: [] } };
+assert.equal(restoreCompetitionBackup(legacyTarget, "competition-state", legacyState, {
+  version: 2, data: legacyData,
 }).ok, true);
+assert.deepEqual(JSON.parse(legacyTarget.getItem("competition-state")).icpcTeam, existingIcpcTeam,
+  "legacy backup import preserves ICPC progress that the older backup cannot contain");
 assert.equal(legacyTarget.getItem(CODEFORCES_SYNC_STORAGE_KEY), "keep-learning",
   "version 2 backups leave separate Codeforces learning data untouched");
 assert.equal(legacyTarget.getItem(COMPETITION_REWARD_STORAGE_KEY), "keep-rewards",
