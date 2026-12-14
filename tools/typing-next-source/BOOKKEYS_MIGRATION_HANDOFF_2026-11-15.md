@@ -370,7 +370,7 @@ Next action:
 ## Production recovery verified — 14 December 2026
 
 ### Merged checkpoints
-- Main baseline: `a6d3cb7f19f97b3d12dc9eac3633f5bdc2bc8471`.
+- Main baseline at this handoff update: `01d829b1fed85e199c7061e837f749b09221de69` (after generated Linear Algebra export PR #386).
 - Pre-edit backup: `backup/bookkeys-pre-production-iframe-recovery-main-20261214` → `de1e593475878bd03f48748baf956b0e8ccaf596`.
 - Linear Algebra export PR #384 merged at `8b96938c7158ad9cca6700645a864ba03e621034`.
 - Bookkeys recovery PR #385 merged at `a6d3cb7f19f97b3d12dc9eac3633f5bdc2bc8471`.
