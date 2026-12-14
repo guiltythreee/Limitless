@@ -11,7 +11,7 @@ exactly what to add.
 | Global destinations (Home, Study, Competition...) | `shared/site-nav.mjs` | `node scripts/sync-site-nav.mjs` |
 | Metallurgy courses (hub + course switcher) | `metallurgy-source/app/courses/hub-courses.ts` | rebuild Metallurgy (CI does this on `main`) |
 | Which lessons / examples each course has | `metallurgy-source/public/data/<course>/{lessons,examples}/*.json` | `cd metallurgy-source && node --import ./scripts/ts-resolve-hook.mjs scripts/sync-course-content.mjs` (writes `app/courses/content-index.ts`) |
-| Quant Trading topic list and tab content | `quant-trading/topics.mjs` | Update the shared topic records; the workspace and Studies registration consume the same list |
+| Quant Trading topic list and tab content | `quant-trading/topics.mjs` | Update the shared topic records; the workspace and Studies registration consume the same list |\n| Where a topic belongs (Mathematics vs Quant Trading vs other disciplines) | `docs/CONTENT_PLACEMENT.md`, constrained by `shared/studies/academic-taxonomy.json` | Read before adding or moving content; update the placement table when ownership changes |
 | Which features each course offers | `studies-catalog.js` (generated from each discipline's registration) | `node scripts/generate-parity-matrix.mjs` (writes `docs/PARITY.md`) |
 
 ## Recipes
@@ -34,7 +34,7 @@ sit in `PENDING_APPS`, so it can't be forgotten.
 **Migrate a pending app** (typing-next) - move it from `PENDING_APPS` to `NEXT_APPS`.
 The check then fails until every page uses the shared header.
 
-## Adding content (theory, formulas, worked examples)
+## Content placement\n\nBefore adding or moving a course, topic or lesson, read [the content placement policy](CONTENT_PLACEMENT.md). The academic taxonomy owns placement/readiness; the discipline's existing source registry owns the actual learning content. Do not duplicate a general course inside Quant Trading.\n\n## Adding content (theory, formulas, worked examples)
 
 The screens already exist in every Metallurgy course. Add a file and the matching menu entry appears
 by itself: **Theory notes**, **Formula sheet**, **Worked examples**.
