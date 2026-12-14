@@ -46,7 +46,7 @@ assert.ok(directoryById.has("studies-disciplines"), "Academic directory is missi
 assert.ok(directoryById.has("interdisciplinary-paths"), "Interdisciplinary directory is missing");
 const academic = directoryById.get("studies-disciplines");
 const interdisciplinary = directoryById.get("interdisciplinary-paths");
-assert.deepEqual(academic.items.map((item) => item.id), ["metallurgy", "mathematics", "humanities"],
+assert.deepEqual(academic.items.map((item) => item.id), ["metallurgy", "mathematics", "computer-science", "humanities"],
   "Studies & Disciplines must contain only academic disciplines");
 assert.deepEqual(interdisciplinary.items.map((item) => item.id), ["quant-trading"],
   "Quantitative Finance & Trading must remain a separate interdisciplinary pathway");
@@ -65,7 +65,7 @@ for (const directory of taxonomy.directories) {
       registeredRoutes.add(item.registrationId);
     }
     if (item.branches) {
-      assert.equal(item.id, "mathematics", "Only Mathematics currently owns academic branches");
+      assert.ok(["mathematics", "computer-science"].includes(item.id), "Only Mathematics and Computer Science currently own academic branches");
       for (const branch of item.branches) {
         addId(branch);
         for (const subject of branch.subjects) {
