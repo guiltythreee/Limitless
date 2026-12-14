@@ -363,3 +363,32 @@ Next action:
 - Merge the generated Linear Algebra export PR before attempting production deployment.
 - Verify the live production iframe after deployment; do not claim recovery until the actual host frame shows the Bookkeys shell and controls.
 - Preserve the legacy backup and all existing `backup/bookkeys-*` branches. Never clear browser storage or import production user data into previews.
+
+
+---
+
+## Production recovery verified — 14 December 2026
+
+### Merged checkpoints
+- Main baseline: `a6d3cb7f19f97b3d12dc9eac3633f5bdc2bc8471`.
+- Pre-edit backup: `backup/bookkeys-pre-production-iframe-recovery-main-20261214` → `de1e593475878bd03f48748baf956b0e8ccaf596`.
+- Linear Algebra export PR #384 merged at `8b96938c7158ad9cca6700645a864ba03e621034`.
+- Bookkeys recovery PR #385 merged at `a6d3cb7f19f97b3d12dc9eac3633f5bdc2bc8471`.
+- Superseded, diverged PR #376 was closed after selective transplant. Its branch and all backups remain preserved.
+
+### Validation
+- Exact-head Bookkeys TypeScript Migration run #49309773487 passed all 15 workflow stages, including the full existing browser regression suite and the new production-base-path iframe regression.
+- Production Cloudflare run #49310267022 completed successfully on main. The Linear Algebra freshness gate passed; Bookkeys dependencies installed; production Next static export built and staged; content registry/search validations passed; Cloudflare deployment succeeded; deployed Bookkeys routes/static assets passed; Chromium production iframe smoke passed; production search index verification passed.
+- The production browser test opened `https://limitless.beyondthelimits.workers.dev/tools/typing/`, followed the real `Bookkeys — Typing Trainer` iframe, and verified the Bookkeys app shell, home hero, demo, Settings control and shelf tabs. It observed no uncaught browser exceptions and no failed Next.js static assets.
+- The previous Cloudflare run #49303702355 had returned success while skipping all deployment steps due stale Linear Algebra export inputs. This was corrected by merging the generated export PR #384 and deploying fresh mainline assets. The production smoke now verifies the actual runtime, not merely HTTP reachability.
+
+### User-facing next action
+- Hard-refresh the production Bookkeys route: `https://limitless.beyondthelimits.workers.dev/tools/typing/`.
+- Check that the existing browser library appears. This deployment did not clear IndexedDB/localStorage or migrate, overwrite, or reset user library data.
+- If the page is still blank in the user's browser despite the passing production smoke, collect that browser's console errors and failed network requests before changing storage or restoring legacy HTML. The exact cause of the earlier screenshot was not captured, so do not claim a historical root cause beyond the stale deployment blocker.
+
+### Preservation
+- React/TypeScript Bookkeys remains the production implementation.
+- The original 5.47 MB legacy reader remains preserved on `backup/bookkeys-legacy-suite-20261119`.
+- No IndexedDB schema, localStorage keys, book files, annotations, reading progress, reward records, Supabase records or personal library contents were modified.
+- No browser storage was cleared, and no personal library data was copied to a preview.
