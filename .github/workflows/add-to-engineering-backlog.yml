@@ -4,7 +4,7 @@ on:
   issues:
     types: [opened, reopened, transferred, edited]
   pull_request:
-    types: [opened, reopened, edited]
+    types: [opened, reopened, edited, synchronize]
 
 # Project mutations use the narrowly scoped owner-managed ADD_TO_PROJECT_PAT.
 # The repository token stays read-only except for removing a one-shot request marker.
@@ -59,3 +59,15 @@ jobs:
           PROJECT_NUMBER: "1"
           REPOSITORY: ${{ github.repository }}
         run: node .github/scripts/sync-project-status.mjs
+
+  validate-project-status-sync:
+    name: Test Project status sync
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request' && (github.event.action == 'opened' || github.event.action == 'reopened' || github.event.action == 'synchronize')
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the pull request merge ref
+        uses: actions/checkout@v4
+      - name: Test Project status request parser
+        run: node --test .github/scripts/sync-project-status.test.mjs
