@@ -197,6 +197,7 @@
     "mm-mt201-v1",
     "mm-mt202-v1",
     "mm-mt203-v1",
+    "mm-degree-planner-v1",
     "mm-mt201-drafts-v1",
     "mm-mt202-drafts-v1",
     "mm-mt203-drafts-v1",
