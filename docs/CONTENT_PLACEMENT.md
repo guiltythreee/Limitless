@@ -127,7 +127,19 @@ These topics are not Mathematics subjects merely because Quant Trading uses them
 7. **Update the existing tests.** `quant-trading/quant-trading.test.mjs` currently enforces 48 stable topics, resource entries for every topic, lab coverage for resource gaps, and at least six lessons for each full curriculum module. It also validates the existing notes structure. A short bridge is not a valid six-lesson course and must not be disguised as one; use the existing resource/link surface or change its contract and tests deliberately before implementing a new bridge shape.
 8. **Retire only after verification.** Remove duplicated Quant teaching only after the Mathematics destination is published, its learner path works, the links work from Quant Trading, and the owning regression tests pass.
 
-## 5. Recommended migration order
+## 5. Required transfer record
+
+Before moving or retiring any substantial Quant lesson, add a topic-level transfer record to the implementation PR. It must identify:
+
+- the current Quant source files, topic ID, lesson IDs, worked examples, exercises, solutions, labs, notes and resource links being considered;
+- the destination discipline, canonical subject/registration owner, route, readiness state and destination lesson IDs;
+- a lesson-by-lesson mapping showing what already exists at the destination, what is genuinely new, what is a duplicate, and what must remain as a finance-specific application;
+- how learners reach the destination from both Mathematics and Quant Trading, including working links and usable fallbacks;
+- the exact tests/build/export checks for both owning systems, including checks for preserved topic IDs, progress keys and stored learner data.
+
+Do not remove or hide the Quant version until the destination's mapped lessons are published, the reverse and forward entry paths work, the required checks pass, and any migration of identifiers or progress has an explicit compatibility plan. When the target destination is empty or planned, record the transfer as blocked and leave the existing Quant learning material available.
+
+## 6. Recommended migration order
 
 1. **Reuse the existing links first.** Probability and Game Theory already point to their Limitless sections after PR #412. Preserve and verify these links.
 2. **Audit the three general full-course duplicates.** Compare Quant's existing Calculus, Linear Algebra and Real Analysis course records against the actual Mathematics lessons. Calculus and Linear Algebra already have partial published destinations; Real Analysis is planned. Do not delete a Quant course until its equivalent Mathematics coverage is real.
@@ -136,7 +148,7 @@ These topics are not Mathematics subjects merely because Quant Trading uses them
 5. **Defer planned Mathematics subjects.** Real Analysis, Number Theory, Combinatorics, Optimization, Stochastic Processes and Numerical Analysis already have planned positions in the taxonomy, but their learner-facing destinations are not yet ready. Do not build competing Quant courses or point users at empty shells as a shortcut.
 6. **Keep computational ownership open.** Python, scientific Python, C++ and general algorithms are not Mathematics. Decide whether they need a future Computing discipline separately; keep the Quant-specific learning path usable in the meantime.
 
-## 6. Scope and completion criteria
+## 7. Scope and completion criteria
 
 This policy does not itself transfer or author lessons. A migration is complete only when:
 
