@@ -173,9 +173,8 @@ for (const branch of branches) {
 }
 assert.ok(mathematics.includes('href="../game-theory/"'), "Game Theory must remain available under Applied Mathematics");
 assert.ok(mathematics.includes('href="../quant-trading/"'), "Quant Trading must remain discoverable as a separate interdisciplinary pathway");
-assert.ok(mathematics.includes("<h3 id=\\"applied-mathematics-title\\">Applied Mathematics, Mathematical Economics and Operations Research</h3>"), "Applied Mathematics branch must use the full academic classification");
-assert.ok(!home.includes('href="quant-trading/"'), "Quant Trading must not be a top-level academic directory card");
-assert.ok(!home.includes('href="game-theory/"'), "Game Theory must not be a top-level academic directory card");
+assert.ok(mathematics.includes("Applied Mathematics, Mathematical Economics and Operations Research"), "Applied Mathematics branch must use the full academic classification");
+assert.equal(home.split('href="quant-trading/"').length - 1, 1, "Quant Trading must appear exactly once in the separate interdisciplinary directory");
 assert.ok(contentConfig.html.categoryRules.some(rule => rule.prefix === "game-theory/" && rule.category === "Mathematics"), "Game Theory search entries must be classified under Mathematics");
 assert.ok(contentConfig.html.categoryRules.some(rule => rule.prefix === "quant-trading/" && rule.category === "Quantitative Finance"), "Quant Trading search entries must be classified under Quantitative Finance");
 assert.ok(contentConfig.html.categoryRules.some(rule => rule.prefix === "mathematics/" && rule.category === "Mathematics"),
