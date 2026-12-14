@@ -246,7 +246,7 @@
     { id:'wed', day:'Wednesday', subjects:['graphs','combinatorics'], focusSubject:'graphs', focusLabel:'Graph Theory', focusIndices:[0,1] },
     { id:'thu', day:'Thursday', subjects:['dp','logic'], focusSubject:'dp', focusLabel:'Dynamic Programming', focusIndices:[0,1,2] },
     { id:'fri', day:'Friday', subjects:['probability','graphs'], focusSubject:'probability', focusLabel:'Probability', focusIndices:[0] },
-    { id:'sat', day:'Saturday', subjects:[], focusLabel:'Weekly assessment and upsolving' }
+    { id:'sat', day:'Saturday', subjects:[], focusLabel:'Timed assessment', focusIndices:[0] }
   ];
 
   var MASTERY = [
