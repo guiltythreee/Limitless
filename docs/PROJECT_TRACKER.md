@@ -17,7 +17,7 @@ Every AI agent must read root `AGENTS.md` and its provider-specific entry point 
 ## Current operating baseline
 
 - Default branch: `main`.
-- **Main baseline observed:** `07a6ab46cd2d0e70703055ec709c0271557ba934` (2026-12-14; current PR #450 base, after PRs #435–#448 integrations and export updates).
+- **Main baseline observed:** `07a6ab46cd2d0e70703055ec709c0271557ba934` (2026-12-14; current PR #454 base, after PRs #435–#448 integrations and export updates).
 - **Latest successful Cloudflare production deployment:** [Run #49342719067, attempt 2](https://github.com/guiltythreee/Limitless/actions/runs/49342719067) on `5240e784`. Attempt 1 deployed Worker/static assets and passed route checks but its final Bookkeys iframe smoke saw three transient chunk 404s. Attempt 2 succeeded, including the iframe smoke and production search-index verification. PR #412 is a small navigation-link change merged after the deployment; it has not changed the Bookkeys source.
 - **Open PRs observed:** #447 — NITK Metallurgy degree/CGPA planner; #448 — Regional Qualification progressive disclosure; #454 — academic taxonomy navigation/search convergence (issue #415). PR #437 and the earlier CP/ICPC work are now merged.
 - **Static export pipeline blocker:** Build Probability [run #49342719143](https://github.com/guiltythreee/Limitless/actions/runs/49342719143) and Build Logical Reasoning [run #49342719044](https://github.com/guiltythreee/Limitless/actions/runs/49342719044) passed their curriculum validation, TypeScript, Next.js build and export checks, then failed only when attempting to push generated exports directly to protected `main` (GitHub GH006: changes must be made through a pull request). Issue [#420](https://github.com/guiltythreee/Limitless/issues/420) tracks conversion to the existing protected-main export-PR pattern. The generated exports from those runs were not published by those failed jobs.
@@ -41,7 +41,7 @@ Every AI agent must read root `AGENTS.md` and its provider-specific entry point 
 - [PR #454](https://github.com/guiltythreee/Limitless/pull/454) implements the first ordered architecture dependency: #415 academic-registry consumer convergence. It centralises academic display descriptions and search categories in the existing taxonomy, generates a stable parent/child and route/breadcrumb projection, and derives search categories in the existing content engine.
 - The PR deliberately leaves `shared/site-nav.mjs` as the global navigation owner and leaves non-academic search category prefixes (`tools/`, `competition/`, `codeforces-red/`, `meta/`) in `content-engine.config.json`.
 - The branch is `architecture/academic-registry-convergence-20261215-main-sync`, based on latest main `07a6ab46cd2d0e70703055ec709c0271557ba934`; exact PR #454 head at creation is `73a706e406f43b21c88e2e0ccb72b4d714dfee6d`. Re-fetch the PR head and exact-head checks before merging.
-- #415 remains in review until PR #450 passes exact-head validation and is merged. #417 stays blocked behind #415. Do not mark #416/#418/#419/#422 unblocked until their predecessor acceptance criteria are met.
+- #415 remains in review until PR #454 passes exact-head validation and is merged. #417 stays blocked behind #415. Do not mark #416/#418/#419/#422 unblocked until their predecessor acceptance criteria are met.
 - No course content or learner records are changed by this work. See [Academic taxonomy handoff](ACADEMIC_TAXONOMY_HANDOFF.md).
 
 ## Recent mainline integration snapshot
