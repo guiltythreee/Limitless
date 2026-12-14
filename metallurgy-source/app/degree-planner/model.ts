@@ -9,13 +9,16 @@ export type PlannedCourse = {
   semester: number;
   gradePoint: number | null;
   gpaIncluded: boolean | null;
+  /** True when this course credit is already included in the starting CGPA denominator. */
+  repeatOfBaseline: boolean;
+  previousGradePoint: number | null;
   difficulty: number;
   confidence: number;
 };
 
 export type DegreePlan = {
   currentCgpa: number | null;
-  completedGradedCredits: number | null;
+  currentCgpaCredits: number | null;
   targetCgpa: number;
   weeklyStudyHours: number;
   entries: PlannedCourse[];
@@ -23,7 +26,7 @@ export type DegreePlan = {
 
 export const DEFAULT_DEGREE_PLAN: DegreePlan = {
   currentCgpa: null,
-  completedGradedCredits: null,
+  currentCgpaCredits: null,
   targetCgpa: 8,
   weeklyStudyHours: 24,
   entries: [],
@@ -57,6 +60,8 @@ export function createPlannedCourse(
     semester,
     gradePoint: null,
     gpaIncluded: course.confirmGpaTreatment ? null : true,
+    repeatOfBaseline: false,
+    previousGradePoint: null,
     difficulty: 3,
     confidence: 3,
   };
@@ -91,6 +96,7 @@ export function sanitiseDegreePlan(value: unknown): DegreePlan {
     const rawGpa = item.gpaIncluded;
     const gpaIncluded = rawGpa === true || rawGpa === false ? rawGpa : null;
     const grade = safeNumber(item.gradePoint, null);
+    const previousGrade = safeNumber(item.previousGradePoint, null);
     const difficulty = Math.min(5, Math.max(1, Math.round(safeNumber(item.difficulty, 3) ?? 3)));
     const confidence = Math.min(5, Math.max(1, Math.round(safeNumber(item.confidence, 3) ?? 3)));
     entries.push({
@@ -102,19 +108,21 @@ export function sanitiseDegreePlan(value: unknown): DegreePlan {
       semester,
       gradePoint: grade !== null && VALID_GRADE_POINTS.has(grade) ? grade : null,
       gpaIncluded,
+      repeatOfBaseline: item.repeatOfBaseline === true,
+      previousGradePoint: previousGrade !== null && VALID_GRADE_POINTS.has(previousGrade) ? previousGrade : null,
       difficulty,
       confidence,
     });
   }
 
   const currentCgpa = safeNumber(source.currentCgpa, null);
-  const completedGradedCredits = safeNumber(source.completedGradedCredits, null);
+  const currentCgpaCredits = safeNumber(source.currentCgpaCredits, null);
   const targetCgpa = safeNumber(source.targetCgpa, DEFAULT_DEGREE_PLAN.targetCgpa) ?? DEFAULT_DEGREE_PLAN.targetCgpa;
   const weeklyStudyHours = safeNumber(source.weeklyStudyHours, DEFAULT_DEGREE_PLAN.weeklyStudyHours) ?? DEFAULT_DEGREE_PLAN.weeklyStudyHours;
 
   return {
     currentCgpa: currentCgpa !== null && currentCgpa >= 0 && currentCgpa <= 10 ? currentCgpa : null,
-    completedGradedCredits: completedGradedCredits !== null && completedGradedCredits >= 0 ? completedGradedCredits : null,
+    currentCgpaCredits: currentCgpaCredits !== null && currentCgpaCredits >= 0 ? currentCgpaCredits : null,
     targetCgpa: Math.min(10, Math.max(0, targetCgpa)),
     weeklyStudyHours: Math.min(100, Math.max(0, weeklyStudyHours)),
     entries,
@@ -125,6 +133,7 @@ export type SemesterMetrics = {
   semester: number;
   plannedCredits: number;
   gpaCredits: number;
+  repeatCredits: number;
   gradedCredits: number;
   sgpa: number | null;
 };
@@ -146,19 +155,29 @@ export type DegreePlanMetrics = {
 export function calculateDegreePlanMetrics(plan: DegreePlan): DegreePlanMetrics {
   const entries = plan.entries.filter((entry) => Number.isFinite(entry.credits) && entry.credits > 0);
   const gpaEntries = entries.filter((entry) => entry.gpaIncluded === true);
-  const assignedEntries = gpaEntries.filter((entry) => entry.gradePoint !== null && VALID_GRADE_POINTS.has(entry.gradePoint));
+  const newGpaEntries = gpaEntries.filter((entry) => !entry.repeatOfBaseline);
+  const repeatEntries = gpaEntries.filter((entry) => entry.repeatOfBaseline);
+  const assignedNewEntries = newGpaEntries.filter((entry) => entry.gradePoint !== null && VALID_GRADE_POINTS.has(entry.gradePoint));
+  const assignedRepeatEntries = repeatEntries.filter((entry) =>
+    entry.gradePoint !== null && VALID_GRADE_POINTS.has(entry.gradePoint) &&
+    entry.previousGradePoint !== null && VALID_GRADE_POINTS.has(entry.previousGradePoint));
   const plannedCredits = entries.reduce((sum, entry) => sum + entry.credits, 0);
-  const gpaCredits = gpaEntries.reduce((sum, entry) => sum + entry.credits, 0);
-  const assignedGradeCredits = assignedEntries.reduce((sum, entry) => sum + entry.credits, 0);
-  const earnedFuturePoints = assignedEntries.reduce((sum, entry) => sum + entry.credits * (entry.gradePoint ?? 0), 0);
+  // Retaken course credits are already in the starting CGPA denominator.
+  const gpaCredits = newGpaEntries.reduce((sum, entry) => sum + entry.credits, 0);
+  const repeatCredits = repeatEntries.reduce((sum, entry) => sum + entry.credits, 0);
+  const assignedNewCredits = assignedNewEntries.reduce((sum, entry) => sum + entry.credits, 0);
+  const assignedGradeCredits = assignedNewCredits + assignedRepeatEntries.reduce((sum, entry) => sum + entry.credits, 0);
+  const earnedFuturePoints = assignedNewEntries.reduce((sum, entry) => sum + entry.credits * (entry.gradePoint ?? 0), 0);
+  const repeatPointDelta = assignedRepeatEntries.reduce((sum, entry) =>
+    sum + entry.credits * ((entry.gradePoint ?? 0) - (entry.previousGradePoint ?? 0)), 0);
   const validBaseline = plan.currentCgpa !== null && plan.currentCgpa >= 0 && plan.currentCgpa <= 10 &&
-    plan.completedGradedCredits !== null && plan.completedGradedCredits > 0;
-  const currentPoints = validBaseline ? plan.currentCgpa! * plan.completedGradedCredits! : 0;
-  const projectedCgpa = validBaseline && assignedGradeCredits > 0
-    ? (currentPoints + earnedFuturePoints) / (plan.completedGradedCredits! + assignedGradeCredits)
+    plan.currentCgpaCredits !== null && plan.currentCgpaCredits > 0;
+  const currentPoints = validBaseline ? plan.currentCgpa! * plan.currentCgpaCredits! : 0;
+  const projectedCgpa = validBaseline && (assignedNewCredits > 0 || assignedRepeatEntries.length > 0)
+    ? (currentPoints + earnedFuturePoints + repeatPointDelta) / (plan.currentCgpaCredits! + assignedNewCredits)
     : null;
   const requiredAverage = validBaseline && gpaCredits > 0
-    ? (plan.targetCgpa * (plan.completedGradedCredits! + gpaCredits) - currentPoints) / gpaCredits
+    ? (plan.targetCgpa * (plan.currentCgpaCredits! + gpaCredits) - currentPoints - repeatPointDelta) / gpaCredits
     : null;
 
   const semesters = [4, 5, 6, 7, 8].map((semester) => {
@@ -171,6 +190,7 @@ export function calculateDegreePlanMetrics(plan: DegreePlan): DegreePlanMetrics 
       semester,
       plannedCredits: semesterEntries.reduce((sum, entry) => sum + entry.credits, 0),
       gpaCredits: semesterGpaEntries.reduce((sum, entry) => sum + entry.credits, 0),
+      repeatCredits: semesterGpaEntries.filter((entry) => entry.repeatOfBaseline).reduce((sum, entry) => sum + entry.credits, 0),
       gradedCredits,
       sgpa: gradedCredits > 0 ? gradePoints / gradedCredits : null,
     };
@@ -180,8 +200,9 @@ export function calculateDegreePlanMetrics(plan: DegreePlan): DegreePlanMetrics 
     plannedCourseCount: entries.length,
     plannedCredits,
     gpaCredits,
+    repeatCredits,
     unconfirmedGpaCourses: entries.filter((entry) => entry.gpaIncluded === null).length,
-    pendingGradeCourses: gpaEntries.filter((entry) => entry.gradePoint === null).length,
+    pendingGradeCourses: gpaEntries.filter((entry) => entry.gradePoint === null || (entry.repeatOfBaseline && entry.previousGradePoint === null)).length,
     assignedGradeCredits,
     projectedCgpa,
     requiredAverage,
