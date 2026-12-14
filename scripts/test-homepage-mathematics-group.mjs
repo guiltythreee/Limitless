@@ -23,5 +23,5 @@ for (const [name, href] of subjects) {
 assert.equal((mathematics.match(/class="learning-card/g) || []).length, 5, "Mathematics must contain exactly five discipline cards");
 assert.match(mathematics, /<h1[^>]*>Mathematics<\/h1>/);
 assert.match(mathematics, /href="\.\.\/"[^>]*>Home<\/a>/);
-assert.match(mathematics, /<!-- site-nav:start -->[\\s\\S]*?<!-- site-nav:end -->/, "Mathematics page must use the shared navigation registry");
+assert.match(mathematics, /<!-- site-nav:start -->[\s\S]*?<!-- site-nav:end -->/, "Mathematics page must use the shared navigation registry");
 console.log("Mathematics parent navigation: one homepage card; five disciplines nested on its landing page; original subject routes retained.");
