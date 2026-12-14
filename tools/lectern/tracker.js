@@ -8,6 +8,7 @@ import { openStore } from './store.mjs';
 import { openViewer } from './viewer.js';
 import { detectBook, detectChapterStarts, outlineText } from './detect.mjs';
 import { buildChapterRanges, downloadBlob, safePdfFileName, splitPdfToZip } from '../../shared/pdf/chapter-splitter.mjs';
+import { fetchDoiChapterMetadata, mapChapterMetadataToMarkers } from '../../shared/pdf/chapter-metadata.mjs';
 import { buildBackup, readBackup } from './backup.mjs';
 import { mergeAnnotations } from './annotations.mjs';
 
@@ -275,6 +276,7 @@ function prepareChapterSplit() {
         bookId: id,
         bookTitle: title,
         pageCount: parsed.pages.length,
+        pageLabels: parsed.pageLabels,
         chapters: ranges.map(range => ({ p: range.startPage, title: range.title }))
       };
       message = markers.length
@@ -287,6 +289,32 @@ function prepareChapterSplit() {
       render();
     }
   })();
+}
+
+async function loadChapterMetadataFromDoi() {
+  if (!splitPlan || splitPlan.bookId !== currentId || splitBusy) return;
+  const doi = prompt('Enter this book\'s DOI (Crossref or Thoth):');
+  if (doi === null || !doi.trim()) return;
+  if (!confirm('Replace the current chapter boundaries with publisher DOI metadata? You can still edit them afterward.')) return;
+
+  const plan = splitPlan;
+  splitBusy = true;
+  message = 'Looking up publisher chapter metadata…';
+  render();
+  try {
+    const metadata = await fetchDoiChapterMetadata(doi);
+    const markers = mapChapterMetadataToMarkers(metadata.chapters, plan.pageLabels, plan.pageCount);
+    if (currentId !== plan.bookId || splitPlan?.bookId !== plan.bookId) return;
+    splitPlan = { ...plan, chapters: markers };
+    message = 'Loaded ' + markers.filter(item =>
+      !['Front matter', 'End matter', 'Unassigned pages'].includes(item.title)
+    ).length + ' chapter ranges from ' + metadata.provider + '. Review the boundaries before downloading.';
+  } catch (error) {
+    message = error instanceof Error ? error.message : 'Could not load chapter metadata from this DOI.';
+  } finally {
+    splitBusy = false;
+    render();
+  }
 }
 
 function updateSplitChapter(index, field, value) {
@@ -352,6 +380,7 @@ function redetectSplitBoundaries() {
         bookId: id,
         bookTitle: plan.bookTitle,
         pageCount: parsed.pages.length,
+        pageLabels: parsed.pageLabels,
         chapters: ranges.map(range => ({ p: range.startPage, title: range.title }))
       };
       message = markers.length ? 'Chapter boundaries were detected again.' : 'No chapter headings were found; the whole book remains one range.';
@@ -440,6 +469,7 @@ function chapterSplitPanel() {
             ' · ' + range.pageCount + ' pages')))),
     h('div', { class: 'bt-actions' },
       h('button', { onclick: addSplitBoundary, disabled: splitBusy }, 'Add chapter start'),
+      h('button', { onclick: () => void loadChapterMetadataFromDoi(), disabled: splitBusy }, 'Load chapters from DOI'),
       h('button', { onclick: redetectSplitBoundaries, disabled: splitBusy }, 'Detect again'),
       h('button', {
         class: 'lc-primary', onclick: () => void downloadSplitChapters(), disabled: splitBusy || Boolean(rangeError)
