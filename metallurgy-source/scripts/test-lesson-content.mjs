@@ -35,7 +35,7 @@ const renderedDocument = mdToHtml([
 assert.match(renderedDocument, /<h4 class="md-question-heading"><span>A1<\/span>/);
 assert.match(renderedDocument, /<ol class="md-list md-list-upper-alpha">/);
 assert.match(renderedDocument, /<ol class="md-list md-list-decimal">/);
-assert.match(renderedDocument, /src="\/metallurgy\/data\/mt200\/figures\/d1-ring-shaft\\.svg"/);
+assert.match(renderedDocument, /src="\/metallurgy\/data\/mt200\/figures\/d1-ring-shaft\.svg"/);
 assert.match(renderedDocument, /<h3>Section heading<\/h3>/);
 assert.match(renderedDocument, /<strong>Bold text<\/strong>/);
 assert.match(renderedDocument, /<em>italic text<\/em>/);
