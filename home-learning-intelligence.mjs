@@ -241,6 +241,10 @@ function render(report, completion, host) {
   const checklistCard = renderChecklistCard(completion.checklist);
   const activityCards = report.sections.map((section) => renderPracticeCard(section, report)).join("");
   const remainingLessons = Math.max(0, completion.totalLessons - completion.completedLessons);
+  const remainingLabel = completion.totalLessons > 0 ? remainingLessons.toLocaleString() : "—";
+  const trackedCourseLabel = completion.trackedCurricula > 0
+    ? completion.availableCurricula + " of " + completion.trackedCurricula + " tracked courses readable"
+    : "No tracked course syllabi yet";
   const unreadableCurricula = Math.max(0, completion.trackedCurricula - completion.availableCurricula);
   const scopeCopy = completion.trackedCurricula === 0
     ? "No course currently provides a saved lesson-completion list, so an overall percentage is not shown."
@@ -262,12 +266,12 @@ function render(report, completion, host) {
     '<div class="learning-pulse-summary">' +
       '<div class="learning-pulse-summary-main">' +
         '<div class="learning-pulse-summary-heading"><span>OVERALL SYLLABUS COMPLETION</span>' +
-          '<span>' + completion.availableCurricula + ' of ' + completion.trackedCurricula + ' tracked courses readable</span></div>' +
+          '<span>' + trackedCourseLabel + '</span></div>' +
         overallProgress +
         '<p>' + escapeHtml(scopeCopy) + ' Practice attempts and mastery are reported separately.</p>' +
       '</div>' +
       '<div class="learning-pulse-summary-stats">' +
-        '<div><strong>' + remainingLessons.toLocaleString() + '</strong><span>lessons remaining</span></div>' +
+        '<div><strong>' + remainingLabel + '</strong><span>tracked lessons remaining</span></div>' +
         '<div><strong>' + report.totalAttempts.toLocaleString() + '</strong><span>practice attempts</span></div>' +
       '</div>' +
     '</div>' +
