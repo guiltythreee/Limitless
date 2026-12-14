@@ -47,8 +47,10 @@ jobs:
       issues: write
       pull-requests: write
     steps:
-      - name: Check out the default branch
+      - name: Check out trusted default-branch code
         uses: actions/checkout@v4
+        with:
+          ref: main
       - name: Test Project status request parser
         run: node --test .github/scripts/sync-project-status.test.mjs
       - name: Apply status to GitHub Project #1
