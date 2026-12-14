@@ -131,7 +131,7 @@ Do not duplicate the existing 30 modules or replace the Codeforces ladder. ICPC 
 1. **Computer Science taxonomy and generated directory:** already present on current main; no parallel catalogue was created.
 2. **ICPC Regional Qualification:** PR [#435](https://github.com/guiltythreee/Limitless/pull/435) added the separate goal inside the existing CP workspace, sharing topic modules and contest tools.
 3. **ICPC persistence repair:** PR [#444](https://github.com/guiltythreee/Limitless/pull/444) fixed the checklist handlers to use the existing read-latest/merge/write updater and added a runtime regression harness. The first review exposed an over-escaped key validator; the final exact-head test passed.
-4. **Six original lessons:** the current lesson PR places all six inside the existing CP/ICPC owners, keeps the 30 module IDs and progress denominator stable, and indexes the new teaching text through the existing content engine.
+4. **Six original lessons:** PR [#445](https://github.com/guiltythreee/Limitless/pull/445) places all six inside the existing CP/ICPC owners, keeps the 30 module IDs and progress denominator stable, and indexes the new teaching text through the existing content engine.
 5. **Advanced techniques:** remain link-first; add standalone modules only after confirming a real coverage gap.
 
 Remaining release acceptance: exact-head CI, generated search-index validation, production deployment and a route/browser smoke of the CP and ICPC views. Preserve every existing route, registration ID, Codeforces workflow, localStorage/Supabase record and learner progress key.
