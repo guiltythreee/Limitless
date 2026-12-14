@@ -57,8 +57,7 @@ function renderSubject(section) {
     : 0;
   const remaining = Math.max(0, section.concepts - section.secure - section.developing);
   const activity = section.concepts
-    ? plural(section.developing, "developing concept") + " · " +
-      plural(remaining, "concept building evidence")
+    ? section.developing + " in progress · " + remaining + " need more evidence"
     : section.attempts
       ? "Practice is recorded; concept-level progress is not available yet."
       : "No practice recorded yet.";
@@ -156,7 +155,8 @@ function render(report, host) {
   }
 
   const focus = report.focus.slice(0, 3).map((item) => renderFocusItem(item, report)).join("");
-  const mistakes = report.recurringMistakes.slice(0, 4)
+  const repeatedMistakes = report.recurringMistakes.filter((item) => item.occurrences > 1);
+  const mistakes = repeatedMistakes.slice(0, 4)
     .map((item) => renderMistake(item, report)).join("");
   const totalConcepts = report.trackedConcepts;
 
@@ -186,11 +186,11 @@ function render(report, host) {
     '<details class="learning-pulse-mistakes">' +
       '<summary><span>Repeated patterns to revisit</span><span>' +
         (report.recurringMistakes.length
-          ? plural(report.recurringMistakes.length, "pattern") + " found"
-          : "No classified patterns yet") +
+          ? plural(repeatedMistakes.length, "repeated pattern") + " found"
+          : "No repeated patterns yet") +
       '</span></summary>' +
       '<div class="learning-pulse-mistake-list">' +
-        (mistakes || '<p class="learning-pulse-reassurance">When a mistake is classified in a module, recurring patterns will appear here.</p>') +
+        (mistakes || '<p class="learning-pulse-reassurance">Only classified mistakes that occur more than once appear here.</p>') +
       '</div>' +
     '</details>' +
     '<p class="learning-pulse-footnote">Read-only overview. Each module keeps its own saved progress, grading and revision rules.</p>';
