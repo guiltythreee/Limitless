@@ -2,9 +2,26 @@ import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join, relative, extname, basename } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createHash } from "node:crypto";
+import { buildAcademicSearchCategoryRules } from "../shared/studies/academic-taxonomy.mjs";
 
 const ROOT = join(fileURLToPath(new URL(".", import.meta.url)), "..");
 const CONFIG = JSON.parse(await readFile(join(ROOT, "content-engine.config.json"), "utf8"));
+const ACADEMIC_TAXONOMY = JSON.parse(await readFile(join(ROOT, "shared/studies/academic-taxonomy.json"), "utf8"));
+const ACADEMIC_CATEGORY_RULES = buildAcademicSearchCategoryRules(ACADEMIC_TAXONOMY);
+const HTML_CATEGORY_RULES = [...ACADEMIC_CATEGORY_RULES, ...CONFIG.html.categoryRules]
+  .sort((a, b) => b.prefix.length - a.prefix.length || a.prefix.localeCompare(b.prefix));
+const CONFIGURED_CATEGORY_RULES = new Map();
+for (const rule of CONFIG.html.categoryRules) {
+  const academic = ACADEMIC_CATEGORY_RULES.find((item) => item.prefix === rule.prefix);
+  if (academic && academic.category !== rule.category) {
+    throw new Error("Conflicting academic/search category for " + rule.prefix
+      + ": taxonomy=" + academic.category + ", content-engine.config=" + rule.category);
+  }
+  if (CONFIGURED_CATEGORY_RULES.has(rule.prefix)) {
+    throw new Error("Duplicate content-engine category prefix: " + rule.prefix);
+  }
+  CONFIGURED_CATEGORY_RULES.set(rule.prefix, rule.category);
+}
 const REGISTRY_PATH = join(ROOT, "content-registry.json");
 const SEARCH_PATH = join(ROOT, "search-index.json");
 const ignoredDirectories = new Set(CONFIG.ignore.directories);
@@ -32,7 +49,7 @@ function titleFromPath(path) {
     .replace(/\b\w/g, (character) => character.toUpperCase());
 }
 function categoryForPage(path) {
-  return CONFIG.html.categoryRules.find((rule) => path.startsWith(rule.prefix))?.category
+  return HTML_CATEGORY_RULES.find((rule) => path.startsWith(rule.prefix))?.category
     || CONFIG.html.defaultCategory;
 }
 function flattenJson(value) {
