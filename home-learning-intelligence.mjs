@@ -158,7 +158,6 @@ function render(report, host) {
   const focus = report.focus.slice(0, 3).map((item) => renderFocusItem(item, report)).join("");
   const mistakes = report.recurringMistakes.slice(0, 4)
     .map((item) => renderMistake(item, report)).join("");
-  const secureConcepts = report.sections.reduce((sum, section) => sum + section.secure, 0);
   const totalConcepts = report.trackedConcepts;
 
   host.innerHTML =
