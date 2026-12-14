@@ -1344,7 +1344,7 @@ export default function BookkeysApp() {
 
   function resetChapterRequirements() {
     if (!book) return;
-    saveChapters(withRequirements(book.chapters.map(({ p, title }) => ({ p, title }))));
+    saveChapters(withRequirements(book.chapters.map(({ p, title, author }) => ({ p, title, author }))));
   }
 
   function splitChaptersEvenly() {
