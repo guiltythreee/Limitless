@@ -4,16 +4,34 @@ import { DEGREE_COURSES, HONORS_REQUIREMENT_NOTE } from "../app/degree-planner/c
 import {
   calculateDegreePlanMetrics,
   calculateWeeklyAllocations,
+  isValidGradePoint,
   createPlannedCourse,
   sanitiseDegreePlan,
   DEFAULT_DEGREE_PLAN,
 } from "../app/degree-planner/model.ts";
 
 const byCode = new Map(DEGREE_COURSES.map((course) => [course.code, course]));
+assert.equal(byCode.size, 78, "the catalogue must contain all 78 course rows in the supplied curriculum");
 assert.equal(byCode.size, DEGREE_COURSES.length, "course codes must be unique");
+const categoryCounts = Object.fromEntries(
+  [...new Set(DEGREE_COURSES.map((course) => course.category))].map((category) => [
+    category, DEGREE_COURSES.filter((course) => course.category === category).length,
+  ]),
+);
+assert.deepEqual(categoryCounts, {
+  "Basic Science Core": 6,
+  "Engineering Science Core": 9,
+  "Humanities and Social Science Core": 3,
+  "Programme Core": 25,
+  "Programme Specific Elective": 21,
+  "Project": 2,
+  "Mandatory Learning Course": 6,
+  "Minor Course": 6,
+});
+assert.equal(byCode.get("MT493")?.category, "Programme Specific Elective");
 assert.equal(byCode.get("MA110")?.credits, 3);
 assert.equal(byCode.get("MT201")?.credits, 4);
-assert.equal(byCode.get("MT454")?.title, "Modelling & Simulation in Materials Processes");
+assert.equal(byCode.get("MT454")?.title, "Modeling & Simulation in Materials Processes");
 assert.equal(byCode.get("MT494M")?.credits, 4);
 assert.equal(byCode.get("UC401")?.credits, 10);
 assert.equal(byCode.get("UC401")?.confirmGpaTreatment, true);
@@ -24,7 +42,7 @@ assert.ok(DEGREE_COURSES.some((course) => course.category === "Minor Course"));
 
 const entry = (code, semester, credits, gradePoint, gpaIncluded = true, difficulty = 3, confidence = 3) => ({
   id: code.toLowerCase() + "-s" + semester, code, title: code, credits, category: "test",
-  semester, gradePoint, gpaIncluded, difficulty, confidence,
+  semester, gradePoint, gpaIncluded, repeatOfBaseline: false, previousGradePoint: null, difficulty, confidence,
 });
 const plan = {
   currentCgpa: 7.2,
@@ -32,7 +50,7 @@ const plan = {
   targetCgpa: 8,
   weeklyStudyHours: 24,
   entries: [
-    entry("MT251", 4, 4, 10),
+    entry("MT251", 4, 4, 9.5),
     entry("MT252", 4, 4, 8),
     entry("MT253", 4, 4, null),
     entry("UC401", 4, 10, 10, null),
@@ -47,7 +65,7 @@ assert.equal(metrics.gpaCredits, 15, "unconfirmed and excluded MLC credits must 
 assert.equal(metrics.unconfirmedGpaCourses, 1);
 assert.equal(metrics.pendingGradeCourses, 1);
 assert.equal(metrics.assignedGradeCredits, 11);
-assert.ok(Math.abs((metrics.semesters[0].sgpa ?? 0) - 9) < 1e-10, "semester SGPA must be credit weighted");
+assert.ok(Math.abs((metrics.semesters[0].sgpa ?? 0) - 8.75) < 1e-10, "semester SGPA must be credit weighted");
 assert.equal(metrics.semesters[1].sgpa, 0, "zero-point grades still count in the GPA denominator");
 assert.ok(metrics.projectedCgpa !== null);
 assert.ok(metrics.requiredAverage !== null);
@@ -89,6 +107,9 @@ const weekly = calculateWeeklyAllocations([
 assert.equal(weekly.reduce((sum, row) => sum + row.hours, 0), 24);
 assert.ok(weekly[0].hours > weekly[1].hours, "higher-credit, harder, lower-confidence course gets more time");
 assert.deepEqual(calculateWeeklyAllocations([], 24), []);
+assert.equal(isValidGradePoint(9.5), true, "fractional grade points are accepted");
+assert.equal(isValidGradePoint(0), true, "zero-point grade remains valid");
+assert.equal(isValidGradePoint(10.1), false, "grade points above ten are rejected");
 
 const custom = createPlannedCourse(byCode.get("UC401"), 4);
 assert.equal(custom.gpaIncluded, null, "MLC GPA treatment must be confirmed by the learner");
@@ -120,4 +141,4 @@ const syncRegistry = readFileSync(new URL("../../docs/CLOUD_SYNC_STORAGE_REGISTR
 assert.match(cloudSync, /"mm-degree-planner-v1"/);
 assert.match(syncRegistry, /`mm-degree-planner-v1`/);
 
-console.log("Metallurgy degree planner: catalogue, CGPA projections, grade inclusion, study allocation and sync registration passed.");
+console.log("Metallurgy degree planner: PDF catalogue completeness, numeric CGPA projections, repeat handling, MLC treatment, allocation and sync registration passed.");
