@@ -193,7 +193,6 @@ jobs:
           - [x] The publisher checks that source inputs have not changed since the build.
           - [ ] Exact export PR checks and post-merge Cloudflare route/iframe verification complete after publication.
 
-          EOF
           printf '\nSource build run: %s/%s/actions/runs/%s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" >> "$body_file"
           EOF
 
