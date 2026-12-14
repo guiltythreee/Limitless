@@ -327,3 +327,39 @@ Next action:
 - If the current screenshot still shows a discrepancy, capture both current pages at the same viewport and make the smallest source-backed correction. Do not change theme defaults or shell behavior solely from stale screenshots.
 - Before any further product-source edit, create a new exact-head backup; after a compiling and verified milestone, immediately create another exact-head backup.
 
+
+
+---
+
+## Production iframe recovery continuation — 14 December 2026
+
+### Revalidated repository state
+- Current main baseline: `de1e593475878bd03f48748baf956b0e8ccaf596` (after PR #383).
+- Immutable pre-edit backup: `backup/bookkeys-pre-production-iframe-recovery-main-20261214` → that exact SHA.
+- Recovery branch: `fix/bookkeys-production-iframe-recovery-main-20261214`.
+- Earlier diagnostic PR #376 head `e32b955c9bf3c76c453b2db1632a532a78b2b57c` was 6 commits ahead and 5 behind the then-current main. Its changes are selectively reapplied; do not merge its stale branch wholesale.
+
+### Reuse decision
+- **Decision: Borrow.** Reuse the existing Bookkeys Playwright suite, installed `@playwright/test` dependency, static export, and production iframe host. No new browser framework, runtime dependency, data store, or reader implementation is warranted.
+- Existing local coverage exercises EPUB/PDF/TXT imports, persistence, IndexedDB v1 compatibility, backup/restore, themes/settings, chapter editing, IME, responsive layout, and short-viewport controls. The gap is the production base-path and host-iframe browser journey.
+- Current main's tests and unrelated recent fixes are retained; only the production-path support and smoke assertion are added.
+
+### Incident/deployment evidence
+- Production host `tools/typing/index.html` uses iframe title `Bookkeys — Typing Trainer` and points to `bookkeys-app/`.
+- The current production deploy workflow builds the Next static export with `NEXT_PUBLIC_BOOKKEYS_BASE_PATH=/tools/typing/bookkeys-app`, stages it under `tools/typing/bookkeys-app/`, and deploys it.
+- Cloudflare run #49303702355 had a green overall conclusion but skipped every build/stage/deploy/verification step because the Linear Algebra freshness check found newer source inputs. It was a successful no-op, not a production deployment.
+- PR #383 has since changed Linear Algebra export publication to a protected-main PR flow and removed the generated `linear-algebra/**` path from deploy ignores. The freshness guard still needs to fail visibly rather than silently report success when an export is missing/stale.
+- Do not publish stale Linear Algebra assets to force a Bookkeys deploy. The generated export PR must be merged first; then the Cloudflare deployment can proceed safely.
+
+### Recovery changes being prepared
+- Parameterize the existing Playwright suite so it can run against the production export base path.
+- Add a local host iframe fixture and verify the Bookkeys shell, hero, demo, Settings control, shelf tabs, failed Next static assets, and uncaught browser exceptions.
+- Run the focused production-path test in the Bookkeys migration workflow and against the actual production host after a successful Cloudflare deploy.
+- Change the freshness guard to fail with an explicit actionable error when the Linear Algebra export is stale/missing.
+- No reader UI, IndexedDB schema, localStorage key, book file, annotation, reading progress, reward record, Supabase data, or production host markup is changed.
+
+### Validation still required
+- Exact-head Bookkeys preservation, persistence, typecheck, static export, preview browser, production-path iframe, and Cloudflare preview checks.
+- Merge the generated Linear Algebra export PR before attempting production deployment.
+- Verify the live production iframe after deployment; do not claim recovery until the actual host frame shows the Bookkeys shell and controls.
+- Preserve the legacy backup and all existing `backup/bookkeys-*` branches. Never clear browser storage or import production user data into previews.
