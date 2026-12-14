@@ -5,12 +5,29 @@ import { runInNewContext } from "node:vm";
 const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
 const script = readFileSync(new URL("./icpc-regional.js", import.meta.url), "utf8");
 const cf = readFileSync(new URL("./codeforces-red.js", import.meta.url), "utf8");
+const learning = readFileSync(new URL("./cp-learning-centre.js", import.meta.url), "utf8");
 const competition = readFileSync(new URL("../competition/competition.js", import.meta.url), "utf8");
 
 assert.ok(html.includes('id="cf-icpc-view"') && html.includes('data-cf-view="icpc"'),
   "ICPC pathway must be reachable from the CP home");
 assert.ok(html.includes('id="icpc-stage-list"') && html.includes("icpc-regional.js"),
   "ICPC workspace and controller must be wired");
+const moduleArray = /const modules=\[([\s\S]*?)\n  \];/.exec(learning)?.[1] || "";
+assert.equal((moduleArray.match(/\bid:'[^']+'/g) || []).length, 30,
+  "Expanded lessons must enrich existing modules without creating a parallel CP module registry");
+for (const title of [
+  "Problem modelling and algorithm selection",
+  "Correctness proofs and invariants",
+  "Debugging, stress testing and differential testing"
+]) {
+  assert.ok(learning.includes(title), "Missing substantive lesson: " + title);
+}
+assert.ok(html.includes('id="cr-contest-strategy-lesson"'),
+  "Contest strategy and upsolving must be taught in the existing Road to Red routine");
+assert.ok(html.includes('id="icpc-team-problem-solving"') && html.includes('id="icpc-team-simulation"'),
+  "ICPC team workflow and full-contest simulation lessons must be available in the ICPC view");
+assert.ok(!html.includes("ICPC progress is stored separately in this browser"),
+  "ICPC progress description must not contradict the shared regional-qualification record");
 assert.ok(script.includes("limitless.competition.regional-qualification.v1") && script.includes("root[SLOT]"),
   "ICPC progress must reuse the existing cloud-synced regional qualification record");
 assert.ok(script.includes("function updateState(change)") && script.includes("state = latest"),

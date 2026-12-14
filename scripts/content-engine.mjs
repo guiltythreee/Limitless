@@ -229,9 +229,9 @@ export function buildContentRelationships(documents, config, onTopicProgress = (
 export async function buildContentRegistry({ includeRelationships = true } = {}) {
   const documents = [];
   const seen = new Set();
-  const add = ({ title, url, category, content, source, sourceGroup, kind, topicText }) => {
+  const add = ({ title, url, category, content, source, sourceGroup, kind, topicText, maxContentLength = 24000 }) => {
     title = cleanText(title).slice(0, 180);
-    content = cleanText(content).slice(0, 24000);
+    content = cleanText(content).slice(0, maxContentLength);
     if (!title || !url || !category || !content) return;
     const key = source + "|" + title.toLowerCase();
     if (seen.has(key)) return;
@@ -249,7 +249,8 @@ export async function buildContentRegistry({ includeRelationships = true } = {})
     const source = await readFile(join(ROOT, path), "utf8");
     const metadata = htmlMetadata(source, titleFromPath(path));
     const url = "/" + path.replace(/index\.html?$/i, "").replace(/\.html?$/i, "");
-    add({ ...metadata, url: url || "/", category: categoryForPage(path), source: path, sourceGroup: "published-html", kind: "page" });
+    add({ ...metadata, url: url || "/", category: categoryForPage(path), source: path, sourceGroup: "published-html", kind: "page",
+      maxContentLength: path === "codeforces-red/index.html" ? 50000 : 24000 });
   });
 
   for (const adapter of CONFIG.sources) {
@@ -289,7 +290,8 @@ export async function buildContentRegistry({ includeRelationships = true } = {})
           .map((field) => [field, extractJsStringField(block, field)]));
         if (!topic.id || !topic.title) throw new Error("Invalid Competitive Programming module in " + adapter.sourceFile);
         const topicText = [topic.stage, topic.title, topic.tags].filter(Boolean).join(" ");
-        const content = [topicText, topic.concept, topic.cpp, topic.cf, topic.gfg, topic.learn]
+        const lessonText = block.includes("lesson:") ? extractCodeText(block) : "";
+        const content = [topicText, topic.concept, topic.cpp, topic.cf, topic.gfg, topic.learn, lessonText]
           .filter(Boolean).join(" ");
         add({
           title: topic.title,
