@@ -25,7 +25,7 @@ function parseCrossrefChapter(item) {
     pages: String(item?.page ?? "").trim(),
     doi: String(item?.DOI ?? "").trim(),
     author: Array.isArray(item?.author)
-      ? item.author.map(person => [person?.given, person?.family].filter(Boolean).join(" ").trim()).filter(Boolean).join("; ")
+      ? item.author.map(person => String(person?.name ?? [person?.given, person?.family].filter(Boolean).join(" ")).trim()).filter(Boolean).join("; ")
       : "",
   };
 }
@@ -93,6 +93,10 @@ async function fetchThoth(doi, fetchImpl) {
           firstPage
           lastPage
           doi
+          contributions {
+            fullName
+            contributionType
+          }
         }
       }
     }
@@ -119,7 +123,13 @@ async function fetchThoth(doi, fetchImpl) {
         item?.firstPage ? item.firstPage + "-" + item.firstPage :
           item?.lastPage ? item.lastPage + "-" + item.lastPage : "")).trim(),
     doi: String(item?.doi ?? "").trim(),
-    author: String(item?.copyrightHolder ?? "").trim(),
+    author: Array.isArray(item?.contributions)
+      ? item.contributions
+        .filter(contribution => String(contribution?.contributionType ?? "").toUpperCase() === "AUTHOR")
+        .map(contribution => String(contribution?.fullName ?? "").replace(/\\s+/g, " ").trim())
+        .filter(Boolean)
+        .join("; ")
+      : "",
   }));
   return {
     provider: "Thoth",
@@ -191,7 +201,8 @@ export function mapChapterMetadataToMarkers(chapters, pageLabels, pageCount) {
     if (!interval || !title) {
       throw new Error("Chapter metadata is missing a title or valid page interval (chapter " + (index + 1) + ").");
     }
-    return { title, first: interval.first, last: interval.last };
+    const author = String(chapter?.author ?? "").replace(/\\s+/g, " ").trim();
+    return { title, first: interval.first, last: interval.last, ...(author ? { author } : {}) };
   });
 
   const labelsValid = Array.isArray(pageLabels) && pageLabels.length === count &&
@@ -222,6 +233,7 @@ export function mapChapterMetadataToMarkers(chapters, pageLabels, pageCount) {
       title: chapter.title,
       start: find(chapter.first, chapter.title),
       end: find(chapter.last, chapter.title),
+      ...(chapter.author ? { author: chapter.author } : {}),
     }));
   } else {
     const numeric = parsed.map(chapter => ({
@@ -269,7 +281,7 @@ export function mapChapterMetadataToMarkers(chapters, pageLabels, pageCount) {
         markers.push({ p: previous.end + 1, title: "Unassigned pages" });
       }
     }
-    markers.push({ p: chapter.start, title: chapter.title });
+    markers.push({ p: chapter.start, title: chapter.title, ...(chapter.author ? { author: chapter.author } : {}) });
   });
   const last = resolved[resolved.length - 1];
   if (last.end < count - 1) markers.push({ p: last.end + 1, title: "End matter" });
