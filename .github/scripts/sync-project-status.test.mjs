@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   PROJECT_STATUSES,
+  findStatusOption,
   parseStatusMarker,
   resolveStatusRequest,
 } from "./sync-project-status.mjs";
@@ -130,4 +131,27 @@ test("ignores non-owner edits, fork PRs, unrelated events and other repositories
     },
   };
   assert.equal(resolveStatusRequest(forkPullRequest, "pull_request", owner, repository), null);
+});
+
+test("matches Project status options without depending on display-name casing", () => {
+  const options = [
+    { id: "todo", name: "Todo" },
+    { id: "progress", name: "In progress" },
+    { id: "review", name: "In review" },
+    { id: "blocked", name: "Blocked" },
+  ];
+  assert.equal(findStatusOption(options, "In Progress").id, "progress");
+  assert.equal(findStatusOption(options, "In Review").id, "review");
+  assert.equal(findStatusOption(options, "Todo").id, "todo");
+});
+
+test("does not guess an unavailable or ambiguous Project status option", () => {
+  assert.equal(findStatusOption([{ id: "doing", name: "Doing" }], "In Progress"), null);
+  assert.throws(
+    () => findStatusOption([
+      { id: "one", name: "In progress" },
+      { id: "two", name: "IN PROGRESS" },
+    ], "In Progress"),
+    /multiple Status options matching/,
+  );
 });
