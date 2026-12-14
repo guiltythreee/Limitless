@@ -1,5 +1,15 @@
 .git
 .github
+.windsurfrules
+GEMINI.md
+CLAUDE.md
+CHATGPT.md
+AGENTS.md
+.roo/
+.cursor/
+.claude/
+.agents/
+# AI-agent instructions, local agent configuration, and vendored skills are repository-only.
 probability-source
 metallurgy-source
 node_modules
