@@ -93,3 +93,27 @@ html[data-theme="light"] .lc-toolbar input,html[data-theme="light"] .lc-toolbar 
 html[data-theme="light"] .lc-visual-card{background:linear-gradient(155deg,rgba(15,40,65,.98),rgba(8,25,43,.99));color:#edf6ff}
 
 .icpc-intro,.icpc-progress,.icpc-stage{margin:14px 0;padding:18px;border:1px solid rgba(105,158,213,.22);border-radius:13px;background:rgba(8,20,36,.88);color:#c7d9eb}.icpc-intro strong{color:#8dd9e8}.icpc-intro p,.icpc-stage header p{color:#9fb7cd;line-height:1.65;font-size:12px}.icpc-links{display:flex;flex-wrap:wrap;gap:16px}.icpc-links a{color:#73d6e5;font-size:12px}.icpc-progress>div:first-child{display:flex;justify-content:space-between;gap:12px;font-size:12px;margin-bottom:9px}.icpc-progress strong{color:#8dd9e8}.icpc-stage header{display:flex;justify-content:space-between;gap:14px;align-items:start}.icpc-stage h2{font-size:17px;margin:0}.icpc-stage header strong{color:#8dd9e8;white-space:nowrap}.icpc-tasks{display:grid;gap:8px;margin:14px 0}.icpc-task{display:flex;gap:10px;align-items:start;padding:10px;border-radius:8px;background:rgba(31,62,91,.28);color:#c0d0df;font-size:12px;line-height:1.55}.icpc-task input{margin-top:3px;accent-color:#55c8dc}.icpc-ready:disabled{opacity:.45;cursor:not-allowed}.icpc-ready{padding:8px 12px;border:1px solid rgba(105,158,213,.3);border-radius:8px;background:rgba(28,70,100,.4);color:#a9dbe8;cursor:pointer}@media(max-width:600px){.icpc-stage header{flex-direction:column}}
+
+
+/* Substantive lesson expansions live inside their canonical CP topic modules. */
+.lc-full-lesson{margin-top:13px;border:1px solid rgba(78,164,206,.24);border-radius:10px;background:rgba(5,18,32,.42)}
+.lc-full-lesson>summary{padding:12px 14px;color:#83dce5;font-size:11px;font-weight:700;cursor:pointer;list-style-position:inside}
+.lc-full-lesson[open]>summary{border-bottom:1px solid rgba(78,164,206,.18)}
+.lc-full-lesson-body{display:grid;gap:12px;padding:13px 15px 15px}
+.lc-lesson-lead{margin:0;color:#c5d9e9;font-size:12px;line-height:1.7}
+.lc-lesson-section,.lc-lesson-example,.lc-lesson-exercise{padding:12px;border:1px solid rgba(105,158,213,.14);border-radius:9px;background:rgba(16,38,62,.42)}
+.lc-full-lesson h4{margin:0 0 7px;color:#9ed9ed;font-size:12px}
+.lc-full-lesson p,.lc-full-lesson li{color:#b5c8dc;font-size:11px;line-height:1.7}
+.lc-full-lesson p{margin:0 0 7px}
+.lc-full-lesson ul,.lc-full-lesson ol{display:grid;gap:6px;margin:7px 0 0;padding-left:20px}
+.lc-full-lesson pre{overflow-x:auto;margin:8px 0 0;padding:10px;border-radius:7px;background:rgba(2,10,19,.72);color:#9ee2e7;font:11px/1.6 Consolas,monospace}
+.lc-lesson-exercise details{margin-top:8px;padding-top:8px;border-top:1px solid rgba(105,158,213,.14)}
+.lc-lesson-exercise details summary{color:#8bdce3;font-size:10px;font-weight:700;cursor:pointer}
+.lc-lesson-exercise details p{margin-top:8px}
+html[data-theme="light"] .lc-full-lesson{background:rgba(238,248,252,.8);border-color:#c6dfe7}
+html[data-theme="light"] .lc-full-lesson>summary{color:#176f7b}
+html[data-theme="light"] .lc-full-lesson[open]>summary{border-bottom-color:#d4e7eb}
+html[data-theme="light"] .lc-lesson-lead,html[data-theme="light"] .lc-full-lesson p,html[data-theme="light"] .lc-full-lesson li{color:#526d87}
+html[data-theme="light"] .lc-lesson-section,html[data-theme="light"] .lc-lesson-example,html[data-theme="light"] .lc-lesson-exercise{background:#f5fafc;border-color:#d6e5eb}
+html[data-theme="light"] .lc-full-lesson h4{color:#246f83}
+html[data-theme="light"] .lc-lesson-exercise details summary{color:#176f7b}
