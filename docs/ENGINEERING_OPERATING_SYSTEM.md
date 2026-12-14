@@ -37,7 +37,7 @@ For every substantial feature, architecture decision, integration, test expansio
 
 The skill's order is mandatory: existing project code/tests and prior work → platform/standard library → installed dependencies → external open-source candidates. Do not search externally when a verified local option already satisfies the requirement. Do not claim an external candidate is suitable until its pinned implementation, manifest, tests/call site and license have been inspected. Keep an explicit decision: Take, Borrow, Build, Blocked, or Needs human approval. Missing evidence is not permission to Build.
 
-A substantial PR must include a concise **Reuse Decision** record with scope, concrete evidence (paths/symbols and inspected upstream revisions), decision, rejected alternatives/reasons, existing test coverage/gaps, and verification. If no external search was warranted because local reuse was sufficient, say so and identify the local implementation. If an external search was required but not completed, mark it unverified/blocked rather than implying it was done.
+A substantial PR must include a concise **Reuse Decision** record with scope, concrete evidence (paths/symbols and inspected upstream revisions), the existing architecture and ownership boundaries considered, what will be reused/extended/adapted versus newly introduced, decision, rejected alternatives/reasons, existing test coverage/gaps, and verification. If no external search was warranted because local reuse was sufficient, say so and identify the local implementation. If an external search was required but not completed, mark it unverified/blocked rather than implying it was done.
 
 ## 2. Search before building
 
