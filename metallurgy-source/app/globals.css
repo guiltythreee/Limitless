@@ -483,6 +483,44 @@ li { margin: 0.22rem 0; }
 .prose table.mdtable { font-size: 0.9rem; margin: 1rem 0; }
 .prose strong { color: var(--paper); font-weight: 650; }
 
+/* Structured question papers use the same readable lesson-document column. */
+.prose .md-question-heading {
+  display: flex;
+  align-items: baseline;
+  gap: .7rem;
+  margin: 1.4rem 0 .65rem;
+  color: var(--gold);
+  font-size: 1.08rem;
+}
+.prose .md-question-heading span {
+  flex: 0 0 auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: .82em;
+  color: var(--mutedgold);
+}
+.prose ol.md-list { margin: .55rem 0 .95rem; padding-left: 2rem; }
+.prose ol.md-list-lower-alpha { list-style-type: lower-alpha; }
+.prose ol.md-list-upper-alpha { list-style-type: upper-alpha; }
+.prose ol.md-list-decimal { list-style-type: decimal; }
+.prose ol.md-list li { padding-left: .2rem; }
+.prose .md-figure { margin: 1.35rem auto 1.6rem; max-width: 64rem; }
+.prose .md-figure img {
+  display: block;
+  width: 100%;
+  max-height: 34rem;
+  object-fit: contain;
+  background: #fff;
+  border: 1px solid var(--panel-line);
+  border-radius: 10px;
+}
+.prose .md-figure figcaption {
+  margin-top: .5rem;
+  color: var(--dim);
+  font-size: .8rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
 /* ---- equations (KaTeX) ---- */
 
 .prose .eq,
