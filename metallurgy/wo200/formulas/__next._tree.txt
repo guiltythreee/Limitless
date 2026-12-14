@@ -1,7 +1,8 @@
-:HL["/metallurgy/_next/static/chunks/2mb6ueb8g2y04.css","style"]
+:HL["/metallurgy/_next/static/chunks/05he067h7-j75.css","style"]
+:HL["/metallurgy/_next/static/chunks/06q8lm6y95ac4.css","style"]
 :HC["/",""]
 :HL["/metallurgy/_next/static/chunks/1lbll3kirs4gp.css","style"]
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":"formulas","h":96,"c":"$Q3"}]]
 1:[["children",{"s":"wo200","h":96,"c":"$Q2"}]]
-0:{"b":"pz49Yu3AV-bA7d1gNQZJi","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"YBsmLNbi7eQbxT9ZD-dOz","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
