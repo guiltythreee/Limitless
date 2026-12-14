@@ -120,9 +120,20 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy
           wranglerVersion: "4"
+      - name: Install Chromium for Bookkeys browser verification
+        if: steps.linear-algebra-freshness.outputs.ready == 'true'
+        working-directory: tools/typing-next-source
+        run: npx playwright install chromium
       - name: Verify deployed Bookkeys routes and static assets
         if: steps.linear-algebra-freshness.outputs.ready == 'true'
         run: node scripts/verify-bookkeys-production.mjs
+
+      - name: Verify Bookkeys renders inside the production iframe
+        if: steps.linear-algebra-freshness.outputs.ready == 'true'
+        working-directory: tools/typing-next-source
+        env:
+          BOOKKEYS_PRODUCTION_ORIGIN: https://limitless.beyondthelimits.workers.dev
+        run: npx playwright test --grep "Bookkeys production-path export renders inside the host iframe"
       - name: Verify production search index is published
         if: steps.linear-algebra-freshness.outputs.ready == 'true'
         run: node scripts/test-production-search.mjs
