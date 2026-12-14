@@ -21,7 +21,7 @@
 ## Validation
 
 - `scripts/test-academic-taxonomy.mjs`: expanded to validate CS branch classification, planned readiness, route, registration and search category.
-- `codeforces-red/icpc-regional.test.mjs`: asserts workspace navigation, independent ICPC progress key and unchanged Road to Red/account keys.
+- `codeforces-red/icpc-regional.test.mjs`: asserts workspace navigation, shared cloud-synced regional-qualification storage reuse and unchanged Road to Red/account keys.
 - Exact-head GitHub Actions and Cloudflare deployment remain pending until PR checks complete.
 
 ## Next
