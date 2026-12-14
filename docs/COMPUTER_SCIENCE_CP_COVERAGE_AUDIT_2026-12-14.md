@@ -136,7 +136,7 @@ Do not duplicate the existing 30 modules or replace the Codeforces ladder. ICPC 
 4. **Six original lessons:** PR [#445](https://github.com/guiltythreee/Limitless/pull/445) places all six inside the existing CP/ICPC owners, keeps the 30 module IDs and progress denominator stable, and indexes the new teaching text through the existing content engine.
 5. **Advanced techniques:** remain link-first; add standalone modules only after confirming a real coverage gap.
 
-Remaining release acceptance: exact-head CI, generated search-index validation, production deployment and a route/browser smoke of the CP and ICPC views. Preserve every existing route, registration ID, Codeforces workflow, localStorage/Supabase record and learner progress key.
+Exact-head Content Processing Engine, generated search-index assertions, site navigation, Agent evidence and Cloudflare preview checks passed. Cloudflare Worker/static-asset deployment completed in [run #49358052367](https://github.com/guiltythreee/Limitless/actions/runs/49358052367). The post-deploy workflow failed at the unrelated Bookkeys iframe assertion (`.bk-shell` not found), so its final production-search-index verification step was skipped. Bookkeys was not changed. Direct production CP/search-index smoke remains open under issue #424 because the route was not accessible to the available external fetch clients. Preserve every existing route, registration ID, Codeforces workflow, localStorage/Supabase record and learner progress key.
 
 ## Validation required before implementation merge
 
