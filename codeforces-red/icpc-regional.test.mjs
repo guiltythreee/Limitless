@@ -12,8 +12,8 @@ assert.ok(html.includes('id="cf-icpc-view"') && html.includes('data-cf-view="icp
   "ICPC pathway must be reachable from the CP home");
 assert.ok(html.includes('id="icpc-stage-list"') && html.includes("icpc-regional.js"),
   "ICPC workspace and controller must be wired");
-const moduleArray = /const modules=\\[([\\s\\S]*?)\\n  \\];/.exec(learning)?.[1] || "";
-assert.equal((moduleArray.match(/\\bid:'[^']+'/g) || []).length, 30,
+const moduleArray = /const modules=\[([\s\S]*?)\n  \];/.exec(learning)?.[1] || "";
+assert.equal((moduleArray.match(/\bid:'[^']+'/g) || []).length, 30,
   "Expanded lessons must enrich existing modules without creating a parallel CP module registry");
 for (const title of [
   "Problem modelling and algorithm selection",
