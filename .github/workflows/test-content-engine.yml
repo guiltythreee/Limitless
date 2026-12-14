@@ -11,6 +11,7 @@ on:
       - "scripts/test-search-index.mjs"
       - "scripts/generate-studies-catalog.mjs"
       - "scripts/render-academic-directories.mjs"
+      - "scripts/render-academic-navigation.mjs"
       - "scripts/test-academic-taxonomy.mjs"
       - "scripts/sync-site-nav.mjs"
       - "scripts/validate-content-registrations.mjs"
@@ -78,6 +79,8 @@ jobs:
           node --check scripts/test-studies-visual-system.mjs
           node --check scripts/test-studies-design-system.mjs
           node --check scripts/render-academic-directories.mjs
+          node --check scripts/render-academic-navigation.mjs
+          node --check shared/studies/academic-taxonomy.mjs
           node --check scripts/test-academic-taxonomy.mjs
           node --check codeforces-red/icpc-regional.js
           node --check codeforces-red/cp-learning-centre.js
@@ -86,6 +89,7 @@ jobs:
       - name: Validate academic taxonomy and generated directory output
         run: |
           node scripts/render-academic-directories.mjs --check
+          node scripts/render-academic-navigation.mjs --check
           node scripts/test-academic-taxonomy.mjs
           node scripts/sync-site-nav.mjs --check
           node codeforces-red/icpc-regional.test.mjs

@@ -7,34 +7,6 @@
     ],
     "categoryRules": [
       {
-        "prefix": "probability/",
-        "category": "Probability"
-      },
-      {
-        "prefix": "metallurgy/",
-        "category": "Metallurgy"
-      },
-      {
-        "prefix": "logical-reasoning/",
-        "category": "Logical Reasoning"
-      },
-      {
-        "prefix": "linear-algebra/",
-        "category": "Linear Algebra"
-      },
-      {
-        "prefix": "statistics/",
-        "category": "Statistics"
-      },
-      {
-        "prefix": "mathematics/",
-        "category": "Mathematics"
-      },
-      {
-        "prefix": "computer-science/",
-        "category": "Computer Science"
-      },
-      {
         "prefix": "tools/",
         "category": "Tools"
       },
@@ -47,24 +19,8 @@
         "category": "Competitive Programming"
       },
       {
-        "prefix": "game-theory/",
-        "category": "Mathematics"
-      },
-      {
-        "prefix": "calculus/",
-        "category": "Calculus"
-      },
-      {
-        "prefix": "quant-trading/",
-        "category": "Quantitative Finance"
-      },
-      {
         "prefix": "meta/",
         "category": "Progression"
-      },
-      {
-        "prefix": "humanities/",
-        "category": "Humanities"
       }
     ]
   },
