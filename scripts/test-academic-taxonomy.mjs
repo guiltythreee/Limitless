@@ -110,6 +110,20 @@ assert.equal(subjects.filter((item) => item.status === "planned").length, 24, "M
 assert.equal(subjects.filter((item) => item.curriculumReadiness === "published").length, 2, "Mathematics must identify two published curricula");
 assert.equal(subjects.filter((item) => item.curriculumReadiness === "partial").length, 2, "Mathematics must identify two partial curricula");
 assert.equal(subjects.filter((item) => item.curriculumReadiness === "empty").length, 2, "Mathematics must identify two empty curriculum routes");
+for (const [readiness, label] of [
+  ["published", "Curriculum published"],
+  ["partial", "Partial curriculum"],
+  ["empty", "No lessons published"],
+  ["planned", "Planned"],
+]) {
+  assert.ok(mathematics.includes(label), "Mathematics directory must visibly distinguish " + readiness + " curriculum readiness");
+}
+for (const id of ["calculus", "linear-algebra", "probability", "statistics-subject", "logical-reasoning", "game-theory"]) {
+  const subject = subjects.find((item) => item.id === id);
+  assert.ok(subject, "Missing readiness-audited subject " + id);
+  assert.ok(mathematics.includes('href="../' + (subject.route ?? "__missing__") + '"') || subject.status === "planned",
+    id + " must keep its existing route when available");
+}
 assert.equal(subjects.find((item) => item.id === "game-theory")?.route, "game-theory/",
   "Game Theory must remain under Applied Mathematics with its existing route");
 
