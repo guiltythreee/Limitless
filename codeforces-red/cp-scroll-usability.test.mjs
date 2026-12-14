@@ -5,6 +5,7 @@ const root = new URL("./", import.meta.url);
 const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
 const redCss = readFileSync(new URL("./codeforces-red.css", import.meta.url), "utf8");
 const problemCss = readFileSync(new URL("./codeforces-problems.css", import.meta.url), "utf8");
+const learningCss = readFileSync(new URL("./cp-learning-centre.css", import.meta.url), "utf8");
 
 function extractElement(id) {
   const match = html.match(new RegExp("<div\\b(?=[^>]*\\bid=\"" + id + "\")[^>]*>"));
@@ -56,7 +57,9 @@ assert.ok(problemCss.includes("scrollbar-color:rgba(106,157,212,.62)"));
 assert.ok(problemCss.includes("html[data-theme=\"light\"] #cf-problem-list[role=\"region\"]"));
 assert.ok(problemCss.includes("@media(prefers-reduced-motion:reduce)"));
 
-for (const css of [redCss, problemCss]) {
+assert.ok(learningCss.includes(".lc-full-lesson") && learningCss.includes("html[data-theme=\\"light\\"] .lc-full-lesson"),
+  "expanded lessons need dark- and light-theme styling");
+for (const css of [redCss, problemCss, learningCss]) {
   let depth = 0;
   for (const char of css) {
     if (char === "{") depth++;
