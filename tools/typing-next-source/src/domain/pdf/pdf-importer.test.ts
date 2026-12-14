@@ -40,7 +40,7 @@ test("reads embedded page labels without requiring text extraction", async () =>
         numPages: 3,
         async getPageLabels() { return ["i", "ii", "1"]; },
         async destroy() { destroyed = true; },
-      } as PdfDocumentLike),
+      } as unknown as PdfDocumentLike),
     }),
   };
   assert.deepEqual(await readPdfPageLabels(new Uint8Array([1, 2, 3]), adapter), ["i", "ii", "1"]);
@@ -54,7 +54,7 @@ test("returns null when PDF page labels are absent or incomplete", async () => {
         numPages: 2,
         async getPageLabels() { return ["1"]; },
         async destroy() {},
-      } as PdfDocumentLike),
+      } as unknown as PdfDocumentLike),
     }),
   };
   assert.equal(await readPdfPageLabels(new Uint8Array([1]), adapter), null);
