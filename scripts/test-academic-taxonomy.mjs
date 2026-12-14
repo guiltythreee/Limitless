@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import {
+  buildAcademicNavigation,
+  buildAcademicSearchCategoryRules,
+  flattenAcademicTaxonomy,
+} from "../shared/studies/academic-taxonomy.mjs";
 
 const root = resolve(".");
 const taxonomy = JSON.parse(readFileSync(resolve(root, "shared/studies/academic-taxonomy.json"), "utf8"));
@@ -8,6 +13,112 @@ const home = readFileSync(resolve(root, "index.html"), "utf8");
 const mathematics = readFileSync(resolve(root, "mathematics/index.html"), "utf8");
 const computerScience = readFileSync(resolve(root, "computer-science/index.html"), "utf8");
 const searchConfig = JSON.parse(readFileSync(resolve(root, "content-engine.config.json"), "utf8"));
+const generatedNavigation = JSON.parse(readFileSync(resolve(root, "shared/studies/academic-navigation.json"), "utf8"));
+const navigation = buildAcademicNavigation(taxonomy);
+const navigationNodes = flattenAcademicTaxonomy(taxonomy);
+const navigationById = new Map(navigationNodes.map((item) => [item.id, item]));
+const academicSearchRules = buildAcademicSearchCategoryRules(taxonomy);
+
+// The hierarchy and route-category builders must fail closed on malformed inputs.
+const duplicateIdFixture = {
+  directories: [{
+    id: "studies",
+    items: [{
+      id: "discipline",
+      title: "Discipline",
+      kind: "academic-discipline",
+      branches: [{ id: "duplicate", title: "Branch", subjects: [{ id: "duplicate", title: "Subject" }] }],
+    }],
+  }],
+  tools: [],
+};
+assert.throws(() => flattenAcademicTaxonomy(duplicateIdFixture), /duplicate academic taxonomy ID/,
+  "Duplicate IDs anywhere in the hierarchy must fail validation");
+
+const conflictingSearchFixture = {
+  directories: [{
+    id: "studies",
+    items: [{
+      id: "catalog",
+      title: "Catalog",
+      kind: "academic-discipline",
+      route: "catalog/",
+      searchCategory: "Catalog",
+      branches: [{
+        id: "catalog-branch",
+        title: "Catalog branch",
+        subjects: [{
+          id: "catalog-special",
+          title: "Special catalog",
+          route: "catalog/special/",
+          searchCategory: "Special",
+        }],
+      }],
+    }],
+  }],
+  tools: [],
+};
+assert.throws(() => buildAcademicSearchCategoryRules(conflictingSearchFixture), /Conflicting academic search categories/,
+  "Overlapping routes must not silently inherit conflicting search categories");
+
+// The generated navigation is a projection, never a competing source of truth.
+assert.deepEqual(generatedNavigation, navigation, "Generated academic navigation is stale; run scripts/render-academic-navigation.mjs");
+assert.equal(navigationNodes.length, navigation.nodes.length, "Every taxonomy node must appear in the navigation projection");
+for (const node of navigationNodes) {
+  assert.ok(node.id && navigationById.get(node.id) === node, "Taxonomy navigation IDs must be unique: " + node.id);
+  if (node.parentId) {
+    const parent = navigationById.get(node.parentId);
+    assert.ok(parent, node.id + " has a missing parent " + node.parentId);
+    assert.ok(parent.childIds.includes(node.id), node.id + " is missing from its parent's child list");
+  }
+  for (const childId of node.childIds) {
+    assert.equal(navigationById.get(childId)?.parentId, node.id, node.id + " has a child with a mismatched parent");
+  }
+  const ancestors = new Set([node.id]);
+  let parentId = node.parentId;
+  while (parentId) {
+    assert.ok(!ancestors.has(parentId), "Academic hierarchy contains a cycle at " + parentId);
+    ancestors.add(parentId);
+    parentId = navigationById.get(parentId)?.parentId ?? null;
+  }
+  if (node.kind !== "directory") {
+    assert.ok(node.description.trim(), node.id + " must own its display description in the taxonomy");
+  }
+  if (node.route && node.kind !== "learning-tool") {
+    assert.ok(node.searchCategory, node.id + " must own its search category in the taxonomy");
+  }
+}
+const configuredPrefixes = new Set(searchConfig.html.categoryRules.map((rule) => rule.prefix));
+for (const rule of academicSearchRules) {
+  assert.ok(!configuredPrefixes.has(rule.prefix),
+    "Academic search category must not be maintained twice: " + rule.prefix);
+}
+assert.deepEqual(searchConfig.html.categoryRules.map((rule) => rule.prefix).sort(),
+  ["codeforces-red/", "competition/", "meta/", "tools/"].sort(),
+  "Only non-academic search categories should remain in content-engine.config.json");
+assert.ok(searchConfig.html.categoryRules.some((rule) => rule.prefix === "tools/" && rule.category === "Tools"),
+  "Non-academic tool search category must stay with the content-engine configuration");
+const mathTrainer = navigationById.get("math-trainer");
+assert.equal(mathTrainer.kind, "learning-tool", "Math Trainer must remain a tool, not an academic discipline");
+assert.equal(mathTrainer.academicDiscipline, false, "Math Trainer must remain outside academic classification");
+assert.equal(mathTrainer.searchCategory, "Tools", "Math Trainer search label must remain explicit");
+
+// Breadcrumb ancestry and rendered consumers must follow the taxonomy hierarchy.
+const mathRouteEntry = navigation.routes.find((item) => item.route === "mathematics/");
+const quantRouteEntry = navigation.routes.find((item) => item.route === "quant-trading/");
+assert.deepEqual(mathRouteEntry.breadcrumbs.map((item) => item.id), ["studies-disciplines", "mathematics"]);
+assert.deepEqual(quantRouteEntry.breadcrumbs.map((item) => item.id), ["interdisciplinary-paths", "quant-trading"]);
+assert.equal(navigationById.get("studies-disciplines").anchor, "continue-learning");
+assert.equal(navigationById.get("interdisciplinary-paths").anchor, "interdisciplinary-paths");
+assert.ok(mathematics.includes("<!-- academic-breadcrumb:start -->") && mathematics.includes("<!-- academic-breadcrumb:end -->"),
+  "Mathematics breadcrumb must be generated from the academic taxonomy");
+assert.ok(mathematics.includes("../#continue-learning") && mathematics.includes("<strong>Mathematics</strong>"),
+  "Mathematics breadcrumb must retain the taxonomy-derived hierarchy");
+const quantPage = readFileSync(resolve(root, "quant-trading/index.html"), "utf8");
+assert.ok(quantPage.includes("<!-- academic-breadcrumb:start -->") && quantPage.includes("<!-- academic-breadcrumb:end -->"),
+  "Quant Trading breadcrumb must be generated from the academic taxonomy");
+assert.ok(quantPage.includes("../#interdisciplinary-paths") && quantPage.includes("<strong>Quant Trading</strong>"),
+  "Quant Trading breadcrumb must retain the interdisciplinary placement");
 
 assert.equal(taxonomy.version, 1, "Academic taxonomy schema version must be explicit");
 assert.ok(Array.isArray(taxonomy.directories), "Academic directories must be declared");
@@ -109,7 +220,7 @@ assert.ok(csDiscipline.branches.every((branch) => branch.subjects.length > 0), "
 assert.ok(csDiscipline.branches.flatMap((branch) => branch.subjects).every((subject) => subject.status === "planned" && subject.curriculumReadiness === "planned"), "Computer Science subjects without authored Limitless courses must remain planned");
 assert.ok(computerScience.toLowerCase().includes("curated external") && computerScience.includes("Mathematics stays canonical"), "Computer Science route must distinguish curated resources from internal courses and preserve Mathematics ownership");
 assert.ok(home.includes('href="computer-science/"'), "Homepage must link Computer Science");
-assert.ok(searchConfig.html.categoryRules.some((rule) => rule.prefix === "computer-science/" && rule.category === "Computer Science"), "Search category mismatch for Computer Science");
+assert.ok(academicSearchRules.some((rule) => rule.prefix === "computer-science/" && rule.category === "Computer Science"), "Taxonomy search category mismatch for Computer Science");
 const branches = academic.items.find((item) => item.id === "mathematics").branches;
 assert.equal(branches.length, 9, "Mathematics must retain nine branches");
 const subjects = branches.flatMap((branch) => branch.subjects);
@@ -173,8 +284,16 @@ for (const branch of branches) {
 for (const [prefix, category] of [
   ["game-theory/", "Mathematics"],
   ["quant-trading/", "Quantitative Finance"],
+  ["mathematics/", "Mathematics"],
+  ["calculus/", "Calculus"],
+  ["linear-algebra/", "Linear Algebra"],
+  ["probability/", "Probability"],
+  ["statistics/", "Statistics"],
+  ["logical-reasoning/", "Logical Reasoning"],
+  ["metallurgy/", "Metallurgy"],
+  ["humanities/", "Humanities"],
 ]) {
-  assert.ok(searchConfig.html.categoryRules.some((rule) => rule.prefix === prefix && rule.category === category),
-    "Search category mismatch for " + prefix);
+  assert.ok(academicSearchRules.some((rule) => rule.prefix === prefix && rule.category === category),
+    "Taxonomy search category mismatch for " + prefix);
 }
 console.log("Academic taxonomy valid: 4 academic disciplines, 1 interdisciplinary path, 9 Mathematics branches, 5 Computer Science branches, 10 registrations and Math Trainer classified as a tool.");

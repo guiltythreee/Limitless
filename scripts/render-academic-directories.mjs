@@ -9,55 +9,24 @@ const home = readFileSync(homePath, "utf8");
 const mathematics = readFileSync(mathPath, "utf8");
 
 const cards = {
-  mathematics: ["∑", "learning-blue", "Explore nine academic branches, from analysis and algebra to probability and applied mathematics", "Open discipline"],
-  "computer-science": ["⌘", "learning-green", "Algorithms, programming languages, computer systems and software engineering", "Explore discipline"],
-  metallurgy: ["⚗", "learning-violet", "Thermodynamics, physical metallurgy and polymers", "Open module"],
-  humanities: ["◎", "learning-gold", "Explore history, geography, economics and society through connected ideas", "Explore knowledge"],
-  "quant-trading": ["⌁", "learning-green", "Mathematics, statistics, programming, quantitative research and financial markets", "Open pathway"],
+  mathematics: ["∑", "learning-blue", "Open discipline"],
+  "computer-science": ["⌘", "learning-green", "Explore discipline"],
+  metallurgy: ["⚗", "learning-violet", "Open module"],
+  humanities: ["◎", "learning-gold", "Explore knowledge"],
+  "quant-trading": ["⌁", "learning-green", "Open pathway"],
 };
 const branches = {
-  analysis: ["∫", "Change, limits, continuity and the rigorous study of functions."],
-  algebra: ["⊞", "Linear structures and the abstract systems that govern algebraic operations."],
-  "number-theory": ["ℕ", "Integers, primes, divisibility, congruences and arithmetic structure."],
-  "geometry-topology": ["△", "Shape, space, curvature, continuity and geometric structure."],
-  "probability-stochastic": ["◇", "Randomness, uncertainty, random variables and evolving random systems."],
-  statistics: ["σ", "Learning from data through estimation, inference and statistical models."],
-  "logic-foundations": ["⊢", "Formal reasoning, mathematical language, sets and the foundations of proof."],
-  "discrete-mathematics": ["⌘", "Finite and countable structures, arrangements, networks and discrete systems."],
-  "applied-mathematics": ["∇", "Mathematical methods for computation, optimisation, modelling, strategic interaction and economic decisions."],
+  analysis: "∫",
+  algebra: "⊞",
+  "number-theory": "ℕ",
+  "geometry-topology": "△",
+  "probability-stochastic": "◇",
+  statistics: "σ",
+  "logic-foundations": "⊢",
+  "discrete-mathematics": "⌘",
+  "applied-mathematics": "∇",
 };
-const descriptions = {
-  calculus:"Limits, continuity, derivatives, integrals and modelling.",
-  "real-analysis":"Rigorous foundations of limits, sequences, continuity and integration.",
-  "complex-analysis":"Functions of a complex variable and their analytic structure.",
-  "functional-analysis":"Normed spaces, operators and infinite-dimensional analysis.",
-  "linear-algebra":"Vectors, matrices, vector spaces, eigenvalues and transformations.",
-  "abstract-algebra":"Algebraic structures, operations and structure-preserving maps.",
-  "group-theory":"Symmetry, groups, subgroups and group actions.",
-  "ring-theory":"Rings, ideals, homomorphisms and quotient structures.",
-  "elementary-number-theory":"Divisibility, prime numbers, congruences and Diophantine equations.",
-  "analytic-number-theory":"Analytic methods for understanding prime numbers and arithmetic functions.",
-  "euclidean-geometry":"Points, lines, angles, geometric constructions and proofs.",
-  "differential-geometry":"Curves, surfaces, manifolds and curvature.",
-  topology:"Continuity, topological spaces, connectedness and compactness.",
-  probability:"Events, random variables, distributions and expectation.",
-  "stochastic-processes":"Random processes evolving over time or space.",
-  "statistics-subject":"Statistical methods, data analysis and inference.",
-  "mathematical-statistics":"Probability-based foundations of statistical methods.",
-  "statistical-inference":"Estimation, confidence procedures and hypothesis testing.",
-  "logical-reasoning":"Formal logic, deduction, proof techniques and problem solving.",
-  "mathematical-logic":"Formal languages, predicates, models and logical systems.",
-  "set-theory":"Sets, relations, functions, cardinality and axiomatic foundations.",
-  "proof-theory":"Formal proofs, inference systems and the structure of derivations.",
-  combinatorics:"Counting, arrangements, recurrence and extremal methods.",
-  "graph-theory":"Vertices, edges, paths, trees, connectivity and networks.",
-  "discrete-structures":"Relations, orders, recurrence, Boolean structures and finite systems.",
-  "game-theory":"Strategic interaction, equilibria and mechanism design.",
-  optimization:"Objective functions, constraints, convexity and optimal decisions.",
-  "numerical-analysis":"Numerical methods, approximation, stability and error analysis.",
-  "mathematical-modelling":"Representing real systems with mathematical structures.",
-  "operations-research":"Optimisation and quantitative methods for complex decisions.",
-};
+
 const esc = (value) => String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 const allItems = (id) => taxonomy.directories.find((d) => d.id === id)?.items ?? [];
 const studies = allItems("studies-disciplines");
@@ -66,7 +35,7 @@ const interdisciplinary = allItems("interdisciplinary-paths");
 function homeCard(item, label) {
   const meta = cards[item.id];
   if (!meta) throw new Error("Missing homepage presentation metadata: " + item.id);
-  return '          <a class="learning-card ' + meta[1] + '" href="' + esc(item.route) + '"><span class="learning-symbol">' + meta[0] + '</span><span class="learning-label">' + label + '</span><strong>' + esc(item.title) + '</strong><small>' + esc(meta[2]) + '</small><span class="card-open">' + esc(meta[3]) + ' →</span></a>';
+  return '          <a class="learning-card ' + meta[1] + '" href="' + esc(item.route) + '"><span class="learning-symbol">' + meta[0] + '</span><span class="learning-label">' + label + '</span><strong>' + esc(item.title) + '</strong><small>' + esc(item.description) + '</small><span class="card-open">' + esc(meta[2]) + ' →</span></a>';
 }
 function replaceBetween(source, start, end, content, label) {
   const i = source.indexOf(start), j = source.indexOf(end);
@@ -101,15 +70,15 @@ function renderMathBranch(branch, index) {
     const className = "math-subject-card " +
       (available ? "math-subject-available " + readinessClass[subject.curriculumReadiness] : "math-subject-planned") +
       (subject.id === "game-theory" ? " math-subject-related" : "");
-    const content = '<span class="math-subject-state">' + label + '</span><strong>' + esc(subject.title) + '</strong><small>' + esc(descriptions[subject.id] ?? "") + '</small>';
+    const content = '<span class="math-subject-state">' + label + '</span><strong>' + esc(subject.title) + '</strong><small>' + esc(subject.description ?? "") + '</small>';
     return available
       ? '            <a class="' + className + '" href="../' + esc(subject.route) + '">' + content + '</a>'
       : '            <div class="' + className + '" aria-disabled="true">' + content + '</div>';
   }).join("\n");
   return '        <section class="math-branch" id="' + esc(branch.id) + '" aria-labelledby="' + esc(branch.id) + '-title">\n' +
     '          <header class="math-branch-header">\n' +
-    '            <span class="math-branch-symbol" aria-hidden="true">' + meta[0] + '</span>\n' +
-    '            <div><span class="math-branch-index">BRANCH ' + String(index + 1).padStart(2, "0") + '</span><h3 id="' + esc(branch.id) + '-title">' + esc(branch.title) + '</h3><p>' + esc(meta[1]) + '</p></div>\n' +
+    '            <span class="math-branch-symbol" aria-hidden="true">' + meta + '</span>\n' +
+    '            <div><span class="math-branch-index">BRANCH ' + String(index + 1).padStart(2, "0") + '</span><h3 id="' + esc(branch.id) + '-title">' + esc(branch.title) + '</h3><p>' + esc(branch.description) + '</p></div>\n' +
     '          </header>\n          <div class="math-subject-grid">\n' + subjectCards + '\n          </div>\n        </section>';
 }
 function renderMathematics() {
