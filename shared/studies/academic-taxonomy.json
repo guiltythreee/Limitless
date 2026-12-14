@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Canonical academic placement for the Limitless Studies directory. Discipline registrations remain authoritative for course content and learning capabilities.",
+  "description": "Canonical academic placement and learner-facing curriculum readiness for the Limitless Studies directory. Route status and curriculum readiness are separate; discipline registrations remain authoritative for course content and learning capabilities.",
   "directories": [
     {
       "id": "studies-disciplines",
@@ -28,22 +28,26 @@
                   "title": "Calculus",
                   "status": "available",
                   "route": "calculus/",
-                  "registrationId": "calculus"
+                  "registrationId": "calculus",
+                  "curriculumReadiness": "partial"
                 },
                 {
                   "id": "real-analysis",
                   "title": "Real Analysis",
-                  "status": "planned"
+                  "status": "planned",
+                  "curriculumReadiness": "planned"
                 },
                 {
                   "id": "complex-analysis",
                   "title": "Complex Analysis",
-                  "status": "planned"
+                  "status": "planned",
+                  "curriculumReadiness": "planned"
                 },
                 {
                   "id": "functional-analysis",
                   "title": "Functional Analysis",
-                  "status": "planned"
+                  "status": "planned",
+                  "curriculumReadiness": "planned"
                 }
               ]
             },
@@ -56,22 +60,26 @@
                   "title": "Linear Algebra",
                   "status": "available",
                   "route": "linear-algebra/studies/",
-                  "registrationId": "linear-algebra"
+                  "registrationId": "linear-algebra",
+                  "curriculumReadiness": "partial"
                 },
                 {
                   "id": "abstract-algebra",
                   "title": "Abstract Algebra",
-                  "status": "planned"
+                  "status": "planned",
+                  "curriculumReadiness": "planned"
                 },
                 {
                   "id": "group-theory",
                   "title": "Group Theory",
-                  "status": "planned"
+                  "status": "planned",
+                  "curriculumReadiness": "planned"
                 },
                 {
                   "id": "ring-theory",
                   "title": "Ring Theory",
-                  "status": "planned"
+                  "status": "planned",
+                  "curriculumReadiness": "planned"
                 }
               ]
             },
@@ -82,12 +90,14 @@
                 {
                   "id": "elementary-number-theory",
                   "title": "Elementary Number Theory",
-                  "status": "planned"
+                  "status": "planned",
+                  "curriculumReadiness": "planned"
                 },
                 {
                   "id": "analytic-number-theory",
                   "title": "Analytic Number Theory",
-                  "status": "planned"
+                  "status": "planned",
+                  "curriculumReadiness": "planned"
                 }
               ]
             },
@@ -98,17 +108,20 @@
                 {
                   "id": "euclidean-geometry",
                   "title": "Euclidean Geometry",
-                  "status": "planned"
+                  "status": "planned",
+                  "curriculumReadiness": "planned"
                 },
                 {
                   "id": "differential-geometry",
                   "title": "Differential Geometry",
-                  "status": "planned"
+                  "status": "planned",
+                  "curriculumReadiness": "planned"
                 },
                 {
                   "id": "topology",
                   "title": "Topology",
-                  "status": "planned"
+                  "status": "planned",
+                  "curriculumReadiness": "planned"
                 }
               ]
             },
@@ -121,12 +134,14 @@
                   "title": "Probability",
                   "status": "available",
                   "route": "probability/studies/",
-                  "registrationId": "probability"
+                  "registrationId": "probability",
+                  "curriculumReadiness": "published"
                 },
                 {
                   "id": "stochastic-processes",
                   "title": "Stochastic Processes",
-                  "status": "planned"
+                  "status": "planned",
+                  "curriculumReadiness": "planned"
                 }
               ]
             },
@@ -139,17 +154,20 @@
                   "title": "Statistics",
                   "status": "available",
                   "route": "statistics/studies/",
-                  "registrationId": "statistics"
+                  "registrationId": "statistics",
+                  "curriculumReadiness": "empty"
                 },
                 {
                   "id": "mathematical-statistics",
                   "title": "Mathematical Statistics",
-                  "status": "planned"
+                  "status": "planned",
+                  "curriculumReadiness": "planned"
                 },
                 {
                   "id": "statistical-inference",
                   "title": "Statistical Inference",
-                  "status": "planned"
+                  "status": "planned",
+                  "curriculumReadiness": "planned"
                 }
               ]
             },
@@ -162,22 +180,26 @@
                   "title": "Logical Reasoning",
                   "status": "available",
                   "route": "logical-reasoning/studies/",
-                  "registrationId": "logical-reasoning"
+                  "registrationId": "logical-reasoning",
+                  "curriculumReadiness": "published"
                 },
                 {
                   "id": "mathematical-logic",
                   "title": "Mathematical Logic",
-                  "status": "planned"
+                  "status": "planned",
+                  "curriculumReadiness": "planned"
                 },
                 {
                   "id": "set-theory",
                   "title": "Set Theory",
-                  "status": "planned"
+                  "status": "planned",
+                  "curriculumReadiness": "planned"
                 },
                 {
                   "id": "proof-theory",
                   "title": "Proof Theory",
-                  "status": "planned"
+                  "status": "planned",
+                  "curriculumReadiness": "planned"
                 }
               ]
             },
@@ -188,17 +210,20 @@
                 {
                   "id": "combinatorics",
                   "title": "Combinatorics",
-                  "status": "planned"
+                  "status": "planned",
+                  "curriculumReadiness": "planned"
                 },
                 {
                   "id": "graph-theory",
                   "title": "Graph Theory",
-                  "status": "planned"
+                  "status": "planned",
+                  "curriculumReadiness": "planned"
                 },
                 {
                   "id": "discrete-structures",
                   "title": "Discrete Structures",
-                  "status": "planned"
+                  "status": "planned",
+                  "curriculumReadiness": "planned"
                 }
               ]
             },
@@ -211,27 +236,32 @@
                   "title": "Game Theory",
                   "status": "available",
                   "route": "game-theory/",
-                  "registrationId": "game-theory"
+                  "registrationId": "game-theory",
+                  "curriculumReadiness": "empty"
                 },
                 {
                   "id": "optimization",
                   "title": "Optimization",
-                  "status": "planned"
+                  "status": "planned",
+                  "curriculumReadiness": "planned"
                 },
                 {
                   "id": "numerical-analysis",
                   "title": "Numerical Analysis",
-                  "status": "planned"
+                  "status": "planned",
+                  "curriculumReadiness": "planned"
                 },
                 {
                   "id": "mathematical-modelling",
                   "title": "Mathematical Modelling",
-                  "status": "planned"
+                  "status": "planned",
+                  "curriculumReadiness": "planned"
                 },
                 {
                   "id": "operations-research",
                   "title": "Operations Research",
-                  "status": "planned"
+                  "status": "planned",
+                  "curriculumReadiness": "planned"
                 }
               ]
             }
