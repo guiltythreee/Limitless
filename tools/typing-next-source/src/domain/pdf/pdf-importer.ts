@@ -1,4 +1,5 @@
-import { detectChapterStarts } from "../../../../../shared/pdf/chapter-detection.mjs";\nimport {
+import { detectChapterStarts } from "../../../../../shared/pdf/chapter-detection.mjs";
+import {
   PdfBlock, PdfChapter, PdfTextItem, blocksFromLines, evenChapters,
   extractLines, median, tidyChapters,
 } from "./pdf-domain";
