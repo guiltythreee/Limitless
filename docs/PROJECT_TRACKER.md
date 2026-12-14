@@ -27,6 +27,10 @@ Every AI agent must read root `AGENTS.md` and its provider-specific entry point 
 - Full process: [Engineering operating system](ENGINEERING_OPERATING_SYSTEM.md).
 
 ## Agent policy and automatic merge workflow
+- **Mandatory reuse skill:** `.agents/skills/reuse-before-build/` vendors Ai-Eastern's MIT-licensed Reuse Before Build Agent Skill, including its external-candidate and checkpoint references. The upstream files are preserved with their license and exact blob provenance in `UPSTREAM.md`.
+- Every substantial implementation, architecture, integration, test-expansion or project-resumption task must load the skill and record a `Take`, `Borrow`, `Build`, `Blocked` or `Needs human approval` decision before implementation. Local code/platform/dependencies are searched before external repositories; external search is only required for a material gap. Small bounded edits are exempt.
+- The PR template now requires a separate `Reuse Decision` evidence record, and the `Agent PR evidence` workflow validates its scope, evidence, explicit decision and Build rationale. This is a structural gate, not proof that the evidence is truthful; reviewers must verify the cited source and actual implementation. It becomes a hard merge gate only when branch protection requires its exact status check.
+
 
 - Classic branch protection is enabled on `main`; repository auto-merge is enabled. The branch-protection metadata currently reports no required status checks (`contexts: []`, `checks: []`).
 - PR #364 adds ChatGPT-specific instructions, delegated-agent accountability and `.github/workflows/agent-pr-evidence.yml`. The evidence workflow checks PR-description structure, not whether an agent actually reused a suitable project or whether the implementation delivers the promised experience.
