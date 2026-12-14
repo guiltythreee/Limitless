@@ -39,7 +39,7 @@
   // not prerequisites for marking the earlier foundations as mastered.
   var WEEKS = [
     {
-      title:'Programming and mathematical foundations', phase:'Foundations',
+      title:'Set up the foundations', phase:'Foundations',
       objective:'Establish the language, notation and reasoning needed to understand the problem statements and implement simple solutions.',
       topics:[
         ['logic','Statements, truth values and connectives (AND, OR, NOT)'],
@@ -52,7 +52,7 @@
       assessment:'Baseline diagnostic: attempt a short reasoning set and an introductory programming set. Record what you can solve without hints; do not use the result as a qualification prediction.'
     },
     {
-      title:'Logical statements and basic counting', phase:'Foundations',
+      title:'Logic and counting', phase:'Foundations',
       objective:'Translate statements correctly, count simple arrangements and represent graphs and data structures.',
       topics:[
         ['logic','Implication, converse, inverse, contrapositive and negation of quantifiers'],
@@ -64,7 +64,7 @@
       ]
     },
     {
-      title:'Proof methods and first algorithms', phase:'Foundations',
+      title:'Proofs and first algorithms', phase:'Foundations',
       objective:'Learn to justify conclusions and implement the first standard graph and DP patterns.',
       topics:[
         ['logic','Direct proof, proof by cases, contradiction and contrapositive'],
@@ -76,7 +76,7 @@
       ]
     },
     {
-      title:'Induction, pigeonhole and first diagnostic', phase:'Foundations',
+      title:'Foundations checkpoint', phase:'Foundations',
       objective:'Consolidate the fundamentals and check whether you can transfer them to unseen questions.',
       topics:[
         ['logic','Mathematical induction, strong induction and proof by exhaustion'],
@@ -89,7 +89,7 @@
       assessment:'Diagnostic 1: a 60-minute reasoning/mathematics paper followed by a 90-minute programming/problem-solving paper. Treat it as a baseline and classify mistakes by topic.'
     },
     {
-      title:'Invariants and constrained counting', phase:'Core concepts',
+      title:'Reasoning under constraints', phase:'Core concepts',
       objective:'Move from direct counting to restricted arrangements, and from simple graph traversal to structural reasoning.',
       topics:[
         ['logic','Parity arguments, invariants and identifying what an operation preserves'],
@@ -101,7 +101,7 @@
       ]
     },
     {
-      title:'Stars and bars, Bayes and DAGs', phase:'Core concepts',
+      title:'Structured counting and probability', phase:'Core concepts',
       objective:'Build the main counting and conditional-probability tools while learning directed acyclic graph structure.',
       topics:[
         ['logic','Pigeonhole applications, necessary/sufficient conditions and counterexamples'],
@@ -113,7 +113,7 @@
       ]
     },
     {
-      title:'Inclusion-exclusion, expectation and shortest paths', phase:'Core concepts',
+      title:'Combining mathematical and graph methods', phase:'Core concepts',
       objective:'Handle overlapping events and sets, expected values, weighted paths and two-dimensional DP.',
       topics:[
         ['logic','Double counting and constructing a contradiction from impossible constraints'],
@@ -125,7 +125,7 @@
       ]
     },
     {
-      title:'Core assessment and consolidation', phase:'Core concepts',
+      title:'Core checkpoint', phase:'Core concepts',
       objective:'Check the complete foundation-to-core syllabus before moving into more advanced combinations.',
       topics:[
         ['logic','Mixed proofs, parity, pigeonhole, invariants and exhaustive cases'],
@@ -138,7 +138,7 @@
       assessment:'Diagnostic 2: repeat the two-part 2.5-hour format. Compare topic-wise accuracy and time use with Diagnostic 1; do not compare raw scores unless the papers are comparable.'
     },
     {
-      title:'Recurrences, distributions and graph components', phase:'Integrated problem-solving',
+      title:'Recurrences and graph structures', phase:'Integrated problem-solving',
       objective:'Use recurrence-based counting and probability models, while adding disjoint-set structures and subsequence DP.',
       topics:[
         ['logic','Constructive arguments: build an object and prove it satisfies the conditions'],
@@ -150,7 +150,7 @@
       ]
     },
     {
-      title:'Trees, spanning trees and expectation applications', phase:'Integrated problem-solving',
+      title:'Trees and expected values', phase:'Integrated problem-solving',
       objective:'Understand tree structure, minimum spanning trees and more involved expectation arguments.',
       topics:[
         ['logic','Exchange arguments and proving a greedy choice is safe'],
@@ -162,7 +162,7 @@
       ]
     },
     {
-      title:'Mixed mathematical structures and advanced DP', phase:'Integrated problem-solving',
+      title:'Mixing techniques', phase:'Integrated problem-solving',
       objective:'Recognise which technique applies without being told the topic, while extending DP only where foundations are secure.',
       topics:[
         ['logic','Constraint puzzles, case splitting, truth/lie deductions and impossibility proofs'],
@@ -174,7 +174,7 @@
       ]
     },
     {
-      title:'Integrated assessment and weakness diagnosis', phase:'Integrated problem-solving',
+      title:'Integrated checkpoint', phase:'Integrated problem-solving',
       objective:'Measure transfer across subjects and use the error profile to plan the final month.',
       topics:[
         ['logic','Unseen proof and deduction problems; state the key invariant or contradiction'],
@@ -187,7 +187,7 @@
       assessment:'Diagnostic 3: full two-part simulation. Identify the two weakest topics in each subject and write a specific repair task for each.'
     },
     {
-      title:'Targeted repair of weak foundations', phase:'Competition readiness',
+      title:'Repair weak foundations', phase:'Competition readiness',
       objective:'Repair gaps revealed by the previous assessment. Do not add advanced techniques while prerequisite topics remain unstable.',
       topics:[
         ['logic','Rebuild the weakest proof method; solve fresh problems and explain the argument aloud'],
@@ -199,7 +199,7 @@
       ]
     },
     {
-      title:'Unseen mixed problems and transfer', phase:'Competition readiness',
+      title:'Unseen problem solving', phase:'Competition readiness',
       objective:'Practise selecting a method from the problem structure rather than from a topic label.',
       topics:[
         ['logic','Mixed invariants, construction, counterexamples and proof by contradiction'],
@@ -211,7 +211,7 @@
       ]
     },
     {
-      title:'Competition-format simulations', phase:'Competition readiness',
+      title:'Timed competition simulations', phase:'Competition readiness',
       objective:'Practise the actual two-test schedule and make deliberate decisions about time allocation.',
       topics:[
         ['logic','Timed reasoning set; reserve time to verify every deduction'],
@@ -224,7 +224,7 @@
       assessment:'Simulation 4: exact 60 + 90 minute format. Review time spent, attempted problems, accuracy and rank only against a comparable mock cohort. Also run one separate handwritten probability paper: the regionals include a pen-and-paper probability test alongside the coding assessment.'
     },
     {
-      title:'Final consolidation and readiness decision', phase:'Competition readiness',
+      title:'Final review and readiness', phase:'Competition readiness',
       objective:'Retain reliable methods, re-solve known weak problems and enter the competition rested.',
       topics:[
         ['logic','Final review: inference, proof methods, induction, invariants and case analysis'],
@@ -239,12 +239,14 @@
   ];
 
   var DAILY_PLAN = [
-    { id:'mon', day:'Monday', subjects:['probability','logic'] },
-    { id:'tue', day:'Tuesday', subjects:['combinatorics','coding'] },
-    { id:'wed', day:'Wednesday', subjects:['graphs','combinatorics'] },
-    { id:'thu', day:'Thursday', subjects:['dp','logic'] },
-    { id:'fri', day:'Friday', subjects:['probability','graphs'] },
-    { id:'sat', day:'Saturday', subjects:[] }
+    // One explicit subject is the day's main focus. The other assigned work
+    // remains available as optional review; original task order and storage IDs stay unchanged.
+    { id:'mon', day:'Monday', subjects:['probability','logic'], focusSubject:'logic', focusLabel:'Logical Reasoning', focusIndices:[2,3] },
+    { id:'tue', day:'Tuesday', subjects:['combinatorics','coding'], focusSubject:'combinatorics', focusLabel:'Combinatorics', focusIndices:[0,1] },
+    { id:'wed', day:'Wednesday', subjects:['graphs','combinatorics'], focusSubject:'graphs', focusLabel:'Graph Theory', focusIndices:[0,1] },
+    { id:'thu', day:'Thursday', subjects:['dp','logic'], focusSubject:'dp', focusLabel:'Dynamic Programming', focusIndices:[0,1,2] },
+    { id:'fri', day:'Friday', subjects:['probability','graphs'], focusSubject:'probability', focusLabel:'Probability', focusIndices:[0] },
+    { id:'sat', day:'Saturday', subjects:[], focusLabel:'Weekly assessment and upsolving' }
   ];
 
   var MASTERY = [
@@ -451,6 +453,7 @@
     var target = new Date(state.targetDate + 'T00:00:00');
     $('campaign-week').textContent = today < start ? 'Campaign has not started' : today > target ? 'Target competition date passed' : 'Learning focus: ' + WEEKS[wi].title;
     $('days-remaining').textContent = Number.isFinite(target.getTime()) ? Math.max(0, Math.ceil((target - today) / 86400000)) : '—';
+    renderNextSession();
   }
 
   function masteryDonut(counts, total, pct, label) {
@@ -640,6 +643,43 @@
       'Check unfinished reading and practice tasks; carry them forward rather than marking them complete (about 20 min).'
     ];
   }
+  function focusTaskIndices(day, tasks) {
+    if (Array.isArray(day.focusIndices)) {
+      return day.focusIndices.filter(function (index) { return Number.isInteger(index) && index >= 0 && index < tasks.length; });
+    }
+    return tasks.map(function (_, index) { return index; });
+  }
+
+  function currentFocusTitle(week, day) {
+    if (day.focusSubject) {
+      var topic = week.topics.find(function (entry) { return entry[0] === day.focusSubject; });
+      return topic ? topic[1] : day.focusLabel;
+    }
+    return day.id === 'sun'
+      ? 'Weekly review and retention'
+      : 'Timed assessment and problem review';
+  }
+
+  function renderNextSession() {
+    var host = $('next-session-panel');
+    if (!host) return;
+    var selected = Math.max(1, Math.min(120, Number(state.selectedDay) || 1));
+    var coords = dailyPlanCoordinates(selected), day = coords.day, week = coords.week;
+    var tasks = dailyPlanTasks(week, day), indices = focusTaskIndices(day, tasks);
+    var prefix = dailyPlanPrefix(selected, coords);
+    var completed = indices.filter(function (index) { return !!state.dayChecks[prefix + index]; }).length;
+    var title = day.focusLabel || (day.id === 'sun' ? 'Weekly review' : 'Weekly assessment');
+    var topic = currentFocusTitle(week, day);
+    var pct = indices.length ? Math.round(completed / indices.length * 100) : 0;
+    host.innerHTML = '<article class="next-session-card">' +
+      '<div class="next-session-copy"><span class="next-session-eyebrow">YOUR NEXT STUDY SESSION · WEEK ' + (coords.weekIndex + 1) + ' / ' + esc(day.day.toUpperCase()) + '</span>' +
+      '<h2>' + esc(title) + '</h2><p>' + esc(topic) + '</p>' +
+      '<div class="next-session-progress"><span>' + completed + ' of ' + indices.length + ' focus tasks complete</span><span>' + pct + '%</span></div>' +
+      '<div class="next-session-track"><i style="width:' + pct + '%"></i></div></div>' +
+      '<button type="button" class="next-session-action" data-start-learning>Start this session <span aria-hidden="true">→</span></button>' +
+      '</article>';
+  }
+
   function renderDailyPlan() {
     var host = $('daily-plan-panel');
     if (!host) return;
@@ -652,59 +692,74 @@
     var coords = dailyPlanCoordinates(selected), week = coords.week, day = coords.day;
     var tasks = dailyPlanTasks(week, day);
     var prefix = dailyPlanPrefix(selected, coords);
-    var done = tasks.filter(function (_, index) { return !!state.dayChecks[prefix + index]; }).length;
-    var focus = day.subjects.length ? day.subjects.map(function (id) {
-      var topic = week.topics.find(function (entry) { return entry[0] === id; });
-      return topic ? topic[1] : id;
-    }).join(' + ') : 'Weekly review and mixed practice';
-    var options = Array.from({length:120}, function (_, index) {
+    var focusIndices = focusTaskIndices(day, tasks);
+    var reviewIndices = tasks.map(function (_, index) { return index; }).filter(function (index) { return focusIndices.indexOf(index) === -1; });
+    var focusDone = focusIndices.filter(function (index) { return !!state.dayChecks[prefix + index]; }).length;
+    var reviewDone = reviewIndices.filter(function (index) { return !!state.dayChecks[prefix + index]; }).length;
+    var focusLabel = day.focusLabel || (day.id === 'sun' ? 'Weekly review' : 'Weekly assessment');
+    var focusTopic = currentFocusTitle(week, day);
+    var weekOptions = Array.from({length:16}, function (_, index) {
       var value = index + 1;
-      return '<option value="' + value + '" ' + (value === selected ? 'selected' : '') + '>Day ' + value + '</option>';
+      return '<option value="' + value + '" ' + (value === coords.weekIndex + 1 ? 'selected' : '') + '>Week ' + value + '</option>';
     }).join('');
-    var taskHtml = tasks.map(function (task, index) {
-      var key = prefix + index;
-      return '<label class="daily-task"><input type="checkbox" data-day-task="' + key + '" ' + (state.dayChecks[key] ? 'checked' : '') + '><span>' + esc(task) + '</span></label>';
-    }).join('');
-    var relevantTopics = week.topics.map(function (topic, ti) {
-      return { topic:topic, index:ti };
-    }).filter(function (item) {
-      return !day.subjects.length || day.subjects.indexOf(item.topic[0]) !== -1;
-    });
-    var assignments = relevantTopics.map(function (item) {
+    var taskHtml = function (indices) {
+      return indices.map(function (index) {
+        var key = prefix + index;
+        return '<label class="daily-task"><input type="checkbox" data-day-task="' + key + '" ' + (state.dayChecks[key] ? 'checked' : '') + '><span>' + esc(tasks[index]) + '</span></label>';
+      }).join('');
+    };
+    var assignmentCard = function (item) {
       var topic = item.topic, ti = item.index;
-      var subjectName = topic[0] === 'coding' ? 'C++ / Implementation' :
+      var subjectName = topic[0] === 'coding' ? 'Implementation support' :
         ((SUBJECTS.find(function (subject) { return subject.id === topic[0]; }) || {}).name || topic[0]);
       return '<article class="daily-assignment"><div><strong>' + esc(topic[1]) + '</strong><small>' + esc(subjectName) + '</small></div>' +
         '<div class="daily-assignment-detail">' + prerequisiteStatus(coords.weekIndex, ti, topic) +
         '<span class="topic-resources">' + topicResourceLinks(topic[0], coords.weekIndex) + '</span>' +
         renderTopicAssignments(topic, coords.weekIndex, ti) + '</div></article>';
-    }).join('');
-    var percentage = tasks.length ? Math.round(done / tasks.length * 100) : 0;
-    host.innerHTML = '<div class="daily-plan-toolbar"><div><span class="daily-plan-eyebrow">120- TASK CAMPAIGN · TASK ' + selected + ' OF 120</span>' +
-      '<h3>Day ' + selected + ' · ' + esc(day.day) + '</h3><p>Week ' + (coords.weekIndex + 1) + ' · ' + esc(focus) + '</p></div>' +
-      '<div class="daily-plan-navigation"><button type="button" class="action-button secondary-button" data-day-prev ' + (selected === 1 ? 'disabled' : '') + '>Previous</button>' +
-      '<label for="daily-plan-day-select">Select task day<select id="daily-plan-day-select">' + options + '</select></label>' +
-      '<button type="button" class="action-button" data-day-next ' + (selected === 120 ? 'disabled' : '') + '>Next day</button></div></div>' +
-      '<div class="today-count">' + done + ' / ' + tasks.length + ' daily tasks complete</div><div class="today-progress-track"><span style="width:' + percentage + '%"></span></div>' +
-      '<div class="today-task-list">' + taskHtml + '</div>' +
-      '<details class="daily-plan-assignments" data-daily-detail="day-' + selected + '" ' + (openDailyDays['day-' + selected] ? 'open' : '') + '><summary>Readings, lectures and problem-set resources (' + relevantTopics.length + ' topic assignments)</summary>' +
-      '<div class="daily-assignment-list">' + assignments + '</div></details>';
-    $('daily-plan-day-select').addEventListener('change', function () {
-      state.selectedDay = Number(this.value);
+    };
+    var focusAssignments = week.topics.map(function (topic, ti) { return {topic:topic,index:ti}; })
+      .filter(function (item) { return day.focusSubject ? item.topic[0] === day.focusSubject : false; })
+      .map(assignmentCard).join('');
+    var reviewAssignments = week.topics.map(function (topic, ti) { return {topic:topic,index:ti}; })
+      .filter(function (item) { return day.subjects.indexOf(item.topic[0]) !== -1 && item.topic[0] !== day.focusSubject; })
+      .map(assignmentCard).join('');
+    var focusAssignmentsDetails = focusAssignments
+      ? '<details class="daily-plan-assignments" data-daily-detail="focus-' + selected + '" ' + (openDailyDays['focus-' + selected] ? 'open' : '') + '><summary>Readings and practice for this focus</summary><div class="daily-assignment-list">' + focusAssignments + '</div></details>'
+      : '';
+    var reviewAssignmentsDetails = reviewAssignments
+      ? '<details class="daily-plan-assignments optional-resource-details" data-daily-detail="review-resources-' + selected + '" ' + (openDailyDays['review-resources-' + selected] ? 'open' : '') + '><summary>Other subject resources (optional)</summary><div class="daily-assignment-list">' + reviewAssignments + '</div></details>'
+      : '';
+    var reviewDetails = reviewIndices.length
+      ? '<details class="optional-review" data-daily-detail="review-' + selected + '" ' + (openDailyDays['review-' + selected] ? 'open' : '') + '><summary><span>Optional review</span><small>' + reviewDone + ' / ' + reviewIndices.length + ' completed</small></summary><div class="today-task-list">' + taskHtml(reviewIndices) + '</div>' + reviewAssignmentsDetails + '</details>'
+      : '';
+    var pct = focusIndices.length ? Math.round(focusDone / focusIndices.length * 100) : 0;
+    host.innerHTML = '<div class="daily-plan-toolbar"><div><span class="daily-plan-eyebrow">ONE MAIN FOCUS · WEEK ' + (coords.weekIndex + 1) + ' / 16</span>' +
+      '<h3>' + esc(day.day) + ' · ' + esc(focusLabel) + '</h3><p>' + esc(focusTopic) + '</p></div>' +
+      '<div class="daily-plan-navigation"><button type="button" class="action-button secondary-button" data-day-prev ' + (selected === 1 ? 'disabled' : '') + '>Previous focus</button>' +
+      '<label for="daily-plan-week-select">Jump to week<select id="daily-plan-week-select">' + weekOptions + '</select></label>' +
+      '<button type="button" class="action-button" data-day-next ' + (selected === 120 ? 'disabled' : '') + '>Next focus</button></div></div>' +
+      '<div class="focus-task-count">' + focusDone + ' of ' + focusIndices.length + ' focus tasks complete</div><div class="today-progress-track"><span style="width:' + pct + '%"></span></div>' +
+      '<div class="focus-task-intro">Work on this subject first. The second subject is kept below as optional review, not another required lesson.</div>' +
+      '<div class="today-task-list focus-task-list">' + taskHtml(focusIndices) + '</div>' + focusAssignmentsDetails + reviewDetails;
+    $('daily-plan-week-select').addEventListener('change', function () {
+      var dayOffset = coords.weekdayIndex;
+      state.selectedDay = (Number(this.value) - 1) * 7 + dayOffset + 1;
       persist();
       renderDailyPlan();
+      renderNextSession();
     });
     host.querySelector('[data-day-prev]').addEventListener('click', function () {
-      if (state.selectedDay > 1) { state.selectedDay -= 1; persist(); renderDailyPlan(); }
+      if (state.selectedDay > 1) { state.selectedDay -= 1; persist(); renderDailyPlan(); renderNextSession(); }
     });
     host.querySelector('[data-day-next]').addEventListener('click', function () {
-      if (state.selectedDay < 120) { state.selectedDay += 1; persist(); renderDailyPlan(); }
+      if (state.selectedDay < 120) { state.selectedDay += 1; persist(); renderDailyPlan(); renderNextSession(); }
     });
     host.querySelectorAll('[data-day-task]').forEach(function (input) {
       input.addEventListener('change', function () {
         state.dayChecks[input.dataset.dayTask] = input.checked;
         persist();
         renderDailyPlan();
+        renderNextSession();
         renderWeeks();
       });
     });
@@ -1302,15 +1357,19 @@
         }).join('');
       };
       var subjectFilter = $('roadmap-subject-filter').value;
-      var executionOrder=['probability','logic','combinatorics','coding','graphs','dp'];
+      // Present the topics as a daily sequence, never as six simultaneous subjects.
+      var executionOrder=['logic','combinatorics','probability','graphs','dp','coding'];
       var selectedTopics=week.topics.map(function(topic,ti){return {topic:topic,index:ti};})
         .filter(function(item){return subjectFilter==='all'||item.topic[0]===subjectFilter;})
         .sort(function(a,b){return executionOrder.indexOf(a.topic[0])-executionOrder.indexOf(b.topic[0]);});
       var topics = selectedTopics.map(function (item) {
         var topic = item.topic, ti = item.index;
         var key = topicKey(wi,ti);
-        var subjectName = topic[0] === 'coding' ? 'C++ / Implementation' : SUBJECTS.find(function (s) { return s.id === topic[0]; }).name;
-        return '<div class="roadmap-topic"><details class="topic-study-detail" data-topic-study="' + key + '" ' + (openTopicStudies[key] ? 'open' : '') + '><summary class="topic-study-summary"><span class="topic-study-heading"><strong>' + esc(topic[1]) + '</strong><small>' + subjectName + '</small></span><span class="topic-study-chevron" aria-hidden="true">⌄</span></summary><div class="roadmap-topic-copy">'+prerequisiteStatus(wi,ti,topic)+'<span class="topic-resources">' + topicResourceLinks(topic[0], wi) + '</span>' + renderTopicAssignments(topic, wi, ti) + '</div></details>' +
+        var subjectName = topic[0] === 'coding' ? 'Implementation support' : SUBJECTS.find(function (s) { return s.id === topic[0]; }).name;
+        var sequenceIndex = executionOrder.indexOf(topic[0]);
+        var sequenceDay = ['MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'][sequenceIndex] || 'WEEKLY';
+        var sequenceRole = topic[0] === 'coding' ? 'IMPLEMENTATION SUPPORT' : 'MAIN SUBJECT FOCUS';
+        return '<div class="roadmap-topic"><details class="topic-study-detail" data-topic-study="' + key + '" ' + (openTopicStudies[key] ? 'open' : '') + '><summary class="topic-study-summary"><span class="topic-study-heading"><small class="roadmap-sequence-day">' + sequenceDay + ' · ' + sequenceRole + '</small><strong>' + esc(topic[1]) + '</strong><small>' + subjectName + '</small></span><span class="topic-study-chevron" aria-hidden="true">⌄</span></summary><div class="roadmap-topic-copy">'+prerequisiteStatus(wi,ti,topic)+'<span class="topic-resources">' + topicResourceLinks(topic[0], wi) + '</span>' + renderTopicAssignments(topic, wi, ti) + '</div></details>' +
           '<select class="mastery-select" aria-label="Mastery status for ' + esc(topic[1]) + '" data-mastery="' + key + '">' + statusOptions(key) + '</select></div>';
       }).join('') || '<p class="roadmap-empty">No topic checkpoint is assigned to this subject in this week.</p>';
       var weekStatuses = selectedTopics.map(function (item) { return statusOf(topicKey(wi,item.index)); });
@@ -1329,7 +1388,7 @@
       };
       var resourcesContent=renderWeeklyResourceShelf(week,wi);
       var criteriaContent=renderWeekDeliverables(week,wi);
-      var masteryContent='<div class="topic-status-guide">Mark a topic <b>Learning</b> when you can explain it, <b>Practiced</b> when you solve representative problems independently, and <b>Mastered</b> when you solve unseen mixed problems under time and justify the method.</div><div class="roadmap-topic-list">' + topics + '</div>';
+      var masteryContent='<div class="topic-status-guide">Follow the weekly sequence from Monday to Saturday. Each day introduces one main subject; implementation practice supports the algorithm work. Mark a topic <b>Learning</b> when you can explain it, <b>Practiced</b> when you solve representative problems independently, and <b>Mastered</b> when you solve unseen mixed problems under time and justify the method.</div><div class="roadmap-topic-list roadmap-sequence-list">' + topics + '</div>';
       return '<details class="week-card week-phase-' + phaseClass + '" data-week-index="' + wi + '" data-phase="' + esc(week.phase) + '" ' + (openWeeks[wi] === true ? 'open' : '') + '><summary class="week-summary"><span class="week-number">WEEK ' + String(wi+1).padStart(2,'0') + '</span><span class="week-heading-copy"><span class="week-title">' + esc(week.title) + '</span><span class="week-phase">' + esc(week.phase) + '</span></span><span class="week-progress-wrap"><span class="week-progress">' + mastered + ' / ' + selectedTopics.length + ' mastered</span><span class="week-progress-track"><i style="width:' + weekPct + '%"></i></span></span><span class="week-chevron" aria-hidden="true">⌄</span></summary>' +
         '<div class="week-content"><p class="week-objective">' + esc(week.objective) + '</p>' + assessment +
         '<div class="week-compartment-grid">' +
@@ -1357,6 +1416,7 @@
         state.dayChecks[input.dataset.dayTask] = input.checked;
         persist();
         renderDailyPlan();
+        renderNextSession();
         renderWeeks();
       });
     });
