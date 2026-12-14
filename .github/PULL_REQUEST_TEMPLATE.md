@@ -23,6 +23,18 @@
 - [ ] Unfinished work was audited and salvaged where possible before any restart.
 - [ ] Overlapping PRs, shared components, data risks, and dependencies were checked.
 
+## Reuse Decision
+
+Complete this before substantial implementation. Keep it concise but evidence-based.
+
+**Scope:** What specific capability or implementation decision was assessed?
+
+**Evidence:** Existing Limitless paths/symbols, prior PRs/branches, platform/dependency options, and (only when a material gap remained) external repository + pinned revision and inspected files. State when external search was not warranted because local evidence already satisfied the requirement.
+
+**Decision:** Take | Borrow | Build | Blocked | Needs human approval — explain why. For Build, name the strongest rejected reuse options and the incompatibility/gap. Do not call an unread candidate rejected or suitable.
+
+**Tests:** Existing coverage, the real gap (if any), and what will be reused or extended.
+
 ## Validation
 
 - [ ] Focused tests passed.
