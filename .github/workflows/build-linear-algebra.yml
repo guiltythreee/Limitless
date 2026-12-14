@@ -78,7 +78,7 @@ jobs:
           export_dir="$RUNNER_TEMP/linear-algebra-export"
           mkdir -p "$export_dir"
           rsync -a --delete linear-algebra-source/out/ "$export_dir/"
-          printf "%s\\n" "$GITHUB_SHA" > "$export_dir/.source-commit"
+          printf "%s\n" "$GITHUB_SHA" > "$export_dir/.source-commit"
 
           git fetch origin main
           if ! git diff --quiet "$GITHUB_SHA" origin/main -- linear-algebra-source/ shared/ .github/workflows/build-linear-algebra.yml; then
