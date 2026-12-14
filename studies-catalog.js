@@ -362,6 +362,17 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
       "theory"
     ]
   },
+    "id": "computer-science",
+    "title": "Computer Science",
+    "description": "A curated academic directory spanning theory, algorithms, programming languages, systems and software engineering.",
+    "href": "computer-science/",
+    "status": "beta",
+    "symbol": "⌘",
+    "courses": [],
+    "capabilities": [
+      "theory"
+    ]
+  },
   {
     "id": "calculus",
     "title": "Calculus",
