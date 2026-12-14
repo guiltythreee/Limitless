@@ -80,6 +80,7 @@ jobs:
           node --check scripts/render-academic-directories.mjs
           node --check scripts/test-academic-taxonomy.mjs
           node --check codeforces-red/icpc-regional.js
+          node --check codeforces-red/cp-learning-centre.js
           node --check humanities/humanities.js
           node --check humanities/curriculum-data.mjs
       - name: Validate academic taxonomy and generated directory output
