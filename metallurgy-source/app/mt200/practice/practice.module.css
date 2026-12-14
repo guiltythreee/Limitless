@@ -20,6 +20,8 @@
 :global(.mt200-solution) { border-top: 1px solid var(--panel-line); margin-top: 1.4rem; padding-top: 1rem; }
 :global(.mt200-solution h2) { color: var(--gold); font-family: Georgia, "Times New Roman", serif; font-size: 1.35rem; }
 :global(.mt200-solution pre) { color: var(--body); font-size: .9rem; }
+:global(.mt200-full-marking-scheme) { margin-top: 1rem; padding: 1rem; border: 1px solid var(--panel-line); border-radius: 10px; background: var(--inset); }
+:global(.mt200-full-marking-scheme h3) { color: var(--gold); margin: 0 0 .8rem; font-size: 1.05rem; }
 :global(.mt200-question-jump) { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0; }
 :global(.mt200-question-jump button) { min-width: 42px; border: 1px solid var(--panel-line); border-radius: 7px; background: var(--chip); color: var(--dim); padding: .35rem .5rem; cursor: pointer; font-size: .78rem; }
 :global(.mt200-question-jump button.active) { border-color: var(--gold); color: var(--gold); outline: 1px solid var(--gold); }
