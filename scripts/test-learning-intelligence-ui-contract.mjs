@@ -61,7 +61,7 @@ assert.ok(homeModule.includes("of tracked lessons completed"), "the aggregate pe
 assert.ok(homeModule.includes("completedLessons.toLocaleString()"), "the aggregate must show the explicit lesson numerator");
 assert.ok(homeModule.includes("unreadableCurricula"), "unreadable saved records must be excluded and disclosed");
 assert.ok(homeModule.includes("Course completion"), "Learning Pulse must lead with explicit course completion");
-assert.ok(homeModule.includes("Practice and mastery"), "practice and mastery must be a separate metric group");
+assert.ok(homeModule.includes("Practice activity and mastery"), "practice and mastery must be a separate metric group");
 assert.ok(homeModule.includes("Other study areas"), "areas without explicit completion must be grouped instead of shown as false zero-percent cards");
 assert.ok(homeModule.includes("This is activity history, not course completion."), "Metallurgy activity must not be reported as curriculum completion");
 assert.ok(homeModule.includes("buildCompletionOverview"), "homepage must consume the explicit completion projection");
@@ -72,7 +72,7 @@ assert.ok(!homeModule.includes("concepts secure or mastered</span></div>"), "mas
 assert.ok(homeCompletion.includes("readExplicitCompletion"), "syllabus percentages must use explicit saved completion IDs");
 assert.ok(homeCompletion.includes("readChecklistProgress"), "the CP Learning Centre checklist must be reported separately");
 assert.ok(homeCompletion.includes("overallPercent: totalLessons > 0"), "the aggregate syllabus percentage must use only explicit completed lessons");
-assert.ok(homeModule.includes("Overall syllabus completion"), "the aggregate syllabus percentage must be visible in plain language");
+assert.ok(homeModule.includes("OVERALL SYLLABUS COMPLETION"), "the aggregate syllabus percentage must be visible in plain language");
 assert.ok(homeCompletion.includes("completedSteps / totalSteps"), "checklist completion must use checked steps over all declared steps");
 assert.ok(studiesCatalog.includes('"totalContent": 57'), "Probability syllabus denominator must match its canonical 57 lessons");
 assert.ok(studiesCatalog.includes('"totalContent": 6'), "Linear Algebra syllabus denominator must match its canonical 6 lessons");
