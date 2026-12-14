@@ -1,6 +1,6 @@
 # Limitless project tracker
 
-**Last updated:** 2026-12-14 14:50 UTC
+**Last updated:** 2026-12-14 14:55 UTC
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
@@ -68,7 +68,7 @@ These PRs were found merged on 2026-12-14 and are part of the recent integration
 | Content discovery and global search | `scripts/content-engine.mjs`, `content-engine.config.json`, generated registries | PRs #309–#314 are merged; issue [#311](https://github.com/guiltythreee/Limitless/issues/311) remains open for later relationship UI/reporting milestones. | Correct stale handoff sections, then continue only from the first genuinely incomplete milestone. |
 | Shared Studies UI and design system | `shared/studies/`, `studies-design-system/` | [Studies visual system](STUDIES_VISUAL_SYSTEM.md); many prior visual/design-system branches remain. | Identify the single canonical implementation and map incomplete migrations; do not start a parallel design system. |
 | Account sync and data integrity | `supabase/` | PR [#359](https://github.com/guiltythreee/Limitless/pull/359) merged the rebuilt key registry/account isolation work; issue [#290](https://github.com/guiltythreee/Limitless/issues/290) remains open as historical risk/acceptance record. | Verify actual merged tests and sign-in choice on main; then update/close issue only when acceptance criteria are proven. |
-| Learning Pulse / homepage learning intelligence | `home-learning-intelligence.mjs`, `home-learning-completion.mjs`, `home-dashboard.css`, `index.html` | PRs #363/#367/#370 are merged; #370 delivers the syllabus summary and responsive layout. Export publication was repaired by #383/#384; #385 added fail-closed freshness checks. The current follow-up [#390](https://github.com/guiltythreee/Limitless/pull/390) borrows Tabler Core 1.8.2 (MIT) presentation patterns to improve text hierarchy and progress readability, without changing Limitless' data architecture. | Validate the #390 exact-head UI contract and visually inspect desktop/mobile plus dark/light themes after deployment. Existing Learning Pulse remains deployed; no data migration or storage rewrite is included. See [Learning Pulse handoff](LEARNING_PULSE_HANDOFF.md). |
+| Learning Pulse / homepage learning intelligence | `home-learning-intelligence.mjs`, `home-learning-completion.mjs`, `home-dashboard.css`, `index.html` | PRs #363/#367/#370 are merged; #370 delivers the syllabus summary and responsive layout. Export publication was repaired by #383/#384; #385 added fail-closed freshness checks. The current follow-up [#390](https://github.com/guiltythreee/Limitless/pull/390) borrows Tabler Core 1.8.2 (MIT) presentation patterns to improve text hierarchy and progress readability, without changing Limitless' data architecture. P6 run [#49313671114](https://github.com/guiltythreee/Limitless/actions/runs/49313671114) passed all five jobs on implementation/test snapshot `fbc056f`; Agent PR evidence [#49313671196](https://github.com/guiltythreee/Limitless/actions/runs/49313671196) passed. Only docs changed after that tested snapshot. | Inspect the rendered result after Cloudflare deployment at desktop/mobile widths and in dark/light themes. Keep the PR open until the actual user experience is accepted. Existing Learning Pulse remains deployed; no data migration or storage rewrite is included. See [Learning Pulse handoff](LEARNING_PULSE_HANDOFF.md). |
 | Shared learning/player/reward infrastructure | `shared/` | Multiple historical shared-learning and reward branches exist. | Identify canonical contracts and active dependents before making shared changes. |
 
 ## Stale handoff findings
@@ -92,7 +92,7 @@ This is evidence of a large reconciliation backlog, not proof that every branch 
 
 ## Required next actions — in priority order
 
-1. Validate PR #390's exact-head UI contract; after merge, deploy to Cloudflare and complete Learning Pulse desktop/mobile and dark/light visual acceptance.
+1. Complete visual acceptance for Learning Pulse PR #390 after Cloudflare deployment; the P6 code/test workflow and Agent PR evidence have passed.
 2. Review PR #371's Mathematics curriculum gap audit against current main; distinguish findings from user-facing implementation.
 3. Complete the branch-to-PR inventory, separating merged source branches, backup checkpoints, superseded branches and salvageable unmerged work.
 4. Audit the Bookkeys/Lectern splitter family, using PR #357 and the merged #385 production iframe test as current foundations; assess the user's chapter-splitter open-source reference.
