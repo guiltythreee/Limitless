@@ -37,7 +37,7 @@ Once evidence supports a path, implement or verify it. A new file, phase, or ses
 | **Blocked** | A fact the decision depends on is unavailable or contradictory. | Name the missing fact; keep doing independent work. |
 | **Needs human approval** | The next step goes beyond what the user authorized. | Prepare it for review and ask first. |
 
-For architecture work, show which component owns what, what gets adapted, and what remains custom. Reuse a sound earlier decision while its assumptions hold instead of rerunning the gate for every file.
+For architecture work, answer explicitly: **Are we using an existing architecture, or creating a competing one?** Identify the canonical architecture, owning modules, contracts, boundaries, extension points and limitations. Prefer extending/adapting it. A new architecture is justified only by a demonstrated requirement the existing architecture cannot safely meet; document that gap and the coexistence/migration path. Show which component owns what, what gets adapted, and what remains custom. Reuse a sound earlier decision while its assumptions hold instead of rerunning the gate for every file.
 
 ## Evidence
 
@@ -94,6 +94,7 @@ A small edit needs one line on what you checked. For a substantial decision, giv
 ## Reuse Decision
 Scope: what is being decided
 Evidence: paths and symbols read, commands run, sources and versions inspected
+Architecture: existing architecture/owner and extension points; reuse/adaptation plan, or evidence-backed reason a new architecture is necessary
 Candidates (external only): name — verified / unverified (missing: …) / rejected (reason)
 Decision: Take | Borrow | Build | Blocked | Needs human approval
 Tests: existing coverage, the actual gap, what to extend
