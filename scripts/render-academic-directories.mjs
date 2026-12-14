@@ -97,8 +97,8 @@ function renderMathBranch(branch, index) {
     const label = subject.id === "game-theory" && available
       ? "No lessons published · Related"
       : readinessLabels[subject.curriculumReadiness];
-    const className = "math-subject-card " + readinessClass[subject.curriculumReadiness] +
-      (available ? " math-subject-available" : "") +
+    const className = "math-subject-card " +
+      (available ? "math-subject-available " + readinessClass[subject.curriculumReadiness] : "math-subject-planned") +
       (subject.id === "game-theory" ? " math-subject-related" : "");
     const content = '<span class="math-subject-state">' + label + '</span><strong>' + esc(subject.title) + '</strong><small>' + esc(descriptions[subject.id] ?? "") + '</small>';
     return available
