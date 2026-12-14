@@ -87,8 +87,8 @@ assert.ok(curated.some(problem => problem.rating === 1000), "unsolved 1000-rated
 assert.equal(curated.filter(problem => problem.rating === 1100).length, 250,
   "other ratings are not used as replacement pools");
 
-// Tag mix: solved problems carry tags A; the only unsolved ones carry tags B.
-// Exact-tag matching is impossible, but the swap must still happen without throwing.
+// Exact-tag replacements can be drawn from catalogue slots already selected.
+// A different-tag unsolved filler may occupy the displaced slot, but never the solved slot.
 const mixRows = [], mixStats = [];
 for (let i = 0; i < 252; i += 1) {
   mixRows.push({contestId: 7000 + i, index: "A", name: "Mix " + i, rating: 800,
@@ -111,6 +111,45 @@ const allSolved = new Set(shortRows.map(p => p.contestId + "-A"));
 const shortCurated = curateProblemset({problems: shortRows, problemStatistics: shortStats}, allSolved);
 assert.equal(shortCurated.length, 0, "with no unsolved problems left nothing is shown, and nothing throws");
 assert.equal(shortCurated.droppedCount, 250, "dropped entries are reported");
+
+
+ 
+// Exact-tag replacements: different-tag alternatives must never be substituted.
+{
+  const rows = [], stats = [];
+  for (let i = 0; i < 252; i += 1) {
+    rows.push({contestId: 7000 + i, index: "A", name: "Exact " + i, rating: 800,
+      tags: i < 250 ? ["math", "number theory"] : ["implementation"]});
+    stats.push({solvedCount: i < 2 ? 20000 : i < 250 ? 10000 - i : 1});
+  }
+  const solved = new Set(rows.slice(0, 250).map(problem => problem.contestId + "-A"));
+  const result = curateProblemset({problems: rows, problemStatistics: stats}, solved);
+  assert.equal(result.length, 2, "entries without exact-tag alternatives are dropped safely");
+  assert.equal(result.replacementCount, 0, "different-tag candidates are not used as replacements");
+  assert.equal(result.droppedCount, 248, "all unreplaceable solved entries are reported");
+  assert.ok(result.every(problem => !solved.has(problem.contestId + "-A")));
+  assert.ok(result.every(problem => JSON.stringify(problem.tags.slice().sort()) === JSON.stringify(["implementation"])),
+    "the only unexcluded problems have different tags and remain untouched, not replacements");
+}
+
+// Exact-tag alternatives already selected in the catalogue are moved into the solved
+// slots, with unused same-rating fillers preserving count and uniqueness.
+{
+  const rows = [], stats = [];
+  for (let i = 0; i < 252; i += 1) {
+    rows.push({contestId: 9100 + i, index: "A", name: "Selected " + i, rating: 800,
+      tags: i < 130 ? ["math", "number theory"] : ["math"]});
+    stats.push({solvedCount: 20000 - i});
+  }
+  const solved = new Set(rows.slice(0, 2).map(problem => problem.contestId + "-A"));
+  const result = curateProblemset({problems: rows, problemStatistics: stats}, solved);
+  assert.equal(result.length, 250);
+  assert.equal(result.replacementCount, 2);
+  assert.equal(new Set(result.map(problem => problem.contestId + "-" + problem.index)).size, 250);
+  assert.ok(result.every(problem => !solved.has(problem.contestId + "-A")));
+  assert.ok(result.filter(problem => problem.tags.includes("number theory")).length >= 2,
+    "selected exact-tag alternatives replace solved entries");
+}
 
 console.log("Codeforces handle-aware catalogue: all assertions passed.");
 
