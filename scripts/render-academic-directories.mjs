@@ -10,7 +10,7 @@ const mathematics = readFileSync(mathPath, "utf8");
 
 const cards = {
   mathematics: ["∑", "learning-blue", "Explore nine academic branches, from analysis and algebra to probability and applied mathematics", "Open discipline"],
-  "computer-science": ["⌘", "learning-cyan", "Algorithms, programming languages, computer systems and software engineering", "Explore discipline"],
+  "computer-science": ["⌘", "learning-green", "Algorithms, programming languages, computer systems and software engineering", "Explore discipline"],
   metallurgy: ["⚗", "learning-violet", "Thermodynamics, physical metallurgy and polymers", "Open module"],
   humanities: ["◎", "learning-gold", "Explore history, geography, economics and society through connected ideas", "Explore knowledge"],
   "quant-trading": ["⌁", "learning-green", "Mathematics, statistics, programming, quantitative research and financial markets", "Open pathway"],
