@@ -11,7 +11,9 @@
           "title": "Metallurgy",
           "route": "metallurgy/",
           "kind": "academic-discipline",
-          "registrationId": "metallurgy"
+          "registrationId": "metallurgy",
+          "description": "Thermodynamics, physical metallurgy and polymers",
+          "searchCategory": "Metallurgy"
         },
         {
           "id": "mathematics",
@@ -29,27 +31,33 @@
                   "status": "available",
                   "route": "calculus/",
                   "registrationId": "calculus",
-                  "curriculumReadiness": "partial"
+                  "curriculumReadiness": "partial",
+                  "description": "Limits, continuity, derivatives, integrals and modelling.",
+                  "searchCategory": "Calculus"
                 },
                 {
                   "id": "real-analysis",
                   "title": "Real Analysis",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Rigorous foundations of limits, sequences, continuity and integration."
                 },
                 {
                   "id": "complex-analysis",
                   "title": "Complex Analysis",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Functions of a complex variable and their analytic structure."
                 },
                 {
                   "id": "functional-analysis",
                   "title": "Functional Analysis",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Normed spaces, operators and infinite-dimensional analysis."
                 }
-              ]
+              ],
+              "description": "Change, limits, continuity and the rigorous study of functions."
             },
             {
               "id": "algebra",
@@ -61,27 +69,33 @@
                   "status": "available",
                   "route": "linear-algebra/studies/",
                   "registrationId": "linear-algebra",
-                  "curriculumReadiness": "partial"
+                  "curriculumReadiness": "partial",
+                  "description": "Vectors, matrices, vector spaces, eigenvalues and transformations.",
+                  "searchCategory": "Linear Algebra"
                 },
                 {
                   "id": "abstract-algebra",
                   "title": "Abstract Algebra",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Algebraic structures, operations and structure-preserving maps."
                 },
                 {
                   "id": "group-theory",
                   "title": "Group Theory",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Symmetry, groups, subgroups and group actions."
                 },
                 {
                   "id": "ring-theory",
                   "title": "Ring Theory",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Rings, ideals, homomorphisms and quotient structures."
                 }
-              ]
+              ],
+              "description": "Linear structures and the abstract systems that govern algebraic operations."
             },
             {
               "id": "number-theory",
@@ -91,15 +105,18 @@
                   "id": "elementary-number-theory",
                   "title": "Elementary Number Theory",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Divisibility, prime numbers, congruences and Diophantine equations."
                 },
                 {
                   "id": "analytic-number-theory",
                   "title": "Analytic Number Theory",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Analytic methods for understanding prime numbers and arithmetic functions."
                 }
-              ]
+              ],
+              "description": "Integers, primes, divisibility, congruences and arithmetic structure."
             },
             {
               "id": "geometry-topology",
@@ -109,21 +126,25 @@
                   "id": "euclidean-geometry",
                   "title": "Euclidean Geometry",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Points, lines, angles, geometric constructions and proofs."
                 },
                 {
                   "id": "differential-geometry",
                   "title": "Differential Geometry",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Curves, surfaces, manifolds and curvature."
                 },
                 {
                   "id": "topology",
                   "title": "Topology",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Continuity, topological spaces, connectedness and compactness."
                 }
-              ]
+              ],
+              "description": "Shape, space, curvature, continuity and geometric structure."
             },
             {
               "id": "probability-stochastic",
@@ -135,15 +156,19 @@
                   "status": "available",
                   "route": "probability/studies/",
                   "registrationId": "probability",
-                  "curriculumReadiness": "published"
+                  "curriculumReadiness": "published",
+                  "description": "Events, random variables, distributions and expectation.",
+                  "searchCategory": "Probability"
                 },
                 {
                   "id": "stochastic-processes",
                   "title": "Stochastic Processes",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Random processes evolving over time or space."
                 }
-              ]
+              ],
+              "description": "Randomness, uncertainty, random variables and evolving random systems."
             },
             {
               "id": "statistics",
@@ -155,21 +180,26 @@
                   "status": "available",
                   "route": "statistics/studies/",
                   "registrationId": "statistics",
-                  "curriculumReadiness": "empty"
+                  "curriculumReadiness": "empty",
+                  "description": "Statistical methods, data analysis and inference.",
+                  "searchCategory": "Statistics"
                 },
                 {
                   "id": "mathematical-statistics",
                   "title": "Mathematical Statistics",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Probability-based foundations of statistical methods."
                 },
                 {
                   "id": "statistical-inference",
                   "title": "Statistical Inference",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Estimation, confidence procedures and hypothesis testing."
                 }
-              ]
+              ],
+              "description": "Learning from data through estimation, inference and statistical models."
             },
             {
               "id": "logic-foundations",
@@ -181,27 +211,33 @@
                   "status": "available",
                   "route": "logical-reasoning/studies/",
                   "registrationId": "logical-reasoning",
-                  "curriculumReadiness": "published"
+                  "curriculumReadiness": "published",
+                  "description": "Formal logic, deduction, proof techniques and problem solving.",
+                  "searchCategory": "Logical Reasoning"
                 },
                 {
                   "id": "mathematical-logic",
                   "title": "Mathematical Logic",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Formal languages, predicates, models and logical systems."
                 },
                 {
                   "id": "set-theory",
                   "title": "Set Theory",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Sets, relations, functions, cardinality and axiomatic foundations."
                 },
                 {
                   "id": "proof-theory",
                   "title": "Proof Theory",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Formal proofs, inference systems and the structure of derivations."
                 }
-              ]
+              ],
+              "description": "Formal reasoning, mathematical language, sets and the foundations of proof."
             },
             {
               "id": "discrete-mathematics",
@@ -211,21 +247,25 @@
                   "id": "combinatorics",
                   "title": "Combinatorics",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Counting, arrangements, recurrence and extremal methods."
                 },
                 {
                   "id": "graph-theory",
                   "title": "Graph Theory",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Vertices, edges, paths, trees, connectivity and networks."
                 },
                 {
                   "id": "discrete-structures",
                   "title": "Discrete Structures",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Relations, orders, recurrence, Boolean structures and finite systems."
                 }
-              ]
+              ],
+              "description": "Finite and countable structures, arrangements, networks and discrete systems."
             },
             {
               "id": "applied-mathematics",
@@ -237,35 +277,44 @@
                   "status": "available",
                   "route": "game-theory/",
                   "registrationId": "game-theory",
-                  "curriculumReadiness": "empty"
+                  "curriculumReadiness": "empty",
+                  "description": "Strategic interaction, equilibria and mechanism design.",
+                  "searchCategory": "Mathematics"
                 },
                 {
                   "id": "optimization",
                   "title": "Optimization",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Objective functions, constraints, convexity and optimal decisions."
                 },
                 {
                   "id": "numerical-analysis",
                   "title": "Numerical Analysis",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Numerical methods, approximation, stability and error analysis."
                 },
                 {
                   "id": "mathematical-modelling",
                   "title": "Mathematical Modelling",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Representing real systems with mathematical structures."
                 },
                 {
                   "id": "operations-research",
                   "title": "Operations Research",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Optimisation and quantitative methods for complex decisions."
                 }
-              ]
+              ],
+              "description": "Mathematical methods for computation, optimisation, modelling, strategic interaction and economic decisions."
             }
-          ]
+          ],
+          "description": "Explore nine academic branches, from analysis and algebra to probability and applied mathematics",
+          "searchCategory": "Mathematics"
         },
         {
           "id": "computer-science",
@@ -283,21 +332,25 @@
                   "id": "cs-algorithms-complexity",
                   "title": "Algorithms and Complexity",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Algorithmic problem solving, asymptotic analysis and computational tractability."
                 },
                 {
                   "id": "cs-automata",
                   "title": "Automata and Formal Languages",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Finite automata, regular languages, grammars and formal language recognition."
                 },
                 {
                   "id": "cs-computability",
                   "title": "Computability and Complexity Theory",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Decidability, reductions, computable functions and complexity classes."
                 }
-              ]
+              ],
+              "description": "Logic, formal computation models, automata and the limits of computation."
             },
             {
               "id": "cs-algorithms-data-structures",
@@ -307,27 +360,32 @@
                   "id": "cs-algorithm-design",
                   "title": "Algorithm Design and Analysis",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Algorithmic strategies, correctness proofs and asymptotic performance analysis."
                 },
                 {
                   "id": "cs-data-structures",
                   "title": "Data Structures",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Representations and operations for arrays, trees, heaps, hash tables and related structures."
                 },
                 {
                   "id": "cs-graph-algorithms",
                   "title": "Graph Algorithms",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Traversal, shortest paths, spanning trees, connectivity and network optimisation."
                 },
                 {
                   "id": "cs-string-algorithms",
                   "title": "String Algorithms",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Pattern matching, string indexing, suffix structures and sequence processing."
                 }
-              ]
+              ],
+              "description": "Efficient algorithms and the data structures that support them."
             },
             {
               "id": "cs-programming-languages",
@@ -337,27 +395,32 @@
                   "id": "cs-programming-paradigms",
                   "title": "Programming Paradigms",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Imperative, functional, object-oriented and generic programming models."
                 },
                 {
                   "id": "cs-cpp",
                   "title": "C and C++",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "C and C++ language features, memory, abstractions and systems-level programming."
                 },
                 {
                   "id": "cs-language-semantics",
                   "title": "Language Semantics",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Formal meaning of programs, evaluation models, types and program equivalence."
                 },
                 {
                   "id": "cs-compilers",
                   "title": "Compilers and Interpreters",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Lexing, parsing, semantic analysis, optimisation and code generation."
                 }
-              ]
+              ],
+              "description": "Language models, paradigms, semantics, compilers and runtime behaviour."
             },
             {
               "id": "cs-computer-systems",
@@ -367,27 +430,32 @@
                   "id": "cs-architecture",
                   "title": "Computer Architecture",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Instruction sets, processor organisation, memory hierarchy and performance."
                 },
                 {
                   "id": "cs-operating-systems",
                   "title": "Operating Systems",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Processes, threads, scheduling, virtual memory, filesystems and synchronisation."
                 },
                 {
                   "id": "cs-memory-systems",
                   "title": "Memory and Systems Programming",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Memory models, allocation, caches, ownership and low-level system interfaces."
                 },
                 {
                   "id": "cs-distributed-systems",
                   "title": "Parallel and Distributed Systems",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Coordination, replication, fault tolerance and consistency across networked systems."
                 }
-              ]
+              ],
+              "description": "Hardware, operating systems, memory, concurrency and distributed execution."
             },
             {
               "id": "cs-software-engineering",
@@ -397,38 +465,48 @@
                   "id": "cs-software-design",
                   "title": "Software Design and Architecture",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Modularity, interfaces, architecture patterns and maintainable software design."
                 },
                 {
                   "id": "cs-testing",
                   "title": "Testing and Verification",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Test design, property-based testing, verification and debugging strategies."
                 },
                 {
                   "id": "cs-version-control",
                   "title": "Version Control and Collaboration",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Version-control workflows, code review and collaborative development practices."
                 },
                 {
                   "id": "cs-reliability",
                   "title": "Software Reliability",
                   "status": "planned",
-                  "curriculumReadiness": "planned"
+                  "curriculumReadiness": "planned",
+                  "description": "Fault handling, observability, resilience and dependable software operation."
                 }
-              ]
+              ],
+              "description": "Design, implementation, verification, collaboration and reliability of software systems."
             }
-          ]
+          ],
+          "description": "Algorithms, programming languages, computer systems and software engineering",
+          "searchCategory": "Computer Science"
         },
         {
           "id": "humanities",
           "title": "Humanities",
           "route": "humanities/",
           "kind": "academic-discipline",
-          "registrationId": "humanities"
+          "registrationId": "humanities",
+          "description": "Explore history, geography, economics and society through connected ideas",
+          "searchCategory": "Humanities"
         }
-      ]
+      ],
+      "anchor": "continue-learning"
     },
     {
       "id": "interdisciplinary-paths",
@@ -440,9 +518,12 @@
           "route": "quant-trading/",
           "kind": "interdisciplinary-pathway",
           "registrationId": "quant-trading",
-          "searchCategory": "Quantitative Finance"
+          "searchCategory": "Quantitative Finance",
+          "description": "Mathematics, statistics, programming, quantitative research and financial markets",
+          "breadcrumbTitle": "Quant Trading"
         }
-      ]
+      ],
+      "anchor": "interdisciplinary-paths"
     }
   ],
   "tools": [
@@ -451,7 +532,9 @@
       "title": "Math Trainer",
       "route": "tools/math/index.html",
       "kind": "learning-tool",
-      "academicDiscipline": false
+      "academicDiscipline": false,
+      "searchCategory": "Tools",
+      "description": "Interactive arithmetic, algebra and mathematical problem-solving practice."
     }
   ]
 }
