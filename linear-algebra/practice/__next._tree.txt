@@ -1,4 +1,4 @@
 :HL["/linear-algebra/_next/static/chunks/3dnu3nnejqrhn.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"practice","h":96,"c":"$Q2"}]]
-0:{"b":"hX6xzwnTIJWRhW9eQ-0Th","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"vwSoCg58Gf7PCNgcZrYMS","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
