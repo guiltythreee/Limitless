@@ -10,7 +10,7 @@
 
 - Academic classification belongs in `shared/studies/academic-taxonomy.json`; registrations in `shared/studies/registrations.ts`; generation in `scripts/render-academic-directories.mjs`; integrity in `scripts/test-academic-taxonomy.mjs`. Do not create a second catalogue.
 - Competitive Programming remains in `codeforces-red/`. Keep its six rating bands, five Learning Centre stages, topic modules, problem explorer, virtual contests, rating/submission sync, mistake taxonomy and account history.
-- Current CP progress keys are `limitless.cp.learning-centre.v1` and `limitless.codeforces-red.training.v1`. Any ICPC-only checklist must use its own namespaced key and never migrate/reset either existing record.
+- Existing CP progress keys remain `limitless.cp.learning-centre.v1` and `limitless.codeforces-red.training.v1`. The ICPC checklist is stored as the `icpcTeam` subrecord inside Competition's existing `limitless.competition.regional-qualification.v1` record. Do not add a competing ICPC key or migrate/reset any existing record.
 - External sources are link-only candidates in this audit. No external text/code is copied and no uninspected license is represented as approved.
 
 ## 1. Computer Science academic structure
@@ -52,14 +52,14 @@ The Road to Red rating roadmap already mentions additional techniques including 
 | Topic | Current coverage | Decision |
 |---|---|---|
 | C++ contest implementation | Existing module | Link LearnCpp/cppreference; do not duplicate a full C++ course |
-| Complexity and constraints | Existing summary | **Create lesson:** constraints-to-complexity derivations, feasibility and memory/overflow |
-| Brute force and simulation | Existing summary | Extend with oracle-based validation and differential testing |
+| Complexity and constraints | Existing module summary | Keep complexity and constraint checks in this canonical module; the expanded problem-modelling lesson uses constraints to reject infeasible models without adding another module. |
+| Brute force and simulation | Existing module | Expanded with a full debugging, stress-testing and differential-testing lesson, including oracle construction, generators, shrinking and sanitizers. |
 | Sorting, prefix sums, two pointers, binary search | Existing modules | External chapter + problem practice; no duplicate lesson |
-| Greedy | Existing summary | **Create lesson:** exchange arguments, invariants and counterexamples |
+| Greedy | Existing module | Expanded with a correctness lesson covering loop invariants, induction, exchange arguments, contradiction and counterexamples. |
 | DSU, Fenwick, segment trees | Existing modules | External reference sufficient for standard techniques |
 | BFS/DFS, shortest paths, SCC, bridges | Existing modules | External reference sufficient; add only proven implementation gaps |
-| Dynamic programming | Existing summary | **Create lesson:** state design, transition derivation, proof, complexity and optimisation choices |
-| Constructive algorithms | Existing summary | **Create lesson:** systematic construction, invariants and verification |
+| Dynamic programming | Existing summary | Retain the existing state/transition introduction and link the proof lesson; no duplicate standalone DP course is added in this pass. |
+| Constructive algorithms | Existing summary | Retain the module and link the general correctness/invariant lesson; add a separate construction lesson only if a later coverage review proves a distinct gap. |
 | LCA/rerooting | Existing summary + roadmap | Link standard material; add dedicated modules for centroid decomposition, HLD and virtual trees |
 | Lazy propagation, Mo, sweep line | Existing summary | External reference; no full duplicate lesson |
 | KMP, Z, trie, Aho–Corasick | Existing modules/summary | External reference sufficient |
@@ -70,27 +70,25 @@ The Road to Red rating roadmap already mentions additional techniques including 
 | Advanced data structures | Existing summary | Index persistent trees, rollback DSU, Link-Cut Trees, Segment Tree Beats and Li Chao trees |
 | Number theory | Elementary maths + combinatorics modules | Mathematics owns theory; CP links canonical resources; index CRT, Möbius inversion, Pollard Rho and discrete logarithms |
 | Probability/randomised algorithms | No dedicated CP module | Link Mathematics Probability; add contest-specific randomised algorithms only if problem coverage justifies it |
-| Proof and reasoning methodology | Scattered short guidance | **Create lesson:** invariants, induction, exchange arguments, contradiction and correctness |
-| Problem recognition/model selection | No coherent module | **Create lesson:** translate statement + constraints into graph/DP/greedy/data-structure models |
-| Debugging and stress testing | Brute-force mentions oracle; no workflow | **Create lesson:** generators, differential tests, sanitizers and counterexample minimisation |
-| Contest strategy/upsolving | Weekly routine + contest tools | **Create lesson:** ordering, time budget, editorial use, re-derivation and error analysis |
-| ICPC team problem-solving | No dedicated team workflow found in inspected UI | **Create lesson:** 3-person roles, communication, shared code, submission ownership and penalty strategy |
-| Full ICPC readiness | Virtual contests exist; no team-readiness evaluation | **Create lesson/workflow:** timed team simulations, retrospective and measurable readiness |
+| Proof and reasoning methodology | Previously scattered guidance | Full lesson added inside the existing Greedy module: invariants, induction, exchange arguments, contradiction and counterexamples. |
+| Problem recognition/model selection | Previously no coherent lesson | Full lesson added inside the existing Complexity module: formalise the task, derive bounds and choose a model from operations and constraints. |
+| Debugging and stress testing | Brute-force module mentioned an oracle but had no workflow | Full lesson added inside the existing Brute Force module: reproducible failures, brute-force oracle, seeded generators, shrinking and sanitizers. |
+| Contest strategy/upsolving | Weekly routine + contest tools | Full expandable lesson added to the existing Road to Red Training Plan: triage, attention checkpoints, proof-before-submit and systematic upsolving. |
+| ICPC team problem-solving | ICPC view now exists; team workflow was not taught | Full lesson added to the ICPC view: analyst/verifier/driver roles, handoffs, shared queue, code ownership and penalty-aware submissions. |
+| Full ICPC readiness | Virtual contests existed without a team simulation method | Full lesson added to the ICPC view: full-duration mocks, measurable evidence, structured retrospectives and a reusable review sheet. |
 
-### Original Limitless lessons to author first
+### Six confirmed teaching gaps and placement
 
-1. Problem modelling and algorithm selection.
-2. Complexity analysis from constraints.
-3. Correctness proofs and invariants.
-4. Greedy correctness and exchange arguments.
-5. Constructive algorithms.
-6. Dynamic-programming design and proof.
-7. Debugging, stress testing and differential testing.
-8. Contest strategy and upsolving.
-9. ICPC team problem-solving.
-10. ICPC team contest simulation and readiness.
+The first ten-item candidate list was narrowed after checking existing modules and contest workflows. Six gaps justified original teaching content; they are now placed inside their existing owners rather than creating another CP curriculum registry:
 
-These must be substantial lessons with worked examples, exercises and assessment—not expanded topic descriptions. Before authoring each, compare it with existing internal lessons and exact external chapters.
+1. **Problem modelling and algorithm selection** — expanded lesson inside the existing `complexity` module.
+2. **Correctness proofs and invariants** — expanded lesson inside the existing `greedy` module, including exchange arguments and counterexamples.
+3. **Debugging, stress testing and differential testing** — expanded lesson inside the existing `brute-force` module.
+4. **Contest strategy and upsolving** — expandable lesson in the existing Road to Red Training Plan.
+5. **ICPC team problem-solving** — lesson in the ICPC Regional Qualification view.
+6. **Full-team simulations and readiness** — lesson in the ICPC Regional Qualification view.
+
+The other first-pass candidates (standalone complexity, constructive and DP lessons) were not split into duplicate modules in this pass: their topic modules already exist, and the six confirmed gaps cover the missing transferable methods. Revisit only if a later learner-outcome review demonstrates a distinct gap.
 
 ## 4. Advanced CP module backlog (index first)
 
@@ -126,15 +124,17 @@ Keep Codeforces Road to Red as the existing rating track. Add ICPC Regional Qual
 4. Team contest engineering and three-person coordination.
 5. Timed regional simulations, upsolving and readiness evaluation.
 
-Do not duplicate the existing 30 modules or replace the Codeforces ladder. Any ICPC-only progress must use a separate namespaced key such as `limitless.cp.icpc-regional.v1`.
+Do not duplicate the existing 30 modules or replace the Codeforces ladder. ICPC checks live in the `icpcTeam` subrecord of the existing Competition regional-qualification record; preserve the parent plan and merge each edit into the latest record. Never introduce a second ICPC storage key.
 
-## 7. Implementation sequence
+## 7. Implementation record and remaining validation
 
-1. Add Computer Science to the existing academic taxonomy and generated Studies directory; retain honest readiness and reuse the current registration model.
-2. Add an ICPC Regional Qualification track inside the current CP workspace, reusing existing modules/problem/contest tools.
-3. Create the ten original lessons only after exact internal/external coverage checks.
-4. Index advanced techniques as linked modules first; author only where genuine gaps remain.
-5. Extend existing taxonomy/CP tests. Preserve every existing route, registration ID, Codeforces workflow, localStorage/Supabase record and learner progress key.
+1. **Computer Science taxonomy and generated directory:** already present on current main; no parallel catalogue was created.
+2. **ICPC Regional Qualification:** PR [#435](https://github.com/guiltythreee/Limitless/pull/435) added the separate goal inside the existing CP workspace, sharing topic modules and contest tools.
+3. **ICPC persistence repair:** PR [#444](https://github.com/guiltythreee/Limitless/pull/444) fixed the checklist handlers to use the existing read-latest/merge/write updater and added a runtime regression harness. The first review exposed an over-escaped key validator; the final exact-head test passed.
+4. **Six original lessons:** the current lesson PR places all six inside the existing CP/ICPC owners, keeps the 30 module IDs and progress denominator stable, and indexes the new teaching text through the existing content engine.
+5. **Advanced techniques:** remain link-first; add standalone modules only after confirming a real coverage gap.
+
+Remaining release acceptance: exact-head CI, generated search-index validation, production deployment and a route/browser smoke of the CP and ICPC views. Preserve every existing route, registration ID, Codeforces workflow, localStorage/Supabase record and learner progress key.
 
 ## Validation required before implementation merge
 
