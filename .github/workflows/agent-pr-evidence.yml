@@ -50,6 +50,7 @@ jobs:
             const product = section("Product experience acceptance");
             const ecosystem = section("Ecosystem and reuse review");
             const validation = section("Validation");
+            const reuseDecision = section("Reuse Decision");
 
             if (outcome === null) failures.push("Missing 'User outcome and experience' section.");
             else if (meaningfulText(outcome).length < 80) failures.push("Explain the concrete user outcome, what is actually delivered, and the first-use path (or the enabled capability for internal-only work).");
@@ -60,10 +61,19 @@ jobs:
             if (ecosystem === null) failures.push("Missing 'Ecosystem and reuse review' section.");
             else if (checkedCount(ecosystem) < 2 && meaningfulText(ecosystem).length < 100) failures.push("Record evidence that current code, related PRs/branches, reusable upstream work and overlap were considered; check applicable review items.");
 
+            if (reuseDecision === null) failures.push("Missing 'Reuse Decision' section.");
+            else {
+              if (!/scope:/i.test(reuseDecision)) failures.push("Reuse Decision must state the assessed scope.");
+              if (!/evidence:/i.test(reuseDecision) || meaningfulText(reuseDecision).length < 100) failures.push("Reuse Decision must cite concrete local/upstream evidence and explain whether external research was warranted.");
+              const decisionMatch = reuseDecision.match(/\*{0,2}decision:\*{0,2}\s*(take|borrow|build|blocked|needs human approval)/i);
+              if (!decisionMatch) failures.push("Reuse Decision must explicitly choose Take, Borrow, Build, Blocked, or Needs human approval.");
+              if (decisionMatch?.[1].toLowerCase() === "build" && !/reject|unsuitable|incompatib|gap|not fit/i.test(reuseDecision)) failures.push("A Build decision must explain why the strongest reuse options do not fit.");
+            }
+
             if (validation === null) failures.push("Missing 'Validation' section.");
             else {
               if (checkedCount(validation) < 1 && !/not applicable|n\/a/i.test(validation)) failures.push("Mark applicable validation checks or explain why they are not applicable.");
-              if (!/validation evidence|test evidence|test results|not applicable|n\/a/i.test(validation) || meaningfulText(validation).length < 40) failures.push("Provide specific test/inspection evidence and identify anything not verified.");
+              if (!/validation evidence|test evidence|test results|tests?:|not applicable|n\/a/i.test(validation) || meaningfulText(validation).length < 40) failures.push("Provide specific test/inspection evidence and identify anything not verified.");
             }
 
             if (failures.length) {
