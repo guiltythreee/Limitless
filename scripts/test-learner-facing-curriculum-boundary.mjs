@@ -61,4 +61,5 @@ assert.doesNotMatch(metallurgy, /Courses coming soon|No courses added yet|course
 assert.match(metallurgy, /No courses are available in this semester/);
 assert.match(metallurgy, /readProgress/);
 
+// Archive extensions are opt-in publications; the absent ODE lesson must stay absent.
 console.log("Learner-facing curriculum boundary: all visibility and preservation contracts passed.");
