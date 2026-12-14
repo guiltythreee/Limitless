@@ -67,6 +67,7 @@ Never restart a project merely because its branch is behind `main`. Never assume
 ## Pull request acceptance gate
 
 Every substantial PR must explain:
+- **Architecture reuse:** which existing architecture/system owns this capability; whether it is being reused, extended or adapted; and, if a new architecture is proposed, the specific gap that prevents reuse and the migration/interop plan.
 - **User outcome:** what can the user actually accomplish?
 - **Experience delivered:** the concrete interaction, usable content, workflow, exercise, tool, simulation, or artifact.
 - **First-use path:** how a user starts and completes the core task.
