@@ -65,6 +65,23 @@ jobs:
             else {
               if (!/scope:/i.test(reuseDecision)) failures.push("Reuse Decision must state the assessed scope.");
               if (!/evidence:/i.test(reuseDecision) || meaningfulText(reuseDecision).length < 100) failures.push("Reuse Decision must cite concrete local/upstream evidence and explain whether external research was warranted.");
+              const reuseLines = reuseDecision.split(/\\r?\\n/);
+              const architectureLine = reuseLines.findIndex(line => /^\\s*\\*{0,2}architecture reuse:\\*{0,2}/i.test(line));
+              let architectureText = "";
+              if (architectureLine >= 0) {
+                const details = [reuseLines[architectureLine].replace(/^\\s*\\*{0,2}architecture reuse:\\*{0,2}/i, "")];
+                for (let i = architectureLine + 1; i < reuseLines.length; i++) {
+                  if (/^\\s*\\*{0,2}(scope|evidence|candidates|decision|tests|verification|next):/i.test(reuseLines[i])) break;
+                  details.push(reuseLines[i]);
+                }
+                architectureText = meaningfulText(details.join(" "));
+              }
+              if (architectureLine < 0) failures.push("Reuse Decision must explicitly answer whether an existing architecture is reused or why a new architecture is necessary.");
+              else if (architectureText.length < 80) failures.push("Architecture reuse must name the existing architecture/owner and explain the reuse strategy, or explain why architecture review is not applicable to a small bounded change.");
+              else if (!/not applicable|\\bn\\/a\\b/i.test(architectureText)) {
+                if (!/\\b(reuse|extend|adapt|build|new architecture|competing)\\b/i.test(architectureText)) failures.push("Architecture reuse must state the actual reuse or new-build strategy.");
+                if (!/\\b(owner|module|boundary|contract|extension|gap|migration)\\b/i.test(architectureText)) failures.push("Architecture reuse must identify ownership, boundaries, extension points, or a concrete gap/migration reason.");
+              }
               const decisionMatch = reuseDecision.match(/\*{0,2}decision:\*{0,2}\s*(take|borrow|build|blocked|needs human approval)/i);
               if (!decisionMatch) failures.push("Reuse Decision must explicitly choose Take, Borrow, Build, Blocked, or Needs human approval.");
               if (decisionMatch?.[1].toLowerCase() === "build" && !/reject|unsuitable|incompatib|gap|not fit/i.test(reuseDecision)) failures.push("A Build decision must explain why the strongest reuse options do not fit.");
