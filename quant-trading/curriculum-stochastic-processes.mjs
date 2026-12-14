@@ -4,7 +4,7 @@ export const QUANT_CURRICULUM_STOCHASTIC_PROCESSES = {
   "stochastic-processes": {
     title: "Stochastic Processes: a complete course",
     level: "Needs probability (expectation, conditional probability, the normal distribution) and Calculus Lesson 7 (series)",
-    hours: "About 45 hours over 5 weeks (6 lessons, a project and a checkpoint)",
+    hours: "About 52 hours over 6 weeks (6 lessons, a project and a checkpoint)",
     intro: "A stochastic process is a quantity that changes randomly over time: a trader's capital, the market's volatility regime, the number of orders that have arrived, a stock price. This course builds the five models that carry most of quantitative finance. The random walk is the basic building block, the Markov chain adds a memory of the present state, the martingale describes a fair game, the Poisson process models arrivals and Brownian motion is the continuous limit of the walk. The last lesson asks when a series can be modelled at all, which is the question of stationarity. Work the lessons in order and do the exercises before you open the answers.",
     outcomes: [
       "Compute the distribution, maximum and return probabilities of a random walk, and solve gambler's ruin.",

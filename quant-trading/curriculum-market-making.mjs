@@ -4,7 +4,7 @@ export const QUANT_CURRICULUM_MARKET_MAKING = {
   "market-making": {
     title: "Market Making: a complete course",
     level: "Needs basic probability (expectation and Bayes' rule) and Calculus Lesson 2 (derivatives)",
-    hours: "About 40 hours over 5 weeks (6 lessons, a project and a checkpoint)",
+    hours: "About 46 hours over 6 weeks (6 lessons, a project and a checkpoint)",
     intro: "A market maker quotes a price at which it will buy and a price at which it will sell, and earns the gap between them for providing immediacy. The craft is earning that gap without being picked off by traders who know more, and without carrying more risk than the gap pays for. This course builds the whole picture in six steps: pricing a payoff, learning from trades, protecting against informed flow, managing inventory, choosing the spread and measuring what happened. Work the lessons in order and do the exercises before you open the answers.",
     outcomes: [
       "Quote a two-sided market around a fair value and compute edge, spread and expected profit.",

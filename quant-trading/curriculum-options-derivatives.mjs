@@ -4,7 +4,7 @@ export const QUANT_CURRICULUM_OPTIONS_DERIVATIVES = {
   "options-derivatives": {
     title: "Options & Derivatives: a complete course",
     level: "Needs probability (expectation, the normal distribution) and Calculus Lessons 2 to 4 (derivatives, optimisation and linearisation, Taylor approximation)",
-    hours: "About 45 hours over 5 weeks (6 lessons, a project and a checkpoint)",
+    hours: "About 50 hours over 6 weeks (6 lessons, a project and a checkpoint)",
     intro: "A derivative is a contract whose value depends on something else, usually the price of an asset. The central idea of this course is that many derivatives can be priced without any opinion about where the asset is going, because a trader can copy the contract with a portfolio of the asset and cash. From that single idea come put-call parity, binomial trees, the Black–Scholes formula, the Greeks and the whole practice of trading volatility. Work the lessons in order and do the exercises before you open the answers.",
     outcomes: [
       "Draw and compute the payoff and profit of forwards, options and common option structures.",
