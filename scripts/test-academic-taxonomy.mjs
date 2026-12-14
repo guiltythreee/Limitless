@@ -70,7 +70,11 @@ for (const directory of taxonomy.directories) {
         addId(branch);
         for (const subject of branch.subjects) {
           addId(subject);
+          assert.ok(["published", "partial", "empty", "planned"].includes(subject.curriculumReadiness),
+            subject.title + " must declare curriculumReadiness independently of route status");
           if (subject.status === "available") {
+            assert.ok(["published", "partial", "empty"].includes(subject.curriculumReadiness),
+              subject.title + " with a route must declare an actual curriculum readiness state");
             assertRoute(subject.route, subject.title);
             assert.ok(subject.registrationId, subject.title + " must point to its app-owned registration");
             const registration = registrations.get(subject.registrationId);
@@ -81,6 +85,7 @@ for (const directory of taxonomy.directories) {
             registeredRoutes.add(subject.registrationId);
           } else {
             assert.equal(subject.status, "planned", subject.title + " has an invalid status");
+            assert.equal(subject.curriculumReadiness, "planned", subject.title + " without a route must remain curriculum-planned");
             assert.ok(!subject.route && !subject.registrationId, subject.title + " planned subject must not expose a route or registration");
           }
         }
@@ -102,6 +107,9 @@ assert.equal(branches.length, 9, "Mathematics must retain nine branches");
 const subjects = branches.flatMap((branch) => branch.subjects);
 assert.equal(subjects.filter((item) => item.status === "available").length, 6, "Mathematics must retain six available study routes");
 assert.equal(subjects.filter((item) => item.status === "planned").length, 24, "Mathematics must retain 24 planned subjects");
+assert.equal(subjects.filter((item) => item.curriculumReadiness === "published").length, 2, "Mathematics must identify two published curricula");
+assert.equal(subjects.filter((item) => item.curriculumReadiness === "partial").length, 2, "Mathematics must identify two partial curricula");
+assert.equal(subjects.filter((item) => item.curriculumReadiness === "empty").length, 2, "Mathematics must identify two empty curriculum routes");
 assert.equal(subjects.find((item) => item.id === "game-theory")?.route, "game-theory/",
   "Game Theory must remain under Applied Mathematics with its existing route");
 
@@ -130,4 +138,4 @@ for (const [prefix, category] of [
   assert.ok(searchConfig.html.categoryRules.some((rule) => rule.prefix === prefix && rule.category === category),
     "Search category mismatch for " + prefix);
 }
-console.log("Academic taxonomy valid: 3 academic disciplines, 1 interdisciplinary path, 9 Mathematics branches, 6 active routes, 24 planned subjects, 9 registrations and Math Trainer classified as a tool.");
+console.log("Academic taxonomy valid: 3 academic disciplines, 1 interdisciplinary path, 9 Mathematics branches, 6 routes (2 published, 2 partial, 2 empty), 24 planned subjects, 9 registrations and Math Trainer classified as a tool.");
