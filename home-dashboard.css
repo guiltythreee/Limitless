@@ -819,3 +819,9 @@ html[data-theme="light"] .learning-pulse-activity-card p { color: #536f88; }
   .learning-pulse-activity { padding: 12px; }
   .learning-pulse-activity-grid { grid-template-columns: 1fr; }
 }
+
+.learning-pulse-summary-primary strong { color:#83e2c3; font-size:29px; }
+html[data-theme="light"] .learning-pulse-summary-primary strong { color:#176c54; }
+@media(max-width:1100px) {
+  .learning-pulse-summary { grid-template-columns: minmax(80px,auto) 1px minmax(100px,auto) 1px minmax(80px,auto); }
+}
