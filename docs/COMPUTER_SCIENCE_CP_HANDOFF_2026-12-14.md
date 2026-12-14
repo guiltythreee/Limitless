@@ -2,7 +2,7 @@
 
 **Updated:** 2026-12-14 17:40 UTC  
 **Branch:** `feat/computer-science-icpc-pathways`  
-**Base:** `37ed5339f4da1da5e965909a13576003163d10a0`  
+**Base:** `9159757a5e0cac5325fe6942cfa35736ca7bbf18`  
 **Related issue:** [#424](https://github.com/guiltythreee/Limitless/issues/424)
 
 ## Reuse decision
