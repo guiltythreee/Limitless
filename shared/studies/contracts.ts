@@ -91,10 +91,24 @@ export interface StudyProgressSnapshot {
   lastActivityAt?: number;
 }
 
+/**
+ * A truthful, read-only completion signal. Only declare this when the owning
+ * discipline persists explicit completion IDs for the named content type.
+ * Practice attempts and mastery must never be converted into completion.
+ */
+export interface StudyCompletionSource {
+  type: "explicit-id-array";
+  storageKey: string;
+  field: "completed";
+  contentKind: "lesson";
+}
+
 export interface StudyDisciplineRegistration {
   descriptor: StudyDisciplineDescriptor;
   content: readonly StudyContentRef[];
   pathways: readonly StudyPathway[];
   /** Read-only projection from the discipline's existing canonical store. */
   readProgress?: () => readonly StudyProgressSnapshot[];
+  /** Explicit syllabus completion source, when the discipline owns one. */
+  completionSource?: StudyCompletionSource;
 }
