@@ -1,7 +1,7 @@
 # MT200 Practice Papers Handoff
 
 **Last updated:** 2026-12-14  
-**Main baseline before final reconciliation:** `8e3f19c52f4d60bdf396e19f15ebdc05f40ee55f`  
+**Main baseline:** `8e3f19c52f4d60bdf396e19f15ebdc05f40ee55f`  
 **Active change:** [PR #381](https://github.com/guiltythreee/Limitless/pull/381), branch `fix/mt200-in-page-practice-entry-20261214`
 
 ## Learner flow
