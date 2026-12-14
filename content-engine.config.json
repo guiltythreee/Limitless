@@ -31,6 +31,10 @@
         "category": "Mathematics"
       },
       {
+        "prefix": "computer-science/",
+        "category": "Computer Science"
+      },
+      {
         "prefix": "tools/",
         "category": "Tools"
       },
