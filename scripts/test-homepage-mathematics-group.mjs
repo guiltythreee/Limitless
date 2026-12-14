@@ -14,7 +14,15 @@ const studiesSection = home.slice(studiesStart, studiesEnd);
 assert.ok(studiesSection.includes('class="learning-card learning-blue" href="mathematics/"'), "Mathematics must appear in the Studies & Disciplines directory");
 assert.ok(studiesSection.includes("<strong>Mathematics</strong>"), "Mathematics directory card must have a visible title");
 assert.equal(home.split('href="mathematics/').length - 1, 2, "Mathematics must appear once in Featured Modules and once in Studies & Disciplines");
-assert.ok(!studiesSection.includes('class="mathematics-group"'), "Mathematics branches must not be expanded on the homepage");
+assert.ok(!studiesSection.includes('href="game-theory/"'), "Game Theory must not appear as a standalone academic discipline");
+assert.ok(!studiesSection.includes('href="quant-trading/"'), "Quant Trading must not appear as a standalone academic discipline");
+const interdisciplinaryStart = home.indexOf('<section class="dashboard-panel" id="interdisciplinary-paths"');
+const interdisciplinaryEnd = home.indexOf("</section>", interdisciplinaryStart);
+assert.ok(interdisciplinaryStart >= 0 && interdisciplinaryEnd > interdisciplinaryStart, "Interdisciplinary Paths directory must exist");
+const interdisciplinarySection = home.slice(interdisciplinaryStart, interdisciplinaryEnd);
+assert.ok(interdisciplinarySection.includes('href="quant-trading/"'), "Quant Trading must remain available in Interdisciplinary Paths");
+assert.ok(interdisciplinarySection.includes("<strong>Quantitative Finance &amp; Trading</strong>"), "Quant Trading must be labelled as a quantitative-finance pathway");
+assert.ok(studiesSection.includes('href="humanities/"') && studiesSection.includes('href="metallurgy/"'), "Unrelated disciplines must remain in place");
 
 const branches = [
   {
@@ -120,7 +128,7 @@ const branches = [
   },
   {
     "id": "applied-mathematics",
-    "title": "Applied Mathematics",
+    "title": "Applied Mathematics, Mathematical Economics and Operations Research",
     "available": [
       [
         "Game Theory",
@@ -163,7 +171,12 @@ for (const branch of branches) {
     assert.ok(!section.slice(cardStart, cardEnd).includes("href="), name + " must not link to an unbuilt page");
   }
 }
+assert.ok(mathematics.includes('href="../game-theory/"'), "Game Theory must remain available under Applied Mathematics");
 assert.ok(mathematics.includes('href="../quant-trading/"'), "Quant Trading must remain discoverable as a separate interdisciplinary pathway");
+assert.ok(mathematics.includes("Applied Mathematics, Mathematical Economics and Operations Research"), "Applied Mathematics branch must use the full academic classification");
+assert.equal(home.split('href="quant-trading/"').length - 1, 1, "Quant Trading must appear exactly once in the separate interdisciplinary directory");
+assert.ok(contentConfig.html.categoryRules.some(rule => rule.prefix === "game-theory/" && rule.category === "Mathematics"), "Game Theory search entries must be classified under Mathematics");
+assert.ok(contentConfig.html.categoryRules.some(rule => rule.prefix === "quant-trading/" && rule.category === "Quantitative Finance"), "Quant Trading search entries must be classified under Quantitative Finance");
 assert.ok(contentConfig.html.categoryRules.some(rule => rule.prefix === "mathematics/" && rule.category === "Mathematics"),
   "Mathematics landing page must be indexed in the Mathematics search category");
 for (const route of ["probability/studies/", "statistics/studies/", "logical-reasoning/studies/", "calculus/", "linear-algebra/studies/"]) {
