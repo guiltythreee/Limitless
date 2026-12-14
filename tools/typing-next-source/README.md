@@ -1,46 +1,49 @@
-# Bookkeys TypeScript migration workspace
+# Bookkeys production application source
 
-This is an isolated Next.js/React/TypeScript source project, separate from the active application at `tools/typing/`.
+This Next.js/React/TypeScript workspace is the **canonical editable source for the production Bookkeys application**.
 
-## Current migration checkpoint
+## Production routes and build
 
-- Active current-main reconciliation branch: `work/bookkeys-current-main-reconciliation-20261114`, tracked by draft PR [#166](https://github.com/guiltythreee/Limitless/pull/166).
-- Latest PR head: `24ed311b2ec1f9d8346eea4bfe48c436b63a6dbf`; latest code fix preserves the legacy game-record shape during backup merge when no local record exists.
-- Latest GitHub Actions validation on that head: migration workflow passed (legacy preservation, persistence, type-check, static build and Chromium browser regressions); separate Bookkeys regression workflow passed.
-- The PR validation history includes **99/99 legacy preservation tests** and **26/26 Chromium browser tests**. The current run confirms the two workflows succeeded on the latest head.
-- PR #166 currently contains 67 added files and is 173 commits ahead / 31 behind current `main`. The diff is isolated to Bookkeys migration/preview files and migration-specific workflow/docs; production application files are not modified.
-- The original standalone reader remains at `tools/typing/bookkeys.html`; the production shell remains at `tools/typing/index.html`.
-- The preview remains isolated at `/tools/typing-next-preview/`. No production cutover or deployment has been performed.
-- External Vercel status is failing due to a build-rate-limit response; the GitHub migration and regression workflows themselves passed.
+- The production shell is `tools/typing/index.html`. It loads the built Bookkeys application in an iframe at `/tools/typing/bookkeys-app/`.
+- `.github/workflows/deploy-cloudflare.yml` builds this workspace with `NEXT_PUBLIC_BOOKKEYS_BASE_PATH=/tools/typing/bookkeys-app`, stages `out/` at `tools/typing/bookkeys-app/`, deploys the Cloudflare Worker/static assets, and verifies the Bookkeys route and host iframe with Playwright.
+- `.github/workflows/deploy-bookkeys-preview.yml` publishes a separate isolated preview at `/tools/typing-next-preview/`. That preview is not the production source of truth.
+- Treat `tools/typing/bookkeys-app/` as generated output. Edit this source workspace and use the production workflow to generate/stage it; do not hand-edit generated output.
 
-## Safety boundary
+## Shared PDF chapter workflow
 
-- This project is an isolated migration preview, not the production reader. It is not wired into the live `/tools/typing/` route.
-- Do not rewrite production Bookkeys until the remaining parity and real-data acceptance gates are complete.
-- Do not change `tools/typing/index.html` or `tools/typing/bookkeys.html` as part of this migration.
-- Preserve localStorage keys, `bookkeys-lib` IndexedDB v1, backup v1 and shared theme integration.
-- Book files and artwork remain browser-local; reward records store only verified page fingerprints and character counts, never book text.
-- Keep browser Back/Forward and native touch/trackpad navigation browser-owned.
-- A passing build or fixture-based test suite does not authorize production cutover.
+Bookkeys and Lectern use one shared PDF pipeline while retaining separate reader experiences:
 
-## Commands
+- `shared/pdf/chapter-detection.mjs` — shared zero-based chapter-boundary detection. PDF outline/bookmark destinations take precedence; otherwise it analyses extracted page text, heading position, typography and chapter numbering. It returns no inferred headings for scanned or ordinary prose pages without a reliable match.
+- `shared/pdf/chapter-splitter.mjs` — validated page ranges, PDF page copying, chapter metadata and ZIP output.
+- `shared/pdf/chapter-metadata.mjs` — optional Crossref/Thoth DOI metadata, chapter-author mapping and embedded page-label matching.
 
-- `npm install`
-- `npm test`
-- `npm run typecheck`
-- `npm run build`
-- `npm run e2e`
+Bookkeys keeps its PDF.js extraction and outline adapter in `src/domain/pdf/pdf-importer.ts`; Lectern uses the same detector through `tools/lectern/detect.mjs` and its existing PDF reader. Each app owns its own review/editing interface. See [the shared Bookkeys/Lectern handoff](../../docs/BOOKKEYS_LECTERN_SHARED_PDF_HANDOFF_2026-12-14.md).
 
-Extract one subsystem at a time with parity tests against the existing application. PDF/EPUB rendering, local data continuity, real input hardware and reader interaction still require manual acceptance before production cutover.
+The Bookkeys importer retains its existing generic approximately 20-page navigation sections when it cannot identify chapter headings. Those fallback sections preserve the existing reader flow; they are not claimed to be publisher-authored chapter titles. Users can review/edit chapter boundaries before export. EPUB continues to use its native spine/navigation and TXT remains section-based.
 
+## Data-preservation boundary
 
-## Automated continuation checkpoint — 15 November 2026
+- Preserve the existing Bookkeys IndexedDB v1 database, object stores, keys, book file bytes, artwork, book metadata, reading positions, chapter settings, typing progress, reward records and backup format.
+- Preserve existing localStorage keys and Supabase account/cloud-sync contracts.
+- Do not clear, migrate, rewrite or seed user storage in tests or deployment.
+- Keep PDFs browser-local. Only an optional DOI identifier is sent to Crossref/Thoth; the source PDF is not uploaded for chapter detection or splitting.
+- Do not replace EPUB navigation or TXT section semantics with PDF page heuristics.
 
-- Latest commit: `a90e8e4c611343abc0cd450d4ea2c5ae88a06008`.
-- Both Bookkeys GitHub Actions workflows passed on this exact commit: regression run [43655018469](https://github.com/guiltythreee/Limitless/actions/runs/43655018469) and TypeScript migration run [43655018457](https://github.com/guiltythreee/Limitless/actions/runs/43655018457).
-- The migration workflow passed persistence tests, type-check, static export build and Chromium browser regressions.
-- Added a populated legacy IndexedDB v1 fixture covering metadata extension fields, original file bytes and artwork retention.
-- Current `main` head is `7b73fed7e3aef13a20e34bac8c83443906c9f3ef`. The branch is 181 commits ahead / 49 behind; path comparison found no overlap between the 67 Bookkeys PR files and the 105 paths changed on `main` since the PR base.
-- Vercel's separate status remains a build-rate-limit failure; GitHub Actions are green.
-- The user prefers not to perform a separate manual test pass and will report defects encountered during ordinary use. Continue automated verification. This is not authorization to deploy or cut over the production reader.
+## Verification
 
+The production workflow builds and stages this application, then verifies the deployed routes, static assets, host iframe and production search index.
+
+Related regression coverage:
+
+- Shared detection: `node --test shared/pdf/chapter-detection.test.mjs`
+- Shared chapter export: `node --test shared/pdf/chapter-splitter.test.mjs`
+- Shared publisher metadata: `node --test shared/pdf/chapter-metadata.test.mjs`
+- Lectern detection: `node tools/lectern/tests/test-detect.mjs`
+- Lectern PDF reader: `node tools/lectern/tests/test-pdf-read.mjs`
+- Full Bookkeys migration/preservation/browser workflow: `.github/workflows/bookkeys-next-scaffold.yml`
+- Lectern regression workflow: `.github/workflows/test-lectern.yml`
+- Production build/deploy/iframe verification: `.github/workflows/deploy-cloudflare.yml`
+
+## Historical migration record
+
+PR [#166](https://github.com/guiltythreee/Limitless/pull/166) was a closed, unmerged migration reconciliation attempt. Its November 2026 checkpoints are historical evidence only and do not describe the current production source or deployment state. Revalidate current `main`, the production workflow and exact-head checks before acting on old migration notes.
