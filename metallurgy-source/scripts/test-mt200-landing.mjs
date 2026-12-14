@@ -20,6 +20,9 @@ assert.match(source, /\{COURSES\.length\} courses available/);
 // Practice papers and their solutions must open inside the MT200 workspace.
 const coursePage = readFileSync(fileURLToPath(new URL("../app/mt200/page.tsx", import.meta.url)), "utf8");
 const practicePage = readFileSync(fileURLToPath(new URL("../app/mt200/practice/page.tsx", import.meta.url)), "utf8");
+const markdownReader = readFileSync(fileURLToPath(new URL("../app/mt200/practice/MarkdownMath.tsx", import.meta.url)), "utf8");
+const documentStyles = readFileSync(fileURLToPath(new URL("../app/globals.css", import.meta.url)), "utf8");
+const practiceStyles = readFileSync(fileURLToPath(new URL("../app/mt200/practice/practice.module.css", import.meta.url)), "utf8");
 assert.match(coursePage, /href=\{`\/mt200\/practice\/\?paper=\$\{p\.id\}`\}/);
 assert.match(coursePage, /Start paper/);
 assert.doesNotMatch(coursePage, /Open questions|Open solutions|target="_blank"/);
@@ -28,5 +31,11 @@ assert.match(practicePage, /<MarkdownMath source=\{current\.text\}/);
 assert.match(practicePage, /<MarkdownMath source=\{currentSolution\}/);
 assert.match(practicePage, /<MarkdownMath source=\{solutionText\}/);
 assert.match(practicePage, /View complete marking scheme/);
+assert.match(practicePage, /className="mt200-document-heading"/);
+assert.match(markdownReader, /mdToHtml\(source\)/);
+assert.match(markdownReader, /"prose"/);
+assert.match(documentStyles, /\.prose \.md-question-heading/);
+assert.match(documentStyles, /\.prose \.md-figure/);
+assert.match(practiceStyles, /mt200-question-text\.prose/);
 
-console.log("MT200 landing, in-course paper routing and Markdown question/solution checks passed.");
+console.log("MT200 landing, in-course paper routing, shared document renderer and question/solution view checks passed.");
