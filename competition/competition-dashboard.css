@@ -958,6 +958,45 @@ html[data-theme="light"] .phase-week-bar>span{
 .phase-analytics-main .mastery-donut .donut-center{inset:22px}
 
 
+/* Keep the long weekly syllabus available without making it compete with today's session. */
+.full-roadmap-details{
+  margin:14px 0 18px;border:1px solid var(--comp-border);border-radius:14px;
+  background:linear-gradient(145deg,rgba(13,29,49,.94),rgba(8,21,37,.96));overflow:hidden
+}
+.full-roadmap-summary{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:18px;
+  padding:17px 18px;cursor:pointer;list-style:none
+}
+.full-roadmap-summary::-webkit-details-marker{display:none}
+.full-roadmap-summary-copy{display:grid;gap:5px;min-width:0}
+.full-roadmap-summary-copy strong{color:var(--comp-ink);font-size:15px;line-height:1.35}
+.full-roadmap-summary-copy small{max-width:680px;color:var(--comp-muted);font-size:11px;line-height:1.5}
+.full-roadmap-summary-action{
+  display:inline-flex;align-items:center;gap:8px;white-space:nowrap;
+  padding:9px 12px;border:1px solid rgba(105,166,225,.25);border-radius:9px;
+  background:rgba(85,170,255,.06);color:var(--comp-accent);font-size:10px;font-weight:700
+}
+.full-roadmap-summary-action span{font-size:16px;transition:transform .18s ease}
+.full-roadmap-details[open]>.full-roadmap-summary{
+  border-bottom:1px solid var(--comp-border);background:rgba(85,170,255,.045)
+}
+.full-roadmap-details[open]>.full-roadmap-summary .full-roadmap-summary-action span{transform:rotate(180deg)}
+.full-roadmap-content{padding:0 16px 12px}
+.full-roadmap-content>.roadmap-insights{margin:14px 0}
+.full-roadmap-content>.roadmap-course-library{margin:0 0 16px}
+.full-roadmap-content>#week-list{margin-top:8px}
+html[data-theme="light"] .full-roadmap-details{background:linear-gradient(145deg,#fff,#f0f6fc);border-color:#d1dfeb}
+html[data-theme="light"] .full-roadmap-summary-copy strong{color:#203e5a}
+html[data-theme="light"] .full-roadmap-summary-action{background:#f0f7fc;border-color:#c8dcea;color:#326c99}
+@media(max-width:620px){
+  .full-roadmap-summary{grid-template-columns:1fr;gap:12px;padding:15px}
+  .full-roadmap-summary-action{justify-content:space-between;width:100%}
+  .full-roadmap-content{padding:0 10px 10px}
+}
+@media(prefers-reduced-motion:reduce){
+  .full-roadmap-summary-action span{transition:none}
+}
+
 /* Phase-coded weekly roadmap cards and a compact collapsible study shelf. */
 .week-card{border-radius:14px;background:linear-gradient(145deg,rgba(12,28,48,.96),rgba(8,20,36,.97));border-left:3px solid var(--week-accent,#55aaff)}
 .week-phase-foundations{--week-accent:#55aaff}
