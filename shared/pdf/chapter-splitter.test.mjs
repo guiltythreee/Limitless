@@ -75,15 +75,14 @@ test("PDF splitting copies the exact page ranges and writes chapter metadata", a
   };
   const result = await splitPdfToZip(new Uint8Array([1, 2, 3]), [
     { p: 0, title: "Chapter 1", author: "Chapter One Author" },
-    { p: 3, title: "Chapter 2", author: "Chapter Two Author" },
+    { p: 3, title: "Chapter 2" },
   ], { pdfLib, bookTitle: "Study book" });
 
   assert.deepEqual(copied, [[0, 1, 2], [3, 4, 5]]);
   assert.equal(result.count, 2);
   assert.deepEqual(result.fileNames, ["01-Chapter 1.pdf", "02-Chapter 2.pdf"]);
   assert.ok(saved.some(([key, value]) => key === "author" && value === "Chapter One Author"));
-  assert.ok(saved.some(([key, value]) => key === "author" && value === "Chapter Two Author"));
-  assert.ok(!saved.some(([key, value]) => key === "author" && value === "Original author"));
+  assert.ok(saved.some(([key, value]) => key === "author" && value === "Original author"));
   assert.ok(saved.some(([key, value]) => key === "title" && value === "Study book — Chapter 2"));
   assert.equal(result.blob.type, "application/zip");
 });
