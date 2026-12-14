@@ -39,7 +39,7 @@ The skill's order is mandatory: existing project code/tests and prior work → p
 
 A substantial PR must include a concise **Reuse Decision** record with scope, concrete evidence (paths/symbols and inspected upstream revisions), the existing architecture and ownership boundaries considered, what will be reused/extended/adapted versus newly introduced, decision, rejected alternatives/reasons, existing test coverage/gaps, and verification. If no external search was warranted because local reuse was sufficient, say so and identify the local implementation. If an external search was required but not completed, mark it unverified/blocked rather than implying it was done.
 
-## 2. Search before building
+## 3. Search before building
 
 For substantial functionality, perform a reuse review before writing a new implementation:
 
@@ -55,7 +55,7 @@ Prefer reuse when it reduces maintenance and integration risk. Do not import a r
 
 For a UI task, compare the live Limitless surface with relevant, real products. Recommend a short list of concrete websites and the specific interaction or visual system worth studying when this would accelerate design. Extract useful principles and adapt them to Limitless's architecture and design system; do not copy branding or force a blanket reskin. Keep the user's existing design decisions and protected visual systems intact.
 
-## 3. Salvage existing work before restarting
+## 4. Salvage existing work before restarting
 
 A project is not "new" merely because its old branch is behind `main`.
 
@@ -76,7 +76,7 @@ Classify each component as:
 
 Only then choose an integration strategy. Preserve the original branch and its history. Do not wholesale merge a stale branch into a much newer `main`, overwrite newer files with old snapshots, or discard assets/research/tests without an explicit reason.
 
-## 4. Coordinate PRs as one dependency graph
+## 5. Coordinate PRs as one dependency graph
 
 Before opening a PR, check whether another PR already owns the same behaviour or files. Maintain a dependency/overlap map for related work. Prefer one integration PR when several branches implement overlapping pieces of one feature; keep independent changes separate.
 
@@ -96,13 +96,13 @@ After a merge, rebase or reconcile dependent work against the new `main` and rer
 
 The [Agent PR evidence gate](../.github/workflows/agent-pr-evidence.yml) checks whether required PR sections contain minimum outcome, product-acceptance, reuse and validation evidence. It checks evidence structure, not implementation truth or product quality. Keep actual code review and user-outcome testing mandatory. Require this check through `main` branch protection only after verifying its exact check name and behaviour.
 
-## 5. Preserve data and established contracts
+## 6. Preserve data and established contracts
 
 Treat localStorage, IndexedDB, imported books, annotations, learning progress, account snapshots, rewards, Supabase rows and migrations as protected data surfaces. Do not read, rewrite, delete, upload, merge or migrate user-owned data without a scoped reason and explicit tests.
 
 Keep source files authoritative. Regenerate generated catalogues, exports, indexes and registries through their documented build process. Respect module ownership and shared contracts.
 
-## 6. Test the actual risk surface and user outcome
+## 7. Test the actual risk surface and user outcome
 
 Run tests in this order where practical:
 
@@ -117,11 +117,11 @@ For a user-facing feature, test that a first-time user can start and complete th
 
 For flaky or stuck CI, inspect run and job IDs, commit SHA, workflow trigger, queued/running status and logs. Cancel only obsolete runs that are safe to cancel. Do not infer that a test is running against current code merely because a workflow is visible.
 
-## 7. Keep design coherent without flattening differences
+## 8. Keep design coherent without flattening differences
 
 Use canonical shared design systems and component libraries where applicable. Inspect the live implementation first. Reuse shared tokens/components instead of copying CSS. Migrate incrementally and protect deliberate exceptions. Validate mobile, desktop, light/dark themes, keyboard access, reduced motion, long content, equations and data-heavy layouts as relevant.
 
-## 8. Maintain durable context
+## 9. Maintain durable context
 
 The repository is the source of truth across chats:
 
@@ -135,7 +135,7 @@ The repository is the source of truth across chats:
 
 Update the tracker and relevant handoff after every material milestone, not only at the end of a chat. Every active project entry must identify its last verified main base, branch/PR, last known-good commit, checks, deployment state and next concrete action. Mark unknown or stale data explicitly; never fill gaps with guesses.
 
-## 9. ChatGPT sessions and delegated agents
+## 10. ChatGPT sessions and delegated agents
 
 ### ChatGPT
 
@@ -151,7 +151,7 @@ Before launching a delegated agent, provide a context packet containing the user
 
 
 
-## 10. Decision and communication policy
+## 11. Decision and communication policy
 
 Proceed independently on reversible engineering decisions after inspecting the evidence. Ask the owner only for genuine product preferences, material trade-offs, irreversible actions, or missing access/credentials. Challenge a proposed implementation when an existing approach is safer or materially cheaper. Do not create work merely to appear productive.
 
