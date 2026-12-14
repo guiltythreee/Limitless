@@ -16,6 +16,14 @@ A learner can plan the remaining NITK Metallurgical and Materials Engineering de
 
 First-use path: Metallurgy → Degree planner → enter current CGPA and its credit denominator from IRIS → choose the courses actually registered for Semester 4 → enter expected numeric grade points and course difficulty/confidence → review the required average, provisional CGPA and suggested weekly study allocation. Repeat for Semesters 5–8 as the actual course registrations become known.
 
+## Learner acceptance checklist
+
+- Open the planner from the Degree planner link on the Metallurgy programme sidebar, then reload the direct route `/metallurgy/degree-planner/`.
+- Check the programme sidebar, course selector, grade-point inputs, semester tabs and summary metrics at desktop and phone widths.
+- Toggle dark/light themes and confirm all controls remain readable.
+- Enter a small test plan, reload, and confirm the planner state persists; do not clear or modify the existing MT200–MT203 learning records.
+- For real-account acceptance, sign in to account A, create a plan, wait for sync completion, sign out, sign in to account B on another device, and confirm the new key is isolated to the correct account. Use test data only and do not reset existing learner records.
+
 The section is part of the existing Metallurgy application, not an independent Studies discipline. It is linked from the semester landing-page sidebar and the Metallurgy local navigation.
 
 ## Source ownership and files
