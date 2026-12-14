@@ -1311,6 +1311,7 @@ test("backup without valid appearance choices preserves the site-wide theme over
 
 test("PDF and TXT files can be batch-imported into the local library", async ({ page }) => {
   await page.goto("/tools/typing-next-preview/");
+  await expect(page.locator(".bk-library")).toHaveAttribute("data-storage-ready", "true");
   const pdf = await makeFixturePdf();
   const text = Buffer.from(
     "A plain text book can be imported locally.\n\nThis second paragraph verifies that the TXT importer stores readable sections.",

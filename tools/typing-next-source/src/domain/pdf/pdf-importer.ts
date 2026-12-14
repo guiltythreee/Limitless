@@ -19,6 +19,7 @@ export interface PdfDocumentLike {
   readonly fingerprints?: readonly string[];
   getPage(pageNumber: number): Promise<PdfPageLike>;
   getMetadata?(): Promise<{ info?: { Title?: string } }>;
+  getPageLabels?(): Promise<readonly string[] | null>;
   getOutline?(): Promise<readonly PdfOutlineItemLike[] | null>;
   getDestination?(name: string): Promise<readonly unknown[] | null>;
   getPageIndex?(reference: unknown): Promise<number>;
@@ -81,6 +82,31 @@ async function defaultPdfJs(): Promise<PdfJsAdapter> {
     import.meta.url,
   ).toString();
   return pdfjs as unknown as PdfJsAdapter;
+}
+
+/** Read embedded PDF page labels without extracting the book's text. */
+export async function readPdfPageLabels(
+  input: ArrayBuffer | Uint8Array,
+  adapter?: PdfJsAdapter,
+): Promise<string[] | null> {
+  const bytes = input instanceof Uint8Array ? new Uint8Array(input) : new Uint8Array(input);
+  let document: PdfDocumentLike | null = null;
+  try {
+    const pdfjs = adapter ?? await defaultPdfJs();
+    document = await pdfjs.getDocument({
+      data: bytes,
+      isEvalSupported: false,
+      useWorkerFetch: false,
+      disableAutoFetch: true,
+      stopAtErrors: false,
+    }).promise;
+    const labels = await document.getPageLabels?.();
+    if (!Array.isArray(labels) || labels.length !== document.numPages ||
+        labels.some((label) => typeof label !== "string" || !label.trim())) return null;
+    return [...labels];
+  } finally {
+    try { await document?.destroy?.(); } catch { /* release best-effort */ }
+  }
 }
 
 /** Extracts local PDF text into one typing section per original PDF page. */

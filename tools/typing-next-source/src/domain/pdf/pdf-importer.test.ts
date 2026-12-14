@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readPdf, PdfDocumentLike, PdfJsAdapter } from "./pdf-importer";
+import { readPdf, readPdfPageLabels, PdfDocumentLike, PdfJsAdapter } from "./pdf-importer";
 
 function item(str: string, x: number, y: number, width: number, size = 10) {
   return { str, width, transform: [size, 0, 0, size, x, y], fontName: "F1" };
@@ -31,6 +31,34 @@ function adapterFor(pages: ReturnType<typeof pageFixture>[], overrides: Partial<
 function pageFixture(items: ReturnType<typeof item>[]) {
   return { items };
 }
+
+test("reads embedded page labels without requiring text extraction", async () => {
+  let destroyed = false;
+  const adapter: PdfJsAdapter = {
+    getDocument: () => ({
+      promise: Promise.resolve({
+        numPages: 3,
+        async getPageLabels() { return ["i", "ii", "1"]; },
+        async destroy() { destroyed = true; },
+      } as unknown as PdfDocumentLike),
+    }),
+  };
+  assert.deepEqual(await readPdfPageLabels(new Uint8Array([1, 2, 3]), adapter), ["i", "ii", "1"]);
+  assert.equal(destroyed, true);
+});
+
+test("returns null when PDF page labels are absent or incomplete", async () => {
+  const adapter: PdfJsAdapter = {
+    getDocument: () => ({
+      promise: Promise.resolve({
+        numPages: 2,
+        async getPageLabels() { return ["1"]; },
+        async destroy() {},
+      } as unknown as PdfDocumentLike),
+    }),
+  };
+  assert.equal(await readPdfPageLabels(new Uint8Array([1]), adapter), null);
+});
 
 test("reads PDF pages into sections and extracts metadata and chapter headings", async () => {
   const fake = adapterFor([

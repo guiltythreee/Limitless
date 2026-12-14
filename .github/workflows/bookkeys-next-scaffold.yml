@@ -7,7 +7,6 @@ on:
       - "tools/typing/**"
       - "shared/rewards.mjs"
       - "shared/pdf/**"
-      - "shared/pdf/**"
       - ".github/workflows/bookkeys-next-scaffold.yml"
   push:
     branches:
@@ -49,6 +48,8 @@ jobs:
         run: npm test
       - name: Shared PDF chapter splitting tests
         run: node --test shared/pdf/chapter-splitter.test.mjs
+      - name: DOI chapter metadata tests
+        run: node --test shared/pdf/chapter-metadata.test.mjs
       - name: Type-check
         working-directory: tools/typing-next-source
         run: npm run typecheck

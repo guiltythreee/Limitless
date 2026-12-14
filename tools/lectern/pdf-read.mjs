@@ -119,7 +119,13 @@ export async function readPdfPages(data, pdfjs, onProgress = () => {}) {
     try { title = clean((await doc.getMetadata())?.info?.Title || ''); } catch { /* optional */ }
     const fingerprint = doc.fingerprints?.find(Boolean) || fallbackFingerprint(new Uint8Array(data));
     const outline = await readOutline(doc);
-    return { title, fingerprint, pages, outline };
+    let pageLabels = null;
+    try {
+      const labels = await doc.getPageLabels?.();
+      if (Array.isArray(labels) && labels.length === doc.numPages &&
+          labels.every(label => typeof label === 'string' && label.trim())) pageLabels = [...labels];
+    } catch { /* PDF page labels are optional */ }
+    return { title, fingerprint, pages, outline, pageLabels };
   } finally {
     try { await doc.destroy(); } catch { /* best effort */ }
   }

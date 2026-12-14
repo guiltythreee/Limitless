@@ -10,7 +10,7 @@ import type { BookkeysChapter, BookkeysLibraryMetadata, BookkeysShelf } from "..
 import { openBookkeysDatabase, type BookkeysDatabase } from "../domain/persistence/bookkeys-v1-database";
 import { readEpub } from "../domain/epub/epub-importer";
 import type { EpubBlock, EpubChapter } from "../domain/epub/epub-domain";
-import { readPdf } from "../domain/pdf/pdf-importer";
+import { readPdf, readPdfPageLabels } from "../domain/pdf/pdf-importer";
 import { pagesFromText, textFingerprint } from "../domain/text/bookkeys-text-importer";
 import {
   completeBookkeysPage, createPageDraft, emptyBookkeysGame, typingAccuracy, updateBookkeysKeyStats, type BookkeysKeyStats,
@@ -29,6 +29,7 @@ import { createShelf, deleteShelf, readShelves, renameShelf } from "../domain/re
 import { bookkeysArchiveSummary } from "../domain/reading/bookkeys-achievements";
 import { filterAndSortBookkeysLibrary, type BookkeysLibrarySort } from "../domain/reading/bookkeys-library-view";
 import { downloadBlob, safePdfFileName, splitPdfToZip } from "../../../../shared/pdf/chapter-splitter.mjs";
+import { fetchDoiChapterMetadata, mapChapterMetadataToMarkers } from "../../../../shared/pdf/chapter-metadata.mjs";
 
 
 const BOOKKEYS_ASSET_BASE = process.env.NEXT_PUBLIC_BOOKKEYS_BASE_PATH || "/tools/typing-next-preview";
@@ -329,9 +330,11 @@ export default function BookkeysApp() {
   const [libraryQuery, setLibraryQuery] = useState("");
   const [librarySort, setLibrarySort] = useState<BookkeysLibrarySort>("recent");
   const [book, setBook] = useState<ReaderBook | null>(null);
+  const activeBookRef = useRef<ReaderBook | null>(null);
   const [view, setView] = useState<"home" | "book">("home");
   const navState = useRef({ i: 0, max: 0 });
   const bookCache = useRef<Record<string, ReaderBook>>({});
+  useEffect(() => { activeBookRef.current = book; }, [book]);
   const [pageIndex, setPageIndex] = useState(0);
   const [typed, setTyped] = useState("");
   const [status, setStatus] = useState("Import a PDF, EPUB or text file, or paste text to begin.");
@@ -1257,16 +1260,18 @@ export default function BookkeysApp() {
     }
   }
 
-  function saveChapters(next: BookkeysChapter[]) {
-    if (!book) return;
+  function saveChapters(next: BookkeysChapter[]): boolean {
+    if (!book) return false;
     const cleaned = tidyChapters(next, book.sections.length);
     const updatedBook = { ...book, chapters: cleaned };
     bookCache.current[book.bookKey] = updatedBook;
     setBook(updatedBook);
     try {
       writeBookkeysChapterSettings(window.localStorage, book.bookKey, book.libraryId, cleaned);
+      return true;
     } catch {
       setStatus("Chapter choices could not be saved in this browser.");
+      return false;
     }
   }
 
@@ -1362,6 +1367,40 @@ export default function BookkeysApp() {
       setStatus("Chapter detection finished. The detected headings have been saved.");
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Could not detect chapters again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function loadChaptersFromDoi() {
+    if (!book || book.isSample || book.format !== "pdf" || !database) return;
+    const requestedBookKey = book.bookKey;
+    const doi = window.prompt("Enter this book's DOI (Crossref or Thoth):");
+    if (doi === null || !doi.trim()) return;
+    if (!window.confirm("Replace the current chapter list with publisher DOI metadata? You can still edit the imported boundaries afterward.")) return;
+
+    setBusy(true);
+    setStatus("Looking up publisher chapter metadata…");
+    try {
+      const file = await database.getFile(book.libraryId);
+      if (!file) throw new Error("The original PDF is missing from this browser's library.");
+      const bytes = await file.arrayBuffer();
+      const [metadata, pageLabels] = await Promise.all([
+        fetchDoiChapterMetadata(doi),
+        readPdfPageLabels(bytes),
+      ]);
+      const markers = mapChapterMetadataToMarkers(metadata.chapters, pageLabels, book.sections.length);
+      if (activeBookRef.current?.bookKey !== requestedBookKey) return;
+      if (!saveChapters(withRequirements(markers))) return;
+      setStatus(
+        "Loaded " + markers.filter((chapter) => chapter.title !== "Front matter" &&
+          chapter.title !== "End matter" && chapter.title !== "Unassigned pages").length +
+        " chapters from " + metadata.provider + ". Review the page boundaries before exporting."
+      );
+    } catch (error) {
+      if (activeBookRef.current?.bookKey === requestedBookKey) {
+        setStatus(error instanceof Error ? error.message : "Could not load chapter metadata from this DOI.");
+      }
     } finally {
       setBusy(false);
     }
@@ -1799,9 +1838,14 @@ export default function BookkeysApp() {
               <button className="bk-quiet" onClick={resetChapterRequirements} disabled={busy}>Use defaults</button>
               <button className="bk-quiet" onClick={() => setChaptersOpen((open) => !open)}>{chaptersOpen ? "Hide chapters" : "Show chapters"}</button>
               {book.format === "pdf" && (
-                <button className="bk-quiet" onClick={() => void exportChapterPdfs()} disabled={busy || !database}>
-                  Download chapter PDFs
-                </button>
+                <>
+                  <button className="bk-quiet" onClick={() => void loadChaptersFromDoi()} disabled={busy || !database}>
+                    Load chapters from DOI
+                  </button>
+                  <button className="bk-quiet" onClick={() => void exportChapterPdfs()} disabled={busy || !database}>
+                    Download chapter PDFs
+                  </button>
+                </>
               )}
               {chaptersOpen && (
                 <>

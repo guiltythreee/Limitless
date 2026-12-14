@@ -24,9 +24,14 @@ The module uses pdf-lib 1.17.1 (MIT-licensed) for PDF page copying. It is loaded
 
 Use sources in this order:
 
-1. PDF outline/bookmarks, when available.
-2. Text-based chapter headings detected from PDF page text and typography.
-3. User-reviewed and manually edited page starts.
+1. Publisher chapter metadata fetched from Crossref or Thoth when the user supplies the book DOI.
+2. PDF outline/bookmarks, when available.
+3. Text-based chapter headings detected from PDF page text and typography.
+4. User-reviewed and manually edited page starts.
+
+The optional DOI lookup follows the parent book's registered child-work relationships. Crossref is queried using the `relation.type:is-part-of` and `relation.object:https://doi.org/{DOI}` filters; Thoth's public GraphQL endpoint is the fallback. This avoids title-only matching, which could mix chapters from different books that share a title. Only the DOI is sent to metadata services. The PDF itself remains local.
+
+Publisher page intervals must map to embedded PDF page labels. When a PDF has no embedded labels, the importer accepts numeric ranges only when they prove a contiguous, one-to-one mapping from page 1 through the physical end of the PDF. It does not guess offsets for cover pages, roman-numbered front matter or unlabelled scans. Gaps in publisher page ranges are preserved as separate unassigned ranges; trailing pages are preserved as end matter. Overlapping or unmappable metadata is rejected so users can fall back to PDF bookmarks, heading detection or manual boundaries.
 
 A user must be able to correct the detected titles and start pages before export. Page numbers in the editor are human-facing and 1-based; stored chapter starts remain zero-based.
 
