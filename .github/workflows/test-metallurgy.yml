@@ -103,6 +103,9 @@ jobs:
       - name: Feature flags match the UI (declared equals shown)
         working-directory: metallurgy-source
         run: node --import ./scripts/ts-resolve-hook.mjs scripts/test-feature-wiring.mjs
+      - name: Degree planner catalogue, CGPA model and persistence contract
+        working-directory: metallurgy-source
+        run: npm run test:degree-planner
       - name: Production static-export build
         working-directory: metallurgy-source
         run: npm run build
@@ -113,6 +116,7 @@ jobs:
           test -d out/_next
           test -f out/mt200/index.html
           test -f out/mt200/practice/index.html
+          test -f out/degree-planner/index.html
           test -f out/data/mt200/papers/paper-i.md
           test -f out/data/mt200/solutions/paper-i.md
           test -f out/wo200/index.html

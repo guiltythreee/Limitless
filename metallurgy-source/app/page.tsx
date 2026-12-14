@@ -117,6 +117,12 @@ export default function Landing() {
             ))}
           </div>
 
+          <Link href="/degree-planner/" className="semester-year semester-planner-link">
+            <span className="semester-year-number">∑</span>
+            <span className="semester-year-copy"><strong>Degree planner</strong><small>CGPA and study allocation</small></span>
+            <span className="semester-year-arrow">→</span>
+          </Link>
+
           <div className="semester-sidebar-note">
             <span>YOUR PROGRAMME</span>
             <strong>6 semesters</strong>
