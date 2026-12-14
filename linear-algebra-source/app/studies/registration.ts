@@ -86,6 +86,12 @@ export const LINEAR_ALGEBRA_STUDIES_REGISTRATION = {
    * its normal hydration path may initialise reward metadata or persist a
    * migration. A missing key is an empty record; malformed data stays unknown.
    */
+  completionSource: {
+    type: "explicit-id-array",
+    storageKey: "la-progress-v1",
+    field: "completed",
+    contentKind: "lesson",
+  },
   readProgress: () => {
     if (typeof window === "undefined") return [];
     const stored = readStoredProgress(
