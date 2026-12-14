@@ -28,6 +28,10 @@ A personal study and training hub, deployed as a Cloudflare Worker with static a
 | `scripts/` | Catalogue generators |
 | `docs/` | Architecture notes |
 
+## Before starting development
+
+Read [`AGENTS.md`](AGENTS.md), then [`docs/PROJECT_TRACKER.md`](docs/PROJECT_TRACKER.md) and [`docs/ENGINEERING_OPERATING_SYSTEM.md`](docs/ENGINEERING_OPERATING_SYSTEM.md). These define the mandatory ecosystem-first workflow: inspect current main and open work, search for reusable implementations and visual references, salvage unfinished projects before restarting, coordinate overlapping PRs, and update durable handoffs so work can continue across sessions.
+
 ## Run and test locally
 
 The hub and Math Trainer are plain static files. Serve the repository root with a static server, for example `npx serve .`.
@@ -76,7 +80,6 @@ Probability and Metallurgy are built by their own workflows, which commit genera
 ## Conventions
 
 - New Studies & Disciplines must follow `studies-design-system/` and `docs/STUDIES_VISUAL_SYSTEM.md`; use `shared/studies/components.css` and its canonical tokens. Existing pages migrate incrementally. Metallurgy remains protected pending explicit visual approval.
-
 - Edit `*-source/` folders, never the generated `probability/` or `metallurgy/` folders.
 - Keep automated tests in the owning module's `tests/` directory.
 - Progress is stored in `localStorage` first; Supabase sync mirrors it only when signed in.
