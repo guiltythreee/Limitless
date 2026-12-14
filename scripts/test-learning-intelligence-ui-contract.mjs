@@ -8,6 +8,7 @@ const cpLearning = read("../competition/learning-intelligence.mjs");
 const cpPractice = read("../competition/practice-recommendations.mjs");
 const homeHtml = read("../index.html");
 const homeModule = read("../home-learning-intelligence.mjs");
+const homeCss = read("../home-dashboard.css");
 const mathHtml = read("../tools/math/index.html");
 const mathJs = read("../tools/math/game.js");
 const overview = read("../shared/studies/overview.mjs");
@@ -49,6 +50,17 @@ assert.ok(cpPractice.includes("https://codeforces.com/problemset?tags="));
 assert.ok(cpPractice.includes("https://cses.fi/problemset/task/"));
 
 assert.ok(homeHtml.includes('id="learning-intelligence-content"'));
+assert.ok(homeHtml.includes("Your progress by subject, what to practise next, and patterns worth revisiting."));
+assert.ok(homeHtml.includes('aria-label="Learning Pulse progress overview"'), "Learning Pulse must expose a clear accessible label");
+assert.ok(homeModule.includes("learning-pulse-summary"), "Learning Pulse must explain its headline metrics");
+assert.ok(homeModule.includes("Progress by subject"), "Learning Pulse must label the subject progress section plainly");
+assert.ok(homeModule.includes("Good topics to practise next"), "Learning Pulse must present an actionable practice area");
+assert.ok(homeModule.includes('role="progressbar"'), "subject confidence bars must expose accessible progress semantics");
+assert.ok(homeModule.includes("Repeated patterns to revisit"), "recurring patterns must use learner-facing language");
+assert.ok(homeModule.includes("item.occurrences > 1"), "the repeated-pattern list must exclude one-off mistakes");
+assert.ok(homeModule.includes("need more evidence"), "low-evidence concepts must be explained in plain language");
+assert.ok(homeCss.includes(".learning-pulse-layout"), "Learning Pulse must use the side-by-side responsive layout");
+assert.ok(homeCss.includes("@media(max-width: 920px)"), "Learning Pulse must stack cleanly on narrower screens");
 assert.ok(homeModule.includes('tools/math/index.html'), "homepage focus must use the current Math Trainer route");
 
 assert.ok(mathHtml.includes('id="math-learning-insights"'));
