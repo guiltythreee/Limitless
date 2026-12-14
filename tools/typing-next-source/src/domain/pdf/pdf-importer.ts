@@ -109,6 +109,7 @@ export async function readPdfPageLabels(
   }
 }
 
+/** Extracts local PDF text into one typing section per original PDF page. */
 export async function readPdf(
   input: ArrayBuffer | Uint8Array,
   adapter?: PdfJsAdapter,
