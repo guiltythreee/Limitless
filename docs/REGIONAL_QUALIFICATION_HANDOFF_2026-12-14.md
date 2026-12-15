@@ -1,7 +1,7 @@
 # Regional Qualification — human learning flow handoff
 
 **Updated:** 2026-12-15  
-**Main baseline:** `405d365faf6b423980dee32bbb9110491b110e40`  
+**Main baseline:** `fd9c12f8b7ed44cc7dbe47fcc3757d23b4f2bc11`  
 **Source:** `competition/`  
 **Production target:** Cloudflare Worker
 
@@ -28,7 +28,7 @@ Merged PR [#435](https://github.com/guiltythreee/Limitless/pull/435) added a sep
 5. The weekly topic map is presented in a fixed Monday–Saturday sequence: Logical Reasoning, Combinatorics, Probability, Graph Theory, Dynamic Programming, then implementation support. Week/topic positions are unchanged.
 6. Practice log, revision and mock-test screens are grouped under one navigation destination.
 7. Existing direct URLs continue to resolve to the new parent screens.
-8. The full weekly roadmap, phase analytics, course library and mastery filters sit behind one collapsed **Explore the full 16-week plan** disclosure. The default path presents the current session first; the roadmap remains available on demand. Direct #roadmap and subject-specific roadmap links automatically open the disclosure. Follow-up implementation is in [PR #448](https://github.com/guiltythreee/Limitless/pull/448).
+8. The full weekly roadmap, phase analytics, course library and mastery filters sit behind one collapsed **Explore the full 16-week plan** disclosure. The default path presents the current session first; the roadmap remains available on demand. Direct #roadmap and subject-specific roadmap links automatically open the disclosure. This is merged in [PR #448](https://github.com/guiltythreee/Limitless/pull/448), merge commit `06d95d45115d5483a85d6392aa373643065a4541`.
 
 ## Data preservation contract
 
@@ -44,11 +44,11 @@ Merged PR [#435](https://github.com/guiltythreee/Limitless/pull/435) added a sep
 - Follow-up [PR #448](https://github.com/guiltythreee/Limitless/pull/448) keeps the weekly map behind an optional disclosure and adds UI contract assertions for the collapsed default, retained map content and legacy deep links.
 - Static contract assertions are maintained in `competition/today-plan-ui.test.mjs`. The follow-up focus-first change extends them to assert that the 16-week roadmap is inside one closed-by-default disclosure and that legacy direct links still open it.
 - The P6 workflow runs `competition/today-plan-ui.test.mjs` and `competition/competition-backup.test.mjs`, alongside shared Probability/Metallurgy contracts and builds. These checks protect focus flow, stale-tab ICPC subrecord preservation and legacy ICPC-backup preservation.
-- Direct visual acceptance of the first-use path on desktop and mobile, both themes, remains unverified. Do not report it as complete until inspected.
+- The owner manually verified the updated Regional Qualification visuals on 2026-12-15. Treat visual acceptance as complete; no additional visual change is queued from this pass.
+- The final Cloudflare deployment after PR #448 and the five generated-export refreshes passed in [run #49471276142, attempt 2](https://github.com/guiltythreee/Limitless/actions/runs/49471276142) on `fd9c12f8`. The five-export freshness gate, Bookkeys build/staging, content registry/routes, Studies/navigation interoperability, search compatibility, Worker/static-asset deployment, deployed asset verification, production Bookkeys iframe smoke and production search-index verification all passed. Attempt 1 had a transient Bookkeys iframe `.bk-shell` timeout; retrying only the failed deploy job succeeded without application-source or learner-data changes.
 
 ## Resume
 
-1. Validate [PR #448](https://github.com/guiltythreee/Limitless/pull/448) against its exact head: focused Regional Qualification UI/progress test, P6, Content Processing Engine, Agent evidence and navigation checks.
-2. Inspect the default Learning path: one current session and no full weekly topic list until **Explore the full 16-week plan** is opened.
-3. Check the full syllabus disclosure, progress filters, course shelf, previous/next focus, direct #roadmap link and subject-specific roadmap links on desktop/mobile and dark/light themes.
-4. Verify `/competition/` on Cloudflare after the follow-up is merged.
+1. The focus-first UI change is merged and its focused UI/progress contract, P6, Content Processing Engine, Agent evidence and site-navigation checks passed on the exact PR head.
+2. The owner manually accepted the visuals on 2026-12-15; the final Cloudflare production deployment and full release verification passed in run [#49471276142](https://github.com/guiltythreee/Limitless/actions/runs/49471276142), attempt 2.
+3. No further presentation work is required from this pass. Keep the existing 16-week topic curriculum and its stable IDs/progress contract intact. Any deeper prerequisite-based re-sequencing should be a separate content audit and implementation.
