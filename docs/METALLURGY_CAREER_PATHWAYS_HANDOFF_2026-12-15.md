@@ -2,13 +2,15 @@
 
 ## Status
 
-Source PR [#461](https://github.com/guiltythreee/Limitless/pull/461) merged the Career Pathways route. Cross-discipline links were added in [PR #466](https://github.com/guiltythreee/Limitless/pull/466) and the generated static page was refreshed in [PR #467](https://github.com/guiltythreee/Limitless/pull/467). Production-smoke PR [#465](https://github.com/guiltythreee/Limitless/pull/465), extended by #466, verifies the live route and its two canonical cross-links.
+Source PR [#461](https://github.com/guiltythreee/Limitless/pull/461) delivered the four Career Pathways routes. Cross-discipline links were added in [PR #466](https://github.com/guiltythreee/Limitless/pull/466), exported in [PR #467](https://github.com/guiltythreee/Limitless/pull/467), and are covered by production-smoke PR [#465](https://github.com/guiltythreee/Limitless/pull/465), extended by #466.
 
-Current deployed main: `5b4a28e58d37a1858f922b239f2cae4a49162252`.
+**Current main:** `4ff85434ea2411d761727afc09077720e5b212a2`. This is ahead of the last successful application deployment only by CI/documentation changes. **Current deployed application commit:** `356b6d9b5731073e9274646008df7bc52961e0f5`.
 
-Production deployment [#49474619133](https://github.com/guiltythreee/Limitless/actions/runs/49474619133) succeeded on the updated export. It passed the five-export freshness gate, content registry/routes, Studies/navigation, search compatibility, Worker/static assets, Bookkeys production iframe and production search-index verification. The production route smoke, updated in #466, also asserts the Mathematics and Quant Trading links and the curriculum-ownership explanation.
+Production deployment [#49478700914 attempt 2](https://github.com/guiltythreee/Limitless/actions/runs/49478700914) succeeded on the deployed commit. It passed five-export freshness, Bookkeys build/staging, content registry/routes, Studies/navigation, search compatibility, Worker/static assets, Bookkeys route/assets, iframe Playwright and production search smoke. The Career Pathways production smoke reasserts all four routes, research directions, eligibility markers and both canonical Mathematics/Quant Trading links.
 
-PR #466 and export PR #467 are merged. The generated production page now links to the canonical `/mathematics/` section and the separate `/quant-trading/` pathway; no lessons or progress were copied into Metallurgy.
+The adjacent Metallurgy Study Path was delivered by source PR [#469](https://github.com/guiltythreee/Limitless/pull/469) and generated export PR [#473](https://github.com/guiltythreee/Limitless/pull/473); its dedicated handoff is [METALLURGY_STUDY_PATH_HANDOFF_2026-12-15.md](METALLURGY_STUDY_PATH_HANDOFF_2026-12-15.md), merged by #476. It complements Career Pathways and shares the same Metallurgy app; it does not replace the career route or introduce another progress store.
+
+PR [#474](https://github.com/guiltythreee/Limitless/pull/474) changed only CI/automation and documentation. Its publishers now require `LIMITLESS_AUTOMERGE_TOKEN`. The secret is absent: five source workflows passed their module tests/builds but failed at publish with an empty `GH_TOKEN`; Cloudflare runs [#49479115248](https://github.com/guiltythreee/Limitless/actions/runs/49479115248) and [#49479726667](https://github.com/guiltythreee/Limitless/actions/runs/49479726667) blocked on stale Probability export freshness before uploading anything. The successful #494787 deployment remains live; current main has not been redeployed.
 
 ## User outcome
 
@@ -60,6 +62,8 @@ Completed exact-head validation:
 - Generated export PR #464 carried `metallurgy/career-pathways/index.html`; its `.source-commit` marker matched the exact Metallurgy source commit.
 - PR #465 added a post-deploy route/content check for all four pathways, research project directions, recruitment facts and open tools.
 - Cloudflare production run #49474619133 passed after #467 published the new cross-links; the updated production smoke verifies the page, both exact routes and the ownership explanation.
+- Cloudflare [#49478700914 attempt 2](https://github.com/guiltythreee/Limitless/actions/runs/49478700914) deployed the later Metallurgy Study Path export and reran the Career Pathways production route/cross-link assertions successfully.
+- Main's newer CI-only PR #474 requires `LIMITLESS_AUTOMERGE_TOKEN` for all five export publishers. All five module tests/builds passed but publication failed because the secret is empty/missing; Cloudflare runs #49479115248 and #49479726667 stopped at Probability export freshness and uploaded nothing. The last successful application release is still #49478700914.
 - Issue #424 is closed after production CP/ICPC verification in run #49473570679.
 
 Cross-discipline source/export validation for PRs #466 and #467 is complete:
@@ -70,7 +74,7 @@ Cross-discipline source/export validation for PRs #466 and #467 is complete:
 
 Remaining acceptance:
 
-- Direct manual visual inspection of the Career Pathways page on desktop/mobile and dark/light themes remains outstanding; review selector behaviour, recruitment caveats and links before treating the interface as visually accepted.
+- Direct manual visual inspection of the Career Pathways page on desktop/mobile and dark/light themes remains outstanding; review selector behaviour, recruitment caveats and links before treating the interface as visually accepted. The Study Path has its own manual acceptance checklist in the linked Study Path handoff.
 - The Mathematics and Quant Trading links are live and covered by the production smoke; no separate manual visual acceptance is implied by that route/content test.
 - No existing course progress or Degree Planner record may be reset or altered.
 
@@ -86,6 +90,8 @@ Remaining acceptance:
 - `.github/workflows/test-metallurgy.yml`
 
 ## Related work
+
+- Integrated Study Path: source PR #469, generated export #473, handoff PR #476; see [Metallurgy Study Path handoff](METALLURGY_STUDY_PATH_HANDOFF_2026-12-15.md).
 
 - Degree Planner source: PR #447; existing handoff `docs/METALLURGY_DEGREE_PLANNER_HANDOFF_2026-12-15.md`.
 - CP/ICPC production follow-up: issue #424 is closed after the six lessons, route, controller and shared Competition persistence contract passed the production smoke.
