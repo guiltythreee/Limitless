@@ -117,6 +117,12 @@ export default function Landing() {
             ))}
           </div>
 
+          <Link href="/study-path/" className="semester-year semester-planner-link">
+            <span className="semester-year-number">M</span>
+            <span className="semester-year-copy"><strong>Study path</strong><small>Core materials engineering sequence</small></span>
+            <span className="semester-year-arrow">→</span>
+          </Link>
+
           <Link href="/degree-planner/" className="semester-year semester-planner-link">
             <span className="semester-year-number">∑</span>
             <span className="semester-year-copy"><strong>Degree planner</strong><small>CGPA and study allocation</small></span>
