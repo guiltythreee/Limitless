@@ -10,6 +10,7 @@ class MathVerificationTests(unittest.TestCase):
             "gold": "1/2",
             "candidate": "2/4",
             "expression": "1/2",
+            "expected_expression": "2/4",
         })
         self.assertTrue(result["passed"])
         self.assertTrue(result["math_verify_match"])
@@ -21,6 +22,7 @@ class MathVerificationTests(unittest.TestCase):
             "gold": "2",
             "candidate": "3",
             "expression": "1+1",
+            "expected_expression": "2",
         })
         self.assertFalse(result["passed"])
 
