@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { runInNewContext } from "node:vm";
 
 const js = await readFile(new URL("./competition.js", import.meta.url), "utf8");
 const html = await readFile(new URL("./index.html", import.meta.url), "utf8");
@@ -94,4 +95,148 @@ assert.match(dashboardCss, /\.roadmap-sequence-list/, "the weekly curriculum mus
 assert.match(dashboardCss, /\.full-roadmap-details/, "the full syllabus needs a distinct optional container");
 assert.match(dashboardCss, /\.full-roadmap-summary-action/, "the syllabus entry point needs a clear action");
 
-console.log("Regional Qualification human learning flow and progress-preservation contracts: all assertions passed.");
+
+// Exercise the actual navigation controller with a minimal DOM/history harness.
+// This covers URL hydration, user filter changes, subject-card clicks and history restore.
+function createNavigationHarness(initialHash) {
+  function makeNode(attributes) {
+    const listeners = Object.create(null);
+    return {
+      attributes: attributes || {},
+      hidden: false,
+      open: false,
+      value: "all",
+      options: [],
+      textContent: "",
+      innerHTML: "",
+      className: "",
+      classList: { toggle() {} },
+      addEventListener(type, handler) {
+        (listeners[type] ||= []).push(handler);
+      },
+      dispatchEvent(event) {
+        (listeners[event.type] || []).forEach((handler) => handler(event));
+        return true;
+      },
+      getAttribute(name) { return this.attributes[name] ?? null; },
+      setAttribute(name, value) { this.attributes[name] = value; },
+      removeAttribute(name) { delete this.attributes[name]; },
+      appendChild() {},
+      insertBefore() {},
+      listeners,
+    };
+  }
+
+  const location = { hash: initialHash || "" };
+  const windowListeners = Object.create(null);
+  const window = {
+    scrollTo() {},
+    addEventListener(type, handler) {
+      (windowListeners[type] ||= []).push(handler);
+    },
+    dispatch(type) {
+      (windowListeners[type] || []).forEach((handler) => handler({ type }));
+    },
+  };
+  const history = {
+    entries: [],
+    pushState(_state, _title, hash) {
+      this.entries.push(hash);
+      location.hash = hash;
+    },
+    replaceState(_state, _title, hash) {
+      location.hash = hash;
+    },
+  };
+  const screens = ["overview", "learning", "practice", "resources", "settings"]
+    .map((name) => makeNode({ "data-screen": name }));
+  const links = ["overview", "learning", "practice", "resources", "settings"]
+    .map((name) => makeNode({ "data-screen-link": name, href: "#" + name }));
+  const filter = makeNode();
+  filter.options = ["all", "logic", "combinatorics", "probability", "graphs", "dp", "coding"]
+    .map((value) => ({ value }));
+  const fullRoadmap = makeNode();
+  const filterNote = makeNode();
+  filter.addEventListener("change", () => {
+    filterNote.textContent = "Selected filter: " + filter.value;
+  });
+  const subjectLinks = ["logic", "probability", "dp"].map((subject) =>
+    makeNode({ "data-subject-roadmap": subject })
+  );
+  const byId = {
+    "full-roadmap-details": fullRoadmap,
+    "roadmap-subject-filter": filter,
+    "roadmap-filter-note": filterNote,
+    settings: makeNode(),
+  };
+  const document = {
+    querySelectorAll(selector) {
+      if (selector === "[data-screen-link]") return links;
+      if (selector === "[data-screen]") return screens;
+      if (selector === "[data-subject-roadmap]") return subjectLinks;
+      return [];
+    },
+    getElementById(id) { return byId[id] || null; },
+    querySelector() { return null; },
+    createElement() { return makeNode(); },
+    addEventListener() {},
+  };
+  const Event = function Event(type, options) {
+    this.type = type;
+    this.bubbles = Boolean(options && options.bubbles);
+  };
+
+  runInNewContext(ui, { document, window, location, history, Event, URLSearchParams });
+  return {
+    document, window, location, history, screens, links, filter, fullRoadmap, filterNote, subjectLinks,
+  };
+}
+
+function activeScreen(harness) {
+  return harness.screens.find((screen) => screen.hidden === false)?.getAttribute("data-screen");
+}
+
+const directLogic = createNavigationHarness("#roadmap?subject=logic");
+assert.equal(directLogic.filter.value, "logic", "a direct Logical Reasoning roadmap URL must hydrate its own filter");
+assert.equal(directLogic.fullRoadmap.open, true, "a subject URL must reveal the shared roadmap disclosure");
+assert.equal(activeScreen(directLogic), "learning", "a direct subject URL must open the Learning path");
+
+const refreshedProbability = createNavigationHarness("#roadmap?subject=probability");
+assert.equal(refreshedProbability.filter.value, "probability", "a refreshed Probability roadmap URL must restore Probability");
+
+const legacyRoadmap = createNavigationHarness("#roadmap");
+assert.equal(legacyRoadmap.filter.value, "all", "the legacy roadmap URL must continue to show the complete shared syllabus");
+assert.equal(legacyRoadmap.fullRoadmap.open, true, "the legacy roadmap URL must continue to open the syllabus");
+
+const unknownSubject = createNavigationHarness("#roadmap?subject=codeforces");
+assert.equal(unknownSubject.filter.value, "all", "an unknown subject must not silently resolve to a default subject");
+assert.match(unknownSubject.filterNote.textContent, /could not be found/i, "an unknown subject must show an explicit selection message");
+assert.equal(activeScreen(unknownSubject), "learning", "an invalid subject URL must remain in a safe roadmap-selection state");
+
+const historyNavigation = createNavigationHarness("#daily-plan");
+historyNavigation.filter.value = "probability";
+historyNavigation.filter.dispatchEvent(new Event("change", { bubbles: true }));
+assert.equal(historyNavigation.location.hash, "#roadmap?subject=probability", "manual filter selection must become a subject-specific URL");
+historyNavigation.filter.value = "dp";
+historyNavigation.filter.dispatchEvent(new Event("change", { bubbles: true }));
+assert.equal(historyNavigation.location.hash, "#roadmap?subject=dp", "a second filter selection must create a distinct history entry");
+historyNavigation.location.hash = "#roadmap?subject=probability";
+historyNavigation.window.dispatch("popstate");
+assert.equal(historyNavigation.filter.value, "probability", "browser Back must restore the previous subject");
+historyNavigation.location.hash = "#roadmap?subject=dp";
+historyNavigation.window.dispatch("popstate");
+assert.equal(historyNavigation.filter.value, "dp", "browser Forward must restore the next subject");
+
+const cardNavigation = createNavigationHarness("#dashboard");
+const logicCard = cardNavigation.subjectLinks.find((link) => link.getAttribute("data-subject-roadmap") === "logic");
+logicCard.listeners.click[0]({ preventDefault() {} });
+assert.equal(cardNavigation.location.hash, "#roadmap?subject=logic", "a subject card must write its own deep link");
+assert.equal(cardNavigation.filter.value, "logic", "a subject card must select its own track");
+assert.equal(activeScreen(cardNavigation), "learning", "a subject card must open the shared Learning path roadmap");
+
+// Hash-only navigation (including older anchors) must hydrate the same subject state.
+historyNavigation.location.hash = "#roadmap?subject=graphs";
+historyNavigation.window.dispatch("hashchange");
+assert.equal(historyNavigation.filter.value, "graphs", "hash navigation must hydrate the selected subject");
+
+console.log("Regional Qualification navigation, learning flow and progress-preservation contracts: all assertions passed.");
