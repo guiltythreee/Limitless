@@ -2,7 +2,7 @@
 
 **PR:** [#501 — feat(tooling): integrate ten open-source productivity tools](https://github.com/guiltythreee/Limitless/pull/501)  
 **Working branch:** `adopt/open-source-tooling-suite-20261215`  
-**Latest branch head:** `ac15bc95020c5e9663309095bbe69b427d871a31` (committed npm lockfile and `npm ci` workflow).  
+**Latest branch head:** `d262109b99efb0a0710c3da56af12764294c1aa9` (committed npm lockfile and `npm ci` workflow).  
 **Mainline incorporated:** `59d14e9636589b3607b3c12935b0f5f5f382b718` through merge commit `aeac6ae207668f96d38e15ff6c4820d025773096`.  
 **Status:** Draft, mergeable, not deployed. The compare against current main `59d14e9636589b3607b3c12935b0f5f5f382b718` is 70 commits ahead and zero behind; the source diff is 41 intended paths. No application or learner-data changes were deployed.
 
@@ -69,7 +69,7 @@ The recovered and reviewed lockfile is committed at `tooling/web-quality/package
 
 1. Docling 2.159.0 installation and structured HTML/table extraction passed in [run #49524405166](https://github.com/guiltythreee/Limitless/actions/runs/49524405166).
 2. The actual OpenHands Agent Canvas Docker runtime passed its loopback, mount, UID write-access, dropped-capability, no-new-privileges and credential-exclusion smoke test in the same run. It did not configure a model provider or execute a paid agent task.
-3. Manim native dependency installation and the Law of Large Numbers MP4 render are currently running in [run #49524405166](https://github.com/guiltythreee/Limitless/actions/runs/49524405166).
+3. The first Manim native-dependency attempt in [run #49524405166](https://github.com/guiltythreee/Limitless/actions/runs/49524405166) was cancelled by the subsequent documentation sync before the render step. A fresh maintainer-opted-in run is being triggered against the updated branch head.
 4. Complete manual visual, keyboard, zoom and screen-reader review of both browser pilots. Automated axe/Lighthouse checks are not a substitute.
 5. The zizmor scan reports 83 findings in pre-existing workflows (53 unpinned action references, 24 credential-persistence warnings, 4 excessive-permission findings, 2 deployment cache-poisoning findings). The new tooling workflow has no zizmor findings after `npm ci`; legacy remediation is tracked separately in [Issue #510](https://github.com/guiltythreee/Limitless/issues/510).
 6. After Manim and the manual experience review, decide whether to move PR #501 from draft to ready for review. Do not auto-merge it or deploy its pilots without explicit acceptance.
