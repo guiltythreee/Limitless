@@ -381,6 +381,18 @@ function scoreCareerDiagnostic(){
   const grid=make("div","quant-career-score-grid");order.forEach((domain)=>{const cell=make("div","quant-career-score");cell.append(make("strong","",domain==="markets"?"Market mechanics":domain[0].toUpperCase()+domain.slice(1)),make("span","",scores[domain]+" / 3"));grid.appendChild(cell);});results.appendChild(grid);
   results.appendChild(make("p","quant-career-stage-why",recommendation.detail));
   results.appendChild(make("p","quant-career-note","This short check is only a starting signal. It does not measure interview readiness, and the score is not saved or treated as learner mastery."));
+  const review=make("details","quant-career-review");
+  review.appendChild(make("summary","","Review your answers and explanations"));
+  const reviewList=make("ol","quant-career-tasks");
+  for(const question of QUANT_CAREER_DIAGNOSTIC){
+    const selected=document.querySelector('input[name="'+question.id+'"]:checked');
+    const row=make("li","");
+    row.appendChild(make("strong","",question.question));
+    row.appendChild(make("p","", "Your answer: "+(selected?question.options[Number(selected.value)]:"Not answered")+" · Correct: "+question.options[question.answer]));
+    row.appendChild(make("p","",question.explanation));
+    reviewList.appendChild(row);
+  }
+  review.appendChild(reviewList); results.appendChild(review);
   const action=make("button","quant-primary","Open the recommended focus");action.type="button";
   if(recommendation.topic==="probability")action.addEventListener("click",()=>window.open("../probability/studies/","_blank","noopener,noreferrer"));else action.addEventListener("click",()=>openCareerTopic(recommendation.topic));
   results.appendChild(action);results.scrollIntoView({behavior:"smooth",block:"start"});
