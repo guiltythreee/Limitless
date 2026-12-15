@@ -23,7 +23,7 @@ class LawOfLargeNumbers(Scene):
 
         rng = random.Random(2026)
         total = 0
-        samples = [(0, 0.5)]
+        samples = []
         for n in range(1, 1001):
             total += int(rng.random() < 0.6)
             if n in {1, 2, 3, 5, 10, 20, 50, 100, 200, 400, 600, 800, 1000}:
