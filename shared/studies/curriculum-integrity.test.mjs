@@ -220,7 +220,13 @@ assert.ok(missingTopicReport.findings.some((finding) => finding.code === "quant-
 const missingCatalogue = fixture({ studyCatalog: [] });
 const missingCatalogueReport = buildCurriculumIntegrityReport(missingCatalogue);
 assert.ok(missingCatalogueReport.findings.some((finding) => finding.code === "catalog-entry-missing"));
-assert.ok(missingCatalogueReport.findings.some((finding) => finding.code === "orphan-catalogue-entry"));
+
+const orphanCatalogue = fixture({
+  studyCatalog: [{ id: "retired-registration", title: "Retired", href: "retired/", courses: [] }],
+});
+const orphanCatalogueReport = buildCurriculumIntegrityReport(orphanCatalogue);
+assert.ok(orphanCatalogueReport.findings.some((finding) => finding.code === "orphan-catalogue-entry"
+  && finding.reference === "retired-registration"));
 
 const malformedResource = fixture();
 malformedResource.quantTopicResources.probability.items[0].url = "http://example.org/insecure";
