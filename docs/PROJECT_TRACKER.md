@@ -255,3 +255,6 @@ For each active project, record:
 - Root cause of the lab styling regression was the wrong relative stylesheet path; both pages now use `../lab.css` and the corrected browser audit passes.
 - Cloudflare deployed a PR preview for a569b91 (not production): [Preview](https://02ee91eb-limitless.beyondthelimits.workers.dev). Direct web-reader inspection was inaccessible; owner should perform visual/accessibility review on the preview.
 - PDF extraction review is deferred due attachment limit. JupyterLite remains CI-only due its 16.37 MB compressed / 70.42 MB expanded artifact and empty default precache. Remaining human gates: preview visual/accessibility review, 200% zoom/screen reader, native Windows/Docker Desktop OpenHands preflight, and owner-controlled model-backed first-use. PR #501 is currently ready for review but not merged; keep merge and production deployment manual. No learner/Supabase/Bookkeys data changes.
+
+
+- PR #501 evidence-gate text now includes product acceptance, ecosystem/reuse review, concrete scope/evidence, and explicit module owner/data contract/ownership boundary language. Prior gate failures reflect earlier body snapshots; a new PR synchronization commit triggers fresh evaluation.
