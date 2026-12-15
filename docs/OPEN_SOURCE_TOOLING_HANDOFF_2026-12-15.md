@@ -1,11 +1,11 @@
 # Open-source tooling handoff — 15 December 2026
 
 **PR:** [#501 — feat(tooling): integrate ten open-source productivity tools](https://github.com/guiltythreee/Limitless/pull/501)  
-**Working branch:** `adopt/open-source-tooling-suite-20261215`  
-**Current branch head:** `a569b91bda4e0ef4dc78eb31ccf0b707fd47cbe1` (mainline sync after lab CSS correction and keyboard regression coverage).  
+**Working branch:** none — PR #501 is merged; historical backups remain available under backup/pr-501-*.
+**Current branch head:** 1fc73815ddbc93483a15b2047e2b5d6af564c8db (main at the start of this handoff refresh).
 **Validated code head:** `d826d9b65a2ab52626233519b7fe0632056e7454`  
-**Current main:** `59d14e9636589b3607b3c12935b0f5f5f382b718`  
-**Status:** Draft; all exact-head tooling, heavyweight and cross-project checks passed on `d826d9b65a2ab52626233519b7fe0632056e7454`. The branch contains current main `59d14e9636589b3607b3c12935b0f5f5f382b718` (zero commits behind; 44 intended changed paths). The one-time heavyweight opt-in marker has been removed. No production deployment or learner-data mutation was performed.
+**Current main:** 1fc73815ddbc93483a15b2047e2b5d6af564c8db.
+**Status:** PR #501 merged to main as 197c244a2545fe830a12e7b264cb3441700a68d7. The corrected OpenHands Docker runtime smoke passed on validated code head d826d9b; current main contains the same OpenHands runtime and support-file blobs. The post-merge main push run passed all five standard jobs and intentionally skipped the heavyweight runtime job. No production deployment or learner-data mutation was performed by the tooling adoption.
 
 ## Scope and architecture decision
 
@@ -158,3 +158,27 @@ PR #501 is open and currently marked ready for review; it has not been merged. K
 ### PR evidence-gate clarification — 2026-12-15
 
 The PR description now includes explicit User outcome and experience, Product experience acceptance, Ecosystem and reuse review, Reuse Decision, and Validation sections. The architecture statement identifies the existing module owner, data contract and ownership boundary, and explains that new `tooling/` modules are adapters within those extension points. Prior evidence-gate failures refer to older PR-body snapshots; a fresh run is triggered by this synchronization commit.
+
+
+## Post-merge OpenHands runtime verification — 15 December 2026
+
+PR [#501](https://github.com/guiltythreee/Limitless/pull/501) merged to main as 197c244a2545fe830a12e7b264cb3441700a68d7 at 2026-12-15 11:47:18Z.
+
+The Docker inspect mismatch is resolved in tooling/openhands/smoke-runtime.sh. The previous assertion required exactly no-new-privileges:true; the corrected assertion accepts either Docker representation:
+
+```python
+assert any(
+    item in {"no-new-privileges", "no-new-privileges:true"}
+    for item in container["HostConfig"]["SecurityOpt"]
+), container["HostConfig"]["SecurityOpt"]
+```
+
+The pre-fix version is preserved in backup/pr-501-before-docker-inspect-normalization-20261215. The corrected current-main script has the same blob SHA as the validated code head d826d9b65a2ab52626233519b7fe0632056e7454 (49e5b1517a1d74f2695a6913b37718b46588a20d). The OpenHands Linux/PowerShell launchers, workspace preparation, patch exporter and workspace tests are also byte-identical to that validated head.
+
+**Actual runtime evidence:** Open-source tooling validation [#49527644246](https://github.com/guiltythreee/Limitless/actions/runs/49527644246) completed successfully. Its openhands-runtime job 152483439844 ran bash tooling/openhands/smoke-runtime.sh with the pinned ghcr.io/openhands/agent-canvas:1.54.0 image and ended with the smoke-pass message. The job checked loopback-only publishing, dropped capabilities, the security option, telemetry disablement, the exact two mounts, absence of repository/provider credentials, and UID 10001 write access to the mounted root and disposable project snapshot.
+
+The post-merge main push validation [#49532793340](https://github.com/guiltythreee/Limitless/actions/runs/49532793340) passed all five standard jobs. A targeted rerun of the actual OpenHands runtime job (job 152524708819 in run [#49527644246](https://github.com/guiltythreee/Limitless/actions/runs/49527644246)) was then accepted and completed successfully at 2026-12-15 12:26:52Z. Its log ends with the smoke-pass message for the pinned image, loopback-only port, dropped capabilities, no-new-privileges, disabled telemetry, exact mounts and writable isolated snapshot. Its openhands-runtime and manual-heavy-tools jobs were skipped because the workflow only runs those jobs on workflow_dispatch or an owner-authored same-repository PR with the explicit heavy-tool opt-in marker. Therefore, the successful exact-code runtime job is the validation evidence; this handoff does not claim a second post-merge dispatch.
+
+**Remaining local checks:** run tooling/openhands/start-openhands.ps1 on native Windows/Docker Desktop and complete an owner-configured, model-backed first-use task. CI intentionally supplies no model provider credentials and does not run a paid agent task. Continue to treat agent output as untrusted and review exported patches on the host.
+
+The adoption remains additive. It did not change Cloudflare production assets/routes, Supabase records, Bookkeys IndexedDB, localStorage, learner progress, account state or database migrations. JupyterLite and Manim remain CI artifacts; PDF/textbook extraction fidelity review remains deferred at the owner's request.
