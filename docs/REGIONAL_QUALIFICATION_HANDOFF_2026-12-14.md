@@ -46,12 +46,12 @@ The five subject cards intentionally share one 16-week Regional Qualification ro
 
 - Subject URLs use `#roadmap?subject=<id>` with the existing filter IDs: `logic`, `combinatorics`, `probability`, `graphs`, and `dp`.
 - Direct navigation and refresh restore the filter and open the shared roadmap disclosure.
-- Changing the filter creates browser-history entries. Back/Forward and hash navigation restore the selected subject.
+- Changing the filter creates browser-history entries. Back/Forward and hash navigation restore the selected subject. The Learning path sidebar link preserves the filtered or all-subject roadmap URL while its disclosure is open.
 - Returning to the ordinary Learning path resets the filter to all subjects and restores the collapsed roadmap default.
 - Legacy `#roadmap` continues to show the unfiltered syllabus. Unknown or missing IDs show a selection message rather than silently choosing a subject.
 - The filter status is announced accessibly. No curriculum content, topic IDs, localStorage keys, progress fields, or CP/ICPC routes changed.
 
-Implementation and executable navigation regression coverage are in [PR #515](https://github.com/guiltythreee/Limitless/pull/515), branch `fix/regional-subject-roadmap-deep-links-20261215`.
+Implementation and executable navigation regression coverage are in [PR #515](https://github.com/guiltythreee/Limitless/pull/515), branch `fix/regional-subject-roadmap-deep-links-20261215`. Exact-head checks on code revision `86c24bd5` passed: P6 [#49536433085](https://github.com/guiltythreee/Limitless/actions/runs/49536433085), Site navigation [#49536433030](https://github.com/guiltythreee/Limitless/actions/runs/49536433030), Content Processing Engine [#49536433437](https://github.com/guiltythreee/Limitless/actions/runs/49536433437), and Agent PR evidence [#49536433069](https://github.com/guiltythreee/Limitless/actions/runs/49536433069). Cloudflare deployment and production-route verification are pending.
 
 
 ## Validation
