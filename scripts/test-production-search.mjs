@@ -82,6 +82,30 @@ for (let attempt = 1; attempt <= 8; attempt++) {
       throw new Error("Production ICPC controller is not using the existing shared Regional Qualification record.");
     }
 
+    const metallurgyResponse = await fetch(productionBase + "/metallurgy/career-pathways/", {
+      headers: { "Accept": "text/html", "Cache-Control": "no-cache" },
+      signal: AbortSignal.timeout(15000)
+    });
+    if (!metallurgyResponse.ok) {
+      throw new Error("Metallurgy Career Pathways production route returned HTTP " + metallurgyResponse.status);
+    }
+    const metallurgyHtml = await metallurgyResponse.text();
+    for (const marker of [
+      "Build a career around materials.",
+      "DAE / BARC",
+      "DRDO",
+      "PSU / INDUSTRY",
+      "M.TECH / PhD",
+      "Phase-transformation kinetics from published data",
+      "Open tools and data to start with",
+      "31 July 2027",
+      "GATE 2027"
+    ]) {
+      if (!metallurgyHtml.includes(marker)) {
+        throw new Error("Metallurgy Career Pathways production route is missing: " + marker);
+      }
+    }
+
     for (const item of index.documents) {
       if (!item.title || !item.url || !item.url.startsWith("/") || item.url.startsWith("//")) {
         throw new Error("Invalid production search document: " + JSON.stringify(item));
