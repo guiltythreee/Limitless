@@ -4,7 +4,7 @@
 
 Source PR [#461](https://github.com/guiltythreee/Limitless/pull/461) delivered the Career Pathways route. Cross-discipline links were added by [PR #466](https://github.com/guiltythreee/Limitless/pull/466) and published by [PR #467](https://github.com/guiltythreee/Limitless/pull/467). Production-smoke PR [#465](https://github.com/guiltythreee/Limitless/pull/465), extended by #466, verifies the career route, four pathway options and canonical cross-links.
 
-**Current main:** `ed638e3e872d67871b55064efa8062c84e8e8fee`. **Current deployed application commit:** `356b6d9b5731073e9274646008df7bc52961e0f5`.
+**Current main:** `8be31d9678ff7fe5f16fe59995eae9ba43623b09` (documentation/deploy-filter closeout PR #479 merged). **Current deployed application commit:** `356b6d9b5731073e9274646008df7bc52961e0f5`.
 
 Cloudflare deployment [#49478700914 attempt 2](https://github.com/guiltythreee/Limitless/actions/runs/49478700914) succeeded on `356b6d9b`. It passed five-export freshness, Bookkeys build/staging, content registry/routes, Studies/navigation, search compatibility, Worker/static assets, Bookkeys production assets/iframe Playwright and production search smoke. That smoke verifies the Career Pathways content and the Mathematics/Quant Trading links in the deployed export.
 
@@ -12,7 +12,7 @@ The Metallurgy Study Path is a separate, complementary route, delivered by sourc
 
 PR [#474](https://github.com/guiltythreee/Limitless/pull/474) later connected all five source/export publishers to the required repository secret `LIMITLESS_AUTOMERGE_TOKEN`. The secret is absent: each publisher passed its subject tests/build but failed at its final publish step with an empty `GH_TOKEN`. Subsequent Cloudflare runs [#49479115248](https://github.com/guiltythreee/Limitless/actions/runs/49479115248), [#49479726667](https://github.com/guiltythreee/Limitless/actions/runs/49479726667), [#49480017616](https://github.com/guiltythreee/Limitless/actions/runs/49480017616) and [#49480478179](https://github.com/guiltythreee/Limitless/actions/runs/49480478179) stopped at the Probability export-freshness check before uploading assets. The successful #494787 deployment remains live; later main commits, including Quant Trading Mathematics links from #475, are not yet confirmed in production.
 
-PR [#478](https://github.com/guiltythreee/Limitless/pull/478) updated the academic audit handoff and tracker baseline; it did not change the Career Pathways implementation.
+PR [#478](https://github.com/guiltythreee/Limitless/pull/478) updated the academic audit handoff and tracker baseline; it did not change the Career Pathways implementation. PR [#479](https://github.com/guiltythreee/Limitless/pull/479) then reconciled the Metallurgy handoffs and added `docs/**` to Cloudflare `paths-ignore`; the docs-only merge did not trigger a Cloudflare deployment.
 
 ## User outcome
 
