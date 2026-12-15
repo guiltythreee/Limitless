@@ -18,6 +18,32 @@ export type StudyContentKind =
   | "assessment"
   | "resource";
 
+export type StudyContentReferencePurpose =
+  /** The target owns the reusable foundation taught by the referring pathway. */
+  | "canonical"
+  /** A short domain-specific bridge or application context points to the owner. */
+  | "contextual"
+  /** Optional further study; it is not a prerequisite or a replacement. */
+  | "recommended";
+
+/**
+ * A link from one discipline-owned content item to another discipline's
+ * canonical content. This stores an address and learner-facing context only;
+ * it never copies the target lesson, solution, question or resource.
+ */
+export interface StudyContentReference {
+  /** Discipline that owns the authoritative target. */
+  ownerDisciplineId: StudyDisciplineId;
+  /** Stable content ID in the owner's registration, not a catalogue/route ID. */
+  canonicalContentId: StudyContentId;
+  /** Why the referring item exposes this canonical content. */
+  purpose: StudyContentReferencePurpose;
+  /** Learner-facing link label. */
+  label: string;
+  /** Explicit note explaining what to use from the target and why. */
+  usageNote: string;
+}
+
 export type StudyCapability =
   | "theory"
   | "formulas"
@@ -60,6 +86,16 @@ export interface StudyContentRef {
   parentId?: StudyContentId;
   /** Optional narrower capability set for this course/content entry. */
   capabilities?: readonly StudyCapability[];
+  /**
+   * Legacy IDs that resolve to this item within this discipline. An alias is
+   * not another content item and must never create a second progress identity.
+   */
+  aliases?: readonly StudyContentId[];
+  /**
+   * Cross-discipline pointers from this item to canonical owner content.
+   * Local explanations, examples, labs and projects stay in this item/source.
+   */
+  references?: readonly StudyContentReference[];
 }
 
 export interface StudyPathway {
