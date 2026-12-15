@@ -432,7 +432,6 @@ export function buildCurriculumIntegrityReport({
         "The generated Studies catalogue contains an entry with no canonical Studies registration.", {
           reference: catalogEntry.id,
         });
-      }
     }
   }
   for (const node of taxonomyNodes) {
