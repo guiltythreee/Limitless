@@ -23,17 +23,22 @@ try {
         if (before === after || !after?.includes("-2.0")) throw new Error("The JSXGraph slider did not update its derivative readout.");
       } else {
         await page.waitForFunction(() => {
-          const value = document.querySelector("#status")?.textContent ?? "";
-          return value.includes("ready") || value.includes("could not run") || value.includes("failed to load");
+          const text = document.querySelector("#status")?.textContent ?? "";
+          return text.includes("ready") || text.includes("could not") || text.includes("failed");
         }, null, { timeout: 120000 });
-        const runtimeStatus = await page.locator("#status").textContent();
-        if (!runtimeStatus?.includes("ready")) {
-          throw new Error(`Pyodide worker failed to initialize: ${runtimeStatus}; ${await page.locator("#result").textContent()}`);
+        const readyStatus = await page.locator("#status").textContent();
+        if (!readyStatus?.includes("ready")) {
+          throw new Error("Pyodide initialization failed: " + readyStatus + " " + await page.locator("#result").textContent());
         }
         await page.locator("#run").click();
-        await page.waitForFunction(() => document.querySelector("#status")?.textContent?.includes("complete"), null, { timeout: 120000 });
-        if (!(await page.locator("#result").textContent()).includes("Estimated probability")) {
-          throw new Error("The Pyodide simulation did not return a probability estimate.");
+        await page.waitForFunction(() => {
+          const text = document.querySelector("#status")?.textContent ?? "";
+          return text.includes("complete") || text.includes("could not") || text.includes("failed");
+        }, null, { timeout: 120000 });
+        const runStatus = await page.locator("#status").textContent();
+        const runResult = await page.locator("#result").textContent();
+        if (!runStatus?.includes("complete") || !runResult?.includes("Estimated probability")) {
+          throw new Error("Pyodide simulation failed: " + runStatus + " " + runResult);
         }
       }
       const audit = await page.evaluate(async () => window.axe.run(document, {
