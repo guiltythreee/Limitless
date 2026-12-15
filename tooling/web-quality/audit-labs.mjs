@@ -28,8 +28,14 @@ try {
         }, null, { timeout: 30000 });
         const renderedPaths = await page.locator("#board svg path").count();
         if (renderedPaths < 2) throw new Error(`The JSXGraph board did not render its function and tangent paths (found ${renderedPaths}).`);
+        const point = page.locator("#point");
+        const initialPoint = await point.inputValue();
+        await point.focus();
+        await page.keyboard.press("ArrowRight");
+        const keyboardPoint = await point.inputValue();
+        if (keyboardPoint === initialPoint) throw new Error("The JSXGraph point control did not respond to keyboard ArrowRight.");
         const before = await page.locator("#readout").textContent();
-        await page.locator("#point").evaluate((element) => {
+        await point.evaluate((element) => {
           element.value = "-2";
           element.dispatchEvent(new Event("input", { bubbles: true }));
         });
@@ -46,6 +52,12 @@ try {
         if (pyodideRuntimeRequests !== 0) {
           throw new Error("Pyodide was requested before the user started the experiment.");
         }
+        const trials = page.locator("#trials");
+        const initialTrials = await trials.inputValue();
+        await trials.focus();
+        await page.keyboard.press("ArrowRight");
+        const keyboardTrials = await trials.inputValue();
+        if (keyboardTrials === initialTrials) throw new Error("The trial-count control did not respond to keyboard ArrowRight.");
         await page.locator("#run").click();
         await page.waitForFunction(() => {
           const text = document.querySelector("#status")?.textContent ?? "";
