@@ -10,7 +10,7 @@ let running = false;
 let pendingTrials = null;
 
 trials.addEventListener("input", () => {
-  trialLabel.value = Number(trials.value).toLocaleString();
+  trialLabel.textContent = Number(trials.value).toLocaleString();
 });
 
 function runPendingExperiment() {

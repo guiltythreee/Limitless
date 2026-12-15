@@ -10,7 +10,7 @@ const checks = [
   {
     path: "/tooling/labs/pyodide/app.js",
     type: /javascript/i,
-    markers: ['new Worker("./python-worker.js", { type: "module" })', "#trials-value", "Preparing the local Python runtime"],
+    markers: ['new Worker("./python-worker.js", { type: "module" })', "trialLabel.textContent", "#trials-value", "Preparing the local Python runtime"],
   },
   {
     path: "/tooling/labs/pyodide/python-worker.js",
