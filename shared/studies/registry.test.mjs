@@ -365,7 +365,12 @@ const activityRegistration = {
     id: "probability-practice-set",
     disciplineId: "probability-practice",
     kind: "practice-set",
-    activity: { playerCourseId: "probability", modes: ["practice", "exam"] },
+    activity: { playerCourseId: "probability", questionRefs: [{ courseId: "probability", questionId: "conditional-01" }], solutionContentIds: ["probability-solution"], modes: ["practice", "exam"] },
+  }, {
+    id: "probability-solution",
+    disciplineId: "probability-practice",
+    kind: "lesson",
+    title: "Conditional probability worked solution",
   }],
   pathways: [{
     id: "probability-practice-path",
