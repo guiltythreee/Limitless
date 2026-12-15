@@ -44,6 +44,44 @@ export interface StudyContentReference {
   usageNote: string;
 }
 
+/**
+ * Readiness is projected from academic-taxonomy.json; it is not independently
+ * authored by a pathway or copied into a second curriculum registry.
+ */
+export type StudyRouteAvailability = "available" | "planned" | "unavailable";
+export type StudyCurriculumReadiness = "published" | "partial" | "empty" | "planned";
+
+export interface StudyCurriculumState {
+  /** Academic taxonomy node that owns route/readiness classification. */
+  taxonomyId: string;
+  /** Route existence is separate from how much learning content is published. */
+  routeAvailability: StudyRouteAvailability;
+  /** Omitted when the taxonomy has not assessed curriculum readiness. */
+  curriculumReadiness?: StudyCurriculumReadiness;
+}
+
+/** Build once from the canonical taxonomy and pass to reference resolution. */
+export type StudyCurriculumStateIndex = ReadonlyMap<string, StudyCurriculumState>;
+
+/**
+ * Metadata for a registered resource content item. The resource itself remains
+ * owned by its discipline; this is not a second global resource catalogue.
+ */
+export interface StudyResourceMetadata {
+  type: string;
+  url: string;
+  source: string;
+  attribution: string;
+  usageNote: string;
+}
+
+/** Difficulty scales are discipline-owned; do not compare levels across scales. */
+export interface StudyContentDifficulty {
+  label: string;
+  level?: number;
+  scale?: string;
+}
+
 export type StudyCapability =
   | "theory"
   | "formulas"
@@ -84,6 +122,12 @@ export interface StudyContentRef {
   symbol?: string;
   /** Optional parent reference, e.g. a lesson's course or topic. */
   parentId?: StudyContentId;
+  /** Prerequisites are local canonical IDs; pathway.contentIds retains order. */
+  prerequisiteIds?: readonly StudyContentId[];
+  /** Difficulty is optional and meaningful only within its declared scale. */
+  difficulty?: StudyContentDifficulty;
+  /** Resource provenance and use; present only on resource content items. */
+  resource?: StudyResourceMetadata;
   /** Optional narrower capability set for this course/content entry. */
   capabilities?: readonly StudyCapability[];
   /**
