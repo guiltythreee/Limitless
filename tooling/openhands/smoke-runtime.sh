@@ -62,7 +62,7 @@ container = json.load(sys.stdin)[0]
 host = container["NetworkSettings"]["Ports"]["8000/tcp"]
 assert host and all(item["HostIp"] == "127.0.0.1" for item in host), host
 assert "ALL" in container["HostConfig"]["CapDrop"], container["HostConfig"]["CapDrop"]
-assert "no-new-privileges:true" in container["HostConfig"]["SecurityOpt"], container["HostConfig"]["SecurityOpt"]
+assert any(item in {"no-new-privileges", "no-new-privileges:true"} for item in container["HostConfig"]["SecurityOpt"]), container["HostConfig"]["SecurityOpt"]
 destinations = {mount["Destination"] for mount in container["Mounts"]}
 assert destinations == {"/home/openhands/.openhands", "/projects"}, destinations
 env = container["Config"]["Env"]
