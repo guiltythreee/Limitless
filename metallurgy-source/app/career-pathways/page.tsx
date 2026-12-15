@@ -358,6 +358,11 @@ export default function CareerPathwaysPage() {
               <div><span className="semester-eyebrow">THE TECHNICAL ADVANTAGE</span><h2 id="career-math-title">Use mathematics as a multiplier</h2></div>
             </div>
             <p>Do not create a second mathematics curriculum inside Metallurgy. Keep mathematical theory in the canonical Mathematics section and apply it here: thermodynamics and optimization, kinetics and differential equations, transport and PDEs, characterization and statistics, materials modelling and numerical methods. Python first; C++ when performance or simulation architecture justifies it.</p>
+            <div className="career-math-links" aria-label="Related learning pathways">
+              <a href="../../mathematics/"><strong>Mathematics</strong><span>Canonical home for mathematical theory and foundations ↗</span></a>
+              <a href="../../quant-trading/"><strong>Quant Trading</strong><span>Separate applied pathway for quantitative finance and markets ↗</span></a>
+            </div>
+            <p className="career-math-ownership">These foundations transfer between quantitative finance and computational materials, but keep their curricula and progress in their respective sections. Metallurgy applies the methods to materials problems; it does not duplicate either track.</p>
             <div className="career-math-tags"><span>Linear algebra</span><span>Calculus</span><span>ODE / PDE</span><span>Probability &amp; statistics</span><span>Optimization</span><span>Numerical methods</span><span>Python / C++</span></div>
           </section>
 
