@@ -20,20 +20,19 @@ jobs:
   merge-eligible:
     if: github.repository == 'guiltythreee/Limitless' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.LIMITLESS_AUTOMERGE_TOKEN }}
+      GH_REPO: ${{ github.repository }}
     steps:
-      - name: Require the automation token
-        env:
-          GH_TOKEN: ${{ secrets.LIMITLESS_AUTOMERGE_TOKEN }}
+      - name: Check automation token setup
         run: |
           if [[ -z "$GH_TOKEN" ]]; then
-            echo "::error::Add repository secret LIMITLESS_AUTOMERGE_TOKEN (fine-grained PAT with Contents: read/write, Pull requests: read/write, Checks: read). A PAT is required so the resulting main push triggers the normal Cloudflare and publisher workflows."
-            exit 1
+            echo "::warning::Add repository secret LIMITLESS_AUTOMERGE_TOKEN as documented in docs/PR_AUTOMATION.md."
+            echo "Auto-merge is inactive until LIMITLESS_AUTOMERGE_TOKEN is configured. No PRs were changed." >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Merge only fully validated owner PRs
-        env:
-          GH_TOKEN: ${{ secrets.LIMITLESS_AUTOMERGE_TOKEN }}
-          GH_REPO: ${{ github.repository }}
+        if: env.GH_TOKEN != ''
         shell: bash
         run: |
           set -euo pipefail
