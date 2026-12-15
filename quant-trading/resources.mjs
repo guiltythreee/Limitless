@@ -53,8 +53,8 @@ export const QUANT_TOPIC_RESOURCES = {
         "use": "After MIT real analysis, study Notes 1–3 for measure-theoretic foundations and modes of convergence; Notes 4–9 for LLN, weak convergence and CLT; Notes 14–20 for martingales and optional sampling. Use this to bridge analysis to probability, not as a substitute for real analysis."
       },
       {
-        "title": "MIT 18.175 — Theory of Probability (Spring 2014) resources",
-        "url": "https://ocw.mit.edu/courses/18-175-theory-of-probability-spring-2014/resources/",
+        "title": "MIT 18.175 — Theory of Probability (Spring 2014) lecture notes",
+        "url": "https://ocw.mit.edu/courses/18-175-theory-of-probability-spring-2014/resources/lecture-notes/",
         "type": "Course materials",
         "use": "After 18.100B, work the lecture slides and problem sets on measure-theoretic probability (convergence of random variables, laws of large numbers, CLT). Only some slides and problem sets (e.g. PS4, PS5, PS8) are listed, so there are no solutions."
       },
@@ -125,16 +125,16 @@ export const QUANT_TOPIC_RESOURCES = {
         "use": "Work lectures 1-10 (best response, Nash, mixed strategies), 13-20 (backward induction, subgame perfection) and 23-24 (asymmetric information, signalling, auctions). CC BY-NC-SA 3.0; skip evolutionary-stability lectures on a first pass."
       },
       {
-        "title": "MIT 14.12 Economic Applications of Game Theory (Fall 2012) - lecture notes",
-        "url": "https://ocw.mit.edu/courses/14-12-economic-applications-of-game-theory-fall-2012/pages/lecture-notes",
+        "title": "MIT 14.12 — lecture notes (Fall 2025; includes notes used in 2012)",
+        "url": "https://ocw.mit.edu/courses/14-12-economic-applications-of-game-theory-fall-2025/lists/lecture-notes/",
         "type": "Free university lecture notes",
         "use": "Read chapters 2 (decision theory/expected utility), 6 (Nash), 9 (backward induction) and 14-16 (incomplete information, the basis for adverse selection and informed-trader models). No auctions chapter."
       },
       {
-        "title": "MIT 14.12 Fall 2012 - readings and course-info index (problem sets, exams, solutions)",
-        "url": "https://ocw.mit.edu/courses/14-12-economic-applications-of-game-theory-fall-2012/pages/readings/",
-        "type": "Problem sets",
-        "use": "Use the linked Problem Sets and Problem Set Solutions as exercises after each unit (games, backward induction, incomplete information); attempt before opening solutions. Licence not stated on this page (OCW is normally CC BY-NC-SA)."
+        "title": "MIT 14.12 — problem sets, exams and course materials (Fall 2025)",
+        "url": "https://ocw.mit.edu/courses/14-12-economic-applications-of-game-theory-fall-2025/download/",
+        "type": "Problem sets and exams",
+        "use": "Use the Fall 2025 problem sets, exams and accompanying materials as current practice after each unit. This is the newer course offering, not an archive of the Fall 2012 problem-set collection; attempt each problem before opening solutions."
       },
       {
         "title": "Glosten-Milgrom (1985) study notes (R. Liu, 2024)",
@@ -293,8 +293,8 @@ export const QUANT_TOPIC_RESOURCES = {
         "use": "Read chapter 4 for divisibility, gcd, Euclidean algorithm, primes and modular arithmetic. Use chapters 9–12 for recurrence and counting links."
       },
       {
-        "title": "CP-Algorithms — Algebra and Number Theory",
-        "url": "https://cp-algorithms.com/algebra/",
+        "title": "CP-Algorithms — Integer factorization",
+        "url": "https://cp-algorithms.com/algebra/factorization.html",
         "type": "Implementation reference",
         "use": "Use the Euclidean algorithm, modular arithmetic, modular inverse and linear Diophantine equation articles. Implement each algorithm and test boundary cases."
       }
@@ -792,7 +792,7 @@ export const QUANT_TOPIC_RESOURCES = {
       },
       {
         "title": "Cambridge Part III — Stochastic Calculus and Applications (Bauerschmidt, Lent 2020)",
-        "url": "https://www.statslab.cam.ac.uk/~rb812/teaching/sc2020/index.html",
+        "url": "https://cims.nyu.edu/~bauerschmidt/teaching/sc2020/index.html",
         "type": "Course page",
         "use": "Follow the lecture plan: Girsanov and Cameron-Martin are lectures 14-15, Dynkin/Dirichlet-Poisson links SDEs to PDEs (lectures 20-21). Do Example Sheets 1-4 from this page; Feynman-Kac is not named, so supplement."
       }
@@ -827,8 +827,8 @@ export const QUANT_TOPIC_RESOURCES = {
         "use": "Use the CAPM time-series and cross-sectional tests, the Fama–MacBeth two-step procedure and the factor-zoo discussion. Skip the MLE material at the end."
       },
       {
-        "title": "Financial econometrics notes — The Fama–MacBeth Method (Section 12)",
-        "url": "https://www3.nd.edu/~nmark/FinancialEconometrics/2022Course/CourseNotes/Prepared_1Nov2022.pdf",
+        "title": "Bernt Arne Ødegaard — Fama–MacBeth type of analysis (updated 2025)",
+        "url": "https://ba-odegaard.no/teach/notes/fama_macbeth/lecture_fm.pdf",
         "type": "Course notes (free)",
         "use": "Read the Fama–MacBeth, Fama–French three-factor and principal-components factor sections, plus the note on why Newey–West errors matter."
       }
@@ -1068,7 +1068,7 @@ export const QUANT_TOPIC_RESOURCES = {
     "items": [
       {
         "title": "Almgren & Chriss — Optimal Execution of Portfolio Transactions (1999)",
-        "url": "https://quantitativebrokers.com/s/Optimal-Execution-of-Portfolio-Transaction-_-AlmgrenChriss-1999.pdf",
+        "url": "https://static1.squarespace.com/static/5df018ec4c9d61288094246c/t/5e39db229a16b072d97fce9b/1580849954431/Optimal%2BExecution%2Bof%2BPortfolio%2BTransaction%2B_%2BAlmgren%26Chriss%2B1999.pdf",
         "type": "Primary paper",
         "use": "Read sections 1–3: the trading model, the efficient frontier of execution and the risk/reward trade-off. Skip the appendices on first reading."
       },
@@ -1259,10 +1259,10 @@ export const QUANT_TOPIC_RESOURCES = {
         "use": "Check here for the next edition's dates and registration. This link was taken from the Codeforces announcement and was not opened directly."
       },
       {
-        "title": "Optiver — Quantitative Research Internship (2027 start)",
-        "url": "https://optiver.com/join-us/jobs/quantitative-research-and-machine-learning/amsterdam/quantitative-research-internship-2027-start",
+        "title": "Optiver — Quantitative Research Internship programme",
+        "url": "https://www.optiver.com/join-us/students/internships/research/",
         "type": "Official firm page",
-        "use": "Read the eligibility and the note on India: the page says applicants based in India enter through the placement office's internship hiring season (July/August), not by applying directly. It targets penultimate-year students who graduate in 2028 and asks for a strong maths, probability and statistics base."
+        "use": "Read the programme scope, research project types and target student profiles. This is a programme overview, not a live vacancy. For India, use the relevant campus placement process when announced and verify the current graduating-cohort eligibility on the specific role page."
       },
       {
         "title": "Graviton Research Capital — open positions",
@@ -1289,10 +1289,10 @@ export const QUANT_TOPIC_RESOURCES = {
         "use": "Internships (quant researcher, software developer) are usually for penultimate-year students in maths, physics, statistics, machine learning, engineering or similar, lasting 2–6 months. The page does not mention India or list dates; check its Locations page and open roles."
       },
       {
-        "title": "IMC — Launchpad India 2026, Trading Program (read 11 Dec 2026)",
-        "url": "https://www.imc.com/ap/careers/jobs/4757159101",
+        "title": "IMC — Launchpad India 2027 programme",
+        "url": "https://www.imc.com/in/careers/students-graduates/programs/launchpad",
         "type": "Official programme page",
-        "use": "A two-day trading programme in Mumbai (18–21 May 2026) that fast-tracks participants to interviews for IMC's 2027 summer internship. Eligibility is limited to named institutions (seven IITs, ISI Kolkata, CMI Chennai, BITS Pilani, IISc Bengaluru) with a CGPA of at least 8.0; NITK is not listed. The 2026 sessions are over, so use it to see how IMC recruits in India and what its game-based format tests."
+        "use": "A two-day discovery programme for students eligible for a 2027 summer internship. The published India eligibility list names seven IITs, BITS Pilani, ISI Kolkata, CMI and IISc Bengaluru; NITK is not listed, so treat this as programme-format and recruiting-context information rather than an available application route. The page says Launchpad applications open in January."
       }
     ]
   }
