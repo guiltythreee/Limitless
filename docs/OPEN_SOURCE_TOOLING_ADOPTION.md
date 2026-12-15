@@ -137,7 +137,7 @@ The Docling import and Manim MP4 render remain deliberate manual `workflow_dispa
 
 See [the detailed verification and safety handoff](OPEN_SOURCE_TOOLING_HANDOFF_2026-12-15.md). The PR does not change learner data, Bookkeys storage, Supabase or production progress.
 
-## CI and review model
+## Current validation caveat\n\nThe web-quality workflow's direct package versions are exact-pinned. zizmor currently emits one low-severity `zizmor/adhoc-packages` note because the transitive npm dependency tree is not yet enforced from a committed `package-lock.json` with `npm ci`; a generated lockfile is kept as a CI artifact only. Treat fully reproducible transitive dependency installation as a follow-up, not a completed property. The zizmor SARIF also reports pre-existing findings in other repository workflows, which are baseline findings outside this adoption PR.\n\n## CI and review model
 
 - PR validation: actionlint, zizmor SARIF, mathematical verifier tests, local MarkItDown conversion smoke, OpenRefine recipe tests, isolated OpenHands workspace/patch-export tests, EPUBCheck/Ace against a synthetic EPUB, desktop/mobile axe checks, Lighthouse warnings and JupyterLite static build.
 - Manual `workflow_dispatch`: heavyweight Docling import smoke and Manim render, with outputs retained as artifacts.
