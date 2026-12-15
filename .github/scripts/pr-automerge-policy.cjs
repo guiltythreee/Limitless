@@ -40,7 +40,7 @@ const PROTECTED_DOCUMENTS = new Set([
 ]);
 
 function normalizePath(value) {
-  return String(value ?? '').replace(/\/g, '/').replace(/^\.\//, '');
+  return String(value ?? '').replace(/\\/g, '/').replace(/^\.\//, '');
 }
 
 function hasAutoMergeOptIn(body) {
