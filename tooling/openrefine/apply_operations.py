@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlparse
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 
 def local_base(value: str) -> str:
@@ -28,13 +28,20 @@ def load_operations(path: Path) -> list[dict]:
     return operations
 
 
+class NoRedirectHandler(HTTPRedirectHandler):
+    """Keep the wrapper's network boundary on the explicitly selected loopback service."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
 def request_json(url: str, data: bytes | None = None) -> dict:
     headers = {"Accept": "application/json"}
     if data is not None:
         headers["Content-Type"] = "application/x-www-form-urlencoded"
     request = Request(url, data=data, headers=headers, method="POST" if data is not None else "GET")
     try:
-        with urlopen(request, timeout=20) as response:
+        with build_opener(NoRedirectHandler()).open(request, timeout=20) as response:
             return json.loads(response.read().decode("utf-8"))
     except (HTTPError, URLError, TimeoutError, json.JSONDecodeError) as error:
         raise RuntimeError(f"OpenRefine API request failed: {error}") from error
