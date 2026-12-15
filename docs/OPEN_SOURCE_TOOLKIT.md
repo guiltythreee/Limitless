@@ -30,7 +30,7 @@ Versions are pinned intentionally. Update them through reviewed dependency chang
 
 The \`Open-source tooling quality\` workflow runs actionlint over repository workflow YAML and scans workflows with zizmor. Zizmor is initially advisory: its full report is retained as an artifact so findings can be triaged before selecting any blocking rules.
 
-The same workflow starts a local static server, runs axe-core/Playwright against representative site routes, and collects Lighthouse CI reports. Critical axe violations fail the check. Serious, moderate and minor issues remain visible in the report. Lighthouse scores are warn-only until the repository has stable desktop/mobile baselines; thresholds can be tightened after the first reports have been reviewed.
+The same workflow starts a local static server, runs axe-core/Playwright against representative site routes at desktop and mobile viewports, and collects separate desktop and mobile Lighthouse CI reports. Critical axe violations fail the check. Serious, moderate and minor issues remain visible in the report. Lighthouse scores are warn-only until the repository has stable baselines; thresholds can be tightened after the first reports have been reviewed.
 
 ### Mathematical answer verification
 
