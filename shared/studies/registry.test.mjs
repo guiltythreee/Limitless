@@ -380,6 +380,22 @@ const activityRegistration = {
   }],
 };
 assert.deepEqual(validateStudyRegistration(activityRegistration), []);
+const badCourse = {
+  ...activityRegistration,
+  content: [{
+    ...activityRegistration.content[0],
+    activity: { ...activityRegistration.content[0].activity, questionRefs: [{ courseId: "wrong", questionId: "q1" }] },
+  }, activityRegistration.content[1]],
+};
+assert.ok(validateStudyRegistration(badCourse).some((error) => error.includes("different player course")));
+const badSolution = {
+  ...activityRegistration,
+  content: [{
+    ...activityRegistration.content[0],
+    activity: { ...activityRegistration.content[0].activity, solutionContentIds: ["missing"] },
+  }, activityRegistration.content[1]],
+};
+assert.ok(validateStudyRegistration(badSolution).some((error) => error.includes("unknown solution content")));
 const invalidActivity = {
   ...activityRegistration,
   content: [{
