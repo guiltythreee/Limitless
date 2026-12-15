@@ -1,0 +1,42 @@
+name: Render mathematical animation
+
+on:
+  pull_request:
+    paths:
+      - "tools/manim/**"
+      - ".github/workflows/manim-render.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tools/manim/pyproject.toml
+      - name: Install system rendering dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libcairo2-dev libpango1.0-dev
+      - name: Install pinned Manim
+        run: python -m pip install -e tools/manim
+      - name: Render the linear transformation scene
+        run: |
+          manim -ql --format=mp4 \
+            --media_dir artifacts/manim \
+            tools/manim/scenes/linear_transformation.py \
+            LinearTransformation
+      - name: Preserve rendered video
+        uses: actions/upload-artifact@v4
+        with:
+          name: limitless-manim-linear-transformation
+          path: artifacts/manim/
+          if-no-files-found: error
+          retention-days: 30
