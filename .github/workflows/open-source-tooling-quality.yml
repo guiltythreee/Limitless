@@ -6,6 +6,7 @@ on:
       - ".github/workflows/**"
       - "scripts/site-quality/**"
       - ".lighthouserc.cjs"
+      - ".lighthouserc.mobile.cjs"
       - "mathematics/**"
       - "tools/typing/**"
       - "tools/lectern/**"
@@ -106,8 +107,10 @@ jobs:
           NODE_PATH: /tmp/limitless-site-audit/node_modules
           AXE_REPORT_DIR: artifacts/site-quality
         run: node scripts/site-quality/axe-audit.cjs
-      - name: Run Lighthouse CI
+      - name: Run Lighthouse CI desktop
         run: /tmp/limitless-site-audit/node_modules/.bin/lhci autorun --config=.lighthouserc.cjs
+      - name: Run Lighthouse CI mobile
+        run: /tmp/limitless-site-audit/node_modules/.bin/lhci autorun --config=.lighthouserc.mobile.cjs
       - name: Preserve browser quality reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -116,5 +119,6 @@ jobs:
           path: |
             artifacts/site-quality/
             .lighthouseci/
+            .lighthouseci-mobile/
           if-no-files-found: warn
           retention-days: 30
