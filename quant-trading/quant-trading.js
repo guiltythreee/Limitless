@@ -13,16 +13,27 @@ const careerFocus = $("career-focus"), careerSidebar = document.querySelector(".
 let activeId = null, activeGroup = null, openedFromCareerTrack = false;
 let careerProgress = readQuantCareerProgress(window.localStorage);
 let careerProgressMessage = "";
+let careerAuthChecked = !window.limitlessSupabase?.auth?.getSession;
+if (!careerAuthChecked) {
+  window.limitlessSupabase.auth.getSession().then(() => {
+    careerAuthChecked = true;
+    updateCareerProgressUI();
+  }).catch(() => {
+    careerAuthChecked = true;
+    updateCareerProgressUI();
+  });
+}
 function careerSyncState() {
   const sync = window.LimitlessCloudSync;
   if (!sync) return "local-only";
+  if (!careerAuthChecked) return "checking";
   return sync.getStatus();
 }
 function canEditCareerProgress() {
   const sync = window.LimitlessCloudSync;
   if (!sync) return true;
   const state = sync.getStatus();
-  return state === "signed-out" || (state === "synced" && sync.isReady());
+  return careerAuthChecked && (state === "signed-out" || (state === "synced" && sync.isReady()));
 }
 function updateCareerProgressUI() {
   careerProgress = readQuantCareerProgress(window.localStorage);
@@ -36,7 +47,7 @@ function updateCareerProgressUI() {
     if (status === "local-only") syncCopy = "Account sync is unavailable; this record is saved only in this browser.";
     else if (status === "signed-out") syncCopy = "Saved as guest data on this browser. Limitless will ask before importing it when you sign in.";
     else if (status === "synced") syncCopy = "Account sync is active.";
-    else if (status === "syncing") syncCopy = "Checking account progress; readiness controls are temporarily locked.";
+    else if (status === "checking" || status === "syncing") syncCopy = "Checking account progress; readiness controls are temporarily locked."
     else if (status === "error") syncCopy = "Cloud sync reported an error. Readiness controls are locked to protect account data.";
     else syncCopy = "Checking account sync status.";
     summary.textContent = count + " of " + QUANT_CAREER_TRACK.stages.length + " stages marked ready by you. This is a self-check, not an automatic mastery score. " + syncCopy;
@@ -319,7 +330,14 @@ function renderCareerTrack(){
     readyButton.addEventListener("click", () => toggleCareerStageReady(stage.id));
     card.appendChild(readyButton);
     const related=make("div","quant-career-related"); related.appendChild(make("span","quant-career-related-label","Study areas"));
-    stage.topics.forEach((topicId)=>{const topic=topicById.get(topicId);if(!topic)return;const button=make("button","quant-career-topic",topic.title);button.type="button";button.addEventListener("click",()=>openCareerTopic(topicId));related.appendChild(button);});
+    stage.topics.forEach((topicId)=>{
+      const topic=topicById.get(topicId);if(!topic)return;
+      if(topicId==="probability"){
+        const link=make("a","quant-career-topic",topic.title);link.href="../probability/studies/";related.appendChild(link);
+      } else {
+        const button=make("button","quant-career-topic",topic.title);button.type="button";button.addEventListener("click",()=>openCareerTopic(topicId));related.appendChild(button);
+      }
+    });
     card.appendChild(related);
     if(stage.study&&stage.study.length){const links=make("div","quant-career-study-links");stage.study.forEach((resource)=>{const a=make("a","",resource.label);a.href=resource.href;a.target="_blank";a.rel="noopener noreferrer";links.appendChild(a);});card.appendChild(links);}
     if(stage.caveat) card.appendChild(make("p","quant-career-note",stage.caveat));
