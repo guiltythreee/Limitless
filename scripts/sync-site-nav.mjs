@@ -25,6 +25,8 @@ const PAGES = [
   { file: "game-theory/index.html", root: "../", current: "study", mode: "links", indent: "      " },
   { file: "calculus/index.html", root: "../", current: "study", mode: "links", indent: "      " },
   { file: "mathematics/index.html", root: "../", current: "study", mode: "links", indent: "        " },
+  { file: "tooling/labs/jsxgraph/index.html", root: "../../../", current: "study", mode: "links", indent: "  " },
+  { file: "tooling/labs/pyodide/index.html", root: "../../../", current: "study", mode: "links", indent: "  " },
   { file: "computer-science/index.html", root: "../", current: "study", mode: "links", indent: "      " },
   { file: "humanities/index.html", root: "../", current: "study", mode: "links", indent: "      " },
   { file: "studies-design-system/index.html", root: "../", current: "study", mode: "links", indent: "      " },
