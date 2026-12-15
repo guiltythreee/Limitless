@@ -339,6 +339,13 @@ jobs:
                 core.info(`PR #${pull.number}: latest PR policy now requires manual review — ${latestDecision.reason}`);
                 return;
               }
+              if (latestDecision.kind === 'generated-export') {
+                const latestFreshness = await evaluateExportFreshness(latestPull, latestDecision.export);
+                if (!latestFreshness.fresh) {
+                  core.warning(`PR #${pull.number}: generated export freshness changed during validation — ${latestFreshness.reason}`);
+                  return;
+                }
+              }
               if (await hasLatestChangeRequest(latestPull.number)) {
                 core.info(`PR #${pull.number}: a reviewer requested changes during validation; auto-merge remains disabled.`);
                 return;
