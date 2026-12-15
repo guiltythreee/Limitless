@@ -1,0 +1,57 @@
+name: Mathematical answer verification
+
+on:
+  pull_request:
+    paths:
+      - "tools/academic-verification/**"
+      - "tools/math/**"
+      - "probability-source/**"
+      - "linear-algebra-source/**"
+      - "statistics-source/**"
+      - "quant-trading/**"
+      - "metallurgy-source/**"
+      - ".github/workflows/math-verification.yml"
+  push:
+    branches: [main]
+    paths:
+      - "tools/academic-verification/**"
+      - "tools/math/**"
+      - "probability-source/**"
+      - "linear-algebra-source/**"
+      - "statistics-source/**"
+      - "quant-trading/**"
+      - "metallurgy-source/**"
+      - ".github/workflows/math-verification.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tools/academic-verification/requirements.txt
+      - name: Install pinned verification tools
+        run: python -m pip install -r tools/academic-verification/requirements.txt
+      - name: Test safe expression parser and answer comparison
+        run: python -m unittest discover -s tools/academic-verification -p 'test_*.py'
+      - name: Verify mathematical QA fixtures
+        run: |
+          python tools/academic-verification/verify_answers.py \
+            --input tools/academic-verification/fixtures/answer-fixtures.jsonl \
+            --report artifacts/math-verification/report.json
+      - name: Preserve verification report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mathematical-verification-report
+          path: artifacts/math-verification/
+          if-no-files-found: warn
+          retention-days: 30
