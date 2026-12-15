@@ -64,7 +64,7 @@
     });
     if (updateHash) {
       var target = links.find(function (link) { return link.getAttribute('data-screen-link') === name; });
-      if (target) history.replaceState(null, '', target.getAttribute('href'));
+      if (target) window.history.replaceState(null, '', target.getAttribute('href'));
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -95,7 +95,7 @@
       var subject = roadmapFilter.value;
       if (subject !== 'all' && roadmapSubjectIds.indexOf(subject) === -1) return;
       var nextHash = roadmapHashFor(subject);
-      if (location.hash !== nextHash) history.pushState({ roadmapSubject: subject }, '', nextHash);
+      if (location.hash !== nextHash) window.history.pushState({ roadmapSubject: subject }, '', nextHash);
     });
   }
 
