@@ -142,6 +142,10 @@ assert.ok(html.includes('id="career-progress-summary"')&&html.includes('../supab
 assert.ok(html.includes('class="quant-primary" href="../probability/studies/"'));
 assert.ok(html.includes('id="career-start-diagnostic" class="quant-secondary"'));
 assert.ok(js.includes('if(stage.id!=="probability")'),"the first stage must not duplicate the hero's primary action");
+assert.ok(js.includes('supportingContent(mount,"Supplementary study notes")'));
+assert.ok(js.includes('supportingContent(mount,"Additional labs and problem sets")'));
+assert.ok(js.includes('supportingContent(mount,"External resources and how to use them")'));
+assert.ok(html.includes('../metallurgy/study-path/'),"the career track must preserve the parallel Metallurgy study path");
 assert.ok(js.includes('quant-career-stage-more'),"stage requirements and supporting subjects must be progressively disclosed");
 assert.ok(js.includes('Requirements, practice and readiness gate'),"the expanded stage must group supporting detail behind one disclosure");
 assert.ok(js.includes('Optional baseline check'),"the baseline diagnostic remains optional, not a competing primary action");
