@@ -1,0 +1,298 @@
+name: Pull request maintenance
+
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, edited, synchronize, reopened, ready_for_review, labeled, unlabeled]
+  check_suite:
+    types: [completed]
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  checks: read
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: limitless-pull-request-maintenance
+  cancel-in-progress: false
+
+jobs:
+  maintain:
+    name: Update branches and apply merge policy
+    if: github.repository == 'guiltythreee/Limitless'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out trusted main-branch policy
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Test pull-request policy
+        run: node --test .github/scripts/pr-maintenance-policy.test.cjs
+
+      - name: Refresh stale branches and enable safe auto-merge
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const policy = require('./.github/scripts/pr-maintenance-policy.cjs');
+            const { owner, repo } = context.repo;
+            const repositoryFullName = `${owner}/${repo}`;
+            const allowedConclusions = new Set(['success', 'skipped', 'neutral']);
+            const isMergeEvaluationEvent = ['check_suite', 'schedule', 'workflow_dispatch'].includes(context.eventName);
+
+            async function listOpenPullRequests() {
+              return github.paginate(github.rest.pulls.list, {
+                owner, repo, state: 'open', base: 'main', per_page: 100,
+              });
+            }
+
+            async function getChangedFiles(pullNumber) {
+              return github.paginate(github.rest.pulls.listFiles, {
+                owner, repo, pull_number: pullNumber, per_page: 100,
+              });
+            }
+
+            async function getLatestPullRequest(pullNumber) {
+              const response = await github.rest.pulls.get({ owner, repo, pull_number: pullNumber });
+              return response.data;
+            }
+
+            async function evaluateExportFreshness(pull, exportConfig) {
+              const markerResponse = await github.rest.repos.getContent({
+                owner, repo, path: exportConfig.marker, ref: pull.head.sha,
+              });
+              if (Array.isArray(markerResponse.data) || markerResponse.data.encoding !== 'base64') {
+                return { fresh: false, reason: 'The generated export source marker is missing or unreadable.' };
+              }
+
+              const sourceSha = Buffer.from(markerResponse.data.content, 'base64').toString('utf8').trim();
+              if (!/^[0-9a-f]{40}$/i.test(sourceSha)) {
+                return { fresh: false, reason: 'The generated export source marker does not contain a commit SHA.' };
+              }
+
+              const sourceRunMatches = String(pull.body ?? '').match(/actions\/runs\/(\d+)/g);
+              const sourceRunId = sourceRunMatches?.length
+                ? Number(sourceRunMatches[sourceRunMatches.length - 1].match(/(\d+)$/)[1])
+                : NaN;
+              if (!Number.isSafeInteger(sourceRunId)) {
+                return { fresh: false, reason: 'The PR description does not identify its source build run.' };
+              }
+
+              const sourceRunResponse = await github.rest.actions.getWorkflowRun({ owner, repo, run_id: sourceRunId });
+              const sourceRun = sourceRunResponse.data;
+              if (
+                sourceRun.status !== 'completed' ||
+                sourceRun.conclusion !== 'success' ||
+                sourceRun.name !== exportConfig.workflowName ||
+                sourceRun.head_sha !== sourceSha ||
+                sourceRun.head_branch !== 'main' ||
+                !['push', 'workflow_dispatch'].includes(sourceRun.event)
+              ) {
+                return { fresh: false, reason: 'The linked source build is not a successful run for the marker SHA on main.' };
+              }
+
+              const comparisonResponse = await github.rest.repos.compareCommitsWithBasehead({
+                owner, repo, basehead: `${sourceSha}...${pull.base.sha}`,
+              });
+              const comparison = comparisonResponse.data;
+              if (comparison.status !== 'ahead' && comparison.status !== 'identical') {
+                return { fresh: false, reason: `The export source SHA is not an ancestor of current main (comparison: ${comparison.status}).` };
+              }
+              if (comparison.too_large || !Array.isArray(comparison.files)) {
+                return { fresh: false, reason: 'The source-to-main comparison is too large to prove export freshness.' };
+              }
+
+              const changedInputs = comparison.files
+                .filter(file => policy.isRelevantExportInputChange(exportConfig.key, file.filename))
+                .map(file => file.filename);
+              if (changedInputs.length) {
+                return {
+                  fresh: false,
+                  reason: `Source inputs changed after this export was built: ${changedInputs.slice(0, 8).join(', ')}. A newer publisher run must regenerate it.`,
+                };
+              }
+              return { fresh: true, sourceSha, sourceRunId };
+            }
+
+            async function inspectExactHeadChecks(pull, decision) {
+              const [checks, workflowResponse] = await Promise.all([
+                github.paginate(github.rest.checks.listForRef, {
+                  owner, repo, ref: pull.head.sha, per_page: 100,
+                }),
+                github.rest.actions.listWorkflowRunsForRepo({
+                  owner, repo, head_sha: pull.head.sha, event: 'pull_request', per_page: 100,
+                }),
+              ]);
+
+              const evidenceChecks = checks
+                .filter(check => check.name === 'Agent PR evidence')
+                .sort((a, b) => String(b.completed_at ?? '').localeCompare(String(a.completed_at ?? '')));
+              const evidenceCheck = evidenceChecks[0];
+              if (!evidenceCheck || evidenceCheck.status !== 'completed' || evidenceCheck.conclusion !== 'success') {
+                return { ready: false, reason: 'The exact-head Agent PR evidence check has not passed.' };
+              }
+
+              const latestByWorkflow = new Map();
+              for (const run of workflowResponse.data.workflow_runs ?? []) {
+                const previous = latestByWorkflow.get(run.workflow_id);
+                const newer = !previous ||
+                  Number(run.run_attempt ?? 1) > Number(previous.run_attempt ?? 1) ||
+                  (Number(run.run_attempt ?? 1) === Number(previous.run_attempt ?? 1) &&
+                    String(run.updated_at ?? '').localeCompare(String(previous.updated_at ?? '')) > 0);
+                if (newer) latestByWorkflow.set(run.workflow_id, run);
+              }
+
+              const latestRuns = Array.from(latestByWorkflow.values());
+              const validationRuns = latestRuns.filter(run => policy.isValidationWorkflowName(run.name));
+              for (const run of latestRuns) {
+                if (run.name === 'Add issues and pull requests to Engineering Backlog') continue;
+                if (run.status !== 'completed') return { ready: false, reason: `Waiting for workflow: ${run.name}.` };
+                if (!allowedConclusions.has(run.conclusion)) {
+                  return { ready: false, reason: `Workflow did not pass: ${run.name} (${run.conclusion}).` };
+                }
+              }
+
+              if (
+                decision.requiresValidationRun &&
+                !validationRuns.some(run => run.status === 'completed' && run.conclusion === 'success')
+              ) {
+                return { ready: false, reason: 'No relevant source/test validation workflow passed on this exact PR head.' };
+              }
+              return { ready: true, validationWorkflows: validationRuns.map(run => run.name) };
+            }
+
+            async function processPullRequest(candidate) {
+              const pull = await getLatestPullRequest(candidate.number);
+              if (pull.state !== 'open' || pull.base.ref !== 'main') return;
+              if (!pull.head.repo || pull.head.repo.full_name !== repositoryFullName) {
+                core.info(`PR #${pull.number}: fork or unavailable head repository; leaving it untouched.`);
+                return;
+              }
+
+              let files;
+              try {
+                files = await getChangedFiles(pull.number);
+              } catch (error) {
+                core.warning(`PR #${pull.number}: could not read changed files: ${error.message}`);
+                return;
+              }
+              const filePaths = files.map(file => file.filename);
+              const decision = policy.classifyPullRequest({
+                files: filePaths,
+                body: pull.body,
+                labels: pull.labels ?? [],
+                draft: pull.draft,
+                headRepoFullName: pull.head.repo.full_name,
+                repositoryFullName,
+              });
+
+              let exportFreshness = null;
+              if (decision.kind === 'generated-export') {
+                try {
+                  exportFreshness = await evaluateExportFreshness(pull, decision.export);
+                } catch (error) {
+                  exportFreshness = { fresh: false, reason: `Could not validate export provenance: ${error.message}` };
+                }
+                if (!exportFreshness.fresh) {
+                  core.warning(`PR #${pull.number}: generated export held — ${exportFreshness.reason}`);
+                  return;
+                }
+              }
+
+              let comparison;
+              try {
+                const compareResponse = await github.rest.repos.compareCommitsWithBasehead({
+                  owner, repo, basehead: `${pull.base.sha}...${pull.head.sha}`,
+                });
+                comparison = compareResponse.data;
+              } catch (error) {
+                core.warning(`PR #${pull.number}: could not compare with main: ${error.message}`);
+                return;
+              }
+
+              if (comparison.behind_by > 0) {
+                const canUpdate = decision.kind === 'generated-export'
+                  ? Boolean(exportFreshness?.fresh)
+                  : policy.shouldUpdateBranch({
+                      files: filePaths,
+                      headRepoFullName: pull.head.repo.full_name,
+                      repositoryFullName,
+                    });
+                if (!canUpdate) {
+                  core.warning(`PR #${pull.number}: branch is behind main and cannot be refreshed safely.`);
+                  return;
+                }
+                try {
+                  await github.rest.pulls.updateBranch({
+                    owner, repo, pull_number: pull.number, expected_head_sha: pull.head.sha,
+                  });
+                  core.info(`PR #${pull.number}: safe update from main requested. Checks must rerun on the new head.`);
+                } catch (error) {
+                  core.warning(`PR #${pull.number}: branch update failed safely (${error.status ?? 'unknown'}): ${error.message}`);
+                }
+                return;
+              }
+
+              if (!isMergeEvaluationEvent) return;
+              if (!decision.autoMerge) {
+                core.info(`PR #${pull.number}: manual merge retained — ${decision.reason}`);
+                return;
+              }
+              if (pull.mergeable === false || comparison.status === 'diverged') {
+                core.warning(`PR #${pull.number}: merge conflict or divergent branch; no auto-merge request made.`);
+                return;
+              }
+
+              const checkState = await inspectExactHeadChecks(pull, decision);
+              if (!checkState.ready) {
+                core.info(`PR #${pull.number}: auto-merge held — ${checkState.reason}`);
+                return;
+              }
+
+              try {
+                await github.graphql(
+                  `mutation($pullRequestId: ID!, $mergeMethod: PullRequestMergeMethod!) {
+                    enablePullRequestAutoMerge(input: {
+                      pullRequestId: $pullRequestId,
+                      mergeMethod: $mergeMethod
+                    }) {
+                      pullRequest { number autoMergeRequest { enabledAt } }
+                    }
+                  }`,
+                  { pullRequestId: pull.node_id, mergeMethod: 'SQUASH' },
+                );
+                core.info(`PR #${pull.number}: squash auto-merge enabled after exact-head validation.`);
+              } catch (error) {
+                if (/already enabled|auto.?merge.*enabled/i.test(error.message)) {
+                  core.info(`PR #${pull.number}: squash auto-merge is already enabled.`);
+                } else {
+                  core.warning(`PR #${pull.number}: could not enable auto-merge: ${error.message}`);
+                }
+              }
+            }
+
+            let pullRequests = [];
+            if (context.eventName === 'pull_request_target') {
+              const number = context.payload.pull_request?.number;
+              if (number) pullRequests = [{ number }];
+            } else if (context.eventName === 'check_suite') {
+              const headSha = context.payload.check_suite?.head_sha;
+              if (headSha) pullRequests = (await listOpenPullRequests()).filter(pull => pull.head.sha === headSha);
+            } else {
+              pullRequests = await listOpenPullRequests();
+            }
+
+            core.info(`Processing ${pullRequests.length} open PR(s) for ${context.eventName}.`);
+            for (const pull of pullRequests) {
+              try {
+                await processPullRequest(pull);
+              } catch (error) {
+                core.warning(`PR #${pull.number}: maintenance stopped safely: ${error.message}`);
+              }
+            }
