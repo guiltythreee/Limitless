@@ -30,11 +30,17 @@ jobs:
         run: python -m pip install -r tools/python-lab-source/requirements-build.txt
       - name: Build static notebook site
         run: |
+          jupyter lite init \
+            --lite-dir tools/python-lab-source \
+            --output-dir tools/python-lab
           jupyter lite build \
             --lite-dir tools/python-lab-source \
             --contents notebooks \
             --output-dir tools/python-lab \
             --base-url /tools/python-lab/
+          jupyter lite check \
+            --lite-dir tools/python-lab-source \
+            --output-dir tools/python-lab
       - name: Verify static Python lab output
         run: |
           test -s tools/python-lab/index.html
