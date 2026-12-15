@@ -7,6 +7,7 @@ import { QUANT_LAB_SOLUTIONS } from "./solutions.mjs";
 import { QUANT_TOPIC_NOTES } from "./notes.mjs";
 import { QUANT_CURRICULUM } from "./curriculum.mjs";
 import { MATH_AREAS, TOPIC_MATH_SUPPORT } from "./math-links.mjs";
+import { QUANT_CAREER_TRACK, QUANT_CAREER_DIAGNOSTIC, QUANT_CAREER_COURSE_INVENTORY } from "./career-track.mjs";
 import vm from "node:vm";
 import { QUANT_TRADING_STUDIES_REGISTRATION } from "./registration.ts";
 const html=readFileSync(new URL("./index.html",import.meta.url),"utf8");
@@ -83,4 +84,32 @@ assert.ok(js.includes('setAttribute("role","tab")')&&js.includes('aria-selected'
   }
   assert.ok(html.includes('id="topic-math"')&&html.includes('id="stage-math"')&&html.includes("../studies-catalog.js")&&js.includes("renderMathTopic(id)")&&js.includes("renderMathStage(items)"));
 }
+// Career track: one recommendation, prerequisite-ordered learning and an honest baseline diagnostic.
+assert.equal(QUANT_CAREER_TRACK.id,"hft-quant-trader");
+assert.match(QUANT_CAREER_TRACK.title,/HFT Quantitative Trader/);
+assert.deepEqual(QUANT_CAREER_TRACK.stages.map((stage)=>stage.id),["probability","coding","markets","statistics","project","interviews"]);
+assert.ok(QUANT_CAREER_TRACK.workload&&QUANT_CAREER_TRACK.weeklyRoutine.length>=4);
+assert.ok(QUANT_CAREER_TRACK.stages.every((stage)=>stage.duration&&stage.why&&stage.tasks.length>=4&&stage.gate&&stage.topicAction&&stage.actionLabel));
+for(const stage of QUANT_CAREER_TRACK.stages){
+  assert.ok(ids.has(stage.topicAction),stage.id+" has an invalid primary topic action");
+  assert.ok(stage.topics.length>=2&&stage.topics.every((id)=>ids.has(id)),stage.id+" references a missing Quant topic");
+  for(const resource of stage.study||[]) assert.ok(resource.label&&(/^(\.\.\/|https:\/\/)/).test(resource.href),stage.id+" has a malformed supporting route");
+}
+assert.equal(QUANT_CAREER_DIAGNOSTIC.length,12);
+assert.deepEqual([...new Set(QUANT_CAREER_DIAGNOSTIC.map((item)=>item.domain))].sort(),["coding","markets","probability","statistics"]);
+for(const item of QUANT_CAREER_DIAGNOSTIC){
+  assert.ok(item.id&&item.question&&item.explanation,item.id+" needs a question and explanation");
+  assert.equal(item.options.length,4,item.id+" needs four choices");
+  assert.ok(Number.isInteger(item.answer)&&item.answer>=0&&item.answer<item.options.length,item.id+" has an invalid answer index");
+}
+for(const domain of ["probability","coding","statistics","markets"]) assert.equal(QUANT_CAREER_DIAGNOSTIC.filter((item)=>item.domain===domain).length,3,domain+" needs three diagnostic questions");
+assert.ok(QUANT_CAREER_COURSE_INVENTORY.gapsToAuthor.some((item)=>item.owner==="statistics-source/"),"Statistics content gap must stay explicit");
+assert.ok(QUANT_CAREER_COURSE_INVENTORY.gapsToAuthor.length>=3);
+assert.ok(html.includes('id="career-focus"')&&html.includes('id="career-diagnostic"')&&html.includes('id="career-stage-list"'));
+assert.ok(/<aside[^>]*hidden/.test(html),"the 48-topic sidebar must be hidden in the first-use career view");
+assert.ok(/id="quant-overview"[^>]*hidden/.test(html),"the topic explorer must not compete with the recommended career action");
+assert.ok(js.includes("renderCareerTrack()")&&js.includes("renderCareerDiagnostic()")&&js.includes("scoreCareerDiagnostic()"));
+assert.ok(js.includes("openCareerTopic")&&js.includes("returnToCareerTrack"));
+assert.ok(!/localStorage|sessionStorage/.test(js),"the career diagnostic must not invent a competing learner-progress store");
+
 console.log("Quant Trading workspace: 48 topics, five stages, registration and complete resource coverage passed.");
