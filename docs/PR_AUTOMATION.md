@@ -8,7 +8,7 @@ A PR is merged with **squash** only when all of the following are true:
 
 - It targets `main`, is not a draft, and was opened by the repository owner.
 - Its head branch belongs to this repository (fork PRs are never auto-merged).
-- Its base SHA is the current `main` SHA; stale PRs are held until updated and revalidated.
+- Its base SHA is the current `main` SHA; a conflict-free stale branch is updated through GitHub's non-force branch-update operation, then held until checks rerun on the new head.
 - GitHub reports the PR as mergeable with no conflicts.
 - The latest review from every reviewer does not request changes.
 - Every check run in the latest check suite for each workflow on the exact head SHA is completed successfully (a deliberately skipped job is allowed). This keeps duplicate job names in separate workflows distinct and ignores superseded reruns.
@@ -16,7 +16,7 @@ A PR is merged with **squash** only when all of the following are true:
 - Every legacy commit status is successful.
 - The merge API accepts the exact checked head SHA, preventing a check/merge race.
 
-A failed, pending, stale, conflicted, draft, forked, or change-requested PR remains open. The workflow does not bypass checks, dismiss reviews, rewrite branches, or delete source branches. It does not treat an unrelated failed check as ignorable: all latest checks on the PR head must pass.
+A failed, pending, conflicted, draft, forked, or change-requested PR remains open. A stale but conflict-free PR is safely updated against main and rechecked before it can merge. The workflow does not bypass checks, dismiss reviews, rewrite branches, or delete source branches. It does not treat an unrelated failed check as ignorable: all latest checks on the PR head must pass.
 
 ## One-time repository setup
 
