@@ -14,29 +14,29 @@ export const QUANT_CAREER_TRACK = {
   },
   "weeklyRoutine": [
     {
-      "time": "20–30 min",
+      "time": "15–20 min",
       "label": "Probability and quantitative reasoning",
       "detail": "Do problems from a blank page; write the reasoning and check the solution only afterwards."
     },
     {
-      "time": "30–40 min",
+      "time": "15–20 min",
       "label": "Algorithmic problem solving",
       "detail": "Use the existing Competitive Programming workspace. Focus on correctness, complexity and explaining solutions; rating is a signal, not the goal."
     },
     {
-      "time": "45–60 min",
+      "time": "20–30 min",
       "label": "Python and data work",
       "detail": "Implement calculations, manipulate small datasets and validate outputs with tests."
     },
     {
-      "time": "15–20 min",
+      "time": "10–15 min",
       "label": "Markets and review",
       "detail": "Study one market-making concept, then explain it without notes."
     },
     {
-      "time": "2–3 h weekly · after the foundations",
+      "time": "1–2 sessions/week · after the foundations",
       "label": "Research project",
-      "detail": "Add a tested component to the market-making simulator once the foundations are ready."
+      "detail": "Replace the normal short study blocks with one or two project sessions; keep the total Quant allocation within the holiday/semester budget."
     }
   ],
   "careerEvidence": [
