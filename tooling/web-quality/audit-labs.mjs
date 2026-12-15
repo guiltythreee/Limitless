@@ -10,6 +10,9 @@ try {
     for (const viewport of [{ width: 1365, height: 900 }, { width: 390, height: 844 }]) {
       for (const colorScheme of ["light", "dark"]) {
       const page = await browser.newPage({ viewport, colorScheme });
+      await page.addInitScript((theme) => {
+        window.localStorage.setItem("limitless.site.theme", theme);
+      }, colorScheme);
       let pyodideRuntimeRequests = 0;
       page.on("request", (request) => {
         if (request.url().includes("/pyodide/v314.0.8/full/pyodide.mjs")) pyodideRuntimeRequests += 1;
@@ -103,8 +106,36 @@ try {
       await page.close();
       }
     }
+
+    // The site preference must win over the operating-system preference.
+    // These opposite-scheme visits catch regressions hidden by a matching OS setting.
+    for (const savedTheme of ["light", "dark"]) {
+      const systemTheme = savedTheme === "light" ? "dark" : "light";
+      const page = await browser.newPage({
+        viewport: { width: 1365, height: 900 },
+        colorScheme: systemTheme,
+      });
+      await page.addInitScript((theme) => {
+        window.localStorage.setItem("limitless.site.theme", theme);
+      }, savedTheme);
+      const response = await page.goto(new URL(path, base).toString(), {
+        waitUntil: "networkidle",
+        timeout: 120000,
+      });
+      if (!response?.ok()) throw new Error(`Theme override route failed: ${path} (HTTP ${response?.status() ?? "no response"}).`);
+      const renderedScheme = await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
+      if (renderedScheme !== savedTheme) {
+        throw new Error(`Saved ${savedTheme} preference did not override system ${systemTheme} on ${path}; got ${renderedScheme}.`);
+      }
+      const canvasColor = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--canvas").trim().toLowerCase());
+      const expectedCanvas = savedTheme === "dark" ? "#101828" : "#f5f7fb";
+      if (canvasColor !== expectedCanvas) {
+        throw new Error(`Saved ${savedTheme} preference expected canvas ${expectedCanvas}; got ${canvasColor} on ${path}.`);
+      }
+      await page.close();
+    }
   }
-  console.log(JSON.stringify({ reports }, null, 2));
+  console.log(JSON.stringify({ reports, themePreferenceOverrides: "passed" }, null, 2));
 } finally {
   await browser.close();
 }
