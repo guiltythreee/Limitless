@@ -79,3 +79,11 @@
 .career-tool-links a:hover{border-color:var(--gold)}
 .career-tool-note{margin:.65rem 0 0;color:var(--faint);font-size:.65rem;line-height:1.55}
 @media(max-width:720px){.career-tool-links{grid-template-columns:1fr}}
+
+.career-math-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin-top:.85rem}
+.career-math-links a{display:grid;gap:.25rem;padding:.7rem .8rem;border:1px solid var(--line);border-radius:8px;text-decoration:none;background:var(--inset)}
+.career-math-links a strong{color:var(--gold);font-size:.7rem}
+.career-math-links a span{color:var(--dim);font-size:.65rem;line-height:1.5}
+.career-math-links a:hover{border-color:var(--gold)}
+.career-math-ownership{margin:.7rem 0 0;color:var(--faint);font-size:.68rem;line-height:1.6}
+@media(max-width:720px){.career-math-links{grid-template-columns:1fr}}
