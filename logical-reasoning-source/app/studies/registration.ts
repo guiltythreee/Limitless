@@ -50,7 +50,7 @@ export const LOGICAL_REASONING_STUDIES_REGISTRATION = {
       kind: "course",
       title: "Reasoning Archive",
       description: "Formal logic, deduction, puzzle strategy and interview-style reasoning.",
-      route: "/",
+      route: "/logical-reasoning/studies",
       symbol: "⊢",
       capabilities: [
         "theory", "formulas", "examples", "practice", "assessment", "answer-review",

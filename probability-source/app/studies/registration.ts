@@ -64,6 +64,7 @@ export const PROBABILITY_STUDIES_REGISTRATION = {
       title: lesson.title,
       description: lesson.description,
       parentId: "probability-course",
+      route: `/probability/?lesson=${lesson.id}`,
     })),
   ],
   pathways: pathways.map((pathway) => ({

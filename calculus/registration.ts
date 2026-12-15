@@ -1,3 +1,4 @@
+import { PUBLISHED_CALCULUS_TOPICS } from "./lessons.mjs";
 import type { StudyDisciplineRegistration } from "../shared/studies/contracts";
 
 /**
@@ -22,6 +23,14 @@ export const CALCULUS_STUDIES_REGISTRATION = {
     route: "/",
     symbol: "∫",
     capabilities: ["theory"],
-  }],
+  }, ...PUBLISHED_CALCULUS_TOPICS.map((topic) => ({
+    id: topic.id,
+    disciplineId: "calculus",
+    kind: "lesson" as const,
+    title: topic.title,
+    description: topic.summary,
+    parentId: "calculus-course",
+    route: `/calculus/#topic-${topic.id}`,
+  }))],
   pathways: [],
 } satisfies StudyDisciplineRegistration;

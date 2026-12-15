@@ -374,6 +374,16 @@ assert.equal(blockedReport.summary.errorCount, 0);
 assert.equal(blockedReport.sections.find((section) => section.id === "quant-trading").severity, "warning");
 assert.ok(blockedReport.sections.find((section) => section.id === "quant-trading").findingCounts.warnings > 0,
   "section severity must include external-resource findings");
+const botChallenge = buildCurriculumIntegrityReport(fixture());
+const botChallengeReport = await checkExternalResourceReachability(botChallenge, {
+  retries: 0,
+  fetchImpl: async () => ({ ok: false, status: 418 }),
+});
+assert.equal(botChallengeReport.resourceLinks[0].reachability, "blocked",
+  "HTTP 418 must remain unconfirmed instead of being classified as a dead resource");
+assert.ok(botChallengeReport.findings.some((finding) => finding.code === "external-resource-check-blocked"
+  && finding.severity === "warning" && finding.result === "HTTP 418 does not establish whether the resource is unavailable"));
+assert.equal(botChallengeReport.summary.errorCount, 0);
 
 const headOnly404 = buildCurriculumIntegrityReport(fixture());
 const methods = [];

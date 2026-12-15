@@ -6,7 +6,9 @@ import { QUANT_TOPIC_LABS } from "./labs.mjs";
 import { QUANT_LAB_SOLUTIONS } from "./solutions.mjs";
 import { QUANT_TOPIC_NOTES } from "./notes.mjs";
 import { QUANT_CURRICULUM } from "./curriculum.mjs";
-import { MATH_AREAS, TOPIC_MATH_SUPPORT } from "./math-links.mjs";
+import { MATH_AREAS, TOPIC_MATH_SUPPORT, referencesForQuantTopic, groupQuantMathReferences } from "./math-links.mjs";
+import { QUANT_CAREER_TRACK, QUANT_CAREER_DIAGNOSTIC } from "./career-track.mjs";
+import { QUANT_CAREER_PROGRESS_KEY, readQuantCareerProgress, setQuantCareerStageReady } from "./career-progress.mjs";
 import vm from "node:vm";
 import { QUANT_TRADING_STUDIES_REGISTRATION } from "./registration.ts";
 const html=readFileSync(new URL("./index.html",import.meta.url),"utf8");
@@ -16,6 +18,61 @@ assert.equal(new Set(QUANT_TRADING_TOPICS.map((topic)=>topic.id)).size,48);
 assert.equal(QUANT_TRADING_GROUPS.length,5);
 assert.equal(QUANT_TRADING_STUDIES_REGISTRATION.content.filter((item)=>item.kind==="topic").length,48);
 assert.deepEqual(QUANT_TRADING_STUDIES_REGISTRATION.pathways[0].contentIds,QUANT_TRADING_TOPICS.map((topic)=>topic.id));
+
+const calculusReferences = referencesForQuantTopic("calculus");
+assert.deepEqual(calculusReferences.map((reference) => reference.canonicalContentId), [
+  "limits", "continuity", "derivatives", "applications", "taylor", "integrals", "int-apps", "sequences",
+], "Quant Calculus must reference each published general-calculus lesson that overlaps its seven-lesson course");
+assert.ok(calculusReferences.every((reference) => reference.ownerDisciplineId === "calculus"),
+  "Quant Calculus lesson references must resolve to the Calculus owner");
+const linearAlgebraReferences = referencesForQuantTopic("linear-algebra");
+assert.deepEqual(linearAlgebraReferences.map((reference) => reference.canonicalContentId), [
+  "vectors-linear-combinations", "linear-systems", "row-reduction-solution-sets", "matrix-algebra", "inverses", "lu-elementary",
+], "Quant Linear Algebra must expose all six currently published canonical lessons");
+assert.ok(linearAlgebraReferences.every((reference) => reference.ownerDisciplineId === "linear-algebra"),
+  "Quant Linear Algebra lesson references must resolve to the Linear Algebra owner");
+const calculusStageReferences = groupQuantMathReferences(
+  ["calculus", "real-analysis"],
+  {
+    calculus: calculusReferences.map((reference) => ({
+      ...reference,
+      route: "/calculus/#topic-" + reference.canonicalContentId,
+    })),
+    "real-analysis": [{
+      ownerDisciplineId: "calculus",
+      ownerTitle: "Calculus",
+      canonicalContentId: "limits",
+      label: "Functions and limits",
+      route: "/calculus/#topic-limits",
+      curriculumReadiness: "partial",
+      purpose: "contextual",
+      usageNote: "Use limits as a prerequisite; the full Real Analysis curriculum is not published.",
+    }],
+  },
+);
+assert.equal(calculusStageReferences.length, 1, "a stage must render one group per canonical owner");
+assert.equal(calculusStageReferences[0].links.length, 8, "grouping must preserve every distinct Calculus lesson link");
+assert.deepEqual(calculusStageReferences[0].links[0].purposes, ["canonical", "contextual"],
+  "duplicate lesson links must preserve their different teaching roles");
+assert.equal(calculusStageReferences[0].usageNotes.length, 2, "grouping must preserve distinct usage notes without duplicating identical ones");
+assert.equal(groupQuantMathReferences(["linear-algebra"], {
+  "linear-algebra": linearAlgebraReferences.map((reference) => ({
+    ...reference,
+    route: "/linear-algebra/?lesson=" + reference.canonicalContentId,
+  })),
+})[0].links.length, 6, "the stage grouping must retain all six published Linear Algebra lesson links");
+for (const topic of QUANT_TRADING_TOPICS) {
+  const registered = QUANT_TRADING_STUDIES_REGISTRATION.content.find((item) => item.id === topic.id);
+  const expected = referencesForQuantTopic(topic.id);
+  assert.deepEqual(registered.references ?? [], expected, topic.id + " must expose the same stable Mathematics references as its source map");
+  for (const reference of expected) {
+    assert.ok(reference.ownerDisciplineId && reference.canonicalContentId, topic.id + " reference needs a stable owner and content ID");
+    assert.ok(["canonical", "contextual", "recommended"].includes(reference.purpose), topic.id + " reference needs an explicit purpose");
+    assert.ok(reference.label && reference.usageNote, topic.id + " reference needs a learner-facing label and usage note");
+    assert.ok(!reference.ownerDisciplineId.includes("::"), topic.id + " must use a single owner ID, not a composite key");
+  }
+}
+assert.ok(QUANT_TRADING_STUDIES_REGISTRATION.content.every((item) => item.kind !== "topic" || Array.isArray(item.references)), "every Quant topic must publish a reference array, including an empty array");
 assert.deepEqual(Object.keys(QUANT_TOPIC_RESOURCES).sort(),QUANT_TRADING_TOPICS.map((topic)=>topic.id).sort());
 assert.ok(QUANT_TRADING_TOPICS.every((topic)=>topic.summary&&topic.objective&&topic.concepts.length>=4&&topic.focus&&topic.prerequisites));
 for (const topic of QUANT_TRADING_TOPICS) {
@@ -83,4 +140,98 @@ assert.ok(js.includes('setAttribute("role","tab")')&&js.includes('aria-selected'
   }
   assert.ok(html.includes('id="topic-math"')&&html.includes('id="stage-math"')&&html.includes("../studies-catalog.js")&&js.includes("renderMathTopic(id)")&&js.includes("renderMathStage(items)"));
 }
+// Career track: one recommendation, prerequisite-ordered learning and an honest baseline diagnostic.
+assert.equal(QUANT_CAREER_TRACK.id,"hft-quant-trader");
+assert.match(QUANT_CAREER_TRACK.title,/HFT Quantitative Trader/);
+assert.deepEqual(QUANT_CAREER_TRACK.stages.map((stage)=>stage.id),["probability","coding","markets","statistics","project","interviews"]);
+assert.ok(QUANT_CAREER_TRACK.workload&&QUANT_CAREER_TRACK.weeklyRoutine.length>=4);
+const dailyBlocks=QUANT_CAREER_TRACK.weeklyRoutine.slice(0,4);
+const maxDailyQuantMinutes=dailyBlocks.reduce((sum,item)=>sum+Number(item.time.match(/–(\d+) min$/)?.[1]||0),0);
+assert.ok(maxDailyQuantMinutes<=90,"the routine must fit the 1–1.5 hour semester Quant allocation");
+const projectBlock=QUANT_CAREER_TRACK.weeklyRoutine.find(item=>item.label==="Research project");
+assert.match(projectBlock.detail,/replace.*blocks/i,"project sessions must replace routine study blocks, not add hours");
+assert.match(QUANT_CAREER_TRACK.workload,/5–6 hours\/day total/);
+assert.match(QUANT_CAREER_TRACK.workload,/3–4 hours\/day total/);
+assert.ok(QUANT_CAREER_TRACK.studySchedule.holiday.degree&&QUANT_CAREER_TRACK.studySchedule.holiday.quant);
+assert.ok(QUANT_CAREER_TRACK.studySchedule.semester.degree&&QUANT_CAREER_TRACK.studySchedule.semester.quant);
+assert.ok(QUANT_CAREER_TRACK.advancedMathExtension.topics.every((id)=>ids.has(id)));
+assert.ok(QUANT_CAREER_TRACK.careerEvidence.length>=2);
+
+assert.ok(QUANT_CAREER_TRACK.stages.every((stage)=>stage.duration&&stage.why&&stage.tasks.length>=4&&stage.gate&&stage.topicAction&&stage.actionLabel));
+for(const stage of QUANT_CAREER_TRACK.stages){
+  assert.ok(ids.has(stage.topicAction),stage.id+" has an invalid primary topic action");
+  assert.ok(stage.topics.length>=2&&stage.topics.every((id)=>ids.has(id)),stage.id+" references a missing Quant topic");
+  for(const resource of stage.study||[]) assert.ok(resource.label&&(/^(\.\.\/|https:\/\/)/).test(resource.href),stage.id+" has a malformed supporting route");
+}
+assert.equal(QUANT_CAREER_DIAGNOSTIC.length,12);
+assert.deepEqual([...new Set(QUANT_CAREER_DIAGNOSTIC.map((item)=>item.domain))].sort(),["coding","markets","probability","statistics"]);
+for(const item of QUANT_CAREER_DIAGNOSTIC){
+  assert.ok(item.id&&item.question&&item.explanation,item.id+" needs a question and explanation");
+  assert.equal(item.options.length,4,item.id+" needs four choices");
+  assert.ok(Number.isInteger(item.answer)&&item.answer>=0&&item.answer<item.options.length,item.id+" has an invalid answer index");
+}
+for(const domain of ["probability","coding","statistics","markets"]) assert.equal(QUANT_CAREER_DIAGNOSTIC.filter((item)=>item.domain===domain).length,3,domain+" needs three diagnostic questions");
+for(const id of ["python","market-microstructure","statistics","quant-interview-prep"]){
+  assert.ok(QUANT_CURRICULUM[id],id+" must have a substantive native course");
+}
+assert.equal(QUANT_CAREER_TRACK.stages.find((stage)=>stage.id==="coding").topicAction,"python");
+assert.equal(QUANT_CAREER_TRACK.stages.find((stage)=>stage.id==="markets").topicAction,"market-microstructure");
+assert.equal(QUANT_CAREER_TRACK.stages.find((stage)=>stage.id==="statistics").topicAction,"statistics");
+assert.equal(QUANT_CAREER_TRACK.stages.find((stage)=>stage.id==="interviews").topicAction,"quant-interview-prep");
+assert.doesNotMatch(html,/Curriculum gaps Limitless still needs to teach/i,"learner-facing career route must not expose internal content-production gaps");
+assert.doesNotMatch(js,/career-course-gaps|gapsToAuthor/,"career UI must not render internal course-gap inventory");
+assert.ok(html.includes('id="career-focus"')&&html.includes('id="career-diagnostic"')&&html.includes('id="career-stage-list"'));
+assert.ok(/<aside[^>]*hidden/.test(html),"the 48-topic sidebar must be hidden in the first-use career view");
+assert.ok(/id="quant-overview"[^>]*hidden/.test(html),"the topic explorer must not compete with the recommended career action");
+assert.ok(js.includes("renderCareerTrack()")&&js.includes("renderCareerDiagnostic()")&&js.includes("scoreCareerDiagnostic()"));
+assert.ok(js.includes("openCareerTopic")&&js.includes("returnToCareerTrack"));
+const diagnosticStart=js.indexOf("function scoreCareerDiagnostic()");
+const diagnosticEnd=js.indexOf("\n}",diagnosticStart);
+assert.ok(diagnosticStart>=0&&diagnosticEnd>diagnosticStart,"diagnostic scorer must exist");
+assert.doesNotMatch(js.slice(diagnosticStart,diagnosticEnd),/localStorage|sessionStorage/,"diagnostic answers/results remain session-only");
+assert.ok(js.includes("readQuantCareerProgress")&&js.includes("setQuantCareerStageReady"),"only explicit stage readiness uses the dedicated progress adapter");
+assert.ok(js.includes("limitless.quant.career-track.v1"),"the page listens for the one canonical career progress key");
+assert.ok(js.includes("Review your answers and explanations")&&js.includes("question.explanation"),"the diagnostic must teach from answer review");
+assert.equal(QUANT_CAREER_PROGRESS_KEY,"limitless.quant.career-track.v1");
+assert.ok(html.includes('id="career-progress-summary"')&&html.includes('../supabase/cloud-sync.js'));
+assert.ok(html.includes('class="quant-primary" href="../probability/studies/"'));
+assert.ok(html.includes('id="career-start-diagnostic" class="quant-secondary"'));
+assert.ok(js.includes('if(stage.id!=="probability")'),"the first stage must not duplicate the hero's primary action");
+assert.ok(js.includes('supportingContent(mount,"Supplementary study notes")'));
+assert.ok(js.includes('supportingContent(mount,"Additional labs and problem sets")'));
+assert.ok(js.includes('supportingContent(mount,"External resources and how to use them")'));
+assert.ok(html.includes('../metallurgy/study-path/'),"the career track must preserve the parallel Metallurgy study path");
+assert.ok(js.includes('quant-career-stage-more'),"stage requirements and supporting subjects must be progressively disclosed");
+assert.ok(js.includes('Requirements, practice and readiness gate'),"the expanded stage must group supporting detail behind one disclosure");
+assert.ok(js.includes('Optional baseline check'),"the baseline diagnostic remains optional, not a competing primary action");
+assert.ok(js.includes('limitless:cloud-sync-hydrated')&&js.includes('data-career-stage-ready'));
+{
+  const values = new Map();
+  const storage = {
+    getItem(key) { return values.has(key) ? values.get(key) : null; },
+    setItem(key,value) { values.set(key,String(value)); },
+  };
+  const empty = readQuantCareerProgress(storage);
+  assert.deepEqual(empty,{status:"available",value:{version:1,readyStages:[],updatedAt:null}});
+  const saved = setQuantCareerStageReady(storage,"probability",true,1800000000000);
+  assert.equal(saved.status,"saved");
+  assert.deepEqual(saved.value.readyStages,["probability"]);
+  assert.deepEqual(readQuantCareerProgress(storage).value,saved.value);
+  const reopened = setQuantCareerStageReady(storage,"probability",false,1800000001000);
+  assert.equal(reopened.status,"saved");
+  assert.deepEqual(reopened.value.readyStages,[]);
+  const beforeInvalid = storage.getItem(QUANT_CAREER_PROGRESS_KEY);
+  assert.equal(setQuantCareerStageReady(storage,"missing-stage",true,1800000002000).status,"invalid-input");
+  assert.equal(storage.getItem(QUANT_CAREER_PROGRESS_KEY),beforeInvalid);
+  storage.setItem(QUANT_CAREER_PROGRESS_KEY,'{"version":99,"readyStages":["probability"],"updatedAt":1800000000000}');
+  const future = readQuantCareerProgress(storage);
+  assert.equal(future.status,"invalid");
+  assert.equal(setQuantCareerStageReady(storage,"coding",true,1800000003000).status,"invalid");
+  assert.equal(storage.getItem(QUANT_CAREER_PROGRESS_KEY),'{"version":99,"readyStages":["probability"],"updatedAt":1800000000000}',
+    "unknown progress versions must never be overwritten");
+  const failingStorage = { getItem(){return null;}, setItem(){throw new Error("quota");} };
+  assert.equal(setQuantCareerStageReady(failingStorage,"probability",true,1800000004000).status,"storage-error");
+}
+
+
 console.log("Quant Trading workspace: 48 topics, five stages, registration and complete resource coverage passed.");
