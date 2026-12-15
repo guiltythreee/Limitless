@@ -7,7 +7,7 @@ import { QUANT_LAB_SOLUTIONS } from "./solutions.mjs";
 import { QUANT_TOPIC_NOTES } from "./notes.mjs";
 import { QUANT_CURRICULUM } from "./curriculum.mjs";
 import { MATH_AREAS, TOPIC_MATH_SUPPORT } from "./math-links.mjs";
-import { QUANT_CAREER_TRACK, QUANT_CAREER_DIAGNOSTIC, QUANT_CAREER_COURSE_INVENTORY } from "./career-track.mjs";
+import { QUANT_CAREER_TRACK, QUANT_CAREER_DIAGNOSTIC } from "./career-track.mjs";
 import { QUANT_CAREER_PROGRESS_KEY, readQuantCareerProgress, setQuantCareerStageReady } from "./career-progress.mjs";
 import vm from "node:vm";
 import { QUANT_TRADING_STUDIES_REGISTRATION } from "./registration.ts";
@@ -116,8 +116,15 @@ for(const item of QUANT_CAREER_DIAGNOSTIC){
   assert.ok(Number.isInteger(item.answer)&&item.answer>=0&&item.answer<item.options.length,item.id+" has an invalid answer index");
 }
 for(const domain of ["probability","coding","statistics","markets"]) assert.equal(QUANT_CAREER_DIAGNOSTIC.filter((item)=>item.domain===domain).length,3,domain+" needs three diagnostic questions");
-assert.ok(QUANT_CAREER_COURSE_INVENTORY.gapsToAuthor.some((item)=>item.owner==="statistics-source/"),"Statistics content gap must stay explicit");
-assert.ok(QUANT_CAREER_COURSE_INVENTORY.gapsToAuthor.length>=3);
+for(const id of ["python","market-microstructure","statistics","quant-interview-prep"]){
+  assert.ok(QUANT_CURRICULUM[id],id+" must have a substantive native course");
+}
+assert.equal(QUANT_CAREER_TRACK.stages.find((stage)=>stage.id==="coding").topicAction,"python");
+assert.equal(QUANT_CAREER_TRACK.stages.find((stage)=>stage.id==="markets").topicAction,"market-microstructure");
+assert.equal(QUANT_CAREER_TRACK.stages.find((stage)=>stage.id==="statistics").topicAction,"statistics");
+assert.equal(QUANT_CAREER_TRACK.stages.find((stage)=>stage.id==="interviews").topicAction,"quant-interview-prep");
+assert.doesNotMatch(html,/Curriculum gaps Limitless still needs to teach/i,"learner-facing career route must not expose internal content-production gaps");
+assert.doesNotMatch(js,/career-course-gaps|gapsToAuthor/,"career UI must not render internal course-gap inventory");
 assert.ok(html.includes('id="career-focus"')&&html.includes('id="career-diagnostic"')&&html.includes('id="career-stage-list"'));
 assert.ok(/<aside[^>]*hidden/.test(html),"the 48-topic sidebar must be hidden in the first-use career view");
 assert.ok(/id="quant-overview"[^>]*hidden/.test(html),"the topic explorer must not compete with the recommended career action");
