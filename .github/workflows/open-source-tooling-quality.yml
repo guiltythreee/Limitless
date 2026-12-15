@@ -1,0 +1,120 @@
+name: Open-source tooling quality
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/**"
+      - "scripts/site-quality/**"
+      - ".lighthouserc.cjs"
+      - "mathematics/**"
+      - "tools/typing/**"
+      - "tools/lectern/**"
+      - "tools/math/**"
+      - "metallurgy/**"
+      - "quant-trading/**"
+      - "codeforces-red/**"
+      - "index.html"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/**"
+      - "scripts/site-quality/**"
+      - ".lighthouserc.cjs"
+      - "mathematics/**"
+      - "tools/typing/**"
+      - "tools/lectern/**"
+      - "tools/math/**"
+      - "metallurgy/**"
+      - "quant-trading/**"
+      - "codeforces-red/**"
+      - "index.html"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: limitless-quality-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  workflow-quality:
+    name: Workflow lint and security
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v6
+        with:
+          go-version: "1.26.x"
+      - name: Install actionlint
+        run: go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+      - name: Lint all GitHub Actions workflows
+        run: "$(go env GOPATH)/bin/actionlint" -color
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install zizmor
+        run: python -m pip install --disable-pip-version-check "zizmor==1.33.1"
+      - name: Audit workflow security (advisory baseline)
+        shell: bash
+        run: |
+          set +e
+          zizmor .github/workflows > zizmor-report.txt 2>&1
+          result=$?
+          set -e
+          cat zizmor-report.txt
+          echo "zizmor exit code: $result" >> "$GITHUB_STEP_SUMMARY"
+          echo "Initial scan is advisory; findings are preserved for triage." >> "$GITHUB_STEP_SUMMARY"
+      - name: Preserve zizmor report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zizmor-security-report
+          path: zizmor-report.txt
+          if-no-files-found: warn
+          retention-days: 30
+
+  browser-quality:
+    name: Browser accessibility and Lighthouse
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install isolated browser audit dependencies
+        run: |
+          npm install --prefix /tmp/limitless-site-audit --no-save --no-package-lock \
+            playwright@1.56.1 @axe-core/playwright@4.14.1 @lhci/cli@0.16.1
+      - name: Install Chromium
+        run: /tmp/limitless-site-audit/node_modules/.bin/playwright install --with-deps chromium
+      - name: Start static site
+        shell: bash
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/limitless-static-site.log 2>&1 &
+          echo $! > /tmp/limitless-static-site.pid
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/limitless-static-site.log
+          exit 1
+      - name: Run axe-core against representative routes
+        env:
+          NODE_PATH: /tmp/limitless-site-audit/node_modules
+          AXE_REPORT_DIR: artifacts/site-quality
+        run: node scripts/site-quality/axe-audit.cjs
+      - name: Run Lighthouse CI
+        run: /tmp/limitless-site-audit/node_modules/.bin/lhci autorun --config=.lighthouserc.cjs
+      - name: Preserve browser quality reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-quality-reports
+          path: |
+            artifacts/site-quality/
+            .lighthouseci/
+          if-no-files-found: warn
+          retention-days: 30
