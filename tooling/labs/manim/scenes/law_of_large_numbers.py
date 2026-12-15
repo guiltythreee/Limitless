@@ -16,10 +16,13 @@ class LawOfLargeNumbers(Scene):
             x_length=10, y_length=4.8,
             axis_config={"include_numbers": True, "font_size": 18},
         ).shift([0, -0.8, 0])
-        labels = axes.get_axis_labels(x_label=Text("Trials"), y_label=Text("Sample mean"))
+        labels = axes.get_axis_labels(
+            x_label=Text("Trials", font_size=18),
+            y_label=Text("Sample mean", font_size=18),
+        )
         target = axes.plot(lambda _x: 0.6, x_range=[0, 1000], color="#16a34a")
         target_label = Text("Population mean = 0.6", font_size=19, color="#16a34a")
-        target_label.next_to(axes, [0, -1, 0])
+        target_label.move_to(axes.c2p(720, 0.68))
 
         rng = random.Random(2026)
         total = 0
