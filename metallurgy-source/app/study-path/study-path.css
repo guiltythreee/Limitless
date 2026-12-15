@@ -81,3 +81,6 @@
 .sp-practice-signal{display:grid;gap:.25rem;margin:0 0 .7rem;padding:.65rem .75rem;border:1px solid var(--line);border-radius:7px;background:color-mix(in srgb,var(--gold) 5%,var(--inset))}
 .sp-practice-signal strong{color:var(--paper);font-size:.68rem;font-weight:700}
 .sp-practice-signal span{color:var(--faint);font-size:.62rem;line-height:1.45}
+
+.sp-crosswalk{display:grid;gap:.35rem;margin:.4rem 0 .25rem;padding-left:1.1rem;color:var(--dim);font-size:.66rem;line-height:1.55}
+.sp-crosswalk b{color:var(--paper);font-weight:700}
