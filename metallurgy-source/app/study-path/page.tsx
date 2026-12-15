@@ -332,11 +332,11 @@ export default function StudyPathPage() {
         <main className="semester-main sp-main">
           <div className="sp-breadcrumb"><Link href="/">METALLURGY</Link><span>/</span>STUDY PATH</div>
 
-          <header className="sp-intro">
+          <section className="sp-intro" aria-labelledby="sp-intro-title">
             <span className="semester-eyebrow">NITK · METALLURGICAL AND MATERIALS ENGINEERING</span>
-            <h1>Study one topic at a time.</h1>
+            <h1 id="sp-intro-title">Study one topic at a time.</h1>
             <p>Start here and follow the sequence. You do not need to choose the rest yet.</p>
-          </header>
+          </section>
 
           <section className="sp-focus" aria-labelledby="sp-focus-title">
             <div className="sp-focus-meta">
