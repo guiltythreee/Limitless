@@ -40,19 +40,24 @@ function mathSupport(topicIds){
   const rows=new Map();
   for(const id of topicIds) for(const reference of (referenceMap[id]||[])){
     const key=reference.ownerDisciplineId+"::"+reference.canonicalContentId;
-    if(!rows.has(key)) rows.set(key,{...reference,why:[]});
+    if(!rows.has(key)) rows.set(key,{...reference,why:[],purposes:new Set()});
     rows.get(key).why.push(reference.usageNote);
+    rows.get(key).purposes.add(reference.purpose);
   }
   return [...rows.values()];
 }
 function mathPanel(rows,heading,note){
-  const panel=make("div","quant-math-links"); panel.append(make("div","quant-section-kicker","CANONICAL FOUNDATIONS"),make("h3","",heading),make("p","quant-math-note",note));
+  const panel=make("div","quant-math-links"); panel.append(make("div","quant-section-kicker","MATHEMATICS REFERENCES"),make("h3","",heading),make("p","quant-math-note",note));
   const list=make("ul","quant-math-list");
   for(const row of rows){
     const item=make("li",""); const label=row.label||row.canonicalContentId;
+    const purposeLabels={canonical:"CANONICAL LESSON",contextual:"PREREQUISITE / CONTEXT",recommended:"RECOMMENDED"};
+    const purposes=[...row.purposes];
+    const purposeLabel=purposes.length===1?(purposeLabels[purposes[0]]||"REFERENCE"):"MULTIPLE ROLES";
+    const purpose=make("span","quant-math-purpose",purposeLabel);
     const name=row.route?make("a","",label):make("strong","",label);
     if(row.route) name.href=row.route;
-    item.append(name,make("span","quant-math-role"," — "+row.ownerTitle));
+    item.append(purpose,name,make("span","quant-math-role"," — "+row.ownerTitle));
     row.why.slice(0,2).forEach((why)=>item.appendChild(make("small","",why)));
     if(row.curriculumReadiness==="empty") item.appendChild(make("small","","This Mathematics destination has no published lessons yet; the Quant material remains available and is not replaced by this link."));
     else if(row.curriculumReadiness==="partial") item.appendChild(make("small","","Partial curriculum: this link opens the published foundation only. Quant-specific finance applications remain here."));
