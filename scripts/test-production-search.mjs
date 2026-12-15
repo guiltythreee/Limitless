@@ -9,7 +9,7 @@ for (let attempt = 1; attempt <= 8; attempt++) {
       headers: { "Accept": "application/json", "Cache-Control": "no-cache" },
       signal: AbortSignal.timeout(15000)
     });
-    if (!response.ok) throw new Error("HTTP " + response.status);
+    if (!response.ok) throw new Error("HTTP " + response.status + " for " + endpoint);
     const type = response.headers.get("content-type") || "";
     if (!type.toLowerCase().includes("json")) throw new Error("Unexpected content type: " + type);
     const index = await response.json();
@@ -42,9 +42,14 @@ for (let attempt = 1; attempt <= 8; attempt++) {
         throw new Error("Production search index is missing CP/ICPC lesson: " + lesson);
       }
     }
-    const cpPage = index.documents.find((item) => item.url === "/codeforces-red/");
-    if (!cpPage || !cpPage.content.toLowerCase().includes("icpc")) {
-      throw new Error("Production search index is missing the Competitive Programming page.");
+    // CP curriculum lesson records share /codeforces-red/ as their target URL.
+    // Select the actual published HTML page by kind and source, not the first
+    // document with that URL (which may be a lesson record).
+    const cpPage = index.documents.find((item) =>
+      item.kind === "page" && item.source === "codeforces-red/index.html" && item.url === "/codeforces-red/"
+    );
+    if (!cpPage || !String(cpPage.content || "").toLowerCase().includes("icpc")) {
+      throw new Error("Production search index is missing the Competitive Programming HTML page.");
     }
 
     const cpResponse = await fetch(productionBase + "/codeforces-red/", {
