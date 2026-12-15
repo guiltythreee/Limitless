@@ -45,10 +45,15 @@ jobs:
       - name: Publish Statistics export through a pull request
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.LIMITLESS_AUTOMERGE_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
+
+          if [[ -z "${GH_TOKEN:-}" ]]; then
+            echo "::error::Configure LIMITLESS_AUTOMERGE_TOKEN as documented in docs/PR_AUTOMATION.md; the export PR cannot trigger its validation workflow without it."
+            exit 1
+          fi
 
           branch="automation/statistics-export"
           export_dir="$RUNNER_TEMP/statistics-export"
