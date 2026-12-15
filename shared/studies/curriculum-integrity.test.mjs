@@ -172,7 +172,7 @@ assert.ok(clean.findings.some((finding) =>
   && finding.requiredNextOwner === "issue-422"
   && finding.migrationWorkstream === "issue-422"));
 assert.equal(clean.crossDisciplinary.destinations.find((item) => item.areaKey === "probability")
-  .stableContentReferenceStatus, "not-established");
+  .stableContentReferenceStatus, "contract-defined-not-adopted");
 assert.equal(clean.crossDisciplinary.destinations.find((item) => item.areaKey === "probability").readiness, "published");
 assert.equal(clean.crossDisciplinary.destinations.find((item) => item.areaKey === "optimisation").availability, "no-limitless-destination");
 assert.equal(clean.summary.duplicateContentCandidateCount, 1,
