@@ -329,7 +329,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
       {
         "id": "game-theory-course",
         "title": "Game Theory",
-        "route": "/",
+        "route": "/game-theory/",
         "capabilities": [
           "theory"
         ],
@@ -516,8 +516,8 @@ globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES = {
         "label": "Game Theory workspace",
         "purpose": "canonical",
         "usageNote": "Equilibrium and information models explain adverse selection and bidding.",
-        "route": null,
-        "curriculumReadiness": "empty",
+        "route": "/game-theory/",
+        "curriculumReadiness": "partial",
         "resolvedViaAlias": false
       }
     ],
@@ -1078,8 +1078,8 @@ globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES = {
         "label": "Game Theory workspace",
         "purpose": "canonical",
         "usageNote": "Adverse selection and information in order flow.",
-        "route": null,
-        "curriculumReadiness": "empty",
+        "route": "/game-theory/",
+        "curriculumReadiness": "partial",
         "resolvedViaAlias": false
       },
       {
@@ -1161,8 +1161,8 @@ globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES = {
         "label": "Game Theory workspace",
         "purpose": "canonical",
         "usageNote": "Quoting against better-informed traders.",
-        "route": null,
-        "curriculumReadiness": "empty",
+        "route": "/game-theory/",
+        "curriculumReadiness": "partial",
         "resolvedViaAlias": false
       }
     ],
