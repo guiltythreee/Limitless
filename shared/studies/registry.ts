@@ -122,7 +122,8 @@ export function validateStudyRegistry(
     if (isNonEmpty(id) && ids.has(id)) errors.push(`duplicate discipline id: ${id}`);
     if (isNonEmpty(id)) ids.add(id);
     if (isNonEmpty(route)) {
-      const normalizedRoute = "/" + route.split(/[?#]/, 1)[0].replace(/^\\/+|\\/+$/g, "") + "/";
+      const routePath = route.split(/[?#]/, 1)[0].replace(/^\\/+|\\/+$/g, "");
+      const normalizedRoute = routePath ? "/" + routePath + "/" : "/";
       const prior = routes.get(normalizedRoute);
       if (prior && prior !== id) {
         errors.push(`duplicate discipline route: ${normalizedRoute} is used by ${prior} and ${id}`);
