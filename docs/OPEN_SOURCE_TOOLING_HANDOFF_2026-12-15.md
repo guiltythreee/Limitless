@@ -2,7 +2,7 @@
 
 **PR:** [#501 — feat(tooling): integrate ten open-source productivity tools](https://github.com/guiltythreee/Limitless/pull/501)  
 **Working branch:** `adopt/open-source-tooling-suite-20261215`  
-**Latest code validation checkpoint:** `1c552caa9cde08d0f1dfd5a287dbf2c69b854883` (Lighthouse transitive-licence override included; subsequent handoff/tracker commits are documentation-only).  
+**Latest branch head:** `ac15bc95020c5e9663309095bbe69b427d871a31` (committed npm lockfile and `npm ci` workflow).  
 **Mainline incorporated:** `59d14e9636589b3607b3c12935b0f5f5f382b718` through merge commit `aeac6ae207668f96d38e15ff6c4820d025773096`.  
 **Status:** Draft, mergeable, not deployed. The compare against current main `59d14e9636589b3607b3c12935b0f5f5f382b718` is 70 commits ahead and zero behind; the source diff is 41 intended paths. No application or learner-data changes were deployed.
 
@@ -63,15 +63,16 @@ The first browser run timed out while the Python runtime was loading. The root c
 
 ## Reproducibility
 
-The browser-quality job produced artifact `web-quality-npm-lock-1b9ecb3361a0dd94e2781e2787257b47b31a5fda`. Inspection confirms lockfile version 3, 343 package entries, exact direct dependencies (`@lhci/cli 0.16.1`, `axe-core 4.14.1`, `playwright 1.56.1`) and registry.npmjs.org-only package tarballs. The lockfile is not committed yet. Commit the reviewed lockfile as `tooling/web-quality/package-lock.json` and switch the workflow from `npm install` to `npm ci` before promotion.
+The recovered and reviewed lockfile is committed at `tooling/web-quality/package-lock.json` (lockfile version 3; 282 package entries; exact direct dependencies `@lhci/cli 0.16.1`, `axe-core 4.14.1`, `playwright 1.56.1`; registry.npmjs.org package tarballs). Workflow commit `ac15bc9` switches installation to `npm ci --prefix tooling/web-quality`. The exact-head CI install passed. An offline `npm ci --dry-run --ignore-scripts` also validated the lock/package manifest pairing; the local container's Node 22.16 emits the expected engine warning because Lighthouse 13.7.0 requires Node >=22.19, while CI's `setup-node` Node 22 install passed.
 
 ## Remaining acceptance
 
-1. Run the manual `workflow_dispatch` job to validate the Docling installation and render the Manim scene. The connected repository interface used for this review did not expose workflow dispatch, so those heavyweight steps remain unverified.
-2. Launch the actual OpenHands Docker runtime and verify the documented loopback binding, isolated workspace mount and absence of host credentials.
-3. Review both browser pilots visually, including real-device layout, keyboard operation and screen-reader behaviour. Automated axe checks are not a substitute for this review.
-4. Commit the reviewed npm lockfile and use `npm ci`.
-5. After the above review, decide whether to move PR #501 from draft to ready for review. Do not auto-merge it or deploy its pilots without explicit acceptance.
+1. Docling 2.159.0 installation and structured HTML/table extraction passed in [run #49524405166](https://github.com/guiltythreee/Limitless/actions/runs/49524405166).
+2. The actual OpenHands Agent Canvas Docker runtime passed its loopback, mount, UID write-access, dropped-capability, no-new-privileges and credential-exclusion smoke test in the same run. It did not configure a model provider or execute a paid agent task.
+3. Manim native dependency installation and the Law of Large Numbers MP4 render are currently running in [run #49524405166](https://github.com/guiltythreee/Limitless/actions/runs/49524405166).
+4. Complete manual visual, keyboard, zoom and screen-reader review of both browser pilots. Automated axe/Lighthouse checks are not a substitute.
+5. The zizmor scan reports 83 findings in pre-existing workflows (53 unpinned action references, 24 credential-persistence warnings, 4 excessive-permission findings, 2 deployment cache-poisoning findings). The new tooling workflow has no zizmor findings after `npm ci`; legacy remediation is tracked separately in [Issue #510](https://github.com/guiltythreee/Limitless/issues/510).
+6. After Manim and the manual experience review, decide whether to move PR #501 from draft to ready for review. Do not auto-merge it or deploy its pilots without explicit acceptance.
 
 ## Mainline recovery
 
