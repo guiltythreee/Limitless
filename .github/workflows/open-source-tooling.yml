@@ -173,7 +173,7 @@ jobs:
         if: always()
         with:
           name: lighthouse-reports-${{ github.sha }}
-          path: tooling/web-quality/tooling-web-quality-report
+          path: tooling-web-quality-report
           if-no-files-found: ignore
           retention-days: 30
 
