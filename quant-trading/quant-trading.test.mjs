@@ -24,7 +24,7 @@ for (const topic of QUANT_TRADING_TOPICS) {
     assert.ok(reference.ownerDisciplineId && reference.canonicalContentId, topic.id + " reference needs a stable owner and content ID");
     assert.ok(["canonical", "contextual", "recommended"].includes(reference.purpose), topic.id + " reference needs an explicit purpose");
     assert.ok(reference.label && reference.usageNote, topic.id + " reference needs a learner-facing label and usage note");
-    assert.ok(MATH_AREAS[Object.entries(TOPIC_MATH_SUPPORT[topic.id] ?? {}).length ? Object.keys(MATH_AREAS).find((area) => area === reference.ownerDisciplineId) : ""] || true);
+    assert.ok(!reference.ownerDisciplineId.includes("::"), topic.id + " must use a single owner ID, not a composite key");
   }
 }
 assert.ok(QUANT_TRADING_STUDIES_REGISTRATION.content.every((item) => item.kind !== "topic" || Array.isArray(item.references)), "every Quant topic must publish a reference array, including an empty array");
