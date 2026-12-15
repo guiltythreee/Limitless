@@ -1,0 +1,45 @@
+# OpenHands Agent Canvas — isolated Limitless workbench
+
+This is the actual local OpenHands Agent Canvas runtime, not only repository guidance. It is optional developer tooling and is not installed in the Cloudflare Worker.
+
+## Requirements
+
+- Docker Desktop (Windows/macOS) or Docker Engine (Linux), running locally.
+- Python 3.12+ and Git.
+- A model provider configured in the local Agent Canvas UI. Model credentials are stored by OpenHands in its named Docker volume; they are not copied from Limitless or injected by these scripts.
+
+## Start
+
+From a clean, committed Limitless checkout:
+
+- Windows PowerShell: tooling/openhands/start-openhands.ps1
+- macOS/Linux: bash tooling/openhands/start-openhands.sh
+
+The launchers use the official ghcr.io/openhands/agent-canvas:1.54.0 image and publish the UI only on 127.0.0.1:8000 (open http://localhost:8000/canvas). The local container stores its own Agent Canvas settings and conversations in the named volume limitless-openhands-state.
+
+## Workspace and trust boundary
+
+Before starting, prepare_workspace.py requires a clean source checkout, scans tracked paths for common secret-bearing filenames, and exports only the committed HEAD snapshot. It creates a separate single-commit Git repository with:
+
+- No Git remote, source history, host credential helper, GitHub token, Cloudflare token or Supabase service-role key.
+- The repo's .openhands/microagents/repo.md instructions included in the snapshot.
+- Only the one session's project directory mounted into the container at /projects.
+- A local branch the agent can edit and commit, but no configured push destination.
+
+The Docker container is not privileged, drops Linux capabilities, does not receive the Docker socket, and has no host home-directory mount. Network access remains available for model APIs and package downloads. Agent tools can execute commands and modify files in the mounted snapshot, so treat their output as untrusted and review it.
+
+The snapshot script refuses dirty working trees rather than omitting uncommitted files, and refuses common tracked secret paths rather than silently copying them. This is a conservative filename-based screen, not proof that the repository contains no embedded secrets. Do not add private documents, user books, account data, credentials or datasets to the isolated workspace through the UI.
+
+## Review and bring changes back
+
+Ask the agent to commit its completed changes in its local workspace. On the host, export a binary-safe patch:
+
+~~~sh
+python tooling/openhands/export_patch.py \
+  --project ../Limitless-agent-workspaces/session-YYYYMMDD-HHMMSS/projects/Limitless \
+  --output ../Limitless-agent-workspaces/review/openhands-task.patch
+~~~
+
+Then create a normal feature branch in the original checkout, apply the patch, inspect the full diff and run the repository tests. The sandbox repository intentionally has no remote; the host remains the only place where GitHub PRs, reviews, permissions and merges are performed.
+
+The official OpenHands documentation describes Agent Canvas as a client plus backend that can run agents with shell, file and tool access. Use the container boundary and narrow mounts; never expose the Docker daemon or production credentials to the agent.
