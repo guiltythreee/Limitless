@@ -2,4 +2,4 @@
 :HL["/metallurgy/_next/static/chunks/06q8lm6y95ac4.css","style"]
 :HC["/",""]
 1:[["children",{"s":"__PAGE__","h":160}]]
-0:{"b":"GOplaeoqy-CFGM3ouP5nP","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"o-4egZCoKiT6y3NlZnJ5B","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
