@@ -183,8 +183,8 @@ export const QUANT_CAREER_TRACK = {
         "Publish clean code, reproducible experiments, plots and a concise technical report. Do not claim live profitability from a simulator."
       ],
       "gate": "Another person can reproduce the results from the repository; the report compares against a baseline, includes costs and out-of-sample results, and explains limitations.",
-      "topicAction": "market-making",
-      "actionLabel": "Use Market Making as the project foundation"
+      "topicAction": "market-microstructure",
+      "actionLabel": "Open the order-book and market-making simulator project"
     },
     {
       "id": "interviews",
