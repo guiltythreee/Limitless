@@ -198,3 +198,19 @@ The adoption remains additive. It did not change Cloudflare production assets/ro
 2. Representative PDF/textbook extraction review remains deferred at owner request because attachments were unavailable; synthetic HTML/table conversion is not evidence of PDF/OCR/equation/diagram/citation fidelity.
 3. Run OpenHands on a native Windows/Docker Desktop environment and complete an owner-controlled model-backed local first-use flow. Do not put provider keys into CI or chat.
 4. Keep JupyterLite CI-only; its compressed artifact remains approximately 16.4 MB and its default service-worker precache is empty.
+
+## Saved site-theme compatibility — 15 December 2026
+
+The original dark-mode implementation followed only `prefers-color-scheme`, while Limitless uses the persisted `limitless.site.theme` setting as its canonical preference. That mismatch meant a learner who selected Light mode elsewhere in Limitless could still see these two labs in Dark mode when their operating system preferred dark (and vice versa).
+
+The current PR branch corrects this in the existing shared architecture:
+- Both lab pages bootstrap `data-theme` from `localStorage["limitless.site.theme"]` before first paint, then load the existing root `site-theme.js` module.
+- The shared `tooling/labs/lab.css` applies its dark tokens only under `:root[data-theme="dark"]`; it no longer lets the OS media query override the saved site preference. Light mode retains the existing light tokens.
+- The existing Playwright/axe harness sets the saved preference for the normal 8 route/viewport/theme checks, and adds opposite-OS checks on both lab routes to prove saved Light overrides system Dark and saved Dark overrides system Light.
+- The change reuses the canonical site-theme module; it adds no preference key, theme toggle, dependency, backend, or learner state.
+
+**Review checkpoint:** the code is committed through `14c0a06f31063ebcccf0a182efae94ebafa69293`. Backup branches preserve the previous #517 head and the pre-theme-fix #516 head. The exact-head Open-source tooling run #49573698998 and Content Processing Engine run #49573698995 were still in progress when this note was written; backlog #49573699038 passed. Agent PR evidence is skipped because this PR remains Draft. Do not label the new override checks as passed until the new browser-quality job completes successfully.
+
+Main is now `2bf77b7e120eda2b93f3c8816896ddf6ce7c59d2`. Its one commit since the prior integration is tracker-only (`docs/PROJECT_TRACKER.md)); no application files changed. The branch remains one commit behind pending an available safe branch-update operation; the exact validated code checkpoint and backups are preserved. The deployment workflow still has not run for this PR. Its six-asset post-deploy smoke remains wired but unexecuted until an approved merge and Cloudflare deployment.
+
+No production deployment, learner state, Bookkeys IndexedDB/books/annotations, account data, Supabase row or migration was modified.
