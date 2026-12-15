@@ -6,10 +6,66 @@ import { QUANT_TOPIC_NOTES } from "./notes.mjs";
 import { QUANT_CURRICULUM } from "./curriculum.mjs";
 import { MATH_AREAS, TOPIC_MATH_SUPPORT } from "./math-links.mjs";
 import { QUANT_CAREER_TRACK, QUANT_CAREER_DIAGNOSTIC, QUANT_CAREER_COURSE_INVENTORY } from "./career-track.mjs";
+import { readQuantCareerProgress, setQuantCareerStageReady } from "./career-progress.mjs";
 const $ = (id) => document.getElementById(id);
 const nav = $("topic-navigation"), search = $("topic-search"), overview = $("quant-overview"), stageDetail = $("stage-detail"), detail = $("topic-detail");
 const careerFocus = $("career-focus"), careerSidebar = document.querySelector(".quant-sidebar"), careerShell = document.querySelector(".quant-shell");
 let activeId = null, activeGroup = null, openedFromCareerTrack = false;
+let careerProgress = readQuantCareerProgress(window.localStorage);
+let careerProgressMessage = "";
+function careerSyncState() {
+  const sync = window.LimitlessCloudSync;
+  if (!sync) return "local-only";
+  return sync.getStatus();
+}
+function canEditCareerProgress() {
+  const sync = window.LimitlessCloudSync;
+  if (!sync) return true;
+  const state = sync.getStatus();
+  return state === "signed-out" || (state === "synced" && sync.isReady());
+}
+function updateCareerProgressUI() {
+  careerProgress = readQuantCareerProgress(window.localStorage);
+  const status = careerSyncState();
+  const summary = $("career-progress-summary");
+  if (careerProgress.status !== "available") {
+    summary.textContent = "Saved readiness data could not be read. It has been left unchanged; controls are locked to protect it.";
+  } else {
+    const count = careerProgress.value.readyStages.length;
+    let syncCopy = "";
+    if (status === "local-only") syncCopy = "Account sync is unavailable; this record is saved only in this browser.";
+    else if (status === "signed-out") syncCopy = "Saved as guest data on this browser. Limitless will ask before importing it when you sign in.";
+    else if (status === "synced") syncCopy = "Account sync is active.";
+    else if (status === "syncing") syncCopy = "Checking account progress; readiness controls are temporarily locked.";
+    else if (status === "error") syncCopy = "Cloud sync reported an error. Readiness controls are locked to protect account data.";
+    else syncCopy = "Checking account sync status.";
+    summary.textContent = count + " of " + QUANT_CAREER_TRACK.stages.length + " stages marked ready by you. This is a self-check, not an automatic mastery score. " + syncCopy;
+  }
+  document.querySelectorAll("[data-career-stage-ready]").forEach((button) => {
+    const stageId = button.dataset.careerStageReady;
+    const ready = careerProgress.status === "available" && careerProgress.value.readyStages.includes(stageId);
+    button.textContent = ready ? "Reopen this stage" : "I can meet this readiness gate";
+    button.setAttribute("aria-pressed", String(ready));
+    button.disabled = careerProgress.status !== "available" || !canEditCareerProgress();
+  });
+}
+function toggleCareerStageReady(stageId) {
+  const ready = careerProgress.status === "available" && !careerProgress.value.readyStages.includes(stageId);
+  const result = setQuantCareerStageReady(window.localStorage, stageId, ready);
+  if (result.status === "saved") {
+    careerProgress = { status: "available", value: result.value };
+    careerProgressMessage = "";
+  } else if (result.status === "invalid") {
+    careerProgressMessage = "Saved readiness data could not be read and was not changed.";
+  } else if (result.status === "storage-error") {
+    careerProgressMessage = "The browser could not save this change. Existing readiness data was left intact.";
+  } else {
+    careerProgressMessage = "This readiness change was not accepted.";
+  }
+  updateCareerProgressUI();
+  if (careerProgressMessage) $("career-progress-summary").textContent = careerProgressMessage;
+}
+
 const topicById = new Map(QUANT_TRADING_TOPICS.map((topic) => [topic.id, topic]));
 function make(tag, className, text) { const node=document.createElement(tag); if(className) node.className=className; if(text!==undefined) node.textContent=text; return node; }
 function renderNavigation(query="") {
@@ -206,14 +262,62 @@ function returnToCareerTrack(){
   careerSidebar.hidden=true; careerShell.classList.add("quant-shell--career-focus"); careerFocus.hidden=false;
   history.replaceState(null,"",location.pathname); careerFocus.scrollIntoView({behavior:"smooth",block:"start"});
 }
+
+function renderCareerStudySchedule() {
+  const mount = $("career-study-schedule");
+  mount.replaceChildren();
+  for (const [label, plan] of [["Holiday period", QUANT_CAREER_TRACK.studySchedule.holiday], ["Semester period", QUANT_CAREER_TRACK.studySchedule.semester]]) {
+    const row = make("article", "quant-career-routine-row");
+    row.append(make("strong", "", label + " · " + plan.total));
+    row.append(make("p", "", "Degree / CGPA work: " + plan.degree + ". Quant preparation: " + plan.quant + ". These are total self-study allocations; exams and lab deadlines may require shifting time back to the degree."));
+    mount.appendChild(row);
+  }
+}
+function renderCareerAdvancedMath() {
+  const mount = $("career-advanced-math");
+  mount.replaceChildren();
+  mount.appendChild(make("p", "quant-career-note", QUANT_CAREER_TRACK.advancedMathExtension.note));
+  const list = make("ol", "quant-career-tasks");
+  QUANT_CAREER_TRACK.advancedMathExtension.order.forEach((name) => list.appendChild(make("li", "", name)));
+  mount.appendChild(list);
+  const links = make("div", "quant-career-related");
+  QUANT_CAREER_TRACK.advancedMathExtension.topics.forEach((id) => {
+    const topic = topicById.get(id);
+    if (!topic) return;
+    const button = make("button", "quant-career-topic", topic.title);
+    button.type = "button";
+    button.addEventListener("click", () => openCareerTopic(id));
+    links.appendChild(button);
+  });
+  mount.appendChild(links);
+}
+function renderCareerEvidence() {
+  const mount = $("career-role-evidence");
+  mount.replaceChildren();
+  QUANT_CAREER_TRACK.careerEvidence.forEach((item) => {
+    const article = make("article", "quant-career-alternative");
+    const title = make("a", "", item.title);
+    title.href = item.url;
+    title.target = "_blank";
+    title.rel = "noopener noreferrer";
+    article.append(title, make("p", "", item.evidence));
+    if (item.application) article.appendChild(make("p", "quant-career-note", item.application));
+    mount.appendChild(article);
+  });
+}
 function renderCareerTrack(){
   const mount=$("career-stage-list"); mount.replaceChildren();
   QUANT_CAREER_TRACK.stages.forEach((stage,index)=>{
-    const card=make("details","quant-career-stage");
+    const card=make("details","quant-career-stage"); if(index===0) card.open=true;
     const summary=make("summary",""); summary.append(make("span","quant-career-stage-number",String(index+1).padStart(2,"0")),make("strong","",stage.title),make("span","quant-resource-type",stage.duration));
     card.appendChild(summary); card.appendChild(make("p","quant-career-stage-why",stage.why));
     const tasks=make("ol","quant-career-tasks"); stage.tasks.forEach((task)=>tasks.appendChild(make("li","",task))); card.appendChild(tasks);
     const gate=make("div","quant-career-gate"); gate.append(make("strong","","Readiness gate"),make("p","",stage.gate)); card.appendChild(gate);
+    const readyButton = make("button", "quant-career-stage-action", "I can meet this readiness gate");
+    readyButton.type = "button";
+    readyButton.dataset.careerStageReady = stage.id;
+    readyButton.addEventListener("click", () => toggleCareerStageReady(stage.id));
+    card.appendChild(readyButton);
     const related=make("div","quant-career-related"); related.appendChild(make("span","quant-career-related-label","Study areas"));
     stage.topics.forEach((topicId)=>{const topic=topicById.get(topicId);if(!topic)return;const button=make("button","quant-career-topic",topic.title);button.type="button";button.addEventListener("click",()=>openCareerTopic(topicId));related.appendChild(button);});
     card.appendChild(related);
@@ -224,6 +328,9 @@ function renderCareerTrack(){
     else action.addEventListener("click",()=>openCareerTopic(stage.topicAction));
     card.appendChild(action); mount.appendChild(card);
   });
+  renderCareerStudySchedule();
+  renderCareerAdvancedMath();
+  renderCareerEvidence();
   const routine=$("career-weekly-routine");routine.replaceChildren();
   QUANT_CAREER_TRACK.weeklyRoutine.forEach((item)=>{const row=make("div","quant-career-routine-row");row.append(make("strong","",item.time+" · "+item.label),make("p","",item.detail));routine.appendChild(row);});
   const alternatives=$("career-alternatives");alternatives.replaceChildren();
@@ -231,6 +338,7 @@ function renderCareerTrack(){
   const gaps=$("career-course-gaps");gaps.replaceChildren();
   const available=make("p","quant-career-note","Substantive material currently available includes the canonical Probability course, partial Calculus and Linear Algebra coverage, and Quant-specific courses for Stochastic Processes, Options and Derivatives, Market Making, and Position Sizing / Kelly. Several other Quant topic pages are resource-led rather than complete courses.");gaps.appendChild(available);
   const gapList=make("ul","quant-career-tasks");QUANT_CAREER_COURSE_INVENTORY.gapsToAuthor.forEach((item)=>{const li=make("li","");li.append(make("strong","",item.owner+" "),make("span","",item.gap));gapList.appendChild(li);});gaps.appendChild(gapList);
+  updateCareerProgressUI();
 }
 function renderCareerDiagnostic(){
   const form=$("career-diagnostic"),mount=$("career-diagnostic-questions");mount.replaceChildren();
@@ -269,4 +377,7 @@ $("next-topic").addEventListener("click",()=>{const i=QUANT_TRADING_TOPICS.findI
 window.addEventListener("hashchange",()=>{const id=location.hash.slice(1);if(topicById.has(id)){if(!openedFromCareerTrack){careerFocus.hidden=true;careerSidebar.hidden=false;careerShell.classList.remove("quant-shell--career-focus");}selectTopic(id,false);}else if(id.startsWith("stage-")){const groupId=id.slice(6);if(QUANT_TRADING_GROUPS.some((group)=>group.id===groupId))selectStage(groupId);}
 else if(id==="library"){careerFocus.hidden=true;careerSidebar.hidden=false;careerShell.classList.remove("quant-shell--career-focus");activeId=null;activeGroup=null;detail.hidden=true;stageDetail.hidden=true;overview.hidden=false;renderNavigation(search.value);}
 else if(!id){activeId=null;activeGroup=null;openedFromCareerTrack=false;detail.hidden=true;stageDetail.hidden=true;overview.hidden=true;careerFocus.hidden=false;careerSidebar.hidden=true;careerShell.classList.add("quant-shell--career-focus");renderNavigation(search.value);}});
-renderOverview(); renderNavigation(); renderCareerTrack(); renderCareerDiagnostic(); const initial=location.hash.slice(1); if(topicById.has(initial)){careerFocus.hidden=true;careerSidebar.hidden=false;careerShell.classList.remove("quant-shell--career-focus");selectTopic(initial,false);} else if(initial.startsWith("stage-")){careerFocus.hidden=true;careerSidebar.hidden=false;careerShell.classList.remove("quant-shell--career-focus");selectStage(initial.slice(6));} else if(initial==="library"){careerFocus.hidden=true;careerSidebar.hidden=false;careerShell.classList.remove("quant-shell--career-focus");overview.hidden=false;} else {careerFocus.hidden=false;careerSidebar.hidden=true;careerShell.classList.add("quant-shell--career-focus");overview.hidden=true;}
+renderOverview(); renderNavigation(); renderCareerTrack(); renderCareerDiagnostic();
+window.addEventListener("limitless:cloud-sync-hydrated", updateCareerProgressUI);
+window.addEventListener("limitless:cloud-sync-status", updateCareerProgressUI);
+window.addEventListener("storage", (event) => { if (event.key === "limitless.quant.career-track.v1") updateCareerProgressUI(); }); const initial=location.hash.slice(1); if(topicById.has(initial)){careerFocus.hidden=true;careerSidebar.hidden=false;careerShell.classList.remove("quant-shell--career-focus");selectTopic(initial,false);} else if(initial.startsWith("stage-")){careerFocus.hidden=true;careerSidebar.hidden=false;careerShell.classList.remove("quant-shell--career-focus");selectStage(initial.slice(6));} else if(initial==="library"){careerFocus.hidden=true;careerSidebar.hidden=false;careerShell.classList.remove("quant-shell--career-focus");overview.hidden=false;} else {careerFocus.hidden=false;careerSidebar.hidden=true;careerShell.classList.add("quant-shell--career-focus");overview.hidden=true;}
