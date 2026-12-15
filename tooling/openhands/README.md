@@ -23,7 +23,7 @@ Before starting, prepare_workspace.py requires a clean source checkout, scans tr
 
 - No Git remote, source history, host credential helper, GitHub token, Cloudflare token or Supabase service-role key.
 - The repo's .openhands/microagents/repo.md instructions included in the snapshot.
-- Only the one session's project directory mounted into the container at /projects.
+- Only the one session's project directory mounted into the container under `/projects`; the per-session `/projects` parent must also permit UID `10001` to create temporary probe files. The Linux launcher grants an ACL to that session directory only. On Windows, use a Docker Desktop-shared path whose host permissions allow the container process to create files in that per-session parent.
 - A local branch the agent can edit and commit, but no configured push destination.
 
 The Docker container is not privileged, drops Linux capabilities, does not receive the Docker socket, and has no host home-directory mount. Network access remains available for model APIs and package downloads. Agent tools can execute commands and modify files in the mounted snapshot, so treat their output as untrusted and review it.
