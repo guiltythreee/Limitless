@@ -319,42 +319,89 @@ function renderCareerEvidence() {
 function renderCareerTrack(){
   const mount=$("career-stage-list"); mount.replaceChildren();
   QUANT_CAREER_TRACK.stages.forEach((stage,index)=>{
-    const card=make("details","quant-career-stage"); if(index===0) card.open=true;
-    const summary=make("summary",""); summary.append(make("span","quant-career-stage-number",String(index+1).padStart(2,"0")),make("strong","",stage.title),make("span","quant-resource-type",stage.duration));
-    card.appendChild(summary); card.appendChild(make("p","quant-career-stage-why",stage.why));
-    const tasks=make("ol","quant-career-tasks"); stage.tasks.forEach((task)=>tasks.appendChild(make("li","",task))); card.appendChild(tasks);
-    const gate=make("div","quant-career-gate"); gate.append(make("strong","","Readiness gate"),make("p","",stage.gate)); card.appendChild(gate);
-    const readyButton = make("button", "quant-career-stage-action", "I can meet this readiness gate");
-    readyButton.type = "button";
-    readyButton.dataset.careerStageReady = stage.id;
-    readyButton.addEventListener("click", () => toggleCareerStageReady(stage.id));
-    card.appendChild(readyButton);
-    const related=make("div","quant-career-related"); related.appendChild(make("span","quant-career-related-label","Study areas"));
-    stage.topics.forEach((topicId)=>{
-      const topic=topicById.get(topicId);if(!topic)return;
-      if(topicId==="probability"){
-        const link=make("a","quant-career-topic",topic.title);link.href="../probability/studies/";related.appendChild(link);
-      } else {
-        const button=make("button","quant-career-topic",topic.title);button.type="button";button.addEventListener("click",()=>openCareerTopic(topicId));related.appendChild(button);
-      }
-    });
-    card.appendChild(related);
-    if(stage.study&&stage.study.length){const links=make("div","quant-career-study-links");stage.study.forEach((resource)=>{const a=make("a","",resource.label);a.href=resource.href;a.target="_blank";a.rel="noopener noreferrer";links.appendChild(a);});card.appendChild(links);}
-    if(stage.caveat) card.appendChild(make("p","quant-career-note",stage.caveat));
+    const card=make("details","quant-career-stage");
+    if(index===0) card.open=true;
+    const summary=make("summary","");
+    summary.append(
+      make("span","quant-career-stage-number",String(index+1).padStart(2,"0")),
+      make("strong","",stage.title),
+      make("span","quant-resource-type",stage.duration)
+    );
+    card.appendChild(summary);
+    card.appendChild(make("p","quant-career-stage-why",stage.why));
+
     if(stage.id!=="probability"){
-      const action=make("button","quant-career-stage-action",stage.actionLabel); action.type="button";
+      const action=make("button","quant-career-stage-action",stage.actionLabel);
+      action.type="button";
       action.addEventListener("click",()=>openCareerTopic(stage.topicAction));
       card.appendChild(action);
     }
+
+    const more=make("details","quant-career-extra quant-career-stage-more");
+    more.appendChild(make("summary","","Requirements, practice and readiness gate"));
+    const tasks=make("ol","quant-career-tasks");
+    stage.tasks.forEach((task)=>tasks.appendChild(make("li","",task)));
+    more.appendChild(tasks);
+    const gate=make("div","quant-career-gate");
+    gate.append(make("strong","","Readiness gate"),make("p","",stage.gate));
+    more.appendChild(gate);
+
+    const readyButton=make("button","quant-career-stage-action","Mark self-check complete");
+    readyButton.type="button";
+    readyButton.dataset.careerStageReady=stage.id;
+    readyButton.addEventListener("click",()=>toggleCareerStageReady(stage.id));
+    more.appendChild(readyButton);
+
+    if(stage.topics&&stage.topics.length){
+      const related=make("div","quant-career-related");
+      related.appendChild(make("span","quant-career-related-label","Related subjects"));
+      stage.topics.forEach((topicId)=>{
+        const topic=topicById.get(topicId);
+        if(!topic)return;
+        if(topicId==="probability"){
+          const link=make("a","quant-career-topic",topic.title);
+          link.href="../probability/studies/";
+          related.appendChild(link);
+        }else{
+          const button=make("button","quant-career-topic",topic.title);
+          button.type="button";
+          button.addEventListener("click",()=>openCareerTopic(topicId));
+          related.appendChild(button);
+        }
+      });
+      more.appendChild(related);
+    }
+    if(stage.study&&stage.study.length){
+      const links=make("div","quant-career-study-links");
+      stage.study.forEach((resource)=>{
+        const a=make("a","",resource.label);
+        a.href=resource.href;
+        a.target="_blank";
+        a.rel="noopener noreferrer";
+        links.appendChild(a);
+      });
+      more.appendChild(links);
+    }
+    if(stage.caveat) more.appendChild(make("p","quant-career-note",stage.caveat));
+    card.appendChild(more);
     mount.appendChild(card);
   });
   renderCareerStudySchedule();
   renderCareerAdvancedMath();
   renderCareerEvidence();
   const routine=$("career-weekly-routine");routine.replaceChildren();
-  QUANT_CAREER_TRACK.weeklyRoutine.forEach((item)=>{const row=make("div","quant-career-routine-row");row.append(make("strong","",item.time+" · "+item.label),make("p","",item.detail));routine.appendChild(row);});
+  QUANT_CAREER_TRACK.weeklyRoutine.forEach((item)=>{
+    const row=make("div","quant-career-routine-row");
+    row.append(make("strong","",item.time+" · "+item.label),make("p","",item.detail));
+    routine.appendChild(row);
+  });
   const alternatives=$("career-alternatives");alternatives.replaceChildren();
-  QUANT_CAREER_TRACK.alternatives.forEach((item)=>{const row=make("article","quant-career-alternative");row.append(make("h4","",item.title),make("p","",item.when));if(item.note)row.appendChild(make("p","quant-career-note",item.note));alternatives.appendChild(row);});
+  QUANT_CAREER_TRACK.alternatives.forEach((item)=>{
+    const row=make("article","quant-career-alternative");
+    row.append(make("h4","",item.title),make("p","",item.when));
+    if(item.note)row.appendChild(make("p","quant-career-note",item.note));
+    alternatives.appendChild(row);
+  });
   updateCareerProgressUI();
 }
 function renderCareerDiagnostic(){
