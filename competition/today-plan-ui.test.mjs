@@ -23,6 +23,8 @@ assert.match(html, /<details class="full-roadmap-details" id="full-roadmap-detai
   "all 16 weekly cards and their supporting references should stay inside the collapsed syllabus");
 assert.equal((html.match(/id="week-list"/g) || []).length, 1,
   "the syllabus must retain one canonical weekly roadmap render host");
+assert.match(html, /id="roadmap-filter-note" role="status" aria-live="polite"/,
+  "invalid subject routes and filter updates must be announced accessibly");
 assert.match(ui, /var fullRoadmap = document.getElementById\('full-roadmap-details'\)/,
   "the screen controller must use the existing syllabus disclosure");
 assert.match(ui, /if \(hash === '#roadmap'\) return \{ subject: 'all', valid: true \}/,
@@ -223,6 +225,10 @@ const unknownSubject = createNavigationHarness("#roadmap?subject=codeforces");
 assert.equal(unknownSubject.filter.value, "all", "an unknown subject must not silently resolve to a default subject");
 assert.match(unknownSubject.filterNote.textContent, /could not be found/i, "an unknown subject must show an explicit selection message");
 assert.equal(activeScreen(unknownSubject), "learning", "an invalid subject URL must remain in a safe roadmap-selection state");
+
+const missingSubject = createNavigationHarness("#roadmap?");
+assert.equal(missingSubject.filter.value, "all", "a roadmap URL without a subject must not choose one implicitly");
+assert.match(missingSubject.filterNote.textContent, /missing a valid subject/i, "a missing subject ID must show an explicit selection message");
 
 const historyNavigation = createNavigationHarness("#daily-plan");
 historyNavigation.filter.value = "probability";
