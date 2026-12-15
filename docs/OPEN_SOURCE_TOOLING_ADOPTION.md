@@ -13,7 +13,7 @@
 | 3. Mathematical verification | Math-Verify 0.8.0; SymPy 1.14.0 | Compare mathematical expressions, symbolic equivalents and numeric answers with explicit absolute tolerance | Local Python authoring/CI; never replaces expert review |
 | 4. Document ingestion | Docling 2.159.0; MarkItDown 0.1.10 | Convert locally selected PDFs, Word, PowerPoint, Excel and other documents into reviewable Markdown plus source hash | Local Python process; no upload; Docling heavyweight setup is manual |
 | 5. EPUB quality | EPUBCheck 5.4.0; DAISY Ace 1.4.6 | EPUB conformance and accessibility reports for a selected file | Local Node/Java tools; does not scan Bookkeys storage |
-| 6. Browser Python | JupyterLite 0.8.8; Pyodide 314.0.8 | Browser notebook plus a fixed Monte Carlo lab | Static build artifact and local Web Worker; no server-side code execution |
+| 6. Browser Python | JupyterLite 0.8.8; jupyterlite-pyodide-kernel 0.8.8; Pyodide 314.0.8 | Browser notebook with an explicitly installed Pyodide kernel plus a fixed Monte Carlo lab | Static build artifact and local Web Worker; no server-side code execution |
 | 7. Interactive maths | JSXGraph 1.14.4 | Interactive function/tangent/derivative explorer | Static browser component |
 | 8. Math animation | Manim Community 0.22.1 | Reproducible mathematical video source (law of large numbers pilot) | Manual heavy rendering; output is an artifact, not auto-published |
 | 9. Dataset cleaning | OpenRefine 3.10.0 | Reviewed whitespace-normalisation recipe for local CSV/TSV copies | Local loopback only; external API is internal/unversioned, so pin and regression-test |
@@ -77,10 +77,12 @@ The official EPUBCheck 5.4.0 distribution and Ace 1.4.6 CLI are invoked on the e
 
 ```sh
 python -m pip install -r tooling/labs/jupyterlite/requirements.txt
+python -c "from importlib.metadata import version; assert version('jupyterlite-pyodide-kernel') == '0.8.8'"
 jupyter lite build --lite-dir tooling/labs/jupyterlite --contents notebooks --output-dir ./jupyterlite-build
+jupyter lite check --lite-dir tooling/labs/jupyterlite --output-dir ./jupyterlite-build
 ```
 
-CI builds this as an artifact only. It is not copied into Cloudflare production assets until its download size, browser compatibility, caching, security headers, offline behaviour and first-use flow are reviewed.
+CI builds this as an artifact only, and pins the Pyodide kernel explicitly (JupyterLite Core itself does not provide a Python kernel). It is not copied into Cloudflare production assets until its download size, browser compatibility, caching, security headers, offline behaviour and first-use flow are reviewed.
 
 ### Pyodide and JSXGraph
 
