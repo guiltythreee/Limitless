@@ -244,6 +244,10 @@ assert.equal(historyNavigation.filter.value, "probability", "browser Back must r
 historyNavigation.location.hash = "#roadmap?subject=dp";
 historyNavigation.window.dispatch("popstate");
 assert.equal(historyNavigation.filter.value, "dp", "browser Forward must restore the next subject");
+historyNavigation.location.hash = "#daily-plan";
+historyNavigation.window.dispatch("popstate");
+assert.equal(historyNavigation.filter.value, "all", "Back to the ordinary Learning path must clear the stale subject filter");
+assert.equal(historyNavigation.fullRoadmap.open, false, "Back to the ordinary Learning path must restore the collapsed roadmap default");
 
 const cardNavigation = createNavigationHarness("#dashboard");
 const logicCard = cardNavigation.subjectLinks.find((link) => link.getAttribute("data-subject-roadmap") === "logic");
