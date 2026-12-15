@@ -4,6 +4,12 @@ if(!Array.isArray(index.documents)||index.documents.length<40)throw Error("Searc
 const corpus=index.documents.map(d=>d.title+" "+d.content).join(" ").toLowerCase();
 for(const term of ["probability","metallurgy","logical reasoning","quant trading","calculus","lectern"])if(!corpus.includes(term))throw Error("Missing search coverage: "+term);
 if(!index.documents.some(d=>d.category==="Calculus"&&d.url==="/calculus/"))throw Error("Missing Calculus route in search index");
+const cpPage = index.documents.find((item) =>
+  item.kind === "page" && item.source === "codeforces-red/index.html" && item.url === "/codeforces-red/"
+);
+if (!cpPage || !String(cpPage.content || "").toLowerCase().includes("icpc")) {
+  throw Error("Missing Competitive Programming HTML page with ICPC content in search index");
+}
 // The canonical taxonomy now owns every academic/interdisciplinary HTML search category.
 // Verify the generated index, not only the config or helper projection.
 for (const [url, category] of [
