@@ -96,9 +96,13 @@ def verify_record(record: dict[str, Any]) -> dict[str, Any]:
 
     answer_matches = compare_answers(gold, candidate)
     expression_matches = None
-    if record.get("expression") is not None:
-        expression = safe_sympy_expression(str(record["expression"]))
-        expected_expression = safe_sympy_expression(gold)
+    expression_source = record.get("expression")
+    expected_expression_source = record.get("expected_expression")
+    if expression_source is not None or expected_expression_source is not None:
+        if expression_source is None or expected_expression_source is None:
+            raise ValueError("SymPy cross-checks require both expression and expected_expression fields")
+        expression = safe_sympy_expression(str(expression_source))
+        expected_expression = safe_sympy_expression(str(expected_expression_source))
         expression_matches = bool(sp.simplify(expression - expected_expression) == 0)
 
     passed = answer_matches and expression_matches is not False
