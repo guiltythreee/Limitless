@@ -25,8 +25,8 @@
     </nav>
     <button id="theme-toggle" class="quant-theme-toggle" type="button" aria-label="Toggle theme">◐</button>
   </header>
-  <div class="quant-shell">
-    <aside class="quant-sidebar" aria-label="Quant Trading topics">
+  <div class="quant-shell quant-shell--career-focus">
+    <aside class="quant-sidebar" aria-label="Quant Trading topics" hidden>
       <a class="quant-back" href="../">← All studies</a>
       <div class="quant-sidebar-heading"><span>EXPLORE</span><strong>Topics</strong></div>
       <label class="quant-search"><span aria-hidden="true">⌕</span><input id="topic-search" type="search" placeholder="Find a topic…" autocomplete="off"></label>
@@ -41,7 +41,36 @@
         <div class="quant-hero-copy"><div class="quant-eyebrow">QUANTITATIVE FINANCE</div><h1>Quant Trading</h1><p>Build the mathematical, computational and research foundations behind systematic trading. Explore the topics directly and build connections between mathematical ideas and trading applications.</p><div class="quant-hero-meta"><span>Mathematics</span><span>Modelling</span><span>Trading systems</span></div></div>
         <div class="quant-hero-mark" aria-hidden="true">∑<i>×</i>π</div>
       </section>
-      <section id="quant-overview" class="quant-overview" aria-labelledby="overview-title">
+      <section id="career-focus" class="quant-career-focus" aria-labelledby="career-focus-title">
+        <div class="quant-career-heading">
+          <div class="quant-section-kicker">YOUR RECOMMENDED CAREER TRACK</div>
+          <h2 id="career-focus-title">HFT Quantitative Trader</h2>
+          <p>A focused route into systematic trading and market making. Start with the skills used in trading interviews, then build market knowledge and research evidence.</p>
+        </div>
+        <section class="quant-career-start" aria-labelledby="career-start-title">
+          <div><div class="quant-section-kicker">FIRST ACTION</div><h3 id="career-start-title">Find your current bottleneck</h3>
+            <p>Take a 12-question baseline check across probability, coding, statistics and market mechanics. It suggests what to strengthen first; it is not a hiring test.</p></div>
+          <button id="career-start-diagnostic" class="quant-primary" type="button">Start the baseline check</button>
+        </section>
+        <form id="career-diagnostic" class="quant-career-diagnostic" hidden>
+          <div class="quant-resource-heading"><div><div class="quant-section-kicker">BASELINE CHECK</div><h3>Work each question before choosing</h3></div><span class="quant-resource-type">12 questions · 4 areas</span></div>
+          <p class="quant-resource-use">Choose one answer per question. The result identifies a study priority, not an aptitude score or recruitment prediction.</p>
+          <div id="career-diagnostic-questions"></div>
+          <div class="quant-career-form-actions"><button class="quant-primary" type="submit">Score my baseline</button><button id="career-cancel-diagnostic" class="quant-secondary" type="button">Close</button></div>
+        </form>
+        <section id="career-diagnostic-results" class="quant-career-results" aria-live="polite" hidden></section>
+        <section class="quant-career-sequence" aria-labelledby="career-sequence-title">
+          <div class="quant-section-kicker">THE SEQUENCE</div><h3 id="career-sequence-title">One route, in prerequisite order</h3>
+          <p>Open only the stage you are working on. Each stage has a concrete readiness gate; completing a topic list alone does not count as readiness.</p>
+          <div id="career-stage-list" class="quant-career-stage-list"></div>
+        </section>
+        <details class="quant-career-extra"><summary>Weekly study allocation · 18–22 hours</summary><div id="career-weekly-routine"></div><p class="quant-career-note">Protect degree coursework and CGPA separately. Recruiter and campus eligibility filters vary by firm; check the exact role notice.</p></details>
+        <details class="quant-career-extra"><summary>Other quant roles · only branch when the evidence supports it</summary><div id="career-alternatives"></div></details>
+        <details class="quant-career-extra"><summary>Curriculum gaps Limitless still needs to teach</summary><div id="career-course-gaps"></div></details>
+        <button id="career-open-library" class="quant-career-library-button" type="button">Explore the full Quant Trading library</button>
+      </section>
+      <section id="quant-overview" class="quant-overview" aria-labelledby="overview-title" hidden>
+        <div class="quant-overview-heading"><div><div class="quant-section-kicker">REFERENCE LIBRARY</div><h2 id="overview-title">Explore all Quant Trading topics</h2><p class="quant-overview-intro">Use this library when you need a specific concept. Follow the career sequence for the recommended order.</p></div><button id="back-to-career" class="quant-back-button" type="button">← Back to career track</button></div>
         <div class="quant-section-kicker">EXPLORE</div><h2 id="overview-title">Explore the subject</h2><p class="quant-overview-intro">Choose a subject to explore its ideas, applications, learning resources and practice.</p>
         <div id="stage-cards" class="quant-stage-grid"></div>
       </section>
