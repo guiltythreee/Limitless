@@ -9,6 +9,10 @@ try {
   for (const path of targets) {
     for (const viewport of [{ width: 1365, height: 900 }, { width: 390, height: 844 }]) {
       const page = await browser.newPage({ viewport });
+      let pyodideRuntimeRequests = 0;
+      page.on("request", (request) => {
+        if (request.url().includes("/pyodide/v314.0.8/full/pyodide.mjs")) pyodideRuntimeRequests += 1;
+      });
       const response = await page.goto(new URL(path, base).toString(), { waitUntil: "networkidle", timeout: 120000 });
       if (!response?.ok()) throw new Error(`Route failed: ${path} (HTTP ${response?.status() ?? "no response"})`);
       await page.addScriptTag({ content: axe.source });
@@ -22,13 +26,15 @@ try {
         const after = await page.locator("#readout").textContent();
         if (before === after || !after?.includes("-2.0")) throw new Error("The JSXGraph slider did not update its derivative readout.");
       } else {
-        await page.waitForFunction(() => {
-          const text = document.querySelector("#status")?.textContent ?? "";
-          return text.includes("ready") || text.includes("could not") || text.includes("failed");
-        }, null, { timeout: 120000 });
-        const readyStatus = await page.locator("#status").textContent();
-        if (!readyStatus?.includes("ready")) {
-          throw new Error("Pyodide initialization failed: " + readyStatus + " " + await page.locator("#result").textContent());
+        const initialStatus = await page.locator("#status").textContent();
+        if (!initialStatus?.includes("loads locally when you start")) {
+          throw new Error("The page should explain that Python loads only after the user starts the experiment.");
+        }
+        if (!(await page.locator("#run").isEnabled())) {
+          throw new Error("The experiment button should be usable before the optional runtime is downloaded.");
+        }
+        if (pyodideRuntimeRequests !== 0) {
+          throw new Error("Pyodide was requested before the user started the experiment.");
         }
         await page.locator("#run").click();
         await page.waitForFunction(() => {
@@ -40,6 +46,9 @@ try {
         if (!runStatus?.includes("complete") || !runResult?.includes("Estimated probability")) {
           throw new Error("Pyodide simulation failed: " + runStatus + " " + runResult);
         }
+        if (pyodideRuntimeRequests === 0) {
+          throw new Error("Starting the experiment did not request the pinned Pyodide module.");
+        }
       }
       const audit = await page.evaluate(async () => window.axe.run(document, {
         runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"] },
@@ -47,13 +56,13 @@ try {
       const serious = audit.violations.filter((item) => ["critical", "serious"].includes(item.impact));
       reports.push({
         path, viewport, violationCount: audit.violations.length,
-        violations: audit.violations.map((item) => ({ id: item.id, impact: item.impact, description: item.description })),
+        violations: audit.violations.map((item) => ({ id: item.id, impact: item.impact, nodes: item.nodes.length })),
       });
+      if (serious.length) throw new Error(`Serious accessibility violations on ${path}: ${serious.map((item) => item.id).join(", ")}`);
       await page.close();
-      if (serious.length) throw new Error(`Critical/serious accessibility findings on ${path}: ${serious.map((item) => item.id).join(", ")}`);
     }
   }
+  console.log(JSON.stringify({ reports }, null, 2));
 } finally {
   await browser.close();
 }
-console.log(JSON.stringify({ base, reports }, null, 2));
