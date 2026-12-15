@@ -253,6 +253,7 @@ export function buildCurriculumIntegrityReport({
   registryDocuments,
   searchDocuments,
   siteNavigation,
+  sectionMetrics = {},
   quantMetrics,
   placementAudit,
 }) {
@@ -328,6 +329,8 @@ export function buildCurriculumIntegrityReport({
       uniquePathwayReferenceCount: uniqueRefs.size,
       emptyPathwayCount: emptyPathways.length,
       completionSource,
+      globalNavigationCount: (siteNavigation ?? []).filter((item) => normalizeCurriculumRoute(item.path) === route).length,
+      sourceMetrics: sectionMetrics[descriptor.id] ?? {},
       findings: [...sectionErrors, ...sectionWarnings],
     };
     sections.push(section);
