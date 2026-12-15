@@ -1,3 +1,5 @@
+import type { PlayerSubmission } from "../learning-player/contracts";
+
 /**
  * Discipline-neutral contracts for the Limitless Studies layer.
  *
@@ -82,6 +84,16 @@ export interface StudyContentDifficulty {
   scale?: string;
 }
 
+/**
+ * Entry point into an existing discipline-owned Learning Player adapter.
+ * Question IDs, question data, answer formats and grading remain with that
+ * course adapter; this binding only identifies the adapter and supported modes.
+ */
+export interface StudyLearningActivity {
+  playerCourseId: string;
+  modes: readonly PlayerSubmission["mode"][];
+}
+
 export type StudyCapability =
   | "theory"
   | "formulas"
@@ -128,6 +140,8 @@ export interface StudyContentRef {
   difficulty?: StudyContentDifficulty;
   /** Resource provenance and use; present only on resource content items. */
   resource?: StudyResourceMetadata;
+  /** Optional bridge to the existing course-owned question-player adapter. */
+  activity?: StudyLearningActivity;
   /** Optional narrower capability set for this course/content entry. */
   capabilities?: readonly StudyCapability[];
   /**
