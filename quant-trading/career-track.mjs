@@ -388,3 +388,20 @@ export const QUANT_CAREER_DIAGNOSTIC = [
     "explanation": "A long inventory position raises downside exposure. Lowering the reservation price / reducing bid aggressiveness and making the ask more attractive encourages inventory reduction."
   }
 ];
+
+export const QUANT_CAREER_COURSE_INVENTORY = {
+  availableFullCourses: [
+    "Probability (canonical Mathematics route)",
+    "Calculus (partial canonical coverage)",
+    "Stochastic Processes",
+    "Options and Derivatives",
+    "Market Making",
+    "Position Sizing and Kelly"
+  ],
+  gapsToAuthor: [
+    { owner:"statistics-source/", gap:"A complete Statistics course: sampling distributions, estimation, uncertainty intervals, hypothesis testing, multiple testing, regression diagnostics and time-series foundations." },
+    { owner:"quant-trading/", gap:"A practical Python and Pandas course for market data, event-driven simulation, testing and reproducible research." },
+    { owner:"quant-trading/", gap:"A substantive Market Microstructure course covering order-book mechanics, queue position, order flow, fill models, adverse selection and execution costs." },
+    { owner:"quant-trading/", gap:"A structured Quant Interview practice bank for probability, expected value, mental arithmetic, market-making decisions and timed review." }
+  ]
+};
