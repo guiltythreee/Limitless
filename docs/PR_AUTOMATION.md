@@ -25,7 +25,7 @@ Create a fine-grained personal access token scoped only to `guiltythreee/Limitle
 
 - **Contents:** Read and write
 - **Pull requests:** Read and write
-- **Checks:** Read
+- **Checks:** No personal-token permission required; the workflow reads check runs with its built-in Actions token (`checks: read`).
 - **Commit statuses:** Read
 - **Metadata:** Read (automatically included)
 
