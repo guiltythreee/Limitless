@@ -441,3 +441,864 @@ globalThis.LIMITLESS_STUDY_PROGRESS_TRACKERS = {
     ]
   }
 };
+globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES = {
+  "quantTrading": {
+    "calculus": [
+      {
+        "ownerDisciplineId": "calculus",
+        "ownerTitle": "Calculus",
+        "canonicalContentId": "derivatives",
+        "label": "calculus",
+        "purpose": "canonical",
+        "usageNote": "Derivatives, integrals and series are the language of every continuous model used later.",
+        "route": "/calculus/#topic-derivatives",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      }
+    ],
+    "linear-algebra": [
+      {
+        "ownerDisciplineId": "linear-algebra",
+        "ownerTitle": "Linear Algebra",
+        "canonicalContentId": "matrix-algebra",
+        "label": "Matrix algebra",
+        "purpose": "canonical",
+        "usageNote": "Vectors, matrices and eigenvalues are the tools behind portfolios, regression and PCA.",
+        "route": "/linear-algebra/?lesson=matrix-algebra",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      }
+    ],
+    "real-analysis": [
+      {
+        "ownerDisciplineId": "calculus",
+        "ownerTitle": "Calculus",
+        "canonicalContentId": "limits",
+        "label": "calculus",
+        "purpose": "canonical",
+        "usageNote": "Gives the rigorous meaning of limits, convergence and integrals that the calculus course uses informally.",
+        "route": "/calculus/#topic-limits",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      }
+    ],
+    "probability": [
+      {
+        "ownerDisciplineId": "probability",
+        "ownerTitle": "Probability",
+        "canonicalContentId": "conditional",
+        "label": "probability",
+        "purpose": "canonical",
+        "usageNote": "Conditioning, expectation and distributions are the base of pricing, risk and interview problems.",
+        "route": "/probability/?lesson=conditional",
+        "curriculumReadiness": "published",
+        "resolvedViaAlias": false
+      }
+    ],
+    "combinatorics": [
+      {
+        "ownerDisciplineId": "probability",
+        "ownerTitle": "Probability",
+        "canonicalContentId": "conditional",
+        "label": "probability",
+        "purpose": "canonical",
+        "usageNote": "Counting is how discrete probabilities, such as dice, cards and price paths, are computed.",
+        "route": "/probability/?lesson=conditional",
+        "curriculumReadiness": "published",
+        "resolvedViaAlias": false
+      }
+    ],
+    "game-theory": [
+      {
+        "ownerDisciplineId": "game-theory",
+        "ownerTitle": "Game Theory",
+        "canonicalContentId": "game-theory-course",
+        "label": "Game Theory workspace",
+        "purpose": "canonical",
+        "usageNote": "Equilibrium and information models explain adverse selection and bidding.",
+        "route": null,
+        "curriculumReadiness": "empty",
+        "resolvedViaAlias": false
+      }
+    ],
+    "statistics": [
+      {
+        "ownerDisciplineId": "statistics",
+        "ownerTitle": "Statistics",
+        "canonicalContentId": "statistics-mean",
+        "label": "Statistics · Mean module",
+        "purpose": "canonical",
+        "usageNote": "Estimation and testing are how a trader decides whether a pattern in data is real.",
+        "route": null,
+        "curriculumReadiness": "empty",
+        "resolvedViaAlias": false
+      }
+    ],
+    "mathematical-statistics": [
+      {
+        "ownerDisciplineId": "statistics",
+        "ownerTitle": "Statistics",
+        "canonicalContentId": "statistics-mean",
+        "label": "Statistics · Mean module",
+        "purpose": "canonical",
+        "usageNote": "The theory behind estimators and tests.",
+        "route": null,
+        "curriculumReadiness": "empty",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "probability",
+        "ownerTitle": "Probability",
+        "canonicalContentId": "likelihood-estimation",
+        "label": "Likelihood and estimation",
+        "purpose": "canonical",
+        "usageNote": "Distributions and limit theorems the theory is built on.",
+        "route": "/probability/?lesson=likelihood-estimation",
+        "curriculumReadiness": "published",
+        "resolvedViaAlias": false
+      }
+    ],
+    "statistical-inference": [
+      {
+        "ownerDisciplineId": "statistics",
+        "ownerTitle": "Statistics",
+        "canonicalContentId": "statistics-mean",
+        "label": "Statistics · Mean module",
+        "purpose": "canonical",
+        "usageNote": "Confidence intervals and tests for judging a strategy's evidence.",
+        "route": null,
+        "curriculumReadiness": "empty",
+        "resolvedViaAlias": false
+      }
+    ],
+    "multivariate-statistics": [
+      {
+        "ownerDisciplineId": "statistics",
+        "ownerTitle": "Statistics",
+        "canonicalContentId": "statistics-mean",
+        "label": "Statistics · Mean module",
+        "purpose": "canonical",
+        "usageNote": "Covariance and joint distributions across many assets.",
+        "route": null,
+        "curriculumReadiness": "empty",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "linear-algebra",
+        "ownerTitle": "Linear Algebra",
+        "canonicalContentId": "matrix-algebra",
+        "label": "Matrix algebra",
+        "purpose": "canonical",
+        "usageNote": "Matrix methods such as PCA and covariance decomposition.",
+        "route": "/linear-algebra/?lesson=matrix-algebra",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      }
+    ],
+    "multivariable-calculus": [
+      {
+        "ownerDisciplineId": "calculus",
+        "ownerTitle": "Calculus",
+        "canonicalContentId": "partials",
+        "label": "calculus",
+        "purpose": "canonical",
+        "usageNote": "Gradients and Hessians drive optimisation and the Greeks of multi-factor models.",
+        "route": "/calculus/#topic-partials",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      }
+    ],
+    "differential-equations": [
+      {
+        "ownerDisciplineId": "calculus",
+        "ownerTitle": "Calculus",
+        "canonicalContentId": "odes",
+        "label": "calculus",
+        "purpose": "canonical",
+        "usageNote": "Rates of change in time are the starting point of pricing equations.",
+        "route": "/calculus/#topic-odes",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      }
+    ],
+    "number-theory": [],
+    "optimization": [
+      {
+        "ownerDisciplineId": "calculus",
+        "ownerTitle": "Calculus",
+        "canonicalContentId": "partials",
+        "label": "optimisation",
+        "purpose": "canonical",
+        "usageNote": "The topic's own content; no separate Limitless section yet.",
+        "route": "/calculus/#topic-partials",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "calculus",
+        "ownerTitle": "Calculus",
+        "canonicalContentId": "derivatives",
+        "label": "calculus",
+        "purpose": "canonical",
+        "usageNote": "Gradients and second-order conditions.",
+        "route": "/calculus/#topic-derivatives",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "linear-algebra",
+        "ownerTitle": "Linear Algebra",
+        "canonicalContentId": "matrix-algebra",
+        "label": "Matrix algebra",
+        "purpose": "canonical",
+        "usageNote": "Quadratic programs and constraints in matrix form.",
+        "route": "/linear-algebra/?lesson=matrix-algebra",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      }
+    ],
+    "mathematical-modelling": [
+      {
+        "ownerDisciplineId": "calculus",
+        "ownerTitle": "Calculus",
+        "canonicalContentId": "applications",
+        "label": "calculus",
+        "purpose": "canonical",
+        "usageNote": "Turning a situation into equations.",
+        "route": "/calculus/#topic-applications",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "calculus",
+        "ownerTitle": "Calculus",
+        "canonicalContentId": "partials",
+        "label": "optimisation",
+        "purpose": "canonical",
+        "usageNote": "Choosing parameters that fit or maximise something.",
+        "route": "/calculus/#topic-partials",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      }
+    ],
+    "python": [],
+    "scientific-python": [
+      {
+        "ownerDisciplineId": "linear-algebra",
+        "ownerTitle": "Linear Algebra",
+        "canonicalContentId": "matrix-algebra",
+        "label": "Matrix algebra",
+        "purpose": "canonical",
+        "usageNote": "Array and matrix operations.",
+        "route": "/linear-algebra/?lesson=matrix-algebra",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "statistics",
+        "ownerTitle": "Statistics",
+        "canonicalContentId": "statistics-mean",
+        "label": "Statistics · Mean module",
+        "purpose": "canonical",
+        "usageNote": "Summaries, distributions and tests in code.",
+        "route": null,
+        "curriculumReadiness": "empty",
+        "resolvedViaAlias": false
+      }
+    ],
+    "cpp": [],
+    "data-structures-algorithms": [],
+    "competitive-programming": [],
+    "trading-systems-engineering": [],
+    "numerical-methods": [
+      {
+        "ownerDisciplineId": "linear-algebra",
+        "ownerTitle": "Linear Algebra",
+        "canonicalContentId": "linear-systems",
+        "label": "Linear systems",
+        "purpose": "canonical",
+        "usageNote": "Solving linear systems and eigenproblems on a computer.",
+        "route": "/linear-algebra/?lesson=linear-systems",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "calculus",
+        "ownerTitle": "Calculus",
+        "canonicalContentId": "integrals",
+        "label": "calculus",
+        "purpose": "canonical",
+        "usageNote": "Numerical differentiation, integration and root finding.",
+        "route": "/calculus/#topic-integrals",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      }
+    ],
+    "stochastic-processes": [
+      {
+        "ownerDisciplineId": "probability",
+        "ownerTitle": "Probability",
+        "canonicalContentId": "markov",
+        "label": "probability",
+        "purpose": "canonical",
+        "usageNote": "Conditioning and expectation underpin Markov chains and random walks.",
+        "route": "/probability/?lesson=markov",
+        "curriculumReadiness": "published",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "probability",
+        "ownerTitle": "Probability",
+        "canonicalContentId": "poisson-processes",
+        "label": "Poisson processes",
+        "purpose": "canonical",
+        "usageNote": "The topic's own content; no separate Limitless section yet.",
+        "route": "/probability/?lesson=poisson-processes",
+        "curriculumReadiness": "published",
+        "resolvedViaAlias": false
+      }
+    ],
+    "regression": [
+      {
+        "ownerDisciplineId": "statistics",
+        "ownerTitle": "Statistics",
+        "canonicalContentId": "statistics-mean",
+        "label": "Statistics · Mean module",
+        "purpose": "canonical",
+        "usageNote": "Estimation, standard errors and diagnostics.",
+        "route": null,
+        "curriculumReadiness": "empty",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "linear-algebra",
+        "ownerTitle": "Linear Algebra",
+        "canonicalContentId": "matrix-algebra",
+        "label": "Matrix algebra",
+        "purpose": "canonical",
+        "usageNote": "Least squares as a projection.",
+        "route": "/linear-algebra/?lesson=matrix-algebra",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      }
+    ],
+    "hypothesis-testing": [
+      {
+        "ownerDisciplineId": "statistics",
+        "ownerTitle": "Statistics",
+        "canonicalContentId": "statistics-mean",
+        "label": "Statistics · Mean module",
+        "purpose": "canonical",
+        "usageNote": "Tests, p-values and multiple-testing control for strategy claims.",
+        "route": null,
+        "curriculumReadiness": "empty",
+        "resolvedViaAlias": false
+      }
+    ],
+    "time-series": [
+      {
+        "ownerDisciplineId": "statistics",
+        "ownerTitle": "Statistics",
+        "canonicalContentId": "statistics-mean",
+        "label": "Statistics · Mean module",
+        "purpose": "canonical",
+        "usageNote": "Autocorrelation, stationarity and forecasting.",
+        "route": null,
+        "curriculumReadiness": "empty",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "probability",
+        "ownerTitle": "Probability",
+        "canonicalContentId": "markov",
+        "label": "probability",
+        "purpose": "canonical",
+        "usageNote": "Random processes observed over time.",
+        "route": "/probability/?lesson=markov",
+        "curriculumReadiness": "published",
+        "resolvedViaAlias": false
+      }
+    ],
+    "econometrics": [
+      {
+        "ownerDisciplineId": "statistics",
+        "ownerTitle": "Statistics",
+        "canonicalContentId": "statistics-mean",
+        "label": "Statistics · Mean module",
+        "purpose": "canonical",
+        "usageNote": "Inference with economic data.",
+        "route": null,
+        "curriculumReadiness": "empty",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "linear-algebra",
+        "ownerTitle": "Linear Algebra",
+        "canonicalContentId": "matrix-algebra",
+        "label": "Matrix algebra",
+        "purpose": "canonical",
+        "usageNote": "Matrix form of the models.",
+        "route": "/linear-algebra/?lesson=matrix-algebra",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      }
+    ],
+    "stochastic-modelling": [
+      {
+        "ownerDisciplineId": "probability",
+        "ownerTitle": "Probability",
+        "canonicalContentId": "poisson-processes",
+        "label": "Poisson processes",
+        "purpose": "canonical",
+        "usageNote": "The topic's own content; no separate Limitless section yet.",
+        "route": "/probability/?lesson=poisson-processes",
+        "curriculumReadiness": "published",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "probability",
+        "ownerTitle": "Probability",
+        "canonicalContentId": "distributions",
+        "label": "probability",
+        "purpose": "canonical",
+        "usageNote": "Distributions and conditioning.",
+        "route": "/probability/?lesson=distributions",
+        "curriculumReadiness": "published",
+        "resolvedViaAlias": false
+      }
+    ],
+    "monte-carlo-methods": [
+      {
+        "ownerDisciplineId": "probability",
+        "ownerTitle": "Probability",
+        "canonicalContentId": "monte-carlo",
+        "label": "Monte Carlo simulation",
+        "purpose": "canonical",
+        "usageNote": "Laws of large numbers justify simulation.",
+        "route": "/probability/?lesson=monte-carlo",
+        "curriculumReadiness": "published",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "statistics",
+        "ownerTitle": "Statistics",
+        "canonicalContentId": "statistics-mean",
+        "label": "Statistics · Mean module",
+        "purpose": "canonical",
+        "usageNote": "Error bars on simulated estimates.",
+        "route": null,
+        "curriculumReadiness": "empty",
+        "resolvedViaAlias": false
+      }
+    ],
+    "bayesian-statistics": [
+      {
+        "ownerDisciplineId": "probability",
+        "ownerTitle": "Probability",
+        "canonicalContentId": "bayesian-inference",
+        "label": "Bayesian inference",
+        "purpose": "canonical",
+        "usageNote": "Bayes' rule, priors and updating beliefs.",
+        "route": "/probability/?lesson=bayesian-inference",
+        "curriculumReadiness": "published",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "statistics",
+        "ownerTitle": "Statistics",
+        "canonicalContentId": "statistics-mean",
+        "label": "Statistics · Mean module",
+        "purpose": "canonical",
+        "usageNote": "Posterior inference and credible intervals.",
+        "route": null,
+        "curriculumReadiness": "empty",
+        "resolvedViaAlias": false
+      }
+    ],
+    "statistical-learning": [
+      {
+        "ownerDisciplineId": "statistics",
+        "ownerTitle": "Statistics",
+        "canonicalContentId": "statistics-mean",
+        "label": "Statistics · Mean module",
+        "purpose": "canonical",
+        "usageNote": "Bias, variance and validation.",
+        "route": null,
+        "curriculumReadiness": "empty",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "linear-algebra",
+        "ownerTitle": "Linear Algebra",
+        "canonicalContentId": "matrix-algebra",
+        "label": "Matrix algebra",
+        "purpose": "canonical",
+        "usageNote": "Features and weights as vectors.",
+        "route": "/linear-algebra/?lesson=matrix-algebra",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "calculus",
+        "ownerTitle": "Calculus",
+        "canonicalContentId": "partials",
+        "label": "optimisation",
+        "purpose": "canonical",
+        "usageNote": "Fitting models by minimising a loss.",
+        "route": "/calculus/#topic-partials",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      }
+    ],
+    "stochastic-calculus": [
+      {
+        "ownerDisciplineId": "probability",
+        "ownerTitle": "Probability",
+        "canonicalContentId": "poisson-processes",
+        "label": "Poisson processes",
+        "purpose": "canonical",
+        "usageNote": "The topic's own content; no separate Limitless section yet.",
+        "route": "/probability/?lesson=poisson-processes",
+        "curriculumReadiness": "published",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "calculus",
+        "ownerTitle": "Calculus",
+        "canonicalContentId": "derivatives",
+        "label": "calculus",
+        "purpose": "canonical",
+        "usageNote": "Ordinary calculus is what Itô calculus modifies.",
+        "route": "/calculus/#topic-derivatives",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "probability",
+        "ownerTitle": "Probability",
+        "canonicalContentId": "martingales",
+        "label": "Martingales",
+        "purpose": "canonical",
+        "usageNote": "Random variables and conditioning.",
+        "route": "/probability/?lesson=martingales",
+        "curriculumReadiness": "published",
+        "resolvedViaAlias": false
+      }
+    ],
+    "volatility-modelling": [
+      {
+        "ownerDisciplineId": "statistics",
+        "ownerTitle": "Statistics",
+        "canonicalContentId": "statistics-mean",
+        "label": "Statistics · Mean module",
+        "purpose": "canonical",
+        "usageNote": "Estimating variance from returns.",
+        "route": null,
+        "curriculumReadiness": "empty",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "probability",
+        "ownerTitle": "Probability",
+        "canonicalContentId": "markov",
+        "label": "stochastic-modelling",
+        "purpose": "canonical",
+        "usageNote": "Stochastic volatility models.",
+        "route": "/probability/?lesson=markov",
+        "curriculumReadiness": "published",
+        "resolvedViaAlias": false
+      }
+    ],
+    "factor-models-alpha": [
+      {
+        "ownerDisciplineId": "linear-algebra",
+        "ownerTitle": "Linear Algebra",
+        "canonicalContentId": "matrix-algebra",
+        "label": "Matrix algebra",
+        "purpose": "canonical",
+        "usageNote": "Exposures and covariance as matrices.",
+        "route": "/linear-algebra/?lesson=matrix-algebra",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "statistics",
+        "ownerTitle": "Statistics",
+        "canonicalContentId": "statistics-mean",
+        "label": "Statistics · Mean module",
+        "purpose": "canonical",
+        "usageNote": "Testing whether alpha is significant.",
+        "route": null,
+        "curriculumReadiness": "empty",
+        "resolvedViaAlias": false
+      }
+    ],
+    "financial-machine-learning": [
+      {
+        "ownerDisciplineId": "statistics",
+        "ownerTitle": "Statistics",
+        "canonicalContentId": "statistics-mean",
+        "label": "Statistics · Mean module",
+        "purpose": "canonical",
+        "usageNote": "Overfitting and validation.",
+        "route": null,
+        "curriculumReadiness": "empty",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "linear-algebra",
+        "ownerTitle": "Linear Algebra",
+        "canonicalContentId": "matrix-algebra",
+        "label": "Matrix algebra",
+        "purpose": "canonical",
+        "usageNote": "Feature matrices and decompositions.",
+        "route": "/linear-algebra/?lesson=matrix-algebra",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "calculus",
+        "ownerTitle": "Calculus",
+        "canonicalContentId": "partials",
+        "label": "optimisation",
+        "purpose": "canonical",
+        "usageNote": "Training as optimisation.",
+        "route": "/calculus/#topic-partials",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      }
+    ],
+    "financial-markets": [],
+    "indian-markets-regulation": [],
+    "market-microstructure": [
+      {
+        "ownerDisciplineId": "game-theory",
+        "ownerTitle": "Game Theory",
+        "canonicalContentId": "game-theory-course",
+        "label": "Game Theory workspace",
+        "purpose": "canonical",
+        "usageNote": "Adverse selection and information in order flow.",
+        "route": null,
+        "curriculumReadiness": "empty",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "probability",
+        "ownerTitle": "Probability",
+        "canonicalContentId": "conditional",
+        "label": "probability",
+        "purpose": "canonical",
+        "usageNote": "Arrival and fill models.",
+        "route": "/probability/?lesson=conditional",
+        "curriculumReadiness": "published",
+        "resolvedViaAlias": false
+      }
+    ],
+    "options-derivatives": [
+      {
+        "ownerDisciplineId": "calculus",
+        "ownerTitle": "Calculus",
+        "canonicalContentId": "derivatives",
+        "label": "calculus",
+        "purpose": "canonical",
+        "usageNote": "Greeks are derivatives of the price.",
+        "route": "/calculus/#topic-derivatives",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "probability",
+        "ownerTitle": "Probability",
+        "canonicalContentId": "expectation-variance",
+        "label": "Expectation and variance",
+        "purpose": "canonical",
+        "usageNote": "Risk-neutral expectation.",
+        "route": "/probability/?lesson=expectation-variance",
+        "curriculumReadiness": "published",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "probability",
+        "ownerTitle": "Probability",
+        "canonicalContentId": "markov",
+        "label": "stochastic-modelling",
+        "purpose": "canonical",
+        "usageNote": "Price dynamics behind Black–Scholes.",
+        "route": "/probability/?lesson=markov",
+        "curriculumReadiness": "published",
+        "resolvedViaAlias": false
+      }
+    ],
+    "fixed-income": [
+      {
+        "ownerDisciplineId": "calculus",
+        "ownerTitle": "Calculus",
+        "canonicalContentId": "derivatives",
+        "label": "calculus",
+        "purpose": "canonical",
+        "usageNote": "Duration and convexity are first and second derivatives of price in yield.",
+        "route": "/calculus/#topic-derivatives",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      }
+    ],
+    "market-making": [
+      {
+        "ownerDisciplineId": "probability",
+        "ownerTitle": "Probability",
+        "canonicalContentId": "conditional",
+        "label": "probability",
+        "purpose": "canonical",
+        "usageNote": "Fair value, Bayes updates and expected edge.",
+        "route": "/probability/?lesson=conditional",
+        "curriculumReadiness": "published",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "game-theory",
+        "ownerTitle": "Game Theory",
+        "canonicalContentId": "game-theory-course",
+        "label": "Game Theory workspace",
+        "purpose": "canonical",
+        "usageNote": "Quoting against better-informed traders.",
+        "route": null,
+        "curriculumReadiness": "empty",
+        "resolvedViaAlias": false
+      }
+    ],
+    "execution-transaction-costs": [
+      {
+        "ownerDisciplineId": "calculus",
+        "ownerTitle": "Calculus",
+        "canonicalContentId": "partials",
+        "label": "optimisation",
+        "purpose": "canonical",
+        "usageNote": "Trading schedules that balance impact and risk.",
+        "route": "/calculus/#topic-partials",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "calculus",
+        "ownerTitle": "Calculus",
+        "canonicalContentId": "derivatives",
+        "label": "calculus",
+        "purpose": "canonical",
+        "usageNote": "Trade-off curves and their minima.",
+        "route": "/calculus/#topic-derivatives",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      }
+    ],
+    "portfolio-optimization": [
+      {
+        "ownerDisciplineId": "linear-algebra",
+        "ownerTitle": "Linear Algebra",
+        "canonicalContentId": "matrix-algebra",
+        "label": "Matrix algebra",
+        "purpose": "canonical",
+        "usageNote": "Covariance matrices and the minimum-variance solution.",
+        "route": "/linear-algebra/?lesson=matrix-algebra",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "calculus",
+        "ownerTitle": "Calculus",
+        "canonicalContentId": "partials",
+        "label": "optimisation",
+        "purpose": "canonical",
+        "usageNote": "Constrained mean-variance optimisation.",
+        "route": "/calculus/#topic-partials",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "statistics",
+        "ownerTitle": "Statistics",
+        "canonicalContentId": "statistics-mean",
+        "label": "Statistics · Mean module",
+        "purpose": "canonical",
+        "usageNote": "Estimation error in the inputs.",
+        "route": null,
+        "curriculumReadiness": "empty",
+        "resolvedViaAlias": false
+      }
+    ],
+    "position-sizing-kelly": [
+      {
+        "ownerDisciplineId": "probability",
+        "ownerTitle": "Probability",
+        "canonicalContentId": "expectation-variance",
+        "label": "Expectation and variance",
+        "purpose": "canonical",
+        "usageNote": "Growth rate of a repeated bet.",
+        "route": "/probability/?lesson=expectation-variance",
+        "curriculumReadiness": "published",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "calculus",
+        "ownerTitle": "Calculus",
+        "canonicalContentId": "derivatives",
+        "label": "calculus",
+        "purpose": "canonical",
+        "usageNote": "Maximising expected log wealth.",
+        "route": "/calculus/#topic-derivatives",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      }
+    ],
+    "backtesting": [
+      {
+        "ownerDisciplineId": "statistics",
+        "ownerTitle": "Statistics",
+        "canonicalContentId": "statistics-mean",
+        "label": "Statistics · Mean module",
+        "purpose": "canonical",
+        "usageNote": "Selection bias, multiple testing and the deflated Sharpe ratio.",
+        "route": null,
+        "curriculumReadiness": "empty",
+        "resolvedViaAlias": false
+      }
+    ],
+    "risk-management": [
+      {
+        "ownerDisciplineId": "probability",
+        "ownerTitle": "Probability",
+        "canonicalContentId": "distributions",
+        "label": "probability",
+        "purpose": "canonical",
+        "usageNote": "Tail probabilities and loss distributions.",
+        "route": "/probability/?lesson=distributions",
+        "curriculumReadiness": "published",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "statistics",
+        "ownerTitle": "Statistics",
+        "canonicalContentId": "statistics-mean",
+        "label": "Statistics · Mean module",
+        "purpose": "canonical",
+        "usageNote": "Estimating risk measures from data.",
+        "route": null,
+        "curriculumReadiness": "empty",
+        "resolvedViaAlias": false
+      }
+    ],
+    "quant-interview-prep": [
+      {
+        "ownerDisciplineId": "probability",
+        "ownerTitle": "Probability",
+        "canonicalContentId": "counting",
+        "label": "probability",
+        "purpose": "canonical",
+        "usageNote": "The core of most interview problems.",
+        "route": "/probability/?lesson=counting",
+        "curriculumReadiness": "published",
+        "resolvedViaAlias": false
+      }
+    ],
+    "quant-careers-applications": []
+  }
+};
