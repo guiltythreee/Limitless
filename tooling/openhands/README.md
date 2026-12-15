@@ -19,7 +19,7 @@ The launchers use the official ghcr.io/openhands/agent-canvas:1.54.0 image, publ
 
 ## Workspace and trust boundary
 
-Before starting, prepare_workspace.py requires a clean source checkout, scans tracked paths for common secret-bearing filenames, and exports only the committed HEAD snapshot. It creates a separate single-commit Git repository with:
+Before starting, prepare_workspace.py requires a clean source checkout, scans tracked paths for common secret-bearing filenames, and exports only the committed HEAD snapshot. Agent Canvas needs UID 10001 to write to the mounted `/projects` root as well as the individual project directory; the Linux launcher grants this through ACLs only on that disposable session root and snapshot. The CI smoke checks both paths. The PowerShell launcher is provided for Docker Desktop, but its host filesystem permission behaviour has not been exercised on Windows. The helper creates a separate single-commit Git repository with:
 
 - No Git remote, source history, host credential helper, GitHub token, Cloudflare token or Supabase service-role key.
 - The repo's .openhands/microagents/repo.md instructions included in the snapshot.
