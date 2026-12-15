@@ -109,6 +109,9 @@ jobs:
       - name: Career pathways and recruitment eligibility
         working-directory: metallurgy-source
         run: npm run test:career-pathways
+      - name: Metallurgy study path curriculum and route validation
+        working-directory: metallurgy-source
+        run: npm run test:study-path
       - name: Production static-export build
         working-directory: metallurgy-source
         run: npm run build
@@ -121,13 +124,14 @@ jobs:
           test -f out/mt200/practice/index.html
           test -f out/degree-planner/index.html
           test -f out/career-pathways/index.html
+          test -f out/study-path/index.html
           test -f out/data/mt200/papers/paper-i.md
           test -f out/data/mt200/solutions/paper-i.md
           test -f out/wo200/index.html
           test -f out/wo200/learn/index.html
           test -f out/wo200/formulas/index.html
           test -f out/data/wo200/lessons-and-question-bank.md
-          echo "Metallurgy static export, including MT200 and WO200 routes and resources, verified."
+          echo "Metallurgy static export, including MT200, WO200 and the guided study path, verified."
 
       # main is protected: generated Metallurgy output must enter through a PR.
       - name: Publish Metallurgy export through a pull request
