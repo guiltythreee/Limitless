@@ -217,6 +217,12 @@ export function auditQuantResources({ topics, resources, labs = {}, solutions = 
   for (const key of resourceKeys) {
     if (!topicIds.has(key)) errors.push({ code: "orphan-resource-entry", sourceId: key, message: "Resource entry has no matching Quant topic ID." });
   }
+  for (const topic of topics ?? []) {
+    const entry = resources?.[topic.id];
+    if (entry && entry.status !== "sufficient" && !(labs?.[topic.id]?.length)) {
+      errors.push({ code: "resource-gap-without-lab", sourceId: topic.id, message: "A topic marked partial must have at least one original Limitless lab." });
+    }
+  }
   for (const [topicId, topicLabs] of Object.entries(labs ?? {})) {
     if (!topicIds.has(topicId)) errors.push({ code: "orphan-lab-entry", sourceId: topicId, message: "Lab entry has no matching Quant topic ID." });
     if (!Array.isArray(topicLabs) || topicLabs.some((lab) => !lab?.title || !lab?.time || !lab?.goal || !Array.isArray(lab.tasks) || lab.tasks.length < 3 || !lab.check)) {
@@ -246,6 +252,142 @@ export function auditQuantResources({ topics, resources, labs = {}, solutions = 
   };
 }
 
+/**
+ * Static/synthetic integrity check for lesson and question-bank adapters.
+ * No browser storage or learner records are read.
+ */
+export function auditQuestionBank({ disciplineId, lessons = [], questions = [], pathways = [] }) {
+  const errors = [];
+  const warnings = [];
+  const lessonIds = new Set();
+  const questionKeys = new Set();
+  const questionsByLesson = new Map();
+  for (const lesson of lessons) {
+    if (!lesson?.id || lessonIds.has(lesson.id)) {
+      errors.push({ code: "duplicate-or-missing-lesson-id", disciplineId, sourceId: lesson?.id ?? null, message: "Lesson IDs must be present and unique." });
+      continue;
+    }
+    lessonIds.add(lesson.id);
+    if (!lesson.title?.trim()) errors.push({ code: "lesson-title-missing", disciplineId, sourceId: lesson.id, message: "Registered lessons need a title." });
+    if (!Array.isArray(lesson.quiz)) warnings.push({ code: "lesson-quiz-not-array", disciplineId, sourceId: lesson.id, message: "Lesson quiz collection is absent or not an array." });
+  }
+  for (const question of questions) {
+    if (!question?.key || questionKeys.has(question.key)) {
+      errors.push({ code: "duplicate-or-missing-question-id", disciplineId, sourceId: question?.key ?? null, message: "Question keys must be present and unique." });
+      continue;
+    }
+    questionKeys.add(question.key);
+    if (!lessonIds.has(question.lessonId)) {
+      errors.push({ code: "orphan-question-lesson-reference", disciplineId, sourceId: question.key, targetId: question.lessonId ?? null, message: "Question references a lesson that is not in the canonical lesson registry." });
+      continue;
+    }
+    const rows = questionsByLesson.get(question.lessonId) ?? [];
+    rows.push(question);
+    questionsByLesson.set(question.lessonId, rows);
+    if (!Number.isInteger(question.index) || question.index < 0) {
+      errors.push({ code: "invalid-question-index", disciplineId, sourceId: question.key, message: "Question index must be a non-negative integer." });
+    }
+    if (!question.item || typeof question.item !== "object") {
+      errors.push({ code: "question-payload-missing", disciplineId, sourceId: question.key, message: "Question must contain a structured question payload." });
+    }
+  }
+  for (const lesson of lessons) {
+    const listed = Array.isArray(lesson.quiz) ? lesson.quiz.length : 0;
+    const indexed = questionsByLesson.get(lesson.id)?.length ?? 0;
+    if (listed !== indexed) {
+      errors.push({ code: "lesson-question-count-mismatch", disciplineId, sourceId: lesson.id, message: "Lesson quiz count does not match the canonical question index (" + listed + " vs " + indexed + ")." });
+    }
+  }
+  const pathwayRefs = new Set();
+  for (const pathway of pathways) {
+    for (const id of pathway.lessonIds ?? pathway.contentIds ?? []) {
+      if (!lessonIds.has(id)) {
+        errors.push({ code: "orphan-pathway-lesson-reference", disciplineId, sourceId: pathway.id ?? null, targetId: id, message: "Pathway references a lesson that does not exist." });
+      } else {
+        pathwayRefs.add(id);
+      }
+    }
+  }
+  for (const lesson of lessons) {
+    if (!pathwayRefs.has(lesson.id)) {
+      warnings.push({ code: "lesson-not-in-any-pathway", disciplineId, sourceId: lesson.id, message: "Lesson exists but is not referenced by any declared pathway." });
+    }
+  }
+  return {
+    disciplineId,
+    lessonCount: lessons.length,
+    questionCount: questions.length,
+    questionKeys: questionKeys.size,
+    pathwayCount: pathways.length,
+    pathwayCoverageCount: pathwayRefs.size,
+    errors,
+    warnings,
+  };
+}
+
+/**
+ * Validate source-owned course-manifest hierarchy before generated pages are
+ * consumed. Course manifests remain authoritative; this function only reads.
+ */
+export function auditCourseManifests({ manifests = [], registration }) {
+  const errors = [];
+  const warnings = [];
+  const courseIds = new Set();
+  const summary = [];
+  const registrationIds = new Set((registration?.content ?? []).map((item) => item.id));
+  for (const manifest of manifests) {
+    if (!manifest?.id || courseIds.has(manifest.id)) {
+      errors.push({ code: "duplicate-or-missing-course-id", sourceId: manifest?.id ?? null, message: "Course manifest IDs must be present and unique." });
+      continue;
+    }
+    courseIds.add(manifest.id);
+    const unitIds = new Set();
+    const topicIds = new Set();
+    const memberships = new Map();
+    for (const unit of manifest.units ?? []) {
+      if (!unit?.id || unitIds.has(unit.id)) errors.push({ code: "duplicate-or-missing-unit-id", sourceId: manifest.id, targetId: unit?.id ?? null, message: "Course unit IDs must be unique." });
+      unitIds.add(unit.id);
+      if (!Array.isArray(unit.topicIds)) {
+        errors.push({ code: "unit-topic-list-missing", sourceId: manifest.id, targetId: unit.id, message: "Each unit must declare its topic IDs." });
+        continue;
+      }
+      for (const topicId of unit.topicIds) {
+        memberships.set(topicId, (memberships.get(topicId) ?? 0) + 1);
+      }
+    }
+    for (const topic of manifest.topics ?? []) {
+      if (!topic?.id || topicIds.has(topic.id)) {
+        errors.push({ code: "duplicate-or-missing-course-topic-id", sourceId: manifest.id, targetId: topic?.id ?? null, message: "Course topic IDs must be present and unique." });
+        continue;
+      }
+      topicIds.add(topic.id);
+      if (!Number.isInteger(topic.count) || topic.count < 0) errors.push({ code: "invalid-course-topic-count", sourceId: manifest.id, targetId: topic.id, message: "Course topic count must be a non-negative integer." });
+      if (topic.unitId && !unitIds.has(topic.unitId)) errors.push({ code: "orphan-topic-unit-reference", sourceId: manifest.id, targetId: topic.id, message: "Topic references a unit that does not exist." });
+      if (memberships.get(topic.id) !== 1) errors.push({ code: "course-topic-membership-invalid", sourceId: manifest.id, targetId: topic.id, message: "Every topic must appear in exactly one unit topicIds list." });
+      const contentId = manifest.id + ":" + topic.id;
+      const lessonId = contentId + ":lesson";
+      if (!registrationIds.has(contentId)) errors.push({ code: "unregistered-course-topic", sourceId: manifest.id, targetId: topic.id, message: "Course manifest topic is missing from the Studies registration." });
+      if (topic.hasLesson && !registrationIds.has(lessonId)) errors.push({ code: "unregistered-course-lesson", sourceId: manifest.id, targetId: topic.id, message: "Manifest claims a lesson but Studies registration lacks it." });
+      if (!topic.hasLesson && registrationIds.has(lessonId)) errors.push({ code: "unexpected-registered-course-lesson", sourceId: manifest.id, targetId: topic.id, message: "Studies registration exposes a lesson that the source manifest does not claim." });
+      if (!topic.hasLesson) warnings.push({ code: "course-topic-without-lesson", severity: "info", sourceId: manifest.id, targetId: topic.id, message: "Manifest topic has no published lesson; question-only or scaffold topics remain separate." });
+    }
+    for (const [topicId, count] of memberships) {
+      if (!topicIds.has(topicId)) errors.push({ code: "orphan-unit-topic-reference", sourceId: manifest.id, targetId: topicId, message: "Unit references a topic missing from the course manifest." });
+      if (count > 1) errors.push({ code: "duplicate-unit-topic-reference", sourceId: manifest.id, targetId: topicId, message: "A topic is assigned to more than one unit." });
+    }
+    const topicQuestionCount = (manifest.topics ?? []).reduce((sum, topic) => sum + (Number.isInteger(topic.count) ? topic.count : 0), 0);
+    summary.push({
+      courseId: manifest.id,
+      topicCount: topicIds.size,
+      unitCount: unitIds.size,
+      lessonTopicCount: (manifest.topics ?? []).filter((topic) => topic.hasLesson).length,
+      questionCount: topicQuestionCount,
+      registeredTopicCount: (manifest.topics ?? []).filter((topic) => registrationIds.has(manifest.id + ":" + topic.id)).length,
+    });
+  }
+  return { courseCount: courseIds.size, summary: summary.sort((a, b) => a.courseId.localeCompare(b.courseId)), errors, warnings };
+}
+
 export function buildCurriculumIntegrityReport({
   sourceCommit,
   registrations,
@@ -256,6 +398,8 @@ export function buildCurriculumIntegrityReport({
   sectionMetrics = {},
   quantMetrics,
   placementAudit,
+  integrityErrors = [],
+  sourceMetricsGlobal = {},
 }) {
   const nodes = flattenAcademicTaxonomy(taxonomy);
   const registrationNode = new Map(nodes.filter((node) => node.registrationId).map((node) => [node.registrationId, node]));
@@ -276,6 +420,7 @@ export function buildCurriculumIntegrityReport({
   const sections = [];
   const globalErrors = [];
   const globalWarnings = [];
+  globalErrors.push(...integrityErrors);
   for (const registration of registrations ?? []) {
     const { descriptor, content = [], pathways = [] } = registration;
     const route = normalizeCurriculumRoute(descriptor.route);
@@ -358,6 +503,7 @@ export function buildCurriculumIntegrityReport({
     sectionCount: sections.length,
     sections,
     quantTradingResources: quantMetrics,
+    sourceMetrics: sourceMetricsGlobal,
     crossDiscipline: {
       topicCount: placementAudit?.topicCount ?? 0,
       referenceCount: placementAudit?.referenceCount ?? 0,
