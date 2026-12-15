@@ -4,7 +4,7 @@
 **Working branch:** \`adopt/open-source-tooling-suite-20261215\`  
 **Implementation head with green tool and cross-project checks:** \`173bacbafcbe6112fdc68b46d273c5d057fba460\`  
 **Mainline incorporated:** \`8a5319364af24116bf0c340446c8f2e894b03841\`  
-**Status:** Draft; no production deploy, no learner-data changes.
+**Current branch head:** `aeac6ae207668f96d38e15ff6c4820d025773096` (merge commit with parents current main `59d14e9` and prior PR head `8dc20f5`). **Status:** Draft; branch is now based on current main and GitHub reports it mergeable; exact-head CI is pending. No production deploy or learner-data changes.
 
 ## Purpose and architecture
 
@@ -77,3 +77,13 @@ Main advanced to \`8a5319364af24116bf0c340446c8f2e894b03841\`. The latest main C
 
 This release blocker is separate from the ten-tool PR; #501 does not change the five course sources or generated exports.
 
+
+
+## Mainline recovery and review update — 2026-12-15
+
+- Recovered the PR branch against current main without dropping its history. A merge commit `aeac6ae207668f96d38e15ff6c4820d025773096` has first parent `59d14e9636589b3607b3c12935b0f5f5f382b718` and second parent `8dc20f5cbead354d13c00603ccbc390c47eeec71`. Its tree applies the 41-file PR diff over the current-main tree; comparison against main reports 0 commits behind and the same 41 changed paths.
+- Backup refs preserve the pre-merge working branch: `backup/pr-501-before-main-merge-20261215` and the earlier pre-tracker checkpoint `backup/pr-501-before-tracker-reconcile-20261215`.
+- The previous tooling validation passed on the earlier implementation head; tracker-only changes and the mainline merge did not modify the tooling source, but exact-head CI must still be rerun before promotion.
+- Review finding: `tooling/openrefine/apply_operations.py` validates the initial URL as loopback but uses the default urllib redirect handler for GET requests. A redirect can cause an outbound request to a non-loopback host, which weakens the documented loopback-only boundary. Add a no-redirect handler and a regression test before calling that network boundary strict.
+- Reproducibility follow-up: commit the reviewed `tooling/web-quality/package-lock.json` and use `npm ci`; the current workflow generates and uploads a lockfile artifact instead of versioning the lockfile.
+- Manual validation still outstanding: full Docling import, Manim render, actual OpenHands Docker launch, manual accessibility/keyboard/screen-reader review, and final decision on whether either isolated browser lab should be promoted to production navigation. Keep this PR draft until the relevant decisions and checks are complete.
