@@ -12,7 +12,7 @@ host_port="${OPENHANDS_SMOKE_PORT:-18000}"
 cleanup() {
   docker rm -f "$container_name" >/dev/null 2>&1 || true
   docker volume rm "$volume_name" >/dev/null 2>&1 || true
-  rm -rf "$workspace_root"
+  sudo rm -rf "$workspace_root"
 }
 trap cleanup EXIT
 
@@ -25,6 +25,7 @@ project_relative="${project#"$projects_root"/}"
 
 # The image runs as UID 10001. Change only the disposable CI snapshot, never
 # the checkout or a user directory.
+sudo chown 10001:10001 "$projects_root"
 sudo chown -R 10001:10001 "$project"
 
 docker pull "$image"
