@@ -253,8 +253,8 @@ const subjects = branches.flatMap((branch) => branch.subjects);
 assert.equal(subjects.filter((item) => item.status === "available").length, 6, "Mathematics must retain six available study routes");
 assert.equal(subjects.filter((item) => item.status === "planned").length, 24, "Mathematics must retain 24 planned subjects");
 assert.equal(subjects.filter((item) => item.curriculumReadiness === "published").length, 2, "Mathematics must identify two published curricula");
-assert.equal(subjects.filter((item) => item.curriculumReadiness === "partial").length, 3, "Mathematics must identify three partial curricula");
-assert.equal(subjects.filter((item) => item.curriculumReadiness === "empty").length, 1, "Mathematics must identify one empty curriculum route");
+assert.equal(subjects.filter((item) => item.curriculumReadiness === "partial").length, 2, "Mathematics must identify two partial curricula");
+assert.equal(subjects.filter((item) => item.curriculumReadiness === "empty").length, 2, "Mathematics must identify two empty curriculum routes");
 for (const [readiness, label] of [
   ["published", "Curriculum published"],
   ["partial", "Partial curriculum"],
