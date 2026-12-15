@@ -58,11 +58,16 @@ assert.match(homeCss, /\.lectern-feature-copy\s*\{[^}]*\bdisplay\s*:\s*grid/, "L
 assert.ok(homeCss.includes(".lectern-feature-description"), "Lectern description must retain its dedicated text treatment");
 assert.ok(homeCss.includes(".lectern-feature-cta"), "Lectern entry must retain a visible call to action");
 assert.ok(homeCss.includes("@media(max-width:480px)"), "Lectern home entry must retain its narrow-screen layout");
-assert.ok(homeHtml.includes("See how much of each tracked course you have finished, what remains, and what to practise next."));
+assert.ok(homeHtml.includes("A quick snapshot of your progress. Open the breakdown only when you need it."));
 assert.ok(homeHtml.includes('<script src="studies-catalog.js" defer></script>'));
 assert.ok(homeHtml.indexOf('<script src="studies-catalog.js" defer></script>') < homeHtml.indexOf('<script src="home-dashboard.js" defer></script>'), "the generated progress catalogue must load before the homepage module");
 assert.ok(homeHtml.includes('aria-label="Learning Pulse progress overview"'), "Learning Pulse must expose a clear accessible label");
 assert.ok(homeModule.includes("learning-pulse-summary"), "Learning Pulse must explain its headline metrics");
+assert.ok(homeModule.includes('<details class="learning-pulse-details">'), "detailed learning analytics must be collapsed by default");
+assert.ok(homeModule.includes("View learning details"), "the homepage must provide an explicit path to detailed analytics");
+assert.ok(homeModule.includes("learning-pulse-quickview-meta"), "the homepage snapshot must keep only the compact progress and activity summary");
+assert.ok(homeCss.includes(".learning-pulse-quickview"), "the compact homepage summary must have dedicated styling");
+
 assert.ok(homeModule.includes("of tracked lessons completed"), "the aggregate percent must state exactly what it measures");
 assert.ok(homeModule.includes("completedLessons.toLocaleString()"), "the aggregate must show the explicit lesson numerator");
 assert.ok(homeModule.includes("unreadableCurricula"), "unreadable saved records must be excluded and disclosed");
