@@ -300,3 +300,13 @@
 @media(prefers-reduced-motion:reduce){
   .sp-primary-action a,.sp-sequence-toggle{transition:none}
 }
+.sp-crosswalk{
+  display:grid;
+  gap:.4rem;
+  margin:0;
+  padding-left:1.15rem;
+  color:var(--dim);
+  font-size:.68rem;
+  line-height:1.55;
+}
+.sp-crosswalk b{color:var(--paper);font-weight:700}
