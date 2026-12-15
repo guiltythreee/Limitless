@@ -132,3 +132,30 @@ export function buildAcademicNavigation(taxonomy) {
     searchCategoryRules: buildAcademicSearchCategoryRules(taxonomy),
   };
 }
+
+
+const CURRICULUM_READINESS = new Set(["published", "partial", "empty", "planned"]);
+
+/**
+ * Expose route/readiness as a read-only projection of the canonical taxonomy.
+ * Keys include taxonomy IDs and registration IDs; no registration duplicates
+ * or competing readiness source are created.
+ */
+export function buildStudyCurriculumStateIndex(taxonomy) {
+  const states = new Map();
+  for (const node of flattenAcademicTaxonomy(taxonomy)) {
+    const routeAvailability = node.status === "planned"
+      ? "planned"
+      : node.status === "unavailable" || !node.route ? "unavailable" : "available";
+    const state = {
+      taxonomyId: node.id,
+      routeAvailability,
+      ...(CURRICULUM_READINESS.has(node.curriculumReadiness)
+        ? { curriculumReadiness: node.curriculumReadiness }
+        : {}),
+    };
+    states.set(node.id, state);
+    if (node.registrationId) states.set(node.registrationId, state);
+  }
+  return states;
+}
