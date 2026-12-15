@@ -1,0 +1,240 @@
+import assert from "node:assert/strict";
+import {
+  buildCurriculumIntegrityReport,
+  checkExternalResourceReachability,
+} from "./curriculum-integrity.mjs";
+
+const longLesson = ("A canonical mathematical explanation with definitions, assumptions, derivations, worked steps and interpretation. ")
+  .repeat(8);
+
+function fixture(overrides = {}) {
+  const registrations = [
+    {
+      descriptor: {
+        id: "mathematics",
+        title: "Mathematics",
+        description: "Foundational mathematics",
+        route: "/mathematics",
+        status: "active",
+        capabilities: ["theory"],
+      },
+      content: [
+        { id: "math-course", disciplineId: "mathematics", kind: "course" },
+        { id: "probability-lesson", disciplineId: "mathematics", kind: "lesson" },
+      ],
+      pathways: [{
+        id: "mathematics-foundations",
+        disciplineId: "mathematics",
+        title: "Foundations",
+        contentIds: ["probability-lesson"],
+      }],
+      // This function must never be called by the audit.
+      readProgress() {
+        throw new Error("Curriculum audit must not inspect learner progress");
+      },
+    },
+    {
+      descriptor: {
+        id: "quant-trading",
+        title: "Quant Trading",
+        description: "Applied quantitative finance",
+        route: "/quant-trading",
+        status: "active",
+        capabilities: ["theory"],
+      },
+      content: [
+        { id: "qt-course", disciplineId: "quant-trading", kind: "course" },
+        { id: "probability", disciplineId: "quant-trading", kind: "topic" },
+      ],
+      pathways: [{
+        id: "quant-roadmap",
+        disciplineId: "quant-trading",
+        title: "Quant roadmap",
+        contentIds: ["probability"],
+      }],
+    },
+  ];
+
+  const taxonomy = {
+    directories: [
+      {
+        id: "studies-disciplines",
+        title: "Studies",
+        items: [{
+          id: "mathematics",
+          title: "Mathematics",
+          registrationId: "mathematics",
+          route: "mathematics/",
+          status: "available",
+          curriculumReadiness: "published",
+          branches: [],
+        }],
+      },
+      {
+        id: "interdisciplinary-paths",
+        title: "Interdisciplinary paths",
+        items: [{
+          id: "quant-trading",
+          title: "Quant Trading",
+          registrationId: "quant-trading",
+          route: "quant-trading/",
+          status: "available",
+          branches: [],
+        }],
+      },
+    ],
+    tools: [],
+  };
+
+  const catalog = [
+    { id: "mathematics", title: "Mathematics", href: "mathematics/", courses: [{ id: "math-course" }] },
+    { id: "quant-trading", title: "Quant Trading", href: "quant-trading/", courses: [{ id: "qt-course" }] },
+  ];
+  const registryDocuments = [
+    { id: "math-page", title: "Mathematics", url: "/mathematics/", category: "Mathematics", source: "mathematics/index.html", sourceGroup: "published-html", kind: "page", topics: [] },
+    { id: "math-lesson", title: "Probability lesson", url: "/mathematics/", category: "Mathematics", source: "mathematics/lessons.mjs#probability-lesson", sourceGroup: "mathematics-lessons", kind: "content", topics: [] },
+    { id: "qt-page", title: "Quant Trading", url: "/quant-trading/", category: "Quant Trading", source: "quant-trading/index.html", sourceGroup: "published-html", kind: "page", topics: [] },
+    { id: "qt-topic", title: "Probability in trading", url: "/quant-trading/#probability", category: "Quant Trading", source: "quant-trading/topics.mjs#probability", sourceGroup: "quant-trading-topics", kind: "content", topics: [] },
+  ];
+  const searchDocuments = registryDocuments.map((document) => ({
+    ...document,
+    content: document.source === "mathematics/lessons.mjs#probability-lesson"
+      || document.source === "quant-trading/topics.mjs#probability"
+      ? longLesson
+      : document.title,
+  }));
+
+  return {
+    sourceCommit: "abc123",
+    registrations,
+    registrationErrors: [],
+    taxonomy,
+    studyCatalog: catalog,
+    contentRegistry: { count: registryDocuments.length, documents: registryDocuments },
+    searchIndex: { count: searchDocuments.length, documents: searchDocuments },
+    quantTradingTopics: [{ id: "probability", title: "Probability" }],
+    quantTopicResources: {
+      probability: {
+        status: "sufficient",
+        gap: "Advanced market-specific examples remain to be authored.",
+        items: [
+          { title: "Primary course", type: "Course", url: "https://example.org/course", use: "Learn the foundational probability results." },
+          { title: "Problem set", type: "Practice", url: "https://example.org/problems", use: "Practise conditional probability and expectation." },
+        ],
+      },
+    },
+    mathAreas: {
+      probability: { catalog: "mathematics", role: "Probability is the foundation for random variables and risk." },
+      optimisation: { catalog: null, role: "Optimisation is an identified future mathematical destination." },
+    },
+    topicMathSupport: {
+      probability: [["probability", "Conditioning and expectation underpin pricing and risk."]],
+    },
+    ...overrides,
+  };
+}
+
+const clean = buildCurriculumIntegrityReport(fixture());
+assert.equal(clean.summary.errorCount, 0, "a consistent source fixture must pass hard integrity checks");
+assert.equal(clean.summary.sectionCount, 2);
+assert.equal(clean.sections.find((section) => section.id === "mathematics").readiness, "published");
+assert.equal(clean.sections.find((section) => section.id === "mathematics").contentKinds.lesson, 1);
+assert.equal(clean.crossDisciplinary.destinations.find((item) => item.areaKey === "probability").readiness, "published");
+assert.equal(clean.crossDisciplinary.destinations.find((item) => item.areaKey === "optimisation").availability, "no-limitless-destination");
+assert.equal(clean.summary.duplicateContentCandidateCount, 1,
+  "long-form exact copies across an academic owner and a pathway must be review candidates");
+assert.ok(clean.findings.some((finding) => finding.code === "mathematics-destination-not-implemented"));
+assert.ok(clean.findings.some((finding) => finding.code === "cross-discipline-duplicate-content"));
+assert.ok(clean.resourceLinks.every((link) => link.reachability === "not-checked"));
+assert.equal(JSON.stringify(clean), JSON.stringify(buildCurriculumIntegrityReport(fixture())),
+  "the source-only portion of the report must be deterministic");
+assert.doesNotThrow(() => JSON.stringify(clean));
+assert.equal(clean.policy.progressInspection, "prohibited");
+
+const emptyDestination = fixture();
+emptyDestination.taxonomy.directories[0].items[0].curriculumReadiness = "empty";
+const emptyReport = buildCurriculumIntegrityReport(emptyDestination);
+assert.ok(emptyReport.findings.some((finding) => finding.code === "curriculum-readiness-empty"));
+assert.ok(emptyReport.findings.some((finding) => finding.code === "mathematics-destination-not-published"));
+assert.equal(emptyReport.summary.errorCount, 0,
+  "known empty curriculum destinations are advisories, not invented content or structural failures");
+assert.equal(emptyReport.crossDisciplinary.destinations.find((item) => item.areaKey === "probability").availability, "not-confirmed-published");
+
+const orphanedPathway = fixture();
+orphanedPathway.registrations[0].pathways[0].contentIds.push("deleted-lesson");
+const orphanReport = buildCurriculumIntegrityReport(orphanedPathway);
+assert.ok(orphanReport.findings.some((finding) => finding.code === "orphan-pathway-content-reference"
+  && finding.reference === "mathematics-foundations" && finding.contentId === "deleted-lesson"));
+
+const orphanedParent = fixture();
+orphanedParent.registrations[0].content.push({
+  id: "orphan-topic", disciplineId: "mathematics", kind: "topic", parentId: "missing-parent",
+});
+const parentReport = buildCurriculumIntegrityReport(orphanedParent);
+assert.ok(parentReport.findings.some((finding) => finding.code === "orphan-content-parent"
+  && finding.reference === "orphan-topic"));
+
+const staleCrosswalk = fixture();
+staleCrosswalk.topicMathSupport.retired-topic = [["probability", "This topic was removed."]];
+const staleCrosswalkReport = buildCurriculumIntegrityReport(staleCrosswalk);
+assert.ok(staleCrosswalkReport.findings.some((finding) => finding.code === "orphan-quant-mathematics-map"
+  && finding.reference === "retired-topic"));
+
+const missingIndexedTopic = fixture();
+missingIndexedTopic.contentRegistry.documents = missingIndexedTopic.contentRegistry.documents
+  .filter((document) => document.source !== "quant-trading/topics.mjs#probability");
+missingIndexedTopic.contentRegistry.count = missingIndexedTopic.contentRegistry.documents.length;
+missingIndexedTopic.searchIndex.documents = missingIndexedTopic.searchIndex.documents
+  .filter((document) => document.source !== "quant-trading/topics.mjs#probability");
+missingIndexedTopic.searchIndex.count = missingIndexedTopic.searchIndex.documents.length;
+const missingTopicReport = buildCurriculumIntegrityReport(missingIndexedTopic);
+assert.ok(missingTopicReport.findings.some((finding) => finding.code === "quant-topic-search-document-missing"));
+
+const missingCatalogue = fixture({ studyCatalog: [] });
+const missingCatalogueReport = buildCurriculumIntegrityReport(missingCatalogue);
+assert.ok(missingCatalogueReport.findings.some((finding) => finding.code === "catalog-entry-missing"));
+assert.ok(missingCatalogueReport.findings.some((finding) => finding.code === "orphan-catalogue-entry"));
+
+const malformedResource = fixture();
+malformedResource.quantTopicResources.probability.items[0].url = "http://example.org/insecure";
+const malformedResourceReport = buildCurriculumIntegrityReport(malformedResource);
+assert.ok(malformedResourceReport.findings.some((finding) => finding.code === "resource-link-metadata-invalid"
+  && finding.url === "http://example.org/insecure"));
+
+const invalidStudyCatalogue = fixture();
+invalidStudyCatalogue.studyCatalog[0].href = "statistics/";
+const catalogueReport = buildCurriculumIntegrityReport(invalidStudyCatalogue);
+assert.ok(catalogueReport.findings.some((finding) => finding.code === "catalog-route-mismatch"
+  && finding.sectionId === "mathematics"));
+
+let progressReads = 0;
+const noProgressReads = fixture();
+noProgressReads.registrations[0].readProgress = () => {
+  progressReads++;
+  throw new Error("private learner state must remain outside the audit");
+};
+buildCurriculumIntegrityReport(noProgressReads);
+assert.equal(progressReads, 0, "the audit must never invoke readProgress");
+
+const reachability = buildCurriculumIntegrityReport(fixture());
+reachability.resourceLinks[0].required = true;
+const probed = await checkExternalResourceReachability(reachability, {
+  retries: 0,
+  fetchImpl: async () => ({ ok: false, status: 404 }),
+});
+assert.equal(probed.resourceLinks[0].reachability, "unreachable");
+assert.ok(probed.findings.some((finding) => finding.code === "external-resource-unreachable"
+  && finding.severity === "error" && finding.required === true));
+assert.equal(probed.summary.status, "failed");
+
+const blocked = buildCurriculumIntegrityReport(fixture());
+const blockedReport = await checkExternalResourceReachability(blocked, {
+  retries: 0,
+  fetchImpl: async () => ({ ok: false, status: 403 }),
+});
+assert.equal(blockedReport.resourceLinks[0].reachability, "blocked");
+assert.ok(blockedReport.findings.some((finding) => finding.code === "external-resource-check-blocked"
+  && finding.severity === "warning"));
+assert.equal(blockedReport.summary.errorCount, 0);
+
+console.log("Curriculum integrity audit fixtures passed: structural, readiness, crosswalk, duplicate, resource and progress-safety checks.");
