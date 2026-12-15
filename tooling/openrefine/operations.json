@@ -1,0 +1,12 @@
+[
+  {
+    "op": "core/text-transform",
+    "description": "Normalise whitespace in a title field; never removes rows or merges records.",
+    "engineConfig": {"mode": "row-based", "facets": []},
+    "columnName": "title",
+    "expression": "value.trim().replace(/\\s+/g, ' ').replace(/\\u00a0/g, ' ')",
+    "onError": "keep-original",
+    "repeat": false,
+    "repeatCount": 10
+  }
+]
