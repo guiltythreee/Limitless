@@ -12,7 +12,7 @@ FILES = {
   <rootfiles><rootfile full-path="OEBPS/package.opf" media-type="application/oebps-package+xml"/></rootfiles>
 </container>""",
     "OEBPS/package.opf": """<?xml version="1.0" encoding="UTF-8"?>
-<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="pub-id">
+<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="pub-id" xml:lang="en">
 <metadata xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:schema="http://schema.org/">
 <dc:identifier id="pub-id">urn:uuid:11111111-1111-4111-8111-111111111111</dc:identifier>
 <dc:title>Limitless Synthetic EPUB Test</dc:title><dc:language>en</dc:language>
@@ -34,7 +34,7 @@ FILES = {
 </package>""",
     "OEBPS/nav.xhtml": """<?xml version="1.0" encoding="UTF-8"?>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="en" xml:lang="en">
-<head><title>Contents</title></head><body><nav epub:type="toc" id="toc"><h1>Contents</h1><ol><li><a href="chapter.xhtml">Probability</a></li></ol></nav></body></html>""",
+<head><title>Contents</title></head><body><nav epub:type="toc" id="toc" role="doc-toc"><h1>Contents</h1><ol><li><a href="chapter.xhtml">Probability</a></li></ol></nav></body></html>""",
     "OEBPS/chapter.xhtml": """<?xml version="1.0" encoding="UTF-8"?>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head><title>Probability</title></head><body><h1>Probability</h1><p>This synthetic publication exists only to test the EPUB validation toolchain.</p></body></html>""",
