@@ -142,6 +142,39 @@ export function validateStudyRegistration(
     }
   }
 
+  // Parent and prerequisite relationships are DAGs. Detect cycles without
+  // mutating the source order or relying on array insertion order.
+  const contentById = new Map(content.map((item) => [item.id, item]));
+  for (const relation of [
+    {
+      label: "parent",
+      targets: (item: StudyContentRef) => item.parentId ? [item.parentId] : [],
+    },
+    {
+      label: "prerequisite",
+      targets: (item: StudyContentRef) => Array.isArray(item.prerequisiteIds) ? item.prerequisiteIds : [],
+    },
+  ]) {
+    const visiting = new Set<StudyContentId>();
+    const visited = new Set<StudyContentId>();
+    const visit = (id: StudyContentId) => {
+      if (visiting.has(id)) {
+        errors.push(`content ${id} participates in a ${relation.label} cycle`);
+        return;
+      }
+      if (visited.has(id)) return;
+      const item = contentById.get(id);
+      if (!item) return;
+      visiting.add(id);
+      for (const target of relation.targets(item)) {
+        if (contentById.has(target)) visit(target);
+      }
+      visiting.delete(id);
+      visited.add(id);
+    };
+    for (const item of content) visit(item.id);
+  }
+
   const pathwayIds = new Set<string>();
   for (const pathway of Array.isArray(registration.pathways) ? registration.pathways : []) {
     if (!isNonEmpty(pathway.id)) {
