@@ -1,9 +1,18 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { GAME_THEORY_STAGES, GAME_THEORY_TOPICS } from "./curriculum-data.mjs";
+import { GAME_THEORY_STUDIES_REGISTRATION } from "./registration.ts";
 const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
 const ids = new Set(GAME_THEORY_TOPICS.map((topic) => topic.id));
 assert.equal(ids.size, GAME_THEORY_TOPICS.length, "topic ids must be unique");
+const registeredTopicIds = new Set(GAME_THEORY_STUDIES_REGISTRATION.content
+  .filter((item) => item.kind === "topic")
+  .map((item) => item.id));
+assert.deepEqual([...registeredTopicIds].sort(), [...ids].sort(),
+  "every canonical Game Theory topic must appear in its Studies registration, with no orphaned registration topic");
+assert.ok(GAME_THEORY_STUDIES_REGISTRATION.content.every((item) =>
+  item.kind === "course" || item.parentId === "game-theory-course"),
+"every Game Theory topic must point to the registered course parent");
 assert.ok(GAME_THEORY_STAGES.length >= 1, "at least one stage");
 for (const stage of GAME_THEORY_STAGES) {
   assert.ok(stage.id && stage.title && stage.note && stage.topicIds.length > 0, "stage " + stage.id + " is incomplete");
