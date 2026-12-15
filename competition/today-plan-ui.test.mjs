@@ -25,8 +25,18 @@ assert.equal((html.match(/id="week-list"/g) || []).length, 1,
   "the syllabus must retain one canonical weekly roadmap render host");
 assert.match(ui, /var fullRoadmap = document.getElementById\('full-roadmap-details'\)/,
   "the screen controller must use the existing syllabus disclosure");
-assert.match(ui, /location\.hash === '#roadmap'\) fullRoadmap\.open = true/,
-  "legacy direct links to #roadmap should still reveal the requested syllabus");
+assert.match(ui, /if \(hash === '#roadmap'\) return \{ subject: 'all', valid: true \}/,
+  "legacy direct links to #roadmap should still reveal the complete shared syllabus");
+assert.match(ui, /new URLSearchParams\(match\[1\]\)/,
+  "subject roadmap deep links should parse their subject query parameter");
+assert.match(ui, /roadmapSubjectIds\.indexOf\(subject\) !== -1/,
+  "unknown subjects must not fall through to a default roadmap");
+assert.match(ui, /history\.pushState\(\{ roadmapSubject: subject \}/,
+  "subject selection should create browser history entries");
+assert.match(ui, /window\.addEventListener\('popstate', restoreLocation\)/,
+  "browser Back and Forward should restore the selected subject");
+assert.match(ui, /window\.addEventListener\('hashchange', restoreLocation\)/,
+  "hash-based direct navigation should restore the selected subject");
 assert.match(ui, /if \(fullRoadmap\) fullRoadmap\.open = true/,
   "subject-specific roadmap links should reveal the matching syllabus filter");
 
