@@ -20,6 +20,7 @@ on:
       - "scripts/sync-site-nav.mjs"
       - "studies-catalog.js"
       - "docs/PARITY.md"
+      - "docs/**"
       - ".github/workflows/build-linear-algebra.yml"
       - "statistics-source/**"
       - "metallurgy-source/**"
