@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import SiteHeader from "../platform/SiteHeader";
 import { loadTheme, saveTheme } from "../lib/progress";
+import { METALLURGY_STUDIES_REGISTRATION } from "../studies/registration";
 
 type CourseLink = { label: string; href: string; kind?: "internal" | "external" };
 type StudyUnit = {
@@ -12,6 +13,7 @@ type StudyUnit = {
   question: string;
   role: string;
   coverage: string;
+  progressIds?: string[];
   courses: CourseLink[];
   prerequisites: string;
   lesson: { heading: string; paragraphs: string[]; equations?: string[]; worked?: string; check: string[] };
@@ -25,6 +27,7 @@ const UNITS: StudyUnit[] = [
     question: "Why do materials have the properties they do?",
     role: "The language of materials science. Every later explanation should connect composition and bonding to structure, defects and measurable behaviour.",
     coverage: "Strong native coverage exists in MT202 chapters 1, 2 and 5–7. Use the lessons first, then test the concepts with the chapter questions.",
+    progressIds: ["mt202:ch01", "mt202:ch02", "mt202:ch05", "mt202:ch06", "mt202:ch07"],
     courses: [
       { label: "MT202 · Atomic bonding", href: "/mt202/?chapter=ch01" },
       { label: "MT202 · Crystal structures", href: "/mt202/?chapter=ch02" },
@@ -61,6 +64,7 @@ const UNITS: StudyUnit[] = [
     question: "Which phases are stable, and what drives a reaction?",
     role: "The mathematical backbone of extraction, alloy design, phase diagrams, corrosion and process selection.",
     coverage: "MT201 already has a 17-chapter, 379-question bank but does not yet ship native theory lessons. The study notes here establish the core; use the question bank after each topic and NPTEL for full lecture depth. MT252 is in the NITK catalogue but has no separate live course route in Limitless yet.",
+    progressIds: ["mt201:ch08", "mt201:ch09", "mt201:ch10", "mt201:ch11", "mt201:ch12"],
     courses: [
       { label: "MT201 · Free energy and potentials", href: "/mt201/?chapter=ch08" },
       { label: "MT201 · Chemical potential and activity", href: "/mt201/?chapter=ch09" },
@@ -99,6 +103,7 @@ const UNITS: StudyUnit[] = [
     question: "How fast does a material move towards a new state?",
     role: "Connects equilibrium to real processing: solidification, homogenisation, precipitation, recrystallisation and heat treatment.",
     coverage: "MT202 has native lessons on solidification and diffusion. NITK lists MT301 Heat Treatment and MT403 Phase Transformations; those subjects do not yet have dedicated in-app course routes.",
+    progressIds: ["mt202:ch03", "mt202:ch08", "mt201:ch16"],
     courses: [
       { label: "MT202 · Solidification", href: "/mt202/?chapter=ch03" },
       { label: "MT202 · Diffusion", href: "/mt202/?chapter=ch08" },
@@ -136,6 +141,7 @@ const UNITS: StudyUnit[] = [
     question: "How does a component respond to load and why does it fail?",
     role: "Translates microstructure into design limits, safety margins and reliability.",
     coverage: "Testing of Materials (MT200) and Mechanics of Materials (WO200) are already available in Limitless. Fatigue/fracture/creep (MT306) and Fracture of Engineering Materials (MT410) are in the NITK catalogue but not separate in-app courses.",
+    progressIds: ["mt200", "wo200:m1", "wo200:m2", "wo200:m3", "wo200:m4", "wo200:m5", "wo200:m6", "wo200:m7"],
     courses: [
       { label: "MT200 · Testing of Materials", href: "/mt200/" },
       { label: "WO200 · Mechanics of Materials", href: "/wo200/" },
@@ -173,6 +179,7 @@ const UNITS: StudyUnit[] = [
     question: "How do we obtain metals and manufacture useful shapes?",
     role: "The industrial backbone: thermochemistry, mass and energy balances, reduction, refining, solidification and forming.",
     coverage: "The NITK PDF lists the relevant programme courses, but these do not yet have dedicated native course routes in Limitless. Use the official course catalogue and current NPTEL course pages rather than treating the route as already taught here.",
+    progressIds: ["mt201:ch11", "mt202:ch03"],
     courses: [
       { label: "NPTEL · Principles of Extractive Metallurgy", href: "https://nptel.ac.in/courses?all=1&discipline=113", kind: "external" },
       { label: "NPTEL · Steel making", href: "https://nptel.ac.in/courses?all=1&discipline=113", kind: "external" },
@@ -208,6 +215,7 @@ const UNITS: StudyUnit[] = [
     question: "How do we measure what is present and how it changes?",
     role: "Builds experimental literacy across microscopy, diffraction, spectroscopy, degradation and functional materials.",
     coverage: "MT202 covers the structure and diffraction foundations; MT203 has native polymer lessons. MT254, MT255, MT352, MT400, MT453 and MT456 are programme courses in the supplied NITK structure, but do not yet have separate live Limitless course routes.",
+    progressIds: ["mt202:ch02", "mt203:t1", "mt203:t2", "mt203:t3", "mt203:t4", "mt203:t5", "mt203:t6", "mt203:t7", "mt203:t8", "mt203:t9", "mt203:t10", "mt203:t11"],
     courses: [
       { label: "MT202 · Crystal structures and XRD foundations", href: "/mt202/?chapter=ch02" },
       { label: "MT203 · Polymer science", href: "/mt203/" },
@@ -285,9 +293,16 @@ const STUDY_METHOD = [
 
 export default function StudyPathPage() {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [practiceActivity, setPracticeActivity] = useState<string[]>([]);
 
   useEffect(() => {
     setTheme(loadTheme());
+    try {
+      const snapshots = METALLURGY_STUDIES_REGISTRATION.readProgress?.() ?? [];
+      setPracticeActivity(snapshots.filter((item) => item.status === "in-progress" || item.status === "completed").map((item) => item.contentId));
+    } catch {
+      setPracticeActivity([]);
+    }
   }, []);
 
   const toggleTheme = () => {
