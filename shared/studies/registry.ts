@@ -315,9 +315,8 @@ export function resolveStudyContentReference(
   // Without taxonomy-backed readiness, retain the content resolution but do
   // not manufacture a public route from a course/descriptor fallback.
   const routeIsAvailable = curriculumState?.routeAvailability === "available";
-  const readinessAllowsRoute = curriculumState?.curriculumReadiness === undefined
-    || curriculumState.curriculumReadiness === "published"
-    || curriculumState.curriculumReadiness === "partial";
+  const readinessAllowsRoute = curriculumState?.curriculumReadiness === "published"
+    || curriculumState?.curriculumReadiness === "partial";
   const route = routeIsAvailable && readinessAllowsRoute
     ? content.route ?? content.resource?.url ?? owner.descriptor.route
     : null;
