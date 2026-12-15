@@ -63,12 +63,14 @@ jobs:
         run: |
           set -euo pipefail
           test -s zizmor.sarif || { echo "zizmor did not produce a SARIF report." >&2; exit 1; }
-          finding_count="$(jq '[.runs[]?.results[]? | select(any(.locations[]?; (.physicalLocation.artifactLocation.uri // "") | contains(".github/workflows/open-source-tooling.yml")))] | length' zizmor.sarif)"
-          echo "zizmor findings in the new tooling workflow: $finding_count"
+          finding_count="$(jq '[.runs[]?.results[]?] | length' zizmor.sarif)"
+          echo "zizmor findings across all repository workflows: $finding_count"
           if (( finding_count > 0 )); then
-            jq -r '.runs[]?.results[]? | select(any(.locations[]?; (.physicalLocation.artifactLocation.uri // "") | contains(".github/workflows/open-source-tooling.yml"))) | "- \(.ruleId // "unknown"): \(.message.text // "No message")"' zizmor.sarif
+            jq -r '.runs[]?.results[]? | "- \(.ruleId // "unknown") at \(.locations[0].physicalLocation.artifactLocation.uri // "unknown"):\(.locations[0].physicalLocation.region.startLine // 0): \(.message.text // "No message")"' zizmor.sarif
+            echo "::error::All actionable zizmor findings must be fixed or narrowly suppressed with a documented rationale."
             exit 1
           fi
+          echo "All repository workflow security findings are clear."
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always() && hashFiles('zizmor.sarif') != ''
         with:
