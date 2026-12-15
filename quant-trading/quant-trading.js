@@ -4,6 +4,7 @@ import { QUANT_TOPIC_LABS } from "./labs.mjs";
 import { QUANT_LAB_SOLUTIONS } from "./solutions.mjs";
 import { QUANT_TOPIC_NOTES } from "./notes.mjs";
 import { QUANT_CURRICULUM } from "./curriculum.mjs";
+import { MATH_AREAS, TOPIC_MATH_SUPPORT } from "./math-links.mjs";
 const $ = (id) => document.getElementById(id);
 const nav = $("topic-navigation"), search = $("topic-search"), overview = $("quant-overview"), stageDetail = $("stage-detail"), detail = $("topic-detail");
 let activeId = null, activeGroup = null;
@@ -34,6 +35,33 @@ function renderOverview(){
     button.addEventListener("click",()=>selectStage(group.id)); mount.appendChild(button);
   });
 }
+function mathSupport(topicIds){
+  const catalog=Array.isArray(globalThis.LIMITLESS_STUDIES_CATALOG)?globalThis.LIMITLESS_STUDIES_CATALOG:[];
+  const rows=new Map();
+  for(const id of topicIds) for(const [area,why] of (TOPIC_MATH_SUPPORT[id]||[])){ if(!rows.has(area)) rows.set(area,[]); rows.get(area).push(why); }
+  return [...rows.entries()].map(([area,whys])=>{ const info=MATH_AREAS[area]; const entry=info.catalog?catalog.find((item)=>item.id===info.catalog):null; return {area,info,entry,whys}; });
+}
+function mathPanel(rows,heading,note){
+  const panel=make("div","quant-math-links"); panel.append(make("div","quant-section-kicker","MATHEMATICS BEHIND THIS"),make("h3","",heading),make("p","quant-math-note",note));
+  const list=make("ul","quant-math-list");
+  for(const row of rows){
+    const item=make("li",""); const name=row.entry?make("a","",row.entry.title):make("strong","",row.area.replace(/-/g," ").replace(/^./,(c)=>c.toUpperCase()));
+    if(row.entry) name.href="../"+row.entry.href;
+    item.append(name,make("span","quant-math-role"," — "+row.info.role));
+    row.whys.slice(0,2).forEach((why)=>item.appendChild(make("small","",why)));
+    if(!row.entry) item.appendChild(make("small","","No Limitless Mathematics section yet; this is taught inside the Quant Trading pathway."));
+    list.appendChild(item);
+  }
+  panel.appendChild(list); return panel;
+}
+function renderMathStage(items){
+  const holder=$("stage-math"); holder.replaceChildren(); const rows=mathSupport(items.map((topic)=>topic.id)); if(!rows.length){holder.hidden=true;return;}
+  holder.hidden=false; holder.appendChild(mathPanel(rows,"Mathematics that supports this stage","Quant Trading is its own pathway. These Mathematics sections supply the foundations; follow a link to study the full course there."));
+}
+function renderMathTopic(topicId){
+  const holder=$("topic-math"); holder.replaceChildren(); const rows=mathSupport([topicId]); if(!rows.length){holder.hidden=true;return;}
+  holder.hidden=false; holder.appendChild(mathPanel(rows,"Supporting mathematics","These links open the Mathematics course, which is the single copy. Nothing here is duplicated."));
+}
 function selectStage(groupId){
   const group=QUANT_TRADING_GROUPS.find((item)=>item.id===groupId); if(!group) return;
   activeGroup=groupId; activeId=null; overview.hidden=true; detail.hidden=true; stageDetail.hidden=false; renderNavigation(search.value);
@@ -50,6 +78,7 @@ function selectStage(groupId){
     const arrow=make("span","quant-stage-topic-arrow","→");
     button.append(number,body,arrow); button.addEventListener("click",()=>selectTopic(topic.id)); list.appendChild(button);
   });
+  renderMathStage(items);
   history.replaceState(null,"","#stage-"+groupId);
   stageDetail.scrollIntoView({behavior:"smooth",block:"start"});
 }
@@ -153,7 +182,7 @@ function selectTopic(id,updateHash=true){
   $("topic-stage").textContent=topic.group; $("topic-index").textContent="";
   $("topic-title").textContent=topic.title; $("topic-summary").textContent=topic.summary; $("topic-objective").textContent=topic.objective; $("topic-focus").textContent=topic.focus; $("topic-prerequisites").textContent=topic.prerequisites;
   const list=$("topic-concepts"); list.replaceChildren(); topic.concepts.forEach((concept)=>list.appendChild(make("li","",concept)));
-  renderCurriculum(id); renderResources(id); renderNotes(id); renderLabs(id);
+  renderMathTopic(id); renderCurriculum(id); renderResources(id); renderNotes(id); renderLabs(id);
   const index=QUANT_TRADING_TOPICS.indexOf(topic); $("previous-topic").disabled=index===0; $("next-topic").disabled=index===QUANT_TRADING_TOPICS.length-1;
   renderNavigation(search.value); if(updateHash) history.replaceState(null,"","#"+topic.id);
   detail.scrollIntoView({behavior:"smooth",block:"start"});

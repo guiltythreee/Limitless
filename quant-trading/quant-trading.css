@@ -67,3 +67,12 @@ html[data-theme="light"]{--q-bg:#eef2f7;--q-panel:rgba(255,255,255,.94);--q-pane
 .quant-qa-answer summary{cursor:pointer;padding:6px 11px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--q-accent)}
 .quant-qa-answer .quant-note-text{margin:0;padding:0 11px 10px}
 @media(max-width:650px){.quant-lesson>summary{display:block}}
+
+/* Supporting mathematics (links to the Mathematics sections; see math-links.mjs) */
+.quant-math-links h3{margin:.2rem 0 .4rem}
+.quant-math-note{margin:0 0 .8rem;opacity:.8}
+.quant-math-list{list-style:none;margin:0;padding:0;display:grid;gap:.7rem}
+.quant-math-list li{display:grid;gap:.15rem;padding:.7rem .9rem;border:1px solid var(--q-line);border-radius:10px}
+.quant-math-list a,.quant-math-list strong{font-weight:600}
+.quant-math-list small{opacity:.8}
+.quant-math-role{opacity:.85}
