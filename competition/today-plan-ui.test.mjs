@@ -141,6 +141,16 @@ function createNavigationHarness(initialHash) {
   }
 
   const location = { hash: initialHash || "" };
+  const history = {
+    entries: [],
+    pushState(_state, _title, hash) {
+      this.entries.push(hash);
+      location.hash = hash;
+    },
+    replaceState(_state, _title, hash) {
+      location.hash = hash;
+    },
+  };
   const windowListeners = Object.create(null);
   const window = {
     history,
@@ -150,16 +160,6 @@ function createNavigationHarness(initialHash) {
     },
     dispatch(type) {
       (windowListeners[type] || []).forEach((handler) => handler({ type }));
-    },
-  };
-  const history = {
-    entries: [],
-    pushState(_state, _title, hash) {
-      this.entries.push(hash);
-      location.hash = hash;
-    },
-    replaceState(_state, _title, hash) {
-      location.hash = hash;
     },
   };
   const screens = ["overview", "learning", "practice", "resources", "settings"]
