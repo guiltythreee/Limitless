@@ -160,6 +160,19 @@ assert.equal(clean.sections.find((section) => section.id === "mathematics").cont
 assert.equal(clean.sections.find((section) => section.id === "mathematics").severity, "clear");
 assert.equal(clean.sections.find((section) => section.id === "mathematics").findingCounts.errors, 0);
 assert.equal(clean.sections.find((section) => section.id === "quant-trading").severity, "warning");
+assert.equal(clean.crossDisciplinary.stableContentReferenceCoverage.status, "not-established");
+assert.equal(clean.crossDisciplinary.stableContentReferenceCoverage.contractOwner, "issue-416");
+assert.equal(clean.crossDisciplinary.stableContentReferenceCoverage.currentReferenceGranularity, "studies-catalogue-section");
+assert.equal(clean.crossDisciplinary.stableContentReferenceCoverage.canonicalContentReferenceCount, 0);
+assert.ok(clean.crossDisciplinary.topicSectionReferences.every((reference) =>
+  reference.referenceKind === "studies-catalogue-section" && reference.targetCatalogueId));
+assert.ok(clean.findings.some((finding) =>
+  finding.code === "stable-content-reference-contract-not-established"
+  && finding.sectionId === "quant-trading"
+  && finding.requiredNextOwner === "issue-416"
+  && finding.migrationWorkstream === "issue-422"));
+assert.equal(clean.crossDisciplinary.destinations.find((item) => item.areaKey === "probability")
+  .stableContentReferenceStatus, "not-established");
 assert.equal(clean.crossDisciplinary.destinations.find((item) => item.areaKey === "probability").readiness, "published");
 assert.equal(clean.crossDisciplinary.destinations.find((item) => item.areaKey === "optimisation").availability, "no-limitless-destination");
 assert.equal(clean.summary.duplicateContentCandidateCount, 1,
