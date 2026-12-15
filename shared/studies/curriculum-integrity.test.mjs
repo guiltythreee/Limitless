@@ -292,7 +292,6 @@ assert.ok(orphanCatalogueCourseReport.findings.some((finding) => finding.code ==
   && finding.reference === "removed-course"));
 
 const reachability = buildCurriculumIntegrityReport(fixture());
-reachability.resourceLinks[0].required = true;
 const probed = await checkExternalResourceReachability(reachability, {
   retries: 0,
   fetchImpl: async () => ({ ok: false, status: 404 }),
@@ -301,6 +300,18 @@ assert.equal(probed.resourceLinks[0].reachability, "unreachable");
 assert.ok(probed.findings.some((finding) => finding.code === "external-resource-unreachable"
   && finding.severity === "error" && finding.required === true));
 assert.equal(probed.summary.status, "failed");
+assert.equal(probed.resourceLinks[0].required, true,
+  "curated resources are required by default unless a source record explicitly marks them optional");
+
+const optional = buildCurriculumIntegrityReport(fixture());
+optional.resourceLinks[0].required = false;
+const optionalReport = await checkExternalResourceReachability(optional, {
+  retries: 0,
+  fetchImpl: async () => ({ ok: false, status: 404 }),
+});
+assert.ok(optionalReport.findings.some((finding) => finding.code === "external-resource-unreachable"
+  && finding.severity === "warning" && finding.required === false));
+assert.equal(optionalReport.summary.errorCount, 0);
 
 const blocked = buildCurriculumIntegrityReport(fixture());
 const blockedReport = await checkExternalResourceReachability(blocked, {
