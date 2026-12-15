@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore how a 2 by 2 matrix transforms the coordinate plane, basis vectors and unit square.">
+  <meta name="theme-color" content="#080d18">
+  <title>Linear Transformation Explorer — Limitless Mathematics</title>
+  <link rel="stylesheet" href="../../../theme.css">
+  <link rel="stylesheet" href="../../../home-dashboard.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.14.4/distrib/jsxgraph.css">
+  <style>
+    .lab-main{max-width:1120px;margin:0 auto;padding:28px 18px 48px}
+    .lab-breadcrumb{color:var(--home-muted);font-size:12px;margin-bottom:18px}
+    .lab-breadcrumb a{color:inherit}
+    .lab-hero,.lab-panel{border:1px solid var(--home-border,rgba(140,165,195,.22));border-radius:18px;background:var(--home-panel,rgba(14,24,39,.86));padding:22px}
+    .lab-hero h1{font-size:clamp(26px,4vw,40px);margin:7px 0 10px}
+    .lab-hero p,.lab-panel p{line-height:1.65;color:var(--home-muted)}
+    .lab-eyebrow{font-size:10px;letter-spacing:1.6px;font-weight:700;color:var(--home-accent,#8dbbff)}
+    .lab-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:16px;margin-top:16px}
+    #jxgbox{width:100%;height:520px;border-radius:12px;overflow:hidden;background:#f8fafc;border:1px solid #cbd5e1}
+    .lab-controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+    .matrix-control{padding:12px;border:1px solid var(--home-border,rgba(140,165,195,.22));border-radius:12px}
+    .matrix-control label{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:13px}
+    .matrix-control input{width:100%;margin-top:12px;accent-color:#478bd6}
+    .matrix-equation{display:grid;grid-template-columns:auto auto auto;align-items:center;justify-content:center;gap:12px;margin:12px 0 18px}
+    .matrix-grid{display:grid;grid-template-columns:repeat(2,46px);gap:5px}
+    .matrix-grid output{display:grid;place-items:center;height:38px;border:1px solid var(--home-border,rgba(140,165,195,.22));border-radius:8px;font-weight:700}
+    .lab-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+    .lab-button{border:1px solid rgba(100,155,220,.45);border-radius:10px;padding:9px 13px;background:rgba(58,115,178,.18);color:inherit;cursor:pointer}
+    .lab-note{font-size:12px}
+    .lab-status{min-height:22px;font-size:12px;color:var(--home-muted)}
+    @media(max-width:800px){.lab-layout{grid-template-columns:1fr}#jxgbox{height:410px}}
+    @media(max-width:480px){.lab-main{padding:18px 12px 32px}.lab-hero,.lab-panel{padding:16px}.lab-controls{gap:8px}.matrix-control{padding:9px}.matrix-grid{grid-template-columns:repeat(2,40px)}#jxgbox{height:360px}}
+  </style>
+</head>
+<body class="home-dashboard-page">
+  <main class="lab-main">
+    <div class="lab-breadcrumb"><a href="../../../">Home</a> / <a href="../../">Mathematics</a> / Interactive laboratory</div>
+    <section class="lab-hero">
+      <span class="lab-eyebrow">LINEAR ALGEBRA · INTERACTIVE LAB</span>
+      <h1>Linear Transformation Explorer</h1>
+      <p>Change a 2×2 matrix and observe how it maps the standard basis vectors and the unit square. The determinant gives the signed area scale factor; a zero determinant collapses the square onto a line or a point.</p>
+    </section>
+    <div class="lab-layout">
+      <section class="lab-panel" aria-label="Coordinate plane visualization">
+        <div id="jxgbox" role="img" aria-label="Coordinate plane showing the transformed unit square and basis vectors"></div>
+        <p class="lab-note">Adjust the matrix entries. The parallelogram is the image of the unit square; the blue and orange arrows are the transformed basis vectors.</p>
+      </section>
+      <section class="lab-panel" aria-labelledby="matrix-title">
+        <h2 id="matrix-title">Transformation matrix</h2>
+        <p>For T(x, y) = (ax + by, cx + dy), the columns are T(e₁) and T(e₂).</p>
+        <div class="matrix-equation" aria-label="Two by two transformation matrix">
+          <span>A =</span>
+          <div class="matrix-grid">
+            <output id="matrix-a">1.0</output><output id="matrix-b">0.0</output>
+            <output id="matrix-c">0.0</output><output id="matrix-d">1.0</output>
+          </div>
+          <span>det(A) = <strong id="determinant">1.00</strong></span>
+        </div>
+        <div class="lab-controls">
+          <div class="matrix-control"><label for="a">a <output id="a-value">1.0</output></label><input id="a" type="range" min="-2" max="2" step="0.1" value="1"></div>
+          <div class="matrix-control"><label for="b">b <output id="b-value">0.0</output></label><input id="b" type="range" min="-2" max="2" step="0.1" value="0"></div>
+          <div class="matrix-control"><label for="c">c <output id="c-value">0.0</output></label><input id="c" type="range" min="-2" max="2" step="0.1" value="0"></div>
+          <div class="matrix-control"><label for="d">d <output id="d-value">1.0</output></label><input id="d" type="range" min="-2" max="2" step="0.1" value="1"></div>
+        </div>
+        <div class="lab-actions">
+          <button class="lab-button" type="button" id="reset">Reset identity</button>
+          <button class="lab-button" type="button" id="rotation">Quarter-turn rotation</button>
+          <button class="lab-button" type="button" id="shear">Shear</button>
+        </div>
+        <p class="lab-status" id="status" role="status" aria-live="polite">Identity transformation: the plane and unit square are unchanged.</p>
+      </section>
+    </div>
+    <p class="lab-breadcrumb"><a href="../../">← Return to Mathematics</a></p>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.14.4/distrib/jsxgraphcore.js"></script>
+  <script>
+    (function () {
+      const status = document.getElementById("status");
+      if (!window.JXG) {
+        status.textContent = "The interactive graph library could not be loaded. Check your connection and refresh this page.";
+        return;
+      }
+      const board = JXG.JSXGraph.initBoard("jxgbox", {
+        boundingbox: [-4, 4, 4, -4], axis: true, grid: true,
+        showNavigation: true, showCopyright: false,
+        pan: { enabled: true, needTwoFingers: true },
+        zoom: { enabled: true, wheel: true, needTwoFingers: false }
+      });
+      const origin = board.create("point", [0, 0], { name: "0", fixed: true, size: 2, color: "#334155" });
+      const xEnd = board.create("point", [1, 0], { name: "T(e₁)", fixed: true, size: 5, color: "#2878c8" });
+      const yEnd = board.create("point", [0, 1], { name: "T(e₂)", fixed: true, size: 5, color: "#d97706" });
+      const xyEnd = board.create("point", [
+        function () { return xEnd.X() + yEnd.X(); },
+        function () { return xEnd.Y() + yEnd.Y(); }
+      ], { name: "", visible: false, fixed: true });
+      board.create("polygon", [origin, xEnd, xyEnd, yEnd], {
+        fillColor: "#60a5fa", fillOpacity: 0.24,
+        borders: { strokeColor: "#2563eb", strokeWidth: 2 },
+        vertices: { visible: false }
+      });
+      board.create("arrow", [origin, xEnd], { strokeColor: "#2878c8", strokeWidth: 4, name: "" });
+      board.create("arrow", [origin, yEnd], { strokeColor: "#d97706", strokeWidth: 4, name: "" });
+      const ids = ["a", "b", "c", "d"];
+      const outputs = {};
+      ids.forEach((id) => outputs[id] = document.getElementById(id + "-value"));
+
+      function setMatrix(a, b, c, d) {
+        const values = { a, b, c, d };
+        ids.forEach((id) => {
+          const value = Number(values[id]);
+          document.getElementById(id).value = String(value);
+          outputs[id].value = value.toFixed(1);
+          document.getElementById("matrix-" + id).value = value.toFixed(1);
+        });
+        xEnd.moveTo([a, c], 0);
+        yEnd.moveTo([b, d], 0);
+        board.update();
+        const determinant = a * d - b * c;
+        document.getElementById("determinant").textContent = determinant.toFixed(2);
+        status.textContent = Math.abs(determinant) < 1e-9
+          ? "Singular matrix: the transformed square has zero area."
+          : "Signed area scale factor: " + determinant.toFixed(2) + ". " + (determinant < 0 ? "Orientation is reversed." : "Orientation is preserved.");
+      }
+      ids.forEach((id) => document.getElementById(id).addEventListener("input", () => {
+        setMatrix(...ids.map((name) => Number(document.getElementById(name).value)));
+      }));
+      document.getElementById("reset").addEventListener("click", () => setMatrix(1, 0, 0, 1));
+      document.getElementById("rotation").addEventListener("click", () => setMatrix(0, -1, 1, 0));
+      document.getElementById("shear").addEventListener("click", () => setMatrix(1, 1, 0, 1));
+      setMatrix(1, 0, 0, 1);
+      window.addEventListener("resize", () => board.resizeContainer(
+        document.getElementById("jxgbox").clientWidth,
+        document.getElementById("jxgbox").clientHeight,
+        true
+      ));
+    }());
+  </script>
+</body>
+</html>
