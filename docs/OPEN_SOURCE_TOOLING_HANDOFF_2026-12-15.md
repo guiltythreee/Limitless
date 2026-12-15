@@ -2,7 +2,7 @@
 
 **PR:** [#501 — feat(tooling): integrate ten open-source productivity tools](https://github.com/guiltythreee/Limitless/pull/501)  
 **Working branch:** `adopt/open-source-tooling-suite-20261215`  
-**Current branch head:** `ad4a8ee7e6c66d386679422bca6b5a3894c58597` (Playwright keyboard regression coverage).  
+**Current branch head:** `a569b91bda4e0ef4dc78eb31ccf0b707fd47cbe1` (mainline sync after lab CSS correction and keyboard regression coverage).  
 **Validated code head:** `d826d9b65a2ab52626233519b7fe0632056e7454`  
 **Current main:** `59d14e9636589b3607b3c12935b0f5f5f382b718`  
 **Status:** Draft; all exact-head tooling, heavyweight and cross-project checks passed on `d826d9b65a2ab52626233519b7fe0632056e7454`. The branch contains current main `59d14e9636589b3607b3c12935b0f5f5f382b718` (zero commits behind; 44 intended changed paths). The one-time heavyweight opt-in marker has been removed. No production deployment or learner-data mutation was performed.
@@ -130,3 +130,26 @@ The PR remains Draft/manual. No production deployment, Supabase mutation, learne
 - Commit: `ad4a8ee7e6c66d386679422bca6b5a3894c58597`. A backup is preserved at `backup/pr-501-before-keyboard-audit-extension-20261215`.
 - Exact-head Open-source tooling validation [#49530142691](https://github.com/guiltythreee/Limitless/actions/runs/49530142691), Bookkeys migration [#49530142690](https://github.com/guiltythreee/Limitless/actions/runs/49530142690), Site navigation [#49530142698](https://github.com/guiltythreee/Limitless/actions/runs/49530142698) and Content Processing Engine [#49530142714](https://github.com/guiltythreee/Limitless/actions/runs/49530142714) were still pending/in progress at this checkpoint. Do not record them as passing until completed.
 - This is automated native-control keyboard coverage only. It does not replace manual screen-reader, zoom, contrast or visual review.
+
+
+## Final review checkpoint — 15 December 2026
+
+### Latest branch and validation
+
+- Current branch head: `a569b91bda4e0ef4dc78eb31ccf0b707fd47cbe1`. It merges current main `7afd746fd5b47427fb60168cbde21c346d94ebbf`; compare reports 138 commits ahead and zero behind. Main's new `supabase/cloud-sync.test.mjs` account round-trip, tombstone and legacy migration matrix is preserved in the merge.
+- The latest exact-head Open-source tooling validation [#49531427476](https://github.com/guiltythreee/Limitless/actions/runs/49531427476) passed all five applicable jobs: browser quality, JupyterLite build, workflow security, Python verifiers and EPUB quality. Browser quality includes keyboard ArrowRight checks and visible readout updates for both lab controls, Pyodide simulation execution, JSXGraph tangent interaction, four axe scans and Lighthouse CI. OpenHands runtime and manual-heavy-tools were intentionally skipped; their full runtime/render validation passed earlier on code head `d826d9b65a2ab52626233519b7fe0632056e7454`.
+- Cross-project checks passed on the latest merge ref: Bookkeys TypeScript Migration [#49531427461](https://github.com/guiltythreee/Limitless/actions/runs/49531427461), Content Processing Engine [#49531427478](https://github.com/guiltythreee/Limitless/actions/runs/49531427478), Site navigation [#49531427587](https://github.com/guiltythreee/Limitless/actions/runs/49531427587), and backlog intake [#49531427503](https://github.com/guiltythreee/Limitless/actions/runs/49531427503).
+- The lab CSS regression was fixed: both pages now load the shared stylesheet from `../lab.css`, rather than the incorrect child-directory path. The corrected browser workflow passed.
+
+### Cloudflare preview
+
+Cloudflare reports the latest merge commit deployed as a PR preview (not production): [https://02ee91eb-limitless.beyondthelimits.workers.dev](https://02ee91eb-limitless.beyondthelimits.workers.dev). Preview routes: [Probability lab](https://02ee91eb-limitless.beyondthelimits.workers.dev/tooling/labs/pyodide/index.html) and [Calculus lab](https://02ee91eb-limitless.beyondthelimits.workers.dev/tooling/labs/jsxgraph/index.html). A direct page fetch through the available web reader was not accessible, so visual/keyboard/screen-reader acceptance remains a human review item. No production deployment was performed.
+
+### Remaining acceptance
+
+1. Representative PDF/textbook extraction review remains deferred at the owner's request because the attachment limit was reached. Synthetic HTML/table extraction is not evidence of PDF/OCR/equation/diagram/citation fidelity.
+2. Human review of the deployed preview remains open: desktop/mobile, light/dark, keyboard-only beyond native slider checks, 200% zoom, contrast and screen-reader behaviour.
+3. Native Windows/Docker Desktop OpenHands preflight and an owner-controlled model-backed first-use run remain local-environment checks.
+4. JupyterLite remains CI-only and is not approved for production: artifact is 16,372,487 bytes compressed / 70,420,595 bytes expanded; service-worker precache is empty and runtime caching is opt-in via `?enableCache=true`.
+
+PR #501 is open and currently marked ready for review; it has not been merged. Keep merge/deployment manual until the remaining acceptance is completed. No Supabase mutation, learner-progress change, Bookkeys storage change or migration was performed by this tooling work.
