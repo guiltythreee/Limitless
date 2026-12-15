@@ -35,6 +35,7 @@ on:
       - "quant-trading/registration.ts"
       - "game-theory/**"
       - "calculus/**"
+      - "quant-trading/**"
       - "studies-catalog.js"
       - "docs/CONTENT_ENGINE*.md"
       - "probability/**"
@@ -86,6 +87,8 @@ jobs:
           node --check scripts/test-academic-taxonomy.mjs
           node --check shared/studies/curriculum-integrity.test.mjs
           node --check shared/studies/curriculum-integrity.mjs
+          node --check game-theory/game-theory.test.mjs
+          node --check quant-trading/quant-trading.test.mjs
           node --check codeforces-red/icpc-regional.js
           node --check codeforces-red/cp-learning-centre.js
           node --check humanities/humanities.js
@@ -96,6 +99,8 @@ jobs:
           node scripts/render-academic-navigation.mjs --check
           node scripts/test-academic-taxonomy.mjs
           node shared/studies/curriculum-integrity.test.mjs
+          node game-theory/game-theory.test.mjs
+          node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs quant-trading/quant-trading.test.mjs
           node scripts/sync-site-nav.mjs --check
           node codeforces-red/icpc-regional.test.mjs
           node codeforces-red/cp-scroll-usability.test.mjs
