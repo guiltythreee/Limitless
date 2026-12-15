@@ -22,6 +22,12 @@ function fixture(overrides = {}) {
         { id: "math-course", disciplineId: "mathematics", kind: "course" },
         { id: "probability-lesson", disciplineId: "mathematics", kind: "lesson" },
       ],
+      completionSource: {
+        type: "explicit-id-array",
+        storageKey: "limitless-math-progress",
+        field: "completed",
+        contentKind: "lesson",
+      },
       pathways: [{
         id: "mathematics-foundations",
         disciplineId: "mathematics",
@@ -87,7 +93,19 @@ function fixture(overrides = {}) {
   };
 
   const catalog = [
-    { id: "mathematics", title: "Mathematics", href: "mathematics/", courses: [{ id: "math-course" }] },
+    {
+      id: "mathematics",
+      title: "Mathematics",
+      href: "mathematics/",
+      courses: [{ id: "math-course" }],
+      completion: {
+        type: "explicit-id-array",
+        storageKey: "limitless-math-progress",
+        field: "completed",
+        contentKind: "lesson",
+        totalContent: 1,
+      },
+    },
     { id: "quant-trading", title: "Quant Trading", href: "quant-trading/", courses: [{ id: "qt-course" }] },
   ];
   const registryDocuments = [
@@ -139,6 +157,9 @@ assert.equal(clean.summary.errorCount, 0, "a consistent source fixture must pass
 assert.equal(clean.summary.sectionCount, 2);
 assert.equal(clean.sections.find((section) => section.id === "mathematics").readiness, "published");
 assert.equal(clean.sections.find((section) => section.id === "mathematics").contentKinds.lesson, 1);
+assert.equal(clean.sections.find((section) => section.id === "mathematics").severity, "clear");
+assert.equal(clean.sections.find((section) => section.id === "mathematics").findingCounts.errors, 0);
+assert.equal(clean.sections.find((section) => section.id === "quant-trading").severity, "warning");
 assert.equal(clean.crossDisciplinary.destinations.find((item) => item.areaKey === "probability").readiness, "published");
 assert.equal(clean.crossDisciplinary.destinations.find((item) => item.areaKey === "optimisation").availability, "no-limitless-destination");
 assert.equal(clean.summary.duplicateContentCandidateCount, 1,
@@ -153,6 +174,10 @@ assert.equal(clean.policy.progressInspection, "prohibited");
 
 const emptyDestination = fixture();
 emptyDestination.taxonomy.directories[0].items[0].curriculumReadiness = "empty";
+emptyDestination.registrations[0].content = [
+  { id: "math-course", disciplineId: "mathematics", kind: "course" },
+];
+emptyDestination.registrations[0].pathways[0].contentIds = [];
 const emptyReport = buildCurriculumIntegrityReport(emptyDestination);
 assert.ok(emptyReport.findings.some((finding) => finding.code === "curriculum-readiness-empty"));
 assert.ok(emptyReport.findings.some((finding) => finding.code === "mathematics-destination-not-published"));
@@ -215,6 +240,36 @@ noProgressReads.registrations[0].readProgress = () => {
 };
 buildCurriculumIntegrityReport(noProgressReads);
 assert.equal(progressReads, 0, "the audit must never invoke readProgress");
+
+
+const invalidRegistration = buildCurriculumIntegrityReport(fixture({
+  registrationErrors: ["mathematics has duplicate content ID probability-lesson"],
+}));
+assert.ok(invalidRegistration.findings.some((finding) => finding.code === "study-registration-invalid"
+  && finding.severity === "error"));
+
+const brokenCompletion = fixture();
+brokenCompletion.studyCatalog[0].completion.totalContent = 99;
+const completionReport = buildCurriculumIntegrityReport(brokenCompletion);
+assert.ok(completionReport.findings.some((finding) => finding.code === "completion-catalogue-mismatch"
+  && finding.sectionId === "mathematics"));
+
+const missingResourceSource = fixture();
+delete missingResourceSource.quantTopicResources.probability.items[0].type;
+const missingResourceSourceReport = buildCurriculumIntegrityReport(missingResourceSource);
+assert.ok(missingResourceSourceReport.findings.some((finding) => finding.code === "resource-link-metadata-invalid"));
+
+const orphanTaxonomyRegistration = fixture();
+orphanTaxonomyRegistration.taxonomy.directories[0].items[0].registrationId = "retired-registration";
+const orphanTaxonomyReport = buildCurriculumIntegrityReport(orphanTaxonomyRegistration);
+assert.ok(orphanTaxonomyReport.findings.some((finding) => finding.code === "orphan-taxonomy-registration"
+  && finding.reference === "mathematics"));
+
+const orphanCatalogueCourse = fixture();
+orphanCatalogueCourse.studyCatalog[0].courses.push({ id: "removed-course" });
+const orphanCatalogueCourseReport = buildCurriculumIntegrityReport(orphanCatalogueCourse);
+assert.ok(orphanCatalogueCourseReport.findings.some((finding) => finding.code === "orphan-catalogue-course"
+  && finding.reference === "removed-course"));
 
 const reachability = buildCurriculumIntegrityReport(fixture());
 reachability.resourceLinks[0].required = true;
