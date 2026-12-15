@@ -30,7 +30,12 @@ const checks = [
   {
     path: "/tooling/labs/lab.css",
     type: /text\/css/i,
-    markers: [".site-global-nav", ".workspace", "@media (max-width: 760px)", "@media (prefers-color-scheme: dark)", "--canvas: #101828"],
+    markers: [".site-global-nav", ".workspace", "@media (max-width: 760px)", ':root[data-theme="dark"]', "--canvas: #101828"],
+  },
+  {
+    path: "/site-theme.js",
+    type: /javascript/i,
+    markers: ["limitless.site.theme", "localStorage.getItem", "data-theme"],
   },
 ];
 
