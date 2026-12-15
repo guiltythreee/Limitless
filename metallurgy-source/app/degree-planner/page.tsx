@@ -144,6 +144,7 @@ export default function DegreePlannerPage() {
         onToggleTheme={toggleTheme}
         local={[
           { label: "Programme", href: "/", current: false },
+          { label: "Study path", href: "/study-path/", current: false },
           { label: "Degree planner", href: "/degree-planner/", current: true },
           { label: "Career pathways", href: "/career-pathways/", current: false },
         ]}
