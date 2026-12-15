@@ -163,3 +163,9 @@ html[data-theme="light"]{--q-bg:#eef2f7;--q-panel:rgba(255,255,255,.94);--q-pane
 .quant-career-stage-action[disabled]{opacity:.45;cursor:not-allowed}
 .quant-career-note a{color:var(--q-accent);text-decoration:underline;text-underline-offset:3px}
 .quant-career-extra a{color:var(--q-accent)}
+
+.quant-career-review{margin:16px 0;padding:12px 14px;border:1px solid var(--q-line);background:var(--q-panel-2)}
+.quant-career-review>summary{cursor:pointer;font-size:11px;color:var(--q-accent)}
+.quant-career-review .quant-career-tasks{margin:12px 0 0}
+.quant-career-review .quant-career-tasks li{padding:9px 0;border-top:1px solid var(--q-line)}
+.quant-career-review .quant-career-tasks p{font-size:11px;line-height:1.65;color:var(--q-muted);margin:5px 0 0}
