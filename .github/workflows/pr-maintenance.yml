@@ -63,6 +63,22 @@ jobs:
               return response.data;
             }
 
+            async function hasLatestChangeRequest(pullNumber) {
+              const reviews = await github.paginate(github.rest.pulls.listReviews, {
+                owner, repo, pull_number: pullNumber, per_page: 100,
+              });
+              const latestByReviewer = new Map();
+              for (const review of reviews) {
+                if (!review.submitted_at || review.state === 'PENDING') continue;
+                const reviewer = review.user?.login ?? String(review.id);
+                const previous = latestByReviewer.get(reviewer);
+                if (!previous || String(review.submitted_at).localeCompare(String(previous.submitted_at)) > 0) {
+                  latestByReviewer.set(reviewer, review);
+                }
+              }
+              return [...latestByReviewer.values()].some(review => review.state === 'CHANGES_REQUESTED');
+            }
+
             async function evaluateExportFreshness(pull, exportConfig) {
               const markerResponse = await github.rest.repos.getContent({
                 owner, repo, path: exportConfig.marker, ref: pull.head.sha,
@@ -161,8 +177,8 @@ jobs:
                 });
                 return { ready: false, reason: 'Dispatched the exact-head Agent PR evidence check; waiting for completion.' };
               }
-              if (latestAgentRun && latestAgentRun.status !== 'completed') {
-                return { ready: false, reason: 'The exact-head Agent PR evidence workflow is still running.' };
+              if (latestAgentRun && (latestAgentRun.status !== 'completed' || latestAgentRun.conclusion !== 'success')) {
+                return { ready: false, reason: 'The latest exact-head Agent PR evidence workflow has not succeeded.' };
               }
               if (!evidenceCheck || evidenceCheck.status !== 'completed' || evidenceCheck.conclusion !== 'success') {
                 return { ready: false, reason: 'The exact-head Agent PR evidence check has not passed.' };
@@ -196,7 +212,7 @@ jobs:
               if (pendingChecks.length) {
                 return { ready: false, reason: `Waiting for check: ${pendingChecks[0].name}.` };
               }
-              const failedChecks = checks.filter(check => check.conclusion && !allowedConclusions.has(check.conclusion));
+              const failedChecks = checks.filter(check => check.status === 'completed' && !allowedConclusions.has(check.conclusion));
               if (failedChecks.length) {
                 return { ready: false, reason: `A check has not passed: ${failedChecks[0].name} (${failedChecks[0].conclusion}).` };
               }
@@ -281,13 +297,18 @@ jobs:
                 return;
               }
 
+              if (await hasLatestChangeRequest(pull.number)) {
+                core.info(`PR #${pull.number}: a reviewer has requested changes; auto-merge remains disabled.`);
+                return;
+              }
+
               const checkState = await inspectExactHeadChecks(pull, decision);
               if (!checkState.ready) {
                 core.info(`PR #${pull.number}: auto-merge held — ${checkState.reason}`);
                 return;
               }
               if (!isMergeEvaluationEvent) return;
-              if (pull.mergeable === false || comparison.status === 'diverged') {
+              if (pull.mergeable !== true || comparison.status === 'diverged') {
                 core.warning(`PR #${pull.number}: merge conflict or divergent branch; no auto-merge request made.`);
                 return;
               }
@@ -295,8 +316,31 @@ jobs:
               // Re-read the PR and base immediately before requesting Auto-merge. This closes
               // the stale-main window between the first validation and the merge request.
               const latestPull = await getLatestPullRequest(pull.number);
-              if (latestPull.state !== 'open' || latestPull.head.sha !== pull.head.sha) {
-                core.info(`PR #${pull.number}: head or state changed during validation; waiting for a fresh evaluation.`);
+              if (
+                latestPull.state !== 'open' ||
+                latestPull.base.ref !== 'main' ||
+                latestPull.draft ||
+                latestPull.head.sha !== pull.head.sha ||
+                !latestPull.head.repo ||
+                latestPull.head.repo.full_name !== repositoryFullName
+              ) {
+                core.info(`PR #${pull.number}: PR state, head, base, or repository changed during validation; waiting for a fresh evaluation.`);
+                return;
+              }
+              const latestDecision = policy.classifyPullRequest({
+                files: filePaths,
+                body: latestPull.body,
+                labels: latestPull.labels ?? [],
+                draft: latestPull.draft,
+                headRepoFullName: latestPull.head.repo.full_name,
+                repositoryFullName,
+              });
+              if (!latestDecision.autoMerge) {
+                core.info(`PR #${pull.number}: latest PR policy now requires manual review — ${latestDecision.reason}`);
+                return;
+              }
+              if (await hasLatestChangeRequest(latestPull.number)) {
+                core.info(`PR #${pull.number}: a reviewer requested changes during validation; auto-merge remains disabled.`);
                 return;
               }
               const latestComparisonResponse = await github.rest.repos.compareCommitsWithBasehead({
@@ -315,7 +359,7 @@ jobs:
                 core.info(`PR #${pull.number}: main advanced during validation; branch update requested and checks must run again.`);
                 return;
               }
-              if (latestPull.mergeable === false || latestComparison.status === 'diverged') {
+              if (latestPull.mergeable !== true || latestComparison.status === 'diverged') {
                 core.warning(`PR #${pull.number}: latest main comparison is not mergeable; no auto-merge request was made.`);
                 return;
               }
