@@ -1,0 +1,63 @@
+name: EPUB quality checks
+
+on:
+  pull_request:
+    paths:
+      - "tools/epub-quality/**"
+      - "tools/typing-next-source/src/domain/epub/**"
+      - ".github/workflows/epub-quality.yml"
+  workflow_dispatch:
+    inputs:
+      epub_path:
+        description: Optional repository-relative EPUB path to validate in addition to the smoke fixture
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  epub-quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Download EPUBCheck 5.4.0
+        run: |
+          curl --fail --location --retry 3 \
+            https://github.com/w3c/epubcheck/releases/download/v5.4.0/epubcheck-5.4.0.zip \
+            --output /tmp/epubcheck.zip
+          unzip -q /tmp/epubcheck.zip -d /tmp/epubcheck
+          jar_file="$(find /tmp/epubcheck -name 'epubcheck.jar' -type f | head -n 1)"
+          test -n "$jar_file"
+          echo "EPUBCHECK_JAR=$jar_file" >> "$GITHUB_ENV"
+      - name: Install DAISY Ace 1.4.6
+        run: npm install --global @daisy/ace@1.4.6
+      - name: Create a reproducible EPUB fixture
+        run: python tools/epub-quality/create-fixture.py --output artifacts/epub-fixture.epub
+      - name: Validate fixture with EPUBCheck and Ace
+        run: tools/epub-quality/validate-epub.sh artifacts/epub-fixture.epub
+      - name: Validate optional workflow-dispatch EPUB
+        if: github.event_name == 'workflow_dispatch' && inputs.epub_path != ''
+        env:
+          EPUB_PATH: ${{ inputs.epub_path }}
+        run: |
+          case "$EPUB_PATH" in
+            /*|../*|*/../*|*/..) echo "::error::EPUB_PATH must stay inside this repository."; exit 2 ;;
+          esac
+          tools/epub-quality/validate-epub.sh "$EPUB_PATH"
+      - name: Preserve EPUB validation reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: epub-quality-reports
+          path: artifacts/epub-quality/
+          if-no-files-found: warn
+          retention-days: 30
