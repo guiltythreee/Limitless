@@ -200,7 +200,7 @@ assert.ok(parentReport.findings.some((finding) => finding.code === "orphan-conte
   && finding.reference === "orphan-topic"));
 
 const staleCrosswalk = fixture();
-staleCrosswalk.topicMathSupport.retired-topic = [["probability", "This topic was removed."]];
+staleCrosswalk.topicMathSupport["retired-topic"] = [["probability", "This topic was removed."]];
 const staleCrosswalkReport = buildCurriculumIntegrityReport(staleCrosswalk);
 assert.ok(staleCrosswalkReport.findings.some((finding) => finding.code === "orphan-quant-mathematics-map"
   && finding.reference === "retired-topic"));
