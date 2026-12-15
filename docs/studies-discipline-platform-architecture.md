@@ -72,7 +72,7 @@ The typed contract in `shared/studies/contracts.ts` now provides:
 - `StudyContentRef.prerequisiteIds`: prerequisites within that discipline's own canonical content. `parentId` describes hierarchy, while the ordered `StudyPathway.contentIds` array describes a learning sequence. Cross-discipline prerequisites use a canonical reference instead of a foreign local ID.
 - `StudyContentRef.resource`: optional provenance for resource-kind entries (`type`, `url`, `source`, `attribution`, `usageNote`). This metadata is attached to the owner's existing resource item, not stored in another global resource catalogue. Existing legacy resource entries are not silently rewritten by this contract; newly migrated resource entries should supply the full metadata.
 - `StudyContentRef.difficulty`: optional discipline-specific label and level/scale. A numeric level must identify its scale; levels from different scales are not compared.
-- `StudyContentRef.activity`: optional binding for a `practice-set` or `assessment` to its existing `playerCourseId` and supported modes. It does not duplicate a question list or grading rule.
+- `StudyContentRef.activity`: optional binding for a `practice-set` or `assessment` to its existing `playerCourseId` and supported modes. It may list stable `PlayerQuestionRef` values and local `solutionContentIds`, but it does not duplicate question payloads, answer formats or grading rules.
 
 `resolveStudyContentReference` in `shared/studies/registry.ts` resolves only when exactly one owner registration and exactly one canonical target or owner-declared alias exist. Missing owners, dangling targets, duplicate aliases, ambiguous targets, cross-discipline ID collisions disguised as local parent/prerequisite links, duplicate edges and same-discipline pseudo-references fail closed. The resolver uses the canonical target's own route; it never copies target content into the referring pathway.
 
@@ -91,6 +91,7 @@ The new reference contract does not replace the shared Learning Player:
 
 - `StudyContentRef.kind` (`practice-set` or `assessment`), its route and optional `activity.playerCourseId`/supported modes identify the learning activity at the Studies layer.
 - `shared/learning-player/contracts.ts` remains authoritative for `PlayerQuestionRef`, stable course/question IDs, the supported `PlayerAnswer` shapes, submission modes and `PlayerGrade`.
+- `StudyContentRef.activity.questionRefs` reuses `PlayerQuestionRef` (`courseId` + `questionId`) and validates that every question belongs to the selected `playerCourseId`. `solutionContentIds` refer to locally owned lesson/resource content.
 - `LearningPlayerAdapter` continues to bridge each existing question model and owns `questionId`, `grade`, retry behaviour and course-specific draft conversion. The shared runtime owns navigation/session lifecycle only; it does not reinterpret grading or persist attempts.
 - Solutions remain with the discipline's course/lesson content and adapter. A cross-discipline link points to a canonical resource/lesson ID rather than embedding question, answer or solution payloads in a pathway.
 
