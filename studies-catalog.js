@@ -447,11 +447,88 @@ globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES = {
       {
         "ownerDisciplineId": "calculus",
         "ownerTitle": "Calculus",
+        "canonicalContentId": "limits",
+        "label": "Functions and limits",
+        "purpose": "canonical",
+        "usageNote": "Derivatives, integrals and series are the language of every continuous model used later.",
+        "route": "/calculus/#topic-limits",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "calculus",
+        "ownerTitle": "Calculus",
+        "canonicalContentId": "continuity",
+        "label": "Continuity",
+        "purpose": "canonical",
+        "usageNote": "Derivatives, integrals and series are the language of every continuous model used later.",
+        "route": "/calculus/#topic-continuity",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "calculus",
+        "ownerTitle": "Calculus",
         "canonicalContentId": "derivatives",
         "label": "Derivatives",
         "purpose": "canonical",
         "usageNote": "Derivatives, integrals and series are the language of every continuous model used later.",
         "route": "/calculus/#topic-derivatives",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "calculus",
+        "ownerTitle": "Calculus",
+        "canonicalContentId": "applications",
+        "label": "Applications of derivatives",
+        "purpose": "canonical",
+        "usageNote": "Derivatives, integrals and series are the language of every continuous model used later.",
+        "route": "/calculus/#topic-applications",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "calculus",
+        "ownerTitle": "Calculus",
+        "canonicalContentId": "taylor",
+        "label": "Power and Taylor series",
+        "purpose": "canonical",
+        "usageNote": "Derivatives, integrals and series are the language of every continuous model used later.",
+        "route": "/calculus/#topic-taylor",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "calculus",
+        "ownerTitle": "Calculus",
+        "canonicalContentId": "integrals",
+        "label": "Definite and indefinite integrals",
+        "purpose": "canonical",
+        "usageNote": "Derivatives, integrals and series are the language of every continuous model used later.",
+        "route": "/calculus/#topic-integrals",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "calculus",
+        "ownerTitle": "Calculus",
+        "canonicalContentId": "int-apps",
+        "label": "Applications and improper integrals",
+        "purpose": "canonical",
+        "usageNote": "Derivatives, integrals and series are the language of every continuous model used later.",
+        "route": "/calculus/#topic-int-apps",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "calculus",
+        "ownerTitle": "Calculus",
+        "canonicalContentId": "sequences",
+        "label": "Sequences and series",
+        "purpose": "canonical",
+        "usageNote": "Derivatives, integrals and series are the language of every continuous model used later.",
+        "route": "/calculus/#topic-sequences",
         "curriculumReadiness": "partial",
         "resolvedViaAlias": false
       }
@@ -460,11 +537,66 @@ globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES = {
       {
         "ownerDisciplineId": "linear-algebra",
         "ownerTitle": "Linear Algebra",
+        "canonicalContentId": "vectors-linear-combinations",
+        "label": "Vectors and linear combinations",
+        "purpose": "canonical",
+        "usageNote": "Vectors, matrices and eigenvalues are the tools behind portfolios, regression and PCA.",
+        "route": "/linear-algebra/?lesson=vectors-linear-combinations",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "linear-algebra",
+        "ownerTitle": "Linear Algebra",
+        "canonicalContentId": "linear-systems",
+        "label": "Linear systems",
+        "purpose": "canonical",
+        "usageNote": "Vectors, matrices and eigenvalues are the tools behind portfolios, regression and PCA.",
+        "route": "/linear-algebra/?lesson=linear-systems",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "linear-algebra",
+        "ownerTitle": "Linear Algebra",
+        "canonicalContentId": "row-reduction-solution-sets",
+        "label": "Row reduction and solution sets",
+        "purpose": "canonical",
+        "usageNote": "Vectors, matrices and eigenvalues are the tools behind portfolios, regression and PCA.",
+        "route": "/linear-algebra/?lesson=row-reduction-solution-sets",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "linear-algebra",
+        "ownerTitle": "Linear Algebra",
         "canonicalContentId": "matrix-algebra",
         "label": "Matrix algebra",
         "purpose": "canonical",
         "usageNote": "Vectors, matrices and eigenvalues are the tools behind portfolios, regression and PCA.",
         "route": "/linear-algebra/?lesson=matrix-algebra",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "linear-algebra",
+        "ownerTitle": "Linear Algebra",
+        "canonicalContentId": "inverses",
+        "label": "Matrix inverses",
+        "purpose": "canonical",
+        "usageNote": "Vectors, matrices and eigenvalues are the tools behind portfolios, regression and PCA.",
+        "route": "/linear-algebra/?lesson=inverses",
+        "curriculumReadiness": "partial",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "linear-algebra",
+        "ownerTitle": "Linear Algebra",
+        "canonicalContentId": "lu-elementary",
+        "label": "LU factorisation",
+        "purpose": "canonical",
+        "usageNote": "Vectors, matrices and eigenvalues are the tools behind portfolios, regression and PCA.",
+        "route": "/linear-algebra/?lesson=lu-elementary",
         "curriculumReadiness": "partial",
         "resolvedViaAlias": false
       }
