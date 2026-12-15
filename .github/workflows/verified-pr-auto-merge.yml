@@ -82,17 +82,26 @@ jobs:
               continue
             fi
 
-            # Use the PR status-check rollup so workflow identity is retained
-            # for duplicate job names and only the latest state is considered.
-            checks="$(gh pr checks "$number" --json name,state,workflow,startedAt,completedAt)"
+            # gh pr checks exposes the current PR rollup, including workflow
+            # identity and pending states. It may return exit code 8 while
+            # checks are pending, so validate the captured JSON separately.
+            set +e
+            checks="$(gh pr checks "$number" --json name,state,bucket,workflow,startedAt,completedAt 2>&1)"
+            checks_exit=$?
+            set -e
+            if ! jq -e 'type == "array"' <<< "$checks" >/dev/null 2>&1; then
+              echo "Skip: could not read the PR check rollup (gh exit $checks_exit)."
+              echo "::endgroup::"
+              continue
+            fi
             latest_checks="$(jq -c 'group_by([.name, (.workflow // "")]) | map(max_by(.startedAt // .completedAt // ""))' <<< "$checks")"
             if ! jq -e '
               length > 0
-              and any(.[]; .name == "Agent PR evidence" and .state == "SUCCESS")
-              and all(.[]; .state == "SUCCESS" or .state == "SKIPPED")
+              and any(.[]; .name == "Agent PR evidence" and .bucket == "pass")
+              and all(.[]; .bucket == "pass" or .bucket == "skipping")
             ' <<< "$latest_checks" >/dev/null; then
               echo "Skip: at least one latest check is pending/failed, or Agent PR evidence has not passed."
-              jq -r '.[] | "  - \(.name) [\(.workflow // "external")]: \(.state)"' <<< "$latest_checks"
+              jq -r '.[] | "  - \(.name) [\(.workflow // "external")]: \(.bucket)"' <<< "$latest_checks"
               echo "::endgroup::"
               continue
             fi
