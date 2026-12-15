@@ -206,6 +206,15 @@ assert.equal(
   null,
   "an unassessed target must not receive a guessed route",
 );
+const unassessedStates = new Map([[
+  "mathematics",
+  { taxonomyId: "mathematics", routeAvailability: "available" },
+]]);
+assert.equal(
+  resolveStudyContentReference(crossDisciplineRegistry, quantTopic.content[0].references[0], unassessedStates)?.route,
+  null,
+  "an available route with unassessed curriculum readiness must remain non-launchable",
+);
 for (const state of [
   { taxonomyId: "statistics-subject", routeAvailability: "available", curriculumReadiness: "empty" },
   { taxonomyId: "planned-subject", routeAvailability: "planned", curriculumReadiness: "planned" },
