@@ -50,3 +50,9 @@ Complete this before substantial implementation. Keep it concise but evidence-ba
 **Related PRs, branches, upstream projects, or references:**
 
 **Known risks / follow-up:**
+
+## Merge automation
+
+Routine, reversible changes can auto-merge after the exact-head evidence and relevant validation checks pass. To keep a PR manual, remove the hidden marker below or add a `manual-review`, `hold`, or `needs-visual-review` label. UI/visual, shared-contract, learner-state, security, infrastructure, and migration changes are held for manual acceptance.
+
+<!-- limitless-automerge: true -->
