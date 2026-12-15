@@ -187,6 +187,18 @@ assert.equal(emptyReport.summary.errorCount, 0,
   "known empty curriculum destinations are advisories, not invented content or structural failures");
 assert.equal(emptyReport.crossDisciplinary.destinations.find((item) => item.areaKey === "probability").availability, "not-confirmed-published");
 
+const orphanedPrerequisite = fixture();
+orphanedPrerequisite.registrations[0].content.push({
+  id: "dependent-lesson",
+  disciplineId: "mathematics",
+  kind: "lesson",
+  prerequisiteIds: ["missing-prerequisite"],
+});
+const prerequisiteReport = buildCurriculumIntegrityReport(orphanedPrerequisite);
+assert.ok(prerequisiteReport.findings.some((finding) => finding.code === "orphan-content-prerequisite"
+  && finding.reference === "dependent-lesson"
+  && finding.prerequisiteId === "missing-prerequisite"));
+
 const orphanedPathway = fixture();
 orphanedPathway.registrations[0].pathways[0].contentIds.push("deleted-lesson");
 const orphanReport = buildCurriculumIntegrityReport(orphanedPathway);
