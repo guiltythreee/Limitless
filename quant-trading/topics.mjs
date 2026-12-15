@@ -2,6 +2,18 @@
 export const QUANT_TRADING_TOPICS = [
   {
     "id": "calculus",
+    "placement": {
+      "canonicalOwner": "mathematics",
+      "classification": "shared-foundation",
+      "retention": "compare-overlap",
+      "targetRefs": [
+        {
+          "type": "academic-node",
+          "id": "calculus",
+          "role": "canonical-home"
+        }
+      ]
+    },
     "group": "Mathematical foundations",
     "symbol": "∫",
     "title": "Single-variable Calculus",
@@ -19,6 +31,18 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "linear-algebra",
+    "placement": {
+      "canonicalOwner": "mathematics",
+      "classification": "shared-foundation",
+      "retention": "compare-overlap",
+      "targetRefs": [
+        {
+          "type": "academic-node",
+          "id": "linear-algebra",
+          "role": "canonical-home"
+        }
+      ]
+    },
     "group": "Mathematical foundations",
     "symbol": "▦",
     "title": "Linear Algebra",
@@ -36,6 +60,18 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "real-analysis",
+    "placement": {
+      "canonicalOwner": "mathematics",
+      "classification": "shared-foundation",
+      "retention": "retain-until-ready",
+      "targetRefs": [
+        {
+          "type": "academic-node",
+          "id": "real-analysis",
+          "role": "canonical-home"
+        }
+      ]
+    },
     "group": "Mathematical foundations",
     "symbol": "ℝ",
     "title": "Real Analysis",
@@ -53,6 +89,18 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "probability",
+    "placement": {
+      "canonicalOwner": "mathematics",
+      "classification": "shared-foundation",
+      "retention": "compare-overlap",
+      "targetRefs": [
+        {
+          "type": "academic-node",
+          "id": "probability",
+          "role": "canonical-home"
+        }
+      ]
+    },
     "group": "Mathematical foundations",
     "symbol": "∿",
     "title": "Probability",
@@ -70,6 +118,18 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "combinatorics",
+    "placement": {
+      "canonicalOwner": "mathematics",
+      "classification": "shared-foundation",
+      "retention": "retain-until-ready",
+      "targetRefs": [
+        {
+          "type": "academic-node",
+          "id": "combinatorics",
+          "role": "canonical-home"
+        }
+      ]
+    },
     "group": "Mathematical foundations",
     "symbol": "#",
     "title": "Combinatorics",
@@ -87,6 +147,18 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "game-theory",
+    "placement": {
+      "canonicalOwner": "mathematics",
+      "classification": "shared-foundation",
+      "retention": "retain-until-ready",
+      "targetRefs": [
+        {
+          "type": "academic-node",
+          "id": "game-theory",
+          "role": "canonical-home"
+        }
+      ]
+    },
     "group": "Mathematical foundations",
     "symbol": "♟",
     "title": "Game Theory & Decision-Making",
@@ -104,6 +176,18 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "statistics",
+    "placement": {
+      "canonicalOwner": "mathematics",
+      "classification": "shared-foundation",
+      "retention": "retain-until-ready",
+      "targetRefs": [
+        {
+          "type": "academic-node",
+          "id": "statistics-subject",
+          "role": "canonical-home"
+        }
+      ]
+    },
     "group": "Mathematical foundations",
     "symbol": "σ",
     "title": "Statistics",
@@ -121,6 +205,18 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "mathematical-statistics",
+    "placement": {
+      "canonicalOwner": "mathematics",
+      "classification": "shared-foundation",
+      "retention": "retain-until-ready",
+      "targetRefs": [
+        {
+          "type": "academic-node",
+          "id": "mathematical-statistics",
+          "role": "canonical-home"
+        }
+      ]
+    },
     "group": "Mathematical foundations",
     "symbol": "𝔼",
     "title": "Mathematical Statistics",
@@ -138,6 +234,23 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "statistical-inference",
+    "placement": {
+      "canonicalOwner": "mathematics",
+      "classification": "shared-foundation",
+      "retention": "retain-until-ready",
+      "targetRefs": [
+        {
+          "type": "academic-node",
+          "id": "statistical-inference",
+          "role": "canonical-home"
+        },
+        {
+          "type": "academic-node",
+          "id": "probability",
+          "role": "supporting-foundation"
+        }
+      ]
+    },
     "group": "Mathematical foundations",
     "symbol": "∴",
     "title": "Statistical Inference",
@@ -155,6 +268,18 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "multivariate-statistics",
+    "placement": {
+      "canonicalOwner": "mathematics",
+      "classification": "shared-foundation",
+      "retention": "retain-until-ready",
+      "targetRefs": [
+        {
+          "type": "academic-node",
+          "id": "statistics-subject",
+          "role": "canonical-home"
+        }
+      ]
+    },
     "group": "Mathematical foundations",
     "symbol": "Σ",
     "title": "Multivariate Statistics",
@@ -172,6 +297,18 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "multivariable-calculus",
+    "placement": {
+      "canonicalOwner": "mathematics",
+      "classification": "shared-foundation",
+      "retention": "compare-overlap",
+      "targetRefs": [
+        {
+          "type": "academic-node",
+          "id": "calculus",
+          "role": "canonical-home"
+        }
+      ]
+    },
     "group": "Mathematical foundations",
     "symbol": "∇",
     "title": "Multivariable Calculus",
@@ -189,6 +326,18 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "differential-equations",
+    "placement": {
+      "canonicalOwner": "mathematics",
+      "classification": "shared-foundation",
+      "retention": "compare-overlap",
+      "targetRefs": [
+        {
+          "type": "academic-node",
+          "id": "calculus",
+          "role": "canonical-home"
+        }
+      ]
+    },
     "group": "Mathematical foundations",
     "symbol": "ⅆ",
     "title": "Differential Equations",
@@ -206,6 +355,18 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "number-theory",
+    "placement": {
+      "canonicalOwner": "mathematics",
+      "classification": "shared-foundation",
+      "retention": "retain-until-ready",
+      "targetRefs": [
+        {
+          "type": "academic-node",
+          "id": "number-theory",
+          "role": "canonical-home"
+        }
+      ]
+    },
     "group": "Mathematical foundations",
     "symbol": "ℤ",
     "title": "Number Theory",
@@ -223,6 +384,18 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "optimization",
+    "placement": {
+      "canonicalOwner": "mathematics",
+      "classification": "shared-foundation",
+      "retention": "retain-until-ready",
+      "targetRefs": [
+        {
+          "type": "academic-node",
+          "id": "optimization",
+          "role": "canonical-home"
+        }
+      ]
+    },
     "group": "Mathematical foundations",
     "symbol": "⌁",
     "title": "Optimization",
@@ -240,6 +413,18 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "mathematical-modelling",
+    "placement": {
+      "canonicalOwner": "mathematics",
+      "classification": "shared-foundation",
+      "retention": "retain-until-ready",
+      "targetRefs": [
+        {
+          "type": "academic-node",
+          "id": "mathematical-modelling",
+          "role": "canonical-home"
+        }
+      ]
+    },
     "group": "Mathematical foundations",
     "symbol": "◇",
     "title": "Mathematical Modelling",
@@ -257,6 +442,12 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "python",
+    "placement": {
+      "canonicalOwner": "undecided",
+      "classification": "computing-foundation",
+      "retention": "owner-undecided",
+      "targetRefs": []
+    },
     "group": "Computational foundations",
     "symbol": "Py",
     "title": "Python",
@@ -274,6 +465,12 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "scientific-python",
+    "placement": {
+      "canonicalOwner": "undecided",
+      "classification": "computing-foundation",
+      "retention": "owner-undecided",
+      "targetRefs": []
+    },
     "group": "Computational foundations",
     "symbol": "π",
     "title": "NumPy, Pandas & SciPy",
@@ -291,6 +488,18 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "cpp",
+    "placement": {
+      "canonicalOwner": "undecided",
+      "classification": "computing-foundation",
+      "retention": "owner-undecided",
+      "targetRefs": [
+        {
+          "type": "academic-node",
+          "id": "cs-cpp",
+          "role": "proposed-home"
+        }
+      ]
+    },
     "group": "Computational foundations",
     "symbol": "C+",
     "title": "C++",
@@ -308,6 +517,18 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "data-structures-algorithms",
+    "placement": {
+      "canonicalOwner": "undecided",
+      "classification": "computing-foundation",
+      "retention": "owner-undecided",
+      "targetRefs": [
+        {
+          "type": "academic-node",
+          "id": "cs-algorithms-data-structures",
+          "role": "proposed-home"
+        }
+      ]
+    },
     "group": "Computational foundations",
     "symbol": "⌘",
     "title": "Data Structures & Algorithms",
@@ -325,6 +546,19 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "competitive-programming",
+    "placement": {
+      "canonicalOwner": "competitive-programming",
+      "classification": "existing-pathway",
+      "retention": "link-existing-pathway",
+      "targetRefs": [
+        {
+          "type": "site-route",
+          "id": "codeforces-red",
+          "role": "existing-pathway",
+          "route": "/codeforces-red/"
+        }
+      ]
+    },
     "group": "Computational foundations",
     "symbol": "♜",
     "title": "Competitive Programming",
@@ -342,6 +576,12 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "trading-systems-engineering",
+    "placement": {
+      "canonicalOwner": "quant-trading",
+      "classification": "financial-application",
+      "retention": "keep-finance-specific",
+      "targetRefs": []
+    },
     "group": "Computational foundations",
     "symbol": "⚙",
     "title": "Trading Systems & Engineering",
@@ -359,6 +599,18 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "numerical-methods",
+    "placement": {
+      "canonicalOwner": "mathematics",
+      "classification": "shared-foundation",
+      "retention": "retain-until-ready",
+      "targetRefs": [
+        {
+          "type": "academic-node",
+          "id": "numerical-analysis",
+          "role": "canonical-home"
+        }
+      ]
+    },
     "group": "Computational foundations",
     "symbol": "≈",
     "title": "Numerical Methods",
@@ -376,6 +628,18 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "stochastic-processes",
+    "placement": {
+      "canonicalOwner": "mathematics",
+      "classification": "shared-foundation",
+      "retention": "retain-until-ready",
+      "targetRefs": [
+        {
+          "type": "academic-node",
+          "id": "stochastic-processes",
+          "role": "canonical-home"
+        }
+      ]
+    },
     "group": "Quantitative research",
     "symbol": "↝",
     "title": "Stochastic Processes",
@@ -393,6 +657,18 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "regression",
+    "placement": {
+      "canonicalOwner": "mathematics",
+      "classification": "shared-foundation",
+      "retention": "retain-until-ready",
+      "targetRefs": [
+        {
+          "type": "academic-node",
+          "id": "statistics-subject",
+          "role": "canonical-home"
+        }
+      ]
+    },
     "group": "Quantitative research",
     "symbol": "↗",
     "title": "Regression",
@@ -410,6 +686,23 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "hypothesis-testing",
+    "placement": {
+      "canonicalOwner": "mathematics",
+      "classification": "shared-foundation",
+      "retention": "retain-until-ready",
+      "targetRefs": [
+        {
+          "type": "academic-node",
+          "id": "statistical-inference",
+          "role": "canonical-home"
+        },
+        {
+          "type": "academic-node",
+          "id": "probability",
+          "role": "supporting-foundation"
+        }
+      ]
+    },
     "group": "Quantitative research",
     "symbol": "?",
     "title": "Hypothesis Testing",
@@ -427,6 +720,18 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "time-series",
+    "placement": {
+      "canonicalOwner": "mathematics",
+      "classification": "shared-foundation",
+      "retention": "retain-until-ready",
+      "targetRefs": [
+        {
+          "type": "academic-node",
+          "id": "statistics-subject",
+          "role": "canonical-home"
+        }
+      ]
+    },
     "group": "Quantitative research",
     "symbol": "⌁",
     "title": "Time-Series Analysis",
@@ -444,6 +749,18 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "econometrics",
+    "placement": {
+      "canonicalOwner": "quant-trading",
+      "classification": "financial-application",
+      "retention": "keep-finance-specific",
+      "targetRefs": [
+        {
+          "type": "academic-node",
+          "id": "statistics-subject",
+          "role": "supporting-foundation"
+        }
+      ]
+    },
     "group": "Quantitative research",
     "symbol": "ε",
     "title": "Econometrics",
@@ -461,6 +778,18 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "stochastic-modelling",
+    "placement": {
+      "canonicalOwner": "mathematics",
+      "classification": "shared-foundation",
+      "retention": "retain-until-ready",
+      "targetRefs": [
+        {
+          "type": "academic-node",
+          "id": "stochastic-processes",
+          "role": "canonical-home"
+        }
+      ]
+    },
     "group": "Quantitative research",
     "symbol": "𝒮",
     "title": "Stochastic Modelling",
@@ -478,6 +807,18 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "monte-carlo-methods",
+    "placement": {
+      "canonicalOwner": "mathematics",
+      "classification": "shared-foundation",
+      "retention": "compare-overlap",
+      "targetRefs": [
+        {
+          "type": "academic-node",
+          "id": "probability",
+          "role": "canonical-home"
+        }
+      ]
+    },
     "group": "Quantitative research",
     "symbol": "⋯",
     "title": "Monte Carlo Methods & Simulation",
@@ -495,6 +836,23 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "bayesian-statistics",
+    "placement": {
+      "canonicalOwner": "mathematics",
+      "classification": "shared-foundation",
+      "retention": "compare-overlap",
+      "targetRefs": [
+        {
+          "type": "academic-node",
+          "id": "probability",
+          "role": "canonical-home"
+        },
+        {
+          "type": "academic-node",
+          "id": "statistics-subject",
+          "role": "supporting-foundation"
+        }
+      ]
+    },
     "group": "Quantitative research",
     "symbol": "⊕",
     "title": "Bayesian Statistics",
@@ -512,6 +870,18 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "statistical-learning",
+    "placement": {
+      "canonicalOwner": "mathematics",
+      "classification": "shared-foundation",
+      "retention": "retain-until-ready",
+      "targetRefs": [
+        {
+          "type": "academic-node",
+          "id": "statistics-subject",
+          "role": "canonical-home"
+        }
+      ]
+    },
     "group": "Quantitative research",
     "symbol": "◎",
     "title": "Statistical Learning & Machine Learning",
@@ -529,6 +899,18 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "stochastic-calculus",
+    "placement": {
+      "canonicalOwner": "mathematics",
+      "classification": "shared-foundation",
+      "retention": "retain-until-ready",
+      "targetRefs": [
+        {
+          "type": "academic-node",
+          "id": "stochastic-processes",
+          "role": "canonical-home"
+        }
+      ]
+    },
     "group": "Quantitative research",
     "symbol": "∫",
     "title": "Stochastic Calculus",
@@ -546,6 +928,12 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "volatility-modelling",
+    "placement": {
+      "canonicalOwner": "quant-trading",
+      "classification": "financial-application",
+      "retention": "keep-finance-specific",
+      "targetRefs": []
+    },
     "group": "Quantitative research",
     "symbol": "≈",
     "title": "Volatility Modelling",
@@ -563,6 +951,12 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "factor-models-alpha",
+    "placement": {
+      "canonicalOwner": "quant-trading",
+      "classification": "financial-application",
+      "retention": "keep-finance-specific",
+      "targetRefs": []
+    },
     "group": "Quantitative research",
     "symbol": "α",
     "title": "Factor Models & Alpha Research",
@@ -580,6 +974,12 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "financial-machine-learning",
+    "placement": {
+      "canonicalOwner": "quant-trading",
+      "classification": "financial-application",
+      "retention": "keep-finance-specific",
+      "targetRefs": []
+    },
     "group": "Quantitative research",
     "symbol": "◈",
     "title": "Financial Machine Learning",
@@ -597,6 +997,12 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "financial-markets",
+    "placement": {
+      "canonicalOwner": "quant-trading",
+      "classification": "financial-application",
+      "retention": "keep-finance-specific",
+      "targetRefs": []
+    },
     "group": "Financial applications",
     "symbol": "$",
     "title": "Financial Markets & Instruments",
@@ -614,6 +1020,12 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "indian-markets-regulation",
+    "placement": {
+      "canonicalOwner": "quant-trading",
+      "classification": "financial-application",
+      "retention": "keep-finance-specific",
+      "targetRefs": []
+    },
     "group": "Financial applications",
     "symbol": "₹",
     "title": "Indian Markets & Regulation",
@@ -631,6 +1043,12 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "market-microstructure",
+    "placement": {
+      "canonicalOwner": "quant-trading",
+      "classification": "financial-application",
+      "retention": "keep-finance-specific",
+      "targetRefs": []
+    },
     "group": "Financial applications",
     "symbol": "⇄",
     "title": "Market Microstructure",
@@ -648,6 +1066,12 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "options-derivatives",
+    "placement": {
+      "canonicalOwner": "quant-trading",
+      "classification": "financial-application",
+      "retention": "keep-finance-specific",
+      "targetRefs": []
+    },
     "group": "Financial applications",
     "symbol": "Δ",
     "title": "Options & Derivatives",
@@ -665,6 +1089,12 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "fixed-income",
+    "placement": {
+      "canonicalOwner": "quant-trading",
+      "classification": "financial-application",
+      "retention": "keep-finance-specific",
+      "targetRefs": []
+    },
     "group": "Financial applications",
     "symbol": "%",
     "title": "Fixed Income & Interest Rates",
@@ -682,6 +1112,12 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "market-making",
+    "placement": {
+      "canonicalOwner": "quant-trading",
+      "classification": "financial-application",
+      "retention": "keep-finance-specific",
+      "targetRefs": []
+    },
     "group": "Financial applications",
     "symbol": "↔",
     "title": "Market Making",
@@ -699,6 +1135,12 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "execution-transaction-costs",
+    "placement": {
+      "canonicalOwner": "quant-trading",
+      "classification": "financial-application",
+      "retention": "keep-finance-specific",
+      "targetRefs": []
+    },
     "group": "Financial applications",
     "symbol": "⇉",
     "title": "Execution & Transaction Costs",
@@ -716,6 +1158,18 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "portfolio-optimization",
+    "placement": {
+      "canonicalOwner": "quant-trading",
+      "classification": "financial-application",
+      "retention": "keep-finance-specific",
+      "targetRefs": [
+        {
+          "type": "academic-node",
+          "id": "optimization",
+          "role": "supporting-foundation"
+        }
+      ]
+    },
     "group": "Financial applications",
     "symbol": "▤",
     "title": "Portfolio Optimization",
@@ -733,6 +1187,23 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "position-sizing-kelly",
+    "placement": {
+      "canonicalOwner": "quant-trading",
+      "classification": "financial-application",
+      "retention": "keep-finance-specific",
+      "targetRefs": [
+        {
+          "type": "academic-node",
+          "id": "probability",
+          "role": "supporting-foundation"
+        },
+        {
+          "type": "academic-node",
+          "id": "optimization",
+          "role": "supporting-foundation"
+        }
+      ]
+    },
     "group": "Financial applications",
     "symbol": "⚖",
     "title": "Position Sizing & Kelly Criterion",
@@ -750,6 +1221,18 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "backtesting",
+    "placement": {
+      "canonicalOwner": "quant-trading",
+      "classification": "financial-application",
+      "retention": "keep-finance-specific",
+      "targetRefs": [
+        {
+          "type": "academic-node",
+          "id": "statistical-inference",
+          "role": "supporting-foundation"
+        }
+      ]
+    },
     "group": "Financial applications",
     "symbol": "⏱",
     "title": "Backtesting",
@@ -767,6 +1250,23 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "risk-management",
+    "placement": {
+      "canonicalOwner": "quant-trading",
+      "classification": "financial-application",
+      "retention": "keep-finance-specific",
+      "targetRefs": [
+        {
+          "type": "academic-node",
+          "id": "probability",
+          "role": "supporting-foundation"
+        },
+        {
+          "type": "academic-node",
+          "id": "statistics-subject",
+          "role": "supporting-foundation"
+        }
+      ]
+    },
     "group": "Financial applications",
     "symbol": "◇",
     "title": "Risk Management",
@@ -784,6 +1284,29 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "quant-interview-prep",
+    "placement": {
+      "canonicalOwner": "quant-trading",
+      "classification": "interview-integration",
+      "retention": "keep-finance-specific",
+      "targetRefs": [
+        {
+          "type": "academic-node",
+          "id": "logical-reasoning",
+          "role": "supporting-foundation"
+        },
+        {
+          "type": "academic-node",
+          "id": "probability",
+          "role": "supporting-foundation"
+        },
+        {
+          "type": "site-route",
+          "id": "codeforces-red",
+          "role": "existing-pathway",
+          "route": "/codeforces-red/"
+        }
+      ]
+    },
     "group": "Career readiness",
     "symbol": "?",
     "title": "Quant Interview Preparation",
@@ -801,6 +1324,12 @@ export const QUANT_TRADING_TOPICS = [
   },
   {
     "id": "quant-careers-applications",
+    "placement": {
+      "canonicalOwner": "quant-trading",
+      "classification": "career-readiness",
+      "retention": "keep-finance-specific",
+      "targetRefs": []
+    },
     "group": "Career readiness",
     "symbol": "➚",
     "title": "Quant Careers & Applications",
