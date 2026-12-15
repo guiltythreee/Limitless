@@ -64,6 +64,48 @@ export function validateStudyRegistration(
     if (item.route !== undefined && !isNonEmpty(item.route)) {
       errors.push(`content ${item.id} has an empty route`);
     }
+    if (item.prerequisiteIds !== undefined && !Array.isArray(item.prerequisiteIds)) {
+      errors.push(`content ${item.id} prerequisiteIds must be an array`);
+    }
+    const seenPrerequisites = new Set<StudyContentId>();
+    for (const prerequisiteId of item.prerequisiteIds ?? []) {
+      if (!isNonEmpty(prerequisiteId)) {
+        errors.push(`content ${item.id} has an empty prerequisite ID`);
+        continue;
+      }
+      if (prerequisiteId === item.id) {
+        errors.push(`content ${item.id} cannot be its own prerequisite`);
+      }
+      if (!contentIds.has(prerequisiteId)) {
+        errors.push(`content ${item.id} has unknown prerequisite: ${prerequisiteId}`);
+      }
+      if (seenPrerequisites.has(prerequisiteId)) {
+        errors.push(`content ${item.id} repeats prerequisite: ${prerequisiteId}`);
+      }
+      seenPrerequisites.add(prerequisiteId);
+    }
+    if (item.difficulty !== undefined) {
+      if (!item.difficulty || !isNonEmpty(item.difficulty.label)) {
+        errors.push(`content ${item.id} difficulty.label is required`);
+      }
+      if (item.difficulty?.level !== undefined
+        && (!Number.isFinite(item.difficulty.level) || item.difficulty.level < 1)) {
+        errors.push(`content ${item.id} difficulty.level must be a positive finite number`);
+      }
+      if (item.difficulty?.level !== undefined && !isNonEmpty(item.difficulty.scale)) {
+        errors.push(`content ${item.id} difficulty.scale is required when a level is supplied`);
+      }
+    }
+    if (item.resource !== undefined) {
+      if (item.kind !== "resource") {
+        errors.push(`content ${item.id} resource metadata is only valid for resource content`);
+      }
+      for (const field of ["type", "url", "source", "attribution", "usageNote"]) {
+        if (!isNonEmpty(item.resource?.[field])) {
+          errors.push(`content ${item.id} resource.${field} is required`);
+        }
+      }
+    }
     if (item.capabilities) {
       const itemCapabilities = new Set<string>();
       for (const capability of item.capabilities) {
@@ -172,6 +214,7 @@ export interface ResolvedStudyContentReference {
 export function resolveStudyContentReference(
   registrations: readonly StudyDisciplineRegistration[],
   reference: StudyContentReference,
+  curriculumStates?: StudyCurriculumStateIndex,
 ): ResolvedStudyContentReference | null {
   if (!reference || !isNonEmpty(reference.ownerDisciplineId) || !isNonEmpty(reference.canonicalContentId)) {
     return null;
@@ -188,13 +231,18 @@ export function resolveStudyContentReference(
   if (candidates.length !== 1) return null;
 
   const content = candidates[0];
-  const route = content.route ?? owner.descriptor.route;
-  if (!isNonEmpty(route)) return null;
+  const curriculumState = curriculumStates?.get(owner.descriptor.id);
+  // Without taxonomy-backed readiness, retain the content resolution but do
+  // not manufacture a public route from a course/descriptor fallback.
+  const route = curriculumState?.routeAvailability === "available"
+    ? content.route ?? owner.descriptor.route
+    : null;
   return {
     reference,
     owner: owner.descriptor,
     content,
-    route,
+    route: isNonEmpty(route) ? route : null,
+    curriculumState,
     requestedContentId: reference.canonicalContentId,
     resolvedViaAlias: content.id !== reference.canonicalContentId,
   };
