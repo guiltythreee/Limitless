@@ -341,10 +341,12 @@ function renderCareerTrack(){
     card.appendChild(related);
     if(stage.study&&stage.study.length){const links=make("div","quant-career-study-links");stage.study.forEach((resource)=>{const a=make("a","",resource.label);a.href=resource.href;a.target="_blank";a.rel="noopener noreferrer";links.appendChild(a);});card.appendChild(links);}
     if(stage.caveat) card.appendChild(make("p","quant-career-note",stage.caveat));
-    const action=make("button","quant-career-stage-action",stage.actionLabel); action.type="button";
-    if(stage.id==="probability"){action.addEventListener("click",()=>window.open("../probability/studies/","_blank","noopener,noreferrer"));}
-    else action.addEventListener("click",()=>openCareerTopic(stage.topicAction));
-    card.appendChild(action); mount.appendChild(card);
+    if(stage.id!=="probability"){
+      const action=make("button","quant-career-stage-action",stage.actionLabel); action.type="button";
+      action.addEventListener("click",()=>openCareerTopic(stage.topicAction));
+      card.appendChild(action);
+    }
+    mount.appendChild(card);
   });
   renderCareerStudySchedule();
   renderCareerAdvancedMath();
@@ -365,7 +367,7 @@ function renderCareerDiagnostic(){
     question.options.forEach((option,optionIndex)=>{const label=make("label","quant-diagnostic-option");const input=make("input","");input.type="radio";input.name=question.id;input.value=String(optionIndex);input.required=true;label.append(input,make("span","",option));field.appendChild(label);});
     mount.appendChild(field);
   });
-  const start=$("career-start-diagnostic");start.addEventListener("click",()=>{form.hidden=!form.hidden;start.textContent=form.hidden?"Start the baseline check":"Hide the baseline check";if(!form.hidden)form.scrollIntoView({behavior:"smooth",block:"start"});});
+  const start=$("career-start-diagnostic");start.addEventListener("click",()=>{form.hidden=!form.hidden;start.textContent=form.hidden?"Optional baseline check":"Hide baseline check";if(!form.hidden)form.scrollIntoView({behavior:"smooth",block:"start"});});
   $("career-cancel-diagnostic").addEventListener("click",()=>{form.hidden=true;start.textContent="Start the baseline check";});
   form.addEventListener("submit",(event)=>{event.preventDefault();if(!form.reportValidity())return;scoreCareerDiagnostic();});
 }
