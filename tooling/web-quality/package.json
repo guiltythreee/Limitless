@@ -1,0 +1,14 @@
+{
+  "name": "limitless-web-quality",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Isolated axe-core and Lighthouse CI dependencies for Limitless previews.",
+  "dependencies": {
+    "@lhci/cli": "0.16.1",
+    "axe-core": "4.14.1",
+    "playwright": "1.56.1"
+  },
+  "overrides": {
+    "lighthouse": "13.7.0"
+  }
+}
