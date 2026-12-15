@@ -84,6 +84,7 @@ if (!quantRegistration || !generatedReferences.quantTrading) {
         || actual.canonicalContentId !== resolved.content.id
         || actual.route !== resolved.route
         || actual.curriculumReadiness !== (resolved.curriculumState?.curriculumReadiness ?? null)
+        || actual.purpose !== reference.purpose
         || actual.label !== reference.label
         || actual.usageNote !== reference.usageNote) {
         quantReferenceErrors.push(topic.id + " has a stale generated reference for "
