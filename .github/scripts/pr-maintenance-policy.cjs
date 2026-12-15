@@ -41,23 +41,29 @@ const PROTECTED_DOCUMENTS = new Set([
   'docs/CONTENT_PLACEMENT.md',
 ]);
 
-const VALIDATION_WORKFLOWS = new Set([
-  'Content Processing Engine',
-  'Site navigation contract',
-  'Site-wide Search Validation',
-  'Test shared study engine',
-  'Build Probability',
-  'Build Statistics',
-  'Build Linear Algebra',
-  'Build Logical Reasoning',
-  'Metallurgy Regression Tests',
-  'Bookkeys Regression Tests',
-  'P6 Learning Player Contract Types',
-  'Maths Trainer Regression Tests',
-  'Metallurgy Learning Regression Tests',
-  'Metallurgy question-quality test',
-  'Shared question-quality engine tests',
+const VALIDATION_WORKFLOW_FILES = Object.freeze({
+  'Agent PR evidence gate': 'agent-pr-evidence.yml',
+  'Content Processing Engine': 'test-content-engine.yml',
+  'Site-wide Search Validation': 'test-site-search.yml',
+  'Build Probability': 'build-probability.yml',
+  'Build Statistics': 'build-statistics.yml',
+  'Build Linear Algebra': 'build-linear-algebra.yml',
+  'Build Logical Reasoning': 'build-logical-reasoning.yml',
+  'Metallurgy Regression Tests': 'test-metallurgy.yml',
+});
+
+const VALIDATION_RULES = Object.freeze([
+  { prefix: 'probability-source/', workflow: 'Build Probability' },
+  { prefix: 'statistics-source/', workflow: 'Build Statistics' },
+  { prefix: 'linear-algebra-source/', workflow: 'Build Linear Algebra' },
+  { prefix: 'logical-reasoning-source/', workflow: 'Build Logical Reasoning' },
+  { prefix: 'metallurgy-source/', workflow: 'Metallurgy Regression Tests' },
+  { paths: new Set(['codeforces-red/cp-learning-centre.js', 'codeforces-red/icpc-regional.js', 'codeforces-red/icpc-regional.test.mjs']), workflow: 'Content Processing Engine' },
+  { paths: new Set(['scripts/content-engine.mjs', 'scripts/build-search-index.mjs', 'scripts/test-search-index.mjs', 'scripts/test-content-engine.mjs', 'scripts/test-content-relationships.mjs', 'scripts/validate-content-registrations.mjs']), workflow: 'Content Processing Engine' },
+  { paths: new Set(['site-search.js', 'scripts/test-production-search.mjs']), workflow: 'Site-wide Search Validation' },
 ]);
+
+const VALIDATION_WORKFLOWS = new Set(Object.keys(VALIDATION_WORKFLOW_FILES));
 
 function normalizePath(value) {
   return String(value ?? '').replace(/\\/g, '/').replace(/^\.\//, '');
@@ -135,13 +141,24 @@ function classifyPullRequest({ files, body, labels = [], draft = false, headRepo
   }
 
   const docsOnly = isDocumentationOnly(paths);
+  if (docsOnly) {
+    return {
+      autoMerge: true,
+      kind: 'documentation',
+      reason: 'Documentation-only change; the exact-head Agent PR evidence check must pass.',
+      requiredValidationWorkflows: [],
+    };
+  }
+
+  const required = requiredValidationWorkflows(paths);
+  if (!required) {
+    return { autoMerge: false, kind: null, reason: 'No explicit exact-head validator is mapped to every changed source path; manual review is required.' };
+  }
   return {
     autoMerge: true,
-    kind: docsOnly ? 'documentation' : 'routine',
-    reason: docsOnly
-      ? 'Documentation-only change; the exact-head Agent PR evidence check must pass.'
-      : 'Routine non-UI change; Agent PR evidence and a relevant validation workflow must pass.',
-    requiresValidationRun: !docsOnly,
+    kind: 'routine',
+    reason: 'All changed source paths have an explicit validation workflow; every mapped workflow and Agent PR evidence must pass on the exact head.',
+    requiredValidationWorkflows: required,
   };
 }
 
@@ -157,6 +174,20 @@ function isRelevantExportInputChange(exportKey, filename) {
   if (!config) return true;
   const path = normalizePath(filename);
   return config.inputs.some(input => input.endsWith('/') ? path.startsWith(input) : path === input);
+}
+
+function requiredValidationWorkflows(files) {
+  const paths = (files ?? []).map(normalizePath);
+  const required = new Set();
+  for (const path of paths) {
+    const rule = VALIDATION_RULES.find(candidate =>
+      (candidate.prefix && path.startsWith(candidate.prefix)) ||
+      (candidate.paths && candidate.paths.has(path))
+    );
+    if (!rule) return null;
+    required.add(rule.workflow);
+  }
+  return paths.length ? Array.from(required).sort() : null;
 }
 
 function isValidationWorkflowName(name) {
