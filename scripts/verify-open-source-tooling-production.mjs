@@ -30,7 +30,7 @@ const checks = [
   {
     path: "/tooling/labs/lab.css",
     type: /text\/css/i,
-    markers: [".site-global-nav", ".workspace", "@media (max-width: 760px)"],
+    markers: [".site-global-nav", ".workspace", "@media (max-width: 760px)", "@media (prefers-color-scheme: dark)", "--canvas: #101828"],
   },
 ];
 
