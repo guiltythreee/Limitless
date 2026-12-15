@@ -41,7 +41,8 @@ assert.match(ui, /if \(fullRoadmap\) fullRoadmap\.open = true/,
   "subject-specific roadmap links should reveal the matching syllabus filter");
 
 // Legacy URLs must continue to open their new parent screen.
-assert.match(ui, /location\.hash === '#daily-plan' \|\| location\.hash === '#roadmap'\) \? 'learning'/);
+assert.match(ui, /routeHash === '#daily-plan' \|\| routeHash === '#roadmap'/,
+  "both legacy and subject-specific roadmap URLs should resolve to the Learning path");
 assert.match(ui, /location\.hash === '#codeforces-problems'[\s\S]*?\? 'practice'/);
 assert.match(ui, /data-start-learning/);
 assert.match(ui, /activate\('learning', true\)/);
