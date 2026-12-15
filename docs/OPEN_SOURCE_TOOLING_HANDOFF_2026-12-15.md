@@ -27,7 +27,7 @@ No new learner database, content registry, progress contract, production server 
 | 9 | Manim Community | Reproducible Law of Large Numbers scene, with MP4 rendering kept as an artifact | Scene source is present; full MP4 render remains manual |
 | 10 | OpenRefine | Local-only whitespace-normalisation recipe and CSRF-protected API wrapper | Recipe validation and loopback guard tests passed |
 
-The OpenHands Agent Canvas runtime is the selected coding-agent platform in group 10, with a separate repository microagent for Limitless-specific instructions. It is not deployed into Cloudflare.
+OpenHands Agent Canvas is group 10. Its repository microagent is configuration for that platform, not an extra tool group. It is not deployed into Cloudflare.
 
 ## Exact-head validation
 
