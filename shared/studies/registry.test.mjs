@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import {
+  resolveStudyContentReference,
   summarizeStudyProgress,
   uniquePathwayContentRefs,
   validateStudyRegistration,
@@ -97,4 +98,176 @@ const broken = {
 assert.ok(validateStudyRegistration(broken).some((error) => error.includes("unknown content")));
 assert.ok(validateStudyRegistry([probability, probability]).some((error) => error.includes("duplicate discipline id")));
 
-console.log("Studies registry contract: 8 checks passed");
+
+// Cross-discipline foundations are links to another owner's canonical item,
+// not a second content item or progress identity in the referring pathway.
+const mathematics = {
+  descriptor: {
+    id: "mathematics",
+    title: "Mathematics",
+    description: "Canonical mathematical foundations",
+    route: "/mathematics/",
+    status: "active",
+    capabilities: ["theory"],
+  },
+  content: [
+    {
+      id: "conditional-probability",
+      disciplineId: "mathematics",
+      kind: "lesson",
+      title: "Conditional Probability",
+      route: "/probability/studies/conditional-probability/",
+      aliases: ["conditional-probability-v0"],
+    },
+    {
+      id: "probability-reference",
+      disciplineId: "mathematics",
+      kind: "resource",
+      title: "Probability reference shelf",
+    },
+  ],
+  pathways: [],
+};
+const quantTopic = {
+  descriptor: {
+    id: "quant-trading",
+    title: "Quant Trading",
+    description: "Finance-specific applications",
+    route: "/quant-trading/",
+    status: "active",
+    capabilities: ["theory"],
+  },
+  content: [{
+    id: "quant-probability-topic",
+    disciplineId: "quant-trading",
+    kind: "topic",
+    title: "Probability for Trading",
+    references: [{
+      ownerDisciplineId: "mathematics",
+      canonicalContentId: "conditional-probability",
+      purpose: "canonical",
+      label: "Study conditional probability",
+      usageNote: "Use the canonical derivation first; return here for market-making and pricing applications.",
+    }],
+  }],
+  pathways: [{
+    id: "quant-roadmap",
+    disciplineId: "quant-trading",
+    title: "Quant Trading",
+    contentIds: ["quant-probability-topic"],
+  }],
+};
+const crossDisciplineRegistry = [mathematics, quantTopic];
+assert.deepEqual(validateStudyRegistry(crossDisciplineRegistry), []);
+assert.equal(
+  quantTopic.content.some((item) => item.id === "conditional-probability"),
+  false,
+  "the referring discipline must not register a second copy of canonical content",
+);
+assert.deepEqual(uniquePathwayContentRefs(crossDisciplineRegistry), [
+  { disciplineId: "quant-trading", contentId: "quant-probability-topic" },
+]);
+const canonicalResolution = resolveStudyContentReference(
+  crossDisciplineRegistry,
+  quantTopic.content[0].references[0],
+);
+assert.equal(canonicalResolution?.owner.id, "mathematics");
+assert.equal(canonicalResolution?.content.id, "conditional-probability");
+assert.equal(canonicalResolution?.route, "/probability/studies/conditional-probability/");
+assert.equal(canonicalResolution?.resolvedViaAlias, false);
+
+// Legacy references resolve to the canonical item through an owner-declared
+// alias; the alias does not become another registration or progress item.
+const legacyResolution = resolveStudyContentReference(crossDisciplineRegistry, {
+  ...quantTopic.content[0].references[0],
+  canonicalContentId: "conditional-probability-v0",
+});
+assert.equal(legacyResolution?.content.id, "conditional-probability");
+assert.equal(legacyResolution?.resolvedViaAlias, true);
+assert.equal(legacyResolution?.route, "/probability/studies/conditional-probability/");
+
+// When an item has no deep link, resolution falls back to its owning discipline route.
+const fallbackResolution = resolveStudyContentReference(crossDisciplineRegistry, {
+  ...quantTopic.content[0].references[0],
+  canonicalContentId: "probability-reference",
+});
+assert.equal(fallbackResolution?.route, "/mathematics/");
+assert.equal(fallbackResolution?.content.kind, "resource");
+
+// Dangling targets and unknown owners fail the whole read-only registry validation.
+const missingContentRegistration = {
+  ...quantTopic,
+  content: [{
+    ...quantTopic.content[0],
+    references: [{
+      ...quantTopic.content[0].references[0],
+      canonicalContentId: "not-published",
+    }],
+  }],
+};
+assert.ok(validateStudyRegistry([mathematics, missingContentRegistration])
+  .some((error) => error.includes("references missing or ambiguous canonical content")));
+const missingOwnerRegistration = {
+  ...quantTopic,
+  content: [{
+    ...quantTopic.content[0],
+    references: [{
+      ...quantTopic.content[0].references[0],
+      ownerDisciplineId: "unregistered-discipline",
+    }],
+  }],
+};
+assert.ok(validateStudyRegistry([mathematics, missingOwnerRegistration])
+  .some((error) => error.includes("unregistered-discipline::conditional-probability")));
+
+// Alias collisions cannot redirect a reference to two records or shadow a
+// canonical ID. Duplicate edges and same-discipline pseudo-references are invalid.
+const aliasCollision = {
+  ...mathematics,
+  content: [
+    ...mathematics.content,
+    { id: "other-lesson", disciplineId: "mathematics", kind: "lesson", aliases: ["conditional-probability"] },
+  ],
+};
+assert.ok(validateStudyRegistration(aliasCollision)
+  .some((error) => error.includes("content alias collides with a canonical ID")));
+const duplicateAlias = {
+  ...mathematics,
+  content: [
+    { ...mathematics.content[0], aliases: ["old-id"] },
+    { id: "other-lesson", disciplineId: "mathematics", kind: "lesson", aliases: ["old-id"] },
+  ],
+};
+assert.ok(validateStudyRegistration(duplicateAlias)
+  .some((error) => error.includes("duplicate content alias: old-id")));
+const duplicateReference = {
+  ...quantTopic,
+  content: [{
+    ...quantTopic.content[0],
+    references: [
+      quantTopic.content[0].references[0],
+      quantTopic.content[0].references[0],
+    ],
+  }],
+};
+assert.ok(validateStudyRegistration(duplicateReference)
+  .some((error) => error.includes("repeats canonical reference")));
+const localReference = {
+  ...quantTopic,
+  content: [{
+    ...quantTopic.content[0],
+    references: [{
+      ...quantTopic.content[0].references[0],
+      ownerDisciplineId: "quant-trading",
+    }],
+  }],
+};
+assert.ok(validateStudyRegistration(localReference)
+  .some((error) => error.includes("must point to another discipline")));
+assert.equal(
+  resolveStudyContentReference([mathematics, mathematics], quantTopic.content[0].references[0]),
+  null,
+  "ambiguous canonical owners must fail closed",
+);
+
+console.log("Studies registry contract: existing and cross-discipline checks passed");
