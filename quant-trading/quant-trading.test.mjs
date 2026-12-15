@@ -132,6 +132,10 @@ assert.ok(js.includes("limitless.quant.career-track.v1"),"the page listens for t
 assert.ok(js.includes("Review your answers and explanations")&&js.includes("question.explanation"),"the diagnostic must teach from answer review");
 assert.equal(QUANT_CAREER_PROGRESS_KEY,"limitless.quant.career-track.v1");
 assert.ok(html.includes('id="career-progress-summary"')&&html.includes('../supabase/cloud-sync.js'));
+assert.ok(html.includes('class="quant-primary" href="../probability/studies/"'));
+assert.ok(html.includes('id="career-start-diagnostic" class="quant-secondary"'));
+assert.ok(js.includes('if(stage.id!=="probability")'),"the first stage must not duplicate the hero's primary action");
+assert.ok(js.includes('Optional baseline check'),"the baseline diagnostic remains optional, not a competing primary action");
 assert.ok(js.includes('limitless:cloud-sync-hydrated')&&js.includes('data-career-stage-ready'));
 {
   const values = new Map();
