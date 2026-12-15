@@ -141,7 +141,7 @@ const UNITS: StudyUnit[] = [
     question: "How does a component respond to load and why does it fail?",
     role: "Translates microstructure into design limits, safety margins and reliability.",
     coverage: "Testing of Materials (MT200) and Mechanics of Materials (WO200) are already available in Limitless. Fatigue/fracture/creep (MT306) and Fracture of Engineering Materials (MT410) are in the NITK catalogue but not separate in-app courses.",
-    progressIds: ["mt200", "wo200:m1", "wo200:m2", "wo200:m3", "wo200:m4", "wo200:m5", "wo200:m6", "wo200:m7"],
+    progressIds: ["wo200:m1", "wo200:m2", "wo200:m3", "wo200:m4", "wo200:m5", "wo200:m6", "wo200:m7"],
     courses: [
       { label: "MT200 · Testing of Materials", href: "/mt200/" },
       { label: "WO200 · Mechanics of Materials", href: "/wo200/" },
