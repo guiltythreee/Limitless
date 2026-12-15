@@ -59,6 +59,8 @@ for (let attempt = 1; attempt <= 8; attempt++) {
       'id="icpc-stage-list"',
       'id="icpc-team-problem-solving"',
       'id="icpc-team-simulation"',
+      'id="icpc-progress-label"',
+      "0 / 25 complete",
       "icpc-regional.js"
     ]) {
       if (!cpHtml.includes(marker)) throw new Error("Production CP/ICPC route is missing: " + marker);
