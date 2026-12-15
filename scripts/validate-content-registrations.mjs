@@ -52,7 +52,7 @@ const studyCatalog = JSON.parse(catalogueSource.slice(catalogueJsonStart, catalo
 const referencesPrefix = "globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES = ";
 const referencesStart = catalogueSource.indexOf(referencesPrefix);
 const referencesJsonStart = referencesStart < 0 ? -1 : referencesStart + referencesPrefix.length;
-const referencesJsonEnd = referencesJsonStart < 0 ? -1 : catalogueSource.indexOf(";\\n", referencesJsonStart);
+const referencesJsonEnd = referencesJsonStart < 0 ? -1 : catalogueSource.indexOf(";\n", referencesJsonStart);
 if (referencesJsonStart < 0 || referencesJsonEnd < 0) {
   throw new Error("Generated Studies catalogue is missing resolved canonical content references.");
 }
@@ -96,7 +96,7 @@ if (!quantRegistration || !generatedReferences.quantTrading) {
   }
 }
 if (quantReferenceErrors.length) {
-  throw new Error("Quant canonical reference audit failed:\\n" + quantReferenceErrors.map((error) => "- " + error).join("\\n"));
+  throw new Error("Quant canonical reference audit failed:\n" + quantReferenceErrors.map((error) => "- " + error).join("\n"));
 }
 
 const sourceCommit = process.env.CURRICULUM_AUDIT_SOURCE_SHA
