@@ -74,8 +74,8 @@ for forbidden in ("GITHUB_TOKEN=", "SUPABASE_", "CLOUDFLARE_"):
 # Prove the default container user can access and edit only the mounted
 # credential-free snapshot rather than the original checkout.
 docker exec "$container_name" sh -c \
-  "test -f '/projects/$project_relative/openhands-workspace.json' && test -w '/projects/$project_relative' && printf smoke > '/projects/$project_relative/.openhands-runtime-smoke'"
+  "test -w /projects && touch /projects/.openhands-runtime-probe && test -f '/projects/$project_relative/openhands-workspace.json' && test -w '/projects/$project_relative' && printf smoke > '/projects/$project_relative/.openhands-runtime-smoke'"
 docker exec "$container_name" sh -c \
-  "test -f '/projects/$project_relative/.openhands-runtime-smoke'"
+  "test -f '/projects/.openhands-runtime-probe' && test -f '/projects/$project_relative/.openhands-runtime-smoke' && rm -f /projects/.openhands-runtime-probe"
 
 echo "OpenHands Agent Canvas runtime smoke passed: pinned image, loopback-only port, dropped capabilities, no-new-privileges, telemetry disabled, two expected mounts, and writable isolated snapshot."
