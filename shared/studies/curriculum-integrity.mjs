@@ -827,9 +827,9 @@ export async function checkExternalResourceReachability(report, {
         finalState = checkedResponse.status >= 500 ? "unreachable" : "unreachable";
         message = "HTTP " + checkedResponse.status;
       } catch (error) {
-        if (error instanceof TypeError) {
+        if (error instanceof TypeError || error?.name === "TimeoutError" || error?.name === "AbortError") {
           finalState = "blocked";
-          message = "The network client could not confirm the destination; reachability remains unconfirmed";
+          message = "The network client could not confirm the destination within the probe limits; reachability remains unconfirmed";
         } else {
           finalState = "unreachable";
           message = String(error?.name || error?.message || "network request failed").slice(0, 160);
