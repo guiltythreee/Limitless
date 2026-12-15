@@ -103,8 +103,13 @@
     link.addEventListener('click', function (event) {
       event.preventDefault();
       var subject = link.getAttribute('data-subject-roadmap');
-      var route = { subject: subject, valid: roadmapSubjectIds.indexOf(subject) !== -1 };
-      applyRoadmapRoute(route);
+      if (roadmapSubjectIds.indexOf(subject) !== -1 && roadmapFilter) {
+        if (fullRoadmap) fullRoadmap.open = true;
+        roadmapFilter.value = subject;
+        roadmapFilter.dispatchEvent(new Event('change', { bubbles: true }));
+      } else {
+        applyRoadmapRoute({ subject: subject, valid: false });
+      }
       activate('learning', false);
     });
   });
