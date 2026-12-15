@@ -2,7 +2,7 @@
 
 **PR:** [#501 — feat(tooling): integrate ten open-source productivity tools](https://github.com/guiltythreee/Limitless/pull/501)  
 **Working branch:** `adopt/open-source-tooling-suite-20261215`  
-**Current branch head:** `7e9d007df50887be74d10058ef012ccd3695adfd` (documentation-only tracker refresh after code validation).  
+**Current branch head:** `f13d436b33327e27d94ec37262ca79ac1c424a4b` (documentation-only tracker refresh after code validation).  
 **Validated code head:** `d826d9b65a2ab52626233519b7fe0632056e7454`  
 **Current main:** `59d14e9636589b3607b3c12935b0f5f5f382b718`  
 **Status:** Draft; all exact-head tooling, heavyweight and cross-project checks passed on `d826d9b65a2ab52626233519b7fe0632056e7454`. The branch contains current main `59d14e9636589b3607b3c12935b0f5f5f382b718` (zero commits behind; 44 intended changed paths). The one-time heavyweight opt-in marker has been removed. No production deployment or learner-data mutation was performed.
@@ -77,7 +77,7 @@ The current zizmor scan identifies 83 findings in pre-existing workflows: 53 unp
 - Math-Verify/SymPy compare answers; they do not prove a derivation, model assumptions, physical correctness, question ambiguity or distractor quality. Numeric tolerances must match the question's units and rounding rule.
 - OpenRefine's sample operation only normalises title whitespace; it does not delete rows or merge records. The wrapper is loopback-only, uses a CSRF token and refuses redirects. Its API is internal/unversioned and should be retested after upgrades.
 - Pyodide runs a fixed, bounded Monte Carlo activity in a module Web Worker; it does not accept arbitrary learner code or send learner results to a server.
-- JupyterLite and Manim outputs are CI artifacts. Neither is published in Cloudflare assets or learner navigation. The JupyterLite artifact is about 16.4 MB and needs a separate bundle-size/cache/first-use review before any production route is considered.
+- JupyterLite and Manim outputs are CI artifacts. Neither is published in Cloudflare assets or learner navigation. The JupyterLite artifact is about 16.4 MB compressed (70.4 MB expanded); its service worker has an empty precache list and caching is disabled unless `?enableCache=true` is supplied. Artifact inspection is complete; keep it CI-only until bundle trimming and an explicit offline/cache strategy are designed and tested.
 - OpenHands snapshots a clean committed tree, creates a new one-commit repository with no remote and mounts only the disposable session workspace. It receives no Docker socket, host home directory, GitHub token, Cloudflare credentials, Supabase secrets or model key from Limitless. Agent output remains untrusted and must be reviewed as a patch.
 - Bookkeys IndexedDB, annotations, reading positions, localStorage, Supabase records, learner progress, account state and database migrations were not changed.
 - Cloudflare recorded a successful PR preview deployment for the validated branch head, but its preview URL was reported unavailable. This is not a production deployment. The deployed production baseline remains Cloudflare run [#49501424649](https://github.com/guiltythreee/Limitless/actions/runs/49501424649) on application commit `2d33a8892e3a4bec283786c5150b9b7fc822adea`.
@@ -89,7 +89,7 @@ The automated and heavyweight CI gates are complete. The following human accepta
 1. Perform direct desktop/mobile visual review of both browser labs in light and dark themes; complete keyboard-only, zoom, contrast and screen-reader checks. Automated axe/Lighthouse results are not a substitute.
 2. Test Docling against representative textbooks and research papers, especially complex equations, multi-page tables, scanned pages, diagrams and citations. Compare extraction with the original source before using it in course content. The current test validates a synthetic HTML page and one structured table only.
 3. Exercise the OpenHands model-backed first-use flow locally with an explicitly configured provider, and run the PowerShell preflight on a native Windows/Docker Desktop host. CI validated the real container boundary but did not configure a model provider or run a paid agent task.
-4. Review the 16.37 MB JupyterLite artifact and its caching/offline behaviour before deciding whether it merits a production route.
+4. **Completed for now:** inspect the JupyterLite build artifact. It is 16.37 MB compressed / 70.42 MB expanded; source maps account for a large share of expanded output. The generated service worker precaches no files (`cacheAll()` calls `addAll([])`) and runtime caching is opt-in via `?enableCache=true`. This is not an offline-ready deployment. Keep JupyterLite as a CI artifact; do not publish it as a production route. A later optimisation pass can strip source maps from distribution artifacts and test a deliberate cache strategy.
 5. Keep #501 Draft/manual until these experience and compatibility checks are reviewed. Do not deploy the isolated pilots or auto-merge this PR.
 
 
@@ -100,3 +100,25 @@ The automated and heavyweight CI gates are complete. The following human accepta
 - The latest fully validated head is `d826d9b65a2ab52626233519b7fe0632056e7454`. It contains the committed npm lockfile, OpenRefine redirect hardening, lazy-loaded Pyodide, responsive/audited browser pilots, Manim scene refinements, the OpenHands permission/runtime fixes and the zero-zizmor-finding gate for the new tooling workflow.
 - A known-good checkpoint is preserved at `backup/pr-501-full-validation-d826d9-20261215`. Additional pre-fix checkpoints are retained at `backup/pr-501-before-pyodide-lazy-load-20261215`, `backup/pr-501-before-npm-lock-commit-20261215`, `backup/pr-501-before-openhands-workspace-root-fix-20261215` and `backup/pr-501-before-final-heavy-rerun-20261215`.
 - Main and production have not been modified by this work. PR #501 remains Draft and requires human experience review before promotion.
+
+
+## Acceptance review update — 15 December 2026
+
+The owner asked to defer the representative PDF upload/review because the conversation attachment limit has been reached. This is intentionally postponed; no sample or source document was substituted. The synthetic HTML/table smoke test remains the only Docling extraction evidence and is not evidence of PDF, OCR, equation, diagram or citation fidelity.
+
+### Work completed without the PDF
+
+- Rechecked the current branch and exact-head CI. The current branch head is `f13d436b33327e27d94ec37262ca79ac1c424a4b`; it is 125 commits ahead and zero behind current main `59d14e9636589b3607b3c12935b0f5f5f382b718`. The current PR-head workflow run [#49528839741](https://github.com/guiltythreee/Limitless/actions/runs/49528839741) passed all five applicable jobs: Python verifiers, EPUB quality, browser quality, workflow security and JupyterLite build. OpenHands runtime and manual-heavy-tools were skipped because the one-time heavy-tools opt-in was removed after their successful run on validated code head `d826d9b65a2ab52626233519b7fe0632056e7454`; those skips are intentional, not failures.
+- The current PR-head cross-project runs also passed: backlog intake [#49528839632](https://github.com/guiltythreee/Limitless/actions/runs/49528839632), Site navigation [#49528840105](https://github.com/guiltythreee/Limitless/actions/runs/49528840105), Content Processing Engine [#49528839669](https://github.com/guiltythreee/Limitless/actions/runs/49528839669) and Bookkeys TypeScript Migration [#49528839530](https://github.com/guiltythreee/Limitless/actions/runs/49528839530).
+- Downloaded and inspected the JupyterLite artifact from the current PR-head run. ZIP size is 16,372,487 bytes; expanded payload is 70,420,595 bytes across 808 files. Generated JavaScript source maps are a material part of the expanded output. The bundled service worker's precache list is empty and its cache path is disabled unless the URL includes `?enableCache=true`. Therefore offline readiness is not demonstrated. Decision: retain as CI-only; no Cloudflare route, navigation entry or production asset is approved.
+- Re-read both lab pages and the Playwright audit. The controls have visible focus styling, labelled range inputs, live status/readout regions and descriptive graph alternative text. Four axe scans and desktop Lighthouse checks remain green. However, axe/Lighthouse are not a substitute for manual keyboard-only, 200% zoom, screen-reader, and light/dark visual acceptance.
+- Re-inspected the Windows OpenHands launcher. It performs a Docker daemon check, creates a clean source snapshot, pulls the pinned image, verifies UID-level write access to both mounted session root and project snapshot, then starts Agent Canvas on loopback with dropped capabilities and no-new-privileges. The native Windows/Docker Desktop execution remains unverified because it requires a Windows host. A model-backed first-use run also remains unverified; CI deliberately supplies no model key/provider or paid agent task.
+
+### Remaining gates
+
+1. PDF/textbook extraction fidelity review — **deferred at owner request** until attachments are available.
+2. Direct browser acceptance of both lab routes (keyboard-only, 200% zoom, screen reader, light/dark visual review) — still requires a working preview URL and human interaction.
+3. Native Windows/Docker Desktop OpenHands preflight and an owner-controlled model-backed first-use run — requires the owner's local environment/provider configuration; do not request or store API keys in chat or CI.
+4. JupyterLite production suitability — decision made: **not approved for production** at current size/cache state; only reconsider after source-map/artifact trimming, caching strategy and first-use/offline tests.
+
+The PR remains Draft/manual. No production deployment, Supabase mutation, learner-progress change, Bookkeys storage change or migration was performed during this review.
