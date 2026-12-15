@@ -54,6 +54,7 @@ for (let attempt = 1; attempt <= 8; attempt++) {
     if (!cpResponse.ok) throw new Error("Competitive Programming production route returned HTTP " + cpResponse.status);
     const cpHtml = await cpResponse.text();
     for (const marker of [
+      '<title>Road to Codeforces Red | Limitless</title>',
       'id="cf-icpc-view"',
       'data-cf-view="icpc"',
       'id="icpc-stage-list"',
