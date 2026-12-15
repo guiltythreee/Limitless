@@ -160,12 +160,6 @@ export const QUANT_CAREER_TRACK = {
       "gate": "Write a short research report that states a hypothesis, defines a leakage-safe test, compares against a baseline, includes costs and uncertainty, and reports failure cases.",
       "topicAction": "statistics",
       "actionLabel": "Start the Statistics course",
-      "study": [
-        {
-          "label": "Statistics and strategy evaluation",
-          "href": "#statistics"
-        }
-      ]
     },
     {
       "id": "project",
