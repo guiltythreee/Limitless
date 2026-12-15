@@ -112,11 +112,19 @@ const mathematics = {
   },
   content: [
     {
+      id: "probability-foundations",
+      disciplineId: "mathematics",
+      kind: "lesson",
+      title: "Probability foundations",
+    },
+    {
       id: "conditional-probability",
       disciplineId: "mathematics",
       kind: "lesson",
       title: "Conditional Probability",
       route: "/probability/studies/conditional-probability/",
+      prerequisiteIds: ["probability-foundations"],
+      difficulty: { label: "Intermediate", level: 2, scale: "mathematics-foundations-v1" },
       aliases: ["conditional-probability-v0"],
     },
     {
@@ -124,6 +132,13 @@ const mathematics = {
       disciplineId: "mathematics",
       kind: "resource",
       title: "Probability reference shelf",
+      resource: {
+        type: "Reference",
+        url: "https://example.org/probability",
+        source: "Open Example Press",
+        attribution: "Open Example Press, Probability Handbook",
+        usageNote: "Use the distribution table as a quick lookup after the canonical lesson.",
+      },
     },
   ],
   pathways: [],
@@ -159,6 +174,13 @@ const quantTopic = {
 };
 const crossDisciplineRegistry = [mathematics, quantTopic];
 assert.deepEqual(validateStudyRegistry(crossDisciplineRegistry), []);
+const curriculumStates = new Map([
+  ["mathematics", {
+    taxonomyId: "mathematics",
+    routeAvailability: "available",
+    curriculumReadiness: "partial",
+  }],
+]);
 assert.equal(
   quantTopic.content.some((item) => item.id === "conditional-probability"),
   false,
@@ -170,18 +192,26 @@ assert.deepEqual(uniquePathwayContentRefs(crossDisciplineRegistry), [
 const canonicalResolution = resolveStudyContentReference(
   crossDisciplineRegistry,
   quantTopic.content[0].references[0],
+  curriculumStates,
 );
 assert.equal(canonicalResolution?.owner.id, "mathematics");
 assert.equal(canonicalResolution?.content.id, "conditional-probability");
 assert.equal(canonicalResolution?.route, "/probability/studies/conditional-probability/");
+assert.equal(canonicalResolution?.curriculumState?.routeAvailability, "available");
+assert.equal(canonicalResolution?.curriculumState?.curriculumReadiness, "partial");
 assert.equal(canonicalResolution?.resolvedViaAlias, false);
+assert.equal(
+  resolveStudyContentReference(crossDisciplineRegistry, quantTopic.content[0].references[0])?.route,
+  null,
+  "an unassessed target must not receive a guessed route",
+);
 
 // Legacy references resolve to the canonical item through an owner-declared
 // alias; the alias does not become another registration or progress item.
 const legacyResolution = resolveStudyContentReference(crossDisciplineRegistry, {
   ...quantTopic.content[0].references[0],
   canonicalContentId: "conditional-probability-v0",
-});
+}, curriculumStates);
 assert.equal(legacyResolution?.content.id, "conditional-probability");
 assert.equal(legacyResolution?.resolvedViaAlias, true);
 assert.equal(legacyResolution?.route, "/probability/studies/conditional-probability/");
@@ -190,7 +220,7 @@ assert.equal(legacyResolution?.route, "/probability/studies/conditional-probabil
 const fallbackResolution = resolveStudyContentReference(crossDisciplineRegistry, {
   ...quantTopic.content[0].references[0],
   canonicalContentId: "probability-reference",
-});
+}, curriculumStates);
 assert.equal(fallbackResolution?.route, "/mathematics/");
 assert.equal(fallbackResolution?.content.kind, "resource");
 
@@ -269,5 +299,42 @@ assert.equal(
   null,
   "ambiguous canonical owners must fail closed",
 );
+
+const brokenPrerequisite = {
+  ...mathematics,
+  content: [
+    ...mathematics.content,
+    { id: "bad-prerequisite", disciplineId: "mathematics", kind: "lesson", prerequisiteIds: ["missing"] },
+  ],
+};
+assert.ok(validateStudyRegistration(brokenPrerequisite)
+  .some((error) => error.includes("unknown prerequisite: missing")));
+const selfPrerequisite = {
+  ...mathematics,
+  content: [
+    ...mathematics.content,
+    { id: "self-prerequisite", disciplineId: "mathematics", kind: "lesson", prerequisiteIds: ["self-prerequisite"] },
+  ],
+};
+assert.ok(validateStudyRegistration(selfPrerequisite)
+  .some((error) => error.includes("cannot be its own prerequisite")));
+const invalidResource = {
+  ...mathematics,
+  content: [{
+    ...mathematics.content[1],
+    resource: { type: "Reference", url: "https://example.org" },
+  }, mathematics.content[0], mathematics.content[2]],
+};
+assert.ok(validateStudyRegistration(invalidResource)
+  .some((error) => error.includes("resource.attribution is required")));
+const invalidDifficulty = {
+  ...mathematics,
+  content: [{
+    ...mathematics.content[1],
+    difficulty: { label: "Intermediate", level: 2 },
+  }, mathematics.content[0], mathematics.content[2]],
+};
+assert.ok(validateStudyRegistration(invalidDifficulty)
+  .some((error) => error.includes("difficulty.scale is required")));
 
 console.log("Studies registry contract: existing and cross-discipline checks passed");
