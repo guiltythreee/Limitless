@@ -601,7 +601,7 @@ export function buildCurriculumIntegrityReport({
         url,
         host: parsed?.hostname ?? null,
         use: item?.use ?? "",
-        required: item?.required === true,
+        required: item?.required !== false,
         reachability: "not-checked",
       });
     }
