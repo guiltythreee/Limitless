@@ -64,6 +64,15 @@ jobs:
               echo "::endgroup::"
               continue
             fi
+
+            if jq -e '
+              [.labels[]?.name | ascii_downcase]
+              | any(. == "hold" or . == "manual-review" or . == "needs-human-review" or . == "needs-visual-review" or . == "do-not-merge")
+            ' <<< "$pr" >/dev/null; then
+              echo "Skip: a manual-review/hold label is present."
+              echo "::endgroup::"
+              continue
+            fi
             if [[ "$mergeable" != "true" ]]; then
               echo "Skip: GitHub has not confirmed a conflict-free merge."
               echo "::endgroup::"
