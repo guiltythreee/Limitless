@@ -229,6 +229,42 @@ missingIndexedTopic.searchIndex.count = missingIndexedTopic.searchIndex.document
 const missingTopicReport = buildCurriculumIntegrityReport(missingIndexedTopic);
 assert.ok(missingTopicReport.findings.some((finding) => finding.code === "quant-topic-search-document-missing"));
 
+const duplicateQuantTopic = fixture();
+duplicateQuantTopic.quantTradingTopics.push({ id: "probability", title: "Duplicate probability topic" });
+const duplicateQuantReport = buildCurriculumIntegrityReport(duplicateQuantTopic);
+assert.ok(duplicateQuantReport.findings.some((finding) => finding.code === "duplicate-quant-topic-id"));
+
+const duplicateRegistration = fixture();
+duplicateRegistration.registrations.push({
+  ...duplicateRegistration.registrations[0],
+  descriptor: { ...duplicateRegistration.registrations[0].descriptor },
+});
+const duplicateRegistrationReport = buildCurriculumIntegrityReport(duplicateRegistration);
+assert.ok(duplicateRegistrationReport.findings.some((finding) => finding.code === "duplicate-registration-id"));
+
+const duplicateRegistry = fixture();
+duplicateRegistry.contentRegistry.documents.push({ ...duplicateRegistry.contentRegistry.documents[0] });
+duplicateRegistry.contentRegistry.count++;
+const duplicateRegistryReport = buildCurriculumIntegrityReport(duplicateRegistry);
+assert.ok(duplicateRegistryReport.findings.some((finding) => finding.code === "duplicate-registry-document-id"));
+
+const duplicateSearch = fixture();
+duplicateSearch.searchIndex.documents.push({ ...duplicateSearch.searchIndex.documents[0] });
+duplicateSearch.searchIndex.count++;
+const duplicateSearchReport = buildCurriculumIntegrityReport(duplicateSearch);
+assert.ok(duplicateSearchReport.findings.some((finding) => finding.code === "duplicate-search-document-id"));
+
+const duplicateCatalogue = fixture();
+duplicateCatalogue.studyCatalog.push({ ...duplicateCatalogue.studyCatalog[0] });
+const duplicateCatalogueReport = buildCurriculumIntegrityReport(duplicateCatalogue);
+assert.ok(duplicateCatalogueReport.findings.some((finding) => finding.code === "duplicate-catalogue-id"));
+
+const missingQuantResources = fixture();
+delete missingQuantResources.quantTopicResources.probability;
+const missingQuantResourcesReport = buildCurriculumIntegrityReport(missingQuantResources);
+assert.ok(missingQuantResourcesReport.findings.some((finding) => finding.code === "quant-topic-resources-missing"
+  && finding.reference === "probability"));
+
 const missingCatalogue = fixture({ studyCatalog: [] });
 const missingCatalogueReport = buildCurriculumIntegrityReport(missingCatalogue);
 assert.ok(missingCatalogueReport.findings.some((finding) => finding.code === "catalog-entry-missing"));
