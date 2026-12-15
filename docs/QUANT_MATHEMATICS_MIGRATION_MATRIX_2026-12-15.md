@@ -1,9 +1,9 @@
 # Quant Trading ↔ Mathematics migration matrix
 
-**Status:** initial source-level audit and stable-reference tranche, 2026-12-15  
-**Base:** `main` at `59d14e9636589b3607b3c12935b0f5f5f382b718`  
-**Working branch:** `feat/quant-canonical-math-references-20261215`  
-**Scope:** issue [#422](https://github.com/guiltythreee/Limitless/issues/422)
+**Status:** stable-reference tranche integrated with HFT trader career pathway in combined successor PR #516; visual acceptance pending, 2026-12-15  
+**Integration base:** `main` at `4556736383817d8738e14c28aab7c5eeb81dde54`  
+**Integration branch:** `integration/quant-career-and-math-current-main-20261215`  
+**Scope:** original issue [#422](https://github.com/guiltythreee/Limitless/issues/422), delivered with HFT career-track successor [PR #516](https://github.com/guiltythreee/Limitless/pull/516)
 
 ## Decision boundary
 
@@ -211,3 +211,10 @@ This is a source-title comparison, not permission to delete or hide the Quant le
 - Stochastic Processes has four strong Probability matches, but Brownian motion/diffusion and stationarity/autocorrelation remain uncovered; retain the module until a detailed split is reviewed.
 - Market Making, Options & Derivatives, and Position Sizing & Kelly are finance/application curricula. Their general Probability/Calculus links are supporting foundations, not equivalent replacements.
 - No full Quant module, lesson, project, checkpoint, lab, solution, resource, note, or progress key is retired by this audit. The migration PR may change that only with a separately reviewed transfer record and verified learner routes.
+
+
+## Combined current-main integration checkpoint — 15 December 2026
+
+The stable Mathematics references and HFT career pathway now coexist in [PR #516](https://github.com/guiltythreee/Limitless/pull/516). The current Quant Trading renderer consumes the same generated `LIMITLESS_STUDY_CONTENT_REFERENCES.quantTrading` projection and renders grouped owner/lesson links with role badges and usage notes. This was combined with the HFT career route without replacing the 48-topic library or the discipline-owned course modules.
+
+The exact integration commit `e4d030ce979c378138bdef59a34784537e834196` passed Content Processing Engine, P6/cloud-sync, Probability, Logical Reasoning, Statistics, Linear Algebra, Metallurgy, shared study engine, Bookkeys, site navigation and search checks. See the successor PR for exact run links. No learner content/progress was deleted or migrated. Direct preview visual/link acceptance is still required; production remains on main `4556736383817d8738e14c28aab7c5eeb81dde54`.
