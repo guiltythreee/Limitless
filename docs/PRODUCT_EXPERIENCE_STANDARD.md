@@ -40,6 +40,20 @@ Do not add interaction for its own sake. A well-written, well-structured lesson 
 - Keep onboarding short and actionable. Give the user a way to begin immediately.
 - Provide optional deeper explanations when they materially improve understanding.
 
+### Cognitive load and progressive disclosure
+
+For a task with a natural sequence, the default view should make the current focus and next useful action obvious before presenting the full system around it.
+
+- Prefer one dominant next action. Keep alternatives, parallel pathways and secondary links visually subordinate.
+- Do not show the entire curriculum, every resource, all settings, status panels and project ideas on the first screen when the user only needs the next step.
+- Reveal deeper explanations, worked examples, references, advanced controls and alternate routes when requested or when they become relevant.
+- Avoid repeating the same navigation or explanation in the header, sidebar, body and footer. Keep one canonical place for each choice.
+- Group options by the user's immediate task, not by internal architecture or the team's content inventory.
+- Show progress only when it measures a real user action. Never imply lesson completion or mastery from mere visits or practice attempts.
+- Use a cold-start check: can a first-time user answer "What should I do now?" and begin without scanning multiple cards, lists or menus?
+
+The objective is not to remove useful depth. It is to keep depth available without forcing every learner to process it at once.
+
 ## 4. Acceptance checklist
 
 A substantive user-facing change is ready only when the applicable checks pass:
@@ -51,7 +65,7 @@ A substantive user-facing change is ready only when the applicable checks pass:
 5. **Feedback is useful:** results, progress, validation, or next steps appear when the task calls for them.
 6. **Content is substantive:** no placeholder prose, empty states presented as completion, or resource-link-only shells.
 7. **Interface supports use:** responsive layout, accessibility, keyboard use, readable density, and error/empty states are handled as relevant.
-8. **Evidence exists:** automated tests and direct interaction checks cover the intended user journey. State anything that could not be verified.
+8. **Evidence exists:** automated tests and direct interaction checks cover the intended user journey. State anything that could not be verified.\n9. **Cognitive load is managed:** the initial view exposes the current task and one primary next action; secondary detail and alternatives are available progressively rather than presented all at once.
 
 For a documentation-only or backend-only change, explicitly state which user capability it enables and why direct UI checks do not apply to that PR.
 
