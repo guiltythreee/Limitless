@@ -459,6 +459,14 @@ export function buildCurriculumIntegrityReport({
         if (section) section.missingItems.push("catalogue course " + courseId);
       }
     }
+    for (const courseId of catalogueCourseIds) {
+      if (!registeredCourseIds.has(courseId)) {
+        addFinding(findings, "error", "orphan-catalogue-course", registration.descriptor.id,
+          "The generated Studies catalogue contains a course absent from its app-owned registration.", {
+            reference: courseId,
+          });
+      }
+    }
   }
 
   const plannedTaxonomyNodes = taxonomyNodes
@@ -722,6 +730,12 @@ export function buildCurriculumIntegrityReport({
       quantTradingTopicCount: quantTradingTopics.length,
       quantResourceLinkCount: resourceLinks.length,
       uniqueQuantResourceUrlCount: uniqueUrls.size,
+      resourceReachability: {
+        reachable: 0,
+        unreachable: 0,
+        blocked: 0,
+        notChecked: resourceLinks.length,
+      },
       duplicateContentCandidateCount: duplicateContentCandidates.length,
       errorCount,
       warningCount,
