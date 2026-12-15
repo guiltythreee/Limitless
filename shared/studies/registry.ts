@@ -17,6 +17,7 @@ const CAPABILITIES = new Set<StudyCapability>([
 const REFERENCE_PURPOSES = new Set<StudyContentReference["purpose"]>([
   "canonical", "contextual", "recommended",
 ]);
+const PLAYER_MODES = new Set(["learn", "practice", "exam", "revision"]);
 
 const isNonEmpty = (value: unknown): value is string =>
   typeof value === "string" && value.trim().length > 0;
@@ -85,6 +86,24 @@ export function validateStudyRegistration(
       for (const field of ["type", "url", "source", "attribution", "usageNote"] as const) {
         if (!isNonEmpty(item.resource?.[field])) {
           errors.push(`content ${item.id} resource.${field} is required`);
+        }
+      }
+    }
+    if (item.activity !== undefined) {
+      if (item.kind !== "practice-set" && item.kind !== "assessment") {
+        errors.push(`content ${item.id} activity binding is only valid for practice-set or assessment content`);
+      }
+      if (!isNonEmpty(item.activity?.playerCourseId)) {
+        errors.push(`content ${item.id} activity.playerCourseId is required`);
+      }
+      if (!Array.isArray(item.activity?.modes) || item.activity.modes.length === 0) {
+        errors.push(`content ${item.id} activity.modes must contain at least one mode`);
+      } else {
+        const seenModes = new Set<string>();
+        for (const mode of item.activity.modes) {
+          if (!PLAYER_MODES.has(mode)) errors.push(`content ${item.id} activity has unknown player mode: ${mode}`);
+          if (seenModes.has(mode)) errors.push(`content ${item.id} activity repeats player mode: ${mode}`);
+          seenModes.add(mode);
         }
       }
     }
