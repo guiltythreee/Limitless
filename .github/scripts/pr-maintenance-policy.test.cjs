@@ -18,14 +18,14 @@ test('documentation-only changes need the exact-head evidence check', () => {
   const result = classify(['docs/USAGE.md', 'README.md']);
   assert.equal(result.autoMerge, true);
   assert.equal(result.kind, 'documentation');
-  assert.equal(result.requiresValidationRun, false);
+  assert.deepEqual(result.requiredValidationWorkflows, []);
 });
 
 test('routine source changes require a relevant validation workflow', () => {
   const result = classify(['codeforces-red/cp-learning-centre.js']);
   assert.equal(result.autoMerge, true);
   assert.equal(result.kind, 'routine');
-  assert.equal(result.requiresValidationRun, true);
+  assert.deepEqual(result.requiredValidationWorkflows, ['Content Processing Engine']);
 });
 
 test('single generated exports require source-run and source-input freshness proof', () => {
@@ -33,6 +33,9 @@ test('single generated exports require source-run and source-input freshness pro
   assert.equal(result.autoMerge, true);
   assert.equal(result.kind, 'generated-export');
   assert.equal(result.export.workflowName, 'Build Probability');
+  assert.equal(result.export.key, 'probability');
+  assert.deepEqual(policy.requiredValidationWorkflows(['probability-source/app/page.tsx']), ['Build Probability']);
+  assert.equal(policy.requiredValidationWorkflows(['unmapped/source.mjs']), null);
   assert.equal(policy.isRelevantExportInputChange('probability', 'probability-source/app/page.tsx'), true);
   assert.equal(policy.isRelevantExportInputChange('probability', 'metallurgy-source/app/data/lesson.ts'), false);
 });
@@ -79,7 +82,15 @@ test('same-repository branches can be refreshed; generated branches use provenan
 test('only named test/build workflows count as validation evidence', () => {
   assert.equal(policy.isValidationWorkflowName('Content Processing Engine'), true);
   assert.equal(policy.isValidationWorkflowName('Metallurgy Regression Tests'), true);
-  assert.equal(policy.isValidationWorkflowName('Maths Trainer Regression Tests'), true);
+  assert.equal(policy.isValidationWorkflowName('Build Probability'), true);
+  assert.equal(policy.isValidationWorkflowName('Agent PR evidence gate'), true);
   assert.equal(policy.isValidationWorkflowName('Add issues and pull requests to Engineering Backlog'), false);
-  assert.equal(policy.isValidationWorkflowName('Agent PR evidence gate'), false);
+  assert.equal(policy.isValidationWorkflowName('Maths Trainer Regression Tests'), false);
+});
+
+
+test('unmapped non-documentation source paths are never auto-merged by a coincidental green workflow', () => {
+  const result = classify(['src/unknown.mjs']);
+  assert.equal(result.autoMerge, false);
+  assert.match(result.reason, /No explicit exact-head validator/);
 });
