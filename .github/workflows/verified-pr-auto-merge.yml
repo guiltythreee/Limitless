@@ -22,6 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ secrets.LIMITLESS_AUTOMERGE_TOKEN }}
+      GITHUB_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
       - name: Check automation token setup
@@ -100,7 +101,7 @@ jobs:
             # identity and pending states. It may return exit code 8 while
             # checks are pending, so validate the captured JSON separately.
             set +e
-            checks="$(gh pr checks "$number" --json name,state,bucket,workflow,startedAt,completedAt 2>&1)"
+            checks="$(GH_TOKEN="$GITHUB_TOKEN" gh pr checks "$number" --json name,state,bucket,workflow,startedAt,completedAt 2>&1)"
             checks_exit=$?
             set -e
             if ! jq -e 'type == "array"' <<< "$checks" >/dev/null 2>&1; then
