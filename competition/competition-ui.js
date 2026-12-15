@@ -114,9 +114,10 @@
     });
   });
 
+  var initial = screenForHash(location.hash);
   var initialRoute = parseRoadmapRoute(location.hash);
   if (initialRoute) applyRoadmapRoute(initialRoute);
-  activate(screenForHash(location.hash), false);
+  activate(initial, false);
   window.addEventListener('popstate', restoreLocation);
   window.addEventListener('hashchange', restoreLocation);
 
