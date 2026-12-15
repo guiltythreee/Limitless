@@ -12,7 +12,7 @@ const PATHWAYS = [
     title: "Scientific Officer · nuclear materials and engineering",
     fit: "Strongest fit if you want government R&D, advanced materials and a structured technical career.",
     route: "OCES is the one-year training-school route. DGFS is the two-year M.Tech. fellowship route for selected candidates who also secure admission to an approved specialization and institute.",
-    selection: "The 2027 notice lists Metallurgical Engineering as an eligible screening discipline. Engineering applicants need 60% aggregate; where the university has no CGPA-conversion ordinance, 6.0/10 is the stated equivalent. Screening can use the BARC CBT and/or an eligible GATE score, followed by interview.",
+    selection: "The 2027 notice lists Metallurgical Engineering as an eligible screening discipline. Engineering applicants need 60% aggregate; where the university has no CGPA-conversion ordinance, 6.0/10 is the stated equivalent. Screening can use the BARC CBT and/or an eligible GATE score, followed by interview. The same notice lists a ₹74,000 monthly training stipend, Level 10 basic pay of ₹56,100 on appointment and approximately ₹1,37,000 monthly emoluments for a Mumbai posting at joining (allowances and increments affect the figure); selected trainees also undertake a three-year DAE service bond after training.",
     courses: "MT201 · MT202 · MT252 · MT254 · MT400 · MT409 · MT453 · MT454",
     skills: "Thermodynamics, phase equilibria, physical metallurgy, corrosion, characterization, process modelling and clear technical communication.",
     steps: [
@@ -291,6 +291,18 @@ export default function CareerPathwaysPage() {
             <div className="career-project-output">
               <strong>What a serious project should produce</strong>
               <p>A precise research question, literature map, clean dataset, reproducible code, physically justified model, validation against independent evidence, uncertainty/sensitivity analysis and a technical report. A publication is a possible outcome, not something any project can guarantee.</p>
+            </div>
+
+            <div className="career-toolbox">
+              <h3>Open tools and data to start with</h3>
+              <div className="career-tool-links">
+                <a href="https://pycalphad.readthedocs.io/en/latest/" target="_blank" rel="noreferrer"><strong>pycalphad</strong><span>Open-source CALPHAD calculations and phase diagrams</span></a>
+                <a href="https://docs.materialsproject.org/downloading-data/using-the-api/getting-started" target="_blank" rel="noreferrer"><strong>Materials Project API</strong><span>Open computed materials-property data; check whether each dataset fits your alloy question</span></a>
+                <a href="https://github.com/materialsproject/matbench" target="_blank" rel="noreferrer"><strong>Matbench</strong><span>Curated benchmarks for materials-property machine learning</span></a>
+                <a href="https://imagej.github.io/learn/" target="_blank" rel="noreferrer"><strong>ImageJ / Fiji</strong><span>Scientific image processing, segmentation and measurement</span></a>
+                <a href="https://docs.scipy.org/doc/scipy/" target="_blank" rel="noreferrer"><strong>SciPy</strong><span>Numerical optimization, statistics and model fitting</span></a>
+              </div>
+              <p className="career-tool-note">CALPHAD calculations require a suitable thermodynamic database; software alone does not supply validated alloy parameters. Materials Project and Matbench are useful computational-materials resources, but neither should be presented as a substitute for a domain-specific steel or alloy dataset.</p>
             </div>
           </section>
 
