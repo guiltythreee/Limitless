@@ -1,8 +1,8 @@
 # Academic taxonomy and Mathematics curriculum — handoff
 
-**Last updated:** 2026-12-15 11:30 IST  
+**Last updated:** 2026-12-15 12:00 IST  
 **Repository:** `guiltythreee/Limitless`  
-**Main baseline observed:** `2d6fa8477e4bc01a367be3deb5f9b2702abf91c5`  
+**Main baseline observed:** `9602c6dad15f874e063e21541b07255b62015257`  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
 ## Canonical implementation and merged milestones
@@ -37,11 +37,20 @@ PR #454 merged as `405d365faf6b423980dee32bbb9110491b110e40`. It completes issue
 - `scripts/content-engine.mjs` combines taxonomy-derived academic categories with the four remaining non-academic categories in `content-engine.config.json`: `tools/`, `competition/`, `codeforces-red/` and `meta/`.
 - `shared/site-nav.mjs` remains the owner of global navigation. Discipline registrations and source modules remain the owners of lessons, exercises, grading and progress.
 
-The initial five exports became stale because the shared taxonomy file is an input to every generated application. They were rebuilt by the existing workflows and published in PRs #455–#459. Cloudflare deployment [run #49474619133](https://github.com/guiltythreee/Limitless/actions/runs/49474619133) succeeded on main `2d6fa847` after all five freshness markers matched. It validated the 295-document search index, content registry/routes, Studies/navigation, Worker/static assets and Bookkeys production iframe smoke.
+The initial five exports became stale because the shared taxonomy file is an input to every generated application. They were rebuilt by the existing workflows and published in PRs #455–#459. Cloudflare run [#49474619133](https://github.com/guiltythreee/Limitless/actions/runs/49474619133) succeeded on `5b4a28e5`; subsequent [run #49475593915](https://github.com/guiltythreee/Limitless/actions/runs/49475593915) succeeded on main `2d6fa847`, confirming the academic taxonomy convergence was deployed. After the Metallurgy Study Path source/export PRs #469/#473 merged, Cloudflare [run #49478700914](https://github.com/guiltythreee/Limitless/actions/runs/49478700914) passed on retry for main `356b6d9`. It passed export freshness, Bookkeys build/staging, content registry/routes, Studies/navigation interoperability, search compatibility, Worker/static deployment, deployed Bookkeys assets, production iframe smoke and production search-index publication. The first attempt hit a transient Bookkeys CSS asset-verifier 404; the retry passed without a source or data change.
 
-Issue #415 is closed Done. The first-base PR #450 is closed unmerged as superseded by PR #454. The next dependency is issue #417 (cross-section curriculum integrity audit), now Todo in Engineering Backlog Project #1. Issue #416 remains blocked until the integrity audit has established the curriculum/content contract.
+Issue #415 is closed Done and production-verified through Cloudflare run #49475593915 on main `2d6fa847`. The first-base PR #450 is closed unmerged as superseded by PR #454. Issue #417 (cross-section curriculum integrity audit) is Todo in Engineering Backlog Project #1 and is the next active architecture task. Issue #416 remains Blocked until #417 establishes the evidence-based curriculum/content contract.
 
 The implementation preserves existing page routes, visible breadcrumb labels and search category names. It changes no lesson/question/pathway IDs, registrations, grading, progress contracts, localStorage/IndexedDB keys, Supabase rows or learner records. Direct browser visual inspection of the breadcrumb pages has not been separately claimed; generated-output, route, search-index and production smoke checks passed.
+## Current mainline and automation state — 2026-12-15
+
+- Current `main` is `9602c6dad15f874e063e21541b07255b62015257`. It includes the seven-unit Metallurgy Study Path source/export (#469/#473), verified PR auto-merge workflow (#470), publisher integration/manual-hold policy (#474), the Study Path handoff (#476), and Quant Trading → Mathematics contextual links from PR #475.
+- The latest successful production release remains Cloudflare [run #49478700914](https://github.com/guiltythreee/Limitless/actions/runs/49478700914) on `356b6d9`. The Study Path route is part of that deployed export. PR #476 records the course ownership, seven-unit curriculum, read-only activity indicators and native MT201 theory gap in [the Metallurgy Study Path handoff](METALLURGY_STUDY_PATH_HANDOFF_2026-12-15.md).
+- PR #475 merged, and its Site navigation contract check passed in run #49480017757. The subsequent Cloudflare run [#49480017616](https://github.com/guiltythreee/Limitless/actions/runs/49480017616) failed at the static-export freshness gate because the Probability export was stale. The new Quant Trading links are therefore merged in source but are not yet confirmed in production. Its PR body also records that the rendered page and click-through were not browser-verified.
+- The post-#474 publisher runs #49479114984 (Probability), #49479115035 (Statistics), #49479115157 (Logical Reasoning), #49479115499 (Linear Algebra) and #49479114970 (Metallurgy) failed at their publish steps with the explicit `Configure LIMITLESS_AUTOMERGE_TOKEN` error. The scoped-token setup is documented in `docs/PR_AUTOMATION.md`. The failed deploys #49479115248 and #49480017616 both stopped at export freshness; the latter specifically reported stale Probability output.
+- The automation failures do not roll back the successful `356b6d9` production release. The Worker remains at that verified deployment until the owner adds the secret, all five publishers succeed and a new Cloudflare deployment passes. Do not treat PR #475's Quant links as production-published yet.
+- Issue #417 is the next active architecture task (Todo); issue #416 remains Blocked pending the audit findings. The integrity audit must use static source and synthetic fixtures only, never real learner records.
+
 ## Current readiness snapshot
 
 The six route-backed Mathematics subjects currently resolve as follows:
