@@ -167,9 +167,9 @@ assert.equal(clean.crossDisciplinary.stableContentReferenceCoverage.canonicalCon
 assert.ok(clean.crossDisciplinary.topicSectionReferences.every((reference) =>
   reference.referenceKind === "studies-catalogue-section" && reference.targetCatalogueId));
 assert.ok(clean.findings.some((finding) =>
-  finding.code === "stable-content-reference-contract-not-established"
+  finding.code === "stable-content-reference-migration-not-established"
   && finding.sectionId === "quant-trading"
-  && finding.requiredNextOwner === "issue-416"
+  && finding.requiredNextOwner === "issue-422"
   && finding.migrationWorkstream === "issue-422"));
 assert.equal(clean.crossDisciplinary.destinations.find((item) => item.areaKey === "probability")
   .stableContentReferenceStatus, "not-established");
