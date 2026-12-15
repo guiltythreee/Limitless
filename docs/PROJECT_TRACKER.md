@@ -1,6 +1,6 @@
 # Limitless project tracker
 
-**Last updated:** 2026-12-15 11:24 IST
+**Last updated:** 2026-12-15 11:30 IST
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
@@ -17,9 +17,9 @@ Every AI agent must read root `AGENTS.md` and its provider-specific entry point 
 ## Current operating baseline
 
 - Default branch: `main`.
-- **Main baseline observed:** `5b4a28e58d37a1858f922b239f2cae4a49162252` (2026-12-15; includes CP/ICPC production verification, Metallurgy Career Pathways, Mathematics/Quant Trading cross-links and the refreshed Metallurgy static export).
-- **Latest successful Cloudflare production deployment:** [Run #49474619133](https://github.com/guiltythreee/Limitless/actions/runs/49474619133) on main `5b4a28e5`. All five generated-export freshness checks passed; content registry/routes, Studies/navigation, search compatibility, Worker/static assets, Bookkeys production iframe smoke and production search-index publication all passed. The Metallurgy Career Pathways page includes its Mathematics and Quant Trading cross-links, verified by the updated production smoke.
-- **Open PRs observed:** none at this closeout snapshot. PRs #448, #454–#467 are merged. Superseded PR #450 is closed unmerged.
+- **Main baseline observed:** `2d6fa8477e4bc01a367be3deb5f9b2702abf91c5` (2026-12-15; academic taxonomy convergence #454, five regenerated static exports #455–#459, and the subsequent Computer Science/ICPC, Regional Qualification and Metallurgy integrations).
+- **Latest successful Cloudflare production deployment:** [Run #49474619133](https://github.com/guiltythreee/Limitless/actions/runs/49474619133) on main `5b4a28e5`. Five-export freshness checks passed; content registry and route checks passed; the generated search index contained 295 validated documents; Cloudflare Worker/static assets deployed; Bookkeys production assets and iframe smoke passed.
+- **Open PRs observed:** #466 — direct Mathematics/Quant Trading links from Metallurgy Career Pathways. PRs #448 and #454–#465 are merged; superseded PR #450 is closed unmerged.
 - **Static export pipeline:** resolved. Issue [#420](https://github.com/guiltythreee/Limitless/issues/420) is closed as completed. Protected-main publishers refreshed Probability, Logical Reasoning, Statistics, Linear Algebra and Metallurgy in #455–#459; Career Pathways was published in #464 and its Mathematics/Quant Trading cross-links in #467. The five-export freshness gate and full production deployment passed in [#49474619133](https://github.com/guiltythreee/Limitless/actions/runs/49474619133). Continue using existing per-discipline publishers and narrow generated-export PRs.
 - PRs #364, #366, #368, #370, #375, #377, #378, #380, #381, #383, #384, #385, #386, #387, #388, #390, #392, #393, #395, #396, #397, #398, #400, #401, #404, #406, #407, #408, #410, #411, #412, #425, #426, #435, #436, #444, #445, #446, #447, #448, #449, #451, #452, #454, #455, #456, #457, #458, #459, #460, #461, #462, #463, #464, #465, #466 and #467 are merged.
 - PR #411 exact-head checks passed: Agent PR evidence, Build Probability cloud-sync regression, Build Logical Reasoning and backlog intake. Cloudflare run #49342719067 attempt 2 passed on its merge commit.
@@ -38,12 +38,11 @@ Every AI agent must read root `AGENTS.md` and its provider-specific entry point 
 
 ## 2026-12-15 active architecture work
 
-- [PR #454](https://github.com/guiltythreee/Limitless/pull/454) merged as `405d365faf6b423980dee32bbb9110491b110e40`, completing issue #415: academic descriptions and search categories are owned by the existing taxonomy; the parent/child and route/breadcrumb projection is generated; and the content engine derives academic search categories from that source. Production navigation/search validation also passed in #49474619133.
-- The PR deliberately leaves `shared/site-nav.mjs` as the global navigation owner and leaves non-academic search category prefixes (`tools/`, `competition/`, `codeforces-red/`, `meta/`) in `content-engine.config.json`.
-- The first-base PR #450 is superseded and closed. No second taxonomy or navigation registry was introduced.
-- #415 is complete after PR #454 and production search-index verification. Keep downstream issue states unchanged until their own acceptance criteria are met; do not infer that #416/#417/#418/#419/#422 are automatically complete.
-- No course content or learner records are changed by this work. See [Academic taxonomy handoff](ACADEMIC_TAXONOMY_HANDOFF.md).
-
+- [PR #454](https://github.com/guiltythreee/Limitless/pull/454) merged as `405d365faf6b423980dee32bbb9110491b110e40`, completing issue #415. The canonical academic taxonomy now owns academic descriptions and search categories; its generated projection contains stable node IDs, parent/child relationships, route ancestry and breadcrumb metadata; the existing content engine consumes taxonomy-derived academic category rules.
+- The generated static exports were refreshed and merged through [PR #455](https://github.com/guiltythreee/Limitless/pull/455) Probability, [#456](https://github.com/guiltythreee/Limitless/pull/456) Statistics, [#457](https://github.com/guiltythreee/Limitless/pull/457) Linear Algebra, [#458](https://github.com/guiltythreee/Limitless/pull/458) Logical Reasoning and [#459](https://github.com/guiltythreee/Limitless/pull/459) Metallurgy. Cloudflare run [#49474619133](https://github.com/guiltythreee/Limitless/actions/runs/49474619133) passed all five export-freshness checks, validated the 295-document production search index and routes, deployed static assets and passed Bookkeys production iframe smoke.
+- The first-base PR #450 is superseded and closed unmerged. No second taxonomy or navigation registry was introduced.
+- Issue #415 is closed Done. Its successor [#417](https://github.com/guiltythreee/Limitless/issues/417), the cross-section curriculum integrity audit, is now Todo and unblocked. Issue #416 remains Blocked pending #417; #418, #419 and #422 retain their own unresolved prerequisites. Do not treat downstream work as complete merely because #415 is done.
+- No course content, progress schema, browser storage, Supabase rows or learner records were changed by #454 or the export refreshes. See [Academic taxonomy handoff](ACADEMIC_TAXONOMY_HANDOFF.md).
 ## Recent mainline integration snapshot
 
 These PRs were found merged on 2026-12-14 and are part of the recent integration history:
