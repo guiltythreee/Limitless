@@ -5,9 +5,11 @@ import { QUANT_LAB_SOLUTIONS } from "./solutions.mjs";
 import { QUANT_TOPIC_NOTES } from "./notes.mjs";
 import { QUANT_CURRICULUM } from "./curriculum.mjs";
 import { MATH_AREAS, TOPIC_MATH_SUPPORT } from "./math-links.mjs";
+import { QUANT_CAREER_TRACK, QUANT_CAREER_DIAGNOSTIC, QUANT_CAREER_COURSE_INVENTORY } from "./career-track.mjs";
 const $ = (id) => document.getElementById(id);
 const nav = $("topic-navigation"), search = $("topic-search"), overview = $("quant-overview"), stageDetail = $("stage-detail"), detail = $("topic-detail");
-let activeId = null, activeGroup = null;
+const careerFocus = $("career-focus"), careerSidebar = document.querySelector(".quant-sidebar"), careerShell = document.querySelector(".quant-shell");
+let activeId = null, activeGroup = null, openedFromCareerTrack = false;
 const topicById = new Map(QUANT_TRADING_TOPICS.map((topic) => [topic.id, topic]));
 function make(tag, className, text) { const node=document.createElement(tag); if(className) node.className=className; if(text!==undefined) node.textContent=text; return node; }
 function renderNavigation(query="") {
@@ -64,7 +66,7 @@ function renderMathTopic(topicId){
 }
 function selectStage(groupId){
   const group=QUANT_TRADING_GROUPS.find((item)=>item.id===groupId); if(!group) return;
-  activeGroup=groupId; activeId=null; overview.hidden=true; detail.hidden=true; stageDetail.hidden=false; renderNavigation(search.value);
+  activeGroup=groupId; activeId=null; careerFocus.hidden=true; careerSidebar.hidden=false; careerShell.classList.remove("quant-shell--career-focus"); overview.hidden=true; detail.hidden=true; stageDetail.hidden=false; renderNavigation(search.value);
   const items=QUANT_TRADING_TOPICS.filter((topic)=>topic.group===group.title);
   $("stage-kicker").textContent="SUBJECT";
   $("stage-title").textContent=group.title; $("stage-description").textContent=group.note;
@@ -179,6 +181,7 @@ function renderResources(topicId){
 }
 function selectTopic(id,updateHash=true){
   const topic=topicById.get(id); if(!topic) return; activeId=id; activeGroup=QUANT_TRADING_GROUPS.find((group)=>group.title===topic.group)?.id||null; overview.hidden=true; stageDetail.hidden=true; detail.hidden=false;
+  $("back-to-stage").textContent=openedFromCareerTrack ? "← Back to career plan" : "← Back to stage topics";
   $("topic-stage").textContent=topic.group; $("topic-index").textContent="";
   $("topic-title").textContent=topic.title; $("topic-summary").textContent=topic.summary; $("topic-objective").textContent=topic.objective; $("topic-focus").textContent=topic.focus; $("topic-prerequisites").textContent=topic.prerequisites;
   const list=$("topic-concepts"); list.replaceChildren(); topic.concepts.forEach((concept)=>list.appendChild(make("li","",concept)));
@@ -187,11 +190,83 @@ function selectTopic(id,updateHash=true){
   renderNavigation(search.value); if(updateHash) history.replaceState(null,"","#"+topic.id);
   detail.scrollIntoView({behavior:"smooth",block:"start"});
 }
+function openCareerTopic(topicId){
+  if(!topicById.has(topicId)) return;
+  openedFromCareerTrack=true; careerFocus.hidden=true; overview.hidden=true; stageDetail.hidden=true;
+  careerSidebar.hidden=true; careerShell.classList.add("quant-shell--career-focus");
+  history.replaceState(null,"","#"+topicId); selectTopic(topicId,false);
+}
+function openCareerLibrary(){
+  openedFromCareerTrack=false; careerFocus.hidden=true; careerSidebar.hidden=false; careerShell.classList.remove("quant-shell--career-focus");
+  stageDetail.hidden=true; detail.hidden=true; overview.hidden=false; history.replaceState(null,"","#library");
+  overview.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function returnToCareerTrack(){
+  openedFromCareerTrack=false; activeId=null; activeGroup=null; detail.hidden=true; stageDetail.hidden=true; overview.hidden=true;
+  careerSidebar.hidden=true; careerShell.classList.add("quant-shell--career-focus"); careerFocus.hidden=false;
+  history.replaceState(null,"",location.pathname); careerFocus.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function renderCareerTrack(){
+  const mount=$("career-stage-list"); mount.replaceChildren();
+  QUANT_CAREER_TRACK.stages.forEach((stage,index)=>{
+    const card=make("details","quant-career-stage");
+    const summary=make("summary",""); summary.append(make("span","quant-career-stage-number",String(index+1).padStart(2,"0")),make("strong","",stage.title),make("span","quant-resource-type",stage.duration));
+    card.appendChild(summary); card.appendChild(make("p","quant-career-stage-why",stage.why));
+    const tasks=make("ol","quant-career-tasks"); stage.tasks.forEach((task)=>tasks.appendChild(make("li","",task))); card.appendChild(tasks);
+    const gate=make("div","quant-career-gate"); gate.append(make("strong","","Readiness gate"),make("p","",stage.gate)); card.appendChild(gate);
+    const related=make("div","quant-career-related"); related.appendChild(make("span","quant-career-related-label","Study areas"));
+    stage.topics.forEach((topicId)=>{const topic=topicById.get(topicId);if(!topic)return;const button=make("button","quant-career-topic",topic.title);button.type="button";button.addEventListener("click",()=>openCareerTopic(topicId));related.appendChild(button);});
+    card.appendChild(related);
+    if(stage.study&&stage.study.length){const links=make("div","quant-career-study-links");stage.study.forEach((resource)=>{const a=make("a","",resource.label);a.href=resource.href;a.target="_blank";a.rel="noopener noreferrer";links.appendChild(a);});card.appendChild(links);}
+    if(stage.caveat) card.appendChild(make("p","quant-career-note",stage.caveat));
+    const action=make("button","quant-career-stage-action",stage.actionLabel); action.type="button";
+    if(stage.id==="probability"){action.addEventListener("click",()=>window.open("../probability/studies/","_blank","noopener,noreferrer"));}
+    else action.addEventListener("click",()=>openCareerTopic(stage.topicAction));
+    card.appendChild(action); mount.appendChild(card);
+  });
+  const routine=$("career-weekly-routine");routine.replaceChildren();
+  QUANT_CAREER_TRACK.weeklyRoutine.forEach((item)=>{const row=make("div","quant-career-routine-row");row.append(make("strong","",item.time+" · "+item.label),make("p","",item.detail));routine.appendChild(row);});
+  const alternatives=$("career-alternatives");alternatives.replaceChildren();
+  QUANT_CAREER_TRACK.alternatives.forEach((item)=>{const row=make("article","quant-career-alternative");row.append(make("h4","",item.title),make("p","",item.when));if(item.note)row.appendChild(make("p","quant-career-note",item.note));alternatives.appendChild(row);});
+  const gaps=$("career-course-gaps");gaps.replaceChildren();
+  const available=make("p","quant-career-note","Existing full teaching courses include Probability (canonical Mathematics route), Calculus (partial), Stochastic Processes, Options and Derivatives, Market Making, and Position Sizing / Kelly. Other Quant topic pages may be resource-led rather than complete courses.");gaps.appendChild(available);
+  const gapList=make("ul","quant-career-tasks");QUANT_CAREER_COURSE_INVENTORY.gapsToAuthor.forEach((item)=>{const li=make("li","");li.append(make("strong","",item.owner+" "),make("span","",item.gap));gapList.appendChild(li);});gaps.appendChild(gapList);
+}
+function renderCareerDiagnostic(){
+  const form=$("career-diagnostic"),mount=$("career-diagnostic-questions");mount.replaceChildren();
+  QUANT_CAREER_DIAGNOSTIC.forEach((question,index)=>{
+    const field=make("fieldset","quant-diagnostic-question");const legend=make("legend","",String(index+1)+". "+question.question);field.appendChild(legend);
+    question.options.forEach((option,optionIndex)=>{const label=make("label","quant-diagnostic-option");const input=make("input","");input.type="radio";input.name=question.id;input.value=String(optionIndex);input.required=true;label.append(input,make("span","",option));field.appendChild(label);});
+    mount.appendChild(field);
+  });
+  const start=$("career-start-diagnostic");start.addEventListener("click",()=>{form.hidden=!form.hidden;start.textContent=form.hidden?"Start the baseline check":"Hide the baseline check";if(!form.hidden)form.scrollIntoView({behavior:"smooth",block:"start"});});
+  $("career-cancel-diagnostic").addEventListener("click",()=>{form.hidden=true;start.textContent="Start the baseline check";});
+  form.addEventListener("submit",(event)=>{event.preventDefault();if(!form.reportValidity())return;scoreCareerDiagnostic();});
+}
+function scoreCareerDiagnostic(){
+  const scores={probability:0,coding:0,statistics:0,markets:0};
+  for(const question of QUANT_CAREER_DIAGNOSTIC){const selected=document.querySelector('input[name="'+question.id+'"]:checked');if(selected&&Number(selected.value)===question.answer)scores[question.domain]++;}
+  const order=["probability","coding","statistics","markets"];
+  const lowest=order.slice().sort((a,b)=>scores[a]-scores[b]||order.indexOf(a)-order.indexOf(b))[0];
+  const weak=scores[lowest]<2;const focus=weak?lowest:"probability";
+  const recommendation={probability:{topic:"probability",title:"Probability and expected-value reasoning",detail:"Use the canonical Probability course, then practise timed conditional-probability and expected-value problems."},coding:{topic:"python",title:"Python and algorithmic problem solving",detail:"Build fluency with Python data structures and small tested data tasks; continue structured problem practice in Road to Red."},statistics:{topic:"statistics",title:"Statistics and research validation",detail:"Start with estimation, hypothesis testing and backtest bias. The dedicated Mathematics Statistics course still needs its lessons written."},markets:{topic:"market-making",title:"Market microstructure and market making",detail:"Study order books, spread, fills, inventory and adverse selection through the Market Making material."}}[focus];
+  const results=$("career-diagnostic-results");results.replaceChildren();results.hidden=false;
+  results.appendChild(make("div","quant-section-kicker","YOUR STUDY PRIORITY"));results.appendChild(make("h3","",weak?"Strengthen this area first":"Start with the core probability sequence"));
+  const grid=make("div","quant-career-score-grid");order.forEach((domain)=>{const cell=make("div","quant-career-score");cell.append(make("strong","",domain==="markets"?"Market mechanics":domain[0].toUpperCase()+domain.slice(1)),make("span","",scores[domain]+" / 3"));grid.appendChild(cell);});results.appendChild(grid);
+  results.appendChild(make("p","quant-career-stage-why",recommendation.detail));
+  results.appendChild(make("p","quant-career-note","This short check is only a starting signal. It does not measure interview readiness, and the score is not saved or treated as learner mastery."));
+  const action=make("button","quant-primary","Open the recommended focus");action.type="button";
+  if(recommendation.topic==="probability")action.addEventListener("click",()=>window.open("../probability/studies/","_blank","noopener,noreferrer"));else action.addEventListener("click",()=>openCareerTopic(recommendation.topic));
+  results.appendChild(action);results.scrollIntoView({behavior:"smooth",block:"start"});
+}
 search.addEventListener("input",()=>renderNavigation(search.value));
 $("back-to-stages").addEventListener("click",()=>{activeGroup=null;activeId=null;stageDetail.hidden=true;detail.hidden=true;overview.hidden=false;history.replaceState(null,"",location.pathname);});
-$("back-to-stage").addEventListener("click",()=>{if(activeGroup) selectStage(activeGroup);else {detail.hidden=true;overview.hidden=false;}});
+$("back-to-stage").addEventListener("click",()=>{if(openedFromCareerTrack){returnToCareerTrack();}else if(activeGroup) selectStage(activeGroup);else {detail.hidden=true;overview.hidden=false;}});
 $("previous-topic").addEventListener("click",()=>{const i=QUANT_TRADING_TOPICS.findIndex((topic)=>topic.id===activeId);if(i>0)selectTopic(QUANT_TRADING_TOPICS[i-1].id);});
+$("career-open-library").addEventListener("click",openCareerLibrary);
+$("back-to-career").addEventListener("click",returnToCareerTrack);
 $("next-topic").addEventListener("click",()=>{const i=QUANT_TRADING_TOPICS.findIndex((topic)=>topic.id===activeId);if(i<QUANT_TRADING_TOPICS.length-1)selectTopic(QUANT_TRADING_TOPICS[i+1].id);});
 window.addEventListener("hashchange",()=>{const id=location.hash.slice(1);if(topicById.has(id))selectTopic(id,false);else if(id.startsWith("stage-")){const groupId=id.slice(6);if(QUANT_TRADING_GROUPS.some((group)=>group.id===groupId))selectStage(groupId);}
-else if(!id){activeId=null;activeGroup=null;detail.hidden=true;stageDetail.hidden=true;overview.hidden=false;renderNavigation(search.value);}});
-renderOverview(); renderNavigation(); const initial=location.hash.slice(1); if(topicById.has(initial)) selectTopic(initial,false); else if(initial.startsWith("stage-")) selectStage(initial.slice(6));
+else if(id==="library"){careerFocus.hidden=true;careerSidebar.hidden=false;careerShell.classList.remove("quant-shell--career-focus");activeId=null;activeGroup=null;detail.hidden=true;stageDetail.hidden=true;overview.hidden=false;renderNavigation(search.value);}
+else if(!id){activeId=null;activeGroup=null;openedFromCareerTrack=false;detail.hidden=true;stageDetail.hidden=true;overview.hidden=true;careerFocus.hidden=false;careerSidebar.hidden=true;careerShell.classList.add("quant-shell--career-focus");renderNavigation(search.value);}});
+renderOverview(); renderNavigation(); renderCareerTrack(); renderCareerDiagnostic(); const initial=location.hash.slice(1); if(topicById.has(initial)){careerFocus.hidden=true;careerSidebar.hidden=false;careerShell.classList.remove("quant-shell--career-focus");selectTopic(initial,false);} else if(initial.startsWith("stage-")){careerFocus.hidden=true;careerSidebar.hidden=false;careerShell.classList.remove("quant-shell--career-focus");selectStage(initial.slice(6));} else if(initial==="library"){careerFocus.hidden=true;careerSidebar.hidden=false;careerShell.classList.remove("quant-shell--career-focus");overview.hidden=false;} else {careerFocus.hidden=false;careerSidebar.hidden=true;careerShell.classList.add("quant-shell--career-focus");overview.hidden=true;}
