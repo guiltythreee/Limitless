@@ -1,7 +1,7 @@
 # Regional Qualification — human learning flow handoff
 
 **Updated:** 2026-12-15  
-**Main baseline:** `fd9c12f8b7ed44cc7dbe47fcc3757d23b4f2bc11`  
+**Main baseline:** `4556736383817d8738e14c28aab7c5eeb81dde54`  
 **Source:** `competition/`  
 **Production target:** Cloudflare Worker
 
@@ -37,6 +37,19 @@ Merged PR [#435](https://github.com/guiltythreee/Limitless/pull/435) added a sep
 - Daily task checkboxes keep their existing `wN-exec2-day-index` keys (and the existing Week 16 extra-session key convention).
 - Week order, topic order, topic IDs and `topicKey(wi, ti)` identity are unchanged. The roadmap only changes display order to the existing logical sequence; mastery lookup continues to use the original topic index.
 - No localStorage, account, Supabase, rating, submission, backup or Cloud sync data migration is included. The merged ICPC `icpcTeam` subrecord and legacy-backup preservation remain intact.
+
+## Subject-specific roadmap navigation (#434)
+
+The five subject cards intentionally share the existing 16-week roadmap; they are filters over one canonical curriculum, not separate pages and not redirects to the Competitive Programming application.
+
+- A selected subject is addressable as `#roadmap?subject=<id>` using the existing filter option IDs (`logic`, `combinatorics`, `probability`, `graphs`, `dp`).
+- Direct navigation and refresh hydrate the matching filter and open the roadmap disclosure.
+- Changing the subject filter creates a browser-history entry. `popstate` and `hashchange` restore the matching selection.
+- Legacy `#roadmap` remains the full, unfiltered syllabus.
+- Unknown or missing subject IDs remain on the roadmap and display an explicit selection message; they do not silently select a default.
+- No curriculum, topic IDs, localStorage keys, progress fields, or CP/ICPC routes are changed.
+
+Implementation and executable navigation regression coverage are on branch `fix/regional-subject-roadmap-deep-links-20261215`. PR/CI and Cloudflare production verification are pending.
 
 ## Validation
 
