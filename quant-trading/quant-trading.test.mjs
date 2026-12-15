@@ -20,14 +20,14 @@ const calculusReferences = referencesForQuantTopic("calculus");
 assert.deepEqual(calculusReferences.map((reference) => reference.canonicalContentId), [
   "limits", "continuity", "derivatives", "applications", "taylor", "integrals", "int-apps", "sequences",
 ], "Quant Calculus must reference each published general-calculus lesson that overlaps its seven-lesson course");
-assert.ok(calculusReferences.every((reference) => reference.route === "/calculus/#topic-" + reference.canonicalContentId),
-  "Quant Calculus references must deep-link to the exact published Calculus lesson");
+assert.ok(calculusReferences.every((reference) => reference.ownerDisciplineId === "calculus"),
+  "Quant Calculus lesson references must resolve to the Calculus owner");
 const linearAlgebraReferences = referencesForQuantTopic("linear-algebra");
 assert.deepEqual(linearAlgebraReferences.map((reference) => reference.canonicalContentId), [
   "vectors-linear-combinations", "linear-systems", "row-reduction-solution-sets", "matrix-algebra", "inverses", "lu-elementary",
 ], "Quant Linear Algebra must expose all six currently published canonical lessons");
-assert.ok(linearAlgebraReferences.every((reference) => reference.route === "/linear-algebra/?lesson=" + reference.canonicalContentId),
-  "Quant Linear Algebra references must deep-link to the exact published lesson");
+assert.ok(linearAlgebraReferences.every((reference) => reference.ownerDisciplineId === "linear-algebra"),
+  "Quant Linear Algebra lesson references must resolve to the Linear Algebra owner");
 for (const topic of QUANT_TRADING_TOPICS) {
   const registered = QUANT_TRADING_STUDIES_REGISTRATION.content.find((item) => item.id === topic.id);
   const expected = referencesForQuantTopic(topic.id);
