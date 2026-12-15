@@ -34,7 +34,7 @@ const calculusData = read("calculus/curriculum-data.mjs");
 const calculusRegistration = read("calculus/registration.ts");
 const calculusLessons = read("calculus/lessons.mjs");
 const calculusFigures = read("calculus/figures.mjs");
-const { LESSONS } = await import("../calculus/lessons.mjs");
+const { LESSONS, PUBLISHED_CALCULUS_TOPICS } = await import("../calculus/lessons.mjs");
 const { FIGURES } = await import("../calculus/figures.mjs");
 assert.match(calculusPage, /import \{ LESSONS \} from "\.\/lessons\.mjs"/);
 assert.match(calculusPage, /import \{ FIGURES \} from "\.\/figures\.mjs"/);
