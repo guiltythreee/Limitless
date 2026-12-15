@@ -246,3 +246,12 @@ For each active project, record:
 - Added keyboard `ArrowRight` checks to both lab controls in `tooling/web-quality/audit-labs.mjs` (commit `ad4a8ee7e6c66d386679422bca6b5a3894c58597`). Existing pointer/simulation tests remain intact.
 - Exact-head runs #49530142691 (tooling), #49530142690 (Bookkeys), #49530142698 (navigation) and #49530142714 (Content Engine) were pending/in progress at this checkpoint. Await final conclusions; do not infer success from earlier heads.
 - Manual screen-reader/zoom/contrast/visual acceptance remains open. PR #501 remains Draft/manual.
+
+
+### Final open-source tooling checkpoint — 2026-12-15
+
+- Latest branch head `a569b91bda4e0ef4dc78eb31ccf0b707fd47cbe1` incorporates current main `7afd746fd5b47427fb60168cbde21c346d94ebbf`; branch is 138 commits ahead / 0 behind. The mainline cloud-sync account-switch/tombstone/legacy test additions are retained.
+- Exact-head tooling run [#49531427476](https://github.com/guiltythreee/Limitless/actions/runs/49531427476) passed all five applicable jobs, including keyboard-operable lab controls, visible readout updates, Pyodide/JSXGraph interaction, four axe scans and Lighthouse. Bookkeys [#49531427461](https://github.com/guiltythreee/Limitless/actions/runs/49531427461), Content Engine [#49531427478](https://github.com/guiltythreee/Limitless/actions/runs/49531427478), Site navigation [#49531427587](https://github.com/guiltythreee/Limitless/actions/runs/49531427587) and backlog [#49531427503](https://github.com/guiltythreee/Limitless/actions/runs/49531427503) also passed.
+- Root cause of the lab styling regression was the wrong relative stylesheet path; both pages now use `../lab.css` and the corrected browser audit passes.
+- Cloudflare deployed a PR preview for a569b91 (not production): [Preview](https://02ee91eb-limitless.beyondthelimits.workers.dev). Direct web-reader inspection was inaccessible; owner should perform visual/accessibility review on the preview.
+- PDF extraction review is deferred due attachment limit. JupyterLite remains CI-only due its 16.37 MB compressed / 70.42 MB expanded artifact and empty default precache. Remaining human gates: preview visual/accessibility review, 200% zoom/screen reader, native Windows/Docker Desktop OpenHands preflight, and owner-controlled model-backed first-use. PR #501 is currently ready for review but not merged; keep merge and production deployment manual. No learner/Supabase/Bookkeys data changes.
