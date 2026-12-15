@@ -150,6 +150,8 @@ html[data-theme="light"]{--q-bg:#eef2f7;--q-panel:rgba(255,255,255,.94);--q-pane
 .quant-career-stage-more .quant-career-gate{margin:0 0 12px}
 .quant-career-stage-more .quant-career-related{padding:0 0 12px}
 .quant-career-stage-more .quant-career-stage-action{margin:0 0 12px}
+.quant-supporting-content{margin:12px 0}
+.quant-supporting-content-body{padding:0 14px 14px}
 .quant-career-library-button{display:block;margin:20px auto 0;border:1px solid var(--q-line);background:transparent;color:var(--q-muted);padding:12px 16px;font:inherit;font-size:11px;cursor:pointer}
 .quant-career-library-button:hover{border-color:var(--q-accent);color:var(--q-text)}
 .quant-overview-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
