@@ -178,6 +178,8 @@ emptyDestination.registrations[0].content = [
   { id: "math-course", disciplineId: "mathematics", kind: "course" },
 ];
 emptyDestination.registrations[0].pathways[0].contentIds = [];
+delete emptyDestination.registrations[0].completionSource;
+delete emptyDestination.studyCatalog[0].completion;
 const emptyReport = buildCurriculumIntegrityReport(emptyDestination);
 assert.ok(emptyReport.findings.some((finding) => finding.code === "curriculum-readiness-empty"));
 assert.ok(emptyReport.findings.some((finding) => finding.code === "mathematics-destination-not-published"));
