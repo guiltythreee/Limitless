@@ -11,6 +11,7 @@ import { problemsB } from "./chapter1-problems-b";
 import { problemsC } from "./chapter1-problems-c";
 import { pathwayLessons } from "./pathway-lessons";
 import { advancedPathwayLessons } from "./pathway-lessons-advanced";
+import { quantExtensionLessons } from "./pathway-lessons-quant";
 import { probabilityPackLessons } from "./probability-pack";
 import { probabilityPackAdditions } from "./probability-pack-additions";
 import { probabilityPackBank } from "./probability-pack-bank";
@@ -32,7 +33,7 @@ const rank09Order = [
 ];
 const rank02Order = [
   "limit-theorems", "limit-theorems-deep",
-  "concentration-inequalities", "chernoff-hoeffding", "borel-cantelli",
+  "concentration-inequalities", "chernoff-hoeffding", "heavy-tails-extremes", "borel-cantelli",
   "likelihood-estimation", "confidence-hypothesis-tests",
 ];
 const rank08Order = ["advanced-counting", "occupancy-coupon", "random-permutations"];
@@ -41,14 +42,14 @@ const rank06Order = ["bayes", "bayesian-inference"];
 const rank05Order = ["random-variables", "distributions", "discrete-distributions", "negative-binomial"];
 const rank04Order = ["expectation-variance", "continuous-rv", "normal-distribution", "gamma-beta-distributions"];
 const rank03Order = [
-  "joint-distributions", "conditional-expectation", "joint-transformations",
-  "sums-convolution", "generating-functions", "order-statistics",
+  "joint-distributions", "conditional-expectation", "joint-transformations", "multivariate-normal",
+  "sums-convolution", "generating-functions", "order-statistics", "copulas-dependence",
 ];
 const rank01Order = [
-  "markov", "markov-chain-analysis", "random-walks", "branching-processes",
+  "markov", "markov-chain-analysis", "random-walks", "brownian-motion", "branching-processes",
   "poisson-processes", "reliability-hazards",
 ];
-const rank00Order = ["martingales", "renewal-queueing", "monte-carlo", "mcmc", "bayesian-computation"];
+const rank00Order = ["measure-theoretic-foundations", "martingales", "change-of-measure", "renewal-queueing", "monte-carlo", "mcmc", "bayesian-computation"];
 const position = (l: Lesson) => {
   const order = l.rank === 9 ? rank09Order : l.rank === 8 ? rank08Order : l.rank === 7 ? rank07Order : l.rank === 6 ? rank06Order : l.rank === 5 ? rank05Order : l.rank === 4 ? rank04Order : l.rank === 3 ? rank03Order : l.rank === 2 ? rank02Order : l.rank === 1 ? rank01Order : l.rank === 0 ? rank00Order : null;
   if (!order) return 0;
@@ -96,7 +97,7 @@ const enrich = (l: Lesson): Lesson => {
 const withFinalQuiz = (l: Lesson): Lesson => (finalQuizBank[l.id] ? { ...l, quiz: finalQuizBank[l.id] } : l);
 
 // Lessons are listed from rank 09 down to rank 00, in teaching order.
-export const lessons: Lesson[] = [...rank09, ...rank09Extra, geometricProbability, borelCantelli, ...legacyLessons, ...pathwayLessons, ...advancedPathwayLessons, ...probabilityPackLessons]
+export const lessons: Lesson[] = [...rank09, ...rank09Extra, geometricProbability, borelCantelli, ...legacyLessons, ...pathwayLessons, ...advancedPathwayLessons, ...quantExtensionLessons, ...probabilityPackLessons]
   .map(enrich)
   .map(withFinalQuiz)
   .sort((a, b) => b.rank - a.rank || position(a) - position(b));

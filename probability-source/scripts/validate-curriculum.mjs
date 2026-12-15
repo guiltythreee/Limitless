@@ -10,6 +10,7 @@ const requiredFiles = [
   "app/content/chapter1-theory.ts",
   "app/content/pathway-lessons.ts",
   "app/content/pathway-lessons-advanced.ts",
+  "app/content/pathway-lessons-quant.ts",
   "app/content/probability-pack.ts",
   "app/content/probability-pack-bank.ts",
   "app/content/probability-pack-bank-seq08-a.ts",
@@ -25,7 +26,7 @@ for (const file of requiredFiles) {
   if (!fs.existsSync(path.join(root, file))) throw new Error("Required curriculum file missing: " + file);
 }
 
-const sourcePaths = ["app/content/rank09.ts", "app/content/rank09-extra.ts", "app/content/legacy.ts", "app/content/chapter1-theory.ts", "app/content/pathway-lessons.ts", "app/content/pathway-lessons-advanced.ts", "app/content/probability-pack.ts"];
+const sourcePaths = ["app/content/rank09.ts", "app/content/rank09-extra.ts", "app/content/legacy.ts", "app/content/chapter1-theory.ts", "app/content/pathway-lessons.ts", "app/content/pathway-lessons-advanced.ts", "app/content/pathway-lessons-quant.ts", "app/content/probability-pack.ts"];
 const lessonSources = sourcePaths.map(read);
 const lessonIds = new Set();
 const idLocations = new Map();
@@ -58,6 +59,12 @@ const rankChecks = [
   ["app/content/pathway-lessons.ts", "markov-chain-analysis", 1],
   ["app/content/pathway-lessons.ts", "poisson-processes", 1],
   ["app/content/pathway-lessons.ts", "martingales", 0],
+  ["app/content/pathway-lessons-quant.ts", "multivariate-normal", 3],
+  ["app/content/pathway-lessons-quant.ts", "copulas-dependence", 3],
+  ["app/content/pathway-lessons-quant.ts", "heavy-tails-extremes", 2],
+  ["app/content/pathway-lessons-quant.ts", "brownian-motion", 1],
+  ["app/content/pathway-lessons-quant.ts", "change-of-measure", 0],
+  ["app/content/pathway-lessons-quant.ts", "measure-theoretic-foundations", 0],
   ["app/content/pathway-lessons-advanced.ts", "bayesian-computation", 0],
   ["app/content/pathway-lessons.ts", "monte-carlo", 0],
 ];
@@ -74,10 +81,10 @@ for (const [name, expected] of Object.entries({
   rank06Order: ["bayes", "bayesian-inference"],
   rank05Order: ["random-variables", "distributions", "discrete-distributions", "negative-binomial"],
   rank04Order: ["expectation-variance", "continuous-rv", "normal-distribution", "gamma-beta-distributions"],
-  rank03Order: ["joint-distributions", "conditional-expectation", "joint-transformations", "sums-convolution", "generating-functions", "order-statistics"],
-  rank01Order: ["markov", "markov-chain-analysis", "random-walks", "branching-processes", "poisson-processes", "reliability-hazards"],
-  rank02Order: ["limit-theorems", "limit-theorems-deep", "concentration-inequalities", "chernoff-hoeffding", "borel-cantelli", "likelihood-estimation", "confidence-hypothesis-tests"],
-  rank00Order: ["martingales", "renewal-queueing", "monte-carlo", "mcmc", "bayesian-computation"],
+  rank03Order: ["joint-distributions", "conditional-expectation", "joint-transformations", "multivariate-normal", "sums-convolution", "generating-functions", "order-statistics", "copulas-dependence"],
+  rank01Order: ["markov", "markov-chain-analysis", "random-walks", "brownian-motion", "branching-processes", "poisson-processes", "reliability-hazards"],
+  rank02Order: ["limit-theorems", "limit-theorems-deep", "concentration-inequalities", "chernoff-hoeffding", "heavy-tails-extremes", "borel-cantelli", "likelihood-estimation", "confidence-hypothesis-tests"],
+  rank00Order: ["measure-theoretic-foundations", "martingales", "change-of-measure", "renewal-queueing", "monte-carlo", "mcmc", "bayesian-computation"],
 })) {
   const match = indexSource.match(new RegExp("const " + name + " = \\[([\\s\\S]*?)\\]"));
   const actual = match ? [...match[1].matchAll(/"([^"]+)"/g)].map((item) => item[1]) : [];
@@ -146,6 +153,30 @@ for (let i = 0; i < starts.length; i++) {
   const worked = [...block.matchAll(/\{\s*title:\s*"[^"]*",\s*problem:/g)].length;
   if (worked < 2) throw new Error(id + " needs at least two worked examples.");
   if (!routeIds.has(id)) throw new Error("New lesson " + id + " is not assigned to a pathway.");
+}
+// Quant extension lessons must be fully taught: five-paragraph body, three worked examples and three graded questions.
+{
+  const quantSource = read("app/content/pathway-lessons-quant.ts");
+  const quantStarts = [...quantSource.matchAll(/\n  \{\n    id: "([^"]+)", rank: \d+/g)];
+  if (quantStarts.length !== 6) throw new Error("Expected six quant extension lessons; found " + quantStarts.length);
+  for (let i = 0; i < quantStarts.length; i++) {
+    const end = i + 1 < quantStarts.length ? quantStarts[i + 1].index : quantSource.length;
+    const block = quantSource.slice(quantStarts[i].index, end);
+    const id = quantStarts[i][1];
+    const bodyMatch = block.match(/body: \[([\s\S]*?)\n    \],\n    formulas/);
+    const paragraphs = bodyMatch ? [...bodyMatch[1].matchAll(/^\s{6}"(.*)",?$/gm)] : [];
+    if (paragraphs.length < 5 || paragraphs.some((paragraph) => paragraph[1].length < 300)) throw new Error(id + " needs five substantial teaching paragraphs.");
+    const examples = [...block.matchAll(/\{\s*title:\s*"[^"]*",\s*problem:/g)].length;
+    if (examples < 3) throw new Error(id + " needs at least three worked examples.");
+    const questions = [...block.matchAll(/\{\s*question:\s*"[^"]*",\s*options:\s*\[((?:[^"\\\]]|"(?:\\.|[^"\\])*")*)\]\s*,\s*answer:\s*(\d+),\s*difficulty:\s*"(easy|medium|hard)",\s*explanation:/g)];
+    if (questions.length !== 3) throw new Error(id + " needs three structured graded questions.");
+    for (const level of ["easy", "medium", "hard"]) if (!questions.some((question) => question[3] === level)) throw new Error(id + " is missing a " + level + " question.");
+    for (const question of questions) {
+      const options = [...question[1].matchAll(/"(?:\\.|[^"\\])*"/g)];
+      if (options.length < 2 || Number(question[2]) >= options.length) throw new Error(id + " has an invalid answer index.");
+    }
+    if (!routeIds.has(id)) throw new Error("Quant extension lesson " + id + " is not assigned to a pathway.");
+  }
 }
 // Sequence 09 core-extension lessons must be fully taught, not title-and-formula stubs.
 const rank09ExtraSource = read("app/content/rank09-extra.ts");
