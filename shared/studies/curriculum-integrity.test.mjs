@@ -312,9 +312,10 @@ const recovered = await checkExternalResourceReachability(headOnly404, {
     return options.method === "HEAD" ? { ok: false, status: 404 } : { ok: true, status: 200 };
   },
 });
-assert.deepEqual(methods, ["HEAD", "GET"]);
-assert.equal(recovered.resourceLinks[0].reachability, "reachable",
-  "a resource that rejects HEAD but supports ranged GET must be considered reachable");
+assert.equal(methods.filter((method) => method === "HEAD").length, 2);
+assert.equal(methods.filter((method) => method === "GET").length, 2);
+assert.ok(recovered.resourceLinks.every((link) => link.reachability === "reachable"),
+  "resources that reject HEAD but support ranged GET must be considered reachable");
 
 const clientFailure = buildCurriculumIntegrityReport(fixture());
 const unconfirmed = await checkExternalResourceReachability(clientFailure, {
