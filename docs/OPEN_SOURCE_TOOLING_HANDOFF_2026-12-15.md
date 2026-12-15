@@ -1,11 +1,10 @@
 # Open-source tooling handoff — 15 December 2026
 
-**PR:** [#501 — feat(tooling): integrate ten open-source productivity tools](https://github.com/guiltythreee/Limitless/pull/501)  
+**Merged PR:** [#501 — feat(tooling): integrate ten open-source productivity tools](https://github.com/guiltythreee/Limitless/pull/501), merged as `197c244a2545fe8300a12e7b264cb3441700a68d7`  
 **Working branch:** `adopt/open-source-tooling-suite-20261215`  
-**Current branch head:** `a569b91bda4e0ef4dc78eb31ccf0b707fd47cbe1` (mainline sync after lab CSS correction and keyboard regression coverage).  
-**Validated code head:** `d826d9b65a2ab52626233519b7fe0632056e7454`  
-**Current main:** `59d14e9636589b3607b3c12935b0f5f5f382b718`  
-**Status:** Draft; all exact-head tooling, heavyweight and cross-project checks passed on `d826d9b65a2ab52626233519b7fe0632056e7454`. The branch contains current main `59d14e9636589b3607b3c12935b0f5f5f382b718` (zero commits behind; 44 intended changed paths). The one-time heavyweight opt-in marker has been removed. No production deployment or learner-data mutation was performed.
+**Current main:** `4556736383817d8738e14c28aab7c5eeb81dde54`  
+**Production deploy:** [#49533383211](https://github.com/guiltythreee/Limitless/actions/runs/49533383211), successful.  
+**Status:** ten-tool adoption is merged and the release is deployed. Pyodide/JSXGraph are static production lab routes; JupyterLite/Manim are CI artifacts; OpenHands/Docling/OpenRefine remain scoped local utilities. Human visual/accessibility and representative PDF extraction acceptance remain open.
 
 ## Scope and architecture decision
 
@@ -158,3 +157,21 @@ PR #501 is open and currently marked ready for review; it has not been merged. K
 ### PR evidence-gate clarification — 2026-12-15
 
 The PR description now includes explicit User outcome and experience, Product experience acceptance, Ecosystem and reuse review, Reuse Decision, and Validation sections. The architecture statement identifies the existing module owner, data contract and ownership boundary, and explains that new `tooling/` modules are adapters within those extension points. Prior evidence-gate failures refer to older PR-body snapshots; a fresh run is triggered by this synchronization commit.
+
+
+## Post-merge production and follow-up state — 15 December 2026
+
+- PR #501 was merged as `197c244a2545fe8300a12e7b264cb3441700a68d7`. Its ten-tool implementation, workflow, docs, isolated static labs and authoring utilities are on main.
+- Cloudflare deployment [#49533383211](https://github.com/guiltythreee/Limitless/actions/runs/49533383211) completed successfully on main `4556736383817d8738e14c28aab7c5eeb81dde54`. The Worker/static assets deployed; Bookkeys shell/legacy redirect/assets passed; the production iframe Playwright test passed; the production search index validated 298 documents and all six CP/ICPC lessons.
+- The deployment's export-freshness gate first failed because Probability's published export was stale after the mainline-only cloud-sync test change. It was resolved by refreshing the generated Logical Reasoning and Probability exports through PRs #513 and #514. No freshness check was skipped or weakened.
+- Tooling follow-up branch `fix/tooling-labs-dark-mode-and-production-smoke-20261215` (current head `8c9c5209101b7dc5800d310b723617fa9058b3c5`) adds dark theme support to both browser labs, improves the visible trial-count output, runs the Playwright/audit matrix in light and dark modes, fixes OpenHands subprocess-pipe cleanup, and adds a six-asset smoke check in both local CI and the post-deploy Cloudflare workflow. This follow-up has not yet been merged or deployed.
+- The production route smoke is designed to verify: both lab HTML routes; Pyodide app and worker; JSXGraph app; shared lab stylesheet and dark-mode token. This compensates for the earlier unavailable direct page inspection path. Its exact-head check is pending in the follow-up PR.
+- Data boundary remains unchanged: no learner progress, Bookkeys data, Supabase records, account data or migrations were modified.
+
+## Remaining human acceptance
+
+1. Inspect both deployed lab routes on desktop/mobile in light and dark themes. Check keyboard navigation, 200% zoom, contrast and screen-reader behavior; automated axe/Lighthouse checks do not replace this.
+2. Representative PDF/textbook extraction review remains deferred at owner request because attachments were unavailable; synthetic HTML/table conversion is not evidence of PDF/OCR/equation/diagram/citation fidelity.
+3. Run OpenHands on a native Windows/Docker Desktop environment and complete an owner-controlled model-backed local first-use flow. Do not put provider keys into CI or chat.
+4. Keep JupyterLite CI-only; its compressed artifact remains approximately 16.4 MB and its default service-worker precache is empty.
+

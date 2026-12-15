@@ -1,6 +1,6 @@
 # Open-source tooling adoption
 
-**Status:** adoption PR / isolated pilots. Tools are integrated around the existing Limitless architecture; a package being installed is not proof that its output is academically correct or ready for production.
+**Status:** merged in PR [#501](https://github.com/guiltythreee/Limitless/pull/501) as `197c244a2545fe8300a12e7b264cb3441700a68d7` and deployed to the Cloudflare Worker in [run #49533383211](https://github.com/guiltythreee/Limitless/actions/runs/49533383211). Pyodide and JSXGraph are deployed static lab routes; JupyterLite/Manim remain CI artifacts; Docling/MarkItDown, OpenRefine and OpenHands are scoped local tools. Adoption does not imply academic correctness or human accessibility approval.
 
 ## Architecture decision
 
@@ -177,3 +177,13 @@ The current zizmor scan reports 83 findings in workflows that predate this adopt
 ## Licences and attribution
 
 Pinned upstream projects declare the following licences in their release metadata/source: actionlint MIT; zizmor MIT; axe-core MPL-2.0; Lighthouse CI Apache-2.0; Math-Verify Apache-2.0; SymPy BSD-3-Clause; Docling MIT; MarkItDown MIT; EPUBCheck BSD-3-Clause; Ace MIT; JupyterLite BSD-3-Clause; Pyodide MPL-2.0; JSXGraph dual MIT/LGPL-3.0-or-later; Manim Community MIT; OpenRefine BSD-3-Clause. Review upstream notices and transitive/model licences when producing a distributable bundle. The OpenHands project guidance is a configuration file, not copied OpenHands implementation code.
+
+
+## Production verification — 15 December 2026
+
+The production release containing the ten-tool adoption is main commit `4556736383817d8738e14c28aab7c5eeb81dde54`. Cloudflare workflow [#49533383211](https://github.com/guiltythreee/Limitless/actions/runs/49533383211) completed successfully. It deployed Worker/static assets; verified Bookkeys shell, legacy redirect and ten static assets; passed the Bookkeys production iframe Playwright test; and verified a 298-document production search index containing all six CP/ICPC lessons.
+
+A first release attempt failed the Probability export-freshness check after a cloud-sync test-only change. The actual generated exports were refreshed through PR #513 (Logical Reasoning) and #514 (Probability). The release gate was not bypassed.
+
+The follow-up branch `fix/tooling-labs-dark-mode-and-production-smoke-20261215` adds explicit light/dark lab themes and automated production route checks. It remains a separate, not-yet-merged review. Neither lab is inserted into global navigation by this adoption. JupyterLite and Manim remain artifacts; local utilities remain local.
+
