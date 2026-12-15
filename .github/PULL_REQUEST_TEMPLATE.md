@@ -50,3 +50,7 @@ Complete this before substantial implementation. Keep it concise but evidence-ba
 **Related PRs, branches, upstream projects, or references:**
 
 **Known risks / follow-up:**
+
+## Merge automation
+
+Automatic merging is opt-in and limited to routine, reversible changes with a mapped validator. Do not opt in UI/visual, shared-contract, infrastructure, security, persistence, migration, learner-state, generated-export, or unmapped changes. Keep those PRs manual or as drafts. See `docs/PR_AUTOMATION.md` for the exact opt-in marker and path policy.
