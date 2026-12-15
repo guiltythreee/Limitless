@@ -166,3 +166,11 @@ This policy does not itself transfer or author lessons. A migration is complete 
 - the resulting user journey is checked from both entry points.
 
 Update the placement table whenever a topic's owner or readiness changes. Keep this document internal; do not surface the policy or migration matrix as learner-facing content.
+
+## Implementation progress — 2026-12-15
+
+Draft [PR #422](https://github.com/guiltythreee/Limitless/pull/422) introduces stable content references from Quant Trading to existing academic owners. The 48-topic source inventory and current asset counts are recorded in [the Quant–Mathematics migration matrix](QUANT_MATHEMATICS_MIGRATION_MATRIX_2026-12-15.md).
+
+The current tranche does not retire or delete Quant teaching. It preserves seven Quant curriculum modules, 9 notes, 48 resource entries, 29 labs and 13 solutions. Published academic lessons may be linked directly; partial destinations expose only real published lessons; empty/planned destinations have no learner-facing route. Full content transfer remains blocked on substantive destination coverage and lesson-by-lesson equivalence review.
+
+This policy remains internal architecture guidance. Do not surface the migration matrix as learner-facing curriculum.
