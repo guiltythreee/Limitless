@@ -106,6 +106,9 @@ jobs:
       - name: Degree planner catalogue, CGPA model and persistence contract
         working-directory: metallurgy-source
         run: npm run test:degree-planner
+      - name: Career pathways and recruitment eligibility
+        working-directory: metallurgy-source
+        run: npm run test:career-pathways
       - name: Production static-export build
         working-directory: metallurgy-source
         run: npm run build
@@ -117,6 +120,7 @@ jobs:
           test -f out/mt200/index.html
           test -f out/mt200/practice/index.html
           test -f out/degree-planner/index.html
+          test -f out/career-pathways/index.html
           test -f out/data/mt200/papers/paper-i.md
           test -f out/data/mt200/solutions/paper-i.md
           test -f out/wo200/index.html
