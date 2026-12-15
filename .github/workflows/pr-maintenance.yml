@@ -292,6 +292,39 @@ jobs:
                 return;
               }
 
+              // Re-read the PR and base immediately before requesting Auto-merge. This closes
+              // the stale-main window between the first validation and the merge request.
+              const latestPull = await getLatestPullRequest(pull.number);
+              if (latestPull.state !== 'open' || latestPull.head.sha !== pull.head.sha) {
+                core.info(`PR #${pull.number}: head or state changed during validation; waiting for a fresh evaluation.`);
+                return;
+              }
+              const latestComparisonResponse = await github.rest.repos.compareCommitsWithBasehead({
+                owner,
+                repo,
+                basehead: `${latestPull.base.sha}...${latestPull.head.sha}`,
+              });
+              const latestComparison = latestComparisonResponse.data;
+              if (latestComparison.behind_by > 0) {
+                await github.rest.pulls.updateBranch({
+                  owner,
+                  repo,
+                  pull_number: latestPull.number,
+                  expected_head_sha: latestPull.head.sha,
+                });
+                core.info(`PR #${pull.number}: main advanced during validation; branch update requested and checks must run again.`);
+                return;
+              }
+              if (latestPull.mergeable === false || latestComparison.status === 'diverged') {
+                core.warning(`PR #${pull.number}: latest main comparison is not mergeable; no auto-merge request was made.`);
+                return;
+              }
+              const finalCheckState = await inspectExactHeadChecks(latestPull, decision);
+              if (!finalCheckState.ready) {
+                core.info(`PR #${pull.number}: final exact-head recheck held Auto-merge — ${finalCheckState.reason}`);
+                return;
+              }
+
               try {
                 await github.graphql(
                   `mutation($pullRequestId: ID!, $mergeMethod: PullRequestMergeMethod!) {
@@ -302,7 +335,7 @@ jobs:
                       pullRequest { number autoMergeRequest { enabledAt } }
                     }
                   }`,
-                  { pullRequestId: pull.node_id, mergeMethod: 'SQUASH' },
+                  { pullRequestId: latestPull.node_id, mergeMethod: 'SQUASH' },
                 );
                 core.info(`PR #${pull.number}: squash auto-merge enabled after exact-head validation.`);
               } catch (error) {
