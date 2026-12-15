@@ -17,7 +17,7 @@ for (const required of [
   "Characterisation, corrosion and advanced materials",
   "Computational materials science",
   "Hall–Petch", "Gibbs phase rule", "JMAK form", "Bragg's law",
-  "Calibration", "validation", "uncertainty",
+  "Calibration", "validation", "uncertainty", "beneficiation", "pyrometallurgy", "hydrometallurgy", "Transport Phenomena", "Fourier heat conduction", "glass-transition temperature",
   "Mathematics", "Quant Trading"
 ]) {
   assert.ok(page.toLowerCase().includes(required.toLowerCase()), "study path must include substantive subject coverage: " + required);
@@ -36,6 +36,9 @@ for (const route of ["/mt200/", "/mt201/", "/mt202/", "/mt203/", "/wo200/"]) {
   assert.ok(page.includes(route), "study path must link to the existing course route: " + route);
 }
 assert.ok(page.includes("https://nptel.ac.in/courses/113107078"), "study path must link to the verified NPTEL materials course");
+assert.ok(page.includes("https://nptel.ac.in/courses/113105441"), "study path must link to the exact extractive metallurgy course");
+assert.ok(page.includes("https://nptel.ac.in/courses/113105098"), "study path must link to the exact ironmaking and steelmaking course");
+assert.ok(page.includes("https://nptel.ac.in/courses/112106237"), "study path must link to transport phenomena in materials");
 assert.ok(page.includes("https://gate2027.iitm.ac.in/exam_papers_and_syllabus"), "study path must link to the official GATE syllabus");
 assert.ok(page.includes('href="../../mathematics/"'), "mathematical theory must link to its canonical Mathematics owner");
 assert.ok(page.includes('href="../../quant-trading/"'), "Quant Trading must remain a separate pathway");
