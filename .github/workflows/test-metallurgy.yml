@@ -171,80 +171,80 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          
+
           if [[ -z "${GH_TOKEN:-}" ]]; then
             echo "::error::Configure LIMITLESS_AUTOMERGE_TOKEN as documented in docs/PR_AUTOMATION.md; the export PR cannot trigger its validation workflow without it."
             exit 1
           fi
-          
+
           branch="automation/metallurgy-export"
           export_dir="$RUNNER_TEMP/metallurgy-export"
           test -d "$export_dir"
           printf "%s\\n" "$GITHUB_SHA" > "$export_dir/.source-commit"
-          
+
           git_auth_header="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 --wrap=0)"
-            git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $git_auth_header" fetch origin main
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $git_auth_header" fetch origin main
           if ! git diff --quiet "$GITHUB_SHA" origin/main -- metallurgy-source/ shared/ .github/workflows/test-metallurgy.yml; then
             echo "::error::Metallurgy inputs changed while this export was building. The newer main-branch build must publish instead."
             exit 1
           fi
-          
+
           git checkout -B "$branch" origin/main
           rsync -a --delete "$export_dir/" metallurgy/
           git add metallurgy/
-          
+
           if git diff --cached --quiet; then
             echo "The published Metallurgy export is already current."
             exit 0
           fi
-          
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "build(metallurgy): refresh published static export"
           git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $git_auth_header" push --force origin "HEAD:refs/heads/$branch"
-          
+
           body_file="$RUNNER_TEMP/metallurgy-export-pr.md"
           cat > "$body_file" <<'EOF'
           ## User outcome and experience
-          
+
           Publishes the validated Metallurgy static site, including the MT200 in-course practice workspace, to the Cloudflare asset tree.
-          
+
           **First-use path:** Open Metallurgy → MT200 · Testing of Materials, choose one of the four papers, and read its questions and model solutions in the course workspace after the export PR is merged and deployed.
-          
+
           ## Product experience acceptance
-          
+
           - [x] The source build validates the MT200 landing and practice routes, all four papers and their companion solutions.
           - [x] The static export includes MT200, WO200 and their published resources.
           - [x] Existing paper sources, answer drafts, progress, bookmarks and course state remain unchanged.
           - [x] Generated output is submitted separately from source and test changes.
-          
+
           ## Ecosystem and reuse review
-          
+
           - Reuses the existing Metallurgy Next.js build, source regression suite, static-export validation and Cloudflare asset directory.
           - Reuses the protected-main export-publication pattern already implemented by .github/workflows/build-linear-algebra.yml.
           - No new dependency, datastore, renderer or deployment target is introduced.
-          
+
           ## Reuse Decision
-          
+
           **Scope:** Publish the tested Metallurgy static export without attempting a direct push to protected main.
-          
+
           **Evidence:** .github/workflows/test-metallurgy.yml owns the source build and regression suite; metallurgy-source/out/ is the validated export; metallurgy/ is the deployed static-asset directory. The existing Linear Algebra workflow stages generated output, checks source freshness, and submits a narrow export PR.
-          
+
           **Architecture reuse:** Keep Metallurgy source, renderer, tests and build as the canonical owners. Adapt the existing Linear Algebra protected-main publication pattern; do not add a second build system or alter learner-data contracts.
-          
+
           **Decision: Borrow.**
-          
+
           ## Validation
-          
+
           - [x] All Metallurgy source ingestion, course, MT200, MT201/MT202/MT203/WO200 and shared-progress tests pass in the source workflow before publication.
           - [x] Static export routes and paper/solution resources are verified before staging.
           - [x] The publisher checks that source inputs have not changed since the build.
           - [ ] Exact export PR checks and post-merge Cloudflare route/iframe verification complete after publication.
-          
+
           EOF
           printf '\nSource build run: %s/%s/actions/runs/%s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" >> "$body_file"
-          
-          
+
+
           existing_pr="$(gh pr list --state open --base main --head "$GITHUB_REPOSITORY_OWNER:$branch" --json number --jq '.[0].number // empty')"
           if [[ -n "$existing_pr" ]]; then
             gh pr edit "$existing_pr" --title "build(metallurgy): refresh published static export" --body-file "$body_file"
