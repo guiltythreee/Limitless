@@ -39,7 +39,6 @@ const searchIndex = JSON.parse(await readFile(SEARCH_PATH, "utf8"));
 if (!Array.isArray(searchIndex.documents) || searchIndex.count !== searchIndex.documents.length) {
   throw new Error("Search index is missing or inconsistent. Run the content engine first.");
 }
-const taxonomy = JSON.parse(await readFile(resolve(ROOT, "shared/studies/academic-taxonomy.json"), "utf8"));
 const catalogueSource = await readFile(resolve(ROOT, "studies-catalog.js"), "utf8");
 const cataloguePrefix = "globalThis.LIMITLESS_STUDIES_CATALOG = ";
 const catalogueStart = catalogueSource.indexOf(cataloguePrefix);
@@ -49,6 +48,7 @@ if (catalogueJsonStart < 0 || catalogueJsonEnd < 0) {
   throw new Error("Generated Studies catalogue is missing its canonical JSON projection.");
 }
 const studyCatalog = JSON.parse(catalogueSource.slice(catalogueJsonStart, catalogueJsonEnd));
+const taxonomy = JSON.parse(await readFile(resolve(ROOT, "shared/studies/academic-taxonomy.json"), "utf8"));
 const referencesPrefix = "globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES = ";
 const referencesStart = catalogueSource.indexOf(referencesPrefix);
 const referencesJsonStart = referencesStart < 0 ? -1 : referencesStart + referencesPrefix.length;
