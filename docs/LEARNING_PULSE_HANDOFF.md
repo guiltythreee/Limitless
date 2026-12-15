@@ -1,7 +1,7 @@
 # Learning Pulse — implementation handoff
 
-**Last updated:** 2026-12-14 14:55 UTC  
-**Status:** Existing Learning Pulse implementation merged and deployed; readability refinement proposed in PR #390.  
+**Last updated:** 2026-12-15 13:55 IST  
+**Status:** Existing Learning Pulse remains deployed; homepage footprint refinement is in PR review on `fix/home-learning-pulse-compact-homepage-20261215`.  
 **Repository:** `guiltythreee/Limitless`  
 **Production target:** Cloudflare Worker — https://limitless.beyondthelimits.workers.dev  
 **Implementation PR:** [#370 — Make Learning Pulse progress clearer and easier to scan](https://github.com/guiltythreee/Limitless/pull/370) — merged as `2070d30ab7afdc0d3599b5b0921d68dea6cfb0f4`.  
@@ -82,3 +82,24 @@ The broader repository-wide OSS adoption audit remains a separate ongoing activi
 ## Deferred
 
 The broader repository-wide enforcement of open-source reuse audits is now in place as agent policy; the remaining work is to apply it to more product areas.
+
+
+## Homepage footprint correction — 2026-12-15
+
+**User-reported issue:** Learning Pulse was visually oversized on the homepage and exposed too many simultaneous metrics, creating unnecessary cognitive load.
+
+**Root cause:** The homepage rendered the full analytics surface inline: aggregate completion, per-course cards, CP checklist, up to three practice recommendations, per-discipline practice activity, and recurring-mistake analysis. The previous two-column dashboard and large summary were all visible by default.
+
+**Reuse decision: Borrow.** Keep the existing completion projection, activity adapters, course cards, practice recommendations, mistake analysis, theme tokens and storage contracts. Do not add another dashboard, state store, library or dependency. Recompose the existing read-only output into one compact headline snapshot and native collapsed disclosure for the detailed breakdown.
+
+**Experience change:**
+- Homepage default view shows one compact syllabus-completion figure, explicit completed/total lesson count, a small progress bar, remaining tracked lessons and practice-attempt count.
+- Course-by-course progress, CP checklist, recommendations, activity/mastery and repeated mistakes remain available under “View learning details”, collapsed by default.
+- Simplified the panel description and reduced outer spacing/visual weight at desktop and mobile widths.
+- Existing detail content remains intact; no progress is hidden from its owning discipline pages.
+
+**Preservation:** No localStorage keys, IndexedDB, Supabase records, progress calculations, completion semantics, grading, routes or source curriculum content changed. Rendering remains read-only.
+
+**Branch:** `fix/home-learning-pulse-compact-homepage-20261215`; pre-edit checkpoint: `backup/home-learning-pulse-pre-compact-20261215`; base: `beef63d461046269907acf2984d5e44afa5c3fdb`.
+
+**Validation:** Extended `scripts/test-learning-intelligence-ui-contract.mjs` to require the compact snapshot and collapsed detail disclosure. Exact-head P6/UI-contract and Agent PR evidence checks are pending. Direct desktop/mobile visual inspection and Cloudflare production verification remain pending; do not claim visual sign-off before those checks.
