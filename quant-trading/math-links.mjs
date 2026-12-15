@@ -4,14 +4,55 @@
 // source of truth and nothing from them is copied here. `catalog: null` marks a mathematics area that has
 // no Limitless section yet; it is shown as plain text, not a link.
 export const MATH_AREAS = {
-  probability: { catalog: "probability", role: "Probability theory and probabilistic reasoning" },
-  statistics: { catalog: "statistics", role: "Statistical inference and data analysis" },
-  calculus: { catalog: "calculus", role: "Continuous models and optimisation" },
-  "linear-algebra": { catalog: "linear-algebra", role: "Portfolio mathematics and quantitative models" },
-  "game-theory": { catalog: "game-theory", role: "Strategic interaction and information" },
-  "logical-reasoning": { catalog: "logical-reasoning", role: "Structured reasoning under time pressure" },
-  optimisation: { catalog: null, role: "Portfolio and strategy optimisation" },
-  "stochastic-modelling": { catalog: null, role: "Stochastic processes and financial models" }
+  probability: {
+    catalog: "probability",
+    role: "Probability theory and probabilistic reasoning",
+    ownerDisciplineId: "probability",
+    canonicalContentId: "conditional",
+  },
+  statistics: {
+    catalog: "statistics",
+    role: "Statistical inference and data analysis",
+    ownerDisciplineId: "statistics",
+    canonicalContentId: "statistics-mean",
+  },
+  calculus: {
+    catalog: "calculus",
+    role: "Continuous models, rates of change and accumulation",
+    ownerDisciplineId: "calculus",
+    canonicalContentId: "derivatives",
+  },
+  "linear-algebra": {
+    catalog: "linear-algebra",
+    role: "Vectors, matrices and quantitative models",
+    ownerDisciplineId: "linear-algebra",
+    canonicalContentId: "matrix-algebra",
+  },
+  "game-theory": {
+    catalog: "game-theory",
+    role: "Strategic interaction and information",
+    ownerDisciplineId: "game-theory",
+    canonicalContentId: "game-theory-course",
+  },
+  "logical-reasoning": {
+    catalog: "logical-reasoning",
+    role: "Structured reasoning under time pressure",
+    ownerDisciplineId: "logical-reasoning",
+    canonicalContentId: "reasoning-course",
+    purpose: "recommended",
+  },
+  optimisation: {
+    catalog: null,
+    role: "Portfolio and strategy optimisation",
+    ownerDisciplineId: "calculus",
+    canonicalContentId: "partials",
+  },
+  "stochastic-modelling": {
+    catalog: null,
+    role: "Stochastic processes and financial models",
+    ownerDisciplineId: "probability",
+    canonicalContentId: "markov",
+  },
 };
 
 export const TOPIC_MATH_SUPPORT = {
@@ -55,3 +96,83 @@ export const TOPIC_MATH_SUPPORT = {
   "risk-management": [["probability", "Tail probabilities and loss distributions."], ["statistics", "Estimating risk measures from data."]],
   "quant-interview-prep": [["probability", "The core of most interview problems."], ["logical-reasoning", "Clear step-by-step reasoning under time pressure."]]
 };
+
+// Stable IDs of the exact foundational lessons used by each Quant topic. The owning
+// discipline remains responsible for titles, lesson content and route resolution.
+export const TOPIC_MATH_CONTENT_IDS = {
+  "real-analysis": { calculus: "limits" },
+  combinatorics: { probability: "counting" },
+  "mathematical-statistics": { probability: "likelihood-estimation" },
+  "statistical-inference": { probability: "confidence-hypothesis-tests" },
+  "multivariate-statistics": { "linear-algebra": "matrix-algebra" },
+  "multivariable-calculus": { calculus: "partials" },
+  "differential-equations": { calculus: "odes" },
+  optimization: { optimisation: "partials", calculus: "applications", "linear-algebra": "matrix-algebra" },
+  "mathematical-modelling": { calculus: "applications", optimisation: "partials" },
+  "numerical-methods": { "linear-algebra": "linear-systems", calculus: "integrals" },
+  "scientific-python": { "linear-algebra": "matrix-algebra" },
+  "stochastic-processes": { probability: "markov", "stochastic-modelling": "poisson-processes" },
+  regression: { "linear-algebra": "linear-systems" },
+  "time-series": { probability: "markov" },
+  econometrics: { "linear-algebra": "matrix-algebra" },
+  "stochastic-modelling": { "stochastic-modelling": "poisson-processes", probability: "distributions" },
+  "monte-carlo-methods": { probability: "monte-carlo" },
+  "bayesian-statistics": { probability: "bayesian-inference" },
+  "statistical-learning": { "linear-algebra": "matrix-algebra", optimisation: "partials" },
+  "stochastic-calculus": { "stochastic-modelling": "poisson-processes", calculus: "derivatives", probability: "martingales" },
+  "volatility-modelling": { "stochastic-modelling": "markov" },
+  "factor-models-alpha": { "linear-algebra": "matrix-algebra" },
+  "financial-machine-learning": { "linear-algebra": "matrix-algebra", optimisation: "partials" },
+  "options-derivatives": { calculus: "derivatives", probability: "expectation-variance", "stochastic-modelling": "markov" },
+  "fixed-income": { calculus: "derivatives" },
+  "market-making": { probability: "conditional" },
+  "market-microstructure": { probability: "conditional" },
+  "execution-transaction-costs": { optimisation: "partials", calculus: "derivatives" },
+  "portfolio-optimization": { "linear-algebra": "matrix-algebra", optimisation: "partials" },
+  "position-sizing-kelly": { probability: "expectation-variance", calculus: "derivatives" },
+  backtesting: { probability: "confidence-hypothesis-tests" },
+  "risk-management": { probability: "distributions" },
+  "quant-interview-prep": { probability: "counting" },
+};
+
+// These are link labels only. The content and teaching remain in each owning course.
+const MATH_CONTENT_LABELS = {
+  conditional: "Conditional probability",
+  "statistics-mean": "Statistics · Mean module",
+  derivatives: "Derivatives",
+  "matrix-algebra": "Matrix algebra",
+  "game-theory-course": "Game Theory workspace",
+  "reasoning-course": "Logical Reasoning archive",
+  partials: "Partial derivatives",
+  markov: "Markov chains",
+  limits: "Functions and limits",
+  counting: "Counting",
+  "likelihood-estimation": "Likelihood and estimation",
+  "confidence-hypothesis-tests": "Confidence intervals and hypothesis tests",
+  applications: "Applications of derivatives",
+  odes: "Differential equations",
+  "linear-systems": "Linear systems",
+  integrals: "Definite and indefinite integrals",
+  "poisson-processes": "Poisson processes",
+  distributions: "Probability distributions",
+  "monte-carlo": "Monte Carlo simulation",
+  "bayesian-inference": "Bayesian inference",
+  "martingales": "Martingales",
+  "expectation-variance": "Expectation and variance",
+};
+
+export function referencesForQuantTopic(topicId) {
+  return (TOPIC_MATH_SUPPORT[topicId] ?? []).flatMap(([area, usageNote]) => {
+    const metadata = MATH_AREAS[area];
+    if (!metadata?.ownerDisciplineId) return [];
+    const canonicalContentId = TOPIC_MATH_CONTENT_IDS[topicId]?.[area] ?? metadata.canonicalContentId;
+    if (!canonicalContentId) return [];
+    return [{
+      ownerDisciplineId: metadata.ownerDisciplineId,
+      canonicalContentId,
+      purpose: metadata.purpose ?? "canonical",
+      label: MATH_CONTENT_LABELS[canonicalContentId] ?? metadata.role,
+      usageNote,
+    }];
+  });
+}
