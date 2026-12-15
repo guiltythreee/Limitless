@@ -21,5 +21,5 @@ if ! command -v ace >/dev/null 2>&1; then
 fi
 mkdir -p "$REPORT_DIR"
 java -jar "$EPUBCHECK_JAR" "$EPUB"
-ace --outdir "$REPORT_DIR/ace" "$EPUB"
+ace --force --outdir "$REPORT_DIR/ace" "$EPUB"
 echo "EPUBCheck passed. DAISY Ace report: $REPORT_DIR/ace"
