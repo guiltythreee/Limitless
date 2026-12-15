@@ -6,18 +6,23 @@ The `Verified PR auto-merge` workflow checks open pull requests every ten minute
 
 A PR is merged with **squash** only when all of the following are true:
 
-- It targets `main`, is not a draft, and was opened by the repository owner.
-- Its head branch belongs to this repository (fork PRs are never auto-merged).
-- Its base SHA is the current `main` SHA; a conflict-free stale branch is updated through GitHub's non-force branch-update operation, then held until checks rerun on the new head.
-- GitHub reports the PR as mergeable with no conflicts.
-- The latest review from every reviewer does not request changes.
-- Every check run in the latest check suite for each workflow on the exact head SHA is completed successfully (a deliberately skipped job is allowed). This keeps duplicate job names in separate workflows distinct and ignores superseded reruns.
-- The `Agent PR evidence` check specifically passed.
-- Every legacy commit status is successful.
-- No manual hold label is present (`hold`, `manual-review`, `needs-human-review`, `needs-visual-review`, or `do-not-merge`).
-- The merge API accepts the exact checked head SHA, preventing a check/merge race.
+- It targets `main`, is not a draft, was opened by the repository owner, and its head belongs to this repository.
+- Its PR body contains the explicit opt-in marker `<!-- limitless-automerge: true -->`.
+- Its changed files pass the conservative path policy in `.github/scripts/pr-automerge-policy.cjs`.
+- The change is documentation-only (excluding protected operating documents) or every non-documentation source path has an explicit mapped validator.
+- UI/visual files, generated HTML exports, `.github/**`, `shared/**`, infrastructure, package/lock files, security/authentication, database/migrations, learner-state/storage/progress, protected policy documents and unmapped source paths require manual review.
+- For routine source changes, every mapped module validator is present and successful on the exact PR head. All other latest check runs must also be successful (a deliberately skipped job is allowed).
+- The `Agent PR evidence` check specifically passed, all legacy commit statuses are successful, and no latest reviewer decision requests changes.
+- Its base SHA is current `main`; a safe stale branch update uses GitHub's non-force update and waits for checks to rerun.
+- GitHub reports the PR as mergeable with no conflicts, and the merge API accepts the exact checked head SHA.
 
-A failed, pending, conflicted, draft, forked, change-requested, or manually held PR remains open. A stale but conflict-free PR is safely updated against main and rechecked before it can merge. The workflow does not bypass checks, dismiss reviews, rewrite branches, or delete source branches. It does not treat an unrelated failed check as ignorable: all latest checks on the PR head must pass.
+A failed, pending, conflicted, draft, forked, change-requested, unopted-in, UI/visual, high-risk, or unmapped PR remains open for manual review. A stale but conflict-free and policy-eligible PR is safely updated against main and rechecked before it can merge. The workflow does not bypass checks, dismiss reviews, rewrite branches, or delete source branches. It does not treat an unrelated failed check as ignorable: all latest checks on the PR head must pass.
+
+To opt in a routine PR, add this exact hidden marker to its body:
+
+`<!-- limitless-automerge: true -->`
+
+To keep any PR manual, do not add the marker or leave the PR as a draft. Manual hold labels are also recognized when present. Generated-export PRs stay manual until their source-run provenance and freshness checks are explicitly integrated into this single controller; do not assume the old publisher markers alone prove freshness.
 
 ## One-time repository setup
 
@@ -40,6 +45,6 @@ The workflow remains idle and reports the missing setup in its run summary until
 
 ## Important boundary
 
-This automation is a repository-owner convenience, not a substitute for code review. It enforces the repository's existing PR evidence gate and every exact-head check, and stops on explicit change requests. The existing `Agent PR evidence` check validates the PR description's evidence structure; it does not prove implementation quality. Keep the review and testing standards in `AGENTS.md` and `docs/ENGINEERING_OPERATING_SYSTEM.md`. To hold a PR for direct visual acceptance or other owner review, apply one of the manual hold labels listed above; remove the label only after acceptance.
+This automation is a repository-owner convenience, not a substitute for code review. The file-path classifier is deliberately fail-closed: application code and visual assets do not become merge-eligible merely because a build passes, and unknown paths remain manual. The `Agent PR evidence` check validates PR-description evidence structure; it does not prove implementation quality. Keep the review and testing standards in `AGENTS.md` and `docs/ENGINEERING_OPERATING_SYSTEM.md`. For direct visual acceptance or other owner review, leave the PR as draft or omit the opt-in marker. Recognized manual labels are an additional hold mechanism, not the primary safety boundary.
 
 GitHub branch-protection settings could not be changed by the connected integration (the protection endpoint returned 403). This workflow therefore performs its own strict pre-merge checks and does not claim that branch protection has been updated. Keep issue #413 open until an administrator configures and verifies required status checks in repository settings.
