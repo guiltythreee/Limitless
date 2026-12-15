@@ -40,11 +40,11 @@ const PROTECTED_DOCUMENTS = new Set([
 ]);
 
 function normalizePath(value) {
-  return String(value ?? '').replace(/\\/g, '/').replace(/^\.\//, '');
+  return String(value ?? '').replace(/\/g, '/').replace(/^\.\//, '');
 }
 
 function hasAutoMergeOptIn(body) {
-  return /<!--\\s*limitless-automerge:\\s*true\\s*-->/i.test(String(body ?? ''));
+  return /<!--\s*limitless-automerge:\s*true\s*-->/i.test(String(body ?? ''));
 }
 
 function isHighRiskPath(value) {
@@ -53,24 +53,24 @@ function isHighRiskPath(value) {
   const basename = lower.split('/').at(-1) ?? lower;
   if (path.startsWith('.github/') || path.startsWith('shared/')) return true;
   if (PROTECTED_DOCUMENTS.has(path) || MANUAL_REVIEW_FILES.has(path)) return true;
-  if (/^(wrangler\\.|worker\\.js$|package\\.json$|package-lock\\.json$|npm-shrinkwrap\\.json$|pnpm-lock\\.yaml$|yarn\\.lock$|bun\\.lockb$)/i.test(basename)) return true;
-  if (/\\.(sql|prisma)$/i.test(path)) return true;
-  if (/(^|\\/)(supabase|migrations?|database|db|auth|authentication|security|sessions?|accounts?|billing|payments?|entitlements?|permissions?|secrets?)(\\/|$)/i.test(path)) return true;
+  if (/^(wrangler\.|worker\.js$|package\.json$|package-lock\.json$|npm-shrinkwrap\.json$|pnpm-lock\.yaml$|yarn\.lock$|bun\.lockb$)/i.test(basename)) return true;
+  if (/\.(sql|prisma)$/i.test(path)) return true;
+  if (/(^|\/)(supabase|migrations?|database|db|auth|authentication|security|sessions?|accounts?|billing|payments?|entitlements?|permissions?|secrets?)(\/|$)/i.test(path)) return true;
   if (/(auth|account|session|security|storage|progress|reward|backup|import|sync|schema|migration|billing|payment|entitlement|permission)/i.test(basename)) return true;
   return false;
 }
 
 function isUiPath(value) {
   const path = normalizePath(value);
-  if (path.startsWith('scripts/') || /\\.test\\.(c?js|mjs|ts)$/i.test(path)) return false;
-  return /\\.(css|scss|sass|less|html?|js|mjs|ts|tsx|jsx|svg|png|jpe?g|gif|webp|avif|woff2?|ttf|otf)$/i.test(path);
+  if (path.startsWith('scripts/') || /\.test\.(c?js|mjs|ts)$/i.test(path)) return false;
+  return /\.(css|scss|sass|less|html?|js|mjs|ts|tsx|jsx|svg|png|jpe?g|gif|webp|avif|woff2?|ttf|otf)$/i.test(path);
 }
 
 function isDocumentationOnly(files) {
   return files.length > 0 && files.every(value => {
     const path = normalizePath(value);
     if (PROTECTED_DOCUMENTS.has(path)) return false;
-    return path.startsWith('docs/') || (!path.includes('/') && /\\.(md|mdx|txt)$/i.test(path));
+    return path.startsWith('docs/') || (!path.includes('/') && /\.(md|mdx|txt)$/i.test(path));
   });
 }
 
@@ -144,7 +144,7 @@ function classifyFromStdin() {
       const result = classifyPullRequest(JSON.parse(input));
       process.stdout.write(JSON.stringify(result));
     } catch (error) {
-      process.stderr.write(`Invalid PR policy input: ${error.message}\\n`);
+      process.stderr.write(`Invalid PR policy input: ${error.message}\n`);
       process.exitCode = 2;
     }
   });
