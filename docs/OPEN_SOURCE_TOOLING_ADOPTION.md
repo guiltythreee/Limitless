@@ -77,7 +77,7 @@ The official EPUBCheck 5.4.0 distribution and Ace 1.4.6 CLI are invoked on the e
 
 ```sh
 python -m pip install -r tooling/labs/jupyterlite/requirements.txt
-jupyter lite build --lite-dir tooling/labs/jupyterlite --contents tooling/labs/jupyterlite/notebooks --output-dir ./jupyterlite-build
+jupyter lite build --lite-dir tooling/labs/jupyterlite --contents notebooks --output-dir ./jupyterlite-build
 ```
 
 CI builds this as an artifact only. It is not copied into Cloudflare production assets until its download size, browser compatibility, caching, security headers, offline behaviour and first-use flow are reviewed.
