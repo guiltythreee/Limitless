@@ -5,7 +5,7 @@ import { QUANT_LAB_SOLUTIONS } from "./solutions.mjs";
 import { QUANT_TOPIC_NOTES } from "./notes.mjs";
 import { QUANT_CURRICULUM } from "./curriculum.mjs";
 import { MATH_AREAS, TOPIC_MATH_SUPPORT } from "./math-links.mjs";
-import { QUANT_CAREER_TRACK, QUANT_CAREER_DIAGNOSTIC, QUANT_CAREER_COURSE_INVENTORY } from "./career-track.mjs";
+import { QUANT_CAREER_TRACK, QUANT_CAREER_DIAGNOSTIC } from "./career-track.mjs";
 import { readQuantCareerProgress, setQuantCareerStageReady } from "./career-progress.mjs";
 const $ = (id) => document.getElementById(id);
 const nav = $("topic-navigation"), search = $("topic-search"), overview = $("quant-overview"), stageDetail = $("stage-detail"), detail = $("topic-detail");
@@ -355,9 +355,6 @@ function renderCareerTrack(){
   QUANT_CAREER_TRACK.weeklyRoutine.forEach((item)=>{const row=make("div","quant-career-routine-row");row.append(make("strong","",item.time+" · "+item.label),make("p","",item.detail));routine.appendChild(row);});
   const alternatives=$("career-alternatives");alternatives.replaceChildren();
   QUANT_CAREER_TRACK.alternatives.forEach((item)=>{const row=make("article","quant-career-alternative");row.append(make("h4","",item.title),make("p","",item.when));if(item.note)row.appendChild(make("p","quant-career-note",item.note));alternatives.appendChild(row);});
-  const gaps=$("career-course-gaps");gaps.replaceChildren();
-  const available=make("p","quant-career-note","Substantive material currently available includes the canonical Probability course, partial Calculus and Linear Algebra coverage, and Quant-specific courses for Stochastic Processes, Options and Derivatives, Market Making, and Position Sizing / Kelly. Several other Quant topic pages are resource-led rather than complete courses.");gaps.appendChild(available);
-  const gapList=make("ul","quant-career-tasks");QUANT_CAREER_COURSE_INVENTORY.gapsToAuthor.forEach((item)=>{const li=make("li","");li.append(make("strong","",item.owner+" "),make("span","",item.gap));gapList.appendChild(li);});gaps.appendChild(gapList);
   updateCareerProgressUI();
 }
 function renderCareerDiagnostic(){
@@ -368,7 +365,7 @@ function renderCareerDiagnostic(){
     mount.appendChild(field);
   });
   const start=$("career-start-diagnostic");start.addEventListener("click",()=>{form.hidden=!form.hidden;start.textContent=form.hidden?"Optional baseline check":"Hide baseline check";if(!form.hidden)form.scrollIntoView({behavior:"smooth",block:"start"});});
-  $("career-cancel-diagnostic").addEventListener("click",()=>{form.hidden=true;start.textContent="Start the baseline check";});
+  $("career-cancel-diagnostic").addEventListener("click",()=>{form.hidden=true;start.textContent="Optional baseline check";});
   form.addEventListener("submit",(event)=>{event.preventDefault();if(!form.reportValidity())return;scoreCareerDiagnostic();});
 }
 function scoreCareerDiagnostic(){
@@ -377,7 +374,7 @@ function scoreCareerDiagnostic(){
   const order=["probability","coding","statistics","markets"];
   const lowest=order.slice().sort((a,b)=>scores[a]-scores[b]||order.indexOf(a)-order.indexOf(b))[0];
   const weak=scores[lowest]<2;const focus=weak?lowest:"probability";
-  const recommendation={probability:{topic:"probability",title:"Probability and expected-value reasoning",detail:"Use the canonical Probability course, then practise timed conditional-probability and expected-value problems."},coding:{topic:"python",title:"Python and algorithmic problem solving",detail:"Build fluency with Python data structures and small tested data tasks; continue structured problem practice in Road to Red."},statistics:{topic:"statistics",title:"Statistics and research validation",detail:"Start with estimation, hypothesis testing and backtest bias. The dedicated Mathematics Statistics course still needs its lessons written."},markets:{topic:"market-making",title:"Market microstructure and market making",detail:"Study order books, spread, fills, inventory and adverse selection through the Market Making material."}}[focus];
+  const recommendation={probability:{topic:"probability",title:"Probability and expected-value reasoning",detail:"Use the canonical Probability course, then practise timed conditional-probability and expected-value problems."},coding:{topic:"python",title:"Python and algorithmic problem solving",detail:"Build fluency with Python data structures and small tested data tasks; continue structured problem practice in Road to Red."},statistics:{topic:"statistics",title:"Statistics and research validation",detail:"Work through the trading statistics course: estimation, uncertainty, hypothesis tests, multiple testing and leakage-safe strategy evaluation."},markets:{topic:"market-microstructure",title:"Market microstructure and market making",detail:"Start with order books, price-time priority, queue position, fills, adverse selection and inventory-aware quotes."}}[focus];
   const results=$("career-diagnostic-results");results.replaceChildren();results.hidden=false;
   results.appendChild(make("div","quant-section-kicker","YOUR STUDY PRIORITY"));results.appendChild(make("h3","",weak?"Strengthen this area first":"Start with the core probability sequence"));
   const grid=make("div","quant-career-score-grid");order.forEach((domain)=>{const cell=make("div","quant-career-score");cell.append(make("strong","",domain==="markets"?"Market mechanics":domain[0].toUpperCase()+domain.slice(1)),make("span","",scores[domain]+" / 3"));grid.appendChild(cell);});results.appendChild(grid);
