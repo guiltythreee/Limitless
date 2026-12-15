@@ -83,7 +83,7 @@ These are separate dimensions, not interchangeable status labels:
 - **Route availability:** `available`, `planned` or `unavailable`.
 - **Curriculum readiness:** `published`, `partial`, `empty` or `planned`.
 
-`shared/studies/academic-taxonomy.json` remains the canonical owner of academic placement and readiness. `buildStudyCurriculumStateIndex` projects that taxonomy by node ID and registration ID; it does not introduce a second readiness registry. The reference resolver returns a launch route only when the taxonomy state says the route is available and the curriculum is not marked empty or planned. A partial curriculum may be linked to its existing published content; a route to an empty/planned destination must not be presented as a usable canonical lesson. An unassessed target has no guessed launch route until its taxonomy status is supplied.
+`shared/studies/academic-taxonomy.json` remains the canonical owner of academic placement and readiness. `buildStudyCurriculumStateIndex` projects that taxonomy by node ID and registration ID; it does not introduce a second readiness registry. The reference resolver returns a launch route only when the taxonomy state says the route is available and the curriculum is not marked empty or planned. A partial curriculum may be linked to its existing published content; a route to an empty/planned destination must not be presented as a usable canonical lesson. A target without an explicit published/partial readiness assessment has no launch route, even if its section route exists.
 
 #### Exercises, grading and progress ownership
 
