@@ -2,7 +2,7 @@
 """Compare mathematical answers using Math-Verify and SymPy.
 
 Only mathematical expressions extracted by Math-Verify are passed to SymPy.
-No user-supplied string is evaluated as Python code.
+Raw answer text is never passed directly to Python eval or exec.
 """
 from __future__ import annotations
 
