@@ -160,7 +160,7 @@ assert.equal(clean.sections.find((section) => section.id === "mathematics").cont
 assert.equal(clean.sections.find((section) => section.id === "mathematics").severity, "clear");
 assert.equal(clean.sections.find((section) => section.id === "mathematics").findingCounts.errors, 0);
 assert.equal(clean.sections.find((section) => section.id === "quant-trading").severity, "warning");
-assert.equal(clean.crossDisciplinary.stableContentReferenceCoverage.status, "not-established");
+assert.equal(clean.crossDisciplinary.stableContentReferenceCoverage.status, "contract-defined-not-adopted");
 assert.equal(clean.crossDisciplinary.stableContentReferenceCoverage.contractOwner, "issue-416");
 assert.equal(clean.crossDisciplinary.stableContentReferenceCoverage.currentReferenceGranularity, "studies-catalogue-section");
 assert.equal(clean.crossDisciplinary.stableContentReferenceCoverage.canonicalContentReferenceCount, 0);
