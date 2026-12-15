@@ -63,9 +63,30 @@ export function validateStudyRegistration(
       }
     }
   }
+  const contentById = new Map((registration.content ?? []).map((item) => [item.id, item]));
   for (const item of registration.content ?? []) {
-    if (item.parentId && !contentIds.has(item.parentId)) errors.push(`content ${item.id} has unknown parent: ${item.parentId}`);
+    if (item.parentId && !contentIds.has(item.parentId)) {
+      errors.push(`content ${item.id} has unknown parent: ${item.parentId}`);
+    }
+    if (item.parentId === item.id) {
+      errors.push(`content ${item.id} cannot be its own parent`);
+    }
   }
+  const completed = new Set<string>();
+  const visiting = new Set<string>();
+  const visitParent = (contentId: string): void => {
+    if (completed.has(contentId)) return;
+    if (visiting.has(contentId)) {
+      errors.push(`content parent cycle includes: ${contentId}`);
+      return;
+    }
+    visiting.add(contentId);
+    const parentId = contentById.get(contentId)?.parentId;
+    if (parentId && contentById.has(parentId)) visitParent(parentId);
+    visiting.delete(contentId);
+    completed.add(contentId);
+  };
+  for (const contentId of contentIds) visitParent(contentId);
 
   const pathwayIds = new Set<string>();
   for (const pathway of registration.pathways ?? []) {
@@ -94,10 +115,21 @@ export function validateStudyRegistry(
 ): string[] {
   const errors: string[] = [];
   const ids = new Set<string>();
+  const routes = new Map<string, string>();
   for (const registration of registrations) {
     const id = registration?.descriptor?.id;
+    const route = registration?.descriptor?.route;
     if (isNonEmpty(id) && ids.has(id)) errors.push(`duplicate discipline id: ${id}`);
     if (isNonEmpty(id)) ids.add(id);
+    if (isNonEmpty(route)) {
+      const normalizedRoute = "/" + route.split(/[?#]/, 1)[0].replace(/^\\/+|\\/+$/g, "") + "/";
+      const prior = routes.get(normalizedRoute);
+      if (prior && prior !== id) {
+        errors.push(`duplicate discipline route: ${normalizedRoute} is used by ${prior} and ${id}`);
+      } else {
+        routes.set(normalizedRoute, isNonEmpty(id) ? id : "<unknown>");
+      }
+    }
     errors.push(...validateStudyRegistration(registration));
   }
   return errors;
