@@ -1,10 +1,10 @@
 # Open-source tooling handoff — 15 December 2026
 
-**PR:** [#501 — feat(tooling): integrate ten open-source productivity tools](https://github.com/guiltythreee/Limitless/pull/501)  
-**Working branch:** none — PR #501 is merged; historical backups remain available under backup/pr-501-*.
-**Current main:** `cc76b25a77dbb385825dc46a365e5c7a2f2a244d` (current-main integration checkpoint).
-**Validated code head:** `d826d9b65a2ab52626233519b7fe0632056e7454`  
-**Current main:** `cc76b25a77dbb385825dc46a365e5c7a2f2a244d`. Current production application assets are from Cloudflare run [#49537557032](https://github.com/guiltythreee/Limitless/actions/runs/49537557032) on `1ff644c483bd86325b69056b01a65549e404d407`.
+**Merged PR:** [#501 — feat(tooling): integrate ten open-source productivity tools](https://github.com/guiltythreee/Limitless/pull/501), merged as `197c244a2545fe830a12e7b264cb3441700a68d7`  
+**Working branch:** none — PR #501 is merged; historical backups remain under `backup/pr-501-*`.  
+**Validated OpenHands runtime code head:** `d826d9b65a2ab52626233519b7fe0632056e7454`  
+**Current main:** `cc76b25a77dbb385825dc46a365e5c7a2f2a244d`  
+**Current production application:** Cloudflare run [#49537557032](https://github.com/guiltythreee/Limitless/actions/runs/49537557032), deployed app commit `1ff644c483bd86325b69056b01a65549e404d407`.
 **Status:** PR #501 merged to main as 197c244a2545fe830a12e7b264cb3441700a68d7. The corrected OpenHands Docker runtime smoke passed on validated code head d826d9b; current main contains the same OpenHands runtime and support-file blobs. The post-merge main push run passed all five standard jobs and intentionally skipped the heavyweight runtime job. The ten-tool adoption has since been deployed to Cloudflare; no Supabase or learner-data mutation was performed.
 
 ## Scope and architecture decision
@@ -16,7 +16,7 @@ The ten tool groups are integrated as follows:
 | # | Tool group | Implemented use | Verified evidence |
 |---:|---|---|---|
 | 1 | actionlint + zizmor | GitHub Actions syntax and security validation; retained SARIF | Current workflow-security job passed; the new workflow has no zizmor findings. Existing workflow findings are tracked separately in Issue #510. |
-| 2 | axe-core + Lighthouse CI | Accessibility and performance checks for the two browser pilots | Four axe audits (two routes × desktop/mobile) reported zero violations; Lighthouse CI passed on desktop. |
+| 2 | axe-core + Lighthouse CI | Accessibility and performance checks for the two browser pilots | Eight axe audits (two routes × desktop/mobile × light/dark) reported zero violations on the current #517 integrated head; Lighthouse CI passed for both desktop lab routes. |
 | 3 | Math-Verify + SymPy | Parsed mathematical answer equivalence and optional explicit absolute tolerance | Python verifier tests passed; untrusted strings are not evaluated as Python. |
 | 4 | Docling + MarkItDown | Local document-to-Markdown extraction with SHA-256 provenance | MarkItDown conversion smoke and Docling structured HTML/table extraction passed. Real PDF/OCR extraction still needs source review. |
 | 5 | EPUBCheck + DAISY Ace | Selected-file EPUB conformance/accessibility reports | Both validators passed the synthetic EPUB fixture. |
@@ -188,7 +188,7 @@ The adoption remains additive. It did not change Cloudflare production assets/ro
 - PR #501 was merged as `197c244a2545fe8300a12e7b264cb3441700a68d7`. Its ten-tool implementation, workflow, docs, isolated static labs and authoring utilities are on main.
 - The latest successful production release is Cloudflare run [#49537557032](https://github.com/guiltythreee/Limitless/actions/runs/49537557032) on application commit `1ff644c483bd86325b69056b01a65549e404d407`. It passed export freshness, Worker/static-asset deployment, Bookkeys production iframe verification and production search-index verification.
 - The deployment's export-freshness gate first failed because Probability's published export was stale after the mainline-only cloud-sync test change. It was resolved by refreshing the generated Logical Reasoning and Probability exports through PRs #513 and #514. No freshness check was skipped or weakened.
-- PR [#517](https://github.com/guiltythreee/Limitless/pull/517), branch `fix/tooling-labs-dark-mode-and-production-smoke-20261215`, adds dark theme support to both existing browser labs, improves the visible trial-count output, runs the Playwright/audit matrix in light and dark modes, fixes OpenHands subprocess-pipe cleanup, and adds a six-asset smoke check in local CI and the post-deploy Cloudflare workflow. It has now been synchronized with current main in the current PR head; exact-head CI is being rerun. It remains unmerged and has not been verified in a new production deployment.
+- PR [#517](https://github.com/guiltythreee/Limitless/pull/517), branch `fix/tooling-labs-dark-mode-and-production-smoke-20261215`, adds dark theme support to both existing browser labs, improves the visible trial-count output, runs the Playwright/audit matrix in light and dark modes, fixes OpenHands subprocess-pipe cleanup, and adds a six-asset smoke check in local CI and the post-deploy Cloudflare workflow. It is synchronized with current main at commit `3ad464d2a73d42bd90dcbebb0f1ed123e8348cc1` (five commits ahead, zero behind). Exact-head Open-source tooling validation [#49546316892](https://github.com/guiltythreee/Limitless/actions/runs/49546316892), Content Processing Engine [#49546316964](https://github.com/guiltythreee/Limitless/actions/runs/49546316964), Site navigation [#49546306727](https://github.com/guiltythreee/Limitless/actions/runs/49546306727) and backlog intake [#49546316999](https://github.com/guiltythreee/Limitless/actions/runs/49546316999) passed. The workflow's OpenHands/manual-heavy jobs and Agent PR evidence gate were skipped by their explicit owner opt-in / Draft conditions. PR #517 remains Draft and unmerged; it has not been verified in a new production deployment.
 - The production route smoke verifies both lab HTML routes, the Pyodide app and worker, the JSXGraph app, and the shared stylesheet/dark-mode token. It is part of the existing Cloudflare deploy pipeline; production verification for this PR awaits an approved merge and deployment.
 - Data boundary remains unchanged: no learner progress, Bookkeys data, Supabase records, account data or migrations were modified.
 
