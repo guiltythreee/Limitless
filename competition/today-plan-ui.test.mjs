@@ -33,7 +33,7 @@ assert.match(ui, /new URLSearchParams\(match\[1\]\)/,
   "subject roadmap deep links should parse their subject query parameter");
 assert.match(ui, /roadmapSubjectIds\.indexOf\(subject\) !== -1/,
   "unknown subjects must not fall through to a default roadmap");
-assert.match(ui, /history\.pushState\(\{ roadmapSubject: subject \}/,
+assert.match(ui, /window\\.history\\.pushState\(\{ roadmapSubject: subject \}/,
   "subject selection should create browser history entries");
 assert.match(ui, /window\.addEventListener\('popstate', restoreLocation\)/,
   "browser Back and Forward should restore the selected subject");
@@ -143,6 +143,7 @@ function createNavigationHarness(initialHash) {
   const location = { hash: initialHash || "" };
   const windowListeners = Object.create(null);
   const window = {
+    history,
     scrollTo() {},
     addEventListener(type, handler) {
       (windowListeners[type] ||= []).push(handler);
