@@ -1,6 +1,6 @@
 # Limitless project tracker
 
-**Last updated:** 2026-12-15 11:30 IST
+**Last updated:** 2026-12-15 11:45 IST
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
@@ -26,6 +26,15 @@ Every AI agent must read root `AGENTS.md` and its provider-specific entry point 
 - Root instructions: [`AGENTS.md`](../AGENTS.md).
 - Product acceptance criteria: [Product Experience Standard](PRODUCT_EXPERIENCE_STANDARD.md).
 - Full process: [Engineering operating system](ENGINEERING_OPERATING_SYSTEM.md).
+
+## Verified PR auto-merge — 2026-12-15
+
+- Implementation branch: `automation/verified-pr-automerge-20261215`, based on main `a47368f45cf9f586bb49180d0e07c5386416dd07`.
+- New workflow: `.github/workflows/verified-pr-auto-merge.yml`; policy and setup: `docs/PR_AUTOMATION.md`.
+- The workflow evaluates PRs on completed check suites and every 10 minutes. It squash-merges only owner-authored, same-repository, non-draft PRs targeting main whose base is current (conflict-free stale branches are refreshed through GitHub's non-force update and then rechecked), whose exact head is conflict-free, whose latest checks all pass (including the explicit `Agent PR evidence` check), whose legacy statuses pass, and which have no latest `CHANGES_REQUESTED` review. It uses an exact-head SHA guard and never force-updates or deletes source branches.
+- **One-time owner action required:** add fine-grained repository secret `LIMITLESS_AUTOMERGE_TOKEN` with Contents read/write, Pull requests read/write and Checks read, Commit statuses read. This is intentionally required so a merge emits normal push events and the existing Cloudflare/export workflows are not suppressed by `GITHUB_TOKEN`.
+- The connected GitHub integration cannot read/write branch protection (403). This automation does not claim to configure required checks; issue #413 remains open.
+- At implementation time, only PR #469 was open. Its exact-head checks included passing test/build jobs but failed `Agent PR evidence`; it is correctly held and will not be merged until the PR description is fixed and every latest check passes.
 
 ## Agent policy and automatic merge workflow
 

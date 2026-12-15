@@ -1,0 +1,144 @@
+name: Verified PR auto-merge
+
+on:
+  check_suite:
+    types: [completed]
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  checks: read
+
+concurrency:
+  group: verified-pr-auto-merge
+  cancel-in-progress: false
+
+jobs:
+  merge-eligible:
+    if: github.repository == 'guiltythreee/Limitless' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.LIMITLESS_AUTOMERGE_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Check automation token setup
+        run: |
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo "::warning::Add repository secret LIMITLESS_AUTOMERGE_TOKEN as documented in docs/PR_AUTOMATION.md."
+            echo "Auto-merge is inactive until LIMITLESS_AUTOMERGE_TOKEN is configured. No PRs were changed." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Merge only fully validated owner PRs
+        if: env.GH_TOKEN != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          main_sha="$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq '.object.sha')"
+          echo "Evaluating open PRs against main $main_sha"
+
+          gh api --paginate --jq '
+            .[]
+            | select(.base.ref == "main")
+            | select(.draft == false)
+            | select(.user.login == "guiltythreee")
+            | select(.head.repo.full_name == "guiltythreee/Limitless")
+            | [.number, .head.sha, .head.ref]
+            | @tsv
+          ' "repos/$GH_REPO/pulls?state=open&per_page=100" |
+          while IFS=$'\t' read -r number head_sha head_ref; do
+            [[ -n "$number" ]] || continue
+            echo "::group::PR #$number ($head_ref)"
+
+            pr="$(gh api "repos/$GH_REPO/pulls/$number")"
+            current_head="$(jq -r '.head.sha' <<< "$pr")"
+            base_ref_sha="$(jq -r '.base.sha' <<< "$pr")"
+            mergeable="$(jq -r '.mergeable' <<< "$pr")"
+            draft="$(jq -r '.draft' <<< "$pr")"
+
+            if [[ "$current_head" != "$head_sha" || "$draft" != "false" ]]; then
+              echo "Skip: PR changed or is a draft."
+              echo "::endgroup::"
+              continue
+            fi
+            if [[ "$mergeable" != "true" ]]; then
+              echo "Skip: GitHub has not confirmed a conflict-free merge."
+              echo "::endgroup::"
+              continue
+            fi
+            if [[ "$base_ref_sha" != "$main_sha" ]]; then
+              echo "PR is behind main; requesting GitHub's non-force branch update."
+              if gh pr update-branch "$number"; then
+                echo "Branch update requested. Checks will rerun on the new head; this PR will be reconsidered later."
+              else
+                echo "::warning::GitHub could not update PR #$number; it remains open for conflict resolution."
+              fi
+              echo "::endgroup::"
+              continue
+            fi
+
+            reviews="$(gh api --paginate --slurp "repos/$GH_REPO/pulls/$number/reviews?per_page=100")"
+            if jq -e '[.[][]?] | group_by(.user.login) | map(max_by(.submitted_at // "")) | any(.state == "CHANGES_REQUESTED")' <<< "$reviews" >/dev/null; then
+              echo "Skip: a latest reviewer decision requests changes."
+              echo "::endgroup::"
+              continue
+            fi
+
+            # gh pr checks exposes the current PR rollup, including workflow
+            # identity and pending states. It may return exit code 8 while
+            # checks are pending, so validate the captured JSON separately.
+            set +e
+            checks="$(gh pr checks "$number" --json name,state,bucket,workflow,startedAt,completedAt 2>&1)"
+            checks_exit=$?
+            set -e
+            if ! jq -e 'type == "array"' <<< "$checks" >/dev/null 2>&1; then
+              echo "Skip: could not read the PR check rollup (gh exit $checks_exit)."
+              echo "::endgroup::"
+              continue
+            fi
+            latest_checks="$(jq -c 'group_by([.name, (.workflow // "")]) | map(max_by(.startedAt // .completedAt // ""))' <<< "$checks")"
+            if ! jq -e '
+              length > 0
+              and any(.[]; .name == "Agent PR evidence" and .bucket == "pass")
+              and all(.[]; .bucket == "pass" or .bucket == "skipping")
+            ' <<< "$latest_checks" >/dev/null; then
+              echo "Skip: at least one latest check is pending/failed, or Agent PR evidence has not passed."
+              jq -r '.[] | "  - \(.name) [\(.workflow // "external")]: \(.bucket)"' <<< "$latest_checks"
+              echo "::endgroup::"
+              continue
+            fi
+
+            statuses="$(gh api "repos/$GH_REPO/commits/$head_sha/status")"
+            if ! jq -e 'all(.statuses[]; .state == "success")' <<< "$statuses" >/dev/null; then
+              echo "Skip: one or more legacy commit statuses are not successful."
+              echo "::endgroup::"
+              continue
+            fi
+
+            # Re-read both refs immediately before merging. The SHA guard
+            # protects the PR head; this additional check protects the base
+            # from advancing while the checks were being evaluated.
+            final_main_sha="$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq '.object.sha')"
+            final_pr="$(gh api "repos/$GH_REPO/pulls/$number")"
+            if [[ "$(jq -r '.head.sha' <<< "$final_pr")" != "$head_sha" || "$(jq -r '.base.sha' <<< "$final_pr")" != "$final_main_sha" || "$(jq -r '.mergeable' <<< "$final_pr")" != "true" ]]; then
+              echo "Skip: PR head/base/mergeability changed during validation."
+              echo "::endgroup::"
+              continue
+            fi
+
+            # The SHA guard prevents a race from merging a commit different
+            # from the exact head whose checks were inspected above.
+            if merge_result="$(gh api --method PUT "repos/$GH_REPO/pulls/$number/merge" -f sha="$head_sha" -f merge_method=squash 2>&1)"; then
+              if [[ "$(jq -r '.merged' <<< "$merge_result")" == "true" ]]; then
+                echo "Merged PR #$number at validated head $head_sha."
+              else
+                echo "::warning::GitHub did not merge PR #$number: $merge_result"
+              fi
+            else
+              echo "::warning::Merge attempt for PR #$number was rejected: $merge_result"
+            fi
+            echo "::endgroup::"
+          done
