@@ -2,7 +2,7 @@
 
 This is an original, reproducible mathematics animation source. It imports only the Manim Community engine; it does not copy third-party scenes or 3Blue1Brown footage/assets.
 
-Install the native Cairo, Pango and FFmpeg prerequisites for your operating system, then run:
+Install the native Cairo, Pango, FFmpeg and TeX prerequisites (`texlive-latex-extra`, `texlive-fonts-recommended`, `dvisvgm`, and `lmodern` on Ubuntu), then run:
 
 `python -m pip install -r tooling/labs/manim/requirements.txt`
 
