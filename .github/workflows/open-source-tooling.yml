@@ -7,7 +7,7 @@ on:
       - ".openhands/microagents/**"
       - "tools/typing-next-source/scripts/validate-epub.mjs"
       - "docs/OPEN_SOURCE_TOOLING_ADOPTION.md"
-      - ".github/workflows/open-source-tooling.yml"
+      - ".github/workflows/**"
   push:
     branches: [main]
     paths:
@@ -15,7 +15,7 @@ on:
       - ".openhands/microagents/**"
       - "tools/typing-next-source/scripts/validate-epub.mjs"
       - "docs/OPEN_SOURCE_TOOLING_ADOPTION.md"
-      - ".github/workflows/open-source-tooling.yml"
+      - ".github/workflows/**"
   workflow_dispatch:
 
 permissions:
