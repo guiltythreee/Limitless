@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-import { mkdirSync, resolve } from "node:path";
-import { existsSync, statSync } from "node:fs";
+import { mkdirSync, existsSync, statSync } from "node:fs";
+import { resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 
 function usage() {
