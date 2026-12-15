@@ -148,7 +148,7 @@ jobs:
   publish:
     name: Publish Metallurgy export
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-    needs: build
+    needs: test
     runs-on: ubuntu-latest
     permissions:
       contents: write

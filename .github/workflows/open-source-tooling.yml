@@ -45,6 +45,7 @@ jobs:
       - name: Lint repository workflows
         run: actionlint -color .github/workflows/*.yml
       - name: Install pinned zizmor
+        if: always()
         shell: bash
         run: |
           set -euo pipefail
@@ -55,9 +56,10 @@ jobs:
           sudo install /tmp/zizmor/zizmor /usr/local/bin/zizmor
           zizmor --version
       - name: Audit workflows and preserve SARIF findings
+        if: always()
         continue-on-error: true
         run: zizmor --offline --no-exit-codes --format sarif .github/workflows > zizmor.sarif
-      - name: Enforce a clean zizmor result for the new tooling workflow
+      - name: Enforce a clean repository-wide zizmor result
         if: always()
         shell: bash
         run: |
