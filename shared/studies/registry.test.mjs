@@ -97,4 +97,32 @@ const broken = {
 assert.ok(validateStudyRegistration(broken).some((error) => error.includes("unknown content")));
 assert.ok(validateStudyRegistry([probability, probability]).some((error) => error.includes("duplicate discipline id")));
 
-console.log("Studies registry contract: 8 checks passed");
+// Parent references are directed edges and must remain acyclic.
+const selfParent = {
+  ...probability,
+  content: [{ id: "self", disciplineId: "probability", kind: "lesson", parentId: "self" }],
+  pathways: [],
+};
+assert.ok(validateStudyRegistration(selfParent).some((error) => error.includes("cannot be its own parent")));
+
+const parentCycle = {
+  ...probability,
+  content: [
+    { id: "parent-a", disciplineId: "probability", kind: "topic", parentId: "parent-b" },
+    { id: "parent-b", disciplineId: "probability", kind: "lesson", parentId: "parent-a" },
+  ],
+  pathways: [],
+};
+assert.ok(validateStudyRegistration(parentCycle).some((error) => error.includes("parent cycle")));
+
+// Root/trailing-slash variants resolve to one route and cannot be registered twice.
+const routeCollision = {
+  ...otherDiscipline,
+  descriptor: { ...otherDiscipline.descriptor, id: "statistics-copy", route: "/probability/" },
+  content: [],
+  pathways: [],
+};
+assert.ok(validateStudyRegistry([probability, routeCollision]).some((error) => error.includes("duplicate discipline route")));
+
+
+console.log("Studies registry contract: parent references, route uniqueness and existing contracts passed");
