@@ -33,6 +33,7 @@ docker run --rm -it \
   --security-opt=no-new-privileges \
   -p 127.0.0.1:8000:8000 \
   -e AGENT_CANVAS_ALLOW_LAN_SESSION_KEY=true \
+  -e AGENT_CANVAS_DISABLE_TELEMETRY=1 \
   -v limitless-openhands-state:/home/openhands/.openhands \
   -v "$projects_root:/projects" \
   "$image"
