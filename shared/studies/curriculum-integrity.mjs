@@ -160,10 +160,32 @@ export function buildCurriculumIntegrityReport({
     taxonomyNodes.filter((node) => node.registrationId)
       .map((node) => [node.registrationId, node]),
   );
-  const catalogById = new Map((studyCatalog ?? []).map((item) => [item.id, item]));
+  const catalogById = new Map();
+  for (const item of studyCatalog ?? []) {
+    if (catalogById.has(item.id)) {
+      addFinding(findings, "error", "duplicate-catalogue-id", item.id,
+        "The generated Studies catalogue contains a duplicate discipline ID.", { reference: item.id });
+    }
+    catalogById.set(item.id, item);
+  }
   const registryDocuments = contentRegistry?.documents ?? [];
   const searchDocuments = searchIndex?.documents ?? [];
-  const searchById = new Map(searchDocuments.map((item) => [item.id, item]));
+  const searchById = new Map();
+  for (const item of searchDocuments) {
+    if (searchById.has(item.id)) {
+      addFinding(findings, "error", "duplicate-search-document-id", null,
+        "The generated search index contains a duplicate document ID.", { reference: item.id });
+    }
+    searchById.set(item.id, item);
+  }
+  const registryIds = new Set();
+  for (const item of registryDocuments) {
+    if (registryIds.has(item.id)) {
+      addFinding(findings, "error", "duplicate-registry-document-id", null,
+        "The generated content registry contains a duplicate document ID.", { reference: item.id });
+    }
+    registryIds.add(item.id);
+  }
   const registrationsById = new Map((registrations ?? [])
     .map((registration) => [registration?.descriptor?.id, registration]));
 
@@ -345,7 +367,8 @@ export function buildCurriculumIntegrityReport({
 
     const completion = registration?.completionSource ?? null;
     if (completion) {
-      const hasKind = content.some((item) => item?.kind === completion.contentKind);
+      const totalContent = content.filter((item) => item?.kind === completion.contentKind).length;
+      const hasKind = totalContent > 0;
       if (!completion.storageKey || completion.field !== "completed" || !hasKind) {
         addFinding(findings, "error", "completion-contract-incompatible", id,
           "The declared completion contract is inconsistent with the registered static content IDs/kinds.", {
@@ -353,6 +376,30 @@ export function buildCurriculumIntegrityReport({
             completionContentKind: completion.contentKind ?? null,
           });
       }
+      if (catalogEntry?.completion) {
+        if (catalogEntry.completion.type !== completion.type
+          || catalogEntry.completion.storageKey !== completion.storageKey
+          || catalogEntry.completion.field !== completion.field
+          || catalogEntry.completion.contentKind !== completion.contentKind
+          || catalogEntry.completion.totalContent !== totalContent) {
+          addFinding(findings, "error", "completion-catalogue-mismatch", id,
+            "The generated catalogue completion denominator/contract differs from the app-owned static completion contract.", {
+              reference: id,
+              registeredTotal: totalContent,
+              catalogueTotal: catalogEntry.completion.totalContent ?? null,
+            });
+        }
+      } else {
+        addFinding(findings, "error", "completion-catalogue-missing", id,
+          "A registration declares completion tracking but the generated catalogue omits its static completion contract.", {
+            reference: id,
+          });
+      }
+    } else if (catalogEntry?.completion) {
+      addFinding(findings, "error", "orphan-catalogue-completion-contract", id,
+        "The generated catalogue declares completion tracking that the app-owned registration does not declare.", {
+          reference: id,
+        });
     }
 
     sections.push({
@@ -386,6 +433,14 @@ export function buildCurriculumIntegrityReport({
           reference: catalogEntry.id,
         });
       }
+    }
+  }
+  for (const node of taxonomyNodes) {
+    if (node.registrationId && !registrationsById.has(node.registrationId)) {
+      addFinding(findings, "error", "orphan-taxonomy-registration", node.registrationId,
+        "Academic taxonomy references a Studies registration that is absent from the canonical registration manifest.", {
+          reference: node.id,
+        });
     }
   }
   for (const registration of registrations ?? []) {
@@ -507,9 +562,9 @@ export function buildCurriculumIntegrityReport({
       const url = String(item?.url ?? "").trim();
       let parsed = null;
       try { parsed = new URL(url); } catch {}
-      if (!item?.title?.trim() || !item?.use?.trim() || !parsed || parsed.protocol !== "https:") {
+      if (!item?.title?.trim() || !item?.type?.trim() || !item?.use?.trim() || !parsed || parsed.protocol !== "https:") {
         addFinding(findings, "error", "resource-link-metadata-invalid", "quant-trading",
-          "A curated resource needs a title, HTTPS URL and explicit usage note.", {
+          "A curated resource needs a title, resource type/source descriptor, HTTPS URL and explicit usage note.", {
             reference: topic.id + ":" + (item?.title ?? url ?? "unknown"),
             url,
           });
@@ -627,6 +682,18 @@ export function buildCurriculumIntegrityReport({
     });
   }
 
+  for (const section of sections) {
+    const sectionFindings = findings.filter((finding) => finding.sectionId === section.id);
+    section.severity = sectionFindings.some((finding) => finding.severity === "error")
+      ? "error"
+      : sectionFindings.some((finding) => finding.severity === "warning") ? "warning" : "clear";
+    section.findingCounts = {
+      errors: sectionFindings.filter((finding) => finding.severity === "error").length,
+      warnings: sectionFindings.filter((finding) => finding.severity === "warning").length,
+      info: sectionFindings.filter((finding) => finding.severity === "info").length,
+    };
+  }
+
   const sortedFindings = findings.map(({ key, ...finding }) => finding).sort((a, b) =>
     a.severity.localeCompare(b.severity)
       || a.code.localeCompare(b.code)
@@ -666,6 +733,9 @@ export function buildCurriculumIntegrityReport({
       ownershipPolicy: "Academic disciplines own foundational teaching; Quant Trading owns finance-specific application and integration.",
       quantTopicCount: quantTradingTopics.length,
       mathCrosswalkTopicCount: Object.keys(topicMathSupport ?? {}).length,
+      unmappedTopicIds: sortStrings(quantTradingTopics
+        .filter((topic) => !Object.prototype.hasOwnProperty.call(topicMathSupport ?? {}, topic.id))
+        .map((topic) => topic.id)),
       destinations: mathematicsDestinations.sort((a, b) => a.areaKey.localeCompare(b.areaKey)),
       duplicateContentCandidates,
     },
