@@ -1,0 +1,6 @@
+:HL["/metallurgy/_next/static/chunks/2ybe7qute3vkz.css","style"]
+:HL["/metallurgy/_next/static/chunks/06q8lm6y95ac4.css","style"]
+:HC["/",""]
+2:[["children",{"s":"__PAGE__","h":160}]]
+1:[["children",{"s":"career-pathways","h":96,"c":"$Q2"}]]
+0:{"b":"iPAzTfGNzhjyw8RynyVdR","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
