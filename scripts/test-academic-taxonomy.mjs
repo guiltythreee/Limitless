@@ -253,8 +253,8 @@ const subjects = branches.flatMap((branch) => branch.subjects);
 assert.equal(subjects.filter((item) => item.status === "available").length, 6, "Mathematics must retain six available study routes");
 assert.equal(subjects.filter((item) => item.status === "planned").length, 24, "Mathematics must retain 24 planned subjects");
 assert.equal(subjects.filter((item) => item.curriculumReadiness === "published").length, 2, "Mathematics must identify two published curricula");
-assert.equal(subjects.filter((item) => item.curriculumReadiness === "partial").length, 2, "Mathematics must identify two partial curricula");
-assert.equal(subjects.filter((item) => item.curriculumReadiness === "empty").length, 2, "Mathematics must identify two empty curriculum routes");
+assert.equal(subjects.filter((item) => item.curriculumReadiness === "partial").length, 3, "Mathematics must identify three partial curricula, including Game Theory");
+assert.equal(subjects.filter((item) => item.curriculumReadiness === "empty").length, 1, "Statistics is the only empty Mathematics route");
 for (const [readiness, label] of [
   ["published", "Curriculum published"],
   ["partial", "Partial curriculum"],
@@ -271,14 +271,12 @@ for (const subject of subjects) {
   const divStart = mathematics.lastIndexOf('<div class="math-subject-card ', titleAt);
   const cardStart = Math.max(linkStart, divStart);
   const card = mathematics.slice(cardStart, mathematics.indexOf("</", titleAt));
-  const expectedLabel = subject.id === "game-theory" && subject.status === "available"
-    ? "No lessons published · Related"
-    : ({
-        published: "Curriculum published",
-        partial: "Partial curriculum",
-        empty: "No lessons published",
-        planned: "Planned",
-      })[subject.curriculumReadiness];
+  const expectedLabel = ({
+    published: "Curriculum published",
+    partial: "Partial curriculum",
+    empty: "No lessons published",
+    planned: "Planned",
+  })[subject.curriculumReadiness];
   assert.ok(card.includes(expectedLabel), subject.title + " rendered readiness label must match taxonomy");
   if (subject.status === "available") {
     assert.ok(card.includes('href="../' + subject.route + '"'), subject.title + " must keep its existing route");
