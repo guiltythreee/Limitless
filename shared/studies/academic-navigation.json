@@ -623,7 +623,7 @@
       "searchCategory": "Mathematics",
       "registrationId": "game-theory",
       "status": "available",
-      "curriculumReadiness": "partial",
+      "curriculumReadiness": "empty",
       "href": "/game-theory/",
       "childIds": []
     },
