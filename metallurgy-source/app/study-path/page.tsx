@@ -177,12 +177,13 @@ const UNITS: StudyUnit[] = [
     number: "05",
     title: "Extractive metallurgy and process engineering",
     question: "How do we obtain metals and manufacture useful shapes?",
-    role: "The industrial backbone: thermochemistry, mass and energy balances, reduction, refining, solidification and forming.",
+    role: "The industrial backbone: mineral beneficiation, fluid flow, heat and mass transfer, thermochemistry, reduction, refining, solidification and forming.",
     coverage: "The NITK PDF lists the relevant programme courses, but these do not yet have dedicated native course routes in Limitless. Use the official course catalogue and current NPTEL course pages rather than treating the route as already taught here.",
     progressIds: ["mt201:ch11", "mt202:ch03"],
     courses: [
-      { label: "NPTEL · Principles of Extractive Metallurgy", href: "https://nptel.ac.in/courses?all=1&discipline=113", kind: "external" },
-      { label: "NPTEL · Steel making", href: "https://nptel.ac.in/courses?all=1&discipline=113", kind: "external" },
+      { label: "NPTEL · Principles of Extractive Metallurgy (IIT Kharagpur)", href: "https://nptel.ac.in/courses/113105441", kind: "external" },
+      { label: "NPTEL · Ironmaking and Steelmaking (IIT Kharagpur)", href: "https://nptel.ac.in/courses/113105098", kind: "external" },
+      { label: "NPTEL · Transport Phenomena in Materials (IIT Madras archive)", href: "https://nptel.ac.in/courses/112106237", kind: "external" },
       { label: "MT201 · Ellingham diagrams and reduction", href: "/mt201/?chapter=ch11" },
       { label: "MT202 · Solidification", href: "/mt202/?chapter=ch03" }
     ],
@@ -190,24 +191,30 @@ const UNITS: StudyUnit[] = [
     lesson: {
       heading: "Think in process streams, reactions and constraints",
       paragraphs: [
-        "Extractive metallurgy converts an ore or concentrate into a metal or alloy. The route is selected from mineralogy, thermodynamics, kinetics, separation behaviour, energy use, impurity control, capital cost and environmental constraints. A flowsheet is a sequence of unit operations, not just a list of reactions.",
+        "Extractive metallurgy converts an ore or concentrate into a metal or alloy. Begin with mineral beneficiation: comminution, classification and physical or physicochemical separation upgrade the feed before extraction. A flowsheet is a sequence of unit operations, not just a list of reactions; each stage must satisfy mass balance, recovery, grade, energy and environmental constraints.",
         "An Ellingham diagram plots the standard Gibbs energy of oxide formation against temperature. It helps compare oxide stability and identify conditions under which one element can reduce another element's oxide. The diagram is a thermodynamic screening tool; actual plant feasibility also depends on activities, gas composition, heat and mass transfer, reaction kinetics and furnace design.",
-        "Iron and steel production link reduction, melting, oxidation/refining, slag-metal reactions, inclusion control and solidification. Secondary refining adjusts chemistry and cleanliness after primary steelmaking. Casting then couples heat transfer, fluid flow, solidification and defect formation.",
-        "Forming, joining, powder metallurgy and heat treatment are routes to control geometry and microstructure. The same alloy composition can deliver very different performance depending on the sequence of thermal and mechanical operations."
+        "The major extraction families are pyrometallurgy (roasting, calcination, smelting and converting), hydrometallurgy (leaching, solution purification and metal recovery), and electrometallurgy (electrowinning and electrorefining). Route selection depends on ore mineralogy and impurity chemistry as much as the desired metal.",
+        "Iron and steel routes include blast-furnace ironmaking followed by basic-oxygen steelmaking, and direct-reduced iron or scrap followed by electric-arc steelmaking. Secondary refining adjusts chemistry, dissolved gases and inclusion populations. Continuous casting then couples heat transfer, fluid flow, solidification and defect formation.",
+        "Transport phenomena connect these operations. Fluid flow controls mixing and residence time; heat transfer controls furnace gradients, melt superheat and cooling; mass transfer controls gas–metal reactions, leaching and solute redistribution. MT251 Transport Phenomena is therefore a mathematical core for process metallurgy, not an isolated service subject.",
+        "Forming, joining, powder metallurgy and heat treatment control geometry and microstructure. The same alloy composition can deliver very different performance depending on the sequence of thermal and mechanical operations. Process selection must also account for yield, quality variation, energy intensity, emissions, water use and life-cycle constraints."
       ],
       equations: [
         "Reaction Gibbs energy:  ΔG = ΔG° + RT ln Q",
         "Sensible heat:  Q = m c_p ΔT",
+        "Fourier heat conduction:  q_x = −k ∂T/∂x",
+        "Newton cooling:  qʺ = h(T_s − T_∞)",
         "Mass balance at steady state:  Σṁ_in = Σṁ_out  (with reaction/source terms included where required)"
       ],
       worked: "Before selecting a reducing agent, compare the relevant oxide-formation lines at the operating temperature, then calculate the actual reaction quotient Q using activities/partial pressures. A lower standard formation Gibbs energy suggests a more stable oxide, but standard-state lines alone are not a full plant calculation.",
       check: [
         "What can an Ellingham diagram tell you, and what can it not tell you?",
         "Why does slag chemistry matter during refining?",
-        "Name three coupled phenomena that control casting defects."
+        "Name three coupled phenomena that control casting defects.",
+        "Which operation belongs to beneficiation, which to pyrometallurgy, and which to hydrometallurgy?",
+        "Why do heat and mass transfer rates matter even when thermodynamics predicts the reaction direction?"
       ]
     },
-    deliverable: "Choose an ironmaking, steelmaking, non-ferrous extraction, casting or forming route. Draw its flowsheet, close a simplified mass balance and identify its largest energy, quality and environmental constraints."
+    deliverable: "Choose an ironmaking, steelmaking or non-ferrous extraction route. Draw the flowsheet from feed preparation to refining, close a simplified mass and energy balance, identify its rate-limiting transport steps and quantify its largest energy, quality and environmental constraints."
   },
   {
     number: "06",
@@ -229,6 +236,8 @@ const UNITS: StudyUnit[] = [
         "Optical microscopy reveals etched microstructure at comparatively large length scales. Scanning electron microscopy resolves finer surface and compositional contrast; energy-dispersive X-ray spectroscopy provides local elemental information but does not, by itself, establish crystal structure or oxidation state. Transmission electron microscopy can resolve nanoscale structure but requires careful specimen preparation and interpretation.",
         "X-ray diffraction measures constructive interference from periodic atomic planes. Peak positions constrain lattice spacings and phase identity; peak widths can contain information about crystallite size and microstrain, but instrumental broadening and overlapping peaks must be considered.",
         "Corrosion is an electrochemical process involving coupled anodic and cathodic reactions. The rate depends on potential, electrolyte, transport, surface condition, passivity and geometry. A corrosion measurement must state the environment and test protocol.",
+        "Polymers, ceramics and composites extend the same structure–property reasoning beyond metals. For polymers, molecular architecture, molecular-weight distribution, crystallinity, glass-transition temperature and melting temperature govern stiffness, toughness and processing windows. Composite performance depends on reinforcement, matrix, interface, fibre orientation and defects; ceramics trade high-temperature capability and hardness against brittleness and processing constraints.",
+        "Corrosion and surface engineering connect the material to its service environment. Passivity, galvanic coupling, localised attack, coatings and surface modification must be evaluated under the intended temperature, chemistry, stress and exposure conditions.",
         "Characterisation is an inference problem: the instrument produces a signal; calibration and a physical model connect that signal to a material claim. Report uncertainty, resolution limits, sampling bias and alternative explanations."
       ],
       equations: [
