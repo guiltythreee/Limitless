@@ -1,8 +1,8 @@
 # Academic taxonomy and Mathematics curriculum — handoff
 
-**Last updated:** 2026-12-15 01:03 IST  
+**Last updated:** 2026-12-15 11:30 IST  
 **Repository:** `guiltythreee/Limitless`  
-**Main baseline observed for PR #454:** `07a6ab46cd2d0e70703055ec709c0271557ba934`  
+**Main baseline observed:** `2d6fa8477e4bc01a367be3deb5f9b2702abf91c5`  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
 ## Canonical implementation and merged milestones
@@ -27,8 +27,21 @@ Do not create another catalogue, subject directory, registration system or share
 
 ## Academic registry consumer convergence — PR #454
 
-The implementation is under review and must not be treated as merged or production-deployed until its exact-head CI and Cloudflare checks pass. It does not change the academic route URLs, global nav labels, discipline registrations, course content or learner progress. The generated navigation file is a deterministic projection, not another editable registry.
+<badge color="success">Merged and production-verified</badge>
 
+PR #454 merged as `405d365faf6b423980dee32bbb9110491b110e40`. It completes issue #415 by keeping `shared/studies/academic-taxonomy.json` as the single owner of academic/interdisciplinary placement, display descriptions, route hierarchy and academic search categories. The navigation manifest is a generated projection, not another editable registry.
+
+- `shared/studies/academic-taxonomy.mjs` derives stable node IDs, parent/child links, route ancestry, breadcrumbs and academic search rules.
+- `scripts/render-academic-navigation.mjs` generates `shared/studies/academic-navigation.json` and the Mathematics/Quant Trading breadcrumb consumers.
+- `scripts/render-academic-directories.mjs` now reads directory, Mathematics branch and subject descriptions from the taxonomy rather than maintaining duplicates.
+- `scripts/content-engine.mjs` combines taxonomy-derived academic categories with the four remaining non-academic categories in `content-engine.config.json`: `tools/`, `competition/`, `codeforces-red/` and `meta/`.
+- `shared/site-nav.mjs` remains the owner of global navigation. Discipline registrations and source modules remain the owners of lessons, exercises, grading and progress.
+
+The initial five exports became stale because the shared taxonomy file is an input to every generated application. They were rebuilt by the existing workflows and published in PRs #455–#459. Cloudflare deployment [run #49474619133](https://github.com/guiltythreee/Limitless/actions/runs/49474619133) succeeded on main `2d6fa847` after all five freshness markers matched. It validated the 295-document search index, content registry/routes, Studies/navigation, Worker/static assets and Bookkeys production iframe smoke.
+
+Issue #415 is closed Done. The first-base PR #450 is closed unmerged as superseded by PR #454. The next dependency is issue #417 (cross-section curriculum integrity audit), now Todo in Engineering Backlog Project #1. Issue #416 remains blocked until the integrity audit has established the curriculum/content contract.
+
+The implementation preserves existing page routes, visible breadcrumb labels and search category names. It changes no lesson/question/pathway IDs, registrations, grading, progress contracts, localStorage/IndexedDB keys, Supabase rows or learner records. Direct browser visual inspection of the breadcrumb pages has not been separately claimed; generated-output, route, search-index and production smoke checks passed.
 ## Current readiness snapshot
 
 The six route-backed Mathematics subjects currently resolve as follows:
