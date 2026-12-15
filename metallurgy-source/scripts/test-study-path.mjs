@@ -17,7 +17,7 @@ for (const required of [
   "Characterisation, corrosion and advanced materials",
   "Computational materials science",
   "Hall–Petch", "Gibbs phase rule", "JMAK form", "Bragg's law",
-  "Calibration", "validation", "uncertainty", "beneficiation", "pyrometallurgy", "hydrometallurgy", "Transport Phenomena", "Fourier heat conduction", "glass-transition temperature",
+  "Calibration", "validation", "uncertainty", "beneficiation", "pyrometallurgy", "hydrometallurgy", "Transport Phenomena", "Fourier heat conduction", "glass-transition temperature", "stress transformations", "experimental scatter", "heat-treatment schedules", "energy–yield–quality trade-offs",
   "Mathematics", "Quant Trading"
 ]) {
   assert.ok(page.toLowerCase().includes(required.toLowerCase()), "study path must include substantive subject coverage: " + required);
