@@ -1292,7 +1292,7 @@ export const QUANT_TOPIC_RESOURCES = {
         "title": "IMC — Launchpad India 2027 programme",
         "url": "https://www.imc.com/in/careers/students-graduates/programs/launchpad",
         "type": "Official programme page",
-        "use": "A two-day trading and engineering discovery programme for university students graduating in 2027. IMC states that applications for Launchpad 2027 open in January; this is a campus discovery programme rather than a direct trading-role application. Confirm cohort eligibility before applying."
+        "use": "A two-day discovery programme for students eligible for a 2027 summer internship. The published India eligibility list names seven IITs, BITS Pilani, ISI Kolkata, CMI and IISc Bengaluru; NITK is not listed, so treat this as programme-format and recruiting-context information rather than an available application route. The page says Launchpad applications open in January."
       }
     ]
   }
