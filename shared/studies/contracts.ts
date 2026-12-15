@@ -1,3 +1,5 @@
+import type { PlayerQuestionRef, PlayerSubmission } from "../learning-player/contracts";
+
 /**
  * Discipline-neutral contracts for the Limitless Studies layer.
  *
@@ -17,6 +19,85 @@ export type StudyContentKind =
   | "practice-set"
   | "assessment"
   | "resource";
+
+export type StudyContentReferencePurpose =
+  /** The target owns the reusable foundation taught by the referring pathway. */
+  | "canonical"
+  /** A short domain-specific bridge or application context points to the owner. */
+  | "contextual"
+  /** Optional further study; it is not a prerequisite or a replacement. */
+  | "recommended";
+
+/**
+ * A link from one discipline-owned content item to another discipline's
+ * canonical content. This stores an address and learner-facing context only;
+ * it never copies the target lesson, solution, question or resource.
+ */
+export interface StudyContentReference {
+  /** Discipline that owns the authoritative target. */
+  ownerDisciplineId: StudyDisciplineId;
+  /** Stable content ID in the owner's registration, not a catalogue/route ID. */
+  canonicalContentId: StudyContentId;
+  /** Why the referring item exposes this canonical content. */
+  purpose: StudyContentReferencePurpose;
+  /** Learner-facing link label. */
+  label: string;
+  /** Explicit note explaining what to use from the target and why. */
+  usageNote: string;
+}
+
+/**
+ * Readiness is projected from academic-taxonomy.json; it is not independently
+ * authored by a pathway or copied into a second curriculum registry.
+ */
+export type StudyRouteAvailability = "available" | "planned" | "unavailable";
+export type StudyCurriculumReadiness = "published" | "partial" | "empty" | "planned";
+
+export interface StudyCurriculumState {
+  /** Academic taxonomy node that owns route/readiness classification. */
+  taxonomyId: string;
+  /** Route existence is separate from how much learning content is published. */
+  routeAvailability: StudyRouteAvailability;
+  /** Omitted when the taxonomy has not assessed curriculum readiness. */
+  curriculumReadiness?: StudyCurriculumReadiness;
+}
+
+/** Build once from the canonical taxonomy and pass to reference resolution. */
+export type StudyCurriculumStateIndex = ReadonlyMap<string, StudyCurriculumState>;
+
+/**
+ * Metadata for a registered resource content item. The resource itself remains
+ * owned by its discipline; this is not a second global resource catalogue.
+ */
+export interface StudyResourceMetadata {
+  type: string;
+  url: string;
+  source: string;
+  attribution: string;
+  usageNote: string;
+}
+
+/** Difficulty scales are discipline-owned; do not compare levels across scales. */
+export interface StudyContentDifficulty {
+  label: string;
+  level?: number;
+  scale?: string;
+}
+
+/**
+ * Entry point into an existing discipline-owned Learning Player adapter.
+ * Question IDs, question data, answer formats and grading remain with that
+ * course adapter; this binding only identifies the adapter and supported modes.
+ */
+export interface StudyLearningActivity {
+  /** Must match the courseId used by the owning LearningPlayerAdapter. */
+  playerCourseId: string;
+  /** Optional stable question references; question content remains adapter-owned. */
+  questionRefs?: readonly PlayerQuestionRef[];
+  /** Optional local content IDs for the owning course's worked solutions/reviews. */
+  solutionContentIds?: readonly StudyContentId[];
+  modes: readonly PlayerSubmission["mode"][];
+}
 
 export type StudyCapability =
   | "theory"
@@ -58,8 +139,26 @@ export interface StudyContentRef {
   symbol?: string;
   /** Optional parent reference, e.g. a lesson's course or topic. */
   parentId?: StudyContentId;
+  /** Prerequisites are local canonical IDs; pathway.contentIds retains order. */
+  prerequisiteIds?: readonly StudyContentId[];
+  /** Difficulty is optional and meaningful only within its declared scale. */
+  difficulty?: StudyContentDifficulty;
+  /** Resource provenance and use; present only on resource content items. */
+  resource?: StudyResourceMetadata;
+  /** Optional bridge to the existing course-owned question-player adapter. */
+  activity?: StudyLearningActivity;
   /** Optional narrower capability set for this course/content entry. */
   capabilities?: readonly StudyCapability[];
+  /**
+   * Legacy IDs that resolve to this item within this discipline. An alias is
+   * not another content item and must never create a second progress identity.
+   */
+  aliases?: readonly StudyContentId[];
+  /**
+   * Cross-discipline pointers from this item to canonical owner content.
+   * Local explanations, examples, labs and projects stay in this item/source.
+   */
+  references?: readonly StudyContentReference[];
 }
 
 export interface StudyPathway {

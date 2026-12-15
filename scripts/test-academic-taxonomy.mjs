@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import {
   buildAcademicNavigation,
   buildAcademicSearchCategoryRules,
+  buildStudyCurriculumStateIndex,
   flattenAcademicTaxonomy,
 } from "../shared/studies/academic-taxonomy.mjs";
 
@@ -18,6 +19,31 @@ const navigation = buildAcademicNavigation(taxonomy);
 const navigationNodes = flattenAcademicTaxonomy(taxonomy);
 const navigationById = new Map(navigationNodes.map((item) => [item.id, item]));
 const academicSearchRules = buildAcademicSearchCategoryRules(taxonomy);
+const curriculumStates = buildStudyCurriculumStateIndex(taxonomy);
+
+// Route availability and authored curriculum readiness are distinct dimensions.
+assert.deepEqual(curriculumStates.get("calculus"), {
+  taxonomyId: "calculus",
+  routeAvailability: "available",
+  curriculumReadiness: "partial",
+});
+assert.deepEqual(curriculumStates.get("probability"), {
+  taxonomyId: "probability",
+  routeAvailability: "available",
+  curriculumReadiness: "published",
+});
+assert.deepEqual(curriculumStates.get("statistics"), {
+  taxonomyId: "statistics-subject",
+  routeAvailability: "available",
+  curriculumReadiness: "empty",
+});
+assert.deepEqual(curriculumStates.get("real-analysis"), {
+  taxonomyId: "real-analysis",
+  routeAvailability: "planned",
+  curriculumReadiness: "planned",
+});
+assert.equal(curriculumStates.get("analysis").routeAvailability, "unavailable",
+  "a taxonomy branch without a route must not be treated as a launchable course");
 
 // The hierarchy and route-category builders must fail closed on malformed inputs.
 const duplicateIdFixture = {

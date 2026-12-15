@@ -59,6 +59,48 @@ The first contract set should describe:
 
 The shared layer should not require every discipline to implement every content kind or answer type.
 
+### Cross-discipline canonical content references — issue #416
+
+A pathway may point to another discipline's canonical lesson, topic, practice set, assessment or resource. The reference lives on the referring discipline-owned `StudyContentRef`; it is an edge to the owner, not another copy of the target.
+
+The typed contract in `shared/studies/contracts.ts` now provides:
+
+- `StudyContentReference.ownerDisciplineId` and `canonicalContentId`: the unique owner registration and stable content ID. Catalogue IDs, taxonomy IDs and route strings are not accepted as substitutes for a content ID.
+- `purpose`: `canonical` for the reusable foundation, `contextual` for a short pathway-specific explanation/application bridge, or `recommended` for optional further study.
+- `label` and `usageNote`: the learner-facing link text and an explicit instruction about what to use from the owner and why.
+- `StudyContentRef.aliases`: legacy IDs accepted by the canonical owner for compatibility. An alias resolves to the same canonical item; it does not create a second content entry, pathway occurrence or progress key.
+- `StudyContentRef.prerequisiteIds`: prerequisites within that discipline's own canonical content. `parentId` describes hierarchy, while the ordered `StudyPathway.contentIds` array describes a learning sequence. Cross-discipline prerequisites use a canonical reference instead of a foreign local ID.
+- `StudyContentRef.resource`: optional provenance for resource-kind entries (`type`, `url`, `source`, `attribution`, `usageNote`). This metadata is attached to the owner's existing resource item, not stored in another global resource catalogue. Existing legacy resource entries are not silently rewritten by this contract; newly migrated resource entries should supply the full metadata.
+- `StudyContentRef.difficulty`: optional discipline-specific label and level/scale. A numeric level must identify its scale; levels from different scales are not compared.
+- `StudyContentRef.activity`: optional binding for a `practice-set` or `assessment` to its existing `playerCourseId` and supported modes. It may list stable `PlayerQuestionRef` values and local `solutionContentIds`, but it does not duplicate question payloads, answer formats or grading rules.
+
+`resolveStudyContentReference` in `shared/studies/registry.ts` resolves only when exactly one owner registration and exactly one canonical target or owner-declared alias exist. Missing owners, dangling targets, duplicate aliases, ambiguous targets, cross-discipline ID collisions disguised as local parent/prerequisite links, duplicate edges and same-discipline pseudo-references fail closed. The resolver uses the canonical target's own route; it never copies target content into the referring pathway.
+
+#### Route availability and curriculum readiness
+
+These are separate dimensions, not interchangeable status labels:
+
+- **Route availability:** `available`, `planned` or `unavailable`.
+- **Curriculum readiness:** `published`, `partial`, `empty` or `planned`.
+
+`shared/studies/academic-taxonomy.json` remains the canonical owner of academic placement and readiness. `buildStudyCurriculumStateIndex` projects that taxonomy by node ID and registration ID; it does not introduce a second readiness registry. The reference resolver returns a launch route only when the taxonomy state says the route is available and the curriculum is not marked empty or planned. A partial curriculum may be linked to its existing published content; a route to an empty/planned destination must not be presented as a usable canonical lesson. A target without an explicit published/partial readiness assessment has no launch route, even if its section route exists.
+
+#### Exercises, grading and progress ownership
+
+The new reference contract does not replace the shared Learning Player:
+
+- `StudyContentRef.kind` (`practice-set` or `assessment`), its route and optional `activity.playerCourseId`/supported modes identify the learning activity at the Studies layer.
+- `shared/learning-player/contracts.ts` remains authoritative for `PlayerQuestionRef`, stable course/question IDs, the supported `PlayerAnswer` shapes, submission modes and `PlayerGrade`.
+- `StudyContentRef.activity.questionRefs` reuses `PlayerQuestionRef` (`courseId` + `questionId`) and validates that every question belongs to the selected `playerCourseId`. `solutionContentIds` refer to locally owned lesson/resource content.
+- `LearningPlayerAdapter` continues to bridge each existing question model and owns `questionId`, `grade`, retry behaviour and course-specific draft conversion. The shared runtime owns navigation/session lifecycle only; it does not reinterpret grading or persist attempts.
+- Solutions remain with the discipline's course/lesson content and adapter. A cross-discipline link points to a canonical resource/lesson ID rather than embedding question, answer or solution payloads in a pathway.
+
+No registration read writes progress. Existing completion sources, adapter projections, localStorage/IndexedDB keys, Supabase records, reward events, question IDs and lesson IDs remain owned by their current modules.
+
+#### Migration boundary
+
+This contract establishes the reference mechanism only. It does not add references to the 48 Quant Trading topics, move any Quant lessons, rewrite `math-links.mjs`, or mark an empty/partial Mathematics destination as published. Those actions remain in issue #422 after its lesson-by-lesson inventory maps actual Quant curriculum, notes, resources, labs and solutions to real canonical targets. Finance-specific examples, assumptions, derivations, labs and implementation projects stay in Quant Trading.
+
 ## 5. Progress and persistence rules
 
 - Do not move Probability or Metallurgy records into a new shared store.
@@ -83,10 +125,10 @@ A new discipline should be able to register its own content and adapters without
 
 ## 7. Delivery sequence
 
-### S0 — Architecture and contract tests — implemented
+### S0 — Architecture and contract tests — implemented; cross-discipline references added in #416
 - Framework-neutral contracts and pure registry functions live under `shared/studies/`.
-- Tests cover registration validation, stable discipline-scoped content identities, overlapping pathways, capability declarations, and unknown progress values.
-- Both app TypeScript matrices and production builds passed; Metallurgy and Bookkeys regression workflows also passed on the S0 checkpoint.
+- Tests cover registration validation, stable discipline-scoped content identities, overlapping pathways, capability declarations, unknown progress values, owner-resolved cross-discipline references, alias compatibility, route/readiness gating, prerequisites and resource provenance.
+- The root Content Processing Engine workflow runs the Studies registry and reference-registration tests; the shared-engine workflow type-checks the framework-neutral contracts through both reference apps.
 
 ### S1 — Read-only reference registrations — implemented; UI pending
 - Probability registers its existing lesson IDs and five pathways without copying lessons or touching its progress store.
