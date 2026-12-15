@@ -59,7 +59,7 @@ assert.match(calculusData, /id: "limits"/);
 assert.match(calculusRegistration, /PUBLISHED_CALCULUS_TOPICS/);
 assert.ok(!calculusRegistration.includes("CALCULUS_STAGES") && !calculusRegistration.includes("import { CALCULUS_TOPICS"), "Internal outline must not be registered as published lesson content");
 assert.match(calculusRegistration, /kind: "lesson" as const/);
-assert.match(calculusRegistration, /route: `\\/calculus\\/#topic-\\$\\{topic.id\\}`/);
+assert.ok(calculusRegistration.includes('route: `/calculus/#topic-${topic.id}`'));
 
 const metallurgy = read("metallurgy-source/app/page.tsx");
 assert.doesNotMatch(metallurgy, /Courses coming soon|No courses added yet|courses for later semesters can be added|ready for courses to be added later/i);
