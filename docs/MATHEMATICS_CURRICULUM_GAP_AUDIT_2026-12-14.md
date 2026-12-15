@@ -70,6 +70,8 @@ This PR is an audit and handoff only. It does not author or alter any course con
 The catalogue now communicates course readiness honestly. The next valuable work is to recover and build actual Game Theory and Statistics learning experiences in their existing owners, then continue Linear Algebra and close Calculus scope. No new curriculum content is included in this audit.
 
 
+> **Superseded-state note (2026-12-15):** this audit records the repository state observed on 2026-12-14. The current main baseline now contains two Game Theory stages and five authored topics with lessons/checkpoints, and the canonical taxonomy marks Game Theory **partial**, not empty. Statistics remains the only empty route-backed Mathematics course. Use the current [Academic Taxonomy handoff](ACADEMIC_TAXONOMY_HANDOFF.md) and the [Quant/Mathematics migration matrix](QUANT_MATHEMATICS_MIGRATION_MATRIX_2026-12-15.md) for current ownership/readiness; do not treat the historical Game Theory empty-state finding below as current.
+
 ## Historical recovery check — 2026-12-14
 
 Before recommending any new Game Theory or Statistics content, the available local Git history and related PRs were checked for recoverable work:
