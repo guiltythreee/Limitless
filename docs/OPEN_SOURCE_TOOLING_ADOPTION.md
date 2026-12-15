@@ -127,6 +127,16 @@ Ask the agent to commit its changes locally, then export a patch with `tooling/o
 
 The filename screen is conservative but cannot prove that embedded secrets are absent. Do not upload private documents, books, customer data or credentials to Agent Canvas. Network access remains available for model APIs and package downloads, so treat all agent output as untrusted and review the diff.
 
+## Verified integration state — 2026-12-15
+
+The ten-tool implementation passed its exact-head automated checks in [Open-source tooling validation run #49495965212](https://github.com/guiltythreee/Limitless/actions/runs/49495965212). actionlint/zizmor, Math-Verify/SymPy, MarkItDown conversion, OpenRefine and OpenHands workspace tests, EPUBCheck/Ace synthetic-fixture checks, JupyterLite build, Pyodide/JSXGraph Playwright interactions, desktop/mobile axe-core scans and Lighthouse CI all passed. axe reported zero violations across both browser pilots and both viewports. The Content Processing Engine, Bookkeys TypeScript Migration and Site navigation contract checks also passed on that implementation head.
+
+The first Pyodide browser run exposed that Pyodide 314.0.8 requires a module Web Worker. The implementation now imports the runtime from the pinned `pyodide.mjs` module in a worker created with `type: "module"`; the subsequent desktop/mobile interaction checks passed.
+
+The Docling import and Manim MP4 render remain deliberate manual `workflow_dispatch` checks; they were not run in the PR validation workflow. The PR remains draft pending that manual check and visual review. The new labs, JupyterLite bundle and Manim output are not published to Cloudflare by this PR.
+
+See [the detailed verification and safety handoff](OPEN_SOURCE_TOOLING_HANDOFF_2026-12-15.md). The PR does not change learner data, Bookkeys storage, Supabase or production progress.
+
 ## CI and review model
 
 - PR validation: actionlint, zizmor SARIF, mathematical verifier tests, local MarkItDown conversion smoke, OpenRefine recipe tests, isolated OpenHands workspace/patch-export tests, EPUBCheck/Ace against a synthetic EPUB, desktop/mobile axe checks, Lighthouse warnings and JupyterLite static build.
