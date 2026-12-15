@@ -1,6 +1,7 @@
-const endpoint = (process.env.LIMITLESS_PRODUCTION_URL || "https://limitless.beyondthelimits.workers.dev").replace(/\/$/, "") + "/search-index.json";
-const requiredTerms = ["probability", "metallurgy", "logical reasoning", "quant trading", "lectern", "monte"];
-const requiredCategories = ["Probability", "Metallurgy", "Logical Reasoning", "Quant Trading"];
+const productionBase = (process.env.LIMITLESS_PRODUCTION_URL || "https://limitless.beyondthelimits.workers.dev").replace(/\/$/, "");
+const endpoint = productionBase + "/search-index.json";
+const requiredTerms = ["probability", "metallurgy", "logical reasoning", "quant trading", "lectern", "monte", "computer science", "icpc"];
+const requiredCategories = ["Probability", "Metallurgy", "Logical Reasoning", "Quant Trading", "Computer Science"];
 let lastError;
 for (let attempt = 1; attempt <= 8; attempt++) {
   try {
@@ -25,12 +26,60 @@ for (let attempt = 1; attempt <= 8; attempt++) {
     for (const category of requiredCategories) {
       if (!categories.has(category)) throw new Error("Production index is missing category: " + category);
     }
+    const cpLessons = [
+      "Problem modelling and algorithm selection",
+      "Correctness proofs and invariants",
+      "Debugging, stress testing and differential testing",
+      "Contest strategy and systematic upsolving",
+      "Three people, one computer",
+      "Full-team simulations and readiness"
+    ];
+    const cpCorpus = index.documents.map((item) =>
+      [item.title, item.category, item.content, ...(item.topics || [])].join(" ")
+    ).join(" ").toLowerCase();
+    for (const lesson of cpLessons) {
+      if (!cpCorpus.includes(lesson.toLowerCase())) {
+        throw new Error("Production search index is missing CP/ICPC lesson: " + lesson);
+      }
+    }
+    const cpPage = index.documents.find((item) => item.url === "/codeforces-red/");
+    if (!cpPage || !cpPage.content.toLowerCase().includes("icpc")) {
+      throw new Error("Production search index is missing the Competitive Programming page.");
+    }
+
+    const cpResponse = await fetch(productionBase + "/codeforces-red/", {
+      headers: { "Accept": "text/html", "Cache-Control": "no-cache" },
+      signal: AbortSignal.timeout(15000)
+    });
+    if (!cpResponse.ok) throw new Error("Competitive Programming production route returned HTTP " + cpResponse.status);
+    const cpHtml = await cpResponse.text();
+    for (const marker of [
+      'id="cf-icpc-view"',
+      'data-cf-view="icpc"',
+      'id="icpc-stage-list"',
+      'id="icpc-team-problem-solving"',
+      'id="icpc-team-simulation"',
+      "icpc-regional.js"
+    ]) {
+      if (!cpHtml.includes(marker)) throw new Error("Production CP/ICPC route is missing: " + marker);
+    }
+
+    const controllerResponse = await fetch(productionBase + "/codeforces-red/icpc-regional.js", {
+      headers: { "Accept": "text/javascript", "Cache-Control": "no-cache" },
+      signal: AbortSignal.timeout(15000)
+    });
+    if (!controllerResponse.ok) throw new Error("ICPC controller returned HTTP " + controllerResponse.status);
+    const controller = await controllerResponse.text();
+    if (!controller.includes("limitless.competition.regional-qualification.v1") || !controller.includes("icpcTeam")) {
+      throw new Error("Production ICPC controller is not using the existing shared Regional Qualification record.");
+    }
+
     for (const item of index.documents) {
       if (!item.title || !item.url || !item.url.startsWith("/") || item.url.startsWith("//")) {
         throw new Error("Invalid production search document: " + JSON.stringify(item));
       }
     }
-    console.log("Production search index verified: " + index.documents.length + " documents; required topics and categories present.");
+    console.log("Production search index verified: " + index.documents.length + " documents; six CP/ICPC lessons searchable; production route and shared checklist controller reachable.");
     process.exit(0);
   } catch (error) {
     lastError = error;
