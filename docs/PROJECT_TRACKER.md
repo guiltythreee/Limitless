@@ -1,6 +1,6 @@
 # Limitless project tracker
 
-**Last updated:** 2026-12-15 (IST; cross-section audit merged, all five exports refreshed, and Cloudflare production run #49489613400 passed).
+**Last updated:** 2026-12-15 (IST; compact Learning Pulse homepage correction prepared for review; current production baseline remains the last verified Cloudflare deployment).
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
@@ -125,7 +125,7 @@ These PRs were found merged on 2026-12-14 and are part of the recent integration
 | Content discovery and global search | `scripts/content-engine.mjs`, `content-engine.config.json`, generated registries | PRs #309–#314 are merged; issue [#311](https://github.com/guiltythreee/Limitless/issues/311) remains open for later relationship UI/reporting milestones. | Correct stale handoff sections, then continue only from the first genuinely incomplete milestone. |
 | Shared Studies UI and design system | `shared/studies/`, `studies-design-system/` | [Studies visual system](STUDIES_VISUAL_SYSTEM.md); many prior visual/design-system branches remain. | Identify the single canonical implementation and map incomplete migrations; do not start a parallel design system. |
 | Account sync and data integrity | `supabase/cloud-sync.js`, `docs/CLOUD_SYNC_STORAGE_REGISTRY.md`, `competition/codeforces-sync.mjs` | PR #359 merged the explicit storage allowlist, guest/account isolation, durable outbox and fail-closed quota handling; PR #296 enabled the same sync runtime on Metallurgy; PR #298 merged CP per-handle history; PR #411 added the previously omitted archived-account history key and upload/second-device hydration test. Build Probability cloud-sync tests and Agent PR evidence passed on #411; Cloudflare #49342719067 attempt 2 deployed successfully. | The local/test harness proves the registered archive uploads and hydrates, but no authenticated real-user account switch or guest import was performed in production. Keep #290 open until that acceptance is independently completed. Original Bookkeys IndexedDB book files/artwork remain local-only, while registered Bookkeys progress/settings records sync. Do not reset/mutate any user records. |
-| Learning Pulse / homepage learning intelligence | `home-learning-intelligence.mjs`, `home-learning-completion.mjs`, `home-dashboard.css`, `index.html` | PRs #363/#367/#370 are merged; #390 borrowed Tabler Core 1.8.2 (MIT) presentation patterns to improve readability without changing Limitless data architecture. P6 and Agent PR evidence passed exact-head checks; latest production deploy [#49322177298](https://github.com/guiltythreee/Limitless/actions/runs/49322177298) passed. No data migration or storage rewrite. See [Learning Pulse handoff](LEARNING_PULSE_HANDOFF.md). | Complete direct desktop/mobile visual acceptance at light/dark themes when a connected browser is available. |
+| Learning Pulse / homepage learning intelligence | `home-learning-intelligence.mjs`, `home-learning-completion.mjs`, `home-dashboard.css`, `index.html` | Existing completion/practice model and #390 Tabler-derived styles retained. User-reported homepage footprint/cognitive-load issue addressed on `fix/home-learning-pulse-compact-homepage-20261215`: compact always-visible snapshot; all detailed analytics collapsed behind “View learning details”. No data or progress semantics changed. PR #504 code checks passed: P6 UI contract, Content Processing Engine, Site navigation, Site-wide Search and Agent PR evidence. Direct visual acceptance and production verification remain pending. See [Learning Pulse handoff](LEARNING_PULSE_HANDOFF.md). | Complete direct desktop/mobile light/dark visual acceptance; then merge and verify the Cloudflare homepage deployment. |
 | Shared learning/player/reward infrastructure | `shared/` | Multiple historical shared-learning and reward branches exist. | Identify canonical contracts and active dependents before making shared changes. |
 
 ## Stale handoff findings
@@ -207,3 +207,13 @@ For each active project, record:
 - The first deployment attempt revealed protected-main release failures in Probability and Logical Reasoning. This was resolved on 2026-12-15: issue #420 is closed, all five per-discipline publishers refreshed their generated exports, and the full five-export freshness gate passed in deployment #49474619133.
 - PR #412 merged on main after that deployment and changes the navigation links to point at existing sections. It does not change the Bookkeys or PDF code path.
 - Backup branches `backup/cp-account-history-cloud-sync-before-fix-20261214` and `backup/queue-2-4-5-6-handoffs-before-refresh-20261214` preserve exact pre-edit code/docs checkpoints. The working branch for these documentation updates remains separate from `main`.
+
+
+## Learning Pulse homepage footprint correction — 2026-12-15
+
+- Root cause: full completion, course, checklist, practice, recommendation and mistake analytics were all rendered inline on the homepage.
+- Branch: `fix/home-learning-pulse-compact-homepage-20261215`; pre-edit checkpoint: `backup/home-learning-pulse-pre-compact-20261215`; base `beef63d461046269907acf2984d5e44afa5c3fdb`.
+- Default homepage now presents a compact syllabus snapshot. Detailed course progress, CP checklist, next-practice suggestions, activity and recurring mistakes remain available in a collapsed disclosure.
+- Updated `scripts/test-learning-intelligence-ui-contract.mjs` to assert the default-collapsed disclosure and compact summary.
+- No storage, progress, grading, route, or curriculum changes.
+- Passed on implementation snapshot: P6 UI contract (run #49495519996), Content Processing Engine (#49495519880), Site navigation (#49495519937), Site-wide Search (#49495520043), Agent PR evidence (#49495745141). Direct desktop/mobile light/dark visual acceptance, merge and Cloudflare production verification remain pending.
