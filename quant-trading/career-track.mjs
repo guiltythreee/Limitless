@@ -133,8 +133,8 @@ export const QUANT_CAREER_TRACK = {
         "Learn option payoffs, put-call relationships, delta, gamma, vega and basic hedging intuition."
       ],
       "gate": "Given an order-book scenario, propose quotes, calculate spread and inventory exposure, and explain how your quotes change when volatility or adverse selection rises.",
-      "topicAction": "market-making",
-      "actionLabel": "Open the Market Making course"
+      "topicAction": "market-microstructure",
+      "actionLabel": "Start the Market Microstructure course"
     },
     {
       "id": "statistics",
@@ -159,8 +159,13 @@ export const QUANT_CAREER_TRACK = {
       ],
       "gate": "Write a short research report that states a hypothesis, defines a leakage-safe test, compares against a baseline, includes costs and uncertainty, and reports failure cases.",
       "topicAction": "statistics",
-      "actionLabel": "Open Statistics resources",
-      "caveat": "The canonical Limitless Mathematics Statistics course is currently an empty scaffold. Do not treat that route as a completed course; this is a real content gap to author in the Statistics owner."
+      "actionLabel": "Start the Statistics course",
+      "study": [
+        {
+          "label": "Statistics and strategy evaluation",
+          "href": "#statistics"
+        }
+      ]
     },
     {
       "id": "project",
@@ -217,7 +222,7 @@ export const QUANT_CAREER_TRACK = {
       ],
       "gate": "Complete realistic mock interviews across probability, coding, trading decisions and project discussion; maintain a role-specific application and eligibility log.",
       "topicAction": "quant-interview-prep",
-      "actionLabel": "Open Quant Interview Preparation"
+      "actionLabel": "Start Quant Interview Preparation"
     }
   ],
   "advancedMathExtension": {
@@ -416,21 +421,3 @@ export const QUANT_CAREER_DIAGNOSTIC = [
     "explanation": "A long inventory position raises downside exposure. Lowering the reservation price / reducing bid aggressiveness and making the ask more attractive encourages inventory reduction."
   }
 ];
-
-export const QUANT_CAREER_COURSE_INVENTORY = {
-  existingCourseCoverage: [
-    "Probability (canonical Mathematics route)",
-    "Calculus (partial canonical coverage)",
-    "Linear Algebra (partial canonical coverage)",
-    "Stochastic Processes",
-    "Options and Derivatives",
-    "Market Making",
-    "Position Sizing and Kelly"
-  ],
-  gapsToAuthor: [
-    { owner:"statistics-source/", gap:"A complete Statistics course: sampling distributions, estimation, uncertainty intervals, hypothesis testing, multiple testing, regression diagnostics and time-series foundations." },
-    { owner:"quant-trading/", gap:"A practical Python and Pandas course for market data, event-driven simulation, testing and reproducible research." },
-    { owner:"quant-trading/", gap:"A substantive Market Microstructure course covering order-book mechanics, queue position, order flow, fill models, adverse selection and execution costs." },
-    { owner:"quant-trading/", gap:"A structured Quant Interview practice bank for probability, expected value, mental arithmetic, market-making decisions and timed review." }
-  ]
-};
