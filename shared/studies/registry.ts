@@ -236,7 +236,7 @@ export function resolveStudyContentReference(
     || curriculumState.curriculumReadiness === "published"
     || curriculumState.curriculumReadiness === "partial";
   const route = routeIsAvailable && readinessAllowsRoute
-    ? content.route ?? owner.descriptor.route
+    ? content.route ?? content.resource?.url ?? owner.descriptor.route
     : null;
   return {
     reference,
