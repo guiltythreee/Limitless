@@ -419,7 +419,13 @@ export function buildCurriculumIntegrityReport({
       substantiveContentCount: substantiveCount,
       pathwayCount: pathways.length,
       pathwayReferenceCount: pathways.reduce((sum, pathway) => sum + (pathway?.contentIds?.length ?? 0), 0),
-      unreferencedContentIds,
+      // Content can be valid without appearing in a pathway (e.g. standalone course topics).
+      // Report pathway membership separately; it is not an orphan-content finding by itself.
+      contentNotIncludedInRegistrationPathways: unreferencedContentIds,
+      pathwayCoverage: {
+        uniqueContentReferences: pathwayContentIds.size,
+        contentNotIncludedInPathways: unreferencedContentIds.length,
+      },
       completionContract: completion ? "declared-static-contract" : "not-declared",
       missingItems: sortStrings(missingItems),
     });
