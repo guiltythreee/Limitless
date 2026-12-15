@@ -136,15 +136,16 @@ Do not duplicate the existing 30 modules or replace the Codeforces ladder. ICPC 
 4. **Six original lessons:** PR [#445](https://github.com/guiltythreee/Limitless/pull/445) places all six inside the existing CP/ICPC owners, keeps the 30 module IDs and progress denominator stable, and indexes the new teaching text through the existing content engine.
 5. **Advanced techniques:** remain link-first; add standalone modules only after confirming a real coverage gap.
 
-Exact-head Content Processing Engine, generated search-index assertions, site navigation, Agent evidence and Cloudflare preview checks passed. Cloudflare Worker/static-asset deployment completed in [run #49358052367](https://github.com/guiltythreee/Limitless/actions/runs/49358052367). The post-deploy workflow failed at the unrelated Bookkeys iframe assertion (`.bk-shell` not found), so its final production-search-index verification step was skipped. Bookkeys was not changed. Direct production CP/search-index smoke remains open under issue #424 because the route was not accessible to the available external fetch clients. Preserve every existing route, registration ID, Codeforces workflow, localStorage/Supabase record and learner progress key.
+The earlier 2026-12-14 post-deploy verification was incomplete because the Bookkeys iframe assertion failed before the final search check. That gap has been superseded: PRs [#460](https://github.com/guiltythreee/Limitless/pull/460) and [#463](https://github.com/guiltythreee/Limitless/pull/463) added and corrected the production CP/ICPC smoke, and Cloudflare run [#49473570679](https://github.com/guiltythreee/Limitless/actions/runs/49473570679) verified 295 search documents, all six CP/ICPC lessons, `/codeforces-red/`, the ICPC controller and the existing `icpcTeam` persistence record. Issue [#424](https://github.com/guiltythreee/Limitless/issues/424) is closed as completed. The latest full deployment [#49474619133](https://github.com/guiltythreee/Limitless/actions/runs/49474619133) also passed after the Metallurgy Career Pathways cross-link export. Preserve every existing route, registration ID, Codeforces workflow, localStorage/Supabase record and learner progress key.
 
-## Validation required before implementation merge
+## Post-merge validation and remaining acceptance
 
-- Taxonomy generation and `scripts/test-academic-taxonomy.mjs` on exact PR head.
-- CP focused tests and browser regression for the ICPC entry path.
-- Verify current Road to Red and Learning Centre progress remains readable and unchanged.
-- Verify search/navigation categories and static export.
-- Exact-head CI and Cloudflare route smoke after merge/deploy.
+- [x] Taxonomy generation and `scripts/test-academic-taxonomy.mjs` passed on the integrated mainline.
+- [x] CP focused tests, ICPC workspace/controller regression and existing-record persistence checks passed.
+- [x] Production search index contains all six added lessons; the live `/codeforces-red/` route and controller passed the post-deploy smoke.
+- [x] Exact-head CI and Cloudflare production route smoke passed; issue #424 is closed.
+- [ ] Authenticated production account switching, guest import/keep and second-device acceptance remain under issue #290.
+- [ ] Historical branch-to-PR semantic classification remains under issue #414.
 - No learner-data migration is in scope.
 
 
