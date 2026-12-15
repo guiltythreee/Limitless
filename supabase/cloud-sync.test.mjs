@@ -518,4 +518,85 @@ assert.equal(switchQuotaFailure.storage.getItem(PROGRESS_KEY), switchValue,
 assert.equal(switchQuotaFailure.storage.getItem("limitless.cloud-sync.owner"), USER_ID,
   "failed account switch leaves the previous account ownership marker intact");
 
-console.log("Supabase cloud-sync: offline recovery, account isolation, explicit registry, guest-choice flows and quota-failure guards passed.");
+
+// Account A → B → A must always hydrate each account's own cloud snapshot.
+const accountAValue = JSON.stringify({ completed: ["account-a-progress"] });
+const accountBValue = JSON.stringify({ completed: ["account-b-progress"] });
+const accountARows = [{ storage_key: PROGRESS_KEY, value_text: accountAValue, is_deleted: false }];
+const accountBRows = [{ storage_key: PROGRESS_KEY, value_text: accountBValue, is_deleted: false }];
+const roundTripAccounts = await boot(
+  {},
+  accountARows,
+  {
+    userId: "account-a",
+    remoteRowsByUser: { "account-a": accountARows, "account-b": accountBRows },
+  }
+);
+assert.equal(roundTripAccounts.storage.getItem(PROGRESS_KEY), accountAValue,
+  "account A starts with its own cloud progress");
+roundTripAccounts.authEvent("SIGNED_OUT", null);
+roundTripAccounts.authEvent("SIGNED_IN", { user: { id: "account-b" } });
+for (let attempt = 0; attempt < 30 && !roundTripAccounts.window.LimitlessCloudSync.isReady(); attempt++) {
+  await new Promise((resolve) => globalThis.setTimeout(resolve, 0));
+}
+assert.equal(roundTripAccounts.storage.getItem(PROGRESS_KEY), accountBValue,
+  "account B receives only its own cloud progress");
+roundTripAccounts.authEvent("SIGNED_OUT", null);
+roundTripAccounts.authEvent("SIGNED_IN", { user: { id: "account-a" } });
+for (let attempt = 0; attempt < 30 && !roundTripAccounts.window.LimitlessCloudSync.isReady(); attempt++) {
+  await new Promise((resolve) => globalThis.setTimeout(resolve, 0));
+}
+assert.equal(roundTripAccounts.storage.getItem(PROGRESS_KEY), accountAValue,
+  "returning to account A restores A's original cloud progress, not B's");
+assert.equal(accountARows[0].value_text, accountAValue,
+  "account B's transition never mutates account A's remote record");
+assert.equal(accountBRows[0].value_text, accountBValue,
+  "account A's return never mutates account B's remote record");
+
+// Tombstones must round-trip as deletions, not as empty or stale progress.
+const deletedRemoteRows = [{
+  storage_key: PROGRESS_KEY,
+  value_text: null,
+  is_deleted: true,
+}];
+const tombstoneHydration = await boot({
+  "limitless.cloud-sync.owner": USER_ID,
+  [PROGRESS_KEY]: JSON.stringify({ completed: ["stale-local-copy"] }),
+}, deletedRemoteRows);
+assert.equal(tombstoneHydration.storage.getItem(PROGRESS_KEY), null,
+  "a cloud tombstone removes a stale local progress record");
+assert.equal(tombstoneHydration.upserts.flat().length, 0,
+  "hydrating a tombstone does not echo it back as a new local write");
+
+const tombstoneWriteRows = [{
+  storage_key: PROGRESS_KEY,
+  value_text: JSON.stringify({ completed: ["cloud-before-delete"] }),
+  is_deleted: false,
+}];
+const tombstoneWrite = await boot({
+  "limitless.cloud-sync.owner": USER_ID,
+  [PROGRESS_KEY]: tombstoneWriteRows[0].value_text,
+}, tombstoneWriteRows);
+tombstoneWrite.storage.removeItem(PROGRESS_KEY);
+await tombstoneWrite.window.LimitlessCloudSync.flush();
+assert.equal(tombstoneWriteRows[0].is_deleted, true,
+  "a local deletion is persisted as a cloud tombstone");
+assert.equal(tombstoneWriteRows[0].value_text, null,
+  "a cloud tombstone does not retain the deleted payload");
+
+// Legacy Probability migration roots remain opaque, recoverable registered records.
+const legacyV1 = JSON.stringify({ completed: ["legacy-v1"], migration: "preserve-v1" });
+const legacyV2 = JSON.stringify({ completed: ["legacy-v2"], migration: "preserve-v2" });
+const legacyRows = [
+  { storage_key: "hc3-progress-v1", value_text: legacyV1, is_deleted: false },
+  { storage_key: "hc3-progress-v2", value_text: legacyV2, is_deleted: false },
+];
+const legacyHydration = await boot({
+  "limitless.cloud-sync.owner": USER_ID,
+}, legacyRows);
+assert.equal(legacyHydration.storage.getItem("hc3-progress-v1"), legacyV1,
+  "legacy v1 migration data hydrates without adapter-side transformation");
+assert.equal(legacyHydration.storage.getItem("hc3-progress-v2"), legacyV2,
+  "legacy v2 migration data hydrates without adapter-side transformation");
+
+console.log("Supabase cloud-sync: offline recovery, account isolation, explicit registry, guest-choice flows, account round-trips, tombstones, legacy migration and quota-failure guards passed.");
