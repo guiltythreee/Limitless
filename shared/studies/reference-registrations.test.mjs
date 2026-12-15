@@ -18,18 +18,19 @@ const registrations = STUDY_REGISTRATIONS;
 
 assert.deepEqual(validateStudyRegistry(registrations), []);
 
-// Game Theory has a structural stage outline but no published course topics.
-// The stable course reference resolves as an identity, never as an active learner route.
+// Game Theory has two stages and five authored topics with lessons and checkpoints.
+// Keep its existing partial route discoverable; it is not a complete theory curriculum.
 assert.equal(GAME_THEORY_STAGES.length, 2);
-assert.equal(GAME_THEORY_TOPICS.length, 0);
+assert.equal(GAME_THEORY_TOPICS.length, 5);
+assert.ok(GAME_THEORY_TOPICS.every((topic) => topic.lessons.length >= 2 && topic.checkpoint.questions.length >= 5));
 const taxonomy = JSON.parse(readFileSync(new URL("./academic-taxonomy.json", import.meta.url), "utf8"));
 const curriculumStates = buildStudyCurriculumStateIndex(taxonomy);
 const gameTheoryReference = QUANT_TRADING_STUDIES_REGISTRATION.content
   .find((item) => item.id === "game-theory").references
   .find((reference) => reference.ownerDisciplineId === "game-theory");
 const gameTheoryResolved = resolveStudyContentReference(registrations, gameTheoryReference, curriculumStates);
-assert.equal(gameTheoryResolved?.route, null);
-assert.equal(gameTheoryResolved?.curriculumState?.curriculumReadiness, "empty");
+assert.equal(gameTheoryResolved?.route, "/game-theory/");
+assert.equal(gameTheoryResolved?.curriculumState?.curriculumReadiness, "partial");
 
 const probability = PROBABILITY_STUDIES_REGISTRATION;
 assert.equal(probability.pathways.length, 5);
