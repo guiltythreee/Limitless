@@ -17,7 +17,7 @@
 | 7. Interactive maths | JSXGraph 1.14.4 | Interactive function/tangent/derivative explorer | Static browser component |
 | 8. Math animation | Manim Community 0.22.1 | Reproducible mathematical video source (law of large numbers pilot) | Manual heavy rendering; output is an artifact, not auto-published |
 | 9. Dataset cleaning | OpenRefine 3.10.0 | Reviewed whitespace-normalisation recipe for local CSV/TSV copies | Local loopback only; external API is internal/unversioned, so pin and regression-test |
-| 10. Coding agent guidance | OpenHands repository microagent | Give OpenHands agents the same architecture, data-protection and validation rules as Limitless contributors | Instructions only; does not install an agent, grant permissions or create a new execution service |
+| 10. Coding agent platform | OpenHands Agent Canvas 1.54.0 + repository microagent | Run an agent against a clean, isolated snapshot and export a reviewable patch | Local Docker container; no source history, remote, GitHub credentials, production secrets, Docker socket or host home mount |
 
 ## Commands
 
@@ -114,13 +114,22 @@ python tooling/openrefine/apply_operations.py --project-id YOUR_LOCAL_PROJECT_ID
 
 The sample only normalises whitespace in a `title` column. It does not merge rows or delete data. The API is documented by OpenRefine as internal and unversioned; revalidate the helper after upgrades. The wrapper blocks non-loopback hosts and obtains the required CSRF token. Never apply it to canonical files without a backup and diff.
 
-### OpenHands
+### OpenHands Agent Canvas
 
-The repository microagent at `.openhands/microagents/repo.md` supplies Limitless repository guidance to OpenHands. It is only policy context. Runtime installation, model access, sandbox execution, GitHub permissions and human approvals remain separately configured and are not changed by this PR.
+The optional local runtime is started from a clean checkout:
+
+- Windows PowerShell: `tooling/openhands/start-openhands.ps1`
+- macOS/Linux: `bash tooling/openhands/start-openhands.sh`
+
+It starts the official pinned `ghcr.io/openhands/agent-canvas:1.54.0` Docker image on loopback port 8000. Before launch, the snapshot helper checks for a clean source tree, refuses common tracked secret-bearing filenames, exports only the committed HEAD snapshot and creates a fresh one-commit repository with no remote. Only that session's project folder is mounted. The container drops Linux capabilities, has no Docker socket and receives no host home-directory or GitHub/Cloudflare/Supabase credentials. Configure a model provider inside Agent Canvas; its settings persist in a separate named Docker volume.
+
+Ask the agent to commit its changes locally, then export a patch with `tooling/openhands/export_patch.py`. Apply that patch only in a normal host feature branch after inspecting it and running the relevant tests. The sandbox has no push destination or PR permission. The repository microagent at `.openhands/microagents/repo.md` supplies the project-specific engineering and data-protection rules.
+
+The filename screen is conservative but cannot prove that embedded secrets are absent. Do not upload private documents, books, customer data or credentials to Agent Canvas. Network access remains available for model APIs and package downloads, so treat all agent output as untrusted and review the diff.
 
 ## CI and review model
 
-- PR validation: actionlint, zizmor SARIF, mathematical verifier tests, local MarkItDown conversion smoke, OpenRefine recipe tests, EPUBCheck/Ace against a synthetic EPUB, desktop/mobile axe checks, Lighthouse warnings and JupyterLite static build.
+- PR validation: actionlint, zizmor SARIF, mathematical verifier tests, local MarkItDown conversion smoke, OpenRefine recipe tests, isolated OpenHands workspace/patch-export tests, EPUBCheck/Ace against a synthetic EPUB, desktop/mobile axe checks, Lighthouse warnings and JupyterLite static build.
 - Manual `workflow_dispatch`: heavyweight Docling import smoke and Manim render, with outputs retained as artifacts.
 - Not automated against production: applying OpenRefine recipes to user datasets, importing private books, course answer-key rewrites, installing an OpenHands runner, or deploying the notebook bundle.
 - The first adoption PR intentionally stays a draft for human review because it adds workflow infrastructure and new static browser pilots. It does not opt into automatic merge.
