@@ -118,7 +118,13 @@ assert.ok(/<aside[^>]*hidden/.test(html),"the 48-topic sidebar must be hidden in
 assert.ok(/id="quant-overview"[^>]*hidden/.test(html),"the topic explorer must not compete with the recommended career action");
 assert.ok(js.includes("renderCareerTrack()")&&js.includes("renderCareerDiagnostic()")&&js.includes("scoreCareerDiagnostic()"));
 assert.ok(js.includes("openCareerTopic")&&js.includes("returnToCareerTrack"));
-assert.ok(!/localStorage|sessionStorage/.test(js),"the career diagnostic must not invent a competing learner-progress store");
+const diagnosticStart=js.indexOf("function scoreCareerDiagnostic()");
+const diagnosticEnd=js.indexOf("\\n}",diagnosticStart);
+assert.ok(diagnosticStart>=0&&diagnosticEnd>diagnosticStart,"diagnostic scorer must exist");
+assert.doesNotMatch(js.slice(diagnosticStart,diagnosticEnd),/localStorage|sessionStorage/,"diagnostic answers/results remain session-only");
+assert.ok(js.includes("readQuantCareerProgress")&&js.includes("setQuantCareerStageReady"),"only explicit stage readiness uses the dedicated progress adapter");
+assert.ok(js.includes("limitless.quant.career-track.v1"),"the page listens for the one canonical career progress key");
+assert.ok(js.includes("Review your answers and explanations")&&js.includes("question.explanation"),"the diagnostic must teach from answer review");
 assert.equal(QUANT_CAREER_PROGRESS_KEY,"limitless.quant.career-track.v1");
 assert.ok(html.includes('id="career-progress-summary"')&&html.includes('../supabase/cloud-sync.js'));
 assert.ok(js.includes('limitless:cloud-sync-hydrated')&&js.includes('data-career-stage-ready'));
