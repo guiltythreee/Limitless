@@ -8,6 +8,7 @@ import { QUANT_TOPIC_NOTES } from "./notes.mjs";
 import { QUANT_CURRICULUM } from "./curriculum.mjs";
 import { MATH_AREAS, TOPIC_MATH_SUPPORT } from "./math-links.mjs";
 import { QUANT_CAREER_TRACK, QUANT_CAREER_DIAGNOSTIC, QUANT_CAREER_COURSE_INVENTORY } from "./career-track.mjs";
+import { QUANT_CAREER_PROGRESS_KEY, readQuantCareerProgress, setQuantCareerStageReady } from "./career-progress.mjs";
 import vm from "node:vm";
 import { QUANT_TRADING_STUDIES_REGISTRATION } from "./registration.ts";
 const html=readFileSync(new URL("./index.html",import.meta.url),"utf8");
@@ -89,6 +90,13 @@ assert.equal(QUANT_CAREER_TRACK.id,"hft-quant-trader");
 assert.match(QUANT_CAREER_TRACK.title,/HFT Quantitative Trader/);
 assert.deepEqual(QUANT_CAREER_TRACK.stages.map((stage)=>stage.id),["probability","coding","markets","statistics","project","interviews"]);
 assert.ok(QUANT_CAREER_TRACK.workload&&QUANT_CAREER_TRACK.weeklyRoutine.length>=4);
+assert.match(QUANT_CAREER_TRACK.workload,/5–6 hours\/day total/);
+assert.match(QUANT_CAREER_TRACK.workload,/3–4 hours\/day total/);
+assert.ok(QUANT_CAREER_TRACK.studySchedule.holiday.degree&&QUANT_CAREER_TRACK.studySchedule.holiday.quant);
+assert.ok(QUANT_CAREER_TRACK.studySchedule.semester.degree&&QUANT_CAREER_TRACK.studySchedule.semester.quant);
+assert.ok(QUANT_CAREER_TRACK.advancedMathExtension.topics.every((id)=>ids.has(id)));
+assert.ok(QUANT_CAREER_TRACK.careerEvidence.length>=2);
+
 assert.ok(QUANT_CAREER_TRACK.stages.every((stage)=>stage.duration&&stage.why&&stage.tasks.length>=4&&stage.gate&&stage.topicAction&&stage.actionLabel));
 for(const stage of QUANT_CAREER_TRACK.stages){
   assert.ok(ids.has(stage.topicAction),stage.id+" has an invalid primary topic action");
@@ -111,5 +119,36 @@ assert.ok(/id="quant-overview"[^>]*hidden/.test(html),"the topic explorer must n
 assert.ok(js.includes("renderCareerTrack()")&&js.includes("renderCareerDiagnostic()")&&js.includes("scoreCareerDiagnostic()"));
 assert.ok(js.includes("openCareerTopic")&&js.includes("returnToCareerTrack"));
 assert.ok(!/localStorage|sessionStorage/.test(js),"the career diagnostic must not invent a competing learner-progress store");
+assert.equal(QUANT_CAREER_PROGRESS_KEY,"limitless.quant.career-track.v1");
+assert.ok(html.includes('id="career-progress-summary"')&&html.includes('../supabase/cloud-sync.js'));
+assert.ok(js.includes('limitless:cloud-sync-hydrated')&&js.includes('data-career-stage-ready'));
+{
+  const values = new Map();
+  const storage = {
+    getItem(key) { return values.has(key) ? values.get(key) : null; },
+    setItem(key,value) { values.set(key,String(value)); },
+  };
+  const empty = readQuantCareerProgress(storage);
+  assert.deepEqual(empty,{status:"available",value:{version:1,readyStages:[],updatedAt:null}});
+  const saved = setQuantCareerStageReady(storage,"probability",true,1800000000000);
+  assert.equal(saved.status,"saved");
+  assert.deepEqual(saved.value.readyStages,["probability"]);
+  assert.deepEqual(readQuantCareerProgress(storage).value,saved.value);
+  const reopened = setQuantCareerStageReady(storage,"probability",false,1800000001000);
+  assert.equal(reopened.status,"saved");
+  assert.deepEqual(reopened.value.readyStages,[]);
+  const beforeInvalid = storage.getItem(QUANT_CAREER_PROGRESS_KEY);
+  assert.equal(setQuantCareerStageReady(storage,"missing-stage",true,1800000002000).status,"invalid-input");
+  assert.equal(storage.getItem(QUANT_CAREER_PROGRESS_KEY),beforeInvalid);
+  storage.setItem(QUANT_CAREER_PROGRESS_KEY,'{"version":99,"readyStages":["probability"],"updatedAt":1800000000000}');
+  const future = readQuantCareerProgress(storage);
+  assert.equal(future.status,"invalid");
+  assert.equal(setQuantCareerStageReady(storage,"coding",true,1800000003000).status,"invalid");
+  assert.equal(storage.getItem(QUANT_CAREER_PROGRESS_KEY),'{"version":99,"readyStages":["probability"],"updatedAt":1800000000000}',
+    "unknown progress versions must never be overwritten");
+  const failingStorage = { getItem(){return null;}, setItem(){throw new Error("quota");} };
+  assert.equal(setQuantCareerStageReady(failingStorage,"probability",true,1800000004000).status,"storage-error");
+}
+
 
 console.log("Quant Trading workspace: 48 topics, five stages, registration and complete resource coverage passed.");
