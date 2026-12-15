@@ -11,7 +11,7 @@ A PR is merged with **squash** only when all of the following are true:
 - Its base SHA is the current `main` SHA; stale PRs are held until updated and revalidated.
 - GitHub reports the PR as mergeable with no conflicts.
 - The latest review from every reviewer does not request changes.
-- Every latest check run for the exact head SHA is completed successfully (a deliberately skipped job is allowed).
+- Every check run in the latest check suite for each workflow on the exact head SHA is completed successfully (a deliberately skipped job is allowed). This keeps duplicate job names in separate workflows distinct and ignores superseded reruns.
 - The `Agent PR evidence` check specifically passed.
 - Every legacy commit status is successful.
 - The merge API accepts the exact checked head SHA, preventing a check/merge race.
