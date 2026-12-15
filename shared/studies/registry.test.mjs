@@ -352,6 +352,41 @@ const invalidDifficulty = {
 };
 assert.ok(validateStudyRegistration(invalidDifficulty)
   .some((error) => error.includes("difficulty.scale is required")));
+const activityRegistration = {
+  descriptor: {
+    id: "probability-practice",
+    title: "Probability Practice",
+    description: "Course-owned question player",
+    route: "/probability/practice/",
+    status: "active",
+    capabilities: ["practice", "assessment"],
+  },
+  content: [{
+    id: "probability-practice-set",
+    disciplineId: "probability-practice",
+    kind: "practice-set",
+    activity: { playerCourseId: "probability", modes: ["practice", "exam"] },
+  }],
+  pathways: [{
+    id: "probability-practice-path",
+    disciplineId: "probability-practice",
+    title: "Practice",
+    contentIds: ["probability-practice-set"],
+  }],
+};
+assert.deepEqual(validateStudyRegistration(activityRegistration), []);
+const invalidActivity = {
+  ...activityRegistration,
+  content: [{
+    ...activityRegistration.content[0],
+    kind: "resource",
+    activity: { playerCourseId: "probability", modes: ["practice", "practice", "unknown"] },
+  }],
+};
+const activityErrors = validateStudyRegistration(invalidActivity);
+assert.ok(activityErrors.some((error) => error.includes("only valid for practice-set or assessment")));
+assert.ok(activityErrors.some((error) => error.includes("repeats player mode: practice")));
+assert.ok(activityErrors.some((error) => error.includes("unknown player mode: unknown")));
 const prerequisiteCycle = {
   ...mathematics,
   content: [
