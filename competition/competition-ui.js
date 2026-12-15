@@ -71,7 +71,19 @@
 
   function restoreLocation() {
     var route = parseRoadmapRoute(location.hash);
-    if (route) applyRoadmapRoute(route);
+    if (route) {
+      applyRoadmapRoute(route);
+    } else {
+      // Returning to the ordinary Learning path or another screen restores its
+      // default state instead of carrying a stale subject filter across routes.
+      if (roadmapFilter) {
+        applyingRoadmapRoute = true;
+        roadmapFilter.value = 'all';
+        roadmapFilter.dispatchEvent(new Event('change', { bubbles: true }));
+        applyingRoadmapRoute = false;
+      }
+      if (fullRoadmap) fullRoadmap.open = false;
+    }
     activate(screenForHash(location.hash), false);
   }
 
