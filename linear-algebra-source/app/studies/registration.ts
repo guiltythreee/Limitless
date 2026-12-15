@@ -64,6 +64,7 @@ export const LINEAR_ALGEBRA_STUDIES_REGISTRATION = {
       title: lesson.title,
       description: lesson.description,
       parentId: "algebra-course",
+      route: `/linear-algebra/?lesson=${lesson.id}`,
     })),
   ],
   pathways: pathways.map((pathway) => ({

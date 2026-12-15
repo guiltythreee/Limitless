@@ -6,6 +6,7 @@ const source = readFileSync(new URL("./cloud-sync.js", import.meta.url), "utf8")
 const USER_ID = "user-1";
 const PROGRESS_KEY = "hc3-progress-v3";
 const CODEFORCES_ACCOUNT_HISTORY_KEY = "limitless.competition.codeforces-learning-accounts.v1";
+const QUANT_CAREER_PROGRESS_KEY = "limitless.quant.career-track.v1";
 const OUTBOX_KEY = "__limitless.cloud-sync.pending.user-1";
 
 function makeStorage(seed = {}) {
@@ -199,6 +200,7 @@ const expectedRegistryKeys = [
   "limitless-lsr1-project-registry-v1",
   "limitless.global-level-notifications.v1",
   "limitless.global-activity-goal.v1",
+  QUANT_CAREER_PROGRESS_KEY,
   "limitless.competition.regional-qualification.v1",
   "limitless.competition.linked-accounts.v1",
   "limitless.competition.codeforces-learning.v1",

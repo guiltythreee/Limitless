@@ -1,7 +1,8 @@
 import { appendFile, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { STUDY_REGISTRATIONS } from "../shared/studies/registrations.ts";
-import { validateStudyRegistry } from "../shared/studies/registry.ts";
+import { validateStudyRegistry, resolveStudyContentReference } from "../shared/studies/registry.ts";
+import { buildStudyCurriculumStateIndex } from "../shared/studies/academic-taxonomy.mjs";
 import { SITE_NAV } from "../shared/site-nav.mjs";
 import {
   buildCurriculumIntegrityReport,
@@ -38,7 +39,6 @@ const searchIndex = JSON.parse(await readFile(SEARCH_PATH, "utf8"));
 if (!Array.isArray(searchIndex.documents) || searchIndex.count !== searchIndex.documents.length) {
   throw new Error("Search index is missing or inconsistent. Run the content engine first.");
 }
-const taxonomy = JSON.parse(await readFile(resolve(ROOT, "shared/studies/academic-taxonomy.json"), "utf8"));
 const catalogueSource = await readFile(resolve(ROOT, "studies-catalog.js"), "utf8");
 const cataloguePrefix = "globalThis.LIMITLESS_STUDIES_CATALOG = ";
 const catalogueStart = catalogueSource.indexOf(cataloguePrefix);
@@ -48,6 +48,67 @@ if (catalogueJsonStart < 0 || catalogueJsonEnd < 0) {
   throw new Error("Generated Studies catalogue is missing its canonical JSON projection.");
 }
 const studyCatalog = JSON.parse(catalogueSource.slice(catalogueJsonStart, catalogueJsonEnd));
+const taxonomy = JSON.parse(await readFile(resolve(ROOT, "shared/studies/academic-taxonomy.json"), "utf8"));
+const referencesPrefix = "globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES = ";
+const referencesStart = catalogueSource.indexOf(referencesPrefix);
+const referencesJsonStart = referencesStart < 0 ? -1 : referencesStart + referencesPrefix.length;
+const referencesJsonEnd = referencesJsonStart < 0 ? -1 : catalogueSource.indexOf(";\n", referencesJsonStart);
+if (referencesJsonStart < 0 || referencesJsonEnd < 0) {
+  throw new Error("Generated Studies catalogue is missing resolved canonical content references.");
+}
+const generatedReferences = JSON.parse(catalogueSource.slice(referencesJsonStart, referencesJsonEnd));
+const curriculumStates = buildStudyCurriculumStateIndex(taxonomy);
+const quantRegistration = STUDY_REGISTRATIONS.find((registration) => registration.descriptor.id === "quant-trading");
+const expectedQuantReferenceIds = QUANT_TRADING_TOPICS.map((topic) => topic.id).sort();
+const actualQuantReferenceIds = Object.keys(generatedReferences.quantTrading ?? {}).sort();
+if (JSON.stringify(actualQuantReferenceIds) !== JSON.stringify(expectedQuantReferenceIds)) {
+  throw new Error("Generated Quant reference map must contain exactly one key for every registered Quant topic.");
+}
+const quantReferenceErrors = [];
+if (!quantRegistration || !generatedReferences.quantTrading) {
+  quantReferenceErrors.push("Quant Trading canonical reference projection is missing.");
+} else {
+  for (const topic of QUANT_TRADING_TOPICS) {
+    const source = quantRegistration.content.find((item) => item.id === topic.id);
+    const expected = source?.references ?? [];
+    const projected = generatedReferences.quantTrading[topic.id] ?? [];
+    if (projected.length !== expected.length) {
+      quantReferenceErrors.push(topic.id + " has " + expected.length + " source references but "
+        + projected.length + " generated references.");
+      continue;
+    }
+    expected.forEach((reference, index) => {
+      const resolved = resolveStudyContentReference(STUDY_REGISTRATIONS, reference, curriculumStates);
+      const actual = projected[index];
+      if (!resolved) {
+        quantReferenceErrors.push(topic.id + " contains an unresolved source reference to "
+          + reference.ownerDisciplineId + "::" + reference.canonicalContentId);
+        return;
+      }
+      if (actual.ownerDisciplineId !== resolved.owner.id
+        || actual.ownerTitle !== resolved.owner.title
+        || actual.canonicalContentId !== resolved.content.id
+        || actual.route !== resolved.route
+        || actual.curriculumReadiness !== (resolved.curriculumState?.curriculumReadiness ?? null)
+        || actual.purpose !== reference.purpose
+        || actual.resolvedViaAlias !== resolved.resolvedViaAlias
+        || actual.label !== reference.label
+        || actual.usageNote !== reference.usageNote) {
+        quantReferenceErrors.push(topic.id + " has a stale generated reference for "
+          + reference.ownerDisciplineId + "::" + reference.canonicalContentId);
+      }
+      if ((resolved.curriculumState?.curriculumReadiness === "empty"
+        || resolved.curriculumState?.curriculumReadiness === "planned"
+        || resolved.curriculumState?.routeAvailability !== "available") && actual.route !== null) {
+        quantReferenceErrors.push(topic.id + " links to an empty or unavailable curriculum as if it were usable.");
+      }
+    });
+  }
+}
+if (quantReferenceErrors.length) {
+  throw new Error("Quant canonical reference audit failed:\n" + quantReferenceErrors.map((error) => "- " + error).join("\n"));
+}
+
 const sourceCommit = process.env.CURRICULUM_AUDIT_SOURCE_SHA
   || process.env.GITHUB_SHA
   || "local-uncommitted";

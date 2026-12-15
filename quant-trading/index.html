@@ -25,8 +25,8 @@
     </nav>
     <button id="theme-toggle" class="quant-theme-toggle" type="button" aria-label="Toggle theme">◐</button>
   </header>
-  <div class="quant-shell">
-    <aside class="quant-sidebar" aria-label="Quant Trading topics">
+  <div class="quant-shell quant-shell--career-focus">
+    <aside class="quant-sidebar" aria-label="Quant Trading topics" hidden>
       <a class="quant-back" href="../">← All studies</a>
       <div class="quant-sidebar-heading"><span>EXPLORE</span><strong>Topics</strong></div>
       <label class="quant-search"><span aria-hidden="true">⌕</span><input id="topic-search" type="search" placeholder="Find a topic…" autocomplete="off"></label>
@@ -37,12 +37,42 @@
       <!-- academic-breadcrumb:start -->
       <nav class="quant-breadcrumb" aria-label="Breadcrumb"><a href="../">Limitless</a><span>/</span><a href="../#interdisciplinary-paths">Interdisciplinary Paths</a><span>/</span><strong>Quant Trading</strong></nav>
       <!-- academic-breadcrumb:end -->
-      <section class="quant-hero">
-        <div class="quant-hero-copy"><div class="quant-eyebrow">QUANTITATIVE FINANCE</div><h1>Quant Trading</h1><p>Build the mathematical, computational and research foundations behind systematic trading. Explore the topics directly and build connections between mathematical ideas and trading applications.</p><div class="quant-hero-meta"><span>Mathematics</span><span>Modelling</span><span>Trading systems</span></div></div>
-        <div class="quant-hero-mark" aria-hidden="true">∑<i>×</i>π</div>
+      <section id="career-focus" class="quant-career-focus" aria-labelledby="career-focus-title">
+        <div class="quant-career-heading">
+          <div class="quant-section-kicker">YOUR RECOMMENDED CAREER TRACK</div>
+          <h2 id="career-focus-title">HFT Quantitative Trader</h2>
+          <p>A focused route into systematic trading and market making. Start with the skills used in trading interviews, then build market knowledge and research evidence.</p>
+        </div>
+        <section class="quant-career-start" aria-labelledby="career-start-title">
+          <div><div class="quant-section-kicker">RECOMMENDED NEXT ACTION</div><h3 id="career-start-title">Begin with probability</h3>
+            <p>Build the probability and expected-value foundation used throughout quantitative trading. Take the optional baseline check when you want to identify gaps across probability, coding, statistics and market mechanics.</p></div>
+          <div class="quant-career-start-actions">
+            <a class="quant-primary" href="../probability/studies/">Start the Probability course</a>
+            <button id="career-start-diagnostic" class="quant-secondary" type="button">Optional baseline check</button>
+          </div>
+        </section>
+        <form id="career-diagnostic" class="quant-career-diagnostic" hidden>
+          <div class="quant-resource-heading"><div><div class="quant-section-kicker">BASELINE CHECK</div><h3>Work each question before choosing</h3></div><span class="quant-resource-type">12 questions · 4 areas</span></div>
+          <p class="quant-resource-use">Choose one answer per question. The result identifies a study priority, not an aptitude score or recruitment prediction.</p>
+          <div id="career-diagnostic-questions"></div>
+          <div class="quant-career-form-actions"><button class="quant-primary" type="submit">Score my baseline</button><button id="career-cancel-diagnostic" class="quant-secondary" type="button">Close</button></div>
+        </form>
+        <section id="career-diagnostic-results" class="quant-career-results" aria-live="polite" hidden></section>
+        <section class="quant-career-sequence" aria-labelledby="career-sequence-title">
+          <div class="quant-section-kicker">THE SEQUENCE</div><h3 id="career-sequence-title">One route, in prerequisite order</h3>
+          <p>Open only the stage you are working on. Each stage has a concrete readiness gate; completing a topic list alone does not count as readiness.</p>
+          <div id="career-progress-summary" class="quant-career-progress-summary" role="status" aria-live="polite"></div>
+          <div id="career-stage-list" class="quant-career-stage-list"></div>
+        </section>
+        <details class="quant-career-extra"><summary>Study-time split · protect CGPA first</summary><div id="career-study-schedule"></div><div id="career-weekly-routine"></div><p class="quant-career-note">Keep Metallurgy as a strong parallel foundation. Use the <a href="../metallurgy/study-path/">Metallurgy Study Path</a> for the subject curriculum and the <a href="../metallurgy/degree-planner/">Degree Planner</a> for courses actually registered and CGPA scenarios. Quant preparation must fit around the degree workload, not displace it.</p></details>
+        <details class="quant-career-extra"><summary>Other quant roles · only branch when the evidence supports it</summary><div id="career-alternatives"></div></details>
+        <details class="quant-career-extra"><summary>Advanced mathematics · deepen after the core</summary><div id="career-advanced-math"></div></details>
+        <details class="quant-career-extra"><summary>Why this career target · actual hiring evidence</summary><div id="career-role-evidence"></div></details>
+        <button id="career-open-library" class="quant-career-library-button" type="button">Explore the full Quant Trading library</button>
       </section>
-      <section id="quant-overview" class="quant-overview" aria-labelledby="overview-title">
-        <div class="quant-section-kicker">EXPLORE</div><h2 id="overview-title">Explore the subject</h2><p class="quant-overview-intro">Choose a subject to explore its ideas, applications, learning resources and practice.</p>
+      <section id="quant-overview" class="quant-overview" aria-labelledby="overview-title" hidden>
+        <div class="quant-overview-heading"><div><div class="quant-section-kicker">REFERENCE LIBRARY</div><h2 id="overview-title">Explore all Quant Trading topics</h2><p class="quant-overview-intro">Use this library when you need a specific concept. Follow the career sequence for the recommended order.</p></div><button id="back-to-career" class="quant-back-button" type="button">← Back to career track</button></div>
+        
         <div id="stage-cards" class="quant-stage-grid"></div>
       </section>
       <section id="stage-detail" class="quant-stage-detail" hidden aria-labelledby="stage-title"><div class="quant-stage-detail-top"><button id="back-to-stages" class="quant-back-button" type="button">← All stages</button><span id="stage-topic-count" class="quant-topic-index"></span></div><div id="stage-kicker" class="quant-section-kicker"></div><h2 id="stage-title"></h2><p id="stage-description" class="quant-overview-intro"></p><div id="stage-topic-list" class="quant-stage-topic-list"></div><section id="stage-math" class="quant-resources" aria-label="Supporting mathematics" hidden></section></section>
@@ -58,9 +88,14 @@
         <section id="topic-labs" class="quant-resources quant-labs" aria-label="Labs and problem sets" hidden></section>
         <div class="quant-topic-footer"><button id="previous-topic" type="button" class="quant-secondary">← Previous topic</button><button id="next-topic" type="button" class="quant-primary">Next topic →</button></div>
       </section>
-      <footer class="quant-footer">Limitless · Quant Trading <span>Explore concepts through explanations, resources and practical work.</span></footer>
+      <footer class="quant-footer">Limitless · Quant Trading <span>Follow the recommended HFT trader sequence, or use the topic library when needed.</span></footer>
     </main>
   </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../supabase/config.js"></script>
+  <script src="../supabase/client.js"></script>
+  <script src="../supabase/cloud-sync.js"></script>
+  <script src="../supabase/auth.js"></script>
   <script src="../studies-catalog.js"></script><script type="module" src="./quant-trading.js"></script><script src="../hub-theme.js" defer></script>
 </body>
 </html>

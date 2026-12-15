@@ -861,7 +861,8 @@ export async function checkExternalResourceReachability(report, {
           message = "HTTP " + checkedResponse.status;
           break;
         }
-        if (checkedResponse.status === 403 || checkedResponse.status === 429) {
+        // HTTP 418 is used by some hosts as an automated-client challenge; it does not prove the resource is gone.
+        if (checkedResponse.status === 403 || checkedResponse.status === 418 || checkedResponse.status === 429) {
           finalState = "blocked";
           message = "HTTP " + checkedResponse.status + " does not establish whether the resource is unavailable";
           break;

@@ -21,7 +21,7 @@ export const GAME_THEORY_STUDIES_REGISTRATION = {
     kind: "course",
     title: "Game Theory",
     description: "A dedicated space for the Game Theory curriculum and its learning resources.",
-    route: "/",
+    route: "/game-theory/",
     symbol: "♟",
     capabilities: ["theory"],
   }, ...GAME_THEORY_TOPICS.map((topic) => ({

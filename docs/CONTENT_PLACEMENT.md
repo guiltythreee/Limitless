@@ -39,7 +39,7 @@ Relevant current Mathematics owners include:
 | Calculus | `calculus/` | Partial; 13 lessons are published |
 | Linear Algebra | `linear-algebra-source/` | Partial; six lessons are published |
 | Statistics | `statistics-source/` | Empty; the registered Mean module has no lessons |
-| Game Theory | `game-theory/` | Empty; its route exists, but its stage/topic arrays are empty |
+| Game Theory | `game-theory/` | Partial; two stages and five authored topics with lessons/checkpoints |
 
 The Mathematics taxonomy also contains planned subjects, including Real Analysis, Number Theory, Stochastic Processes, Combinatorics, Optimization and Numerical Analysis. A planned taxonomy entry is not a usable course or route. Do not point learners to an empty or planned destination as a replacement for substantive Quant material.
 
@@ -58,7 +58,7 @@ The **Home** column identifies the intended canonical owner. Where that destinat
 | `real-analysis` | Mathematics → Analysis → Real Analysis (planned) | Finance-specific uses of convergence and approximation. Keep the existing Quant course until a real Mathematics destination is published. |
 | `probability` | Mathematics → Probability and Stochastic Mathematics → Probability (published) | Trading-style probability problems, interview practice and market applications. Reuse the existing local-section link in `resources.mjs`. |
 | `combinatorics` | Mathematics → Discrete Mathematics → Combinatorics (planned) | Trading/interview puzzles and finance-specific counting applications. Probability already teaches substantial combinatorial probability; link to that coverage rather than duplicating it. |
-| `game-theory` | Mathematics → Applied Mathematics → Game Theory (route exists, curriculum empty) | Auctions, adverse selection, quoting against informed traders and market games. Reuse the existing local-section link. Do not replace the empty destination with a claim that the course is complete. |
+| `game-theory` | Mathematics → Applied Mathematics → Game Theory (partial route with five authored topics) | General strategic-game foundations link to the published Game Theory course. Quant retains auctions, market-specific adverse selection, quoting against informed traders and trading-game applications; do not imply the partial course covers all market-design material. |
 | `statistics` | Mathematics → Statistics → Statistics (route exists, curriculum empty) | Financial data examples and trading-specific diagnostics. Keep existing Quant material until Statistics has substantive lessons. |
 | `mathematical-statistics` | Mathematics → Statistics → Mathematical Statistics (planned) | Finance-specific estimation examples. Check for overlap with the existing Probability course before transferring anything. |
 | `statistical-inference` | Mathematics → Statistics → Statistical Inference (planned), with existing Probability coverage reused | Financial validation and decision examples. Probability already covers likelihood/estimation, confidence intervals and hypothesis testing; do not teach those foundations twice. |
@@ -120,7 +120,7 @@ These topics are not Mathematics subjects merely because Quant Trading uses them
 
 1. **Map before moving.** For each proposed move, map every existing lesson, example, exercise, solution and resource to its intended destination. Mark it as duplicate, reusable, finance-specific or genuinely missing.
 2. **Use the real destination owner.** Add content only through the subject's existing source project and registry. For a planned subject, establish its route and registration through the canonical Studies architecture before treating it as a destination. Do not create a parallel folder, registry or course engine.
-3. **Do not replace an empty destination with a link.** Statistics and Game Theory currently have routes but empty curricula. Keep useful Quant material accessible until the destination contains reviewed, substantive learning content.
+3. **Respect readiness when linking.** Statistics has a route but an empty curriculum; do not send learners there as though it were usable. Game Theory is partial: link its published strategic-game foundations, but keep all market-specific examples and Quant material until coverage is verified.
 4. **Preserve the learning experience.** The Mathematics destination must contain the actual theory, worked examples and practice being moved. A title, outline, resource list or bridge note is not an equivalent replacement.
 5. **Keep the application in Quant Trading.** After the academic course is usable, replace only the duplicated general teaching with a contextual bridge and retain the finance-specific examples, derivations, projects and exercises.
 6. **Keep stable identity.** Do not casually delete Quant topic IDs, registration IDs, routes, resource IDs, lesson IDs or course keys. Audit navigation, content discovery, tests and any progress/storage consumers before changing them. Preserve learner progress and all existing user data.
@@ -166,3 +166,11 @@ This policy does not itself transfer or author lessons. A migration is complete 
 - the resulting user journey is checked from both entry points.
 
 Update the placement table whenever a topic's owner or readiness changes. Keep this document internal; do not surface the policy or migration matrix as learner-facing content.
+
+## Implementation progress — 2026-12-15
+
+Draft [PR #422](https://github.com/guiltythreee/Limitless/pull/422) introduces stable content references from Quant Trading to existing academic owners. The 48-topic source inventory and current asset counts are recorded in [the Quant–Mathematics migration matrix](QUANT_MATHEMATICS_MIGRATION_MATRIX_2026-12-15.md).
+
+The current tranche does not retire or delete Quant teaching. It preserves seven Quant curriculum modules, 9 notes, 48 resource entries, 29 labs and 13 solutions. Published academic lessons may be linked directly; partial destinations expose only real published lessons; empty/planned destinations have no learner-facing route. Full content transfer remains blocked on substantive destination coverage and lesson-by-lesson equivalence review.
+
+This policy remains internal architecture guidance. Do not surface the migration matrix as learner-facing curriculum.
