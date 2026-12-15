@@ -37,6 +37,11 @@ assert.deepEqual(curriculumStates.get("statistics"), {
   routeAvailability: "available",
   curriculumReadiness: "empty",
 });
+assert.deepEqual(curriculumStates.get("game-theory"), {
+  taxonomyId: "game-theory",
+  routeAvailability: "available",
+  curriculumReadiness: "partial",
+});
 assert.deepEqual(curriculumStates.get("real-analysis"), {
   taxonomyId: "real-analysis",
   routeAvailability: "planned",
