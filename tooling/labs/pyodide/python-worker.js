@@ -1,13 +1,13 @@
-const PYODIDE_BASE = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
-let runtimePromise;
+import { loadPyodide } from "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs";
 
-async function getRuntime() {
-  if (!runtimePromise) {
-    importScripts(PYODIDE_BASE + "pyodide.js");
-    runtimePromise = loadPyodide({ indexURL: PYODIDE_BASE });
-  }
-  return runtimePromise;
-}
+const pyodideReady = loadPyodide();
+
+pyodideReady.then(() => {
+  self.postMessage({ type: "ready" });
+}).catch((error) => {
+  self.postMessage({ type: "error", message: String(error?.message ?? error) });
+});
+
 self.addEventListener("message", async ({ data }) => {
   if (data?.type !== "run") return;
   const count = Number(data.trials);
@@ -16,19 +16,16 @@ self.addEventListener("message", async ({ data }) => {
     return;
   }
   try {
-    const pyodide = await getRuntime();
+    const pyodide = await pyodideReady;
     pyodide.globals.set("trial_count", count);
-    const estimate = await pyodide.runPythonAsync(`
-import random
-rng = random.Random(2026)
-events = sum(any(rng.choice((0, 1)) for _ in range(4)) for _ in range(trial_count))
-events / trial_count
-`);
+    const estimate = await pyodide.runPythonAsync([
+      "import random",
+      "rng = random.Random(2026)",
+      "events = sum(any(rng.choice((0, 1)) for _ in range(4)) for _ in range(trial_count))",
+      "events / trial_count"
+    ].join("\n"));
     self.postMessage({ type: "result", trials: count, estimate: Number(estimate), version: pyodide.version });
   } catch (error) {
     self.postMessage({ type: "error", message: String(error?.message ?? error) });
   }
-});
-getRuntime().then(() => self.postMessage({ type: "ready" })).catch((error) => {
-  self.postMessage({ type: "error", message: String(error?.message ?? error) });
 });
