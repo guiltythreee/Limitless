@@ -42,9 +42,13 @@ for (let attempt = 1; attempt <= 8; attempt++) {
         throw new Error("Production search index is missing CP/ICPC lesson: " + lesson);
       }
     }
-    const cpPage = index.documents.find((item) => item.url === "/codeforces-red/");
-    if (!cpPage || !cpPage.content.toLowerCase().includes("icpc")) {
-      throw new Error("Production search index is missing the Competitive Programming page.");
+    const cpPage = index.documents.find((item) => item.source === "codeforces-red/index.html")
+      || index.documents.find((item) => item.url?.replace(/\/$/, "") === "/codeforces-red");
+    if (!cpPage || !String(cpPage.content || "").toLowerCase().includes("icpc")) {
+      const candidates = index.documents
+        .filter((item) => item.source?.includes("codeforces-red") || item.url?.includes("codeforces-red"))
+        .map((item) => ({ source: item.source, url: item.url, title: item.title }));
+      throw new Error("Production search index is missing the Competitive Programming page: " + JSON.stringify(candidates));
     }
 
     const cpResponse = await fetch(productionBase + "/codeforces-red/", {
