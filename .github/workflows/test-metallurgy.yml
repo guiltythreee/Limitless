@@ -115,6 +115,9 @@ jobs:
       - name: Production static-export build
         working-directory: metallurgy-source
         run: npm run build
+      - name: Verify first-use study path cognitive load in exported HTML
+        working-directory: metallurgy-source
+        run: npm run test:study-path -- --export
       - name: Verify static export
         working-directory: metallurgy-source
         run: |
