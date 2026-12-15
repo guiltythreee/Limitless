@@ -55,6 +55,7 @@ for (let attempt = 1; attempt <= 8; attempt++) {
     const cpHtml = await cpResponse.text();
     for (const marker of [
       '<title>Road to Codeforces Red | Limitless</title>',
+      'aria-label="Main navigation"',
       'id="cf-icpc-view"',
       'data-cf-view="icpc"',
       'id="icpc-stage-list"',
