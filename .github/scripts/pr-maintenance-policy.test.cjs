@@ -22,7 +22,7 @@ test('documentation-only changes need the exact-head evidence check', () => {
 });
 
 test('routine source changes require a relevant validation workflow', () => {
-  const result = classify(['codeforces-red/cp-learning-centre.js']);
+  const result = classify(['codeforces-red/icpc-regional.test.mjs']);
   assert.equal(result.autoMerge, true);
   assert.equal(result.kind, 'routine');
   assert.deepEqual(result.requiredValidationWorkflows, ['Content Processing Engine']);
@@ -46,7 +46,7 @@ test('mixed or multi-module generated exports are not eligible', () => {
 });
 
 test('UI and visual changes remain manual', () => {
-  for (const file of ['index.html', 'site-search.css', 'metallurgy-source/app/page.tsx', 'assets/logo.svg']) {
+  for (const file of ['index.html', 'site-search.css', 'site-search.js', 'codeforces-red/cp-learning-centre.js', 'codeforces-red/icpc-regional.js', 'metallurgy-source/app/page.tsx', 'assets/logo.svg']) {
     assert.equal(classify([file]).autoMerge, false, file + ' should require visual acceptance');
   }
 });
