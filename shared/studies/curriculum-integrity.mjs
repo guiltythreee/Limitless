@@ -5,6 +5,14 @@ const PLACEMENT_OWNERS = new Set([
   "mathematics", "computer-science", "quant-trading", "competitive-programming", "undecided",
 ]);
 const PLACEMENT_ROLES = new Set(["canonical-home", "supporting-foundation", "proposed-home", "existing-pathway"]);
+const PLACEMENT_CLASSIFICATIONS = new Set([
+  "shared-foundation", "financial-application", "computing-foundation",
+  "existing-pathway", "interview-integration", "career-readiness",
+]);
+const PLACEMENT_RETENTION = new Set([
+  "compare-overlap", "retain-until-ready", "owner-undecided",
+  "link-existing-pathway", "keep-finance-specific",
+]);
 const RESOURCE_STATUSES = new Set(["sufficient", "partial"]);
 
 export function normalizeCurriculumRoute(route) {
@@ -70,6 +78,12 @@ export function auditCrossDisciplinePlacement({
       errors.push({ code: "missing-or-invalid-canonical-owner", sourceId: id, message: "Topic must declare an allowed canonical owner." });
       continue;
     }
+    if (!PLACEMENT_CLASSIFICATIONS.has(placement.classification)) {
+      errors.push({ code: "invalid-placement-classification", sourceId: id, message: "Topic must declare a recognised placement classification." });
+    }
+    if (!PLACEMENT_RETENTION.has(placement.retention)) {
+      errors.push({ code: "invalid-placement-retention", sourceId: id, message: "Topic must declare a recognised content-retention boundary." });
+    }
     if (!Array.isArray(placement.targetRefs)) {
       errors.push({ code: "missing-target-reference-list", sourceId: id, message: "Topic placement must declare targetRefs as an array." });
       continue;
@@ -134,6 +148,10 @@ export function auditCrossDisciplinePlacement({
 
     if (placement.canonicalOwner === "mathematics" && canonicalHomeRefs.length === 0) {
       errors.push({ code: "missing-canonical-academic-home", sourceId: id, message: "Mathematics-owned topic must reference at least one canonical Mathematics node." });
+    }
+    if (placement.canonicalOwner === "competitive-programming"
+      && !references.some((reference) => reference.sourceContentId === id && reference.targetType === "site-route" && reference.targetRole === "existing-pathway")) {
+      errors.push({ code: "missing-existing-pathway-reference", sourceId: id, message: "Competitive-programming-owned topic must resolve to the existing CP pathway." });
     }
     if (placement.canonicalOwner === "undecided") {
       unresolvedOwners.push(id);
