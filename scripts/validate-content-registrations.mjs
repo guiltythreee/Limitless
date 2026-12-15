@@ -1,12 +1,21 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { appendFile, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { STUDY_REGISTRATIONS } from "../shared/studies/registrations.ts";
 import { validateStudyRegistry } from "../shared/studies/registry.ts";
 import { SITE_NAV } from "../shared/site-nav.mjs";
+import {
+  buildCurriculumIntegrityReport,
+  checkExternalResourceReachability,
+} from "../shared/studies/curriculum-integrity.mjs";
+import { QUANT_TRADING_TOPICS } from "../quant-trading/topics.mjs";
+import { QUANT_TOPIC_RESOURCES } from "../quant-trading/resources.mjs";
+import { MATH_AREAS, TOPIC_MATH_SUPPORT } from "../quant-trading/math-links.mjs";
 
 const ROOT = resolve(".");
 const REGISTRY_PATH = resolve(ROOT, "content-registry.json");
+const SEARCH_PATH = resolve(ROOT, "search-index.json");
 const OUTPUT_PATH = resolve(ROOT, "content-registration-map.json");
+const AUDIT_PATH = resolve(ROOT, "curriculum-integrity-report.json");
 
 function normalizeRoute(route) {
   const path = String(route ?? "/").split(/[?#]/, 1)[0];
@@ -20,13 +29,73 @@ function navigationRoute(item) {
 }
 
 const registrationErrors = validateStudyRegistry(STUDY_REGISTRATIONS);
-if (registrationErrors.length) {
-  throw new Error("Invalid Studies registrations:\n" + registrationErrors.map((error) => "- " + error).join("\n"));
-}
-
 const registry = JSON.parse(await readFile(REGISTRY_PATH, "utf8"));
 if (!Array.isArray(registry.documents) || registry.count !== registry.documents.length) {
   throw new Error("Content registry is missing or inconsistent. Run the content engine first.");
+}
+
+const searchIndex = JSON.parse(await readFile(SEARCH_PATH, "utf8"));
+if (!Array.isArray(searchIndex.documents) || searchIndex.count !== searchIndex.documents.length) {
+  throw new Error("Search index is missing or inconsistent. Run the content engine first.");
+}
+const taxonomy = JSON.parse(await readFile(resolve(ROOT, "shared/studies/academic-taxonomy.json"), "utf8"));
+const catalogueSource = await readFile(resolve(ROOT, "studies-catalog.js"), "utf8");
+const cataloguePrefix = "globalThis.LIMITLESS_STUDIES_CATALOG = ";
+const catalogueStart = catalogueSource.indexOf(cataloguePrefix);
+const catalogueJsonStart = catalogueStart < 0 ? -1 : catalogueStart + cataloguePrefix.length;
+const catalogueJsonEnd = catalogueJsonStart < 0 ? -1 : catalogueSource.indexOf(";\\n", catalogueJsonStart);
+if (catalogueJsonStart < 0 || catalogueJsonEnd < 0) {
+  throw new Error("Generated Studies catalogue is missing its canonical JSON projection.");
+}
+const studyCatalog = JSON.parse(catalogueSource.slice(catalogueJsonStart, catalogueJsonEnd));
+const sourceCommit = process.env.CURRICULUM_AUDIT_SOURCE_SHA
+  || process.env.GITHUB_SHA
+  || "local-uncommitted";
+let curriculumReport = buildCurriculumIntegrityReport({
+  sourceCommit,
+  registrations: STUDY_REGISTRATIONS,
+  registrationErrors,
+  taxonomy,
+  studyCatalog,
+  contentRegistry: registry,
+  searchIndex,
+  quantTradingTopics: QUANT_TRADING_TOPICS,
+  quantTopicResources: QUANT_TOPIC_RESOURCES,
+  mathAreas: MATH_AREAS,
+  topicMathSupport: TOPIC_MATH_SUPPORT,
+});
+if (process.env.CURRICULUM_AUDIT_CHECK_EXTERNAL_LINKS === "true") {
+  curriculumReport = await checkExternalResourceReachability(curriculumReport);
+}
+await writeFile(AUDIT_PATH, JSON.stringify(curriculumReport, null, 2) + "\\n", "utf8");
+const auditSummary = [
+  "### Cross-section curriculum integrity audit",
+  "",
+  "Source commit: \`" + curriculumReport.sourceCommit + "\`",
+  "Status: **" + curriculumReport.summary.status + "**",
+  "Sections: " + curriculumReport.summary.sectionCount
+    + " | Planned taxonomy nodes: " + curriculumReport.summary.plannedTaxonomyNodeCount,
+  "Errors: " + curriculumReport.summary.errorCount
+    + " | Warnings: " + curriculumReport.summary.warningCount
+    + " | Exact duplicate candidates: " + curriculumReport.summary.duplicateContentCandidateCount,
+  "",
+  "| Section | Readiness | Content refs | Indexed docs | Missing items |",
+  "|---|---:|---:|---:|---|",
+  ...curriculumReport.sections.map((section) => "| " + section.title + " | " + section.readiness
+    + " | " + section.registeredContentCount + " | " + section.indexedDocumentCount
+    + " | " + (section.missingItems.join(", ") || "—") + " |"),
+  "",
+  "Report artifact: \`curriculum-integrity-report.json\`",
+  "Progress inspection: **prohibited**; only static source IDs and synthetic fixtures are used.",
+  "",
+].join("\\n");
+if (process.env.GITHUB_STEP_SUMMARY) {
+  await appendFile(process.env.GITHUB_STEP_SUMMARY, auditSummary, "utf8");
+}
+console.log(auditSummary);
+if (curriculumReport.summary.errorCount) {
+  throw new Error("Curriculum integrity audit found " + curriculumReport.summary.errorCount
+    + " hard integrity error(s). See curriculum-integrity-report.json and the workflow summary.");
 }
 const documentsByRoute = new Map();
 for (const document of registry.documents) {
