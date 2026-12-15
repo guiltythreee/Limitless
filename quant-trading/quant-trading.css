@@ -77,3 +77,13 @@ html[data-theme="light"]{--q-bg:#eef2f7;--q-panel:rgba(255,255,255,.94);--q-pane
 .quant-math-purpose{font-size:8px;letter-spacing:.13em;text-transform:uppercase;color:var(--q-gold)}
 .quant-math-list small{opacity:.8}
 .quant-math-role{opacity:.85}
+
+/* Cross-reference groups: keep several canonical lesson links inside one subject row. */
+.quant-math-summary{cursor:pointer;font-weight:650;list-style:none}
+.quant-math-summary::-webkit-details-marker{display:none}
+.quant-math-summary::after{content:"＋";float:right;color:var(--q-gold)}
+.quant-math-links[open]>.quant-math-summary::after{content:"−"}
+.quant-math-reference-links{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin:.2rem 0}
+.quant-math-reference-item{display:inline-flex;align-items:center;gap:.35rem;max-width:100%;padding:.35rem .5rem;border:1px solid var(--q-line);border-radius:8px}
+.quant-math-reference-item a,.quant-math-reference-item strong{font-size:.88rem;line-height:1.35}
+.quant-math-reference-item .quant-math-purpose{font-size:7px;white-space:nowrap}

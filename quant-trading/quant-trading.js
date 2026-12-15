@@ -37,42 +37,63 @@ function renderOverview(){
 }
 function mathSupport(topicIds){
   const referenceMap=globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES?.quantTrading||{};
-  const rows=new Map();
+  const groups=new Map();
   for(const id of topicIds) for(const reference of (referenceMap[id]||[])){
-    const key=reference.ownerDisciplineId+"::"+reference.canonicalContentId;
-    if(!rows.has(key)) rows.set(key,{...reference,why:[],purposes:new Set()});
-    rows.get(key).why.push(reference.usageNote);
-    rows.get(key).purposes.add(reference.purpose);
+    const key=reference.ownerDisciplineId;
+    if(!groups.has(key)) groups.set(key,{
+      ownerDisciplineId:reference.ownerDisciplineId,
+      ownerTitle:reference.ownerTitle,
+      curriculumReadiness:reference.curriculumReadiness,
+      links:[],
+      usageNotes:[],
+    });
+    const group=groups.get(key);
+    if(!group.links.some((link)=>link.canonicalContentId===reference.canonicalContentId)){
+      group.links.push({
+        canonicalContentId:reference.canonicalContentId,
+        label:reference.label||reference.canonicalContentId,
+        route:reference.route,
+        purpose:reference.purpose,
+      });
+    }
+    if(reference.usageNote&&!group.usageNotes.includes(reference.usageNote)) group.usageNotes.push(reference.usageNote);
   }
-  return [...rows.values()];
+  return [...groups.values()];
 }
-function mathPanel(rows,heading,note){
-  const panel=make("div","quant-math-links"); panel.append(make("div","quant-section-kicker","MATHEMATICS REFERENCES"),make("h3","",heading),make("p","quant-math-note",note));
+function mathPanel(rows,heading,note,collapsed=false){
+  const panel=make(collapsed?"details":"section","quant-math-links");
+  const title=collapsed?make("summary","quant-math-summary",heading):make("h3","",heading);
+  panel.append(title,make("p","quant-math-note",note));
   const list=make("ul","quant-math-list");
   for(const row of rows){
-    const item=make("li",""); const label=row.label||row.canonicalContentId;
-    const purposeLabels={canonical:"CANONICAL LESSON",contextual:"PREREQUISITE / CONTEXT",recommended:"RECOMMENDED"};
-    const purposes=[...row.purposes];
-    const purposeLabel=purposes.length===1?(purposeLabels[purposes[0]]||"REFERENCE"):"MULTIPLE ROLES";
-    const purpose=make("span","quant-math-purpose",purposeLabel);
-    const name=row.route?make("a","",label):make("strong","",label);
-    if(row.route) name.href=row.route;
-    item.append(purpose,name,make("span","quant-math-role"," — "+row.ownerTitle));
-    row.why.slice(0,2).forEach((why)=>item.appendChild(make("small","",why)));
+    const item=make("li","");
+    item.append(make("strong","quant-math-owner",row.ownerTitle));
+    const links=make("div","quant-math-reference-links");
+    const purposeLabels={canonical:"CANONICAL",contextual:"PREREQUISITE",recommended:"RECOMMENDED"};
+    for(const reference of row.links){
+      const entry=make("span","quant-math-reference-item");
+      entry.append(make("span","quant-math-purpose",purposeLabels[reference.purpose]||"REFERENCE"));
+      const label=reference.route?make("a","",reference.label):make("strong","",reference.label);
+      if(reference.route) label.href=reference.route;
+      entry.appendChild(label);
+      links.appendChild(entry);
+    }
+    item.appendChild(links);
+    row.usageNotes.slice(0,2).forEach((usage)=>item.appendChild(make("small","",usage)));
     if(row.curriculumReadiness==="empty") item.appendChild(make("small","","This Mathematics destination has no published lessons yet; the Quant material remains available and is not replaced by this link."));
-    else if(row.curriculumReadiness==="partial") item.appendChild(make("small","","Partial curriculum: this link opens the published foundation only. Quant-specific finance applications remain here."));
-    else if(!row.route) item.appendChild(make("small","","No learner-facing route is currently available for this curriculum."));
+    else if(row.curriculumReadiness==="partial") item.appendChild(make("small","","Partial curriculum: only published foundations are linked. Quant-specific finance applications remain here."));
+    else if(row.links.some((link)=>!link.route)) item.appendChild(make("small","","No learner-facing route is currently available for every item in this subject."));
     list.appendChild(item);
   }
   panel.appendChild(list); return panel;
 }
 function renderMathStage(items){
   const holder=$("stage-math"); holder.replaceChildren(); const rows=mathSupport(items.map((topic)=>topic.id)); if(!rows.length){holder.hidden=true;return;}
-  holder.hidden=false; holder.appendChild(mathPanel(rows,"Mathematics that supports this stage","Quant Trading remains responsible for financial applications. Open a published canonical lesson for its general foundation; partial and empty destinations do not replace Quant material."));
+  holder.hidden=false; holder.appendChild(mathPanel(rows,"Mathematics references for this stage","Open only the foundations you need. Quant Trading remains responsible for financial applications; partial and empty destinations do not replace Quant material.",true));
 }
 function renderMathTopic(topicId){
   const holder=$("topic-math"); holder.replaceChildren(); const rows=mathSupport([topicId]); if(!rows.length){holder.hidden=true;return;}
-  holder.hidden=false; holder.appendChild(mathPanel(rows,"Supporting mathematics","These stable links open the canonical owner’s published content. Quant keeps the market context, models and applications."));
+  holder.hidden=false; holder.appendChild(mathPanel(rows,"Supporting mathematics","These stable links open the canonical owner’s published lesson. Quant keeps the market context, models and applications."));
 }
 function selectStage(groupId){
   const group=QUANT_TRADING_GROUPS.find((item)=>item.id===groupId); if(!group) return;
