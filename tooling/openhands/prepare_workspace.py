@@ -78,7 +78,11 @@ def prepare_workspace(repo_root: Path, output_root: Path) -> Path:
         with tarfile.open(fileobj=archive.stdout, mode="r|") as tar:
             tar.extractall(project, filter="data")
         archive.stdout.close()
-        stderr = archive.stderr.read().decode("utf-8", errors="replace") if archive.stderr else ""
+        try:
+            stderr = archive.stderr.read().decode("utf-8", errors="replace") if archive.stderr else ""
+        finally:
+            if archive.stderr is not None:
+                archive.stderr.close()
         exit_code = archive.wait()
         if exit_code:
             raise WorkspaceError(stderr.strip() or "Could not export committed source files.")

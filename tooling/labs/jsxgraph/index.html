@@ -36,7 +36,7 @@
       <input id="point" type="range" min="-3" max="3" step="0.1" value="1">
       <div class="metric">
         <span class="metric-label">Current derivative · f′(a)</span>
-        <output class="metric-value" id="readout" for="point">a = 1.0 · f′(a) = 1.0</output>
+        <output class="metric-value" id="readout" for="point" aria-live="polite" aria-atomic="true">a = 1.0 · f′(a) = 1.0</output>
       </div>
       <p class="note">For this function, f′(a) = a. Move the slider through zero to see the tangent change from a negative slope to a positive one.</p>
     </section>

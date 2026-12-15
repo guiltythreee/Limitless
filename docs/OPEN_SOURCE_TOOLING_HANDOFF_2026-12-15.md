@@ -2,10 +2,10 @@
 
 **PR:** [#501 — feat(tooling): integrate ten open-source productivity tools](https://github.com/guiltythreee/Limitless/pull/501)  
 **Working branch:** none — PR #501 is merged; historical backups remain available under backup/pr-501-*.
-**Current branch head:** 1fc73815ddbc93483a15b2047e2b5d6af564c8db (main at the start of this handoff refresh).
+**Current main:** `cc76b25a77dbb385825dc46a365e5c7a2f2a244d` (current-main integration checkpoint).
 **Validated code head:** `d826d9b65a2ab52626233519b7fe0632056e7454`  
-**Current main:** 1fc73815ddbc93483a15b2047e2b5d6af564c8db.
-**Status:** PR #501 merged to main as 197c244a2545fe830a12e7b264cb3441700a68d7. The corrected OpenHands Docker runtime smoke passed on validated code head d826d9b; current main contains the same OpenHands runtime and support-file blobs. The post-merge main push run passed all five standard jobs and intentionally skipped the heavyweight runtime job. No production deployment or learner-data mutation was performed by the tooling adoption.
+**Current main:** `cc76b25a77dbb385825dc46a365e5c7a2f2a244d`. Current production application assets are from Cloudflare run [#49537557032](https://github.com/guiltythreee/Limitless/actions/runs/49537557032) on `1ff644c483bd86325b69056b01a65549e404d407`.
+**Status:** PR #501 merged to main as 197c244a2545fe830a12e7b264cb3441700a68d7. The corrected OpenHands Docker runtime smoke passed on validated code head d826d9b; current main contains the same OpenHands runtime and support-file blobs. The post-merge main push run passed all five standard jobs and intentionally skipped the heavyweight runtime job. The ten-tool adoption has since been deployed to Cloudflare; no Supabase or learner-data mutation was performed.
 
 ## Scope and architecture decision
 
@@ -152,7 +152,7 @@ Cloudflare reports the latest merge commit deployed as a PR preview (not product
 3. Native Windows/Docker Desktop OpenHands preflight and an owner-controlled model-backed first-use run remain local-environment checks.
 4. JupyterLite remains CI-only and is not approved for production: artifact is 16,372,487 bytes compressed / 70,420,595 bytes expanded; service-worker precache is empty and runtime caching is opt-in via `?enableCache=true`.
 
-PR #501 is open and currently marked ready for review; it has not been merged. Keep merge/deployment manual until the remaining acceptance is completed. No Supabase mutation, learner-progress change, Bookkeys storage change or migration was performed by this tooling work.
+Historical checkpoint: PR #501 was marked ready for review at this point in the original rollout. It has since merged and deployed; the outstanding browser-lab accessibility review is tracked separately from the deployment. No Supabase mutation, learner-progress change, Bookkeys storage change or migration was performed by this tooling work.
 
 
 ### PR evidence-gate clarification — 2026-12-15
@@ -182,3 +182,19 @@ The post-merge main push validation [#49532793340](https://github.com/guiltythre
 **Remaining local checks:** run tooling/openhands/start-openhands.ps1 on native Windows/Docker Desktop and complete an owner-configured, model-backed first-use task. CI intentionally supplies no model provider credentials and does not run a paid agent task. Continue to treat agent output as untrusted and review exported patches on the host.
 
 The adoption remains additive. It did not change Cloudflare production assets/routes, Supabase records, Bookkeys IndexedDB, localStorage, learner progress, account state or database migrations. JupyterLite and Manim remain CI artifacts; PDF/textbook extraction fidelity review remains deferred at the owner's request.
+
+## Post-merge production and follow-up state — 15 December 2026
+
+- PR #501 was merged as `197c244a2545fe8300a12e7b264cb3441700a68d7`. Its ten-tool implementation, workflow, docs, isolated static labs and authoring utilities are on main.
+- The latest successful production release is Cloudflare run [#49537557032](https://github.com/guiltythreee/Limitless/actions/runs/49537557032) on application commit `1ff644c483bd86325b69056b01a65549e404d407`. It passed export freshness, Worker/static-asset deployment, Bookkeys production iframe verification and production search-index verification.
+- The deployment's export-freshness gate first failed because Probability's published export was stale after the mainline-only cloud-sync test change. It was resolved by refreshing the generated Logical Reasoning and Probability exports through PRs #513 and #514. No freshness check was skipped or weakened.
+- PR [#517](https://github.com/guiltythreee/Limitless/pull/517), branch `fix/tooling-labs-dark-mode-and-production-smoke-20261215`, adds dark theme support to both existing browser labs, improves the visible trial-count output, runs the Playwright/audit matrix in light and dark modes, fixes OpenHands subprocess-pipe cleanup, and adds a six-asset smoke check in local CI and the post-deploy Cloudflare workflow. It has now been synchronized with current main in the current PR head; exact-head CI is being rerun. It remains unmerged and has not been verified in a new production deployment.
+- The production route smoke verifies both lab HTML routes, the Pyodide app and worker, the JSXGraph app, and the shared stylesheet/dark-mode token. It is part of the existing Cloudflare deploy pipeline; production verification for this PR awaits an approved merge and deployment.
+- Data boundary remains unchanged: no learner progress, Bookkeys data, Supabase records, account data or migrations were modified.
+
+## Remaining human acceptance
+
+1. Inspect both deployed lab routes on desktop/mobile in light and dark themes. Check keyboard navigation, 200% zoom, contrast and screen-reader behavior; automated axe/Lighthouse checks do not replace this.
+2. Representative PDF/textbook extraction review remains deferred at owner request because attachments were unavailable; synthetic HTML/table conversion is not evidence of PDF/OCR/equation/diagram/citation fidelity.
+3. Run OpenHands on a native Windows/Docker Desktop environment and complete an owner-controlled model-backed local first-use flow. Do not put provider keys into CI or chat.
+4. Keep JupyterLite CI-only; its compressed artifact remains approximately 16.4 MB and its default service-worker precache is empty.

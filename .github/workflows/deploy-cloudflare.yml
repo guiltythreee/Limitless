@@ -145,6 +145,12 @@ jobs:
         if: steps.export-freshness.outputs.ready == 'true'
         run: node scripts/verify-bookkeys-production.mjs
 
+      - name: Verify deployed Open Source tooling lab assets
+        if: steps.export-freshness.outputs.ready == 'true'
+        env:
+          LIMITLESS_PRODUCTION_ORIGIN: https://limitless.beyondthelimits.workers.dev
+        run: node scripts/verify-open-source-tooling-production.mjs
+
       - name: Install Chromium for Bookkeys browser verification
         if: steps.export-freshness.outputs.ready == 'true'
         working-directory: tools/typing-next-source
