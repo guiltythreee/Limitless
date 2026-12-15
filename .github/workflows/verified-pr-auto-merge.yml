@@ -82,20 +82,17 @@ jobs:
               continue
             fi
 
-            # Resolve the latest check suite per workflow first. This avoids
-            # conflating identically named jobs from different workflows and
-            # ignores superseded suites from an earlier rerun.
-            suites="$(gh api --paginate --slurp "repos/$GH_REPO/commits/$head_sha/check-suites?per_page=100")"
-            latest_suite_ids="$(jq -c '[.[] | .check_suites[]] | group_by([(.workflow_id // 0), (.app.slug // "external")]) | map(max_by(.created_at)) | map(.id)' <<< "$suites")"
-            checks="$(gh api --paginate --slurp "repos/$GH_REPO/commits/$head_sha/check-runs?per_page=100")"
-            latest_checks="$(jq -cn --argjson pages "$checks" --argjson suite_ids "$latest_suite_ids" '[ $pages[] | .check_runs[] | select(.check_suite.id as $id | ($suite_ids | index($id)) != null) ]')"
+            # Use the PR status-check rollup so workflow identity is retained
+            # for duplicate job names and only the latest state is considered.
+            checks="$(gh pr checks "$number" --json name,state,workflow,startedAt,completedAt)"
+            latest_checks="$(jq -c 'group_by([.name, (.workflow // "")]) | map(max_by(.startedAt // .completedAt // ""))' <<< "$checks")"
             if ! jq -e '
               length > 0
-              and any(.[]; .name == "Agent PR evidence" and .status == "completed" and .conclusion == "success")
-              and all(.[]; .status == "completed" and (.conclusion == "success" or .conclusion == "skipped"))
+              and any(.[]; .name == "Agent PR evidence" and .state == "SUCCESS")
+              and all(.[]; .state == "SUCCESS" or .state == "SKIPPED")
             ' <<< "$latest_checks" >/dev/null; then
               echo "Skip: at least one latest check is pending/failed, or Agent PR evidence has not passed."
-              jq -r '.[] | "  - \(.name): \(.status) / \(.conclusion // "pending")"' <<< "$latest_checks"
+              jq -r '.[] | "  - \(.name) [\(.workflow // "external")]: \(.state)"' <<< "$latest_checks"
               echo "::endgroup::"
               continue
             fi
