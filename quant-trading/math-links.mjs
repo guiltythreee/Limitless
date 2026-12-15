@@ -220,6 +220,49 @@ const MATH_CONTENT_LABELS = {
   "lu-elementary": "LU factorisation",
 };
 
+
+/**
+ * Group topic references by their one canonical owner for compact stage-level
+ * rendering. Content IDs remain independently addressable; only duplicate
+ * presentations are collapsed. Multiple purposes/usage notes are preserved.
+ */
+export function groupQuantMathReferences(topicIds, referenceMap = {}) {
+  const groups = new Map();
+  for (const topicId of topicIds) {
+    for (const reference of referenceMap[topicId] ?? []) {
+      const ownerId = reference.ownerDisciplineId;
+      if (!ownerId) continue;
+      if (!groups.has(ownerId)) {
+        groups.set(ownerId, {
+          ownerDisciplineId: ownerId,
+          ownerTitle: reference.ownerTitle,
+          curriculumReadiness: reference.curriculumReadiness,
+          links: [],
+          usageNotes: [],
+        });
+      }
+      const group = groups.get(ownerId);
+      let link = group.links.find((item) => item.canonicalContentId === reference.canonicalContentId);
+      if (!link) {
+        link = {
+          canonicalContentId: reference.canonicalContentId,
+          label: reference.label || reference.canonicalContentId,
+          route: reference.route ?? null,
+          purposes: [],
+        };
+        group.links.push(link);
+      }
+      if (reference.purpose && !link.purposes.includes(reference.purpose)) {
+        link.purposes.push(reference.purpose);
+      }
+      if (reference.usageNote && !group.usageNotes.includes(reference.usageNote)) {
+        group.usageNotes.push(reference.usageNote);
+      }
+    }
+  }
+  return [...groups.values()];
+}
+
 export function referencesForQuantTopic(topicId) {
   return (TOPIC_MATH_SUPPORT[topicId] ?? []).flatMap(([area, usageNote]) => {
     const metadata = MATH_AREAS[area];

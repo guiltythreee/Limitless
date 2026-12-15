@@ -6,7 +6,7 @@ import { QUANT_TOPIC_LABS } from "./labs.mjs";
 import { QUANT_LAB_SOLUTIONS } from "./solutions.mjs";
 import { QUANT_TOPIC_NOTES } from "./notes.mjs";
 import { QUANT_CURRICULUM } from "./curriculum.mjs";
-import { MATH_AREAS, TOPIC_MATH_SUPPORT, referencesForQuantTopic } from "./math-links.mjs";
+import { MATH_AREAS, TOPIC_MATH_SUPPORT, referencesForQuantTopic, groupQuantMathReferences } from "./math-links.mjs";
 import vm from "node:vm";
 import { QUANT_TRADING_STUDIES_REGISTRATION } from "./registration.ts";
 const html=readFileSync(new URL("./index.html",import.meta.url),"utf8");
@@ -28,6 +28,36 @@ assert.deepEqual(linearAlgebraReferences.map((reference) => reference.canonicalC
 ], "Quant Linear Algebra must expose all six currently published canonical lessons");
 assert.ok(linearAlgebraReferences.every((reference) => reference.ownerDisciplineId === "linear-algebra"),
   "Quant Linear Algebra lesson references must resolve to the Linear Algebra owner");
+const calculusStageReferences = groupQuantMathReferences(
+  ["calculus", "real-analysis"],
+  {
+    calculus: calculusReferences.map((reference) => ({
+      ...reference,
+      route: "/calculus/#topic-" + reference.canonicalContentId,
+    })),
+    "real-analysis": [{
+      ownerDisciplineId: "calculus",
+      ownerTitle: "Calculus",
+      canonicalContentId: "limits",
+      label: "Functions and limits",
+      route: "/calculus/#topic-limits",
+      curriculumReadiness: "partial",
+      purpose: "contextual",
+      usageNote: "Use limits as a prerequisite; the full Real Analysis curriculum is not published.",
+    }],
+  },
+);
+assert.equal(calculusStageReferences.length, 1, "a stage must render one group per canonical owner");
+assert.equal(calculusStageReferences[0].links.length, 8, "grouping must preserve every distinct Calculus lesson link");
+assert.deepEqual(calculusStageReferences[0].links[0].purposes, ["canonical", "contextual"],
+  "duplicate lesson links must preserve their different teaching roles");
+assert.equal(calculusStageReferences[0].usageNotes.length, 2, "grouping must preserve distinct usage notes without duplicating identical ones");
+assert.equal(groupQuantMathReferences(["linear-algebra"], {
+  "linear-algebra": linearAlgebraReferences.map((reference) => ({
+    ...reference,
+    route: "/linear-algebra/?lesson=" + reference.canonicalContentId,
+  })),
+})[0].links.length, 6, "the stage grouping must retain all six published Linear Algebra lesson links");
 for (const topic of QUANT_TRADING_TOPICS) {
   const registered = QUANT_TRADING_STUDIES_REGISTRATION.content.find((item) => item.id === topic.id);
   const expected = referencesForQuantTopic(topic.id);

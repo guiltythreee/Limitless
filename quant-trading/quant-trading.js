@@ -4,6 +4,7 @@ import { QUANT_TOPIC_LABS } from "./labs.mjs";
 import { QUANT_LAB_SOLUTIONS } from "./solutions.mjs";
 import { QUANT_TOPIC_NOTES } from "./notes.mjs";
 import { QUANT_CURRICULUM } from "./curriculum.mjs";
+import { groupQuantMathReferences } from "./math-links.mjs";
 
 const $ = (id) => document.getElementById(id);
 const nav = $("topic-navigation"), search = $("topic-search"), overview = $("quant-overview"), stageDetail = $("stage-detail"), detail = $("topic-detail");
@@ -37,28 +38,7 @@ function renderOverview(){
 }
 function mathSupport(topicIds){
   const referenceMap=globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES?.quantTrading||{};
-  const groups=new Map();
-  for(const id of topicIds) for(const reference of (referenceMap[id]||[])){
-    const key=reference.ownerDisciplineId;
-    if(!groups.has(key)) groups.set(key,{
-      ownerDisciplineId:reference.ownerDisciplineId,
-      ownerTitle:reference.ownerTitle,
-      curriculumReadiness:reference.curriculumReadiness,
-      links:[],
-      usageNotes:[],
-    });
-    const group=groups.get(key);
-    if(!group.links.some((link)=>link.canonicalContentId===reference.canonicalContentId)){
-      group.links.push({
-        canonicalContentId:reference.canonicalContentId,
-        label:reference.label||reference.canonicalContentId,
-        route:reference.route,
-        purpose:reference.purpose,
-      });
-    }
-    if(reference.usageNote&&!group.usageNotes.includes(reference.usageNote)) group.usageNotes.push(reference.usageNote);
-  }
-  return [...groups.values()];
+  return groupQuantMathReferences(topicIds,referenceMap);
 }
 function mathPanel(rows,heading,note,collapsed=false){
   const panel=make(collapsed?"details":"section","quant-math-links");
@@ -72,7 +52,8 @@ function mathPanel(rows,heading,note,collapsed=false){
     const purposeLabels={canonical:"CANONICAL",contextual:"PREREQUISITE",recommended:"RECOMMENDED"};
     for(const reference of row.links){
       const entry=make("span","quant-math-reference-item");
-      entry.append(make("span","quant-math-purpose",purposeLabels[reference.purpose]||"REFERENCE"));
+      const purposeLabel=reference.purposes.length===1?(purposeLabels[reference.purposes[0]]||"REFERENCE"):"MULTIPLE ROLES";
+      entry.append(make("span","quant-math-purpose",purposeLabel));
       const label=reference.route?make("a","",reference.label):make("strong","",reference.label);
       if(reference.route) label.href=reference.route;
       entry.appendChild(label);
