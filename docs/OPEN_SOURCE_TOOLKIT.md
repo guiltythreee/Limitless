@@ -20,7 +20,7 @@ This toolkit adds specialist tools around the existing Limitless architecture. I
 | EPUB conformance | EPUBCheck | 5.4.0 | Bookkeys EPUB validation |
 | EPUB accessibility | DAISY Ace | 1.4.6 | Bookkeys EPUB accessibility reports |
 | Dataset curation | OpenRefine | 3.10.0 | Local-only import/cleanup/reconciliation |
-| Coding-agent workbench | OpenHands Agent Canvas | 1.53.0 | Optional isolated worktree-based agent sessions |
+| Coding-agent workbench | OpenHands Agent Canvas | 1.53.0 | Optional isolated Docker-clone-based agent sessions |
 
 Versions are pinned intentionally. Update them through reviewed dependency changes, not floating \`latest\` tags.
 
@@ -75,11 +75,17 @@ Build locally with Python 3.12:
 
 \`\`\`sh
 python -m pip install -r tools/python-lab-source/requirements-build.txt
+jupyter lite init \
+  --lite-dir tools/python-lab-source \
+  --output-dir tools/python-lab
 jupyter lite build \
   --lite-dir tools/python-lab-source \
   --contents notebooks \
   --output-dir tools/python-lab \
   --base-url /tools/python-lab/
+jupyter lite check \
+  --lite-dir tools/python-lab-source \
+  --output-dir tools/python-lab
 \`\`\`
 
 ### Interactive mathematics
