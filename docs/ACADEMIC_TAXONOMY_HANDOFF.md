@@ -42,6 +42,18 @@ The initial five exports became stale because the shared taxonomy file is an inp
 Issue #415 is closed Done and production-verified through Cloudflare run #49475593915 on main `2d6fa847`. The first-base PR #450 is closed unmerged as superseded by PR #454. Issue #417 (cross-section curriculum integrity audit) is now closed Completed by PR #490. The resulting report establishes the source-only integrity baseline and identifies the missing stable cross-discipline reference contract; issue #416 is now unblocked and is the next active architecture task. Issue #422 remains behind that contract.
 
 The implementation preserves existing page routes, visible breadcrumb labels and search category names. It changes no lesson/question/pathway IDs, registrations, grading, progress contracts, localStorage/IndexedDB keys, Supabase rows or learner records. Direct browser visual inspection of the breadcrumb pages has not been separately claimed; generated-output, route, search-index and production smoke checks passed.
+## Current PR #422 implementation — 2026-12-15
+
+- Dependencies #415, #417 and #416 are closed. The governed Quant/Mathematics migration is underway in draft [PR #422](https://github.com/guiltythreee/Limitless/pull/422), branch `feat/quant-canonical-math-references-20261215`.
+- The implementation reuses `StudyContentReference`, `resolveStudyContentReference`, the shared registration list and the taxonomy readiness index. It does not create a parallel registry.
+- Quant Trading exposes stable owner/content IDs for its 48 existing topics; the generated projection contains 71 references across 39 topics. Purposes distinguish canonical lessons, contextual prerequisites and recommendations.
+- Probability, Linear Algebra and Calculus have stable lesson routes where content is published. Calculus's 13 real lesson IDs are declared once in `calculus/lessons.mjs` and consumed by both the page and its Studies registration.
+- Statistics and Game Theory remain empty: references may resolve to a content identity but do not generate a learner-facing route. Game Theory's readiness is accurately `empty` because `GAME_THEORY_TOPICS` is empty. Do not fabricate curriculum.
+- Quant's seven course modules, 9 notes, 48 curated resource entries, 29 labs and 13 solutions are retained. No progress/bookmark/account/local or Supabase state is read or changed.
+- Full source inventory and ownership decisions: [Quant–Mathematics migration matrix](QUANT_MATHEMATICS_MIGRATION_MATRIX_2026-12-15.md). Lesson-level equivalence and transfer/retirement are outstanding until each academic destination is substantive, published and reviewed.
+- The PR remains draft pending exact-head CI, generated-catalogue parity, affected app regressions and learner-facing route verification. Re-read the latest PR head and checks before relying on any status.
+
+
 ## Current mainline and automation state — 2026-12-15
 
 - Current `main` is `3fc9efc1e330499e8d60d8345cf2498fb2f51ba5`. It includes the seven-unit Metallurgy Study Path (#469/#473), the verified PR auto-merge workflow and publisher integration (#470/#474), Quant Trading → Mathematics links (#475), the cross-section integrity audit (#490) and the refreshed five-module exports (#493–#497).
