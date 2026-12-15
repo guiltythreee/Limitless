@@ -21,6 +21,7 @@ on:
       - ".github/workflows/**"
       - "scripts/site-quality/**"
       - ".lighthouserc.cjs"
+      - ".lighthouserc.mobile.cjs"
       - "mathematics/**"
       - "tools/typing/**"
       - "tools/lectern/**"
