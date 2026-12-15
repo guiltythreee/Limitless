@@ -71,7 +71,7 @@ MarkItDown is installed with local document-format extras only; cloud/Azure and 
 node tools/typing-next-source/scripts/validate-epub.mjs ./book.epub --epubcheck-jar ./epubcheck.jar --reports ./epub-reports
 ```
 
-The official EPUBCheck 5.4.0 distribution and Ace 1.4.6 CLI are invoked on the exact file path. Both produce reports. Keep a copy of the source EPUB and manually review all automated findings; no importer, IndexedDB store, reading position, annotation or account record is changed.
+The official EPUBCheck 5.4.0 distribution and Ace 1.4.6 CLI are invoked on the exact file path. Both produce reports. On the disposable CI fixture only, ACE_DISABLE_SANDBOX=true uses DAISY Ace's ELECTRON_ARGS hook with --no-sandbox because GitHub-hosted runner permissions do not support Electron's setuid sandbox helper. Normal local validation leaves Chromium's sandbox enabled. Keep a copy of the source EPUB and manually review all automated findings; no importer, IndexedDB store, reading position, annotation or account record is changed.
 
 ### JupyterLite
 
