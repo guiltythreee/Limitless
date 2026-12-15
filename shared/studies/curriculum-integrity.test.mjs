@@ -340,7 +340,7 @@ assert.equal(probed.resourceLinks[0].required, true,
   "curated resources are required by default unless a source record explicitly marks them optional");
 
 const optional = buildCurriculumIntegrityReport(fixture());
-optional.resourceLinks[0].required = false;
+for (const link of optional.resourceLinks) link.required = false;
 const optionalReport = await checkExternalResourceReachability(optional, {
   retries: 0,
   fetchImpl: async () => ({ ok: false, status: 404 }),
