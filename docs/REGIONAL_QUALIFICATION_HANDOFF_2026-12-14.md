@@ -2,6 +2,7 @@
 
 **Updated:** 2026-12-15  
 **Main baseline:** `4556736383817d8738e14c28aab7c5eeb81dde54`  
+**Active fix:** [PR #515](https://github.com/guiltythreee/Limitless/pull/515) · `fix/regional-subject-roadmap-deep-links-20261215`  
 **Source:** `competition/`  
 **Production target:** Cloudflare Worker
 
@@ -38,25 +39,27 @@ Merged PR [#435](https://github.com/guiltythreee/Limitless/pull/435) added a sep
 - Week order, topic order, topic IDs and `topicKey(wi, ti)` identity are unchanged. The roadmap only changes display order to the existing logical sequence; mastery lookup continues to use the original topic index.
 - No localStorage, account, Supabase, rating, submission, backup or Cloud sync data migration is included. The merged ICPC `icpcTeam` subrecord and legacy-backup preservation remain intact.
 
+
 ## Subject-specific roadmap navigation (#434)
 
-The five subject cards intentionally share the existing 16-week roadmap; they are filters over one canonical curriculum, not separate pages and not redirects to the Competitive Programming application.
+The five subject cards intentionally share one 16-week Regional Qualification roadmap. They select subject filters within that roadmap; they are not separate pages and do not redirect to Competitive Programming.
 
-- A selected subject is addressable as `#roadmap?subject=<id>` using the existing filter option IDs (`logic`, `combinatorics`, `probability`, `graphs`, `dp`).
-- Direct navigation and refresh hydrate the matching filter and open the roadmap disclosure.
-- Changing the subject filter creates a browser-history entry. `popstate` and `hashchange` restore the matching selection.
-- Legacy `#roadmap` remains the full, unfiltered syllabus.
-- Unknown or missing subject IDs remain on the roadmap and display an explicit selection message; they do not silently select a default.
-- No curriculum, topic IDs, localStorage keys, progress fields, or CP/ICPC routes are changed.
+- Subject URLs use `#roadmap?subject=<id>` with the existing filter IDs: `logic`, `combinatorics`, `probability`, `graphs`, and `dp`.
+- Direct navigation and refresh restore the filter and open the shared roadmap disclosure.
+- Changing the filter creates browser-history entries. Back/Forward and hash navigation restore the selected subject.
+- Returning to the ordinary Learning path resets the filter to all subjects and restores the collapsed roadmap default.
+- Legacy `#roadmap` continues to show the unfiltered syllabus. Unknown or missing IDs show a selection message rather than silently choosing a subject.
+- The filter status is announced accessibly. No curriculum content, topic IDs, localStorage keys, progress fields, or CP/ICPC routes changed.
 
-Implementation and executable navigation regression coverage are on branch `fix/regional-subject-roadmap-deep-links-20261215`. PR/CI and Cloudflare production verification are pending.
+Implementation and executable navigation regression coverage are in [PR #515](https://github.com/guiltythreee/Limitless/pull/515), branch `fix/regional-subject-roadmap-deep-links-20261215`.
+
 
 ## Validation
 
 - PR [#437](https://github.com/guiltythreee/Limitless/pull/437) merged on 2026-12-14 as `a8611cc5eaf81ef9cd50199031b54e77932fca24`. Its Cloudflare production deployment completed successfully in run [#49366138737](https://github.com/guiltythreee/Limitless/actions/runs/49366138737).
 - Follow-up [PR #448](https://github.com/guiltythreee/Limitless/pull/448) keeps the weekly map behind an optional disclosure and adds UI contract assertions for the collapsed default, retained map content and legacy deep links.
 - Static contract assertions are maintained in `competition/today-plan-ui.test.mjs`. The follow-up focus-first change extends them to assert that the 16-week roadmap is inside one closed-by-default disclosure and that legacy direct links still open it.
-- The P6 workflow runs `competition/today-plan-ui.test.mjs` and `competition/competition-backup.test.mjs`, alongside shared Probability/Metallurgy contracts and builds. These checks protect focus flow, stale-tab ICPC subrecord preservation and legacy ICPC-backup preservation.
+- The P6 workflow runs `competition/today-plan-ui.test.mjs` and `competition/competition-backup.test.mjs`, alongside shared Probability/Metallurgy contracts and builds. Exact-head PR #515 run [#49535758301](https://github.com/guiltythreee/Limitless/actions/runs/49535758301) passed; it exercised the subject route runtime tests as well as the existing focus-flow, stale-tab ICPC preservation and legacy ICPC-backup checks.
 - The owner manually verified the updated Regional Qualification visuals on 2026-12-15. Treat visual acceptance as complete; no additional visual change is queued from this pass.
 - The final Cloudflare deployment after PR #448 and the five generated-export refreshes passed in [run #49471276142, attempt 2](https://github.com/guiltythreee/Limitless/actions/runs/49471276142) on `fd9c12f8`. The five-export freshness gate, Bookkeys build/staging, content registry/routes, Studies/navigation interoperability, search compatibility, Worker/static-asset deployment, deployed asset verification, production Bookkeys iframe smoke and production search-index verification all passed. Attempt 1 had a transient Bookkeys iframe `.bk-shell` timeout; retrying only the failed deploy job succeeded without application-source or learner-data changes.
 
