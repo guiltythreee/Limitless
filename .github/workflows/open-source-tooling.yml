@@ -57,6 +57,18 @@ jobs:
       - name: Audit workflows and preserve SARIF findings
         continue-on-error: true
         run: zizmor --offline --no-exit-codes --format sarif .github/workflows > zizmor.sarif
+      - name: Enforce a clean zizmor result for the new tooling workflow
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s zizmor.sarif || { echo "zizmor did not produce a SARIF report." >&2; exit 1; }
+          finding_count="$(jq '[.runs[]?.results[]? | select(any(.locations[]?; (.physicalLocation.artifactLocation.uri // "") | contains(".github/workflows/open-source-tooling.yml")))] | length' zizmor.sarif)"
+          echo "zizmor findings in the new tooling workflow: $finding_count"
+          if (( finding_count > 0 )); then
+            jq -r '.runs[]?.results[]? | select(any(.locations[]?; (.physicalLocation.artifactLocation.uri // "") | contains(".github/workflows/open-source-tooling.yml"))) | "- \(.ruleId // "unknown"): \(.message.text // "No message")"' zizmor.sarif
+            exit 1
+          fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always() && hashFiles('zizmor.sarif') != ''
         with:
