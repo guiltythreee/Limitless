@@ -24,6 +24,20 @@ Write-Host "Do not add credentials or private datasets through the Agent Canvas 
 
 docker pull $Image
 if ($LASTEXITCODE -ne 0) { throw "Could not pull $Image." }
+
+# Check the actual container UID can write the mounted session root and
+# project directory before starting the interactive application.
+$projectName = Split-Path -Leaf $project
+$probePath = Join-Path $projectsRoot ".openhands-write-probe"
+$probeCommand = "test -w /projects && test -w /projects/$projectName && touch /projects/.openhands-write-probe"
+docker run --rm --cap-drop=ALL --security-opt=no-new-privileges --entrypoint sh -v "$($projectsRoot):/projects" $Image -c $probeCommand
+if ($LASTEXITCODE -ne 0) {
+  throw "Docker Desktop cannot grant the Agent Canvas UID write access to the session mount and snapshot. Use a Docker Desktop-shared/WSL2 workspace with writable bind mounts; no broad host permissions were changed."
+}
+if (Test-Path -LiteralPath $probePath) {
+  Remove-Item -LiteralPath $probePath -Force
+}
+
 docker run --rm -it --cap-drop=ALL --security-opt=no-new-privileges -p 127.0.0.1:8000:8000 -e AGENT_CANVAS_ALLOW_LAN_SESSION_KEY=true -e AGENT_CANVAS_DISABLE_TELEMETRY=1 -v limitless-openhands-state:/home/openhands/.openhands -v "$($projectsRoot):/projects" $Image
 if ($LASTEXITCODE -ne 0) {
   throw "Agent Canvas exited with an error. The isolated workspace remains at $project."
