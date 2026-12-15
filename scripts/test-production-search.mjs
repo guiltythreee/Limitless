@@ -99,7 +99,9 @@ for (let attempt = 1; attempt <= 8; attempt++) {
       "Phase-transformation kinetics from published data",
       "Open tools and data to start with",
       "31 July 2027",
-      "GATE 2027"
+      "GATE 2027",
+      'href="../../mathematics/"',
+      'href="../../quant-trading/"'
     ]) {
       if (!metallurgyHtml.includes(marker)) {
         throw new Error("Metallurgy Career Pathways production route is missing: " + marker);

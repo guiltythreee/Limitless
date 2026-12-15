@@ -2,11 +2,13 @@
 
 ## Status
 
-Implementation branch: \`metallurgy/career-pathways-2026-12-15\`
+Source PR [#461](https://github.com/guiltythreee/Limitless/pull/461) merged the Career Pathways route. Generated export PR [#464](https://github.com/guiltythreee/Limitless/pull/464) published it, and production-smoke PR [#465](https://github.com/guiltythreee/Limitless/pull/465) added live route/content assertions.
 
-Base: \`fd9c12f8b7ed44cc7dbe47fcc3757d23b4f2bc11\` (main after generated-export refreshes #455–#459).
+Current deployed main: \`8094778bdb8922dbd08ea6a136d420b4316f3555\`.
 
-This is a new user-facing Career Pathways route inside the existing Metallurgy application. It is not merged or deployed until its exact-head checks, static export and Cloudflare production workflow pass.
+Production deployment [#49473623288](https://github.com/guiltythreee/Limitless/actions/runs/49473623288) succeeded. Its post-deploy smoke verified the Career Pathways route and content alongside the CP/ICPC route/search assertions, five-export freshness, Bookkeys iframe and the full site registry/navigation checks.
+
+Follow-up PR [#466](https://github.com/guiltythreee/Limitless/pull/466) adds direct links to the canonical Mathematics and Quant Trading sections and extends the source/production tests. Those two links are not in the current production export until #466 and its generated-export refresh merge.
 
 ## User outcome
 
@@ -51,21 +53,26 @@ Tool links include pycalphad, Materials Project API, Matbench, ImageJ/Fiji and S
 
 ## Validation
 
-Added \`npm run test:career-pathways\` to check route content, recruitment thresholds, accessibility state, source-resource links, the non-invented semester placement rule and the static-export route. The Metallurgy regression workflow runs this test and asserts \`out/career-pathways/index.html\`.
+Completed exact-head validation:
 
-Required exact-head evidence before merge:
-- Agent PR evidence.
-- Metallurgy regression workflow: all existing ingestion, course, progress, cloud-sync, degree-planner tests plus the new career-pathways test.
-- TypeScript / Next.js production static-export build.
-- Static export contains the career-pathways route.
-- Cloudflare preview build.
+- PR #461 Agent evidence, Metallurgy regression, TypeScript/Next.js static-export build, route verification and Cloudflare preview checks passed.
+- The source regression included all existing ingestion, course, progress, cloud-sync and Degree Planner tests plus \`npm run test:career-pathways\`.
+- Generated export PR #464 carried \`metallurgy/career-pathways/index.html\`; its \`.source-commit\` marker matched the exact Metallurgy source commit.
+- PR #465 added a post-deploy route/content check for all four pathways, research project directions, recruitment facts and open tools.
+- Cloudflare production run #49473623288 passed. The Career Pathways route and its expected content were reachable in production.
+- Issue #424 is closed after production CP/ICPC verification in run #49473570679.
 
-Required post-merge acceptance:
-- Production route opens from the Metallurgy programme and Degree Planner on desktop and mobile.
-- Dark and light themes remain consistent.
-- All four pathway selectors and official links work.
-- The BARC/GATE/DRDO/ESE caveats are readable at mobile widths.
-- No existing course progress or Degree Planner record is reset or altered.
+Follow-up validation for PR #466:
+
+- Exact-head source regression verifies the Mathematics and Quant Trading route links and the explicit curriculum/progress ownership explanation.
+- Site-wide Search Validation syntax-checks the extended production smoke.
+- After #466 merges, regenerate the Metallurgy export, publish it through a narrow generated-export PR and verify both cross-links in a new Cloudflare production run.
+
+Remaining acceptance:
+
+- Direct manual desktop/mobile and dark/light visual inspection of the Career Pathways page.
+- Confirm the cross-links added by #466 after their export is deployed.
+- No existing course progress or Degree Planner record may be reset or altered.
 
 ## Files
 
@@ -81,4 +88,4 @@ Required post-merge acceptance:
 ## Related work
 
 - Degree Planner source: PR #447; existing handoff \`docs/METALLURGY_DEGREE_PLANNER_HANDOFF_2026-12-15.md\`.
-- Latest CP/ICPC production follow-up: issue #424 remains open until the latest main deployment and direct CP route/search verification pass.
+- CP/ICPC production follow-up: issue #424 is closed after the six lessons, route, controller and shared Competition persistence contract passed the production smoke.

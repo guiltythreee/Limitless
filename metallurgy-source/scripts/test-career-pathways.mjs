@@ -33,6 +33,10 @@ for (const code of referencedCodes) {
 }
 assert.ok(programme.includes('href="/career-pathways/"'), "programme sidebar must link to career pathways");
 assert.ok(planner.includes('href="/career-pathways/"'), "degree planner must link to career pathways");
+assert.ok(page.includes('href="../../mathematics/"'), "career page must link to canonical Mathematics");
+assert.ok(page.includes('href="../../quant-trading/"'), "career page must link to the separate Quant Trading pathway");
+assert.match(page, /curricula and progress in their respective sections/i, "cross-links must preserve curriculum and progress ownership");
+assert.ok(page.includes('className="career-math-ownership"'), "ownership explanation must be visible in the Mathematics / Quant Trading panel");
 assert.match(page, /loadTheme\(\)/, "career page must reuse the shared theme preference");
 assert.match(styles, /@media\(max-width:720px\)/, "career page must define a mobile layout");
 assert.match(styles, /@media\(max-width:520px\)/, "career page must define a narrow-phone layout");
