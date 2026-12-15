@@ -195,7 +195,17 @@ function isValidationWorkflowName(name) {
 }
 
 module.exports = {
-  EXPORT_CONFIGS, VALIDATION_WORKFLOWS, classifyPullRequest, findGeneratedExport,
-  hasAutoMergeOptIn, isDocumentationOnly, isHighRiskPath, isRelevantExportInputChange,
-  isUiPath, isValidationWorkflowName, shouldUpdateBranch,
+  EXPORT_CONFIGS,
+  VALIDATION_WORKFLOWS,
+  VALIDATION_WORKFLOW_FILES,
+  classifyPullRequest,
+  findGeneratedExport,
+  hasAutoMergeOptIn,
+  isDocumentationOnly,
+  isHighRiskPath,
+  isRelevantExportInputChange,
+  isUiPath,
+  isValidationWorkflowName,
+  requiredValidationWorkflows,
+  shouldUpdateBranch,
 };
