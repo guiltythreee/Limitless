@@ -111,7 +111,7 @@ jobs:
               echo "::endgroup::"
               continue
             fi
-            echo "Policy approved: $(jq -r '.kind' <<< "$policy_decision')"
+            echo "Policy approved: $(jq -r '.kind' <<< "$policy_decision")"
             if [[ "$mergeable" != "true" ]]; then
               echo "Skip: GitHub has not confirmed a conflict-free merge."
               echo "::endgroup::"
