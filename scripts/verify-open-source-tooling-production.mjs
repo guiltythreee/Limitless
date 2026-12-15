@@ -1,0 +1,63 @@
+import assert from "node:assert/strict";
+
+const origin = process.env.LIMITLESS_PRODUCTION_ORIGIN || "https://limitless.beyondthelimits.workers.dev";
+const checks = [
+  {
+    path: "/tooling/labs/pyodide/index.html",
+    type: /text\/html/i,
+    markers: ["Probability Lab", "../lab.css", "./app.js", "Run simulation"],
+  },
+  {
+    path: "/tooling/labs/pyodide/app.js",
+    type: /javascript/i,
+    markers: ['new Worker("./python-worker.js", { type: "module" })', "#trials-value", "Preparing the local Python runtime"],
+  },
+  {
+    path: "/tooling/labs/pyodide/python-worker.js",
+    type: /javascript/i,
+    markers: ["loadPyodide", "v314.0.8", "250000"],
+  },
+  {
+    path: "/tooling/labs/jsxgraph/index.html",
+    type: /text\/html/i,
+    markers: ["Calculus Lab", "../lab.css", "./app.js", "jsxgraphcore.js"],
+  },
+  {
+    path: "/tooling/labs/jsxgraph/app.js",
+    type: /javascript/i,
+    markers: ["JXG.JSXGraph.initBoard", "functiongraph", "#readout"],
+  },
+  {
+    path: "/tooling/labs/lab.css",
+    type: /text\/css/i,
+    markers: [".site-global-nav", ".workspace", "@media (max-width: 760px)"],
+  },
+];
+
+async function fetchWithRetry(url, attempts = 8) {
+  let lastError;
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    try {
+      const response = await fetch(url, { cache: "no-store", redirect: "follow" });
+      if (response.ok) return response;
+      lastError = new Error(`HTTP ${response.status} for ${url}`);
+    } catch (error) {
+      lastError = error;
+    }
+    if (attempt < attempts) await new Promise((resolve) => setTimeout(resolve, 2000));
+  }
+  throw lastError ?? new Error(`Could not fetch ${url}`);
+}
+
+for (const check of checks) {
+  const url = new URL(check.path, origin);
+  const response = await fetchWithRetry(url);
+  assert.match(response.headers.get("content-type") || "", check.type,
+    `Unexpected content type for ${url}`);
+  const body = await response.text();
+  for (const marker of check.markers) {
+    assert.ok(body.includes(marker), `Missing expected content in ${url}: ${marker}`);
+  }
+  console.log(`Production lab asset verified: ${url.pathname}`);
+}
+console.log(`Open-source tooling production smoke passed: ${checks.length} routes/assets.`);

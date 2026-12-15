@@ -30,7 +30,7 @@
     <section class="panel" aria-labelledby="controls-heading">
       <h2 class="panel-heading" id="controls-heading">Set up your experiment</h2>
       <p class="panel-copy">Event: at least one head in four fair coin tosses.</p>
-      <label for="trials">Number of trials <output id="trials-value" for="trials">100,000</output></label>
+      <label for="trials">Number of trials <output id="trials-value" for="trials" aria-live="polite" aria-atomic="true">100,000</output></label>
       <input id="trials" type="range" min="1000" max="250000" step="1000" value="100000">
       <button id="run" type="button">Run simulation</button>
       <p id="status" class="status" role="status" aria-live="polite">Ready. Python loads when you run the simulation.</p>
