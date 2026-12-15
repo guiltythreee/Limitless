@@ -6,6 +6,8 @@ import { QUANT_TOPIC_LABS } from "./labs.mjs";
 import { QUANT_LAB_SOLUTIONS } from "./solutions.mjs";
 import { QUANT_TOPIC_NOTES } from "./notes.mjs";
 import { QUANT_CURRICULUM } from "./curriculum.mjs";
+import { MATH_AREAS, TOPIC_MATH_SUPPORT } from "./math-links.mjs";
+import vm from "node:vm";
 import { QUANT_TRADING_STUDIES_REGISTRATION } from "./registration.ts";
 const html=readFileSync(new URL("./index.html",import.meta.url),"utf8");
 const js=readFileSync(new URL("./quant-trading.js",import.meta.url),"utf8");
@@ -67,4 +69,18 @@ for(const [id,course] of Object.entries(QUANT_CURRICULUM)){
 assert.ok(html.includes('id="topic-labs"')&&js.includes("renderLabs(id)"));
 assert.ok(html.includes('id="topic-navigation"')&&html.includes('id="topic-detail"')&&html.includes('id="topic-resources"'));
 assert.ok(js.includes('setAttribute("role","tab")')&&js.includes('aria-selected')&&js.includes("renderResources(id)"));
+
+// Mathematics links: one source of truth (the Studies catalogue), no copied content.
+{
+  const sandbox={globalThis:{}}; vm.runInNewContext(readFileSync(new URL("../studies-catalog.js",import.meta.url),"utf8"),sandbox);
+  const catalog=sandbox.globalThis.LIMITLESS_STUDIES_CATALOG||[]; const catalogIds=new Set(catalog.map((item)=>item.id));
+  const topicIds=new Set(QUANT_TRADING_TOPICS.map((topic)=>topic.id));
+  for(const [key,area] of Object.entries(MATH_AREAS)) assert.ok(area.role&&(area.catalog===null||catalogIds.has(area.catalog)),"math area "+key+" must name a real catalogue section or null");
+  for(const [id,rows] of Object.entries(TOPIC_MATH_SUPPORT)){
+    assert.ok(topicIds.has(id),"unknown quant topic in math links: "+id);
+    assert.ok(rows.length>0&&new Set(rows.map((row)=>row[0])).size===rows.length,id+" needs unique math areas");
+    for(const [area,why] of rows) assert.ok(MATH_AREAS[area]&&why.length>20,id+" has a bad math link: "+area);
+  }
+  assert.ok(html.includes('id="topic-math"')&&html.includes('id="stage-math"')&&html.includes("../studies-catalog.js")&&js.includes("renderMathTopic(id)")&&js.includes("renderMathStage(items)"));
+}
 console.log("Quant Trading workspace: 48 topics, five stages, registration and complete resource coverage passed.");
