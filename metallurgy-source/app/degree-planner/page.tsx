@@ -145,6 +145,7 @@ export default function DegreePlannerPage() {
         local={[
           { label: "Programme", href: "/", current: false },
           { label: "Degree planner", href: "/degree-planner/", current: true },
+          { label: "Career pathways", href: "/career-pathways/", current: false },
         ]}
       />
 
@@ -173,6 +174,11 @@ export default function DegreePlannerPage() {
                 </button>
               );
             })}
+          <Link href="/career-pathways/" className="semester-year semester-planner-link">
+            <span className="semester-year-number">↗</span>
+            <span className="semester-year-copy"><strong>Career pathways</strong><small>Research, PSU and industry</small></span>
+            <span className="semester-year-arrow">→</span>
+          </Link>
           </div>
           <div className="semester-sidebar-note">
             <span>YOUR STARTING POINT</span>
