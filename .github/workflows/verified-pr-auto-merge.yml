@@ -1,0 +1,118 @@
+name: Verified PR auto-merge
+
+on:
+  check_suite:
+    types: [completed]
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  checks: read
+
+concurrency:
+  group: verified-pr-auto-merge
+  cancel-in-progress: false
+
+jobs:
+  merge-eligible:
+    if: github.repository == 'guiltythreee/Limitless' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require the automation token
+        env:
+          GH_TOKEN: ${{ secrets.LIMITLESS_AUTOMERGE_TOKEN }}
+        run: |
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo "::error::Add repository secret LIMITLESS_AUTOMERGE_TOKEN (fine-grained PAT with Contents: read/write, Pull requests: read/write, Checks: read). A PAT is required so the resulting main push triggers the normal Cloudflare and publisher workflows."
+            exit 1
+          fi
+
+      - name: Merge only fully validated owner PRs
+        env:
+          GH_TOKEN: ${{ secrets.LIMITLESS_AUTOMERGE_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          main_sha="$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq '.object.sha')"
+          echo "Evaluating open PRs against main $main_sha"
+
+          gh api --paginate --jq '
+            .[]
+            | select(.base.ref == "main")
+            | select(.draft == false)
+            | select(.user.login == "guiltythreee")
+            | select(.head.repo.full_name == "guiltythreee/Limitless")
+            | [.number, .head.sha, .head.ref]
+            | @tsv
+          ' "repos/$GH_REPO/pulls?state=open&per_page=100" |
+          while IFS=$'\t' read -r number head_sha head_ref; do
+            [[ -n "$number" ]] || continue
+            echo "::group::PR #$number ($head_ref)"
+
+            pr="$(gh api "repos/$GH_REPO/pulls/$number")"
+            current_head="$(jq -r '.head.sha' <<< "$pr")"
+            base_ref_sha="$(jq -r '.base.sha' <<< "$pr")"
+            mergeable="$(jq -r '.mergeable' <<< "$pr")"
+            draft="$(jq -r '.draft' <<< "$pr")"
+
+            if [[ "$current_head" != "$head_sha" || "$draft" != "false" ]]; then
+              echo "Skip: PR changed or is a draft."
+              echo "::endgroup::"
+              continue
+            fi
+            if [[ "$base_ref_sha" != "$main_sha" ]]; then
+              echo "Skip: PR base is behind or changed since this run; update the branch and rerun checks."
+              echo "::endgroup::"
+              continue
+            fi
+            if [[ "$mergeable" != "true" ]]; then
+              echo "Skip: GitHub has not confirmed a conflict-free merge."
+              echo "::endgroup::"
+              continue
+            fi
+
+            reviews="$(gh api --paginate --slurp "repos/$GH_REPO/pulls/$number/reviews?per_page=100")"
+            if jq -e '[.[][]?] | group_by(.user.login) | map(max_by(.submitted_at // "")) | any(.state == "CHANGES_REQUESTED")' <<< "$reviews" >/dev/null; then
+              echo "Skip: a latest reviewer decision requests changes."
+              echo "::endgroup::"
+              continue
+            fi
+
+            checks="$(gh api --paginate --slurp "repos/$GH_REPO/commits/$head_sha/check-runs?per_page=100")"
+            latest_checks="$(jq -c '[.[] | .check_runs[]] | group_by([.name, (.check_suite.workflow_id // .app.slug // "external")]) | map(max_by(.started_at // .created_at))' <<< "$checks")"
+            if ! jq -e '
+              length > 0
+              and any(.[]; .name == "Agent PR evidence" and .status == "completed" and .conclusion == "success")
+              and all(.[]; .status == "completed" and (.conclusion == "success" or .conclusion == "skipped"))
+            ' <<< "$latest_checks" >/dev/null; then
+              echo "Skip: at least one latest check is pending/failed, or Agent PR evidence has not passed."
+              jq -r '.[] | "  - \(.name): \(.status) / \(.conclusion // "pending")"' <<< "$latest_checks"
+              echo "::endgroup::"
+              continue
+            fi
+
+            statuses="$(gh api "repos/$GH_REPO/commits/$head_sha/status")"
+            if ! jq -e 'all(.statuses[]; .state == "success")' <<< "$statuses" >/dev/null; then
+              echo "Skip: one or more legacy commit statuses are not successful."
+              echo "::endgroup::"
+              continue
+            fi
+
+            # The SHA guard prevents a race from merging a commit different
+            # from the exact head whose checks were inspected above.
+            if merge_result="$(gh api --method PUT "repos/$GH_REPO/pulls/$number/merge" -f sha="$head_sha" -f merge_method=squash 2>&1)"; then
+              if [[ "$(jq -r '.merged' <<< "$merge_result")" == "true" ]]; then
+                echo "Merged PR #$number at validated head $head_sha."
+              else
+                echo "::warning::GitHub did not merge PR #$number: $merge_result"
+              fi
+            else
+              echo "::warning::Merge attempt for PR #$number was rejected: $merge_result"
+            fi
+            echo "::endgroup::"
+          done
