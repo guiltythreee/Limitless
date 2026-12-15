@@ -25,6 +25,12 @@ export const GAME_THEORY_STAGES = [
     title: "Static games",
     note: "Decisions under uncertainty and games where everyone chooses at the same time: utility, dominance, Nash equilibrium, mixed strategies and zero-sum games.",
     topicIds: ["decisions-and-utility", "normal-form-and-nash", "mixed-strategies-and-minimax"]
+  },
+  {
+    id: "dynamic-games",
+    title: "Dynamic games",
+    note: "Games played over time: sequential moves, credible threats, commitment, bargaining and repeated interaction.",
+    topicIds: ["extensive-form-and-bargaining", "repeated-games"]
   }
 ];
 
@@ -230,6 +236,164 @@ export const GAME_THEORY_TOPICS = [
         { q: "In Battle of the Sexes, what are the mixed-equilibrium probabilities and each player's expected payoff?", a: "Row plays O with probability 2/3, column plays O with probability 1/3, and each player expects 2/3." },
         { q: "Why does a fixed trading pattern lose money against a watchful opponent, in game-theory terms?", a: "A pure, predictable strategy is exploitable: the opponent can play a best reply to it. Only a mix that makes the opponent indifferent leaves nothing to exploit." },
         { q: "When is a 2×2 zero-sum game solved by a saddle point and when by the mixing formula?", a: "If maximin equals minimax there is a saddle point and both players use pure strategies. If not, there is no saddle, the denominator a − b − c + d is non-zero, and the formula for the mix and the value applies." }
+      ]
+    }
+  },
+  {
+    id: "extensive-form-and-bargaining",
+    stage: "dynamic-games",
+    title: "Sequential games, commitment and bargaining",
+    summary: "Analyse games where players move in turn, and see why credible commitment and patience decide outcomes.",
+    objective: "Solve a sequential game by backward induction, identify non-credible threats, compute Stackelberg outcomes, and solve finite and infinite alternating-offer bargaining.",
+    concepts: "Game trees and strategies; backward induction; subgames and subgame-perfect equilibrium; credible and non-credible threats; first-mover advantage and Stackelberg competition; ultimatum and alternating-offer bargaining; discounting.",
+    prerequisites: "Normal-form games and Nash equilibrium.",
+    lessons: [
+      {
+        title: "Lesson 1. Game trees, backward induction and credible threats",
+        time: "5 hours",
+        teach: [
+          "When players move in turn, and later movers see earlier moves, the game is drawn as a tree. Each node is a decision point labelled with the player who moves, each branch is an action, and each end point (leaf) carries payoffs. A strategy for a player is a complete plan: it names an action at every node where that player might have to move, including nodes that will never be reached. A player with two decision nodes and two actions at each has 2 × 2 = 4 strategies.",
+          "In a game where everyone sees everything, solve it by backward induction: start at the last decision nodes, pick the action that is best for the player moving there, replace each node by the resulting payoffs, and work back to the start. This gives the subgame-perfect equilibrium (SPE), where play is optimal from every node onward, not only along the path actually followed. A subgame is any part of the tree that starts at a single node and includes everything after it.",
+          "Backward induction removes non-credible threats. Take an entry game: an Entrant chooses Out or In; after In, the Incumbent chooses Fight or Accommodate. Payoffs (Entrant, Incumbent): Out (0, 4), In then Fight (−1, 0), In then Accommodate (2, 2). If the Entrant enters, the Incumbent compares 0 with 2 and accommodates, so the Entrant, comparing 0 with 2, enters. The SPE is (In, Accommodate) with payoffs (2, 2). In normal form there is a second Nash equilibrium, (Out, Fight): staying out is a best reply to a threat of Fighting, and Fighting is a best reply (4 against 4) when no one enters. But the threat to fight is not credible, because after entry fighting pays 0 against 2 for accommodating, so this equilibrium is not subgame perfect.",
+          "The lesson for strategy is that a threat or promise only matters if it is credible, meaning it is in the speaker's interest to carry it out when the time comes. Anyone who can change the game so that fighting becomes optimal, by committing in advance, changes the outcome. Here a credible commitment to fight would give the Incumbent 4 instead of 2. That is the value of commitment, the subject of the next lesson."
+        ],
+        worked: [
+          { q: "Solve the entry game with payoffs (Entrant, Incumbent): Out (0, 4), In-Fight (−1, 0), In-Accommodate (1, 1). Find the SPE, then list the Nash equilibria of the normal form.", a: "After In, the Incumbent gets 0 from Fight and 1 from Accommodate, so it accommodates. The Entrant then compares Out (0) with In (1) and enters. SPE: (In, Accommodate) with payoffs (1, 1). Normal form: rows In and Out, columns Fight and Accommodate, payoffs In: (−1, 0), (1, 1); Out: (0, 4), (0, 4). Nash equilibria are (In, Accommodate) and (Out, Fight); only the first is subgame perfect." },
+          { q: "A take-or-pass game has four nodes in order: Player 1, Player 2, Player 1, Player 2. Taking at node 1, 2, 3, 4 gives (1, 0), (0, 2), (3, 1), (2, 4); if Player 2 passes at node 4 the payoffs are (4, 3). Solve by backward induction.", a: "Node 4 (Player 2): take gives 4, pass gives 3, so take, giving (2, 4). Node 3 (Player 1): take gives 3, pass leads to (2, 4), which gives Player 1 only 2, so take, giving (3, 1). Node 2 (Player 2): take gives 2, pass leads to (3, 1), which gives Player 2 only 1, so take, giving (0, 2). Node 1 (Player 1): take gives 1, pass leads to (0, 2), which gives Player 1 0, so take. The SPE outcome is (1, 0): the game ends at once, although later payoffs are larger in total." }
+        ],
+        exercises: [
+          { q: "A player has two decision nodes, with two actions at the first and three at the second. How many pure strategies does that player have?", a: "2 × 3 = 6, because a strategy names an action at each node." },
+          { q: "Player 1 chooses Up or Down. Player 2 sees it and chooses L or R. Payoffs (1, 2): Up-L (3,1), Up-R (0,0), Down-L (1,2), Down-R (2,1). Find the SPE.", a: "After Up, Player 2 prefers L (1 > 0), giving (3, 1). After Down, Player 2 prefers L (2 > 1), giving (1, 2). Player 1 compares 3 and 1 and plays Up. SPE: Up, then L after either move; outcome (3, 1)." },
+          { q: "In the entry game with In-Fight (−1, 0), In-Accommodate (1, 1), Out (0, 4), what would the Incumbent get if it could credibly commit to Fight? Would the Entrant enter?", a: "If the Entrant knows the Incumbent will Fight, entering pays −1 against 0 for staying out, so the Entrant stays out and the Incumbent gets 4 (against 1 without commitment)." },
+          { q: "How many subgames does the entry game have, counting the whole game?", a: "Two: the whole game and the subgame starting at the Incumbent's node after In." },
+          { q: "Why is (Out, Fight) a Nash equilibrium of the entry game but not subgame perfect?", a: "Given Out, the Incumbent's choice is never reached, so Fight costs nothing and is a best reply. But if In happened, Fight would pay less than Accommodate, so the plan is not optimal at that node." },
+          { q: "In the take-or-pass game above, what do both players get if they cooperate by passing at nodes 1 to 3 and Player 2 takes at node 4, and why does the SPE not reach it?", a: "They reach (2, 4), which beats the SPE outcome (1, 0) for both players (2 > 1 and 4 > 0). But Player 1 would not pass at node 3, because taking there gives 3 against 2, so the plan unravels from the end." }
+        ]
+      },
+      {
+        title: "Lesson 2. Commitment and first-mover advantage (Stackelberg)",
+        time: "4 hours",
+        teach: [
+          "Moving first can help when you can commit to your move and the other player must react. Stackelberg competition changes Cournot competition by letting one firm, the leader, choose its quantity first. The follower observes it and then chooses its best reply. The leader solves by backward induction: it knows the follower's best-reply rule and chooses the quantity that maximises its own profit given that rule.",
+          "Take price P = 100 − q₁ − q₂ and unit cost 10. The follower's best reply is q₂ = (90 − q₁)/2. The leader's profit is q₁(90 − q₁ − q₂) = q₁(90 − q₁)/2, maximised at q₁ = 45. The follower then chooses q₂ = 22.5, the price is 100 − 67.5 = 32.5, the leader earns 45 × 22.5 = 1,012.5 and the follower 22.5 × 22.5 = 506.25. In simultaneous Cournot each firm earned 900. So the leader gains 112.5 from moving first, and the follower loses 393.75; total profit 1,518.75 falls below the Cournot total of 1,800.",
+          "Why does the leader do better? By producing more (45 against 30), it credibly shrinks the follower's best reply (22.5 against 30). The leader can do this because the quantity is committed before the follower moves, and the follower, who is best replying, accepts it. Commitment is valuable exactly when it changes what the other side finds best to do.",
+          "First-mover advantage is not universal. In sequential matching pennies, the second mover sees the first coin and simply matches or mismatches as desired and wins every time, so moving second is better. Whether to move first depends on whether your move gives information the other side can use against you or a commitment they must respect. In trading, the same logic explains why a firm that can visibly commit to a size (for example by posting resting orders) can change how others behave."
+        ],
+        worked: [
+          { q: "Find the Stackelberg outcome with P = 100 − q₁ − q₂ and unit cost 10, and compare it with Cournot.", a: "Follower: q₂ = (90 − q₁)/2. Leader maximises q₁(90 − q₁)/2, so q₁ = 45, q₂ = 22.5, P = 32.5. Profits: leader 45 × 22.5 = 1,012.5, follower 22.5 × 22.5 = 506.25. Cournot had q = 30 each, P = 40, profit 900 each. The leader gains 112.5, the follower loses 393.75, and total output (67.5) exceeds Cournot's 60." },
+          { q: "Matching pennies is played sequentially: the second player sees the first player's coin. Player 2 wins 1 on a mismatch and loses 1 on a match. What is the outcome?", a: "Player 2 simply mismatches whatever Player 1 chose, so Player 2 wins 1 every time and Player 1 gets −1. Seeing the move turns the simultaneous game, whose value was 0, into a sure win for the second mover." }
+        ],
+        exercises: [
+          { q: "Stackelberg with P = 100 − q₁ − q₂ and zero cost. Find q₁, q₂, the price and each profit.", a: "Follower: q₂ = (100 − q₁)/2. Leader maximises q₁(100 − q₁)/2, so q₁ = 50, q₂ = 25, P = 25. Leader profit 50 × 25 = 1,250 and follower profit 25 × 25 = 625." },
+          { q: "In the same zero-cost market, compare total output in Stackelberg, Cournot and monopoly.", a: "Stackelberg 75, Cournot 200/3 = 66.7, monopoly 50. More firms and more flexibility means more output and a lower price." },
+          { q: "In that market, what does the leader gain from committing compared with Cournot?", a: "Cournot profit is (100/3)² = 1,111.1 and Stackelberg leader profit is 1,250, so the gain is 138.9." },
+          { q: "With unit cost 10, by how much does the follower cut its quantity relative to Cournot, and why?", a: "From 30 to 22.5, a cut of 7.5. The leader's larger committed quantity (45) lowers the price, and the follower's best reply falls." },
+          { q: "Why is a threat to flood the market not credible if it hurts the threatener more than giving in?", a: "A rational opponent expects the threatener to give in when the time comes, because carrying out the threat is not a best reply. Only a commitment that removes that choice makes the threat believable." },
+          { q: "Give a game from this lesson where moving second is better, and explain.", a: "Sequential matching pennies: the second mover sees the first move and can always choose the winning response, so the first mover gets −1 for sure." }
+        ]
+      },
+      {
+        title: "Lesson 3. Bargaining: ultimatum and alternating offers",
+        time: "5 hours",
+        teach: [
+          "Bargaining is a sequential game: players take turns proposing how to split a total of 1, and the other accepts or rejects. In the ultimatum game, Player 1 makes one offer and Player 2 accepts or rejects; rejection gives both nothing. By backward induction, if Player 2 accepts any positive amount, Player 1 offers the smallest positive amount and keeps almost everything. The proposer has all the power because the responder's only alternative is zero.",
+          "Now let there be several rounds, with delay costly: a unit received one round later is worth only δ (the discount factor, between 0 and 1). With two rounds, Player A proposes in round 1. If B rejects, B proposes in round 2, and A will accept anything positive, so B would keep 1, worth δ × 1 = δ in round 1 units. So in round 1, A must offer B δ to be accepted, and keeps 1 − δ. With δ = 0.9, A keeps 0.1 and offers 0.9. Being second is an advantage here because the last proposer holds all the power.",
+          "With three rounds (A, B, A proposing), the last proposer is A in round 3 and keeps 1. In round 2, B must offer A δ (the discounted value of round 3), so B keeps 1 − δ. In round 1, A must give B δ(1 − δ) and keeps 1 − δ + δ². For δ = 0.9 this is 1 − 0.9 + 0.81 = 0.91. The shares move back and forth with the number of rounds, and settle as the number of rounds grows.",
+          "With no last round, Rubinstein's alternating-offers game has a unique subgame-perfect equilibrium in which agreement is immediate. The proposer's share x must satisfy x = 1 − δx: the responder would get δx by waiting and becoming the proposer, so the proposer offers δx and keeps 1 − δx, which equals x. So x = 1/(1 + δ). For δ = 0.9, the proposer keeps 0.526 and the responder gets 0.474. As δ approaches 1 (very patient players), the split approaches one half each. If players have different discount factors δ₁ and δ₂, Player 1's share as first proposer is (1 − δ₂)/(1 − δ₁δ₂), so the more patient player gets more."
+        ],
+        worked: [
+          { q: "Two traders split 1 unit. In round 1 A proposes; if B rejects, B proposes in round 2 and A must accept; round 2 values are discounted by δ = 0.9. What does A offer and keep?", a: "In round 2, B can propose to keep everything and A accepts any positive amount, so rejecting is worth 0.9 × 1 = 0.9 to B. A must offer B 0.9, and keeps 0.1." },
+          { q: "Alternating offers with no last round and δ = 0.9 for both. Find the first proposer's share and the responder's. Then find it for δ₁ = 0.9 (first proposer) and δ₂ = 0.8.", a: "Equal δ: x = 1/(1 + 0.9) = 0.526; the responder gets 0.474. Different δ: x = (1 − δ₂)/(1 − δ₁δ₂) = 0.2/(1 − 0.72) = 0.2/0.28 = 0.714." }
+        ],
+        exercises: [
+          { q: "In an ultimatum game over 10 whole dollars, Player 2 accepts any offer of at least 1. What does Player 1 offer and keep?", a: "Offer 1 and keep 9." },
+          { q: "Two-round bargaining with δ = 0.8, A proposing first. What does A keep?", a: "B's rejection value is 0.8, so A offers 0.8 and keeps 0.2." },
+          { q: "Three-round bargaining (A, B, A) with δ = 0.9. What does A keep in round 1?", a: "1 − δ + δ² = 1 − 0.9 + 0.81 = 0.91, and B gets 0.09." },
+          { q: "Infinite-horizon alternating offers: find the proposer's share for δ = 0.5 and δ = 0.9, and the limit as δ → 1.", a: "δ = 0.5: 1/1.5 = 2/3. δ = 0.9: 1/1.9 = 0.526. As δ → 1 the share tends to 1/2." },
+          { q: "Why does a more patient player get a larger share?", a: "Waiting costs the patient player less, so their threat to reject and wait is stronger, which forces the other side to offer more to be accepted." },
+          { q: "Why does the first proposer have an advantage in the infinite-horizon game even with equal patience?", a: "The proposer keeps 1/(1 + δ), which is more than one half for any δ below 1, because the responder can only wait one round and receive a discounted share of the proposer's role." }
+        ]
+      }
+    ],
+    checkpoint: {
+      title: "Checkpoint: sequential games, commitment and bargaining",
+      questions: [
+        { q: "What is a strategy in a game tree?", a: "A complete plan naming an action at every node where the player might move, including nodes that are never reached." },
+        { q: "What does backward induction produce, and why is it better than just finding a Nash equilibrium?", a: "A subgame-perfect equilibrium, where every player's plan is optimal at every node. It removes equilibria that rely on non-credible threats." },
+        { q: "Entry game: Out (0, 4), In-Fight (−1, 0), In-Accommodate (2, 2). Give the SPE and payoffs.", a: "The Incumbent accommodates (2 > 0) and the Entrant enters (2 > 0), so (In, Accommodate) with payoffs (2, 2)." },
+        { q: "Stackelberg with P = 100 − q₁ − q₂ and cost 10: leader quantity and profit?", a: "q₁ = 45 and profit 45 × 22.5 = 1,012.5 (follower q₂ = 22.5, profit 506.25)." },
+        { q: "Why can commitment help the leader?", a: "A committed quantity changes the follower's best reply, so the follower backs off, which is good for the leader." },
+        { q: "Two-round bargaining with δ = 0.75: what does the first proposer keep?", a: "1 − δ = 0.25 (offering 0.75 to the other player)." },
+        { q: "Infinite-horizon alternating offers with δ = 0.8, same for both: proposer's share?", a: "1/(1 + 0.8) = 0.556." },
+        { q: "Give one example where the second mover is better off.", a: "Sequential matching pennies, or two-round bargaining, where the last proposer holds the power." }
+      ]
+    }
+  },
+  {
+    id: "repeated-games",
+    stage: "dynamic-games",
+    title: "Repeated games and cooperation",
+    summary: "See when threats of future punishment can sustain cooperation that a single round cannot.",
+    objective: "Compute the discount factor needed to sustain cooperation with a trigger strategy, explain why finite repetition unravels, and apply the idea to tacit collusion.",
+    concepts: "Finite and infinitely repeated games; discounting and continuation probability; grim trigger and tit-for-tat; one-shot deviation check; folk theorem; tacit collusion in a Cournot market.",
+    prerequisites: "Normal-form games, Nash equilibrium and sequential games.",
+    lessons: [
+      {
+        title: "Lesson 1. Repeating the Prisoner's Dilemma",
+        time: "4 hours",
+        teach: [
+          "A repeated game plays the same stage game many times, and players can condition today's move on past play. That opens the door to rewards and punishments that a one-shot game lacks. The payoffs are labelled as follows. In a Prisoner's Dilemma, T (temptation) is the payoff for defecting against a cooperator, R (reward) for mutual cooperation, P (punishment) for mutual defection and S (sucker) for cooperating against a defector, with T > R > P > S. A standard set is T = 5, R = 3, P = 1, S = 0.",
+          "If the game is repeated a known, finite number of times, cooperation unravels. In the last round there is no future, so both players defect. Knowing that, the second-to-last round also has no future that depends on today's move, so both defect, and so on back to round one. By backward induction the only subgame-perfect outcome is defection in every round. Cooperation needs an unknown or unlimited horizon.",
+          "Now let the game continue forever, with a discount factor δ between 0 and 1 (which can also be read as the probability that the game continues). Consider the grim trigger strategy: cooperate until anyone defects, then defect forever. Cooperating forever gives R/(1 − δ) = 3/(1 − δ). A single deviation gives T today, then P forever: T + δP/(1 − δ) = 5 + δ/(1 − δ). Cooperation is an equilibrium if 3/(1 − δ) ≥ 5 + δ/(1 − δ). Multiplying by (1 − δ): 3 ≥ 5(1 − δ) + δ, so 3 ≥ 5 − 4δ, giving δ ≥ 1/2. In general, δ ≥ (T − R)/(T − P).",
+          "This one-shot deviation check, comparing the payoff from deviating once and then being punished with the payoff from continuing, is the basic tool. A large temptation T, a weak punishment P, or a low δ (impatient players or a game likely to end) all make cooperation harder to sustain. Tit-for-tat, which copies the opponent's last move, also sustains cooperation for patient players and performed well in Axelrod's tournaments, because it is nice, retaliates, forgives and is easy to read."
+        ],
+        worked: [
+          { q: "With T = 5, R = 3, P = 1, S = 0, find the smallest δ at which grim trigger sustains cooperation, and check δ = 0.4 and δ = 0.6.", a: "δ ≥ (T − R)/(T − P) = 2/4 = 0.5. At δ = 0.4: cooperating gives 3/0.6 = 5.0, deviating gives 5 + 0.4/0.6 = 5.667, so deviation pays and cooperation fails. At δ = 0.6: cooperating gives 3/0.4 = 7.5, deviating gives 5 + 0.6/0.4 = 6.5, so cooperation holds." },
+          { q: "Show that a Prisoner's Dilemma repeated exactly three times has no cooperation in any round.", a: "In round 3 there is no future, so defecting is dominant for both. Given that, round 2's choice cannot affect round 3, so defecting is dominant again. The same argument applies to round 1. The unique subgame-perfect outcome is defection in all three rounds." }
+        ],
+        exercises: [
+          { q: "T = 8, R = 4, P = 2. Find the grim-trigger threshold δ.", a: "(T − R)/(T − P) = 4/6 = 0.667." },
+          { q: "If each round the game continues with probability 0.4 and there is no other discounting, can cooperation be sustained in the game with T = 5, R = 3, P = 1?", a: "No. δ = 0.4 is below the threshold 0.5, so deviating pays." },
+          { q: "Over 5 rounds, Tit-for-tat plays Always-defect. Find each player's total payoff with T = 5, R = 3, P = 1, S = 0. Compare with Tit-for-tat against Tit-for-tat.", a: "Round 1: TFT cooperates and gets 0, Always-defect gets 5. Rounds 2 to 5: both defect, 1 each. TFT total = 0 + 4 = 4 and Always-defect total = 5 + 4 = 9. TFT against TFT: 3 × 5 = 15 each." },
+          { q: "Why does knowing the exact last round destroy cooperation in the finitely repeated Prisoner's Dilemma?", a: "Defection is dominant in the last round, which removes any future reward for cooperating in the round before, and the argument repeats back to round one." },
+          { q: "What happens to the threshold (T − R)/(T − P) if the punishment P rises towards R?", a: "The denominator T − P shrinks, so the threshold rises towards 1: a mild punishment makes cooperation harder to sustain." },
+          { q: "Why is Tit-for-tat easier to understand than a complicated strategy, and why does that matter?", a: "Opponents can quickly see that cheating is answered by cheating, and that cooperation is rewarded. A clear rule makes the threat credible and the cooperation stable." }
+        ]
+      },
+      {
+        title: "Lesson 2. The folk theorem and tacit collusion",
+        time: "4 hours",
+        teach: [
+          "The folk theorem says that in an infinitely repeated game, almost any outcome in which every player gets more than their minmax payoff can be sustained as a subgame-perfect equilibrium if players are patient enough. A player's minmax payoff is the lowest payoff the others can hold that player to, while the player best replies. In the Prisoner's Dilemma with T = 5, R = 3, P = 1, S = 0, the minmax payoff is 1, so any average payoff above 1 that is feasible can be sustained. The message is that repetition creates many equilibria, and the theory alone does not pick which one is played.",
+          "A concrete application is tacit collusion in a market. Two firms with P = 100 − q₁ − q₂ and unit cost 10 can each produce half the monopoly output, 22.5, and earn 1,012.5 each. A firm that deviates, best replying to 22.5, produces (90 − 22.5)/2 = 33.75 and earns 33.75 × (100 − 22.5 − 33.75 − 10) = 1,139.06. After a deviation, both revert to the Cournot outcome, 900 each, forever. Cooperation is sustained if 1,012.5/(1 − δ) ≥ 1,139.06 + 900δ/(1 − δ), so δ ≥ (1,139.06 − 1,012.5)/(1,139.06 − 900) = 126.56/239.06 = 0.529.",
+          "The threshold depends on the shape of the payoffs, not their scale. With zero cost the numbers change: each cooperating firm earns 1,250, a deviator produces 37.5 and earns 1,406.25, and the Cournot payoff is 1,111.1, but the threshold is (1,406.25 − 1,250)/(1,406.25 − 1,111.1) = 0.529 again. Collusion is harder with more firms, since each firm's share of the collusive profit shrinks while the gain from undercutting stays large, and easier when deviations are quickly observed and punished.",
+          "In trading, the same logic explains why market makers sometimes keep spreads wider than competition would force: if undercutting is seen quickly and the rivals respond, the short-term gain from undercutting is smaller than the long-term loss. It also explains why such arrangements can collapse when markets become fast, fragmented or anonymous, since a lower effective δ weakens the punishment. (Explicit collusion is illegal; this is only the logic of why tacit patterns can be fragile.)"
+        ],
+        worked: [
+          { q: "Two firms, P = 100 − q₁ − q₂, unit cost 10. They collude at 22.5 each. Find the deviation profit, the Cournot profit and the minimum δ for grim-trigger collusion.", a: "Collusion profit: 22.5 × (100 − 45 − 10) = 1,012.5. A deviator best replies to 22.5 with q = (90 − 22.5)/2 = 33.75 and earns 33.75 × (100 − 56.25 − 10) = 33.75 × 33.75 = 1,139.06. Cournot profit is 900. The threshold is (1,139.06 − 1,012.5)/(1,139.06 − 900) = 0.529." },
+          { q: "Repeat with zero cost, P = 100 − q₁ − q₂. Is the threshold the same?", a: "Collusion: 25 each, profit 25 × 50 = 1,250. Deviation: q = (100 − 25)/2 = 37.5, profit 37.5 × (100 − 62.5) = 1,406.25. Cournot: (100/3)² = 1,111.1. Threshold = 156.25/295.14 = 0.529. It is the same, because every profit scales with the square of (demand intercept − unit cost), and the threshold is a ratio of profit differences, so the scale cancels." }
+        ],
+        exercises: [
+          { q: "What is the minmax payoff of the Prisoner's Dilemma with T = 5, R = 3, P = 1, S = 0, and what does the folk theorem say about payoffs above it?", a: "1, from the opponent always defecting. Any feasible payoff above 1 can be sustained as an equilibrium for patient enough players." },
+          { q: "Two firms collude at 25 each with zero cost and demand 100 − q₁ − q₂. What is the profit gain from deviating once?", a: "1,406.25 − 1,250 = 156.25 in the deviation round." },
+          { q: "In the same market, how much does a firm lose per round forever after the punishment starts (compared with collusion)?", a: "1,250 − 1,111.1 = 138.9 per round." },
+          { q: "Why does collusion become harder as the number of firms grows?", a: "Each firm's share of the collusive profit shrinks while the gain from undercutting stays large, so the discount factor needed rises." },
+          { q: "Explain how faster detection of cheating affects the threshold δ.", a: "Quicker detection means the punishment starts sooner, which reduces the profit from a deviation and lowers the δ needed for cooperation." },
+          { q: "The folk theorem allows many equilibria. Why is that a limitation for prediction?", a: "Theory alone does not tell which equilibrium will be played, so extra information about conventions, history or the players' goals is needed to predict an outcome." }
+        ]
+      }
+    ],
+    checkpoint: {
+      title: "Checkpoint: repeated games and cooperation",
+      questions: [
+        { q: "Why does a finitely repeated Prisoner's Dilemma end in constant defection?", a: "Defection is dominant in the last round, and backward induction removes any reason to cooperate in each earlier round." },
+        { q: "State the grim-trigger condition for T, R, P.", a: "δ ≥ (T − R)/(T − P)." },
+        { q: "T = 6, R = 4, P = 2: threshold δ?", a: "(6 − 4)/(6 − 2) = 0.5." },
+        { q: "What does the folk theorem say, in one sentence?", a: "In an infinitely repeated game with patient players, any feasible payoff above each player's minmax payoff can be sustained as a subgame-perfect equilibrium." },
+        { q: "What is a one-shot deviation check?", a: "Comparing the payoff from deviating once and then being punished with the payoff from continuing to follow the strategy." },
+        { q: "A duopoly collusion threshold is 0.529. Can it be sustained if δ = 0.5? If δ = 0.6?", a: "No at 0.5 (below 0.529); yes at 0.6." },
+        { q: "Tit-for-tat against Always-defect for 5 rounds: payoffs with T = 5, R = 3, P = 1, S = 0?", a: "Tit-for-tat 4, Always-defect 9." },
+        { q: "Name two things that make tacit collusion harder to sustain.", a: "More firms, a lower discount factor (impatience or a likely end), a bigger temptation to undercut, a weaker punishment, or slow detection of cheating." }
       ]
     }
   }

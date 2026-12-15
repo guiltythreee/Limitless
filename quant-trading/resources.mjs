@@ -110,13 +110,13 @@ export const QUANT_TOPIC_RESOURCES = {
   },
   "game-theory": {
     "status": "partial",
-    "gap": "The Game Theory section on Limitless teaches static games so far (utility, dominance, Nash equilibrium, mixed strategies and zero-sum games); dynamic games, information and auctions come from the outside courses below. No verified free auction-theory notes or poker and market-game problem set were found; the Labs section adds trading-style games.",
+    "gap": "The Game Theory section on Limitless teaches static and dynamic games so far (utility, Nash equilibrium, mixed strategies, zero-sum games, backward induction, bargaining and repeated games); information games and auctions come from the outside courses below. No verified free auction-theory notes or poker and market-game problem set were found; the Labs section adds trading-style games.",
     "items": [
       {
         "title": "Limitless Game Theory section",
         "url": "https://limitless.beyondthelimits.workers.dev/game-theory/",
         "type": "Limitless course (in this site)",
-        "use": "Study the static-games lessons here first: utility, dominance, Nash equilibrium, mixed strategies and zero-sum games. Then use the outside lectures below for sequential games, adverse selection and auctions, and the Labs section for the trading games."
+        "use": "Study the lessons here first: utility, Nash equilibrium, mixed strategies, zero-sum games, backward induction, bargaining and repeated games. Then use the outside lectures below for adverse selection and auctions, and the Labs section for the trading games."
       },
       {
         "title": "Open Yale Courses ECON 159 - Game Theory (Polak)",
