@@ -1,4 +1,4 @@
-import type { PlayerSubmission } from "../learning-player/contracts";
+import type { PlayerQuestionRef, PlayerSubmission } from "../learning-player/contracts";
 
 /**
  * Discipline-neutral contracts for the Limitless Studies layer.
@@ -90,7 +90,12 @@ export interface StudyContentDifficulty {
  * course adapter; this binding only identifies the adapter and supported modes.
  */
 export interface StudyLearningActivity {
+  /** Must match the courseId used by the owning LearningPlayerAdapter. */
   playerCourseId: string;
+  /** Optional stable question references; question content remains adapter-owned. */
+  questionRefs?: readonly PlayerQuestionRef[];
+  /** Optional local content IDs for the owning course's worked solutions/reviews. */
+  solutionContentIds?: readonly StudyContentId[];
   modes: readonly PlayerSubmission["mode"][];
 }
 
