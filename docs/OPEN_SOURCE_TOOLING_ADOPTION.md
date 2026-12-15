@@ -118,6 +118,11 @@ The sample only normalises whitespace in a `title` column. It does not merge row
 
 ### OpenHands Agent Canvas
 
+The Bash and PowerShell launchers disable Agent Canvas telemetry, keep the embedded session-key opt-in paired with a loopback-only host binding, drop all Linux capabilities and set `no-new-privileges`. They mount only the named state volume and the credential-free snapshot root. The opt-in is intentionally not safe to pair with a LAN/public bind or proxy.
+
+The heavyweight owner-only validation jobs start the pinned Agent Canvas container without any model-provider or repository credentials, verify the `/canvas` route, check the loopback bind and Docker hardening flags, confirm only the state and `/projects` mounts exist, and write a smoke file into the disposable UID-10001 snapshot. This validates container startup and the mount boundary, not a complete model-backed coding session.
+
+
 The optional local runtime is started from a clean checkout:
 
 - Windows PowerShell: `tooling/openhands/start-openhands.ps1`
