@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { METALLURGY_STUDIES_REGISTRATION } from "../app/studies/registration.ts";
 
 const page = readFileSync(new URL("../app/study-path/page.tsx", import.meta.url), "utf8");
 const programme = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
@@ -20,6 +21,15 @@ for (const required of [
   "Mathematics", "Quant Trading"
 ]) {
   assert.ok(page.toLowerCase().includes(required.toLowerCase()), "study path must include substantive subject coverage: " + required);
+}
+
+const registeredContentIds = new Set(METALLURGY_STUDIES_REGISTRATION.content.map((item) => item.id));
+for (const match of page.matchAll(/progressIds:\s*\[([^\]]*)\]/g)) {
+  const ids = [...match[1].matchAll(/"([^"]+)"/g)].map((item) => item[1]);
+  assert.ok(ids.length > 0, "every unit with a progress mapping must name at least one source record");
+  for (const id of ids) {
+    assert.ok(registeredContentIds.has(id), "study path progress id must belong to the existing registration: " + id);
+  }
 }
 
 for (const route of ["/mt200/", "/mt201/", "/mt202/", "/mt203/", "/wo200/"]) {
