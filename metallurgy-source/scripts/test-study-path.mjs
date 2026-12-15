@@ -30,7 +30,7 @@ assert.ok(page.includes("https://gate2027.iitm.ac.in/exam_papers_and_syllabus"),
 assert.ok(page.includes('href="../../mathematics/"'), "mathematical theory must link to its canonical Mathematics owner");
 assert.ok(page.includes('href="../../quant-trading/"'), "Quant Trading must remain a separate pathway");
 assert.ok(page.includes("does not yet ship native theory lessons"), "MT201 theory coverage must be described honestly");
-assert.ok(page.includes("does not assign them to semesters"), "the NITK source must not be converted into invented semester assignments");
+assert.match(page, /does not assign.*semesters 4–8/i, "the NITK source must not be converted into invented semester assignments");
 assert.ok(programme.includes('href="/study-path/"'), "Metallurgy programme hub must expose the study path");
 assert.ok(career.includes('href="/study-path/"'), "career pathways must link back to the learning path");
 assert.match(layout, /study-path\/study-path\.css/, "study path stylesheet must load through the existing app layout");
