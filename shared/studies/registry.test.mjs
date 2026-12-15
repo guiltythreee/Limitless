@@ -352,5 +352,23 @@ const invalidDifficulty = {
 };
 assert.ok(validateStudyRegistration(invalidDifficulty)
   .some((error) => error.includes("difficulty.scale is required")));
+const prerequisiteCycle = {
+  ...mathematics,
+  content: [
+    { id: "cycle-a", disciplineId: "mathematics", kind: "lesson", prerequisiteIds: ["cycle-b"] },
+    { id: "cycle-b", disciplineId: "mathematics", kind: "lesson", prerequisiteIds: ["cycle-a"] },
+  ],
+};
+assert.ok(validateStudyRegistration(prerequisiteCycle)
+  .some((error) => error.includes("prerequisite cycle")));
+const parentCycle = {
+  ...mathematics,
+  content: [
+    { id: "parent-a", disciplineId: "mathematics", kind: "topic", parentId: "parent-b" },
+    { id: "parent-b", disciplineId: "mathematics", kind: "topic", parentId: "parent-a" },
+  ],
+};
+assert.ok(validateStudyRegistration(parentCycle)
+  .some((error) => error.includes("parent cycle")));
 
 console.log("Studies registry contract: existing and cross-discipline checks passed");
