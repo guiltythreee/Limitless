@@ -1,0 +1,41 @@
+# Verified pull-request automation
+
+The `Verified PR auto-merge` workflow checks open pull requests every ten minutes and after each completed check suite. It merges eligible work without requiring a separate merge request in chat.
+
+## Automatic merge policy
+
+A PR is merged with **squash** only when all of the following are true:
+
+- It targets `main`, is not a draft, and was opened by the repository owner.
+- Its head branch belongs to this repository (fork PRs are never auto-merged).
+- Its base SHA is the current `main` SHA; stale PRs are held until updated and revalidated.
+- GitHub reports the PR as mergeable with no conflicts.
+- The latest review from every reviewer does not request changes.
+- Every latest check run for the exact head SHA is completed successfully (a deliberately skipped job is allowed).
+- The `Agent PR evidence` check specifically passed.
+- Every legacy commit status is successful.
+- The merge API accepts the exact checked head SHA, preventing a check/merge race.
+
+A failed, pending, stale, conflicted, draft, forked, or change-requested PR remains open. The workflow does not bypass checks, dismiss reviews, rewrite branches, or delete source branches. It does not treat an unrelated failed check as ignorable: all latest checks on the PR head must pass.
+
+## One-time repository setup
+
+Create a fine-grained personal access token scoped only to `guiltythreee/Limitless`, with:
+
+- **Contents:** Read and write
+- **Pull requests:** Read and write
+- **Checks:** Read
+- **Metadata:** Read (automatically included)
+
+Add it under **Repository → Settings → Secrets and variables → Actions → New repository secret**:
+
+- Name: `LIMITLESS_AUTOMERGE_TOKEN`
+- Value: the fine-grained token
+
+The workflow deliberately requires this secret instead of silently falling back to `GITHUB_TOKEN`. A token-backed merge emits the normal `main` push event, allowing the existing Cloudflare deployment and generated-export workflows to run. A merge made with the default Actions token can suppress downstream workflow triggers.
+
+## Important boundary
+
+This automation is a repository-owner convenience, not a substitute for code review. It enforces the repository's existing PR evidence gate and every exact-head check, and stops on explicit change requests. The existing `Agent PR evidence` check validates the PR description's evidence structure; it does not prove implementation quality. Keep the review and testing standards in `AGENTS.md` and `docs/ENGINEERING_OPERATING_SYSTEM.md`.
+
+GitHub branch-protection settings could not be changed by the connected integration (the protection endpoint returned 403). This workflow therefore performs its own strict pre-merge checks and does not claim that branch protection has been updated. Keep issue #413 open until an administrator configures and verifies required status checks in repository settings.
