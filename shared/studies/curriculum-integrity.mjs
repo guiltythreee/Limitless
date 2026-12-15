@@ -308,9 +308,11 @@ export function auditQuestionBank({ disciplineId, lessons = [], questions = [], 
       }
     }
   }
-  for (const lesson of lessons) {
-    if (!pathwayRefs.has(lesson.id)) {
-      warnings.push({ code: "lesson-not-in-any-pathway", disciplineId, sourceId: lesson.id, message: "Lesson exists but is not referenced by any declared pathway." });
+  if (pathways.length) {
+    for (const lesson of lessons) {
+      if (!pathwayRefs.has(lesson.id)) {
+        warnings.push({ code: "lesson-not-in-any-pathway", disciplineId, sourceId: lesson.id, message: "Lesson exists but is not referenced by any declared pathway." });
+      }
     }
   }
   return {
@@ -403,6 +405,8 @@ export function buildCurriculumIntegrityReport({
   quantMetrics,
   placementAudit,
   integrityErrors = [],
+  integrityWarnings = [],
+  sourceAudits = {},
   sourceMetricsGlobal = {},
 }) {
   const nodes = flattenAcademicTaxonomy(taxonomy);
@@ -425,6 +429,7 @@ export function buildCurriculumIntegrityReport({
   const globalErrors = [];
   const globalWarnings = [];
   globalErrors.push(...integrityErrors);
+  globalWarnings.push(...integrityWarnings);
   for (const registration of registrations ?? []) {
     const { descriptor, content = [], pathways = [] } = registration;
     const route = normalizeCurriculumRoute(descriptor.route);
@@ -511,6 +516,7 @@ export function buildCurriculumIntegrityReport({
     sectionCount: sections.length,
     sections,
     quantTradingResources: quantMetrics,
+    sourceAudits,
     sourceMetrics: sourceMetricsGlobal,
     crossDiscipline: {
       topicCount: placementAudit?.topicCount ?? 0,
