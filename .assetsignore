@@ -33,3 +33,12 @@ supabase/schema.sql
 # Worker and Wrangler implementation/configuration are not public site assets.
 worker.js
 wrangler.jsonc
+
+# Source notebooks and local authoring workbenches are not public Worker assets.
+tools/python-lab-source/
+tools/agent-workbench/
+tools/data-curation/
+tools/document-ingest/
+tools/academic-verification/
+tools/manim/
+tools/epub-quality/
