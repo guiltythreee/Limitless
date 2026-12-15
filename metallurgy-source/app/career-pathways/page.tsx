@@ -154,6 +154,7 @@ export default function CareerPathwaysPage() {
         onToggleTheme={toggleTheme}
         local={[
           { label: "Programme", href: "/", current: false },
+          { label: "Study path", href: "/study-path/", current: false },
           { label: "Degree planner", href: "/degree-planner/", current: false },
           { label: "Career pathways", href: "/career-pathways/", current: true }
         ]}
@@ -174,6 +175,11 @@ export default function CareerPathwaysPage() {
             <a href="#semester-plan">Semester 4 onward</a>
             <a href="#exam-reality">Exam eligibility</a>
           </div>
+          <Link href="/study-path/" className="semester-year semester-planner-link">
+            <span className="semester-year-number">M</span>
+            <span className="semester-year-copy"><strong>Study path</strong><small>Study the materials engineering core</small></span>
+            <span className="semester-year-arrow">→</span>
+          </Link>
           <Link href="/degree-planner/" className="semester-year semester-planner-link">
             <span className="semester-year-number">∑</span>
             <span className="semester-year-copy"><strong>Degree planner</strong><small>CGPA and study allocation</small></span>
