@@ -47,7 +47,7 @@ jobs:
         run: |
           set -euo pipefail
           curl -fsSLo /tmp/zizmor.tgz https://github.com/zizmorcore/zizmor/releases/download/v1.33.1/zizmor-x86_64-unknown-linux-gnu.tar.gz
-          echo "aa487c792a7cbbe86e4f8dccd3b66de33b3b51813c090aaa0842d7ea08a3fc35  /tmp/zizmor.tgz" | sha256sum -c -
+          echo "3e6a301c7a820a2501915f5a9de8c0486da82bdec7965f068477538a98743d43  /tmp/zizmor.tgz" | sha256sum -c -
           mkdir -p /tmp/zizmor
           tar -xzf /tmp/zizmor.tgz -C /tmp/zizmor
           sudo install /tmp/zizmor/zizmor /usr/local/bin/zizmor
@@ -113,6 +113,8 @@ jobs:
           test -s /tmp/epubcheck-jar-path
           java -jar "$(cat /tmp/epubcheck-jar-path)" --version
       - name: Create and validate synthetic EPUB with EPUBCheck and Ace
+        env:
+          ACE_DISABLE_SANDBOX: "true"
         run: |
           set -euo pipefail
           python tooling/epub/create_fixture.py /tmp/limitless-synthetic.epub
@@ -170,7 +172,7 @@ jobs:
           python-version: "3.12"
       - name: Build JupyterLite browser distribution
         run: |
-          python -m pip install "jupyterlite==0.8.8" "jupyterlite-core==0.8.8"
+          python -m pip install -r tooling/labs/jupyterlite/requirements.txt
           jupyter lite build --lite-dir tooling/labs/jupyterlite --contents notebooks --output-dir /tmp/limitless-jupyterlite
       - uses: actions/upload-artifact@v4
         with:
