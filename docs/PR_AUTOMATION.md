@@ -32,7 +32,7 @@ Add it under **Repository → Settings → Secrets and variables → Actions →
 - Name: `LIMITLESS_AUTOMERGE_TOKEN`
 - Value: the fine-grained token
 
-The workflow deliberately requires this secret instead of silently falling back to `GITHUB_TOKEN`. A token-backed merge emits the normal `main` push event, allowing the existing Cloudflare deployment and generated-export workflows to run. A merge made with the default Actions token can suppress downstream workflow triggers.
+The workflow remains idle and reports the missing setup in its run summary until this secret is added; it does not repeatedly fail or merge anything. It deliberately does not fall back to `GITHUB_TOKEN`. A token-backed merge emits the normal `main` push event, allowing the existing Cloudflare deployment and generated-export workflows to run. A merge made with the default Actions token can suppress downstream workflow triggers.
 
 ## Important boundary
 
