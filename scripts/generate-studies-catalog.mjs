@@ -87,10 +87,10 @@ const output = "/* Generated from app-owned Studies registrations. Do not edit b
   + ";\n"
   + "globalThis.LIMITLESS_STUDY_PROGRESS_TRACKERS = "
   + JSON.stringify(progressTrackers, null, 2)
-  + ";\\n"
+  + ";\n"
   + "globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES = "
   + JSON.stringify({ quantTrading: quantTradingReferences }, null, 2)
-  + ";\\n";
+  + ";\n";
 const outputPath = resolve("studies-catalog.js");
 
 if (process.argv.includes("--write")) {
