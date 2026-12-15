@@ -34,7 +34,9 @@ try {
         await page.keyboard.press("ArrowRight");
         const keyboardPoint = await point.inputValue();
         if (keyboardPoint === initialPoint) throw new Error("The JSXGraph point control did not respond to keyboard ArrowRight.");
-        const before = await page.locator("#readout").textContent();
+        const keyboardReadout = await page.locator("#readout").textContent();
+        if (!keyboardReadout?.includes(keyboardPoint)) throw new Error("The JSXGraph derivative readout did not update after keyboard input.");
+        const before = keyboardReadout;
         await point.evaluate((element) => {
           element.value = "-2";
           element.dispatchEvent(new Event("input", { bubbles: true }));
@@ -58,6 +60,8 @@ try {
         await page.keyboard.press("ArrowRight");
         const keyboardTrials = await trials.inputValue();
         if (keyboardTrials === initialTrials) throw new Error("The trial-count control did not respond to keyboard ArrowRight.");
+        const keyboardTrialsLabel = await page.locator("#trials-value").textContent();
+        if (keyboardTrialsLabel === initialTrials) throw new Error("The visible trial-count label did not update after keyboard input.");
         await page.locator("#run").click();
         await page.waitForFunction(() => {
           const text = document.querySelector("#status")?.textContent ?? "";
