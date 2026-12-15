@@ -123,6 +123,12 @@ export default function Landing() {
             <span className="semester-year-arrow">→</span>
           </Link>
 
+          <Link href="/career-pathways/" className="semester-year semester-planner-link">
+            <span className="semester-year-number">↗</span>
+            <span className="semester-year-copy"><strong>Career pathways</strong><small>Research, PSU and industry</small></span>
+            <span className="semester-year-arrow">→</span>
+          </Link>
+
           <div className="semester-sidebar-note">
             <span>YOUR PROGRAMME</span>
             <strong>6 semesters</strong>
