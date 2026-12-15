@@ -45,7 +45,7 @@ try {
         if (before === after || !after?.includes("-2.0")) throw new Error("The JSXGraph slider did not update its derivative readout.");
       } else {
         const initialStatus = await page.locator("#status").textContent();
-        if (!initialStatus?.includes("loads locally when you start")) {
+        if (!initialStatus?.includes("loads when you run the simulation")) {
           throw new Error("The page should explain that Python loads only after the user starts the experiment.");
         }
         if (!(await page.locator("#run").isEnabled())) {
