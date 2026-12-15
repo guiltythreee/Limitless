@@ -101,7 +101,9 @@ function isHighRiskPath(value) {
 }
 
 function isUiPath(value) {
-  return /\.(css|scss|sass|less|html?|tsx|jsx|svg|png|jpe?g|gif|webp|avif|woff2?|ttf|otf)$/i.test(normalizePath(value));
+  const path = normalizePath(value);
+  if (path.startsWith('scripts/') || /\.test\.(js|mjs|ts)$/i.test(path)) return false;
+  return /\.(css|scss|sass|less|html?|js|mjs|ts|tsx|jsx|svg|png|jpe?g|gif|webp|avif|woff2?|ttf|otf)$/i.test(path);
 }
 
 function isDocumentationOnly(files) {
