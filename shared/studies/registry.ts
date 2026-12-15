@@ -3,6 +3,8 @@ import type {
   StudyContentId,
   StudyContentRef,
   StudyContentReference,
+  StudyCurriculumState,
+  StudyCurriculumStateIndex,
   StudyDisciplineDescriptor,
   StudyDisciplineRegistration,
   StudyProgressSnapshot,
@@ -206,7 +208,8 @@ export interface ResolvedStudyContentReference {
   reference: StudyContentReference;
   owner: StudyDisciplineDescriptor;
   content: StudyContentRef;
-  route: string;
+  route: string | null;
+  curriculumState?: StudyCurriculumState;
   requestedContentId: StudyContentId;
   resolvedViaAlias: boolean;
 }
