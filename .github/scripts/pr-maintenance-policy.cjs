@@ -33,6 +33,12 @@ const MANUAL_LABELS = new Set([
   'requires-user-acceptance', 'needs-visual-review',
 ]);
 
+const MANUAL_REVIEW_FILES = new Set([
+  'site-search.js',
+  'codeforces-red/cp-learning-centre.js',
+  'codeforces-red/icpc-regional.js',
+]);
+
 const PROTECTED_DOCUMENTS = new Set([
   'AGENTS.md', 'CHATGPT.md',
   'docs/ENGINEERING_OPERATING_SYSTEM.md',
@@ -58,9 +64,9 @@ const VALIDATION_RULES = Object.freeze([
   { prefix: 'linear-algebra-source/', workflow: 'Build Linear Algebra' },
   { prefix: 'logical-reasoning-source/', workflow: 'Build Logical Reasoning' },
   { prefix: 'metallurgy-source/', workflow: 'Metallurgy Regression Tests' },
-  { paths: new Set(['codeforces-red/cp-learning-centre.js', 'codeforces-red/icpc-regional.js', 'codeforces-red/icpc-regional.test.mjs']), workflow: 'Content Processing Engine' },
+  { paths: new Set(['codeforces-red/icpc-regional.test.mjs']), workflow: 'Content Processing Engine' },
   { paths: new Set(['scripts/content-engine.mjs', 'scripts/build-search-index.mjs', 'scripts/test-search-index.mjs', 'scripts/test-content-engine.mjs', 'scripts/test-content-relationships.mjs', 'scripts/validate-content-registrations.mjs']), workflow: 'Content Processing Engine' },
-  { paths: new Set(['site-search.js', 'scripts/test-production-search.mjs']), workflow: 'Site-wide Search Validation' },
+  { paths: new Set(['scripts/test-production-search.mjs']), workflow: 'Site-wide Search Validation' },
 ]);
 
 const VALIDATION_WORKFLOWS = new Set(Object.keys(VALIDATION_WORKFLOW_FILES));
@@ -86,7 +92,7 @@ function isHighRiskPath(value) {
   const lower = path.toLowerCase();
   const basename = lower.split('/').at(-1) ?? lower;
   if (path.startsWith('.github/') || path.startsWith('shared/')) return true;
-  if (PROTECTED_DOCUMENTS.has(path)) return true;
+  if (PROTECTED_DOCUMENTS.has(path) || MANUAL_REVIEW_FILES.has(path)) return true;
   if (/^(wrangler\.|worker\.js$|package\.json$|package-lock\.json$|npm-shrinkwrap\.json$|pnpm-lock\.yaml$|yarn\.lock$|bun\.lockb$)/i.test(basename)) return true;
   if (/\.(sql|prisma)$/i.test(path)) return true;
   if (/(^|\/)(supabase|migrations?|database|db|auth|authentication|security|sessions?|accounts?|billing|payments?|entitlements?|permissions?|secrets?)(\/|$)/i.test(path)) return true;
