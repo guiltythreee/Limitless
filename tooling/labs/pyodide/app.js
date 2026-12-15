@@ -42,8 +42,16 @@ function createWorker() {
       ].join("\n");
       runButton.disabled = false;
     } else if (data.type === "error") {
+      const runtimeFailedToInitialize = !runtimeReady;
       running = false;
-      status.textContent = "The experiment could not run.";
+      if (runtimeFailedToInitialize) {
+        worker?.terminate();
+        worker = null;
+        pendingTrials = null;
+      }
+      status.textContent = runtimeFailedToInitialize
+        ? "The Python runtime could not be loaded. You can retry."
+        : "The experiment could not run. You can retry.";
       result.textContent = data.message;
       runButton.disabled = false;
     }
