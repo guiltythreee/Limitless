@@ -1,7 +1,7 @@
 # Learning Pulse — implementation handoff
 
-**Last updated:** 2026-12-14 14:55 UTC  
-**Status:** Existing Learning Pulse implementation merged and deployed; readability refinement proposed in PR #390.  
+**Last updated:** 2026-12-15 13:55 IST  
+**Status:** Compact homepage footprint refinement is merged and deployed to Cloudflare in commit `0bb7b096c6259f4bdb4828204a9f3b49d1f9ed03`. The final production deployment, route/assets checks, Bookkeys iframe browser check and production search-index verification passed in run [#49501424649](https://github.com/guiltythreee/Limitless/actions/runs/49501424649). Manual side-by-side visual acceptance at desktop/mobile widths in light/dark themes remains outstanding.  
 **Repository:** `guiltythreee/Limitless`  
 **Production target:** Cloudflare Worker — https://limitless.beyondthelimits.workers.dev  
 **Implementation PR:** [#370 — Make Learning Pulse progress clearer and easier to scan](https://github.com/guiltythreee/Limitless/pull/370) — merged as `2070d30ab7afdc0d3599b5b0921d68dea6cfb0f4`.  
@@ -82,3 +82,34 @@ The broader repository-wide OSS adoption audit remains a separate ongoing activi
 ## Deferred
 
 The broader repository-wide enforcement of open-source reuse audits is now in place as agent policy; the remaining work is to apply it to more product areas.
+
+
+## Homepage footprint correction — 2026-12-15
+
+**User-reported issue:** Learning Pulse was visually oversized on the homepage and exposed too many simultaneous metrics, creating unnecessary cognitive load.
+
+**Root cause:** The homepage rendered the full analytics surface inline: aggregate completion, per-course cards, CP checklist, up to three practice recommendations, per-discipline practice activity, and recurring-mistake analysis. The previous two-column dashboard and large summary were all visible by default.
+
+**Reuse decision: Borrow.** Keep the existing completion projection, activity adapters, course cards, practice recommendations, mistake analysis, theme tokens and storage contracts. Do not add another dashboard, state store, library or dependency. Recompose the existing read-only output into one compact headline snapshot and native collapsed disclosure for the detailed breakdown.
+
+**Experience change:**
+- Homepage default view shows one compact syllabus-completion figure, explicit completed/total lesson count, a small progress bar, remaining tracked lessons and practice-attempt count.
+- Course-by-course progress, CP checklist, recommendations, activity/mastery and repeated mistakes remain available under “View learning details”, collapsed by default.
+- Simplified the panel description and reduced outer spacing/visual weight at desktop and mobile widths.
+- Existing detail content remains intact; no progress is hidden from its owning discipline pages.
+
+**Preservation:** No localStorage keys, IndexedDB, Supabase records, progress calculations, completion semantics, grading, routes or source curriculum content changed. Rendering remains read-only.
+
+**Branch:** `fix/home-learning-pulse-compact-homepage-20261215`; pre-edit checkpoint: `backup/home-learning-pulse-pre-compact-20261215`; base: `beef63d461046269907acf2984d5e44afa5c3fdb`.
+
+**Validation:** P6 run [#49495519996](https://github.com/guiltythreee/Limitless/actions/runs/49495519996) passed, including `scripts/test-learning-intelligence-ui-contract.mjs` (all assertions passed); Content Processing Engine [#49495519880](https://github.com/guiltythreee/Limitless/actions/runs/49495519880), Site navigation [#49495519937](https://github.com/guiltythreee/Limitless/actions/runs/49495519937), Site-wide Search [#49495520043](https://github.com/guiltythreee/Limitless/actions/runs/49495520043), and Agent PR evidence [#49495745141](https://github.com/guiltythreee/Limitless/actions/runs/49495745141) passed. Direct desktop/mobile light/dark visual acceptance and Cloudflare production verification remain pending; do not claim visual sign-off before those checks.
+
+
+## Production release — 2026-12-15
+
+- Learning Pulse implementation merged in PR [#504](https://github.com/guiltythreee/Limitless/pull/504), merge commit `0bb7b096c6259f4bdb4828204a9f3b49d1f9ed03`.
+- The Cloudflare export-freshness guard correctly detected that shared academic architecture changes had invalidated the five generated exports. Refreshed and merged export PRs [#503](https://github.com/guiltythreee/Limitless/pull/503), [#505](https://github.com/guiltythreee/Limitless/pull/505), [#506](https://github.com/guiltythreee/Limitless/pull/506), [#507](https://github.com/guiltythreee/Limitless/pull/507) and [#508](https://github.com/guiltythreee/Limitless/pull/508); the guard was not bypassed.
+- Final main commit: `2d33a8892e3a4bec283786c5150b9b7fc822adea`.
+- Cloudflare deployment run [#49501424649](https://github.com/guiltythreee/Limitless/actions/runs/49501424649) completed successfully: all five source/export freshness checks, Bookkeys install/build, content registry build/validation, route validation, Studies/navigation interoperability, search-index compatibility, Cloudflare deploy, production Bookkeys route/assets verification, Bookkeys iframe browser verification and production search-index verification passed.
+- Production URL: https://limitless.beyondthelimits.workers.dev
+- Limitation: the connected local browser was unavailable for a separate manual visual review at desktop/mobile widths and light/dark themes. Automated UI contract and production checks passed; do not claim manual visual sign-off.
