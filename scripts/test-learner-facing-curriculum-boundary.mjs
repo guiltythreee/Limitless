@@ -24,8 +24,10 @@ const gameTheoryPage = read("game-theory/index.html");
 const gameTheoryData = read("game-theory/curriculum-data.mjs");
 assert.doesNotMatch(gameTheoryPage, /5 stages|25 topics|learning framework is ready|page structure is in place|will be added to this section|prepared to host/i);
 assert.match(gameTheoryPage, /No lessons are available/);
-assert.match(gameTheoryData, /GAME_THEORY_STAGES = \[\]/);
-assert.match(gameTheoryData, /GAME_THEORY_TOPICS = \[\]/);
+// Game Theory now publishes real lessons; the empty-state notice stays only as the fallback when no stages exist.
+assert.match(gameTheoryData, /export const GAME_THEORY_STAGES = \[\s*\{/);
+assert.match(gameTheoryData, /lessons: \[/);
+assert.match(gameTheoryPage, /renderLessons\(t\)/);
 
 const calculusPage = read("calculus/index.html");
 const calculusData = read("calculus/curriculum-data.mjs");
