@@ -158,3 +158,8 @@ html[data-theme="light"]{--q-bg:#eef2f7;--q-panel:rgba(255,255,255,.94);--q-pane
   .quant-overview-heading{display:block}
   .quant-overview-heading .quant-back-button{margin-top:10px}
 }
+
+.quant-career-progress-summary{margin:14px 0;padding:10px 0;border-top:1px solid var(--q-line);border-bottom:1px solid var(--q-line);font-size:11px;line-height:1.7;color:var(--q-muted)}
+.quant-career-stage-action[disabled]{opacity:.45;cursor:not-allowed}
+.quant-career-note a{color:var(--q-accent);text-decoration:underline;text-underline-offset:3px}
+.quant-career-extra a{color:var(--q-accent)}
