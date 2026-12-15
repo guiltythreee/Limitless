@@ -390,9 +390,10 @@ export const QUANT_CAREER_DIAGNOSTIC = [
 ];
 
 export const QUANT_CAREER_COURSE_INVENTORY = {
-  availableFullCourses: [
+  existingCourseCoverage: [
     "Probability (canonical Mathematics route)",
     "Calculus (partial canonical coverage)",
+    "Linear Algebra (partial canonical coverage)",
     "Stochastic Processes",
     "Options and Derivatives",
     "Market Making",
