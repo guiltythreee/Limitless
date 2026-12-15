@@ -101,6 +101,23 @@ export const TOPIC_MATH_SUPPORT = {
 // Stable IDs of the exact foundational lessons used by each Quant topic. The owning
 // discipline remains responsible for titles, lesson content and route resolution.
 export const TOPIC_MATH_CONTENT_IDS = {
+  // The full Quant Calculus course maps lesson-by-lesson to published Calculus
+  // content. Its financial interpretations and projects remain in Quant.
+  calculus: {
+    calculus: ["limits", "continuity", "derivatives", "applications", "taylor", "integrals", "int-apps", "sequences"],
+  },
+  // The six currently published Linear Algebra lessons are referenced directly;
+  // uncovered projection/eigen/SVD material remains in the Quant course.
+  "linear-algebra": {
+    "linear-algebra": [
+      "vectors-linear-combinations",
+      "linear-systems",
+      "row-reduction-solution-sets",
+      "matrix-algebra",
+      "inverses",
+      "lu-elementary",
+    ],
+  },
   "real-analysis": { calculus: "limits" },
   combinatorics: { probability: "counting" },
   "mathematical-statistics": { probability: "likelihood-estimation" },
@@ -193,20 +210,28 @@ const MATH_CONTENT_LABELS = {
   "bayesian-inference": "Bayesian inference",
   "martingales": "Martingales",
   "expectation-variance": "Expectation and variance",
+  continuity: "Continuity",
+  taylor: "Power and Taylor series",
+  "int-apps": "Applications and improper integrals",
+  sequences: "Sequences and series",
+  "vectors-linear-combinations": "Vectors and linear combinations",
+  "row-reduction-solution-sets": "Row reduction and solution sets",
+  inverses: "Matrix inverses",
+  "lu-elementary": "LU factorisation",
 };
 
 export function referencesForQuantTopic(topicId) {
   return (TOPIC_MATH_SUPPORT[topicId] ?? []).flatMap(([area, usageNote]) => {
     const metadata = MATH_AREAS[area];
     if (!metadata?.ownerDisciplineId) return [];
-    const canonicalContentId = TOPIC_MATH_CONTENT_IDS[topicId]?.[area] ?? metadata.canonicalContentId;
-    if (!canonicalContentId) return [];
-    return [{
+    const selectedContentIds = TOPIC_MATH_CONTENT_IDS[topicId]?.[area] ?? metadata.canonicalContentId;
+    const canonicalContentIds = Array.isArray(selectedContentIds) ? selectedContentIds : [selectedContentIds];
+    return canonicalContentIds.filter(Boolean).map((canonicalContentId) => ({
       ownerDisciplineId: metadata.ownerDisciplineId,
       canonicalContentId,
       purpose: TOPIC_MATH_REFERENCE_PURPOSES[topicId]?.[area] ?? metadata.purpose ?? "canonical",
       label: MATH_CONTENT_LABELS[canonicalContentId] ?? metadata.role,
       usageNote,
-    }];
+    }));
   });
 }
