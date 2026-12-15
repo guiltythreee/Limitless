@@ -6,8 +6,12 @@ export const QUANT_CAREER_TRACK = {
   "subtitle": "A focused route into systematic trading and market making.",
   "goal": "Build the probability, decision-making, coding, market and research skills needed to compete for quantitative trading internships and graduate roles.",
   "positioning": "Primary entry target: Quantitative Trader / Market-Making Trader. Quant Research is a later specialisation after stronger statistics and research evidence. Quant Developer is a separate C++/systems route, not a prerequisite.",
-  "workload": "18–22 focused hours per week",
-  "workloadNote": "Designed around roughly 3–4 hours a day, six days a week. Keep degree coursework and CGPA protection outside this allocation.",
+  "workload": "5–6 hours/day total self-study during holidays; 3–4 hours/day total during the semester",
+  "workloadNote": "These are total self-study budgets, not Quant-only hours. Protect degree coursework and CGPA first; Quant preparation is the second block.",
+  "studySchedule": {
+    "holiday": { "total": "5–6 h/day", "degree": "about 3–3.5 h/day", "quant": "about 2–2.5 h/day" },
+    "semester": { "total": "3–4 h/day", "degree": "about 2–2.5 h/day", "quant": "about 1–1.5 h/day" }
+  },
   "weeklyRoutine": [
     {
       "time": "60–75 min",
@@ -198,6 +202,12 @@ export const QUANT_CAREER_TRACK = {
       "actionLabel": "Open Quant Interview Preparation"
     }
   ],
+  "advancedMathExtension": {
+    "title": "Mathematics depth for the long game",
+    "note": "Do not delay trader interview preparation for advanced theory. After the probability and coding base is stable, deepen these subjects to expand towards quantitative research and more mathematical trading work.",
+    "topics": ["calculus", "linear-algebra", "statistics", "mathematical-statistics", "stochastic-processes", "optimization", "numerical-methods"],
+    "order": ["Calculus and multivariable calculus", "Linear algebra and numerical linear algebra", "Statistics and mathematical statistics", "Stochastic processes and stochastic modelling", "Optimization and numerical methods"]
+  },
   "alternatives": [
     {
       "title": "Quantitative Research",
