@@ -153,3 +153,8 @@ Cloudflare reports the latest merge commit deployed as a PR preview (not product
 4. JupyterLite remains CI-only and is not approved for production: artifact is 16,372,487 bytes compressed / 70,420,595 bytes expanded; service-worker precache is empty and runtime caching is opt-in via `?enableCache=true`.
 
 PR #501 is open and currently marked ready for review; it has not been merged. Keep merge/deployment manual until the remaining acceptance is completed. No Supabase mutation, learner-progress change, Bookkeys storage change or migration was performed by this tooling work.
+
+
+### PR evidence-gate clarification — 2026-12-15
+
+The PR description now includes explicit User outcome and experience, Product experience acceptance, Ecosystem and reuse review, Reuse Decision, and Validation sections. The architecture statement identifies the existing module owner, data contract and ownership boundary, and explains that new `tooling/` modules are adapters within those extension points. Prior evidence-gate failures refer to older PR-body snapshots; a fresh run is triggered by this synchronization commit.
