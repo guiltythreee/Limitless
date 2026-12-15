@@ -463,7 +463,14 @@ export default function StudyPathPage() {
           <details className="sp-more-support">
             <summary>Mathematics connections and extra resources</summary>
             <div className="sp-support-content">
-              <p>Use the Mathematics section for the theory, then apply it to metallurgy: calculus and differential equations for transport and kinetics; linear algebra and numerical methods for material models; probability and statistics for experiments and reliability; and optimization for alloy and process design.</p>
+              <p>Use the Mathematics section for the theory. Apply it to metallurgy through this crosswalk:</p>
+              <ul className="sp-crosswalk">
+                <li><b>Calculus and ODE/PDE</b> — diffusion, heat transfer, mass transport and transformation kinetics.</li>
+                <li><b>Linear algebra and numerical methods</b> — stress transformations, phase-equilibrium calculations and finite-element or phase-field models.</li>
+                <li><b>Probability and statistics</b> — experimental scatter, uncertainty, reliability, fatigue data and process control.</li>
+                <li><b>Optimization</b> — alloy composition, heat-treatment schedules and energy–yield–quality trade-offs.</li>
+                <li><b>Scientific programming</b> — data pipelines, numerical solvers and reproducible microstructure analysis.</li>
+              </ul>
               <div className="sp-support-links">
                 <Link href="../../mathematics/">Mathematics foundations →</Link>
                 <Link href="../../quant-trading/">Quant Trading pathway →</Link>
