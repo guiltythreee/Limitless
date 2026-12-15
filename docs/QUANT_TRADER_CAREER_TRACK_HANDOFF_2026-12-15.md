@@ -33,7 +33,7 @@ This is a high-selectivity target, not a promise of placement. The learner must 
 5. **Research project:** event-driven limit-order-book / market-making simulator with explicit fill assumptions, quote skew, inventory limits, spread capture, fees, adverse-selection markouts, drawdown, walk-forward evaluation and stress tests. Do not claim live profitability from a simulator.
 6. **Interview and application readiness:** timed probability, expected value, mental math, coding, market-making scenarios and a reproducible project walkthrough; verify role-specific eligibility before applying.
 
-Suggested study load: 18–22 focused hours per week, arranged around roughly 3–4 hours/day for six days. Protect degree coursework and CGPA outside this allocation.
+Study-time allocation follows the existing plan: during the holiday block, about 5–6 hours/day total split into roughly 3–3.5 hours for degree work and 2–2.5 hours for Quant; during the semester, about 3–4 hours/day total split into roughly 2–2.5 hours for degree work and 1–1.5 hours for Quant. The routine's short daily blocks fit the semester budget. Project sessions replace routine blocks rather than adding hours. Rebalance toward degree deadlines and exams.
 
 ## Current source ownership and reuse
 
@@ -60,7 +60,7 @@ Existing topic pages that only have curated links/labs must not be represented a
 - The six curriculum stages are collapsed by default and expose explicit readiness gates when opened.
 - Weekly allocation, role alternatives and content gaps are behind separate disclosures.
 - The 48-topic explorer remains available as a reference library but is not the default first-use page.
-- The diagnostic result is session-only and is not written to localStorage or synced. No new learner-state key or parallel progress store is introduced in this first pass. Do not imply saved career-plan progress; a future persistence design must use a reviewed shared contract and cloud-sync registry.
+- Quiz answers and diagnostic results are session-only and are not saved. Separately, the learner may mark a stage ready after meeting its stated gate; this is explicitly self-declared readiness, not automatic mastery or verified completion. That one record is owned by `quant-trading/career-progress.mjs` under `limitless.quant.career-track.v1`, listed in `docs/CLOUD_SYNC_STORAGE_REGISTRY.md`, and included in the existing `supabase/cloud-sync.js` allowlist. The Quant route loads the same Supabase client/cloud-sync/auth scripts as the other account-enabled modules. Malformed/future-version progress is left untouched and its controls are locked.
 
 ## Validation and release
 
