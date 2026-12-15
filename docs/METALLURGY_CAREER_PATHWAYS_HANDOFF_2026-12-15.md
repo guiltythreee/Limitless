@@ -71,7 +71,7 @@ Cross-discipline source/export validation for PRs #466 and #467 is complete:
 Remaining acceptance:
 
 - Direct manual visual inspection of the Career Pathways page on desktop/mobile and dark/light themes remains outstanding; review selector behaviour, recruitment caveats and links before treating the interface as visually accepted.
-- Confirm the cross-links added by #466 after their export is deployed.
+- The Mathematics and Quant Trading links are live and covered by the production smoke; no separate manual visual acceptance is implied by that route/content test.
 - No existing course progress or Degree Planner record may be reset or altered.
 
 ## Files
