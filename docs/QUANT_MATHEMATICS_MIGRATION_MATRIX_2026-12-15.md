@@ -102,7 +102,7 @@ The table records asset presence, not a quality score. Curriculum modules and la
 - Probability, Linear Algebra and Calculus builds/regressions.
 - Direct link acceptance on desktop/mobile; light/dark UI review; production Cloudflare route verification.
 
-**Current verification state:** code has been committed to the feature branch; CI and runtime link validation are pending. This document does not claim the issue is complete.
+**Current verification state (2026-12-15):** exact PR head `3be6b47c7f2bec16f0666f1a95a42389b8015885` passed all relevant GitHub Actions checks: Quant workspace contract (48 topics/resources/labs/solutions/curricula/notes), shared Studies/reference registration tests, taxonomy and generated-directory validation, learner-facing curriculum boundary, generated Studies catalogue parity, content registry/routes, navigation/search compatibility, Probability and Linear Algebra builds, and affected shared regressions. Cross-section audit status is **advisories** with 0 errors, 34 readiness/coverage warnings and 0 exact duplicate candidates; its warnings reflect partial/empty curriculum coverage, not reference integrity failures. Cloudflare Worker preview build and deployment succeeded at `https://062a330f-limitless.beyondthelimits.workers.dev`. Direct desktop/mobile, light/dark and route interaction acceptance could not be performed in this session; production verification remains post-merge. This PR is a verified first tranche, not completion of issue #422.
 
 ## Lesson-level audit of the seven full Quant curricula
 
