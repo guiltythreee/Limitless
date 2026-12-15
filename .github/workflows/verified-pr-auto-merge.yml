@@ -83,8 +83,13 @@ jobs:
               continue
             fi
 
+            # Resolve the latest check suite per workflow first. This avoids
+            # conflating identically named jobs from different workflows and
+            # ignores superseded suites from an earlier rerun.
+            suites="$(gh api --paginate --slurp "repos/$GH_REPO/commits/$head_sha/check-suites?per_page=100")"
+            latest_suite_ids="$(jq -c '[.[] | .check_suites[]] | group_by([(.workflow_id // 0), (.app.slug // "external")]) | map(max_by(.created_at)) | map(.id)' <<< "$suites")"
             checks="$(gh api --paginate --slurp "repos/$GH_REPO/commits/$head_sha/check-runs?per_page=100")"
-            latest_checks="$(jq -c '[.[] | .check_runs[]] | group_by([.name, (.check_suite.workflow_id // .app.slug // "external")]) | map(max_by(.started_at // .created_at))' <<< "$checks")"
+            latest_checks="$(jq -cn --argjson pages "$checks" --argjson suite_ids "$latest_suite_ids" '[ $pages[] | .check_runs[] | select(.check_suite.id as $id | ($suite_ids | index($id)) != null) ]')"
             if ! jq -e '
               length > 0
               and any(.[]; .name == "Agent PR evidence" and .status == "completed" and .conclusion == "success")
