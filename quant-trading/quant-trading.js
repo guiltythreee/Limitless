@@ -79,6 +79,15 @@ function toggleCareerStageReady(stageId) {
 
 const topicById = new Map(QUANT_TRADING_TOPICS.map((topic) => [topic.id, topic]));
 function make(tag, className, text) { const node=document.createElement(tag); if(className) node.className=className; if(text!==undefined) node.textContent=text; return node; }
+function supportingContent(mount,title){
+  if(!openedFromCareerTrack)return mount;
+  const disclosure=make("details","quant-career-extra quant-supporting-content");
+  disclosure.appendChild(make("summary","",title));
+  const body=make("div","quant-supporting-content-body");
+  disclosure.appendChild(body);
+  mount.appendChild(disclosure);
+  return body;
+}
 function renderNavigation(query="") {
   nav.replaceChildren(); const term=query.trim().toLowerCase(); let visible=0;
   for (const group of QUANT_TRADING_GROUPS) {
@@ -189,24 +198,26 @@ function renderNotes(topicId){
   const mount=$("topic-notes"); mount.replaceChildren();
   const note=QUANT_TOPIC_NOTES[topicId]; if(!note){mount.hidden=true;return;}
   mount.hidden=false;
+  const content=supportingContent(mount,"Supplementary study notes");
   const heading=make("div","quant-resource-heading"); const text=make("div","");
-  text.append(make("div","quant-section-kicker","STUDY NOTES"),make("h3","",note.title)); heading.appendChild(text); mount.appendChild(heading);
-  mount.appendChild(make("p","quant-resource-use",note.intro));
+  text.append(make("div","quant-section-kicker","STUDY NOTES"),make("h3","",note.title)); heading.appendChild(text); content.appendChild(heading);
+  content.appendChild(make("p","quant-resource-use",note.intro));
   note.sections.forEach((section)=>{
     const card=make("article","quant-lab quant-note"); card.appendChild(make("strong","quant-lab-title",section.title));
     (section.text||[]).forEach((paragraph)=>card.appendChild(make("p","quant-note-text",paragraph)));
     if(section.points&&section.points.length){const list=make("ul","quant-lab-tasks"); section.points.forEach((point)=>list.appendChild(make("li","",point))); card.appendChild(list);}
-    mount.appendChild(card);
+    content.appendChild(card);
   });
-  const closes=make("div","quant-lab-check"); closes.append(make("strong","","What these notes close"),make("p","",note.closes)); mount.appendChild(closes);
+  const closes=make("div","quant-lab-check"); closes.append(make("strong","","What these notes close"),make("p","",note.closes)); content.appendChild(closes);
 }
 function renderLabs(topicId){
   const mount=$("topic-labs"); mount.replaceChildren();
   const labs=QUANT_TOPIC_LABS[topicId]; if(!labs||!labs.length){mount.hidden=true;return;}
   mount.hidden=false;
+  const content=supportingContent(mount,"Additional labs and problem sets");
   const heading=make("div","quant-resource-heading"); const text=make("div","");
   text.append(make("div","quant-section-kicker","ORIGINAL LIMITLESS MATERIAL"),make("h3","","Labs and problem sets"));
-  heading.appendChild(text); mount.appendChild(heading);
+  heading.appendChild(text); content.appendChild(heading);
   labs.forEach((lab,index)=>{
     const card=make("article","quant-lab");
     const top=make("div","quant-resource-item-top"); top.append(make("strong","quant-lab-title",lab.title),make("span","quant-resource-type",lab.time));
@@ -222,19 +233,20 @@ function renderLabs(topicId){
       const notice=make("div","quant-lab-check"); notice.append(make("strong","","What to notice"),make("p","",solution.notice)); details.appendChild(notice);
       card.appendChild(details);
     }
-    mount.appendChild(card);
+    content.appendChild(card);
   });
 }
 function renderResources(topicId){
   const mount=$("topic-resources"); mount.replaceChildren();
   const resource=QUANT_TOPIC_RESOURCES[topicId];
   if(!resource){mount.appendChild(make("p","quant-resource-use","Explore this topic through its explanations and practical work."));return;}
+  const content=supportingContent(mount,"External resources and how to use them");
   const header=make("div","quant-resource-heading");
   const heading=make("div","");
-  heading.append(make("div","quant-section-kicker","DIRECT LEARNING MATERIAL"),make("h3","","Resources and how to use them"));
-  header.append(heading); mount.appendChild(header);
+  heading.append( make("div","quant-section-kicker","DIRECT LEARNING MATERIAL"),make("h3","","Resources and how to use them"));
+  header.append(heading); content.appendChild(header);
   const list=make("div","quant-resource-list");
-  resource.items.forEach((item,index)=>{
+  resource.items.forEach((item)=>{
     const card=make("article","quant-resource-item");
     const top=make("div","quant-resource-item-top");
     const title=make("a","quant-resource-link",item.title); title.href=item.url; title.target="_blank"; title.rel="noopener noreferrer";
@@ -243,8 +255,7 @@ function renderResources(topicId){
     card.append(top,make("p","quant-resource-use",item.use));
     list.appendChild(card);
   });
-  mount.appendChild(list);
-
+  content.appendChild(list);
 }
 function selectTopic(id,updateHash=true){
   const topic=topicById.get(id); if(!topic) return; activeId=id; activeGroup=QUANT_TRADING_GROUPS.find((group)=>group.title===topic.group)?.id||null; overview.hidden=true; stageDetail.hidden=true; detail.hidden=false;
