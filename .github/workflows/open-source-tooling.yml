@@ -113,8 +113,6 @@ jobs:
           test -s /tmp/epubcheck-jar-path
           java -jar "$(cat /tmp/epubcheck-jar-path)" --version
       - name: Create and validate synthetic EPUB with EPUBCheck and Ace
-        env:
-          ACE_DISABLE_SANDBOX: "true"
         run: |
           set -euo pipefail
           python tooling/epub/create_fixture.py /tmp/limitless-synthetic.epub
