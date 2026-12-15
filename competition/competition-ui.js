@@ -14,7 +14,7 @@
   // a track within that syllabus; it does not navigate to a separate CP route.
   function parseRoadmapRoute(hash) {
     if (hash === '#roadmap') return { subject: 'all', valid: true };
-    var match = /^#roadmap\\?(.*)$/.exec(String(hash || ''));
+    var match = /^#roadmap\?(.*)$/.exec(String(hash || ''));
     if (!match) return null;
     var params = new URLSearchParams(match[1]);
     var subject = params.get('subject');
