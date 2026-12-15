@@ -1,6 +1,9 @@
 import type {
   StudyCapability,
   StudyContentId,
+  StudyContentRef,
+  StudyContentReference,
+  StudyDisciplineDescriptor,
   StudyDisciplineRegistration,
   StudyProgressSnapshot,
 } from "./contracts";
@@ -8,6 +11,9 @@ import type {
 const CAPABILITIES = new Set<StudyCapability>([
   "theory", "formulas", "examples", "practice", "assessment", "answer-review", "revision", "subject-tools", "bookmarks",
   "drafts", "timers", "attempt-history", "analytics", "goals", "mastery",
+]);
+const REFERENCE_PURPOSES = new Set<StudyContentReference["purpose"]>([
+  "canonical", "contextual", "recommended",
 ]);
 
 const isNonEmpty = (value: unknown): value is string =>
@@ -45,8 +51,9 @@ export function validateStudyRegistration(
     }
   }
 
+  const content = Array.isArray(registration.content) ? registration.content : [];
   const contentIds = new Set<StudyContentId>();
-  for (const item of registration.content ?? []) {
+  for (const item of content) {
     if (!isNonEmpty(item.id)) {
       errors.push("content item id is required");
       continue;
@@ -54,6 +61,9 @@ export function validateStudyRegistration(
     if (item.disciplineId !== descriptor.id) errors.push(`content ${item.id} belongs to another discipline`);
     if (contentIds.has(item.id)) errors.push(`duplicate content id: ${item.id}`);
     contentIds.add(item.id);
+    if (item.route !== undefined && !isNonEmpty(item.route)) {
+      errors.push(`content ${item.id} has an empty route`);
+    }
     if (item.capabilities) {
       const itemCapabilities = new Set<string>();
       for (const capability of item.capabilities) {
@@ -63,12 +73,39 @@ export function validateStudyRegistration(
       }
     }
   }
-  for (const item of registration.content ?? []) {
+
+  // Aliases resolve old IDs to an existing canonical item. They are not
+  // catalogue entries and cannot shadow another canonical ID or alias.
+  const aliasOwners = new Map<StudyContentId, StudyContentId>();
+  for (const item of content) {
+    if (item.aliases !== undefined && !Array.isArray(item.aliases)) {
+      errors.push(`content ${item.id} aliases must be an array`);
+      continue;
+    }
+    const seenAliases = new Set<StudyContentId>();
+    for (const alias of item.aliases ?? []) {
+      if (!isNonEmpty(alias)) {
+        errors.push(`content ${item.id} has an empty alias`);
+        continue;
+      }
+      if (alias === item.id) errors.push(`content ${item.id} repeats its canonical ID as an alias`);
+      if (seenAliases.has(alias) || aliasOwners.has(alias)) {
+        errors.push(`duplicate content alias: ${alias}`);
+      }
+      seenAliases.add(alias);
+      aliasOwners.set(alias, item.id);
+    }
+  }
+  for (const alias of aliasOwners.keys()) {
+    if (contentIds.has(alias)) errors.push(`content alias collides with a canonical ID: ${alias}`);
+  }
+
+  for (const item of content) {
     if (item.parentId && !contentIds.has(item.parentId)) errors.push(`content ${item.id} has unknown parent: ${item.parentId}`);
   }
 
   const pathwayIds = new Set<string>();
-  for (const pathway of registration.pathways ?? []) {
+  for (const pathway of Array.isArray(registration.pathways) ? registration.pathways : []) {
     if (!isNonEmpty(pathway.id)) {
       errors.push("pathway id is required");
       continue;
@@ -85,10 +122,85 @@ export function validateStudyRegistration(
     }
   }
 
+  for (const item of content) {
+    if (item.references !== undefined && !Array.isArray(item.references)) {
+      errors.push(`content ${item.id} references must be an array`);
+      continue;
+    }
+    const seenReferences = new Set<string>();
+    for (const reference of item.references ?? []) {
+      if (!reference || !isNonEmpty(reference.ownerDisciplineId)) {
+        errors.push(`content ${item.id} reference ownerDisciplineId is required`);
+        continue;
+      }
+      if (!isNonEmpty(reference.canonicalContentId)) {
+        errors.push(`content ${item.id} reference canonicalContentId is required`);
+      }
+      if (reference.ownerDisciplineId === descriptor.id) {
+        errors.push(`content ${item.id} reference must point to another discipline; use parentId or pathway contentIds for local content`);
+      }
+      if (!REFERENCE_PURPOSES.has(reference.purpose)) {
+        errors.push(`content ${item.id} reference purpose is invalid`);
+      }
+      if (!isNonEmpty(reference.label)) errors.push(`content ${item.id} reference label is required`);
+      if (!isNonEmpty(reference.usageNote)) errors.push(`content ${item.id} reference usageNote is required`);
+      const targetKey = reference.ownerDisciplineId + "::" + String(reference.canonicalContentId ?? "");
+      if (seenReferences.has(targetKey)) errors.push(`content ${item.id} repeats canonical reference: ${targetKey}`);
+      seenReferences.add(targetKey);
+    }
+  }
+
   return errors;
 }
 
-/** Validate a complete registry, including discipline-ID uniqueness. */
+/**
+ * Resolve a cross-discipline pointer to its single canonical owner.
+ *
+ * A legacy target ID is accepted only when that owner explicitly lists it in
+ * the canonical content item's aliases. The returned content/route always
+ * belongs to the owner registration; no target content is copied to the source.
+ */
+export interface ResolvedStudyContentReference {
+  reference: StudyContentReference;
+  owner: StudyDisciplineDescriptor;
+  content: StudyContentRef;
+  route: string;
+  requestedContentId: StudyContentId;
+  resolvedViaAlias: boolean;
+}
+
+export function resolveStudyContentReference(
+  registrations: readonly StudyDisciplineRegistration[],
+  reference: StudyContentReference,
+): ResolvedStudyContentReference | null {
+  if (!reference || !isNonEmpty(reference.ownerDisciplineId) || !isNonEmpty(reference.canonicalContentId)) {
+    return null;
+  }
+  const owners = registrations.filter((registration) =>
+    registration?.descriptor?.id === reference.ownerDisciplineId
+  );
+  if (owners.length !== 1) return null;
+
+  const owner = owners[0];
+  const candidates = (Array.isArray(owner.content) ? owner.content : []).filter((item) =>
+    item.id === reference.canonicalContentId || item.aliases?.includes(reference.canonicalContentId)
+  );
+  if (candidates.length !== 1) return null;
+
+  const content = candidates[0];
+  const route = content.route ?? owner.descriptor.route;
+  if (!isNonEmpty(route)) return null;
+  return {
+    reference,
+    owner: owner.descriptor,
+    content,
+    route,
+    requestedContentId: reference.canonicalContentId,
+    resolvedViaAlias: content.id !== reference.canonicalContentId,
+  };
+}
+
+/** Validate a complete registry, including discipline-ID uniqueness and external targets. */
 export function validateStudyRegistry(
   registrations: readonly StudyDisciplineRegistration[],
 ): string[] {
@@ -100,6 +212,21 @@ export function validateStudyRegistry(
     if (isNonEmpty(id)) ids.add(id);
     errors.push(...validateStudyRegistration(registration));
   }
+
+  for (const registration of registrations) {
+    const sourceDisciplineId = registration?.descriptor?.id;
+    for (const item of Array.isArray(registration?.content) ? registration.content : []) {
+      for (const reference of Array.isArray(item.references) ? item.references : []) {
+        if (!reference || !isNonEmpty(reference.ownerDisciplineId) || !isNonEmpty(reference.canonicalContentId)) continue;
+        if (resolveStudyContentReference(registrations, reference)) continue;
+        errors.push(
+          `content ${sourceDisciplineId}::${item.id} references missing or ambiguous canonical content: `
+          + reference.ownerDisciplineId + "::" + reference.canonicalContentId,
+        );
+      }
+    }
+  }
+
   return errors;
 }
 
