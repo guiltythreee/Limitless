@@ -65,7 +65,8 @@ A substantive user-facing change is ready only when the applicable checks pass:
 5. **Feedback is useful:** results, progress, validation, or next steps appear when the task calls for them.
 6. **Content is substantive:** no placeholder prose, empty states presented as completion, or resource-link-only shells.
 7. **Interface supports use:** responsive layout, accessibility, keyboard use, readable density, and error/empty states are handled as relevant.
-8. **Evidence exists:** automated tests and direct interaction checks cover the intended user journey. State anything that could not be verified.\n9. **Cognitive load is managed:** the initial view exposes the current task and one primary next action; secondary detail and alternatives are available progressively rather than presented all at once.
+8. **Evidence exists:** automated tests and direct interaction checks cover the intended user journey. State anything that could not be verified.
+9. **Cognitive load is managed:** the initial view exposes the current task and one primary next action; secondary detail and alternatives are available progressively rather than presented all at once.
 
 For a documentation-only or backend-only change, explicitly state which user capability it enables and why direct UI checks do not apply to that PR.
 
