@@ -24,5 +24,9 @@ for (const [url, category] of [
       + ": expected " + category + ", got " + document.category);
   }
 }
+const cpPage = index.documents.find((document) => document.source === "codeforces-red/index.html");
+if (!cpPage || cpPage.url !== "/codeforces-red/" || !cpPage.content.toLowerCase().includes("icpc")) {
+  throw new Error("Competitive Programming page must be indexed at /codeforces-red/ with its ICPC workspace.");
+}
 for(const d of index.documents)if(!d.title||!d.url||!d.category||!d.url.startsWith("/")||d.url.startsWith("//"))throw Error("Invalid search document: "+JSON.stringify(d));
 console.log("Search index validated: "+index.documents.length+" documents.");
