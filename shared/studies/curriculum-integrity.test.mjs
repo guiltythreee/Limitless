@@ -299,5 +299,30 @@ assert.equal(blockedReport.resourceLinks[0].reachability, "blocked");
 assert.ok(blockedReport.findings.some((finding) => finding.code === "external-resource-check-blocked"
   && finding.severity === "warning"));
 assert.equal(blockedReport.summary.errorCount, 0);
+assert.equal(blockedReport.sections.find((section) => section.id === "quant-trading").severity, "warning");
+assert.ok(blockedReport.sections.find((section) => section.id === "quant-trading").findingCounts.warnings > 0,
+  "section severity must include external-resource findings");
+
+const headOnly404 = buildCurriculumIntegrityReport(fixture());
+const methods = [];
+const recovered = await checkExternalResourceReachability(headOnly404, {
+  retries: 0,
+  fetchImpl: async (_url, options) => {
+    methods.push(options.method);
+    return options.method === "HEAD" ? { ok: false, status: 404 } : { ok: true, status: 200 };
+  },
+});
+assert.deepEqual(methods, ["HEAD", "GET"]);
+assert.equal(recovered.resourceLinks[0].reachability, "reachable",
+  "a resource that rejects HEAD but supports ranged GET must be considered reachable");
+
+const clientFailure = buildCurriculumIntegrityReport(fixture());
+const unconfirmed = await checkExternalResourceReachability(clientFailure, {
+  retries: 0,
+  fetchImpl: async () => { throw new TypeError("network client failure"); },
+});
+assert.equal(unconfirmed.resourceLinks[0].reachability, "blocked");
+assert.ok(unconfirmed.findings.some((finding) => finding.code === "external-resource-check-blocked"
+  && finding.severity === "warning"));
 
 console.log("Curriculum integrity audit fixtures passed: structural, readiness, crosswalk, duplicate, resource and progress-safety checks.");
