@@ -82,7 +82,7 @@ export function validateStudyRegistration(
       if (item.kind !== "resource") {
         errors.push(`content ${item.id} resource metadata is only valid for resource content`);
       }
-      for (const field of ["type", "url", "source", "attribution", "usageNote"]) {
+      for (const field of ["type", "url", "source", "attribution", "usageNote"] as const) {
         if (!isNonEmpty(item.resource?.[field])) {
           errors.push(`content ${item.id} resource.${field} is required`);
         }
@@ -231,7 +231,11 @@ export function resolveStudyContentReference(
   const curriculumState = curriculumStates?.get(owner.descriptor.id);
   // Without taxonomy-backed readiness, retain the content resolution but do
   // not manufacture a public route from a course/descriptor fallback.
-  const route = curriculumState?.routeAvailability === "available"
+  const routeIsAvailable = curriculumState?.routeAvailability === "available";
+  const readinessAllowsRoute = curriculumState?.curriculumReadiness === undefined
+    || curriculumState.curriculumReadiness === "published"
+    || curriculumState.curriculumReadiness === "partial";
+  const route = routeIsAvailable && readinessAllowsRoute
     ? content.route ?? owner.descriptor.route
     : null;
   return {
