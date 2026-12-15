@@ -137,7 +137,13 @@ The Docling import and Manim MP4 render remain deliberate manual `workflow_dispa
 
 See [the detailed verification and safety handoff](OPEN_SOURCE_TOOLING_HANDOFF_2026-12-15.md). The PR does not change learner data, Bookkeys storage, Supabase or production progress.
 
-## Current validation caveat\n\nThe web-quality workflow's direct package versions are exact-pinned. zizmor currently emits one low-severity `zizmor/adhoc-packages` note because the transitive npm dependency tree is not yet enforced from a committed `package-lock.json` with `npm ci`; a generated lockfile is kept as a CI artifact only. Treat fully reproducible transitive dependency installation as a follow-up, not a completed property. The zizmor SARIF also reports pre-existing findings in other repository workflows, which are baseline findings outside this adoption PR.\n\n## CI and review model
+## Transitive licence review
+
+The first web-quality lockfile contained `lighthouse@13.6.0` through `@lhci/cli@0.16.1`. Its dependency chain included `@sentry/node` → `@sentry/bundler-plugins` → `sentry@0.50.0`, whose package metadata declares `FSL-1.1-Apache-2.0`. To avoid adding that separately restricted licence to the toolchain, the existing Lighthouse CI integration now overrides only the Lighthouse minor version to `13.7.0`. The pinned Lighthouse 13.7.0 release is Apache-2.0, requires Node.js 22.19 or newer, and removes the `@sentry/node` dependency. The exact-head browser/Lighthouse CI run must pass and its generated lockfile must contain no FSL dependency before this change is accepted.
+
+## Current validation caveat
+
+The web-quality workflow's direct package versions are exact-pinned. zizmor currently emits one low-severity `zizmor/adhoc-packages` note because the transitive npm dependency tree is not yet enforced from a committed `package-lock.json` with `npm ci`; a generated lockfile is kept as a CI artifact only. Treat fully reproducible transitive dependency installation as a follow-up, not a completed property. The zizmor SARIF also reports pre-existing findings in other repository workflows, which are baseline findings outside this adoption PR.\n\n## CI and review model
 
 - PR validation: actionlint, zizmor SARIF, mathematical verifier tests, local MarkItDown conversion smoke, OpenRefine recipe tests, isolated OpenHands workspace/patch-export tests, EPUBCheck/Ace against a synthetic EPUB, desktop/mobile axe checks, Lighthouse warnings and JupyterLite static build.
 - Manual `workflow_dispatch`: heavyweight Docling import smoke and Manim render, with outputs retained as artifacts.
