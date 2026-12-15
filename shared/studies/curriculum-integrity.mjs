@@ -343,6 +343,18 @@ export function buildCurriculumIntegrityReport({
             parentId: item.parentId,
           });
       }
+      const prerequisiteIds = Array.isArray(item?.prerequisiteIds)
+        ? item.prerequisiteIds
+        : Array.isArray(item?.prerequisites) ? item.prerequisites : [];
+      for (const prerequisiteId of prerequisiteIds) {
+        if (!contentIds.has(prerequisiteId)) {
+          addFinding(findings, "error", "orphan-content-prerequisite", id,
+            "A registered content item references a missing prerequisite ID.", {
+              reference: item.id,
+              prerequisiteId,
+            });
+        }
+      }
     }
     for (const pathway of pathways) {
       const seen = new Set();
