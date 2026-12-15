@@ -263,52 +263,63 @@ function render(report, completion, host) {
       remainingLessons.toLocaleString() + ' remaining</span></div>';
 
   host.innerHTML =
-    '<div class="learning-pulse-summary">' +
+    '<div class="learning-pulse-summary learning-pulse-quickview">' +
       '<div class="learning-pulse-summary-main">' +
-        '<div class="learning-pulse-summary-heading"><span>OVERALL SYLLABUS COMPLETION</span>' +
+        '<div class="learning-pulse-summary-heading"><span>SYLLABUS COMPLETION</span>' +
           '<span>' + trackedCourseLabel + '</span></div>' +
-        overallProgress +
-        '<p>' + escapeHtml(scopeCopy) + ' Practice attempts and mastery are reported separately.</p>' +
-      '</div>' +
-      '<div class="learning-pulse-summary-stats">' +
-        '<div><strong>' + remainingLabel + '</strong><span>tracked lessons remaining</span></div>' +
-        '<div><strong>' + report.totalAttempts.toLocaleString() + '</strong><span>practice attempts</span></div>' +
+        (completion.overallPercent === null
+          ? '<div class="learning-pulse-summary-unavailable">No saved lesson progress yet.</div>'
+          : '<div class="learning-pulse-summary-primary"><strong>' + completion.overallPercent +
+            '%</strong><span>' + completion.completedLessons.toLocaleString() + ' of ' +
+            completion.totalLessons.toLocaleString() + ' lessons</span></div>' +
+            '<div class="learning-pulse-meter learning-pulse-summary-meter" role="progressbar" aria-label="Overall syllabus completion: ' +
+            completion.completedLessons + ' of ' + completion.totalLessons + ' lessons completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' +
+            completion.overallPercent + '"><span style="width:' + completion.overallPercent + '%"></span></div>') +
+        '<p class="learning-pulse-quickview-meta">' +
+          (completion.totalLessons > 0 ? remainingLabel + ' tracked lessons left' : 'No tracked lesson denominator') +
+          ' · ' + report.totalAttempts.toLocaleString() + ' practice attempts</p>' +
+        '<p class="learning-pulse-quickview-scope">' + escapeHtml(scopeCopy) + '</p>' +
       '</div>' +
     '</div>' +
-    '<div class="learning-pulse-layout">' +
-      '<section class="learning-pulse-progress" aria-labelledby="learning-pulse-progress-title">' +
-        '<div class="learning-pulse-section-heading"><div><h3 id="learning-pulse-progress-title">Course completion</h3>' +
-          '<p>Each percentage comes from lessons you have explicitly marked complete.</p></div></div>' +
-        '<div class="learning-pulse-syllabus-list">' +
-          (curriculumCards || '<p class="learning-pulse-reassurance">No tracked course completion is available yet.</p>') +
+    '<details class="learning-pulse-details">' +
+      '<summary><span>View learning details</span><span>Courses · next practice · activity</span></summary>' +
+      '<div class="learning-pulse-details-content">' +
+        '<div class="learning-pulse-layout">' +
+          '<section class="learning-pulse-progress" aria-labelledby="learning-pulse-progress-title">' +
+            '<div class="learning-pulse-section-heading"><div><h3 id="learning-pulse-progress-title">Course completion</h3>' +
+              '<p>Each percentage comes from lessons you have explicitly marked complete.</p></div></div>' +
+            '<div class="learning-pulse-syllabus-list">' +
+              (curriculumCards || '<p class="learning-pulse-reassurance">No tracked course completion is available yet.</p>') +
+            '</div>' +
+            (checklistCard ? '<div class="learning-pulse-checklist-wrap">' + checklistCard + '</div>' : '') +
+            untrackedArea +
+          '</section>' +
+          '<aside class="learning-pulse-focus" aria-labelledby="learning-pulse-focus-title">' +
+            '<div class="learning-pulse-section-heading"><div><h3 id="learning-pulse-focus-title">What to practise next</h3>' +
+              '<p>Suggestions come from your question history, not from syllabus completion.</p></div></div>' +
+            (focus || (!report.totalAttempts
+              ? '<p class="learning-pulse-reassurance">Record a few practice attempts in <a href="competition/">Competitive Programming</a>, <a href="tools/math/index.html">Math Trainer</a> or <a href="probability/studies/">Probability</a> to see focused recommendations here.</p>'
+              : '<p class="learning-pulse-reassurance">No developing topics are currently prioritised. Keep practising to maintain consistency.</p>')) +
+          '</aside>' +
         '</div>' +
-        (checklistCard ? '<div class="learning-pulse-checklist-wrap">' + checklistCard + '</div>' : '') +
-        untrackedArea +
-      '</section>' +
-      '<aside class="learning-pulse-focus" aria-labelledby="learning-pulse-focus-title">' +
-        '<div class="learning-pulse-section-heading"><div><h3 id="learning-pulse-focus-title">What to practise next</h3>' +
-          '<p>Suggestions come from your question history, not from syllabus completion.</p></div></div>' +
-        (focus || (!report.totalAttempts
-          ? '<p class="learning-pulse-reassurance">Record a few practice attempts in <a href="competition/">Competitive Programming</a>, <a href="tools/math/index.html">Math Trainer</a> or <a href="probability/studies/">Probability</a> to see focused recommendations here.</p>'
-          : '<p class="learning-pulse-reassurance">No developing topics are currently prioritised. Keep practising to maintain consistency.</p>')) +
-      '</aside>' +
-    '</div>' +
-    '<section class="learning-pulse-activity" aria-labelledby="learning-pulse-activity-title">' +
-      '<div class="learning-pulse-section-heading"><div><h3 id="learning-pulse-activity-title">Practice activity and mastery</h3>' +
-        '<p>These figures describe recorded attempts and performance. They do not change course completion.</p></div></div>' +
-      '<div class="learning-pulse-activity-grid">' + activityCards + '</div>' +
-    '</section>' +
-    '<details class="learning-pulse-mistakes">' +
-      '<summary><span>Repeated patterns to revisit</span><span>' +
-        (repeatedMistakes.length
-          ? plural(repeatedMistakes.length, "repeated pattern") + " found"
-          : "No repeated patterns yet") +
-      '</span></summary>' +
-      '<div class="learning-pulse-mistake-list">' +
-        (mistakes || '<p class="learning-pulse-reassurance">Only classified mistakes that occur more than once appear here.</p>') +
+        '<section class="learning-pulse-activity" aria-labelledby="learning-pulse-activity-title">' +
+          '<div class="learning-pulse-section-heading"><div><h3 id="learning-pulse-activity-title">Practice activity and mastery</h3>' +
+            '<p>These figures describe recorded attempts and performance. They do not change course completion.</p></div></div>' +
+          '<div class="learning-pulse-activity-grid">' + activityCards + '</div>' +
+        '</section>' +
+        '<details class="learning-pulse-mistakes">' +
+          '<summary><span>Repeated patterns to revisit</span><span>' +
+            (repeatedMistakes.length
+              ? plural(repeatedMistakes.length, "repeated pattern") + " found"
+              : "No repeated patterns yet") +
+          '</span></summary>' +
+          '<div class="learning-pulse-mistake-list">' +
+            (mistakes || '<p class="learning-pulse-reassurance">Only classified mistakes that occur more than once appear here.</p>') +
+          '</div>' +
+        '</details>' +
+        '<p class="learning-pulse-footnote">Read-only overview. It reads existing progress records and never rewrites saved study data.</p>' +
       '</div>' +
-    '</details>' +
-    '<p class="learning-pulse-footnote">Read-only overview. It reads existing progress records and never rewrites saved study data.</p>';
+    '</details>';
 }
 
 /** Render a read-only overview from existing same-origin progress stores. */
