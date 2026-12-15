@@ -11,11 +11,11 @@
 | 1. Workflow quality | actionlint 1.7.12; zizmor 1.33.1 | Lint Actions YAML and audit workflow security | GitHub Actions; zizmor findings are retained as SARIF |
 | 2. Web quality | axe-core 4.14.1; Lighthouse CI 0.16.1 | Desktop/mobile accessibility smoke checks and performance budgets for isolated pilots | Playwright in CI; Lighthouse warnings are initially advisory |
 | 3. Mathematical verification | Math-Verify 0.8.0; SymPy 1.14.0 | Compare mathematical expressions, symbolic equivalents and numeric answers with explicit absolute tolerance | Local Python authoring/CI; never replaces expert review |
-| 4. Document ingestion | Docling 2.159.0; MarkItDown 0.1.10 | Convert locally selected PDFs, Word, PowerPoint, Excel and other documents into reviewable Markdown plus source hash | Local Python process; no upload; Docling heavyweight setup is manual |
+| 4. Document ingestion | Docling 2.159.0; MarkItDown 0.1.10 | Convert locally selected PDFs, Word, PowerPoint, Excel and other documents into reviewable Markdown plus source hash | Local Python process; no upload; synthetic HTML/table extraction passes in heavyweight CI; real PDF/OCR review remains |
 | 5. EPUB quality | EPUBCheck 5.4.0; DAISY Ace 1.4.6 | EPUB conformance and accessibility reports for a selected file | Local Node/Java tools; does not scan Bookkeys storage |
 | 6. Browser Python | JupyterLite 0.8.8; jupyterlite-pyodide-kernel 0.8.8; Pyodide 314.0.8 | Browser notebook with an explicitly installed Pyodide kernel plus a fixed Monte Carlo lab | Static build artifact and local Web Worker; no server-side code execution |
 | 7. Interactive maths | JSXGraph 1.14.4 | Interactive function/tangent/derivative explorer | Static browser component |
-| 8. Math animation | Manim Community 0.22.1 | Reproducible mathematical video source (law of large numbers pilot) | Manual heavy rendering; output is an artifact, not auto-published |
+| 8. Math animation | Manim Community 0.22.1 | Reproducible mathematical video source (law of large numbers pilot) | Exact-head render passes in heavyweight CI; MP4 is an artifact, not auto-published |
 | 9. Dataset cleaning | OpenRefine 3.10.0 | Reviewed whitespace-normalisation recipe for local CSV/TSV copies | Local loopback only; external API is internal/unversioned, so pin and regression-test |
 | 10. Coding agent platform | OpenHands Agent Canvas 1.54.0 + repository microagent | Run an agent against a clean, isolated snapshot and export a reviewable patch | Local Docker container; no source history, remote, GitHub credentials, production secrets, Docker socket or host home mount |
 
@@ -30,7 +30,7 @@ The PR workflow pins every GitHub Action to its verified full commit SHA, sets `
 Install the isolated browser tooling and run a local HTTP server:
 
 ```sh
-npm install --prefix tooling/web-quality
+npm ci --prefix tooling/web-quality
 npx --prefix tooling/web-quality playwright install chromium
 python -m http.server 4173
 ```
@@ -104,7 +104,7 @@ python -m pip install -r tooling/labs/manim/requirements.txt
 manim -ql --fps 15 --format mp4 tooling/labs/manim/scenes/law_of_large_numbers.py LawOfLargeNumbers
 ```
 
-The manual workflow installs Docling from `requirements-docling.txt`, renders Manim from its pinned requirements, and preserves the animation as an artifact. Review the math, labels, pacing and export before publishing video.
+The opt-in heavyweight CI job installs Docling from `requirements-docling.txt`, verifies a structured HTML/table conversion, renders Manim from its pinned requirements, and preserves the MP4 as an artifact. The exact PR-head job passed on 15 December 2026. Review the mathematics, labels, pacing and export before publishing video.
 
 ### OpenRefine
 
@@ -136,28 +136,32 @@ The filename screen is conservative but cannot prove that embedded secrets are a
 
 ## Verified integration state — 2026-12-15
 
-The ten-tool implementation passed its exact-head automated checks in [Open-source tooling validation run #49495965212](https://github.com/guiltythreee/Limitless/actions/runs/49495965212). actionlint/zizmor, Math-Verify/SymPy, MarkItDown conversion, OpenRefine and OpenHands workspace tests, EPUBCheck/Ace synthetic-fixture checks, JupyterLite build, Pyodide/JSXGraph Playwright interactions, desktop/mobile axe-core scans and Lighthouse CI all passed. axe reported zero violations across both browser pilots and both viewports. The Content Processing Engine, Bookkeys TypeScript Migration and Site navigation contract checks also passed on that implementation head.
+The exact current PR-head validation is [Open-source tooling validation run #49525372202](https://github.com/guiltythreee/Limitless/actions/runs/49525372202) on `d78ef8dc4453b59c513f6a95f40d54c4fb0e703b`. All seven jobs passed: workflow-security, browser-quality, Python verifiers, Docling/Manim heavyweight checks, EPUB quality, OpenHands runtime and JupyterLite build.
 
-The first Pyodide browser run exposed that Pyodide 314.0.8 requires a module Web Worker. The implementation now imports the runtime from the pinned `pyodide.mjs` module in a worker created with `type: "module"`; the subsequent desktop/mobile interaction checks passed.
+Cross-project checks also passed on the same PR head: [Content Processing Engine #49525372207](https://github.com/guiltythreee/Limitless/actions/runs/49525372207), [Bookkeys TypeScript Migration #49525372265](https://github.com/guiltythreee/Limitless/actions/runs/49525372265), [Site navigation #49525372171](https://github.com/guiltythreee/Limitless/actions/runs/49525372171) and [backlog intake #49525372242](https://github.com/guiltythreee/Limitless/actions/runs/49525372242). Agent PR evidence is deliberately skipped while the PR remains Draft.
 
-The Docling import and Manim MP4 render remain deliberate manual `workflow_dispatch` checks; they were not run in the PR validation workflow. The PR remains draft pending that manual check and visual review. The new labs, JupyterLite bundle and Manim output are not published to Cloudflare by this PR.
+The passing browser-quality job ran `npm ci` from the committed lockfile, exercised the Pyodide and JSXGraph interactions, and ran axe-core on both routes at desktop (1365×900) and mobile (390×844) viewports. All four scans reported zero violations. Lighthouse CI ran against both isolated routes on its desktop preset and its reports were retained as an artifact. The Pyodide runtime is lazy-loaded only after the learner selects Run experiment; the initial route transfer measured 5,960 bytes, down from 6,252,724 bytes before lazy loading (about 99.9% less initial transfer).
 
-See [the detailed verification and safety handoff](OPEN_SOURCE_TOOLING_HANDOFF_2026-12-15.md). The PR does not change learner data, Bookkeys storage, Supabase or production progress.
+The heavyweight job passed the Docling 2.159.0 HTML-to-Markdown/table extraction smoke test, installed the Manim native dependencies, rendered the original Law of Large Numbers MP4, and uploaded the result. Artifact: `manim-law-of-large-numbers-ba9941cb51786d8f363e4f5d1714abdecf99f3de` (151,891 bytes). This verifies the synthetic HTML fixture and one animation render; it does not establish accurate extraction from real textbooks, scanned PDFs, equations, diagrams or OCR.
+
+The same exact-head run started the pinned OpenHands Agent Canvas 1.54.0 container and passed its loopback-only bind, mount, UID 10001 write-access, dropped-capability, no-new-privileges, telemetry-disabled and credential-exclusion checks. No model provider or paid agent task was configured. The PowerShell preflight is implemented but has not been exercised on a native Windows host.
+
+The JupyterLite probability notebook was built and retained as a 16,372,488-byte CI artifact. Neither JupyterLite nor the Manim MP4 is published in Cloudflare assets or learner navigation. No Supabase mutation, Bookkeys storage change, progress operation or production deployment was performed.
 
 ## Transitive licence review
 
-The first web-quality lockfile contained `lighthouse@13.6.0` through `@lhci/cli@0.16.1`. Its dependency chain included `@sentry/node` → `@sentry/bundler-plugins` → `sentry@0.50.0`, whose package metadata declares `FSL-1.1-Apache-2.0`. To avoid adding that separately restricted licence to the toolchain, the existing Lighthouse CI integration now overrides only the Lighthouse minor version to `13.7.0`. The pinned Lighthouse 13.7.0 release is Apache-2.0, requires Node.js 22.19 or newer, and removes the `@sentry/node` dependency. Exact-head run [#49517133343](https://github.com/guiltythreee/Limitless/actions/runs/49517133343) passed the browser-quality job. Its generated lockfile resolves Lighthouse 13.7.0, contains no Sentry packages, and has no declared FSL, SSPL, GPL, AGPL or BUSL package licences. The lock remains an artifact rather than a committed file, so the `zizmor/adhoc-packages` note remains until `npm ci` is adopted.
+The original `@lhci/cli@0.16.1` dependency chain resolved Lighthouse 13.6.0 and brought in `@sentry/node` → `sentry@0.50.0`, whose package metadata declares `FSL-1.1-Apache-2.0`. The project overrides Lighthouse to 13.7.0, an Apache-2.0 release without the Sentry dependency. The reviewed lockfile is committed at `tooling/web-quality/package-lock.json` (lockfile v3, 282 package entries); it contains `lighthouse@13.7.0`, no Sentry packages and no declared FSL, SSPL, GPL, AGPL or BUSL package licences. Exact-head `npm ci` passed in run #49525372202. Lighthouse 13.7.0 requires Node.js 22.19 or newer; the CI Node setup satisfies the engine requirement.
 
-## Current validation caveat
+## Security scan follow-up
 
-The web-quality workflow's direct package versions are exact-pinned. zizmor emits one `zizmor/adhoc-packages` note for this workflow because transitive npm dependencies are not yet enforced from a committed `package-lock.json` with `npm ci`; the generated lockfile remains a CI artifact. The SARIF also reports pre-existing findings in other repository workflows. Treat fully reproducible transitive dependency installation as incomplete until the lockfile is committed and `npm ci` passes.
+The current zizmor scan reports 83 findings in workflows that predate this adoption: 53 unpinned action references, 24 checkout credential-persistence warnings, 4 excessive-permission findings and 2 deployment cache-poisoning findings. The new `.github/workflows/open-source-tooling.yml` is clean after adopting SHA-pinned actions, read-only checkout credentials and the committed npm lockfile with `npm ci`. The existing-workflow remediation is tracked independently in [Issue #510](https://github.com/guiltythreee/Limitless/issues/510); its deployment findings must be fixed without changing Cloudflare deployment behaviour.
 
 ## CI and review model
 
 - PR validation: actionlint, zizmor SARIF, mathematical verifier tests, local MarkItDown conversion smoke, OpenRefine recipe tests, isolated OpenHands workspace/patch-export tests, EPUBCheck/Ace against a synthetic EPUB, desktop/mobile axe checks, Lighthouse warnings and JupyterLite static build.
-- Manual heavyweight validation: GitHub `workflow_dispatch`, or the exact PR-body opt-in marker `<!-- limitless-run-heavy-tools: true -->` on an owner-authored, same-repository PR. The marker gates only this read-only Docling import and Manim render job; it does not grant write permissions or alter files.
+- Heavyweight validation: GitHub `workflow_dispatch`, or the exact PR-body opt-in marker `<!-- limitless-run-heavy-tools: true -->` on an owner-authored, same-repository PR. The marker gates Docling structured extraction, Manim rendering and the OpenHands runtime smoke job; it does not grant repository write permissions or expose provider credentials.
 - Not automated against production: applying OpenRefine recipes to user datasets, importing private books, course answer-key rewrites, installing an OpenHands runner, or deploying the notebook bundle.
-- The first adoption PR intentionally stays a draft for human review because it adds workflow infrastructure and new static browser pilots. It does not opt into automatic merge. Use the PR-body marker above plus a normal branch push to opt into the heavyweight CI job when `workflow_dispatch` is unavailable.
+- The adoption PR intentionally stays a draft for human review because it adds workflow infrastructure and new static browser pilots. It does not opt into automatic merge. The opt-in marker has been removed after the successful exact-head heavyweight run.
 
 ## Licences and attribution
 
