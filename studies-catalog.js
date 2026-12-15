@@ -84,7 +84,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
       {
         "id": "reasoning-course",
         "title": "Reasoning Archive",
-        "route": "/",
+        "route": "/logical-reasoning/studies",
         "capabilities": [
           "theory",
           "formulas",
@@ -639,7 +639,7 @@ globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES = {
         "ownerTitle": "Calculus",
         "canonicalContentId": "applications",
         "label": "Applications of derivatives",
-        "purpose": "canonical",
+        "purpose": "contextual",
         "usageNote": "Gradients and second-order conditions.",
         "route": "/calculus/#topic-applications",
         "curriculumReadiness": "partial",
@@ -1183,7 +1183,7 @@ globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES = {
         "ownerTitle": "Calculus",
         "canonicalContentId": "derivatives",
         "label": "Derivatives",
-        "purpose": "canonical",
+        "purpose": "contextual",
         "usageNote": "Trade-off curves and their minima.",
         "route": "/calculus/#topic-derivatives",
         "curriculumReadiness": "partial",
