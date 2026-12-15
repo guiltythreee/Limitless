@@ -2,9 +2,9 @@
 
 **PR:** [#501 — feat(tooling): integrate ten open-source productivity tools](https://github.com/guiltythreee/Limitless/pull/501)  
 **Working branch:** `adopt/open-source-tooling-suite-20261215`  
-**Source validation checkpoint:** `bbed5f0a9f9d4d929eb79c0cf701a74d7e494b27` (OpenRefine redirect hardening and regression test included; the current PR head may include later documentation-only commits).  
+**Latest code validation checkpoint:** `1c552caa9cde08d0f1dfd5a287dbf2c69b854883` (Lighthouse transitive-licence override included; subsequent handoff/tracker commits are documentation-only).  
 **Mainline incorporated:** `59d14e9636589b3607b3c12935b0f5f5f382b718` through merge commit `aeac6ae207668f96d38e15ff6c4820d025773096`.  
-**Status:** Draft, mergeable, not deployed. The branch is current with main and retains the 41 intended changed paths.
+**Status:** Draft, mergeable, not deployed. The compare against current main `59d14e9636589b3607b3c12935b0f5f5f382b718` is 70 commits ahead and zero behind; the source diff is 41 intended paths. No application or learner-data changes were deployed.
 
 ## Purpose and architecture
 
@@ -79,3 +79,29 @@ The browser-quality job produced artifact `web-quality-npm-lock-1b9ecb3361a0dd94
 - The merge tree applies the 41-file PR diff over current main; comparison reports zero commits behind and GitHub reports the PR mergeable.
 - Backups preserve the pre-merge and pre-security-fix states: `backup/pr-501-before-main-merge-20261215`, `backup/pr-501-before-tracker-reconcile-20261215`, and `backup/pr-501-before-openrefine-redirect-fix-20261215`.
 - Latest successful production deployment remains Cloudflare [#49501424649](https://github.com/guiltythreee/Limitless/actions/runs/49501424649) on application commit `2d33a8892e3a4bec283786c5150b9b7fc822adea`. Main's later `59d14e9` commit is documentation-only. This PR does not request a production deployment.
+
+
+## Revalidation — latest code checkpoint, 15 December 2026
+
+The latest code checkpoint is `1c552caa9cde08d0f1dfd5a287dbf2c69b854883`. Its exact-head results are:
+
+- [Open-source tooling validation #49517133343](https://github.com/guiltythreee/Limitless/actions/runs/49517133343): passed. `workflow-security`, `python-verifiers`, `epub-quality`, `browser-quality` and `jupyterlite-build` all passed; `manual-heavy-tools` was skipped by the workflow's explicit `workflow_dispatch` condition.
+- [Content Processing Engine #49517133363](https://github.com/guiltythreee/Limitless/actions/runs/49517133363): passed.
+- [Bookkeys TypeScript Migration #49517133342](https://github.com/guiltythreee/Limitless/actions/runs/49517133342): passed.
+- [Site navigation contract #49517133668](https://github.com/guiltythreee/Limitless/actions/runs/49517133668): passed.
+- [Engineering Backlog intake #49517133335](https://github.com/guiltythreee/Limitless/actions/runs/49517133335): passed.
+- Agent PR evidence was skipped because the PR remains a draft.
+
+### Transitive dependency licence finding
+
+The generated web-quality lockfile for this exact run contains 282 package entries. It resolves `lighthouse@13.7.0` under the explicit override, contains no Sentry packages, and its declared package licences contain no FSL, SSPL, GPL, AGPL or BUSL entries. This addresses the prior `lighthouse@13.6.0` → `@sentry/node` → `sentry@0.50.0` FSL-1.1-Apache-2.0 dependency concern. Both desktop Lighthouse reports returned 1.0 scores for performance, accessibility, best practices, SEO and agentic browsing on the two isolated lab routes.
+
+The lockfile is still a generated CI artifact, not a committed `tooling/web-quality/package-lock.json`; the workflow still uses `npm install`, not `npm ci`. The zizmor SARIF contains one adoption-workflow note (`zizmor/adhoc-packages`) for this missing committed lockfile. Its other findings are baseline findings in pre-existing workflows. Do not describe npm dependency installation as fully reproducible until the lockfile is committed and CI switches to `npm ci`.
+
+### Remaining acceptance gates
+
+1. Run the manual heavyweight job to import Docling and render the Manim MP4. It was skipped on the pull-request event; the connected GitHub action surface used in this session exposes workflow reads and reruns but not `workflow_dispatch`.
+2. Commit the reviewed web-quality lockfile and switch to `npm ci`.
+3. Launch the pinned OpenHands Agent Canvas container in a suitable Docker environment and verify the actual first-use path and local-only binding. The helper's snapshot/patch-export tests are not a substitute for starting the real container.
+4. Complete manual visual, keyboard, zoom and screen-reader review of both isolated labs.
+5. Keep the PR in draft until these checks have been reviewed. No production deployment, Supabase mutation, Bookkeys storage change or learner-progress operation has been performed.
