@@ -10,6 +10,8 @@ for (const required of [
   "BARC / DAE", "DRDO", "PSU / INDUSTRY", "M.TECH / PhD",
   "GATE MT", "GATE MT or XE", "First Class", "60% aggregate",
   "6.0/10", "31 July 2027", "12 January 2027",
+  "₹74,000", "₹56,100", "₹1,37,000", "three-year DAE service bond",
+  "pycalphad", "Materials Project API", "Matbench", "ImageJ / Fiji", "SciPy",
   "Semester 4 onward", "MT409", "MT454",
   "phase-transformation kinetics", "microstructure image analysis",
   "There is no Metallurgical Engineering paper"
