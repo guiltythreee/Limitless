@@ -792,14 +792,14 @@ export function buildCurriculumIntegrityReport({
       mathCrosswalkTopicCount: mappedMathTopicIds.length,
       unmappedTopicIds: unmappedMathTopicIds,
       stableContentReferenceCoverage: {
-        status: "not-established",
+        status: "contract-defined-not-adopted",
         currentReferenceGranularity: "studies-catalogue-section",
         mappedTopicCount: mappedMathTopicIds.length,
         topicCount: quantTradingTopics.length,
         canonicalContentReferenceCount: 0,
         contractOwner: "issue-416",
         migrationWorkstream: "issue-422",
-        note: "Current links target discipline/catalogue sections only. Do not infer individual lesson IDs, canonical references or aliases until issue #416 defines the shared contract.",
+        note: "The shared contract and resolver are defined in issue #416, but Quant topic links still point to catalogue sections. Map real lesson/resource IDs and owner-declared aliases in issue #422; do not infer IDs from route/title data.",
       },
       topicSectionReferences: mappedMathTopicIds.flatMap((topicId) =>
         (topicMathSupport?.[topicId] ?? []).map(([areaKey, reason]) => ({
