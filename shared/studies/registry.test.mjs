@@ -205,6 +205,15 @@ assert.equal(
   null,
   "an unassessed target must not receive a guessed route",
 );
+for (const state of [
+  { taxonomyId: "statistics-subject", routeAvailability: "available", curriculumReadiness: "empty" },
+  { taxonomyId: "planned-subject", routeAvailability: "planned", curriculumReadiness: "planned" },
+  { taxonomyId: "unavailable-subject", routeAvailability: "unavailable" },
+]) {
+  const statusIndex = new Map([["mathematics", state]]);
+  const result = resolveStudyContentReference(crossDisciplineRegistry, quantTopic.content[0].references[0], statusIndex);
+  assert.equal(result?.route, null, "empty, planned and unavailable targets must not produce launch routes");
+}
 
 // Legacy references resolve to the canonical item through an owner-declared
 // alias; the alias does not become another registration or progress item.
