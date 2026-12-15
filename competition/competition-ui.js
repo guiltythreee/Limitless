@@ -63,8 +63,16 @@
       else link.removeAttribute('aria-current');
     });
     if (updateHash) {
-      var target = links.find(function (link) { return link.getAttribute('data-screen-link') === name; });
-      if (target) window.history.replaceState(null, '', target.getAttribute('href'));
+      // The Learning path navigation item must not discard a visible roadmap
+      // selection. Preserve the filtered or all-subject deep link while the
+      // syllabus disclosure is open; otherwise use the ordinary screen anchor.
+      if (name === 'learning' && fullRoadmap && fullRoadmap.open) {
+        var selectedSubject = roadmapFilter ? roadmapFilter.value : 'all';
+        window.history.replaceState({ roadmapSubject: selectedSubject }, '', roadmapHashFor(selectedSubject));
+      } else {
+        var target = links.find(function (link) { return link.getAttribute('data-screen-link') === name; });
+        if (target) window.history.replaceState(null, '', target.getAttribute('href'));
+      }
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
