@@ -13,8 +13,8 @@ projects_root="$(dirname "$project")"
 
 if [[ "$(id -u)" != "10001" ]]; then
   if command -v setfacl >/dev/null 2>&1; then
-    setfacl -R -m u:10001:rwx "$project"
-    setfacl -R -d -m u:10001:rwx "$project"
+    find "$project" -type d -exec setfacl -m u:10001:rwx,d:u:10001:rwx {} +
+    find "$project" -type f -exec setfacl -m u:10001:rw- {} +
   else
     echo "The container workspace needs write access for UID 10001. Install setfacl, then grant that UID access only to: $project" >&2
     echo "No broad chmod or ownership changes were applied." >&2
