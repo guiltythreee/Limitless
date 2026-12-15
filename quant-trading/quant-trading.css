@@ -145,8 +145,11 @@ html[data-theme="light"]{--q-bg:#eef2f7;--q-panel:rgba(255,255,255,.94);--q-pane
 .quant-career-alternative{padding:12px 0;border-top:1px solid var(--q-line)}
 .quant-career-alternative h4{font-family:Georgia,serif;font-size:17px;font-weight:400;margin:0 0 5px;color:var(--q-text)}
 .quant-career-alternative .quant-career-note{margin:8px 0 0}
-#career-course-gaps .quant-career-tasks{margin:10px 0 0}
-#career-course-gaps .quant-career-note{margin:0}
+ .quant-career-stage-more{margin:10px 18px 15px}
+.quant-career-stage-more .quant-career-tasks{margin:10px 0 12px}
+.quant-career-stage-more .quant-career-gate{margin:0 0 12px}
+.quant-career-stage-more .quant-career-related{padding:0 0 12px}
+.quant-career-stage-more .quant-career-stage-action{margin:0 0 12px}
 .quant-career-library-button{display:block;margin:20px auto 0;border:1px solid var(--q-line);background:transparent;color:var(--q-muted);padding:12px 16px;font:inherit;font-size:11px;cursor:pointer}
 .quant-career-library-button:hover{border-color:var(--q-accent);color:var(--q-text)}
 .quant-overview-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
