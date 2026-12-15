@@ -31,6 +31,12 @@ export const GAME_THEORY_STAGES = [
     title: "Dynamic games",
     note: "Games played over time: sequential moves, credible threats, commitment, bargaining and repeated interaction.",
     topicIds: ["extensive-form-and-bargaining", "repeated-games"]
+  },
+  {
+    id: "information-and-auctions",
+    title: "Information and auctions",
+    note: "Games where some players know more than others: Bayesian games, adverse selection, the bid-ask spread, auctions and the winner's curse.",
+    topicIds: ["incomplete-information-and-adverse-selection", "auctions-and-winners-curse"]
   }
 ];
 
@@ -394,6 +400,185 @@ export const GAME_THEORY_TOPICS = [
         { q: "A duopoly collusion threshold is 0.529. Can it be sustained if δ = 0.5? If δ = 0.6?", a: "No at 0.5 (below 0.529); yes at 0.6." },
         { q: "Tit-for-tat against Always-defect for 5 rounds: payoffs with T = 5, R = 3, P = 1, S = 0?", a: "Tit-for-tat 4, Always-defect 9." },
         { q: "Name two things that make tacit collusion harder to sustain.", a: "More firms, a lower discount factor (impatience or a likely end), a bigger temptation to undercut, a weaker punishment, or slow detection of cheating." }
+      ]
+    }
+  },
+  {
+    id: "incomplete-information-and-adverse-selection",
+    stage: "information-and-auctions",
+    title: "Incomplete information and adverse selection",
+    summary: "Model what happens when one side knows more, and see how that creates lemons markets and bid-ask spreads.",
+    objective: "Solve a Bayesian game, explain why adverse selection can unravel a market, and derive the Glosten–Milgrom bid, ask and spread and how quotes update after trades.",
+    concepts: "Types, beliefs and Bayesian Nash equilibrium; private information and its value; the market for lemons; pooling and unravelling; Glosten–Milgrom quotes; spread as compensation for informed trading; price updating as a martingale.",
+    prerequisites: "Normal-form and sequential games; Bayes' rule.",
+    lessons: [
+      {
+        title: "Lesson 1. Bayesian games and private information",
+        time: "4 hours",
+        teach: [
+          "In many games a player knows something the others do not, such as their own cost, their valuation or whether they hold inside information. We model this by giving each player a type, a piece of private information, and by letting everyone hold beliefs about the others' types, usually a common prior probability distribution. A strategy is now a function: it says what to do for each possible type of the player. A Bayesian Nash equilibrium is a set of such strategies in which every type of every player maximises expected payoff, given the other players' strategies and the beliefs.",
+          "A standard example is Cournot competition with an unknown cost. Price is P = 100 − q₁ − q₂. Firm 1 has unit cost 10 and knows it. Firm 2's unit cost is 10 (low) or 30 (high), each with probability 1/2, and firm 2 knows its own cost while firm 1 does not. Each type of firm 2 best replies to q₁: the low type chooses (90 − q₁)/2 and the high type (70 − q₁)/2. Firm 1 cannot see the type, so it best replies to firm 2's expected quantity E[q₂]: q₁ = (90 − E[q₂])/2.",
+          "Solving, E[q₂] = ((90 − q₁)/2 + (70 − q₁)/2)/2 = (80 − q₁)/2, so q₁ = (90 − (80 − q₁)/2)/2 = 25 + q₁/4, giving q₁ = 33.33. Then the low type produces 28.33 and the high type 18.33. Profits follow: the low type, facing price 100 − 33.33 − 28.33 = 38.33, earns 28.33 × (38.33 − 10) = 802.8; the high type, facing price 48.33, earns 18.33 × (48.33 − 30) = 336.1; and firm 1 earns 33.33 × (100 − 33.33 − 23.33 − 10) = 1,111.1 in expectation.",
+          "Private information has value and has consequences. Each type of firm 2 adjusts its quantity to its own cost, and firm 1, which cannot see the cost, has to commit to a quantity that is good on average. In markets this is the basic reason that uninformed parties (market makers, insurers, buyers) must protect themselves against the types they cannot observe, which leads directly to the next two lessons."
+        ],
+        worked: [
+          { q: "Firm 1 has cost 10. Firm 2's cost is 10 or 30 with equal probability and is known only to firm 2. Demand is P = 100 − q₁ − q₂. Find the Bayesian Nash equilibrium quantities.", a: "Firm 2's best replies are q₂ = (90 − q₁)/2 (low cost) and (70 − q₁)/2 (high cost). Firm 1 best replies to the average: q₁ = (90 − E[q₂])/2 with E[q₂] = (80 − q₁)/2. This gives q₁ = 25 + q₁/4, so q₁ = 33.33, and q₂ = 28.33 (low type) and 18.33 (high type)." },
+          { q: "In that equilibrium find the profit of each type of firm 2 and the expected profit of firm 1.", a: "Low type: price 100 − 33.33 − 28.33 = 38.33, profit 28.33 × 28.33 = 802.8. High type: price 100 − 33.33 − 18.33 = 48.33, profit 18.33 × 18.33 = 336.1. Firm 1: E[q₂] = 23.33, so expected profit is 33.33 × (100 − 33.33 − 23.33 − 10) = 33.33 × 33.33 = 1,111.1." }
+        ],
+        exercises: [
+          { q: "In the Bayesian Cournot game, how many numbers make up firm 2's strategy and why?", a: "Two, one quantity for each type (low cost and high cost), because a strategy says what to do for each type." },
+          { q: "Given E[q₂] = 23.33, what is firm 1's best reply?", a: "q₁ = (90 − 23.33)/2 = 33.33." },
+          { q: "Change the prior: firm 2 has high cost with probability 1/4 and low cost with probability 3/4. Find q₁ and each type's quantity.", a: "E[q₂] = (85 − q₁)/2. Then q₁ = (90 − E[q₂])/2 = 23.75 + q₁/4, so q₁ = 31.67. The low type produces (90 − 31.67)/2 = 29.17 and the high type (70 − 31.67)/2 = 19.17." },
+          { q: "Why does the high-cost type produce less?", a: "A higher unit cost lowers the profit margin on each unit, so the best-reply quantity (a − c − q₁)/2 falls." },
+          { q: "A player has two types and two actions per type. How many pure strategies does that player have?", a: "2 × 2 = 4, because a strategy picks an action for each type." },
+          { q: "Why might a firm try to hide private cost information from rivals?", a: "Rivals best reply to what they believe about it, so revealing a low cost can make them cut output or retaliate, while keeping it hidden preserves the current balance." }
+        ]
+      },
+      {
+        title: "Lesson 2. Adverse selection and the market for lemons",
+        time: "4 hours",
+        teach: [
+          "Adverse selection arises when one side of a trade knows more about quality than the other, and the people who are most willing to trade at a given price are those for whom trading is least good for the uninformed side. Akerlof's market for lemons is the classic case: sellers know the quality of a used car and buyers do not. A buyer who knows only the average quality will pay a price based on the average, but good cars are worth more to their owners than that price, so owners of good cars withdraw. The average quality of cars still on sale then falls, the price falls with it, and more owners withdraw.",
+          "Take a market with 40% good cars and 60% lemons. A good car is worth 10,000 to its seller and 12,000 to a buyer; a lemon is worth 4,000 to its seller and 5,000 to a buyer. If everyone sold, a buyer who cannot tell them apart values a random car at 0.4 × 12,000 + 0.6 × 5,000 = 7,800. That price is below the 10,000 that good-car owners require, so good cars stay off the market. Only lemons are left, and the price settles between 4,000 and 5,000. Trades that would benefit both sides (a good car moving to a buyer who values it at 12,000) do not happen.",
+          "The mechanism generalises. Suppose quality q is uniform on [0, 1], a seller values a car at q and a buyer at 1.5q. At price p, only cars with q ≤ p are offered, so their average quality is p/2 and the buyer values them at 1.5 × p/2 = 0.75p, which is less than p. No positive price survives, and the market collapses even though every car is worth more to buyers than to sellers. Whether a market survives depends on how large the buyer's premium is and how much of the supply is good. The same logic appears in insurance, where people who expect high claims buy more, driving up premiums and pushing out the low-risk customers.",
+          "Markets develop remedies: warranties, inspections, certification and reputation, which let sellers signal quality or reduce the uninformed side's risk. In trading, the same problem faces anyone quoting prices. The people who take your quote are partly those who know the price is about to move, so a quote that looks profitable on average loses money to informed traders. The compensation for this risk is the bid-ask spread, the subject of the next lesson."
+        ],
+        worked: [
+          { q: "40% of cars are good (seller values 10,000, buyer 12,000) and 60% are lemons (seller 4,000, buyer 5,000). Do good cars trade at a single price? What is the minimum share of good cars at which they would?", a: "A buyer who cannot tell cars apart values the pool at 12,000g + 5,000(1 − g), where g is the share of good cars. At g = 0.4 this is 7,800, below the 10,000 good sellers need, so good cars do not trade. They trade if 12,000g + 5,000(1 − g) ≥ 10,000, that is 7,000g ≥ 5,000, so g ≥ 5/7 = 0.714." },
+          { q: "Quality q is uniform on [0, 1]. Sellers value a car at q and buyers at 1.5q. Show that no positive price clears the market.", a: "At price p, only cars with q ≤ p are offered, with average quality p/2. A buyer values them at 1.5 × p/2 = 0.75p, which is below p for any p > 0, so buyers lose money at every positive price and the market unravels." }
+        ],
+        exercises: [
+          { q: "Same car market with 70% good cars. Do good cars trade? And with 80%?", a: "Pool value at 70%: 0.7 × 12,000 + 0.3 × 5,000 = 9,900, below 10,000, so no. At 80%: 0.8 × 12,000 + 0.2 × 5,000 = 10,600, above 10,000, so yes." },
+          { q: "Quality is uniform on [0, 1], sellers value at q and buyers at 3q. Does the market clear?", a: "At price p the offered cars average p/2, and buyers value them at 3 × p/2 = 1.5p, above p. Buyers gain at any price, so trade occurs; at p = 1 every car is sold." },
+          { q: "Buyers value at 2q instead. What happens?", a: "The pool is worth 2 × p/2 = p at price p, exactly break-even for buyers at every price: a knife-edge case where the market just survives." },
+          { q: "An insurer covers a population in which 70% have expected claims of 1,000 and 30% have 5,000. What premium breaks even if everyone buys? What happens if the low-risk people will pay at most 1,200?", a: "Break-even is 0.7 × 1,000 + 0.3 × 5,000 = 2,200. The low-risk people value cover at only 1,200, so they leave, the pool becomes the high-risk group, and the break-even premium rises to 5,000. That is the adverse-selection spiral." },
+          { q: "Name two remedies for adverse selection in a used-car market.", a: "Warranties (the seller bears the risk of a bad car) and independent inspections or certification (which reveal quality to the buyer)." },
+          { q: "Explain how adverse selection hits a market maker.", a: "Traders who know the price is about to move are more likely to hit a quote, so fills are biased towards trades that lose money. The market maker must widen the spread to cover those losses." }
+        ]
+      },
+      {
+        title: "Lesson 3. Glosten–Milgrom: where the bid-ask spread comes from",
+        time: "5 hours",
+        teach: [
+          "The Glosten–Milgrom model turns adverse selection into a precise formula for the spread. An asset is worth V = 1 or V = 0, each with probability 1/2. A competitive market maker posts a bid and an ask, and then one trader arrives. With probability μ the trader is informed: they know V, buy if V = 1 and sell if V = 0. With probability 1 − μ the trader is uninformed and buys or sells with probability 1/2 each. Competition drives the market maker's expected profit to zero on each trade, so each quote equals the expected value of the asset given the trade it attracts.",
+          "Compute the ask. The probability of a buy is (1 + μ)/2 if V = 1 (informed buyers plus half the uninformed) and (1 − μ)/2 if V = 0 (only uninformed buyers). By Bayes' rule with equal priors, P(V = 1 | buy) = ((1 + μ)/2)/((1 + μ)/2 + (1 − μ)/2) = (1 + μ)/2. So the ask is (1 + μ)/2 and, by symmetry, the bid is (1 − μ)/2. With μ = 0.2 the quotes are 0.4 and 0.6, so the spread is 0.2, equal to μ. A market maker selling at 0.6 wins 0.6 when V = 0 (probability 0.4) and loses 0.4 when V = 1 (probability 0.6): 0.4 × 0.6 − 0.6 × 0.4 = 0, so the expected profit is zero.",
+          "Quotes then move with the order flow. A buy is evidence that V is high, so the market maker raises its belief. After one buy, P(V = 1) = 0.6. After two buys, P(V = 1) = 0.36/(0.36 + 0.16) = 0.692, and the next ask is the probability of V = 1 given a third buy, 0.771. A sale after a buy pushes the belief back to 0.5. The expected value of the asset given the history is a martingale: it moves only when new information arrives, and on average it does not drift. Trades therefore have price impact, and the impact is larger when the share of informed traders is higher.",
+          "The model says three things. The spread is wider when more traders are informed (μ larger), tends to zero as μ falls to zero, and reaches the full width of the value range as μ approaches 1, at which point no trade is possible. Uninformed traders pay the spread, and informed traders profit from it, so the spread is a transfer from the uninformed. And quotes must respond to trade direction. These are the foundations of the quoting rules in the Market Making course in Quant Trading."
+        ],
+        worked: [
+          { q: "V is 0 or 1 with equal probability. A fraction μ = 0.2 of traders is informed and the rest trade randomly. Find the bid, ask and spread, and check that the market maker breaks even on a sale at the ask.", a: "P(buy | V=1) = (1 + 0.2)/2 = 0.6 and P(buy | V=0) = 0.4. So ask = P(V=1 | buy) = 0.6, and by symmetry bid = 0.4, spread 0.2. Selling at 0.6: if V = 1 (probability 0.6) the market maker loses 0.4, and if V = 0 (probability 0.4) it gains 0.6. Expected profit = 0.4 × 0.6 − 0.6 × 0.4 = 0." },
+          { q: "After two consecutive buys, with μ = 0.2, what is the belief that V = 1 and the next ask?", a: "Belief after two buys: 0.6²/(0.6² + 0.4²) = 0.36/0.52 = 0.692. The next ask is P(V = 1 | three buys) = 0.6³/(0.6³ + 0.4³) = 0.216/0.280 = 0.771." }
+        ],
+        exercises: [
+          { q: "Find the bid, ask and spread when μ = 0.5.", a: "Ask = (1 + 0.5)/2 = 0.75, bid = 0.25, spread 0.5." },
+          { q: "Find the bid, ask and spread when μ = 0.1.", a: "Ask 0.55, bid 0.45, spread 0.1." },
+          { q: "What happens to the spread as μ goes to 0 and as μ goes to 1?", a: "At μ = 0 the spread is 0 (no information risk). As μ goes to 1 the spread approaches 1, the whole value range, and no one would trade at those quotes." },
+          { q: "After a buy and then a sale (μ = 0.2), what is the belief that V = 1?", a: "Back to 0.5. The buy and the sale are equally likely under both values in the symmetric model, so they cancel." },
+          { q: "Prior P(V = 1) = 0.6 and μ = 0.2. What is the ask?", a: "P(buy | V=1) = 0.6 and P(buy | V=0) = 0.4. Ask = 0.6 × 0.6/(0.6 × 0.6 + 0.4 × 0.4) = 0.36/0.52 = 0.692." },
+          { q: "Why do uninformed traders lose money on average in this model, and who gains?", a: "They pay the spread and trade at prices that carry the information of informed traders. The informed traders, who know V, buy below it or sell above it and earn the difference." }
+        ]
+      }
+    ],
+    checkpoint: {
+      title: "Checkpoint: incomplete information and adverse selection",
+      questions: [
+        { q: "What is a type, and what is a strategy in a Bayesian game?", a: "A type is a piece of private information. A strategy gives an action for each type." },
+        { q: "Define a Bayesian Nash equilibrium.", a: "Strategies for every type of every player such that each type maximises expected payoff given the others' strategies and the beliefs about types." },
+        { q: "Why does adverse selection make good cars leave the used-car market?", a: "Buyers pay for average quality, which is below what owners of good cars need, so good cars withdraw, lowering average quality further." },
+        { q: "In the car market with buyer values 12,000 and 5,000 and seller values 10,000 and 4,000, what share of good cars is needed for good cars to trade at one price?", a: "At least 5/7 = 0.714." },
+        { q: "Glosten–Milgrom with μ = 0.3: bid, ask and spread?", a: "Ask = 0.65, bid = 0.35, spread 0.3." },
+        { q: "With μ = 0.2, what is the belief after one buy?", a: "0.6." },
+        { q: "Why is the conditional expected value of the asset a martingale?", a: "It changes only when new information (a trade) arrives and has no predictable drift: the average of the updated belief equals the current belief." },
+        { q: "Who pays the spread in Glosten–Milgrom and who receives it?", a: "Uninformed traders pay it; informed traders' profits come from it, and the market maker only breaks even." }
+      ]
+    }
+  },
+  {
+    id: "auctions-and-winners-curse",
+    stage: "information-and-auctions",
+    title: "Auctions and the winner's curse",
+    summary: "Work out how to bid in standard auctions and why winning can mean you overpaid.",
+    objective: "Show that truthful bidding is optimal in a second-price auction, derive equilibrium bids and revenue in a first-price auction, and quantify the winner's curse in a common-value auction.",
+    concepts: "Private and common values; first-price, second-price, English and Dutch auctions; dominant strategy bidding; equilibrium bid shading; revenue equivalence; winner's curse and bid adjustment.",
+    prerequisites: "Bayesian games and expected value; basic calculus.",
+    lessons: [
+      {
+        title: "Lesson 1. Auction formats and the second-price auction",
+        time: "4 hours",
+        teach: [
+          "An auction sells an item to the highest bidder by a stated rule. In a first-price sealed-bid auction each bidder submits one bid, the highest wins and pays their own bid. In a second-price (Vickrey) auction the highest bidder wins but pays the second-highest bid. An English auction raises the price until one bidder remains; a Dutch auction lowers it until someone accepts. With private values, each bidder knows their own value v for the item and it does not depend on what others know.",
+          "The second-price auction has a simple best strategy: bid your true value. Let m be the highest rival bid. If you bid b, you win when b > m and pay m, so your surplus is v − m. Bidding your value v wins exactly when v > m, that is, exactly when the surplus is positive. Bidding higher than v wins additionally when v < m < b, where you pay more than the item is worth to you. Bidding lower than v loses when b < m < v, giving up a positive surplus. So bidding v is at least as good as any other bid whatever the rivals do: it is a dominant strategy.",
+          "Take bidders with values 50, 70 and 60. All bid truthfully. The bidder with value 70 wins and pays 60, the second-highest bid, so their surplus is 10. Notice that the price is set by a rival's bid, not your own, which is why there is no benefit to shading your bid below your value. An English auction, where bidders drop out when the price reaches their value, gives the same outcome: the last rival drops out at 60, and the winner pays 60.",
+          "Second-price rules appear in many real systems, including sponsored search advertising. Their value is that they make bidding simple: no one needs to guess what rivals will do. First-price auctions, which are more common in practice, require bidders to shade their bids, as the next lesson shows."
+        ],
+        worked: [
+          { q: "Three bidders with values 50, 70 and 60 bid truthfully in a second-price auction. Who wins, what is paid, and what is the winner's surplus?", a: "The bidder with value 70 wins and pays the second-highest bid, 60. The surplus is 70 − 60 = 10. The other bidders pay and earn nothing." },
+          { q: "Your value is 70. A rival bids 65. Compare bidding 70, 60 and 80 in a second-price auction. Then repeat with a rival bid of 75.", a: "Rival bids 65: bid 70 wins at price 65 (surplus 5); bid 60 loses (surplus 0); bid 80 wins at 65 (surplus 5). Rival bids 75: bid 70 loses (0); bid 60 loses (0); bid 80 wins at 75 and loses 5. Bidding 70 never does worse than the alternatives." }
+        ],
+        exercises: [
+          { q: "In a second-price auction your value is 40 and the highest rival bid is 35. What do you pay and gain if you bid truthfully?", a: "You win and pay 35, for a surplus of 5." },
+          { q: "Your value is 40 and the highest rival bid is 45. What happens if you bid truthfully, and what would you lose by bidding 50?", a: "Truthfully you lose, with surplus 0. Bidding 50 would win at 45 and give a surplus of 40 − 45 = −5." },
+          { q: "In an English auction with values 55, 80 and 65, at what price does it end and who wins?", a: "The bidder with value 65 drops out at 65, and the bidder with value 80 wins at 65, matching the second-price outcome." },
+          { q: "Why does shading a bid below your value never help in a second-price auction?", a: "The price you pay depends on the rival's bid, not yours. Shading only risks losing auctions you could have won with positive surplus." },
+          { q: "In a first-price auction with values 50 and 70, if both bid their true values, what is the winner's surplus? Why would the winner want to bid lower?", a: "The winner (70) pays 70 and gets a surplus of 0. By bidding less (but above 50) they would still win and earn a positive surplus, so truthful bidding is not an equilibrium." }
+        ]
+      },
+      {
+        title: "Lesson 2. First-price auctions and revenue equivalence",
+        time: "5 hours",
+        teach: [
+          "In a first-price auction you pay what you bid, so bidding your value guarantees zero surplus. You trade off two effects: a lower bid raises your surplus when you win but lowers the chance of winning. Take two bidders whose values are independent and uniform on [0, 1]. Suppose the rival bids half their value. A bid b wins if the rival's value is below 2b, which has probability 2b. Your expected surplus with value v is (v − b) × 2b. Setting the derivative 2v − 4b to zero gives b = v/2, so bidding half your value is a best reply to a rival who does the same. That is a Bayesian Nash equilibrium.",
+          "For a bidder with value v = 0.8, the equilibrium bid is 0.4, the probability of winning is 0.8 and the expected surplus is (0.8 − 0.4) × 0.8 = 0.32. With n bidders, uniform values, the equilibrium bid is b = (n − 1)v/n: you shade more when there are few rivals and bid closer to your value when there are many. With n = 3, a bidder with value 0.9 bids 0.6.",
+          "Revenue equivalence says that, for private independent values and risk-neutral bidders, any standard auction in which the highest-value bidder wins and the lowest type expects zero surplus gives the seller the same expected revenue. Check it for two bidders: in the first-price auction the winning bid is half the higher value, whose expectation is (1/2) × (2/3) = 1/3. In the second-price auction the price is the lower of the two values, whose expectation is also 1/3. With n bidders both formats give (n − 1)/(n + 1): 1/3 for n = 2, 1/2 for n = 3, and 2/3 for n = 5.",
+          "Revenue equivalence has limits. It fails if bidders are risk averse, if values are correlated, or if there are reserve prices or collusion. But it explains why formats that look very different give the same average revenue, and why the seller's real levers are the number of bidders and the reserve price, not the choice among standard formats."
+        ],
+        worked: [
+          { q: "Two bidders with values uniform on [0, 1] bid half their value in a first-price auction. Check that bidding v/2 is a best reply for value v = 0.8, and find the expected surplus.", a: "If the rival bids half their value, a bid b wins when the rival's value is below 2b, with probability 2b. Expected surplus is (0.8 − b) × 2b, whose derivative 1.6 − 4b is zero at b = 0.4. At b = 0.4 the win probability is 0.8 and the expected surplus is 0.4 × 0.8 = 0.32." },
+          { q: "Check revenue equivalence for n = 3 bidders with uniform values.", a: "First-price: the winner bids (2/3) × the highest value, and the expected highest of three uniforms is 3/4, so revenue is (2/3)(3/4) = 1/2. Second-price: the price is the second-highest of three, whose expectation is 1/2. Both give 1/2, matching (n − 1)/(n + 1) = 2/4." }
+        ],
+        exercises: [
+          { q: "Three bidders have uniform values. What does a bidder with value 0.9 bid in a first-price auction?", a: "(n − 1)v/n = (2/3) × 0.9 = 0.6." },
+          { q: "Expected seller revenue with five bidders, uniform values?", a: "(n − 1)/(n + 1) = 4/6 = 2/3." },
+          { q: "Why do bids get closer to values as the number of bidders grows?", a: "With more rivals, a low bid is very likely to lose, so the gain from shading is outweighed by the loss in win probability and bidders shade less." },
+          { q: "Two bidders, uniform values. What bid and win probability does value 0.5 have, and the expected surplus?", a: "Bid 0.25, win probability 0.5, expected surplus (0.5 − 0.25) × 0.5 = 0.125." },
+          { q: "Give two conditions under which revenue equivalence can fail.", a: "Risk-averse bidders, correlated values, a reserve price, or collusion among bidders." },
+          { q: "Two bidders, uniform values. Show the expected revenue is the same in the first-price and the second-price auction.", a: "First-price: the winner bids half the higher value, and the expected higher value is 2/3, so the revenue is 1/3. Second-price: the price is the lower value, whose expectation is 1/3. Both equal 1/3." }
+        ]
+      },
+      {
+        title: "Lesson 3. Common values and the winner's curse",
+        time: "4 hours",
+        teach: [
+          "In a common-value auction the item is worth the same to everyone, but nobody knows the value exactly: each bidder has a noisy estimate. A jar of coins, an oil lease and a block of shares are examples. Here, winning carries bad news. The winner is the bidder with the highest estimate, and the highest estimate is likely to be one with a positive error. If everyone bids their own estimate, the winner pays more than the item is worth on average. This is the winner's curse.",
+          "The size of the curse can be computed. Suppose each of n bidders sees a signal s = V + ε, where the error ε is uniform on [−10, 10] and independent across bidders. The winner is the one with the highest signal, and their error is the largest of n errors. The expected maximum of n uniform [−10, 10] errors is 10(n − 1)/(n + 1). For n = 2 it is 3.33, for n = 5 it is 6.67 and for n = 10 it is 8.18; as n grows it approaches 10. So a naive bidder who bids their own signal overpays by that amount on average when they win.",
+          "The remedy is to bid as if you had already won, to condition on winning. A bidder should assume that, if they win, their own estimate is probably too high, and shade the bid down accordingly. The more bidders there are and the noisier the signals, the larger the shading needed. Bidders who ignore this lose money on average even though every one of them is unbiased before the auction.",
+          "The same logic appears throughout trading. When your order is filled it is partly because others valued the trade less than you did; when a strategy back-test looks best out of many candidates it has probably benefited from luck; and when you post a bid, being hit tells you the seller may know something. In each case, the event of winning or being filled carries information that must be taken into account before you act."
+        ],
+        worked: [
+          { q: "Five bidders see signals equal to the true value plus an independent error, uniform on [−10, 10]. If each bids their own signal, by how much does the winner overpay on average?", a: "The winner's error is the maximum of five errors, with expectation 10(n − 1)/(n + 1) = 10 × 4/6 = 6.67. The winner overpays by 6.67 on average." },
+          { q: "How does the curse change with 10 bidders, and with errors uniform on [−20, 20] and 5 bidders?", a: "With 10 bidders and errors in [−10, 10]: 10 × 9/11 = 8.18. With errors in [−20, 20] and 5 bidders: 20 × 4/6 = 13.33. More bidders and noisier signals both make the curse larger." }
+        ],
+        exercises: [
+          { q: "Two bidders, errors uniform on [−10, 10], naive bidding. Expected overpayment?", a: "10 × (2 − 1)/(2 + 1) = 3.33." },
+          { q: "Why does the winner's curse not arise in a private-value auction?", a: "Each bidder's value is their own and does not depend on others' information, so learning that you won says nothing about your value." },
+          { q: "What happens to the curse as the number of bidders goes to infinity (errors uniform on [−10, 10])?", a: "The expected maximum error tends to 10, the top of the range, so the overpayment approaches 10." },
+          { q: "If you subtract the expected winner's error from your signal before bidding in the five-bidder example, what happens to the average overpayment?", a: "The bid is signal − 6.67. On average the winner's signal is V + 6.67, so the bid equals V on average and the average overpayment disappears (you would still shade a little more to earn a profit)." },
+          { q: "Give one trading example of a winner's curse.", a: "Being filled on a resting order often means the market moved against you, or the strategy with the best back-test out of many was selected partly because of luck, so its live results are worse." },
+          { q: "Why is a bid based on the unconditional estimate wrong in a common-value auction?", a: "The bid wins only in some states of the world, namely those where your estimate was high relative to rivals. The right estimate is conditional on winning, which is lower." }
+        ]
+      }
+    ],
+    checkpoint: {
+      title: "Checkpoint: auctions and the winner's curse",
+      questions: [
+        { q: "In a second-price auction, what is the best bidding strategy and why?", a: "Bid your true value. It is a dominant strategy because the price you pay depends on the rival's bid, so shading only loses profitable wins and overbidding adds unprofitable ones." },
+        { q: "Values 40, 90 and 70 in a second-price auction: winner, price and surplus?", a: "The bidder with value 90 wins, pays 70 and gets surplus 20." },
+        { q: "Two bidders, uniform values, first-price: equilibrium bid for value 0.6?", a: "0.3 (half the value)." },
+        { q: "Four bidders, uniform values: first-price equilibrium bid for value 0.8?", a: "(n − 1)v/n = 0.75 × 0.8 = 0.6." },
+        { q: "Expected revenue with four bidders in either standard auction?", a: "(n − 1)/(n + 1) = 3/5 = 0.6." },
+        { q: "What is the winner's curse?", a: "In a common-value auction the winner tends to be the bidder with the most optimistic estimate, so bidding your unadjusted estimate leads to overpaying on average." },
+        { q: "Eight bidders, errors uniform on [−10, 10]: expected winner's error?", a: "10 × 7/9 = 7.78." },
+        { q: "How should a bidder in a common-value auction adjust?", a: "Shade the bid down by about the expected size of the winner's error, bidding as if conditional on winning." }
       ]
     }
   }
