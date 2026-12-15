@@ -1,6 +1,12 @@
 name: Agent PR evidence gate
 
 on:
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Pull request number to validate on its exact head
+        required: true
+        type: string
   pull_request:
     branches: [main]
     types: [opened, edited, synchronize, reopened, ready_for_review]
@@ -11,14 +17,31 @@ permissions:
 jobs:
   pr-evidence:
     name: Agent PR evidence
-    if: github.event.pull_request.draft == false
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     steps:
       - name: Require outcome, reuse and validation evidence
         uses: actions/github-script@v7
         with:
           script: |
-            const body = String(context.payload.pull_request?.body ?? "");
+            let pullRequest = context.payload.pull_request;
+            if (context.eventName === "workflow_dispatch") {
+              const prNumber = Number(context.payload.inputs?.pr_number);
+              if (!Number.isSafeInteger(prNumber) || prNumber < 1) {
+                throw new Error("A valid pr_number input is required.");
+              }
+              const response = await github.rest.pulls.get({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                pull_number: prNumber,
+              });
+              pullRequest = response.data;
+              if (pullRequest.state !== "open" || pullRequest.base.ref !== "main" || pullRequest.head.sha !== context.sha) {
+                throw new Error("The pull request is no longer open on main at this exact workflow-dispatch SHA.");
+              }
+            }
+            if (!pullRequest) throw new Error("Pull request context is unavailable.");
+            const body = String(pullRequest.body ?? "");
             const lines = body.split(/\r?\n/);
 
             function section(title) {
