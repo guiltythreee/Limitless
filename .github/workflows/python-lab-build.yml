@@ -1,0 +1,52 @@
+name: Build Python learning lab
+
+on:
+  pull_request:
+    paths:
+      - "tools/python-lab-source/**"
+      - ".github/workflows/python-lab-build.yml"
+  push:
+    branches: [main]
+    paths:
+      - "tools/python-lab-source/**"
+      - ".github/workflows/python-lab-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tools/python-lab-source/requirements-build.txt
+      - name: Install pinned JupyterLite and Pyodide kernel
+        run: python -m pip install -r tools/python-lab-source/requirements-build.txt
+      - name: Build static notebook site
+        run: |
+          jupyter lite build \
+            --lite-dir tools/python-lab-source \
+            --contents notebooks \
+            --output-dir tools/python-lab \
+            --base-url /tools/python-lab/
+      - name: Verify static Python lab output
+        run: |
+          test -s tools/python-lab/index.html
+          find tools/python-lab -type f -name '*.js' | grep -q .
+          if find tools/python-lab -type f -size +24M -print -quit | grep -q .; then
+            echo "::error::Python lab contains a file larger than the Worker asset safety budget."
+            exit 1
+          fi
+      - name: Preserve JupyterLite build
+        uses: actions/upload-artifact@v4
+        with:
+          name: limitless-python-lab-preview
+          path: tools/python-lab/
+          if-no-files-found: error
+          retention-days: 14
