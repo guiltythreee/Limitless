@@ -214,3 +214,22 @@ The current PR branch corrects this in the existing shared architecture:
 Main is now `2bf77b7e120eda2b93f3c8816896ddf6ce7c59d2`. Its one commit since the prior integration is tracker-only (`docs/PROJECT_TRACKER.md)); no application files changed. The branch remains one commit behind pending an available safe branch-update operation; the exact validated code checkpoint and backups are preserved. The deployment workflow still has not run for this PR. Its six-asset post-deploy smoke remains wired but unexecuted until an approved merge and Cloudflare deployment.
 
 No production deployment, learner state, Bookkeys IndexedDB/books/annotations, account data, Supabase row or migration was modified.
+
+## Corrected theme preference smoke and exact-head rerun — 15 December 2026
+
+The first run after switching the labs from OS-only theming to the saved site theme exposed a stale assertion in `scripts/verify-open-source-tooling-production.mjs`: it still required the removed `@media (prefers-color-scheme: dark)` marker. The lab rendering and test harness had not failed; the smoke contract was checking the old implementation detail.
+
+Commit `a5a07377fb8939fbe2d19a34c878f8165713e264` corrected the assertion to require `:root[data-theme="dark"]` and expanded the production contract from six to seven assets by explicitly checking the shared root `/site-theme.js` script that both lab pages now load.
+
+**Successful exact-head verification:**
+- [Open-source tooling validation #49574628944](https://github.com/guiltythreee/Limitless/actions/runs/49574628944): all five standard jobs passed — browser quality, workflow security, EPUB quality, Python verifiers and JupyterLite build. The opt-in OpenHands runtime and manual-heavy-tools jobs were skipped under their owner-only gate.
+- The browser-quality log confirms all seven assets returned their expected MIME type and content markers, including `/site-theme.js`; the production-asset contract passed.
+- Playwright verified both labs at desktop (1365×900) and mobile (390×844), with light and dark saved preferences: eight axe scans returned zero violations. Separate opposite-system-preference visits also passed for both routes, proving saved Light overrides OS Dark and saved Dark overrides OS Light. The log reports `themePreferenceOverrides: passed`.
+- The existing Probability simulation and JSXGraph derivative/tangent checks completed; Lighthouse CI passed for both desktop routes.
+- [Content Processing Engine #49574629458](https://github.com/guiltythreee/Limitless/actions/runs/49574629458) and [backlog intake #49574630651](https://github.com/guiltythreee/Limitless/actions/runs/49574630651) passed.
+- [Workflow security] passed: actionlint passed across the repository workflows and zizmor reported zero findings in the open-source-tooling workflow.
+- Agent PR evidence, OpenHands runtime and manual-heavy-tools remain skipped because the PR is Draft / owner-opt-in. Their skips are not counted as passes.
+
+The latest main commit remains `2bf77b7e120eda2b93f3c8816896ddf6ce7c59d2`; it changes only `docs/PROJECT_TRACKER.md`. This branch remains one documentation commit behind main. No source conflict was introduced; the implementation and prior PR heads are preserved in the named backup branches.
+
+Human visual/accessibility acceptance is still open: inspect the current preview in both themes and screen sizes, including 200% zoom, contrast, keyboard-only navigation and screen-reader use. The Cloudflare post-deploy smoke has not run because this PR is still Draft and not deployed. Production remains at the existing baseline above; no learner data, Supabase rows, Bookkeys state or migrations were modified.
