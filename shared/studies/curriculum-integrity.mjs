@@ -344,6 +344,7 @@ export function auditCourseManifests({ manifests = [], registration }) {
     const unitIds = new Set();
     const topicIds = new Set();
     const memberships = new Map();
+    const expectsUnitMembership = (manifest.units ?? []).length > 0;
     for (const unit of manifest.units ?? []) {
       if (!unit?.id || unitIds.has(unit.id)) errors.push({ code: "duplicate-or-missing-unit-id", sourceId: manifest.id, targetId: unit?.id ?? null, message: "Course unit IDs must be unique." });
       unitIds.add(unit.id);
@@ -363,7 +364,8 @@ export function auditCourseManifests({ manifests = [], registration }) {
       topicIds.add(topic.id);
       if (!Number.isInteger(topic.count) || topic.count < 0) errors.push({ code: "invalid-course-topic-count", sourceId: manifest.id, targetId: topic.id, message: "Course topic count must be a non-negative integer." });
       if (topic.unitId && !unitIds.has(topic.unitId)) errors.push({ code: "orphan-topic-unit-reference", sourceId: manifest.id, targetId: topic.id, message: "Topic references a unit that does not exist." });
-      if (memberships.get(topic.id) !== 1) errors.push({ code: "course-topic-membership-invalid", sourceId: manifest.id, targetId: topic.id, message: "Every topic must appear in exactly one unit topicIds list." });
+      if (expectsUnitMembership && memberships.get(topic.id) !== 1) errors.push({ code: "course-topic-membership-invalid", sourceId: manifest.id, targetId: topic.id, message: "Every topic must appear in exactly one unit topicIds list." });
+      if (!expectsUnitMembership && topic.unitId) errors.push({ code: "topic-unit-declared-without-units", sourceId: manifest.id, targetId: topic.id, message: "Topic declares a unit ID but the manifest has no units." });
       const contentId = manifest.id + ":" + topic.id;
       const lessonId = contentId + ":lesson";
       if (!registrationIds.has(contentId)) errors.push({ code: "unregistered-course-topic", sourceId: manifest.id, targetId: topic.id, message: "Course manifest topic is missing from the Studies registration." });
@@ -375,6 +377,7 @@ export function auditCourseManifests({ manifests = [], registration }) {
       if (!topicIds.has(topicId)) errors.push({ code: "orphan-unit-topic-reference", sourceId: manifest.id, targetId: topicId, message: "Unit references a topic missing from the course manifest." });
       if (count > 1) errors.push({ code: "duplicate-unit-topic-reference", sourceId: manifest.id, targetId: topicId, message: "A topic is assigned to more than one unit." });
     }
+    if (!expectsUnitMembership && (manifest.topics ?? []).length) warnings.push({ code: "course-has-no-unit-grouping", severity: "info", sourceId: manifest.id, message: "This course intentionally exposes a flat chapter/topic list rather than module groups." });
     const topicQuestionCount = (manifest.topics ?? []).reduce((sum, topic) => sum + (Number.isInteger(topic.count) ? topic.count : 0), 0);
     summary.push({
       courseId: manifest.id,
@@ -383,6 +386,7 @@ export function auditCourseManifests({ manifests = [], registration }) {
       lessonTopicCount: (manifest.topics ?? []).filter((topic) => topic.hasLesson).length,
       questionCount: topicQuestionCount,
       registeredTopicCount: (manifest.topics ?? []).filter((topic) => registrationIds.has(manifest.id + ":" + topic.id)).length,
+      groupedByUnits: expectsUnitMembership,
     });
   }
   return { courseCount: courseIds.size, summary: summary.sort((a, b) => a.courseId.localeCompare(b.courseId)), errors, warnings };
@@ -445,6 +449,10 @@ export function buildCurriculumIntegrityReport({
     if (readiness === "partial") sectionWarnings.push({ code: "curriculum-partial", severity: "warning", message: "The canonical taxonomy classifies this curriculum as partial." });
     if (readiness === "planned") sectionWarnings.push({ code: "curriculum-planned", severity: "info", message: "This curriculum is planned and must not be counted as published content." });
     if (readiness === "not-assessed") sectionWarnings.push({ code: "curriculum-readiness-not-assessed", severity: "warning", message: "No explicit readiness state is recorded in the canonical taxonomy." });
+    const metrics = sectionMetrics[descriptor.id] ?? {};
+    if (metrics.stageCount === 0 && metrics.topicCount === 0 && descriptor.id === "game-theory") sectionWarnings.push({ code: "curriculum-source-empty", severity: "warning", message: "The source curriculum currently has no stages or topics." });
+    if (metrics.emptyModuleCount > 0) sectionWarnings.push({ code: "empty-curriculum-modules", severity: "warning", message: metrics.emptyModuleCount + " registered module(s) currently have no lessons." });
+    if (metrics.publishedNodeCount === 0 && metrics.graphNodeCount > 0) sectionWarnings.push({ code: "no-published-graph-nodes", severity: "warning", message: "The knowledge graph has no published nodes; draft nodes are intentionally excluded from learner discovery." });
     if (!content.length) sectionWarnings.push({ code: "no-registered-content", severity: "warning", message: "The section registration declares no content items." });
     if (emptyPathways.length) sectionWarnings.push({ code: "empty-pathways", severity: "warning", message: "One or more declared pathways contain no registered content references." });
 
@@ -475,7 +483,7 @@ export function buildCurriculumIntegrityReport({
       emptyPathwayCount: emptyPathways.length,
       completionSource,
       globalNavigationCount: (siteNavigation ?? []).filter((item) => normalizeCurriculumRoute(item.path) === route).length,
-      sourceMetrics: sectionMetrics[descriptor.id] ?? {},
+      sourceMetrics: metrics,
       findings: [...sectionErrors, ...sectionWarnings],
     };
     sections.push(section);
