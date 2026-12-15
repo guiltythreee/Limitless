@@ -140,6 +140,7 @@ const mathematics = {
         usageNote: "Use the distribution table as a quick lookup after the canonical lesson.",
       },
     },
+    { id: "unrouted-topic", disciplineId: "mathematics", kind: "topic", title: "Unrouted topic" },
   ],
   pathways: [],
 };
@@ -225,13 +226,19 @@ assert.equal(legacyResolution?.content.id, "conditional-probability");
 assert.equal(legacyResolution?.resolvedViaAlias, true);
 assert.equal(legacyResolution?.route, "/probability/studies/conditional-probability/");
 
-// When an item has no deep link, resolution falls back to its owning discipline route.
-const fallbackResolution = resolveStudyContentReference(crossDisciplineRegistry, {
+// Resource URLs are the owner's canonical link; content without a deeper route
+// falls back to the owner's route only after taxonomy-backed availability passes.
+const resourceResolution = resolveStudyContentReference(crossDisciplineRegistry, {
   ...quantTopic.content[0].references[0],
   canonicalContentId: "probability-reference",
 }, curriculumStates);
+assert.equal(resourceResolution?.route, "https://example.org/probability");
+assert.equal(resourceResolution?.content.kind, "resource");
+const fallbackResolution = resolveStudyContentReference(crossDisciplineRegistry, {
+  ...quantTopic.content[0].references[0],
+  canonicalContentId: "unrouted-topic",
+}, curriculumStates);
 assert.equal(fallbackResolution?.route, "/mathematics/");
-assert.equal(fallbackResolution?.content.kind, "resource");
 
 // Dangling targets and unknown owners fail the whole read-only registry validation.
 const missingContentRegistration = {
