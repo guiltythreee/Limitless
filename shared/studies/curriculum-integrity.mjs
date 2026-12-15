@@ -646,6 +646,10 @@ export function buildCurriculumIntegrityReport({
   }
 
   const mathematicsDestinations = [];
+  const mappedMathTopicIds = sortStrings(Object.keys(topicMathSupport ?? {}));
+  const unmappedMathTopicIds = sortStrings(quantTradingTopics
+    .filter((topic) => !Object.prototype.hasOwnProperty.call(topicMathSupport ?? {}, topic.id))
+    .map((topic) => topic.id));
   for (const [areaKey, area] of Object.entries(mathAreas ?? {}).sort(([a], [b]) => a.localeCompare(b))) {
     const referencingTopics = sortStrings(new Set(areaReferences.get(areaKey) ?? []));
     if (!String(area?.role ?? "").trim()) {
@@ -664,6 +668,10 @@ export function buildCurriculumIntegrityReport({
         areaKey,
         role: area.role ?? "",
         catalogueId: null,
+        canonicalSectionId: null,
+        referenceGranularity: "planned-destination-only",
+        stableContentIds: [],
+        stableContentReferenceStatus: "not-established",
         canonicalOwner: "Mathematics",
         title: null,
         route: null,
@@ -698,6 +706,10 @@ export function buildCurriculumIntegrityReport({
       areaKey,
       role: area.role ?? "",
       catalogueId: area.catalog,
+      canonicalSectionId: area.catalog,
+      referenceGranularity: "studies-catalogue-section",
+      stableContentIds: [],
+      stableContentReferenceStatus: "not-established",
       canonicalOwner: academicIds.has(area.catalog) ? "Mathematics" : "registered academic owner / unclassified",
       title,
       route: catalogEntry.href ?? null,
@@ -705,6 +717,19 @@ export function buildCurriculumIntegrityReport({
       referencingTopics,
       availability: readiness === "published" ? "published" : "not-confirmed-published",
     });
+  }
+
+  if (mappedMathTopicIds.length) {
+    addFinding(findings, "warning", "stable-content-reference-contract-not-established", "quant-trading",
+      "The current Quant Trading → Mathematics crosswalk resolves only to Studies catalogue section IDs; the shared Studies contract has no cross-discipline canonical content-reference or alias type yet. Do not infer lesson IDs or aliases from route/title data. Define that contract in issue #416 before the stable-ID migration in #422.",
+      {
+        reference: "issues/416-and-422",
+        mappedTopicCount: mappedMathTopicIds.length,
+        unmappedTopicCount: unmappedMathTopicIds.length,
+        currentReferenceGranularity: "studies-catalogue-section",
+        requiredNextOwner: "issue-416",
+        migrationWorkstream: "issue-422",
+      });
   }
 
   for (const section of sections) {
@@ -763,10 +788,26 @@ export function buildCurriculumIntegrityReport({
     crossDisciplinary: {
       ownershipPolicy: "Academic disciplines own foundational teaching; Quant Trading owns finance-specific application and integration.",
       quantTopicCount: quantTradingTopics.length,
-      mathCrosswalkTopicCount: Object.keys(topicMathSupport ?? {}).length,
-      unmappedTopicIds: sortStrings(quantTradingTopics
-        .filter((topic) => !Object.prototype.hasOwnProperty.call(topicMathSupport ?? {}, topic.id))
-        .map((topic) => topic.id)),
+      mathCrosswalkTopicCount: mappedMathTopicIds.length,
+      unmappedTopicIds: unmappedMathTopicIds,
+      stableContentReferenceCoverage: {
+        status: "not-established",
+        currentReferenceGranularity: "studies-catalogue-section",
+        mappedTopicCount: mappedMathTopicIds.length,
+        topicCount: quantTradingTopics.length,
+        canonicalContentReferenceCount: 0,
+        contractOwner: "issue-416",
+        migrationWorkstream: "issue-422",
+        note: "Current links target discipline/catalogue sections only. Do not infer individual lesson IDs, canonical references or aliases until issue #416 defines the shared contract.",
+      },
+      topicSectionReferences: mappedMathTopicIds.flatMap((topicId) =>
+        (topicMathSupport?.[topicId] ?? []).map(([areaKey, reason]) => ({
+          topicId,
+          areaKey,
+          targetCatalogueId: mathAreas?.[areaKey]?.catalog ?? null,
+          referenceKind: "studies-catalogue-section",
+          reason,
+        }))).sort((a, b) => a.topicId.localeCompare(b.topicId) || a.areaKey.localeCompare(b.areaKey)),
       destinations: mathematicsDestinations.sort((a, b) => a.areaKey.localeCompare(b.areaKey)),
       duplicateContentCandidates,
     },
