@@ -1,5 +1,7 @@
 import unittest
-from verify_answer import compare
+import tempfile
+from pathlib import Path
+from verify_answer import compare, parse_answer
 
 
 class MathVerificationTests(unittest.TestCase):
@@ -20,6 +22,17 @@ class MathVerificationTests(unittest.TestCase):
     def test_empty_expression_is_rejected(self):
         with self.assertRaises(ValueError):
             compare("1", "   ")
+
+    def test_python_code_like_answer_text_is_never_executed(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            marker = Path(temporary) / "python-evaluation-ran"
+            payload = f"__import__('pathlib').Path({str(marker)!r}).touch()"
+            try:
+                parse_answer(payload)
+            except ValueError:
+                # Unsupported non-mathematical input may be rejected outright.
+                pass
+            self.assertFalse(marker.exists(), "raw answer text must never execute as Python")
 
 
 if __name__ == "__main__":
