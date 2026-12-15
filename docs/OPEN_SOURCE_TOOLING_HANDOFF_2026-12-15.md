@@ -2,7 +2,7 @@
 
 **PR:** [#501 — feat(tooling): integrate ten open-source productivity tools](https://github.com/guiltythreee/Limitless/pull/501)  
 **Working branch:** `adopt/open-source-tooling-suite-20261215`  
-**Current branch head:** `f13d436b33327e27d94ec37262ca79ac1c424a4b` (documentation-only tracker refresh after code validation).  
+**Current branch head:** `ad4a8ee7e6c66d386679422bca6b5a3894c58597` (Playwright keyboard regression coverage).  
 **Validated code head:** `d826d9b65a2ab52626233519b7fe0632056e7454`  
 **Current main:** `59d14e9636589b3607b3c12935b0f5f5f382b718`  
 **Status:** Draft; all exact-head tooling, heavyweight and cross-project checks passed on `d826d9b65a2ab52626233519b7fe0632056e7454`. The branch contains current main `59d14e9636589b3607b3c12935b0f5f5f382b718` (zero commits behind; 44 intended changed paths). The one-time heavyweight opt-in marker has been removed. No production deployment or learner-data mutation was performed.
@@ -122,3 +122,11 @@ The owner asked to defer the representative PDF upload/review because the conver
 4. JupyterLite production suitability — decision made: **not approved for production** at current size/cache state; only reconsider after source-map/artifact trimming, caching strategy and first-use/offline tests.
 
 The PR remains Draft/manual. No production deployment, Supabase mutation, learner-progress change, Bookkeys storage change or migration was performed during this review.
+
+
+### Keyboard-operability regression added — 15 December 2026
+
+- Extended `tooling/web-quality/audit-labs.mjs` to focus each browser lab's native range control and send `ArrowRight`, then assert that its value changes. The existing JSXGraph tangent/readout and Pyodide simulation checks still run after this keyboard operation.
+- Commit: `ad4a8ee7e6c66d386679422bca6b5a3894c58597`. A backup is preserved at `backup/pr-501-before-keyboard-audit-extension-20261215`.
+- Exact-head Open-source tooling validation [#49530142691](https://github.com/guiltythreee/Limitless/actions/runs/49530142691), Bookkeys migration [#49530142690](https://github.com/guiltythreee/Limitless/actions/runs/49530142690), Site navigation [#49530142698](https://github.com/guiltythreee/Limitless/actions/runs/49530142698) and Content Processing Engine [#49530142714](https://github.com/guiltythreee/Limitless/actions/runs/49530142714) were still pending/in progress at this checkpoint. Do not record them as passing until completed.
+- This is automated native-control keyboard coverage only. It does not replace manual screen-reader, zoom, contrast or visual review.
