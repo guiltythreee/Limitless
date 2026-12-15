@@ -23,7 +23,7 @@
 
 ### Workflow security
 
-The PR workflow installs actionlint and zizmor from pinned Linux release assets and verifies SHA-256 before execution. It scans all current workflow files. The zizmor SARIF report is uploaded as an artifact with findings retained for human triage; the initial rollout does not make a pre-existing repository-wide finding silently block unrelated development.
+The PR workflow pins every GitHub Action to its verified full commit SHA, sets `persist-credentials: false` for read-only checkouts, installs actionlint and zizmor from pinned Linux release assets, and verifies SHA-256 before execution. It scans all current workflow files. The zizmor SARIF includes a repository-wide baseline; new-workflow findings are reviewed separately from pre-existing workflows. The zizmor SARIF report is uploaded as an artifact with findings retained for human triage; the initial rollout does not make a pre-existing repository-wide finding silently block unrelated development.
 
 ### Web accessibility and performance
 
@@ -102,7 +102,7 @@ python -m pip install -r tooling/labs/manim/requirements.txt
 manim -ql --fps 15 --format mp4 tooling/labs/manim/scenes/law_of_large_numbers.py LawOfLargeNumbers
 ```
 
-The manual workflow render produces an artifact. Review the math, labels, pacing and export before publishing video.
+The manual workflow installs Docling from `requirements-docling.txt`, renders Manim from its pinned requirements, and preserves the animation as an artifact. Review the math, labels, pacing and export before publishing video.
 
 ### OpenRefine
 
