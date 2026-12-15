@@ -1,6 +1,6 @@
 # Limitless project tracker
 
-**Last updated:** 2026-12-15 (IST; reconciled after PRs #474–#476).
+**Last updated:** 2026-12-15 (IST; reconciled through PR #475 and release blocker #474; closeout PR #477 prepared).
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
