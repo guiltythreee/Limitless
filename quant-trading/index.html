@@ -58,10 +58,13 @@
         <section class="quant-career-sequence" aria-labelledby="career-sequence-title">
           <div class="quant-section-kicker">THE SEQUENCE</div><h3 id="career-sequence-title">One route, in prerequisite order</h3>
           <p>Open only the stage you are working on. Each stage has a concrete readiness gate; completing a topic list alone does not count as readiness.</p>
+          <div id="career-progress-summary" class="quant-career-progress-summary" role="status" aria-live="polite"></div>
           <div id="career-stage-list" class="quant-career-stage-list"></div>
         </section>
-        <details class="quant-career-extra"><summary>Weekly study allocation · 18–22 hours</summary><div id="career-weekly-routine"></div><p class="quant-career-note">Protect degree coursework and CGPA separately. Recruiter and campus eligibility filters vary by firm; check the exact role notice.</p></details>
+        <details class="quant-career-extra"><summary>Study-time split · protect CGPA first</summary><div id="career-study-schedule"></div><div id="career-weekly-routine"></div><p class="quant-career-note">The Degree Planner is the owner of your NITK course/CGPA scenarios: <a href="../metallurgy/degree-planner/">open Metallurgy Degree Planner</a>. Quant preparation must fit around the degree workload, not displace it.</p></details>
         <details class="quant-career-extra"><summary>Other quant roles · only branch when the evidence supports it</summary><div id="career-alternatives"></div></details>
+        <details class="quant-career-extra"><summary>Advanced mathematics · deepen after the core</summary><div id="career-advanced-math"></div></details>
+        <details class="quant-career-extra"><summary>Why this career target · actual hiring evidence</summary><div id="career-role-evidence"></div></details>
         <details class="quant-career-extra"><summary>Curriculum gaps Limitless still needs to teach</summary><div id="career-course-gaps"></div></details>
         <button id="career-open-library" class="quant-career-library-button" type="button">Explore the full Quant Trading library</button>
       </section>
@@ -86,6 +89,11 @@
       <footer class="quant-footer">Limitless · Quant Trading <span>Follow the recommended HFT trader sequence, or use the topic library when needed.</span></footer>
     </main>
   </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../supabase/config.js"></script>
+  <script src="../supabase/client.js"></script>
+  <script src="../supabase/cloud-sync.js"></script>
+  <script src="../supabase/auth.js"></script>
   <script src="../studies-catalog.js"></script><script type="module" src="./quant-trading.js"></script><script src="../hub-theme.js" defer></script>
 </body>
 </html>
