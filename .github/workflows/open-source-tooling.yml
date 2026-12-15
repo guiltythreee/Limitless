@@ -140,7 +140,7 @@ jobs:
       - name: Serve isolated static labs
         run: |
           python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/limitless-http.log 2>&1 &
-          for attempt in $(seq 1 30); do
+          for _ in $(seq 1 30); do
             if curl -fsS http://127.0.0.1:4173/tooling/labs/jsxgraph/index.html >/dev/null; then exit 0; fi
             sleep 1
           done
@@ -170,8 +170,8 @@ jobs:
           python-version: "3.12"
       - name: Build JupyterLite browser distribution
         run: |
-          python -m pip install "jupyterlite==0.8.8"
-          jupyter lite build --lite-dir tooling/labs/jupyterlite --contents tooling/labs/jupyterlite/notebooks --output-dir /tmp/limitless-jupyterlite
+          python -m pip install "jupyterlite==0.8.8" "jupyterlite-core==0.8.8"
+          jupyter lite build --lite-dir tooling/labs/jupyterlite --contents notebooks --output-dir /tmp/limitless-jupyterlite
       - uses: actions/upload-artifact@v4
         with:
           name: jupyterlite-probability-lab-${{ github.sha }}
