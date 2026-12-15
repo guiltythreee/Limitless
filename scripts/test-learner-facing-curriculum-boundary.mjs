@@ -57,7 +57,7 @@ assert.match(calculusData, /CALCULUS_STAGES = \[/);
 assert.match(calculusData, /CALCULUS_TOPICS = \[/);
 assert.match(calculusData, /id: "limits"/);
 assert.match(calculusRegistration, /PUBLISHED_CALCULUS_TOPICS/);
-assert.doesNotMatch(calculusRegistration, /CALCULUS_STAGES|import .*\\bCALCULUS_TOPICS\\b/);
+assert.ok(!calculusRegistration.includes("CALCULUS_STAGES") && !calculusRegistration.includes("import { CALCULUS_TOPICS"), "Internal outline must not be registered as published lesson content");
 assert.match(calculusRegistration, /kind: "lesson" as const/);
 assert.match(calculusRegistration, /route: `\\/calculus\\/#topic-\\$\\{topic.id\\}`/);
 
