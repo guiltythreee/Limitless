@@ -1,5 +1,17 @@
 # Quant Trader Career Track handoff — 2026-12-15
 
+## Current implementation and release state
+
+- **PR:** [#509](https://github.com/guiltythreee/Limitless/pull/509), open, not merged.
+- **Base:** `main` at `8a5319364af24116bf0c340446c8f2e894b03841` (includes canonical cross-discipline reference/readiness contract PR #502).
+- **Last validated implementation head:** `47800b238f4bfb9b7743aabc9c6c42bd92b94a5e`.
+- **Exact-head checks:** Agent PR evidence #49496782559 passed; P6 Learning Player Contract Types #49496782648 passed; Build Probability #49496782694 passed; Build Logical Reasoning #49496782521 passed; Content Processing Engine #49496782527 passed; backlog intake #49496782537 passed.
+- The P6 job log explicitly reports both `Supabase cloud-sync` tests and `Quant Trading workspace: 48 topics, five stages, registration and complete resource coverage passed`. The test now also checks that the daily Quant routine fits within the 90-minute semester budget and project sessions replace routine blocks.
+- **Backup:** `backup/quant-trader-career-track-validated-20261215` points to the validated source/test/tracker snapshot. Earlier backups remain preserved: `backup/quant-trader-career-track-green-20261215` and `backup/quant-trading-before-career-track-20261215`.
+- **Visual acceptance:** not yet performed. Desktop/mobile and light/dark review remain mandatory before merge; no visual approval is implied by CI.
+- **Production:** unchanged. Latest verified Cloudflare deployment remains #49489613400 on `3fc9efc`; PR #509 is not deployed. Do not describe the new career page as live.
+- **Next action:** manual desktop/mobile and light/dark inspection of the first-use career view, 12-question answer review, collapsed stages, readiness controls, return-to-career navigation and secondary 48-topic library. Merge only after visual acceptance, then verify the Cloudflare deployment and live route.
+
 ## Decision and user outcome
 
 The Quant Trading workspace is being changed from a broad 48-topic explorer into a focused career-execution entry point.
