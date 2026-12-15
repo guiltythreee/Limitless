@@ -59,6 +59,11 @@ if (referencesJsonStart < 0 || referencesJsonEnd < 0) {
 const generatedReferences = JSON.parse(catalogueSource.slice(referencesJsonStart, referencesJsonEnd));
 const curriculumStates = buildStudyCurriculumStateIndex(taxonomy);
 const quantRegistration = STUDY_REGISTRATIONS.find((registration) => registration.descriptor.id === "quant-trading");
+const expectedQuantReferenceIds = QUANT_TRADING_TOPICS.map((topic) => topic.id).sort();
+const actualQuantReferenceIds = Object.keys(generatedReferences.quantTrading ?? {}).sort();
+if (JSON.stringify(actualQuantReferenceIds) !== JSON.stringify(expectedQuantReferenceIds)) {
+  throw new Error("Generated Quant reference map must contain exactly one key for every registered Quant topic.");
+}
 const quantReferenceErrors = [];
 if (!quantRegistration || !generatedReferences.quantTrading) {
   quantReferenceErrors.push("Quant Trading canonical reference projection is missing.");
@@ -81,17 +86,21 @@ if (!quantRegistration || !generatedReferences.quantTrading) {
         return;
       }
       if (actual.ownerDisciplineId !== resolved.owner.id
+        || actual.ownerTitle !== resolved.owner.title
         || actual.canonicalContentId !== resolved.content.id
         || actual.route !== resolved.route
         || actual.curriculumReadiness !== (resolved.curriculumState?.curriculumReadiness ?? null)
         || actual.purpose !== reference.purpose
+        || actual.resolvedViaAlias !== resolved.resolvedViaAlias
         || actual.label !== reference.label
         || actual.usageNote !== reference.usageNote) {
         quantReferenceErrors.push(topic.id + " has a stale generated reference for "
           + reference.ownerDisciplineId + "::" + reference.canonicalContentId);
       }
-      if (resolved.curriculumState?.curriculumReadiness === "empty" && actual.route !== null) {
-        quantReferenceErrors.push(topic.id + " links to an empty curriculum as if it were usable.");
+      if ((resolved.curriculumState?.curriculumReadiness === "empty"
+        || resolved.curriculumState?.curriculumReadiness === "planned"
+        || resolved.curriculumState?.routeAvailability !== "available") && actual.route !== null) {
+        quantReferenceErrors.push(topic.id + " links to an empty or unavailable curriculum as if it were usable.");
       }
     });
   }
