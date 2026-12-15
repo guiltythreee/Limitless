@@ -8,12 +8,9 @@ import { PROBABILITY_STUDIES_REGISTRATION } from "../../probability-source/app/s
 import { METALLURGY_STUDIES_REGISTRATION } from "../../metallurgy-source/app/studies/registration.ts";
 import { QUANT_TRADING_STUDIES_REGISTRATION } from "../../quant-trading/registration.ts";
 import { QUANT_TRADING_TOPICS } from "../../quant-trading/topics.mjs";
+import { STUDY_REGISTRATIONS } from "./registrations.ts";
 
-const registrations = [
-  PROBABILITY_STUDIES_REGISTRATION,
-  METALLURGY_STUDIES_REGISTRATION,
-  QUANT_TRADING_STUDIES_REGISTRATION,
-];
+const registrations = STUDY_REGISTRATIONS;
 
 assert.deepEqual(validateStudyRegistry(registrations), []);
 
