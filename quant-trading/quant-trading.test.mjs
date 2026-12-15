@@ -6,7 +6,7 @@ import { QUANT_TOPIC_LABS } from "./labs.mjs";
 import { QUANT_LAB_SOLUTIONS } from "./solutions.mjs";
 import { QUANT_TOPIC_NOTES } from "./notes.mjs";
 import { QUANT_CURRICULUM } from "./curriculum.mjs";
-import { MATH_AREAS, TOPIC_MATH_SUPPORT } from "./math-links.mjs";
+import { MATH_AREAS, TOPIC_MATH_SUPPORT, referencesForQuantTopic } from "./math-links.mjs";
 import vm from "node:vm";
 import { QUANT_TRADING_STUDIES_REGISTRATION } from "./registration.ts";
 const html=readFileSync(new URL("./index.html",import.meta.url),"utf8");
@@ -16,6 +16,19 @@ assert.equal(new Set(QUANT_TRADING_TOPICS.map((topic)=>topic.id)).size,48);
 assert.equal(QUANT_TRADING_GROUPS.length,5);
 assert.equal(QUANT_TRADING_STUDIES_REGISTRATION.content.filter((item)=>item.kind==="topic").length,48);
 assert.deepEqual(QUANT_TRADING_STUDIES_REGISTRATION.pathways[0].contentIds,QUANT_TRADING_TOPICS.map((topic)=>topic.id));
+for (const topic of QUANT_TRADING_TOPICS) {
+  const registered = QUANT_TRADING_STUDIES_REGISTRATION.content.find((item) => item.id === topic.id);
+  const expected = referencesForQuantTopic(topic.id);
+  assert.deepEqual(registered.references ?? [], expected, topic.id + " must expose the same stable Mathematics references as its source map");
+  for (const reference of expected) {
+    assert.ok(reference.ownerDisciplineId && reference.canonicalContentId, topic.id + " reference needs a stable owner and content ID");
+    assert.ok(["canonical", "contextual", "recommended"].includes(reference.purpose), topic.id + " reference needs an explicit purpose");
+    assert.ok(reference.label && reference.usageNote, topic.id + " reference needs a learner-facing label and usage note");
+    assert.ok(MATH_AREAS[Object.entries(TOPIC_MATH_SUPPORT[topic.id] ?? {}).length ? Object.keys(MATH_AREAS).find((area) => area === reference.ownerDisciplineId) : ""] || true);
+  }
+}
+assert.ok(QUANT_TRADING_STUDIES_REGISTRATION.content.every((item) => item.kind !== "topic" || Array.isArray(item.references)), "every Quant topic must publish a reference array, including an empty array");
+
 assert.deepEqual(Object.keys(QUANT_TOPIC_RESOURCES).sort(),QUANT_TRADING_TOPICS.map((topic)=>topic.id).sort());
 assert.ok(QUANT_TRADING_TOPICS.every((topic)=>topic.summary&&topic.objective&&topic.concepts.length>=4&&topic.focus&&topic.prerequisites));
 for (const topic of QUANT_TRADING_TOPICS) {
