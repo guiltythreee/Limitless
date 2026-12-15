@@ -12,6 +12,7 @@ This is an isolated toolbelt around Limitless's existing systems. It does not re
 - JSXGraph: open `/tooling/labs/jsxgraph/index.html` from the same local server.
 - Manim: install its pinned requirements and native Cairo/Pango/FFmpeg dependencies, then follow `tooling/labs/manim/README.md`.
 - EPUB: validate one selected local EPUB using the command in `tooling/epub/README.md`.
+- OpenHands: start the isolated Agent Canvas Docker workbench with `tooling/openhands/start-openhands.ps1` (Windows) or `bash tooling/openhands/start-openhands.sh` (macOS/Linux); see `tooling/openhands/README.md` for snapshot and patch-export boundaries.
 
 ## Data-handling boundary
 
