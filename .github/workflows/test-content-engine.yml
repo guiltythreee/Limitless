@@ -13,8 +13,11 @@ on:
       - "scripts/render-academic-directories.mjs"
       - "scripts/render-academic-navigation.mjs"
       - "scripts/test-academic-taxonomy.mjs"
+      - "scripts/test-curriculum-integrity.mjs"
       - "scripts/sync-site-nav.mjs"
       - "scripts/validate-content-registrations.mjs"
+      - "shared/studies/curriculum-integrity.mjs"
+      - "shared/studies/curriculum-integrity.test.mjs"
       - "scripts/test-studies-visual-system.mjs"
       - "scripts/test-studies-design-system.mjs"
       - "studies-design-system/**"
@@ -82,6 +85,8 @@ jobs:
           node --check scripts/render-academic-navigation.mjs
           node --check shared/studies/academic-taxonomy.mjs
           node --check scripts/test-academic-taxonomy.mjs
+          node --check scripts/test-curriculum-integrity.mjs
+          node --check shared/studies/curriculum-integrity.mjs
           node --check codeforces-red/icpc-regional.js
           node --check codeforces-red/cp-learning-centre.js
           node --check humanities/humanities.js
@@ -91,6 +96,7 @@ jobs:
           node scripts/render-academic-directories.mjs --check
           node scripts/render-academic-navigation.mjs --check
           node scripts/test-academic-taxonomy.mjs
+          node scripts/test-curriculum-integrity.mjs
           node scripts/sync-site-nav.mjs --check
           node codeforces-red/icpc-regional.test.mjs
           node codeforces-red/cp-scroll-usability.test.mjs
@@ -134,7 +140,18 @@ jobs:
       - name: Validate generated Studies catalogue
         run: node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs scripts/generate-studies-catalog.mjs
       - name: Validate Studies and navigation interoperability
+        env:
+          CURRICULUM_AUDIT_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          CURRICULUM_AUDIT_CHECK_EXTERNAL_LINKS: "true"
         run: node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs scripts/validate-content-registrations.mjs
+      - name: Preserve curriculum integrity report
+        if: always() && hashFiles('curriculum-integrity-report.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: curriculum-integrity-${{ github.event.pull_request.head.sha || github.sha }}
+          path: curriculum-integrity-report.json
+          if-no-files-found: error
+          retention-days: 30
       - name: Test processing contract
         run: node scripts/test-content-engine.mjs
       - name: Verify site-wide search compatibility
