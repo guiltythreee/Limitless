@@ -91,6 +91,10 @@ html[data-theme="light"]{--q-bg:#eef2f7;--q-panel:rgba(255,255,255,.94);--q-pane
 .quant-career-start h3,.quant-career-sequence h3{font-family:Georgia,serif;font-size:24px;font-weight:400;margin:7px 0;color:var(--q-text)}
 .quant-career-start p{font-size:12px;line-height:1.75;color:var(--q-muted);max-width:620px;margin:0}
 .quant-career-start .quant-primary,.quant-career-results .quant-primary,.quant-career-stage-action{border:1px solid var(--q-gold);padding:12px 16px;background:var(--q-gold);color:#172334;font:inherit;font-size:11px;font-weight:700;cursor:pointer;flex:0 0 auto}
+.quant-career-start .quant-primary{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.quant-career-start-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;flex:0 0 auto}
+.quant-career-start .quant-secondary{border:1px solid var(--q-line);padding:10px 13px;background:transparent;color:var(--q-muted);font:inherit;font-size:10px;cursor:pointer}
+.quant-career-stage-action[data-career-stage-ready]{background:transparent;color:var(--q-muted);border-color:var(--q-line);padding:9px 12px;font-size:10px}
 .quant-career-diagnostic,.quant-career-results{margin:14px 0 24px;padding:20px;border:1px solid var(--q-line);background:var(--q-panel)}
 .quant-career-diagnostic h3,.quant-career-results h3{font-family:Georgia,serif;font-size:22px;font-weight:400;margin:7px 0;color:var(--q-text)}
 .quant-diagnostic-question{margin:12px 0;padding:15px 16px;border:1px solid var(--q-line);background:var(--q-panel-2);min-width:0}
@@ -150,7 +154,8 @@ html[data-theme="light"]{--q-bg:#eef2f7;--q-panel:rgba(255,255,255,.94);--q-pane
 @media(max-width:760px){
   .quant-career-focus{margin-top:14px}
   .quant-career-start{display:block;padding:17px}
-  .quant-career-start .quant-primary{margin-top:15px;width:100%}
+  .quant-career-start-actions{display:grid;grid-template-columns:1fr;width:100%;margin-top:15px}
+  .quant-career-start-actions>*{width:100%;box-sizing:border-box}
   .quant-career-stage>summary{grid-template-columns:25px minmax(0,1fr);gap:8px}
   .quant-career-stage>summary .quant-resource-type{grid-column:2;text-align:left}
   .quant-career-score-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
