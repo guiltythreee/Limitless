@@ -1,14 +1,13 @@
 ## Current implementation and release state
 
 - **PR:** [#509](https://github.com/guiltythreee/Limitless/pull/509), open, not merged.
-- **Base:** `main` at `8a5319364af24116bf0c340446c8f2e894b03841`.
-- **Current PR head:** `7ee9faa7e630e64b444424e3658cffb8791422bd` (`7ee9faa`).
-- **Exact-head checks:** all six checks passed on this head: Agent PR evidence [#49497205487](https://github.com/guiltythreee/Limitless/actions/runs/49497205487), P6 Learning Player Contract Types [#49497205506](https://github.com/guiltythreee/Limitless/actions/runs/49497205506), Build Logical Reasoning [#49497205469](https://github.com/guiltythreee/Limitless/actions/runs/49497205469), Build Probability [#49497205478](https://github.com/guiltythreee/Limitless/actions/runs/49497205478), Content Processing Engine [#49497205452](https://github.com/guiltythreee/Limitless/actions/runs/49497205452), and backlog intake [#49497205464](https://github.com/guiltythreee/Limitless/actions/runs/49497205464).
-- The P6 job log for the exact head explicitly reports the Quant Trading regression (`48 topics, five stages, registration and complete resource coverage passed`) and the Supabase cloud-sync contract tests as passed.
-- **Exact-head backup:** `backup/quant-trader-career-track-final-20261215` points to `7ee9faa7e630e64b444424e3658cffb8791422bd`. Earlier validated checkpoints remain preserved: `backup/quant-trader-career-track-validated-20261215` (`47800b2`) and `backup/quant-trader-career-track-green-20261215` (`e9f0a90`).
-- **Visual acceptance:** not yet performed. The Cloudflare PR preview is deployed at [`https://682190d3-limitless.beyondthelimits.workers.dev/quant-trading/`](https://682190d3-limitless.beyondthelimits.workers.dev/quant-trading/); desktop/mobile and light/dark review of the first-use flow and 48-topic library remains a release blocker.
-- **Production:** unchanged. Latest verified production deployment remains Cloudflare [#49489613400](https://github.com/guiltythreee/Limitless/actions/runs/49489613400) on `3fc9efc`. PR #509 is a preview only, not production.
-- **Next action:** inspect the preview at desktop and mobile widths in both themes, including the diagnostic, answer review, stage actions, return navigation and library. Merge only after that review, then verify the deployed Cloudflare route.
+- **Validated source checkpoint:** `78e983ccc2dc1e240b23fb1d8bb487f2bf14a002`. This checkpoint includes the four native career courses, progressive disclosure inside stages and the cross-link to the Metallurgy Study Path. This handoff refresh is documentation-only.
+- **Base:** current `main` `59d14e9636589b3607b3c12935b0f5f5f382b718`; comparison reports zero commits behind and GitHub reports the PR mergeable.
+- **Exact-head checks:** all six passed on the source checkpoint: Agent PR evidence [#49504299478](https://github.com/guiltythreee/Limitless/actions/runs/49504299478), P6 Learning Player Contract Types [#49504299479](https://github.com/guiltythreee/Limitless/actions/runs/49504299479), Build Logical Reasoning [#49504299467](https://github.com/guiltythreee/Limitless/actions/runs/49504299467), Build Probability [#49504299480](https://github.com/guiltythreee/Limitless/actions/runs/49504299480), Content Processing Engine [#49504299517](https://github.com/guiltythreee/Limitless/actions/runs/49504299517), and backlog intake [#49504299487](https://github.com/guiltythreee/Limitless/actions/runs/49504299487).
+- P6 validates the Quant Trading regression and the existing Supabase cloud-sync contract tests with the new career progress key. Content Processing Engine validates the academic taxonomy and route integration.
+- **Visual acceptance:** not yet performed. The latest Cloudflare preview record is not for this source checkpoint; do not treat the earlier `682190d3` preview as current. A fresh preview and desktop/mobile, light/dark inspection are release blockers.
+- **Production:** unchanged. Latest successful production deployment is Cloudflare [#49501424649](https://github.com/guiltythreee/Limitless/actions/runs/49501424649) on application commit `2d33a8892e3a4bec283786c5150b9b7fc822adea`. PR #509 is not deployed.
+- **Next:** obtain a fresh Cloudflare preview for the latest source head, perform visual acceptance, then merge only after the current-head checks remain green.
 
 ## Decision and user outcome
 
@@ -54,27 +53,33 @@ Study-time allocation follows the existing plan: during the holiday block, about
 - `shared/studies/academic-taxonomy.json`, `shared/studies/registrations.ts`, `studies-catalog.js`: canonical Studies catalogue and Mathematics links.
 - `docs/CONTENT_PLACEMENT.md`: general mathematical theory remains in Mathematics; Quant Trading owns trading-specific interpretation and application.
 
-## Content gaps to author before claiming the curriculum is complete
+## Current native course coverage
 
-- `statistics-source/`: full Statistics lessons and practice for estimation, inference, multiple testing and regression/time-series foundations. The canonical Statistics route is currently an empty scaffold.
-- `quant-trading/`: a substantive Python/Pandas course for market data and reproducible research.
-- `quant-trading/`: a Market Microstructure course covering order books, queue position, order flow, fill models, adverse selection and transaction costs.
-- `quant-trading/`: a structured interview practice bank for probability, expected value, mental arithmetic and market-making decisions.
+The four previously identified career-track gaps now have substantive native courses in the existing Quant Trading curriculum registry:
 
-Existing topic pages that only have curated links/labs must not be represented as complete native courses. Current substantive course coverage includes the canonical Probability route, partial Calculus and Linear Algebra coverage, and Quant-specific material for Stochastic Processes, Options and Derivatives, Market Making, and Position Sizing / Kelly.
+- `quant-trading/curriculum-python.mjs`: Python, NumPy, Pandas, time-indexed market data, data integrity, reproducible research and a market-data pipeline project.
+- `quant-trading/curriculum-market-microstructure.mjs`: limit-order books, matching priority, order flow, queue position, adverse selection, inventory and execution costs; project: deterministic order-book and quote simulator.
+- `quant-trading/curriculum-statistics.mjs`: returns, sampling uncertainty, hypothesis tests, multiple testing, regression/time-series diagnostics and leakage-safe validation; project: evaluate a trading hypothesis without leakage.
+- `quant-trading/curriculum-quant-interview-prep.mjs`: quantitative problem-solving, probability, expected value, market-making games, coding rounds and research walkthroughs; project: recorded mock trading interview.
+
+Each course has six lessons with teaching text, worked examples and exercises, plus a project and checkpoint. The existing curriculum regression enforces these structural requirements. Probability theory remains owned by the canonical Probability course; algorithmic practice remains in Competitive Programming/Road to Red.
+
+The new Statistics course is applied to strategy research while the canonical Statistics destination remains incomplete. Keep the placement boundary explicit: foundational statistics should move to its academic owner when that destination is substantive, while Quant retains market-specific examples, backtest validation and trading applications. The advanced mathematics extension mentions multivariable calculus, but the native calculus course is currently single-variable; do not present multivariable calculus as a completed native course.
 
 ## First-use experience in this change
 
-- The first screen has one recommended target and one next action: a 12-question baseline diagnostic.
-- Diagnostic domains: probability, coding, statistics and market mechanics. Results recommend one study focus; they are explicitly not an aptitude score, mastery claim or hiring prediction.
-- The six curriculum stages are collapsed by default and expose explicit readiness gates when opened.
-- Weekly allocation, role alternatives and content gaps are behind separate disclosures.
-- The 48-topic explorer remains available as a reference library but is not the default first-use page.
-- Quiz answers and diagnostic results are session-only and are not saved. Separately, the learner may mark a stage ready after meeting its stated gate; this is explicitly self-declared readiness, not automatic mastery or verified completion. That one record is owned by `quant-trading/career-progress.mjs` under `limitless.quant.career-track.v1`, listed in `docs/CLOUD_SYNC_STORAGE_REGISTRY.md`, and included in the existing `supabase/cloud-sync.js` allowlist. The Quant route loads the same Supabase client/cloud-sync/auth scripts as the other account-enabled modules. Malformed/future-version progress is left untouched and its controls are locked.
+- One recommended target and one primary next action are visible: begin the canonical Probability course. The 12-question baseline check is optional and its answer review explains each choice.
+- The diagnostic covers probability, coding, statistics and market mechanics. It recommends a study focus; it is not an aptitude score, mastery claim or hiring prediction.
+- The six career stages follow prerequisites. Only the first stage is expanded by default; tasks, readiness gate and related subjects are behind a second disclosure. The full 48-topic library remains available as a secondary reference.
+- Opening a topic from the career path progressively discloses supplementary notes, labs and external resources. The normal topic-library experience remains unchanged.
+- The Study-time split and weekly routine are behind disclosures. The page links to the Metallurgy Study Path for the degree curriculum and the Degree Planner for registered courses and CGPA scenarios. Quant work is explicitly constrained to the existing holiday (5–6 total h/day) and semester (3–4 total h/day) budgets; project sessions replace routine blocks.
+- Stage readiness is self-declared. Quiz answers/results are session-only. The single progress key is `limitless.quant.career-track.v1`; it is registered in the cloud-sync allowlist, awaits sync hydration before edits, and preserves malformed/future-version records rather than overwriting them.
 
 ## Validation and release
 
-- The existing `quant-trading/quant-trading.test.mjs` is extended to validate route IDs, sequencing, stage gates, diagnostic structure, content-gap honesty and focus-first DOM hooks.
-- `.github/workflows/test-p6-learning-player-contracts.yml` already runs the Quant Trading test and syntax checks for changes under `quant-trading/**`.
-- UI/visual files require manual desktop/mobile and light/dark review. A green CI run is not visual approval.
-- Cloudflare is the production target. Do not claim this is live until the source is merged, the existing static-route deployment completes, and the production route is verified.
+- Exact-head Agent PR evidence, P6 Learning Player Contract Types, Build Probability, Build Logical Reasoning, Content Processing Engine and backlog intake all passed on source checkpoint `78e983c`.
+- The P6 job confirms both the Quant Trading regression and Supabase cloud-sync contract tests passed with the new career key.
+- The Content Processing Engine initially failed on a malformed `#statistics` supporting link. The link was removed because the stage already has a native Statistics course action; the current exact-head Content Processing Engine check passed.
+- The career regression validates all 48 existing topic IDs/resources, the four new native courses, stage order and actions, diagnostic structure, disclosure behaviour, and the self-declared progress adapter. The full library's existing IDs and topic registration remain intact.
+- No Probability, Codeforces, CP/ICPC, Metallurgy or Degree Planner learner data, existing progress keys, Supabase rows or database migrations were changed.
+- Direct desktop/mobile and light/dark visual inspection remains pending. A green CI run is not visual approval. No production deployment has been requested.
