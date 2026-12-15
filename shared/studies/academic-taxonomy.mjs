@@ -146,7 +146,7 @@ export function buildStudyCurriculumStateIndex(taxonomy) {
   for (const node of flattenAcademicTaxonomy(taxonomy)) {
     const routeAvailability = node.status === "planned"
       ? "planned"
-      : node.route ? "available" : "unavailable";
+      : node.status === "unavailable" || !node.route ? "unavailable" : "available";
     const state = {
       taxonomyId: node.id,
       routeAvailability,
