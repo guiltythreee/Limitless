@@ -15,7 +15,7 @@ From a clean, committed Limitless checkout:
 - Windows PowerShell: tooling/openhands/start-openhands.ps1
 - macOS/Linux: bash tooling/openhands/start-openhands.sh
 
-The launchers use the official ghcr.io/openhands/agent-canvas:1.54.0 image and publish the UI only on 127.0.0.1:8000 (open http://localhost:8000/canvas). The local container stores its own Agent Canvas settings and conversations in the named volume limitless-openhands-state.
+The launchers use the official ghcr.io/openhands/agent-canvas:1.54.0 image, publish the UI only on 127.0.0.1:8000 (open http://localhost:8000/canvas), and disable Agent Canvas telemetry by default. The local container stores its own Agent Canvas settings and conversations in the named volume limitless-openhands-state. CI smoke-tests the actual container, loopback-only port binding, dropped capabilities, no-new-privileges setting, two expected mounts and workspace write access; it does not configure a model provider or run a paid agent task.
 
 ## Workspace and trust boundary
 
