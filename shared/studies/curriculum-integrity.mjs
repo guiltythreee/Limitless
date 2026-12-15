@@ -788,7 +788,7 @@ export async function checkExternalResourceReachability(report, {
           signal: AbortSignal.timeout(timeoutMs),
         });
         let checkedResponse = response;
-        if (response.status === 405 || response.status === 501) {
+        if (response.status === 404 || response.status === 405 || response.status === 501) {
           checkedResponse = await fetchImpl(url, {
             method: "GET",
             headers: { Range: "bytes=0-0" },
@@ -809,8 +809,13 @@ export async function checkExternalResourceReachability(report, {
         finalState = checkedResponse.status >= 500 ? "unreachable" : "unreachable";
         message = "HTTP " + checkedResponse.status;
       } catch (error) {
-        finalState = "unreachable";
-        message = String(error?.name || error?.message || "network request failed").slice(0, 160);
+        if (error instanceof TypeError) {
+          finalState = "blocked";
+          message = "The network client could not confirm the destination; reachability remains unconfirmed";
+        } else {
+          finalState = "unreachable";
+          message = String(error?.name || error?.message || "network request failed").slice(0, 160);
+        }
       }
     }
     outcomes.set(url, { reachability: finalState, message });
@@ -852,6 +857,17 @@ export async function checkExternalResourceReachability(report, {
     || a.code.localeCompare(b.code)
     || String(a.sectionId ?? "").localeCompare(String(b.sectionId ?? ""))
     || String(a.reference ?? "").localeCompare(String(b.reference ?? "")));
+  for (const section of report.sections ?? []) {
+    const sectionFindings = report.findings.filter((finding) => finding.sectionId === section.id);
+    section.severity = sectionFindings.some((finding) => finding.severity === "error")
+      ? "error"
+      : sectionFindings.some((finding) => finding.severity === "warning") ? "warning" : "clear";
+    section.findingCounts = {
+      errors: sectionFindings.filter((finding) => finding.severity === "error").length,
+      warnings: sectionFindings.filter((finding) => finding.severity === "warning").length,
+      info: sectionFindings.filter((finding) => finding.severity === "info").length,
+    };
+  }
   report.summary.errorCount = report.findings.filter((finding) => finding.severity === "error").length;
   report.summary.warningCount = report.findings.filter((finding) => finding.severity === "warning").length;
   report.summary.infoCount = report.findings.filter((finding) => finding.severity === "info").length;
