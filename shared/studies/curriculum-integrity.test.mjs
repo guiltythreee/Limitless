@@ -338,4 +338,14 @@ assert.equal(unconfirmed.resourceLinks[0].reachability, "blocked");
 assert.ok(unconfirmed.findings.some((finding) => finding.code === "external-resource-check-blocked"
   && finding.severity === "warning"));
 
+const timeoutResult = buildCurriculumIntegrityReport(fixture());
+const timedOut = await checkExternalResourceReachability(timeoutResult, {
+  retries: 0,
+  fetchImpl: async () => { const error = new Error("bounded probe timeout"); error.name = "TimeoutError"; throw error; },
+});
+assert.ok(timedOut.resourceLinks.every((link) => link.reachability === "blocked"));
+assert.equal(timedOut.summary.resourceReachability.unreachable, 0,
+  "timeouts are inconclusive and must not be reported as dead links");
+assert.ok(timedOut.findings.some((finding) => finding.code === "external-resource-check-blocked"));
+
 console.log("Curriculum integrity audit fixtures passed: structural, readiness, crosswalk, duplicate, resource and progress-safety checks.");
