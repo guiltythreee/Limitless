@@ -265,7 +265,7 @@ function render(report, completion, host) {
   host.innerHTML =
     '<div class="learning-pulse-summary learning-pulse-quickview">' +
       '<div class="learning-pulse-summary-main">' +
-        '<div class="learning-pulse-summary-heading"><span>SYLLABUS COMPLETION</span>' +
+        '<div class="learning-pulse-summary-heading"><span>OVERALL SYLLABUS COMPLETION</span>' +
           '<span>' + trackedCourseLabel + '</span></div>' +
         (completion.overallPercent === null
           ? '<div class="learning-pulse-summary-unavailable">No saved lesson progress yet.</div>'
@@ -276,7 +276,7 @@ function render(report, completion, host) {
             completion.completedLessons + ' of ' + completion.totalLessons + ' lessons completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' +
             completion.overallPercent + '"><span style="width:' + completion.overallPercent + '%"></span></div>') +
         '<p class="learning-pulse-quickview-meta">' +
-          (completion.totalLessons > 0 ? remainingLabel + ' tracked lessons left' : 'No tracked lesson denominator') +
+          (completion.totalLessons > 0 ? remainingLabel + ' tracked lessons remaining' : 'No tracked lesson denominator') +
           ' · ' + report.totalAttempts.toLocaleString() + ' practice attempts</p>' +
         '<p class="learning-pulse-quickview-scope">' + escapeHtml(scopeCopy) + '</p>' +
       '</div>' +
