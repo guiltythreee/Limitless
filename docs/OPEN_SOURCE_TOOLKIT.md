@@ -46,7 +46,7 @@ python tools/academic-verification/verify_answers.py \
 python -m unittest discover -s tools/academic-verification -p 'test_*.py'
 \`\`\`
 
-Each JSONL record contains an ID, gold answer and candidate answer. An optional expression is independently evaluated through a restricted Python AST mapped to SymPy functions; arbitrary Python code, attribute access and imports are rejected. Math-Verify compares the gold answer with the candidate answer (gold first because its comparison semantics are directional).
+Each JSONL record contains an ID, gold answer and candidate answer. Optional `expression` and `expected_expression` fields provide a separate exact SymPy identity check, so the mathematical answer itself may remain in LaTeX. These expressions are parsed through a restricted Python AST mapped to SymPy functions; arbitrary Python code, attribute access and imports are rejected. Math-Verify compares the gold answer with the candidate answer (gold first because its comparison semantics are directional).
 
 Use this for authoring QA in Probability, Mathematics, Statistics, Quant Trading and mathematical parts of Metallurgy. It verifies mathematical equivalence and an independently specified expression; it does not establish that a question is conceptually sound, well-designed, unambiguous or faithful to a source. Human review remains required. It is an authoring utility, not a learner-facing grading service.
 
