@@ -13,6 +13,7 @@ projects_root="$(dirname "$project")"
 
 if [[ "$(id -u)" != "10001" ]]; then
   if command -v setfacl >/dev/null 2>&1; then
+    setfacl -m u:10001:rwx,d:u:10001:rwx "$projects_root"
     find "$project" -type d -exec setfacl -m u:10001:rwx,d:u:10001:rwx {} +
     find "$project" -type f -exec setfacl -m u:10001:rw- {} +
   else
