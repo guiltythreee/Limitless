@@ -1,0 +1,206 @@
+name: Open-source tooling validation
+
+on:
+  pull_request:
+    paths:
+      - "tooling/**"
+      - ".openhands/microagents/**"
+      - "tools/typing-next-source/scripts/validate-epub.mjs"
+      - "docs/OPEN_SOURCE_TOOLING_ADOPTION.md"
+      - ".github/workflows/open-source-tooling.yml"
+  push:
+    branches: [main]
+    paths:
+      - "tooling/**"
+      - ".openhands/microagents/**"
+      - "tools/typing-next-source/scripts/validate-epub.mjs"
+      - "docs/OPEN_SOURCE_TOOLING_ADOPTION.md"
+      - ".github/workflows/open-source-tooling.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: limitless-open-source-tooling-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref != 'refs/heads/main') }}
+
+jobs:
+  workflow-security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned actionlint
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSLo /tmp/actionlint.tgz https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  /tmp/actionlint.tgz" | sha256sum -c -
+          tar -xzf /tmp/actionlint.tgz -C /tmp actionlint
+          sudo install /tmp/actionlint /usr/local/bin/actionlint
+          actionlint -version
+      - name: Lint repository workflows
+        run: actionlint -color .github/workflows/*.yml
+      - name: Install pinned zizmor
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSLo /tmp/zizmor.tgz https://github.com/zizmorcore/zizmor/releases/download/v1.33.1/zizmor-x86_64-unknown-linux-gnu.tar.gz
+          echo "aa487c792a7cbbe86e4f8dccd3b66de33b3b51813c090aaa0842d7ea08a3fc35  /tmp/zizmor.tgz" | sha256sum -c -
+          mkdir -p /tmp/zizmor
+          tar -xzf /tmp/zizmor.tgz -C /tmp/zizmor
+          sudo install /tmp/zizmor/zizmor /usr/local/bin/zizmor
+          zizmor --version
+      - name: Audit workflows and preserve SARIF findings
+        continue-on-error: true
+        run: zizmor --offline --no-exit-codes --format sarif .github/workflows > zizmor.sarif
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('zizmor.sarif') != ''
+        with:
+          name: zizmor-sarif-${{ github.sha }}
+          path: zizmor.sarif
+          retention-days: 30
+
+  python-verifiers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install mathematical verification packages
+        run: python -m pip install -r tooling/math_verification/requirements.txt
+      - name: Test symbolic and numeric answer comparison
+        run: python tooling/math_verification/test_verify_answer.py
+      - name: Test local document-ingestion and OpenRefine contracts
+        run: |
+          python tooling/document_ingestion/test_convert_document.py
+          python tooling/openrefine/test_operations.py
+      - name: Smoke-test MarkItDown conversion from a local HTML file
+        run: |
+          python -m pip install "markitdown==0.1.10"
+          mkdir -p /tmp/limitless-doc-source /tmp/limitless-doc-output
+          printf '<html><body><h1>Local conversion fixture</h1><p>Text stays on the runner.</p></body></html>' > /tmp/limitless-doc-source/source.html
+          python tooling/document_ingestion/convert_document.py --input /tmp/limitless-doc-source/source.html --output-dir /tmp/limitless-doc-output --engine markitdown
+          test -s /tmp/limitless-doc-output/source.md
+          test -s /tmp/limitless-doc-output/source.metadata.json
+
+  epub-quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download and verify EPUBCheck 5.4.0
+        run: |
+          set -euo pipefail
+          curl -fsSLo /tmp/epubcheck.zip https://github.com/w3c/epubcheck/releases/download/v5.4.0/epubcheck-5.4.0.zip
+          echo "33350c61038e71dfb3d45a76aed04bf5481e6d5500cb780f6e98db8bbd15a28c  /tmp/epubcheck.zip" | sha256sum -c -
+          mkdir -p /tmp/epubcheck
+          unzip -q /tmp/epubcheck.zip -d /tmp/epubcheck
+          find /tmp/epubcheck -name epubcheck.jar -print -quit > /tmp/epubcheck-jar-path
+          test -s /tmp/epubcheck-jar-path
+          java -jar "$(cat /tmp/epubcheck-jar-path)" --version
+      - name: Create and validate synthetic EPUB with EPUBCheck and Ace
+        run: |
+          set -euo pipefail
+          python tooling/epub/create_fixture.py /tmp/limitless-synthetic.epub
+          node tools/typing-next-source/scripts/validate-epub.mjs /tmp/limitless-synthetic.epub --epubcheck-jar "$(cat /tmp/epubcheck-jar-path)" --reports /tmp/limitless-epub-reports
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: epub-validation-reports-${{ github.sha }}
+          path: /tmp/limitless-epub-reports
+          if-no-files-found: ignore
+          retention-days: 30
+
+  browser-quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install pinned browser tools
+        run: npm install --prefix tooling/web-quality --no-audit --no-fund
+      - name: Install Chromium for Playwright and Lighthouse
+        run: tooling/web-quality/node_modules/.bin/playwright install --with-deps chromium
+      - name: Serve isolated static labs
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/limitless-http.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/tooling/labs/jsxgraph/index.html >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/limitless-http.log
+          exit 1
+      - name: Test Pyodide and JSXGraph interactions and run axe-core
+        env:
+          LIMITLESS_AUDIT_BASE_URL: http://127.0.0.1:4173
+        run: node tooling/web-quality/audit-labs.mjs
+      - name: Run Lighthouse CI against desktop lab routes
+        run: tooling/web-quality/node_modules/.bin/lhci autorun --config=tooling/web-quality/lighthouserc.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-reports-${{ github.sha }}
+          path: tooling/web-quality/tooling-web-quality-report
+          if-no-files-found: ignore
+          retention-days: 30
+
+  jupyterlite-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build JupyterLite browser distribution
+        run: |
+          python -m pip install "jupyterlite==0.8.8"
+          jupyter lite build --lite-dir tooling/labs/jupyterlite --contents tooling/labs/jupyterlite/notebooks --output-dir /tmp/limitless-jupyterlite
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jupyterlite-probability-lab-${{ github.sha }}
+          path: /tmp/limitless-jupyterlite
+          retention-days: 14
+
+  manual-heavy-tools:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Docling and validate import
+        run: |
+          python -m pip install "docling==2.159.0"
+          python -c "from docling.document_converter import DocumentConverter; print('Docling DocumentConverter available:', DocumentConverter.__name__)"
+      - name: Install Manim native dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg pkg-config libcairo2-dev libpango1.0-dev
+      - name: Render original Law of Large Numbers scene
+        run: |
+          python -m pip install -r tooling/labs/manim/requirements.txt
+          manim -ql --fps 15 --format mp4 tooling/labs/manim/scenes/law_of_large_numbers.py LawOfLargeNumbers
+      - uses: actions/upload-artifact@v4
+        with:
+          name: manim-law-of-large-numbers-${{ github.sha }}
+          path: media/videos
+          retention-days: 30

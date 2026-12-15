@@ -1,0 +1,47 @@
+import { chromium } from "playwright";
+import axe from "axe-core";
+
+const base = process.env.LIMITLESS_AUDIT_BASE_URL || "http://127.0.0.1:4173";
+const targets = ["/tooling/labs/pyodide/index.html", "/tooling/labs/jsxgraph/index.html"];
+const browser = await chromium.launch({ headless: true });
+const reports = [];
+try {
+  for (const path of targets) {
+    for (const viewport of [{ width: 1365, height: 900 }, { width: 390, height: 844 }]) {
+      const page = await browser.newPage({ viewport });
+      const response = await page.goto(new URL(path, base).toString(), { waitUntil: "networkidle", timeout: 120000 });
+      if (!response?.ok()) throw new Error(`Route failed: ${path} (HTTP ${response?.status() ?? "no response"})`);
+      await page.addScriptTag({ content: axe.source });
+      if (path.includes("jsxgraph")) {
+        await page.waitForFunction(() => typeof window.JXG !== "undefined", null, { timeout: 30000 });
+        const before = await page.locator("#readout").textContent();
+        await page.locator("#point").evaluate((element) => {
+          element.value = "-2";
+          element.dispatchEvent(new Event("input", { bubbles: true }));
+        });
+        const after = await page.locator("#readout").textContent();
+        if (before === after || !after?.includes("-2.0")) throw new Error("The JSXGraph slider did not update its derivative readout.");
+      } else {
+        await page.waitForFunction(() => document.querySelector("#status")?.textContent?.includes("ready"), null, { timeout: 120000 });
+        await page.locator("#run").click();
+        await page.waitForFunction(() => document.querySelector("#status")?.textContent?.includes("complete"), null, { timeout: 120000 });
+        if (!(await page.locator("#result").textContent()).includes("Estimated probability")) {
+          throw new Error("The Pyodide simulation did not return a probability estimate.");
+        }
+      }
+      const audit = await page.evaluate(async () => window.axe.run(document, {
+        runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"] },
+      }));
+      const serious = audit.violations.filter((item) => ["critical", "serious"].includes(item.impact));
+      reports.push({
+        path, viewport, violationCount: audit.violations.length,
+        violations: audit.violations.map((item) => ({ id: item.id, impact: item.impact, description: item.description })),
+      });
+      await page.close();
+      if (serious.length) throw new Error(`Critical/serious accessibility findings on ${path}: ${serious.map((item) => item.id).join(", ")}`);
+    }
+  }
+} finally {
+  await browser.close();
+}
+console.log(JSON.stringify({ base, reports }, null, 2));

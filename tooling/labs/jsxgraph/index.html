@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Explore how the tangent and derivative of a quadratic change.">
+<title>Limitless · Tangent and derivative explorer</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.14.4/distrib/jsxgraph.css">
+<script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.14.4/distrib/jsxgraphcore.js"></script>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif}body{max-width:900px;margin:0 auto;padding:2rem 1.2rem;background:#111827;color:#f9fafb;line-height:1.55}
+.panel{border:1px solid #64748b;border-radius:1rem;padding:1rem;background:#1f2937}.muted{color:#cbd5e1}label{display:block;font-weight:700}
+input{width:100%;accent-color:#38bdf8}#board{width:100%;height:360px;background:#fff;border-radius:.5rem;margin-top:.8rem}output{display:block;margin:.6rem 0;font-weight:700}
+:focus-visible{outline:3px solid #facc15;outline-offset:4px}
+</style>
+</head>
+<body>
+<main><p class="muted">Limitless · Interactive mathematics</p><h1>Tangent and derivative explorer</h1>
+<p>Move the point of contact along f(x) = x²/2. The tangent slope equals the derivative f′(a) = a.</p>
+<section class="panel"><label for="point">Point of contact a</label>
+<input id="point" type="range" min="-3" max="3" step="0.1" value="1">
+<output id="readout" for="point">a = 1.0 · f′(a) = 1.0</output>
+<div id="board" role="img" aria-label="Graph of f of x equals x squared over two with a moving tangent at the selected point."></div>
+</section><p class="muted">This visualises the derivative as the instantaneous rate of change.</p></main>
+<script type="module" src="./app.js"></script>
+</body></html>
