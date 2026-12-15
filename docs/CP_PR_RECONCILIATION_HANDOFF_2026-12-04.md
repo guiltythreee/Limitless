@@ -99,3 +99,12 @@ The Codeforces API test suite was upgraded with the #262 pagination cases. On he
 ## Current mainline data contract follow-up — 2026-12-14
 
 The canonical account-history implementation writes two distinct localStorage records: the active selected-handle record `limitless.competition.codeforces-learning.v1` and the inactive per-handle archive `limitless.competition.codeforces-learning-accounts.v1`. PR #359 had registered the first key but omitted the second. PR #411 adds the archive key to `supabase/cloud-sync.js` and `docs/CLOUD_SYNC_STORAGE_REGISTRY.md`, and extends `supabase/cloud-sync.test.mjs` to prove that archived records upload and hydrate in a second session for the same account. The adapter treats the archive payload as an opaque string; the account-history schema remains owned by `competition/codeforces-sync.mjs`.
+
+
+## CP/ICPC production route verification — 2026-12-15
+
+- PR [#460](https://github.com/guiltythreee/Limitless/pull/460) added production assertions for the live `/codeforces-red/` route, ICPC stage/lesson markup, the shared controller asset and all six searchable lessons. PR [#463](https://github.com/guiltythreee/Limitless/pull/463) corrected the page-document lookup to distinguish the HTML page from lesson records that intentionally share the same destination URL.
+- Cloudflare run [#49473570679](https://github.com/guiltythreee/Limitless/actions/runs/49473570679) verified 295 search documents, all six CP/ICPC lessons, the production route, ICPC checklist/controller and its use of the existing `limitless.competition.regional-qualification.v1` record with nested `icpcTeam`.
+- Follow-up production deployment [#49474619133](https://github.com/guiltythreee/Limitless/actions/runs/49474619133) passed after the Metallurgy Career Pathways export refresh; it also passed the five-export freshness gate, Bookkeys iframe and production search-index checks.
+- Issue [#424](https://github.com/guiltythreee/Limitless/issues/424) is closed as completed. No second ICPC key, data migration, account reset or user-record mutation was introduced.
+- Issue [#290](https://github.com/guiltythreee/Limitless/issues/290) remains open for authenticated account A → sign out → guest → account B transitions and real second-device sign-in. The current tests use mocks and must not be represented as real-user acceptance.
