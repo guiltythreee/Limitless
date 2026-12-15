@@ -14,12 +14,12 @@ export const QUANT_CAREER_TRACK = {
   },
   "weeklyRoutine": [
     {
-      "time": "60–75 min",
+      "time": "20–30 min",
       "label": "Probability and quantitative reasoning",
       "detail": "Do problems from a blank page; write the reasoning and check the solution only afterwards."
     },
     {
-      "time": "60 min",
+      "time": "30–40 min",
       "label": "Algorithmic problem solving",
       "detail": "Use the existing Competitive Programming workspace. Focus on correctness, complexity and explaining solutions; rating is a signal, not the goal."
     },
@@ -29,14 +29,32 @@ export const QUANT_CAREER_TRACK = {
       "detail": "Implement calculations, manipulate small datasets and validate outputs with tests."
     },
     {
-      "time": "30–45 min",
+      "time": "15–20 min",
       "label": "Markets and review",
       "detail": "Study one market-making concept, then explain it without notes."
     },
     {
-      "time": "2–3 h weekly",
+      "time": "2–3 h weekly · after the foundations",
       "label": "Research project",
       "detail": "Add a tested component to the market-making simulator once the foundations are ready."
+    }
+  ],
+  "careerEvidence": [
+    {
+      "title": "IMC India · Trading Internship",
+      "url": "https://www.imc.com/in/careers/students-graduates/internships/trading-internship",
+      "evidence": "The current India page accepts undergraduates in mathematics, science, engineering, statistics, actuarial studies, finance or economics; prior trading/finance experience is not required. Its training includes market making, volatility trading, game theory, options, Python and Pandas, followed by an individual strategy-improvement research project.",
+      "application": "The India internship is nine weeks in summer, starting in July; the page directs students to their university campus placement team for the application form."
+    },
+    {
+      "title": "IMC India · Recruitment process",
+      "url": "https://www.imc.com/in/careers/recruitment-process",
+      "evidence": "IMC describes aptitude assessments and role-dependent home assignments. Its FAQ says trader work uses Python/data analysis to improve automated strategies, and interviews value the approach to unfamiliar problems, not only final answers."
+    },
+    {
+      "title": "Optiver · Student pathways",
+      "url": "https://www.optiver.com/join-us/students/",
+      "evidence": "A second market-making firm reference for comparing trading, research and technology roles. Verify each current vacancy's office, degree, graduation year and academic criteria before applying."
     }
   ],
   "stages": [
