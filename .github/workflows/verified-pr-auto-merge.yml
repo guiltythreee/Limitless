@@ -24,7 +24,9 @@ concurrency:
 
 jobs:
   policy-test:
-    if: github.repository == 'guiltythreee/Limitless'
+    if: github.repository == 'guiltythreee/Limitless' && github.event_name == 'pull_request'
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     steps:
       - name: Check out pull request
