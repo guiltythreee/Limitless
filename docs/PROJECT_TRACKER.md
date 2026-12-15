@@ -258,3 +258,16 @@ For each active project, record:
 
 
 - PR #501 evidence-gate text now includes product acceptance, ecosystem/reuse review, concrete scope/evidence, and explicit module owner/data contract/ownership boundary language. Prior gate failures reflect earlier body snapshots; a new PR synchronization commit triggers fresh evaluation.
+
+## GitHub Actions security hardening — 2026-12-15
+
+- Issue [#510](https://github.com/guiltythreee/Limitless/issues/510); implementation PR [#520](https://github.com/guiltythreee/Limitless/pull/520); branch `fix/actions-security-hardening-20261215`.
+- Immutable pre-hardening checkpoint: `backup/actions-security-pre-hardening-main-20261215`. The implementation branch is synchronized with `main` at `1fc73815ddbc93483a15b2047e2b5d6af564c8db`; current implementation head before this tracker update: `be462784555c0bb52fc3447783061e1d2f65ed32`.
+- Audited all **24** repository workflow files: **87** action references are pinned to verified full commit SHAs, and all **38** checkout steps specify `persist-credentials: false`.
+- The five protected-main static-export publishers (Linear Algebra, Logical Reasoning, Probability, Statistics and Metallurgy) now build/test with read-only permissions, upload a one-day artifact, then use a separate trusted-main publisher job with the existing `LIMITLESS_AUTOMERGE_TOKEN`. The publisher uses per-command Git authentication; credentials are not persisted in repository configuration. Existing export source-SHA markers, freshness checks, automation branches and generated output paths remain intact.
+- The two deployment workflows use the verified setup-node v5 action and explicitly set `cache: ""` plus `package-manager-cache: false`, preventing automatic package-manager cache writes alongside Wrangler deployment.
+- `.github/workflows/open-source-tooling.yml` now audits on changes under `.github/workflows/**`, preserves SARIF when actionlint fails, and fails on any repository-wide zizmor finding.
+- Exact-head security validation passed: [Open-source tooling validation #49540390292](https://github.com/guiltythreee/Limitless/actions/runs/49540390292). actionlint passed across every workflow; zizmor 1.33.1 reported **0 findings** across the repository. SARIF artifact: [download](https://github.com/guiltythreee/Limitless/actions/runs/49540390292/artifacts/16878753315).
+- Exact-head integration checks all passed on `be462784555c0bb52fc3447783061e1d2f65ed32`: Probability, Logical Reasoning, Statistics and Linear Algebra builds; Metallurgy regression/content/learning/question-quality; shared study engine and P6 learning-player contracts; Bookkeys migration and regression; Lectern; maths trainer; site navigation/search; question-quality engine; backlog intake; and verified auto-merge policy. The Agent PR evidence gate was skipped because PR #520 was still Draft.
+- PR #520 remains **Draft / manual review** until the current-head evidence is complete and the Agent PR evidence gate is run after marking it ready. No production deployment, learner-data access, Supabase mutation, Bookkeys storage change, Cloudflare configuration change or secret rotation occurred.
+- **Next action:** add final CI evidence to PR #520, mark it ready for review, verify the Agent PR evidence check on the resulting head, and keep the merge manual.
