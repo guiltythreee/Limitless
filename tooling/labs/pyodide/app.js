@@ -3,7 +3,7 @@ const trialLabel = document.querySelector("#trials-value");
 const runButton = document.querySelector("#run");
 const status = document.querySelector("#status");
 const result = document.querySelector("#result");
-const worker = new Worker("./python-worker.js");
+const worker = new Worker("./python-worker.js", { type: "module" });
 
 trials.addEventListener("input", () => {
   trialLabel.value = Number(trials.value).toLocaleString();
