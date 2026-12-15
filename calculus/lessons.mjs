@@ -100,3 +100,21 @@ quiz: [
 
 // Publish only the reviewed extensions supplied for the Calculus section.
 Object.assign(LESSONS, { integrals, techniques, "int-apps": intApps, sequences, taylor, partials, multiple, vector, odes });
+
+// Canonical metadata for the lessons actually published by the Calculus reader.
+// The reader and shared Studies registry both consume this list.
+export const PUBLISHED_CALCULUS_TOPICS = [
+  { id: "limits", title: "Functions and limits", summary: "How a function behaves near a point" },
+  { id: "continuity", title: "Continuity", summary: "Functions with no breaks" },
+  { id: "derivatives", title: "Derivatives", summary: "Instantaneous rate of change" },
+  { id: "applications", title: "Applications of derivatives", summary: "What the derivative says about a graph" },
+  { id: "integrals", title: "Definite and indefinite integrals", summary: "Area as a limit of sums" },
+  { id: "techniques", title: "Techniques of integration", summary: "Turning hard integrals into known ones" },
+  { id: "int-apps", title: "Applications and improper integrals", summary: "Using integrals to measure" },
+  { id: "sequences", title: "Sequences and series", summary: "Adding infinitely many terms" },
+  { id: "taylor", title: "Power and Taylor series", summary: "Polynomials that approximate functions" },
+  { id: "partials", title: "Partial derivatives", summary: "Change in one direction at a time" },
+  { id: "multiple", title: "Multiple integrals", summary: "Accumulation over regions" },
+  { id: "vector", title: "Vector calculus", summary: "Fields, flux and circulation" },
+  { id: "odes", title: "Differential equations", summary: "Equations involving derivatives" },
+].filter((topic) => Object.prototype.hasOwnProperty.call(LESSONS, topic.id));
