@@ -11,9 +11,9 @@ on:
   workflow_dispatch:
 
 permissions:
-  actions: read
+  actions: write
   checks: read
-  contents: read
+  contents: write
   pull-requests: write
 
 concurrency:
@@ -123,48 +123,85 @@ jobs:
             async function inspectExactHeadChecks(pull, decision) {
               const [checks, workflowResponse] = await Promise.all([
                 github.paginate(github.rest.checks.listForRef, {
-                  owner, repo, ref: pull.head.sha, per_page: 100,
+                  owner,
+                  repo,
+                  ref: pull.head.sha,
+                  per_page: 100,
                 }),
                 github.rest.actions.listWorkflowRunsForRepo({
-                  owner, repo, head_sha: pull.head.sha, event: 'pull_request', per_page: 100,
+                  owner,
+                  repo,
+                  head_sha: pull.head.sha,
+                  per_page: 100,
                 }),
               ]);
 
-              const evidenceChecks = checks
-                .filter(check => check.name === 'Agent PR evidence')
-                .sort((a, b) => String(b.completed_at ?? '').localeCompare(String(a.completed_at ?? '')));
-              const evidenceCheck = evidenceChecks[0];
-              if (!evidenceCheck || evidenceCheck.status !== 'completed' || evidenceCheck.conclusion !== 'success') {
-                return { ready: false, reason: 'The exact-head Agent PR evidence check has not passed.' };
-              }
-
               const latestByWorkflow = new Map();
               for (const run of workflowResponse.data.workflow_runs ?? []) {
-                const previous = latestByWorkflow.get(run.workflow_id);
+                const previous = latestByWorkflow.get(run.name);
                 const newer = !previous ||
                   Number(run.run_attempt ?? 1) > Number(previous.run_attempt ?? 1) ||
                   (Number(run.run_attempt ?? 1) === Number(previous.run_attempt ?? 1) &&
                     String(run.updated_at ?? '').localeCompare(String(previous.updated_at ?? '')) > 0);
-                if (newer) latestByWorkflow.set(run.workflow_id, run);
+                if (newer) latestByWorkflow.set(run.name, run);
               }
 
-              const latestRuns = Array.from(latestByWorkflow.values());
-              const validationRuns = latestRuns.filter(run => policy.isValidationWorkflowName(run.name));
-              for (const run of latestRuns) {
-                if (run.name === 'Add issues and pull requests to Engineering Backlog') continue;
-                if (run.status !== 'completed') return { ready: false, reason: `Waiting for workflow: ${run.name}.` };
-                if (!allowedConclusions.has(run.conclusion)) {
-                  return { ready: false, reason: `Workflow did not pass: ${run.name} (${run.conclusion}).` };
+              const latestAgentRun = latestByWorkflow.get('Agent PR evidence gate');
+              const evidenceCheck = checks
+                .filter(check => check.name === 'Agent PR evidence')
+                .sort((a, b) => String(b.completed_at ?? b.started_at ?? '').localeCompare(String(a.completed_at ?? a.started_at ?? '')))[0];
+
+              if (!evidenceCheck && !latestAgentRun) {
+                await github.rest.actions.createWorkflowDispatch({
+                  owner,
+                  repo,
+                  workflow_id: 'agent-pr-evidence.yml',
+                  ref: pull.head.ref,
+                  inputs: { pr_number: String(pull.number) },
+                });
+                return { ready: false, reason: 'Dispatched the exact-head Agent PR evidence check; waiting for completion.' };
+              }
+              if (latestAgentRun && latestAgentRun.status !== 'completed') {
+                return { ready: false, reason: 'The exact-head Agent PR evidence workflow is still running.' };
+              }
+              if (!evidenceCheck || evidenceCheck.status !== 'completed' || evidenceCheck.conclusion !== 'success') {
+                return { ready: false, reason: 'The exact-head Agent PR evidence check has not passed.' };
+              }
+
+              const requiredWorkflows = decision.requiredValidationWorkflows ?? [];
+              for (const workflowName of requiredWorkflows) {
+                const run = latestByWorkflow.get(workflowName);
+                if (!run) {
+                  const workflowFile = policy.VALIDATION_WORKFLOW_FILES[workflowName];
+                  if (!workflowFile) {
+                    return { ready: false, reason: `No dispatchable workflow is configured for ${workflowName}.` };
+                  }
+                  await github.rest.actions.createWorkflowDispatch({
+                    owner,
+                    repo,
+                    workflow_id: workflowFile,
+                    ref: pull.head.ref,
+                  });
+                  return { ready: false, reason: `Dispatched ${workflowName} against the exact PR head; waiting for completion.` };
+                }
+                if (run.status !== 'completed') {
+                  return { ready: false, reason: `Waiting for workflow: ${workflowName}.` };
+                }
+                if (run.conclusion !== 'success') {
+                  return { ready: false, reason: `${workflowName} did not pass on the exact PR head (${run.conclusion}).` };
                 }
               }
 
-              if (
-                decision.requiresValidationRun &&
-                !validationRuns.some(run => run.status === 'completed' && run.conclusion === 'success')
-              ) {
-                return { ready: false, reason: 'No relevant source/test validation workflow passed on this exact PR head.' };
+              const pendingChecks = checks.filter(check => check.status !== 'completed');
+              if (pendingChecks.length) {
+                return { ready: false, reason: `Waiting for check: ${pendingChecks[0].name}.` };
               }
-              return { ready: true, validationWorkflows: validationRuns.map(run => run.name) };
+              const failedChecks = checks.filter(check => check.conclusion && !allowedConclusions.has(check.conclusion));
+              if (failedChecks.length) {
+                return { ready: false, reason: `A check has not passed: ${failedChecks[0].name} (${failedChecks[0].conclusion}).` };
+              }
+
+              return { ready: true, validationWorkflows: requiredWorkflows };
             }
 
             async function processPullRequest(candidate) {
@@ -239,19 +276,19 @@ jobs:
                 return;
               }
 
-              if (!isMergeEvaluationEvent) return;
               if (!decision.autoMerge) {
                 core.info(`PR #${pull.number}: manual merge retained — ${decision.reason}`);
-                return;
-              }
-              if (pull.mergeable === false || comparison.status === 'diverged') {
-                core.warning(`PR #${pull.number}: merge conflict or divergent branch; no auto-merge request made.`);
                 return;
               }
 
               const checkState = await inspectExactHeadChecks(pull, decision);
               if (!checkState.ready) {
                 core.info(`PR #${pull.number}: auto-merge held — ${checkState.reason}`);
+                return;
+              }
+              if (!isMergeEvaluationEvent) return;
+              if (pull.mergeable === false || comparison.status === 'diverged') {
+                core.warning(`PR #${pull.number}: merge conflict or divergent branch; no auto-merge request made.`);
                 return;
               }
 
