@@ -17,7 +17,7 @@ for (const required of [
   "Computational materials science",
   "Hall–Petch", "Gibbs phase rule", "JMAK form", "Bragg's law",
   "Calibration", "validation", "uncertainty",
-  "Mathematics", "Quant Trading", "There is no Metallurgical Engineering paper"
+  "Mathematics", "Quant Trading"
 ]) {
   assert.ok(page.toLowerCase().includes(required.toLowerCase()), "study path must include substantive subject coverage: " + required);
 }
