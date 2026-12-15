@@ -136,6 +136,39 @@ export const TOPIC_MATH_CONTENT_IDS = {
   "quant-interview-prep": { probability: "counting" },
 };
 
+// A route may expose a supporting prerequisite without being the canonical home
+// of a topic's full mathematical curriculum.
+export const TOPIC_MATH_REFERENCE_PURPOSES = {
+  "real-analysis": { calculus: "contextual" },
+  "mathematical-statistics": { probability: "contextual" },
+  "statistical-inference": { probability: "contextual" },
+  "multivariate-statistics": { "linear-algebra": "contextual" },
+  optimization: { calculus: "contextual", "linear-algebra": "contextual" },
+  "mathematical-modelling": { calculus: "contextual" },
+  "numerical-methods": { "linear-algebra": "contextual", calculus: "contextual" },
+  "scientific-python": { "linear-algebra": "contextual" },
+  "stochastic-processes": { probability: "contextual" },
+  regression: { "linear-algebra": "contextual" },
+  "time-series": { probability: "contextual" },
+  econometrics: { "linear-algebra": "contextual" },
+  "stochastic-modelling": { probability: "contextual" },
+  "monte-carlo-methods": { statistics: "contextual" },
+  "bayesian-statistics": { statistics: "contextual" },
+  "statistical-learning": { statistics: "contextual", "linear-algebra": "contextual" },
+  "stochastic-calculus": {
+    "stochastic-modelling": "contextual",
+    calculus: "contextual",
+    probability: "contextual",
+  },
+  "volatility-modelling": { "stochastic-modelling": "contextual" },
+  "financial-machine-learning": {
+    statistics: "contextual",
+    "linear-algebra": "contextual",
+  },
+  "options-derivatives": { "stochastic-modelling": "contextual" },
+  "execution-transaction-costs": { calculus: "contextual" },
+};
+
 // These are link labels only. The content and teaching remain in each owning course.
 const MATH_CONTENT_LABELS = {
   conditional: "Conditional probability",
@@ -171,7 +204,7 @@ export function referencesForQuantTopic(topicId) {
     return [{
       ownerDisciplineId: metadata.ownerDisciplineId,
       canonicalContentId,
-      purpose: metadata.purpose ?? "canonical",
+      purpose: TOPIC_MATH_REFERENCE_PURPOSES[topicId]?.[area] ?? metadata.purpose ?? "canonical",
       label: MATH_CONTENT_LABELS[canonicalContentId] ?? metadata.role,
       usageNote,
     }];
