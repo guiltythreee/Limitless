@@ -5,6 +5,10 @@ const page = readFileSync(new URL("../app/career-pathways/page.tsx", import.meta
 const layout = readFileSync(new URL("../app/layout.tsx", import.meta.url), "utf8");
 const packageJson = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 const workflow = readFileSync(new URL("../../.github/workflows/test-metallurgy.yml", import.meta.url), "utf8");
+const catalog = readFileSync(new URL("../app/degree-planner/catalog.ts", import.meta.url), "utf8");
+const programme = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
+const planner = readFileSync(new URL("../app/degree-planner/page.tsx", import.meta.url), "utf8");
+const styles = readFileSync(new URL("../app/career-pathways/career-pathways.css", import.meta.url), "utf8");
 
 for (const required of [
   "BARC / DAE", "DRDO", "PSU / INDUSTRY", "M.TECH / PhD",
@@ -22,6 +26,16 @@ for (const required of [
 assert.match(page, /aria-pressed=\{selectedPath === path\.id\}/, "pathway selector must expose selected state");
 assert.match(page, /aria-live="polite"/, "selected pathway details must be announced accessibly");
 assert.match(page, /does not assign courses to semesters/i, "career map must not invent course-semester assignments");
+const catalogueCodes = new Set([...catalog.matchAll(/code:\s*["']([A-Z]{2,3}\d{3})["']/g)].map((match) => match[1]));
+const referencedCodes = new Set([...page.matchAll(/\b(?:MT|MA|CS)\d{3}\b/g)].map((match) => match[0]));
+for (const code of referencedCodes) {
+  assert.ok(catalogueCodes.has(code), "career page must only reference supplied catalogue course codes: " + code);
+}
+assert.ok(programme.includes('href="/career-pathways/"'), "programme sidebar must link to career pathways");
+assert.ok(planner.includes('href="/career-pathways/"'), "degree planner must link to career pathways");
+assert.match(page, /loadTheme\(\)/, "career page must reuse the shared theme preference");
+assert.match(styles, /@media\(max-width:720px\)/, "career page must define a mobile layout");
+assert.match(styles, /@media\(max-width:520px\)/, "career page must define a narrow-phone layout");
 assert.match(layout, /career-pathways\/career-pathways\.css/, "career page styles must be loaded by the app layout");
 assert.ok(packageJson.scripts["test:career-pathways"], "career pathway validation must have an npm script");
 assert.match(workflow, /npm run test:career-pathways/, "Metallurgy regression workflow must run the career pathway checks");
