@@ -25,6 +25,7 @@ Create a fine-grained personal access token scoped only to `guiltythreee/Limitle
 - **Contents:** Read and write
 - **Pull requests:** Read and write
 - **Checks:** Read
+- **Commit statuses:** Read
 - **Metadata:** Read (automatically included)
 
 Add it under **Repository → Settings → Secrets and variables → Actions → New repository secret**:
