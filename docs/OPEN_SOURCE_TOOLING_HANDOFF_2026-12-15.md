@@ -2,9 +2,9 @@
 
 **PR:** [#501 — feat(tooling): integrate ten open-source productivity tools](https://github.com/guiltythreee/Limitless/pull/501)  
 **Working branch:** `adopt/open-source-tooling-suite-20261215`  
-**Validated code head:** `d78ef8dc4453b59c513f6a95f40d54c4fb0e703b`  
+**Current validated PR head:** `d826d9b65a2ab52626233519b7fe0632056e7454`  
 **Current main:** `59d14e9636589b3607b3c12935b0f5f5f382b718`  
-**Status:** Draft; all exact-head automated and heavyweight checks passed. The branch contains current main (zero commits behind; 44 changed paths in the main-to-branch comparison). No production deployment or learner-data mutation was performed.
+**Status:** Draft; all exact-head tooling, heavyweight and cross-project checks passed on `d826d9b65a2ab52626233519b7fe0632056e7454`. The branch contains current main `59d14e9636589b3607b3c12935b0f5f5f382b718` (zero commits behind; 44 intended changed paths). The one-time heavyweight opt-in marker has been removed. No production deployment or learner-data mutation was performed.
 
 ## Scope and architecture decision
 
@@ -27,24 +27,23 @@ The ten tool groups are integrated as follows:
 
 ## Exact-head verification
 
-The exact PR code head was validated by [Open-source tooling validation run #49525372202](https://github.com/guiltythreee/Limitless/actions/runs/49525372202). All seven jobs passed:
+All validation below is against the current PR head `d826d9b65a2ab52626233519b7fe0632056e7454`.
 
-- `workflow-security`
-- `browser-quality`
-- `python-verifiers`
-- `manual-heavy-tools`
-- `epub-quality`
-- `openhands-runtime`
-- `jupyterlite-build`
+- [Open-source tooling validation #49527644246](https://github.com/guiltythreee/Limitless/actions/runs/49527644246): passed all seven jobs:
+  - `workflow-security`
+  - `browser-quality`
+  - `python-verifiers`
+  - `manual-heavy-tools` (Docling and Manim)
+  - `epub-quality`
+  - `openhands-runtime`
+  - `jupyterlite-build`
+- [Content Processing Engine #49527644818](https://github.com/guiltythreee/Limitless/actions/runs/49527644818): passed.
+- [Bookkeys TypeScript Migration #49527644216](https://github.com/guiltythreee/Limitless/actions/runs/49527644216): passed.
+- [Site navigation contract #49527644605](https://github.com/guiltythreee/Limitless/actions/runs/49527644605): passed.
+- [Engineering backlog intake #49527644225](https://github.com/guiltythreee/Limitless/actions/runs/49527644225): passed.
+- Agent PR evidence [#49527644350](https://github.com/guiltythreee/Limitless/actions/runs/49527644350) is skipped intentionally while #501 remains Draft. It is not an implementation failure and no auto-merge is enabled.
 
-Cross-project checks also passed on the same head:
-
-- [Content Processing Engine #49525372207](https://github.com/guiltythreee/Limitless/actions/runs/49525372207)
-- [Bookkeys TypeScript Migration #49525372265](https://github.com/guiltythreee/Limitless/actions/runs/49525372265)
-- [Site navigation #49525372171](https://github.com/guiltythreee/Limitless/actions/runs/49525372171)
-- [Engineering backlog intake #49525372242](https://github.com/guiltythreee/Limitless/actions/runs/49525372242)
-
-Agent PR evidence is skipped intentionally while #501 remains Draft. The PR body heavyweight opt-in marker has been removed after the successful heavy run.
+The heavy-tool opt-in marker was removed from the PR body only after the current-head heavyweight job passed.
 
 ### Browser pilots
 
@@ -56,7 +55,7 @@ Pyodide is lazy-loaded only after the learner selects **Run experiment**. Playwr
 
 Docling 2.159.0 converted a synthetic HTML source to Markdown and retained the structured table and its expected cell values. This is a meaningful API/structure smoke test, not validation of complex textbooks, scanned PDFs, equation extraction, diagram OCR or citations.
 
-Manim 0.22.1 installed its native TeX/Cairo/Pango/FFmpeg dependencies, rendered the Law of Large Numbers scene and uploaded the MP4. Artifact: `manim-law-of-large-numbers-ba9941cb51786d8f363e4f5d1714abdecf99f3de` (151,891 bytes). The scene source and render command remain pinned in the repository.
+Manim 0.22.1 installed its native TeX/Cairo/Pango/FFmpeg dependencies, rendered the Law of Large Numbers scene and uploaded the MP4. Current-head artifact: `manim-law-of-large-numbers-bdc3596b0a181d54cfc598907870333f327f2566` (122,783 bytes), uploaded by run #49527644246. The scene source and render command remain pinned in the repository.
 
 ### OpenHands runtime boundary
 
@@ -66,7 +65,7 @@ The root cause of the first failure was that Agent Canvas probes the mount root 
 
 ## Dependency and security review
 
-The web-quality lockfile is committed (lockfile v3, 282 package entries), and the exact-head `npm ci` step passed. The locked Lighthouse version is 13.7.0 (Apache-2.0), with no Sentry packages and no declared FSL, SSPL, GPL, AGPL or BUSL package licences. This avoids the earlier Lighthouse 13.6.0 → `@sentry/node` → `sentry@0.50.0` FSL-1.1-Apache-2.0 dependency path. Lighthouse 13.7.0 requires Node.js 22.19 or newer; CI uses a compatible Node runtime.
+The web-quality lockfile is committed (lockfile v3, 282 package entries), and the exact-head `npm ci` step passed in #49527644246. The same run enforces a zero-finding zizmor result for `.github/workflows/open-source-tooling.yml`; the log reports `zizmor findings in the new tooling workflow: 0`. The locked Lighthouse version is 13.7.0 (Apache-2.0), with no Sentry packages and no declared FSL, SSPL, GPL, AGPL or BUSL package licences. This avoids the earlier Lighthouse 13.6.0 → `@sentry/node` → `sentry@0.50.0` FSL-1.1-Apache-2.0 dependency path. Lighthouse 13.7.0 requires Node.js 22.19 or newer; CI uses a compatible Node runtime.
 
 The current zizmor scan identifies 83 findings in pre-existing workflows: 53 unpinned action references, 24 checkout credential-persistence warnings, 4 excessive-permission findings and 2 deployment cache-poisoning findings. The new tooling workflow is clean. Remediation is tracked separately in [Issue #510](https://github.com/guiltythreee/Limitless/issues/510); deployment cache findings should be fixed in an isolated change set with deployment regression tests.
 
@@ -84,15 +83,19 @@ The current zizmor scan identifies 83 findings in pre-existing workflows: 53 unp
 
 ## Remaining acceptance before promotion
 
-1. Perform direct desktop/mobile visual review of both browser labs in light/dark themes; complete keyboard, zoom, contrast and screen-reader checks. Automated axe/Lighthouse results are not a substitute.
-2. Test Docling against representative textbooks and research papers, especially complex equations, multi-page tables, scanned pages, diagrams and citations. Review extraction against the original source before using it in course content.
-3. Exercise the OpenHands model-backed first-use flow locally with an explicitly configured provider, and run the PowerShell preflight on a native Windows/Docker Desktop environment.
-4. Review the 16.4 MB JupyterLite artifact and caching/offline behaviour before deciding whether it merits a production route.
-5. Keep #501 Draft/manual until these acceptance checks are reviewed. Do not auto-merge or deploy the isolated pilots from this PR.
+The automated and heavyweight CI gates are complete. The following human acceptance gates remain:
+
+1. Perform direct desktop/mobile visual review of both browser labs in light and dark themes; complete keyboard-only, zoom, contrast and screen-reader checks. Automated axe/Lighthouse results are not a substitute.
+2. Test Docling against representative textbooks and research papers, especially complex equations, multi-page tables, scanned pages, diagrams and citations. Compare extraction with the original source before using it in course content. The current test validates a synthetic HTML page and one structured table only.
+3. Exercise the OpenHands model-backed first-use flow locally with an explicitly configured provider, and run the PowerShell preflight on a native Windows/Docker Desktop host. CI validated the real container boundary but did not configure a model provider or run a paid agent task.
+4. Review the 16.37 MB JupyterLite artifact and its caching/offline behaviour before deciding whether it merits a production route.
+5. Keep #501 Draft/manual until these experience and compatibility checks are reviewed. Do not deploy the isolated pilots or auto-merge this PR.
+
+
 
 ## Mainline recovery and checkpoints
 
 - Current main was incorporated through merge commit `aeac6ae207668f96d38e15ff6c4820d025773096`; its first parent is main `59d14e9636589b3607b3c12935b0f5f5f382b718`.
-- The latest fully validated code head is `d78ef8dc4453b59c513f6a95f40d54c4fb0e703b`. The later handoff/tracker refreshes are documentation-only.
-- A known-good checkpoint is preserved at `backup/pr-501-post-full-validation-20261215`. Additional pre-fix checkpoints are retained in `backup/pr-501-before-pyodide-lazy-load-20261215`, `backup/pr-501-before-npm-lock-commit-20261215` and `backup/pr-501-before-openhands-workspace-root-fix-20261215`.
+- The latest fully validated head is `d826d9b65a2ab52626233519b7fe0632056e7454`. It contains the committed npm lockfile, OpenRefine redirect hardening, lazy-loaded Pyodide, responsive/audited browser pilots, Manim scene refinements, the OpenHands permission/runtime fixes and the zero-zizmor-finding gate for the new tooling workflow.
+- A known-good checkpoint is preserved at `backup/pr-501-full-validation-d826d9-20261215`. Additional pre-fix checkpoints are retained at `backup/pr-501-before-pyodide-lazy-load-20261215`, `backup/pr-501-before-npm-lock-commit-20261215`, `backup/pr-501-before-openhands-workspace-root-fix-20261215` and `backup/pr-501-before-final-heavy-rerun-20261215`.
 - Main and production have not been modified by this work. PR #501 remains Draft and requires human experience review before promotion.
