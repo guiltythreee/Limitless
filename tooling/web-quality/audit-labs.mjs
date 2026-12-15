@@ -16,8 +16,18 @@ try {
       const response = await page.goto(new URL(path, base).toString(), { waitUntil: "networkidle", timeout: 120000 });
       if (!response?.ok()) throw new Error(`Route failed: ${path} (HTTP ${response?.status() ?? "no response"})`);
       await page.addScriptTag({ content: axe.source });
+      const navDisplay = await page.locator(".site-global-nav nav").evaluate((node) => getComputedStyle(node).display);
+      if (navDisplay !== "flex") throw new Error(`Global navigation is not laid out as a responsive flex row on ${path}.`);
       if (path.includes("jsxgraph")) {
         await page.waitForFunction(() => typeof window.JXG !== "undefined", null, { timeout: 30000 });
+        await page.waitForFunction(() => {
+          const board = document.querySelector("#board");
+          return Boolean(board?.classList.contains("jxgbox") &&
+            board.querySelector("svg") &&
+            board.querySelectorAll("svg path").length >= 2);
+        }, null, { timeout: 30000 });
+        const renderedPaths = await page.locator("#board svg path").count();
+        if (renderedPaths < 2) throw new Error(`The JSXGraph board did not render its function and tangent paths (found ${renderedPaths}).`);
         const before = await page.locator("#readout").textContent();
         await page.locator("#point").evaluate((element) => {
           element.value = "-2";
