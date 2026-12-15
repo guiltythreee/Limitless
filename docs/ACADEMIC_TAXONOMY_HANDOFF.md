@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-15 (IST; cross-section audit merged and five exports deployed).
 **Repository:** `guiltythreee/Limitless`  
-**Main baseline observed:** `3fc9efc1e330499e8d60d8345cf2498fb2f51ba5`  
+**Main baseline observed:** `59d14e9636589b3607b3c12935b0f5f5f382b718`  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
 ## Canonical implementation and merged milestones
@@ -48,7 +48,7 @@ The implementation preserves existing page routes, visible breadcrumb labels and
 - The implementation reuses `StudyContentReference`, `resolveStudyContentReference`, the shared registration list and the taxonomy readiness index. It does not create a parallel registry.
 - Quant Trading exposes stable owner/content IDs for its 48 existing topics; the generated projection contains 71 references across 39 topics. Purposes distinguish canonical lessons, contextual prerequisites and recommendations.
 - Probability, Linear Algebra and Calculus have stable lesson routes where content is published. Calculus's 13 real lesson IDs are declared once in `calculus/lessons.mjs` and consumed by both the page and its Studies registration.
-- Statistics and Game Theory remain empty: references may resolve to a content identity but do not generate a learner-facing route. Game Theory's readiness is accurately `empty` because `GAME_THEORY_TOPICS` is empty. Do not fabricate curriculum.
+- Statistics remains empty; Game Theory is partial. The current `game-theory/curriculum-data.mjs` contains two stages and five topics, each with authored lessons and checkpoints. Its `/game-theory/` route is usable and may be linked, but the partial readiness label must remain until broader coverage is reviewed. Do not downgrade it to empty based on the superseded 2026-12-14 audit snapshot.
 - Quant's seven course modules, 9 notes, 48 curated resource entries, 29 labs and 13 solutions are retained. No progress/bookmark/account/local or Supabase state is read or changed.
 - Full source inventory and ownership decisions: [Quant–Mathematics migration matrix](QUANT_MATHEMATICS_MIGRATION_MATRIX_2026-12-15.md). Lesson-level equivalence and transfer/retirement are outstanding until each academic destination is substantive, published and reviewed.
 - The PR remains draft pending exact-head CI, generated-catalogue parity, affected app regressions and learner-facing route verification. Re-read the latest PR head and checks before relying on any status.
@@ -72,7 +72,7 @@ The six route-backed Mathematics subjects currently resolve as follows:
 |---|---|---|
 | Published | Probability, Logical Reasoning | Existing discipline-owned lesson arrays and pathways; Logical Reasoning has 30 lessons across ten ranks. |
 | Partial | Calculus, Linear Algebra | Calculus now has 13 published lessons, including Differential equations, merged in [PR #401](https://github.com/guiltythreee/Limitless/pull/401). Linear Algebra has six lessons across sequences 09 and 08. |
-| Empty | Statistics, Game Theory | Statistics' Mean module has an empty lesson array; Game Theory's stage and topic arrays are empty. |
+| Empty | Statistics | Statistics' Mean module has an empty lesson array. |
 
 The taxonomy also contains 24 planned Mathematics subjects. Their planned status is intentional and must not be interpreted as data loss.
 
@@ -80,7 +80,7 @@ The taxonomy also contains 24 planned Mathematics subjects. Their planned status
 
 The readiness signalling problem is already fixed by PR #372. The remaining work is curriculum recovery/coverage, not more taxonomy engineering:
 
-1. Recover the intended Game Theory stages/topics and resources from earlier user-approved work before authoring anything new.
+1. Preserve the five authored Game Theory topics across Static games and Dynamic games. Review their existing lessons/checkpoints against the intended full scope before adding further material; the current state is partial, not empty.
 2. Build a substantive Statistics foundation in the existing `statistics-source/app/content/modules/` registration system.
 3. Continue Linear Algebra from sequence 07 while preserving all six published lessons.
 4. ODE placement is resolved and Differential equations is published through the existing Calculus lesson registry. PR #401 passed exact-head checks and Cloudflare deployment #49331499676; retain the current lesson and progress contracts.
@@ -100,9 +100,9 @@ The canonical taxonomy and generated directory workflows were validated in PRs #
 
 The follow-up source-history check found no hidden course material to restore:
 
-- Game Theory's only `curriculum-data.mjs` commit is `564c2fe6ea39f1cfb3e6bcccbc26ee6801364f55` (2026-12-12), whose commit message says the stage/topic data was intentionally left empty pending user-provided material. Do not invent or claim to recover an old syllabus; wait for user-provided material or explicit authoring direction.
+- Historical note (2026-12-14): an earlier read-only audit found the Game Theory arrays empty. That snapshot has been superseded by the current main source, which now contains two stages and five authored topics with lessons/checkpoints. The current source is the authority; do not repeat the older empty-state recommendation.
 - Statistics' Mean module history contains only the initial scaffold from PR #332; the registered module's `lessons` array remains empty. Keep future Statistics content inside `statistics-source/app/content/modules/`.
 - The old `audit-math-skill-progression` branch concerns the retired `tools/math-refactored/` Math Trainer implementation (17 commits ahead, 1,625 behind main). Closed PR #13 says it was not merged because the current Math Trainer has moved on. Preserve the branch but do not treat it as Mathematics course curriculum or merge it wholesale.
 - Quant Trading's merged PR #352 includes its own Stochastic Processes module. Keep that within the Quant Trading owner unless a separate Mathematics course is explicitly scoped.
 
-**Current recommendation:** do not start Game Theory content without source material/authorization. Statistics is the clearest empty-course candidate, but curriculum authoring remains a separate decision from this audit. Linear Algebra's six existing lessons and Calculus' 12 pre-existing lessons remain intact. PR #401 added the 13th Calculus lesson without changing the existing lessons or learner progress model.
+**Current recommendation:** retain Game Theory as a partial, usable course and keep its existing stable IDs/routes. Statistics is the only empty route-backed Mathematics course. Linear Algebra's six existing lessons and Calculus' 13 lessons remain intact. No learner progress model is changed by the Quant cross-reference tranche.
