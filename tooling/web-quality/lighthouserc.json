@@ -6,14 +6,35 @@
         "http://127.0.0.1:4173/tooling/labs/jsxgraph/index.html"
       ],
       "numberOfRuns": 1,
-      "settings": {"preset": "desktop"}
+      "settings": {
+        "preset": "desktop"
+      }
     },
     "assert": {
       "assertions": {
-        "categories:accessibility": ["warn", {"minScore": 0.9}],
-        "categories:performance": ["warn", {"minScore": 0.65}]
+        "categories:accessibility": [
+          "warn",
+          {
+            "minScore": 0.9
+          }
+        ],
+        "categories:performance": [
+          "warn",
+          {
+            "minScore": 0.9
+          }
+        ],
+        "total-byte-weight": [
+          "warn",
+          {
+            "maxNumericValue": 500000
+          }
+        ]
       }
     },
-    "upload": {"target": "filesystem", "outputDir": "./tooling-web-quality-report"}
+    "upload": {
+      "target": "filesystem",
+      "outputDir": "./tooling-web-quality-report"
+    }
   }
 }
