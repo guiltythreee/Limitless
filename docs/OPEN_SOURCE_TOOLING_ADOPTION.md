@@ -65,7 +65,9 @@ A Markdown file and JSON provenance manifest (original filename, byte count, SHA
 
 MarkItDown is installed with local document-format extras only; cloud/Azure and plugin extras are intentionally excluded. Docling model weights and their associated model licences are separate from the Python package licence and must be reviewed before redistribution.
 
-### EPUB validation
+#The verifier is an answer-expression comparator, not a Python interpreter or general code-execution sandbox. It passes Math-Verify-extracted mathematical expressions to SymPy; raw answer text is not sent directly to Python `eval` or `exec`. A regression test uses a code-like string with a harmless temporary-file sentinel and confirms the parser path does not execute it. Do not add general expression execution or new extraction modes without adversarial-input review.
+
+## EPUB validation
 
 ```sh
 node tools/typing-next-source/scripts/validate-epub.mjs ./book.epub --epubcheck-jar ./epubcheck.jar --reports ./epub-reports
