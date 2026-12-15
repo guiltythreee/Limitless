@@ -96,6 +96,34 @@ export function validateStudyRegistration(
       if (!isNonEmpty(item.activity?.playerCourseId)) {
         errors.push(`content ${item.id} activity.playerCourseId is required`);
       }
+      if (item.activity?.questionRefs !== undefined && !Array.isArray(item.activity.questionRefs)) {
+        errors.push(`content ${item.id} activity.questionRefs must be an array`);
+      }
+      const seenQuestionRefs = new Set<string>();
+      for (const questionRef of item.activity?.questionRefs ?? []) {
+        if (!isNonEmpty(questionRef?.courseId) || !isNonEmpty(questionRef?.questionId)) {
+          errors.push(`content ${item.id} activity question references require courseId and questionId`);
+          continue;
+        }
+        if (questionRef.courseId !== item.activity?.playerCourseId) {
+          errors.push(`content ${item.id} activity question ref belongs to a different player course`);
+        }
+        if (seenQuestionRefs.has(questionRef.questionId)) {
+          errors.push(`content ${item.id} activity repeats question ID: ${questionRef.questionId}`);
+        }
+        seenQuestionRefs.add(questionRef.questionId);
+      }
+      if (item.activity?.solutionContentIds !== undefined && !Array.isArray(item.activity.solutionContentIds)) {
+        errors.push(`content ${item.id} activity.solutionContentIds must be an array`);
+      }
+      const seenSolutionIds = new Set<StudyContentId>();
+      for (const solutionId of item.activity?.solutionContentIds ?? []) {
+        if (!isNonEmpty(solutionId) || !contentIds.has(solutionId)) {
+          errors.push(`content ${item.id} activity references unknown solution content: ${solutionId}`);
+        }
+        if (seenSolutionIds.has(solutionId)) errors.push(`content ${item.id} activity repeats solution content: ${solutionId}`);
+        seenSolutionIds.add(solutionId);
+      }
       if (!Array.isArray(item.activity?.modes) || item.activity.modes.length === 0) {
         errors.push(`content ${item.id} activity.modes must contain at least one mode`);
       } else {
