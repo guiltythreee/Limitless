@@ -39,15 +39,10 @@ if (epubcheck.status !== 0) {
   console.error(`EPUBCheck found conformance errors. Report: ${epubcheckReport}`);
   process.exit(epubcheck.status || 1);
 }
-const aceEnv = { ...process.env };
-if (process.env.ACE_DISABLE_SANDBOX === "true") {
-  // DAISY's Linux container workflow uses ELECTRON_ARGS for CI-only sandbox switches.
-  // Normal local EPUB validation keeps Chromium's sandbox enabled.
-  aceEnv.ELECTRON_ARGS = "--disable-gpu --no-sandbox";
-}
 const ace = spawnSync("npx", [
-  "--yes", "@daisy/ace@1.4.6", "--outdir", aceReport, "--exiterror2", input,
-], { encoding: "utf8", env: aceEnv });
+  "--yes", "--package=@daisy/ace@1.4.6", "ace-puppeteer",
+  "--outdir", aceReport, "--exiterror2", input,
+], { encoding: "utf8" });
 if (ace.error) {
   console.error(ace.error.message);
   process.exit(2);
