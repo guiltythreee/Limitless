@@ -277,7 +277,7 @@
                   "status": "available",
                   "route": "game-theory/",
                   "registrationId": "game-theory",
-                  "curriculumReadiness": "empty",
+                  "curriculumReadiness": "partial",
                   "description": "Strategic interaction, equilibria and mechanism design.",
                   "searchCategory": "Mathematics"
                 },
