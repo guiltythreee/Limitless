@@ -13,7 +13,6 @@ on:
       - "scripts/render-academic-directories.mjs"
       - "scripts/render-academic-navigation.mjs"
       - "scripts/test-academic-taxonomy.mjs"
-      - "scripts/test-curriculum-integrity.mjs"
       - "scripts/sync-site-nav.mjs"
       - "scripts/validate-content-registrations.mjs"
       - "shared/studies/curriculum-integrity.mjs"
@@ -85,7 +84,7 @@ jobs:
           node --check scripts/render-academic-navigation.mjs
           node --check shared/studies/academic-taxonomy.mjs
           node --check scripts/test-academic-taxonomy.mjs
-          node --check scripts/test-curriculum-integrity.mjs
+          node --check shared/studies/curriculum-integrity.test.mjs
           node --check shared/studies/curriculum-integrity.mjs
           node --check codeforces-red/icpc-regional.js
           node --check codeforces-red/cp-learning-centre.js
@@ -96,7 +95,7 @@ jobs:
           node scripts/render-academic-directories.mjs --check
           node scripts/render-academic-navigation.mjs --check
           node scripts/test-academic-taxonomy.mjs
-          node scripts/test-curriculum-integrity.mjs
+          node shared/studies/curriculum-integrity.test.mjs
           node scripts/sync-site-nav.mjs --check
           node codeforces-red/icpc-regional.test.mjs
           node codeforces-red/cp-scroll-usability.test.mjs
