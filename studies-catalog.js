@@ -499,11 +499,11 @@ globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES = {
       {
         "ownerDisciplineId": "probability",
         "ownerTitle": "Probability",
-        "canonicalContentId": "conditional",
-        "label": "Conditional probability",
+        "canonicalContentId": "counting",
+        "label": "Counting",
         "purpose": "canonical",
         "usageNote": "Counting is how discrete probabilities, such as dice, cards and price paths, are computed.",
-        "route": "/probability/?lesson=conditional",
+        "route": "/probability/?lesson=counting",
         "curriculumReadiness": "published",
         "resolvedViaAlias": false
       }
@@ -637,11 +637,11 @@ globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES = {
       {
         "ownerDisciplineId": "calculus",
         "ownerTitle": "Calculus",
-        "canonicalContentId": "derivatives",
-        "label": "Derivatives",
+        "canonicalContentId": "applications",
+        "label": "Applications of derivatives",
         "purpose": "canonical",
         "usageNote": "Gradients and second-order conditions.",
-        "route": "/calculus/#topic-derivatives",
+        "route": "/calculus/#topic-applications",
         "curriculumReadiness": "partial",
         "resolvedViaAlias": false
       },
@@ -773,11 +773,11 @@ globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES = {
       {
         "ownerDisciplineId": "linear-algebra",
         "ownerTitle": "Linear Algebra",
-        "canonicalContentId": "matrix-algebra",
-        "label": "Matrix algebra",
+        "canonicalContentId": "linear-systems",
+        "label": "Linear systems",
         "purpose": "canonical",
         "usageNote": "Least squares as a projection.",
-        "route": "/linear-algebra/?lesson=matrix-algebra",
+        "route": "/linear-algebra/?lesson=linear-systems",
         "curriculumReadiness": "partial",
         "resolvedViaAlias": false
       }
