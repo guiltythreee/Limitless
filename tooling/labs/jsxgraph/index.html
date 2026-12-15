@@ -11,9 +11,17 @@
 .panel{border:1px solid #64748b;border-radius:1rem;padding:1rem;background:#1f2937}.muted{color:#cbd5e1}label{display:block;font-weight:700}
 input{width:100%;accent-color:#38bdf8}#board{width:100%;height:360px;background:#fff;border-radius:.5rem;margin-top:.8rem}output{display:block;margin:.6rem 0;font-weight:700}
 :focus-visible{outline:3px solid #facc15;outline-offset:4px}
+.site-global-nav{max-width:900px;margin:0 auto 1rem;padding:.8rem 1rem;border:1px solid #475569;border-radius:.7rem;background:#1f2937}
+.site-global-nav nav{display:flex;flex-wrap:wrap;gap:.8rem}
+.site-global-nav a{color:#bfdbfe;text-decoration:none;font-size:.9rem}
+.site-global-nav a:hover{text-decoration:underline}
 </style>
 </head>
 <body>
+<header class="site-global-nav"><nav aria-label="Global navigation">
+  <!-- site-nav:start -->
+  <!-- site-nav:end -->
+</nav></header>
 <main><p class="muted">Limitless · Interactive mathematics</p><h1>Tangent and derivative explorer</h1>
 <p>Move the point of contact along f(x) = x²/2. The tangent slope equals the derivative f′(a) = a.</p>
 <section class="panel"><label for="point">Point of contact a</label>
