@@ -159,6 +159,11 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy
           wranglerVersion: "4"
+      - name: Verify deployed JupyterLite entry route
+        if: steps.export-freshness.outputs.ready == 'true'
+        env:
+          PRODUCTION_ORIGIN: https://limitless.beyondthelimits.workers.dev
+        run: node scripts/verify-python-lab-production.mjs
       - name: Verify deployed Bookkeys routes and static assets
         if: steps.export-freshness.outputs.ready == 'true'
         run: node scripts/verify-bookkeys-production.mjs
