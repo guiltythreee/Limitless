@@ -22,7 +22,14 @@ try {
         const after = await page.locator("#readout").textContent();
         if (before === after || !after?.includes("-2.0")) throw new Error("The JSXGraph slider did not update its derivative readout.");
       } else {
-        await page.waitForFunction(() => document.querySelector("#status")?.textContent?.includes("ready"), null, { timeout: 120000 });
+        await page.waitForFunction(() => {
+          const value = document.querySelector("#status")?.textContent ?? "";
+          return value.includes("ready") || value.includes("could not run") || value.includes("failed to load");
+        }, null, { timeout: 120000 });
+        const runtimeStatus = await page.locator("#status").textContent();
+        if (!runtimeStatus?.includes("ready")) {
+          throw new Error(`Pyodide worker failed to initialize: ${runtimeStatus}; ${await page.locator("#result").textContent()}`);
+        }
         await page.locator("#run").click();
         await page.waitForFunction(() => document.querySelector("#status")?.textContent?.includes("complete"), null, { timeout: 120000 });
         if (!(await page.locator("#result").textContent()).includes("Estimated probability")) {
