@@ -66,26 +66,6 @@ export function validateStudyRegistration(
     if (item.route !== undefined && !isNonEmpty(item.route)) {
       errors.push(`content ${item.id} has an empty route`);
     }
-    if (item.prerequisiteIds !== undefined && !Array.isArray(item.prerequisiteIds)) {
-      errors.push(`content ${item.id} prerequisiteIds must be an array`);
-    }
-    const seenPrerequisites = new Set<StudyContentId>();
-    for (const prerequisiteId of item.prerequisiteIds ?? []) {
-      if (!isNonEmpty(prerequisiteId)) {
-        errors.push(`content ${item.id} has an empty prerequisite ID`);
-        continue;
-      }
-      if (prerequisiteId === item.id) {
-        errors.push(`content ${item.id} cannot be its own prerequisite`);
-      }
-      if (!contentIds.has(prerequisiteId)) {
-        errors.push(`content ${item.id} has unknown prerequisite: ${prerequisiteId}`);
-      }
-      if (seenPrerequisites.has(prerequisiteId)) {
-        errors.push(`content ${item.id} repeats prerequisite: ${prerequisiteId}`);
-      }
-      seenPrerequisites.add(prerequisiteId);
-    }
     if (item.difficulty !== undefined) {
       if (!item.difficulty || !isNonEmpty(item.difficulty.label)) {
         errors.push(`content ${item.id} difficulty.label is required`);
@@ -146,6 +126,20 @@ export function validateStudyRegistration(
 
   for (const item of content) {
     if (item.parentId && !contentIds.has(item.parentId)) errors.push(`content ${item.id} has unknown parent: ${item.parentId}`);
+    if (item.prerequisiteIds !== undefined && !Array.isArray(item.prerequisiteIds)) {
+      errors.push(`content ${item.id} prerequisiteIds must be an array`);
+    }
+    const seenPrerequisites = new Set<StudyContentId>();
+    for (const prerequisiteId of item.prerequisiteIds ?? []) {
+      if (!isNonEmpty(prerequisiteId)) {
+        errors.push(`content ${item.id} has an empty prerequisite ID`);
+        continue;
+      }
+      if (prerequisiteId === item.id) errors.push(`content ${item.id} cannot be its own prerequisite`);
+      if (!contentIds.has(prerequisiteId)) errors.push(`content ${item.id} has unknown prerequisite: ${prerequisiteId}`);
+      if (seenPrerequisites.has(prerequisiteId)) errors.push(`content ${item.id} repeats prerequisite: ${prerequisiteId}`);
+      seenPrerequisites.add(prerequisiteId);
+    }
   }
 
   const pathwayIds = new Set<string>();
