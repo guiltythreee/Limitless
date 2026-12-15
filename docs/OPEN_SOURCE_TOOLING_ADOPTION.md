@@ -148,9 +148,9 @@ The web-quality workflow's direct package versions are exact-pinned. zizmor emit
 ## CI and review model
 
 - PR validation: actionlint, zizmor SARIF, mathematical verifier tests, local MarkItDown conversion smoke, OpenRefine recipe tests, isolated OpenHands workspace/patch-export tests, EPUBCheck/Ace against a synthetic EPUB, desktop/mobile axe checks, Lighthouse warnings and JupyterLite static build.
-- Manual `workflow_dispatch`: heavyweight Docling import smoke and Manim render, with outputs retained as artifacts.
+- Manual heavyweight validation: GitHub `workflow_dispatch`, or the exact PR-body opt-in marker `<!-- limitless-run-heavy-tools: true -->` on an owner-authored, same-repository PR. The marker gates only this read-only Docling import and Manim render job; it does not grant write permissions or alter files.
 - Not automated against production: applying OpenRefine recipes to user datasets, importing private books, course answer-key rewrites, installing an OpenHands runner, or deploying the notebook bundle.
-- The first adoption PR intentionally stays a draft for human review because it adds workflow infrastructure and new static browser pilots. It does not opt into automatic merge.
+- The first adoption PR intentionally stays a draft for human review because it adds workflow infrastructure and new static browser pilots. It does not opt into automatic merge. Use the PR-body marker above plus a normal branch push to opt into the heavyweight CI job when `workflow_dispatch` is unavailable.
 
 ## Licences and attribution
 
