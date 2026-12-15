@@ -103,3 +103,111 @@ The table records asset presence, not a quality score. Curriculum modules and la
 - Direct link acceptance on desktop/mobile; light/dark UI review; production Cloudflare route verification.
 
 **Current verification state:** code has been committed to the feature branch; CI and runtime link validation are pending. This document does not claim the issue is complete.
+
+## Lesson-level audit of the seven full Quant curricula
+
+This is a source-title comparison, not permission to delete or hide the Quant lessons. The course files were read at source and compared to the actual registered academic lesson IDs, not merely taxonomy labels. The assessment distinguishes **equivalent general teaching**, **partial prerequisite overlap**, and **no published destination**.
+
+### 1. Single-variable Calculus — seven lessons
+
+| Quant source lesson | Existing Calculus destination | Assessment and action |
+|---|---|---|
+| Functions, limits and continuity | `limits`, `continuity` | General foundations have matching published lessons. Quant examples about compounding and financial rates are context. Candidate for a future contextual bridge after route acceptance. |
+| The derivative: definition and rules | `derivatives` | General derivative definitions/rules have a published owner. Sensitivity and pricing examples remain Quant. |
+| Using derivatives: optimisation, linearisation and convexity | `applications` | General optimisation/linearisation overlap is published. Strategy and pricing objectives remain Quant. |
+| Taylor series and approximation | `taylor` | General series/approximation foundations are published. Financial return approximations remain Quant. |
+| Integration: accumulation and the fundamental theorem | `integrals` | General integration foundations are published. Density expectations and pricing applications remain Quant. |
+| Improper integrals and the Gaussian integral | `int-apps` (with `integrals` as prerequisite) | Published improper-integral coverage is the closest owner. Verify the exact Gaussian-integral derivation before retiring that part; do not infer equivalence from the title alone. |
+| Sequences, series and convergence | `sequences` | General sequence/series foundations are published. Finance-specific perpetuity examples remain Quant. |
+
+**Disposition:** the strongest transfer candidate. The Mathematics reader publishes all 13 declared lessons and now exposes stable lesson links. The Quant project (numerical calculus toolkit), finance examples and checkpoint remain in place. No Quant lesson is removed in this tranche.
+
+### 2. Linear Algebra — eight lessons
+
+| Quant source lesson | Existing Linear Algebra destination | Assessment and action |
+|---|---|---|
+| Vectors, dot products and geometry | `vectors-linear-combinations` | Published coverage includes vectors, span, dot product, length and perpendicularity. General foundation overlaps; retain quantitative examples in Quant. |
+| Matrices and linear maps | `matrix-algebra` | Published matrix multiplication, transpose and composition; inspect the linear-map explanation before treating the whole lesson as equivalent. |
+| Linear systems, elimination, determinants and inverses | `linear-systems`, `row-reduction-solution-sets`, `inverses` | Published coverage matches systems, row reduction and invertibility. Determinants are not evidenced by these six registered lessons; keep that portion in Quant until the owner covers it. |
+| Vector spaces: independence, basis, rank and null space | `vectors-linear-combinations` (span only) | Partial overlap only. Independence, basis, rank and null-space coverage is not complete in the currently published six lessons. |
+| Orthogonality, projection and least squares | None | Not yet a published Linear Algebra lesson. Keep the complete Quant lesson. |
+| Eigenvalues and eigenvectors | None | Not yet a published Linear Algebra lesson. Keep the complete Quant lesson. |
+| Symmetric matrices, positive definiteness and covariance | None | Not yet a published Linear Algebra lesson. Keep the complete Quant lesson. |
+| Singular values and principal component analysis | None | Not yet a published Linear Algebra lesson. Keep the complete Quant lesson. |
+
+**Disposition:** three lessons have substantial published overlap, but the remaining five are partial/uncovered. The Mathematics source currently publishes six lessons (sequences 09 and 08); do not retire the eight-lesson Quant course. Its Python/NumPy project and checkpoint remain Quant.
+
+### 3. Real Analysis — seven lessons
+
+| Quant source lesson | Existing Mathematics destination | Assessment and action |
+|---|---|---|
+| The real numbers and how to prove things | None | Real Analysis is planned; no published rigorous foundations course exists. |
+| Sequences and limits | Calculus `limits` | Introductory overlap only; not equivalent to a rigorous real-analysis treatment of convergence. |
+| Series and convergence tests | Calculus `sequences` | Introductory overlap only; no published rigorous proof-based Real Analysis course. |
+| Continuity | Calculus `continuity` | General continuity concepts overlap; epsilon-delta and rigorous theorem treatment are not established as equivalent. |
+| Differentiation, the mean value theorem and Taylor's theorem | Calculus `derivatives`, `taylor` | The computational/foundational layer exists; rigorous proof depth and theorem development are not demonstrated as equivalent. |
+| The Riemann integral and why we need more | Calculus `integrals` | Introductory integral overlap; no published measure/integration foundation equivalent to Real Analysis. |
+| Sequences of functions, uniform convergence and swapping limits | None | No published equivalent. |
+
+**Disposition:** no lesson-level transfer is approved. Calculus links are prerequisites, not replacements for Real Analysis. Keep the full Quant course, project and checkpoint until a substantive Real Analysis owner is published and reviewed.
+
+### 4. Stochastic Processes — six lessons
+
+| Quant source lesson | Existing Probability destination | Assessment and action |
+|---|---|---|
+| Random walks and gambler's ruin | `random-walks` | Probability already publishes general random-walk and gambler's-ruin theory. Quant's capital-survival framing and simulations remain applications. |
+| Markov chains | `markov-chain-analysis` (and foundational `markov`) | General chains, stationary behaviour and hitting/absorption are published. Quant regime examples remain. |
+| Martingales and stopping times | `martingales` | General martingale/stopping-time foundations are published. Trading optional-stopping interpretation remains Quant. |
+| Poisson processes and arrivals | `poisson-processes` | General counting/arrival-process foundations are published. Order-flow and trade-arrival applications remain Quant. |
+| Brownian motion and diffusion | No exact published Probability lesson | Brownian motion/diffusion is used in Quant material, but a matching canonical Mathematics course lesson is not in the current registered Probability lesson set. Keep it. |
+| Stationarity, autocorrelation and ergodicity | No exact published Probability/Statistics lesson | Probability has Markov and limit-theorem foundations; Statistics is empty. These do not substitute for a dedicated time-series/stationarity lesson. Keep it. |
+
+**Disposition:** four of six lessons have a substantive Probability owner or strong exact coverage. Brownian motion/diffusion and time-series stationarity remain gaps. Quant's full stochastic module and simulation project stay available; map/transfer only after checking every proof, worked example and exercise.
+
+### 5. Market Making — six lessons
+
+| Quant source lesson | Academic foundation, if any | Assessment and action |
+|---|---|---|
+| Quotes, spread and edge | None | Trading venue, quote and spread mechanics are domain-specific. Keep in Quant. |
+| Fair value of random payoffs | Probability `expectation-variance`, `conditional-expectation` | General expectation/conditioning is published; fair-value interpretation and quoting remain Quant. |
+| Adverse selection: a trade is information | Probability `conditional-independence`, `total-probability` | Bayes/conditioning foundations are published; Glosten–Milgrom and adverse-selection models remain Quant. Game Theory has no published curriculum route. |
+| Learning from the order flow | Probability `martingales`, `conditional-expectation` | General martingale and conditional-expectation foundations are available; trade-by-trade order-flow updates remain Quant. |
+| Inventory risk and the reservation price | None | Inventory control and reservation-price models are market-making applications. Keep in Quant. |
+| Choosing the spread and measuring performance | None | Fill intensity, markouts, queue position and P&L attribution are trading-specific. Keep in Quant. |
+
+**Disposition:** retain the entire course and its market-maker simulation project. The academic references support prerequisites only; no Market Making lesson is a candidate for wholesale transfer.
+
+### 6. Options & Derivatives — six lessons
+
+| Quant source lesson | Academic foundation, if any | Assessment and action |
+|---|---|---|
+| Forwards, options and payoffs | None | Contract mechanics and payoff structures are finance-specific. Keep in Quant. |
+| No-arbitrage and put–call parity | None | No general academic option-pricing destination is currently published. Keep in Quant. |
+| Binomial trees and replication | Probability `discrete-distributions` (prerequisite only) | Discrete probability is a foundation, not an equivalent lesson on replication or risk-neutral pricing. Keep in Quant. |
+| The Black–Scholes formula | Calculus `derivatives`/`taylor`; Probability continuous-distribution foundations | These are mathematical prerequisites, not Black–Scholes/PDE/Brownian coverage. No equivalent published destination. |
+| The Greeks and hedging | Calculus `derivatives`, `applications` | General differentiation is published; Greeks, hedging and risk attribution remain Quant. |
+| Volatility: implied, realised and the P&L of hedging | Probability `continuous-rv`/`discrete-distributions` (prerequisites); Statistics empty | No complete Statistics/volatility curriculum is published. Keep the lesson and its hedging applications in Quant. |
+
+**Disposition:** the six lessons, options pricing/hedging project and checkpoint remain Quant. Do not treat links to Calculus or Probability as a transfer of finance-specific pricing theory.
+
+### 7. Position Sizing & Kelly Criterion — six lessons
+
+| Quant source lesson | Academic foundation, if any | Assessment and action |
+|---|---|---|
+| The Kelly criterion for a discrete bet | Probability `discrete-distributions`, `expectation-variance` | Distribution and expectation foundations are published; the growth-optimal staking rule and trading context remain Quant. |
+| Kelly for returns and trading assets | Probability `expectation-variance`; Calculus `derivatives` | General expectation/variance and differentiation support the derivation; portfolio leverage and asset applications remain Quant. |
+| Fractional Kelly and estimation error | Probability `likelihood-estimation`, `confidence-hypothesis-tests`; Statistics empty | Inference foundations exist in Probability, but estimation-risk policy/fractional-Kelly application remains Quant. |
+| Volatility targeting and risk budgeting | Probability `expectation-variance`, `continuous-rv` | General moments/distribution foundations are published; volatility targeting and portfolio risk budgets remain Quant. |
+| Measuring performance: Sharpe, drawdown and their errors | Probability `limit-theorems-deep`, `confidence-hypothesis-tests`; Statistics empty | Sampling uncertainty foundations exist; no complete canonical Statistics course is published. Keep the performance-measurement lesson in Quant. |
+| Allocating capital across strategies | Probability `joint-distributions`; Linear Algebra `matrix-algebra` (foundation only) | Covariance/matrix foundations are available; multi-strategy capital allocation remains Quant. |
+
+**Disposition:** retain all six lessons, the position-sizing laboratory and checkpoint. Academic references are prerequisites only; do not delete course content while Statistics and higher Linear Algebra coverage remain incomplete.
+
+## Lesson-level audit conclusion
+
+- Calculus is the only full Quant course with a clear published Mathematics counterpart for nearly every lesson; a future split can move only the general teaching and must retain quantitative finance examples, the numerical project and relevant practice.
+- Linear Algebra has three substantial matches and five lessons with partial or no published coverage; retain the full Quant course.
+- Real Analysis has no equivalent published Mathematics course; Calculus links are prerequisites only.
+- Stochastic Processes has four strong Probability matches, but Brownian motion/diffusion and stationarity/autocorrelation remain uncovered; retain the module until a detailed split is reviewed.
+- Market Making, Options & Derivatives, and Position Sizing & Kelly are finance/application curricula. Their general Probability/Calculus links are supporting foundations, not equivalent replacements.
+- No full Quant module, lesson, project, checkpoint, lab, solution, resource, note, or progress key is retired by this audit. The migration PR may change that only with a separately reviewed transfer record and verified learner routes.
