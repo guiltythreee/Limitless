@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   summarizeStudyProgress,
   uniquePathwayContentRefs,
@@ -17,19 +18,18 @@ const registrations = STUDY_REGISTRATIONS;
 
 assert.deepEqual(validateStudyRegistry(registrations), []);
 
-// Game Theory has published teaching data. A Quant reference to its course must
-// resolve to the Game Theory route, never to the site root.
+// Game Theory has a structural stage outline but no published course topics.
+// The stable course reference resolves as an identity, never as an active learner route.
 assert.equal(GAME_THEORY_STAGES.length, 2);
-assert.equal(GAME_THEORY_TOPICS.length, 5);
-assert.ok(GAME_THEORY_TOPICS.every((topic) => topic.lessons.length >= 2 && topic.checkpoint.questions.length >= 5));
+assert.equal(GAME_THEORY_TOPICS.length, 0);
 const taxonomy = JSON.parse(readFileSync(new URL("./academic-taxonomy.json", import.meta.url), "utf8"));
 const curriculumStates = buildStudyCurriculumStateIndex(taxonomy);
 const gameTheoryReference = QUANT_TRADING_STUDIES_REGISTRATION.content
   .find((item) => item.id === "game-theory").references
   .find((reference) => reference.ownerDisciplineId === "game-theory");
 const gameTheoryResolved = resolveStudyContentReference(registrations, gameTheoryReference, curriculumStates);
-assert.equal(gameTheoryResolved?.route, "/game-theory/");
-assert.equal(gameTheoryResolved?.curriculumState?.curriculumReadiness, "partial");
+assert.equal(gameTheoryResolved?.route, null);
+assert.equal(gameTheoryResolved?.curriculumState?.curriculumReadiness, "empty");
 
 const probability = PROBABILITY_STUDIES_REGISTRATION;
 assert.equal(probability.pathways.length, 5);
