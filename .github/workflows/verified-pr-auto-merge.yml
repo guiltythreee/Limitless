@@ -1,6 +1,12 @@
 name: Verified PR auto-merge
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/scripts/pr-automerge-policy.cjs'
+      - '.github/scripts/pr-automerge-policy.test.cjs'
+      - '.github/workflows/verified-pr-auto-merge.yml'
   check_suite:
     types: [completed]
   schedule:
@@ -17,6 +23,17 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  policy-test:
+    if: github.repository == 'guiltythreee/Limitless'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out pull request
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test conservative auto-merge path policy
+        run: node --test .github/scripts/pr-automerge-policy.test.cjs
+
   merge-eligible:
     if: github.repository == 'guiltythreee/Limitless' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
