@@ -119,7 +119,7 @@ assert.ok(/id="quant-overview"[^>]*hidden/.test(html),"the topic explorer must n
 assert.ok(js.includes("renderCareerTrack()")&&js.includes("renderCareerDiagnostic()")&&js.includes("scoreCareerDiagnostic()"));
 assert.ok(js.includes("openCareerTopic")&&js.includes("returnToCareerTrack"));
 const diagnosticStart=js.indexOf("function scoreCareerDiagnostic()");
-const diagnosticEnd=js.indexOf("\\n}",diagnosticStart);
+const diagnosticEnd=js.indexOf("\n}",diagnosticStart);
 assert.ok(diagnosticStart>=0&&diagnosticEnd>diagnosticStart,"diagnostic scorer must exist");
 assert.doesNotMatch(js.slice(diagnosticStart,diagnosticEnd),/localStorage|sessionStorage/,"diagnostic answers/results remain session-only");
 assert.ok(js.includes("readQuantCareerProgress")&&js.includes("setQuantCareerStageReady"),"only explicit stage readiness uses the dedicated progress adapter");
