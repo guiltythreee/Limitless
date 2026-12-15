@@ -62,18 +62,26 @@ The page explicitly distinguishes native Limitless lessons, practice-only banks,
 - `metallurgy-source/package.json` — `test:study-path`.
 - `.github/workflows/test-metallurgy.yml` — runs the study-path regression and requires `out/study-path/index.html`.
 
+## Current release blocker
+
+The last successful deployed application commit is `356b6d9b` (Cloudflare run #49478700914 attempt 2). Main is now `ed638e3e` and includes later CI/publisher changes and Quant Trading source changes, but has not been redeployed. The blocker is the missing repository Actions secret `LIMITLESS_AUTOMERGE_TOKEN`, documented in [`docs/PR_AUTOMATION.md`](PR_AUTOMATION.md). The five source publishers completed their tests/builds but failed to create/update export PRs because the secret was empty. Cloudflare freshness checks then correctly blocked deployment on stale Probability output.
+
+Owner action: create a fine-grained PAT scoped to `guiltythreee/Limitless` with Contents read/write, Pull requests read/write, Checks read and Commit statuses read; save it under Actions secrets as `LIMITLESS_AUTOMERGE_TOKEN`. Then rerun all five publishers, merge only validated generated exports and require a fresh successful Cloudflare deploy. Do not bypass the export freshness gate.
 ## Validation and publication
 
 - Source PR [#469](https://github.com/guiltythreee/Limitless/pull/469) merged as `c4f977a5a44e28940113930643b7e95d7a0cb43a`.
 - Exact source and static-export validation: [Metallurgy Regression run #49477925507](https://github.com/guiltythreee/Limitless/actions/runs/49477925507) passed the full suite including the new study-path checks and production static build. Related question-quality, shared study-engine, Site navigation and P6 contract checks passed.
 - Main-push source validation and generated export staging: [run #49478200059](https://github.com/guiltythreee/Limitless/actions/runs/49478200059) passed and generated the static export.
 - Export PR [#473](https://github.com/guiltythreee/Limitless/pull/473) merged as `356b6d9b5731073e9274646008df7bc52961e0f5`. It publishes the generated `metallurgy/study-path/index.html`, route data and required static chunks/CSS.
-- Cloudflare production deploy: [run #49478700914](https://github.com/guiltythreee/Limitless/actions/runs/49478700914) passed on retry. The first attempt deployed successfully but its unrelated existing Bookkeys static-asset verifier encountered a transient 404 for a Bookkeys CSS chunk. The retried run passed the deployed-assets verifier, production Bookkeys iframe browser smoke and production search-index check.
+- Cloudflare production deploy: [run #49478700914 attempt 2](https://github.com/guiltythreee/Limitless/actions/runs/49478700914) passed on application commit `356b6d9b5731073e9274646008df7bc52961e0f5`. It passed the five-export freshness gate, content registry/routes, Studies/navigation, search compatibility, Worker/static assets, deployed Bookkeys assets, production iframe Playwright and search-index checks. The first deployment attempt hit a transient 404 in the Bookkeys CSS asset verifier; the retry passed without a source/data change.
 - Cloudflare Worker version deployed: `8de316b1-9636-45fb-9ea3-6e1aec790c56`.
+- Current main later advanced to `ed638e3e872d67871b55064efa8062c84e8e8fee` through publisher/auto-merge wiring #474, Quant Trading cross-links #475 and handoff reconciliation #476/#478. That main head has not been deployed.
+- After #474, the five publisher jobs passed their Metallurgy/Probability/Statistics/Logical Reasoning/Linear Algebra build and regression stages but failed publication because `LIMITLESS_AUTOMERGE_TOKEN` is not configured. Cloudflare deploys #49479115248, #49479726667, #49480017616 and #49480478179 stopped at the export-freshness gate (Probability stale) before upload. The deployed application at `356b6d9b` remains live.
+- The current production test suite does not include a direct HTTP GET/content assertion for `/metallurgy/study-path/`. The route is present in the merged static export, passed the source export assertion, and was included in #49478700914; this direct production check is still outstanding.
 
 ## Remaining acceptance and next steps
 
-1. Manually inspect the live Study Path at desktop and mobile widths, in light and dark theme, and check long equations/paragraphs and the seven unit accordions.
+1. Add a direct production GET/content smoke for `/metallurgy/study-path/`, then manually inspect the live route at desktop/mobile widths and light/dark themes, including long equations/paragraphs and all seven unit accordions.
 2. The study route's content is a guided first version. Expand the canonical native course teaching content rather than turning this overview into a competing course platform. Highest-value content gap: build native MT201 thermodynamics/phase-equilibria theory; then deepen transport/process metallurgy, heat treatment/phase transformations, and characterisation/corrosion courses according to the NITK catalogue and course ownership.
 3. Convert each unit's self-checks into assessed practice only after matching the existing Metallurgy question-quality standard and linking questions to the canonical course/topic records.
 4. If account-wide progress or explicit mastery is required, extend the shared study contract deliberately; do not infer completion from practice activity or add an independent progress key.
