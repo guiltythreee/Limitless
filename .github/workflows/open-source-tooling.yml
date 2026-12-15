@@ -44,6 +44,25 @@ jobs:
           actionlint -version
       - name: Lint repository workflows
         run: actionlint -color .github/workflows/*.yml
+      - name: Enforce trusted refs for Cloudflare deployment jobs
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          expected = {
+              ".github/workflows/deploy-cloudflare.yml": "github.ref == 'refs/heads/main'",
+              ".github/workflows/deploy-bookkeys-preview.yml": "github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'",
+          }
+          for filename, condition in expected.items():
+              text = Path(filename).read_text(encoding="utf-8")
+              pattern = r"(?m)^  deploy:\r?\n    if: " + re.escape(condition) + r"\s*$"
+              if not re.search(pattern, text):
+                  raise SystemExit(f"Missing trusted-ref guard on deploy job: {filename}")
+              print(f"Trusted-ref guard verified: {filename}")
+          PY
       - name: Install pinned zizmor
         if: always()
         shell: bash
