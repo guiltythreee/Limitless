@@ -1,8 +1,7 @@
 // Which Limitless Mathematics sections support each Quant Trading topic, and why.
-// This file holds only the connections and the quant-specific reason. Titles and addresses are read at
-// render time from the Studies catalogue (studies-catalog.js), so the Mathematics sections stay the one
-// source of truth and nothing from them is copied here. `catalog: null` marks a mathematics area that has
-// no Limitless section yet; it is shown as plain text, not a link.
+// This file holds stable IDs and the quant-specific reason for each link. The generated Studies
+// reference projection resolves titles, routes and curriculum readiness from the owning registrations
+// and academic taxonomy; this file never copies academic lesson content.
 export const MATH_AREAS = {
   probability: {
     catalog: "probability",
@@ -46,12 +45,14 @@ export const MATH_AREAS = {
     role: "Portfolio and strategy optimisation",
     ownerDisciplineId: "calculus",
     canonicalContentId: "partials",
+    purpose: "contextual",
   },
   "stochastic-modelling": {
     catalog: null,
     role: "Stochastic processes and financial models",
     ownerDisciplineId: "probability",
     canonicalContentId: "markov",
+    purpose: "contextual",
   },
 };
 
