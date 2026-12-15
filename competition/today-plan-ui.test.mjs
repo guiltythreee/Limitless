@@ -255,6 +255,9 @@ logicCard.listeners.click[0]({ preventDefault() {} });
 assert.equal(cardNavigation.location.hash, "#roadmap?subject=logic", "a subject card must write its own deep link");
 assert.equal(cardNavigation.filter.value, "logic", "a subject card must select its own track");
 assert.equal(activeScreen(cardNavigation), "learning", "a subject card must open the shared Learning path roadmap");
+const learningNav = cardNavigation.links.find((link) => link.getAttribute("data-screen-link") === "learning");
+learningNav.listeners.click[0]({ preventDefault() {} });
+assert.equal(cardNavigation.location.hash, "#roadmap?subject=logic", "internal Learning path navigation must preserve the selected subject URL");
 
 // Hash-only navigation (including older anchors) must hydrate the same subject state.
 historyNavigation.location.hash = "#roadmap?subject=graphs";
