@@ -671,7 +671,7 @@ export function buildCurriculumIntegrityReport({
         canonicalSectionId: null,
         referenceGranularity: "planned-destination-only",
         stableContentIds: [],
-        stableContentReferenceStatus: "not-established",
+        stableContentReferenceStatus: "contract-defined-not-adopted",
         canonicalOwner: "Mathematics",
         title: null,
         route: null,
@@ -709,7 +709,7 @@ export function buildCurriculumIntegrityReport({
       canonicalSectionId: area.catalog,
       referenceGranularity: "studies-catalogue-section",
       stableContentIds: [],
-      stableContentReferenceStatus: "not-established",
+      stableContentReferenceStatus: "contract-defined-not-adopted",
       canonicalOwner: academicIds.has(area.catalog) ? "Mathematics" : "registered academic owner / unclassified",
       title,
       route: catalogEntry.href ?? null,
@@ -720,14 +720,15 @@ export function buildCurriculumIntegrityReport({
   }
 
   if (mappedMathTopicIds.length) {
-    addFinding(findings, "warning", "stable-content-reference-contract-not-established", "quant-trading",
-      "The current Quant Trading → Mathematics crosswalk resolves only to Studies catalogue section IDs; the shared Studies contract has no cross-discipline canonical content-reference or alias type yet. Do not infer lesson IDs or aliases from route/title data. Define that contract in issue #416 before the stable-ID migration in #422.",
+    addFinding(findings, "warning", "stable-content-reference-migration-not-established", "quant-trading",
+      "The shared cross-discipline content-reference and alias contract is now defined in issue #416, but Quant Trading still points to Studies catalogue section IDs rather than adopted canonical lesson/resource IDs. Do not infer lesson IDs or aliases from route/title data. Inventory each topic and map only to real Mathematics content in issue #422.",
       {
         reference: "issues/416-and-422",
         mappedTopicCount: mappedMathTopicIds.length,
         unmappedTopicCount: unmappedMathTopicIds.length,
         currentReferenceGranularity: "studies-catalogue-section",
-        requiredNextOwner: "issue-416",
+        contractOwner: "issue-416",
+        requiredNextOwner: "issue-422",
         migrationWorkstream: "issue-422",
       });
   }
