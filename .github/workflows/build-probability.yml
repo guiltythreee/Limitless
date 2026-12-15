@@ -24,8 +24,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 concurrency:
   group: limitless-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -38,10 +37,12 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           cache: npm
@@ -110,10 +111,38 @@ jobs:
             test "$(find probability-source/out/probability-books/book-02/solutions -maxdepth 1 -type f -name 'chapter-*-solutions.md' | wc -l)" -eq 13
           fi
           echo "Probability export and shared Meta assets verified."
+      - name: Upload validated Probability export
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: probability-export-${{ github.sha }}
+          path: probability-source/out/
+          if-no-files-found: error
+          retention-days: 1
 
-      # main is protected: publish generated output from an automation branch and submit it through a PR.
+
+  publish:
+    name: Publish Probability export
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Check out trusted main without persisting credentials
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Download validated Probability export
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: probability-export-${{ github.sha }}
+          path: ${{ runner.temp }}/probability-export
+
       - name: Publish Probability export through a pull request
-        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         env:
           GH_TOKEN: ${{ secrets.LIMITLESS_AUTOMERGE_TOKEN }}
         shell: bash
@@ -127,11 +156,11 @@ jobs:
 
           branch="automation/probability-export"
           export_dir="$RUNNER_TEMP/probability-export"
-          mkdir -p "$export_dir"
-          rsync -a --delete probability-source/out/ "$export_dir/"
+          test -d "$export_dir"
           printf "%s\\n" "$GITHUB_SHA" > "$export_dir/.source-commit"
 
-          git fetch origin main
+          git_auth_header="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 --wrap=0)"
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $git_auth_header" fetch origin main
           if ! git diff --quiet "$GITHUB_SHA" origin/main -- probability-source/ supabase/ shared/ meta/ tools.js .github/workflows/build-probability.yml; then
             echo "::error::Probability inputs changed while this export was building. The newer main-branch build must publish instead."
             exit 1
@@ -149,7 +178,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "build(probability): refresh published static export"
-          git push --force origin "HEAD:refs/heads/$branch"
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $git_auth_header" push --force origin "HEAD:refs/heads/$branch"
 
           body_file="$RUNNER_TEMP/probability-export-pr.md"
           cat > "$body_file" <<'EOF'

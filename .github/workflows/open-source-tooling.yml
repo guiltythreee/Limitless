@@ -7,7 +7,7 @@ on:
       - ".openhands/microagents/**"
       - "tools/typing-next-source/scripts/validate-epub.mjs"
       - "docs/OPEN_SOURCE_TOOLING_ADOPTION.md"
-      - ".github/workflows/open-source-tooling.yml"
+      - ".github/workflows/**"
   push:
     branches: [main]
     paths:
@@ -15,7 +15,7 @@ on:
       - ".openhands/microagents/**"
       - "tools/typing-next-source/scripts/validate-epub.mjs"
       - "docs/OPEN_SOURCE_TOOLING_ADOPTION.md"
-      - ".github/workflows/open-source-tooling.yml"
+      - ".github/workflows/**"
   workflow_dispatch:
 
 permissions:
@@ -45,6 +45,7 @@ jobs:
       - name: Lint repository workflows
         run: actionlint -color .github/workflows/*.yml
       - name: Install pinned zizmor
+        if: always()
         shell: bash
         run: |
           set -euo pipefail
@@ -55,20 +56,23 @@ jobs:
           sudo install /tmp/zizmor/zizmor /usr/local/bin/zizmor
           zizmor --version
       - name: Audit workflows and preserve SARIF findings
+        if: always()
         continue-on-error: true
         run: zizmor --offline --no-exit-codes --format sarif .github/workflows > zizmor.sarif
-      - name: Enforce a clean zizmor result for the new tooling workflow
+      - name: Enforce a clean repository-wide zizmor result
         if: always()
         shell: bash
         run: |
           set -euo pipefail
           test -s zizmor.sarif || { echo "zizmor did not produce a SARIF report." >&2; exit 1; }
-          finding_count="$(jq '[.runs[]?.results[]? | select(any(.locations[]?; (.physicalLocation.artifactLocation.uri // "") | contains(".github/workflows/open-source-tooling.yml")))] | length' zizmor.sarif)"
-          echo "zizmor findings in the new tooling workflow: $finding_count"
+          finding_count="$(jq '[.runs[]?.results[]?] | length' zizmor.sarif)"
+          echo "zizmor findings across all repository workflows: $finding_count"
           if (( finding_count > 0 )); then
-            jq -r '.runs[]?.results[]? | select(any(.locations[]?; (.physicalLocation.artifactLocation.uri // "") | contains(".github/workflows/open-source-tooling.yml"))) | "- \(.ruleId // "unknown"): \(.message.text // "No message")"' zizmor.sarif
+            jq -r '.runs[]?.results[]? | "- \(.ruleId // "unknown") at \(.locations[0].physicalLocation.artifactLocation.uri // "unknown"):\(.locations[0].physicalLocation.region.startLine // 0): \(.message.text // "No message")"' zizmor.sarif
+            echo "::error::All actionable zizmor findings must be fixed or narrowly suppressed with a documented rationale."
             exit 1
           fi
+          echo "All repository workflow security findings are clear."
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always() && hashFiles('zizmor.sarif') != ''
         with:
