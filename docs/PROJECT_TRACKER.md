@@ -239,3 +239,10 @@ For each active project, record:
 - Lab code inspection confirms labelled range controls, visible focus styling, live status/readout regions and graph alternative text. Existing four axe scans and Lighthouse checks pass; manual keyboard, 200% zoom, screen-reader and light/dark checks remain outstanding because the preview URL is unavailable.
 - OpenHands PowerShell launcher was reviewed for Docker readiness, clean snapshot isolation, pinned image, UID-level bind-mount write preflight, loopback-only exposure, dropped capabilities and no-new-privileges. Native Windows execution and a model-backed local run still require the owner's environment.
 - PR #501 remains Draft/manual. No production deployment or learner/Supabase/Bookkeys data mutation.
+
+
+### Keyboard-operability test extension — 2026-12-15
+
+- Added keyboard `ArrowRight` checks to both lab controls in `tooling/web-quality/audit-labs.mjs` (commit `ad4a8ee7e6c66d386679422bca6b5a3894c58597`). Existing pointer/simulation tests remain intact.
+- Exact-head runs #49530142691 (tooling), #49530142690 (Bookkeys), #49530142698 (navigation) and #49530142714 (Content Engine) were pending/in progress at this checkpoint. Await final conclusions; do not infer success from earlier heads.
+- Manual screen-reader/zoom/contrast/visual acceptance remains open. PR #501 remains Draft/manual.
