@@ -1,17 +1,59 @@
 // Which Limitless Mathematics sections support each Quant Trading topic, and why.
-// This file holds only the connections and the quant-specific reason. Titles and addresses are read at
-// render time from the Studies catalogue (studies-catalog.js), so the Mathematics sections stay the one
-// source of truth and nothing from them is copied here. `catalog: null` marks a mathematics area that has
-// no Limitless section yet; it is shown as plain text, not a link.
+// This file holds stable IDs and the quant-specific reason for each link. The generated Studies
+// reference projection resolves titles, routes and curriculum readiness from the owning registrations
+// and academic taxonomy; this file never copies academic lesson content.
 export const MATH_AREAS = {
-  probability: { catalog: "probability", role: "Probability theory and probabilistic reasoning" },
-  statistics: { catalog: "statistics", role: "Statistical inference and data analysis" },
-  calculus: { catalog: "calculus", role: "Continuous models and optimisation" },
-  "linear-algebra": { catalog: "linear-algebra", role: "Portfolio mathematics and quantitative models" },
-  "game-theory": { catalog: "game-theory", role: "Strategic interaction and information" },
-  "logical-reasoning": { catalog: "logical-reasoning", role: "Structured reasoning under time pressure" },
-  optimisation: { catalog: null, role: "Portfolio and strategy optimisation" },
-  "stochastic-modelling": { catalog: null, role: "Stochastic processes and financial models" }
+  probability: {
+    catalog: "probability",
+    role: "Probability theory and probabilistic reasoning",
+    ownerDisciplineId: "probability",
+    canonicalContentId: "conditional",
+  },
+  statistics: {
+    catalog: "statistics",
+    role: "Statistical inference and data analysis",
+    ownerDisciplineId: "statistics",
+    canonicalContentId: "statistics-mean",
+  },
+  calculus: {
+    catalog: "calculus",
+    role: "Continuous models, rates of change and accumulation",
+    ownerDisciplineId: "calculus",
+    canonicalContentId: "derivatives",
+  },
+  "linear-algebra": {
+    catalog: "linear-algebra",
+    role: "Vectors, matrices and quantitative models",
+    ownerDisciplineId: "linear-algebra",
+    canonicalContentId: "matrix-algebra",
+  },
+  "game-theory": {
+    catalog: "game-theory",
+    role: "Strategic interaction and information",
+    ownerDisciplineId: "game-theory",
+    canonicalContentId: "game-theory-course",
+  },
+  "logical-reasoning": {
+    catalog: "logical-reasoning",
+    role: "Structured reasoning under time pressure",
+    ownerDisciplineId: "logical-reasoning",
+    canonicalContentId: "reasoning-course",
+    purpose: "recommended",
+  },
+  optimisation: {
+    catalog: null,
+    role: "Portfolio and strategy optimisation",
+    ownerDisciplineId: "calculus",
+    canonicalContentId: "partials",
+    purpose: "contextual",
+  },
+  "stochastic-modelling": {
+    catalog: null,
+    role: "Stochastic processes and financial models",
+    ownerDisciplineId: "probability",
+    canonicalContentId: "markov",
+    purpose: "contextual",
+  },
 };
 
 export const TOPIC_MATH_SUPPORT = {
@@ -55,3 +97,184 @@ export const TOPIC_MATH_SUPPORT = {
   "risk-management": [["probability", "Tail probabilities and loss distributions."], ["statistics", "Estimating risk measures from data."]],
   "quant-interview-prep": [["probability", "The core of most interview problems."], ["logical-reasoning", "Clear step-by-step reasoning under time pressure."]]
 };
+
+// Stable IDs of the exact foundational lessons used by each Quant topic. The owning
+// discipline remains responsible for titles, lesson content and route resolution.
+export const TOPIC_MATH_CONTENT_IDS = {
+  // The full Quant Calculus course maps lesson-by-lesson to published Calculus
+  // content. Its financial interpretations and projects remain in Quant.
+  calculus: {
+    calculus: ["limits", "continuity", "derivatives", "applications", "taylor", "integrals", "int-apps", "sequences"],
+  },
+  // The six currently published Linear Algebra lessons are referenced directly;
+  // uncovered projection/eigen/SVD material remains in the Quant course.
+  "linear-algebra": {
+    "linear-algebra": [
+      "vectors-linear-combinations",
+      "linear-systems",
+      "row-reduction-solution-sets",
+      "matrix-algebra",
+      "inverses",
+      "lu-elementary",
+    ],
+  },
+  "real-analysis": { calculus: "limits" },
+  combinatorics: { probability: "counting" },
+  "mathematical-statistics": { probability: "likelihood-estimation" },
+  "statistical-inference": { probability: "confidence-hypothesis-tests" },
+  "multivariate-statistics": { "linear-algebra": "matrix-algebra" },
+  "multivariable-calculus": { calculus: "partials" },
+  "differential-equations": { calculus: "odes" },
+  optimization: { optimisation: "partials", calculus: "applications", "linear-algebra": "matrix-algebra" },
+  "mathematical-modelling": { calculus: "applications", optimisation: "partials" },
+  "numerical-methods": { "linear-algebra": "linear-systems", calculus: "integrals" },
+  "scientific-python": { "linear-algebra": "matrix-algebra" },
+  "stochastic-processes": { probability: "markov", "stochastic-modelling": "poisson-processes" },
+  regression: { "linear-algebra": "linear-systems" },
+  "time-series": { probability: "markov" },
+  econometrics: { "linear-algebra": "matrix-algebra" },
+  "stochastic-modelling": { "stochastic-modelling": "poisson-processes", probability: "distributions" },
+  "monte-carlo-methods": { probability: "monte-carlo" },
+  "bayesian-statistics": { probability: "bayesian-inference" },
+  "statistical-learning": { "linear-algebra": "matrix-algebra", optimisation: "partials" },
+  "stochastic-calculus": { "stochastic-modelling": "poisson-processes", calculus: "derivatives", probability: "martingales" },
+  "volatility-modelling": { "stochastic-modelling": "markov" },
+  "factor-models-alpha": { "linear-algebra": "matrix-algebra" },
+  "financial-machine-learning": { "linear-algebra": "matrix-algebra", optimisation: "partials" },
+  "options-derivatives": { calculus: "derivatives", probability: "expectation-variance", "stochastic-modelling": "markov" },
+  "fixed-income": { calculus: "derivatives" },
+  "market-making": { probability: "conditional" },
+  "market-microstructure": { probability: "conditional" },
+  "execution-transaction-costs": { optimisation: "partials", calculus: "derivatives" },
+  "portfolio-optimization": { "linear-algebra": "matrix-algebra", optimisation: "partials" },
+  "position-sizing-kelly": { probability: "expectation-variance", calculus: "derivatives" },
+  backtesting: { probability: "confidence-hypothesis-tests" },
+  "risk-management": { probability: "distributions" },
+  "quant-interview-prep": { probability: "counting" },
+};
+
+// A route may expose a supporting prerequisite without being the canonical home
+// of a topic's full mathematical curriculum.
+export const TOPIC_MATH_REFERENCE_PURPOSES = {
+  "real-analysis": { calculus: "contextual" },
+  "mathematical-statistics": { probability: "contextual" },
+  "statistical-inference": { probability: "contextual" },
+  "multivariate-statistics": { "linear-algebra": "contextual" },
+  optimization: { calculus: "contextual", "linear-algebra": "contextual" },
+  "mathematical-modelling": { calculus: "contextual" },
+  "numerical-methods": { "linear-algebra": "contextual", calculus: "contextual" },
+  "scientific-python": { "linear-algebra": "contextual" },
+  "stochastic-processes": { probability: "contextual" },
+  regression: { "linear-algebra": "contextual" },
+  "time-series": { probability: "contextual" },
+  econometrics: { "linear-algebra": "contextual" },
+  "stochastic-modelling": { probability: "contextual" },
+  "monte-carlo-methods": { statistics: "contextual" },
+  "bayesian-statistics": { statistics: "contextual" },
+  "statistical-learning": { statistics: "contextual", "linear-algebra": "contextual" },
+  "stochastic-calculus": {
+    "stochastic-modelling": "contextual",
+    calculus: "contextual",
+    probability: "contextual",
+  },
+  "volatility-modelling": { "stochastic-modelling": "contextual" },
+  "financial-machine-learning": {
+    statistics: "contextual",
+    "linear-algebra": "contextual",
+  },
+  "options-derivatives": { "stochastic-modelling": "contextual" },
+  "execution-transaction-costs": { calculus: "contextual" },
+};
+
+// These are link labels only. The content and teaching remain in each owning course.
+const MATH_CONTENT_LABELS = {
+  conditional: "Conditional probability",
+  "statistics-mean": "Statistics · Mean module",
+  derivatives: "Derivatives",
+  "matrix-algebra": "Matrix algebra",
+  "game-theory-course": "Game Theory workspace",
+  "reasoning-course": "Logical Reasoning archive",
+  partials: "Partial derivatives",
+  markov: "Markov chains",
+  limits: "Functions and limits",
+  counting: "Counting",
+  "likelihood-estimation": "Likelihood and estimation",
+  "confidence-hypothesis-tests": "Confidence intervals and hypothesis tests",
+  applications: "Applications of derivatives",
+  odes: "Differential equations",
+  "linear-systems": "Linear systems",
+  integrals: "Definite and indefinite integrals",
+  "poisson-processes": "Poisson processes",
+  distributions: "Probability distributions",
+  "monte-carlo": "Monte Carlo simulation",
+  "bayesian-inference": "Bayesian inference",
+  "martingales": "Martingales",
+  "expectation-variance": "Expectation and variance",
+  continuity: "Continuity",
+  taylor: "Power and Taylor series",
+  "int-apps": "Applications and improper integrals",
+  sequences: "Sequences and series",
+  "vectors-linear-combinations": "Vectors and linear combinations",
+  "row-reduction-solution-sets": "Row reduction and solution sets",
+  inverses: "Matrix inverses",
+  "lu-elementary": "LU factorisation",
+};
+
+
+/**
+ * Group topic references by their one canonical owner for compact stage-level
+ * rendering. Content IDs remain independently addressable; only duplicate
+ * presentations are collapsed. Multiple purposes/usage notes are preserved.
+ */
+export function groupQuantMathReferences(topicIds, referenceMap = {}) {
+  const groups = new Map();
+  for (const topicId of topicIds) {
+    for (const reference of referenceMap[topicId] ?? []) {
+      const ownerId = reference.ownerDisciplineId;
+      if (!ownerId) continue;
+      if (!groups.has(ownerId)) {
+        groups.set(ownerId, {
+          ownerDisciplineId: ownerId,
+          ownerTitle: reference.ownerTitle,
+          curriculumReadiness: reference.curriculumReadiness,
+          links: [],
+          usageNotes: [],
+        });
+      }
+      const group = groups.get(ownerId);
+      let link = group.links.find((item) => item.canonicalContentId === reference.canonicalContentId);
+      if (!link) {
+        link = {
+          canonicalContentId: reference.canonicalContentId,
+          label: reference.label || reference.canonicalContentId,
+          route: reference.route ?? null,
+          purposes: [],
+        };
+        group.links.push(link);
+      }
+      if (reference.purpose && !link.purposes.includes(reference.purpose)) {
+        link.purposes.push(reference.purpose);
+      }
+      if (reference.usageNote && !group.usageNotes.includes(reference.usageNote)) {
+        group.usageNotes.push(reference.usageNote);
+      }
+    }
+  }
+  return [...groups.values()];
+}
+
+export function referencesForQuantTopic(topicId) {
+  return (TOPIC_MATH_SUPPORT[topicId] ?? []).flatMap(([area, usageNote]) => {
+    const metadata = MATH_AREAS[area];
+    if (!metadata?.ownerDisciplineId) return [];
+    const selectedContentIds = TOPIC_MATH_CONTENT_IDS[topicId]?.[area] ?? metadata.canonicalContentId;
+    const canonicalContentIds = Array.isArray(selectedContentIds) ? selectedContentIds : [selectedContentIds];
+    return canonicalContentIds.filter(Boolean).map((canonicalContentId) => ({
+      ownerDisciplineId: metadata.ownerDisciplineId,
+      canonicalContentId,
+      purpose: TOPIC_MATH_REFERENCE_PURPOSES[topicId]?.[area] ?? metadata.purpose ?? "canonical",
+      label: MATH_CONTENT_LABELS[canonicalContentId] ?? metadata.role,
+      usageNote,
+    }));
+  });
+}

@@ -53,6 +53,9 @@ on:
       - "scripts/generate-studies-catalog.mjs"
       - "studies-catalog.js"
       - "quant-trading/**"
+      - "supabase/cloud-sync.js"
+      - "supabase/cloud-sync.test.mjs"
+      - "docs/CLOUD_SYNC_STORAGE_REGISTRY.md"
       - "tools.js"
       - "index.html"
       - "metallurgy-source/app/layout.tsx"
@@ -156,6 +159,7 @@ jobs:
           node ../codeforces-red/featured-contests.test.mjs
           node ../codeforces-red/cp-scroll-usability.test.mjs
           if [ "${{ matrix.project }}" = "probability-source" ]; then node --experimental-strip-types --experimental-loader ../shared/learning-player/ts-extension-loader.mjs app/lib/learning-intelligence.test.mjs; node scripts/test-reward-standard.mjs; fi
+          if [ "${{ matrix.project }}" = "probability-source" ]; then node ../supabase/cloud-sync.test.mjs; fi
           node --experimental-strip-types --experimental-loader ../shared/learning-player/ts-extension-loader.mjs ../shared/studies/reference-registrations.test.mjs
           node --experimental-strip-types --experimental-loader ../shared/learning-player/ts-extension-loader.mjs ../quant-trading/quant-trading.test.mjs
           node --check ../quant-trading/quant-trading.js

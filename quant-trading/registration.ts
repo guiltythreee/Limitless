@@ -1,4 +1,5 @@
 import { QUANT_TRADING_TOPICS } from "./topics.mjs";
+import { referencesForQuantTopic } from "./math-links.mjs";
 import type { StudyDisciplineRegistration } from "../shared/studies/contracts";
 
 /**
@@ -34,6 +35,7 @@ export const QUANT_TRADING_STUDIES_REGISTRATION = {
       description: topic.summary,
       parentId: "quant-trading-course",
       capabilities: ["theory"] as const,
+      references: referencesForQuantTopic(topic.id),
     })),
   ],
   pathways: [{

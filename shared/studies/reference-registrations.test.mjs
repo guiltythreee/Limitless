@@ -1,21 +1,36 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   summarizeStudyProgress,
   uniquePathwayContentRefs,
   validateStudyRegistry,
+  resolveStudyContentReference,
 } from "./registry.ts";
 import { PROBABILITY_STUDIES_REGISTRATION } from "../../probability-source/app/studies/registration.ts";
 import { METALLURGY_STUDIES_REGISTRATION } from "../../metallurgy-source/app/studies/registration.ts";
 import { QUANT_TRADING_STUDIES_REGISTRATION } from "../../quant-trading/registration.ts";
 import { QUANT_TRADING_TOPICS } from "../../quant-trading/topics.mjs";
+import { GAME_THEORY_STAGES, GAME_THEORY_TOPICS } from "../../game-theory/curriculum-data.mjs";
+import { buildStudyCurriculumStateIndex } from "./academic-taxonomy.mjs";
+import { STUDY_REGISTRATIONS } from "./registrations.ts";
 
-const registrations = [
-  PROBABILITY_STUDIES_REGISTRATION,
-  METALLURGY_STUDIES_REGISTRATION,
-  QUANT_TRADING_STUDIES_REGISTRATION,
-];
+const registrations = STUDY_REGISTRATIONS;
 
 assert.deepEqual(validateStudyRegistry(registrations), []);
+
+// Game Theory currently has three stages and seven authored topics with lessons and checkpoints.
+// Keep its existing partial route discoverable; it is not a complete theory curriculum.
+assert.equal(GAME_THEORY_STAGES.length, 3);
+assert.equal(GAME_THEORY_TOPICS.length, 7);
+assert.ok(GAME_THEORY_TOPICS.every((topic) => topic.lessons.length >= 2 && topic.checkpoint.questions.length >= 5));
+const taxonomy = JSON.parse(readFileSync(new URL("./academic-taxonomy.json", import.meta.url), "utf8"));
+const curriculumStates = buildStudyCurriculumStateIndex(taxonomy);
+const gameTheoryReference = QUANT_TRADING_STUDIES_REGISTRATION.content
+  .find((item) => item.id === "game-theory").references
+  .find((reference) => reference.ownerDisciplineId === "game-theory");
+const gameTheoryResolved = resolveStudyContentReference(registrations, gameTheoryReference, curriculumStates);
+assert.equal(gameTheoryResolved?.route, "/game-theory/");
+assert.equal(gameTheoryResolved?.curriculumState?.curriculumReadiness, "partial");
 
 const probability = PROBABILITY_STUDIES_REGISTRATION;
 assert.equal(probability.pathways.length, 5);
