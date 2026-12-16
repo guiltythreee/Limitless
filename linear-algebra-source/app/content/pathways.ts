@@ -22,17 +22,23 @@ export const pathways: Pathway[] = [
     description: "Build the core vocabulary: vectors and span, linear systems, row reduction, matrix algebra, inverses and factorisation.",
     outcome: "Translate a problem into Ax = b, decide whether and how it can be solved, and describe the full solution set.",
     lessonIds: [
-      "vectors-linear-combinations", "linear-systems", "row-reduction-solution-sets", "matrix-algebra", "inverses", "lu-elementary"
+      "vectors-linear-combinations", "linear-systems", "row-reduction-solution-sets", "matrix-algebra", "inverses", "lu-elementary",
+      "subspaces", "linear-independence", "basis-dimension",
+      "four-subspaces", "rank-nullity", "linear-maps",
+      "orthogonality", "projections", "least-squares",
+      "determinants", "cofactors-cramer", "gram-schmidt-qr",
+      "eigenvalues-eigenvectors", "diagonalization", "powers-markov"
     ]
   },
   {
     id: "computation",
     label: "Computation for Quant & Data Science",
     shortLabel: "Computation",
-    description: "Focus on solving and factoring: elimination, rank, inverses and the LU factorization that numerical software relies on.",
+    description: "Focus on solving and fitting: elimination, rank, inverses, the LU factorization that numerical software relies on, least squares for regression, the QR factorization, and eigenvalue methods for dynamics and Markov chains.",
     outcome: "Solve systems the way numerical libraries do, reuse a factorization across many right-hand sides, and recognise singular or nearly singular matrices.",
     lessonIds: [
-      "linear-systems", "row-reduction-solution-sets", "matrix-algebra", "inverses", "lu-elementary"
+      "linear-systems", "row-reduction-solution-sets", "matrix-algebra", "inverses", "lu-elementary", "rank-nullity", "projections", "least-squares", "gram-schmidt-qr",
+      "eigenvalues-eigenvectors", "diagonalization", "powers-markov"
     ]
   }
 ];
