@@ -1,11 +1,11 @@
 # Open-source tooling handoff — 15 December 2026
 
-**PR:** [#501 — feat(tooling): integrate ten open-source productivity tools](https://github.com/guiltythreee/Limitless/pull/501)  
-**Working branch:** none — PR #501 is merged; historical backups remain available under backup/pr-501-*.
-**Current branch head:** 1fc73815ddbc93483a15b2047e2b5d6af564c8db (main at the start of this handoff refresh).
-**Validated code head:** `d826d9b65a2ab52626233519b7fe0632056e7454`  
-**Current main:** 1fc73815ddbc93483a15b2047e2b5d6af564c8db.
-**Status:** PR #501 merged to main as 197c244a2545fe830a12e7b264cb3441700a68d7. The corrected OpenHands Docker runtime smoke passed on validated code head d826d9b; current main contains the same OpenHands runtime and support-file blobs. The post-merge main push run passed all five standard jobs and intentionally skipped the heavyweight runtime job. No production deployment or learner-data mutation was performed by the tooling adoption.
+**Merged PR:** [#501 — feat(tooling): integrate ten open-source productivity tools](https://github.com/guiltythreee/Limitless/pull/501), merged as `197c244a2545fe830a12e7b264cb3441700a68d7`  
+**Working branch:** none — PR #501 is merged; historical backups remain under `backup/pr-501-*`.  
+**Validated OpenHands runtime code head:** `d826d9b65a2ab52626233519b7fe0632056e7454`  
+**Current main:** `cc76b25a77dbb385825dc46a365e5c7a2f2a244d`  
+**Current production application:** Cloudflare run [#49537557032](https://github.com/guiltythreee/Limitless/actions/runs/49537557032), deployed app commit `1ff644c483bd86325b69056b01a65549e404d407`.
+**Status:** PR #501 merged to main as 197c244a2545fe830a12e7b264cb3441700a68d7. The corrected OpenHands Docker runtime smoke passed on validated code head d826d9b; current main contains the same OpenHands runtime and support-file blobs. The post-merge main push run passed all five standard jobs and intentionally skipped the heavyweight runtime job. The ten-tool adoption has since been deployed to Cloudflare; no Supabase or learner-data mutation was performed.
 
 ## Scope and architecture decision
 
@@ -16,7 +16,7 @@ The ten tool groups are integrated as follows:
 | # | Tool group | Implemented use | Verified evidence |
 |---:|---|---|---|
 | 1 | actionlint + zizmor | GitHub Actions syntax and security validation; retained SARIF | Current workflow-security job passed; the new workflow has no zizmor findings. Existing workflow findings are tracked separately in Issue #510. |
-| 2 | axe-core + Lighthouse CI | Accessibility and performance checks for the two browser pilots | Four axe audits (two routes × desktop/mobile) reported zero violations; Lighthouse CI passed on desktop. |
+| 2 | axe-core + Lighthouse CI | Accessibility and performance checks for the two browser pilots | Eight axe audits (two routes × desktop/mobile × light/dark) reported zero violations on the current #517 integrated head; Lighthouse CI passed for both desktop lab routes. |
 | 3 | Math-Verify + SymPy | Parsed mathematical answer equivalence and optional explicit absolute tolerance | Python verifier tests passed; untrusted strings are not evaluated as Python. |
 | 4 | Docling + MarkItDown | Local document-to-Markdown extraction with SHA-256 provenance | MarkItDown conversion smoke and Docling structured HTML/table extraction passed. Real PDF/OCR extraction still needs source review. |
 | 5 | EPUBCheck + DAISY Ace | Selected-file EPUB conformance/accessibility reports | Both validators passed the synthetic EPUB fixture. |
@@ -152,7 +152,7 @@ Cloudflare reports the latest merge commit deployed as a PR preview (not product
 3. Native Windows/Docker Desktop OpenHands preflight and an owner-controlled model-backed first-use run remain local-environment checks.
 4. JupyterLite remains CI-only and is not approved for production: artifact is 16,372,487 bytes compressed / 70,420,595 bytes expanded; service-worker precache is empty and runtime caching is opt-in via `?enableCache=true`.
 
-PR #501 is open and currently marked ready for review; it has not been merged. Keep merge/deployment manual until the remaining acceptance is completed. No Supabase mutation, learner-progress change, Bookkeys storage change or migration was performed by this tooling work.
+Historical checkpoint: PR #501 was marked ready for review at this point in the original rollout. It has since merged and deployed; the outstanding browser-lab accessibility review is tracked separately from the deployment. No Supabase mutation, learner-progress change, Bookkeys storage change or migration was performed by this tooling work.
 
 
 ### PR evidence-gate clarification — 2026-12-15
@@ -182,3 +182,54 @@ The post-merge main push validation [#49532793340](https://github.com/guiltythre
 **Remaining local checks:** run tooling/openhands/start-openhands.ps1 on native Windows/Docker Desktop and complete an owner-configured, model-backed first-use task. CI intentionally supplies no model provider credentials and does not run a paid agent task. Continue to treat agent output as untrusted and review exported patches on the host.
 
 The adoption remains additive. It did not change Cloudflare production assets/routes, Supabase records, Bookkeys IndexedDB, localStorage, learner progress, account state or database migrations. JupyterLite and Manim remain CI artifacts; PDF/textbook extraction fidelity review remains deferred at the owner's request.
+
+## Post-merge production and follow-up state — 15 December 2026
+
+- PR #501 was merged as `197c244a2545fe8300a12e7b264cb3441700a68d7`. Its ten-tool implementation, workflow, docs, isolated static labs and authoring utilities are on main.
+- The latest successful production release is Cloudflare run [#49537557032](https://github.com/guiltythreee/Limitless/actions/runs/49537557032) on application commit `1ff644c483bd86325b69056b01a65549e404d407`. It passed export freshness, Worker/static-asset deployment, Bookkeys production iframe verification and production search-index verification.
+- The deployment's export-freshness gate first failed because Probability's published export was stale after the mainline-only cloud-sync test change. It was resolved by refreshing the generated Logical Reasoning and Probability exports through PRs #513 and #514. No freshness check was skipped or weakened.
+- PR [#517](https://github.com/guiltythreee/Limitless/pull/517), branch `fix/tooling-labs-dark-mode-and-production-smoke-20261215`, adds dark theme support to both existing browser labs, improves the visible trial-count output, runs the Playwright/audit matrix in light and dark modes, fixes OpenHands subprocess-pipe cleanup, and adds a six-asset smoke check in local CI and the post-deploy Cloudflare workflow. It is synchronized with current main at commit `3ad464d2a73d42bd90dcbebb0f1ed123e8348cc1` (five commits ahead, zero behind). Exact-head Open-source tooling validation [#49546316892](https://github.com/guiltythreee/Limitless/actions/runs/49546316892), Content Processing Engine [#49546316964](https://github.com/guiltythreee/Limitless/actions/runs/49546316964), Site navigation [#49546306727](https://github.com/guiltythreee/Limitless/actions/runs/49546306727) and backlog intake [#49546316999](https://github.com/guiltythreee/Limitless/actions/runs/49546316999) passed. The workflow's OpenHands/manual-heavy jobs and Agent PR evidence gate were skipped by their explicit owner opt-in / Draft conditions. PR #517 remains Draft and unmerged; it has not been verified in a new production deployment.
+- The production route smoke verifies both lab HTML routes, the Pyodide app and worker, the JSXGraph app, and the shared stylesheet/dark-mode token. It is part of the existing Cloudflare deploy pipeline; production verification for this PR awaits an approved merge and deployment.
+- Data boundary remains unchanged: no learner progress, Bookkeys data, Supabase records, account data or migrations were modified.
+
+## Remaining human acceptance
+
+1. Inspect both deployed lab routes on desktop/mobile in light and dark themes. Check keyboard navigation, 200% zoom, contrast and screen-reader behavior; automated axe/Lighthouse checks do not replace this.
+2. Representative PDF/textbook extraction review remains deferred at owner request because attachments were unavailable; synthetic HTML/table conversion is not evidence of PDF/OCR/equation/diagram/citation fidelity.
+3. Run OpenHands on a native Windows/Docker Desktop environment and complete an owner-controlled model-backed local first-use flow. Do not put provider keys into CI or chat.
+4. Keep JupyterLite CI-only; its compressed artifact remains approximately 16.4 MB and its default service-worker precache is empty.
+
+## Saved site-theme compatibility — 15 December 2026
+
+The original dark-mode implementation followed only `prefers-color-scheme`, while Limitless uses the persisted `limitless.site.theme` setting as its canonical preference. That mismatch meant a learner who selected Light mode elsewhere in Limitless could still see these two labs in Dark mode when their operating system preferred dark (and vice versa).
+
+The current PR branch corrects this in the existing shared architecture:
+- Both lab pages bootstrap `data-theme` from `localStorage["limitless.site.theme"]` before first paint, then load the existing root `site-theme.js` module.
+- The shared `tooling/labs/lab.css` applies its dark tokens only under `:root[data-theme="dark"]`; it no longer lets the OS media query override the saved site preference. Light mode retains the existing light tokens.
+- The existing Playwright/axe harness sets the saved preference for the normal 8 route/viewport/theme checks, and adds opposite-OS checks on both lab routes to prove saved Light overrides system Dark and saved Dark overrides system Light.
+- The change reuses the canonical site-theme module; it adds no preference key, theme toggle, dependency, backend, or learner state.
+
+**Review checkpoint:** the code is committed through `14c0a06f31063ebcccf0a182efae94ebafa69293`. Backup branches preserve the #517 head before the saved-theme fix and the #516 integration head before the current-main tracker-only advance. The exact-head Open-source tooling run #49573698998 and Content Processing Engine run #49573698995 were still in progress when this note was written; backlog #49573699038 passed. Agent PR evidence is skipped because this PR remains Draft. Do not label the new override checks as passed until the new browser-quality job completes successfully.
+
+Main is now `2bf77b7e120eda2b93f3c8816896ddf6ce7c59d2`. Its one commit since the prior integration is tracker-only (`docs/PROJECT_TRACKER.md)); no application files changed. The branch remains one commit behind pending an available safe branch-update operation; the exact validated code checkpoint and backups are preserved. The deployment workflow still has not run for this PR. Its six-asset post-deploy smoke remains wired but unexecuted until an approved merge and Cloudflare deployment.
+
+No production deployment, learner state, Bookkeys IndexedDB/books/annotations, account data, Supabase row or migration was modified.
+
+## Corrected theme preference smoke and exact-head rerun — 15 December 2026
+
+The first run after switching the labs from OS-only theming to the saved site theme exposed a stale assertion in `scripts/verify-open-source-tooling-production.mjs`: it still required the removed `@media (prefers-color-scheme: dark)` marker. The lab rendering and test harness had not failed; the smoke contract was checking the old implementation detail.
+
+Commit `a5a07377fb8939fbe2d19a34c878f8165713e264` corrected the assertion to require `:root[data-theme="dark"]` and expanded the production contract from six to seven assets by explicitly checking the shared root `/site-theme.js` script that both lab pages now load.
+
+**Successful exact-head verification:**
+- [Open-source tooling validation #49574628944](https://github.com/guiltythreee/Limitless/actions/runs/49574628944): all five standard jobs passed — browser quality, workflow security, EPUB quality, Python verifiers and JupyterLite build. The opt-in OpenHands runtime and manual-heavy-tools jobs were skipped under their owner-only gate.
+- The browser-quality log confirms all seven assets returned their expected MIME type and content markers, including `/site-theme.js`; the production-asset contract passed.
+- Playwright verified both labs at desktop (1365×900) and mobile (390×844), with light and dark saved preferences: eight axe scans returned zero violations. Separate opposite-system-preference visits also passed for both routes, proving saved Light overrides OS Dark and saved Dark overrides OS Light. The log reports `themePreferenceOverrides: passed`.
+- The existing Probability simulation and JSXGraph derivative/tangent checks completed; Lighthouse CI passed for both desktop routes.
+- [Content Processing Engine #49574629458](https://github.com/guiltythreee/Limitless/actions/runs/49574629458) and [backlog intake #49574630651](https://github.com/guiltythreee/Limitless/actions/runs/49574630651) passed.
+- [Workflow security] passed: actionlint passed across the repository workflows and zizmor reported zero findings in the open-source-tooling workflow.
+- Agent PR evidence, OpenHands runtime and manual-heavy-tools remain skipped because the PR is Draft / owner-opt-in. Their skips are not counted as passes.
+
+The latest main commit remains `2bf77b7e120eda2b93f3c8816896ddf6ce7c59d2`; it changes only `docs/PROJECT_TRACKER.md`. This branch remains one documentation commit behind main. No source conflict was introduced; the implementation and prior PR heads are preserved in the named backup branches.
+
+Human visual/accessibility acceptance is still open: inspect the current preview in both themes and screen sizes, including 200% zoom, contrast, keyboard-only navigation and screen-reader use. The Cloudflare post-deploy smoke has not run because this PR is still Draft and not deployed. Production remains at the existing baseline above; no learner data, Supabase rows, Bookkeys state or migrations were modified.
