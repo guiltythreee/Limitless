@@ -102,3 +102,38 @@ button:disabled { opacity: .6; cursor: wait; transform: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #f2f4f7;
+  --muted: #a5b1c2;
+  --line: #344054;
+  --surface: #1d2939;
+  --canvas: #101828;
+  --accent: #aabaff;
+  --accent-soft: #202e53;
+  --success: #a6f4c5;
+}
+:root[data-theme="dark"] body {
+  color: var(--ink);
+  background: radial-gradient(ellipse at 85% 0%, #172554 0, transparent 34rem), var(--canvas);
+}
+:root[data-theme="dark"] .site-global-nav { background: rgb(16 24 40 / 90%); border-color: var(--line); }
+:root[data-theme="dark"] .site-global-nav nav::before { color: #f2f4f7; }
+:root[data-theme="dark"] .site-global-nav a { color: #cbd5e1; }
+:root[data-theme="dark"] .site-global-nav a:hover,
+:root[data-theme="dark"] .site-global-nav a[aria-current="page"] { color: #d4ddff; }
+:root[data-theme="dark"] .panel { box-shadow: 0 8px 30px rgb(0 0 0 / 18%); }
+:root[data-theme="dark"] label { color: #e4e7ec; }
+:root[data-theme="dark"] input[type="range"] { accent-color: #aabaff; }
+:root[data-theme="dark"] .metric { border-color: #475467; background: linear-gradient(135deg, #202e53, #1a2539); }
+:root[data-theme="dark"] .metric-label { color: #b7c3ef; }
+:root[data-theme="dark"] .metric-value { color: #d4ddff; }
+:root[data-theme="dark"] button { background: #3659d9; color: #ffffff; }
+:root[data-theme="dark"] button:hover { background: #2949c3; }
+:root[data-theme="dark"] .result { border-color: var(--line); background: #111c2d; color: #e4e7ec; }
+:root[data-theme="dark"] .result:empty::before { color: #a5b1c2; }
+:root[data-theme="dark"] .live-chip { background: #064e3b; color: #a6f4c5; }
+/* Keep the plot white so its mathematical palette remains legible. */
+:root[data-theme="dark"] #board { background: #ffffff; }
