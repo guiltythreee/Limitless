@@ -68,6 +68,8 @@ Never restart a project merely because its branch is behind `main`. Never assume
 
 Before adding, moving or splitting a course, topic or lesson, read [the content placement policy](docs/CONTENT_PLACEMENT.md). Use the existing academic taxonomy and discipline-owned source registries. General mathematical/statistical theory belongs in its canonical discipline; Quant Trading owns financial applications and concise links to shared foundations. Never overwrite existing agent instructions, duplicate a curriculum registry, or remove content/IDs/progress before the destination and migration are validated.
 
+Before authoring, extending, reviewing or auditing any curriculum, lesson sequence, worked example, illustration, problem set or assessment, read and apply the mandatory [Curriculum Design Standard](docs/CURRICULUM_DESIGN_STANDARD.md). It requires evidence-based canonical coverage and a continuous, independently solvable core problem path. Standard and famous problem families must be represented within the declared scope; contrived brainstorming challenges must be clearly marked as non-gating enrichment. Preserve the existing discipline-owned content, question and progress architecture.
+
 ## Pull request acceptance gate
 
 Every substantial PR must explain:
