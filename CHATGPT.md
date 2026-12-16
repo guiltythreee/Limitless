@@ -20,6 +20,7 @@ Before substantial work, load these files from the current `main` branch:
 - [AGENTS.md](AGENTS.md) — mandatory priorities and non-negotiable rules.
 - [Product Experience Standard](docs/PRODUCT_EXPERIENCE_STANDARD.md) — user-facing acceptance criteria.
 - [Engineering Operating System](docs/ENGINEERING_OPERATING_SYSTEM.md) — reconnaissance, reuse, salvage, integration and validation process.
+- [Curriculum Design Standard](docs/CURRICULUM_DESIGN_STANDARD.md) — mandatory educational-quality, canonical-coverage and learner-progression criteria whenever curriculum or assessment content is affected.
 - [Project Tracker](docs/PROJECT_TRACKER.md) — cross-project status and next actions.
 - The target project's latest handoff and relevant source/tests.
 
@@ -30,7 +31,7 @@ Do not rely on a stale copy or an old chat transcript when current repository st
 For every substantial implementation, architecture, integration, test-expansion, or project-resumption task, explicitly load and follow [the vendored Reuse Before Build skill](.agents/skills/reuse-before-build/SKILL.md), including its references when applicable. This is mandatory even when the user does not mention reuse. Apply local-first search order, inspect evidence, and record a Take/Borrow/Build/Blocked/Needs human approval decision before implementation. Small bounded edits such as typos and renames are exempt. Do not treat an uninspected upstream project as a selected solution.
 
 1. **Re-establish reality.** Read the current `main` SHA, open PRs, relevant branches/closed PRs, exact-head CI runs, recent merges and Cloudflare deployment. Distinguish current state from historical memory.
-2. **Define the user outcome.** State internally what the user should be able to do, the real interface/content/tool that enables it, how they start, and what useful feedback/result they receive. Keep architecture and implementation plans internal unless the user asks for those documents.
+2. **Define the user outcome.** State internally what the user should be able to do, the real interface/content/tool that enables it, how they start, and what useful feedback/result they receive. For curriculum work, apply the Curriculum Design Standard: map canonical scope, prerequisites, actual teaching, core problem solvability and independent mastery evidence. Keep architecture and implementation plans internal unless the user asks for those documents.
 3. **Research before building.** Load the Reuse Before Build skill and follow its evidence-based gate. Inspect current code, sibling projects, earlier branches/PRs, uploaded files, platform capabilities and installed dependencies first. Search GitHub and mature open-source implementations only for material gaps. Record the Take/Borrow/Build decision and why alternatives were rejected before implementing.
 4. **Recover before restarting.** Compare old work to current `main`; classify components as reuse, adapt, superseded or reject. Preserve old branches and working commits. Never wholesale merge a stale branch over newer `main`.
 5. **Protect the repository.** Work on a feature branch based on current `main`; never push directly to `main`. Preserve data contracts and a known-good checkpoint before extending working code.
