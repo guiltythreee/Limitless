@@ -43,35 +43,36 @@
 
 ## Latest validation — 16 December 2026
 
-**Validated implementation head:** `474cec74833d35d951fbbdb21ceb0f38d3c52c97`  
+**Validated source head:** `f866ef899ef99c56bdabbb3d6171dc2637c13ab9`  
 **Pull request:** [#534](https://github.com/guiltythreee/Limitless/pull/534)  
-**Base main remains:** `672651d432343b3cb4d468446cdcb728c54b4b35`.
+**Base main:** `672651d432343b3cb4d468446cdcb728c54b4b35`.
 
-Exact-head GitHub Actions results:
+### Source and integration checks
 
-- [Build Linear Algebra #49823804552](https://github.com/guiltythreee/Limitless/actions/runs/49823804552): passed reward integration, learning adapter/intelligence/landing tests, curriculum route and question-quality validation, TypeScript, static build and static-export verification. The export upload step passed; the protected-main publisher job was skipped because the event is a PR.
-- [Content Processing Engine #49823804779](https://github.com/guiltythreee/Limitless/actions/runs/49823804779): passed.
-- [Site navigation #49823804517](https://github.com/guiltythreee/Limitless/actions/runs/49823804517) and [site search #49823804507](https://github.com/guiltythreee/Limitless/actions/runs/49823804507): passed.
-- [Shared study engine #49823805156](https://github.com/guiltythreee/Limitless/actions/runs/49823805156): passed.
-- [P6 learning-player contracts #49823804476](https://github.com/guiltythreee/Limitless/actions/runs/49823804476), [Bookkeys #49823804555](https://github.com/guiltythreee/Limitless/actions/runs/49823804555), [Metallurgy #49823804574](https://github.com/guiltythreee/Limitless/actions/runs/49823804574), [Probability #49823804609](https://github.com/guiltythreee/Limitless/actions/runs/49823804609), [Statistics #49823804466](https://github.com/guiltythreee/Limitless/actions/runs/49823804466), [Logical Reasoning #49823804491](https://github.com/guiltythreee/Limitless/actions/runs/49823804491), and [Open-source tooling #49823804567](https://github.com/guiltythreee/Limitless/actions/runs/49823804567): all passed.
-- [Agent PR evidence gate #49823960152](https://github.com/guiltythreee/Limitless/actions/runs/49823960152): passed. An earlier run against the previous PR-body revision failed because it lacked the gate's required section names; the corrected current body passed.
-- [Engineering backlog intake #49823960068](https://github.com/guiltythreee/Limitless/actions/runs/49823960068): passed.
+All listed runs are attached to the validated source head `f866ef899ef99c56bdabbb3d6171dc2637c13ab9`:
 
-The Combinatorics gap-check follow-up is present in the current PR: the board/rectangle diagram and the additional standard examples in all four lessons are included. Spot checks of the new counting, permutation, combination and binomial arithmetic and quiz answer indices found no incorrect results in the inspected material. The Linear Algebra source quality validator passed for all 21 lesson records. A full human review of all new Linear Algebra derivations and the first-use UI remains outstanding.
+- [Build Linear Algebra #49834399107](https://github.com/guiltythreee/Limitless/actions/runs/49834399107) — passed reward integration, learning adapter/intelligence/landing tests, curriculum route and question-quality validation, TypeScript, static build and static-export verification. Upload of the validated export succeeded. The separate protected-main publisher job was skipped on the PR event as designed.
+- [Content Processing Engine #49834399232](https://github.com/guiltythreee/Limitless/actions/runs/49834399232) — passed.
+- [Shared study engine #49834398835](https://github.com/guiltythreee/Limitless/actions/runs/49834398835) — passed.
+- [Site navigation #49834398952](https://github.com/guiltythreee/Limitless/actions/runs/49834398952) and [site search #49834398974](https://github.com/guiltythreee/Limitless/actions/runs/49834398974) — passed.
+- [P6 contracts #49834399131](https://github.com/guiltythreee/Limitless/actions/runs/49834399131), [Bookkeys #49834398891](https://github.com/guiltythreee/Limitless/actions/runs/49834398891), [Metallurgy #49834399036](https://github.com/guiltythreee/Limitless/actions/runs/49834399036), [Probability #49834399063](https://github.com/guiltythreee/Limitless/actions/runs/49834399063), [Statistics #49834398871](https://github.com/guiltythreee/Limitless/actions/runs/49834398871), [Logical Reasoning #49834398845](https://github.com/guiltythreee/Limitless/actions/runs/49834398845), and [Open-source tooling #49834398860](https://github.com/guiltythreee/Limitless/actions/runs/49834398860) — all passed.
+- [Agent PR evidence #49834398916](https://github.com/guiltythreee/Limitless/actions/runs/49834398916) and [backlog intake #49834398898](https://github.com/guiltythreee/Limitless/actions/runs/49834398898) — passed.
+
+### Content review correction
+
+Manual review found that the eigenvector identity for (A^{-1}v) in Sequence 03 needed the explicit condition that (A) is invertible (equivalently, (lambda 
+e 0)). The lesson body and formula now state that condition. The corrected source is included in head `f866ef899ef99c56bdabbb3d6171dc2637c13ab9`, and its Linear Algebra validation/build passed.
+
+Spot checks of the new Combinatorics worked examples and quiz answer indices found no arithmetic or answer-index errors in the inspected material. The Linear Algebra curriculum/question-quality validator passed for the full 21-record catalogue. A complete human review of every new Linear Algebra derivation and direct first-use visual/keyboard review remain outstanding.
 
 ### Release state
 
 - **Source checks:** green on the validated implementation head above.
-- **Linear Algebra static export:** source build/export and upload passed; protected-main publication was skipped on the PR event as intended. Regenerate after merge using the existing publisher.
-- **Cloudflare:** not yet deployed or production-verified. The current production export does not yet contain this PR's new lessons.
-- **Learner data:** no progress, accounts, local storage, IndexedDB, Supabase rows, Bookkeys data or database schemas were changed.
-- **Merge:** not performed. Keep PR #534 open pending the remaining human lesson/first-use review and the explicit merge decision.
+- **Linear Algebra static export:** source build/export and artifact upload passed; the protected-main publication job was skipped on the PR event. Refresh the generated output through the existing publisher after merge.
+- **Cloudflare:** not yet deployed or production-verified. Current production output does not yet contain these lessons.
+- **Data:** no learner progress, accounts, localStorage, IndexedDB, Bookkeys files, Supabase records or database schemas were migrated or rewritten.
+- **Merge:** not performed. PR #534 remains open pending the remaining human lesson/first-use review and an explicit merge decision.
 
 ## Next action
 
-Complete a full review of the new Linear Algebra derivations and the Combinatorics first-use route. If accepted, merge PR #534, refresh the Linear Algebra static export through the existing publisher, then verify the affected Cloudflare production routes.
-
-
-### PR evidence gate body reconciliation — 16 December 2026
-
-The PR description uses the exact required headings and the validation section explicitly uses the label `Validation evidence:`. The earlier gate failure on this docs-only revision was caused by the label `Exact-head evidence:`, which the workflow's evidence-text pattern does not recognise. The label was corrected. The next synchronize event is intended to re-evaluate the corrected body; this is a description-format correction, not an application-code change.
+Complete the full manual review of the new Linear Algebra lesson derivations and direct first-use review. If accepted, merge PR #534, refresh the Linear Algebra static export through the existing publisher, then verify the affected Cloudflare production routes.
