@@ -46,7 +46,7 @@ export const rank05: Lesson[] = [
       { question: "If Q has orthonormal columns, then QᵀQ equals…", options: ["Q", "the identity matrix", "the zero matrix", "Qᵀ"], answer: 1, difficulty: "medium", explanation: "The (i, j) entry of QᵀQ is the dot product of column i with column j, which is 1 on the diagonal and 0 elsewhere." },
       { question: "With q₁ = (3/5, 4/5) and q₂ = (−4/5, 3/5), what are the coordinates of x = (1, 3) relative to {q₁, q₂}?", options: ["(1, 3)", "(3, −1)", "(5, 0)", "(3, 1)"], answer: 3, difficulty: "medium", explanation: "x · q₁ = 3/5 + 12/5 = 3 and x · q₂ = −4/5 + 9/5 = 1. Check: 3q₁ + q₂ = (9/5 − 4/5, 12/5 + 3/5) = (1, 3)." },
       { question: "W is a 2-dimensional subspace of ℝ⁵. What is dim W⊥?", options: ["3", "2", "5", "7"], answer: 0, difficulty: "hard", explanation: "dim W + dim W⊥ = 5, so dim W⊥ = 5 − 2 = 3." },
-      { question: "Which of these matrices is orthogonal?", options: ["[[1, 1], [1, −1]]", "[[1, 2], [2, 1]]", "[[3/5, −4/5], [4/5, 3/5]]", "[[1, 0], [1, 1]]"], answer: 2, difficulty: "hard", explanation: "The first has orthogonal columns of length 1. The second has orthogonal columns but each has length √2, so QᵀQ = 2I rather than I. The others have non-orthogonal columns." }
+      { question: "Which of these matrices is orthogonal?", options: ["[[1, 1], [1, −1]]", "[[1, 2], [2, 1]]", "[[3/5, −4/5], [4/5, 3/5]]", "[[1, 0], [1, 1]]"], answer: 2, difficulty: "hard", explanation: "The first has orthogonal columns, but each has length √2, so QᵀQ = 2I rather than I. The second and fourth have non-orthogonal columns. The third has orthonormal columns, so QᵀQ = I." }
     ]
   },
   {
