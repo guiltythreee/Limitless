@@ -1,5 +1,5 @@
 /* Generated from app-owned Studies registrations. Do not edit by hand. */
-globalThis.LIMITLESS_STUDIES_CATALOG = [
+[
   {
     "id": "probability",
     "title": "Probability",
@@ -180,7 +180,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
       "storageKey": "la-progress-v1",
       "field": "completed",
       "contentKind": "lesson",
-      "totalContent": 6
+      "totalContent": 21
     }
   },
   {
@@ -378,6 +378,28 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
           "theory"
         ],
         "symbol": "∫"
+      }
+    ],
+    "capabilities": [
+      "theory"
+    ]
+  },
+  {
+    "id": "combinatorics",
+    "title": "Combinatorics",
+    "description": "A dedicated study space for counting, arrangements and discrete structure.",
+    "href": "combinatorics/",
+    "status": "beta",
+    "symbol": "C",
+    "courses": [
+      {
+        "id": "combinatorics-course",
+        "title": "Combinatorics",
+        "route": "/",
+        "capabilities": [
+          "theory"
+        ],
+        "symbol": "C"
       }
     ],
     "capabilities": [

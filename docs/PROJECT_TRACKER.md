@@ -303,3 +303,8 @@ The dated bullets below preserve state recorded before PR #501 merged. For the c
 - #517 saved-theme implementation `a5a07377` and current handoff head `6cd68887` passed Open-source tooling, Content Engine and backlog validation. The first post-fix browser run identified a stale CSS marker in the smoke helper (not an application failure); the helper now expects `:root[data-theme="dark"]` and verifies `/site-theme.js`. The corrected 7-asset production contract, eight axe scans (zero violations), opposing-OS saved-theme tests, Pyodide/JSXGraph interactions and Lighthouse checks all passed. Human visual/accessibility acceptance remains open.
 - #516 and #517 each remain one tracker-only commit behind main; #522 and #523 also each have one tracker-only commit behind main. Their changed implementation paths do not overlap that mainline tracker commit. #520 is zero behind main; its security implementation remains unapproved pending human review.
 - The current PRs remain open and unmerged. No production deployment, Supabase mutation, learner-state change, Bookkeys data change or database migration was performed.
+
+
+## Mathematics curriculum expansion — PR #534
+
+- PR [#534](https://github.com/guiltythreee/Limitless/pull/534) adds four authored Combinatorics lesson modules and 15 Linear Algebra lessons (21 total), updates shared Mathematics taxonomy/navigation/search and preserves the existing course/progress engines. See [the dedicated handoff](MATHEMATICS_CURRICULUM_EXPANSION_HANDOFF_2026-12-16.md). ODE content and the existing Linear Algebra scaffold were not duplicated. Re-run exact-head validation after synchronizing with current main; generated Linear Algebra export and production routes remain release gates.

@@ -24,6 +24,7 @@ const PAGES = [
   { file: "quant-trading/index.html", root: "../", current: "study", mode: "links", indent: "      " },
   { file: "game-theory/index.html", root: "../", current: "study", mode: "links", indent: "      " },
   { file: "calculus/index.html", root: "../", current: "study", mode: "links", indent: "      " },
+  { file: "combinatorics/index.html", root: "../", current: "study", mode: "links", indent: "      " },
   { file: "mathematics/index.html", root: "../", current: "study", mode: "links", indent: "        " },
   { file: "tooling/labs/jsxgraph/index.html", root: "../../../", current: "study", mode: "links", indent: "  " },
   { file: "tooling/labs/pyodide/index.html", root: "../../../", current: "study", mode: "links", indent: "  " },

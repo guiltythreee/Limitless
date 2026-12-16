@@ -553,12 +553,12 @@
       "description": "Counting, arrangements, recurrence and extremal methods.",
       "kind": "subject",
       "parentId": "discrete-mathematics",
-      "route": null,
-      "searchCategory": "Mathematics",
-      "registrationId": null,
-      "status": "planned",
-      "curriculumReadiness": "planned",
-      "href": null,
+      "route": "combinatorics/",
+      "searchCategory": "Combinatorics",
+      "registrationId": "combinatorics",
+      "status": "available",
+      "curriculumReadiness": "partial",
+      "href": "/combinatorics/",
       "childIds": []
     },
     {
@@ -1193,6 +1193,40 @@
       ]
     },
     {
+      "id": "combinatorics",
+      "route": "combinatorics/",
+      "title": "Combinatorics",
+      "kind": "subject",
+      "parentId": "discrete-mathematics",
+      "searchCategory": "Combinatorics",
+      "breadcrumbs": [
+        {
+          "id": "studies-disciplines",
+          "title": "Studies & Disciplines",
+          "href": "/#continue-learning",
+          "kind": "directory"
+        },
+        {
+          "id": "mathematics",
+          "title": "Mathematics",
+          "href": "/mathematics/",
+          "kind": "academic-discipline"
+        },
+        {
+          "id": "discrete-mathematics",
+          "title": "Discrete Mathematics",
+          "href": null,
+          "kind": "branch"
+        },
+        {
+          "id": "combinatorics",
+          "title": "Combinatorics",
+          "href": null,
+          "kind": "subject"
+        }
+      ]
+    },
+    {
       "id": "computer-science",
       "route": "computer-science/",
       "title": "Computer Science",
@@ -1504,6 +1538,11 @@
       "prefix": "linear-algebra/",
       "category": "Linear Algebra",
       "taxonomyId": "linear-algebra"
+    },
+    {
+      "prefix": "combinatorics/",
+      "category": "Combinatorics",
+      "taxonomyId": "combinatorics"
     },
     {
       "prefix": "quant-trading/",

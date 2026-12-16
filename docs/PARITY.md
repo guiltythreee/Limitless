@@ -7,25 +7,25 @@ Run `node scripts/generate-parity-matrix.mjs` after registrations change; CI fai
 
 ## Matrix
 
-| Feature | probability-course | statistics-course | reasoning-course | algebra-course | mt200 | wo200 | mt201 | mt202 | mt203 | quant-trading-course | game-theory-course | humanities-course | calculus-course | Courses with it |
-|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| theory (content) | ✅ | ❌ | ✅ | ✅ | 📄 | ✅ | 📄 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 10/13 |
-| formulas (content) | ✅ | ❌ | ✅ | ✅ | 📄 | ✅ | 📄 | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | 6/13 |
-| examples (content) | ✅ | ❌ | ✅ | ✅ | 📄 | 📄 | 📄 | 📄 | 📄 | ❌ | ❌ | ❌ | ❌ | 3/13 |
-| practice | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | 8/13 |
-| assessment | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | 7/13 |
-| answer-review | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | 8/13 |
-| revision | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | 7/13 |
-| subject-tools (content) | ❌ | ❌ | ❌ | ❌ | 📄 | 📄 | 📄 | ✅ | 📄 | ❌ | ❌ | ❌ | ❌ | 1/13 |
-| bookmarks | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | 7/13 |
-| drafts | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | 7/13 |
-| timers | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | 7/13 |
-| attempt-history | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | 7/13 |
-| analytics | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | 7/13 |
-| goals | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | 7/13 |
-| mastery | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | 7/13 |
-| **Engine features** | **11/11** | **0/11** | **11/11** | **11/11** | **11/11** | **2/11** | **11/11** | **11/11** | **11/11** | **0/11** | **0/11** | **0/11** | **0/11** | |
-| **Content features** | **3/4** | **0/4** | **3/4** | **3/4** | **0/4** | **2/4** | **0/4** | **3/4** | **2/4** | **1/4** | **1/4** | **1/4** | **1/4** | |
+| Feature | probability-course | statistics-course | reasoning-course | algebra-course | mt200 | wo200 | mt201 | mt202 | mt203 | quant-trading-course | game-theory-course | humanities-course | calculus-course | combinatorics-course | Courses with it |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| theory (content) | ✅ | ❌ | ✅ | ✅ | 📄 | ✅ | 📄 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 11/14 |
+| formulas (content) | ✅ | ❌ | ✅ | ✅ | 📄 | ✅ | 📄 | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | 6/14 |
+| examples (content) | ✅ | ❌ | ✅ | ✅ | 📄 | 📄 | 📄 | 📄 | 📄 | ❌ | ❌ | ❌ | ❌ | ❌ | 3/14 |
+| practice | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | 8/14 |
+| assessment | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | 7/14 |
+| answer-review | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | 8/14 |
+| revision | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | 7/14 |
+| subject-tools (content) | ❌ | ❌ | ❌ | ❌ | 📄 | 📄 | 📄 | ✅ | 📄 | ❌ | ❌ | ❌ | ❌ | ❌ | 1/14 |
+| bookmarks | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | 7/14 |
+| drafts | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | 7/14 |
+| timers | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | 7/14 |
+| attempt-history | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | 7/14 |
+| analytics | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | 7/14 |
+| goals | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | 7/14 |
+| mastery | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | 7/14 |
+| **Engine features** | **11/11** | **0/11** | **11/11** | **11/11** | **11/11** | **2/11** | **11/11** | **11/11** | **11/11** | **0/11** | **0/11** | **0/11** | **0/11** | **0/11** | |
+| **Content features** | **3/4** | **0/4** | **3/4** | **3/4** | **0/4** | **2/4** | **0/4** | **3/4** | **2/4** | **1/4** | **1/4** | **1/4** | **1/4** | **1/4** | |
 
 ## Gaps by course
 
@@ -73,6 +73,10 @@ Features at least one other course has. **Engine** features are built by shared 
 - **Content features not built for this app yet (3):** formulas, examples, subject-tools
 
 ### calculus-course (Calculus · Calculus)
+- **Engine, still to build (11):** practice, assessment, answer-review, revision, bookmarks, drafts, timers, attempt-history, analytics, goals, mastery
+- **Content features not built for this app yet (3):** formulas, examples, subject-tools
+
+### combinatorics-course (Combinatorics · Combinatorics)
 - **Engine, still to build (11):** practice, assessment, answer-review, revision, bookmarks, drafts, timers, attempt-history, analytics, goals, mastery
 - **Content features not built for this app yet (3):** formulas, examples, subject-tools
 
