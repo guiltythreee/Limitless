@@ -93,7 +93,7 @@ export const rank04: Lesson[] = [
       { question: "What is det [[1, 2, 0], [3, 0, 4], [0, 5, 6]]?", options: ["56", "−56", "−20", "38"], answer: 1, difficulty: "medium", explanation: "Expand along row 1: 1·(0·6 − 4·5) − 2·(3·6 − 4·0) + 0 = −20 − 36 = −56." },
       { question: "Solve [[1, 2], [3, 4]]x = (5, 6) with Cramer's rule. What is x₁?", options: ["4", "8", "−2", "−4"], answer: 3, difficulty: "medium", explanation: "det A = 4 − 6 = −2. Replacing column 1 by b gives det [[5, 2], [6, 4]] = 20 − 12 = 8, so x₁ = 8/(−2) = −4." },
       { question: "What is the area of the triangle with vertices (0, 0), (4, 1) and (2, 3)?", options: ["5", "10", "12", "7"], answer: 0, difficulty: "hard", explanation: "Area = ½|det [[4, 2], [1, 3]]| = ½|12 − 2| = 5. The full parallelogram would have area 10." },
-      { question: "Which is the inverse of A = [[4, 3], [1, 2]] computed with cofactors?", options: ["(1/5)[[2, −1], [−3, 4]]", "(1/5)[[2, 3], [1, 4]]", "(1/5)[[2, −3], [−1, 4]]", "[[2, −3], [−1, 4]]"], answer: 2, difficulty: "hard", explanation: "The inverse is (1/det A) Cᵀ with det A = 5. The second option forgets to transpose the cofactor matrix, and the last forgets to divide by the determinant." }
+      { question: "Which is the inverse of A = [[4, 3], [1, 2]] computed with cofactors?", options: ["(1/5)[[2, −1], [−3, 4]]", "(1/5)[[2, 3], [1, 4]]", "(1/5)[[2, −3], [−1, 4]]", "[[2, −3], [−1, 4]]"], answer: 2, difficulty: "hard", explanation: "The inverse is (1/det A) Cᵀ with det A = 5. The first option uses the cofactor matrix without transposing it; the second has incorrect signs, and the last omits division by the determinant." }
     ]
   },
   {
