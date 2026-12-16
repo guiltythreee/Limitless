@@ -14,9 +14,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pull-requests: write
-  checks: read
+  contents: read
 
 concurrency:
   group: verified-pr-auto-merge
@@ -30,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out pull request
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
       - name: Test conservative auto-merge path policy
@@ -38,6 +36,10 @@ jobs:
 
   merge-eligible:
     if: github.repository == 'guiltythreee/Limitless' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+      pull-requests: write
+      checks: read
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ secrets.LIMITLESS_AUTOMERGE_TOKEN }}
@@ -53,7 +55,7 @@ jobs:
 
       - name: Check out trusted main-branch policy
         if: env.GH_TOKEN != ''
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: main
           persist-credentials: false
