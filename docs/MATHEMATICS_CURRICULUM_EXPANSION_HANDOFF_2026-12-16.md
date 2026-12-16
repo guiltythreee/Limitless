@@ -41,19 +41,32 @@
 - No user data, learner progress, localStorage, IndexedDB, Bookkeys files, Supabase records, account state or database schema was read, migrated or rewritten.
 - No existing Linear Algebra lesson IDs or course routes were removed.
 
-## Validation and release status
+## Latest validation — 16 December 2026
 
-At the time this handoff was written, PR #534 had been opened from implementation head `5083ba04`. The exact-head GitHub Actions run list had not yet appeared in the connector response. Therefore:
+**Validated implementation head:** `474cec74833d35d951fbbdb21ceb0f38d3c52c97`  
+**Pull request:** [#534](https://github.com/guiltythreee/Limitless/pull/534)  
+**Base main remains:** `672651d432343b3cb4d468446cdcb728c54b4b35`.
 
-- Curriculum checks: pending exact-head CI evidence.
-- Combinatorics taxonomy, navigation, content-engine, search and learner-facing boundary checks: pending.
-- Linear Algebra curriculum validation, TypeScript, reward/learning-player tests, Next.js build and static-export checks: pending.
-- Generated Linear Algebra export freshness: pending.
-- Cloudflare deployment and affected production route checks: pending.
-- Manual lesson-quality audit (mathematical correctness, worked examples and distractor quality): pending.
+Exact-head GitHub Actions results:
 
-Do not merge or label the curricula as production-published until exact-head checks are green, generated output is refreshed through the existing publisher, and Cloudflare production verification passes.
+- [Build Linear Algebra #49823804552](https://github.com/guiltythreee/Limitless/actions/runs/49823804552): passed reward integration, learning adapter/intelligence/landing tests, curriculum route and question-quality validation, TypeScript, static build and static-export verification. The export upload step passed; the protected-main publisher job was skipped because the event is a PR.
+- [Content Processing Engine #49823804779](https://github.com/guiltythreee/Limitless/actions/runs/49823804779): passed.
+- [Site navigation #49823804517](https://github.com/guiltythreee/Limitless/actions/runs/49823804517) and [site search #49823804507](https://github.com/guiltythreee/Limitless/actions/runs/49823804507): passed.
+- [Shared study engine #49823805156](https://github.com/guiltythreee/Limitless/actions/runs/49823805156): passed.
+- [P6 learning-player contracts #49823804476](https://github.com/guiltythreee/Limitless/actions/runs/49823804476), [Bookkeys #49823804555](https://github.com/guiltythreee/Limitless/actions/runs/49823804555), [Metallurgy #49823804574](https://github.com/guiltythreee/Limitless/actions/runs/49823804574), [Probability #49823804609](https://github.com/guiltythreee/Limitless/actions/runs/49823804609), [Statistics #49823804466](https://github.com/guiltythreee/Limitless/actions/runs/49823804466), [Logical Reasoning #49823804491](https://github.com/guiltythreee/Limitless/actions/runs/49823804491), and [Open-source tooling #49823804567](https://github.com/guiltythreee/Limitless/actions/runs/49823804567): all passed.
+- [Agent PR evidence gate #49823960152](https://github.com/guiltythreee/Limitless/actions/runs/49823960152): passed. An earlier run against the previous PR-body revision failed because it lacked the gate's required section names; the corrected current body passed.
+- [Engineering backlog intake #49823960068](https://github.com/guiltythreee/Limitless/actions/runs/49823960068): passed.
+
+The Combinatorics gap-check follow-up is present in the current PR: the board/rectangle diagram and the additional standard examples in all four lessons are included. Spot checks of the new counting, permutation, combination and binomial arithmetic and quiz answer indices found no incorrect results in the inspected material. The Linear Algebra source quality validator passed for all 21 lesson records. A full human review of all new Linear Algebra derivations and the first-use UI remains outstanding.
+
+### Release state
+
+- **Source checks:** green on the validated implementation head above.
+- **Linear Algebra static export:** source build/export and upload passed; protected-main publication was skipped on the PR event as intended. Regenerate after merge using the existing publisher.
+- **Cloudflare:** not yet deployed or production-verified. The current production export does not yet contain this PR's new lessons.
+- **Learner data:** no progress, accounts, local storage, IndexedDB, Supabase rows, Bookkeys data or database schemas were changed.
+- **Merge:** not performed. Keep PR #534 open pending the remaining human lesson/first-use review and the explicit merge decision.
 
 ## Next action
 
-Inspect PR #534's exact-head Actions, correct any failures, audit the new mathematical content and learner path, then complete the existing Linear Algebra static-export and Cloudflare release gates.
+Complete a full review of the new Linear Algebra derivations and the Combinatorics first-use route. If accepted, merge PR #534, refresh the Linear Algebra static export through the existing publisher, then verify the affected Cloudflare production routes.
