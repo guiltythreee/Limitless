@@ -18,10 +18,10 @@ const registrations = STUDY_REGISTRATIONS;
 
 assert.deepEqual(validateStudyRegistry(registrations), []);
 
-// Game Theory has two stages and five authored topics with lessons and checkpoints.
+// Game Theory currently has three stages and seven authored topics with lessons and checkpoints.
 // Keep its existing partial route discoverable; it is not a complete theory curriculum.
-assert.equal(GAME_THEORY_STAGES.length, 2);
-assert.equal(GAME_THEORY_TOPICS.length, 5);
+assert.equal(GAME_THEORY_STAGES.length, 3);
+assert.equal(GAME_THEORY_TOPICS.length, 7);
 assert.ok(GAME_THEORY_TOPICS.every((topic) => topic.lessons.length >= 2 && topic.checkpoint.questions.length >= 5));
 const taxonomy = JSON.parse(readFileSync(new URL("./academic-taxonomy.json", import.meta.url), "utf8"));
 const curriculumStates = buildStudyCurriculumStateIndex(taxonomy);
