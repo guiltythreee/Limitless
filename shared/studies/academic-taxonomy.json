@@ -246,8 +246,11 @@
                 {
                   "id": "combinatorics",
                   "title": "Combinatorics",
-                  "status": "planned",
-                  "curriculumReadiness": "planned",
+                  "status": "available",
+                  "curriculumReadiness": "partial",
+                  "route": "combinatorics/",
+                  "registrationId": "combinatorics",
+                  "searchCategory": "Combinatorics",
                   "description": "Counting, arrangements, recurrence and extremal methods."
                 },
                 {

@@ -20,11 +20,11 @@ export * from "./backgrounds";
 // Teaching order inside each sequence. New lessons must be added here so their position is explicit.
 const rank09Order = ["vectors-linear-combinations", "linear-systems", "row-reduction-solution-sets"];
 const rank08Order = ["matrix-algebra", "inverses", "lu-elementary"];
-const rank07Order = [] as string[];
-const rank06Order = [] as string[];
-const rank05Order = [] as string[];
-const rank04Order = [] as string[];
-const rank03Order = [] as string[];
+const rank07Order = ["subspaces", "linear-independence", "basis-dimension"];
+const rank06Order = ["four-subspaces", "rank-nullity", "linear-maps"];
+const rank05Order = ["orthogonality", "projections", "least-squares"];
+const rank04Order = ["determinants", "cofactors-cramer", "gram-schmidt-qr"];
+const rank03Order = ["eigenvalues-eigenvectors", "diagonalization", "powers-markov"];
 const rank02Order = [] as string[];
 const rank01Order = [] as string[];
 const rank00Order = [] as string[];

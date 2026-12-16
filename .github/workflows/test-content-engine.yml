@@ -36,6 +36,7 @@ on:
       - "game-theory/**"
       - "calculus/**"
       - "quant-trading/**"
+      - "combinatorics/**"
       - "studies-catalog.js"
       - "docs/CONTENT_ENGINE*.md"
       - "probability/**"
