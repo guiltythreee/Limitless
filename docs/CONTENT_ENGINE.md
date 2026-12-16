@@ -40,6 +40,8 @@ Content discovery is generic. Rendering remains app-specific. Probability, Metal
 
 The registry, search index, relationship graph and registration map are generated at build time. The checked-in configuration is the source of truth for content adapters and topic vocabulary; generated artifacts are never hand-maintained.
 
+The Content Processing Engine is not a pedagogical-quality or mastery validator. Successful discovery, indexing, route checks or registration checks do not prove that a course covers its standard scope, teaches its canonical examples, or has a solvable core problem path. Curriculum authors and reviewers must apply the [Curriculum Design Standard](CURRICULUM_DESIGN_STANDARD.md) and the discipline's own validators and subject-matter review.
+
 ## Topic tagging and relationships
 
 The engine applies deterministic regex-based topic rules from `content-engine.config.json` to each document's title and extracted text. Tags are included in registry metadata and search ranking. Related-resource links are generated from shared, relatively specific tags; high-frequency tags are excluded from relationship generation to reduce generic matches. Each content document receives up to five related links, with cross-discipline relationships explicitly marked. Published HTML pages remain searchable but are not relationship candidates, preventing landing pages from becoming noisy recommendation hubs. Adapter metadata/coverage/pathway and multi-lesson question-bank aggregators can also be excluded from relationships while remaining fully searchable. This is an explainable baseline, not an AI-generated recommendation system. Review topic rules as the curriculum grows.

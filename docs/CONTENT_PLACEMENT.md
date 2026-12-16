@@ -20,6 +20,8 @@ Quant Trading may contain a concise bridge to a general topic. A bridge explains
 
 Do not move an entire topic automatically when only part of it is general. For example, general optimisation theory belongs in Mathematics; portfolio construction and trading constraints remain in Quant Trading.
 
+Placement answers where material belongs, not whether it is sufficiently taught. Once the owner is established, apply the [Curriculum Design Standard](CURRICULUM_DESIGN_STANDARD.md) to verify canonical coverage, theory, illustrations, worked examples, practice and the learner's independent core problem path.
+
 ## 2. Existing architecture and ownership
 
 Use the architecture already in the repository:
