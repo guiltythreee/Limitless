@@ -85,7 +85,7 @@ assert.ok(homeCompletion.includes("readChecklistProgress"), "the CP Learning Cen
 assert.ok(homeCompletion.includes("overallPercent: totalLessons > 0"), "the aggregate syllabus percentage must use only explicit completed lessons");
 assert.ok(homeModule.includes("OVERALL SYLLABUS COMPLETION"), "the aggregate syllabus percentage must be visible in plain language");
 assert.ok(homeCompletion.includes("completedSteps / totalSteps"), "checklist completion must use checked steps over all declared steps");
-assert.ok(studiesCatalog.includes('"totalContent": 57'), "Probability syllabus denominator must match its canonical 57 lessons");
+assert.ok(studiesCatalog.includes('"totalContent": 63'), "Probability syllabus denominator must match its canonical 63 lessons");
 assert.ok(studiesCatalog.includes('"totalContent": 6'), "Linear Algebra syllabus denominator must match its canonical 6 lessons");
 assert.ok(studiesCatalog.includes('"totalContent": 30'), "Logical Reasoning syllabus denominator must match its canonical 30 lessons");
 assert.ok(studiesCatalog.includes("LIMITLESS_STUDY_PROGRESS_TRACKERS"), "the generated catalogue must expose the separate CP checklist");

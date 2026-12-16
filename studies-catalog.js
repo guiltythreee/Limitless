@@ -52,7 +52,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
       "storageKey": "hc3-progress-v3",
       "field": "completed",
       "contentKind": "lesson",
-      "totalContent": 57
+      "totalContent": 63
     }
   },
   {

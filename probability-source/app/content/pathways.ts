@@ -38,8 +38,8 @@ export const pathways: Pathway[] = [
       "sample-space", "counting", "combinations", "random-permutations", "advanced-counting", "occupancy-coupon", "axioms", "properties", "conditional",
       "conditional-independence", "total-probability", "simpson-prosecutor", "bayes", "bayesian-inference", "likelihood-estimation", "confidence-hypothesis-tests", "random-variables",
       "expectation-variance", "distributions", "discrete-distributions", "negative-binomial", "continuous-rv", "normal-distribution", "gamma-beta-distributions",
-      "joint-distributions", "joint-transformations", "sums-convolution", "order-statistics", "conditional-expectation", "generating-functions",
-      "limit-theorems", "limit-theorems-deep", "concentration-inequalities", "chernoff-hoeffding", "bayesian-computation",
+      "joint-distributions", "joint-transformations", "multivariate-normal", "sums-convolution", "order-statistics", "conditional-expectation", "generating-functions", "copulas-dependence",
+      "limit-theorems", "limit-theorems-deep", "concentration-inequalities", "chernoff-hoeffding", "heavy-tails-extremes", "bayesian-computation",
       "geometric-probability", "continuity", "borel-cantelli"
     ]
   },
@@ -53,9 +53,9 @@ export const pathways: Pathway[] = [
       "sample-space", "counting", "combinations", "random-permutations", "advanced-counting", "occupancy-coupon", "axioms", "properties", "conditional",
       "conditional-independence", "total-probability", "gamblers-ruin", "bayes", "bayesian-inference", "likelihood-estimation", "confidence-hypothesis-tests", "random-variables",
       "expectation-variance", "distributions", "discrete-distributions", "negative-binomial", "continuous-rv", "normal-distribution", "gamma-beta-distributions",
-      "joint-distributions", "joint-transformations", "sums-convolution", "order-statistics", "conditional-expectation", "generating-functions",
-      "limit-theorems", "limit-theorems-deep", "concentration-inequalities", "chernoff-hoeffding",
-      "continuity", "markov", "markov-chain-analysis", "random-walks", "branching-processes", "poisson-processes", "renewal-queueing", "reliability-hazards", "monte-carlo", "martingales", "mcmc", "bayesian-computation"
+      "joint-distributions", "joint-transformations", "multivariate-normal", "sums-convolution", "order-statistics", "conditional-expectation", "generating-functions", "copulas-dependence",
+      "limit-theorems", "limit-theorems-deep", "concentration-inequalities", "chernoff-hoeffding", "heavy-tails-extremes",
+      "continuity", "markov", "markov-chain-analysis", "random-walks", "brownian-motion", "branching-processes", "poisson-processes", "renewal-queueing", "reliability-hazards", "monte-carlo", "martingales", "measure-theoretic-foundations", "change-of-measure", "mcmc", "bayesian-computation"
     ]
   },
   {
@@ -67,9 +67,9 @@ export const pathways: Pathway[] = [
     lessonIds: [
       "sample-space", "conditional", "conditional-independence", "total-probability", "gamblers-ruin", "bayesian-inference",
       "random-variables", "expectation-variance", "distributions", "discrete-distributions", "negative-binomial",
-      "continuous-rv", "normal-distribution", "gamma-beta-distributions", "joint-distributions", "joint-transformations", "sums-convolution", "order-statistics", "conditional-expectation", "generating-functions",
-      "limit-theorems", "limit-theorems-deep", "concentration-inequalities", "chernoff-hoeffding", "markov", "markov-chain-analysis", "random-walks", "branching-processes",
-      "poisson-processes", "renewal-queueing", "reliability-hazards", "martingales", "mcmc"
+      "continuous-rv", "normal-distribution", "gamma-beta-distributions", "joint-distributions", "joint-transformations", "multivariate-normal", "sums-convolution", "order-statistics", "conditional-expectation", "generating-functions",
+      "limit-theorems", "limit-theorems-deep", "concentration-inequalities", "chernoff-hoeffding", "markov", "markov-chain-analysis", "random-walks", "brownian-motion", "branching-processes",
+      "poisson-processes", "renewal-queueing", "reliability-hazards", "martingales", "measure-theoretic-foundations", "change-of-measure", "mcmc"
     ]
   },
   {
@@ -81,8 +81,8 @@ export const pathways: Pathway[] = [
     lessonIds: [
       "sample-space", "counting", "random-permutations", "conditional", "bayes", "bayesian-inference", "random-variables",
       "expectation-variance", "distributions", "discrete-distributions", "negative-binomial", "continuous-rv", "normal-distribution", "gamma-beta-distributions",
-      "joint-distributions", "joint-transformations", "sums-convolution", "order-statistics", "limit-theorems", "limit-theorems-deep", "concentration-inequalities", "chernoff-hoeffding",
-      "monte-carlo", "gamblers-ruin", "markov", "markov-chain-analysis", "random-walks", "branching-processes", "mcmc", "bayesian-computation"
+      "joint-distributions", "joint-transformations", "multivariate-normal", "sums-convolution", "order-statistics", "limit-theorems", "limit-theorems-deep", "concentration-inequalities", "chernoff-hoeffding", "heavy-tails-extremes",
+      "monte-carlo", "change-of-measure", "gamblers-ruin", "markov", "markov-chain-analysis", "random-walks", "branching-processes", "mcmc", "bayesian-computation"
     ]
   }
 ];
