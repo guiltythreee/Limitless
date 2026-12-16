@@ -18,6 +18,8 @@ Read and apply the [Product Experience Standard](PRODUCT_EXPERIENCE_STANDARD.md)
 
 This gate outranks local implementation convenience, PR count, and documentation completeness. If the user asks for architecture or a plan, deliver it as an internal artifact and do not misrepresent it as a product implementation.
 
+For every curriculum or assessment change, also read and apply the [Curriculum Design Standard](CURRICULUM_DESIGN_STANDARD.md). The course must cover its recognised standard scope and give the learner a complete core route: teach the prerequisites, explain and illustrate the concepts, demonstrate the reasoning, and provide core problems that are solvable from the material already taught. Challenge and contrived brainstorming problems remain optional enrichment unless explicitly included in the course outcomes. Reuse the current academic taxonomy, discipline registrations, coverage ledgers, question schemas and progress contracts; this standard creates no parallel curriculum architecture.
+
 ## 1. Work from ecosystem state, not from the latest prompt alone
 
 Before implementation, establish a current baseline:
