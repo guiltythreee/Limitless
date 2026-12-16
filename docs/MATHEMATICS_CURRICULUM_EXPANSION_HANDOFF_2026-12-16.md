@@ -70,3 +70,8 @@ The Combinatorics gap-check follow-up is present in the current PR: the board/re
 ## Next action
 
 Complete a full review of the new Linear Algebra derivations and the Combinatorics first-use route. If accepted, merge PR #534, refresh the Linear Algebra static export through the existing publisher, then verify the affected Cloudflare production routes.
+
+
+### PR evidence gate body reconciliation — 16 December 2026
+
+The PR description uses the exact required headings and the validation section explicitly uses the label `Validation evidence:`. The earlier gate failure on this docs-only revision was caused by the label `Exact-head evidence:`, which the workflow's evidence-text pattern does not recognise. The label was corrected. The next synchronize event is intended to re-evaluate the corrected body; this is a description-format correction, not an application-code change.
