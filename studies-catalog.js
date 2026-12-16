@@ -1,5 +1,5 @@
 /* Generated from app-owned Studies registrations. Do not edit by hand. */
-[
+globalThis.LIMITLESS_STUDIES_CATALOG = [
   {
     "id": "probability",
     "title": "Probability",
