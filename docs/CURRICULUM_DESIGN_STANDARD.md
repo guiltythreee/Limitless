@@ -8,6 +8,36 @@ This is an internal design and acceptance standard. It is not learner-facing cop
 
 ---
 
+## Reference frameworks and how Limitless applies them
+
+These sources are working design inputs, not a bibliography added for appearance. Authors must select the sources that genuinely apply to the course's discipline, level and purpose, extract the relevant requirements, and show where those requirements appear in the curriculum evidence. No single framework below is a universal syllabus for every Limitless subject.
+
+| Reference | What Limitless adopts | Evidence required in curriculum review | Boundary |
+| --- | --- | --- | --- |
+| [UGC Learning Outcomes-based Curriculum Framework (LOCF)](https://www.ugc.gov.in/e-book/locf.pdf) and [UGC Curriculum and Credit Framework for Undergraduate Programmes](https://www.ugc.gov.in/KeyInitiative?ID=yiPY1rgAlvz9%2F1chFf86gg%3D%3D) | Define learner-centred, observable programme/course outcomes and make knowledge, skills and application explicit. | Course outcomes use demonstrable verbs and are mapped to teaching, practice and assessment evidence. | LOCF explicitly allows institutional flexibility; it is not a prescribed common syllabus or a mandatory single teaching method. Apply undergraduate guidance where relevant, not as a claim of UGC accreditation. |
+| [Carnegie Mellon Eberly Center: learning objectives](https://www.cmu.edu/teaching/designteach/syllabus/newcourse/learningobjectives.html) and [alignment of objectives, instruction and assessment](https://www.cmu.edu/teaching/assessment/basics/alignment.html) | Constructive alignment: the objective, teaching activity/material and assessment must test the same intended capability. | Every essential outcome maps to a lesson, worked example or demonstration, suitable practice and an independent assessment. | This is a course-design method, not a discipline content catalogue. |
+| [National Academies, How People Learn II](https://www.nationalacademies.org/read/24783) | Use retrieval, spaced, interleaved and varied practice; support self-explanation and timely, task-focused feedback where appropriate. | The learning sequence identifies where core ideas are retrieved later, where skills are mixed after initial teaching, and how feedback leads to a useful next action. | These are research-informed strategies, not a requirement to force every technique into every lesson. Select them according to the subject and learning objective. |
+| [CAST Universal Design for Learning Guidelines 3.0](https://udlguidelines.cast.org/) | Anticipate avoidable barriers and choose accessible ways to represent information, engage learners and let learners demonstrate the intended skill. | Review important visuals, colour use, notation, language, navigation and response formats; record meaningful alternatives where a barrier would otherwise prevent access. | UDL does not mean adding multiple media formats or interactions everywhere. The representation must preserve the actual learning objective. |
+| [UNESCO-IBE curriculum transformation toolbox](https://www.ibe.unesco.org/en/node/272) | Diagnose the curriculum that exists, identify gaps between intended and implemented learning, and align objectives, pedagogy, assessment and review. | Compare the declared syllabus with actual lessons, exercises and assessment evidence; record gaps, owners and the next corrective action. | The toolbox is designed for systemic curriculum reform. Limitless borrows its diagnostic and alignment method, not its national governance model. |
+| [ACM/IEEE-CS/AAAI CS2023](https://csed.acm.org/knowledge-areas/) | For computing curricula, use its knowledge areas, core/elective distinction and learning-outcome proficiency levels to establish a defensible subject baseline. | The course identifies applicable knowledge areas, accounts for relevant core topics, documents elective choices and maps proficiency to assessment. | Apply only to computing and genuinely relevant interdisciplinary material; do not treat it as a mathematics or engineering syllabus. |
+| [ABET Engineering Criteria 2026–2027](https://www.abet.org/accreditation/accreditation-criteria/criteria-for-accrediting-engineering-programs-2026-2027/) | For engineering curricula, check outcome breadth/depth, design under constraints, use of engineering tools and documented continuous improvement. | Engineering outcomes are linked to technical content, appropriate applications/design work and evidence used to identify improvements. | ABET criteria apply to programmes seeking ABET accreditation. They are a useful benchmark where relevant, not a claim that Limitless is accredited or that every engineering course must reproduce an entire degree programme. |
+
+### Required method of use
+
+For each new or materially revised curriculum:
+
+1. Identify the applicable official, professional, discipline-specific and academic reference frameworks. Record the exact edition/date and the sections or knowledge units inspected.
+2. Compare those references with more than one suitable textbook, university syllabus or established problem source when a single authority does not provide a complete baseline.
+3. Classify each relevant scope item as core, elective/recommended, enrichment or explicitly out of scope. Explain important exclusions; do not silently omit a recognised core requirement.
+4. Map each adopted requirement to real Limitless lesson, example, illustration, exercise and assessment identifiers in the discipline's existing coverage ledger.
+5. Explain which learning-science and accessibility practices were selected and where they occur. A justification that a practice is not relevant is acceptable; an unexamined checklist is not.
+6. Keep a review record showing what was checked, who reviewed it, what gaps were found and how each gap was resolved or retained as an explicit limitation.
+
+A source link alone is not evidence that a framework was employed. The review must show the resulting curriculum decision and the actual teaching/assessment material that implements it.
+
+---
+
+
 ## 1. The learning contract
 
 A Limitless curriculum is not complete merely because its topic headings, lessons, examples or question counts look substantial. It is complete for its declared scope when a learner can move from the stated entry level to the stated learning outcomes through a coherent sequence of instruction and practice.
@@ -64,15 +94,16 @@ Every curriculum must begin with a scope audit. Do not select topics only becaus
 
 ### 3.1 Build the reference baseline
 
-Use the sources appropriate to the discipline and declared level. Depending on the subject, this normally includes:
+Use the sources appropriate to the discipline and declared level. Start with applicable official or professional curriculum frameworks, then triangulate them against recognised university syllabi and standard textbooks/reference works. Depending on the subject, this normally includes:
 
-- One or more recognised textbooks or reference works that define the standard topic sequence and terminology.
-- Official syllabi, course specifications or professional standards relevant to the intended audience.
-- Established examination, interview or competition patterns where those are part of the intended learning outcome.
+- Official programme/course outcome frameworks, professional-body knowledge specifications, accreditation criteria or national higher-education guidance where they genuinely apply.
+- More than one recognised university syllabus or course specification when the subject has no single authoritative syllabus.
+- One or more recognised textbooks or reference works that define standard terminology, results, methods and topic sequences.
+- Established examination, interview, professional-practice or competition patterns where those are part of the intended learning outcome.
 - Widely recognised classical examples, named problems, standard proofs, algorithms, experiments or applications.
 - Important counterexamples, failure cases and limitations that prevent a misleading understanding.
 
-Use more than one independent reference when the subject has competing standard treatments or when relying on one source risks missing a major topic. Record the references and the scope each one contributes. Do not invent chapter references, claim a work contains a problem that has not been checked, or treat a search-result title as evidence.
+Triangulate the sources rather than treating one syllabus or textbook as exhaustive. Where a recognised framework distinguishes core from elective knowledge, preserve that distinction. Record the issuing body, title, edition/date, exact sections or knowledge units inspected, and the particular scope decisions each source supports. If sources disagree, record the disagreement and the course's defensible choice. Do not invent chapter references, claim a work contains a problem that has not been checked, or treat a search-result title as evidence.
 
 ### 3.2 Maintain a canonical coverage map
 
@@ -82,12 +113,13 @@ Use the discipline's existing coverage ledger or curriculum map. For each major 
 | --- | --- |
 | Scope | The exact concept, theorem, method, application or problem family included. |
 | Prerequisites | The concepts that must be known first, with links to their canonical lessons where available. |
-| Standard references | The textbook, syllabus, standard or reference section used to establish scope. |
+| Standard references | Issuing body/author, title, edition/date and exact section or knowledge unit used to establish scope. |
+| Scope classification | Core, elective/recommended, enrichment or explicitly out of scope, with a reason for important exclusions. |
 | Canonical material | The standard definitions, results, methods, named examples or famous problem archetypes that should be taught. |
-| Teaching evidence | The theory, proof/derivation, illustration and worked examples that actually exist. |
-| Practice evidence | The core and canonical problem families through which the learner develops the skill. |
-| Outcome | What the learner must be able to do independently. |
-| Gap/status | What is missing, what is authored, and what has been reviewed. |
+| Teaching evidence | Resolvable links/IDs for the theory, proof/derivation, illustration and worked examples that actually exist. |
+| Practice evidence | Resolvable links/IDs for core and canonical problem families, their prerequisite lessons, solutions and mastery checks. |
+| Outcome | What the learner must be able to do independently and which assessment demonstrates it. |
+| Gap/status | What is missing, what is authored, what automated checks passed and what human review has been completed. |
 
 The coverage map is an audit tool, not a replacement for the teaching itself. A row that names a theorem, problem or topic without linking to substantive content is not complete.
 
@@ -145,6 +177,8 @@ Illustrations should explain the idea, not decorate the page. Use the representa
 
 Include the standard textbook illustration or famous visual example when it is canonical for the topic. If a diagram is central to understanding a method, the learner should not have to reconstruct it from prose alone. Every figure must have meaningful labels, units, assumptions and an explanation of what the learner should notice.
 
+Apply the relevant CAST UDL 3.0 considerations when a presentation choice creates a barrier: provide meaningful text alternatives for important visuals, do not encode meaning by colour alone, make notation and labels readable, and offer another representation when it preserves the same learning objective. Do not add redundant media or interactivity simply to satisfy a checklist.
+
 ### 4.3 Worked examples: demonstrate the whole reasoning chain
 
 A core concept should have at least one fully worked representative example. Across the topic or lesson, examples should normally demonstrate:
@@ -191,6 +225,8 @@ A typical core sequence moves through:
 7. **Cumulative review:** earlier prerequisites are revisited so the skill remains usable later.
 
 The order should reflect the dependency graph. Do not require a technique before it has been taught or explicitly reviewed. Do not hide a prerequisite in a question's wording, notation, data format or solution.
+
+Plan for retention as well as first exposure. Where appropriate, bring important ideas back through retrieval questions after the initial lesson, space cumulative review across later units, and interleave mixed problem families after learners have received enough initial practice to recognise the component methods. Include varied representations and contexts so learners practise identifying when a method applies, not merely repeating one template.
 
 ### 5.2 Distinguish core progression from brainstorming
 
@@ -273,6 +309,8 @@ When a learner does not meet a checkpoint, the system should help them identify 
 - Offer a hint, a simpler prerequisite problem or a new practice variant.
 - Reassess the same skill with a different question rather than requiring repetition of the identical item.
 - Use cumulative review to confirm that the skill is retained.
+- Give task-focused feedback that identifies the gap and the next useful action, rather than only assigning a score or saying that an answer is wrong.
+- Invite self-explanation or a short justification where articulating the reasoning is part of the intended skill.
 
 The learner should be able to recover and continue through the curriculum, not hit an unexplained dead end.
 
@@ -332,12 +370,50 @@ Before calling the declared core scope ready, verify:
 
 If only part of the core route exists, report the curriculum as partial. If there is a route but no substantive learning material, do not present it as a published curriculum. Preserve the distinction between route availability, amount of authored material and verified learning readiness.
 
+### 8.1 The operational evidence gate
+
+The standard is employed only when a curriculum change produces reviewable evidence. For every new course and every material change to an existing course, include an **evidence packet** in the PR and update the owning discipline's existing coverage ledger. Do not create a second shared curriculum registry to hold it.
+
+The evidence packet must contain:
+
+1. **Reference and scope matrix:** applicable frameworks and their editions/sections; relevant textbook/syllabus references; core/elective/enrichment/out-of-scope decisions; and reasons for material exclusions.
+2. **Outcome-to-learning map:** every essential outcome linked to actual lesson/theory content, relevant illustrations, worked examples, core problem IDs and the assessment that demonstrates independent capability.
+3. **Prerequisite and problem map:** the declared prerequisite chain for the core path, plus each Core problem's taught prerequisite(s), full solution/rubric and cold-solvability review.
+4. **Learning-design record:** where retrieval, spaced review, interleaved/varied practice, task-focused feedback and learner self-explanation are used where appropriate; record considered accessibility barriers and the representations/alternatives chosen.
+5. **Verification record:** the exact existing validator/test/build commands and results, plus named or role-identified subject-matter/pedagogical reviewer(s), the review performed and unresolved gaps.
+
+The PR packet may be a compact table or a set of links to the existing discipline ledger, source files, tests and review notes. It must resolve to real material and identifiers; prose claims such as "covered", a list of URLs, lesson counts or a green route validator are not sufficient.
+
+#### Automated pre-merge checks
+
+Automate only what can be checked deterministically, extending the current discipline validators and shared integrity pipeline rather than creating a competing system. As applicable, checks should confirm:
+
+- Referenced lesson, illustration, problem, solution and assessment IDs/paths resolve.
+- Every declared essential outcome maps to teaching and assessment evidence.
+- Every Core problem has the required answer/solution/rubric structure and a valid mapping to taught prerequisites.
+- Prerequisite references are valid and the declared dependency graph has no cycles where a graph is maintained.
+- Coverage records have the required reference/scope classifications and do not leave required links unresolved.
+- Existing stable IDs, question formats, grading and learner-progress contracts remain intact.
+
+A validator can prove that evidence is present and structurally consistent; it cannot prove that the source selection is authoritative, the theory is correct, a diagram teaches well or a learner can solve the problem. Do not turn subjective judgments into fake binary CI assertions.
+
+#### Independent human review
+
+A curriculum PR must receive a review independent of the author from someone able to assess the subject matter. That review must check source fit and coverage, conceptual correctness, the quality of explanations/illustrations/examples, the fairness and placement of Core problems, and the truth of the claimed learning outcomes. Core problems selected for gating must be cold-solved using only the lesson and declared prerequisites; record the reviewer, problem IDs, any missing knowledge and the disposition.
+
+When a suitable independent reviewer is unavailable, mark the review as blocked/unverified and keep the affected curriculum readiness honest. Do not silently replace expert review with an AI-generated checklist or a passing structural test.
+
+#### Existing-course adoption and post-publication review
+
+New curriculum work follows this gate immediately. Existing courses must be audited progressively against the same evidence packet before they are described as compliant or complete; the audit should identify gaps and prioritise them rather than falsely certify legacy content. After publication, use appropriate learner feedback and aggregate evidence to identify confusing explanations, prerequisite gaps and problem-path failures. Protect individual learner data and existing progress contracts; never use page views, attempts or completion counts alone as proof of mastery.
+
 ---
 
 ## 9. Curriculum pull-request acceptance checklist
 
 Every substantial curriculum PR should provide evidence for the following:
 
+- [ ] **Framework use:** applicable official/professional/discipline frameworks were selected and inspected at the relevant edition/sections; their requirements changed or confirmed concrete scope/outcome decisions.
 - [ ] **Scope audit:** authoritative textbooks, syllabi, standards or other suitable references were inspected; the declared course boundary is clear.
 - [ ] **Canonical coverage:** standard concepts, theorems/methods, illustrations, worked examples and recognised problem families are mapped in the existing coverage ledger.
 - [ ] **Learning outcomes:** the skills expected of the learner are observable and linked to the lessons and problems that teach them.
@@ -353,6 +429,9 @@ Every substantial curriculum PR should provide evidence for the following:
 - [ ] **Architecture preservation:** existing discipline content ownership, IDs, routes, question schemas, grading and learner-progress contracts are preserved unless a separately reviewed migration explicitly changes them.
 - [ ] **Readiness accuracy:** taxonomy and course readiness claims match the actual curriculum delivered.
 - [ ] **Validation:** relevant content validators, tests, builds and learner-facing route checks pass; unverified items are stated honestly.
+- [ ] **Evidence packet:** the existing coverage ledger and PR contain resolvable reference, outcome-to-content, prerequisite, problem and mastery links.
+- [ ] **Learning science and access:** retrieval/spaced/mixed practice and relevant UDL barriers have been considered and applied where suitable.
+- [ ] **Two-layer review:** deterministic checks pass, and an independent subject-matter review plus cold-solvability evidence is recorded.
 
 For a documentation-only policy change, explain that no learner-facing course or assessment content was modified. Do not claim that existing curricula already comply until they have been audited against this standard.
 
@@ -365,6 +444,7 @@ Use the existing coverage ledger and lesson metadata to answer the following dur
 | Question | Evidence to record |
 | --- | --- |
 | What does the learner need to master? | An observable outcome, not only a topic title. |
+| Which frameworks apply? | The relevant body, title, edition/date, sections inspected and the curriculum decision each one informs. |
 | What is the standard scope? | Checked references, canonical results and the common problem families. |
 | What must be known first? | Existing prerequisite concepts and the lessons that teach them. |
 | How is it explained? | Theory, intuition, assumptions, derivations/proofs and limitations. |
@@ -373,6 +453,7 @@ Use the existing coverage ledger and lesson metadata to answer the following dur
 | How is it practised? | Core, canonical, mixed and transfer problems with answers and explanations. |
 | What is optional stretch? | Clearly labelled enrichment and brainstorming problems. |
 | How is independence established? | A cold-solvability review and an independent mastery checkpoint. |
+| How is the learning sequence supported? | Retrieval points, spaced review, mixed/varied practice, task-focused feedback and accessibility decisions where suitable. |
 | What remains missing? | Explicit gaps, status and the next prerequisite or content action. |
 
 The design record should improve the existing source of truth, not become another database that must be synchronised with it.
