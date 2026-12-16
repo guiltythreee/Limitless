@@ -65,3 +65,27 @@ assert.match(metallurgy, /readProgress/);
 
 // Published Calculus lessons are registered only when their complete lesson extension exists.
 console.log("Learner-facing curriculum boundary: all visibility and preservation contracts passed.");
+
+// Combinatorics publishes only lessons that exist; the outline stays internal.
+{
+  const page = read("combinatorics/index.html");
+  const data = read("combinatorics/curriculum-data.mjs");
+  const registration = read("combinatorics/registration.ts");
+  const { LESSONS: combLessons } = await import("../combinatorics/lessons.mjs");
+  const { FIGURES: combFigures } = await import("../combinatorics/figures.mjs");
+  assert.match(page, /import \{ LESSONS \} from "\.\/lessons\.mjs"/);
+  assert.match(page, /import \{ FIGURES \} from "\.\/figures\.mjs"/);
+  assert.doesNotMatch(page, /curriculum-data\.mjs|COMBINATORICS_STAGES|COMBINATORICS_TOPICS/);
+  assert.match(page, /hasOwnProperty\.call\(LESSONS, topic\.id\)/);
+  assert.deepEqual(Object.keys(combLessons), ["counting", "permutations", "combinations", "binomial"]);
+  assert.deepEqual([...page.matchAll(/\{ id: "([^"]+)"/g)].map((m) => m[1]), Object.keys(combLessons));
+  assert.deepEqual(Object.keys(combFigures), ["counting", "permutations", "combinations", "binomial"]);
+  for (const [id, lesson] of Object.entries(combLessons)) {
+    assert.equal(lesson.quiz.length, 3, id + " should have three check questions");
+    for (const [q, options, answerIndex, explanation] of lesson.quiz) {
+      assert.ok(q && options.length === 4 && Number.isInteger(answerIndex) && answerIndex >= 0 && answerIndex < 4 && explanation);
+    }
+  }
+  assert.match(data, /COMBINATORICS_STAGES = \[/);
+  assert.doesNotMatch(registration, /COMBINATORICS_TOPICS|COMBINATORICS_STAGES/);
+}

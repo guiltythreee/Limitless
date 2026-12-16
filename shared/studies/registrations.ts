@@ -7,6 +7,7 @@ import { QUANT_TRADING_STUDIES_REGISTRATION } from "../../quant-trading/registra
 import { GAME_THEORY_STUDIES_REGISTRATION } from "../../game-theory/registration.ts";
 import { HUMANITIES_STUDIES_REGISTRATION } from "../../humanities/registration.ts";
 import { CALCULUS_STUDIES_REGISTRATION } from "../../calculus/registration.ts";
+import { COMBINATORICS_STUDIES_REGISTRATION } from "../../combinatorics/registration.ts";
 import { COMPUTER_SCIENCE_STUDIES_REGISTRATION } from "../../computer-science/registration.ts";
 
 /**
@@ -24,5 +25,6 @@ export const STUDY_REGISTRATIONS = [
   GAME_THEORY_STUDIES_REGISTRATION,
   HUMANITIES_STUDIES_REGISTRATION,
   CALCULUS_STUDIES_REGISTRATION,
+  COMBINATORICS_STUDIES_REGISTRATION,
   COMPUTER_SCIENCE_STUDIES_REGISTRATION,
 ];

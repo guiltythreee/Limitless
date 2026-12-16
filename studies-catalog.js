@@ -385,6 +385,28 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     ]
   },
   {
+    "id": "combinatorics",
+    "title": "Combinatorics",
+    "description": "A dedicated study space for counting, arrangements and discrete structure.",
+    "href": "combinatorics/",
+    "status": "beta",
+    "symbol": "C",
+    "courses": [
+      {
+        "id": "combinatorics-course",
+        "title": "Combinatorics",
+        "route": "/",
+        "capabilities": [
+          "theory"
+        ],
+        "symbol": "C"
+      }
+    ],
+    "capabilities": [
+      "theory"
+    ]
+  },
+  {
     "id": "computer-science",
     "title": "Computer Science",
     "description": "A curated academic directory spanning theory, algorithms, programming languages, systems and software engineering.",
