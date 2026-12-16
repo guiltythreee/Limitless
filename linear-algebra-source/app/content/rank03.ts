@@ -12,7 +12,7 @@ export const rank03: Lesson[] = [
     body: [
       "A typical matrix turns most vectors in a new direction. An eigenvector is a special nonzero vector v that keeps its direction: Av = λv. The number λ is the eigenvalue, the factor by which v is stretched (|λ| > 1), shrunk (|λ| < 1), flipped (λ < 0) or crushed to zero (λ = 0). Eigenvalues are the most important numbers attached to a square matrix.",
       "To find them, rewrite Av = λv as (A − λI)v = 0. A nonzero solution v exists exactly when A − λI is singular, that is, when det(A − λI) = 0. This is the characteristic equation; its left side is a polynomial of degree n in λ. The roots are the eigenvalues, and over the complex numbers there are n of them counted with multiplicity. For each eigenvalue, solve (A − λI)v = 0 to get its eigenspace E_λ = N(A − λI), which contains at least one nonzero vector.",
-      "There are strong shortcuts. For a 2 × 2 matrix the characteristic polynomial is λ² − (tr A)λ + det A. In general the eigenvalues add up to the trace and multiply to the determinant, which gives a quick check on any computation. The eigenvalues of a triangular matrix are its diagonal entries. A is singular exactly when 0 is an eigenvalue. If Av = λv then A²v = λ²v, A⁻¹v = (1/λ)v and (A + cI)v = (λ + c)v, with the same eigenvector.",
+      "There are strong shortcuts. For a 2 × 2 matrix the characteristic polynomial is λ² − (tr A)λ + det A. In general the eigenvalues add up to the trace and multiply to the determinant, which gives a quick check on any computation. The eigenvalues of a triangular matrix are its diagonal entries. A is singular exactly when 0 is an eigenvalue. If Av = λv then A²v = λ²v and (A + cI)v = (λ + c)v, with the same eigenvector. If A is invertible (so λ ≠ 0), then A⁻¹v = (1/λ)v.",
       "Eigenvectors belonging to different eigenvalues are always linearly independent, which is the reason diagonalisation works in the next lesson. A real matrix can have complex eigenvalues, and they come in conjugate pairs. A rotation of the plane by 90° has the characteristic equation λ² + 1 = 0, so λ = ±i, and indeed no real vector keeps its direction under a rotation.",
       "Common errors: the zero vector is never an eigenvector (although 0 may be an eigenvalue), eigenvectors can be scaled by any nonzero number, and row reducing A changes the eigenvalues, so never find them by reducing A itself. Always check with the trace and determinant: if your eigenvalues do not add to the trace or multiply to the determinant, something went wrong."
     ],
@@ -21,7 +21,7 @@ export const rank03: Lesson[] = [
       { label: "Characteristic equation", text: "det(A − λI) = 0;  for 2 × 2: λ² − (tr A)λ + det A = 0" },
       { label: "Eigenspace", text: "E_λ = N(A − λI), the set of all eigenvectors for λ together with 0" },
       { label: "Trace and determinant", text: "λ₁ + … + λₙ = tr A,   λ₁ · … · λₙ = det A" },
-      { label: "Functions of a matrix", text: "A^k v = λ^k v,   A⁻¹v = λ⁻¹v,   (A + cI)v = (λ + c)v" }
+      { label: "Functions of a matrix", text: "A^k v = λ^k v,   (A + cI)v = (λ + c)v; if A is invertible, A⁻¹v = λ⁻¹v" }
     ],
     examples: [
       { title: "Eigenvalues and eigenvectors of a 2 × 2 matrix", problem: "Find the eigenvalues and eigenvectors of A = [[4, 1], [2, 3]].", steps: [
