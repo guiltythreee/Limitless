@@ -1,6 +1,6 @@
 # Limitless project tracker
 
-**Last updated:** 2026-12-16 (IST; #520, #522, #523, #530 and tracker PR #531 merged; Cloudflare production deployment #49796850899 succeeded on `9cba58f5`; owner visual sign-off recorded for #516/#517/#522/#523).
+**Last updated:** 2026-12-16 (IST; current main `672651d4`; workflow security PR #520, Game Theory #522, Quant Probability #523, Probability export #530 and tracker #531/#532 merged; Cloudflare deployment #49796850899 succeeded; Curriculum Design Standard introduced in the current documentation PR).
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
@@ -11,6 +11,7 @@
 1. **Experience-first product delivery:** build the actual user outcome, not a page describing the architecture, curriculum plan, design rationale, or intended capabilities. See [Product Experience Standard](PRODUCT_EXPERIENCE_STANDARD.md). Internal plans remain internal unless the user explicitly requests them.
 2. **Ecosystem-first engineering:** inspect existing code, related repositories, upstream open-source projects, UI references, PRs and branches before rebuilding. Salvage valuable unfinished work against current `main`.
 3. **Preservation and validation:** protect working checkpoints and user data, coordinate overlapping work, test the real user journey, and verify Cloudflare production where relevant.
+4. **Curriculum completeness:** apply [Curriculum Design Standard](CURRICULUM_DESIGN_STANDARD.md) to all course, lesson, illustration, example, question-bank and assessment work. Standard/canonical material must be covered within the declared scope, and the intended core skill path must be independently solvable from the curriculum itself.
 
 Every AI agent must read root `AGENTS.md` and its provider-specific entry point before working. PRs must evidence the delivered user outcome and validation; a documentation or backend-only change must state why direct UI validation does not apply.
 
