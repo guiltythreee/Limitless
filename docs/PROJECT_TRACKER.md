@@ -1,6 +1,6 @@
 # Limitless project tracker
 
-**Last updated:** 2026-12-16 (IST; current main `672651d4`; workflow security PR #520, Game Theory #522, Quant Probability #523, Probability export #530 and tracker #531/#532 merged; Cloudflare deployment #49796850899 succeeded; Curriculum Design Standard introduced in the current documentation PR).
+**Last updated:** 2026-12-16 (IST; current main `672651d4`; workflow security PR #520, Game Theory #522, Quant Probability #523, Probability export #530 and tracker #531/#532 merged; Cloudflare deployment #49796850899 succeeded; Curriculum Design Standard introduced in [PR #533](https://github.com/guiltythreee/Limitless/pull/533)).
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
