@@ -250,10 +250,10 @@ assert.ok(academicSearchRules.some((rule) => rule.prefix === "computer-science/"
 const branches = academic.items.find((item) => item.id === "mathematics").branches;
 assert.equal(branches.length, 9, "Mathematics must retain nine branches");
 const subjects = branches.flatMap((branch) => branch.subjects);
-assert.equal(subjects.filter((item) => item.status === "available").length, 6, "Mathematics must retain six available study routes");
-assert.equal(subjects.filter((item) => item.status === "planned").length, 24, "Mathematics must retain 24 planned subjects");
+assert.equal(subjects.filter((item) => item.status === "available").length, 7, "Mathematics must expose seven available study routes");
+assert.equal(subjects.filter((item) => item.status === "planned").length, 23, "Mathematics must retain 23 planned subjects");
 assert.equal(subjects.filter((item) => item.curriculumReadiness === "published").length, 2, "Mathematics must identify two published curricula");
-assert.equal(subjects.filter((item) => item.curriculumReadiness === "partial").length, 3, "Mathematics must identify three partial curricula");
+assert.equal(subjects.filter((item) => item.curriculumReadiness === "partial").length, 4, "Mathematics must identify four partial curricula");
 assert.equal(subjects.filter((item) => item.curriculumReadiness === "empty").length, 1, "Mathematics must identify one empty curriculum route");
 for (const [readiness, label] of [
   ["published", "Curriculum published"],

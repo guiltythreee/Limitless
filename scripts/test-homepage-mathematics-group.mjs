@@ -121,9 +121,13 @@ const branches = [
   {
     "id": "discrete-mathematics",
     "title": "Discrete Mathematics",
-    "available": [],
+    "available": [
+      [
+        "Combinatorics",
+        "../combinatorics/"
+      ]
+    ],
     "planned": [
-      "Combinatorics",
       "Graph Theory",
       "Discrete Structures"
     ]
@@ -146,8 +150,8 @@ const branches = [
   }
 ];
 assert.equal((mathematics.match(/class="math-branch"/g) || []).length, 9, "Mathematics must expose exactly nine academic branches");
-assert.equal((mathematics.match(/class="math-subject-card math-subject-available/g) || []).length, 6, "All six existing mathematical study routes must remain available");
-assert.equal((mathematics.match(/class="math-subject-card math-subject-planned"/g) || []).length, 24, "New subjects must be visible as planned, non-clickable entries");
+assert.equal((mathematics.match(/class="math-subject-card math-subject-available/g) || []).length, 7, "All seven existing mathematical study routes must remain available");
+assert.equal((mathematics.match(/class="math-subject-card math-subject-planned"/g) || []).length, 23, "New subjects must be visible as planned, non-clickable entries");
 assert.ok(mathematics.includes("<h1>Mathematics</h1>"));
 assert.ok(mathematics.includes('href="../" aria-label="Limitless home"'));
 assert.ok(mathematics.includes("<!-- site-nav:start -->") && mathematics.includes("<!-- site-nav:end -->"));
@@ -181,7 +185,7 @@ assert.ok(academicSearchRules.some(rule => rule.prefix === "game-theory/" && rul
 assert.ok(academicSearchRules.some(rule => rule.prefix === "quant-trading/" && rule.category === "Quantitative Finance"), "Quant Trading search entries must be classified under Quantitative Finance");
 assert.ok(academicSearchRules.some(rule => rule.prefix === "mathematics/" && rule.category === "Mathematics"),
   "Mathematics landing page must be indexed in the Mathematics search category");
-for (const route of ["probability/studies/", "statistics/studies/", "logical-reasoning/studies/", "calculus/", "linear-algebra/studies/"]) {
+for (const route of ["probability/studies/", "statistics/studies/", "logical-reasoning/studies/", "calculus/", "combinatorics/", "linear-algebra/studies/"]) {
   assert.equal(home.split('href="' + route + '"').length - 1, 0, route + " must remain nested under the Mathematics landing page");
 }
 console.log("Mathematics architecture: nine branches; all current routes retained; future subjects marked planned; search category registered.");
