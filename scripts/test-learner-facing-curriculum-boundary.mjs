@@ -34,18 +34,18 @@ const calculusData = read("calculus/curriculum-data.mjs");
 const calculusRegistration = read("calculus/registration.ts");
 const calculusLessons = read("calculus/lessons.mjs");
 const calculusFigures = read("calculus/figures.mjs");
-const { LESSONS } = await import("../calculus/lessons.mjs");
+const { LESSONS, PUBLISHED_CALCULUS_TOPICS } = await import("../calculus/lessons.mjs");
 const { FIGURES } = await import("../calculus/figures.mjs");
-assert.match(calculusPage, /import \{ LESSONS \} from "\.\/lessons\.mjs"/);
+assert.ok(calculusPage.includes('import { LESSONS, PUBLISHED_CALCULUS_TOPICS } from "./lessons.mjs"'));
 assert.match(calculusPage, /import \{ FIGURES \} from "\.\/figures\.mjs"/);
 assert.doesNotMatch(calculusPage, /curriculum-data\.mjs|CALCULUS_STAGES|5 stages|4 stages|13 topics|Single-variable differentiation|PREREQUISITES|LEARNING SEQUENCE/i);
-assert.match(calculusPage, /const publishedTopics = \[/);
-assert.match(calculusPage, /hasOwnProperty\.call\(LESSONS, topic\.id\)/);
+assert.ok(calculusPage.includes("const publishedTopics = PUBLISHED_CALCULUS_TOPICS"));
+assert.ok(calculusLessons.includes("hasOwnProperty.call(LESSONS, topic.id)"));
 assert.match(calculusPage, /id="calculus-topic-nav"/);
 assert.deepEqual(Object.keys(LESSONS), ["limits", "continuity", "derivatives", "applications", "integrals", "techniques", "int-apps", "sequences", "taylor", "partials", "multiple", "vector", "odes"]);
 assert.deepEqual(Object.keys(FIGURES), ["limits", "continuity", "derivatives", "applications", "integrals", "int-apps", "sequences", "taylor", "multiple"]);
 assert.equal(LESSONS.odes.quiz.length, 3, "Differential equations publish three check questions");
-assert.deepEqual([...calculusPage.matchAll(/\{ id: "([^"]+)"/g)].map((match) => match[1]), Object.keys(LESSONS));
+assert.deepEqual(PUBLISHED_CALCULUS_TOPICS.map((topic) => topic.id), Object.keys(LESSONS));
 for (const topicId of ["integrals", "int-apps", "sequences", "taylor", "multiple"]) assert.ok(FIGURES[topicId]?.length, topicId + " should have published illustrations");
 for (const [topicId, lesson] of Object.entries(LESSONS)) {
   assert.equal(lesson.quiz.length, 3, topicId + " should have three check questions");
@@ -56,7 +56,10 @@ for (const [topicId, lesson] of Object.entries(LESSONS)) {
 assert.match(calculusData, /CALCULUS_STAGES = \[/);
 assert.match(calculusData, /CALCULUS_TOPICS = \[/);
 assert.match(calculusData, /id: "limits"/);
-assert.doesNotMatch(calculusRegistration, /CALCULUS_TOPICS|CALCULUS_STAGES/, "Internal outline must not be registered as published lesson content");
+assert.match(calculusRegistration, /PUBLISHED_CALCULUS_TOPICS/);
+assert.ok(!calculusRegistration.includes("CALCULUS_STAGES") && !calculusRegistration.includes("import { CALCULUS_TOPICS"), "Internal outline must not be registered as published lesson content");
+assert.match(calculusRegistration, /kind: "lesson" as const/);
+assert.ok(calculusRegistration.includes('route: `/calculus/#topic-${topic.id}`'));
 
 const metallurgy = read("metallurgy-source/app/page.tsx");
 assert.doesNotMatch(metallurgy, /Courses coming soon|No courses added yet|courses for later semesters can be added|ready for courses to be added later/i);

@@ -191,6 +191,9 @@
     "hc3-progress-v3",
     "limitless.reward.probability-activated-at.v1",
 
+    // Quant Trading career readiness.
+    "limitless.quant.career-track.v1",
+
     // Metallurgy.
     "mm-mt200-v1",
     "mm-mt200-practice-v1",

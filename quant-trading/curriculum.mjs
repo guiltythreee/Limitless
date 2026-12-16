@@ -5,6 +5,10 @@
 // ground up with worked examples and graded exercises (answers included), a project and a closing checkpoint.
 // Every number below was checked by computation before it was written here.
 import { QUANT_CURRICULUM_MARKET_MAKING } from "./curriculum-market-making.mjs";
+import { QUANT_CURRICULUM_PYTHON } from "./curriculum-python.mjs";
+import { QUANT_CURRICULUM_MARKET_MICROSTRUCTURE } from "./curriculum-market-microstructure.mjs";
+import { QUANT_CURRICULUM_STATISTICS } from "./curriculum-statistics.mjs";
+import { QUANT_CURRICULUM_INTERVIEW_PREP } from "./curriculum-quant-interview-prep.mjs";
 import { QUANT_CURRICULUM_OPTIONS_DERIVATIVES } from "./curriculum-options-derivatives.mjs";
 import { QUANT_CURRICULUM_STOCHASTIC_PROCESSES } from "./curriculum-stochastic-processes.mjs";
 import { QUANT_CURRICULUM_POSITION_SIZING_KELLY } from "./curriculum-position-sizing-kelly.mjs";
@@ -13,6 +17,10 @@ export const QUANT_CURRICULUM = {
   ...QUANT_CURRICULUM_STOCHASTIC_PROCESSES,
   ...QUANT_CURRICULUM_OPTIONS_DERIVATIVES,
   ...QUANT_CURRICULUM_MARKET_MAKING,
+  ...QUANT_CURRICULUM_PYTHON,
+  ...QUANT_CURRICULUM_MARKET_MICROSTRUCTURE,
+  ...QUANT_CURRICULUM_STATISTICS,
+  ...QUANT_CURRICULUM_INTERVIEW_PREP,
   calculus: {
     title: "Single-variable Calculus: a complete course",
     level: "Starts from school algebra and functions",
