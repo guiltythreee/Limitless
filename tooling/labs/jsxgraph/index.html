@@ -7,6 +7,14 @@
 <meta name="description" content="Explore the tangent slope and derivative of a quadratic function.">
 <title>Calculus Lab · Limitless</title>
 <link rel="stylesheet" href="../lab.css">
+<script>
+(function () {
+  var theme = null;
+  try { theme = localStorage.getItem("limitless.site.theme"); } catch (_) {}
+  document.documentElement.setAttribute("data-theme", theme === "light" ? "light" : "dark");
+})();
+</script>
+<script src="../../../site-theme.js" defer></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.14.4/distrib/jsxgraph.css">
 <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.14.4/distrib/jsxgraphcore.js"></script>
 </head>
@@ -36,7 +44,7 @@
       <input id="point" type="range" min="-3" max="3" step="0.1" value="1">
       <div class="metric">
         <span class="metric-label">Current derivative · f′(a)</span>
-        <output class="metric-value" id="readout" for="point">a = 1.0 · f′(a) = 1.0</output>
+        <output class="metric-value" id="readout" for="point" aria-live="polite" aria-atomic="true">a = 1.0 · f′(a) = 1.0</output>
       </div>
       <p class="note">For this function, f′(a) = a. Move the slider through zero to see the tangent change from a negative slope to a positive one.</p>
     </section>
