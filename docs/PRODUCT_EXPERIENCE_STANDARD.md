@@ -31,6 +31,8 @@ Choose the implementation that fits the purpose. It may be:
 
 Do not add interaction for its own sake. A well-written, well-structured lesson is valid when the intended activity is learning through reading. A decorative button, empty chart, disabled control, or superficial quiz is not a substitute for meaningful functionality.
 
+For curriculum and assessment work, the [Curriculum Design Standard](CURRICULUM_DESIGN_STANDARD.md) is also mandatory. It defines canonical subject coverage, the required theory/illustration/example/practice package, and the independent core problem path. A learner must be able to acquire the intended skill from the curriculum itself; optional insight-heavy challenges must not be used as hidden progression gates.
+
 ## 3. Keep explanations subordinate to use
 
 - Put the next useful action or substantive content ahead of lengthy explanations of what the section is.
