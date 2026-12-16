@@ -41,7 +41,7 @@
 - No user data, learner progress, localStorage, IndexedDB, Bookkeys files, Supabase records, account state or database schema was read, migrated or rewritten.
 - No existing Linear Algebra lesson IDs or course routes were removed.
 
-## Latest validation — 16 December 2026
+## Initial PR-head validation checkpoint — 16 December 2026
 
 **Validated source head:** `f866ef899ef99c56bdabbb3d6171dc2637c13ab9`  
 **Pull request:** [#534](https://github.com/guiltythreee/Limitless/pull/534)  
@@ -65,14 +65,17 @@ e 0)). The lesson body and formula now state that condition. The corrected sourc
 
 Spot checks of the new Combinatorics worked examples and quiz answer indices found no arithmetic or answer-index errors in the inspected material. The Linear Algebra curriculum/question-quality validator passed for the full 21-record catalogue. A complete human review of every new Linear Algebra derivation and direct first-use visual/keyboard review remain outstanding.
 
-### Release state
+### Final release state — 16 December 2026
 
-- **Source checks:** green on the validated implementation head above.
-- **Linear Algebra static export:** source build/export and artifact upload passed; the protected-main publication job was skipped on the PR event. Refresh the generated output through the existing publisher after merge.
-- **Cloudflare:** not yet deployed or production-verified. Current production output does not yet contain these lessons.
-- **Data:** no learner progress, accounts, localStorage, IndexedDB, Bookkeys files, Supabase records or database schemas were migrated or rewritten.
-- **Merge:** not performed. PR #534 remains open pending the remaining human lesson/first-use review and an explicit merge decision.
+- **PR #534:** merged into `main` as squash commit `d3308ee24e3c4cb5dbff40be4e2c9a0753ae0c73`.
+- **Final synchronized source head:** `f597c63e5c25228c54280a179b4768ccbf6fbaed`. This head was reconciled on top of current `main` before the exact-head validation. All 14 PR workflow runs passed; 21 checks succeeded, 9 were intentionally skipped, and none failed or remained pending.
+- **Generated static exports:** PRs [#537 Logical Reasoning](https://github.com/guiltythreee/Limitless/pull/537), [#538 Statistics](https://github.com/guiltythreee/Limitless/pull/538), [#539 Probability](https://github.com/guiltythreee/Limitless/pull/539), [#540 Linear Algebra](https://github.com/guiltythreee/Limitless/pull/540) and [#541 Metallurgy](https://github.com/guiltythreee/Limitless/pull/541) are merged. All five `.source-commit` markers point to the validated source merge commit above.
+- **Cloudflare production:** deployment [run #49846455822](https://github.com/guiltythreee/Limitless/actions/runs/49846455822) completed successfully on 2026-12-16. The run passed export freshness, production Bookkeys build/staging, content registry and route validation, Studies/navigation interoperability, search-index compatibility, Worker/static-asset deployment, deployed Bookkeys route/static-asset checks, Open Source tooling asset checks, the production Bookkeys iframe browser test and production search-index verification.
+- **Search:** the deployed production index contains 300 documents; the workflow verified six CP/ICPC lessons are searchable.
+- **Curriculum registration:** the generated content registry includes Combinatorics at `/combinatorics/` and Linear Algebra at `/linear-algebra/studies/`. The deployment completed with those generated registrations present.
+- **Data preservation:** no learner progress, accounts, localStorage, IndexedDB, Bookkeys files, Supabase records or database schemas were migrated or rewritten.
+- **Remaining human review:** a complete human review of every new Linear Algebra derivation and direct first-use visual/keyboard review has not been completed. CI validation and spot checks are not a substitute for that review.
 
 ## Next action
 
-Complete the full manual review of the new Linear Algebra lesson derivations and direct first-use review. If accepted, merge PR #534, refresh the Linear Algebra static export through the existing publisher, then verify the affected Cloudflare production routes.
+Complete the remaining human review of the new Linear Algebra derivations and first-use keyboard/visual behaviour. The generated exports and Cloudflare production deployment are complete; no further publication step is pending.
