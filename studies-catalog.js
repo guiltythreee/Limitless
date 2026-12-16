@@ -180,7 +180,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
       "storageKey": "la-progress-v1",
       "field": "completed",
       "contentKind": "lesson",
-      "totalContent": 6
+      "totalContent": 21
     }
   },
   {
