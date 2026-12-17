@@ -531,7 +531,7 @@ The first Cloudflare asset-manifest audit found build-only workspace files and B
 ## Resilient Experience System — project to-do (17 December 2026)
 
 **Tracking issue:** [#699 — Build a resilient loading and network-recovery experience across Limitless](https://github.com/guiltythreee/Limitless/issues/699).
-**Status:** initial audit underway; a focused Metallurgy recovery pilot is implemented on a feature branch and awaiting exact-head CI. No new dependencies, cache policy or hosting changes.
+**Status:** initial audit underway; focused Metallurgy recovery pilot is in [PR #711](https://github.com/guiltythreee/Limitless/pull/711). Exact-head Metallurgy regression and static-export checks passed on the initial PR head; PR evidence gate rerun remains pending. No new dependencies, cache policy or hosting changes.
 **Baseline:** main `9a10860d7aee1102910a21494bcccd4863425f14` (17 December 2026). Revalidate production before deployment.
 
 ### Goal
