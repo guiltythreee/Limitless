@@ -3,6 +3,7 @@ import { LESSONS } from "../data/lessons";
 import type { CurriculumQualityProfile } from "../../../shared/studies/contracts";
 
 const lessonRef=(chapterId:string)=>"mt202:"+chapterId+":lesson";
+const topicRef=(chapterId:string)=>"mt202:"+chapterId;
 const chapters=MT202_MANIFEST.topics.filter(topic=>topic.hasLesson);
 
 export const METALLURGY_CURRICULUM_QUALITY_PROFILES: readonly CurriculumQualityProfile[] = [{
@@ -46,5 +47,5 @@ export const METALLURGY_CURRICULUM_QUALITY_PROFILES: readonly CurriculumQualityP
  accessibilityReview:{status:"pending"},
  sourceEvidence:{sourcePaths:["metallurgy-source/app/courses/manifests/mt202.ts","metallurgy-source/app/data/lessons.ts","metallurgy-source/public/data/mt202/index.json","metallurgy-source/scripts/validate-courses.mjs"]},
  review:{profileStatus:"draft",independentSampleStatus:"pending"},
- evidenceGranularity:"One registered lesson node per teaching chapter; chapter question banks and detailed solutions are separate JSON payloads validated by metallurgy-source/scripts/validate-courses.mjs. No separate assessment IDs are introduced here."
+ evidenceGranularity:"One registered lesson node per teaching chapter; chapter question banks and detailed solutions are separate JSON payloads validated by metallurgy-source/scripts/validate-courses.mjs. Existing chapter topic IDs resolve the corresponding practice/assessment pool; no new question or assessment IDs are introduced."
 }];
