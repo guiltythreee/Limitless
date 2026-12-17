@@ -157,9 +157,49 @@ export const CURRICULUM_QUALITY_LESSON_ARCHETYPES = Object.freeze({
   })
 });
 
+/** Validate the archetype catalogue itself before it is used by adapters. */
+export function validateCurriculumQualityLessonArchetypeCatalog(catalog = CURRICULUM_QUALITY_LESSON_ARCHETYPES) {
+  const errors = [];
+  const add = message => errors.push(message);
+  if (!catalog || typeof catalog !== "object" || Array.isArray(catalog)) {
+    return ["Lesson archetype catalog must be an object keyed by stable archetype ID."];
+  }
+  const ids = Object.keys(catalog);
+  if (ids.length === 0) add("Lesson archetype catalog must not be empty.");
+  for (const [key, definition] of Object.entries(catalog)) {
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(key)) add("Invalid lesson archetype ID: " + key);
+    if (definition?.id !== key) add("Archetype key and declared ID must match: " + key);
+    if (!NON_EMPTY(definition?.title) || !NON_EMPTY(definition?.purpose)) {
+      add("Archetype " + key + " needs a title and purpose.");
+    }
+    for (const field of ["requiredComponents","conditionalComponents","humanReview"]) {
+      if (!Array.isArray(definition?.[field]) || definition[field].length === 0
+        || definition[field].some(value => !NON_EMPTY(value))) {
+        add("Archetype " + key + " needs a non-empty " + field + " list.");
+      }
+    }
+    const required = Array.isArray(definition?.requiredComponents) ? definition.requiredComponents : [];
+    const conditional = Array.isArray(definition?.conditionalComponents) ? definition.conditionalComponents : [];
+    const seen = new Set();
+    for (const componentId of [...required,...conditional]) {
+      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(componentId)) {
+        add("Archetype " + key + " has invalid component ID: " + componentId);
+      }
+      if (seen.has(componentId)) add("Archetype " + key + " repeats or overlaps component ID: " + componentId);
+      seen.add(componentId);
+    }
+  }
+  return errors;
+}
+
 const NON_EMPTY = value => typeof value === "string" && value.trim().length > 0;
 const VALID_APPLICABILITY = new Set(["required", "recommended", "not-applicable"]);
 const contentKey = (ownerDisciplineId, contentId) => ownerDisciplineId + "::" + contentId;
+const isRepositoryRelativePath = value => NON_EMPTY(value)
+  && !value.startsWith("/")
+  && !/^[A-Za-z]:[\\/]/.test(value)
+  && !value.includes("\\\\")
+  && !value.split("/").includes("..");
 
 function normalizeContentIndex(contentIndex) {
   if (contentIndex instanceof Set) return contentIndex;
@@ -228,7 +268,7 @@ export function validateCurriculumQualityLessonEvidence(lesson, options = {}) {
 
   const source = lesson.source ?? {};
   if (!NON_EMPTY(source.ownerDisciplineId) || !NON_EMPTY(source.contentId)
-    || !NON_EMPTY(source.sourcePath) || !NON_EMPTY(source.sourceLocator)) {
+    || !isRepositoryRelativePath(source.sourcePath) || !NON_EMPTY(source.sourceLocator)) {
     add("lesson-source-provenance-incomplete", "error",
       "Source provenance must identify the owning discipline, existing content ID, source path and stable locator.",
       "source");
