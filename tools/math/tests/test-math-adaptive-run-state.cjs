@@ -37,11 +37,11 @@ const plan={id:'p1',version:1,slots:[
 ]};
 window.MathRunState.startRun({modeId:'drill',tierId:'adept',rng:()=>0.5,adaptivePlan:plan,drill:{skills:[],kind:'standard'}});
 let q=window.MathRunState.nextQuestion();
-assert.equal(window.MathRunState.state().count,2,'adaptive session count follows the selected plan');
+assert.equal(window.MathRunState.getState().count,2,'adaptive session count follows the selected plan');
 assert.equal(q.adaptiveStrategy,'transfer','a genuinely new family remains a transfer question');
 assert.deepEqual(calls[0].options.excludeFamilyIds,['family-old']);
 assert.deepEqual(calls[0].options.excludeQuestionFingerprints,['old-fp']);
-window.MathRunState.state().attempts.push({result:'correct'});
+window.MathRunState.getState().attempts.push({result:'correct'});
 returnedFamily='family-new';
 q=window.MathRunState.nextQuestion();
 assert.equal(q.adaptiveStrategy,'evidence',
@@ -72,7 +72,7 @@ window.MathRunState.startRun({modeId:'drill',tierId:'adept',rng:()=>0.5,
   ]},drill:{skills:[],kind:'standard'}});
 q=window.MathRunState.nextQuestion();
 assert.equal(q.adaptiveTargetSkillId,'math.arithmetic.addition');
-window.MathRunState.state().attempts.push({result:'correct'});
+window.MathRunState.getState().attempts.push({result:'correct'});
 q=window.MathRunState.nextQuestion();
 assert.equal(q.adaptiveStrategy,'evidence','a repeated prompt fingerprint must not be claimed as fresh remediation evidence');
 assert.equal(q.adaptiveTargetSkillId,null);
