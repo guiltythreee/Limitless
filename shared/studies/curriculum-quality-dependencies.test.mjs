@@ -7,6 +7,7 @@ import {
   curriculumQualityReferenceNodeId,
   curriculumQualitySourceNodeId,
   findAffectedCurriculumQualityEvidence,
+  findChangedCurriculumQualityEvidence,
   diffCurriculumQualityDependencyGraphs
 } from "./curriculum-quality-dependencies.mjs";
 
@@ -65,6 +66,7 @@ const profile = (overrides = {}) => ({
         assets: [{
           id: "rank-nullity-diagram",
           assetRef: "/assets/rank-nullity.svg",
+          assetFilePath: "linear-algebra-source/public/assets/rank-nullity.svg",
           purpose: "Show the theorem's domain, kernel and image dimensions.",
           caption: "Dimension of the domain equals rank plus nullity.",
           altText: "Diagram labels the domain, image and kernel dimensions.",
@@ -215,5 +217,57 @@ const duplicate = buildCurriculumQualityDependencyGraph([{
   curriculumQualityProfiles:[]
 }]);
 assert.ok(duplicate.issues.some(issue => issue.code === "curriculum-quality-dependency-content-id-duplicate"));
+
+const sourceImpact = findChangedCurriculumQualityEvidence(graph, [
+  "linear-algebra/coverage.ts",
+  "linear-algebra-source/public/assets/rank-nullity.svg",
+  "linear-algebra/removed-core-topic.mjs",
+  "probability/_next/static/chunks/generated.js",
+  "logical-reasoning/index.html"
+]);
+assert.ok(sourceImpact.mappedSourcePaths.includes("linear-algebra/coverage.ts"));
+assert.ok(sourceImpact.mappedSourcePaths.includes("linear-algebra-source/public/assets/rank-nullity.svg"));
+const changedAssetNode = graph.nodes.find(node => node.kind === "visual-asset"
+  && node.assetFilePath === "linear-algebra-source/public/assets/rank-nullity.svg");
+assert.ok(changedAssetNode && sourceImpact.changedNodeIds.includes(changedAssetNode.id));
+assert.ok(sourceImpact.invalidatedNodeIds.includes(profileNode),
+  "editing a local illustration invalidates its concept, topic and owning profile evidence");
+assert.ok(sourceImpact.changedNodeIds.includes(
+  curriculumQualitySourceNodeId("linear-algebra","math.rank-nullity","linear-algebra/coverage.ts")
+));
+assert.ok(sourceImpact.invalidatedNodeIds.includes(profileNode));
+assert.ok(sourceImpact.unmappedSourcePaths.includes("linear-algebra/removed-core-topic.mjs"));
+assert.ok(!sourceImpact.mappedSourcePaths.includes("probability/_next/static/chunks/generated.js")
+  && !sourceImpact.unmappedSourcePaths.includes("probability/_next/static/chunks/generated.js"),
+  "generated framework exports are excluded from source invalidation");
+assert.ok(!sourceImpact.mappedSourcePaths.includes("logical-reasoning/index.html")
+  && !sourceImpact.unmappedSourcePaths.includes("logical-reasoning/index.html"),
+  "generated learner-facing HTML is excluded from source invalidation");
+assert.equal(sourceImpact.summary.requiresReview,true,
+  "an unmapped course source change must not be silently declared unaffected");
+
+// A shared contract or quality-engine change invalidates every declared
+// profile, even when no course-specific source file changed.
+const globalImpact = findChangedCurriculumQualityEvidence(graph, [
+  "shared/studies/curriculum-quality-parameters.json"
+]);
+assert.ok(globalImpact.globalContractPaths.includes("shared/studies/curriculum-quality-parameters.json"));
+assert.ok(globalImpact.changedNodeIds.includes(profileNode));
+assert.ok(globalImpact.invalidatedNodeIds.includes(profileNode));
+assert.ok(globalImpact.invalidatedNodeIds.includes(outcomeNode),
+  "a global contract change invalidates the profile's outcome evidence too");
+assert.ok(globalImpact.invalidatedEvidence.some(node => node.kind === "topic"),
+  "a global contract change invalidates topic-level evidence too");
+assert.ok(globalImpact.invalidatedEvidence.some(node => node.kind === "visual-asset"),
+  "a global contract change invalidates illustration evidence too");
+assert.equal(globalImpact.summary.globalContractChangeCount,1);
+
+// A content source path that is not declared by the current profile is a
+// review finding candidate, not a false claim that no dependency exists.
+const unmappedImpact = findChangedCurriculumQualityEvidence(graph, [
+  "linear-algebra/lessons/new-proof.mjs"
+]);
+assert.deepEqual(unmappedImpact.unmappedSourcePaths,["linear-algebra/lessons/new-proof.mjs"]);
+assert.equal(unmappedImpact.summary.requiresReview,true);
 
 console.log("Curriculum quality dependency graph tests passed.");
