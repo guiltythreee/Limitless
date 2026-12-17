@@ -1,0 +1,81 @@
+/* Evidence-first Maths Trainer screening and confirmation rules.
+   This module never infers a weakness from a single screening response. */
+(function(root,factory){
+  'use strict';
+  var api=factory();
+  if(typeof module!=='undefined'&&module.exports)module.exports=api;
+  else root.MathAssessment=api;
+})(typeof globalThis!=='undefined'?globalThis:this,function(){
+  'use strict';
+  var SCREENING_SKILLS=Object.freeze([
+    'math.arithmetic.addition','math.arithmetic.subtraction',
+    'math.arithmetic.multiplication','math.arithmetic.division',
+    'math.arithmetic.signed-operations','math.arithmetic.mixed-operations',
+    'math.number.decimals','math.number.fractions','math.number.powers-roots',
+    'math.number.theory.modular-arithmetic','math.number.logarithms',
+    'math.percentages','math.estimation','math.ratios-proportions',
+    'math.statistics.mean','math.probability.events',
+    'math.probability.expected-value','math.combinatorics'
+  ]);
+  function createScreening(now){
+    var timestamp=Number.isFinite(now)?now:Date.now();
+    return{id:'math-assessment-'+timestamp.toString(36),createdAt:timestamp,updatedAt:timestamp,
+      version:1,phase:'screening',screeningAttempts:[],confirmationResults:[],activeConfirmation:null};
+  }
+  function screeningSummary(attempts){
+    var rows=Array.isArray(attempts)?attempts:[];
+    return SCREENING_SKILLS.map(function(skillId){
+      var row=rows.find(function(a){return a&&a.targetSkillId===skillId;});
+      return{skillId:skillId,result:row?row.result:'unmeasured',
+        questionFamilyId:row?row.questionFamilyId:null,
+        questionFingerprint:row?row.questionFingerprint:null};
+    });
+  }
+  function confirmationCandidates(attempts){
+    var seen=Object.create(null),out=[];
+    (Array.isArray(attempts)?attempts:[]).forEach(function(row){
+      if(row&&row.result==='wrong'&&typeof row.targetSkillId==='string'&&!seen[row.targetSkillId]){
+        seen[row.targetSkillId]=true;out.push(row.targetSkillId);
+      }
+    });
+    return out;
+  }
+  function summarizeConfirmation(skillId,attempts){
+    var rows=(Array.isArray(attempts)?attempts:[]).filter(function(row){
+      return row&&row.targetSkillId===skillId&&(row.result==='correct'||row.result==='wrong')&&
+        row.independent===true;
+    });
+    var questions=new Set(rows.map(function(row){return row.questionFingerprint;}).filter(Boolean));
+    var families=new Set(rows.map(function(row){return row.questionFamilyId;}).filter(Boolean));
+    var correct=rows.filter(function(row){return row.result==='correct';}).length;
+    var wrong=rows.filter(function(row){return row.result==='wrong';}).length;
+    var status='insufficient-evidence',reason='Complete three new, independently answered questions.';
+    if(rows.length>=3&&questions.size>=3){
+      if(wrong>=2&&families.size>=2){
+        status='provisional-concern';
+        reason='Repeated errors appeared across distinct question families. This is a provisional signal, not a mastery verdict.';
+      }else if(wrong<=1&&correct>=2){
+        status='no-concern-observed';
+        reason='The confirmation set did not reproduce a consistent difficulty. This does not establish mastery.';
+      }else if(wrong>=2&&families.size<2){
+        status='insufficient-evidence';
+        reason='The available questions did not cover enough distinct families to support a skill-level concern.';
+      }else{
+        status='mixed-evidence';
+        reason='Responses were mixed; keep the skill unclassified and gather more varied evidence later.';
+      }
+    }
+    return{skillId:skillId,status:status,reason:reason,attempts:rows.length,
+      distinctQuestions:questions.size,distinctFamilies:families.size,questionFingerprints:Array.from(questions),
+      questionFamilyIds:Array.from(families),correct:correct,incorrect:wrong};
+  }
+  function remainingCandidates(screeningAttempts,confirmationResults){
+    var settled=new Set((Array.isArray(confirmationResults)?confirmationResults:[]).filter(function(row){
+      return row.status==='provisional-concern'||row.status==='no-concern-observed';
+    }).map(function(row){return row.skillId;}));
+    return confirmationCandidates(screeningAttempts).filter(function(skillId){return!settled.has(skillId);});
+  }
+  return Object.freeze({VERSION:1,SCREENING_SKILLS:SCREENING_SKILLS,createScreening:createScreening,
+    screeningSummary:screeningSummary,confirmationCandidates:confirmationCandidates,
+    summarizeConfirmation:summarizeConfirmation,remainingCandidates:remainingCandidates});
+});
