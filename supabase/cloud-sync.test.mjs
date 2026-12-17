@@ -8,6 +8,7 @@ const PROGRESS_KEY = "hc3-progress-v3";
 const CODEFORCES_ACCOUNT_HISTORY_KEY = "limitless.competition.codeforces-learning-accounts.v1";
 const QUANT_CAREER_PROGRESS_KEY = "limitless.quant.career-track.v1";
 const OUTBOX_KEY = "__limitless.cloud-sync.pending.user-1";
+const GUEST_KEY = "__limitless.cloud-sync.guest.v1";
 
 function makeStorage(seed = {}) {
   class StorageMock {
@@ -344,6 +345,45 @@ assert.equal(archivedAccountRow?.value_text, archivedAccountHistory,
 const secondDevice = await boot({ "limitless.cloud-sync.owner": USER_ID }, registryRows);
 assert.equal(secondDevice.storage.getItem(CODEFORCES_ACCOUNT_HISTORY_KEY), archivedAccountHistory,
   "per-account Codeforces history is restored on another device after sign-in");
+
+// Legacy guest snapshots/outboxes may already contain Bookkeys data from
+// older releases. Restore it locally, strip it from cloud queues, and retain
+// it in the guest snapshot even when the user declines/imports other progress.
+const oldBookProgress = JSON.stringify({ position: 12, book: "private-book" });
+const oldGuestBookRows = [
+  { storage_key: "bookkeys:private-book", value_text: oldBookProgress, is_deleted: false },
+  { storage_key: "bookkeys:chap:private-book", value_text: JSON.stringify({ title: "Private chapter" }), is_deleted: false },
+  { storage_key: "limitless.bookTracker.v1", value_text: JSON.stringify({ books: ["Private title"] }), is_deleted: false },
+];
+const legacyGuestSnapshot = JSON.stringify([
+  ...oldGuestBookRows,
+  { storage_key: PROGRESS_KEY, value_text: "guest-maths-progress", is_deleted: false },
+]);
+const legacyOutbox = JSON.stringify([
+  { storage_key: "bookkeys:private-book", value_text: oldBookProgress, is_deleted: false },
+  { storage_key: PROGRESS_KEY, value_text: "pending-maths-progress", is_deleted: false },
+]);
+const restoredGuestBooks = await boot({
+  [GUEST_KEY]: legacyGuestSnapshot,
+  [OUTBOX_KEY]: legacyOutbox,
+  "limitless.cloud-sync.owner": USER_ID,
+}, [], { confirmGuestImport: false });
+assert.equal(restoredGuestBooks.storage.getItem("bookkeys:private-book"), oldBookProgress,
+  "legacy guest Bookkeys progress is recovered to localStorage");
+assert.equal(restoredGuestBooks.storage.getItem("bookkeys:chap:private-book"),
+  oldGuestBookRows[1].value_text, "legacy chapter metadata is recovered locally");
+assert.equal(restoredGuestBooks.storage.getItem("limitless.bookTracker.v1"),
+  oldGuestBookRows[2].value_text, "legacy Lectern reading data is recovered locally");
+const cleanedOutbox = JSON.parse(restoredGuestBooks.storage.getItem(OUTBOX_KEY));
+assert.deepEqual(cleanedOutbox.map((row) => row.storage_key), [PROGRESS_KEY],
+  "legacy book records are removed from the cloud outbox without losing other queued progress");
+const retainedGuestRows = JSON.parse(restoredGuestBooks.storage.getItem(GUEST_KEY));
+for (const row of oldGuestBookRows) {
+  assert.ok(retainedGuestRows.some((saved) => saved.storage_key === row.storage_key),
+    `local-only guest snapshot retains ${row.storage_key}`);
+}
+assert.equal(restoredGuestBooks.upserts.flat().some((row) => row.storage_key.startsWith("bookkeys:")), false,
+  "restored local-only guest books are never uploaded");
 
 // If the legacy cloud cleanup is denied or unavailable, fail closed: do not
 // hydrate remote book records or upload any new data. Local files/progress stay.
