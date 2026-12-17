@@ -21,6 +21,16 @@
     $('linked-handle').textContent = handle;
   }
   const ROADMAP_KEY = 'limitless.codeforces-red.training.v1';
+  const ROADMAP_READ_OWNER = 'Road to Red progress read';
+  const ROADMAP_WRITE_OWNER = 'Road to Red progress save';
+  let roadmapReadBlocked = false;
+  const roadToRedStorageHealth = import('../shared/storage-health.mjs').catch(() => null);
+  function reportRoadToRedStorageFailure(owner, operation, error, retry) {
+    roadToRedStorageHealth.then(api => api && api.reportStorageFailure(owner, operation, error, retry));
+  }
+  function reportRoadToRedStorageRecovered(owner) {
+    roadToRedStorageHealth.then(api => api && api.reportStorageRecovered(owner));
+  }
   const stages = [
     {name:'Foundations',range:'Below 1200',min:0,max:1199,goal:'Build reliable implementation and core reasoning; stabilise at Pupil (1200).',tasks:[
       'C++ implementation: arrays, strings, vectors, functions, sorting, frequency counting and careful input/output.',
@@ -77,9 +87,48 @@
   ];
   let roadmapState = {checks:{},resourceChecks:{},weekly:{solved:0,contests:0},weeklyManual:{contests:0},active:0,ready:[]};
   function loadRoadmap() {
-    try { const saved=JSON.parse(localStorage.getItem(ROADMAP_KEY)||'{}'); roadmapState={...roadmapState,...saved,checks:saved.checks||{},resourceChecks:saved.resourceChecks||{},weekly:saved.weekly||{solved:0,contests:0},weeklyManual:{contests:(saved.weeklyManual&&saved.weeklyManual.contests)||0},ready:saved.ready||[],nextBandCounts:saved.nextBandCounts||{}}; if(roadmapState.taskSchemaVersion!==2){roadmapState.legacyChecks=roadmapState.checks;roadmapState.checks={};roadmapState.taskSchemaVersion=2;saveRoadmap();} } catch (_) {}
+    let raw = null;
+    try {
+      raw = localStorage.getItem(ROADMAP_KEY);
+      const saved = JSON.parse(raw || '{}');
+      roadmapState = {...roadmapState,...saved,checks:saved.checks||{},resourceChecks:saved.resourceChecks||{},weekly:saved.weekly||{solved:0,contests:0},weeklyManual:{contests:(saved.weeklyManual&&saved.weeklyManual.contests)||0},ready:saved.ready||[],nextBandCounts:saved.nextBandCounts||{}};
+      roadmapReadBlocked = false;
+      reportRoadToRedStorageRecovered(ROADMAP_READ_OWNER);
+      if (roadmapState.taskSchemaVersion !== 2) {
+        roadmapState.legacyChecks = roadmapState.checks;
+        roadmapState.checks = {};
+        roadmapState.taskSchemaVersion = 2;
+        saveRoadmap();
+      }
+    } catch (error) {
+      if (raw !== null) {
+        try { localStorage.setItem(ROADMAP_KEY + '.recovery', raw); } catch (_) { /* preserve the canonical record */ }
+      }
+      roadmapReadBlocked = true;
+      reportRoadToRedStorageFailure(ROADMAP_READ_OWNER, 'read training checklist', error);
+    }
   }
-  function saveRoadmap() { try { localStorage.setItem(ROADMAP_KEY,JSON.stringify(roadmapState)); } catch (_) {} }
+  function saveRoadmap() {
+    if (roadmapReadBlocked) return false;
+    try {
+      localStorage.setItem(ROADMAP_KEY, JSON.stringify(roadmapState));
+      reportRoadToRedStorageRecovered(ROADMAP_WRITE_OWNER);
+      return true;
+    } catch (error) {
+      const retry = () => {
+        try {
+          localStorage.setItem(ROADMAP_KEY, JSON.stringify(roadmapState));
+          reportRoadToRedStorageRecovered(ROADMAP_WRITE_OWNER);
+          return true;
+        } catch (retryError) {
+          reportRoadToRedStorageFailure(ROADMAP_WRITE_OWNER, 'save training checklist', retryError, retry);
+          return false;
+        }
+      };
+      reportRoadToRedStorageFailure(ROADMAP_WRITE_OWNER, 'save training checklist', error, retry);
+      return false;
+    }
+  }
   function renderRoadmap(peak) {
     const activeByRating=stages.findIndex(s=>peak>=s.min&&peak<=s.max);
     if(activeByRating>=0 && !roadmapState.userSelected) roadmapState.active=activeByRating;
