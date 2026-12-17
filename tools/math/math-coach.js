@@ -207,13 +207,7 @@
   function buildAdaptivePlan(options) {
     if(!P||typeof P.buildPlan!=='function'||!M||typeof M.evaluate!=='function')return null;
     options=Object.assign({},options||{});
-    var rows=learningEvidenceRows();
-    // Baseline screening and confirmation can inform initial diagnosis, but only
-    // ordinary practice should establish delayed-retention eligibility.
-    var trainingRows=rows.filter(function(row){
-      return !(typeof row.run==='string'&&row.run.indexOf('assessment:')===0);
-    });
-    var model=M.evaluate(trainingRows);
+    var rows=learningEvidenceRows(),model=M.evaluate(rows);
     var requested=Array.isArray(options.availableSkills)?options.availableSkills.slice():[];
     var taxonomySkills=T&&Array.isArray(T.SKILLS)?T.SKILLS:[];
     var leafIds=taxonomySkills.filter(function(skill){return skill&&skill.id&&!hasTaxonomyChildren(skill.id);})
@@ -247,7 +241,13 @@
   function buildRetentionPlan(options) {
     if(!R||typeof R.buildPlan!=='function'||!M||typeof M.evaluate!=='function')return null;
     options=Object.assign({},options||{});
-    var rows=learningEvidenceRows(),model=M.evaluate(rows);
+    var rows=learningEvidenceRows();
+    // Baseline screening and confirmation can inform initial diagnosis, but only
+    // ordinary practice should establish delayed-retention eligibility.
+    var trainingRows=rows.filter(function(row){
+      return !(typeof row.run==='string'&&row.run.indexOf('assessment:')===0);
+    });
+    var model=M.evaluate(trainingRows);
     var requested=Array.isArray(options.availableSkills)?options.availableSkills.slice():[];
     var taxonomySkills=T&&Array.isArray(T.SKILLS)?T.SKILLS:[];
     var leafIds=taxonomySkills.filter(function(skill){return skill&&skill.id&&!hasTaxonomyChildren(skill.id);})
