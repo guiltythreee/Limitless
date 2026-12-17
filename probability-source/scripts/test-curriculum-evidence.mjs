@@ -15,7 +15,15 @@ const source = '  { id: "intro", rank: 9, objective: "Model events.", body: ["Te
 
 const parsed = parseCoverageLedger([
   'export const coverageAreas = [',
-  '  { area: "Foundations", status: "expanded", scope: "core", pathways: ["Foundations"], referenceSections: ["Blitzstein & Hwang (2e), ch. 1", "Ross (10e), ch. 1"], lessonIds: ["intro"], prerequisiteLessonIds: [], assessmentLessonIds: ["intro"] },',
+  '  { area: "Foundations",',
+  '    status: "expanded",',
+  '    scope: "core",',
+  '    pathways: ["Foundations"],',
+  '    referenceSections: ["Blitzstein & Hwang (2e), ch. 1", "Ross (10e), ch. 1"],',
+  '    lessonIds: ["intro"],',
+  '    prerequisiteLessonIds: [],',
+  '    assessmentLessonIds: ["intro"],',
+  '  },',
   '];',
 ].join("\n"));
 assert.equal(parsed.length, 1);
