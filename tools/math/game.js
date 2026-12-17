@@ -521,6 +521,9 @@
       :('Starting-point screening · '+(assessmentState.screeningAttempts.length+1)+' of '+A.SCREENING_SKILLS.length);
     $('assessment-skill').textContent=skill?skill.label:'Mathematics';
     $('assessment-question').textContent=assessmentCurrentQuestion.text;
+    var answerMode=(assessmentCurrentQuestion.answer.n<0||assessmentCurrentQuestion.tag==='Fraction or decimal'||
+      /\\//.test(assessmentCurrentQuestion.answerText)||(assessmentCurrentQuestion.tol&&assessmentCurrentQuestion.tol.center<0))?'text':'decimal';
+    $('assessment-answer').setAttribute('inputmode',answerMode);
     $('assessment-answer').value='';
     $('assessment-feedback').textContent='';
     $('assessment-question-panel').hidden=false;
