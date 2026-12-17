@@ -267,12 +267,17 @@ export function validateCurriculumQualityLessonEvidence(lesson, options = {}) {
   }
 
   const source = lesson.source ?? {};
-  if (!NON_EMPTY(source.ownerDisciplineId) || !NON_EMPTY(source.contentId)
-    || !isRepositoryRelativePath(source.sourcePath) || !NON_EMPTY(source.sourceLocator)) {
+  if (!NON_EMPTY(source.ownerDisciplineId) || !NON_EMPTY(source.contentId) || !NON_EMPTY(source.sourceLocator)) {
     add("lesson-source-provenance-incomplete", "error",
-      "Source provenance must identify the owning discipline, existing content ID, source path and stable locator.",
+      "Source provenance must identify the owning discipline, existing content ID and stable locator.",
       "source");
-  } else if (source.contentId !== lesson.lessonId) {
+  }
+  if (!isRepositoryRelativePath(source.sourcePath)) {
+    add("lesson-source-path-invalid", "error",
+      "The source path must be repository-relative, canonical and must not escape the repository root.",
+      "source.sourcePath", source.sourcePath ?? null);
+  }
+  if (NON_EMPTY(source.contentId) && source.contentId !== lesson.lessonId) {
     add("lesson-source-id-mismatch", "error",
       "The source content ID must match the lesson's existing stable lessonId.", "source.contentId", source.contentId);
   }
