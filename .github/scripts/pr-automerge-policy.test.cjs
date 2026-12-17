@@ -210,6 +210,7 @@ test('typed curriculum metadata uses its module validator rather than the browse
   const result = classify([
     'probability-source/app/content/coverage.ts',
     'probability-source/app/studies/registration.ts',
+    'probability-source/scripts/curriculum-evidence.mjs',
   ]);
   assert.equal(result.autoMerge, true);
   assert.deepEqual(result.requiredValidationWorkflows, ['Build Probability']);
