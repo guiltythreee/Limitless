@@ -1,0 +1,36 @@
+name: Development dashboard security and contract tests
+on:
+  pull_request:
+    paths:
+      - "worker.js"
+      - "internal/dev-dashboard/**"
+      - "scripts/test-dev-dashboard-worker.mjs"
+      - "scripts/test-dev-dashboard-ui-contract.mjs"
+      - ".github/workflows/test-dev-dashboard.yml"
+  push:
+    paths:
+      - "worker.js"
+      - "internal/dev-dashboard/**"
+      - "scripts/test-dev-dashboard-worker.mjs"
+      - "scripts/test-dev-dashboard-ui-contract.mjs"
+      - ".github/workflows/test-dev-dashboard.yml"
+permissions:
+  contents: read
+concurrency:
+  group: limitless-dev-dashboard-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  worker-and-ui-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Test owner authorization, read-only routes, GitHub failures and pagination
+        run: node --experimental-default-type=module scripts/test-dev-dashboard-worker.mjs
+      - name: Verify dashboard contains no embedded credentials or write actions
+        run: node --experimental-default-type=module scripts/test-dev-dashboard-ui-contract.mjs
