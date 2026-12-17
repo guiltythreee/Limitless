@@ -103,9 +103,9 @@ jobs:
             [[ -n "$number" ]] || continue
             echo "::group::PR #$number ($head_ref)"
 
-            if [[ "$author" != "guiltythreee" ]]; then
-              report_status "HUMAN_REVIEW_REQUIRED" "Author '$author' is outside the trusted owner-authored policy. Dependency/third-party PRs need the dedicated dependency validator policy."
-              echo "Hold: third-party/dependency PR."
+            if [[ "$author" != "guiltythreee" && "$author" != "dependabot[bot]" ]]; then
+              report_status "HUMAN_REVIEW_REQUIRED" "Author '$author' is outside the trusted owner/Dependabot policies."
+              echo "Hold: third-party PR."
               echo "::endgroup::"
               continue
             fi
@@ -145,7 +145,7 @@ jobs:
             fi
 
             changed_files="$(gh api --paginate "repos/$GH_REPO/pulls/$number/files?per_page=100" --jq '.[].filename' | jq -R . | jq -s .)"
-            policy_input="$(jq -n --argjson pr "$pr" --argjson files "$changed_files" --arg repository_full_name "$GH_REPO" '{files: $files, body: $pr.body, labels: $pr.labels, draft: $pr.draft, headRepoFullName: $pr.head.repo.full_name, repositoryFullName: $repository_full_name}')"
+            policy_input="$(jq -n --argjson pr "$pr" --argjson files "$changed_files" --arg repository_full_name "$GH_REPO" '{files: $files, body: $pr.body, title: $pr.title, author: $pr.user.login, labels: $pr.labels, draft: $pr.draft, headRepoFullName: $pr.head.repo.full_name, repositoryFullName: $repository_full_name}')"
             policy_decision="$(printf '%s' "$policy_input" | node .github/scripts/pr-automerge-policy.cjs)"
             if [[ "$(jq -r '.autoMerge' <<< "$policy_decision")" != "true" ]]; then
               policy_reason="$(jq -r '.reason' <<< "$policy_decision")"
