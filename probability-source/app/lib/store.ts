@@ -1,4 +1,6 @@
 import { dayKey } from "../../../shared/studies/engine/time";
+import { readStoredProgress } from "../../../shared/studies/progress";
+import { createStorageGuard } from "../../../shared/studies/storage-guard";
 import { useSyncExternalStore } from "react";
 import type { MistakeCategory } from "../../../shared/studies/mistakes";
 import { isMistakeCategory } from "../../../shared/studies/mistakes";
@@ -20,6 +22,7 @@ let rewardActivatedAt = 0;
   The older keys (hc3-progress-v2 and v1) are read once to carry old answers over and are never deleted.
 */
 export const STORAGE_KEY = "hc3-progress-v3";
+const storageGuard = createStorageGuard(STORAGE_KEY);
 
 export type Attempt = {
   id: string;
@@ -107,29 +110,32 @@ function migrate(): State {
       const a = legacyAttempt(q, pick, n++);
       if (a) s.attempts.push(a);
     }
-  } catch { /* old data unreadable: start fresh */ }
+  } catch { storageGuard.blockWrites("read"); }
   return { ...extras, ...s };
 }
 
 function read(): State {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const p = JSON.parse(raw);
-      return {
-        ...unknownRootFields(p),
-        completed: Array.isArray(p.completed) ? p.completed : [],
-        tests: Array.isArray(p.tests) ? p.tests : [],
-        attempts: Array.isArray(p.attempts) ? p.attempts : [],
-        rewardLedger: sanitiseRewardRecords(p.rewardLedger),
-        bookmarks: Array.isArray(p.bookmarks) ? p.bookmarks : [],
-        drafts: p.drafts && typeof p.drafts === "object" ? p.drafts : {},
-        goal: typeof p.goal === "number" && p.goal > 0 ? p.goal : DEFAULT_GOAL,
-        goalByDay: p.goalByDay && typeof p.goalByDay === "object" ? p.goalByDay : {},
-      };
-    }
-  } catch { /* fall through to migration */ }
-  return migrate();
+  const stored = storageGuard.read(localStorage);
+  if (stored.status === "unavailable" || stored.status === "conflict" || stored.preserve) return state;
+  if (stored.status === "missing") return migrate();
+
+  const parsed = readStoredProgress(() => stored.raw, STORAGE_KEY);
+  if (parsed.status !== "available") {
+    storageGuard.blockWrites("read");
+    return EMPTY;
+  }
+  const p = parsed.value as Partial<State> & Record<string, unknown>;
+  return {
+    ...unknownRootFields(p),
+    completed: Array.isArray(p.completed) ? p.completed : [],
+    tests: Array.isArray(p.tests) ? p.tests : [],
+    attempts: Array.isArray(p.attempts) ? p.attempts : [],
+    rewardLedger: sanitiseRewardRecords(p.rewardLedger),
+    bookmarks: Array.isArray(p.bookmarks) ? p.bookmarks : [],
+    drafts: p.drafts && typeof p.drafts === "object" ? p.drafts : {},
+    goal: typeof p.goal === "number" && p.goal > 0 ? p.goal : DEFAULT_GOAL,
+    goalByDay: p.goalByDay && typeof p.goalByDay === "object" ? p.goalByDay as Record<string, number> : {},
+  };
 }
 
 let state: State = EMPTY;
@@ -137,8 +143,12 @@ let loaded = false;
 const listeners = new Set<() => void>();
 
 function persist(value: State = state): boolean {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(value)); return true; }
-  catch { /* storage full or blocked */ return false; }
+  try {
+    return storageGuard.write(localStorage, JSON.stringify(value));
+  } catch {
+    storageGuard.blockWrites("write");
+    return false;
+  }
 }
 function commit(next: State): boolean {
   // Keep the live UI responsive even when storage is unavailable, but report
@@ -158,6 +168,10 @@ function ensureLoaded() {
     // that window as edits, which could otherwise replace newer remote data.
     const cloudSync = (window as Window & { LimitlessCloudSync?: { isReady?: () => boolean } }).LimitlessCloudSync;
     if (!cloudSync || cloudSync.isReady?.() !== false) persist();
+    window.addEventListener("limitless:storage-retry", (event) => {
+      const detail = (event as CustomEvent<{ key?: string }>).detail;
+      if (detail?.key === STORAGE_KEY) retrySave();
+    });
     window.addEventListener("storage", (e) => {
       if (e.key === STORAGE_KEY) { state = read(); listeners.forEach((l) => l()); }
     });
@@ -181,10 +195,17 @@ function ensureLoaded() {
       state = read();
       // If this account has no canonical Probability record yet, finish any
       // deferred legacy migration now that cloud hydration has completed.
-      if (localStorage.getItem(STORAGE_KEY) === null) persist();
+      if (storageGuard.isMissing()) persist();
       listeners.forEach((listener) => listener());
     });
   }
+}
+
+export function retrySave(): boolean {
+  ensureLoaded();
+  const saved = persist(state);
+  if (saved) listeners.forEach((listener) => listener());
+  return saved;
 }
 
 export function useStore(): State {
