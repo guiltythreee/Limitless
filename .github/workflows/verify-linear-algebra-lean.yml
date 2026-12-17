@@ -20,6 +20,7 @@ jobs:
   formal-verification:
     name: Build, audit and test the trust gate
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - name: Check out source
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
