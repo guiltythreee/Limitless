@@ -1057,7 +1057,9 @@
         adaptiveSourceDifficultyBand:a.adaptiveSourceDifficultyBand||undefined,
         adaptiveSourceStatus:a.adaptiveSourceStatus||undefined,adaptiveSlotPosition:a.adaptiveSlotPosition||undefined,
         adaptiveRetentionStage:a.adaptiveRetentionStage,adaptiveRetentionDueAt:a.adaptiveRetentionDueAt,
-        adaptiveRetentionEvidenceAt:a.adaptiveRetentionEvidenceAt,adaptiveReviewId:a.adaptiveReviewId });
+        adaptiveRetentionEvidenceAt:a.adaptiveRetentionEvidenceAt,adaptiveReviewId:a.adaptiveReviewId,
+        adaptiveRetentionCompletedAt:runRecord.retentionReview&&runRecord.retentionReview.completed&&
+          a.adaptiveReviewId===r.adaptivePlan.id?runRecord.retentionReview.reviewedAt:undefined });
     });
     save(KEY_ATT, atts.slice(-MAX_ATTEMPTS));
   }
