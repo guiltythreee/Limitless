@@ -27,7 +27,7 @@ function validExternalUrl(value) {
     if (/^(127\.|10\.|192\.168\.|169\.254\.)/.test(host)) return false;
     const private172 = host.match(/^172\.(\d+)\./);
     if (private172 && Number(private172[1]) >= 16 && Number(private172[1]) <= 31) return false;
-    if (host === "::1" || host.startsWith("fc") || host.startsWith("fd") || host.startsWith("fe80:")) return false;
+    if (host === "::1" || host === "[::1]" || host.startsWith("fc") || host.startsWith("fd") || host.startsWith("fe80:") || host.startsWith("[fc") || host.startsWith("[fd") || host.startsWith("[fe80:")) return false;
     return Boolean(url.hostname);
   } catch {
     return false;
@@ -68,9 +68,16 @@ export function assessCurriculumQualityReference(reference, {
     && now - verifiedAt > maxAgeDays * 86400000) findings.push("verification-stale");
 
   if (reference?.verificationStatus !== "verified") findings.push("source-verification-pending");
+  const authorityReviewedAt = parseDate(reference?.authorityReviewedAt);
   if (reference?.authorityReviewStatus !== "approved"
-    || !nonEmpty(reference?.authorityReviewer)
-    || !parseDate(reference?.authorityReviewedAt)) findings.push("authority-review-pending");
+    || !nonEmpty(reference?.authorityReviewer) || authorityReviewedAt === null) {
+    findings.push("authority-review-pending");
+  } else if (now !== null && authorityReviewedAt > now) {
+    findings.push("authority-review-date-in-future");
+  } else if (now !== null && Number.isInteger(maxAgeDays) && maxAgeDays > 0
+    && now - authorityReviewedAt > maxAgeDays * 86400000) {
+    findings.push("authority-review-stale");
+  }
 
   const blocking = findings.length > 0;
   return {
@@ -79,7 +86,7 @@ export function assessCurriculumQualityReference(reference, {
     findings: [...new Set(findings)].sort(),
     authorityApproved: reference?.authorityReviewStatus === "approved"
       && nonEmpty(reference?.authorityReviewer)
-      && Boolean(parseDate(reference?.authorityReviewedAt)),
+      && authorityReviewedAt !== null && now !== null && authorityReviewedAt <= now\n      && now - authorityReviewedAt <= maxAgeDays * 86400000,
     freshnessWindowDays: maxAgeDays
   };
 }
