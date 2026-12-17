@@ -77,15 +77,17 @@ All five export markers were checked against their production pathspecs and are 
 
 ### Build-and-stage prototype
 
-Current prototype run: [#50122868597](https://github.com/guiltythreee/Limitless/actions/runs/50122868597).
+**Full staging proof:** [run #50122868597](https://github.com/guiltythreee/Limitless/actions/runs/50122868597) passed all five module build/test jobs, Statistics clean repeat-build comparison, final isolated stage assembly, root/module asset validation and Wrangler 4.175.0 `deploy --dry-run`. The workflow did not deploy.
 
-- Probability, Logical Reasoning, Statistics, Linear Algebra and Metallurgy build/test jobs passed.
-- Statistics clean repeat-build comparison passed byte-for-byte.
-- Compressed module artifacts total approximately 29.1 MB: Probability 26.0 MB, Metallurgy 2.12 MB, Logical Reasoning 0.36 MB, Linear Algebra 0.35 MB, Statistics 0.21 MB. These are GitHub artifact ZIP sizes, not Cloudflare upload size.
-- The module matrix completed in approximately 29–45 seconds per job, with the five jobs running in parallel.
-- Earlier staging attempts exposed two pipeline assumptions: Studies catalogue generation imports source workspaces, and the content engine reads configured source content roots. The current prototype generates the catalogue before staging, overlays fresh module outputs into the workspace root for content-engine generation/registration validation, then copies the generated content registry, search index and relationships into the isolated stage tree.
-- The final stage assembly, source/cache exclusion check and Wrangler dry-run have not yet passed; the stage job is queued.
+- The stage verifier reported 1,024 regular files / 69,172,246 bytes, 10 required module routes, 24 root assets, 7 excluded source workspaces, and no Next.js cache or source-marker files.
+- The uploaded staging artifact was 47,356,712 bytes. It includes the root site, shared runtime, generated content registry/search index/relationships, Bookkeys export and all five fresh module exports.
+- The five compressed module artifacts total approximately 29.1 MB: Probability 26.0 MB, Metallurgy 2.12 MB, Logical Reasoning 0.36 MB, Linear Algebra 0.35 MB, Statistics 0.21 MB. These are GitHub artifact ZIP sizes, not Cloudflare upload size.
+- Module build/test jobs took 29–45 seconds each and ran concurrently; the final assembly/verification/dry-run job took 47 seconds.
+- The stage artifact was downloaded and independently checked with the same stage verifier; all 1,024 files, 10 routes, 24 root assets and exclusion assertions passed.
 
+**Current-main revalidation:** PR [#736](https://github.com/guiltythreee/Limitless/pull/736) was rebased onto `bca5ee264f5f478c4f6d8b07fe150fa957a6b760` and now changes only the isolated prototype workflow and verifier. Current-main run [#50124209465](https://github.com/guiltythreee/Limitless/actions/runs/50124209465) passed all five module build/test jobs. Its Statistics repeat-build evidence manifests are byte-identical. The final stage assembly/Wrangler job remains queued; do not claim current-main end-to-end staging until that job completes.
+
+**Recommendation unchanged:** retain independent source workspaces and the reusable publisher; do not remove committed exports or production freshness markers. The successful prototype is feasibility evidence only. Cache/version skew, interrupted assembly and rollback still require isolated Worker tests before a production migration.
 ## Recommendation
 
 1. **Keep** independent source workspaces and module-specific regression suites.
