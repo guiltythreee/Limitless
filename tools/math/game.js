@@ -1030,7 +1030,7 @@
     };
     if(r.adaptivePlan&&r.adaptivePlan.purpose==='delayed-retention'&&Array.isArray(r.adaptivePlan.dueSkills)&&r.adaptivePlan.dueSkills.length){
       var due=r.adaptivePlan.dueSkills[0];
-      var reviewRows=r.attempts.filter(function(a){return a.adaptiveStrategy==='retention'&&a.adaptiveTargetSkillId===due.skillId&&a.independent===true&&(a.result==='correct'||a.result==='wrong')&&a.questionId;});
+      var reviewRows=r.attempts.filter(function(a){return a.adaptiveReviewId===r.adaptivePlan.id&&a.adaptiveTargetSkillId===due.skillId&&a.independent===true&&(a.result==='correct'||a.result==='wrong')&&a.questionId;});
       var reviewPrompts=Array.from(new Set(reviewRows.map(function(a){return a.questionId;})));
       var reviewFamilies=Array.from(new Set(reviewRows.map(function(a){return a.questionFamilyId;}).filter(Boolean)));
       runRecord.retentionReview={version:1,skillId:due.skillId,difficultyBand:due.difficultyBand,stage:due.stage,
