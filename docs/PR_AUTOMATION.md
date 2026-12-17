@@ -34,7 +34,7 @@ A failed, pending, conflicted, draft, forked, change-requested, high-risk, or un
 
 To keep a PR out of automatic merging, leave it as a draft or apply a recognized manual hold label (`hold`, `manual-review`, `needs-human-review`, `needs-visual-review`, `do-not-merge`, `blocked`, or `requires-user-acceptance`). High-risk and unmapped paths remain fail-closed. Generated-export PRs stay manual until their source-run provenance and freshness checks are explicitly integrated into this single controller; do not assume the old publisher markers alone prove freshness.
 
-Each controller run writes a queue table to the GitHub Actions job summary. Statuses include `MERGED`, `WAITING_FOR_CHECKS`, `CHECKS_FAILED`, `BRANCH_OUT_OF_DATE`, `MERGE_CONFLICT`, `VALIDATION_MISSING`, `HUMAN_REVIEW_REQUIRED`, and `AUTOMATION_ERROR`. The reason column identifies the blocker and next action. Third-party and Dependabot PRs are reported but remain held until a dedicated dependency policy validates them; they are never silently omitted.
+Each controller run writes a queue table to the GitHub Actions job summary. Statuses include `MERGED`, `WAITING_FOR_CHECKS`, `CHECKS_FAILED`, `BRANCH_OUT_OF_DATE`, `MERGE_CONFLICT`, `VALIDATION_MISSING`, `HUMAN_REVIEW_REQUIRED`, and `AUTOMATION_ERROR`. The reason column identifies the blocker and next action. Dependabot PRs are evaluated by the scoped dependency-only policy; other third-party PRs are reported and held. No PR is silently omitted.
 
 ## One-time repository setup
 
@@ -80,7 +80,7 @@ This automation is a repository-owner convenience, not a substitute for code rev
 
 The repository owner confirmed that GitHub Settings now requires pull requests and the exact **Agent PR evidence** status check for `main`; see the confirmation and readback limitation above. The connected integration still cannot independently read the protection endpoint (HTTP 403), so the setting is recorded as owner-confirmed. Issue #413 is closed. The successful strict-policy merge of PR #543 provides an end-to-end example of the controller enforcing the exact-head evidence gate. The default-eligible policy and queue reason reporting are introduced in the current automation update.
 
-Protected operating documents (including `AGENTS.md`, `CHATGPT.md`, `docs/PROJECT_TRACKER.md`, `docs/PR_AUTOMATION.md`, and the core product/engineering standards) are deliberately excluded from the automatic-merge classifier. Changes to these files use the normal PR evidence and validation checks but require a human-controlled merge; do not add the opt-in marker to try to bypass this boundary.
+Protected operating documents (including `AGENTS.md`, `CHATGPT.md`, `docs/PROJECT_TRACKER.md`, `docs/PR_AUTOMATION.md`, and the core product/engineering standards) are deliberately excluded from the automatic-merge classifier. Changes to these files use the normal PR evidence and validation checks but require a human-controlled merge; the default-eligibility policy and any legacy opt-in marker cannot bypass this boundary.
 
 ## Test-only validator coverage expansion — PR #547 — 2026-12-17
 
