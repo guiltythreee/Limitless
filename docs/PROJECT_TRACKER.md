@@ -493,7 +493,7 @@ Together, #566 and #560 prove the expanded Maths Trainer test-only auto-merge pa
 
 ## Static export architecture review — project to-do (17 December 2026)
 
-**Status: inventory and architecture comparison complete; PR #707 merged as `f5f06cb`; export refreshes #718, #719 and #720 merged; post-merge Cloudflare deployment #50113428828 succeeded after the Logical Reasoning export refresh merged.** Handoff: `docs/STATIC_EXPORT_ARCHITECTURE_REVIEW_HANDOFF_2026-12-17.md`.
+**Status: inventory and architecture comparison complete; PR #707 merged as `f5f06cb`; export refreshes #716, #718, #719 and #720 merged; post-merge Cloudflare deployment #50113428828 succeeded after the Logical Reasoning export refresh merged.** Handoff: `docs/STATIC_EXPORT_ARCHITECTURE_REVIEW_HANDOFF_2026-12-17.md`.
 
 Determine whether independently generated module exports are required, whether their build/publication pipeline can be simplified, or whether a different delivery model would be safer. Stale-export deployment blocks expose source/export drift as an operational cost, but do not prove that exports are architecturally wrong.
 
