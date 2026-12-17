@@ -12,8 +12,18 @@ CHATGPT.md
 CLAUDE.md
 GEMINI.md
 
-probability-source
-metallurgy-source
+# Source workspaces are build inputs; their generated output is published from sibling directories.
+probability-source/
+metallurgy-source/
+linear-algebra-source/
+logical-reasoning-source/
+statistics-source/
+tools/typing-next-source/
+
+# Build caches and source-commit markers are not public site assets.
+**/.next/
+**/.source-commit
+
 node_modules
 
 # Repository documentation and build-time tooling; never needed by the browser.
