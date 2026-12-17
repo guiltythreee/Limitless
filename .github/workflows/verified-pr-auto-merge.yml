@@ -17,7 +17,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: verified-pr-auto-merge
+  group: verified-pr-auto-merge-${{ github.event.pull_request.number || 'main' }}
   cancel-in-progress: false
 
 jobs:
@@ -82,9 +82,24 @@ jobs:
             local status="$1"
             local reason="$2"
             reason="$(printf '%s' "$reason" | tr '\n' ' ' | sed 's/|/\\|/g')"
-            printf "| [#%s](https://github.com/%s/pull/%s) | \`%s\` | %s |\\n" "$number" "$GH_REPO" "$number" "$status" "$reason" >> "$GITHUB_STEP_SUMMARY"
+            printf "| [#%s](https://github.com/%s/pull/%s) | \`%s\` | %s |\n" "$number" "$GH_REPO" "$number" "$status" "$reason" >> "$GITHUB_STEP_SUMMARY"
           }
 
+          fetch_pr_with_mergeability() {
+            local pr_number="$1"
+            local pr_json
+            local mergeable
+            pr_json="$(gh api "repos/$GH_REPO/pulls/$pr_number")"
+            for attempt in 1 2 3; do
+              mergeable="$(jq -r '.mergeable' <<< "$pr_json")"
+              [[ "$mergeable" != "null" ]] && break
+              if (( attempt < 3 )); then
+                sleep 2
+                pr_json="$(gh api "repos/$GH_REPO/pulls/$pr_number")"
+              fi
+            done
+            printf '%s' "$pr_json"
+          }
           gh api --paginate --jq '
             .[]
             | select(.base.ref == "main")
@@ -122,7 +137,7 @@ jobs:
               continue
             fi
 
-            pr="$(gh api "repos/$GH_REPO/pulls/$number")"
+            pr="$(fetch_pr_with_mergeability "$number")"
             current_head="$(jq -r '.head.sha' <<< "$pr")"
             base_ref_sha="$(jq -r '.base.sha' <<< "$pr")"
             mergeable="$(jq -r '.mergeable' <<< "$pr")"
@@ -245,7 +260,7 @@ jobs:
             fi
 
             final_main_sha="$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq '.object.sha')"
-            final_pr="$(gh api "repos/$GH_REPO/pulls/$number")"
+            final_pr="$(fetch_pr_with_mergeability "$number")"
             if [[ "$(jq -r '.head.sha' <<< "$final_pr")" != "$head_sha" || "$(jq -r '.base.sha' <<< "$final_pr")" != "$final_main_sha" || "$(jq -r '.mergeable' <<< "$final_pr")" != "true" ]]; then
               report_status "AUTOMATION_ERROR" "PR head, base or mergeability changed during validation; the next scheduled run will reevaluate it."
               echo "Skip: PR head/base/mergeability changed during validation."
