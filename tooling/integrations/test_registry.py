@@ -43,6 +43,17 @@ class IntegrationRegistryTests(unittest.TestCase):
         self.assertEqual(len(adopted), 10)
         self.assertTrue(all(item["health"]["status"] == "scheduled_pending_first_run" for item in adopted))
 
+    def test_every_component_has_an_explicit_update_monitor(self):
+        allowed = {"dependabot", "github_release_watch", "pilot_release_watch"}
+        components = [component for item in self.data["integrations"] for component in item["components"]]
+        self.assertTrue(components)
+        self.assertTrue(all(component.get("update_monitor") in allowed for component in components))
+
+    def test_invalid_update_monitor_is_rejected(self):
+        broken = copy.deepcopy(self.data)
+        broken["integrations"][0]["components"][0]["update_monitor"] = "automatic_merge"
+        self.assertTrue(any("update_monitor is invalid" in error for error in validate(broken)))
+
     def test_lean_is_recorded_as_unmerged_not_active(self):
         lean = next(item for item in self.data["integrations"] if item["id"] == "lean-formal-verification")
         self.assertEqual(lean["lifecycle_status"], "pilot_unmerged")
