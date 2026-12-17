@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import "./curriculum-quality-lesson-archetypes.test.mjs";
 import {
   buildCurriculumIntegrityReport,
   checkExternalResourceReachability,

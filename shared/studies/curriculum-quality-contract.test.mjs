@@ -1,5 +1,6 @@
 import parameterCatalog from "./curriculum-quality-parameters.json" with { type: "json" };
 import assert from "node:assert/strict";
+import "./curriculum-quality-topic-archetypes.test.mjs";
 import { auditCurriculumQualityProfiles, validateCurriculumQualityParameterCatalog } from "./curriculum-quality-contract.mjs";
 
 assert.deepEqual(validateCurriculumQualityParameterCatalog(), [], "canonical catalog must satisfy the enforceable contract");
@@ -36,10 +37,12 @@ const rankNullityTopicEvidence = [{
   topicId:"topic-rank-nullity",title:"Rank–nullity",scopeClass:"core",
   sourcePath:"math/coverage.ts",sourceLocator:"topic:rank-nullity",evidenceContentId:"topic-rank-nullity",
   concepts:[{
-    id:"rank-nullity-theorem",title:"Rank–nullity theorem",
+    id:"rank-nullity-theorem",title:"Rank–nullity theorem",archetype:"theorem-result",
     canonicalElements:[
       {kind:"result",evidence:[{contentId:"rank-nullity-lesson",locator:"theorem:rank-nullity"}]},
-      {kind:"assumptions",evidence:[{contentId:"rank-nullity-lesson",locator:"theorem:assumptions"}]}
+      {kind:"assumptions",evidence:[{contentId:"rank-nullity-lesson",locator:"theorem:assumptions"}]},
+      {kind:"proof",evidence:[{contentId:"rank-nullity-lesson",locator:"theorem:proof"}]},
+      {kind:"canonical-example",evidence:[{contentId:"rank-nullity-lesson",locator:"theorem:example"}]}
     ],
     illustration:{applicability:"required",assets:[{
       id:"rank-nullity-diagram",contentId:"rank-nullity-lesson",assetRef:"/assets/rank-nullity.svg",
@@ -76,6 +79,41 @@ assert.equal(valid.profiles[0].certified,false,"CI must never automatically cert
 assert.ok(!valid.findings.some(f=>f.code.startsWith("curriculum-quality-topic-") || f.code.startsWith("curriculum-quality-core-")
   || f.code.startsWith("curriculum-quality-required-illustration") || f.code.startsWith("curriculum-quality-worked-example")
   || f.code.startsWith("curriculum-quality-practice-")), "complete topic evidence should pass deterministic structure checks");
+
+const missingConceptArchetype = structuredClone(rankNullityTopicEvidence);
+delete missingConceptArchetype[0].concepts[0].archetype;
+const missingConceptArchetypeAudit = auditCurriculumQualityProfiles([
+  registration(profile({topicEvidence:missingConceptArchetype}))
+]);
+assert.ok(missingConceptArchetypeAudit.findings.some(f =>
+  f.code==="curriculum-quality-concept-archetype-missing" && f.severity==="error"),
+  "an approved profile must classify every authored concept");
+
+const incompleteConceptArchetype = structuredClone(rankNullityTopicEvidence);
+incompleteConceptArchetype[0].concepts[0].canonicalElements =
+  incompleteConceptArchetype[0].concepts[0].canonicalElements.filter(element=>element.kind!=="proof");
+const incompleteConceptArchetypeAudit = auditCurriculumQualityProfiles([
+  registration(profile({topicEvidence:incompleteConceptArchetype}))
+]);
+assert.ok(incompleteConceptArchetypeAudit.findings.some(f =>
+  f.code==="curriculum-quality-concept-archetype-required-element-missing" && f.severity==="error"),
+  "an approved theorem concept must map its proof or derivation evidence");
+
+const invalidConceptArchetype = structuredClone(rankNullityTopicEvidence);
+invalidConceptArchetype[0].concepts[0].archetype = "generic-everything";
+const invalidConceptArchetypeAudit = auditCurriculumQualityProfiles([
+  registration(profile({topicEvidence:invalidConceptArchetype}))
+]);
+assert.ok(invalidConceptArchetypeAudit.findings.some(f =>
+  f.code==="curriculum-quality-concept-archetype-concept-archetype-unknown" && f.severity==="error"));
+
+const draftWithoutArchetype = auditCurriculumQualityProfiles([registration(profile({
+  review:{profileStatus:"draft",independentSampleStatus:"pending"},
+  topicEvidence:missingConceptArchetype
+}))]);
+assert.ok(draftWithoutArchetype.findings.some(f =>
+  f.code==="curriculum-quality-concept-archetype-missing" && f.severity==="warning"),
+  "draft profiles should receive a gap finding without being hard-failed before their archetype baseline is approved");
 
 const missingTopicComponents = structuredClone(rankNullityTopicEvidence);
 missingTopicComponents[0].concepts[0].illustration.assets = [];
