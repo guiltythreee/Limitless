@@ -73,8 +73,8 @@
         "OSV-Scanner reusable workflow completes and uploads SARIF for the repository dependency inventory."
       ],
       "security_boundary": "Read-only checkout with persist-credentials=false; actions pinned by full commit SHA; actionlint/zizmor release archives are pinned by version and SHA-256. OSV findings are reported to GitHub Security; scanning failures fail the job, but known findings are non-blocking review signals and no dependency is auto-updated.",
-      "upgrade_policy": "Update action version and full verified commit SHA together; run actionlint/zizmor and confirm a successful OSV scan plus SARIF upload. Review scanner permission changes and vulnerability findings separately.",
-      "fallback": "Keep workflow files valid and deployment guards intact; if a scanner release is unavailable, fail the tool-validation job rather than silently skip the audit.",
+      "upgrade_policy": "Update action version and full pinned commit SHA together; run actionlint/zizmor and confirm a successful OSV scan plus SARIF upload. Review scanner permission changes and vulnerability findings separately.",
+      "fallback": "Keep workflow files valid and deployment guards intact; if the scanner release is unavailable or scanning fails, fail the dedicated dependency-vulnerability-scan job rather than silently skip the audit.",
       "human_acceptance": [
         "Review new or suppressed zizmor findings and any changed workflow trust boundary."
       ],
@@ -84,7 +84,7 @@
           "kind": "adoption_release",
           "commit": "4556736383817d8738e14c28aab7c5eeb81dde54",
           "run_url": "https://github.com/guiltythreee/Limitless/actions/runs/49533383211",
-          "note": "Historical adoption deployment evidence; recurring checks are not configured."
+          "note": "Historical adoption deployment evidence; recurring checks are now configured and dated per-run health artifacts are authoritative."
         }
       },
       "dependency_locking": "Actions are pinned by full commit SHA in the workflow; actionlint/zizmor release archives are pinned by version and SHA-256. No package-manager transitive lockfile is used. OSV-Scanner reusable workflow is pinned to full commit SHA 32d3cd482bdadfb38b186c0ad1b031902d55d932 (v2.7.1).",
