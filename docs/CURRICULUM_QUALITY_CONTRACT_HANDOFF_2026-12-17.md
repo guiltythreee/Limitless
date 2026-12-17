@@ -1,8 +1,8 @@
 # Curriculum quality contract pilot — 17 December 2026
 
 **Issue:** [#535 — Build a parameter-driven curriculum quality system across all disciplines](https://github.com/guiltythreee/Limitless/issues/535)  
-**Branch:** `feat/curriculum-quality-contract-pilot-20261217`  
-**Base:** `711bc1e5f262ed00c78d9a0b537423a86d3a65dc`
+**Branch:** `feat/curriculum-quality-contract-mainline-20261217`  
+**Base:** `3e9d2e3c5d6a9474176c253ff4430eecf12b9cbe`
 
 ## User outcome
 
