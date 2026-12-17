@@ -1,0 +1,157 @@
+name: Dependency vulnerability and upstream drift
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "**/package.json"
+      - "**/package-lock.json"
+      - "**/requirements*.txt"
+      - ".github/dependabot.yml"
+      - ".github/workflows/**"
+      - "tooling/openhands/**"
+      - "tooling/README.md"
+      - "tooling/labs/pyodide/**"
+      - "tooling/labs/jsxgraph/**"
+      - "tooling/integrations/registry.json"
+      - "tools/typing-next-source/scripts/validate-epub.mjs"
+      - "linear-algebra-source/formal/**"
+      - ".github/workflows/verify-linear-algebra-lean.yml"
+  push:
+    branches: [main]
+    paths:
+      - "**/package.json"
+      - "**/package-lock.json"
+      - "**/requirements*.txt"
+      - ".github/dependabot.yml"
+      - ".github/workflows/**"
+      - "tooling/openhands/**"
+      - "tooling/README.md"
+      - "tooling/labs/pyodide/**"
+      - "tooling/labs/jsxgraph/**"
+      - "tooling/integrations/registry.json"
+      - "tools/typing-next-source/scripts/validate-epub.mjs"
+      - "linear-algebra-source/formal/**"
+      - ".github/workflows/verify-linear-algebra-lean.yml"
+  schedule:
+    - cron: "31 7 * * 1" # Weekly source dependency scan
+    - cron: "47 7 1 * *" # Monthly OpenHands container image scan
+    - cron: "53 7 * * 1" # Weekly manual-pin upstream release drift
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: limitless-dependency-security-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref != 'refs/heads/main') }}
+
+jobs:
+  osv-scan-main:
+    if: github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0
+    with:
+      scan-args: |-
+        --recursive
+        --include-git-root
+        --lockfile=requirements.txt:./tooling/document_ingestion/requirements-docling.txt
+        --lockfile=requirements.txt:./tooling/document_ingestion/requirements-markitdown.txt
+        ./
+      fail-on-vuln: false
+      upload-sarif: true
+      results-file-name: source-osv.sarif
+
+  osv-scan-pr:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable-pr.yml@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0
+    with:
+      scan-args: |-
+        --recursive
+        --lockfile=requirements.txt:./tooling/document_ingestion/requirements-docling.txt
+        --lockfile=requirements.txt:./tooling/document_ingestion/requirements-markitdown.txt
+        ./
+      fail-on-vuln: true
+      upload-sarif: false
+      results-file-name: pr-osv.sarif
+
+  osv-scan-openhands-image:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && github.event.schedule == '47 7 1 * *')
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0
+    with:
+      scan-args: |-
+        scan
+        image
+        ghcr.io/openhands/agent-canvas:1.54.0
+      fail-on-vuln: false
+      upload-sarif: true
+      results-file-name: openhands-image.sarif
+
+  upstream-drift-report:
+    if: github.event_name != 'schedule' || github.event.schedule == '53 7 * * 1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      drift_count: ${{ steps.check.outputs.drift_count }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Check manually pinned upstream releases
+        id: check
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python tooling/integrations/check_upstream_drift.py --output-dir upstream-drift-report
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && hashFiles('upstream-drift-report/**') != ''
+        with:
+          name: upstream-drift-${{ github.run_id }}
+          path: upstream-drift-report/
+          retention-days: 90
+
+  publish-upstream-drift-review:
+    needs: upstream-drift-report
+    if: >-
+      ${{ needs.upstream-drift-report.result == 'success' &&
+          needs.upstream-drift-report.outputs.drift_count != '0' &&
+          (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: upstream-drift-${{ github.run_id }}
+          path: upstream-drift-report
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Create or update upstream review issue
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_API_URL: ${{ github.api_url }}
+        run: python tooling/integrations/publish_upstream_drift_issue.py --report upstream-drift-report/upstream-drift.json
