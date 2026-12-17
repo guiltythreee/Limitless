@@ -42,6 +42,10 @@ const fpSame=Taxonomy.resolveQuestionMetadata({recipeId:'add',text:'12   +  34'}
 const fpB=Taxonomy.resolveQuestionMetadata({recipeId:'add',text:'12 + 35'}).questionFingerprint;
 assert.equal(fpA,fpSame,'whitespace is normalized in question identity');
 assert.notEqual(fpA,fpB,'different prompts receive distinct fingerprints');
+const tablePrompt=Taxonomy.resolveQuestionMetadata({recipeId:'table',text:'3 × 4'}).questionFingerprint;
+const generalMulPrompt=Taxonomy.resolveQuestionMetadata({recipeId:'mul',text:'3 × 4'}).questionFingerprint;
+assert.equal(tablePrompt,generalMulPrompt,
+  'the same displayed problem from different recipes must count as one question identity');
 const generated=E.nextQuestion('adept',E.makeRng(0xA11CE),{});
 assert.equal(generated.taxonomyVersion,Taxonomy.VERSION);
 assert.ok(generated.questionFingerprint&&generated.questionFamilyId&&generated.primarySkillId);

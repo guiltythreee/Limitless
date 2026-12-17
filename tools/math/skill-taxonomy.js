@@ -110,7 +110,7 @@
       :features.borrowColumns>0?'math.arithmetic.subtraction.with-borrow':'math.arithmetic.subtraction.without-borrow';
     else if(recipeId==='mul'&&features.near100===true)skillId='math.arithmetic.multiplication.near-100';
     var parent=skillId&&BY_ID[skillId]?BY_ID[skillId].parentId:null;
-    var identity=familyId+'|'+prompt;
+    var identity=prompt;
     var fingerprint=prompt&&familyId?'math-q1-'+hash32(identity,0x811c9dc5)+hash32(identity,0x9747b28c):null;
     return{taxonomyVersion:VERSION,recipeId:recipeId||null,questionFamilyId:familyId,
       primarySkillId:skillId,parentSkillId:parent,conceptIds:skillId?[skillId]:[],
