@@ -55,7 +55,16 @@ merge module payloads.
 - `limitless.math.v1.topic`: sessionStorage, not localStorage.
 - Supabase auth keys beginning `sb-`.
 - Cloud-sync owner, outbox, guest snapshot, account-scoped guest-import choice marker and sign-out coordination keys beginning `__`.
+- Math Trainer first-use assessment history and unfinished draft: `limitless.math.v1.assessments` and `limitless.math.v1.assessmentDraft`. These remain local-only by design and are included in the Math Trainer progress export/import.
+- Competitive Programming Learning Centre checklist: `limitless.cp.learning-centre.v1`. This remains local-only.
+- Codeforces Road to Red checklist: `limitless.codeforces-red.training.v1`. This remains local-only.
 - Every unknown key, including keys from unrelated same-origin applications.
+
+## Known local-only backup coverage
+
+- Math Trainer assessment history/draft: local-only and covered by its module progress export/import contract.
+- CP Learning Centre and Road to Red checklist progress: local-only; no module export/restore path was found in the current page/controller audit. Track these in Data Durability Phase 2 before claiming they are recoverable across browser/device loss.
+- Bookkeys/ Lectern file stores: remain local-only. Their existing backups do not upload original PDF/EPUB files; browser eviction/site-data clearing remains a separate risk.
 
 Bookkeys IndexedDB database `bookkeys-lib` (stores `meta` and `files`) is
 not part of this registry. Original book files, EPUB/PDF bytes and artwork
