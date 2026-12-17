@@ -64,7 +64,8 @@ function validateManifest(manifest) {
   return manifest.assets.map(asset => {
     const url = new URL(asset, SCOPE_URL);
     if (url.origin !== self.location.origin) throw new Error('Offline pack cannot include cross-origin assets.');
-    if (/\/supabase\/|\/(?:auth|uploads|user-uploads|user-content|attachments|private|user-data)(?:\/|$)|\.(?:pdf|epub)$/i.test(url.pathname)) {
+    if (url.search || url.hash) throw new Error('Offline pack assets cannot include query strings or fragments.');
+    if (/\/(?:supabase|api|rest|graphql)\/|\/(?:auth|uploads|user-uploads|user-content|attachments|private|user-data)(?:\/|$)|\.(?:pdf|epub)$/i.test(url.pathname)) {
       throw new Error('Offline pack rejected a private, authenticated or uploaded asset.');
     }
     return url.href;
@@ -77,7 +78,7 @@ async function downloadPack(port) {
   try {
     const manifest = await loadManifest(true);
     const assets = validateManifest(manifest);
-    const id = Date.now().toString(36);
+    const id = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
     stageName = STAGE_PREFIX + id;
     finalName = PACK_PREFIX + id;
     await caches.delete(stageName);

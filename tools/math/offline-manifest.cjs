@@ -13,10 +13,10 @@ const RUNTIME_EXTENSIONS = new Set([
 ]);
 
 function isExcluded(relativePath) {
-  return /(?:^|\\/)supabase\\//i.test(relativePath) ||
+  return /(?:^|\\/)(?:supabase|api|rest|graphql)\\//i.test(relativePath) ||
     relativePath.split('/').some(part => part === 'tests' || part === 'node_modules') ||
     /\.(?:pdf|epub)$/i.test(relativePath) ||
-    /(?:^|\/)(?:uploads|user-uploads|user-content|attachments|private|user-data)(?:\/|$)/i.test(relativePath);
+    /(?:^|\/)(?:auth|uploads|user-uploads|user-content|attachments|private|user-data)(?:\/|$)/i.test(relativePath);
 }
 
 function addFile(file, assets) {
