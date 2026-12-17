@@ -500,7 +500,7 @@
     var confirmation=assessmentState.phase==='confirming';
     var prior=confirmation?assessmentState.activeConfirmation.attempts:[];
     if (confirmation&&prior.length>=3) {
-      assessmentState.confirmationResults.push(A.summarizeConfirmation(targetSkillId,prior));
+      storeConfirmationResult(targetSkillId,prior);
       assessmentState.activeConfirmation=null;assessmentState.phase='results';
       saveAssessmentDraft();renderAssessmentResults();return;
     }
@@ -523,6 +523,13 @@
     $('assessment-answer').focus();
   }
 
+  function storeConfirmationResult(skillId,attempts) {
+    var result=A.summarizeConfirmation(skillId,attempts);
+    var existing=assessmentState.confirmationResults.findIndex(function(row){return row.skillId===skillId;});
+    if(existing>=0)assessmentState.confirmationResults[existing]=result;
+    else assessmentState.confirmationResults.push(result);
+  }
+
   function recordAssessmentAnswer(result,given) {
     if (!assessmentState||!assessmentCurrentQuestion) return;
     var targetSkillId=assessmentTargetSkill(),q=assessmentCurrentQuestion;
@@ -539,7 +546,7 @@
       assessmentState.phase='results';saveAssessmentDraft();renderAssessmentResults();return;
     }
     if (assessmentState.phase==='confirming'&&assessmentState.activeConfirmation.attempts.length>=3) {
-      assessmentState.confirmationResults.push(A.summarizeConfirmation(targetSkillId,assessmentState.activeConfirmation.attempts));
+      storeConfirmationResult(targetSkillId,assessmentState.activeConfirmation.attempts);
       assessmentState.activeConfirmation=null;assessmentState.phase='results';
       saveAssessmentDraft();renderAssessmentResults();return;
     }
