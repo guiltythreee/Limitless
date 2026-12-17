@@ -1,7 +1,7 @@
 # CI and deployment dependency audit
 
 **Audit date:** 2026-12-17  
-**Main baseline:** 3b0c33c03001fbb759c0878cc8f3d746cca109c1  
+**Main baseline at initial audit:** 3b0c33c03001fbb759c0878cc8f3d746cca109c1  
 **Issue:** #419 — optimize CI and deployment around the validated architecture
 
 ## Measured workflow baseline
@@ -56,3 +56,14 @@ Successful examples include Content Processing Engine run #50003754057, Open-sou
 This audit establishes the dependency map and measured baseline; it does not remove checks or narrow triggers. The first safe optimization is the Content Engine deterministic install/cache path, sequenced after PR #553 because both touch the same workflow. The more consequential selective-build proposal remains blocked on explicit dependency tests and a stale-export failure fixture.
 
 No application behaviour, generated export, learner data, local storage, Supabase record or deployment configuration is changed by this audit document.
+
+## Version refresh implementation — 17 December 2026
+
+The reviewed dependency work from PR #616 and the Probability Node.js 26 migration from PR #617 have been carried onto main baseline `0a9e8d2f60f79abf930ab7ebdb36602c379e58bb` in branch `deps/toolchain-refresh-current-main-20261217`. The integration updates six Next.js workspaces with `^16.5.2` manifest ranges (the committed lockfiles resolve Next.js 16.5.3) and React/React DOM 19.3.1, refreshes Playwright to 1.66.0 in Bookkeys and web-quality tooling, adds the missing Statistics/Bookkeys lockfiles, and changes Statistics/Bookkeys CI and deployment installs to `npm ci`. Wrangler action/CLI upgrades remain deferred; their current versions are preserved. The Metallurgy package manifest retains the current-main format-evidence test registration.
+
+The original PR #616/#617 CI results passed on their former heads but are historical after rebasing; exact-head CI on the current-main branch is required before merge. Node.js 26 is validated in the Probability non-publishing job only. Node.js 22 remains the production deployment runtime pending wider app/deploy validation. TypeScript 7.0.2 remains a test-only compatibility evaluation in PR #619; Docling 2.159.1 remains isolated in PR #620. No Cloudflare production deployment is part of this refresh.
+
+
+## Mainline reconciliation — 17 December 2026
+
+The original validation evidence above applies to PR head `11d13d541e85ccf39d801540f8cb58f6e1d8f420`. Main subsequently advanced to `0c36a15a1dab60ab53b6761babd6429eb216c392` with Maths Trainer longitudinal progression/retention work and integration-registry updates. The refresh was reconciled by retaining the latest main tree and overlaying only this PR's 21 reviewed paths; the shared project tracker was merged additively so newer Maths Trainer and integration records remain intact. The reconciled commit has both main and the validated PR head as parents. Previous CI evidence is historical for that new commit; rerun exact-head workflows before merge. The latest mainline open-source tooling workflow and integration registry are retained unchanged. Wrangler and TypeScript 7 remain excluded.
