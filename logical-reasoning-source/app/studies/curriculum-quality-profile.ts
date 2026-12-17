@@ -1,4 +1,4 @@
-import { coverageAreas } from "./coverage";
+import { coverageAreas } from "../content/coverage";
 import type { CurriculumQualityProfile } from "../../../shared/studies/contracts";
 
 const lessonEvidence: Record<string, readonly string[]> = {
