@@ -1,8 +1,8 @@
 # Static export architecture review — project handoff
 
-**Status:** Initial inventory recorded; asset-filter remediation in progress; architecture comparison in progress  
+**Status:** Initial inventory recorded; asset-filter remediation merged and production-verified; exact-version production verification PR #707 in progress; architecture comparison in progress  
 **Created:** 17 December 2026  
-**Repository baseline:** `main` at `031577c4c8c6ec0c1399a364416e80a8ab606668`
+**Repository baseline:** `main` at `a9fa4e58779aba620b48dc309e0ca5ff56fdf854`
 
 ## Purpose
 
@@ -153,6 +153,18 @@ Evidence from Cloudflare deployment #50093685852: Wrangler read 31,644 candidate
 
 This is a packaging-boundary correction, not a decision to remove static exports. Keep all current generated module output directories intact.
 
+
+
+### Production smoke-test version pinning follow-up
+
+PR #704 merged as `9a10860d7aee1102910a21494bcccd4863425f14`. Cloudflare deployment run #50103626422 successfully published Worker version `0271f491-a81e-40e2-a3e8-77e2e59d3116`. All ten module route checks passed. The first unpinned exclusion smoke returned 404 for the already-excluded Probability and Metallurgy source paths, then observed HTTP 200 for `/linear-algebra-source/package.json` and stopped. The subsequent deployment run #50105110940 passed all ten module routes and all twelve source/cache/marker exclusion checks, confirming that the earlier 200 was a propagation/version-skew observation rather than a persistent ignore failure. Deployment #50106649629 later passed all 20 production deployment steps.
+
+This result was **not conclusive evidence that the new version included that file**: the smoke requests were not pinned to a Worker version, and Cloudflare documents that separate requests can reach different Worker versions during deployment propagation. The subsequent run's twelve 404/403 exclusions confirmed the source path was not persistently included.
+
+PR #707 captures the new Worker version ID from Wrangler's command output and sends the documented `Cloudflare-Workers-Version-Overrides` header on every production smoke request. The verifier retries for up to 40 seconds while the version override propagates. This distinguishes a genuine ignore-pattern failure from a request reaching an older version. Do not relax the exclusion test based only on HTTP 200; inspect the exact-version response first.
+
+References: [Cloudflare version overrides](https://developers.cloudflare.com/workers/versions-and-deployments/version-overrides/) and [version skew](https://developers.cloudflare.com/workers/versions-and-deployments/version-skew/).
+
 ### 8. Build-time and Cloudflare deployment evidence
 
 The five source build runs on commit `300c0ccd` completed in approximately 48–75 seconds each (Probability 48 s, Statistics 52 s, Linear Algebra 50 s, Logical Reasoning 55 s, Metallurgy 75 s). They ran concurrently. The successful Cloudflare deployment #50093685852 took about 73 seconds. These are single-run observations, not a stable performance benchmark, but they make a parallel build-and-stage prototype plausible enough to measure rather than reject on assumed cost.
@@ -166,7 +178,7 @@ This strengthens the technical feasibility of building into one staging director
 
 ### Next investigation
 
-1. Merge and verify the asset-filter remediation; confirm all five module route groups remain available and build-only source/cache/marker paths return 404/403.
+1. Complete exact-version production verification in PR #707; if the Linear Algebra source path remains in the new version's manifest, correct the ignore rule and rerun the smoke. Keep all five module routes passing.
 2. Reconcile each module's build/test/publish path filters with actual imports and the deploy freshness guard.
 3. Prototype a CI build-and-stage deployment into one temporary asset directory without changing production configuration.
 4. Compare that prototype with a reusable publisher-only workflow/action extraction; include build time, artifact size, root-site completeness, version skew and rollback tests.

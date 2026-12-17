@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 
 const origin = process.env.LIMITLESS_PRODUCTION_ORIGIN || "https://limitless.beyondthelimits.workers.dev";
+const workerVersionId = process.env.LIMITLESS_WORKER_VERSION_ID;
+const versionHeaders = workerVersionId
+  ? { "Cloudflare-Workers-Version-Overrides": `limitless="${workerVersionId}"` }
+  : {};
 const checks = [
   {
     path: "/tooling/labs/pyodide/index.html",
@@ -43,7 +47,7 @@ async function fetchWithRetry(url, attempts = 8) {
   let lastError;
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
     try {
-      const response = await fetch(url, { cache: "no-store", redirect: "follow" });
+      const response = await fetch(url, { cache: "no-store", redirect: "follow", headers: versionHeaders });
       if (response.ok) return response;
       lastError = new Error(`HTTP ${response.status} for ${url}`);
     } catch (error) {
