@@ -262,3 +262,25 @@ Cloudflare also documents version skew: old HTML can request hashed chunks that 
 **Current prototype run:** [#50121579559](https://github.com/guiltythreee/Limitless/actions/runs/50121579559). All five module builds and their module-specific regression suites passed; Statistics repeat-build passed. The final isolated staging job is queued. Its preceding attempt failed because Studies catalogue and registration validators import the source workspaces, which had already been excluded from the staged asset tree. The workflow now generates the catalogue and checks navigation before staging, builds content/search indexes from the staged exports, then copies those indexes back to the workspace for source-registration validation. Await the final stage and Wrangler dry-run results before calling the prototype complete.
 
 **Freshness:** Probability, Logical Reasoning, Linear Algebra and Metallurgy are current under the production freshness pathspecs. Statistics is the only pending export marker and will become current when PR #754 merges. No production deployment has been initiated by the prototype.
+
+### Current-main staging result and reproducibility investigation — 17 December 2026
+
+**PR #736 merged:** squash commit `b75d88523e60e38d0b707e9e72b4ac51c8c18798`. Current-main run [#50124209465](https://github.com/guiltythreee/Limitless/actions/runs/50124209465) completed successfully on source head `607fbc1c7c3164ef8c6293d054b09302cacccc71`. All five module builds and module-specific regression suites passed; Statistics passed a clean byte-identical repeat build. The root assembly job also passed Bookkeys build/staging, Studies catalogue/navigation, content registry/search-index validation, the ten required module routes, 24 required root assets, seven source-workspace exclusions, Next.js cache/source-marker exclusions, and Wrangler 4.175.0 `deploy --dry-run`. No production deployment occurred.
+
+**Measured current-main staging artifact:**
+- 1,028 regular files; 69,219,032 uncompressed bytes.
+- GitHub Actions artifact: 47,373,110 bytes (SHA-256 `332702e39e66b2e009625c19b5db75574ba01a8d0c2939cf6dd808086c785ce5`).
+- Module outputs: Probability 131 files / 29,768,213 bytes; Logical Reasoning 38 / 1,183,485; Statistics 26 / 676,709; Linear Algebra 37 / 1,141,789; Metallurgy 210 / 5,255,154.
+- Wrangler read 1,186 files from the staged assets directory and successfully generated the dry-run Worker bundle. Its reported 1.74 KiB is the Worker code bundle, not the static-asset payload.
+- The prototype stage artifact is short-lived and is not a production rollback artifact.
+
+**Newly discovered release risk:** Comparing the two successful prototype staging artifacts showed that the Next.js build-ID directories changed for Probability, Logical Reasoning, Linear Algebra and Metallurgy; Statistics remained stable. The old home-page HTML for each of the four affected modules references hashed chunks absent from the newer asset tree. This is direct evidence of a cross-version asset compatibility hazard, not just a cosmetic HTML diff. Cloudflare's current documentation confirms that each Worker version has its own static-asset manifest, separate browser requests can reach different versions during propagation, and rollback can expose the reverse mismatch. See [version skew](https://developers.cloudflare.com/workers/versions-and-deployments/version-skew/) and [rollbacks](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/).
+
+**Root cause and remediation:** the four module Next.js configs did not define a deterministic `generateBuildId`; Statistics already had a source-tree-derived ID. PR [#TODO](https://github.com/guiltythreee/Limitless/pull/TODO) adds a shared build-ID derivation contract based on each module's exact protected freshness inputs, uses it in all five Next.js configs/build workflows, and extends the non-production prototype to perform clean byte-for-byte repeat builds for every module. The Cloudflare freshness gate now includes the build-ID contract script so no old export can be deployed while the new build contract is pending. This PR is not merged yet; its exact-head CI and five-module reproducibility evidence are required before proceeding.
+
+**Next gates after deterministic builds pass:**
+1. Verify every HTML page in each release references assets present in that same immutable asset set.
+2. Exercise old-release and new-release asset sets in both directions to prove the version-skew detector catches missing hashed chunks.
+3. Validate rollback selection against an immutable prior artifact and document Cloudflare's version-retention limits; do not issue a production rollback or deploy during this experiment.
+4. Only then design a separate production deployment proposal. Keep committed exports, freshness markers, the current production workflow and Cloudflare configuration unchanged until the owner approves a fully tested migration.
+
