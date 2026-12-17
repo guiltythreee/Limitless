@@ -198,7 +198,7 @@ const contentKey = (ownerDisciplineId, contentId) => ownerDisciplineId + "::" + 
 const isRepositoryRelativePath = value => NON_EMPTY(value)
   && !value.startsWith("/")
   && !/^[A-Za-z]:[\\/]/.test(value)
-  && !value.includes("\\\\")
+  && !value.includes(String.fromCharCode(92))
   && !value.split("/").includes("..");
 
 function normalizeContentIndex(contentIndex) {
