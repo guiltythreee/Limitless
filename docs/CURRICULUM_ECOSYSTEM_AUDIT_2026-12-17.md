@@ -144,3 +144,52 @@ This pass read the canonical taxonomy and registration list plus selected source
 - The counts and states copied from prior handoffs are historical claims unless the source file was directly inspected in this pass; stale handoff content is explicitly called out where found.
 - No course receives a completeness or quality pass from this inventory. A course-level conclusion requires full lesson/assessment inspection, section-level reference mapping and independent subject review.
 - External academic reference research has not yet been completed for every discipline. It should be done per audit unit, not by applying one common textbook set to all subjects.
+
+
+## Target operating model: parameter-driven validation, not recurring manual audits
+
+The purpose of this repository inventory is to establish the inputs for a reusable quality system. It is not intended to create a permanent process in which a person manually re-audits every course and lesson.
+
+### Universal parameters
+
+Every course declares these parameters in its existing source/coverage owner:
+
+1. **Identity and boundary:** subject, level, target learner, prerequisites, intended scope, exclusions and terminal outcomes.
+2. **Reference provenance:** applicable frameworks, university syllabi and canonical works, with edition/date and exact sections/knowledge units.
+3. **Outcome traceability:** every essential outcome points to actual teaching, worked demonstration, independent practice and assessment evidence.
+4. **Prerequisite integrity:** all assumed knowledge is taught or linked to a canonical prerequisite; dependencies are valid and acyclic.
+5. **Teaching evidence:** discipline-appropriate definitions, principles/results, explanations/proofs/derivations, methods, examples and limitations.
+6. **Practice evidence:** guided and independent work, recognised task/problem families, mixed or transfer practice, and solutions/feedback.
+7. **Assessment alignment:** assessment measures the stated outcome at the intended level and has a valid answer, solution or rubric.
+8. **Accessibility/representation:** relevant notation, diagrams, alternate representations and interaction accessibility are addressed.
+9. **Evidence provenance and freshness:** stable source IDs, source revisions, verification dates, review decisions and explicit exceptions.
+
+### Discipline profiles
+
+A discipline profile supplies its own syllabus boundary, core/elective/enrichment classification, canonical concepts and task families, accepted content archetypes, domain-specific correctness checks and justified exceptions. A proof-based Mathematics course, Metallurgy course, Computer Science module and Humanities subject must not be forced into identical lesson or assessment forms.
+
+### Validation modes
+
+| Mode | Automate | Human involvement |
+|---|---|---|
+| Deterministic source checks | Required fields, valid IDs, broken references, outcome-evidence links, prerequisite graph, missing assessment evidence, duplicates, stale generated exports and domain tests | None for routine passing changes |
+| Content-quality signals | Presence/alignment of explanations, examples, solutions, assessment keys, progression, repeated or unsupported material | Review only flagged/ambiguous/high-risk findings |
+| Reference freshness | URL/status changes, edition/revision changes, last-verified thresholds | Approve changed scope/baseline where academic interpretation changes |
+| Academic semantic judgement | Candidate gaps, likely misconceptions, scope mismatches and suspicious claims can be flagged | Initial profile/baseline approval, new or materially changed scope, correctness-sensitive claims, failed checks and risk-based samples |
+
+An automated or model-generated pass is a triage signal, not academic certification. The system must expose findings with source IDs, severity, rationale and owner; it must not silently waive failed parameters to obtain a green build.
+
+### Human review budget
+
+Manual review is concentrated on initial discipline-profile and reference-baseline approval, material scope changes, unresolved semantic findings, high-risk correctness claims and a small risk-based sample per release/profile revision. Ordinary lesson edits should validate automatically and trigger review only for changed or flagged evidence. A human should not have to re-read the entire course on every PR.
+
+### Implementation sequence
+
+1. Specify the universal parameters and their evidence contracts, severities, validation modes and exception policy.
+2. Define discipline-specific profile extensions without creating a parallel content registry.
+3. Separate deterministic CI, semantic risk signals, reference-drift detection and human approval gates.
+4. Test the system across unlike disciplines (proof-based Mathematics, engineering/Metallurgy and an applied/resource or Humanities programme), including empty/partial cases.
+5. Generate actionable course gap reports and a cross-repository roll-up from existing source owners.
+6. Apply the same contract to new courses and incrementally migrate existing courses without changing learner-progress contracts.
+
+**This is the intended operating model for issue #535.** The initial 11-registration inventory identifies where profiles and source evidence live; it is not a request to manually audit all content before the parameter system exists.
