@@ -23,8 +23,10 @@ const section = (receipt) => `Decision: Borrow\n**External candidates:**\n${rece
 
 function mockFetch({ missingPath } = {}) {
   const calls = [];
-  const fetchImpl = async (url) => {
+  const requests = [];
+  const fetchImpl = async (url, options = {}) => {
     calls.push(String(url));
+    requests.push({ url: String(url), headers: options.headers ?? {} });
     if (String(url).includes("/commits/")) {
       return { ok: true, status: 200, json: async () => ({ sha }) };
     }
@@ -33,7 +35,7 @@ function mockFetch({ missingPath } = {}) {
     }
     return { ok: true, status: 200, text: async () => "export function retryRequest() {}" };
   };
-  return { fetchImpl, calls };
+  return { fetchImpl, calls, requests };
 }
 
 test("accepts an explicit local-only decision without external network calls", async () => {
@@ -114,4 +116,15 @@ test("rejects a local-only declaration that also includes external candidate rec
   assert.equal(result.valid, false);
   assert.equal(mock.calls.length, 0);
   assert.match(result.errors.join(" "), /local-only declaration cannot be combined/);
+});
+
+test("sends the GitHub token only to api.github.com, never to raw.githubusercontent.com", async () => {
+  const mock = mockFetch();
+  const result = await verifyExternalReuseEvidence(section(block()), { fetchImpl: mock.fetchImpl, token: "test-token" });
+  assert.equal(result.valid, true);
+  const apiRequest = mock.requests.find((request) => request.url.startsWith("https://api.github.com/"));
+  assert.equal(apiRequest.headers.Authorization, "Bearer test-token");
+  const rawRequests = mock.requests.filter((request) => request.url.startsWith("https://raw.githubusercontent.com/"));
+  assert.equal(rawRequests.length, 4);
+  assert.ok(rawRequests.every((request) => !request.headers.Authorization));
 });
