@@ -544,3 +544,14 @@ The first Cloudflare asset-manifest audit found build-only workspace files and B
 PR #707 captures the deployed Worker version and pins all post-deploy HTTP verifiers, production search checks and Playwright contexts to that version. The prior Maths Trainer backup/restore failure was a separate local-first persistence bug in the initial signed-out Supabase callback; the corrected mainline behavior is documented in the Maths Trainer Phase 6 closeout above, and deployment #50106649629 passed the browser backup/restore and mobile keyboard tests. PR #707 does not change learner-data code; it makes deployment verification version-consistent.
 
 The deploy workflow previously ignored changes to its own workflow file. PR #707 removes that self-ignore so merging a deployment-workflow change triggers the production release path and exercises the new version-pinned checks.
+
+
+## Internal Development Dashboard — issue #721 (17 December 2026)
+
+**Status: first implementation committed on `feature/internal-dev-dashboard-20261217`; exact-head CI and production acceptance pending.** Handoff: `docs/DEVELOPMENT_DASHBOARD_HANDOFF_2026-12-17.md`. The dashboard is deliberately separate from the Metallurgy resilience pilot and is tracked by [issue #721](https://github.com/guiltythreee/Limitless/issues/721).
+
+The first version adds an owner-only read-only dashboard at `/internal/dev-dashboard/`. It reads open issues and PRs, exact-head check summaries (up to 15 recently updated PRs), recent merges and the latest main-branch Cloudflare deployment. GitHub remains the source of truth; no project database or learner-progress source is introduced. The dashboard has no merge, write, branch or deployment controls.
+
+**Access control:** the static shell is unlinked and marked noindex, but is not treated as security. Every data request is checked in the Cloudflare Worker: the existing Supabase session is validated against Supabase Auth, and the returned immutable user UUID must match the Worker secret `DASHBOARD_OWNER_USER_ID`. Non-owner accounts receive 403; missing/expired sessions receive 401. GitHub is accessed only server-side through the separate read-only Worker secret `GITHUB_READ_TOKEN`; neither credential is sent to the browser. The endpoint is GET-only, same-origin, and private/no-store. No Supabase progress, Bookkeys files or user data are read.
+
+Local Node 22 validation passed: 10 Worker security/behavior tests and the UI credential/read-only/accessibility contract. Production verification now checks the dashboard route, anonymous 401, private cache headers, and POST rejection. Cloudflare owner use remains blocked until the two Worker secrets are configured; the handoff contains their exact scopes and setup location. Worker/UI/auth paths remain manual-review changes under the existing PR auto-merge policy.
