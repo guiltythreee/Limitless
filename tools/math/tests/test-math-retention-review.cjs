@@ -1,0 +1,47 @@
+#!/usr/bin/env node
+'use strict';
+const assert=require('node:assert/strict');
+const R=require('../retention-review.js');
+const DAY=24*60*60*1000;
+const skill='math.arithmetic.addition';
+function attempts(start,count,overrides){
+  return Array.from({length:count},(_,i)=>Object.assign({
+    primarySkillId:skill,t:'adept',questionId:'q-'+i,questionFamilyId:i%2?'family-b':'family-a',
+    independent:true,hintCount:0,r:i===2?'wrong':'correct',ts:start+i*1000
+  },overrides&&overrides[i]||{}));
+}
+function model(status){return{skills:[{skillId:skill,difficultyBand:'tier:adept',status:status||'demonstrated'}]};}
+const base=Date.UTC(2026,0,1);
+const families={[skill]:['family-a','family-b','family-c']};
+let plan=R.buildPlan(model(),attempts(base,5),[],{now:base+DAY-1,familyIdsBySkill:families});
+assert.equal(plan.slots.length,0,'a retention check is not due before the first spacing interval');
+plan=R.buildPlan(model(),attempts(base,5),[],{now:base+DAY,familyIdsBySkill:families});
+assert.equal(plan.slots.length,3,'the first delayed check becomes due after one day');
+assert.equal(plan.slots[0].strategy,'retention');
+assert.equal(plan.slots[0].skillId,skill);
+assert.equal(plan.slots[1].requireUnseenFamily,true,'the middle question explicitly checks a different family');
+assert.equal(plan.slots[0].excludeQuestionFingerprints.length,5);
+assert.equal(plan.dueSkills[0].stage,0);
+plan=R.buildPlan(model('provisional-concern'),attempts(base,5),[],{now:base+60*DAY,familyIdsBySkill:families});
+assert.equal(plan.slots.length,0,'a provisional concern is not scheduled as retention');
+plan=R.buildPlan(model(),attempts(base,5,{2:{r:'skip'}}),[],{now:base+60*DAY,familyIdsBySkill:families});
+assert.equal(plan.slots.length,3,'non-scored rows do not erase prior demonstrated model status or count as new evidence');
+const completed=[{ts:base+DAY,retentionReview:{completed:true,skillId:skill,difficultyBand:'tier:adept',stage:0,reviewedAt:base+DAY}}];
+plan=R.buildPlan(model(),attempts(base,5),completed,{now:base+8*DAY-1,familyIdsBySkill:families});
+assert.equal(plan.slots.length,0,'second check is spaced seven days after a completed first review');
+plan=R.buildPlan(model(),attempts(base,5),completed,{now:base+8*DAY,familyIdsBySkill:families});
+assert.equal(plan.slots.length,3);
+assert.equal(plan.dueSkills[0].stage,1);
+const refreshed=attempts(base+2*DAY,5);
+plan=R.buildPlan(model(),refreshed,completed,{now:base+3*DAY,familyIdsBySkill:families});
+assert.equal(plan.dueSkills[0].stage,0,'fresh independent practice restarts the spacing sequence');
+assert.equal(plan.dueSkills[0].dueAt,base+3*DAY);
+const incomplete=[{ts:base+DAY,retentionReview:{completed:false,skillId:skill,difficultyBand:'tier:adept',stage:0,reviewedAt:base+DAY}}];
+plan=R.buildPlan(model(),attempts(base,5),incomplete,{now:base+DAY,familyIdsBySkill:families});
+assert.equal(plan.dueSkills[0].stage,0,'an incomplete review does not consume a spacing interval');
+const repeated=attempts(base,5).map(row=>Object.assign({},row,{questionId:'same-prompt'}));
+plan=R.buildPlan(model(),repeated,[],{now:base+60*DAY,familyIdsBySkill:families});
+assert.equal(plan.slots.length,0,'repeated prompt identities cannot establish the five-question evidence base');
+plan=R.buildPlan(model(),attempts(base,5),[],{now:base+60*DAY,familyIdsBySkill:{[skill]:['family-a']}});
+assert.equal(plan.slots.length,0,'a retention review requires at least two available families');
+console.log('PASS: delayed retention spacing, exact-skill evidence, family breadth and incomplete-review safeguards');
