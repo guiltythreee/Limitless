@@ -34,12 +34,12 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-          cache: ""
-          package-manager-cache: false
+          cache: npm
+          cache-dependency-path: tools/typing-next-source/package-lock.json
 
       - name: Install Bookkeys dependencies
         working-directory: tools/typing-next-source
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Build isolated static preview
         working-directory: tools/typing-next-source
