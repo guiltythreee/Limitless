@@ -1,0 +1,19 @@
+{
+  "generatedAt": "2026-12-17",
+  "repository": "guiltythreee/Limitless",
+  "baseBranch": "main",
+  "baseSha": "3b0c33c03001fbb759c0878cc8f3d746cca109c1",
+  "inventoryMethod": "Live GitHub branch inventory pages 1-9 joined to all pull-request pages 1-6 by exact branch ref. Classifications are conservative first-pass statuses, not proof that a branch's code is safe to salvage. Backup/checkpoint names are preserved; closed-unmerged and unlinked branches require changed-file and behavior diff review before any salvage or retirement.",
+  "totals": {
+    "branches": 852,
+    "pullRequests": 530,
+    "counts": {
+      "preserve-backup": 352,
+      "integrated-pr": 320,
+      "closed-unmerged-needs-salvage-review": 98,
+      "unlinked-needs-diff-review": 78,
+      "open-pr": 4
+    }
+  },
+  "branches": []
+}
