@@ -2,6 +2,11 @@ import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import JSZip from "jszip";
 
+const workerVersionId = process.env.LIMITLESS_WORKER_VERSION_ID;
+const versionHeaders = workerVersionId
+  ? { "Cloudflare-Workers-Version-Overrides": `limitless="${workerVersionId}"` }
+  : {};
+
 const BOOKKEYS_BASE_PATH = (process.env.BOOKKEYS_BASE_PATH || "/tools/typing-next-preview").replace(/\/+$/, "");
 
 async function makeFixtureEpub(twoChapters = false, withCover = false): Promise<Buffer> {
@@ -270,7 +275,7 @@ test("EPUB import, progress, rewards and backup round-trip survive reload", asyn
   expect(backupPath).toBeTruthy();
   const backupBytes = await readFile(backupPath!);
 
-  const restoreContext = await browser.newContext();
+  const restoreContext = await browser.newContext({ extraHTTPHeaders: versionHeaders });
   const restorePage = await restoreContext.newPage();
   await restorePage.addInitScript(() => {
     localStorage.setItem("limitless.typing.v1.theme", "dark");
