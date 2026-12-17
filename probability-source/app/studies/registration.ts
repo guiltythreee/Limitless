@@ -1,11 +1,11 @@
-import { lessons, pathways } from "../content";
+import { lessons, pathways, coverageAreas } from "../content";
 import { allQuestions } from "../lib/questions";
 import {
   activitySnapshot,
   completedSnapshot,
   readStoredProgress,
 } from "../../../shared/studies/progress";
-import type { StudyDisciplineRegistration } from "../../../shared/studies/contracts";
+import type { CurriculumQualityProfile, StudyDisciplineRegistration } from "../../../shared/studies/contracts";
 
 // Must stay aligned with the canonical key in app/lib/store.ts. Kept local to
 // this adapter so the framework-neutral registry tests do not import React.
@@ -82,6 +82,7 @@ export const PROBABILITY_STUDIES_REGISTRATION = {
     })(),
     contentIds: [...pathway.lessonIds],
   })),
+  curriculumQualityProfiles: [PROBABILITY_CURRICULUM_QUALITY_PROFILE],
   /**
    * Read only the canonical v3 payload. In particular, do not call useStore():
    * its normal hydration path may initialise reward metadata or persist a
