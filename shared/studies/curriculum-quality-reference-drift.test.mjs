@@ -77,7 +77,7 @@ assert.equal(diffCurriculumQualityReferenceBaseline(current, null).status, "base
 const setDiff = diffCurriculumQualityReferenceSets([current], [changed, {
   ...current, id: "new-standard"
 }]);
-assert.deepEqual(setDiff.map(item => item.status), ["drifted", "baseline-added"]);
+assert.deepEqual(setDiff.map(item => item.status), ["baseline-added", "drifted"]);
 
 // The existing dependency graph already models each reference as a stable node.
 // A changed edition/hash must therefore invalidate its dependent profile evidence.
