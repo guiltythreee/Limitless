@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
 
 const SHA = /^[0-9a-f]{40}$/i;
 const REPO_TREE = /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/tree\/([0-9a-f]{40})\/?$/i;
@@ -90,17 +91,17 @@ export async function verifyExternalReuseEvidence(section, options = {}) {
   let checked = 0;
 
   for (const candidate of parsed.candidates) {
-    const identity = parseIdentity(candidate.identity);
-    if (!identity) {
-      errors.push(`Candidate identity must be owner/repo@<40-character immutable commit SHA>: ${candidate.identity}`);
-      continue;
-    }
     if (!["selected", "rejected", "unverified"].includes(candidate.status)) {
       errors.push(`Candidate ${candidate.identity} has unsupported Status '${candidate.status}'.`);
       continue;
     }
     if (candidate.status === "unverified") {
       warnings.push(`Candidate ${candidate.identity} is explicitly unverified and cannot be selected for adoption.`);
+      continue;
+    }
+    const identity = parseIdentity(candidate.identity);
+    if (!identity) {
+      errors.push(`Candidate identity must be owner/repo@<40-character immutable commit SHA>: ${candidate.identity}`);
       continue;
     }
 
@@ -170,7 +171,7 @@ async function main() {
   console.log(`External reuse evidence passed structural and pinned-source checks (${result.checked} source files fetched).`);
 }
 
-if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch((error) => {
     console.error(error.message);
     process.exitCode = 1;
