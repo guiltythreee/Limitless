@@ -220,11 +220,25 @@ export function createCourseProgress(cfg: CourseProgressConfig) {
     return { ...root, activities };
   }
 
-  function reset() {
+  function reset(): boolean {
+    if (typeof window === "undefined" || storageReadBlocked) return false;
     try {
       window.localStorage.removeItem(storageKey);
-    } catch {
-      /* ignore */
+      reportStorageRecovered(writeOwner);
+      return true;
+    } catch (error) {
+      const retry = () => {
+        try {
+          window.localStorage.removeItem(storageKey);
+          reportStorageRecovered(writeOwner);
+          return true;
+        } catch (retryError) {
+          reportStorageFailure(writeOwner, "reset course progress", retryError, retry);
+          return false;
+        }
+      };
+      reportStorageFailure(writeOwner, "reset course progress", error, retry);
+      return false;
     }
   }
 
