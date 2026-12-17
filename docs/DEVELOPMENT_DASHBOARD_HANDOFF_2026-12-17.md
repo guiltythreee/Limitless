@@ -33,6 +33,7 @@ The existing profiles table has no trusted admin-role field. Do not add a client
 - internal/dev-dashboard/: responsive dark/light dashboard, session bootstrap, owner denial states, source links, review queue, exact-head check summaries, deployment and merge history.
 - scripts/test-dev-dashboard-worker.mjs: ten focused security and behavior tests.
 - scripts/test-dev-dashboard-ui-contract.mjs: no embedded credentials, Supabase session use, read-only UI, mobile layout and accessibility-state checks.
+- scripts/test-dev-dashboard-browser.mjs: Playwright browser checks for owner, signed-out, non-owner, partial/empty data, narrow mobile layout and keyboard-triggered refresh.
 - .github/workflows/test-dev-dashboard.yml: exact PR/push validation for the dashboard files.
 - scripts/verify-static-assets-production.mjs: production route and unauthenticated API-denial smoke checks.
 
@@ -49,7 +50,7 @@ After merge and secret setup, redeploy the Worker. Production verification must 
 
 ## Validation
 
-Initial Node 22 syntax checks passed. Focused Worker tests: 10 passed, 0 failed. UI/security contract: passed. The first exact-head Content Engine run exposed an internal-page registration failure; the dashboard is now explicitly deferred from learner navigation. The production verifier's exact Worker-version pin has been restored. Re-run exact-head GitHub Actions, production deployment, owner-session smoke and direct desktop/mobile visual acceptance before merge. No learner records, Supabase rows, Bookkeys files, IndexedDB, localStorage, progress keys or existing production data were changed.
+Initial Node 22 syntax checks passed. Focused Worker tests: 10 passed, 0 failed. UI/security contract: passed. The first exact-head Content Engine run exposed an internal-page registration failure; the dashboard is now explicitly deferred from learner navigation. The production verifier's exact Worker-version pin has been restored. Re-run exact-head GitHub Actions, production deployment and owner/non-owner live-session smoke after configuring the Cloudflare secrets. Playwright now automates the core responsive and keyboard interaction checks. No learner records, Supabase rows, Bookkeys files, IndexedDB, localStorage, progress keys or existing production data were changed.
 
 ## Limits and next milestone
 
