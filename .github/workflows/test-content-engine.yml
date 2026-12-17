@@ -91,6 +91,8 @@ jobs:
           node --check scripts/test-academic-taxonomy.mjs
           node --check shared/studies/curriculum-integrity.test.mjs
           node --check shared/studies/curriculum-integrity.mjs
+          node --check shared/studies/curriculum-quality-contract.mjs
+          node --check shared/studies/curriculum-quality-contract.test.mjs
           node --check game-theory/game-theory.test.mjs
           node --check quant-trading/quant-trading.test.mjs
           node --check codeforces-red/icpc-regional.js
