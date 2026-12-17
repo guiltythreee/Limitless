@@ -60,6 +60,23 @@ jobs:
           test "$(cat statistics-source/.next/BUILD_ID)" = "$NEXT_BUILD_ID"
           test -d "statistics-source/out/_next/static/$NEXT_BUILD_ID"
           echo "Statistics static export and deterministic build ID verified."
+      - name: Verify clean rebuild is byte-for-byte reproducible
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          set -euo pipefail
+          first="$RUNNER_TEMP/statistics-first-build"
+          mkdir -p "$first"
+          cp -a statistics-source/out/. "$first/"
+          rm -rf statistics-source/.next statistics-source/out
+          (cd statistics-source && npm run build)
+          test "$(cat statistics-source/.next/BUILD_ID)" = "$NEXT_BUILD_ID"
+          test -d "statistics-source/out/_next/static/$NEXT_BUILD_ID"
+          if ! diff -qr "$first" statistics-source/out; then
+            echo "::error::Statistics export differs between clean builds with identical source inputs."
+            exit 1
+          fi
+          echo "Statistics export is byte-for-byte reproducible across clean builds."
       - name: Upload validated Statistics export
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
