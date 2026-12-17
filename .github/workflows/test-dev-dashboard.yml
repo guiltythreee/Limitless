@@ -17,7 +17,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: limitless-dev-dashboard-\${{ github.event.pull_request.number || github.ref }}
+  group: limitless-dev-dashboard-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 jobs:
   worker-and-ui-contracts:
