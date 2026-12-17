@@ -16,6 +16,7 @@
 - Mathematics remains the canonical owner of mathematical foundations. CP/CS links to Mathematics rather than duplicating its lessons.
 - ICPC Regional Qualification is a distinct CP workspace with five stages and 25 team-readiness checks: foundations, regional algorithms, advanced breadth, team contest engineering, and timed simulations.
 - ICPC team checklist is a namespaced `icpcTeam` subrecord inside the existing cloud-synced `limitless.competition.regional-qualification.v1` record. The existing regional plan and all of its fields remain intact; no competing ICPC storage key is introduced. Road to Red and Learning Centre keys are unchanged.
+- **Data durability classification:** Road to Red (`limitless.codeforces-red.training.v1`) and the CP Learning Centre checklist (`limitless.cp.learning-centre.v1`) remain browser-local and are not in the Supabase cloud-sync allowlist. The current Data Durability audit found no export/restore path for these two records; issue #697 tracks adding them to the full backup coverage decision. Do not add cloud sync implicitly.
 - Existing Codeforces problem explorer, rating, account, submissions, virtual contests, mistake tags and history are not rewritten.
 
 ## Validation
