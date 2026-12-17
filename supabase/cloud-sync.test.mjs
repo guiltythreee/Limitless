@@ -346,10 +346,8 @@ assert.equal(registry.storage.getItem("limitless.typing.v1.theme"), "dark");
 assert.equal(registry.remoteRows.some((row) =>
   ["bookkeys:", "bookkeys-lsr1-", "limitless.bookTracker.", "limitless.lectern."]
     .some((prefix) => row.storage_key.startsWith(prefix))
-), false, "legacy Bookkeys and Lectern rows are deleted while approved cloud progress remains");
-assert.equal(registry.deletes.length, 4, "all Bookkeys, reward-ledger and Lectern namespaces are purged");
-assert.ok(registry.deletes.every((call) => call.userId === USER_ID),
-  "legacy cleanup is scoped to the currently authenticated account");
+), true, "legacy Bookkeys and Lectern cloud rows are preserved rather than destructively cleaned up");
+assert.equal(registry.deletes.length, 0, "sign-in never deletes legacy Bookkeys/Lectern cloud rows");
 for (const key of [
   "bookkeys:size", "bookkeys:settings", "bookkeys:game", "bookkeys:shelves",
   "bookkeys:bgdef1", "bookkeys:bgdef2", "bookkeys-lsr1-v1", "bookkeys-lsr1-v2",
@@ -423,19 +421,22 @@ assert.equal(localBooksAtSignout.storage.getItem("bookkeys:private-book"), oldBo
 assert.notEqual(localBooksAtSignout.storage.getItem("limitless.bookTracker.v1"), null,
   "Lectern reading state remains on this device after sign-out");
 
-// If legacy cloud cleanup is denied or unavailable, fail closed: do not
-// hydrate remote book records or upload any new data. Local files/progress stay.
-const cleanupBlocked = await boot({
+// Existing legacy cloud rows are ignored during hydration, but left intact.
+// Current clients never upload Bookkeys/Lectern data and the DB trigger rejects
+// stale clients that still attempt to write those namespaces.
+const legacyCloudPreserved = await boot({
   "limitless.cloud-sync.owner": USER_ID,
   "hc3-progress-v3": "local-progress",
   "bookkeys:private-book": "local-book-progress",
-}, [{ storage_key: "bookkeys:private-book", value_text: "old-cloud", is_deleted: false }], {
-  failDelete: true,
-  allowSyncError: true,
-});
-assert.equal(cleanupBlocked.upserts.flat().length, 0, "no data uploads when legacy book-data cleanup fails");
-assert.equal(cleanupBlocked.storage.getItem("bookkeys:private-book"), "local-book-progress",
-  "fail-closed cleanup never deletes local book progress");
+}, [{ storage_key: "bookkeys:private-book", value_text: "old-cloud", is_deleted: false }]);
+assert.equal(legacyCloudPreserved.storage.getItem("bookkeys:private-book"), "local-book-progress",
+  "legacy cloud book data is not hydrated over local device data");
+assert.equal(legacyCloudPreserved.storage.getItem("hc3-progress-v3"), "local-progress",
+  "unrelated local progress is preserved");
+assert.equal(legacyCloudPreserved.upserts.flat().some((row) => row.storage_key.startsWith("bookkeys:")), false,
+  "legacy book rows are never uploaded again");
+assert.equal(legacyCloudPreserved.deletes.length, 0,
+  "the sync adapter does not delete old cloud records");
 
 // Unknown keys survive the old-owner cleanup path too.
 const isolated = await boot({
