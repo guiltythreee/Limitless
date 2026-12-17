@@ -148,6 +148,10 @@ LQAS-1.0 uses five cognitive difficulty levels. Its default L1–L5 distribution
 
 Check bank coverage, duplicate/near-duplicate candidates, difficulty mix, answer-key distribution and conspicuous answer sequences. Use course-appropriate format-specific safeguards. These diagnostics flag items for review; they do not establish plausibility, correctness or difficulty by themselves.
 
+The normalized question-quality engine's bank report makes those signals inspectable: it summarizes source-subtopic and objective-ID traceability, format and cognitive-skill mix, scale-aware difficulty counts, explanation/feedback coverage, option rationale and misconception-tag coverage, duplicate IDs and exact duplicate stems, single-choice key validity, correct-option positions and repeated position patterns. An exact text match is a duplicate candidate, not a semantic similarity result.
+
+A discipline profile may declare target format/cognitive-skill/difficulty distributions, minimum format coverage and a tolerance for deviations. These comparisons are warnings for subject-owner review, not hard quotas. No difficulty target should compare levels from different scales. Banks that lack outcome or skill metadata receive explicit coverage findings; those fields must not be inferred or filled with invented labels.
+
 ## 8. Discipline profile model
 
 Each existing discipline owner must define a small profile (or expose an equivalent adapter projection) containing:

@@ -20,6 +20,10 @@ export type NormalizedQuestion = {
   id: string;
   format: QuestionFormat;
   stem: string;
+  /** Explicit objective/outcome IDs where the discipline source provides them. */
+  objectiveIds?: string[];
+  /** Discipline-native cognitive skill classification; never inferred from difficulty. */
+  cognitiveSkill?: string;
   options?: { id: string; text: string; correct?: boolean; rationale?: string; misconceptionTag?: string }[];
   answer?: unknown;
   explanation?: string;
@@ -33,6 +37,23 @@ export type ValidationProfile = {
   version: string;
   discipline: string;
   format: QuestionFormat;
+  /** Optional, discipline-approved comparison targets. They generate review signals, not quotas. */
+  bankTargets?: {
+    difficultyDistribution?: {
+      scale: number;
+      levels: Partial<Record<number, number>>;
+      tolerancePercentagePoints?: number;
+    };
+    formatDistribution?: {
+      formats: Partial<Record<QuestionFormat, number>>;
+      tolerancePercentagePoints?: number;
+    };
+    cognitiveSkillDistribution?: {
+      skills: Record<string, number>;
+      tolerancePercentagePoints?: number;
+    };
+    minimumFormatCoverage?: readonly QuestionFormat[];
+  };
   rules: {
     optionCount?: number;
     requireExplanation?: boolean;
@@ -44,6 +65,8 @@ export type ValidationProfile = {
     minimumOptionRationaleWords?: number;
     requireMisconceptionTags?: boolean;
     warnOptionLengthGiveaway?: boolean;
+    requireObjectiveTraceability?: boolean;
+    requireCognitiveSkill?: boolean;
   };
   validateDomain?: (question: NormalizedQuestion) => QualityIssue[];
 };
