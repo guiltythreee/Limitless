@@ -25,7 +25,8 @@
      Pure: no DOM, no storage, no timer, no game.js rule tables. */
   function createRun(cfg) {
     var trick = cfg.trick || null;
-    var count = trick ? cfg.trickPhase.count : (cfg.modeId === 'drill' ? 40 : (cfg.modeId === 'test80' ? 80 : undefined));
+    var adaptivePlan=cfg.adaptivePlan&&Array.isArray(cfg.adaptivePlan.slots)&&cfg.adaptivePlan.slots.length?cfg.adaptivePlan:null;
+    var count = trick ? cfg.trickPhase.count : (adaptivePlan ? adaptivePlan.slots.length : (cfg.modeId === 'drill' ? 40 : (cfg.modeId === 'test80' ? 80 : undefined)));
     var deck = (cfg.modeId === 'test80') ? E.buildDeck(cfg.tierId, count, cfg.rng) : null;
 
     return {
@@ -38,6 +39,9 @@
       ctx: { recent: [] },
       trick: trick,
       drill: cfg.drill || null,
+      adaptivePlan: adaptivePlan,
+      adaptiveSeenFamilies: Object.create(null),
+      adaptiveSeenPrompts: Object.create(null),
       factor: cfg.factor,
       count: count,
       deck: deck,
@@ -99,7 +103,55 @@
         if (q) q.tag = 'Retry';
       }
       if (!q) {
-        if (s.mode === 'drill') q = E.drillQuestion(s.drill.skills, s.drill.weights, s.tier, s.rng, s.ctx, {
+        if (s.adaptivePlan && s.adaptivePlan.slots.length) {
+          var slot=s.adaptivePlan.slots[Math.min(s.attempts.length,s.adaptivePlan.slots.length-1)];
+          var seenFamilies=s.adaptiveSeenFamilies[slot.skillId]||[];
+          var seenPrompts=s.adaptiveSeenPrompts[slot.skillId]||[];
+          var excludedFamilies=(slot.excludeFamilyIds||[]).concat(seenFamilies);
+          var excludedPrompts=(slot.excludeQuestionFingerprints||[]).concat(seenPrompts);
+          var targeted=false;
+          try {
+            q=E.assessmentQuestion(slot.skillId,slot.tierId||s.tier,s.rng,s.ctx,{
+              excludeFamilyIds:excludedFamilies,
+              excludeQuestionFingerprints:excludedPrompts
+            });
+            targeted=!!(q&&q.primarySkillId);
+          } catch (targetedError) {
+            try {
+              q=E.assessmentQuestion(slot.skillId,slot.tierId||s.tier,s.rng,s.ctx,{
+                excludeQuestionFingerprints:excludedPrompts
+              });
+              targeted=!!(q&&q.primarySkillId);
+            } catch (unfilteredError) {
+              q=E.nextQuestion(slot.tierId||s.tier||currentTierId(s),s.rng,s.ctx);
+            }
+          }
+          var familyId=q&&q.questionFamilyId;
+          var promptId=q&&q.questionFingerprint;
+          var unseenFamily=!!(familyId&&excludedFamilies.indexOf(familyId)<0);
+          var strategy=targeted?slot.strategy:'evidence';
+          var reason=targeted?slot.reason:
+            'A question mapped to this exact skill was unavailable at the selected tier. This general question gathers evidence without being attributed to the planned skill.';
+          if(targeted&&slot.requireUnseenFamily&&!unseenFamily){
+            strategy='evidence';
+            reason='The generator could not supply a question family not used in the available evidence. This is fresh practice, not a transfer check.';
+          }
+          q.adaptiveStrategy=strategy;
+          q.adaptiveReason=reason;
+          q.adaptiveEvidenceToChange=slot.evidenceToChange||'New independent, varied evidence updates the learner model; one response cannot establish mastery.';
+          q.adaptiveTargetSkillId=targeted?slot.skillId:null;
+          q.adaptiveTierRequested=slot.tierId||s.tier;
+          q.adaptiveTierActual=q.tier||slot.tierId||s.tier;
+          q.adaptiveSlotPosition=slot.position||s.attempts.length+1;
+          if(familyId){
+            if(!s.adaptiveSeenFamilies[slot.skillId])s.adaptiveSeenFamilies[slot.skillId]=[];
+            if(s.adaptiveSeenFamilies[slot.skillId].indexOf(familyId)<0)s.adaptiveSeenFamilies[slot.skillId].push(familyId);
+          }
+          if(promptId){
+            if(!s.adaptiveSeenPrompts[slot.skillId])s.adaptiveSeenPrompts[slot.skillId]=[];
+            if(s.adaptiveSeenPrompts[slot.skillId].indexOf(promptId)<0)s.adaptiveSeenPrompts[slot.skillId].push(promptId);
+          }
+        } else if (s.mode === 'drill') q = E.drillQuestion(s.drill.skills, s.drill.weights, s.tier, s.rng, s.ctx, {
           generalRate: s.drill.kind === 'standard' ? 0.25 : 0
         });
         else if (s.mode === 'test80') q = E.deckQuestion(s.deck[Math.min(s.attempts.length, s.deck.length - 1)], s.rng, s.ctx);
