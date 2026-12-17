@@ -212,8 +212,13 @@ jobs:
             ' <<< "$latest_checks" >/dev/null; then
               pending_failed="$(jq -r '[.[] | select(.bucket != "pass" and .bucket != "skipping") | "\(.name): \(.bucket)"] | join("; ")' <<< "$latest_checks")"
               [[ -n "$pending_failed" ]] || pending_failed="Agent PR evidence has not passed."
-              report_status "WAITING_FOR_CHECKS" "$pending_failed"
-              echo "Skip: latest checks are pending/failed or Agent PR evidence has not passed."
+              if jq -e 'any(.[]; .bucket == "fail" or .bucket == "cancel")' <<< "$latest_checks" >/dev/null; then
+                report_status "CHECKS_FAILED" "$pending_failed"
+                echo "Skip: one or more latest checks failed or were cancelled."
+              else
+                report_status "WAITING_FOR_CHECKS" "$pending_failed"
+                echo "Skip: one or more latest checks are pending or Agent PR evidence has not passed."
+              fi
               jq -r '.[] | "  - \(.name) [\(.workflow // "external")]: \(.bucket)"' <<< "$latest_checks"
               echo "::endgroup::"
               continue
