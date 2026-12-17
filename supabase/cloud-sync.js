@@ -526,22 +526,20 @@
         setState("error", "Previous account data is still on this device; sign in again to sync or isolate it safely.");
         return;
       }
-      // A browser that starts signed out may already contain unowned local
-      // progress. Preserve it as guest data before clearing the local surface.
-      if (!signedOutUserId && !localStorage.getItem(OWNER_KEY)) {
-        for (const [key, value] of snapshotLocal()) {
-          if (!guestChanges.has(key)) guestChanges.set(key, {
-            storage_key: key, value_text: value, is_deleted: false
-          });
-        }
-        if (!persistGuest()) {
-          setState("error", "Guest progress could not be saved locally; account data was left untouched.");
-          return;
-        }
+      // An initial signed-out session is not an account sign-out. Keep
+      // unowned local progress active on this browser; clearing it here makes
+      // local-first tools appear to lose their data on every reload. A later
+      // sign-in snapshots these records and asks before importing them.
+      if (!signedOutUserId) {
+        activeUserId = null;
+        ready = false;
+        pending.clear();
+        setState("signed-out");
+        return;
       }
-      // Do not leave one account's records exposed to signed-out edits. Its
-      // durable cloud copy/outbox remains account-scoped; guest writes start
-      // from an empty local progress surface.
+      // Only an actual transition away from an active account isolates the
+      // account-owned local surface. Its durable cloud copy/outbox remains
+      // account-scoped; subsequent guest writes are captured separately.
       suppress = true;
       const signoutToken = String(Date.now()) + ":" + String(Math.random());
       original.setItem.call(localStorage, SIGNOUT_START_KEY, signoutToken);
