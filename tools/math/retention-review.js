@@ -42,14 +42,35 @@
     });
     return rows;
   }
-  function completedReviews(runs,skillId,band){
-    return (Array.isArray(runs)?runs:[]).filter(function(run){
+  function completedReviews(runs,attempts,skillId,band){
+    var reviews=(Array.isArray(runs)?runs:[]).filter(function(run){
       var review=run&&run.retentionReview;
       return !!(review&&review.completed===true&&review.skillId===skillId&&
         review.difficultyBand===band&&Number.isInteger(review.stage)&&review.stage>=0);
-    }).sort(function(a,b){
-      return Number(a.retentionReview.reviewedAt||a.ts||0)-Number(b.retentionReview.reviewedAt||b.ts||0);
+    }).map(function(run){return run.retentionReview;});
+    // Attempt records retain a compact completion marker as well. This keeps
+    // spacing durable even after the bounded 500-run summary window rolls over.
+    var groups=Object.create(null);
+    (Array.isArray(attempts)?attempts:[]).forEach(function(row){
+      if(!row||row.adaptiveTargetSkillId!==skillId||bandOf(row)!==band||
+        !row.adaptiveReviewId||!Number.isInteger(row.adaptiveRetentionStage)||
+        !finite(Number(row.adaptiveRetentionCompletedAt))||Number(row.adaptiveRetentionCompletedAt)<=0||
+        !scored(row))return;
+      var key=row.adaptiveReviewId,group=groups[key]||(groups[key]={
+        reviewId:key,stage:row.adaptiveRetentionStage,reviewedAt:Number(row.adaptiveRetentionCompletedAt),
+        prompts:Object.create(null),families:Object.create(null)
+      });
+      var id=promptIdentity(row);if(id)group.prompts[id]=true;
+      if(typeof row.questionFamilyId==='string'&&row.questionFamilyId)group.families[row.questionFamilyId]=true;
     });
+    Object.keys(groups).forEach(function(key){
+      var group=groups[key],promptCount=Object.keys(group.prompts).length,familyCount=Object.keys(group.families).length;
+      if(promptCount>=3&&familyCount>=2&&!reviews.some(function(review){return review.reviewId===group.reviewId;})){
+        reviews.push({reviewId:group.reviewId,completed:true,skillId:skillId,difficultyBand:band,
+          stage:group.stage,reviewedAt:group.reviewedAt});
+      }
+    });
+    return reviews.sort(function(a,b){return Number(a.reviewedAt||0)-Number(b.reviewedAt||0);});
   }
   function buildPlan(model,attempts,runs,options){
     options=options||{};
@@ -69,7 +90,7 @@
       if(evidence.length<5)return;
       var latestEvidence=evidence.reduce(function(max,row){return Math.max(max,row.ts);},0);
       if(!latestEvidence)return;
-      var reviews=completedReviews(runs,record.skillId,band);
+      var reviews=completedReviews(runs,attempts,record.skillId,band);
       var latestReview=reviews.length?reviews[reviews.length-1].retentionReview:null;
       var stage=0,dueAt=latestEvidence+INTERVALS[0];
       if(latestReview){
