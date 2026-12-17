@@ -3,7 +3,7 @@
 Date: 17 December 2026  
 Repository: guiltythreee/Limitless  
 Issue: https://github.com/guiltythreee/Limitless/issues/721  
-Implementation branch: feature/internal-dev-dashboard-v4-20261217 ([PR #734](https://github.com/guiltythreee/Limitless/pull/734))  
+Implementation branch: feature/internal-dev-dashboard-v4-20261217 (active PR linked from issue #721)  
 PR base main SHA: 6390323cdf0978a3a1c31ce4be658571d62c8f44  
 Backup branch: backup/main-before-dev-dashboard-20261217
 
