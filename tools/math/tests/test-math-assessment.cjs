@@ -111,4 +111,12 @@ const broadMultiplication=E.assessmentQuestion('math.arithmetic.multiplication',
 assert.notEqual(broadMultiplication.primarySkillId,'math.arithmetic.multiplication.near-100',
   'a first-use broad multiplication screen must not sample the advanced near-100 subskill');
 
-console.log('PASS: first-use assessment sampling, one-failure safeguard, family diversity, independent evidence and repeated-prompt protection');
+const familySeed=E.assessmentQuestion('math.arithmetic.multiplication','adept',E.makeRng(76123),{recent:[]});
+const familyConstrained=E.assessmentQuestion('math.arithmetic.multiplication','adept',E.makeRng(76124),{recent:[]},
+  {includeFamilyIds:[familySeed.questionFamilyId]});
+assert.equal(familyConstrained.questionFamilyId,familySeed.questionFamilyId,
+  'delayed retrieval generation must reproduce the requested previously encountered family');
+assert.throws(()=>E.assessmentQuestion('math.arithmetic.multiplication','adept',E.makeRng(76125),{recent:[]},
+  {includeFamilyIds:['not-a-real-family']}),'unsupported retention families must fail closed');
+
+console.log('PASS: assessment and adaptive generation, family diversity, retention-family constraints and evidence safeguards');
