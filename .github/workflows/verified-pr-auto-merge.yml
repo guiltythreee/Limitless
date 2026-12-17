@@ -17,7 +17,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: verified-pr-auto-merge
+  group: verified-pr-auto-merge-${{ github.event.pull_request.number || 'main' }}
   cancel-in-progress: false
 
 jobs:
@@ -82,7 +82,7 @@ jobs:
             local status="$1"
             local reason="$2"
             reason="$(printf '%s' "$reason" | tr '\n' ' ' | sed 's/|/\\|/g')"
-            printf "| [#%s](https://github.com/%s/pull/%s) | \`%s\` | %s |\\n" "$number" "$GH_REPO" "$number" "$status" "$reason" >> "$GITHUB_STEP_SUMMARY"
+            printf "| [#%s](https://github.com/%s/pull/%s) | \`%s\` | %s |\n" "$number" "$GH_REPO" "$number" "$status" "$reason" >> "$GITHUB_STEP_SUMMARY"
           }
 
           gh api --paginate --jq '
