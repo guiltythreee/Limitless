@@ -232,9 +232,11 @@ assert.ok(sourceImpact.changedNodeIds.includes(
 ));
 assert.ok(sourceImpact.invalidatedNodeIds.includes(profileNode));
 assert.ok(sourceImpact.unmappedSourcePaths.includes("linear-algebra/removed-core-topic.mjs"));
-assert.ok(!sourceImpact.changedPaths.includes("probability/_next/static/chunks/generated.js"),
+assert.ok(!sourceImpact.mappedSourcePaths.includes("probability/_next/static/chunks/generated.js")
+  && !sourceImpact.unmappedSourcePaths.includes("probability/_next/static/chunks/generated.js"),
   "generated framework exports are excluded from source invalidation");
-assert.ok(!sourceImpact.changedPaths.includes("logical-reasoning/index.html"),
+assert.ok(!sourceImpact.mappedSourcePaths.includes("logical-reasoning/index.html")
+  && !sourceImpact.unmappedSourcePaths.includes("logical-reasoning/index.html"),
   "generated learner-facing HTML is excluded from source invalidation");
 assert.equal(sourceImpact.summary.requiresReview,true,
   "an unmapped course source change must not be silently declared unaffected");
