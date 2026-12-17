@@ -1,5 +1,5 @@
 import { lessons, pathways } from "../content";
-import { LOGICAL_REASONING_CURRICULUM_QUALITY_PROFILE } from "../content/curriculum-quality-profile";
+import { LOGICAL_REASONING_CURRICULUM_QUALITY_PROFILE } from "./curriculum-quality-profile";
 import { allQuestions } from "../lib/questions";
 import {
   activitySnapshot,
