@@ -134,16 +134,17 @@
             strategy='evidence';
             reason='The generator could not supply an unused question family for this slot. This is treated as fresh evidence gathering, not a transfer check.';
           }
-          if(!q||!q.primarySkillId){
+          var matchedSkill=!!(q&&q.primarySkillId===slot.skillId);
+          if(!matchedSkill){
             strategy='evidence';
-            reason='A taxonomy-targeted question was unavailable, so this question is general practice and is not attributed to the planned skill.';
+            reason='A question mapped to the exact planned skill was unavailable, so this question is general practice and is not attributed to the planned skill.';
           }
           q.adaptiveStrategy=strategy;
           q.adaptiveReason=reason;
           q.adaptiveEvidenceToChange=strategy==='evidence'
             ?'Only new, taxonomy-mapped independent responses can update this skill-level evidence; repeated or general fallback prompts are not attributed to the planned skill.'
             :slot.evidenceToChange;
-          q.adaptiveTargetSkillId=q.primarySkillId&&newPrompt?slot.skillId:null;
+          q.adaptiveTargetSkillId=matchedSkill&&newPrompt?slot.skillId:null;
           q.adaptiveTierRequested=slot.tierId;
           q.adaptiveTierActual=q.tier||slot.tierId;
           q.adaptiveSlotPosition=slot.position;
