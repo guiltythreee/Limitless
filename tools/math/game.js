@@ -608,12 +608,16 @@
 
   function finishAssessment() {
     if (!assessmentState) return;
-    assessmentState.phase='completed';assessmentState.updatedAt=Date.now();
+    var remaining=A.remainingCandidates(assessmentState.screeningAttempts,assessmentState.confirmationResults);
+    assessmentState.phase=remaining.length?'results':'completed';
+    assessmentState.completionStatus=remaining.length?'partial':'complete';
+    assessmentState.updatedAt=Date.now();
     var history=load(KEYS.assessments,[]);
     var existing=history.findIndex(function(row){return row.id===assessmentState.id;});
     if (existing>=0) history[existing]=assessmentState;else history.push(assessmentState);
     save(KEYS.assessments,history.slice(-50));
-    S.save(KEYS.assessmentDraft,null);
+    if(remaining.length)S.save(KEYS.assessmentDraft,assessmentState);
+    else S.save(KEYS.assessmentDraft,null);
     assessmentState=null;assessmentCurrentQuestion=null;
     renderMenu();show('screen-menu');
   }
