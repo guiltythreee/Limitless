@@ -225,6 +225,7 @@ jobs:
     permissions:
       contents: write
       actions: write
+      pull-requests: write
     steps:
       - name: Check out the owner-authored PR branch without persisting credentials
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -286,8 +287,8 @@ jobs:
           npm ci --no-audit --no-fund
           npm run test:rewards
           npm run test:app
-          npx tsc --noEmit
           npm run build
+          npx tsc --noEmit
 
       - name: Validate Logical Reasoning on Node.js 26
         working-directory: logical-reasoning-source
@@ -302,8 +303,8 @@ jobs:
         working-directory: statistics-source
         run: |
           npm ci --no-audit --no-fund
-          npx tsc --noEmit
           npm run build
+          npx tsc --noEmit
 
       - name: Validate Bookkeys and Playwright on Node.js 26
         working-directory: tools/typing-next-source
