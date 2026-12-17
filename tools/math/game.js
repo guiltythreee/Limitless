@@ -484,7 +484,8 @@
       assessmentState=A.createScreening(Date.now());
     }
     assessmentRng=E.makeRng((Math.random()*4294967296)>>>0);
-    assessmentCtx={recent:[]};
+    var savedRows=assessmentState.screeningAttempts.concat(assessmentState.activeConfirmation?assessmentState.activeConfirmation.attempts:[]);
+    assessmentCtx={recent:savedRows.map(function(row){return row.text;}).filter(Boolean).slice(-20)};
     if (assessmentState.phase==='results'||assessmentState.phase==='completed') {
       renderAssessmentResults();
     } else {
@@ -504,8 +505,17 @@
       assessmentState.activeConfirmation=null;assessmentState.phase='results';
       saveAssessmentDraft();renderAssessmentResults();return;
     }
-    var excluded=prior.map(function(row){return row.questionFamilyId;}).filter(Boolean);
-    assessmentCurrentQuestion=E.assessmentQuestion(targetSkillId,'adept',assessmentRng,assessmentCtx,{excludeFamilyIds:excluded});
+    var screeningRows=assessmentState.screeningAttempts.filter(function(row){return row.targetSkillId===targetSkillId;});
+    var previousResult=assessmentState.confirmationResults.find(function(row){return row.skillId===targetSkillId;});
+    var excludedRows=screeningRows.concat(prior);
+    var excluded=excludedRows.map(function(row){return row.questionFamilyId;}).filter(Boolean);
+    var excludedPrompts=excludedRows.map(function(row){return row.questionFingerprint;}).filter(Boolean);
+    if(previousResult){
+      excluded=excluded.concat(previousResult.questionFamilyIds||[]);
+      excludedPrompts=excludedPrompts.concat(previousResult.questionFingerprints||[]);
+    }
+    assessmentCurrentQuestion=E.assessmentQuestion(targetSkillId,'adept',assessmentRng,assessmentCtx,
+      {excludeFamilyIds:excluded,excludeQuestionFingerprints:excludedPrompts});
     var skill=window.MathSkillTaxonomy.getSkill(targetSkillId);
     $('assessment-progress').textContent=confirmation
       ?('Targeted confirmation · '+(prior.length+1)+' of 3')
