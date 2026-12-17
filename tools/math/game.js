@@ -13,6 +13,8 @@
   var S = window.MathStorage;
   var U = window.MathUI;
   var C = window.MathCoach;
+  var A = window.MathAssessment;
+  var assessmentState = null, assessmentCurrentQuestion = null, assessmentRng = null, assessmentCtx = null;
   var $ = function (id) { return document.getElementById(id); };
   var MINUS = '−';
 
@@ -94,7 +96,7 @@
 
   /* ---------- tiny DOM helper ---------- */
 
-  var SCREENS = ['screen-menu', 'screen-play', 'screen-results', 'screen-tricks'];
+  var SCREENS = ['screen-menu', 'screen-assessment', 'screen-play', 'screen-results', 'screen-tricks'];
   function show(id) {
     SCREENS.forEach(function (s) { $(s).hidden = (s !== id); });
     document.body.setAttribute('data-screen', id.replace('screen-', ''));
@@ -380,6 +382,16 @@
     renderProfile();
     renderCoach();
     renderMathSharedInsights();
+    var assessmentDraft=S.load(KEYS.assessmentDraft,null);
+    var assessmentHistory=load(KEYS.assessments,[]);
+    $('btn-assessment').textContent=assessmentDraft?'Resume check-in':(assessmentHistory.length?'Retake check-in':'Check my starting point');
+    var latestAssessment=assessmentHistory.length?assessmentHistory[assessmentHistory.length-1]:null;
+    $('assessment-last-result').textContent=latestAssessment
+      ?('Last check-in: '+new Date(latestAssessment.createdAt).toLocaleDateString()+
+        (A.remainingCandidates(latestAssessment.screeningAttempts,latestAssessment.confirmationResults).length
+          ?' · '+A.remainingCandidates(latestAssessment.screeningAttempts,latestAssessment.confirmationResults).length+' areas still need confirmation'
+          :' · saved profile'))
+      :(assessmentDraft?'An unfinished check-in is saved in this browser.':'No starting profile yet.');
 
     var diffBox = $('diff-chips'); U.clear(diffBox);
     Object.keys(DIFFS).forEach(function (id) {
@@ -445,6 +457,193 @@
 
     renderTrickSummary();
     renderHistory();
+  }
+
+  /* ==================================================================
+     FIRST-USE SCREENING AND TARGETED CONFIRMATION
+     This path is untimed, unscored and deliberately separate from XP,
+     regular runs and the existing coaching evidence stream.
+     ================================================================== */
+  function saveAssessmentDraft() {
+    if (!assessmentState) return;
+    assessmentState.updatedAt=Date.now();
+    S.save(KEYS.assessmentDraft,assessmentState);
+  }
+
+  function assessmentTargetSkill() {
+    if (!assessmentState) return null;
+    if (assessmentState.phase==='screening') return A.SCREENING_SKILLS[assessmentState.screeningAttempts.length]||null;
+    if (assessmentState.phase==='confirming') return assessmentState.activeConfirmation&&assessmentState.activeConfirmation.skillId;
+    return null;
+  }
+
+  function startAssessment() {
+    assessmentState=S.load(KEYS.assessmentDraft,null);
+    if (!assessmentState||!Array.isArray(assessmentState.screeningAttempts)||
+        !Array.isArray(assessmentState.confirmationResults)) {
+      assessmentState=A.createScreening(Date.now());
+    }
+    assessmentRng=E.makeRng((Math.random()*4294967296)>>>0);
+    var savedRows=assessmentState.screeningAttempts.concat(assessmentState.activeConfirmation?assessmentState.activeConfirmation.attempts:[]);
+    assessmentCtx={recent:savedRows.map(function(row){return row.text;}).filter(Boolean).slice(-20)};
+    if (assessmentState.phase==='results'||assessmentState.phase==='completed') {
+      renderAssessmentResults();
+    } else {
+      showAssessmentQuestion();
+    }
+  }
+
+  function showAssessmentQuestion() {
+    var targetSkillId=assessmentTargetSkill();
+    if (!targetSkillId) {
+      assessmentState.phase='results';saveAssessmentDraft();renderAssessmentResults();return;
+    }
+    var confirmation=assessmentState.phase==='confirming';
+    var prior=confirmation?assessmentState.activeConfirmation.attempts:[];
+    if (confirmation&&prior.length>=3) {
+      storeConfirmationResult(targetSkillId,prior);
+      assessmentState.activeConfirmation=null;assessmentState.phase='results';
+      saveAssessmentDraft();renderAssessmentResults();return;
+    }
+    var screeningRows=assessmentState.screeningAttempts.filter(function(row){return row.targetSkillId===targetSkillId;});
+    var previousResult=assessmentState.confirmationResults.find(function(row){return row.skillId===targetSkillId;});
+    var excluded=prior.map(function(row){return row.questionFamilyId;}).filter(Boolean);
+    var excludedPrompts=screeningRows.concat(prior).map(function(row){return row.questionFingerprint;}).filter(Boolean);
+    if(previousResult){
+      excluded=excluded.concat(previousResult.questionFamilyIds||[]);
+      excludedPrompts=excludedPrompts.concat(previousResult.questionFingerprints||[]);
+    }
+    assessmentCurrentQuestion=E.assessmentQuestion(targetSkillId,'adept',assessmentRng,assessmentCtx,
+      {excludeFamilyIds:excluded,excludeQuestionFingerprints:excludedPrompts});
+    var skill=window.MathSkillTaxonomy.getSkill(targetSkillId);
+    $('assessment-progress').textContent=confirmation
+      ?('Targeted confirmation · '+(prior.length+1)+' of 3')
+      :('Starting-point screening · '+(assessmentState.screeningAttempts.length+1)+' of '+A.SCREENING_SKILLS.length);
+    $('assessment-skill').textContent=skill?skill.label:'Mathematics';
+    $('assessment-question').textContent=assessmentCurrentQuestion.text;
+    var answerMode=(assessmentCurrentQuestion.answer.n<0||assessmentCurrentQuestion.tag==='Fraction or decimal'||
+      /\//.test(assessmentCurrentQuestion.answerText)||(assessmentCurrentQuestion.tol&&assessmentCurrentQuestion.tol.center<0))?'text':'decimal';
+    $('assessment-answer').setAttribute('inputmode',answerMode);
+    $('assessment-answer').value='';
+    $('assessment-feedback').textContent='';
+    $('assessment-question-panel').hidden=false;
+    $('assessment-results').hidden=true;
+    $('assessment-submit').disabled=false;
+    $('assessment-skip').disabled=false;
+    $('assessment-stop').textContent='Pause and return later';
+    show('screen-assessment');
+    $('assessment-answer').focus();
+  }
+
+  function storeConfirmationResult(skillId,attempts) {
+    var result=A.summarizeConfirmation(skillId,attempts);
+    var existing=assessmentState.confirmationResults.findIndex(function(row){return row.skillId===skillId;});
+    if(existing>=0)assessmentState.confirmationResults[existing]=result;
+    else assessmentState.confirmationResults.push(result);
+  }
+
+  function recordAssessmentAnswer(result,given) {
+    if (!assessmentState||!assessmentCurrentQuestion) return;
+    var targetSkillId=assessmentTargetSkill(),q=assessmentCurrentQuestion;
+    var row={targetSkillId:targetSkillId,primarySkillId:q.primarySkillId||null,
+      questionFingerprint:q.questionFingerprint||null,questionFamilyId:q.questionFamilyId||null,
+      taxonomyVersion:Number(q.taxonomyVersion||0),questionFeatures:q.questionFeatures||null,
+      text:q.text,answerText:q.answerText,result:result,given:given||'',independent:true,
+      tier:q.tier||null,difficulty:q.diff,createdAt:Date.now()};
+    if (assessmentState.phase==='screening') assessmentState.screeningAttempts.push(row);
+    else assessmentState.activeConfirmation.attempts.push(row);
+    assessmentCurrentQuestion=null;
+    saveAssessmentDraft();
+    if (assessmentState.phase==='screening'&&assessmentState.screeningAttempts.length>=A.SCREENING_SKILLS.length) {
+      assessmentState.phase='results';saveAssessmentDraft();renderAssessmentResults();return;
+    }
+    if (assessmentState.phase==='confirming'&&assessmentState.activeConfirmation.attempts.length>=3) {
+      storeConfirmationResult(targetSkillId,assessmentState.activeConfirmation.attempts);
+      assessmentState.activeConfirmation=null;assessmentState.phase='results';
+      saveAssessmentDraft();renderAssessmentResults();return;
+    }
+    showAssessmentQuestion();
+  }
+
+  function submitAssessmentAnswer() {
+    if (!assessmentCurrentQuestion||!assessmentState) return;
+    var value=$('assessment-answer').value.trim();
+    if (!value) return;
+    var checked=E.checkAnswer(assessmentCurrentQuestion,value,true);
+    if (checked.status==='incomplete') {
+      $('assessment-feedback').textContent='That answer format could not be read. Check it or skip this question.';
+      return;
+    }
+    recordAssessmentAnswer(checked.status==='correct'?'correct':'wrong',value);
+  }
+
+  function renderAssessmentResults() {
+    assessmentCurrentQuestion=null;
+    $('assessment-question-panel').hidden=true;
+    $('assessment-results').hidden=false;
+    var host=$('assessment-report');U.clear(host);
+    var summary=A.screeningSummary(assessmentState.screeningAttempts);
+    var heading=U.h('p','assessment-explanation',
+      'This is a starting snapshot, not a grade or mastery estimate. A missed screening item only requests confirmation; it never labels a weakness.');
+    host.appendChild(heading);
+    var table=U.h('table','assessment-results-table'),thead=U.h('tr');
+    ['Skill sampled','Screening observation','Confirmation'].forEach(function(label){thead.appendChild(U.h('th','',label));});
+    table.appendChild(thead);
+    summary.forEach(function(row){
+      var skill=window.MathSkillTaxonomy.getSkill(row.skillId);
+      var confirmation=assessmentState.confirmationResults.find(function(item){return item.skillId===row.skillId;});
+      var observation=row.result==='correct'?'Correct on one item':row.result==='wrong'?'One miss · confirm before interpreting':'Not measured';
+      var status=confirmation?confirmation.status.replace(/-/g,' '):(row.result==='wrong'?'Pending confirmation':'—');
+      var tr=U.h('tr');
+      tr.appendChild(U.h('td','',skill?skill.label:row.skillId));
+      tr.appendChild(U.h('td','',observation));
+      var td=U.h('td','assessment-status'+(confirmation&&confirmation.status==='provisional-concern'?' is-concern':row.result==='wrong'&&!confirmation?' is-pending':''));
+      td.textContent=status;tr.appendChild(td);table.appendChild(tr);
+    });
+    var wrap=U.h('div','table-wrap');wrap.appendChild(table);host.appendChild(wrap);
+    assessmentState.confirmationResults.forEach(function(result){
+      var skill=window.MathSkillTaxonomy.getSkill(result.skillId);
+      host.appendChild(U.h('p','assessment-explanation',
+        (skill?skill.label:result.skillId)+': '+result.reason+
+        ' ('+result.correct+' correct, '+result.incorrect+' incorrect, '+result.distinctFamilies+' question families).'));
+    });
+    var remaining=A.remainingCandidates(assessmentState.screeningAttempts,assessmentState.confirmationResults);
+    $('assessment-confirm').hidden=!remaining.length;
+    $('assessment-confirm').textContent=remaining.length
+      ?('Confirm a possible gap ('+remaining.length+' remaining)'):'No further confirmations pending';
+    $('assessment-confirm').disabled=!remaining.length;
+    $('assessment-finish').textContent='Save profile and return';
+    show('screen-assessment');
+  }
+
+  function beginNextConfirmation() {
+    if (!assessmentState) return;
+    var next=A.remainingCandidates(assessmentState.screeningAttempts,assessmentState.confirmationResults)[0];
+    if (!next) { renderAssessmentResults();return; }
+    assessmentState.phase='confirming';
+    assessmentState.activeConfirmation={skillId:next,attempts:[]};
+    saveAssessmentDraft();showAssessmentQuestion();
+  }
+
+  function finishAssessment() {
+    if (!assessmentState) return;
+    var remaining=A.remainingCandidates(assessmentState.screeningAttempts,assessmentState.confirmationResults);
+    assessmentState.phase=remaining.length?'results':'completed';
+    assessmentState.completionStatus=remaining.length?'partial':'complete';
+    assessmentState.updatedAt=Date.now();
+    var history=load(KEYS.assessments,[]);
+    var existing=history.findIndex(function(row){return row.id===assessmentState.id;});
+    if (existing>=0) history[existing]=assessmentState;else history.push(assessmentState);
+    save(KEYS.assessments,history.slice(-50));
+    if(remaining.length)S.save(KEYS.assessmentDraft,assessmentState);
+    else S.save(KEYS.assessmentDraft,null);
+    assessmentState=null;assessmentCurrentQuestion=null;
+    renderMenu();show('screen-menu');
+  }
+
+  function pauseAssessment() {
+    saveAssessmentDraft();assessmentCurrentQuestion=null;
+    renderMenu();show('screen-menu');
   }
 
   function renderHistory() {
@@ -1162,7 +1361,8 @@
      ================================================================== */
   function exportProgress() {
     var data = { app: 'limitless-math', version: 2, exportedAt: new Date().toISOString(),
-      runs: load(KEY_RUNS, []), attempts: load(KEY_ATT, []), meta: meta };
+      runs: load(KEY_RUNS, []), attempts: load(KEY_ATT, []), assessments: load(KEYS.assessments, []),
+      assessmentDraft: S.load(KEYS.assessmentDraft, null), meta: meta };
     downloadJson(data, 'limitless-math-progress-' + new Date().toISOString().slice(0, 10) + '.json');
     $('io-note').textContent = 'Exported ' + data.runs.length + ' runs.';
   }
@@ -1190,6 +1390,19 @@
           if (x && typeof x.run === 'string' && !seen[x.run + ':' + x.i]) { atts.push(x); seen[x.run + ':' + x.i] = true; }
         });
         save(KEY_RUNS, runs.slice(-MAX_RUNS)); save(KEY_ATT, atts.slice(-MAX_ATTEMPTS));
+        if (Array.isArray(data.assessments)) {
+          var assessments=load(KEYS.assessments,[]),assessmentIds={};
+          assessments.forEach(function(row){if(row&&typeof row.id==='string')assessmentIds[row.id]=true;});
+          data.assessments.forEach(function(row){if(row&&typeof row.id==='string'&&!assessmentIds[row.id]&&Array.isArray(row.screeningAttempts)){assessments.push(row);assessmentIds[row.id]=true;}});
+          save(KEYS.assessments,assessments.slice(-50));
+        }
+        if (data.assessmentDraft && typeof data.assessmentDraft.id==='string' &&
+            Array.isArray(data.assessmentDraft.screeningAttempts) && Array.isArray(data.assessmentDraft.confirmationResults)) {
+          var currentDraft=S.load(KEYS.assessmentDraft,null);
+          var importedAt=Number(data.assessmentDraft.updatedAt||data.assessmentDraft.createdAt||0);
+          var currentAt=Number(currentDraft&&(currentDraft.updatedAt||currentDraft.createdAt)||0);
+          if(!currentDraft||importedAt>currentAt) S.save(KEYS.assessmentDraft,data.assessmentDraft);
+        }
         if (data.meta) mergeMeta(data.meta, null);
         $('io-note').textContent = 'Imported ' + added + ' new runs.';
         renderMenu();
@@ -1203,6 +1416,16 @@
   /* ==================================================================
      WIRING
      ================================================================== */
+  $('btn-assessment').addEventListener('click',startAssessment);
+  $('assessment-submit').addEventListener('click',submitAssessmentAnswer);
+  $('assessment-skip').addEventListener('click',function(){recordAssessmentAnswer('skipped','');});
+  $('assessment-stop').addEventListener('click',pauseAssessment);
+  $('assessment-confirm').addEventListener('click',beginNextConfirmation);
+  $('assessment-finish').addEventListener('click',finishAssessment);
+  $('assessment-answer').addEventListener('keydown',function(e){
+    if(e.key==='Enter'){e.preventDefault();submitAssessmentAnswer();}
+    else if(e.key==='Escape'){e.preventDefault();pauseAssessment();}
+  });
   $('btn-start').addEventListener('click', function () { startRun(); });
   $('btn-again').addEventListener('click', function () {
     if (!lastCfg) { startRun(); return; }
@@ -1292,7 +1515,7 @@
   window.MathGame = {
     state: function () { return MathRunState.state(); }, prefs: prefs, MODES: MODES, meta: meta,
     analyse: C.analyse, prescription: C.prescription, buildProfile: buildProfile, DIFFS: DIFFS,
-    startRun: startRun, KEYS: S.KEYS, isMastered: isMastered, trickAssessmentValid: trickAssessmentValid
+    startRun: startRun, startAssessment:startAssessment, assessmentState:function(){return assessmentState;}, KEYS: S.KEYS, isMastered: isMastered, trickAssessmentValid: trickAssessmentValid
   };
 
   renderMenu();
