@@ -4,9 +4,9 @@
 **Issue:** [#572 — Build evidence-based adaptive training for Maths Trainer](https://github.com/guiltythreee/Limitless/issues/572)  
 **GitHub Project:** #1, Limitless Engineering Backlog  
 **Repository:** `guiltythreee/Limitless`  
-**Current main:** `08956d5ca579dd1673d47603a63ffe73e78662a1`  
-**Deployed application commit:** `526ba3fb79c8f69759672c58f9ef13f189d52915`  
-**Status:** Phases 1–4 are merged. Phase 4 merged through [PR #648](https://github.com/guiltythreee/Limitless/pull/648) as `08956d5ca579dd1673d47603a63ffe73e78662a1`. Exact-head CI passed. Post-merge Cloudflare deployment and direct browser/mobile/accessibility acceptance remain outstanding.
+**Current main:** `6fee5b572d492a3ff1836b52866f171c3b227e3a`  
+**Deployed application commit:** `08956d5ca579dd1673d47603a63ffe73e78662a1`  
+**Status:** Phases 1–4 are merged and deployed. Phase 4 merged through [PR #648](https://github.com/guiltythreee/Limitless/pull/648); Cloudflare run [#50085639695](https://github.com/guiltythreee/Limitless/actions/runs/50085639695) passed. Phase 5 is being implemented on branch `feat/math-trainer-phase5-longitudinal-retention-mainline-20261217`; exact-head CI is pending.
 **Implementation head validated:** `8d854337a9d0c1844bd28959cdae6da725f791af` on branch `feat/math-trainer-phase4-consolidated-20261217` (the subsequent commit updates this handoff and project tracker only).  
 **Recovery branches:** `backup/math-trainer-phase4-pre-review-20261217` (pre-consolidation Phase 4 branch), `backup/math-trainer-phase4-planner-pre-integration-20261217` (earlier planner draft).
 
@@ -103,6 +103,26 @@ PR #622 introduced the first-use assessment and its `assessment.js` entry point.
 - Validated implementation head: `8d854337a9d0c1844bd28959cdae6da725f791af`. Exact-head Maths Trainer regression [#50078013172](https://github.com/guiltythreee/Limitless/actions/runs/50078013172) passed all 27 test files; Content Engine [#50078013065](https://github.com/guiltythreee/Limitless/actions/runs/50078013065), Site Navigation [#50078013047](https://github.com/guiltythreee/Limitless/actions/runs/50078013047), Agent evidence [#50078015287](https://github.com/guiltythreee/Limitless/actions/runs/50078015287) and Project status sync [#50078013174](https://github.com/guiltythreee/Limitless/actions/runs/50078013174) all passed. External Vercel/Cloudflare preview suites were queued at merge time. No post-merge production deployment is claimed yet.
 - The owner explicitly waived direct browser/mobile/keyboard/screen-reader review for this release. Those checks were not performed and are not represented as completed.
 - Cloudflare production deployment and route verification remain pending after merge; preserve the static-export freshness gate.
+
+## Phase 5 — longitudinal progression and delayed retention (implementation in progress)
+
+**User outcome:** The learner's profile should show that evidence comes from distinct practice sessions, not just a lifetime question count. Once a skill/tier is demonstrated through actual practice, the trainer schedules a delayed retrieval check using two previously encountered question families. The learner then receives an updated next-review interval based on the completed check, without treating one answer as mastery or weakness.
+
+### Implementation on the Phase 5 branch
+
+- `tools/math/learner-model.js` adds per-skill/tier `sessionCount`, `firstSeenAt` and `lastSeenAt`, derived only from actual session IDs and timestamps present in evidence. Legacy rows without session IDs do not receive invented session identities.
+- `tools/math/math-coach.js` maps first-use screening and confirmation responses to their existing assessment ID as an explicit `assessment:<id>` session. This makes session counts interpretable while ensuring baseline assessment-only evidence does not trigger training retention schedules.
+- `tools/math/exercise-planner.js` derives retention due dates from existing attempt/run history. Initial spacing is one day; two successful, independent, distinct prompts across two distinct known families advance the next interval through 3, 7, 14 and 30 days. A mixed/failed completed check resets the interval to one day. An incomplete or same-family-only check cannot advance it.
+- `tools/math/engine.js` supports an explicit family allowlist for targeted generation. `tools/math/run-state.js` enforces that each retention question comes from its selected previously encountered family and downgrades a generator mismatch to neutral evidence gathering.
+- Retention questions exclude every previously displayed prompt for the skill/tier, not merely the most recent sample. Question family and difficulty boundaries remain exact.
+- No new persistence key, database, cloud store or scheduler state is introduced. Existing attempts and runs remain the source of truth; current import/export formats remain unchanged.
+
+### Phase 5 validation added (pending exact-head CI)
+
+- Learner-model tests cover distinct session counts and first/last timestamps.
+- Planner tests cover first due date, assessment-only exclusion, two-family/two-prompt completion, interval advancement after successful retrieval, reset after a mixed check, and same-family/repeated-prompt safeguards.
+- Generator tests verify that a requested previously seen family is generated exactly and unknown families fail closed.
+- Run-state tests verify family allowlisting and neutral fallback attribution.
 
 ## Remaining phases
 
