@@ -409,7 +409,8 @@
   }
 
   function startAdaptivePlan() {
-    if(!currentAdaptivePlan||!currentAdaptivePlan.slots.length)renderAdaptivePlan();
+    // Recalculate on every start/replay so the plan always reflects the latest saved evidence.
+    renderAdaptivePlan();
     var plan=currentAdaptivePlan;
     if(!plan||!plan.slots.length)return;
     prefs.mode='drill';save(KEY_PREFS,prefs);
