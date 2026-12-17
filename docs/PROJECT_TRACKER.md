@@ -465,3 +465,9 @@ Together, #566 and #560 prove the expanded Maths Trainer test-only auto-merge pa
 - **Historical validation:** the original PR #616 and #617 heads passed their recorded app, browser, workflow-security and Node 26 checks. Those results are historical until rerun on this rebased branch.
 - **Related work:** TypeScript 7.0.2 compatibility is evaluated separately in PR #619; Docling 2.159.1 is isolated in PR #620. JupyterLite remains at 0.8.8 because its matching Pyodide/JupyterLab dependency line is not yet compatible with 0.9.
 - **Next:** run exact-head CI on this current-main branch, then retarget the TypeScript 7 evaluation and Docling patch to the current dependency baseline.
+
+## TypeScript 7 compatibility evaluation — 17 December 2026
+
+- Added a test-only TypeScript 7.0.2 compatibility job against the current six-workspace dependency baseline.
+- The job installs TypeScript 7 in isolated CI workspaces without changing package manifests or committed lockfiles. It runs each app's type-check/build contract; Statistics uses its Next.js build because it has no standalone tsconfig.
+- This is an evaluation, not an adoption. TypeScript 5.9 remains the pinned compiler until the complete compatibility results and downstream tooling impact are reviewed.
