@@ -213,7 +213,9 @@ jobs:
 
   node-26-app-compatibility:
     name: Node.js 26 compatibility across all JavaScript workspaces
-    if: github.event_name == 'pull_request' && contains(github.event.pull_request.body, '<!-- limitless-node26-all-apps: true -->')
+    if: >-
+      ${{ github.event_name == 'pull_request' &&
+        contains(github.event.pull_request.body, '<!-- limitless-node26-all-apps: true -->') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
