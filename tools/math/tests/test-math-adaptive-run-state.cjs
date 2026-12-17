@@ -5,6 +5,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const calls=[];
 let returnedFamily='family-new';
+let returnedPrompt=null;
 let shouldThrow=false;
 const E={
   TIER_BY_ID:{adept:{index:2},sage:{index:3}},
@@ -13,7 +14,7 @@ const E={
     calls.push({skillId,tierId,options});
     if(shouldThrow)throw new Error('no targeted variant');
     return{text:'2 + 3',answerText:'5',answer:{n:5,d:1},tier:tierId,target:10,diff:1,
-      primarySkillId:skillId,questionFamilyId:returnedFamily,questionFingerprint:'fp-'+calls.length};
+      primarySkillId:skillId,questionFamilyId:returnedFamily,questionFingerprint:returnedPrompt||'fp-'+calls.length};
   },
   nextQuestion(tierId){
     return{text:'general',answerText:'4',answer:{n:4,d:1},tier:tierId,target:10,diff:1};
@@ -59,4 +60,21 @@ q=window.MathRunState.nextQuestion();
 assert.equal(q.adaptiveStrategy,'evidence','general fallback is never misreported as targeted practice');
 assert.equal(q.adaptiveTargetSkillId,null,'general fallback must not be attributed to the planned skill');
 assert.equal(q.adaptiveReason.indexOf('general practice')>=0,true);
+
+window.MathRunState.reset();
+shouldThrow=false;returnedFamily='family-fresh';returnedPrompt='reused-prompt';
+window.MathRunState.startRun({modeId:'drill',tierId:'adept',rng:()=>0.5,
+  adaptivePlan:{id:'p3',slots:[
+    {position:1,skillId:'math.arithmetic.addition',tierId:'adept',strategy:'remediation',
+      requireUnseenFamily:false,excludeFamilyIds:[],excludeQuestionFingerprints:[],reason:'Fresh prompt.',evidenceToChange:'More evidence.'},
+    {position:2,skillId:'math.arithmetic.addition',tierId:'adept',strategy:'remediation',
+      requireUnseenFamily:false,excludeFamilyIds:[],excludeQuestionFingerprints:[],reason:'Another prompt.',evidenceToChange:'More evidence.'}
+  ]},drill:{skills:[],kind:'standard'}});
+q=window.MathRunState.nextQuestion();
+assert.equal(q.adaptiveTargetSkillId,'math.arithmetic.addition');
+window.MathRunState.state().attempts.push({result:'correct'});
+q=window.MathRunState.nextQuestion();
+assert.equal(q.adaptiveStrategy,'evidence','a repeated prompt fingerprint must not be claimed as fresh remediation evidence');
+assert.equal(q.adaptiveTargetSkillId,null);
+assert.ok(q.adaptiveReason.indexOf('already present')>=0);
 console.log('PASS: run-state executes adaptive slots, excludes repeats and labels generator fallbacks honestly');
