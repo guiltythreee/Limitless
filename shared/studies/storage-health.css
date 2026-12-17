@@ -1,7 +1,7 @@
 .study-storage-health {
   position: relative;
   z-index: 30;
-  width: min(100% - 2rem, 76rem);
+  width: min(calc(100% - 2rem), 76rem);
   margin: 0.75rem auto;
   padding: 0.9rem 1rem;
   border: 1px solid #a85b16;
