@@ -652,3 +652,11 @@ The deploy workflow previously ignored changes to its own workflow file. PR #707
 
 
 - **Independent-review runtime:** Existing OpenHands Agent Canvas is local-only and receives no GitHub credentials; its CI job is a container smoke test, not a model-backed review. No hosted reviewer endpoint/credential is configured. Full unattended semantic verification remains blocked pending an approved runtime/credential; see issue #715 and the AI-agent research verification handoff.
+
+
+## Engineering Backlog Project #1 — historical Status audit — 17 December 2026
+
+- PR #757 merged and trusted-main backfill completed: 16 eligible open issues + 30 eligible same-repository PRs = 46 items; 32 cards were already present and 14 were added. Existing card fields/statuses were preserved.
+- PR #763 merged as `c0e59488a3820c9955706fbafe24c3afcb18f693`; it adds deterministic reuse-evidence provenance checks but not semantic review. Issue #715 remains open.
+- This change adds a read-only GitHub Projects v2 Status query for #535, #418, #414, #394 and #311. It uses the existing paginated GraphQL client, matches exact Limitless issue URLs, and reports missing/unset/duplicate cards without mutating them.
+- Exact-head CI must pass before merge. The trusted-main reconciliation after merge will emit actual Status values in its job summary; keep #733 open until those values are verified.

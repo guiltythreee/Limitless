@@ -8,6 +8,7 @@ import {
   loadExistingProjectNodeIds,
   nextPageUrl,
   planMissingItems,
+  readProjectStatuses,
 } from "./reconcile-engineering-backlog.mjs";
 
 const repository = "guiltythreee/Limitless";
@@ -90,4 +91,68 @@ test("reports counts and explicitly states that existing fields were preserved",
   const summary = formatSummary({ projectTitle: "Limitless Engineering Backlog", issuesDiscovered: 10, pullRequestsDiscovered: 20, existingItems: 25, plannedAdditions: 5, added: 5, failure: null });
   assert.match(summary, /Newly added: 5 of 5/);
   assert.match(summary, /Existing card fields and statuses were not modified/);
+});
+
+test("reads the requested issue Status values without changing Project fields", async () => {
+  const calls = [];
+  const graphqlRequest = async (_token, query, variables) => {
+    calls.push(variables.cursor);
+    assert.match(query, /fieldValues\(first: 100\)/);
+    if (!variables.cursor) {
+      return { node: { items: {
+        nodes: [{
+          id: "ITEM_535",
+          content: { __typename: "Issue", id: "ISSUE_535", number: 535, title: "Historical issue", url: "https://github.com/guiltythreee/Limitless/issues/535" },
+          fieldValues: { nodes: [{ name: "In Progress", field: { name: "Status" } }] },
+        }],
+        pageInfo: { hasNextPage: true, endCursor: "cursor-2" },
+      } } };
+    }
+    return { node: { items: {
+      nodes: [{
+        id: "ITEM_418",
+        content: { __typename: "Issue", id: "ISSUE_418", number: 418, title: "Another issue", url: "https://github.com/guiltythreee/Limitless/issues/418" },
+        fieldValues: { nodes: [{ name: "Backlog", field: { name: "Status" } }] },
+      }, {
+        id: "ITEM_PR_414",
+        content: { __typename: "PullRequest", id: "PR_414", number: 414, title: "PR not issue", url: "https://github.com/guiltythreee/Limitless/pull/414" },
+        fieldValues: { nodes: [{ name: "Done", field: { name: "Status" } }] },
+      }],
+      pageInfo: { hasNextPage: false, endCursor: null },
+    } } };
+  };
+  const result = await readProjectStatuses({
+    projectId: "project",
+    token: "token",
+    graphqlRequest,
+    targetIssueNumbers: [535, 418, 414],
+    repository,
+  });
+  assert.deepEqual(calls, [null, "cursor-2"]);
+  assert.deepEqual(result.map(item => [item.number, item.status, item.cards.length]), [
+    [414, "(not on project)", 0],
+    [418, "Backlog", 1],
+    [535, "In Progress", 1],
+  ]);
+});
+
+test("reports unset and duplicate Project status cards explicitly", async () => {
+  const graphqlRequest = async () => ({ node: { items: {
+    nodes: [
+      { id: "A", content: { __typename: "Issue", number: 1, url: `https://github.com/${repository}/issues/1` }, fieldValues: { nodes: [] } },
+      { id: "B", content: { __typename: "Issue", number: 2, url: `https://github.com/${repository}/issues/2` }, fieldValues: { nodes: [{ name: "Todo", field: { name: "Status" } }] } },
+      { id: "C", content: { __typename: "Issue", number: 2, url: `https://github.com/${repository}/issues/2` }, fieldValues: { nodes: [{ name: "Done", field: { name: "Status" } }] } },
+    ],
+    pageInfo: { hasNextPage: false, endCursor: null },
+  } } });
+  const result = await readProjectStatuses({ projectId: "project", token: "token", graphqlRequest, targetIssueNumbers: [1, 2, 3], repository });
+  assert.deepEqual(result.map(item => item.status), ["(unset)", "(duplicate cards)", "(not on project)"]);
+});
+
+test("fails closed when historical status pagination does not advance", async () => {
+  const graphqlRequest = async () => ({ node: { items: { nodes: [], pageInfo: { hasNextPage: true, endCursor: null } } } });
+  await assert.rejects(
+    () => readProjectStatuses({ projectId: "project", token: "token", graphqlRequest, targetIssueNumbers: [535], repository }),
+    /did not advance/,
+  );
 });
