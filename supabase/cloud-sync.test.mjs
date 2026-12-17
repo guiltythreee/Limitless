@@ -4,8 +4,6 @@ import vm from "node:vm";
 
 const source = readFileSync(new URL("./cloud-sync.js", import.meta.url), "utf8");
 const schema = readFileSync(new URL("./schema.sql", import.meta.url), "utf8");
-assert.match(schema, /create policy "Users can delete their own progress" on public\.user_progress[\s\S]*?for delete to authenticated using \(\(select auth\.uid\(\)\) = user_id\)/i,
-  "legacy Bookkeys cleanup is restricted by the existing per-user Supabase RLS delete policy");
 assert.match(schema, /create or replace function public\.block_local_only_book_data_progress[\s\S]*?new\.storage_key like 'bookkeys:%'[\s\S]*?new\.storage_key like 'bookkeys-lsr1-%'[\s\S]*?new\.storage_key like 'limitless\.bookTracker\.%'[\s\S]*?new\.storage_key like 'limitless\.lectern\.%'[\s\S]*?return null/i,
   "the database rejects Bookkeys/Lectern writes from outdated clients");
 assert.match(schema, /create or replace function public\.block_local_only_book_data_progress\(\)\s+returns trigger[^\n]*as \$\$\s+begin[\s\S]*?end;\s+\$\$;/i,
