@@ -50,6 +50,7 @@
       distinctQuestions:Number(record.distinctQuestions||0),
       distinctIncorrectQuestions:Number(record.distinctIncorrectQuestions||0),
       questionFamilies:Number(record.questionFamilies||0),
+      sessionCount:Number(record.sessionCount||0),lastSeenAt:finite(record.lastSeenAt)?record.lastSeenAt:null,
       accuracy:finite(record.accuracy)?record.accuracy:null,
       probabilityBelowWeaknessThreshold:finite(posterior.probabilityBelowWeaknessThreshold)
         ?posterior.probabilityBelowWeaknessThreshold:null,
@@ -247,7 +248,7 @@
       }else if(ev.status==='demonstrated'){
         add('maintenance',record,tierId,60+priority,
           'Demonstrated at '+tierId+' from '+ev.distinctQuestions+' distinct prompts across '+ev.questionFamilies+
-          ' families. Brief practice maintains this demonstrated skill.',context);
+          ' families across '+ev.sessionCount+' separate sessions. Brief delayed practice maintains this demonstrated skill.',context);
         var index=tiers.indexOf(tierId),nextTier=index>=0?tiers[index+1]:null;
         var nextRecord=nextTier?records[record.skillId+'\u0000tier:'+nextTier]:null;
         if(nextTier&&(!nextRecord||nextRecord.status==='insufficient-evidence'||nextRecord.status==='uncertain')){
