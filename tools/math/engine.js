@@ -1349,6 +1349,7 @@
     });
     if(!pool.length)throw new Error('No assessment recipes mapped to '+skillId);
     var excluded=new Set(Array.isArray(options.excludeFamilyIds)?options.excludeFamilyIds:[]);
+    var excludedPrompts=new Set(Array.isArray(options.excludeQuestionFingerprints)?options.excludeQuestionFingerprints:[]);
     var varied=pool.filter(function(entry){
       var family=SkillTaxonomy.FAMILIES[entry[0]];
       return family&&!excluded.has(family.familyId);
@@ -1360,6 +1361,7 @@
     for(var attempt=0;attempt<80;attempt++){
       var recipe=weightedPick(r,pool,null);
       var q=entryQuestion(recipe,TIERS[recipe[3]].id,r,ctx);
+      if(q&&q.questionFingerprint&&excludedPrompts.has(q.questionFingerprint))continue;
       if(q&&q.primarySkillId&&within(q.primarySkillId,skillId))return q;
     }
     throw new Error('Could not build a distinct assessment question for '+skillId);
