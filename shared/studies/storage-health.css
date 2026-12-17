@@ -1,0 +1,58 @@
+.study-storage-health {
+  position: relative;
+  z-index: 30;
+  width: min(calc(100% - 2rem), 76rem);
+  margin: 0.75rem auto;
+  padding: 0.9rem 1rem;
+  border: 1px solid #a85b16;
+  border-radius: 0.5rem;
+  background: #fff5e8;
+  color: #3d2815;
+  box-shadow: 0 5px 20px rgba(30, 20, 10, 0.12);
+  font: 14px/1.55 system-ui, sans-serif;
+}
+.study-storage-health-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.study-storage-health-item + .study-storage-health-item {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(88, 55, 20, 0.2);
+}
+.study-storage-health strong {
+  display: block;
+  font-weight: 700;
+}
+.study-storage-health p {
+  margin: 0.2rem 0 0;
+}
+.study-storage-health button {
+  flex: 0 0 auto;
+  min-height: 2.4rem;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid currentColor;
+  border-radius: 0.35rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.study-storage-health button:focus-visible {
+  outline: 3px solid #245ca8;
+  outline-offset: 3px;
+}
+html[data-theme="dark"] .study-storage-health {
+  border-color: #d69a54;
+  background: #2b2118;
+  color: #fff0d9;
+}
+@media (max-width: 640px) {
+  .study-storage-health-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
