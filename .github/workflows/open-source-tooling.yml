@@ -11,6 +11,14 @@ on:
       - ".github/workflows/**"
       - ".github/dependabot.yml"
       - "docs/DEPENDENCY_SECURITY_AND_UPSTREAM_DRIFT.md"
+      - "shared/storage-health.*"
+      - "codeforces-red/codeforces-red.js"
+      - "codeforces-red/cp-learning-centre.js"
+      - "probability-source/app/lib/store.ts"
+      - "linear-algebra-source/app/lib/store.ts"
+      - "logical-reasoning-source/app/lib/store.ts"
+      - "metallurgy-source/app/lib/progress.ts"
+      - "metallurgy-source/app/platform/course-progress.ts"
       - "**/package.json"
       - "**/package-lock.json"
       - "**/requirements*.txt"
@@ -29,6 +37,14 @@ on:
       - ".github/workflows/**"
       - ".github/dependabot.yml"
       - "docs/DEPENDENCY_SECURITY_AND_UPSTREAM_DRIFT.md"
+      - "shared/storage-health.*"
+      - "codeforces-red/codeforces-red.js"
+      - "codeforces-red/cp-learning-centre.js"
+      - "probability-source/app/lib/store.ts"
+      - "linear-algebra-source/app/lib/store.ts"
+      - "logical-reasoning-source/app/lib/store.ts"
+      - "metallurgy-source/app/lib/progress.ts"
+      - "metallurgy-source/app/platform/course-progress.ts"
       - "**/package.json"
       - "**/package-lock.json"
       - "**/requirements*.txt"
@@ -339,6 +355,10 @@ jobs:
           done
           cat /tmp/limitless-http.log
           exit 1
+      - name: Test shared storage health warning and recovery UI
+        env:
+          LIMITLESS_STORAGE_HEALTH_BASE_URL: http://127.0.0.1:4173
+        run: node tooling/web-quality/test-storage-health.mjs
       - name: Verify production lab asset route contract against local export
         env:
           LIMITLESS_PRODUCTION_ORIGIN: http://127.0.0.1:4173
