@@ -216,3 +216,9 @@ test('typed curriculum metadata uses its module validator rather than the browse
   assert.equal(classify(['probability-source/app/components/card.tsx']).autoMerge, false);
   assert.equal(classify(['src/unmapped-model.ts']).autoMerge, false);
 });
+
+test('Maths Trainer Playwright reload diagnostics use the existing browser regression workflow', () => {
+  const result = classify(['tools/typing-next-source/e2e/math-trainer.spec.ts']);
+  assert.equal(result.autoMerge, true);
+  assert.deepEqual(result.requiredValidationWorkflows, ['Maths Trainer Regression Tests']);
+});
