@@ -336,7 +336,11 @@ export interface CurriculumQualityProfile {
   prerequisiteReviewStatus: "pending" | "approved";
   references: readonly {
     id: string; title: string; edition?: string | null; publicationYear?: number | null;
-    sections: readonly string[]; sourceUrl?: string | null; verificationStatus: "pending" | "verified";
+    sections: readonly string[]; sourceUrl?: string | null; issuingAuthority?: string | null;
+    revision?: string | null; contentHash?: string | null; contentHashScope?: string | null;
+    lastVerifiedAt?: string | null; verificationStatus: "pending" | "verified";
+    authorityReviewStatus?: "pending" | "approved"; authorityReviewer?: string | null;
+    authorityReviewedAt?: string | null;
   }[];
   outcomes: readonly {
     id: string; statement: string;
