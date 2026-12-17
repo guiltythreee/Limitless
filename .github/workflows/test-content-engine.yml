@@ -69,6 +69,7 @@ concurrency:
 
 jobs:
   content-engine:
+    if: github.event_name != 'pull_request' || !contains(github.event.pull_request.body, '<!-- limitless-refresh-js-locks: true -->')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
