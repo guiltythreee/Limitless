@@ -111,7 +111,7 @@ jobs:
       - name: Install Bookkeys dependencies
         if: steps.export-freshness.outputs.ready == 'true'
         working-directory: tools/typing-next-source
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Build production Bookkeys app
         if: steps.export-freshness.outputs.ready == 'true'
         working-directory: tools/typing-next-source

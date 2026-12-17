@@ -474,3 +474,12 @@ Together, #566 and #560 prove the expanded Maths Trainer test-only auto-merge pa
 - **Production evidence:** the successful deployment completed export freshness, Bookkeys build/staging, content registry and route validation, Studies/navigation, search compatibility, Worker/static asset deployment, Bookkeys route/static asset checks, Open Source tooling asset checks, Bookkeys production iframe browser test and production search-index verification. Wrangler serves repository-root static assets through the Worker; `tools/math/index.html` and `assessment.js` are present in the deployed asset tree.
 - **Manual UX checks:** owner explicitly waived manual browser interaction, responsive-layout and accessibility review for this delivery. These checks were not performed and are not represented as CI evidence.
 - **Handoff:** `docs/MATH_TRAINER_FIRST_USE_ASSESSMENT_HANDOFF_2026-12-17.md`.
+
+## JavaScript framework, browser and runtime refresh — 17 December 2026
+
+- **PR #630** consolidates the existing framework/runtime refresh onto current main. Source PRs #616/#617 are not treated as current-head validation.
+- **Scope:** six Next.js workspaces (Linear Algebra, Logical Reasoning, Metallurgy, Probability, Statistics and Bookkeys) use Next.js `^16.5.2` (lockfiles resolve 16.5.3) and React/React DOM 19.3.1. Bookkeys and `tooling/web-quality` use Playwright 1.66.0. Statistics and Bookkeys gain committed lockfiles and lockfile-enforced `npm ci` installs.
+- **Runtime boundary:** Probability's Node.js 26 compatibility job is non-publishing; Node.js 22 remains the publishing runtime. Wrangler action/CLI upgrades and TypeScript 7 remain excluded pending separate compatibility gates.
+- **Validation:** the pre-reconciliation exact PR head `11d13d541e85ccf39d801540f8cb58f6e1d8f420` passed all applicable module builds, Bookkeys browser/production-path regressions, shared-engine/question-quality/Content Engine checks, open-source tooling validation and Agent PR evidence. Those results are historical after mainline reconciliation; the reconciled head must pass the same exact-head checks before merge.
+- **Preservation:** no learner-facing content, generated exports, Supabase records, accounts, localStorage/IndexedDB data or progress records are modified. No production deployment or data migration is intended by the dependency refresh.
+- **Post-merge:** verify normal CI and Cloudflare release workflow independently. Do not represent a skipped PR publisher as a production deployment.
