@@ -690,7 +690,6 @@ export function findChangedCurriculumQualityEvidence(graph, changedPaths = []) {
 
   const impact = findAffectedCurriculumQualityEvidence(graph, [...changedNodeIds]);
   const globalInvalidatedNodeIds = globalContractPaths.length ? nodes.map(node => node.id).filter(nonEmpty).sort() : [];
-  const globalInvalidatedSet = new Set(globalInvalidatedNodeIds);
   const changedSet = new Set(impact.changedNodeIds);
   const affectedNodeIds = [...new Set([
     ...impact.affectedNodeIds,
