@@ -1,6 +1,6 @@
 # Limitless project tracker
 
-**Last updated:** 2026-12-17 (IST; latest main `4b37f15ba6ed80b5e5107040f455a3180a647f23`; Maths Trainer adaptive-learning issue #572 / PR #583 is active; exact-head Phase 1 validation passed, merge pending).
+**Last updated:** 2026-12-17 (IST; current main `f196daf07f5b73028de0eb6e86f885eca18cd75a`; latest successful Cloudflare production deployment is run #50049246080 on deployed commit `f3ecc484a260b915ae580deba3c8766a168b6d2c`; five post-#582 export refresh PRs #588–#592 are awaiting review/merge; 11 open issues and 10 open PRs remain under active triage; Maths Trainer issue #572 / PR #583 active; latest-main reconciliation complete and exact-head validation rerunning).
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
@@ -13,7 +13,7 @@
 - **Probability evidence pilot:** PR [#580](https://github.com/guiltythreee/Limitless/pull/580) merged as `4313b69cd1f01080754e1a60c229293c60820096`. Its exact-head Probability validator/evidence fixtures, TypeScript, production build/static export, Content Engine, shared engine, navigation, tooling/security and Agent evidence checks passed. Independent subject review, Core cold-solving, answer-key verification and accessibility review remain outstanding.
 - **Logical Reasoning source README:** PR [#558](https://github.com/guiltythreee/Limitless/pull/558) merged as `5957ba1170f780864dbdcef1ec311db50764b793`; this was a one-file source-documentation correction, with Logical Reasoning build and latest Agent evidence passing.
 - **Production publication:** no new successful Cloudflare deployment is verified. Latest deployment attempts #50047469275 and #50047766219 failed safely at freshness validation; last known successful production verification remains run #50041289606. Generated export PRs #575 and #576 are merged; #577 Probability, #578 Logical Reasoning and #579 Metallurgy remain open for review/merge and subsequent deployment verification.
-- **Open work:** 11 issues and 8 PRs remain. Other active PRs include #583 adaptive Maths Trainer evidence foundation (issue #572), #553 Content Engine PR-delta report, #551 shared sound feedback and #549 Lean/Mathlib rank-nullity pilot. Keep them separate; do not imply they are part of the curriculum pilot.
+- **Open work:** 11 issues and 8 PRs remain. Other active PRs include #574 adaptive Maths Trainer evidence foundation, #553 Content Engine PR-delta report, #551 shared sound feedback and #549 Lean/Mathlib rank-nullity pilot. Keep them separate; do not imply they are part of the curriculum pilot.
 
 ## Highest-priority working rules
 
@@ -386,7 +386,7 @@ Together, #566 and #560 prove the expanded Maths Trainer test-only auto-merge pa
 - **Auto-merge boundary:** the trusted controller deliberately skips these generated-export PRs. Their output directories have no exact-path validator mapping in `.github/scripts/pr-automerge-policy.cjs`; adding the body opt-in marker alone would not make them eligible. Keep them manual unless the owner explicitly approves a policy change or manual merge.
 - **Next publication step:** review and merge the five export-only PRs. Their merges will refresh all five source markers; then verify a new Cloudflare deployment and production routes/assets. Do not edit `.source-commit` markers by hand.
 - **Remaining human curriculum work:** keep issue #535 open. The five profiles remain drafts; subject-owner review, authoritative references, accessibility, outcome-to-teaching/practice/assessment evidence and Core cold-solvability are not certified by deterministic CI.
-- **Other open PRs remain separate:** #583 adaptive Maths Trainer evidence (issue #572), #580 Probability source-backed evidence, #567 Probability evidence gate, #553 Content Engine PR delta report, #558 Logical Reasoning README correction, #551 shared sound feedback and #549 Lean rank-nullity pilot; #581 post-merge tracker reconciliation.
+- **Other open PRs remain separate:** #574 adaptive Maths Trainer evidence, #580 Probability source-backed evidence, #567 Probability evidence gate, #553 Content Engine PR delta report, #558 Logical Reasoning README correction, #551 shared sound feedback and #549 Lean rank-nullity pilot; #581 post-merge tracker reconciliation.
 
 
 ## Final curriculum-quality publication and Cloudflare deployment — 17 December 2026
