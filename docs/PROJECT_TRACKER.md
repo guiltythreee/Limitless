@@ -641,3 +641,14 @@ The deploy workflow previously ignored changes to its own workflow file. PR #707
 - **Other intentional holds:** #735 and #702 remain drafts; #736 is an isolated static-export staging prototype awaiting full five-module builds, artifact inspection and Wrangler dry-run; #711, #551 and #549 require their respective browser/accessibility/formal-methods review; broad CI/toolchain and curriculum-source changes remain fail-closed until exact-head validation and their specific review gates pass.
 
 **Engineering Backlog Project #1:** issue #733 owns the historical backfill. The reconciliation workflow adds only missing open issue/same-repository PR node IDs, leaves existing card fields untouched, runs once on the merge push, and then runs daily. This is an idempotent view refresh; GitHub Issues/PRs remain the source of truth.
+
+## Engineering Backlog Project #1 — verified historical backfill — 17 December 2026
+
+- PR #757 merged as `bca5ee264f5f478c4f6d8b07fe150fa957a6b760`.
+- Trusted-main run [#50123823935](https://github.com/guiltythreee/Limitless/actions/runs/50123823935) completed successfully: 16 eligible open issues + 30 eligible same-repository open PRs = 46 eligible items; 32 were already present and 14 missing cards were added. Existing card fields/statuses were preserved.
+- Project #1 therefore contained 46 eligible active work items at this reconciliation checkpoint. The script completed all pagination and insertion steps successfully.
+- Remaining #733 acceptance item: independently read back Status values for #535, #418, #414, #394 and #311. Do not mark #733 complete until those values are checked and the next scheduled run is confirmed healthy.
+
+
+
+- **Independent-review runtime:** Existing OpenHands Agent Canvas is local-only and receives no GitHub credentials; its CI job is a container smoke test, not a model-backed review. No hosted reviewer endpoint/credential is configured. Full unattended semantic verification remains blocked pending an approved runtime/credential; see issue #715 and the AI-agent research verification handoff.
