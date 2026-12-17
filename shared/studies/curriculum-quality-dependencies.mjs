@@ -8,6 +8,7 @@
  * Edges point from a dependent item to the evidence/prerequisite it depends on.
  * Revalidation walks reverse edges to identify downstream evidence to refresh.
  */
+import { CURRICULUM_QUALITY_CONCEPT_ARCHETYPES } from "./curriculum-quality-topic-archetypes.mjs";
 const nonEmpty = value => typeof value === "string" && value.trim().length > 0;
 const encode = value => encodeURIComponent(String(value ?? ""));
 const nodeId = (kind, ...parts) => kind + "/" + parts.map(encode).join("/");
@@ -41,6 +42,7 @@ export function buildCurriculumQualityDependencyGraph(registrations = []) {
   const unresolvedDependencies = [];
   const issues = [];
   const contentItems = [];
+  const conceptArchetypeContractNode = nodeId("quality-contract", "concept-archetypes");
 
   const addNode = node => {
     const existing = nodes.get(node.id);
@@ -56,6 +58,16 @@ export function buildCurriculumQualityDependencyGraph(registrations = []) {
       });
     }
   };
+
+  // A concept's expected evidence groups depend on this shared contract.
+  // Including the full definition makes contract edits visible in graph diffs.
+  addNode({
+    id: conceptArchetypeContractNode,
+    kind: "quality-contract",
+    contractId: "concept-archetypes",
+    sourcePath: "shared/studies/curriculum-quality-topic-archetypes.mjs",
+    definitions: CURRICULUM_QUALITY_CONCEPT_ARCHETYPES
+  });
 
   const addDependency = (dependentId, dependencyId, reason, details = {}) => {
     if (!nodes.has(dependentId)) {
@@ -309,9 +321,14 @@ export function buildCurriculumQualityDependencyGraph(registrations = []) {
             profileId,
             topicId: topic.topicId,
             conceptId: concept.id,
-            title: concept.title ?? null
+            title: concept.title ?? null,
+            archetype: concept.archetype ?? null
           });
           addDependency(conceptNode, topicNode, "concept-topic");
+          addDependency(profileNode, conceptNode, "profile-concept-evidence");
+          if (nonEmpty(concept.archetype)) {
+            addDependency(conceptNode, conceptArchetypeContractNode, "concept-archetype-contract");
+          }
 
           for (const element of Array.isArray(concept.canonicalElements) ? concept.canonicalElements : []) {
             const elementNode = nodeId("concept-element", disciplineId, profileId, topic.topicId, concept.id, element.kind ?? "unknown");
