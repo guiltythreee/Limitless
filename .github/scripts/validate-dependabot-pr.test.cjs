@@ -1,0 +1,33 @@
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { validateDependabotUpdate } = require("./validate-dependabot-pr.cjs");
+
+test("accepts npm manifests and lockfiles", () => {
+  assert.equal(validateDependabotUpdate({
+    title: "chore(deps): bump react",
+    files: ["probability-source/package.json", "probability-source/package-lock.json"]
+  }).valid, true);
+});
+
+test("accepts pip requirements and GitHub Actions workflow pins", () => {
+  assert.equal(validateDependabotUpdate({
+    title: "chore(deps): bump tooling",
+    files: ["tooling/document_ingestion/requirements-docling.txt", ".github/workflows/deploy-cloudflare.yml"]
+  }).valid, true);
+});
+
+test("rejects learner source or application code changes", () => {
+  const result = validateDependabotUpdate({
+    title: "chore(deps): bump package",
+    files: ["probability-source/package.json", "probability-source/src/app/page.tsx"]
+  });
+  assert.equal(result.valid, false);
+  assert.match(result.reason, /non-dependency files changed/);
+});
+
+test("rejects non-dependency titles and empty diffs", () => {
+  assert.equal(validateDependabotUpdate({ title: "fix: update package", files: ["package.json"] }).valid, false);
+  assert.equal(validateDependabotUpdate({ title: "chore(deps): update", files: [] }).valid, false);
+});
