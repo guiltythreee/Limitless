@@ -137,7 +137,8 @@ function validateGeneratedExport(input = {}) {
   if (!Array.isArray(input.mainDiffFiles) || input.mainDiffFiles.length > 0) {
     return { ...inspected, valid: false, reason: 'One or more declared Statistics source inputs changed after this export was built; regenerate the export.' };
   }
-  if (sourceRun.path !== inspected.metadata.sourceWorkflow ||
+  if ((input.repositoryFullName && sourceRun.repository?.full_name !== input.repositoryFullName) ||
+      sourceRun.path !== inspected.metadata.sourceWorkflow ||
       sourceRun.head_sha !== metadata.sourceCommit ||
       sourceRun.head_branch !== 'main' ||
       !['push', 'workflow_dispatch'].includes(sourceRun.event) ||
