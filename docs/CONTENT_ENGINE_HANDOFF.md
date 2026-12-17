@@ -118,44 +118,36 @@ The content-engine workflow now runs the site-wide search compatibility test aft
 5. New content roots still need one adapter entry. Existing registered roots are discovered automatically.
 6. PDFs, embedded media, and arbitrary binary formats are not parsed by this engine.
 
-## Current work — M4: safe source coverage expansion
+## Current state — 2026-12-17
 
-Branch: `feature/content-source-coverage-cp`  
-Base: `da165bd1f64cb16caac1351207fdbae18f8ce7d4`  
-Status: PR [#314](https://github.com/guiltythreee/Limitless/pull/314) is open; CI passed on commit `1bba62fa2045eda7966d406999b90e2bf3ef1039`. The adapter processes 30 unique static modules. The PR scan now processes 241 documents across 10 adapters, with 690 directed related-resource links and 452 cross-discipline links. Search compatibility and the privacy assertion passed.
+### M4 — safe source coverage expansion: complete
 
-Source audit findings:
+- PR [#314 — Index the static Competitive Programming syllabus](https://github.com/guiltythreee/Limitless/pull/314) merged as e3a13d93ea84b7e94f4e8299f343ce68bf0629a7.
+- The adapter indexes 30 unique static Competitive Programming modules from codeforces-red/cp-learning-centre.js.
+- The parser reads literal static module data; it does not execute the live learning-centre script or read/write the learner progress key.
+- The historical CI scan recorded 241 documents, 10 adapters, 690 directed related-resource links and 452 cross-discipline links. These are dated PR metrics, not asserted as current mainline totals.
 
-- Bookkeys imported books and chapter text are user-owned content stored in browser IndexedDB; do not scan or upload them. The published Bookkeys page is already indexed.
-- Lectern books, annotations, attachments and reading progress are local IndexedDB/user data; do not index them. Its public landing page is already indexed.
-- Competition and Meta scripts contain live contest/account state or personal progress. Keep their static HTML pages searchable, but do not parse runtime state.
-- `codeforces-red/cp-learning-centre.js` contains a static 30-module syllabus array alongside local-storage progress logic. The adapter extracts only the literal syllabus array, without executing the script or reading/writing user progress. A CI assertion checks that neither `localStorage` nor the CP progress key appears in the indexed module text.
+### M5 — relationship UI: deliberately deferred
 
-## Next milestones
+- content-relationships.json is generated and validated, but is not consumed by learner-facing renderers.
+- The graph remains a deterministic candidate list derived from curated regex topics. Prior review caught aggregate-topic bleed and false positives; do not expose it in the product until samples are manually reviewed and relevance thresholds are accepted.
+- No related-resource cards or links have been added to study pages in this milestone.
 
-1. **M2 complete and deployed:** PR #312.
-2. **M3 complete and deployed:** PR #313; all four Studies disciplines and seven navigation destinations validated.
-3. **Finish M4:** complete and validate the CP syllabus adapter, then audit any remaining safe public structured content sources.
-4. **M5 — Relationship UI:** after relationship quality review, expose related links in appropriate study/resource views with clear labels and no changes to existing learning workflows.
-5. **M6 — PR reporting:** add source-diff reporting; category/source/relationship reports already appear in CI summaries.
+### M6 — PR-level source and coverage reporting: implementation in progress
 
+- The new PR report compares the exact PR base against the PR head using a temporary detached Git worktree. It re-runs the content engine on the base and compares generated registry/relationship artifacts with the current workflow's validated scan.
+- The report includes changed paths mapped to source adapters, added/removed/modified stable document IDs, deltas by category and source group, and directed/cross-discipline relationship deltas.
+- Reports are emitted in the GitHub Actions step summary and uploaded as a build artifact. The comparison is metadata-only; it does not inspect private learner state or user-imported Bookkeys/Lectern content.
+- It is an indexing/coverage delta, not a curriculum-completeness, lesson-quality or mastery certification.
+- Implementation and test details are in PR #553 — Content-engine PR source and coverage delta report. Merge only after exact-head CI confirms both the comparison fixtures and the base-worktree integration run.
 
 ## Resume procedure
 
-1. Read this file and Issue #311.
-2. Inspect the current `main` SHA, the open PR for `feature/content-registry-interoperability`, and its GitHub Actions checks.
-3. If checks fail, inspect the failing job logs and fix the root cause; do not merge a red build.
-4. If checks pass, review the generated discipline/navigation map and merge only after validation.
-5. Update this handoff with the new main commit, PR, CI/deployment links, processed document count, and next unchecked milestone.
-6. Continue from M4; do not restart M0–M3 or create another repository.
-
-## Current pull request
-
-- PR [#314 — Index the static Competitive Programming syllabus](https://github.com/guiltythreee/Limitless/pull/314), branch `feature/content-source-coverage-cp`.
-- Latest successful content validation: [Content Processing Engine #48350241791](https://github.com/guiltythreee/Limitless/actions/runs/48350241791).
-- The scan found 241 documents across 10 adapters, including 30 CP curriculum modules; it generated 690 related-resource links and 452 cross-discipline links.
-- The workflow validates the generated Studies catalogue, the 4-discipline/7-navigation bridge, search compatibility, and the CP progress-data exclusion assertion.
-- Cloudflare deployment already generates and validates `content-registration-map.json` before publishing.
+1. Inspect the latest main SHA and open PR #553 before relying on this handoff.
+2. Confirm the content-engine workflow runs the report against the exact PR base/head and retains the JSON/Markdown artifact.
+3. Inspect the sample source-owner mapping and coverage deltas; unmapped files must be visible, not silently assigned.
+4. Keep M5 deferred until related-resource quality is manually reviewed.
+5. After #553 merges, replace the in-progress entry with the exact merge commit and exact CI run IDs.
 
 ## Change log
 
