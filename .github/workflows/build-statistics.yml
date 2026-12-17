@@ -44,7 +44,7 @@ jobs:
             git rev-parse HEAD:.github/workflows/publish-static-export.yml
             git rev-parse HEAD:.github/scripts/test-static-export-publisher.cjs
           )"
-          build_id="$(printf '%s\\n' "$input_trees" | sha256sum | cut -c1-20)"
+          build_id="$(printf '%s\n' "$input_trees" | sha256sum | cut -c1-20)"
           echo "LIMITLESS_BUILD_ID=statistics-$build_id" >> "$GITHUB_ENV"
       - name: Install dependencies
         working-directory: statistics-source
@@ -106,7 +106,7 @@ jobs:
       export_target: statistics
       source_pathspecs_json: '["statistics-source/","shared/",".github/workflows/build-statistics.yml",".github/workflows/publish-static-export.yml",".github/scripts/test-static-export-publisher.cjs"]'
       source_workflow: .github/workflows/build-statistics.yml
-      source_description: "npm ci, npm run build, TypeScript type-check, and verification of the home and studies static routes."
+      source_description: "Deterministic Next.js build ID from module/shared/build-contract trees, two byte-identical static builds, npm ci, TypeScript type-check, and verification of the home and studies static routes."
       first_use_path: "Open Statistics from the Limitless Studies directory."
     secrets:
       LIMITLESS_AUTOMERGE_TOKEN: ${{ secrets.LIMITLESS_AUTOMERGE_TOKEN }}
