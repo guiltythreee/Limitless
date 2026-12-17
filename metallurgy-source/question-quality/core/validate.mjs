@@ -135,7 +135,7 @@ export function validateBank(questions, profile) {
 
 /**
  * Bank-level diagnostics are intentionally separate from per-question validity.
- * A passing item-level check cannot hide duplicate identities or bank-wide answer patterns.
+ * A passing item-level check cannot hide duplicate identities or bank-wide answer patterns. The owning module reports these diagnostics without mutating the bank.
  * Exact duplicates are deterministic; semantic similarity remains a human review task.
  */
 export function summarizeQuestionBank(questions = []) {
