@@ -13,7 +13,7 @@
 3. **Meta Progression:** cloud-backed EXP ledger, reward state, equipped rewards and goals. Preserve the existing reward standard and validate events server-side before awarding EXP.
 4. **Competition:** per-user weekly progress, mocks and metrics.
 5. **Learning modules:** Math Trainer, Probability and Metallurgy progress and attempts.
-6. **Bookkeys:** separately migrate library metadata, chapter position and typing progress; do not upload book files by default. Keep offline functionality and export/import.
+6. **Bookkeys:** keep uploaded files, metadata, positions, chapter maps, drafts, annotations, reward fingerprints and all Bookkeys progress local-only. Do not add Bookkeys cloud sync or server-side book identification. Preserve local offline functionality and the existing user-controlled local backup/import format.
 7. **Cross-device QA:** verify RLS isolation, refresh/session recovery, offline behavior, backup/restore and existing browser regressions.
 
 ## Initial schema
