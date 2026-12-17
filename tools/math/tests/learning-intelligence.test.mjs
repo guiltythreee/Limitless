@@ -53,7 +53,12 @@ const unknownIdentity=toMathTrainerLearningAttempts([{
   run:"run-a",i:7,t:"adept",s:"Addition",r:"wrong",ts:1_800_000_000_000
 }],runs)[0];
 assert.equal(unknownIdentity.questionId,"legacy-unknown-question",
-  "attempts without a prompt or generator cannot count as separate questions");
+  "attempts without a prompt cannot count as separate questions");
+const generatorOnly=toMathTrainerLearningAttempts([{
+  run:"run-a",i:8,t:"adept",g:"add",s:"Addition",r:"wrong",ts:1_800_000_000_000
+}],runs)[0];
+assert.equal(generatorOnly.questionId,"legacy-unknown-question",
+  "a generator recipe is a family, not a distinct question identity");
 const repeatedPrompt=Array.from({length:8},(_,i)=>({
   run:"run-a",i:i+10,t:"adept",g:"add",s:"Addition",q:"100 + 99",
   r:i===0?"wrong":"correct",ts:1_800_000_000_000+i,independent:true,hintCount:0
