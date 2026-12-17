@@ -489,3 +489,23 @@ Together, #566 and #560 prove the expanded Maths Trainer test-only auto-merge pa
 - **Expected skips:** publisher jobs were skipped on the pull-request event; heavyweight manual tools and OpenHands runtime remain behind explicit opt-in. No production deployment occurred.
 - **Preservation:** no learner-facing content, generated exports, Supabase records, accounts, localStorage/IndexedDB data or progress records are modified. No production deployment or data migration is intended by the dependency refresh.
 - **Post-merge:** verify normal CI and Cloudflare release workflow independently. Do not represent a skipped PR publisher as a production deployment.
+
+
+## Static export architecture review — project to-do (17 December 2026)
+
+**Status: initial read-only inventory in progress.** Handoff: `docs/STATIC_EXPORT_ARCHITECTURE_REVIEW_HANDOFF_2026-12-17.md`.
+
+Determine whether independently generated module exports are required, whether their build/publication pipeline can be simplified, or whether a different delivery model would be safer. Stale-export deployment blocks expose source/export drift as an operational cost, but do not prove that exports are architecturally wrong.
+
+- [ ] Map each module source workspace to its generated export, freshness marker, publisher, production consumer and Cloudflare route/asset.
+- [ ] Establish why each export exists and classify it as required, optional, redundant or legacy using code/workflow evidence.
+- [ ] Compare keeping separate exports, simplifying shared orchestration, and replacing exports with unified source-build delivery.
+- [ ] Evaluate reliability, CI/build cost, artifact size, caching, rollback, module ownership and developer maintenance.
+- [ ] Recommend a target architecture and reversible migration sequence with explicit rollback.
+- [ ] Preserve production routes/assets, course content, question IDs, learner progress, localStorage/IndexedDB, accounts and Supabase data.
+- [ ] Keep freshness checks fail-closed until a replacement has equivalent or stronger verified guarantees.
+- [ ] Add tests proving source changes reach the assets actually served by Cloudflare; verify production after each migration step.
+
+**Boundary:** internal architecture work, not curriculum work. Do not expand courses, hand-edit generated exports, bypass freshness checks, or change hosting incidentally. Keep current release behavior until a tested replacement is approved.
+
+**First action:** read-only inventory of module manifests, export directories, `.source-commit` markers, build/publish workflows and production asset consumers.
