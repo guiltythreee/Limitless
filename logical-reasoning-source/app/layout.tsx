@@ -1,7 +1,7 @@
 
 import type { Metadata } from "next";
 import "./globals.css";
-import StorageHealthNotice from "../../shared/studies/StorageHealthNotice";
+import StorageHealthNotice from "./components/StorageHealthNotice";
 import "../../shared/studies/storage-health.css";
 import "../../theme-backgrounds.css";
 import "../../shared/learning-player/player.css";
