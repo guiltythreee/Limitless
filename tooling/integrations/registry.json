@@ -2,7 +2,7 @@
   "schema_version": 1,
   "registry_name": "Limitless Open-source Integration Registry",
   "purpose": "Internal maintenance inventory for adopted open-source tools and the separate Lean verification pilot. This is not a learner-data, curriculum, or runtime service registry.",
-  "audited_main_commit": "0c36a15a1dab60ab53b6761babd6429eb216c392",
+  "audited_main_commit": "1b9981849ea91b94620ddea85bc1d048ab300339",
   "registry_policy": {
     "version_source_of_truth": "Each component records its authoritative in-repository version pin or, for the Lean pilot, its open PR source. Update this registry in the same change as any version/pin change.",
     "transitive_dependencies": "Record exact transitive revisions only where a committed lockfile or manifest provides them. Do not infer transitive versions from a direct requirement pin.",
@@ -11,7 +11,10 @@
     "status_semantics": [
       "active",
       "pilot_unmerged"
-    ]
+    ],
+    "dependency_update_policy": "Dependabot creates review PRs: npm/pip package updates are monthly; GitHub Actions updates are weekly. Patch/minor updates are grouped within each project; major updates remain separate. Dependency PRs are never auto-merged.",
+    "vulnerability_scanning": "OSV-Scanner v2.8.0 performs weekly full source scans, pull-request differential scans and monthly OpenHands Agent Canvas container-image scans. Full scans publish SARIF; findings do not auto-upgrade dependencies. Python requirements are checked as declared direct pins because --no-resolve is required for the current pinned torchvision version.",
+    "upstream_release_watch": "A weekly read-only GitHub latest-release check monitors manually pinned CLI, CDN, local-tool, container and Lean pilot revisions. Newer releases create or update one human-review issue; no source pin is modified automatically."
   },
   "integrations": [
     {
@@ -30,7 +33,9 @@
               "contains": "v1.7.12"
             }
           ],
-          "license_declaration": "MIT"
+          "license_declaration": "MIT",
+          "update_monitor": "github_release_watch",
+          "monitoring_note": "Update the downloaded CLI version and SHA-256 together; rerun actionlint and zizmor."
         },
         {
           "name": "zizmor",
@@ -42,7 +47,22 @@
               "contains": "v1.33.1"
             }
           ],
-          "license_declaration": "MIT"
+          "license_declaration": "MIT",
+          "update_monitor": "github_release_watch",
+          "monitoring_note": "Update the downloaded CLI version and SHA-256 together; rerun actionlint and zizmor."
+        },
+        {
+          "name": "OSV-Scanner reusable GitHub Action",
+          "version": "2.7.1",
+          "upstream": "https://github.com/google/osv-scanner-action",
+          "version_sources": [
+            {
+              "path": ".github/workflows/open-source-tooling.yml",
+              "contains": "@32d3cd482bdadfb38b186c0ad1b031902d55d932"
+            }
+          ],
+          "license_declaration": "Apache-2.0",
+          "update_monitor": "dependabot"
         }
       ],
       "execution_modes": [
@@ -52,15 +72,18 @@
         ".github/workflows/open-source-tooling.yml"
       ],
       "integration_points": [
-        "Repository GitHub Actions workflow lint and security audit; SARIF artifact output."
+        "Repository GitHub Actions workflow lint and security audit; SARIF artifact output.",
+        "OSV.dev vulnerability matching over npm lockfiles (full resolved trees) and pinned Python requirements (declared direct packages only via --no-resolve); findings are reported to GitHub Code Scanning without automated remediation."
       ],
       "contract_tests": [
         "actionlint -color .github/workflows/*.yml",
-        "zizmor SARIF generation and repository-wide finding gate"
+        "zizmor SARIF generation and repository-wide finding gate",
+        "OSV-Scanner reusable workflow completes and uploads SARIF for the repository dependency inventory.",
+        "tooling/integrations/test_health_report.py"
       ],
-      "security_boundary": "Read-only checkout with persist-credentials=false; pinned release assets verified by SHA-256; findings are workflow-security evidence, not a complete repository security certification.",
-      "upgrade_policy": "Update version, verified release checksum, and registry together; run the full workflow-security job. Review action and workflow permission changes separately.",
-      "fallback": "Keep workflow files valid and deployment guards intact; if a scanner release is unavailable, fail the tool-validation job rather than silently skip the audit.",
+      "security_boundary": "Read-only checkout with persist-credentials=false; actions pinned by full commit SHA; actionlint/zizmor release archives are pinned by version and SHA-256. OSV findings are reported to GitHub Security; scanning failures fail the dedicated job, but known findings are non-blocking review signals and no dependency is auto-updated. OSV uses --no-resolve; Python transitive coverage requires a committed lockfile.",
+      "upgrade_policy": "Update action version and full pinned commit SHA together; run actionlint/zizmor and confirm a successful OSV scan plus SARIF upload. Review scanner permission changes and vulnerability findings separately.",
+      "fallback": "Keep workflow files valid and deployment guards intact; if the scanner release is unavailable or scanning fails, fail the dedicated dependency-vulnerability-scan job rather than silently skip the audit.",
       "human_acceptance": [
         "Review new or suppressed zizmor findings and any changed workflow trust boundary."
       ],
@@ -70,12 +93,13 @@
           "kind": "adoption_release",
           "commit": "4556736383817d8738e14c28aab7c5eeb81dde54",
           "run_url": "https://github.com/guiltythreee/Limitless/actions/runs/49533383211",
-          "note": "Historical adoption deployment evidence; recurring checks are not configured."
+          "note": "Historical adoption deployment evidence; recurring checks are now configured and dated per-run health artifacts are authoritative."
         }
       },
-      "dependency_locking": "Actions are pinned by full commit SHA in the workflow; actionlint/zizmor release archives are pinned by version and SHA-256. No package-manager transitive lockfile is used.",
+      "dependency_locking": "Actions are pinned by full commit SHA in the workflow; actionlint/zizmor release archives are pinned by version and SHA-256. No package-manager transitive lockfile is used. OSV-Scanner reusable workflow is pinned to full commit SHA 32d3cd482bdadfb38b186c0ad1b031902d55d932 (v2.7.1).",
       "contract_test_paths": [
-        ".github/workflows/open-source-tooling.yml"
+        ".github/workflows/open-source-tooling.yml",
+        "tooling/integrations/test_health_report.py"
       ]
     },
     {
@@ -98,7 +122,8 @@
               "contains": "4.14.1"
             }
           ],
-          "license_declaration": "MPL-2.0"
+          "license_declaration": "MPL-2.0",
+          "update_monitor": "dependabot"
         },
         {
           "name": "Lighthouse CI",
@@ -114,7 +139,8 @@
               "contains": "0.16.1"
             }
           ],
-          "license_declaration": "Apache-2.0"
+          "license_declaration": "Apache-2.0",
+          "update_monitor": "dependabot"
         },
         {
           "name": "Lighthouse",
@@ -130,7 +156,8 @@
               "contains": "13.7.0"
             }
           ],
-          "license_declaration": "Apache-2.0"
+          "license_declaration": "Apache-2.0",
+          "update_monitor": "dependabot"
         },
         {
           "name": "Playwright",
@@ -146,7 +173,8 @@
               "contains": "1.66.0"
             }
           ],
-          "license_declaration": "Apache-2.0"
+          "license_declaration": "Apache-2.0",
+          "update_monitor": "dependabot"
         }
       ],
       "execution_modes": [
@@ -203,7 +231,8 @@
               "contains": "math-verify[antlr4_13_2]==0.8.0"
             }
           ],
-          "license_declaration": "Apache-2.0"
+          "license_declaration": "Apache-2.0",
+          "update_monitor": "dependabot"
         },
         {
           "name": "SymPy",
@@ -215,7 +244,8 @@
               "contains": "sympy==1.14.0"
             }
           ],
-          "license_declaration": "BSD-3-Clause"
+          "license_declaration": "BSD-3-Clause",
+          "update_monitor": "dependabot"
         }
       ],
       "execution_modes": [
@@ -267,7 +297,8 @@
               "contains": "docling==2.159.0"
             }
           ],
-          "license_declaration": "MIT"
+          "license_declaration": "MIT",
+          "update_monitor": "dependabot"
         },
         {
           "name": "MarkItDown",
@@ -283,7 +314,8 @@
               "contains": "markitdown==0.1.10"
             }
           ],
-          "license_declaration": "MIT"
+          "license_declaration": "MIT",
+          "update_monitor": "dependabot"
         }
       ],
       "execution_modes": [
@@ -341,7 +373,9 @@
               "contains": "v5.4.0"
             }
           ],
-          "license_declaration": "BSD-3-Clause"
+          "license_declaration": "BSD-3-Clause",
+          "update_monitor": "github_release_watch",
+          "monitoring_note": "Update the CLI download and validator pin together; rerun EPUB conformance fixtures."
         },
         {
           "name": "DAISY Ace",
@@ -353,7 +387,9 @@
               "contains": "@daisy/ace@1.4.6"
             }
           ],
-          "license_declaration": "MIT"
+          "license_declaration": "MIT",
+          "update_monitor": "github_release_watch",
+          "monitoring_note": "Update the package pin in the EPUB validation script; rerun EPUBCheck/Ace fixtures."
         }
       ],
       "execution_modes": [
@@ -411,7 +447,8 @@
               "contains": "jupyterlite-core==0.8.8"
             }
           ],
-          "license_declaration": "BSD-3-Clause"
+          "license_declaration": "BSD-3-Clause",
+          "update_monitor": "dependabot"
         },
         {
           "name": "jupyterlite-pyodide-kernel",
@@ -423,7 +460,8 @@
               "contains": "jupyterlite-pyodide-kernel==0.8.8"
             }
           ],
-          "license_declaration": "BSD-3-Clause"
+          "license_declaration": "BSD-3-Clause",
+          "update_monitor": "dependabot"
         },
         {
           "name": "Pyodide",
@@ -435,7 +473,9 @@
               "contains": "v314.0.8"
             }
           ],
-          "license_declaration": "MPL-2.0"
+          "license_declaration": "MPL-2.0",
+          "update_monitor": "github_release_watch",
+          "monitoring_note": "Update the browser CDN pin only after browser interaction, cache and offline validation."
         }
       ],
       "execution_modes": [
@@ -489,7 +529,9 @@
               "contains": "jsxgraph@1.14.4"
             }
           ],
-          "license_declaration": "MIT OR LGPL-3.0-or-later"
+          "license_declaration": "MIT OR LGPL-3.0-or-later",
+          "update_monitor": "github_release_watch",
+          "monitoring_note": "Update the browser CDN pin only after interaction and accessibility checks."
         }
       ],
       "execution_modes": [
@@ -542,7 +584,8 @@
               "contains": "manim==0.22.1"
             }
           ],
-          "license_declaration": "MIT"
+          "license_declaration": "MIT",
+          "update_monitor": "dependabot"
         }
       ],
       "execution_modes": [
@@ -595,7 +638,9 @@
               "contains": "OpenRefine 3.10.0"
             }
           ],
-          "license_declaration": "BSD-3-Clause"
+          "license_declaration": "BSD-3-Clause",
+          "update_monitor": "github_release_watch",
+          "monitoring_note": "Update the documented local version only after loopback API and recipe compatibility checks."
         }
       ],
       "execution_modes": [
@@ -638,7 +683,7 @@
         {
           "name": "OpenHands Agent Canvas",
           "version": "1.54.0",
-          "upstream": "https://github.com/All-Hands-AI/OpenHands",
+          "upstream": "https://github.com/OpenHands/OpenHands",
           "version_sources": [
             {
               "path": "tooling/openhands/start-openhands.sh",
@@ -649,7 +694,9 @@
               "contains": "agent-canvas:1.54.0"
             }
           ],
-          "license_declaration": "not_recorded_in_registry"
+          "license_declaration": "not_recorded_in_registry",
+          "update_monitor": "github_release_watch",
+          "monitoring_note": "The GitHub release is a proxy for the container image; confirm the matching GHCR tag and rerun the isolated container smoke before updating."
         }
       ],
       "execution_modes": [
@@ -702,7 +749,9 @@
               "contains": "leanprover/lean4:v4.37.0"
             }
           ],
-          "license_declaration": "reviewed_in_PR_549"
+          "license_declaration": "reviewed_in_PR_549",
+          "update_monitor": "pilot_release_watch",
+          "monitoring_note": "Pilot only: update Lean, Mathlib and lean-action as a compatible unit; independent expert review remains mandatory."
         },
         {
           "name": "Mathlib",
@@ -718,7 +767,9 @@
               "contains": "b19a33db3379b26e9dd8e640ee93c4f0548fca0a"
             }
           ],
-          "license_declaration": "Apache-2.0"
+          "license_declaration": "Apache-2.0",
+          "update_monitor": "pilot_release_watch",
+          "monitoring_note": "Pilot only: update Mathlib and the Lean toolchain as a compatible unit; independent expert review remains mandatory."
         },
         {
           "name": "leanprover/lean-action",
@@ -730,7 +781,9 @@
               "contains": "ba3fdfe5c4476c925da13bf11a005ddb47e47aee"
             }
           ],
-          "license_declaration": "Apache-2.0"
+          "license_declaration": "Apache-2.0",
+          "update_monitor": "pilot_release_watch",
+          "monitoring_note": "Pilot only: update the action pin with the Lean/Mathlib toolchain; independent expert review remains mandatory."
         }
       ],
       "execution_modes": [
