@@ -38,6 +38,11 @@ class IntegrationRegistryTests(unittest.TestCase):
         broken["integrations"][0]["contract_test_paths"][0] = "tooling/missing/not-a-test.py"
         self.assertTrue(any("path does not exist" in error for error in validate(broken)))
 
+    def test_adopted_integrations_wait_for_first_scheduled_health_run(self):
+        adopted = [item for item in self.data["integrations"] if item["id"] != "lean-formal-verification"]
+        self.assertEqual(len(adopted), 10)
+        self.assertTrue(all(item["health"]["status"] == "scheduled_pending_first_run" for item in adopted))
+
     def test_lean_is_recorded_as_unmerged_not_active(self):
         lean = next(item for item in self.data["integrations"] if item["id"] == "lean-formal-verification")
         self.assertEqual(lean["lifecycle_status"], "pilot_unmerged")
