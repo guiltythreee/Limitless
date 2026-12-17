@@ -62,4 +62,4 @@ assert.equal(malformedEnv.setCalls.filter((key) => key === progressKey).length, 
   "no canonical write may follow an invalid read");
 assert.equal(getStorageHealthSnapshot().find((issue) => issue.key === progressKey)?.kind, "read",
   "the UI health store must expose the protected read failure");
-console.log("Study progress storage recovery checks passed for MODULE.");
+console.log("Study progress storage recovery checks passed for Linear Algebra.");
