@@ -1,6 +1,6 @@
 # Limitless project tracker
 
-**Last updated:** 2026-12-17 (IST; current main `5bffb9ed07d22f859aea284ed0de98b91169c60b`; latest successful Cloudflare production verification remains run #50041289606 on application commit `f675c55aa1aa676e7551cc992675f262677dd002`; 11 open issues and 9 open PRs remain under active triage).
+**Last updated:** 2026-12-17 (IST; current main `5bffb9ed07d22f859aea284ed0de98b91169c60b`; Maths Trainer adaptive-learning issue #572 registered and Phase 1 implementation underway on `feat/math-trainer-adaptive-learning-phase1-20261217`).
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
@@ -365,12 +365,12 @@ Together, #566 and #560 prove the expanded Maths Trainer test-only auto-merge pa
 **Recovery policy:** Closed/superseded branches remain intact. No historical branch was deleted or force-updated by this reconciliation.
 
 
-## Curriculum quality contract implementation — PR #570 — 17 December 2026
+## Maths Trainer adaptive learning — issue #572 — 2026-12-17
 
-- **Current main:** `5bffb9ed07d22f859aea284ed0de98b91169c60b`; PR #571 merged test-only automatic-merge documentation. The curriculum branch was synchronized with this main commit; no source conflicts remain.
-- **Canonical implementation PR:** [#570](https://github.com/guiltythreee/Limitless/pull/570), branch `feat/curriculum-quality-contract-mainline-20261217`. It consolidates the parameter specification, repository audit and enforceable implementation: a 17-parameter catalog mapped to nine profile groups, a TypeScript profile contract, deterministic catalog/profile validation, regression fixtures, and integration into the existing Content Engine report/workflow.
-- **Five draft profiles:** Logical Reasoning (course), Quant Trading (applied programme), MT202 (applied module), Computer Science (resource directory), and Statistics (empty workspace). Content-engine regression coverage explicitly prevents internal profile/catalog/validator metadata from entering learner search documents.
-- **Validation boundary:** deterministic metadata and stable-ID checks only. All five profiles remain drafts; semantic correctness, reference authority, syllabus alignment, accessibility, independent subject review and Core cold-solvability remain human gates. No learner records, progress, browser storage, Supabase, generated exports or Cloudflare deployment are changed.
-- **Duplicate-work reconciliation:** [PR #569](https://github.com/guiltythreee/Limitless/pull/569) contains the earlier four-profile implementation; [PR #550](https://github.com/guiltythreee/Limitless/pull/550) contains the earlier specification-only stage. Both remain preserved/open until #570 exact-head Content Engine and affected discipline checks pass; then close #569 and #550 unmerged as superseded, retaining their branches as recovery points.
-- **Exact-head CI:** Agent PR evidence passed on the corrected evidence format before the latest integration additions; the final head must pass the Content Engine workflow, affected builds/type-checks and evidence gate before merge. No Cloudflare deploy is expected because no application export/runtime asset changes.
-- **Other open PRs remain separate:** #573 Node 24 action maintenance, #567 Probability evidence gate, #553 Content Engine delta report, #558 Logical Reasoning README correction, #551 shared sound feedback, and #549 Lean rank-nullity pilot. Do not merge them as part of #570.
+- **Project tracking:** [Issue #572](https://github.com/guiltythreee/Limitless/issues/572) records the adaptive training programme, conservative diagnosis rules, architecture boundaries, phased gates and preservation requirements. Issue-open automation adds new issues to GitHub Project #1 (Limitless Engineering Backlog).
+- **Authorized goal:** first-use screening and confirmation; evidence-based skill diagnosis; varied personalised exercises; ongoing progress and delayed retention checks. One failed or unusual question is not proof of a weakness.
+- **Reuse decision:** extend the existing Math Trainer engine, coach, run-state, storage and learning adapter; reuse `shared/studies/intelligence.mjs` for common pure projections. No competing question or progress system.
+- **Phase 1 branch:** `feat/math-trainer-adaptive-learning-phase1-20261217`, based on `5bffb9ed07d22f859aea284ed0de98b91169c60b`. It adds a versioned recipe/skill taxonomy, prompt/family/instance identities, descriptive question features, additive attempt metadata, timeout separation and distinct-question gates.
+- **Guardrails:** taxonomy mapping is not a diagnosis; one isolated failed prompt cannot create an accuracy-based weakness label or automatic drill; interim coach requires at least two distinct failed prompts among five distinct questions. Carry/borrow features are not statistically calibrated yet; difficulty remains separate from skill; legacy rows stay broad.
+- **Detailed handoff:** `docs/MATH_TRAINER_ADAPTIVE_LEARNING_HANDOFF_2026-12-17.md`.
+- **Validation/deployment:** exact-head Maths Trainer Regression Tests and Agent PR evidence are required. Changes remain unmerged/unpublished until reviewed and merged; no learner data was read or migrated.
