@@ -4,6 +4,7 @@ const test = require("node:test");
 
 const publisher = readFileSync(".github/workflows/publish-static-export.yml", "utf8");
 const statistics = readFileSync(".github/workflows/build-statistics.yml", "utf8");
+const deploy = readFileSync(".github/workflows/deploy-cloudflare.yml", "utf8");
 
 test("shared publisher is callable and declares typed module inputs", () => {
   assert.match(publisher, /^on:\n  workflow_call:/m);
@@ -57,4 +58,11 @@ test("Statistics caller keeps its build and wires the exact artifact and freshne
   assert.match(statistics, /source_pathspecs_json: '\["statistics-source\/","shared\/","\.github\/workflows\/build-statistics\.yml","\.github\/workflows\/publish-static-export\.yml","\.github\/scripts\/test-static-export-publisher\.cjs"\]'/);
   assert.match(statistics, /LIMITLESS_AUTOMERGE_TOKEN: \$\{\{ secrets\.LIMITLESS_AUTOMERGE_TOKEN \}\}/);
   assert.match(statistics, /run: npm run build/);
+});
+
+
+test("publisher-only changes do not start a production deployment before the generated export is merged", () => {
+  const ignoreBlock = deploy.match(/paths-ignore:\n([\s\S]*?)\n  workflow_dispatch:/)?.[1] ?? "";
+  assert.match(ignoreBlock, /\.github\/workflows\/publish-static-export\.yml/);
+  assert.match(ignoreBlock, /\.github\/scripts\/test-static-export-publisher\.cjs/);
 });
