@@ -72,15 +72,17 @@ jobs:
 
           main_sha="$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq '.object.sha')"
           echo "Evaluating open PRs against main $main_sha"
-          echo "## Automatic PR queue" >> "$GITHUB_STEP_SUMMARY"
-          echo "| PR | Status | Explicit reason / next action |" >> "$GITHUB_STEP_SUMMARY"
-          echo "|---|---|---|" >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "## Automatic PR queue"
+            echo "| PR | Status | Explicit reason / next action |"
+            echo "|---|---|---|"
+          } >> "$GITHUB_STEP_SUMMARY"
 
           report_status() {
             local status="$1"
             local reason="$2"
             reason="$(printf '%s' "$reason" | tr '\n' ' ' | sed 's/|/\\|/g')"
-            printf '| [#%s](https://github.com/%s/pull/%s) | `%s` | %s |\n' "$number" "$GH_REPO" "$number" "$status" "$reason" >> "$GITHUB_STEP_SUMMARY"
+            printf "| [#%s](https://github.com/%s/pull/%s) | \`%s\` | %s |\\n" "$number" "$GH_REPO" "$number" "$status" "$reason" >> "$GITHUB_STEP_SUMMARY"
           }
 
           gh api --paginate --jq '
