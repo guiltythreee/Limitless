@@ -16,6 +16,66 @@ const VALIDATION_RULES = Object.freeze([
     'scripts/validate-content-registrations.mjs',
   ]), workflow: 'Content Processing Engine' },
   { paths: new Set(['scripts/test-production-search.mjs']), workflow: 'Site-wide Search Validation' },
+  // Test-only changes are eligible only when the existing workflow executes the
+  // changed test on the exact PR head. Sensitive progress/reward/backup/sync
+  // tests deliberately remain manual through the high-risk path guard below.
+  {
+    paths: new Set([
+      'tools/math/tests/test-math-answer-validation.cjs',
+      'tools/math/tests/test-math-coach-targets.cjs',
+      'tools/math/tests/test-math-coach-tier-stats.cjs',
+      'tools/math/tests/test-math-difficulty-bands.cjs',
+      'tools/math/tests/test-math-drill-focus.cjs',
+      'tools/math/tests/test-math-drill-tier-coverage.cjs',
+      'tools/math/tests/test-math-engine.cjs',
+      'tools/math/tests/test-math-estimation-contract.cjs',
+      'tools/math/tests/test-math-independent-verification.cjs',
+      'tools/math/tests/test-math-input-validation.cjs',
+      'tools/math/tests/test-math-skill-tier-coverage.cjs',
+      'tools/math/tests/test-math-skill-variety.cjs',
+      'tools/math/tests/test-math-trick-chamber.cjs',
+      'tools/math/tests/learning-intelligence.test.mjs',
+    ]),
+    workflow: 'Maths Trainer Regression Tests',
+  },
+  {
+    paths: new Set([
+      'tools/typing/tests/app-boot.test.mjs',
+      'tools/typing/tests/blocks.test.mjs',
+      'tools/typing/tests/epub-jsdom.test.mjs',
+      'tools/typing/tests/epub-pure.test.mjs',
+      'tools/typing/tests/nav.test.mjs',
+      'tools/typing/tests/production-entry.test.mjs',
+      'tools/typing/tests/sections.test.mjs',
+      'tools/typing/tests/site-theme.test.mjs',
+    ]),
+    workflow: 'Bookkeys Regression Tests',
+  },
+  {
+    paths: new Set([
+      'tools/lectern/tests/test-detect.mjs',
+      'tools/lectern/tests/test-lectern-rename.mjs',
+      'tools/lectern/tests/test-viewer-math.mjs',
+      'tools/lectern/tests/test-pdf-read.mjs',
+    ]),
+    workflow: 'Lectern Tests',
+  },
+  {
+    paths: new Set([
+      'competition/learning-intelligence.test.mjs',
+      'competition/codeforces-api.test.mjs',
+      'competition/practice-recommendations.test.mjs',
+      'competition/today-plan-ui.test.mjs',
+      'codeforces-red/cp-scroll-usability.test.mjs',
+      'codeforces-red/featured-contests.test.mjs',
+      'codeforces-red/catalogue-selection.test.mjs',
+      'meta/test-meta.mjs',
+      'scripts/test-learning-intelligence-ui-contract.mjs',
+    ]),
+    workflow: 'P6 Learning Player Contract Types',
+  },
+  { paths: new Set(['probability-source/app/lib/learning-intelligence.test.mjs']), workflow: 'P6 Learning Player Contract Types' },
+  { paths: new Set(['metallurgy-source/scripts/test-mt203-learning-intelligence.mjs']), workflow: 'P6 Learning Player Contract Types' },
 ]);
 
 const MANUAL_LABELS = new Set([
@@ -60,9 +120,17 @@ function isHighRiskPath(value) {
   return false;
 }
 
+function isTestPath(value) {
+  const path = normalizePath(value);
+  const basename = path.split('/').at(-1) ?? path;
+  return /(^|\/)(?:tests?|__tests__)\/[^/]+\.(?:cjs|mjs|js|ts|tsx)$/i.test(path)
+    || /^(?:test|spec)-[^/]+\.(?:cjs|mjs|js|ts|tsx)$/i.test(basename)
+    || /\.(?:test|spec)\.(?:cjs|mjs|js|ts|tsx)$/i.test(basename);
+}
+
 function isUiPath(value) {
   const path = normalizePath(value);
-  if (path.startsWith('scripts/') || /\.test\.(c?js|mjs|ts)$/i.test(path)) return false;
+  if (path.startsWith('scripts/') || isTestPath(path)) return false;
   return /\.(css|scss|sass|less|html?|js|mjs|ts|tsx|jsx|svg|png|jpe?g|gif|webp|avif|woff2?|ttf|otf)$/i.test(path);
 }
 
@@ -78,12 +146,12 @@ function requiredValidationWorkflows(files) {
   const paths = (files ?? []).map(normalizePath);
   const required = new Set();
   for (const path of paths) {
-    const rule = VALIDATION_RULES.find(candidate =>
+    const matchingRules = VALIDATION_RULES.filter(candidate =>
       (candidate.prefix && path.startsWith(candidate.prefix)) ||
       (candidate.paths && candidate.paths.has(path))
     );
-    if (!rule) return null;
-    required.add(rule.workflow);
+    if (!matchingRules.length) return null;
+    for (const rule of matchingRules) required.add(rule.workflow);
   }
   return paths.length ? Array.from(required).sort() : null;
 }
