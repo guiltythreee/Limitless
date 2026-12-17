@@ -1,8 +1,8 @@
 # Static export architecture review — project handoff
 
-**Status:** Source/export inventory and architecture comparison complete; PR #707 merged; export refreshes #718, #719 and #720 merged; post-merge Cloudflare deployment #50113060696 remains blocked at the Logical Reasoning freshness check. Publisher simplification is the recommended first migration; build-at-deploy remains a non-production prototype candidate.  
+**Status:** Source/export inventory and architecture comparison complete; PR #707 merged; export refreshes #718, #719 and #720 merged; post-merge Cloudflare deployment #50113428828 succeeded after the Logical Reasoning export refresh merged. Publisher simplification is the recommended first migration; build-at-deploy remains a non-production prototype candidate.  
 **Created:** 17 December 2026  
-**Repository baseline:** `main` at `aaada4ddf6d83b0ff285c8592a967ea9345428f0`
+**Repository baseline:** `main` at `275a86e9abd1703a9ada4e52358bc222161a1436`
 
 ## Purpose
 
@@ -222,10 +222,10 @@ Cloudflare also documents version skew: old HTML can request hashed chunks that 
 
 ### Next investigation
 
-1. Diagnose why the exact-main deployment run #50113060696 reports Logical Reasoning stale despite the direct tree comparison showing no declared-input changes. Add path-level `git diff --name-status` diagnostics to the freshness guard before considering any marker update; keep the guard fail-closed.
-2. Pilot the reusable publisher on Statistics, then migrate other module publishers only after exact-output and source-SHA race-check parity passes.
-3. Build a manual/non-production CI build-and-stage prototype using an isolated asset directory and explicit Wrangler configuration; do not alter production configuration.
-4. Compare actual end-to-end build time, asset manifest/size, root-site completeness, version skew, interrupted-build behavior and rollback.
+1. Pilot the reusable publisher on Statistics, then migrate other module publishers only after exact-output and source-SHA race-check parity passes.
+2. Build a manual/non-production CI build-and-stage prototype using an isolated asset directory and explicit Wrangler configuration; do not alter production configuration.
+3. Compare actual end-to-end build time, asset manifest/size, root-site completeness, version skew, interrupted-build behavior and rollback.
+4. Add regression tests proving source changes reach the exact assets served by Cloudflare.
 5. Keep committed exports and freshness checks until a complete alternative passes every acceptance gate and receives human approval.
 
 
