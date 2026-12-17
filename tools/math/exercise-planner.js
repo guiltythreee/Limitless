@@ -60,7 +60,6 @@
   }
   function recentEvidence(rawAttempts,now,windowMs){
     var bySkill=Object.create(null),seen=Object.create(null);
-    var seenPrompts=Object.create(null);
     (Array.isArray(rawAttempts)?rawAttempts.slice().sort(function(a,b){return Number(a&&a.ts||0)-Number(b&&b.ts||0);}):[]).forEach(function(row){
       if(!row||typeof row!=='object'||typeof row.primarySkillId!=='string')return;
       if(row.independent!==true||Number(row.hintCount||0)>0||row.assisted===true)return;
@@ -101,7 +100,7 @@
       if(row.independent!==true||Number(row.hintCount||0)>0||row.assisted===true)return;
       var result=row.r||row.result;if(result!=='correct'&&result!=='wrong')return;
       var run=typeof row.run==='string'&&row.run?row.run:null,ts=Number(row.ts||row.createdAt||0);
-      if(!run||!finite(ts)||ts<=0)return;
+      if(!run||run.indexOf('assessment:')===0||!finite(ts)||ts<=0)return;
       var prompt=typeof row.questionId==='string'&&row.questionId?row.questionId:
         (typeof row.questionFingerprint==='string'&&row.questionFingerprint?row.questionFingerprint:
           (typeof row.q==='string'&&row.q.trim()?row.q.normalize('NFKC').replace(/\s+/g,' ').trim():null));
@@ -221,6 +220,7 @@
       if(!record||!item.tierId)return;
       item.familyIds.forEach(function(familyId,index){
         var context=contextFor(item.skillId);context.includeFamilyIds=[familyId];
+        context.recentFamilies=[];
         context.recentPrompts=item.excludeQuestionFingerprints.slice();
         var days=Math.round(item.intervalMs/(24*60*60*1000));
         var reason='Delayed retrieval is due for this demonstrated '+item.tierId+' skill. Revisit a previously encountered family after the '+days+'-day spacing interval.';
