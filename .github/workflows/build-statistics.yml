@@ -29,7 +29,7 @@ jobs:
           node-version: 22
       - name: Install dependencies
         working-directory: statistics-source
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Build static website
         working-directory: statistics-source
         run: npm run build
@@ -88,7 +88,7 @@ jobs:
           branch="automation/statistics-export"
           export_dir="$RUNNER_TEMP/statistics-export"
           test -d "$export_dir"
-          printf "%s\n" "$GITHUB_SHA" > "$export_dir/.source-commit"
+          printf "%s\\n" "$GITHUB_SHA" > "$export_dir/.source-commit"
 
           git_auth_header="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 --wrap=0)"
           git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $git_auth_header" fetch origin main
