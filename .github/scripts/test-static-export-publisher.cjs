@@ -69,7 +69,7 @@ test("publisher-only changes do not start a production deployment before the gen
 });
 
 test("Statistics source changes build first while generated exports retain the production deploy trigger", () => {
-  const ignoreBlock = deploy.split("paths-ignore:\\n")[1]?.split("\\n  workflow_dispatch:")[0] ?? "";
+  const ignoreBlock = deploy.match(/paths-ignore:\\n([\\s\\S]*?)\\n  workflow_dispatch:/)?.[1] ?? "";
   assert.ok(statistics.includes('"statistics-source/**"'));
   assert.ok(ignoreBlock.includes('"statistics-source/**"'));
   assert.ok(!ignoreBlock.includes('"statistics/**"'));
