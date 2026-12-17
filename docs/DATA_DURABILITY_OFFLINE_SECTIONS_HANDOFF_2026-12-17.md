@@ -48,7 +48,9 @@ Branch: `fix/local-only-book-data-cloud-sync-20261217-v2`; PR [#713](https://git
 - Lectern uses `limitless.bookTracker.v1` and `limitless.lectern.fingerprints`; both remain device-local.
 - The storage registry is an allowlist; no global replacement datastore is needed. Current scope should be to correct owners/allowlist and add release contracts, not to move learner records into a new database.
 - A full 1,840-path recursive tree scan found no service-worker/Workbox/Cache Storage/web-manifest path, and code search found no `navigator.serviceWorker` or `caches.open` implementation. Offline section downloads therefore need a platform-first design after asset/dependency inventory.
-- Browser storage quota/persistence handling, all localStorage/sessionStorage owners, other IndexedDB stores, migration versions, Supabase row schema and full backup/restore coverage still require inventory. Phase 0 remains open.
+- No `navigator.storage.persist()`, `navigator.storage.estimate()` or explicit quota-handling call was found in the current code search. Bookkeys/ Lectern local-only data is still subject to browser eviction, quota exhaustion and user-cleared site data. Phase 1 must request persistence where supported, estimate quota, surface failures and keep user-controlled local recovery paths. This is not a guarantee against deliberate clearing or device loss.
+- The optional DOI chapter-metadata feature is a separate user-initiated request: it sends only the DOI to Crossref/Thoth, never the PDF bytes. It is not used for automatic book identification or progress sync; retain it as an explicit action unless the owner separately asks to disable it.
+- All localStorage/sessionStorage owners, other IndexedDB stores, migration versions, Supabase row schema and full backup/restore coverage still require inventory. Phase 0 remains open.
 
 ### Safety decision
 
@@ -61,7 +63,8 @@ Bookkeys book files, book-identifying metadata, chapter maps, drafts, positions,
 3. Require additive, idempotent and ordered migrations, pre-migration recovery snapshots, integrity validation, atomic commit where supported, and a tested failure/recovery path.
 4. Preserve unknown and newer records. Older clients must not downgrade or overwrite data written by a newer schema.
 5. Test account switching, sign-out, guest import, concurrent tabs, interrupted writes, offline outbox replay and storage quota exhaustion.
-6. Provide a user-controlled full export/restore for supported local and cloud-backed data, with schema metadata, checksums, timestamps, explicit omissions and validation before apply. Exclude auth tokens, secrets and unrelated origin data.
+6. Provide a user-controlled export/restore for supported data, with schema metadata, checksums, timestamps, explicit omissions and validation before apply. Exclude auth tokens, secrets, unrelated origin data and all Bookkeys/ Lectern cloud sync. Bookkeys book blobs remain local; any future file backup must be a user-initiated local download, never a server upload.
+7. Where supported, request persistent browser storage for data-heavy local modules after a clear user action; inspect `navigator.storage.estimate()`, handle `QuotaExceededError`/transaction aborts, explain when persistence is denied, and keep recovery/export available. Persistent-storage grants are best-effort and do not protect against users clearing site data or device loss.
 7. Add a major-release gate: storage-contract diff, legacy fixture compatibility, backup/restore browser round-trip, interrupted-migration tests and explicit review for destructive/incompatible changes.
 
 ## Scope B — section downloads and offline use
