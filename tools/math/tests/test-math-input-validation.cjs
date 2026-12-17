@@ -39,6 +39,7 @@ expectValue('.5', 1, 2, 'leading decimal point');
 expectValue('1,000/2', 500, 1, 'grouped fraction numerator');
 expectValue('1/1,000', 1, 1000, 'grouped fraction denominator');
 expectValue('0', 0, 1, 'zero');
+// Pasted answers may carry surrounding whitespace; parsing normalizes it before validation.
 expectValue(' \t1,234 \n', 1234, 1, 'trimmed grouped integer pasted with surrounding whitespace');
 expectValue('\n-1/2\t', -1, 2, 'trimmed negative fraction pasted with surrounding whitespace');
 
