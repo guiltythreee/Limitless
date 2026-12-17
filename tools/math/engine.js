@@ -1365,11 +1365,14 @@
     });
     if(!pool.length)throw new Error('No assessment recipes mapped to '+skillId);
     var excluded=new Set(Array.isArray(options.excludeFamilyIds)?options.excludeFamilyIds:[]);
+    var included=Array.isArray(options.includeFamilyIds)&&options.includeFamilyIds.length
+      ?new Set(options.includeFamilyIds):null;
     var excludedPrompts=new Set(Array.isArray(options.excludeQuestionFingerprints)?options.excludeQuestionFingerprints:[]);
     var varied=pool.filter(function(entry){
       var family=SkillTaxonomy.FAMILIES[entry[0]];
-      return family&&!excluded.has(family.familyId);
+      return family&&!excluded.has(family.familyId)&&(!included||included.has(family.familyId));
     });
+    if(included&&!varied.length)throw new Error('No assessment recipes mapped to requested question families for '+skillId);
     if(varied.length)pool=varied;
     var targetTier=TIER_BY_ID[tierId]?TIER_BY_ID[tierId].index:TIER_BY_ID.adept.index;
     var nearest=Math.min.apply(null,pool.map(function(entry){return Math.abs(entry[3]-targetTier);}));
