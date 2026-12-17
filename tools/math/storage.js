@@ -6,9 +6,9 @@
 
    Design goals:
    - Preserve existing storage keys and data formats exactly.
-   - Fail silently on storage errors (quota, disabled, private mode),
-     matching the original behaviour. Errors are NOT exposed to the
-     application — load() returns the fallback, save() returns false.
+   - Keep the game running when storage fails, but report the failure to
+     the UI. Failed writes remain retryable in memory; failed reads block
+     writes to that key until its existing value can be read safely.
    - Provide import/export validation helpers.
    - Support an injectable storage adapter so tests (and future cloud
      sync) can provide their own storage without touching window.localStorage.
