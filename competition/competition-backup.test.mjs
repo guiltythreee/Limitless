@@ -3,6 +3,8 @@ import {
   CODEFORCES_SYNC_STORAGE_KEY,
   CODEFORCES_ACCOUNT_HISTORY_STORAGE_KEY,
   COMPETITION_REWARD_STORAGE_KEY,
+  CP_LEARNING_CENTRE_STORAGE_KEY,
+  CODEFORCES_RED_TRAINING_STORAGE_KEY,
   createCompetitionBackup,
   restoreCompetitionBackup,
   resetCompetitionData,
@@ -67,12 +69,26 @@ const histories = { version: 1, accounts: { other: { ...learning, handle: "other
 source.setItem(CODEFORCES_SYNC_STORAGE_KEY, JSON.stringify(learning));
 source.setItem(CODEFORCES_ACCOUNT_HISTORY_STORAGE_KEY, JSON.stringify(histories));
 source.setItem(COMPETITION_REWARD_STORAGE_KEY, JSON.stringify({ rewardLedger: [reward] }));
+const learningCentre = { checks: { "arrays-vectors:concept": true, "arrays-vectors:practice": false } };
+const roadToRed = {
+  checks: { "0": [0, 2], "1": [1] },
+  resourceChecks: { "cpp-reference": true },
+  weekly: { solved: 12, contests: 3 },
+  weeklyManual: { contests: 1 },
+  active: 1, ready: [0], taskSchemaVersion: 2,
+};
+source.setItem(CP_LEARNING_CENTRE_STORAGE_KEY, JSON.stringify(learningCentre));
+source.setItem(CODEFORCES_RED_TRAINING_STORAGE_KEY, JSON.stringify(roadToRed));
 
 const backup = createCompetitionBackup(source, state, "2026-11-15T00:00:00.000Z");
-assert.equal(backup.version, 3);
+assert.equal(backup.version, 4);
 assert.deepEqual(backup.data.icpcTeam, state.icpcTeam, "Competition backup includes the ICPC team subrecord");
 assert.deepEqual(backup.codeforcesLearning, learning);
 assert.deepEqual(backup.codeforcesAccountHistories, histories);
+assert.deepEqual(backup.cpLearningCentre, learningCentre,
+  "backup includes the CP Learning Centre checklist");
+assert.deepEqual(backup.codeforcesRedTraining, roadToRed,
+  "backup includes the Road to Red roadmap and weekly progress");
 
 // Existing but malformed stores must abort export instead of being serialized
 // as null, which would make a partial backup look complete.
@@ -80,6 +96,8 @@ for (const [key, raw] of [
   [CODEFORCES_SYNC_STORAGE_KEY, "{broken-json"],
   [CODEFORCES_ACCOUNT_HISTORY_STORAGE_KEY, "{broken-json"],
   [COMPETITION_REWARD_STORAGE_KEY, "{broken-json"],
+  [CP_LEARNING_CENTRE_STORAGE_KEY, "{broken-json"],
+  [CODEFORCES_RED_TRAINING_STORAGE_KEY, "{broken-json"],
   [CODEFORCES_SYNC_STORAGE_KEY, ""],
 ]) {
   const damaged = makeStorage();
@@ -99,6 +117,14 @@ assert.throws(() => createCompetitionBackup(invalidSchema, state), /invalid stor
   "backup export rejects well-formed but structurally invalid records");
 assert.throws(() => createCompetitionBackup(unreadable, state), /could not read storage key/,
   "backup export fails closed when a store cannot be read");
+const invalidLocalChecklist = makeStorage();
+invalidLocalChecklist.setItem(CP_LEARNING_CENTRE_STORAGE_KEY, JSON.stringify({ checks: "not-an-object" }));
+assert.throws(() => createCompetitionBackup(invalidLocalChecklist, state), /invalid stored data/,
+  "backup export rejects malformed Learning Centre state");
+const invalidRoadmap = makeStorage();
+invalidRoadmap.setItem(CODEFORCES_RED_TRAINING_STORAGE_KEY, JSON.stringify({ checks: {}, resourceChecks: {}, weekly: {}, weeklyManual: {}, ready: [] }));
+assert.throws(() => createCompetitionBackup(invalidRoadmap, state), /invalid stored data/,
+  "backup export rejects incomplete Road to Red state");
 
 assert.deepEqual(backup.codeforcesRewards.rewardLedger, [reward]);
 
@@ -138,6 +164,8 @@ assert.deepEqual(
 );
 assert.deepEqual(JSON.parse(restored.getItem(CODEFORCES_SYNC_STORAGE_KEY)), learning);
 assert.deepEqual(JSON.parse(restored.getItem(COMPETITION_REWARD_STORAGE_KEY)).rewardLedger, [reward]);
+assert.deepEqual(JSON.parse(restored.getItem(CP_LEARNING_CENTRE_STORAGE_KEY)), learningCentre);
+assert.deepEqual(JSON.parse(restored.getItem(CODEFORCES_RED_TRAINING_STORAGE_KEY)), roadToRed);
 assert.deepEqual(JSON.parse(restored.getItem("competition-state")), state);
 
 const invalid = { ...backup, codeforcesLearning: { version: 1, attempts: "not-an-array" } };
@@ -152,6 +180,8 @@ const existingIcpcTeam = { checks: { "1:2": true }, ready: [1] };
 legacyTarget.setItem("competition-state", JSON.stringify({ ...state, icpcTeam: existingIcpcTeam }));
 legacyTarget.setItem(CODEFORCES_SYNC_STORAGE_KEY, "keep-learning");
 legacyTarget.setItem(COMPETITION_REWARD_STORAGE_KEY, "keep-rewards");
+legacyTarget.setItem(CP_LEARNING_CENTRE_STORAGE_KEY, "keep-local-learning-centre");
+legacyTarget.setItem(CODEFORCES_RED_TRAINING_STORAGE_KEY, "keep-local-roadmap");
 const legacyData = { mastery: state.mastery, problemLog: [], mocks: [] };
 const legacyState = { ...legacyData, icpcTeam: { checks: {}, ready: [] } };
 assert.equal(restoreCompetitionBackup(legacyTarget, "competition-state", legacyState, {
@@ -163,18 +193,26 @@ assert.equal(legacyTarget.getItem(CODEFORCES_SYNC_STORAGE_KEY), "keep-learning",
   "version 2 backups leave separate Codeforces learning data untouched");
 assert.equal(legacyTarget.getItem(COMPETITION_REWARD_STORAGE_KEY), "keep-rewards",
   "version 2 backups leave the reward ledger untouched");
+assert.equal(legacyTarget.getItem(CP_LEARNING_CENTRE_STORAGE_KEY), "keep-local-learning-centre",
+  "legacy backups leave the importing device's local Learning Centre progress untouched");
+assert.equal(legacyTarget.getItem(CODEFORCES_RED_TRAINING_STORAGE_KEY), "keep-local-roadmap",
+  "legacy backups leave the importing device's local Road to Red progress untouched");
 
 const rollbackTarget = makeStorage();
 rollbackTarget.setItem("competition-state", "old-state");
 rollbackTarget.setItem(CODEFORCES_SYNC_STORAGE_KEY, "old-learning");
 rollbackTarget.setItem(COMPETITION_REWARD_STORAGE_KEY, "old-rewards");
-rollbackTarget.failNextWriteFor(COMPETITION_REWARD_STORAGE_KEY);
+rollbackTarget.setItem(CP_LEARNING_CENTRE_STORAGE_KEY, "old-learning-centre");
+rollbackTarget.setItem(CODEFORCES_RED_TRAINING_STORAGE_KEY, "old-roadmap");
+rollbackTarget.failNextWriteFor(CODEFORCES_RED_TRAINING_STORAGE_KEY);
 const failedRestore = restoreCompetitionBackup(rollbackTarget, "competition-state", state, backup);
 assert.deepEqual(failedRestore, { ok: false, error: "storage-write-failed" });
 assert.equal(rollbackTarget.getItem("competition-state"), "old-state");
 assert.equal(rollbackTarget.getItem(CODEFORCES_SYNC_STORAGE_KEY), "old-learning");
-assert.equal(rollbackTarget.getItem(COMPETITION_REWARD_STORAGE_KEY), "old-rewards",
-  "a failed multi-key restore rolls back earlier writes");
+assert.equal(rollbackTarget.getItem(COMPETITION_REWARD_STORAGE_KEY), "old-rewards");
+assert.equal(rollbackTarget.getItem(CP_LEARNING_CENTRE_STORAGE_KEY), "old-learning-centre");
+assert.equal(rollbackTarget.getItem(CODEFORCES_RED_TRAINING_STORAGE_KEY), "old-roadmap",
+  "a failed multi-key restore rolls back every earlier write");
 
 console.log("Competition backup integrity: all assertions passed.");
 
@@ -184,6 +222,8 @@ resetTarget.setItem(CODEFORCES_SYNC_STORAGE_KEY, "active-learning");
 resetTarget.setItem(CODEFORCES_ACCOUNT_HISTORY_STORAGE_KEY, "inactive-account-histories");
 resetTarget.setItem(COMPETITION_REWARD_STORAGE_KEY, "competition-rewards");
 resetTarget.setItem("limitless-probability-rewards-v1", "other-module-rewards");
+resetTarget.setItem(CP_LEARNING_CENTRE_STORAGE_KEY, "local-learning-centre");
+resetTarget.setItem(CODEFORCES_RED_TRAINING_STORAGE_KEY, "local-roadmap");
 assert.deepEqual(resetCompetitionData(resetTarget, "competition-state"), { ok: true });
 for (const key of ["competition-state", CODEFORCES_SYNC_STORAGE_KEY,
   CODEFORCES_ACCOUNT_HISTORY_STORAGE_KEY, COMPETITION_REWARD_STORAGE_KEY]) {
@@ -191,6 +231,10 @@ for (const key of ["competition-state", CODEFORCES_SYNC_STORAGE_KEY,
 }
 assert.equal(resetTarget.getItem("limitless-probability-rewards-v1"), "other-module-rewards",
   "Competition reset leaves other modules' reward ledgers untouched");
+assert.equal(resetTarget.getItem(CP_LEARNING_CENTRE_STORAGE_KEY), "local-learning-centre",
+  "Competition reset does not delete the separate local Learning Centre checklist");
+assert.equal(resetTarget.getItem(CODEFORCES_RED_TRAINING_STORAGE_KEY), "local-roadmap",
+  "Competition reset does not delete the separate local Road to Red roadmap");
 
 const failedResetTarget = makeStorage();
 failedResetTarget.setItem("competition-state", "old-state");
