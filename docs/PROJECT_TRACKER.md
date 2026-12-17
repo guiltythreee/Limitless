@@ -1,6 +1,6 @@
 # Limitless project tracker
 
-**Last updated:** 2026-12-17 (IST; current main `e4e0b24e4ab0a8cea46787dcc407b02d83011c80`; latest successful Cloudflare production verification remains run #50041289606 on application commit `f675c55aa1aa676e7551cc992675f262677dd002`; post-merge freshness runs #50046730219 and #50046851898 failed safely before deployment; 11 open issues and 12 open PRs remain under active triage).
+**Last updated:** 2026-12-17 (IST; current main `e4e0b24e4ab0a8cea46787dcc407b02d83011c80`; latest successful Cloudflare production verification remains run #50041289606 on application commit `f675c55aa1aa676e7551cc992675f262677dd002`; post-merge freshness runs #50046730219 and #50046851898 failed safely before deployment; 11 open issues and 13 open PRs remain under active triage).
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
@@ -377,4 +377,4 @@ Together, #566 and #560 prove the expanded Maths Trainer test-only auto-merge pa
 - **Auto-merge boundary:** the trusted controller deliberately skips these generated-export PRs. Their output directories have no exact-path validator mapping in `.github/scripts/pr-automerge-policy.cjs`; adding the body opt-in marker alone would not make them eligible. Keep them manual unless the owner explicitly approves a policy change or manual merge.
 - **Next publication step:** review and merge the five export-only PRs. Their merges will refresh all five source markers; then verify a new Cloudflare deployment and production routes/assets. Do not edit `.source-commit` markers by hand.
 - **Remaining human curriculum work:** keep issue #535 open. The five profiles remain drafts; subject-owner review, authoritative references, accessibility, outcome-to-teaching/practice/assessment evidence and Core cold-solvability are not certified by deterministic CI.
-- **Other open PRs remain separate:** #574 adaptive Maths Trainer evidence, #580 Probability source-backed evidence, #567 Probability evidence gate, #553 Content Engine PR delta report, #558 Logical Reasoning README correction, #551 shared sound feedback and #549 Lean rank-nullity pilot.
+- **Other open PRs remain separate:** #574 adaptive Maths Trainer evidence, #580 Probability source-backed evidence, #567 Probability evidence gate, #553 Content Engine PR delta report, #558 Logical Reasoning README correction, #551 shared sound feedback and #549 Lean rank-nullity pilot; #581 post-merge tracker reconciliation.
