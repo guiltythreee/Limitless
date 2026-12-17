@@ -89,6 +89,7 @@ export function createCourseProgress(cfg: CourseProgressConfig) {
         throw new Error("Stored course progress root is invalid");
       }
       const p = parsed as CourseProgressRoot;
+      const result: CourseProgressRoot = {
         ...p,
         answered: p.answered && typeof p.answered === "object" ? p.answered : {},
         bookmarks: Array.isArray(p.bookmarks)
