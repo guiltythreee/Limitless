@@ -81,3 +81,53 @@ test('mixed documentation and source work fails closed unless every source path 
   assert.equal(classify(['docs/USAGE.md', 'probability-source/content/a.md']).autoMerge, false);
   assert.equal(classify(['probability-source/content/a.md', 'src/unknown.mjs']).autoMerge, false);
 });
+
+
+test('Maths Trainer test-only changes require its full regression suite', () => {
+  const result = classify(['tools/math/tests/test-math-answer-validation.cjs']);
+  assert.equal(result.autoMerge, true);
+  assert.deepEqual(result.requiredValidationWorkflows, ['Maths Trainer Regression Tests']);
+  assert.equal(classify(['tools/math/tests/test-math-core-progression.cjs']).autoMerge, false);
+  assert.equal(classify(['tools/math/math-ui.js']).autoMerge, false);
+});
+
+test('Bookkeys test-only changes require the complete Bookkeys suite', () => {
+  const result = classify(['tools/typing/tests/epub-pure.test.mjs']);
+  assert.equal(result.autoMerge, true);
+  assert.deepEqual(result.requiredValidationWorkflows, ['Bookkeys Regression Tests']);
+  assert.equal(classify(['tools/typing/tests/bookkeys-rewards.test.mjs']).autoMerge, false);
+  assert.equal(classify(['tools/typing/tests/helpers.mjs']).autoMerge, false);
+});
+
+test('Lectern test-only changes require the existing Lectern regression workflow', () => {
+  const result = classify(['tools/lectern/tests/test-detect.mjs']);
+  assert.equal(result.autoMerge, true);
+  assert.deepEqual(result.requiredValidationWorkflows, ['Lectern Tests']);
+  assert.equal(classify(['tools/lectern/tests/test-backup.mjs']).autoMerge, false);
+  assert.equal(classify(['tools/lectern/tests/test-live-chapter-metadata.mjs']).autoMerge, false);
+});
+
+test('low-risk learning-player tests require the P6 validator', () => {
+  const result = classify(['codeforces-red/featured-contests.test.mjs']);
+  assert.equal(result.autoMerge, true);
+  assert.deepEqual(result.requiredValidationWorkflows, ['P6 Learning Player Contract Types']);
+  assert.equal(classify(['competition/codeforces-sync.test.mjs']).autoMerge, false);
+  assert.equal(classify(['competition/competition-backup.test.mjs']).autoMerge, false);
+});
+
+test('overlapping discipline and P6 test paths require every owning validator', () => {
+  const probability = classify(['probability-source/app/lib/learning-intelligence.test.mjs']);
+  assert.equal(probability.autoMerge, true);
+  assert.deepEqual(probability.requiredValidationWorkflows, ['Build Probability', 'P6 Learning Player Contract Types']);
+
+  const metallurgy = classify(['metallurgy-source/scripts/test-mt203-learning-intelligence.mjs']);
+  assert.equal(metallurgy.autoMerge, true);
+  assert.deepEqual(metallurgy.requiredValidationWorkflows, ['Metallurgy Regression Tests', 'P6 Learning Player Contract Types']);
+});
+
+test('test-shaped but unmapped files and application files remain manual', () => {
+  assert.equal(classify(['tools/lectern/tests/test-live-chapter-metadata.mjs']).autoMerge, false);
+  assert.equal(classify(['tools/typing/tests/helpers.mjs']).autoMerge, false);
+  assert.equal(classify(['tools/math/tests/test-math-new-unmapped.cjs']).autoMerge, false);
+  assert.equal(classify(['codeforces-red/featured-contests.js']).autoMerge, false);
+});
