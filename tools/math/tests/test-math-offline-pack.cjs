@@ -18,6 +18,10 @@ assert.deepEqual(manifest.assets, expectedAssets, 'the committed offline manifes
 assert.ok(manifest.assets.includes('/tools/math/'));
 assert.ok(manifest.assets.includes('/tools/math/index.html'));
 assert.ok(manifest.assets.includes('/tools/math/storage.js'));
+assert.ok(manifest.assets.includes('/tools/math/game.js'));
+assert.ok(manifest.assets.includes('/tools/math/engine.js'));
+assert.ok(manifest.assets.includes('/tools/math/learning-intelligence.mjs'));
+assert.ok(manifest.assets.includes('/tools/math/math-rewards.mjs'));
 assert.ok(manifest.assets.includes('/site-theme.js'));
 assert.ok(manifest.assets.includes('/theme-backgrounds.css'));
 assert.ok(manifest.assets.includes('/tools/math/offline-sw.js'));
@@ -171,5 +175,22 @@ handlers.fetch({
 });
 assert.ok(fetchResponse, 'the service worker must handle cached static asset requests');
 assert.equal(await (await fetchResponse).text(), 'asset:' + new URL('index.html', scope).href);
+
+const statusMessages = await message('CHECK_OFFLINE_PACK');
+assert.ok(statusMessages.some(item => item.type === 'PACK_STATUS' && item.ready));
+let apiResponse = null;
+handlers.fetch({
+  request: new Request(new URL('/supabase/rest/v1/progress', scope).href),
+  respondWith(promise) { apiResponse = promise; },
+});
+assert.ok(apiResponse, 'same-origin API requests may pass through the worker');
+await assert.rejects(() => apiResponse, /network unavailable/,
+  'private API responses must not be served from the static offline cache');
+let postIntercepted = false;
+handlers.fetch({
+  request: new Request(new URL('offline-manifest.json', scope).href, { method: 'POST' }),
+  respondWith() { postIntercepted = true; },
+});
+assert.equal(postIntercepted, false, 'non-GET requests must bypass offline asset caching');
 
 console.log('PASS: Math Trainer offline manifest excludes user/auth data and cache replacement is interruption-safe.');

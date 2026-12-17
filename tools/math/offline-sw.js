@@ -56,7 +56,7 @@ function validateManifest(manifest) {
   return manifest.assets.map(asset => {
     const url = new URL(asset, SCOPE_URL);
     if (url.origin !== self.location.origin) throw new Error('Offline pack cannot include cross-origin assets.');
-    if (/\/supabase\/|\/(?:auth|uploads|private|user-data)(?:\/|$)|\.(?:pdf|epub)$/i.test(url.pathname)) {
+    if (/\/supabase\/|\/(?:auth|uploads|user-uploads|user-content|attachments|private|user-data)(?:\/|$)|\.(?:pdf|epub)$/i.test(url.pathname)) {
       throw new Error('Offline pack rejected a private, authenticated or uploaded asset.');
     }
     return url.href;

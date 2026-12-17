@@ -16,7 +16,7 @@ function isExcluded(relativePath) {
   return /(?:^|\\/)supabase\\//i.test(relativePath) ||
     relativePath.split('/').some(part => part === 'tests' || part === 'node_modules') ||
     /\.(?:pdf|epub)$/i.test(relativePath) ||
-    /(?:^|\/)(?:uploads|private|user-data)(?:\/|$)/i.test(relativePath);
+    /(?:^|\/)(?:uploads|user-uploads|user-content|attachments|private|user-data)(?:\/|$)/i.test(relativePath);
 }
 
 function addFile(file, assets) {
