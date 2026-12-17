@@ -43,6 +43,8 @@ assert.deepEqual(conflictGuard.read(conflictStorage), {
 conflictStorage.setItem(key, '{"completed":["new"]}');
 assert.equal(conflictGuard.write(conflictStorage, '{"completed":["stale"]}'), false);
 assert.equal(conflictStorage.getItem(key), '{"completed":["new"]}');
+assert.deepEqual(conflictGuard.read(conflictStorage), { status: "conflict" },
+  "a detected conflict must keep the stale tab's unsaved state protected");
 assert.equal(getStorageHealthSnapshot().find((issue) => issue.key === key)?.kind, "conflict");
 
 const dirtyConflictStorage = fakeStorage();
