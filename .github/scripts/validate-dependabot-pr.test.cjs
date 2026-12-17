@@ -22,3 +22,12 @@ test("rejects non-dependency titles and empty diffs", () => {
   assert.equal(validateDependabotUpdate({ title: "fix: update package", files: ["package.json"] }).valid, false);
   assert.equal(validateDependabotUpdate({ title: "chore(deps): update", files: [] }).valid, false);
 });
+
+test("rejects arbitrary workflow-like files outside the workflow owner directory", () => {
+  const result = validateDependabotUpdate({
+    title: "chore(deps): update tooling",
+    files: ["tooling/scripts/build.yml"]
+  });
+  assert.equal(result.valid, false);
+  assert.match(result.reason, /non-dependency files changed/);
+});
