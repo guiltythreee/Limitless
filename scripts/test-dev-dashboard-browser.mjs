@@ -1,0 +1,104 @@
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { extname, resolve, sep, join } from "node:path";
+import { chromium } from "../tools/typing-next-source/node_modules/playwright/index.mjs";
+
+const root = resolve(new URL("..", import.meta.url).pathname);
+const mime = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml" };
+const server = createServer((request, response) => {
+  try {
+    const pathname = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
+    let file = resolve(root, "." + pathname);
+    if (file !== root && !file.startsWith(root + sep)) { response.writeHead(403).end(); return; }
+    if (existsSync(file) && statSync(file).isDirectory()) file = join(file, "index.html");
+    if (!existsSync(file) || !statSync(file).isFile()) { response.writeHead(404).end(); return; }
+    response.writeHead(200, { "Content-Type": mime[extname(file)] || "application/octet-stream", "X-Content-Type-Options": "nosniff" });
+    response.end(readFileSync(file));
+  } catch { response.writeHead(400).end(); }
+});
+await new Promise((resolveListen) => server.listen(0, "127.0.0.1", resolveListen));
+const address = server.address();
+const origin = `http://127.0.0.1:${address.port}`;
+const browser = await chromium.launch({ headless: true });
+const sample = {
+  generatedAt: "2026-12-17T12:00:00.000Z", sourceCacheTtlSeconds: 180, repository: "guiltythreee/Limitless",
+  partial: false, warnings: [],
+  issues: [{ number: 721, title: "Owner-only dashboard", url: "https://github.com/guiltythreee/Limitless/issues/721", updatedAt: "2026-12-17T11:00:00Z", labels: ["internal"] }],
+  pullRequests: [{ number: 734, title: "Read-only dashboard", url: "https://github.com/guiltythreee/Limitless/pull/734", draft: true, updatedAt: "2026-12-17T11:00:00Z", headRef: "feature/dashboard", baseRef: "main", headSha: "0123456789abcdef", mergeableState: "unknown", requestedReviewers: [], checks: { state: "success", total: 3, success: 3, failure: 0, pending: 0, items: [] }, checksNotLoaded: false }],
+  recentMerges: [],
+  deployment: { name: "Cloudflare production deployment", status: "completed", conclusion: "success", branch: "main", headSha: "abcdef0123456789", url: "https://github.com/guiltythreee/Limitless/actions/runs/123", updatedAt: "2026-12-17T10:00:00Z" },
+};
+
+async function openDashboard({ session = { access_token: "test-session" }, apiStatus = 200, payload = sample, viewport = { width: 1280, height: 900 } } = {}) {
+  const context = await browser.newContext({ viewport });
+  await context.addInitScript((value) => { window.__dashboardTestSession = value; }, session);
+  const page = await context.newPage();
+  let apiCalls = 0;
+  await page.route("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2", (route) => route.fulfill({
+    status: 200, contentType: "application/javascript",
+    body: `window.supabase={createClient:function(){return {auth:{getSession:async function(){return {data:{session:window.__dashboardTestSession},error:null}},onAuthStateChange:function(){return {data:{subscription:{unsubscribe:function(){}}}}}}}}};`,
+  }));
+  await page.route("**/supabase/auth.js", (route) => route.fulfill({ status: 200, contentType: "application/javascript", body: "" }));
+  await page.route("**/api/internal/dev-dashboard/summary", async (route) => {
+    apiCalls += 1;
+    await route.fulfill({ status: apiStatus, contentType: "application/json", body: JSON.stringify(payload) });
+  });
+  await page.goto(origin + "/internal/dev-dashboard/");
+  return { context, page, apiCalls: () => apiCalls };
+}
+
+try {
+  {
+    const { context, page } = await openDashboard();
+    await page.waitForSelector("#dashboard-content:not([hidden])");
+    assert.equal(await page.locator("#metric-prs").textContent(), "1");
+    assert.equal(await page.locator("#metric-issues").textContent(), "1");
+    assert.match(await page.locator("#pull-request-list").textContent(), /#734 · Read-only dashboard/);
+    assert.match(await page.locator("#deployment-card").textContent(), /success/i);
+    assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"), "noindex,nofollow,noarchive");
+    assert.equal(await page.getByRole("status").count(), 1);
+    await context.close();
+    process.stdout.write("PASS owner session renders the live dashboard and authoritative source links\n");
+  }
+  {
+    const { context, page, apiCalls } = await openDashboard({ session: null });
+    await page.waitForSelector("#access-panel:not([hidden])");
+    assert.match(await page.locator("#access-panel").textContent(), /Sign in required/);
+    assert.equal(apiCalls(), 0);
+    await context.close();
+    process.stdout.write("PASS signed-out users never call the dashboard API\n");
+  }
+  {
+    const { context, page } = await openDashboard({ apiStatus: 403, payload: { error: "This dashboard is restricted to its owner." } });
+    await page.waitForSelector("#access-panel:not([hidden])");
+    assert.match(await page.locator("#access-panel").textContent(), /Access restricted/);
+    assert.equal(await page.locator("#dashboard-content").isVisible(), false);
+    await context.close();
+    process.stdout.write("PASS authenticated non-owners see denial and no project data\n");
+  }
+  {
+    const partial = { ...sample, issues: [], pullRequests: [], recentMerges: [], deployment: null, partial: true, warnings: ["GitHub is temporarily unavailable."] };
+    const { context, page } = await openDashboard({ payload: partial, viewport: { width: 390, height: 844 } });
+    await page.waitForSelector("#dashboard-content:not([hidden])");
+    assert.match(await page.locator("#issue-list").textContent(), /No open issues/);
+    assert.match(await page.locator("#pull-request-list").textContent(), /No open pull requests/);
+    assert.match(await page.locator("#source-warnings").textContent(), /Some sources are incomplete/);
+    const dimensions = await page.evaluate(() => ({
+      width: document.documentElement.scrollWidth,
+      viewport: window.innerWidth,
+      columns: getComputedStyle(document.querySelector(".dev-columns")).gridTemplateColumns.split(" ").length,
+    }));
+    assert.ok(dimensions.width <= dimensions.viewport, "Mobile layout must not overflow horizontally.");
+    assert.equal(dimensions.columns, 1, "Dashboard columns must stack on a narrow viewport.");
+    const requestPromise = page.waitForRequest((request) => request.url().includes("/api/internal/dev-dashboard/summary"));
+    await page.locator("#refresh-dashboard").focus();
+    await page.keyboard.press("Enter");
+    await requestPromise;
+    await context.close();
+    process.stdout.write("PASS empty/partial states, mobile layout and keyboard refresh\n");
+  }
+} finally {
+  await browser.close();
+  await new Promise((resolveClose, rejectClose) => server.close((error) => error ? rejectClose(error) : resolveClose()));
+}
