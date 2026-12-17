@@ -148,12 +148,13 @@ export const CURRICULUM_QUALITY_CONCEPT_ARCHETYPES = Object.freeze({
   })
 });
 
-const ELEMENT_KINDS = new Set([
+export const CURRICULUM_QUALITY_CONCEPT_ELEMENT_KINDS = Object.freeze([
   "definition","notation","assumptions","principle","result","method","proof","derivation",
   "mechanism","experiment","canonical-example","problem-family","misconception","boundary","limitation",
   "source-provenance","historical-context","source-claim","evidence-analysis","interpretation",
   "alternative-reading","source-limitations"
 ]);
+const ELEMENT_KINDS = new Set(CURRICULUM_QUALITY_CONCEPT_ELEMENT_KINDS);
 const NON_EMPTY = value => typeof value === "string" && value.trim().length > 0;
 
 /** Validate the reusable archetype catalogue before course profiles refer to it. */
@@ -183,6 +184,19 @@ export function validateCurriculumQualityConceptArchetypeCatalog(catalog = CURRI
     if (!Array.isArray(definition?.conditionalElements)
       || definition.conditionalElements.some(kind => !ELEMENT_KINDS.has(kind))) {
       add("Concept archetype " + key + " has invalid conditionalElements.");
+    }
+    const requiredKinds = Array.isArray(definition?.requiredElementGroups)
+      ? definition.requiredElementGroups.flat() : [];
+    const conditionalKinds = Array.isArray(definition?.conditionalElements)
+      ? definition.conditionalElements : [];
+    if (new Set(requiredKinds).size !== requiredKinds.length) {
+      add("Concept archetype " + key + " repeats a required element kind.");
+    }
+    if (new Set(conditionalKinds).size !== conditionalKinds.length) {
+      add("Concept archetype " + key + " repeats a conditional element kind.");
+    }
+    for (const kind of conditionalKinds) if (requiredKinds.includes(kind)) {
+      add("Concept archetype " + key + " marks " + kind + " as both required and conditional.");
     }
     if (!Array.isArray(definition?.humanReview) || definition.humanReview.length === 0
       || definition.humanReview.some(item => !NON_EMPTY(item))) {
