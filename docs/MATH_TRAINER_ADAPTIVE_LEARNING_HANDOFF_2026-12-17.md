@@ -4,9 +4,9 @@
 **Issue:** [#572 — Build evidence-based adaptive training for Maths Trainer](https://github.com/guiltythreee/Limitless/issues/572)  
 **GitHub Project:** #1, Limitless Engineering Backlog  
 **Repository:** `guiltythreee/Limitless`  
-**Current main base:** `f7d02f0d413a1684b0bb6ca9fde0b0fc213c5718`  
+**Current main:** `08956d5ca579dd1673d47603a63ffe73e78662a1`  
 **Deployed application commit:** `526ba3fb79c8f69759672c58f9ef13f189d52915`  
-**Status:** Phases 1–3 are merged and deployed. Phase 4 is implemented in [PR #648](https://github.com/guiltythreee/Limitless/pull/648), based on the main SHA above. Exact implementation-head checks passed; merge and production deployment are still pending.  
+**Status:** Phases 1–4 are merged. Phase 4 merged through [PR #648](https://github.com/guiltythreee/Limitless/pull/648) as `08956d5ca579dd1673d47603a63ffe73e78662a1`. Exact-head CI passed. Post-merge Cloudflare deployment and direct browser/mobile/accessibility acceptance remain outstanding.
 **Implementation head validated:** `8d854337a9d0c1844bd28959cdae6da725f791af` on branch `feat/math-trainer-phase4-consolidated-20261217` (the subsequent commit updates this handoff and project tracker only).  
 **Recovery branches:** `backup/math-trainer-phase4-pre-review-20261217` (pre-consolidation Phase 4 branch), `backup/math-trainer-phase4-planner-pre-integration-20261217` (earlier planner draft).
 
@@ -66,7 +66,7 @@ PR #622 introduced the first-use assessment and its `assessment.js` entry point.
 - Screening records remain separate from scored attempts and XP/rewards.
 - The owner explicitly waived manual browser interaction, responsive-layout, keyboard and screen-reader review for this release. Those checks were not performed; the automated production smoke suite does not claim to replace them.
 
-## Phase 4 — adaptive exercise planner (PR #648, exact-head CI passed; merge pending)
+## Phase 4 — adaptive exercise planner (PR #648, merged)
 
 **User outcome:** The Maths Trainer menu now offers an actual adaptive practice session. The learner reviews a 12-question plan grouped by skill and tier, sees strategy counts and the rationale for each selected strategy, then starts an untimed session. Each question displays why it was selected and what evidence would change the decision. Results report how many planned questions produced targeted skill evidence; the next menu visit recalculates the plan from newly saved attempts.
 
@@ -99,10 +99,10 @@ PR #622 introduced the first-use assessment and its `assessment.js` entry point.
 
 ### Validation and release state
 
-- PR: [#648](https://github.com/guiltythreee/Limitless/pull/648).
-- Validated implementation head: `8d854337a9d0c1844bd28959cdae6da725f791af`. Exact-head Maths Trainer regression [#50078013172](https://github.com/guiltythreee/Limitless/actions/runs/50078013172) passed all 27 test files; Content Engine [#50078013065](https://github.com/guiltythreee/Limitless/actions/runs/50078013065), Site Navigation [#50078013047](https://github.com/guiltythreee/Limitless/actions/runs/50078013047), Agent evidence [#50078015287](https://github.com/guiltythreee/Limitless/actions/runs/50078015287) and Project status sync [#50078013174](https://github.com/guiltythreee/Limitless/actions/runs/50078013174) all passed. External Vercel/Cloudflare preview suites remain queued; production deployment is intentionally deferred until merge.
+- PR: [#648](https://github.com/guiltythreee/Limitless/pull/648), merged as `08956d5ca579dd1673d47603a63ffe73e78662a1`.
+- Validated implementation head: `8d854337a9d0c1844bd28959cdae6da725f791af`. Exact-head Maths Trainer regression [#50078013172](https://github.com/guiltythreee/Limitless/actions/runs/50078013172) passed all 27 test files; Content Engine [#50078013065](https://github.com/guiltythreee/Limitless/actions/runs/50078013065), Site Navigation [#50078013047](https://github.com/guiltythreee/Limitless/actions/runs/50078013047), Agent evidence [#50078015287](https://github.com/guiltythreee/Limitless/actions/runs/50078015287) and Project status sync [#50078013174](https://github.com/guiltythreee/Limitless/actions/runs/50078013174) all passed. External Vercel/Cloudflare preview suites were queued at merge time. No post-merge production deployment is claimed yet.
 - The owner explicitly waived direct browser/mobile/keyboard/screen-reader review for this release. Those checks were not performed and are not represented as completed.
-- No Cloudflare deployment has been run for Phase 4. Deploy only after merge; preserve the static-export freshness gate.
+- Cloudflare production deployment and route verification remain pending after merge; preserve the static-export freshness gate.
 
 ## Remaining phases
 
