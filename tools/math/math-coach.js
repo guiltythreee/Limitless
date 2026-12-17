@@ -200,19 +200,41 @@
     });
     return out;
   }
+  function hasTaxonomyChildren(skillId) {
+    return !!(T&&Array.isArray(T.SKILLS)&&T.SKILLS.some(function(skill){return skill.parentId===skillId;}));
+  }
   function buildAdaptivePlan(options) {
     if(!P||typeof P.buildPlan!=='function'||!M||typeof M.evaluate!=='function')return null;
     options=Object.assign({},options||{});
     var rows=learningEvidenceRows(),model=M.evaluate(rows);
-    var skills=(Array.isArray(options.availableSkills)?options.availableSkills:[]).slice();
-    model.skills.forEach(function(row){if(row&&row.skillId&&skills.indexOf(row.skillId)<0)skills.push(row.skillId);});
+    var requested=Array.isArray(options.availableSkills)?options.availableSkills.slice():[];
+    var taxonomySkills=T&&Array.isArray(T.SKILLS)?T.SKILLS:[];
+    var leafIds=taxonomySkills.filter(function(skill){return skill&&skill.id&&!hasTaxonomyChildren(skill.id);})
+      .map(function(skill){return skill.id;});
+    var modelLeafIds=model.skills.filter(function(row){return row&&row.skillId&&!hasTaxonomyChildren(row.skillId);})
+      .map(function(row){return row.skillId;});
+    var allIds=leafIds.concat(modelLeafIds.filter(function(id){return leafIds.indexOf(id)<0;}));
+    var familyMap=options.familyIdsBySkill||familyIdsBySkill(allIds);
+    var available=allIds.filter(function(id){
+      var inRequestedScope=!requested.length||requested.some(function(parentId){return isWithinSkill(id,parentId);});
+      return inRequestedScope&&Array.isArray(familyMap[id])&&familyMap[id].length>0;
+    });
+    // Keep model evidence only at generator-addressable leaf skills. A parent
+    // observation is not promoted or used to prescribe a child/sibling exercise.
+    var planningModel=Object.assign({},model,{skills:model.skills.filter(function(row){
+      return row&&row.skillId&&!hasTaxonomyChildren(row.skillId)&&
+        Array.isArray(familyMap[row.skillId])&&familyMap[row.skillId].length>0;
+    })});
+    planningModel.skills.forEach(function(row){if(available.indexOf(row.skillId)<0&&
+      Array.isArray(familyMap[row.skillId])&&familyMap[row.skillId].length)available.push(row.skillId);});
     if(!options.tiers)options.tiers=E.TIERS.map(function(tier){return tier.id;});
-    if(!options.familyIdsBySkill)options.familyIdsBySkill=familyIdsBySkill(skills);
+    options.availableSkills=available;
+    options.familyIdsBySkill=familyMap;
     if(options.rotationOffset===undefined){
       var runs=KEY_RUNS?S.load(KEY_RUNS,[]):[];
       options.rotationOffset=Array.isArray(runs)?runs.length:0;
     }
-    return P.buildPlan(model,rows,options);
+    return P.buildPlan(planningModel,rows,options);
   }
 
   function snapshotBefore(skills) {
