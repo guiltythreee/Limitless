@@ -65,7 +65,7 @@ jobs:
       actions: read
       contents: write
       pull-requests: write
-    uses: guiltythreee/Limitless/.github/workflows/publish-static-export.yml@6457f6d9b2ff1c26fd35d32ca4beec026f64e8bf
+    uses: guiltythreee/Limitless/.github/workflows/publish-static-export.yml@630012cadda2e8de42ee497e82fd7963eae84626
     with:
       module_key: statistics
       module_label: Statistics
