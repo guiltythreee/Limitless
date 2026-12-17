@@ -226,3 +226,9 @@ test('Maths Trainer Playwright reload diagnostics use the existing browser regre
 test('pull-request policy tests and trusted-main queue runs use separate concurrency groups', () => {
   assert.match(controllerWorkflow, /group: verified-pr-auto-merge-\$\{\{ github\.event\.pull_request\.number \|\| 'main' \}\}/);
 });
+
+test('trusted-main controller retries transient GitHub mergeability nulls', () => {
+  assert.ok(controllerWorkflow.includes('fetch_pr_with_mergeability()'));
+  assert.ok(controllerWorkflow.includes('for attempt in 1 2 3; do'));
+  assert.ok(controllerWorkflow.includes('pr="$(fetch_pr_with_mergeability "$number")"'));
+});
