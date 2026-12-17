@@ -44,4 +44,18 @@ plan=R.buildPlan(model(),repeated,[],{now:base+60*DAY,familyIdsBySkill:families}
 assert.equal(plan.slots.length,0,'repeated prompt identities cannot establish the five-question evidence base');
 plan=R.buildPlan(model(),attempts(base,5),[],{now:base+60*DAY,familyIdsBySkill:{[skill]:['family-a']}});
 assert.equal(plan.slots.length,0,'a retention review requires at least two available families');
+
+const archivedReviewAttempts=Array.from({length:3},(_,i)=>({
+  primarySkillId:skill,t:'adept',questionId:'review-'+i,
+  questionFamilyId:i===1?'family-b':'family-a',independent:true,hintCount:0,r:'correct',
+  ts:base+DAY,adaptiveTargetSkillId:skill,adaptiveReviewId:'archived-review',
+  adaptiveRetentionStage:0,adaptiveRetentionCompletedAt:base+DAY+5000
+}));
+plan=R.buildPlan(model(),attempts(base,5).concat(archivedReviewAttempts),[],{
+  now:base+DAY+7*DAY+5000,familyIdsBySkill:families
+});
+assert.equal(plan.dueSkills[0].stage,1,
+  'completed spacing survives after the bounded run-summary window drops the run record');
+assert.equal(plan.dueSkills[0].dueAt,base+DAY+7*DAY+5000);
+
 console.log('PASS: delayed retention spacing, exact-skill evidence, family breadth and incomplete-review safeguards');
