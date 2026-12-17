@@ -124,9 +124,13 @@
           var familyId=q&&q.questionFamilyId;
           var promptId=q&&q.questionFingerprint;
           var unseenFamily=familyId&&excludedFamilies.indexOf(familyId)<0;
+          var newPrompt=promptId&&excludedPrompts.indexOf(promptId)<0;
           var strategy=slot.strategy;
           var reason=slot.reason;
-          if(slot.requireUnseenFamily&&!unseenFamily){
+          if(!newPrompt){
+            strategy='evidence';
+            reason='The generator returned a prompt fingerprint already present in recent evidence. A repeated prompt is not counted as new independent evidence.';
+          }else if(slot.requireUnseenFamily&&!unseenFamily){
             strategy='evidence';
             reason='The generator could not supply an unused question family for this slot. This is treated as fresh evidence gathering, not a transfer check.';
           }
@@ -137,9 +141,9 @@
           q.adaptiveStrategy=strategy;
           q.adaptiveReason=reason;
           q.adaptiveEvidenceToChange=strategy==='evidence'
-            ?'Only new, taxonomy-mapped independent responses can update this skill-level evidence; a general fallback is not attributed to the planned skill.'
+            ?'Only new, taxonomy-mapped independent responses can update this skill-level evidence; repeated or general fallback prompts are not attributed to the planned skill.'
             :slot.evidenceToChange;
-          q.adaptiveTargetSkillId=q.primarySkillId?slot.skillId:null;
+          q.adaptiveTargetSkillId=q.primarySkillId&&newPrompt?slot.skillId:null;
           q.adaptiveTierRequested=slot.tierId;
           q.adaptiveTierActual=q.tier||slot.tierId;
           q.adaptiveSlotPosition=slot.position;
