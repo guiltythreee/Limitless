@@ -131,6 +131,7 @@
       var reason=reasonOverride||('Only '+ev.distinctQuestions+' distinct prompts across '+ev.questionFamilies+
         ' known question families are available. This session gathers more independent evidence; it does not assign a weakness label.');
       add('evidence',record,tierId,20-ev.distinctQuestions,reason,context);
+      add('evidence',record,tierId,19-ev.distinctQuestions,reason,context);
     }
     model.skills.forEach(function(record){
       if(!record||typeof record.skillId!=='string')return;
@@ -198,8 +199,16 @@
     function take(strategy,count){
       var queue=queues[strategy],chosen=[];
       while(count>0&&queue.length){
-        var candidate=queue.shift(),used=perSkill[candidate.skillId]||0;
-        if(used>=3)continue;
+        // Prefer a skill not yet selected in this session before taking a
+        // second slot for the same skill; this prevents one diagnosis from
+        // dominating the session even when it has the highest priority.
+        var candidateIndex=-1,minUsed=Infinity;
+        for(var qi=0;qi<queue.length;qi++){
+          var usedCount=perSkill[queue[qi].skillId]||0;
+          if(usedCount<3&&usedCount<minUsed){candidateIndex=qi;minUsed=usedCount;}
+        }
+        if(candidateIndex<0)break;
+        var candidate=queue.splice(candidateIndex,1)[0],used=perSkill[candidate.skillId]||0;
         perSkill[candidate.skillId]=used+1;
         candidate.index=selectedByStrategy[strategy]?selectedByStrategy[strategy].length+1:1;
         chosen.push(candidate);count--;
