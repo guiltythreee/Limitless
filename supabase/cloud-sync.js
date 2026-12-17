@@ -207,29 +207,50 @@
     "mm-theme-v1",
     "limitless.study.mistake-classifications.v1",
 
-    // Bookkeys reader progress/settings and the Book Tracker.
-    "bookkeys:size",
-    "bookkeys:settings",
-    "bookkeys:game",
-    "bookkeys:shelves",
-    "bookkeys:bgdef1",
-    "bookkeys:bgdef2",
-    "bookkeys-lsr1-v1",
-    "limitless.bookTracker.v1"
+    // Bookkeys and Lectern are intentionally device-local; see LOCAL_ONLY_BOOK_DATA_KEYS.
   ]);
+
+  // Bookkeys and Lectern contain user books, book-derived identifiers, reading
+  // positions, drafts, annotations and other book-specific state. Keep every
+  // such record on this device; do not sync even apparently harmless metadata.
+  const LOCAL_ONLY_BOOK_DATA_KEYS = new Set([
+    "bookkeys-lsr1-v1",
+    "limitless.bookTracker.v1",
+    "limitless.lectern.fingerprints"
+  ]);
+
+  function isLocalOnlyBookDataKey(key) {
+    return typeof key === "string" &&
+      (key.startsWith("bookkeys:") || LOCAL_ONLY_BOOK_DATA_KEYS.has(key));
+  }
 
   function isSyncable(key) {
     if (typeof key !== "string" || key.length === 0 || key.length > 512) return false;
     if (key === OWNER_KEY || key === "limitless.site.theme") return false;
-    if (key.startsWith("sb-") || key.startsWith("__")) return false;
+    if (key.startsWith("sb-") || key.startsWith("__") || isLocalOnlyBookDataKey(key)) return false;
     return SYNC_KEYS.has(key) ||
-      key.startsWith("limitless.competition.codeforces-note.v1.") ||
-      key.startsWith("bookkeys:chap:") ||
-      key.startsWith("bookkeys:draft:") ||
-      key.startsWith("bookkeys:lib:") ||
-      // Legacy Bookkeys stores one progress record under each book key.
-      (key.startsWith("bookkeys:") && !key.startsWith("bookkeys:chap:") &&
-        !key.startsWith("bookkeys:draft:") && !key.startsWith("bookkeys:lib:"));
+      key.startsWith("limitless.competition.codeforces-note.v1.");
+  }
+
+  // Earlier releases mirrored Bookkeys/Book Tracker records to user_progress.
+  // Remove those legacy rows for the signed-in account before hydration. RLS
+  // restricts deletion to this user; local browser records are never touched.
+  async function purgeRemoteLocalOnlyBookData(userId) {
+    const legacyNamespace = await client.from(TABLE)
+      .delete()
+      .eq("user_id", userId)
+      .like("storage_key", "bookkeys:%");
+    if (legacyNamespace.error) throw legacyNamespace.error;
+
+    const legacyExactKeys = await client.from(TABLE)
+      .delete()
+      .eq("user_id", userId)
+      .in("storage_key", [
+        "bookkeys-lsr1-v1",
+        "limitless.bookTracker.v1",
+        "limitless.lectern.fingerprints"
+      ]);
+    if (legacyExactKeys.error) throw legacyExactKeys.error;
   }
 
   function setState(next, detail) {
@@ -338,6 +359,10 @@
         for (const key of snapshotLocal().keys()) original.removeItem.call(localStorage, key);
       }
       suppress = false;
+
+      // Purge legacy book-related cloud records before any account data is
+      // hydrated or new progress is uploaded. Failure is fail-closed.
+      await purgeRemoteLocalOnlyBookData(userId);
 
       const { data: rows, error } = await client
         .from(TABLE)
