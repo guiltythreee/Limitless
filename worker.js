@@ -1,53 +1,235 @@
-/**
- * Limitless public CSES profile proxy.
- * Fetches only the public profile page; no credentials or submissions are stored.
- */
+const REPOSITORY = "guiltythreee/Limitless";
+const GITHUB_API = "https://api.github.com";
+const DASHBOARD_PREFIX = "/api/internal/dev-dashboard/";
+const CACHE_SECONDS = 180;
+const MAX_PAGES = 3;
+const MAX_CHECKED_PRS = 15;
+
+function json(data, status = 200, headers = {}) {
+  return Response.json(data, { status, headers: {
+    "Cache-Control": "private, no-store",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "same-origin",
+    ...headers,
+  } });
+}
+
+async function authorize(request, env) {
+  const authorization = request.headers.get("Authorization") || "";
+  const token = authorization.match(/^Bearer\s+([^\s]+)$/i)?.[1];
+  if (!token) return json({ error: "Sign in is required." }, 401);
+  if (!env.SUPABASE_URL || !env.SUPABASE_PUBLISHABLE_KEY || !env.DASHBOARD_OWNER_USER_ID) {
+    return json({ error: "The private dashboard is not configured." }, 503);
+  }
+  let response;
+  try {
+    response = await fetch(env.SUPABASE_URL.replace(/\/$/, "") + "/auth/v1/user", {
+      headers: { apikey: env.SUPABASE_PUBLISHABLE_KEY, Authorization: "Bearer " + token, Accept: "application/json" },
+      cache: "no-store",
+      signal: AbortSignal.timeout(10000),
+    });
+  } catch {
+    return json({ error: "Authentication could not be verified. Retry shortly." }, 502);
+  }
+  if (response.status === 401 || response.status === 403) return json({ error: "Your session is invalid or expired. Sign in again." }, 401);
+  if (!response.ok) return json({ error: "Authentication verification is temporarily unavailable." }, 502);
+  let user;
+  try { user = await response.json(); } catch { return json({ error: "Authentication returned an invalid identity." }, 502); }
+  if (!user || typeof user.id !== "string") return json({ error: "Authentication returned an invalid identity." }, 401);
+  if (user.id !== env.DASHBOARD_OWNER_USER_ID) return json({ error: "This dashboard is restricted to its owner." }, 403);
+  return null;
+}
+
+function nextPage(link) {
+  const match = String(link || "").match(/<([^>]+)>;\s*rel="next"/i);
+  if (!match) return null;
+  try {
+    const url = new URL(match[1]);
+    return url.origin === GITHUB_API ? url.toString() : null;
+  } catch { return null; }
+}
+
+async function githubJson(url, token, origin) {
+  const cache = globalThis.caches?.default;
+  const key = new Request(new URL("/__internal-cache/github/" + encodeURIComponent(url), origin), { method: "GET" });
+  if (cache) {
+    const hit = await cache.match(key);
+    if (hit) {
+      const saved = await hit.json();
+      return { data: saved.data, link: saved.link || null, cached: true };
+    }
+  }
+  const response = await fetch(url, {
+    headers: {
+      Accept: "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28",
+      "User-Agent": "Limitless-Development-Dashboard/1.0",
+      Authorization: "Bearer " + token,
+    },
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!response.ok) {
+    const error = new Error("GitHub returned HTTP " + response.status + ".");
+    error.status = response.status;
+    throw error;
+  }
+  const body = await response.text();
+  if (body.length > 3000000) throw new Error("GitHub response exceeded the dashboard size limit.");
+  let data;
+  try { data = JSON.parse(body); } catch { throw new Error("GitHub returned invalid JSON."); }
+  const link = response.headers.get("Link");
+  if (cache) {
+    try {
+      await cache.put(key, Response.json({ data, link }, { headers: { "Cache-Control": "public, max-age=" + CACHE_SECONDS } }));
+    } catch { /* Cache is an optimization only. */ }
+  }
+  return { data, link, cached: false };
+}
+
+async function githubPages(path, token, origin) {
+  let url = GITHUB_API + path;
+  const items = [];
+  let pages = 0;
+  while (url && pages < MAX_PAGES) {
+    const result = await githubJson(url, token, origin);
+    if (!Array.isArray(result.data)) throw new Error("GitHub returned an unexpected list response.");
+    items.push(...result.data);
+    pages += 1;
+    url = nextPage(result.link);
+  }
+  return { items, truncated: Boolean(url) };
+}
+
+function issueView(item) {
+  return {
+    number: item.number, title: String(item.title || "Untitled issue"), url: item.html_url,
+    updatedAt: item.updated_at, labels: (item.labels || []).map((label) => label.name).filter(Boolean).slice(0, 8),
+  };
+}
+
+function pullView(item) {
+  return {
+    number: item.number, title: String(item.title || "Untitled pull request"), url: item.html_url,
+    draft: Boolean(item.draft), updatedAt: item.updated_at, mergedAt: item.merged_at || null,
+    headSha: item.head?.sha || null, headRef: item.head?.ref || null, baseRef: item.base?.ref || null,
+    mergeableState: item.mergeable_state || "unknown",
+    requestedReviewers: (item.requested_reviewers || []).map((reviewer) => reviewer.login).filter(Boolean),
+  };
+}
+
+function checkView(runs) {
+  const list = Array.isArray(runs) ? runs : [];
+  let success = 0, failure = 0, pending = 0;
+  for (const run of list) {
+    if (run.status !== "completed") pending += 1;
+    else if (["success", "neutral", "skipped"].includes(run.conclusion)) success += 1;
+    else failure += 1;
+  }
+  const state = !list.length ? "unknown" : failure ? "failure" : pending ? "pending" : "success";
+  return {
+    state, total: list.length, success, failure, pending,
+    items: list.slice(0, 12).map((run) => ({
+      name: String(run.name || "Unnamed check"), status: run.status, conclusion: run.conclusion || null,
+      url: run.html_url || run.details_url || null,
+    })),
+  };
+}
+
+function sourceError(error) {
+  if ([403, 429].includes(Number(error?.status))) return "GitHub rate limit or read permission limit reached; retry after the limit resets.";
+  if (Number(error?.status) >= 500) return "GitHub is temporarily unavailable.";
+  return error?.message || "This source could not be loaded.";
+}
+
+async function summary(env, origin) {
+  const token = env.GITHUB_READ_TOKEN;
+  if (!token) throw new Error("The read-only GitHub credential is not configured.");
+  const warnings = [];
+  const results = await Promise.allSettled([
+    githubPages("/repos/" + REPOSITORY + "/issues?state=open&per_page=100", token, origin),
+    githubPages("/repos/" + REPOSITORY + "/pulls?state=open&per_page=100&sort=updated&direction=desc", token, origin),
+    githubPages("/repos/" + REPOSITORY + "/pulls?state=closed&per_page=30&sort=updated&direction=desc", token, origin),
+    githubJson(GITHUB_API + "/repos/" + REPOSITORY + "/actions/workflows/deploy-cloudflare.yml/runs?branch=main&per_page=5", token, origin),
+  ]);
+  const issues = results[0].status === "fulfilled" ? results[0].value.items.filter((item) => !item.pull_request).map(issueView) : (warnings.push("Issues: " + sourceError(results[0].reason)), []);
+  const pulls = results[1].status === "fulfilled" ? results[1].value.items.map(pullView) : (warnings.push("Pull requests: " + sourceError(results[1].reason)), []);
+  const merges = results[2].status === "fulfilled" ? results[2].value.items.filter((item) => item.merged_at).slice(0, 8).map(pullView) : (warnings.push("Recent merges: " + sourceError(results[2].reason)), []);
+  const runs = results[3].status === "fulfilled" && Array.isArray(results[3].value.data.workflow_runs) ? results[3].value.data.workflow_runs : [];
+  if (results[3].status === "rejected") warnings.push("Cloudflare deployment: " + sourceError(results[3].reason));
+
+  const checked = pulls.slice(0, MAX_CHECKED_PRS);
+  const checkResults = await Promise.allSettled(checked.map((pr) => pr.headSha
+    ? githubJson(GITHUB_API + "/repos/" + REPOSITORY + "/commits/" + encodeURIComponent(pr.headSha) + "/check-runs?per_page=100", token, origin)
+    : Promise.reject(new Error("Pull request head SHA is missing."))));
+  const checkMap = new Map();
+  checkResults.forEach((result, index) => {
+    if (result.status === "fulfilled") checkMap.set(checked[index].number, checkView(result.value.data.check_runs));
+    else {
+      checkMap.set(checked[index].number, { state: "unavailable", total: 0, success: 0, failure: 0, pending: 0, items: [] });
+      warnings.push("PR #" + checked[index].number + " checks: " + sourceError(result.reason));
+    }
+  });
+  const pullRequests = pulls.map((pr, index) => ({ ...pr, checks: checkMap.get(pr.number) || null, checksNotLoaded: index >= MAX_CHECKED_PRS }));
+  if (pulls.length > MAX_CHECKED_PRS) warnings.push("Exact-head checks are loaded for the " + MAX_CHECKED_PRS + " most recently updated open PRs; older PRs are shown without check details.");
+  if (results.slice(0, 3).some((result) => result.status === "fulfilled" && result.value.truncated)) warnings.push("A source exceeded the pagination safety limit; only the first three pages are shown.");
+  const latest = runs[0] || null;
+  const deployment = latest ? {
+    name: latest.name || "Cloudflare production deployment", status: latest.status || "unknown",
+    conclusion: latest.conclusion || null, branch: latest.head_branch || "main", headSha: latest.head_sha || null,
+    url: latest.html_url || null, updatedAt: latest.updated_at || latest.run_started_at || null,
+  } : null;
+  return {
+    generatedAt: new Date().toISOString(), sourceCacheTtlSeconds: CACHE_SECONDS, repository: REPOSITORY,
+    partial: warnings.length > 0 || results.some((result) => result.status === "rejected"),
+    issues, pullRequests, recentMerges: merges, deployment, warnings,
+  };
+}
+
+async function dashboard(request, env) {
+  const url = new URL(request.url);
+  if (request.method !== "GET") return json({ error: "Method not allowed." }, 405, { Allow: "GET" });
+  const origin = request.headers.get("Origin");
+  if ((origin && origin !== url.origin) || request.headers.get("Sec-Fetch-Site") === "cross-site") {
+    return json({ error: "Cross-origin requests are not allowed." }, 403);
+  }
+  const denied = await authorize(request, env);
+  if (denied) return denied;
+  if (!env.GITHUB_READ_TOKEN) return json({ error: "The read-only GitHub credential is not configured." }, 503);
+  try { return json(await summary(env, url.origin)); }
+  catch { return json({ error: "The dashboard data could not be loaded. Retry shortly." }, 502); }
+}
+
+async function csesProfile(request, url, match) {
+  if (request.method !== "GET") return new Response("Not found", { status: 404 });
+  const userId = match[1];
+  const cache = caches.default;
+  const key = new Request(new URL("/api/cses-profile/" + userId, url.origin), { method: "GET" });
+  const cached = await cache.match(key);
+  if (cached) return cached;
+  try {
+    const upstream = await fetch("https://cses.fi/user/" + userId, {
+      headers: { Accept: "text/html,application/xhtml+xml", "User-Agent": "Limitless-Competition-Tracker/1.0" },
+      redirect: "follow",
+    });
+    if (!upstream.ok) return Response.json({ error: "CSES profile could not be fetched", upstreamStatus: upstream.status }, { status: upstream.status === 404 ? 404 : 502 });
+    const html = await upstream.text();
+    if (!html || html.length > 2000000) return Response.json({ error: "Unexpected CSES profile response" }, { status: 502 });
+    const response = new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300", "X-Content-Type-Options": "nosniff" } });
+    await cache.put(key, response.clone());
+    return response;
+  } catch { return Response.json({ error: "Unable to reach CSES right now" }, { status: 502 }); }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith(DASHBOARD_PREFIX)) {
+      if (url.pathname !== DASHBOARD_PREFIX + "summary") return json({ error: "Not found." }, 404);
+      return dashboard(request, env);
+    }
     const match = url.pathname.match(/^\/api\/cses-profile\/(\d+)\/?$/);
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
-    if (request.method !== "GET" || !match) {
-      return new Response("Not found", { status: 404 });
-    }
-
-    const userId = match[1];
-    const cache = caches.default;
-    const cacheKey = new Request(new URL(`/api/cses-profile/${userId}`, url.origin), { method: "GET" });
-    const cached = await cache.match(cacheKey);
-    if (cached) return cached;
-
-    try {
-      const upstream = await fetch(`https://cses.fi/user/${userId}`, {
-        headers: {
-          "Accept": "text/html,application/xhtml+xml",
-          "User-Agent": "Limitless-Competition-Tracker/1.0"
-        },
-        redirect: "follow"
-      });
-      if (!upstream.ok) {
-        return Response.json(
-          { error: "CSES profile could not be fetched", upstreamStatus: upstream.status },
-          { status: upstream.status === 404 ? 404 : 502 }
-        );
-      }
-
-      const html = await upstream.text();
-      if (!html || html.length > 2_000_000) {
-        return Response.json({ error: "Unexpected CSES profile response" }, { status: 502 });
-      }
-
-      const response = new Response(html, {
-        headers: {
-          "Content-Type": "text/html; charset=utf-8",
-          "Cache-Control": "public, max-age=300",
-          "X-Content-Type-Options": "nosniff"
-        }
-      });
-      await cache.put(cacheKey, response.clone());
-      return response;
-    } catch {
-      return Response.json({ error: "Unable to reach CSES right now" }, { status: 502 });
-    }
-  }
+    if (!match) return new Response("Not found", { status: 404 });
+    return csesProfile(request, url, match);
+  },
 };
