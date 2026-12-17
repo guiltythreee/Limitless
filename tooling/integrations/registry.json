@@ -53,12 +53,12 @@
         },
         {
           "name": "OSV-Scanner reusable GitHub Action",
-          "version": "2.7.1",
+          "version": "2.8.0",
           "upstream": "https://github.com/google/osv-scanner-action",
           "version_sources": [
             {
               "path": ".github/workflows/open-source-tooling.yml",
-              "contains": "@32d3cd482bdadfb38b186c0ad1b031902d55d932"
+              "contains": "@a2b667c3c1f146327c5e3ec33cc24173895ae77e"
             }
           ],
           "license_declaration": "Apache-2.0",
@@ -96,7 +96,7 @@
           "note": "Historical adoption deployment evidence; recurring checks are now configured and dated per-run health artifacts are authoritative."
         }
       },
-      "dependency_locking": "Actions are pinned by full commit SHA in the workflow; actionlint/zizmor release archives are pinned by version and SHA-256. No package-manager transitive lockfile is used. OSV-Scanner reusable workflow is pinned to full commit SHA 32d3cd482bdadfb38b186c0ad1b031902d55d932 (v2.7.1).",
+      "dependency_locking": "Actions are pinned by full commit SHA in the workflow; actionlint/zizmor release archives are pinned by version and SHA-256. No package-manager transitive lockfile is used. OSV-Scanner reusable workflow is pinned to full commit SHA a2b667c3c1f146327c5e3ec33cc24173895ae77e (v2.8.0).",
       "contract_test_paths": [
         ".github/workflows/open-source-tooling.yml",
         "tooling/integrations/test_health_report.py"
