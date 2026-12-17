@@ -140,6 +140,7 @@ function sanitise(raw: unknown): Progress {
 
 let progressReadBlocked = false;
 let pendingProgressWrite: Progress | null = null;
+let pendingProgressNotifyMeta = false;
 
 function retryProgressRead(): boolean {
   loadProgress();
@@ -150,7 +151,7 @@ function retryProgressRead(): boolean {
 
 function retryPendingProgressWrite(): boolean {
   if (progressReadBlocked || pendingProgressWrite === null) return false;
-  return saveProgress(pendingProgressWrite, true);
+  return saveProgress(pendingProgressWrite, pendingProgressNotifyMeta);
 }
 
 export function loadProgress(): Progress {
@@ -181,11 +182,13 @@ export function saveProgress(p: Progress, notifyMeta = false): boolean {
   try {
     window.localStorage.setItem(KEY, JSON.stringify(p));
     pendingProgressWrite = null;
+    pendingProgressNotifyMeta = false;
     reportStorageRecovered("Metallurgy MT203", KEY, "write");
     if (notifyMeta) announceLsrRewardWrite();
     return true;
   } catch (error) {
     pendingProgressWrite = p;
+    pendingProgressNotifyMeta = notifyMeta;
     reportStorageFailure({ owner: "Metallurgy MT203", key: KEY, operation: "write", error, retry: retryPendingProgressWrite });
     return false;
   }

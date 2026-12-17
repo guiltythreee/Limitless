@@ -4,13 +4,21 @@
 import assert from "node:assert/strict";
 
 const store = new Map();
+let failRead = false;
+let failWrite = false;
+const storageEvents = [];
+globalThis.CustomEvent = class CustomEvent {
+  constructor(type, options = {}) { this.type = type; this.detail = options.detail; }
+};
 globalThis.window = {
+  dispatchEvent(event) { storageEvents.push(event); return true; },
   localStorage: {
-    getItem: (k) => (store.has(k) ? store.get(k) : null),
-    setItem: (k, v) => { store.set(k, String(v)); },
-    removeItem: (k) => { store.delete(k); },
+    getItem(k) { if (failRead) throw new Error("storage read blocked"); return store.has(k) ? store.get(k) : null; },
+    setItem(k, v) { if (failWrite) throw new Error("quota exceeded"); store.set(k, String(v)); },
+    removeItem(k) { if (failWrite) throw new Error("quota exceeded"); store.delete(k); },
   },
 };
+const { getStorageHealthIssues } = await import("../../shared/storage/health.ts");
 const { createDraftStore, MAX_DRAFTS, MAX_DRAFT_AGE_MS, MIN_RESUMABLE_MS } = await import("../app/platform/course-drafts.ts");
 
 const d = createDraftStore("mm-test-drafts-v1");
@@ -62,7 +70,26 @@ for (const bad of ["{not json", "[1,2]", "null", "42", JSON.stringify({ q: "stri
   assert.equal(d.count(), 0);
 }
 
-// 10. clearAll removes only this course's drafts
+// 10. failed reads preserve user-authored drafts; failed writes can be retried
+{
+  const corrupt = "{broken-draft-root";
+  store.set("mm-test-drafts-v1", corrupt);
+  d.get("q");
+  d.save("must-not-overwrite", { answer: "A", ms: 9000 });
+  assert.equal(store.get("mm-test-drafts-v1"), corrupt, "failed draft reads must block fallback writes");
+  assert.ok(getStorageHealthIssues().some((issue) => issue.key === "mm-test-drafts-v1" && issue.operation === "read"));
+  store.set("mm-test-drafts-v1", "{}");
+  d.get("q");
+  failWrite = true;
+  d.save("retry-me", { answer: "B", ms: 9000 });
+  const issue = getStorageHealthIssues().find((item) => item.key === "mm-test-drafts-v1" && item.operation === "write");
+  assert.ok(issue, "draft quota errors must be visible");
+  failWrite = false;
+  assert.equal(issue.retry(), true, "failed draft writes must be retryable");
+  assert.equal(d.get("retry-me")?.answer, "B");
+}
+
+// 11. clearAll removes only this course's drafts
 store.set("mm-other-drafts-v1", "keep");
 store.set("mm-test-v1", "progress");
 d.save("x", { answer: "A", ms: 9000 });
@@ -71,16 +98,44 @@ assert.equal(d.count(), 0);
 assert.equal(store.get("mm-other-drafts-v1"), "keep");
 assert.equal(store.get("mm-test-v1"), "progress", "progress is never touched");
 
-// 11. two courses never share drafts
+// 12. two courses never share drafts
 const a = createDraftStore("mm-a-drafts-v1"), b = createDraftStore("mm-b-drafts-v1");
 a.save("q1", { answer: "A", ms: 9000 });
 assert.equal(b.get("q1"), undefined);
 
-// 12. Each course's "Reset progress" clears ITS drafts, and only its own.
+// 13. Each course's "Reset progress" clears ITS drafts, and only its own.
 const { mt201Drafts, mt202Drafts, mt203Drafts } = await import("../app/lib/course-drafts.ts");
 const reset201 = (await import("../app/mt201/progress.ts")).resetProgress;
 const reset202 = (await import("../app/lib/progress.ts")).resetProgress;
 const reset203 = (await import("../app/lib/mt203-progress.ts")).resetProgress;
+const mt201ProgressApi = await import("../app/mt201/progress.ts");
+const mt202ProgressApi = await import("../app/lib/progress.ts");
+const mt203ProgressApi = await import("../app/lib/mt203-progress.ts");
+
+for (const [key, api] of [
+  ["mm-mt201-v1", mt201ProgressApi],
+  ["mm-mt202-v1", mt202ProgressApi],
+  ["mm-mt203-v1", mt203ProgressApi],
+]) {
+  const corrupt = "{broken-" + key;
+  store.set(key, corrupt);
+  const loaded = api.loadProgress();
+  api.saveProgress(loaded);
+  assert.equal(store.get(key), corrupt, key + " must not be overwritten after a failed read");
+  assert.ok(getStorageHealthIssues().some((issue) => issue.key === key && issue.operation === "read"));
+  store.set(key, "{}");
+  api.loadProgress();
+}
+
+mt201Drafts.save("preserve-on-read-error", { answer: "C", ms: 9000 });
+const corruptMt201 = "{broken-mt201-progress";
+store.set("mm-mt201-v1", corruptMt201);
+reset201();
+assert.equal(store.get("mm-mt201-v1"), corruptMt201);
+assert.ok(mt201Drafts.get("preserve-on-read-error"), "reset must not erase drafts when the owning progress record cannot be read");
+store.set("mm-mt201-v1", "{}");
+mt201ProgressApi.loadProgress();
+mt201Drafts.clearAll();
 for (const [drafts, reset, others] of [
   [mt201Drafts, reset201, [mt202Drafts, mt203Drafts]],
   [mt202Drafts, reset202, [mt201Drafts, mt203Drafts]],
