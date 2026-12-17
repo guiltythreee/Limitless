@@ -66,7 +66,8 @@
       }
     }
     return{skillId:skillId,status:status,reason:reason,attempts:rows.length,
-      distinctQuestions:questions.size,distinctFamilies:families.size,correct:correct,incorrect:wrong};
+      distinctQuestions:questions.size,distinctFamilies:families.size,questionFingerprints:Array.from(questions),
+      questionFamilyIds:Array.from(families),correct:correct,incorrect:wrong};
   }
   function remainingCandidates(screeningAttempts,confirmationResults){
     var settled=new Set((Array.isArray(confirmationResults)?confirmationResults:[]).filter(function(row){
