@@ -2,7 +2,7 @@
 
 **Tracking issue:** #697  
 **Current implementation PR:** #776  
-**Last code-validation commit:** `3bed163c68b6e4660bb1de8f65c2afa64e3dd47d`
+**Last code-validation commit:** `3bed163c68b6e4660bb1de8f65c2afa64e3dd47d` (the later PR-head commit adds documentation only).
 
 ## Non-negotiable data boundaries
 
@@ -51,7 +51,7 @@ All listed workflows passed on code head `3bed163c68b6e4660bb1de8f65c2afa64e3dd4
 - P6 shared contract checks: run 50130972331.
 - Bookkeys regression: run 50130972220.
 
-The Agent PR evidence gate still needs to pass after the final evidence text is accepted. No manual live-browser test or real browser persistent-storage grant has been performed. Post-merge generated-export publication and Cloudflare smoke tests remain required.
+The Agent PR evidence gate passed on the final evidence text (run 50131982377). The auto-merge controller intentionally held PR #776 under the repository policy for shared contracts, persistence and learner-state changes; this is a policy hold, not a failed check. PR #774 was closed as superseded to avoid duplicate storage implementations. No manual live-browser test or real browser persistent-storage grant has been performed. Post-merge generated-export publication and Cloudflare smoke tests remain required.
 
 ## Browser storage limitations
 
