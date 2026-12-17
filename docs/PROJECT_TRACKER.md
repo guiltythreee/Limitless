@@ -4,6 +4,58 @@
 
 > This is the cross-project entry point for every new development session. It is a live register, not a substitute for project-specific handoffs. Every status must be tied to a date, commit, PR or workflow. Revalidate it before acting.
 
+## Data durability and offline sections — project to-do (17 December 2026)
+
+**Tracking issue:** [#697 — Data durability, safe major updates, and downloadable offline sections](https://github.com/guiltythreee/Limitless/issues/697).  
+**Initial base:** `031577c4c8c6ec0c1399a364416e80a8ab606668`. **Status:** Phase 0 audit underway; Bookkeys/Lectern privacy correction is under PR review.
+
+### Goal
+Protect every existing user-data surface through major application/course updates and let users explicitly download selected sections for reliable offline use, with truthful per-feature capability labels.
+
+### Existing architecture to preserve
+- `docs/CLOUD_SYNC_STORAGE_REGISTRY.md` owns the allowlist of localStorage keys mirrored by `supabase/cloud-sync.js`; unknown keys remain local-only.
+- Supabase sync is local-first, account-scoped and has a per-account outbox/tombstone model. It does not cover IndexedDB-only data.
+- Bookkeys source files/artwork remain in its `bookkeys-lib` IndexedDB database and are not synced across devices; preserve its current backup/import contract.
+- Math Trainer PR #658 added serialization/import contract tests, but actual browser download/upload round-trip remains outstanding.
+- Initial service-worker search did not identify a first-party registration; full-tree verification is required before choosing an offline architecture.
+
+### Phase 0 audit findings — 17 December 2026
+
+- **Confirmed privacy-boundary violation:** `supabase/cloud-sync.js` explicitly synced the Bookkeys `bookkeys:*` namespace (including book positions, chapter maps, drafts, shelves, game state and settings), `bookkeys-lsr1-v1` reward fingerprints, and `limitless.bookTracker.v1` (Lectern reading state). This contradicted the owner requirement for Bookkeys to remain local and Lectern's own documented no-Supabase boundary.
+- **Remediation branch:** `fix/local-only-book-data-cloud-sync-20261217-v2` removes those keys and prefixes from the sync allowlist, rejects all future `bookkeys:*` keys, and purges legacy rows for the signed-in account before cloud hydration. The purge uses the existing owner-scoped `user_progress` delete policy; a failed purge blocks sync rather than continuing unsafely.
+- **Legacy preservation:** previous releases may have placed Bookkeys/Lectern records in local guest snapshots or sync outboxes. The adapter now restores those guest records to local storage, preserves them in the local guest snapshot, and filters them out of cloud outboxes. It does not delete local Bookkeys/Lectern state.
+- **Book file boundary:** original PDF/EPUB blobs and artwork remain in Bookkeys IndexedDB `bookkeys-lib` (`meta`/`files`). The existing user-controlled Bookkeys JSON backup excludes those IndexedDB blobs; it is a local download, not a server upload. Do not add these blobs to generic cloud backup or offline caches.
+- **Offline architecture search:** the recursive current-main tree contained 1,840 paths and no service-worker, Workbox, Cache Storage or web-manifest implementation path; code search found no `navigator.serviceWorker` or `caches.open` registration. Treat section-level offline packaging as not yet established; inspect build output and runtime dependencies before selecting an implementation.
+- **Still open:** inventory all storage owners and migrations, inspect storage quota/persistence handling, validate Math Trainer's real browser export/import round-trip, and map per-section runtime dependencies. Phase 0 is not complete.
+
+### Phase 0 audit findings — 17 December 2026
+
+- **Confirmed privacy-boundary violation:** `supabase/cloud-sync.js` explicitly synced the Bookkeys `bookkeys:*` namespace (including book positions, chapter maps, drafts, shelves, game state and settings), `bookkeys-lsr1-v1` reward fingerprints, and `limitless.bookTracker.v1` (Lectern reading state). This contradicted the owner requirement for Bookkeys to remain local and Lectern's own documented no-Supabase boundary.
+- **Remediation branch:** `fix/local-only-book-data-cloud-sync-20261217-v2` removes those keys and prefixes from the sync allowlist, rejects all future `bookkeys:*` keys, and purges legacy rows for the signed-in account before cloud hydration. The purge uses the existing owner-scoped `user_progress` delete policy; a failed purge blocks sync rather than continuing unsafely.
+- **Legacy preservation:** previous releases may have placed Bookkeys/Lectern records in local guest snapshots or sync outboxes. The adapter now restores those guest records to local storage, preserves them in the local guest snapshot, and filters them out of cloud outboxes. It does not delete local Bookkeys/Lectern state.
+- **Book file boundary:** original PDF/EPUB blobs and artwork remain in Bookkeys IndexedDB `bookkeys-lib` (`meta`/`files`). The existing user-controlled Bookkeys JSON backup excludes those IndexedDB blobs; it is a local download, not a server upload. Do not add these blobs to generic cloud backup or offline caches.
+- **Offline architecture search:** the recursive current-main tree contained 1,840 paths and no service-worker, Workbox, Cache Storage or web-manifest implementation path; code search found no `navigator.serviceWorker` or `caches.open` registration. Treat section-level offline packaging as not yet established; inspect build output and runtime dependencies before selecting an implementation.
+- **Still open:** inventory all storage owners and migrations, inspect storage quota/persistence handling, validate Math Trainer's real browser export/import round-trip, and map per-section runtime dependencies. Phase 0 is not complete.
+
+### Phases
+1. [ ] **Phase 0 — inventory and threat/data-loss model:** enumerate every storage owner, schema/version, migration path, backup/import path, account boundary, offline queue, section asset graph and existing test. Record Take/Borrow/Build and release risks.
+2. [ ] **Phase 1 — preservation contract:** additive/idempotent versioned migrations, pre-migration recovery snapshots, integrity checks, atomic commit where possible, no-downgrade/unknown-key preservation, and CI release gate.
+3. [ ] **Phase 2 — full backup/restore:** user-controlled export and validated restore for supported local and cloud-backed data, checksums/metadata/omissions, actual browser download/upload round-trip and rollback.
+4. [ ] **Phase 3 — offline foundation:** section manifests, explicit downloads, progress/pause/cancel/remove/update, integrity, atomic replacement, quota/eviction handling and strict exclusion of auth/private/user-upload data.
+5. [ ] **Phase 4 — one offline pilot:** airplane-mode first use, supported lessons/exercises, local progress, reconnect sync, interruption recovery and update rollback.
+6. [ ] **Phase 5 — measured rollout:** expand only after per-section capability, size, accessibility, mobile/browser and production acceptance.
+
+### Non-negotiable boundaries
+- Preserve existing localStorage/IndexedDB keys, Bookkeys file bytes, annotations, reading positions, attempts, progress, rewards, account state, Supabase records, outbox/tombstones and stable IDs.
+- Do not replace Supabase, module-owned stores, Bookkeys IndexedDB or course progress engines.
+- Do not upload private books/files or cache auth/private responses in shared offline caches.
+- Do not silently reset, downgrade or partially migrate data. Keep a recoverable old state until a new state is verified.
+- Do not promise that external embeds, remote APIs or AI features work offline unless all dependencies are bundled and tested.
+- No new datastore, migration framework or PWA framework until Phase 0 reuse research proves it necessary.
+
+**Reuse decision (initial): Borrow existing storage registry, Supabase outbox semantics, Bookkeys backup/IndexedDB, Math Trainer import contract and current CI/browser runners; pending full Phase 0 verification.**  
+**Next action:** Phase 0 storage/offline inventory. No runtime code or user data has been changed.
+
 ## Current baseline — 17 December 2026
 
 - **Main:** `1b9981849ea91b94620ddea85bc1d048ab300339`.
