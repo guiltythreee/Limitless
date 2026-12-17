@@ -117,8 +117,8 @@ function pullView(item) {
   };
 }
 
-function checkView(runs) {
-  const list = Array.isArray(runs) ? runs : [];
+function checkView(runs, statuses) {
+  const list = (Array.isArray(runs) ? runs : []).concat((Array.isArray(statuses) ? statuses : []).map((item) => ({ name: item.context, status: item.state === "pending" ? "in_progress" : "completed", conclusion: item.state === "success" ? "success" : item.state === "failure" || item.state === "error" ? "failure" : null, html_url: item.target_url })));
   let success = 0, failure = 0, pending = 0;
   for (const run of list) {
     if (run.status !== "completed") pending += 1;
@@ -159,11 +159,14 @@ async function summary(env, origin) {
 
   const checked = pulls.slice(0, MAX_CHECKED_PRS);
   const checkResults = await Promise.allSettled(checked.map((pr) => pr.headSha
-    ? githubJson(GITHUB_API + "/repos/" + REPOSITORY + "/commits/" + encodeURIComponent(pr.headSha) + "/check-runs?per_page=100", token, origin)
+    ? Promise.all([
+      githubJson(GITHUB_API + "/repos/" + REPOSITORY + "/commits/" + encodeURIComponent(pr.headSha) + "/check-runs?per_page=100", token, origin),
+      githubJson(GITHUB_API + "/repos/" + REPOSITORY + "/commits/" + encodeURIComponent(pr.headSha) + "/status", token, origin),
+    ])
     : Promise.reject(new Error("Pull request head SHA is missing."))));
   const checkMap = new Map();
   checkResults.forEach((result, index) => {
-    if (result.status === "fulfilled") checkMap.set(checked[index].number, checkView(result.value.data.check_runs));
+    if (result.status === "fulfilled") checkMap.set(checked[index].number, checkView(result.value[0].data.check_runs, result.value[1].data.statuses));
     else {
       checkMap.set(checked[index].number, { state: "unavailable", total: 0, success: 0, failure: 0, pending: 0, items: [] });
       warnings.push("PR #" + checked[index].number + " checks: " + sourceError(result.reason));
