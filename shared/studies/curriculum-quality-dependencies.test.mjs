@@ -7,6 +7,7 @@ import {
   curriculumQualityReferenceNodeId,
   curriculumQualitySourceNodeId,
   findAffectedCurriculumQualityEvidence,
+  findChangedCurriculumQualityEvidence,
   diffCurriculumQualityDependencyGraphs
 } from "./curriculum-quality-dependencies.mjs";
 
