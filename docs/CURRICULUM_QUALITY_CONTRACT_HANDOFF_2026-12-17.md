@@ -177,7 +177,7 @@ Security boundaries:
 
 The weekly workflow writes a JSON report artifact and Step Summary. It does not run external polling until the allowlist is configured. The first workflow run discovered 14 references across current registrations. All 14 failed eligibility; zero were eligible for polling. The host allowlist was unset, so no external requests were made. Subject owners must review and complete genuine source provenance and baselines; no references or hashes may be invented.
 
-PR #655 remains open and overlaps the reference metadata contract/dependency graph. Before merge, reconcile that PR with this branch so only one implementation of the provenance fields and deterministic drift helper lands. Issue #535 remains open; no course is certified.
+PR #655 remains open and overlaps the reference-provenance fields added to the evidence dependency graph; it does not add the new TypeScript reference fields. This branch adds the typed contract and live polling. The graph metadata patch is aligned with #655 to avoid duplicate/conflicting changes. Coordinate merge order and retain the deterministic drift helper from #655; reconcile the combined diff before merging either PR. Issue #535 remains open; no course is certified.
 
 **Next action:** run the exact-head monitor workflow and fix every failing check; then review the combined diff against PR #655 and current main before merge. Do not merge without explicit owner authorization.
 
