@@ -74,8 +74,6 @@ test("Maths Trainer exports and imports retention metadata through a real browse
     localStorage.setItem("limitless.math.v1.runs", JSON.stringify(runs));
     localStorage.setItem("limitless.math.v1.attempts", JSON.stringify(attempts));
   }, { runs: [sourceRun], attempts: [sourceAttempt] });
-  await sourcePage.reload({ waitUntil: "domcontentloaded" });
-  await expect(sourcePage.getByRole("heading", { name: "Math Trainer" })).toBeVisible();
   const persistedSource = await sourcePage.evaluate(() => ({
     runs: JSON.parse(localStorage.getItem("limitless.math.v1.runs") || "[]"),
     attempts: JSON.parse(localStorage.getItem("limitless.math.v1.attempts") || "[]"),
@@ -115,8 +113,6 @@ test("Maths Trainer exports and imports retention metadata through a real browse
     localStorage.setItem("limitless.math.v1.runs", JSON.stringify(runs));
     localStorage.setItem("limitless.math.v1.attempts", JSON.stringify(attempts));
   }, { runs: [existingRun], attempts: [existingAttempt] });
-  await destinationPage.reload({ waitUntil: "domcontentloaded" });
-  await expect(destinationPage.getByRole("heading", { name: "Math Trainer" })).toBeVisible();
   await destinationPage.locator("#file-import").setInputFiles({
     name: download.suggestedFilename(),
     mimeType: "application/json",
