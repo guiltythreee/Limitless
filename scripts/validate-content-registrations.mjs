@@ -5,6 +5,7 @@ import { validateStudyRegistry, resolveStudyContentReference } from "../shared/s
 import { buildStudyCurriculumStateIndex } from "../shared/studies/academic-taxonomy.mjs";
 import { SITE_NAV } from "../shared/site-nav.mjs";
 import { auditCurriculumQualityProfiles, validateCurriculumQualityParameterCatalog } from "../shared/studies/curriculum-quality-contract.mjs";
+import { buildCurriculumQualityDependencyGraph } from "../shared/studies/curriculum-quality-dependencies.mjs";
 import {
   buildCurriculumIntegrityReport,
   checkExternalResourceReachability,
@@ -34,6 +35,9 @@ const registrationErrors = validateStudyRegistry(STUDY_REGISTRATIONS);
 const catalogErrors = validateCurriculumQualityParameterCatalog();
 if (catalogErrors.length) throw new Error("Curriculum quality parameter catalog is invalid:\n" + catalogErrors.map(error => "- " + error).join("\n"));
 const qualityProfileReport = auditCurriculumQualityProfiles(STUDY_REGISTRATIONS);
+const qualityDependencyGraph = buildCurriculumQualityDependencyGraph(STUDY_REGISTRATIONS);
+qualityProfileReport.dependencyGraph = qualityDependencyGraph;
+qualityProfileReport.summary.dependencyGraph = qualityDependencyGraph.summary;
 if (process.env.CURRICULUM_QUALITY_PROFILES_ONLY === "true") {
   const requiredPilotUnitKinds = ["course","programme","applied-module","resource-directory","empty-workspace"];
   const actualPilotUnitKinds = new Set(qualityProfileReport.profiles.map(profile => profile.unitKind));
@@ -46,6 +50,11 @@ if (process.env.CURRICULUM_QUALITY_PROFILES_ONLY === "true") {
   console.log("Curriculum quality profiles: " + qualityProfileReport.summary.profileCount
     + " | hard errors: 0 | review findings: " + qualityProfileReport.summary.warningCount);
   console.log("Unit kinds: " + [...new Set(qualityProfileReport.profiles.map(profile => profile.unitKind))].sort().join(", "));
+  console.log("Evidence dependency graph: " + qualityDependencyGraph.summary.nodeCount
+    + " nodes | " + qualityDependencyGraph.summary.dependencyCount + " edges | "
+    + qualityDependencyGraph.summary.unresolvedDependencyCount + " unresolved references | "
+    + qualityDependencyGraph.summary.cycleCount + " cycles | "
+    + qualityDependencyGraph.summary.issueCount + " structural issues");
   process.exit(0);
 }
 const registry = JSON.parse(await readFile(REGISTRY_PATH, "utf8"));
@@ -173,6 +182,11 @@ const auditSummary = [
     + " | review findings: " + qualityProfileReport.summary.warningCount,
   "Profile unit kinds: " + [...new Set(qualityProfileReport.profiles.map(profile => profile.unitKind))].sort().join(", "),
   "Unprofiled registrations: " + qualityProfileReport.summary.unprofiledRegistrationIds.join(", "),
+  "Evidence dependency graph: " + qualityDependencyGraph.summary.nodeCount + " nodes | "
+    + qualityDependencyGraph.summary.dependencyCount + " edges | "
+    + qualityDependencyGraph.summary.unresolvedDependencyCount + " unresolved | "
+    + qualityDependencyGraph.summary.cycleCount + " cycles | "
+    + qualityDependencyGraph.summary.issueCount + " structural issues",
   "Report artifact: curriculum-integrity-report.json",
   "Progress inspection: prohibited; only static source IDs and synthetic fixtures are used.",
   "",
