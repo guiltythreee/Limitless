@@ -164,7 +164,7 @@ A maintainer-facing controlled authoring gate is now documented in [CURRICULUM_P
 
 **Implementation branch:** `feat/curriculum-reference-live-monitor-current-main`  
 **Base:** `99f4a3233639e99b34279d71b9ffc724384405a0`  
-**Status:** implementation and deterministic fixtures added; exact-head CI pending.
+**Status:** implementation and deterministic fixtures validated on code head `225cebeb37ac58a68130c1a02c48e4561871cab4`; PR remains draft for review/coordination.
 
 The monitor extends the discipline-owned `curriculumQualityProfiles[].references` metadata and the existing shared evidence dependency graph. It does not add a global reference registry. It requires verified source metadata, a current verification date, a named issuing authority, recent human authority approval, a pinned SHA-256 baseline and the exact supported byte-hash scope. It compares HTTP entity-body bytes returned with `Accept-Encoding: identity`; this detects byte-level drift, not semantic academic changes.
 
@@ -175,11 +175,13 @@ Security boundaries:
 - Never follow redirects; reject non-identity encodings; cap DNS/request time at 10 seconds and response size at 8 MiB by default / 20 MiB hard maximum.
 - Workflow is read-only, creates no issues/commits/PRs and does not inspect learner progress or mutate baselines, review metadata, readiness or certification.
 
-The weekly workflow writes a JSON report artifact and Step Summary. It does not run external polling until the allowlist is configured. The first workflow run discovered 14 references across current registrations. All 14 failed eligibility; zero were eligible for polling. The host allowlist was unset, so no external requests were made. Subject owners must review and complete genuine source provenance and baselines; no references or hashes may be invented.
+The weekly workflow writes a JSON report artifact and Step Summary. It does not run external polling until the allowlist is configured. The workflow discovered 14 references, all in `logical-reasoning.course`; each is a book bibliography entry with no `sourceUrl`. All 14 failed eligibility because source URL, issuing authority, verification status/date, authority approval, SHA-256 baseline and supported hash scope are missing. The exact host allowlist was unset, so no external requests were made. Subject owners must decide whether these bibliographic references should be linked to stable publisher/catalog metadata pages; do not point the monitor at copyrighted book files or invent hashes.
 
 PR #655 remains open and overlaps the reference-provenance fields added to the evidence dependency graph; it does not add the new TypeScript reference fields. This branch adds the typed contract and live polling. The graph metadata patch is aligned with #655 to avoid duplicate/conflicting changes. Coordinate merge order and retain the deterministic drift helper from #655; reconcile the combined diff before merging either PR. Issue #535 remains open; no course is certified.
 
-**Next action:** run the exact-head monitor workflow and fix every failing check; then review the combined diff against PR #655 and current main before merge. Do not merge without explicit owner authorization.
+**Validation:** exact-head monitor workflow #50102849257, Content Processing Engine #50102849456, shared study engine #50102849277, P6 types/build #50102849279, Metallurgy #50102849386, Bookkeys #50102849326, Probability #50102849561, Statistics #50102849356, Linear Algebra #50102849324, Logical Reasoning #50102849377 and site navigation #50102849365 passed. The Agent PR evidence gate is skipped because PR #702 remains draft. No production deployment or merge occurred.
+
+**Next action:** coordinate PR #655's dependency-graph provenance additions with this PR's typed contract and live monitor, then obtain human review. Do not merge without explicit owner authorization.
 
 ### Outstanding
 
