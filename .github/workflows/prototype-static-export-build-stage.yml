@@ -223,13 +223,14 @@ jobs:
             echo "Statistics export is byte-for-byte reproducible across clean builds."
             echo "Statistics repeat-build reproducibility: PASS" >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "::warning::Statistics repeat build differs from the first clean build."
             diff -u "$RUNNER_TEMP/statistics-first.manifest" "$RUNNER_TEMP/statistics-second.manifest" > "$RUNNER_TEMP/statistics-reproducibility.diff" || true
-            echo "Statistics repeat-build reproducibility: FAIL (non-blocking experiment result)" >> "$GITHUB_STEP_SUMMARY"
+            echo "Statistics repeat-build reproducibility: FAIL" >> "$GITHUB_STEP_SUMMARY"
             head -n 60 "$RUNNER_TEMP/statistics-reproducibility.diff" || true
+            echo "::error::Statistics export differs between clean builds with identical source inputs."
+            exit 1
           fi
       - name: Upload Statistics repeat-build evidence
-        if: matrix.module == 'statistics'
+        if: always() && matrix.module == 'statistics'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: statistics-repeat-build-evidence-${{ github.sha }}
