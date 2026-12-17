@@ -197,3 +197,34 @@ test('Dependabot updates with an invalid title remain blocked even when files lo
   assert.equal(result.autoMerge, false);
   assert.match(result.reason, /title must use the chore\(deps\): prefix/);
 });
+
+
+test('generated export PRs require verified provenance and exact source freshness before auto-merge', () => {
+  const files = ['statistics/.source-commit', 'statistics/index.html'];
+  const base = {
+    headRefName: 'automation/statistics-export',
+    generatedExportValidation: {
+      candidate: true,
+      valid: true,
+      requiredValidationWorkflows: ['Content Processing Engine', 'Site navigation contract'],
+    },
+  };
+  const eligible = classify(files, base);
+  assert.equal(eligible.autoMerge, true);
+  assert.equal(eligible.kind, 'generated-export');
+  assert.deepEqual(eligible.requiredValidationWorkflows, ['Content Processing Engine', 'Site navigation contract']);
+
+  const held = classify(files, {
+    headRefName: 'automation/statistics-export',
+    generatedExportValidation: {
+      candidate: true,
+      valid: false,
+      reason: 'One or more Statistics source inputs changed after this export was built; regenerate the export.',
+    },
+  });
+  assert.equal(held.autoMerge, false);
+  assert.match(held.reason, /source inputs changed/);
+
+  const manual = classify(files, { ...base, labels: ['manual-review'] });
+  assert.equal(manual.autoMerge, false);
+});
