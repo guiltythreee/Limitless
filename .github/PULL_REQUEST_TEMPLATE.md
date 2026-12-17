@@ -47,6 +47,20 @@ Complete this before substantial implementation. Keep it concise but evidence-ba
 
 **Validation evidence / screenshots / test paths:**
 
+## Independent verification (complete for substantial changes; verifier must not be the author)
+
+**Verifier:**
+
+**Exact PR-head SHA inspected:**
+
+**Primary evidence independently checked:** local paths/symbols; external repository + immutable revision; manifest/runtime; license text; implementation; test/call site.
+
+**Diff-to-decision check:** Does the implementation follow the recorded Take/Borrow/Build decision without duplicate architecture or unjustified dependencies?
+
+**Exact-head tests independently inspected or rerun:**
+
+**Result:** Verified | Partially verified | Blocked — include evidence links and explain any unknowns. Do not select Verified when decisive evidence is inaccessible or only author-reported.
+
 **Related PRs, branches, upstream projects, or references:**
 
 **Known risks / follow-up:**
