@@ -1,4 +1,4 @@
-**Last updated:** 2026-12-17 (IST; verified main `0b89118b7ebf6f71a48fd7e9ea429cf6a2a08b91`; latest live repository snapshot: 16 open issues and 35 open pull requests.)
+**Last updated:** 2026-12-17 (IST; verified main `3d449b6deccacb228897f3788458515a44257e8e`; live search returned 16 open issues and 33 open pull requests; current PR queue includes the research-verification and Engineering Backlog reconciliation work.)
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
@@ -56,12 +56,12 @@ Protect every existing user-data surface through major application/course update
 
 ## Current baseline — 17 December 2026
 
-- **Main:** `0b89118b7ebf6f71a48fd7e9ea429cf6a2a08b91` (rechecked 2026-12-17).
+- **Main:** `3d449b6deccacb228897f3788458515a44257e8e` (rechecked 2026-12-17).
 - **Curriculum quality contract:** PR [#570](https://github.com/guiltythreee/Limitless/pull/570) merged as `6bcfa0bc3e2c7b7db9f894a66ddfa65d6915d6c0`; deterministic profile/catalog validation is in the Content Engine CI path. Five profiles remain drafts; the final report recorded 5 profiles, 0 hard errors, 73 review findings, 4 needs-review profiles, 1 not-ready workspace, 0 certified profiles and 6 unprofiled registrations.
 - **Probability evidence pilot:** PR [#580](https://github.com/guiltythreee/Limitless/pull/580) merged as `4313b69cd1f01080754e1a60c229293c60820096`. Its exact-head Probability validator/evidence fixtures, TypeScript, production build/static export, Content Engine, shared engine, navigation, tooling/security and Agent evidence checks passed. Independent subject review, Core cold-solving, answer-key verification and accessibility review remain outstanding.
 - **Logical Reasoning source README:** PR [#558](https://github.com/guiltythreee/Limitless/pull/558) merged as `5957ba1170f780864dbdcef1ec311db50764b793`; this was a one-file source-documentation correction, with Logical Reasoning build and latest Agent evidence passing.
 - **Production publication:** Cloudflare deployment [#50087092848](https://github.com/guiltythreee/Limitless/actions/runs/50087092848) succeeded on main `6fee5b572d492a3ff1836b52866f171c3b227e3a`. Phase 5 deployment [#50089949073](https://github.com/guiltythreee/Limitless/actions/runs/50089949073) succeeded on `0c36a15a1dab60ab53b6761babd6429eb216c392`. After the dependency/toolchain refresh, deployment [#50092894202](https://github.com/guiltythreee/Limitless/actions/runs/50092894202) correctly stopped at the stale-export guard. The five publishers regenerated Probability, Linear Algebra, Statistics, Logical Reasoning and Metallurgy through PRs [#662](https://github.com/guiltythreee/Limitless/pull/662)–[#666](https://github.com/guiltythreee/Limitless/pull/666); all five `.source-commit` markers now point to source commit `300c0ccd1db2dc98dbbb499603aa6c3838ddb684`. Cloudflare deployment [#50093685852](https://github.com/guiltythreee/Limitless/actions/runs/50093685852) then succeeded on main `1b9981849ea91b94620ddea85bc1d048ab300339`; the export freshness gate and all 20 deployment steps passed, including Worker/static assets, Bookkeys iframe and production search. The dedicated HTTP GET/learner browser check for Maths Trainer remains Phase 6.
-- **Open work:** 16 open issues and 35 open pull requests were returned by the live repository search. Smaller counts in older tracker sections are historical snapshots.
+- **Open work:** 16 open issues and 33 open pull requests were returned by the latest live repository search. Smaller counts in older tracker sections are historical snapshots.
 
 ## Highest-priority working rules
 
@@ -596,20 +596,30 @@ PR #707 captures the deployed Worker version and pins all post-deploy HTTP verif
 The deploy workflow previously ignored changes to its own workflow file. PR #707 removes that self-ignore so merging a deployment-workflow change triggers the production release path and exercises the new version-pinned checks.
 
 
+## Static export build-and-stage prototype — execution checkpoint — 17 December 2026
+
+- PR #729 merged; the reusable Statistics publisher is now on main. PR #737 corrected its immutable reusable-workflow reference.
+- PR #736 owns the isolated build-and-stage experiment. Its branch is rebased onto main commit 0b89118b7ebf6f71a48fd7e9ea429cf6a2a08b91; current prototype head is ce7f255700dca4d250bdc5e64deb1562cd56b204.
+- The prototype builds all five module workspaces in parallel with their existing module-specific regression suites, then assembles a temporary asset tree from the root site, Bookkeys, regenerated Studies catalogue, freshly built module outputs, and a content/search index generated against those fresh outputs. It validates root assets, module routes, shared runtime references, source/cache exclusions, and performs a Wrangler dry-run only. No Cloudflare deployment action, production credential, production config edit, generated export replacement, or marker change is included.
+- First run #50117896618 exposed two harness defects, not application defects: route checks ran from the repository root instead of the module workspace, and Statistics type-check ran before its existing Next.js build bootstrap. Both were corrected. The current exact-head run is https://github.com/guiltythreee/Limitless/actions/runs/50119306240; matrix jobs are queued at this checkpoint.
+- Current freshness state: Probability and Logical Reasoning markers are stale against Supabase source changes; Statistics marker is stale against its build-workflow change; Linear Algebra and Metallurgy markers match their guarded inputs. Refresh PRs #744 and #746 are open. Statistics refresh PR #748 is held because repeated builds change the Next.js build ID/HTML despite unchanged module source inputs; do not merge that generated snapshot until reproducibility is resolved. The production freshness guard remains fail-closed.
+- Next gate: finish the prototype run, inspect the staged artifact and Wrangler dry-run output, record file count/bytes/build durations, and test repeat-build reproducibility. Then assess version skew and rollback separately before recommending any production migration.
+
+
 ## AI-agent research verification — issue #715 — 17 December 2026
 
 - **Canonical issue:** [#715](https://github.com/guiltythreee/Limitless/issues/715).
-- **Current implementation:** [PR #738](https://github.com/guiltythreee/Limitless/pull/738), branch `feat/independent-agent-verification-current-main-20261217`, rebuilt from current main `0b89118b7ebf6f71a48fd7e9ea429cf6a2a08b91`.
-- **Reuse:** extends the existing Reuse Before Build skill, PR template, Agent PR evidence workflow and engineering instruction files. No second workflow or external AI service is added.
-- **Automated evidence:** verifies immutable external commit identity and fetches same-revision manifest, implementation, corroborating test/call-site and license source files. Local-only decisions are accepted without external fetches.
-- **Semantic limitation:** source-fetch CI does not prove claims are semantically true or automatically invoke a second AI model. A separate verifier must inspect primary contents and actual diff; this is still a required review step, not yet a hands-free second-model gate.
-- **Previous exact-head failure:** PR #724 failed its local-only parser test 1/9; Markdown bold-marker parsing was fixed and carried into #738. PR #724 is closed as superseded; its branch is preserved.
-- **Next:** fresh exact-head CI and a separate semantic review against PR #738's final head; do not merge/deploy from provenance CI alone.
+- **Implementation:** [PR #738](https://github.com/guiltythreee/Limitless/pull/738), branch `feat/independent-agent-verification-current-main-20261217`, reconciled against main `3d449b6deccacb228897f3788458515a44257e8e`.
+- **Reuse:** extends the existing Reuse Before Build skill, PR template, Agent PR evidence workflow and engineering instruction files; no second workflow or external AI service is introduced.
+- **Automated evidence:** validates immutable external commit identity and fetches same-revision manifest/runtime, implementation, corroborating test/call-site and license files. Explicit local-only decisions are accepted without irrelevant network calls.
+- **Semantic limitation:** the deterministic provenance check does not prove the source claims semantically true or invoke a second AI model. A verifier distinct from the author still must inspect the actual primary contents and diff. No second-model service or credential is currently wired in.
+- **Previous failure:** PR #724 failed the local-only parser test 1/9 because Markdown bold markers were not stripped. The parser fix is included in #738; #724 is closed as superseded with its original branch preserved.
+- **Next:** pass fresh exact-head provenance/evidence checks and complete a distinct semantic review against the final PR head. Do not merge from provenance checks alone.
 
 ## Engineering Backlog Project #1 — issue #733 — 17 December 2026
 
-- **Canonical issue:** [#733](https://github.com/guiltythreee/Limitless/issues/733). The new-issue intake job passed for #733 itself in [run #50116188149](https://github.com/guiltythreee/Limitless/actions/runs/50116188149).
-- **Historical backfill implementation:** [PR #742](https://github.com/guiltythreee/Limitless/pull/742). It adds scheduled/manual reconciliation to the existing GitHub Projects v2 integration, reads every repository/project page, and inserts only absent open issue/same-repo PR IDs.
-- **Preservation:** existing cards and their fields are not updated; closed work and fork PRs are excluded; no issues, PRs or Project cards are deleted.
-- **Current repository snapshot:** 16 open issues and 35 open PRs. These are not the Project's verified card counts.
-- **Next:** pass exact-head tests, merge through normal checks, manually run reconciliation, and verify Project count/sample statuses.
+- **Canonical issue:** [#733](https://github.com/guiltythreee/Limitless/issues/733). Its new-item intake succeeded in [run #50116188149](https://github.com/guiltythreee/Limitless/actions/runs/50116188149).
+- **Backfill implementation:** [PR #742](https://github.com/guiltythreee/Limitless/pull/742) adds paginated, idempotent scheduled/manual reconciliation to the existing Project #1 integration. It inserts only missing open issue/same-repository PR node IDs and does not modify existing card fields.
+- **Live repository snapshot:** 16 open issues and 33 open PRs from the latest search. These counts do not establish Project item membership.
+- **Status marker follow-up:** issues #535, #418, #414, #394 and #311 have no remaining one-shot status markers. Their Project field values have not been independently read back.
+- **Next:** complete exact-head checks, merge only when required gates pass, manually dispatch the backfill, and verify Project card totals and representative status values.
