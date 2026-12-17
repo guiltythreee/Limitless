@@ -92,13 +92,17 @@ async function githubJson(url, token, origin) {
       return { data: saved.data, link: saved.link || null, cached: true };
     }
   }
+  const headers = {
+    Accept: "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28",
+    "User-Agent": "Limitless-Development-Dashboard/1.0",
+  };
+  // GitHub's fine-grained PAT endpoint support for check-runs is inconsistent.
+  // Limitless is public, so retrieve check-runs anonymously and keep the scoped
+  // token for Actions, issues, PRs and legacy commit statuses.
+  if (!url.includes("/check-runs?")) headers.Authorization = "Bearer " + token;
   const response = await fetch(url, {
-    headers: {
-      Accept: "application/vnd.github+json",
-      "X-GitHub-Api-Version": "2022-11-28",
-      "User-Agent": "Limitless-Development-Dashboard/1.0",
-      Authorization: "Bearer " + token,
-    },
+    headers,
     signal: AbortSignal.timeout(10000),
   });
   if (!response.ok) {
