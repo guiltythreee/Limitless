@@ -1,8 +1,8 @@
 # Curriculum quality contract pilot — 17 December 2026
 
 **Issue:** [#535 — Build a parameter-driven curriculum quality system across all disciplines](https://github.com/guiltythreee/Limitless/issues/535)  
-**Branch:** `feat/curriculum-quality-contract-mainline-20261217`  
-**Base:** `5957ba1170f780864dbdcef1ec311db50764b793`
+**Implementation PR:** [#570 — merged](https://github.com/guiltythreee/Limitless/pull/570)  
+**Final main:** `f3ecc484a260b915ae580deba3c8766a168b6d2c`
 
 ## User outcome
 
@@ -43,7 +43,7 @@ Five draft profiles are attached to their source registrations: Logical Reasonin
 Use the warning report to guide subject-owner approval of the scope/reference baselines; do not mark a profile approved until a qualified reviewer has checked the corresponding discipline evidence and Core solvability.
 
 
-## Post-merge publication state — 17 December 2026
+## Interim publication state before final export merges — 17 December 2026 (historical; superseded below)
 
 - Current main is `e4e0b24e4ab0a8cea46787dcc407b02d83011c80` after PR #570 and PR #573 merged.
 - Cloudflare deployment runs #50046730219 and #50046851898 failed safely at the source/export freshness gate because the Probability `.source-commit` marker was stale. No production deployment completed; production remains at the previous successful deployment.
@@ -53,10 +53,21 @@ Use the warning report to guide subject-owner approval of the scope/reference ba
 - PR #570's deterministic contract work is complete, but issue #535 remains open for human subject review. The five profiles are drafts; 73 findings remain review evidence, not automatic certification.
 
 
-## Post-merge continuation — 17 December 2026
+## Interim post-merge continuation — 17 December 2026 (historical; superseded below)
 
 - Probability's source-owned evidence gate merged in PR #580 as `4313b69cd1f01080754e1a60c229293c60820096`. Its exact-head checks passed on `03b48f9c7355cfae38f9279d4e39a443e959941c`: Probability validation/evidence tests, TypeScript, static build/export, Content Engine, shared study engine, navigation, tooling/security and Agent PR evidence.
 - Logical Reasoning's copied README correction merged in PR #558 as `5957ba1170f780864dbdcef1ec311db50764b793`; no learner-facing code changed.
 - Current main at this handoff refresh is `5957ba1170f780864dbdcef1ec311db50764b793`.
 - These merges do not close #535. The 12-point acceptance gate remains incomplete; subject-owner scope/reference approval, independent Probability review, Core cold-solving, answer/solution verification and accessibility/first-use review are outstanding.
 - Cloudflare production publication is not claimed. The latest deploy freshness checks #50047469275 and #50047766219 failed safely; generated export PRs #577–#579 remain open.
+
+
+## Final export and production state — 17 December 2026
+
+- All five generated export PRs are merged: #575 Linear Algebra, #576 Statistics, #577 Probability, #578 Logical Reasoning and #579 Metallurgy. The five source markers are now fresh on main.
+- Current main is `f3ecc484a260b915ae580deba3c8766a168b6d2c`.
+- Cloudflare production deployment [run #50049246080](https://github.com/guiltythreee/Limitless/actions/runs/50049246080) succeeded on this commit. The workflow verified all five source/export freshness markers, built and staged Bookkeys, built the content registry/search index, validated published routes and Studies/navigation, deployed the Worker/static assets, and verified production routes/assets, the Bookkeys iframe and production search index.
+- The final curriculum integrity artifact from Content Engine run #50046292227 records 5 profiles, 0 hard errors, 73 review findings, 4 needs-review profiles, 1 not-ready workspace, 0 ready-for-owner-decision profiles, 0 certified profiles and 6 unprofiled registrations. These findings remain human-review requirements; they do not certify any course.
+- Issue #535 remains open for independent subject review, authoritative references, accessibility and Core cold-solvability. Keep all five profiles in draft state until their subject owners complete those gates.
+- [PR #582](https://github.com/guiltythreee/Limitless/pull/582) is the next quality-contract layer: topic/concept evidence, visual evidence, worked examples, practice progression and option-specific question rationale/tags. Agent PR evidence passed; its Content Engine check was cancelled after main advanced. Update it to current main and rerun exact-head CI before merge.
+- [PR #583](https://github.com/guiltythreee/Limitless/pull/583) is the separate Maths Trainer adaptive-evidence foundation. Do not duplicate it while planning the next stage.
