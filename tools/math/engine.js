@@ -12,6 +12,11 @@
 (function (root) {
   'use strict';
 
+  var SkillTaxonomy=root.MathSkillTaxonomy;
+  if (!SkillTaxonomy && typeof module!=='undefined' && module.exports) {
+    SkillTaxonomy=require('./skill-taxonomy.js');
+  }
+
   var MINUS = '−', TIMES = '×', DIVIDE = '÷';
 
   /* ---------- seeded random numbers (same seed = same questions) ---------- */
@@ -164,6 +169,36 @@
     return c;
   }
 
+  function countCarryThroughZeroColumns(a,b) {
+    var count=0, carry=0;
+    while(a>0||b>0) {
+      var da=a%10, db=b%10;
+      var sum=da+db+carry;
+      if(carry&&(da===0||db===0)&&sum>=10) count++;
+      carry=sum>=10?1:0;
+      a=Math.floor(a/10); b=Math.floor(b/10);
+    }
+    return count;
+  }
+  function countBorrowThroughZeroColumns(a,b) {
+    var count=0, borrow=0;
+    while(a>0||b>0) {
+      var da=a%10, db=b%10;
+      if(borrow&&da===0) count++;
+      borrow=da-db-borrow<0?1:0;
+      a=Math.floor(a/10); b=Math.floor(b/10);
+    }
+    return count;
+  }
+  function countZeroOperandColumns(a,b) {
+    var count=0;
+    while(a>0||b>0) {
+      if(a%10===0||b%10===0) count++;
+      a=Math.floor(a/10); b=Math.floor(b/10);
+    }
+    return count;
+  }
+
   /* ==================================================================
      RECIPES — each returns a question. p = settings from the tier.
      ================================================================== */
@@ -174,8 +209,12 @@
     do {
       a = nd(r, p.da); b = nd(r, p.db); n++;
     } while (n < 100 && ((a % 10 === 0 && b % 10 === 0) || (p.da > 1 && a % 100 === 0) || (p.db > 1 && b % 100 === 0)));
-    var diff = 0.5 * Math.max(p.da, p.db) + 0.4 * countCarries(a, b) + 0.2 * Math.min(p.da, p.db) + (p.bonus || 0);
-    return Q('Addition', a + ' + ' + b, a + '+' + b, rat(a + b), diff);
+    var carryColumns=countCarries(a,b);
+    var diff=0.5*Math.max(p.da,p.db)+0.4*carryColumns+0.2*Math.min(p.da,p.db)+(p.bonus||0);
+    return Q('Addition',a+' + '+b,a+'+'+b,rat(a+b),diff,{
+      questionFeatures:{operandDigits:[digits(a),digits(b)],carryColumns:carryColumns,
+        carryThroughZeroColumns:countCarryThroughZeroColumns(a,b),zeroOperandColumns:countZeroOperandColumns(a,b)}
+    });
   };
 
   G.sub = function (r, p) {
@@ -184,13 +223,19 @@
       a = nd(r, p.da); b = nd(r, p.db); n++;
       if (a < b) { var t = a; a = b; b = t; }
     } while (n < 100 && (a === b || (a % 10 === 0 && b % 10 === 0)));
-    var diff = 0.55 * Math.max(p.da, p.db) + 0.4 * countBorrows(a, b) + 0.2 * Math.min(p.da, p.db) + (p.bonus || 0);
-    return Q('Subtraction', a + ' ' + MINUS + ' ' + b, a + '-' + b, rat(a - b), diff);
+    var borrowColumns=countBorrows(a,b);
+    var diff=0.55*Math.max(p.da,p.db)+0.4*borrowColumns+0.2*Math.min(p.da,p.db)+(p.bonus||0);
+    return Q('Subtraction',a+' '+MINUS+' '+b,a+'-'+b,rat(a-b),diff,{
+      questionFeatures:{operandDigits:[digits(a),digits(b)],borrowColumns:borrowColumns,
+        borrowThroughZeroColumns:countBorrowThroughZeroColumns(a,b),zeroOperandColumns:countZeroOperandColumns(a,b)}
+    });
   };
 
-  G.table = function (r, p) {
-    var a = r.int(p.lo, p.hi), b = r.int(p.lo, p.hi);
-    return Q('Multiplication', a + ' ' + TIMES + ' ' + b, a + '*' + b, rat(a * b), 1.2);
+  G.table = function (r,p) {
+    var a=r.int(p.lo,p.hi), b=r.int(p.lo,p.hi);
+    return Q('Multiplication',a+' '+TIMES+' '+b,a+'*'+b,rat(a*b),1.2,{
+      questionFeatures:{factorRange:[p.lo,p.hi],operandDigits:[digits(a),digits(b)]}
+    });
   };
 
   G.mul = function (r, p) {
@@ -209,8 +254,10 @@
       }
       var da = digits(a), db = digits(b);
       var diff = p.near100 ? 5.5 : 1.15 * da * db - (friendly ? 1.5 : 0);
-      var extra = p.near100 ? { tag: 'Near-100' } : (friendly ? { tag: 'Shortcut' } : null);
-      return Q('Multiplication', a + ' ' + TIMES + ' ' + b, a + '*' + b, rat(a * b), diff, extra);
+      var extra=p.near100?{tag:'Near-100'}:(friendly?{tag:'Shortcut'}:{});
+      extra=extra||{};
+      extra.questionFeatures={operandDigits:[da,db],near100:p.near100===true,shortcutFriendly:friendly};
+      return Q('Multiplication',a+' '+TIMES+' '+b,a+'*'+b,rat(a*b),diff,extra);
     }
   };
 
@@ -219,8 +266,10 @@
       var q = nd(r, p.dq), d = nd(r, p.dd);
       if (i < 150 && (q < 3 || d < 3 || q % 10 === 0 || d % 10 === 0)) continue;
       var a = q * d;
-      var diff = 0.6 * p.dq * p.dd + 0.4 * (p.dq + p.dd);
-      return Q('Division', a + ' ' + DIVIDE + ' ' + d, a + '/' + d, rat(q), diff);
+      var diff=0.6*p.dq*p.dd+0.4*(p.dq+p.dd);
+      return Q('Division',a+' '+DIVIDE+' '+d,a+'/'+d,rat(q),diff,{
+        questionFeatures:{quotientDigits:digits(q),divisorDigits:digits(d),exactDivision:true}
+      });
     }
   };
 
@@ -229,8 +278,10 @@
       var a = r.int(p.alo, p.ahi), d = r.int(p.dlo, p.dhi);
       var rem = a % d;
       if (rem === 0) continue;
-      var diff = 0.5 * digits(a) + 0.2 * digits(d) + 0.4 + (p.bonus || 0);
-      return Q('Division', 'Remainder: ' + a + ' ' + DIVIDE + ' ' + d, a + '%' + d, rat(rem), diff);
+      var diff=0.5*digits(a)+0.2*digits(d)+0.4+(p.bonus||0);
+      return Q('Division','Remainder: '+a+' '+DIVIDE+' '+d,a+'%'+d,rat(rem),diff,{
+        questionFeatures:{dividendDigits:digits(a),divisorDigits:digits(d),exactDivision:false}
+      });
     }
     throw new Error('divRem: could not generate');
   };
@@ -1046,10 +1097,9 @@
       var rec = weightedPick(r, eligible, ctx.recipeBoost);
       var q = G[rec[0]](r, rec[2]);
       if (!q || recent.indexOf(q.text) >= 0) continue;
-      q.id = rec[0];
-      q.tier = tier.id;
-      q.settings = rec[2];
-      q.target = targetFor(q.diff);
+      q.id=rec[0]; q.tier=tier.id; q.settings=rec[2];
+      applyQuestionMetadata(q,rec[0]);
+      q.target=targetFor(q.diff);
       var skill = q.skill || RECIPE_SKILL[rec[0]];
       if (skill === ctx.baseLastSkill) ctx.baseSkillStreak++;
       else { ctx.baseLastSkill = skill; ctx.baseSkillStreak = 1; }
@@ -1089,6 +1139,18 @@
   var SKILLS = ['Addition', 'Subtraction', 'Multiplication', 'Division', 'Decimals', 'Negatives', 'Percentages', 'Fractions',
     'Squares & roots', 'Powers', 'Estimation', 'Ratios', 'Averages', 'Mixed operations',
     'Probability', 'Expected value', 'Combinatorics', 'Modular arithmetic', 'Logarithms'];
+
+  function applyQuestionMetadata(q,recipeId) {
+    if (!q||!SkillTaxonomy||typeof SkillTaxonomy.resolveQuestionMetadata!=='function') return q;
+    var m=SkillTaxonomy.resolveQuestionMetadata({
+      recipeId:recipeId,legacySkill:q.skill||RECIPE_SKILL[recipeId],text:q.text,questionFeatures:q.questionFeatures
+    });
+    q.recipeId=m.recipeId; q.taxonomyVersion=m.taxonomyVersion;
+    q.questionFamilyId=m.questionFamilyId; q.primarySkillId=m.primarySkillId;
+    q.parentSkillId=m.parentSkillId; q.conceptIds=m.conceptIds.slice();
+    q.questionFingerprint=m.questionFingerprint; q.classificationStatus=m.classificationStatus;
+    return q;
+  }
 
   /* extra, easier/harder presets for the advanced skills so a drill can be set at any tier.
      [recipe, weight, settings, tierIndex] */
@@ -1132,8 +1194,9 @@
     for (var attempt = 0; attempt < 25; attempt++) {
       var q = G[rec[0]](r, rec[2]);
       if (!q || recent.indexOf(q.text) >= 0) continue;
-      q.id = rec[0]; q.tier = tierId; q.settings = rec[2];
-      q.target = targetFor(q.diff);
+      q.id=rec[0]; q.tier=tierId; q.settings=rec[2];
+      applyQuestionMetadata(q,rec[0]);
+      q.target=targetFor(q.diff);
       recent.push(q.text);
       if (recent.length > 20) recent.shift();
       return q;
@@ -1142,7 +1205,9 @@
     for (var again = 0; again < 40; again++) {
       var q2 = G[rec[0]](r, rec[2]);
       if (q2 && q2.text !== recent[recent.length - 1]) {
-        q2.id = rec[0]; q2.tier = tierId; q2.settings = rec[2]; q2.target = targetFor(q2.diff);
+        q2.id=rec[0]; q2.tier=tierId; q2.settings=rec[2];
+        applyQuestionMetadata(q2,rec[0]);
+        q2.target=targetFor(q2.diff);
         recent.push(q2.text); if (recent.length > 20) recent.shift();
         return q2;
       }
@@ -1274,6 +1339,7 @@
     checkAnswer: checkAnswer, parseInput: parseInput, ratToText: ratToText, ratEq: ratEq,
     withCommas: withCommas, targetFor: targetFor,
     SKILLS: SKILLS, RECIPE_SKILL: RECIPE_SKILL, TRICKS: TRICKS, TRICK_BY_ID: TRICK_BY_ID,
+    TAXONOMY_VERSION:SkillTaxonomy?SkillTaxonomy.VERSION:0,
     drillQuestion: drillQuestion, retryQuestion: retryQuestion, buildDeck: buildDeck, deckQuestion: deckQuestion,
     trickQuestion: trickQuestion, strictLimit: strictLimit
   };

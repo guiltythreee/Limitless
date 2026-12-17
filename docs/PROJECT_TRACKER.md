@@ -1,6 +1,6 @@
 # Limitless project tracker
 
-**Last updated:** 2026-12-17 (IST; current main `5957ba1170f780864dbdcef1ec311db50764b793`; latest successful Cloudflare production verification remains run #50041289606 on application commit `f675c55aa1aa676e7551cc992675f262677dd002`; latest freshness runs #50047469275 and #50047766219 failed safely before deployment; 11 open issues and 8 open PRs remain under active triage).
+**Last updated:** 2026-12-17 (IST; current main `59cf6845b7e685b2a91cdb629ec236eb0c70df65`; Maths Trainer adaptive-learning issue #572 and draft PR #574 are tracked in GitHub Project #1).
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
@@ -387,3 +387,15 @@ Together, #566 and #560 prove the expanded Maths Trainer test-only auto-merge pa
 - **Next publication step:** review and merge the five export-only PRs. Their merges will refresh all five source markers; then verify a new Cloudflare deployment and production routes/assets. Do not edit `.source-commit` markers by hand.
 - **Remaining human curriculum work:** keep issue #535 open. The five profiles remain drafts; subject-owner review, authoritative references, accessibility, outcome-to-teaching/practice/assessment evidence and Core cold-solvability are not certified by deterministic CI.
 - **Other open PRs remain separate:** #574 adaptive Maths Trainer evidence, #580 Probability source-backed evidence, #567 Probability evidence gate, #553 Content Engine PR delta report, #558 Logical Reasoning README correction, #551 shared sound feedback and #549 Lean rank-nullity pilot; #581 post-merge tracker reconciliation.
+
+
+## Maths Trainer adaptive learning — issue #572 — 2026-12-17
+
+- **Project tracking:** [Issue #572](https://github.com/guiltythreee/Limitless/issues/572) and draft [PR #574](https://github.com/guiltythreee/Limitless/pull/574) are registered in GitHub Project #1 (Limitless Engineering Backlog).
+- **Goal:** first-use screening and confirmation; evidence-based skill diagnosis; varied personalised exercises; ongoing progress and delayed retention checks. An isolated failed or unusual question is not proof of weakness.
+- **Architecture:** Phase 1 extends the existing Math Trainer engine, coach, attempt adapter and shared Studies intelligence. No second generator, mastery engine, progress store or curriculum registry.
+- **Phase 1 delivered:** versioned recipe/skill taxonomy; stable prompt/family/instance metadata; descriptive question features; additive attempt storage; timeout separation; legacy compatibility; distinct-question gates; and at least two distinct failures among five distinct prompts before an accuracy-based coach weakness label or automatic drill.
+- **Question identity:** fingerprints are based on the normalised displayed prompt, not the generator recipe. The same visible problem from two recipes counts once; family identity remains separate metadata. Carry-through-zero is counted only when the carry enters and exits the zero column.
+- **Current branch:** `feat/math-trainer-adaptive-learning-phase1-20261217`; the current draft PR is being reconciled with main `59cf6845b7e685b2a91cdb629ec236eb0c70df65`. PR #574 stays draft because the first-use diagnostic, calibrated learner model, adaptive planner, longitudinal progression and complete learner-journey acceptance remain later phases.
+- **Validation:** earlier exact-head Maths Trainer regression, Site navigation, Content Engine, Agent PR evidence and Project status-sync runs passed. The prompt-identity and taxonomy-semantic assertions in the latest commit require exact-head regression rerun. No production deployment is requested; learner data and progress records were not read or migrated.
+- **Handoff:** `docs/MATH_TRAINER_ADAPTIVE_LEARNING_HANDOFF_2026-12-17.md`.
