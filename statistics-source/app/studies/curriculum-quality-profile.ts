@@ -8,7 +8,7 @@ export const STATISTICS_CURRICULUM_QUALITY_PROFILE: CurriculumQualityProfile = {
   intendedLearner:"To be defined when the first substantive Statistics learning sequence is approved."
  },
  scope:{
-  identified:["Statistical methods and data analysis","Mean (registered module; its lessons array is currently empty)"],core:[],elective:[],enrichment:[],
+  identified:["Statistical methods and data analysis"],core:[],elective:[],enrichment:[],
   planned:["Mean (registered module; its lessons array is currently empty)"],exclusions:[],scopeReviewStatus:"pending"
  },
  prerequisites:[],prerequisiteReviewStatus:"pending",references:[],outcomes:[],
