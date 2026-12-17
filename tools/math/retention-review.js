@@ -91,10 +91,10 @@
       var latestEvidence=evidence.reduce(function(max,row){return Math.max(max,row.ts);},0);
       if(!latestEvidence)return;
       var reviews=completedReviews(runs,attempts,record.skillId,band);
-      var latestReview=reviews.length?reviews[reviews.length-1].retentionReview:null;
+      var latestReview=reviews.length?reviews[reviews.length-1]:null;
       var stage=0,dueAt=latestEvidence+INTERVALS[0];
       if(latestReview){
-        var reviewedAt=Number(latestReview.reviewedAt||reviews[reviews.length-1].ts||0);
+        var reviewedAt=Number(latestReview.reviewedAt||0);
         if(latestEvidence>reviewedAt){
           // New independent practice resets the spacing sequence from fresh evidence.
           stage=0;dueAt=latestEvidence+INTERVALS[0];
