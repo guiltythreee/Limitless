@@ -13,7 +13,7 @@ const RUNTIME_EXTENSIONS = new Set([
 ]);
 
 function isExcluded(relativePath) {
-  return relativePath.startsWith('supabase/') ||
+  return /(?:^|\\/)supabase\\//i.test(relativePath) ||
     relativePath.split('/').some(part => part === 'tests' || part === 'node_modules') ||
     /\.(?:pdf|epub)$/i.test(relativePath) ||
     /(?:^|\/)(?:uploads|private|user-data)(?:\/|$)/i.test(relativePath);

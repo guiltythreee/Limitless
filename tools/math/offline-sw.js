@@ -106,10 +106,14 @@ async function downloadPack(port) {
     // A complete marker is written only after every asset has been copied.
     // The previous complete cache remains active if staging or copying fails.
     await caches.delete(stageName);
-    for (const name of await caches.keys()) {
-      if (!name.startsWith(PACK_PREFIX) || name === finalName) continue;
-      const oldCache = await caches.open(name);
-      if (await oldCache.match(MARKER_URL)) await caches.delete(name);
+    try {
+      for (const name of await caches.keys()) {
+        if (!name.startsWith(PACK_PREFIX) || name === finalName) continue;
+        const oldCache = await caches.open(name);
+        if (await oldCache.match(MARKER_URL)) await caches.delete(name);
+      }
+    } catch (_) {
+      // The new complete pack is already active; failed cleanup only leaves an older cache behind.
     }
     manifestPromise = Promise.resolve(manifest);
     send(port, { type: 'COMPLETE', ...marker });

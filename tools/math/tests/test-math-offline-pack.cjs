@@ -29,7 +29,7 @@ assert.ok(!manifest.assets.some(asset => /\/tests?\/|\.cjs$/i.test(asset)), 'tes
 
 const totalBytes = manifest.assets.reduce((sum, asset) => {
   const file = path.join(root, asset.replace(/^\//, ''));
-  return sum + (fs.existsSync(file) ? fs.statSync(file).size : 0);
+  return sum + (fs.existsSync(file) && fs.statSync(file).isFile() ? fs.statSync(file).size : 0);
 }, 0);
 assert.ok(totalBytes < 6 * 1024 * 1024, 'the static Math Trainer pack should remain small enough for a normal browser download');
 
@@ -50,9 +50,15 @@ assert.match(workerSource, /manifest\.assets\.map/);
 assert.match(workerSource, /INTERNAL_HEADER/);
 
 class MemoryCache {
-  constructor() { this.entries = new Map(); }
+  constructor(name, owner) { this.name = name; this.owner = owner; this.entries = new Map(); }
   key(input) { return typeof input === 'string' ? input : input.url; }
-  async put(input, response) { this.entries.set(this.key(input), response.clone()); }
+  async put(input, response) {
+    const key = this.key(input);
+    if (this.owner.failFinalCopy && this.name.startsWith('limitless-math-offline-pack-') && !key.endsWith('.offline-pack-complete')) {
+      throw new Error('simulated cache promotion failure');
+    }
+    this.entries.set(key, response.clone());
+  }
   async match(input, options = {}) {
     const key = this.key(input);
     if (this.entries.has(key)) return this.entries.get(key).clone();
@@ -68,9 +74,9 @@ class MemoryCache {
   async keys() { return [...this.entries.keys()].map(key => new Request(key)); }
 }
 class MemoryCacheStorage {
-  constructor() { this.items = new Map(); }
+  constructor() { this.items = new Map(); this.failFinalCopy = false; }
   async open(name) {
-    if (!this.items.has(name)) this.items.set(name, new MemoryCache());
+    if (!this.items.has(name)) this.items.set(name, new MemoryCache(name, this));
     return this.items.get(name);
   }
   async delete(name) { return this.items.delete(name); }
@@ -141,6 +147,12 @@ assert.ok(!(await cacheStorage.keys()).some(name => name.startsWith('limitless-m
   'an interrupted staging cache must be discarded');
 
 failAsset = null;
+cacheStorage.failFinalCopy = true;
+const promotionFailure = await message('DOWNLOAD_OFFLINE_PACK');
+assert.ok(promotionFailure.some(item => item.type === 'ERROR'));
+assert.ok((await cacheStorage.keys()).includes('limitless-math-offline-pack-1'),
+  'a failed promotion must also preserve the previous complete pack');
+cacheStorage.failFinalCopy = false;
 const completedMessages = await message('DOWNLOAD_OFFLINE_PACK');
 assert.ok(completedMessages.some(item => item.type === 'COMPLETE'));
 const cacheNames = await cacheStorage.keys();
