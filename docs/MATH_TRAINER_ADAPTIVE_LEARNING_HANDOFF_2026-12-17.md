@@ -4,7 +4,7 @@
 **Issue:** [#572 — Build evidence-based adaptive training for Maths Trainer](https://github.com/guiltythreee/Limitless/issues/572)  
 **GitHub Project:** #1, Limitless Engineering Backlog  
 **Repository:** `guiltythreee/Limitless`  
-**Base main:** `5957ba1170f780864dbdcef1ec311db50764b793`  
+**Base main:** `f9f62fde7f1eccb87e417c9c53053ce81ad16f9b`  
 **Branch:** `feat/math-trainer-adaptive-learning-phase1-clean-20261217`  
 **Status:** Phase 1 implementation staged for exact-head validation; no PR or deployment yet.
 
@@ -43,4 +43,4 @@ Only additive metadata and conservative evidence gates change. No localStorage k
 
 ## Branch reconciliation
 
-The first draft branch was automatically updated with unrelated curriculum/export changes, making PR #574's 77-file diff unsuitable for review. The old branch is preserved for recovery. This clean branch contains only Maths Trainer implementation, tests, handoff, and the project tracker; it is based directly on current main `5957ba1170f780864dbdcef1ec311db50764b793`. The coaching safeguard is retained: at least five distinct questions and at least two distinct failed prompts before accuracy-based weakness/drill.
+The first draft branch was automatically updated with unrelated curriculum/export changes, making PR #574's 77-file diff unsuitable for review. The old branch is preserved for recovery. This clean branch contains only Maths Trainer implementation, tests, handoff, and the project tracker; it is based directly on current main `f9f62fde7f1eccb87e417c9c53053ce81ad16f9b`. The coaching safeguard is retained: at least five distinct questions and at least two distinct failed prompts before accuracy-based weakness/drill.
