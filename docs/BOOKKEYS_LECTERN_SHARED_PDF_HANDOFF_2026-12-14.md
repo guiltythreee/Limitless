@@ -45,7 +45,7 @@ No Bookkeys IndexedDB/localStorage schema, book IDs, reading positions, chapter 
 - PR #410 corrected `tools/typing-next-source/README.md` to identify the current production source and corrected the tracker ownership/deployment path.
 - The mainline Cloudflare deployment after PR #411, [run #49342719067 attempt 2](https://github.com/guiltythreee/Limitless/actions/runs/49342719067), passed the Bookkeys build/staging, route/static-asset smoke, production iframe Playwright test and production search-index verification.
 - The first attempt saw three transient chunk 404s inside the iframe. A retry on the same main SHA passed without source or storage changes. Treat attempt 2 as the successful current production verification; don't change Bookkeys code or clear browser storage based on the first attempt alone.
-- Bookkeys personal-library automated coverage includes reload persistence and a populated IndexedDB v1 record/file/artwork round trip without a schema upgrade. Original PDF/EPUB bytes and artwork stay in the browser's IndexedDB and are not synced across devices. LocalStorage progress/settings sync remains on the explicit Supabase allowlist.
+- Bookkeys personal-library automated coverage includes reload persistence and a populated IndexedDB v1 record/file/artwork round trip without a schema upgrade. Original PDF/EPUB bytes, artwork, metadata, chapter maps, drafts, positions, annotations and reward fingerprints remain device-local. No Bookkeys localStorage key or IndexedDB record is synced to Supabase; the cloud-sync allowlist explicitly excludes the entire Bookkeys namespace.
 
 ## Remaining validation
 
