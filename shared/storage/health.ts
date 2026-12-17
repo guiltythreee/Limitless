@@ -11,7 +11,7 @@ const EVENT_NAME = "limitless:storage-health-changed";
 const issues = new Map<string, StorageHealthIssue>();
 const issueId = (owner: string, key: string, operation: StorageOperation) => `${owner}:${key}:${operation}`;
 function publish() {
-  if (typeof window === "undefined") return;
+  if (typeof window === "undefined" || typeof window.dispatchEvent !== "function" || typeof CustomEvent === "undefined") return;
   window.dispatchEvent(new CustomEvent(EVENT_NAME, { detail: getStorageHealthIssues() }));
 }
 export function getStorageHealthIssues(): StorageHealthIssue[] { return [...issues.values()]; }
