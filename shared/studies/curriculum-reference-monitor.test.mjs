@@ -112,6 +112,20 @@ await assert.rejects(() => httpsGetPinned(new URL(approved.sourceUrl), {
   requestImpl: () => { throw new Error("request must not start before DNS completes"); }
 }), error => error.code === "ETIMEDOUT");
 
+
+let timedOutRequestDestroyed = false;
+await assert.rejects(() => httpsGetPinned(new URL(approved.sourceUrl), {
+  timeoutMs: 15, maxBytes: 1024, resolveHost: async () => "8.8.8.8",
+  requestImpl: () => {
+    const request = new EventEmitter();
+    request.setTimeout = () => {};
+    request.end = () => {};
+    request.destroy = error => { timedOutRequestDestroyed = true; request.emit("error", error); };
+    return request;
+  }
+}), error => error.code === "ETIMEDOUT");
+assert.equal(timedOutRequestDestroyed, true, "absolute deadline destroys a slow/stalled request");
+
 let calls = 0;
 const fakeFetch = async (_url, _options) => {
   calls++;
