@@ -241,8 +241,12 @@
     slots=slots.slice(0,length);
     var counts={remediation:0,transfer:0,maintenance:0,progression:0,evidence:0};
     slots.forEach(function(slot){counts[slot.strategy]++;});
-    var hasConcern=counts.remediation>0;
-    var hasEvidence=model.skills.some(function(record){return record&&record.status==='demonstrated';});
+    var planParts=[];
+    if(counts.remediation)planParts.push('addresses evidence-backed provisional concerns');
+    if(counts.transfer)planParts.push('tests transfer with less-recent question families');
+    if(counts.maintenance)planParts.push('maintains demonstrated skills');
+    if(counts.progression)planParts.push('samples adjacent difficulty tiers');
+    if(counts.evidence)planParts.push('gathers more evidence where confidence is limited');
     var skillPlans=[],grouped=Object.create(null);
     slots.forEach(function(slot){
       var key=slot.skillId+'\u0000'+slot.tierId;
@@ -258,11 +262,9 @@
       version:VERSION,id:'math-plan-'+now.toString(36),generatedAt:now,sessionLength:length,
       status:slots.length?'ready':'no-candidates',slots:slots,skillPlans:skillPlans,
       summary:{slotCount:slots.length,counts:counts,
-        message:hasConcern
-          ?'Prioritises evidence-backed concerns while preserving demonstrated skills and testing transfer.'
-          :hasEvidence
-            ?'Balances maintenance and adjacent-tier progression; uncertain areas receive more evidence, not a weakness label.'
-            :'Builds a varied evidence base. No skill is labelled weak from a screening miss or sparse history.'}
+        message:planParts.length
+          ?'This session '+planParts.join('; ')+'. A single response does not change a learner diagnosis.'
+          :'No generator-addressable skills are available for an adaptive session yet.'}
     };
   }
   return Object.freeze({VERSION:VERSION,STRATEGIES:STRATEGIES,buildPlan:buildPlan});
