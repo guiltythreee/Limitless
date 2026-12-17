@@ -54,3 +54,6 @@ renumber questions, migrate user progress, or change the study UI.
 The registered `general.single-choice.lqas.v1` profile is opt-in. It requires four options, one key, an explanation, source and difficulty metadata, a rationale and misconception tag on each distractor, and warns about conspicuously long correct options. Registering the profile does not automatically enrol any existing question bank. A course owner must compare audit results and approve enforcement.
 
 Run `npm run test:quality` from `metallurgy-source` to exercise the shared engine and discipline adapters.
+
+
+No live course bank is enrolled in the LQAS profile by registration alone; explicit owner review is required before enforcement.
