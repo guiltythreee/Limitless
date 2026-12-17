@@ -1,6 +1,6 @@
 # Limitless project tracker
 
-**Last updated:** 2026-12-17 (IST; current main `4b37f15ba6ed80b5e5107040f455a3180a647f23`; latest Cloudflare deployment #50052493101 failed safely at the Statistics export freshness gate; production remains on last successful run #50049246080 at `f3ecc484a260b915ae580deba3c8766a168b6d2c`; static export marker fix PR #597 and curriculum dependency graph PR #595 are in validation).
+**Last updated:** 2026-12-17 (IST; Statistics export PR #599 merged as `500f1bc07e518959aae878ec69fb521522184260`; Cloudflare deployment run #50070416519 is in progress; production remains on the last verified deployment until that run completes; source-marker fix PR #597 is merged).
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
@@ -413,13 +413,14 @@ Together, #566 and #560 prove the expanded Maths Trainer test-only auto-merge pa
 
 ## Maths Trainer adaptive learning — issue #572 — 17 December 2026
 
-- **Phase 1 evidence foundation:** The clean-mainline implementation is in PR #600. It extends the existing Math Trainer generator, attempt lifecycle, coach and shared Studies intelligence; no second learner model or storage layer is introduced.
-- **Taxonomy and identity:** All active tier recipes and eight trick generators have versioned skill mappings. Prompt fingerprints identify the normalised learner-visible question independently of generator recipe; attempts retain additive family/instance/feature metadata.
-- **False-positive safeguards:** Accuracy-based weakness labels and targeted drills require at least five distinct prompts and at least two distinct failed prompts. Repeated copies of one prompt count once. Timeouts are separate from conceptual errors. Unknown or legacy metadata is not fabricated.
-- **Not included yet:** calibrated uncertainty, first-use screening and confirmation, adaptive remediation/maintenance/transfer planning, delayed retention and full first-use UX acceptance remain later phases.
-- **Data preservation:** no localStorage/IndexedDB key, attempt history, export/import format, progress, XP/rewards, account state or Supabase row is removed or migrated. Existing q.id generator IDs remain unchanged.
+- **Phase 1 evidence foundation:** [PR #600](https://github.com/guiltythreee/Limitless/pull/600) is merged. It adds versioned skill/family taxonomy, displayed-prompt identity and additive attempt metadata to the existing Maths Trainer.
+- **Phase 2 calibrated learner evidence:** implementation is being carried onto the post-Phase-3 mainline in branch `feat/math-trainer-phase2-mainline-20261217`. The pure `tools/math/learner-model.js` module uses a Beta(2,2) prior, reports posterior uncertainty, and partitions evidence by exact skill and difficulty band. It does not create a second persistence layer or change automatic drill prescriptions.
+- **Diagnostic safeguards:** a provisional concern requires at least five distinct displayed prompts, two independent incorrect prompts, two known question families and posterior probability of accuracy below 0.65 of at least 0.90. Repeated prompts count once; assisted/hinted answers, skips, timeouts and unknown outcomes are excluded. Slow accurate work is separate from conceptual correctness. No sibling/parent inference occurs.
+- **Simulation evidence:** on 1,000 seeded synthetic learners per cohort with 12 varied prompts, the regression suite measured a 0.000 false-concern rate for true accuracy 0.90 and a 0.527 concern-detection rate for true accuracy 0.45. These are synthetic policy checks, not real-cohort calibration.
+- **Phase 3 first-use screening:** [PR #622](https://github.com/guiltythreee/Limitless/pull/622) is merged. It adds an untimed 18-skill screen, pause/resume, skips, transparent observations and three-question confirmation. Direct browser, responsive and accessibility review remains outstanding; Phase 2 must preserve the `assessment.js` script and UI.
+- **Remaining:** Phase 4 adaptive planner (remediation, maintenance, transfer and progression), Phase 5 longitudinal updates and delayed retention, then Phase 6 end-to-end product/accessibility/data-preservation and Cloudflare acceptance.
+- **Preservation:** no existing attempt history, localStorage/IndexedDB keys, import/export formats, XP/rewards, account state, Supabase records, routes or progress are deleted, rewritten or migrated. Existing generator IDs remain unchanged.
 - **Handoff:** `docs/MATH_TRAINER_ADAPTIVE_LEARNING_HANDOFF_2026-12-17.md`.
-
 
 
 ## Open-source integrations and Lean — reliability audit and project to-do (17 December 2026)
