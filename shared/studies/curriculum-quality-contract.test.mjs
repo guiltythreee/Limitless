@@ -45,7 +45,7 @@ const rankNullityTopicEvidence = [{
       {kind:"canonical-example",evidence:[{contentId:"rank-nullity-lesson",locator:"theorem:example"}]}
     ],
     illustration:{applicability:"required",assets:[{
-      id:"rank-nullity-diagram",contentId:"rank-nullity-lesson",assetRef:"/assets/rank-nullity.svg",
+      id:"rank-nullity-diagram",contentId:"rank-nullity-lesson",assetRef:"/assets/rank-nullity.svg",assetFilePath:"linear-algebra-source/public/assets/rank-nullity.svg",
       purpose:"Show the map, kernel and image dimensions together.",
       caption:"A finite-dimensional linear map decomposes dimension into rank and nullity.",
       altText:"Diagram labels the domain, kernel and image dimensions and shows their sum."
@@ -114,6 +114,11 @@ const draftWithoutArchetype = auditCurriculumQualityProfiles([registration(profi
 assert.ok(draftWithoutArchetype.findings.some(f =>
   f.code==="curriculum-quality-concept-archetype-missing" && f.severity==="warning"),
   "draft profiles should receive a gap finding without being hard-failed before their archetype baseline is approved");
+
+const missingLocalAssetPath = structuredClone(rankNullityTopicEvidence);
+delete missingLocalAssetPath[0].concepts[0].illustration.assets[0].assetFilePath;
+const missingLocalAssetPathAudit = auditCurriculumQualityProfiles([registration(profile({topicEvidence:missingLocalAssetPath}))]);
+assert.ok(missingLocalAssetPathAudit.findings.some(f=>f.code==="curriculum-quality-illustration-local-file-path-missing"));
 
 const missingTopicComponents = structuredClone(rankNullityTopicEvidence);
 missingTopicComponents[0].concepts[0].illustration.assets = [];

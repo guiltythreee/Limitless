@@ -510,6 +510,13 @@ export function auditCurriculumQualityProfiles(registrations = []) {
                   if (!nonEmpty(asset?.assetRef) || !nonEmpty(asset?.purpose) || !nonEmpty(asset?.caption) || !nonEmpty(asset?.altText)) add(profile,
                     disciplineId,"curriculum-quality-illustration-metadata-incomplete","accessibility-representation",
                     "A visual needs an actual asset reference, purpose, caption and meaningful text alternative.",gateSeverity(),asset?.id ?? conceptId);
+                  if (nonEmpty(asset?.assetRef) && !/^https?:\/\//i.test(asset.assetRef) && !nonEmpty(asset?.assetFilePath)) add(profile,
+                    disciplineId,"curriculum-quality-illustration-local-file-path-missing","accessibility-representation",
+                    "A local illustration must declare repository-relative assetFilePath so CI can verify the actual file.",gateSeverity(),asset?.id ?? conceptId);
+                  if (nonEmpty(asset?.assetFilePath)
+                    && (asset.assetFilePath.startsWith("/") || asset.assetFilePath.split(/[\\/]+/).includes(".."))) add(profile,
+                    disciplineId,"curriculum-quality-illustration-local-file-path-invalid","accessibility-representation",
+                    "assetFilePath must be repository-relative and cannot traverse outside the repository.","error",asset.assetFilePath);
                   if (nonEmpty(asset?.contentId) && !contentById.has(asset.contentId)) add(profile,disciplineId,
                     "curriculum-quality-illustration-content-id-unresolved","accessibility-representation",
                     "Illustration teaching anchor does not resolve to an existing content ID.","error",asset.contentId);

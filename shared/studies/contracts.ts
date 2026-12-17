@@ -246,6 +246,8 @@ export interface CurriculumQualityIllustrationAsset {
   contentId: string;
   /** Actual path or URL to the visual, not a descriptive placeholder. */
   assetRef: string;
+  /** Repository-relative path for a local asset; CI verifies it exists inside the repository. */
+  assetFilePath?: string;
   purpose: string;
   caption: string;
   altText: string;
