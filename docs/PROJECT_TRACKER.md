@@ -413,14 +413,14 @@ Together, #566 and #560 prove the expanded Maths Trainer test-only auto-merge pa
 
 ## Maths Trainer adaptive learning — issue #572 — 17 December 2026
 
-- **Phase 1 evidence foundation:** The clean-mainline implementation is in PR #600. It extends the existing Math Trainer generator, attempt lifecycle, coach and shared Studies intelligence; no second learner model or storage layer is introduced.
-- **Taxonomy and identity:** All active tier recipes and eight trick generators have versioned skill mappings. Prompt fingerprints identify the normalised learner-visible question independently of generator recipe; attempts retain additive family/instance/feature metadata.
-- **False-positive safeguards:** Accuracy-based weakness labels and targeted drills require at least five distinct prompts and at least two distinct failed prompts. Repeated copies of one prompt count once. Timeouts are separate from conceptual errors. Unknown or legacy metadata is not fabricated.
-- **Not included yet:** calibrated uncertainty, first-use screening and confirmation, adaptive remediation/maintenance/transfer planning, delayed retention and full first-use UX acceptance remain later phases.
-- **Data preservation:** no localStorage/IndexedDB key, attempt history, export/import format, progress, XP/rewards, account state or Supabase row is removed or migrated. Existing q.id generator IDs remain unchanged.
+- **Phase 1 evidence foundation:** [PR #600](https://github.com/guiltythreee/Limitless/pull/600) merged to `main` as `2aed6de8d67586279b9429e1fe5ec77fcfd4f26d`. The versioned taxonomy, question-family mapping, displayed-prompt fingerprints and additive attempt metadata are live on main.
+- **Phase 2 calibrated learner model:** draft [PR #634](https://github.com/guiltythreee/Limitless/pull/634), branch `feat/math-trainer-calibrated-learner-model-20261217`, based on `baaa239d581236cf61ea979649c7cd6022bd6e1d`. Latest code head at tracker update: `87c12da474010265fd2a305128bd858c7162bc34`.
+- **Model safeguards:** posterior evidence is isolated by taxonomy skill and difficulty band; repeated prompt fingerprints count once; only independent correct/incorrect responses count; at least five distinct prompts, two independent failures and two known families are required for a provisional concern. Slow accuracy is treated separately from conceptual correctness; sibling/parent skills are not weakened by inference.
+- **Simulation:** 1,000 seeded synthetic learners per cohort, 12 varied prompts each: 0.000 false provisional-concern rate for true 0.90 accuracy and 0.527 detection rate for true 0.45 accuracy. This is policy simulation, not real learner-cohort calibration.
+- **Exact-head checks:** Maths Trainer Regression Tests [#50068440657](https://github.com/guiltythreee/Limitless/actions/runs/50068440657) passed. Content Processing Engine [#50068440678](https://github.com/guiltythreee/Limitless/actions/runs/50068440678) was pending at last check. Agent PR evidence was skipped because #634 is draft. No merge or Cloudflare deployment is claimed.
+- **Separate Phase 3 candidate:** [PR #622](https://github.com/guiltythreee/Limitless/pull/622) contains first-use screening/confirmation work. It is not the Phase 2 learner model; review and sequence it after #634.
+- **Not yet delivered:** learner-facing screening acceptance, adaptive remediation/maintenance/transfer planner, longitudinal retention checks and full production acceptance.
 - **Handoff:** `docs/MATH_TRAINER_ADAPTIVE_LEARNING_HANDOFF_2026-12-17.md`.
-
-
 
 ## Open-source integrations and Lean — reliability audit and project to-do (17 December 2026)
 
