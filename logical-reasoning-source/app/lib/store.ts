@@ -135,7 +135,7 @@ function ensureLoaded() {
     // being hydrated. The cloud adapter treats localStorage writes during
     // that window as edits, which could otherwise replace newer remote data.
     const cloudSync = (window as Window & { LimitlessCloudSync?: { isReady?: () => boolean } }).LimitlessCloudSync;
-    if (!cloudSync || cloudSync.isReady?.() !== false) persist();
+    if ((!cloudSync || cloudSync.isReady?.() !== false) && storageGuard.canWrite()) persist();
     window.addEventListener("limitless:storage-retry", (event) => {
       const detail = (event as CustomEvent<{ key?: string }>).detail;
       if (detail?.key === STORAGE_KEY) retrySave();
