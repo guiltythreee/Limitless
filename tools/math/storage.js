@@ -44,6 +44,43 @@
   // Tests and future cloud sync can inject a different adapter via setAdapter().
   var _localAdapter = null;
   var _sessionAdapter = null;
+  var _pendingWrites = Object.create(null);
+  var _blockedReads = Object.create(null);
+  var _lastFailure = null;
+
+  function getStatus() {
+    var pendingCount = Object.keys(_pendingWrites).length;
+    var blockedCount = Object.keys(_blockedReads).length;
+    return {
+      ok: !_lastFailure && pendingCount === 0 && blockedCount === 0,
+      pendingCount: pendingCount,
+      blockedCount: blockedCount,
+      operation: _lastFailure ? _lastFailure.operation : null,
+      message: _lastFailure ? _lastFailure.message : ''
+    };
+  }
+
+  function emitStatus() {
+    if (!root || typeof root.dispatchEvent !== 'function' || typeof root.CustomEvent !== 'function') return;
+    root.dispatchEvent(new root.CustomEvent('math-storage-status', { detail: getStatus() }));
+  }
+
+  function fail(key, operation, error) {
+    _lastFailure = {
+      key: key,
+      operation: operation,
+      message: error && error.message ? error.message : 'Browser storage is unavailable.'
+    };
+    emitStatus();
+  }
+
+  function clearFailureIfHealthy() {
+    if (Object.keys(_pendingWrites).length || Object.keys(_blockedReads).length) return;
+    if (_lastFailure) {
+      _lastFailure = null;
+      emitStatus();
+    }
+  }
 
   function _defaultLocal() {
     return typeof window !== 'undefined' ? window.localStorage : null;
@@ -76,23 +113,77 @@
   function load(key, fallback) {
     try {
       var s = _local().getItem(key);
-      return s ? JSON.parse(s) : fallback;
+      var value = s ? JSON.parse(s) : fallback;
+      delete _blockedReads[key];
+      clearFailureIfHealthy();
+      return value;
     } catch (e) {
-      /* Storage may be disabled, in private mode, or over quota.
-         Fail silently: return the fallback so the app keeps working. */
+      /* Never let a fallback produced by a failed read overwrite the
+         existing record on the next save. Keep that key write-blocked
+         until a later read proves that its current value is readable. */
+      _blockedReads[key] = true;
+      fail(key, 'read', e);
       return fallback;
     }
   }
 
   function save(key, val) {
+    var serialized;
     try {
-      _local().setItem(key, JSON.stringify(val));
-      return true;
+      serialized = JSON.stringify(val);
     } catch (e) {
-      /* Storage may be disabled, in private mode, or over quota.
-         Fail silently: return false. The app continues without saving. */
+      fail(key, 'serialize', e);
       return false;
     }
+
+    if (_blockedReads[key]) {
+      _pendingWrites[key] = serialized;
+      fail(key, 'read', new Error('The existing saved record could not be read safely.'));
+      return false;
+    }
+
+    try {
+      _local().setItem(key, serialized);
+      delete _pendingWrites[key];
+      clearFailureIfHealthy();
+      return true;
+    } catch (e) {
+      /* Retain the newest value in memory so the learner can retry after
+         freeing storage. The previous durable value is not removed. */
+      _pendingWrites[key] = serialized;
+      fail(key, 'write', e);
+      return false;
+    }
+  }
+
+  function retryPending() {
+    var saved = 0;
+    var blocked = Object.keys(_blockedReads);
+    blocked.forEach(function (key) {
+      try {
+        var current = _local().getItem(key);
+        if (current) JSON.parse(current);
+        delete _blockedReads[key];
+      } catch (e) {
+        fail(key, 'read', e);
+      }
+    });
+
+    Object.keys(_pendingWrites).forEach(function (key) {
+      if (_blockedReads[key]) return;
+      try {
+        _local().setItem(key, _pendingWrites[key]);
+        delete _pendingWrites[key];
+        saved += 1;
+      } catch (e) {
+        fail(key, 'write', e);
+      }
+    });
+
+    clearFailureIfHealthy();
+    var status = getStatus();
+    status.saved = saved;
+    return status;
   }
 
   function loadTopic() {
@@ -146,7 +237,9 @@
     setSessionAdapter: setSessionAdapter,
     isValidProgressFile: isValidProgressFile,
     isValidProfileFile: isValidProfileFile,
-    isAvailable: isAvailable
+    isAvailable: isAvailable,
+    getStatus: getStatus,
+    retryPending: retryPending
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
