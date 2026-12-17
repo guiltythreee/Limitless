@@ -77,6 +77,7 @@ jobs:
 
           git fetch origin main --quiet
           main_sha="$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq '.object.sha')"
+          git fetch origin "$main_sha" --quiet
           echo "Evaluating open PRs against main $main_sha"
           {
             echo "## Automatic PR queue"
