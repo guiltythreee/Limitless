@@ -133,3 +133,14 @@ This prevents empty workspaces, draft graph nodes and resource links from being 
 ### Source documentation issue
 
 The Logical Reasoning README is copied from Probability and names Probability's curriculum, pathway structure, reference textbooks and lesson counts. This is a source-documentation defect, not proof that the Logical Reasoning content itself is wrong. Record it for correction after the Logical Reasoning syllabus baseline has been established; do not reuse those references as its academic scope.
+
+
+## Evidence limits and confidence
+
+This pass read the canonical taxonomy and registration list plus selected source registrations, catalogue/ledger/validator files, representative course data and existing handoffs. It did not read every lesson, proof, exercise, solution, question key, visual asset or resource in all 11 registrations. It did not yet inspect every discipline workflow or run every discipline validator. Consequently:
+
+- The registration/source-owner inventory is a high-confidence structural snapshot of the inspected mainline files.
+- The classifications of Statistics, Computer Science, Humanities, Game Theory, Metallurgy and Quant Trading are grounded in the exact files named above, but are not independent subject reviews.
+- The counts and states copied from prior handoffs are historical claims unless the source file was directly inspected in this pass; stale handoff content is explicitly called out where found.
+- No course receives a completeness or quality pass from this inventory. A course-level conclusion requires full lesson/assessment inspection, section-level reference mapping and independent subject review.
+- External academic reference research has not yet been completed for every discipline. It should be done per audit unit, not by applying one common textbook set to all subjects.
