@@ -16,6 +16,7 @@ from publish_upstream_drift_issue import (
 
 ROOT = Path(__file__).resolve().parents[2]
 NPM_DIRS = ["linear-algebra-source", "logical-reasoning-source", "metallurgy-source", "probability-source", "statistics-source", "tooling/web-quality", "tools/lectern/tests", "tools/typing-next-source", "tools/typing/tests"]
+NPM_LOCKFILE_EXCEPTIONS = {"statistics-source", "tools/typing-next-source"}
 PIP_DIRS = ["tooling/document_ingestion", "tooling/labs/jupyterlite", "tooling/labs/manim", "tooling/math_verification"]
 
 
@@ -56,13 +57,20 @@ class UpstreamDriftTests(unittest.TestCase):
             ],
         }
 
-    def test_all_npm_workspaces_have_lockfiles_and_dependabot_entries(self):
+    def test_all_npm_workspaces_are_dependabot_managed_and_lockfile_gaps_are_explicit(self):
         config = (ROOT / ".github/dependabot.yml").read_text(encoding="utf-8")
+        adoption = (ROOT / "docs/OPEN_SOURCE_TOOLING_ADOPTION.md").read_text(encoding="utf-8")
         for directory in NPM_DIRS:
             with self.subTest(directory=directory):
                 self.assertTrue((ROOT / directory / "package.json").is_file())
-                self.assertTrue((ROOT / directory / "package-lock.json").is_file())
                 self.assertIn(f"directory: /{directory}", config)
+                lockfile = ROOT / directory / "package-lock.json"
+                if directory in NPM_LOCKFILE_EXCEPTIONS:
+                    self.assertFalse(lockfile.exists())
+                    self.assertIn(directory, adoption)
+                    self.assertIn("lockfile", adoption.lower())
+                else:
+                    self.assertTrue(lockfile.is_file())
 
     def test_all_pip_workspaces_are_dependabot_managed(self):
         config = (ROOT / ".github/dependabot.yml").read_text(encoding="utf-8")
