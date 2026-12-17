@@ -4,9 +4,9 @@
 **Issue:** [#572 — Build evidence-based adaptive training for Maths Trainer](https://github.com/guiltythreee/Limitless/issues/572)  
 **GitHub Project:** #1, Limitless Engineering Backlog  
 **Repository:** `guiltythreee/Limitless`  
-**Current main base:** `main` at the Statistics-export merge checkpoint `500f1bc07e518959aae878ec69fb521522184260`  
-**Working branch:** `feat/math-trainer-phase2-mainline-20261217`  
-**Status:** Phase 1 and Phase 3 screening are merged. Phase 2 calibrated learner evidence is being transplanted onto the post-Phase-3 mainline with a compatibility correction to preserve the assessment script. No Phase 2 merge or deployment is claimed.
+**Current main:** `282a25c481496880832830f906c8a78c847cc2dd` (documentation-only reconciliation after the deployed application commit below)  
+**Deployed application commit:** `526ba3fb79c8f69759672c58f9ef13f189d52915`  
+**Status:** Phase 1 (PR #600), Phase 2 calibrated learner evidence (PR #640) and Phase 3 first-use screening (PR #622) are merged. Cloudflare deployment #50071865448 passed production verification.
 
 ## Intended learner outcome
 
@@ -33,7 +33,7 @@ No competing generator, learner registry, storage layer, course registry or clou
 - Timeouts, skips, assisted answers and invalid/incomplete input remain distinct from independent conceptual errors.
 - Legacy attempts remain readable; missing subskill metadata is never fabricated.
 
-## Phase 2 — calibrated learner evidence model (current branch)
+## Phase 2 — calibrated learner evidence model (merged via PR #640)
 
 The pure, deterministic and storage-agnostic module `tools/math/learner-model.js` consumes Phase-1 attempt metadata and returns evidence summaries. It does not persist data, generate questions, change automatic drill prescriptions or replace shared Studies mastery.
 
@@ -55,27 +55,28 @@ These are synthetic-policy checks, not real-cohort validation. Revisit threshold
 
 ### Integration compatibility requirement
 
-PR #622 introduced the first-use assessment and its `assessment.js` entry point. The earlier Phase 2 branch was based on the pre-screening mainline and its `index.html` omitted that script. The current transplant adds `learner-model.js` before `math-coach.js` while retaining `assessment.js` and the merged assessment UI. This is a required regression guard.
+PR #622 introduced the first-use assessment and its `assessment.js` entry point. PR #640 was based on the post-Phase-3 mainline and preserves the assessment script and UI. `learner-model.js` loads before `math-coach.js`; the existing assessment entry point remains intact. Regression coverage includes MathCoach integration and preservation of the first-use assessment entry point.
 
 ## Phase 3 — first-use screening and confirmation (merged)
 
 - [PR #622](https://github.com/guiltythreee/Limitless/pull/622) merged on 2026-12-17.
 - Adds an untimed screen across 18 skills, pause/resume, skip handling, a transparent results view and explicit three-question confirmation for possible gaps.
 - Screening records remain separate from scored attempts and XP/rewards.
-- Direct browser interaction, responsive layout, keyboard and screen-reader acceptance still need review before final product acceptance.
+- The owner explicitly waived manual browser interaction, responsive-layout, keyboard and screen-reader review for this release. Those checks were not performed; the automated production smoke suite does not claim to replace them.
 
 ## Remaining phases
 
 1. **Phase 4 — adaptive planner:** balance remediation, maintenance, transfer/generalisation and progressive difficulty; explain why each skill is selected and what evidence would change the plan.
 2. **Phase 5 — longitudinal progression:** update evidence across sessions and add delayed retention/reassessment checks.
-3. **Phase 6 — product acceptance:** test the complete first-use-to-training journey, desktop/mobile, keyboard/accessibility, import/export compatibility, existing learner-data preservation and Cloudflare production routes.
+3. **Release verification:** Cloudflare production routes, static assets, Bookkeys iframe and search-index checks passed in run #50071865448. Manual browser/mobile/accessibility review was waived by the owner; import/export compatibility and learner-data preservation remain regression boundaries for subsequent planner work.
 
 ## Validation status
 
-- The Phase 2 branch's Maths Trainer Regression Tests, Content Processing Engine and Site Navigation checks passed on its previous exact code head. Those results are historical and must be rerun on this post-Phase-3 branch.
-- The previous Agent PR evidence gate failed because the PR body did not include an explicit validation-evidence label; correct the evidence text and rerun.
-- No direct browser review is claimed for Phase 3 screening.
-- No Phase 2 merge or Cloudflare deployment is claimed.
+- **PR #640 exact head:** `7efbca84c5d3b35242b990858b36474908ebb526`; Maths Trainer Regression Tests [#50071090610](https://github.com/guiltythreee/Limitless/actions/runs/50071090610), Content Processing Engine [#50071090476](https://github.com/guiltythreee/Limitless/actions/runs/50071090476), Site Navigation [#50071090678](https://github.com/guiltythreee/Limitless/actions/runs/50071090678), Agent PR evidence [#50071090731](https://github.com/guiltythreee/Limitless/actions/runs/50071090731) and backlog sync [#50071090782](https://github.com/guiltythreee/Limitless/actions/runs/50071090782) all passed.
+- **PR #622 exact head:** `00e96ecbdf158f6799f7626cead83d4b64c7c825`; all seven associated PR workflow runs passed, including Maths Trainer Regression Tests, Site Navigation, Content Processing Engine, Agent PR evidence and backlog sync.
+- **Current main:** Maths Trainer Regression Tests and Site Navigation passed on `526ba3fb79c8f69759672c58f9ef13f189d52915`.
+- **Production:** Cloudflare deployment [#50071865448](https://github.com/guiltythreee/Limitless/actions/runs/50071865448) succeeded; all export freshness, build, registry/route, navigation/search, Worker, static-asset, Bookkeys iframe and production search checks passed.
+- Manual browser/mobile/accessibility review was explicitly waived by the owner for this release and was not performed.
 
 ## Preservation boundaries
 
