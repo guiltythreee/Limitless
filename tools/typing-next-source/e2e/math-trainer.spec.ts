@@ -65,13 +65,16 @@ test("Maths Trainer exports and imports retention metadata through a real browse
   const sourcePage = await sourceContext.newPage();
   const sourceErrors: string[] = [];
   sourcePage.on("pageerror", (error) => sourceErrors.push(error.message));
-  await sourcePage.addInitScript(({ runs, attempts }) => {
+  const sourceResponse = await sourcePage.goto("/tools/math/", { waitUntil: "domcontentloaded" });
+  expect(sourceResponse?.status()).toBe(200);
+  await expect(sourcePage.getByRole("heading", { name: "Math Trainer" })).toBeVisible();
+  // Seed after the app's first boot, then reload so the fixture exercises the same
+  // persisted localStorage path that a returning learner uses.
+  await sourcePage.evaluate(({ runs, attempts }) => {
     localStorage.setItem("limitless.math.v1.runs", JSON.stringify(runs));
     localStorage.setItem("limitless.math.v1.attempts", JSON.stringify(attempts));
   }, { runs: [sourceRun], attempts: [sourceAttempt] });
-
-  const sourceResponse = await sourcePage.goto("/tools/math/", { waitUntil: "domcontentloaded" });
-  expect(sourceResponse?.status()).toBe(200);
+  await sourcePage.reload({ waitUntil: "domcontentloaded" });
   await expect(sourcePage.getByRole("heading", { name: "Math Trainer" })).toBeVisible();
   await expect(sourcePage.locator("#retention-review-panel")).toBeVisible();
   await expect(sourcePage.getByRole("heading", { name: "Your records" })).toBeVisible();
@@ -98,13 +101,14 @@ test("Maths Trainer exports and imports retention metadata through a real browse
   const destinationPage = await destinationContext.newPage();
   const destinationErrors: string[] = [];
   destinationPage.on("pageerror", (error) => destinationErrors.push(error.message));
-  await destinationPage.addInitScript(({ runs, attempts }) => {
+  const destinationResponse = await destinationPage.goto("/tools/math/", { waitUntil: "domcontentloaded" });
+  expect(destinationResponse?.status()).toBe(200);
+  await expect(destinationPage.getByRole("heading", { name: "Math Trainer" })).toBeVisible();
+  await destinationPage.evaluate(({ runs, attempts }) => {
     localStorage.setItem("limitless.math.v1.runs", JSON.stringify(runs));
     localStorage.setItem("limitless.math.v1.attempts", JSON.stringify(attempts));
   }, { runs: [existingRun], attempts: [existingAttempt] });
-
-  const destinationResponse = await destinationPage.goto("/tools/math/", { waitUntil: "domcontentloaded" });
-  expect(destinationResponse?.status()).toBe(200);
+  await destinationPage.reload({ waitUntil: "domcontentloaded" });
   await expect(destinationPage.getByRole("heading", { name: "Math Trainer" })).toBeVisible();
   await destinationPage.locator("#file-import").setInputFiles({
     name: download.suggestedFilename(),
