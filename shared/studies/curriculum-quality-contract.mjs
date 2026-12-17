@@ -157,6 +157,30 @@ const CONCEPT_ELEMENT_KINDS = new Set([
 ]);
 const PRACTICE_STAGE_ORDER = ["guided","independent","variation","mixed","transfer"];
 const PRACTICE_STAGES = new Set(PRACTICE_STAGE_ORDER);
+const LESSON_ARCHETYPE_REQUIREMENTS = Object.freeze({
+  theory: [
+    "learning-outcome","conceptual-intuition","definitions-notation","principles-results",
+    "explanation-reasoning","example-application","limitations-boundaries"
+  ],
+  "proof-derivation": [
+    "learning-outcome","prerequisite-link","statement-assumptions","proof-derivation-steps",
+    "conclusion-interpretation","counterexample-or-validation"
+  ],
+  "numerical-method": [
+    "learning-outcome","problem-specification","method-selection","algorithm-procedure",
+    "worked-calculation","result-interpretation","result-validation"
+  ],
+  "experimental-laboratory": [
+    "learning-outcome","experiment-objective","apparatus-materials","procedure",
+    "observations-data","uncertainty-error-analysis","conclusion"
+  ],
+  "historical-source-interpretation": [
+    "learning-outcome","source-provenance","historical-context","interpretive-claim",
+    "supporting-evidence","alternative-interpretation","limitations-bias"
+  ]
+});
+const LESSON_ARCHETYPE_IDS = new Set(Object.keys(LESSON_ARCHETYPE_REQUIREMENTS));
+const LESSON_COMPONENT_KINDS = new Set(Object.values(LESSON_ARCHETYPE_REQUIREMENTS).flat());
 const nonEmpty = value => typeof value === "string" && value.trim().length > 0;
 const validDate = value => nonEmpty(value) && Number.isFinite(Date.parse(value));
 const isArray = Array.isArray;
