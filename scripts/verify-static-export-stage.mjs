@@ -56,15 +56,52 @@ for (const moduleName of moduleRoots) {
   assert.match(html, /<html\b/i, "Expected an HTML document for " + moduleName);
   assert.match(html, /\/_next\//, "Expected Next.js static assets for " + moduleName);
   const attrs = [...html.matchAll(/(?:src|href)=["']([^"']+)["']/gi)].map((match) => match[1]);
+  const moduleAssets = attrs.filter((value) => value.startsWith("/" + moduleName + "/_next/"));
+  assert.ok(moduleAssets.length > 0, "Expected explicit module chunk references for " + moduleName);
   for (const value of attrs) {
     if (!value.startsWith("/")) continue;
     const clean = decodeURIComponent(value.split(/[?#]/, 1)[0]);
-    if (!(clean.startsWith("/supabase/") || clean.startsWith("/shared/")
-      || clean.startsWith("/_next/") || clean === "/site-theme.js")) continue;
+    if (!(clean.startsWith("/" + moduleName + "/_next/") || clean.startsWith("/supabase/")
+      || clean.startsWith("/shared/") || clean.startsWith("/_next/") || clean === "/site-theme.js")) continue;
     const target = resolve(root, "." + clean);
     assert.ok(target === root || target.startsWith(root + sep), "Asset reference escaped staging root: " + value);
-    assert.ok(await exists(target), "Module references missing shared/root asset: " + value);
+    assert.ok(await exists(target), "Module references missing staged asset: " + value);
   }
+}
+const bookkeysHtml = await readFile(join(root, "tools/typing/bookkeys-app/index.html"), "utf8");
+assert.match(bookkeysHtml, /Type your way through the books you love/i,
+  "Bookkeys static export must contain its server-rendered home interface");
+assert.match(bookkeysHtml, /_next\//, "Bookkeys export must reference Next.js assets");
+const bookkeysAssets = [...bookkeysHtml.matchAll(/<(?:script|link)\b[^>]*(?:src|href)=["']([^"']*\/_next\/[^"']+)["'][^>]*>/gi)]
+  .map((match) => match[1]);
+assert.ok(bookkeysAssets.length > 0, "Bookkeys HTML must reference static Next.js assets");
+for (const value of bookkeysAssets) {
+  const pathname = new URL(value, "https://staging.invalid/tools/typing/bookkeys-app/").pathname;
+  assert.ok(await exists(join(root, decodeURIComponent(pathname.slice(1)))),
+    "Bookkeys references missing staged asset: " + value);
+}
+const typingShell = await readFile(join(root, "tools/typing/index.html"), "utf8");
+assert.match(typingShell, /<iframe[^>]+src=["']bookkeys-app\//i,
+  "Bookkeys host shell must embed the static app directly");
+const mathHtml = await readFile(join(root, "tools/math/index.html"), "utf8");
+assert.match(mathHtml, /<title>Math Trainer — Limitless<\/title>/,
+  "Maths Trainer static shell is missing");
+assert.match(mathHtml, /retention-review\.js/, "Maths Trainer must load its retention scheduler");
+const retentionSource = await readFile(join(root, "tools/math/retention-review.js"), "utf8");
+assert.match(retentionSource, /MathRetentionReview/, "Maths Trainer retention API is missing");
+const localMarkers = [
+  ["tooling/labs/pyodide/index.html", ["Probability Lab", "../lab.css", "./app.js", "Run simulation"]],
+  ["tooling/labs/pyodide/app.js", ['new Worker("./python-worker.js", { type: "module" })', "trialLabel.textContent", "#trials-value", "Preparing the local Python runtime"]],
+  ["tooling/labs/pyodide/python-worker.js", ["loadPyodide", "v314.0.8", "250000"]],
+  ["tooling/labs/jsxgraph/index.html", ["Calculus Lab", "../lab.css", "./app.js", "jsxgraphcore.js"]],
+  ["tooling/labs/jsxgraph/app.js", ["JXG.JSXGraph.initBoard", "functiongraph", "#readout"]],
+  ["tooling/labs/lab.css", [".site-global-nav", ".workspace", "@media (max-width: 760px)", ':root[data-theme="dark"]']],
+  ["site-theme.js", ["limitless.site.theme", "localStorage.getItem", "data-theme"]],
+];
+for (const [path, markers] of localMarkers) {
+  const source = await readFile(join(root, path), "utf8");
+  for (const marker of markers) assert.ok(source.includes(marker),
+    "Root-site asset is missing expected production marker " + marker + " in " + path);
 }
 const catalogText = await readFile(join(root, "studies-catalog.js"), "utf8");
 for (const moduleName of moduleRoots) {
