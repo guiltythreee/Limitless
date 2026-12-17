@@ -14,9 +14,9 @@ function classify(files, extras = {}) {
   });
 }
 
-test('documentation-only PRs auto-merge only with explicit opt-in', () => {
+test('documentation-only PRs auto-merge by default except protected operating documents', () => {
   assert.equal(classify(['docs/USAGE.md', 'README.md']).autoMerge, true);
-  assert.equal(classify(['docs/USAGE.md'], { body: '' }).autoMerge, false);
+  assert.equal(classify(['docs/USAGE.md'], { body: '' }).autoMerge, true);
   assert.equal(classify(['docs/PROJECT_TRACKER.md']).autoMerge, false);
   assert.equal(classify(['docs/PR_AUTOMATION.md']).autoMerge, false);
 });
