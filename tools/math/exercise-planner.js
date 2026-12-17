@@ -56,22 +56,34 @@
     };
   }
   function recentEvidence(rawAttempts,now,windowMs){
-    var bySkill=Object.create(null);
+    var bySkill=Object.create(null),seen=Object.create(null);
     (Array.isArray(rawAttempts)?rawAttempts:[]).forEach(function(row){
       if(!row||typeof row!=='object'||typeof row.primarySkillId!=='string')return;
+      if(row.independent!==true||Number(row.hintCount||0)>0||row.assisted===true)return;
+      var result=row.r||row.result;
+      if(result!=='correct'&&result!=='wrong')return;
       var ts=Number(row.ts||row.createdAt||0);
       if(ts>0&&now-ts>windowMs)return;
-      var skill=row.primarySkillId,list=bySkill[skill]||(bySkill[skill]=[]);
+      var prompt=typeof row.questionId==='string'&&row.questionId?row.questionId:
+        (typeof row.questionFingerprint==='string'&&row.questionFingerprint?row.questionFingerprint:
+          (typeof row.q==='string'&&row.q.trim()?row.q.normalize('NFKC').replace(/\\s+/g,' ').trim():
+            (typeof row.text==='string'&&row.text.trim()?row.text.normalize('NFKC').replace(/\\s+/g,' ').trim():null)));
+      if(!prompt)return;
+      var skill=row.primarySkillId,key=skill+String.fromCharCode(0)+prompt;
+      // Only the first independent scored observation for a displayed prompt
+      // contributes to recent family coverage. Skips, timeouts, hints and retries
+      // cannot consume an unseen family or create new evidence.
+      if(seen[key])return;
+      seen[key]=true;
+      var list=bySkill[skill]||(bySkill[skill]=[]);
       list.push({
         ts:finite(ts)?ts:0,
         family:typeof row.questionFamilyId==='string'?row.questionFamilyId:null,
-        prompt:typeof row.questionId==='string'?row.questionId:
-          (typeof row.questionFingerprint==='string'?row.questionFingerprint:null)
+        prompt:prompt
       });
     });
     Object.keys(bySkill).forEach(function(skill){
       bySkill[skill].sort(function(a,b){return a.ts-b.ts;});
-      bySkill[skill]=bySkill[skill].slice(-30);
     });
     return bySkill;
   }
@@ -105,7 +117,7 @@
     }
     function contextFor(skillId){
       var rows=recent[skillId]||[];
-      var familyIds=recentUnique(rows,'family',4);
+      var familyIds=uniqueStrings(rows.map(function(row){return row.family;}).filter(Boolean));
       var prompts=recentUnique(rows,'prompt',20);
       var allFamilies=uniqueStrings(familiesBySkill[skillId]||[]);
       var unseen=allFamilies.filter(function(id){return familyIds.indexOf(id)<0;});
