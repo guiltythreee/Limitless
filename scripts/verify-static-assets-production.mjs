@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const origin = process.env.LIMITLESS_PRODUCTION_ORIGIN || "https://limitless.beyondthelimits.workers.dev";
+const workerVersionId = process.env.LIMITLESS_WORKER_VERSION_ID;
 const ignoreText = readFileSync(new URL("../.assetsignore", import.meta.url), "utf8");
 const ignoreEntries = new Set(ignoreText.split(/\r?\n/).map((line) => line.trim())
   .filter((line) => line && !line.startsWith("#")));
@@ -34,6 +35,16 @@ console.log(`Static asset exclusion policy passed (${requiredExclusions.length} 
 
 if (process.argv.includes("--check-config")) process.exit(0);
 
+assert.match(
+  workerVersionId || "",
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
+  "Production verification must pin requests to the exact newly deployed Worker version.",
+);
+const versionHeaders = {
+  "Cloudflare-Workers-Version-Overrides": `limitless="${workerVersionId}"`,
+};
+console.log(`Pinning production smoke requests to Worker version ${workerVersionId}.`);
+
 const routes = [
   "/probability/",
   "/probability/studies/",
@@ -65,15 +76,19 @@ const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, mill
 async function fetchUntil(path, predicate, expected) {
   const url = new URL(path, origin);
   let last;
-  for (let attempt = 1; attempt <= 8; attempt += 1) {
+  for (let attempt = 1; attempt <= 20; attempt += 1) {
     try {
-      const response = await fetch(url, { cache: "no-store", redirect: "follow" });
+      const response = await fetch(url, {
+        cache: "no-store",
+        redirect: "follow",
+        headers: versionHeaders,
+      });
       if (predicate(response)) return response;
       last = new Error(`${url.pathname}: expected ${expected}, received HTTP ${response.status}`);
     } catch (error) {
       last = error;
     }
-    if (attempt < 8) await wait(2000);
+    if (attempt < 20) await wait(2000);
   }
   throw last ?? new Error(`Could not verify ${url}`);
 }

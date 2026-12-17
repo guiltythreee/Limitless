@@ -1,4 +1,4 @@
-**Last updated:** 2026-12-17 (IST; current main `420c9f0dc777bcaa66aff1e095eb144cb35e95fa`; Maths Trainer Phase 6 browser acceptance PR #696 merged as `cb61f80087729b4fe6ea01598baeace78fb3dc1b`; initial signed-out local-progress regression corrected; Cloudflare deployment #50106649629 passed production browser export/import/reload and mobile keyboard checks; manual screen-reader/accessibility review remains outstanding.)
+**Last updated:** 2026-12-17 (IST; current main `a9fa4e58779aba620b48dc309e0ca5ff56fdf854`; Maths Trainer Phase 6 browser acceptance PR #696 merged as `cb61f80087729b4fe6ea01598baeace78fb3dc1b`; initial signed-out local-progress regression corrected; Cloudflare deployment #50106649629 passed production browser export/import/reload and mobile keyboard checks; manual screen-reader/accessibility review remains outstanding.)
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
@@ -493,7 +493,7 @@ Together, #566 and #560 prove the expanded Maths Trainer test-only auto-merge pa
 
 ## Static export architecture review — project to-do (17 December 2026)
 
-**Status: initial read-only inventory in progress.** Handoff: `docs/STATIC_EXPORT_ARCHITECTURE_REVIEW_HANDOFF_2026-12-17.md`.
+**Status: initial inventory complete; asset-filter remediation PR #704 merged and production-verified; exact-version production verification PR #707 in progress; architecture comparison in progress.** Handoff: `docs/STATIC_EXPORT_ARCHITECTURE_REVIEW_HANDOFF_2026-12-17.md`.
 
 Determine whether independently generated module exports are required, whether their build/publication pipeline can be simplified, or whether a different delivery model would be safer. Stale-export deployment blocks expose source/export drift as an operational cost, but do not prove that exports are architecturally wrong.
 
@@ -508,12 +508,12 @@ Determine whether independently generated module exports are required, whether t
 
 **Boundary:** internal architecture work, not curriculum work. Do not expand courses, hand-edit generated exports, bypass freshness checks, or change hosting incidentally. Keep current release behavior until a tested replacement is approved.
 
-**First action:** read-only inventory of module manifests, export directories, `.source-commit` markers, build/publish workflows and production asset consumers.
+**Initial inventory complete:** the linked handoff records all five source/export mappings, production consumers, publisher workflows, freshness markers, asset packaging and Cloudflare delivery constraints. Next: complete version-pinned verification in PR #707, then prototype build-at-deploy and compare it with reusable publisher-workflow reuse.
 
 
 ## Static export architecture review — inventory checkpoint (17 December 2026)
 
-**Status: initial repository inventory recorded; asset-filter remediation PR #704 in progress; architecture comparison in progress.** Handoff: `docs/STATIC_EXPORT_ARCHITECTURE_REVIEW_HANDOFF_2026-12-17.md`. PR #670 established this project and is merged as `99f4a3233639e99b34279d71b9ffc724384405a0`.
+**Status: inventory complete; asset-filter remediation PR #704 merged and production-verified; exact-version production verification PR #707 in progress; architecture comparison in progress.** Handoff: `docs/STATIC_EXPORT_ARCHITECTURE_REVIEW_HANDOFF_2026-12-17.md`. PR #670 established this project and is merged as `99f4a3233639e99b34279d71b9ffc724384405a0`.
 
 Initial inspection maps five source workspaces to five generated root asset directories. All five apps use Next.js static export; Cloudflare Workers Static Assets serves the repository root, and the Worker delegates ordinary requests to `ASSETS.fetch`. The root Studies catalogue is separately generated from source-owned registrations and links into these module routes.
 
@@ -521,12 +521,12 @@ All five freshness markers currently point to `300c0ccd`; the declared module so
 
 **Early distinction:** static build output is required by the current Cloudflare asset-serving contract, but it is not yet proven that those generated files must be committed to Git. The five publishers repeat similar artifact/branch/PR mechanics, which is a candidate for reuse. No architecture choice or production behavior change has been made.
 
-**Next:** remediate incomplete static-asset exclusions in PR #704 and verify production route/404 behavior; then reconcile workflow input filters and compare CI build-and-stage with reusable publisher extraction. Keep the existing freshness guard fail-closed until a replacement is proven.
+**Next:** finish exact-version verification in PR #707; then reconcile module workflow input filters and compare CI build-and-stage with reusable publisher extraction. Keep the existing freshness guard fail-closed until a replacement is proven.
 
 
 ### Immediate asset-packaging remediation (17 December 2026)
 
-The first Cloudflare asset-manifest audit found build-only workspace files and Bookkeys Next.js cache/output paths in the upload list. PR #704 adds missing source-workspace, nested .next-cache and .source-commit exclusions, plus a production check that confirms the five module route groups still serve and build-only paths are not served. This is separate from the architecture decision: generated module exports remain intact.
+The first Cloudflare asset-manifest audit found build-only workspace files and Bookkeys Next.js cache/output paths in the upload list. PR #704 merged missing source-workspace, nested .next-cache and .source-commit exclusions. Deployment #50105110940 subsequently passed all ten module routes and all twelve excluded source/cache/marker paths, confirming the earlier unpinned HTTP 200 was transient propagation/version skew. Deployment #50106649629 then passed all 20 deployment steps. Generated module exports remain intact.
 
 
 ## Maths Trainer Phase 6 — production acceptance closeout — 17 December 2026
@@ -537,3 +537,10 @@ The first Cloudflare asset-manifest audit found build-only workspace files and B
 - **Deployment:** Cloudflare attempt [#50104306989](https://github.com/guiltythreee/Limitless/actions/runs/50104306989) stopped at the fail-closed stale Probability export guard. After generated exports were refreshed, deployment [#50106649629](https://github.com/guiltythreee/Limitless/actions/runs/50106649629) passed all 20 deployment steps. Its production Playwright suite passed both the browser backup round-trip/reload persistence test and mobile keyboard assessment test against the deployed Worker.
 - **Follow-up PR #714:** adds diagnostics to the existing browser test while keeping the persistence assertion strict. Exact-head Maths Trainer tests passed [#50105998683](https://github.com/guiltythreee/Limitless/actions/runs/50105998683); its Agent PR evidence gate initially failed due to incomplete description evidence. The description has been updated; the new gate result is pending. This test-only diagnostic PR is not required for the merged runtime correction and remains unmerged.
 - **Remaining human acceptance:** screen-reader and full manual accessibility review remain outstanding.
+
+
+### Exact-version production verification (PR #707)
+
+PR #707 captures the deployed Worker version and pins all post-deploy HTTP verifiers, production search checks and Playwright contexts to that version. The prior Maths Trainer backup/restore failure was a separate local-first persistence bug in the initial signed-out Supabase callback; the corrected mainline behavior is documented in the Maths Trainer Phase 6 closeout above, and deployment #50106649629 passed the browser backup/restore and mobile keyboard tests. PR #707 does not change learner-data code; it makes deployment verification version-consistent.
+
+The deploy workflow previously ignored changes to its own workflow file. PR #707 removes that self-ignore so merging a deployment-workflow change triggers the production release path and exercises the new version-pinned checks.
