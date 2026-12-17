@@ -54,6 +54,10 @@ for (const path of allFiles) {
 for (const moduleName of moduleRoots) {
   const html = await readFile(join(root, moduleName, "index.html"), "utf8");
   assert.match(html, /<html\b/i, "Expected an HTML document for " + moduleName);
+  assert.match(html, /<main\b/i, "Expected a rendered application main element for " + moduleName);
+  assert.match(html, /<h1\b/i, "Expected a rendered page heading for " + moduleName);
+  assert.doesNotMatch(html, /class=["'][^"']*next-error-h1/i,
+    "A static 404 page must not be accepted as the module home route: " + moduleName);
   assert.match(html, /\/_next\//, "Expected Next.js static assets for " + moduleName);
   const attrs = [...html.matchAll(/(?:src|href)=["']([^"']+)["']/gi)].map((match) => match[1]);
   const moduleAssets = attrs.filter((value) => value.startsWith("/" + moduleName + "/_next/"));
