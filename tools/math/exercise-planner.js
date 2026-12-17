@@ -130,8 +130,9 @@
       var ev=evidenceSummary(record);
       var reason=reasonOverride||('Only '+ev.distinctQuestions+' distinct prompts across '+ev.questionFamilies+
         ' known question families are available. This session gathers more independent evidence; it does not assign a weakness label.');
-      add('evidence',record,tierId,20-ev.distinctQuestions,reason,context);
-      add('evidence',record,tierId,19-ev.distinctQuestions,reason,context);
+      var priority=20-ev.distinctQuestions+ev.distinctIncorrectQuestions*3;
+      add('evidence',record,tierId,priority,reason,context);
+      add('evidence',record,tierId,priority-0.1,reason,context);
     }
     model.skills.forEach(function(record){
       if(!record||typeof record.skillId!=='string')return;
