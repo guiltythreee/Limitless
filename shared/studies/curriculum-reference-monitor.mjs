@@ -88,7 +88,13 @@ function httpsGetPinned(url, { timeoutMs, maxBytes, resolveHost }) {
   return new Promise((resolve, reject) => {
     let settled = false;
     const finish = (fn, value) => { if (!settled) { settled = true; fn(value); } };
+    const dnsTimer = setTimeout(() => {
+      const error = new Error("DNS resolution timed out"); error.code = "ETIMEDOUT";
+      finish(reject, error);
+    }, timeoutMs);
     resolveHost(url.hostname).then(address => {
+      clearTimeout(dnsTimer);
+      if (settled) return;
       const request = https.request(url, {
         method: "GET",
         agent: false,
@@ -125,7 +131,7 @@ function httpsGetPinned(url, { timeoutMs, maxBytes, resolveHost }) {
       });
       request.on("error", error => finish(reject, error));
       request.end();
-    }).catch(error => finish(reject, error));
+    }).catch(error => { clearTimeout(dnsTimer); finish(reject, error); });
   });
 }
 
@@ -149,10 +155,10 @@ export async function pollCurriculumReference(reference, {
 } = {}) {
   const base = { referenceId: reference?.id ?? null, title: reference?.title ?? null, sourceUrl: reference?.sourceUrl ?? null };
   const eligibility = assessLiveMonitorEligibility(reference, { asOf, maxAgeDays });
-  if (!eligibility.eligible) return { ...base, status: "not-eligible", findings: eligibility.findings };
+  if (!eligibility.eligible) return { ...base, eligible: false, status: "not-eligible", findings: eligibility.findings };
   const host = eligibility.url.hostname.toLowerCase();
   if (!(allowedHosts instanceof Set ? allowedHosts : parseAllowedHosts(allowedHosts)).has(host)) {
-    return { ...base, status: "host-not-allowlisted", findings: ["exact-host-not-allowlisted"] };
+    return { ...base, eligible: false, status: "host-not-allowlisted", findings: ["exact-host-not-allowlisted"] };
   }
   const boundedTimeout = Math.max(1000, Math.min(30_000, Number(timeoutMs) || DEFAULT_TIMEOUT_MS));
   const boundedBytes = Math.max(1024, Math.min(HARD_MAX_BYTES, Number(maxBytes) || DEFAULT_MAX_BYTES));
@@ -162,22 +168,22 @@ export async function pollCurriculumReference(reference, {
   } catch (error) {
     const status = error?.code === "CURRICULUM_DNS_BLOCKED" ? "dns-blocked"
       : error?.code === "ETIMEDOUT" ? "timeout" : "network-error";
-    return { ...base, status, findings: [String(error?.code ?? error?.message ?? "network-error")] };
+    return { ...base, eligible: true, status, findings: [String(error?.code ?? error?.message ?? "network-error")] };
   }
-  if (response.transportError) return { ...base, status: response.transportError, findings: [response.transportError] };
+  if (response.transportError) return { ...base, eligible: true, status: response.transportError, findings: [response.transportError] };
   const httpStatus = classifyHttp(response.statusCode);
-  if (httpStatus !== "ok") return { ...base, status: httpStatus, httpStatus: response.statusCode, findings: ["http-" + response.statusCode] };
+  if (httpStatus !== "ok") return { ...base, eligible: true, status: httpStatus, httpStatus: response.statusCode, findings: ["http-" + response.statusCode] };
   const encoding = String(response.headers?.["content-encoding"] ?? "identity").toLowerCase();
-  if (encoding !== "identity") return { ...base, status: "content-encoding-unsupported", findings: [encoding] };
+  if (encoding !== "identity") return { ...base, eligible: true, status: "content-encoding-unsupported", findings: [encoding] };
   const contentType = String(response.headers?.["content-type"] ?? "").split(";")[0].trim().toLowerCase();
   if (expectedContentType && contentType !== expectedContentType.toLowerCase()) {
-    return { ...base, status: "content-type-mismatch", contentType, findings: ["expected-" + expectedContentType] };
+    return { ...base, eligible: true, status: "content-type-mismatch", contentType, findings: ["expected-" + expectedContentType] };
   }
   const body = Buffer.isBuffer(response.body) ? response.body : Buffer.from(response.body ?? "");
-  if (body.length > boundedBytes) return { ...base, status: "too-large", findings: ["response-exceeds-size-limit"] };
+  if (body.length > boundedBytes) return { ...base, eligible: true, status: "too-large", findings: ["response-exceeds-size-limit"] };
   const observedHash = createHash("sha256").update(body).digest("hex");
   const unchanged = observedHash === reference.contentHash.toLowerCase();
-  return { ...base, status: unchanged ? "unchanged" : "drifted", observedHash, baselineHash: reference.contentHash.toLowerCase(), bytes: body.length, contentType, findings: unchanged ? [] : ["content-hash-changed"], requiresHumanReview: !unchanged };
+  return { ...base, eligible: true, status: unchanged ? "unchanged" : "drifted", observedHash, baselineHash: reference.contentHash.toLowerCase(), bytes: body.length, contentType, findings: unchanged ? [] : ["content-hash-changed"], requiresHumanReview: !unchanged };
 }
 
 export async function monitorCurriculumReferences(registrations = [], options = {}) {
@@ -201,7 +207,7 @@ export async function monitorCurriculumReferences(registrations = [], options = 
     generatedAt: options.asOf ?? new Date().toISOString(),
     policy: { maxAgeDays: options.maxAgeDays ?? 365, hashScope: CURRICULUM_REFERENCE_HASH_SCOPE,
       automaticBaselineUpdates: false, authorityApproval: "human-only", learnerProgressRead: false },
-    summary: { referenceCount: references.length, eligibleCount: results.filter(item => item.status !== "not-eligible" && item.status !== "host-not-allowlisted").length,
+    summary: { referenceCount: references.length, eligibleCount: results.filter(item => item.eligible).length,
       unchangedCount: counts.unchanged ?? 0, driftedCount: counts.drifted ?? 0, requiresHumanReviewCount: results.filter(item => item.requiresHumanReview || ["not-eligible","host-not-allowlisted","redirected","blocked","unavailable","dns-blocked","network-error","timeout","too-large","content-type-mismatch","content-encoding-unsupported","http-error"].includes(item.status)).length,
       statusCounts: counts },
     results
