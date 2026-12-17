@@ -1,6 +1,6 @@
 # Limitless project tracker
 
-**Last updated:** 2026-12-17 (IST; current main `f3ecc484a260b915ae580deba3c8766a168b6d2c`; latest successful Cloudflare production deployment is run #50049246080 on this commit; all five static export freshness gates passed; 11 open issues and 6 open PRs remain under active triage).
+**Last updated:** 2026-12-17 (IST; current main `f196daf07f5b73028de0eb6e86f885eca18cd75a`; latest successful Cloudflare production deployment is run #50049246080 on deployed commit `f3ecc484a260b915ae580deba3c8766a168b6d2c`; five post-#582 export refresh PRs #588–#592 are awaiting review/merge; 11 open issues and 12 open PRs remain under active triage).
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
@@ -399,3 +399,13 @@ Together, #566 and #560 prove the expanded Maths Trainer test-only auto-merge pa
 - **Issue #535 remains open:** the metadata contract pilot is implemented, but subject-owner scope/reference approval, independent review, accessibility and Core cold-solvability remain human gates. The five profiles stay drafts.
 - **Next curriculum layer:** [PR #582](https://github.com/guiltythreee/Limitless/pull/582) adds topic/concept, visual, worked-example, practice-progression and option-specific question evidence. Its Agent PR evidence passed, but its Content Engine check was cancelled after main advanced to `f3ecc`; update it to current main and rerun the exact-head workflow before merge.
 - **Other open PRs:** #583 Maths Trainer adaptive evidence foundation, #582 topic/visual/question evidence, #553 Content Engine PR delta report, #551 shared sound feedback and #549 Lean rank-nullity pilot; #585 final curriculum-quality production reconciliation. There are 6 open PRs and 11 open issues.
+
+
+## Post-PR #582 mainline status — 17 December 2026
+
+- **Current main:** `f196daf07f5b73028de0eb6e86f885eca18cd75a`; PR #582 merged as `f196daf07f5b73028de0eb6e86f885eca18cd75a`.
+- **Topic/concept and question-evidence layer:** exact-head PR #582 CI passed on `53a9a1f77b7d9cdd10f8a13f5b0ea9af887c8169`. The Content Engine artifact records 5 profiles, 0 hard errors, 76 profile review findings, 4 needs-review profiles, 1 not-ready workspace, 0 ready-for-owner-decision profiles and 0 certified profiles. Topic-evidence gaps remain visible for Logical Reasoning, MT202 and Quant Trading; six registrations remain unprofiled.
+- **Human-review boundary:** topic/source references, actual asset-file existence, visual accuracy, worked-solution correctness, practice suitability and independent Core cold-solvability remain separate gates. No profile is certified.
+- **Next validation layer:** [PR #587](https://github.com/guiltythreee/Limitless/pull/587) is a draft dependency graph/invalidation implementation. Its exact-head CI and generated report review are not yet complete.
+- **Production status:** the latest successful Cloudflare deployment is still [run #50049246080](https://github.com/guiltythreee/Limitless/actions/runs/50049246080) on commit `f3ecc484a260b915ae580deba3c8766a168b6d2c`, before PR #582. All five export refresh PRs #588–#592 were generated from the post-#582 source builds and are awaiting owner review/merge; no post-#582 production deployment is claimed.
+- **Open work:** 11 issues and 12 PRs at this snapshot, including #587, #583, #553, #551 and #549. Generated export PRs remain outside the trusted auto-merge allowlist.
