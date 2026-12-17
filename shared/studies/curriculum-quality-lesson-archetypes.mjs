@@ -363,9 +363,12 @@ export function validateCurriculumQualityLessonEvidence(lesson, options = {}) {
         add("lesson-component-exception-reason-missing", "error",
           "A not-applicable component needs a reason.", componentId);
       }
-      if (Array.isArray(refs) && refs.length) {
-        add("lesson-component-exception-has-evidence", "warning",
-          "A component marked not applicable also has evidence; reconcile the decision.", componentId);
+      if (componentMap[componentId] !== undefined) {
+        validateReferences(componentId, refs, false);
+        if (Array.isArray(refs) && refs.length) {
+          add("lesson-component-exception-has-evidence", "warning",
+            "A component marked not applicable also has evidence; reconcile the decision.", componentId);
+        }
       }
     } else if (decision.applicability === "required") {
       validateReferences(componentId, refs, true);
