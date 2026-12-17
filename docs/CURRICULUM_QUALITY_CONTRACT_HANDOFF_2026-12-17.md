@@ -64,6 +64,8 @@ Use the warning report to guide subject-owner approval of the scope/reference ba
 
 ## Final export and production state — 17 December 2026
 
+- Final documentation reconciliation: PR #585 updates the repository tracker and this handoff after the production deployment.
+
 - All five generated export PRs are merged: #575 Linear Algebra, #576 Statistics, #577 Probability, #578 Logical Reasoning and #579 Metallurgy. The five source markers are now fresh on main.
 - Current main is `f3ecc484a260b915ae580deba3c8766a168b6d2c`.
 - Cloudflare production deployment [run #50049246080](https://github.com/guiltythreee/Limitless/actions/runs/50049246080) succeeded on this commit. The workflow verified all five source/export freshness markers, built and staged Bookkeys, built the content registry/search index, validated published routes and Studies/navigation, deployed the Worker/static assets, and verified production routes/assets, the Bookkeys iframe and production search index.
