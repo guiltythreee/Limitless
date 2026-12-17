@@ -15,6 +15,7 @@
   var C = window.MathCoach;
   var A = window.MathAssessment;
   var assessmentState = null, assessmentCurrentQuestion = null, assessmentRng = null, assessmentCtx = null;
+  var adaptivePlanCache = null;
   var $ = function (id) { return document.getElementById(id); };
   var MINUS = '−';
 
@@ -231,6 +232,61 @@
     }
   }
 
+  function buildAdaptivePlan() {
+    return C.buildAdaptivePlan({
+      availableSkills:A.SCREENING_SKILLS,
+      defaultTier:prefs.tier,
+      sessionLength:12,
+      now:Date.now()
+    });
+  }
+
+  function renderAdaptivePlan() {
+    var summary=$('adaptive-plan-summary'),preview=$('adaptive-plan-preview'),button=$('btn-adaptive-start');
+    U.clear(summary);U.clear(preview);
+    adaptivePlanCache=buildAdaptivePlan();
+    if(!adaptivePlanCache||!adaptivePlanCache.slots||!adaptivePlanCache.slots.length){
+      summary.appendChild(U.h('p','coach-line','Complete the starting-point check-in or a few practice questions to build an adaptive session.'));
+      button.disabled=true;
+      button.textContent='Adaptive plan unavailable';
+      return;
+    }
+    var plan=adaptivePlanCache,counts=plan.summary.counts;
+    summary.appendChild(U.h('p','adaptive-plan-summary',plan.summary.message));
+    var chips=U.h('div','adaptive-plan-counts');
+    var names={remediation:'Remediation',transfer:'Transfer',maintenance:'Maintenance',progression:'Progression',evidence:'Evidence building'};
+    Object.keys(names).forEach(function(key){
+      if(counts[key])chips.appendChild(U.h('span','adaptive-plan-count',names[key]+' · '+counts[key]));
+    });
+    summary.appendChild(chips);
+    plan.slots.slice(0,4).forEach(function(slot){
+      var skill=window.MathSkillTaxonomy.getSkill(slot.skillId);
+      var item=U.h('div','adaptive-plan-item');
+      item.appendChild(U.h('div','adaptive-plan-title',(slot.position||'')+'. '+(skill?skill.label:slot.skillId)+' · '+(names[slot.strategy]||'Practice')));
+      item.appendChild(U.h('p','adaptive-plan-reason',slot.reason));
+      item.appendChild(U.h('p','adaptive-plan-change','What changes this plan: '+slot.evidenceToChange));
+      preview.appendChild(item);
+    });
+    if(plan.slots.length>4)preview.appendChild(U.h('p','note','Plus '+(plan.slots.length-4)+' more planned questions.'));
+    button.disabled=false;
+    button.textContent='Start '+plan.slots.length+'-question adaptive session';
+  }
+
+  function startAdaptiveSession() {
+    var plan=buildAdaptivePlan();
+    if(!plan||!plan.slots||!plan.slots.length){
+      $('adaptive-plan-note').textContent='There is not enough mapped question coverage to build a session yet.';
+      return;
+    }
+    adaptivePlanCache=plan;
+    $('adaptive-plan-note').textContent='';
+    startRun({
+      mode:'drill',
+      drill:{skills:[],weights:{},kind:'standard'},
+      adaptivePlan:plan
+    });
+  }
+
   /* ---------- weak-spot analysis file: download / upload ---------- */
   function tierStatus(tierId) {
     var runs = load(KEY_RUNS, []).filter(function (r) { return r.tier === tierId && r.qualifying; }).slice(-3);
@@ -382,6 +438,7 @@
     renderProfile();
     renderCoach();
     renderMathSharedInsights();
+    renderAdaptivePlan();
     var assessmentDraft=S.load(KEYS.assessmentDraft,null);
     var assessmentHistory=load(KEYS.assessments,[]);
     $('btn-assessment').textContent=assessmentDraft?'Resume check-in':(assessmentHistory.length?'Retake check-in':'Check my starting point');
@@ -680,10 +737,13 @@
   function startRun(cfg) {
     cfg = cfg || {};
     var trick = cfg.trick || null;
+    var adaptivePlan=cfg.adaptivePlan&&Array.isArray(cfg.adaptivePlan.slots)&&cfg.adaptivePlan.slots.length?cfg.adaptivePlan:null;
     var trickPhase = trick ? TRICK_PHASES[trick.phase] : null;
-    var modeId = trick ? 'trick' : (cfg.mode || prefs.mode);
+    var modeId = trick ? 'trick' : (adaptivePlan ? 'drill' : (cfg.mode || prefs.mode));
     var mode = trick ? TRICK_MODE : MODES[modeId];
-    var drill = (modeId === 'drill') ? (cfg.drill || C.buildDrillCfg(false, prefs.drillFocus, E.SKILLS, DRILL_KINDS)) : null;
+    var drill = (modeId === 'drill') ? (cfg.drill || (adaptivePlan
+      ? {skills:[],weights:{},kind:'standard'}
+      : C.buildDrillCfg(false, prefs.drillFocus, E.SKILLS, DRILL_KINDS))) : null;
     var diffId = (!trick && modeId === 'drill') ? prefs.diff : 'normal';
     var diff = DIFFS[diffId];
     var penaltyId = trick ? 'practice' : (mode.forcePenalty || (drill && drill.kind === 'accuracy' ? 'strict' : prefs.penalty));
@@ -699,12 +759,12 @@
     }
     var rng = E.makeRng((Math.random() * 4294967296) >>> 0);
     var tierId = mode.usesTier ? (cfg.tier || prefs.tier) : null;
-    lastCfg = trick ? null : { mode: modeId, tier: tierId, penalty: penaltyId, drill: drill };
+    lastCfg = trick ? null : (adaptivePlan ? {adaptivePlan:true} : { mode: modeId, tier: tierId, penalty: penaltyId, drill: drill });
 
     MathRunState.startRun({
       modeId: modeId, mode: mode, tierId: tierId, penaltyId: penaltyId,
       diffId: diffId, factor: factor, rng: rng, trick: trick, trickPhase: trickPhase,
-      drill: drill, maxLives: maxLives
+      drill: drill, adaptivePlan: adaptivePlan, maxLives: maxLives
     });
 
     var s = MathRunState.state();
@@ -732,8 +792,16 @@
     $('qbar').hidden = !s.qLimit;
     $('qbar-fill').style.width = '100%'; $('qbar-fill').classList.remove('is-low');
     $('question').textContent = q.text;
-    $('q-tag').textContent = q.tag || ' ';
-    $('method').textContent = (s.trick && s.trick.phase === 'practice') ? 'Method: ' + E.TRICK_BY_ID[s.trick.id].short : '';
+    if(q.adaptiveStrategy){
+      var strategyNames={remediation:'Remediation',transfer:'Transfer',maintenance:'Maintenance',progression:'Progression',evidence:'Evidence building'};
+      var targetSkill=q.adaptiveTargetSkillId&&window.MathSkillTaxonomy.getSkill(q.adaptiveTargetSkillId);
+      $('q-tag').textContent=(strategyNames[q.adaptiveStrategy]||'Adaptive practice')+(targetSkill?' · '+targetSkill.label:'');
+      $('method').textContent=(q.adaptiveReason||'Adaptive practice')+
+        (q.adaptiveEvidenceToChange?' What changes this: '+q.adaptiveEvidenceToChange:'');
+    }else{
+      $('q-tag').textContent = q.tag || ' ';
+      $('method').textContent = (s.trick && s.trick.phase === 'practice') ? 'Method: ' + E.TRICK_BY_ID[s.trick.id].short : '';
+    }
     $('answer').value = '';
   }
 
@@ -823,7 +891,14 @@
       primarySkillId:q.primarySkillId||null,conceptIds:Array.isArray(q.conceptIds)?q.conceptIds.slice():[],
       taxonomyVersion:Number(q.taxonomyVersion||0),classificationStatus:q.classificationStatus||'unclassified',
       questionFeatures:q.questionFeatures&&typeof q.questionFeatures==='object'?q.questionFeatures:null,
-      questionSettings:q.settings&&typeof q.settings==='object'?q.settings:null
+      questionSettings:q.settings&&typeof q.settings==='object'?q.settings:null,
+      adaptiveStrategy:q.adaptiveStrategy||null,
+      adaptiveReason:q.adaptiveReason||null,
+      adaptiveEvidenceToChange:q.adaptiveEvidenceToChange||null,
+      adaptiveTargetSkillId:q.adaptiveTargetSkillId||null,
+      adaptiveTierRequested:q.adaptiveTierRequested||null,
+      adaptiveTierActual:q.adaptiveTierActual||null,
+      adaptiveSlotPosition:q.adaptiveSlotPosition||null
     });
 
     var done = (s.count && s.attempts.length >= s.count) || (s.maxLives && s.lives <= 0);
@@ -924,7 +999,12 @@
       correct: r.correct, wrong: r.wrong, skipped: r.skipped, timeouts: r.timeouts, attempted: s.attempted,
       accuracy: s.accuracy, medianTime: s.medianTime, medianRatio: s.medianRatio,
       points: r.points, speed: s.speed, bestStreak: r.bestStreak, duration: s.duration,
-      qualifying: s.qualifying, cleared: s.cleared, xp: s.xp
+      qualifying: s.qualifying, cleared: s.cleared, xp: s.xp,
+      adaptivePlanId:r.adaptivePlan?r.adaptivePlan.id:undefined,
+      adaptivePlanVersion:r.adaptivePlan?r.adaptivePlan.version:undefined,
+      adaptiveStrategyCounts:r.adaptivePlan?r.attempts.reduce(function(count,row){
+        var key=row.adaptiveStrategy||'unclassified';count[key]=(count[key]||0)+1;return count;
+      },{}):undefined
     });
     save(KEY_RUNS, runs.slice(-MAX_RUNS));
 
@@ -937,7 +1017,12 @@
         questionId:a.questionId||undefined,questionFamilyId:a.questionFamilyId||undefined,
         primarySkillId:a.primarySkillId||undefined,conceptIds:Array.isArray(a.conceptIds)?a.conceptIds.slice():undefined,
         taxonomyVersion:Number(a.taxonomyVersion||0),classificationStatus:a.classificationStatus||'unclassified',
-        questionFeatures:a.questionFeatures||undefined,questionSettings:a.questionSettings||undefined });
+        questionFeatures:a.questionFeatures||undefined,questionSettings:a.questionSettings||undefined,
+        adaptiveStrategy:a.adaptiveStrategy||undefined,adaptiveReason:a.adaptiveReason||undefined,
+        adaptiveEvidenceToChange:a.adaptiveEvidenceToChange||undefined,
+        adaptiveTargetSkillId:a.adaptiveTargetSkillId||undefined,
+        adaptiveTierRequested:a.adaptiveTierRequested||undefined,adaptiveTierActual:a.adaptiveTierActual||undefined,
+        adaptiveSlotPosition:a.adaptiveSlotPosition||undefined });
     });
     save(KEY_ATT, atts.slice(-MAX_ATTEMPTS));
   }
@@ -948,8 +1033,11 @@
 
   function renderResults(r, s) {
     var mode = MODES[r.mode];
-    $('res-title').textContent = mode.name + ' — ' + (r.tier ? E.TIER_BY_ID[r.tier].name : 'reached ' + E.TIERS[r.topTierIndex].name);
-    $('res-sub').textContent = s.reason + ' · ' + PENALTIES[r.penalty].name + (r.diff !== 'normal' ? ' · ' + DIFFS[r.diff].name : '') + ' · ' + U.fmtClock(s.duration);
+    $('res-title').textContent = r.adaptivePlan ? 'Adaptive practice' :
+      mode.name + ' — ' + (r.tier ? E.TIER_BY_ID[r.tier].name : 'reached ' + E.TIERS[r.topTierIndex].name);
+    $('res-sub').textContent = r.adaptivePlan
+      ? s.reason + ' · ' + r.attempts.length + ' planned questions · ' + U.fmtClock(s.duration)
+      : s.reason + ' · ' + PENALTIES[r.penalty].name + (r.diff !== 'normal' ? ' · ' + DIFFS[r.diff].name : '') + ' · ' + U.fmtClock(s.duration);
 
     var tiles = $('res-tiles'); U.clear(tiles);
     tiles.appendChild(U.tile('Accuracy', s.attempted ? U.pct(s.accuracy) : '–', r.correct + ' right, ' + r.wrong + ' wrong' + (r.skipped ? ', ' + r.skipped + ' skipped' : '') + (r.timeouts ? ' (' + r.timeouts + ' too slow)' : '')));
@@ -962,7 +1050,14 @@
     var v = $('res-verdict');
     v.className = 'verdict' + (s.cleared ? ' is-cleared' : '');
     var tier = r.tier ? E.TIER_BY_ID[r.tier] : null;
-    if (r.mode === 'drill') {
+    if (r.adaptivePlan) {
+      var strategyCounts=r.attempts.reduce(function(count,row){
+        var key=row.adaptiveStrategy||'evidence';count[key]=(count[key]||0)+1;return count;
+      },{});
+      var strategySummary=Object.keys(strategyCounts).map(function(key){return key.replace(/-/g,' ')+' '+strategyCounts[key];}).join(' · ');
+      v.textContent='Adaptive session complete. '+strategySummary+'. Accuracy '+U.pct(s.accuracy)+
+        '. Your next plan will use these independent responses; one answer cannot establish or erase a skill diagnosis.';
+    } else if (r.mode === 'drill') {
       v.textContent = (r.drill && r.drill.skills.length ? 'Drill on ' + U.sentenceList(r.drill.skills) + ' (' + DRILL_KINDS[r.drill.kind].name.toLowerCase() + '). ' : 'General drill. ') +
         'Accuracy ' + U.pct(s.accuracy) + ', median ' + U.fmtSec(s.medianTime) + ' against a target of ' + U.fmtSec(s.medianTarget) + '.';
     } else if (tier && s.qualifying) {
@@ -1014,6 +1109,12 @@
 
   function renderResultCoach() {
     var box = $('res-coach'); U.clear(box);
+    if(lastCfg&&lastCfg.adaptivePlan){
+      box.appendChild(U.h('p','coach-line','Your next adaptive session will be recalculated from the new independent responses. The plan can change as varied evidence accumulates.'));
+      $('btn-res-drill').textContent='Build next adaptive session';
+      $('btn-res-drill').hidden=false;
+      return;
+    }
     var rx = C.prescription(C.analyse());
     if (rx) {
       var p = U.h('p', 'coach-line');
@@ -1416,6 +1517,7 @@
   /* ==================================================================
      WIRING
      ================================================================== */
+  $('btn-adaptive-start').addEventListener('click',startAdaptiveSession);
   $('btn-assessment').addEventListener('click',startAssessment);
   $('assessment-submit').addEventListener('click',submitAssessmentAnswer);
   $('assessment-skip').addEventListener('click',function(){recordAssessmentAnswer('skipped','');});
@@ -1428,6 +1530,7 @@
   });
   $('btn-start').addEventListener('click', function () { startRun(); });
   $('btn-again').addEventListener('click', function () {
+    if (lastCfg && lastCfg.adaptivePlan) { startAdaptiveSession(); return; }
     if (!lastCfg) { startRun(); return; }
     prefs.mode = lastCfg.mode; if (lastCfg.tier) prefs.tier = lastCfg.tier;
     if (lastCfg.mode === 'drill') {
@@ -1448,7 +1551,10 @@
     e.target.value = '';
   });
   $('btn-coach-drill').addEventListener('click', function () { prefs.mode = 'drill'; save(KEY_PREFS, prefs); startRun({ mode: 'drill', drill: C.buildDrillCfg(true, prefs.drillFocus, E.SKILLS, DRILL_KINDS) }); });
-  $('btn-res-drill').addEventListener('click', function () { prefs.mode = 'drill'; save(KEY_PREFS, prefs); startRun({ mode: 'drill', drill: C.buildDrillCfg(true, prefs.drillFocus, E.SKILLS, DRILL_KINDS) }); });
+  $('btn-res-drill').addEventListener('click', function () {
+    if(lastCfg&&lastCfg.adaptivePlan){startAdaptiveSession();return;}
+    prefs.mode = 'drill'; save(KEY_PREFS, prefs); startRun({ mode: 'drill', drill: C.buildDrillCfg(true, prefs.drillFocus, E.SKILLS, DRILL_KINDS) });
+  });
   $('drill-focus').addEventListener('change', function (e) { prefs.drillFocus = e.target.value; save(KEY_PREFS, prefs); renderDrillFocus(); });
   $('btn-tricks').addEventListener('click', function () { trickBanner = ''; renderTricks(); show('screen-tricks'); });
   $('btn-tricks-back').addEventListener('click', function () { show('screen-menu'); renderMenu(); });
