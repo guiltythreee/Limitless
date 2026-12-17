@@ -9,7 +9,7 @@ import os
 from pathlib import Path
 
 INTEGRATIONS = [
-    ("workflow-security", "Workflow quality and security", ["workflow-security", "dependency-vulnerability-scan"]),
+    ("workflow-security", "Workflow quality and security", ["workflow-security"]),
     ("web-quality", "Browser accessibility and performance quality", ["browser-quality"]),
     ("math-answer-verification", "Mathematical answer comparison", ["python-verifiers"]),
     ("document-ingestion", "Local document extraction", ["python-verifiers", "manual-heavy-tools"]),
@@ -40,9 +40,22 @@ def classify(required_jobs: list[str], results: dict[str, str]) -> tuple[str, st
     return "Not run", "No mapped check completed successfully; skipped or unavailable: " + ", ".join(pending) + "."
 
 
-def build_report(results: dict[str, str], commit: str, run_id: str, event: str, run_url: str) -> dict:
+def required_jobs_for(identifier: str, required: list[str], event: str, schedule: str) -> list[str]:
+    if identifier == "workflow-security":
+        scanner = "dependency-vulnerability-pr" if event == "pull_request" else "dependency-vulnerability-scan"
+        jobs = ["workflow-security", scanner]
+        if event != "schedule" or schedule != "47 6 1 * *":
+            jobs.append("upstream-release-drift")
+        return jobs
+    if identifier == "isolated-coding-agent" and (event == "workflow_dispatch" or (event == "schedule" and schedule == "47 6 1 * *")):
+        return [*required, "openhands-image-vulnerability-scan"]
+    return list(required)
+
+
+def build_report(results: dict[str, str], commit: str, run_id: str, event: str, run_url: str, schedule: str = "") -> dict:
     rows = []
-    for identifier, name, required in INTEGRATIONS:
+    for identifier, name, base_required in INTEGRATIONS:
+        required = required_jobs_for(identifier, base_required, event, schedule)
         status, rationale = classify(required, results)
         rows.append({
             "id": identifier,
@@ -59,6 +72,7 @@ def build_report(results: dict[str, str], commit: str, run_id: str, event: str, 
         "run_id": run_id or "unknown",
         "run_url": run_url or "",
         "event": event or "unknown",
+        "schedule": schedule or "",
         "integrations": rows,
         "semantics": {
             "Healthy": "Every mapped check completed successfully in this run.",
@@ -107,6 +121,7 @@ def main() -> int:
         os.environ.get("LIMITLESS_RUN_ID", ""),
         os.environ.get("LIMITLESS_EVENT_NAME", ""),
         os.environ.get("LIMITLESS_RUN_URL", ""),
+        os.environ.get("LIMITLESS_SCHEDULE", ""),
     )
     output = Path(args.output_dir)
     output.mkdir(parents=True, exist_ok=True)
