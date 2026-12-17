@@ -39,3 +39,32 @@ The route/data/failure matrix is not complete. This pilot does not establish sit
 3. Finish route-by-route inventory for hub, Probability, Linear Algebra, Statistics, Logical Reasoning, Metallurgy, Competition, Bookkeys, Maths Trainer and Quant Trading.
 4. Classify data ownership and cache safety before proposing shared resilience contracts.
 5. Add deterministic slow/failure/offline/reconnect/stale-response browser tests using existing Playwright tooling.
+
+
+## Route audit update — 17 December 2026
+
+The source-level route/data-class matrix is now published at `docs/RESILIENT_EXPERIENCE_AUDIT_MATRIX_2026-12-17.md`. It covers all ten requested surfaces: main hub, Probability, Linear Algebra, Statistics, Logical Reasoning, Metallurgy, Competition, Bookkeys, Maths Trainer and Quant Trading. Audit source baseline was main `d2cf37d18edbd9efc81e14b56a892437093d2f61`.
+
+### Findings that change the next step
+
+- **Metallurgy retry gap remains:** `course-lessons.ts` catches individual lesson fetch errors as `null` and example fetch errors as `[]`. A failed request can therefore resolve as partial/empty content, so `useCourseLessons` may never receive an error and its new retry UI may not appear. The current PR #711 hook test does not prove recovery through this real loader path. Add a failed-file then successful-file integration test before considering the pilot complete.
+- MT200 paper question/solution fetch shows an error but does not expose a retry action. Its weak/mastery paper-count fetch maps failures to zero.
+- Probability Book 01/02 show chapter errors without a direct retry action; Book 01 loads question and solution files as one all-or-nothing pair.
+- Main hub's optional Learning Pulse import failure is swallowed without clearing the initial loading placeholder.
+- Competition already has useful endpoint timeouts, partial failure and retry guidance; preserve these patterns.
+- Bookkeys is deliberately local-first and remains useful offline after its app assets are loaded. Do not add a global service worker or broad cache policy to solve a different problem.
+- Linear Algebra and Logical Reasoning course content are bundled in the static build; Statistics is a static module registry. Their first risks are delayed/failed app scripts/chunks and local-storage persistence visibility, not course API retry.
+- Maths Trainer core exercises are local and use explicit export/import. Its storage adapter suppresses browser-storage errors, which can conceal a failure to persist. Quant Trading bundles its content and surfaces career-progress sync states, but has no common offline/reconnect controller.
+
+### Scope and evidence limits
+
+- This was a source inspection, not a browser throttling/offline test. No app code, hosting config, cache policy, learner data or production deployment was changed by the audit.
+- PR #711 remains separate implementation work and was three commits behind the inspected main baseline. Synchronize and rerun exact-head CI before merge.
+- No evidence currently justifies a global query cache, service worker, framework migration or whole-site template.
+
+### Next actions
+
+1. Reproduce the real Metallurgy individual-file failure through `loadCourseLessons`; define whether a failed optional example file should preserve valid lesson content while surfacing a partial warning, and whether a required lesson file failure should trigger retry.
+2. Add direct retry + failed-then-successful tests to Probability Book 01/02 and MT200 paper loading.
+3. Ensure Learning Pulse's optional import failure replaces its stuck loading placeholder with an actionable error/retry state.
+4. Add browser failure scenarios using existing Playwright infrastructure before proposing a shared state contract.
