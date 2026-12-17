@@ -36,18 +36,30 @@ jobs:
       - name: Install dependencies
         working-directory: statistics-source
         run: npm ci --no-audit --no-fund
+      - name: Derive stable Next.js build ID from actual export inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_tree="$(git rev-parse HEAD:statistics-source)"
+          shared_tree="$(git rev-parse HEAD:shared)"
+          build_id="$(printf '%s\\n%s\\n' "$source_tree" "$shared_tree" | sha256sum | cut -d' ' -f1)"
+          echo "NEXT_BUILD_ID=$build_id" >> "$GITHUB_ENV"
+          echo "Statistics deterministic build ID: $build_id"
       - name: Build static website
         working-directory: statistics-source
         run: npm run build
       - name: Type-check generated app
         working-directory: statistics-source
         run: npx tsc --noEmit
-      - name: Verify static export
+      - name: Verify static export and deterministic build ID
         run: |
           test -f statistics-source/out/index.html
           test -f statistics-source/out/studies/index.html
           test -d statistics-source/out/_next
-          echo "Statistics static export verified."
+          test -f statistics-source/.next/BUILD_ID
+          test "$(cat statistics-source/.next/BUILD_ID)" = "$NEXT_BUILD_ID"
+          test -d "statistics-source/out/_next/static/$NEXT_BUILD_ID"
+          echo "Statistics static export and deterministic build ID verified."
       - name: Upload validated Statistics export
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
