@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { getStorageHealthIssues, type StorageHealthIssue } from "./health";
+import { getStorageHealthIssues, type StorageHealthIssue } from "../../../shared/storage/health";
 function formatBytes(value: number): string {
   if (value < 1024) return value + " B";
   if (value < 1024 * 1024) return (value / 1024).toFixed(1) + " KB";

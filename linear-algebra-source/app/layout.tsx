@@ -1,6 +1,6 @@
 
 import type { Metadata } from "next";
-import StorageHealthBanner from "../../shared/storage/StorageHealthBanner";
+import StorageHealthBanner from "./components/StorageHealthBanner";
 import "./globals.css";
 import "../../theme-backgrounds.css";
 import "../../shared/learning-player/player.css";
