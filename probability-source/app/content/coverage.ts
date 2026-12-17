@@ -58,14 +58,14 @@ export const coverageAreas: CoverageArea[] = [
     scope: "core",
     referenceSections: ["Blitzstein & Hwang (2e), ch. 5 and 8","Ross (10e), ch. 5"],
     lessonIds: ["continuous-rv"],
-    prerequisiteLessonIds: ["random-variables","expectation-variance"],
+    prerequisiteLessonIds: ["random-variables"],
     assessmentLessonIds: ["continuous-rv"]
   },
   { area: "Joint laws, covariance, conditional expectation", blitzsteinHwang: "Joint distributions, covariance, conditional expectation", ross: "Multivariate distributions and conditional expectation", pathways: ["Statistics", "Quant Finance", "Stochastic"], status: "expanded", acceptance: "Marginals, independence, covariance, tower property and total variance." ,
     scope: "core",
     referenceSections: ["Blitzstein & Hwang (2e), ch. 7 and 9","Ross (10e), ch. 6–7"],
     lessonIds: ["expectation-variance","joint-distributions","conditional-expectation"],
-    prerequisiteLessonIds: ["random-variables","expectation-variance"],
+    prerequisiteLessonIds: ["random-variables"],
     assessmentLessonIds: ["expectation-variance","joint-distributions","conditional-expectation"]
   },
   { area: "Generating functions", blitzsteinHwang: "Generating functions and sum distributions", ross: "Moment-generating functions and distributional methods", pathways: ["Statistics", "Quant Finance", "Stochastic"], status: "expanded", acceptance: "PGF/MGF definitions, derivatives, independent sums, domain caveats." ,
