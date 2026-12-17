@@ -119,7 +119,7 @@
         difficultyBand:'tier:'+tierId,sourceDifficultyBand:record.difficultyBand||null,
         sourceStatus:evidence.status,evidence:evidence,
         reason:reason,evidenceToChange:CHANGE[strategy],
-        excludeFamilyIds:strategy==='transfer'?context.recentFamilies.slice():[],
+        excludeFamilyIds:context.recentFamilies.slice(),
         excludeQuestionFingerprints:context.recentPrompts.slice(),
         requireUnseenFamily:strategy==='transfer',
         priority:priority,serial:serial++
