@@ -20,7 +20,7 @@ export type NormalizedQuestion = {
   id: string;
   format: QuestionFormat;
   stem: string;
-  options?: { id: string; text: string; correct?: boolean }[];
+  options?: { id: string; text: string; correct?: boolean; rationale?: string; misconceptionTag?: string }[];
   answer?: unknown;
   explanation?: string;
   source?: { course?: string; chapter?: string; topic?: string; subtopic?: string };
@@ -40,6 +40,10 @@ export type ValidationProfile = {
     requireDifficulty?: boolean;
     allowMultipleCorrect?: boolean;
     forbiddenOptionPatterns?: RegExp[];
+    requireOptionRationales?: boolean;
+    minimumOptionRationaleWords?: number;
+    requireMisconceptionTags?: boolean;
+    warnOptionLengthGiveaway?: boolean;
   };
   validateDomain?: (question: NormalizedQuestion) => QualityIssue[];
 };

@@ -15,6 +15,30 @@ assert.equal(normalized.id, source.id);
 assert.equal(normalized.options.filter(o => o.correct).length, 1);
 assert.equal(normalized.difficulty.scale, 4);
 assert.equal(normalized.source.course, "MT203");
+const rationaleSource = {
+  ...source,
+  distractors: {
+    b:"Confuses the repeat unit with a complete polymer chain.",
+    c:"Treats a short oligomer as the only possible polymer precursor.",
+    d:"Confuses ionic species with the monomer molecules that form chains.",
+  },
+  misconceptions: {
+    b:{tag:"repeat-unit-confusion",kind:"conceptual"},
+    c:{tag:"oligomer-polymer-confusion",kind:"conceptual"},
+    d:{tag:"ionic-monomer-confusion",kind:"conceptual"},
+  },
+};
+const rationaleMapped = adaptMT203Question(rationaleSource,topic);
+assert.equal(rationaleMapped.options.find(option=>option.id==="b").rationale,rationaleSource.distractors.b);
+assert.equal(rationaleMapped.options.find(option=>option.id==="b").misconceptionTag,"repeat-unit-confusion");
+const optionQualityProfile = {
+  id:"mt203.single-choice-option-quality.v1",format:"single-choice",
+  rules:{optionCount:4,requireExplanation:true,requireOptionRationales:true,minimumOptionRationaleWords:6,requireMisconceptionTags:true}
+};
+assert.equal(validateQuestion(rationaleMapped,optionQualityProfile).passed,true,
+  "MT203 adapter preserves option-specific rationale/tag metadata");
+assert.equal(validateQuestion({...rationaleMapped,options:[...rationaleMapped.options].reverse()},optionQualityProfile).passed,true,
+  "option metadata remains attached to stable option IDs after reordering");
 assert.equal(validateQuestion(normalized, {
   id: "test", rules: { optionCount: 4, requireExplanation: true, requireDifficulty: true },
 }).passed, true);
