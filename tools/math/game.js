@@ -402,7 +402,7 @@
       item.appendChild(heading);
       (row.details||[{strategy:row.strategies[0],reason:row.reason,evidenceToChange:row.evidenceToChange}]).forEach(function(detail){
         var label=window.MathExercisePlanner.STRATEGIES[detail.strategy]||detail.strategy;
-        item.appendChild(U.h('p','adaptive-plan-reason',label+': '+detail.reason));
+        item.appendChild(U.h('p','adaptive-plan-reason',label+(detail.count>1?' ×'+detail.count:'')+': '+detail.reason));
         item.appendChild(U.h('p','note','Evidence that changes this decision: '+detail.evidenceToChange));
       });
       list.appendChild(item);
