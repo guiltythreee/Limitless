@@ -83,3 +83,39 @@ Use the warning report to guide subject-owner approval of the scope/reference ba
 - PR #587 is the draft dependency graph/invalidation layer. It consumes the existing profile/content IDs and adds reverse dependency traversal and graph-diff invalidation; exact-head CI and report review remain pending.
 - All five new export publisher workflows after PR #582 completed successfully and created PRs #588–#592. They are not yet merged. The latest successful Cloudflare deployment remains run #50049246080 on deployed commit `f3ecc484a260b915ae580deba3c8766a168b6d2c`; no deployment after PR #582 is claimed.
 - Issue #535 remains open. Independent subject review, reference verification, actual asset-file existence, accessibility, worked-solution verification and Core cold-solvability remain outstanding.
+
+
+---
+
+## Pre-parameter lesson-archetype foundation — 17 December 2026
+
+**Main baseline at implementation:** `4b37f15ba6ed80b5e5107040f455a3180a647f23`.  
+**Implementation PR:** [#594 — discipline-neutral lesson archetype validation](https://github.com/guiltythreee/Limitless/pull/594).  
+**Initial source head tested:** `0bc8c5ae729ea4639a146c76ada9b765f588e48c`.
+
+### What this adds before course-specific parameter authoring
+
+- A reusable, in-memory lesson-evidence adapter contract in `shared/studies/curriculum-quality-lesson-archetypes.mjs`.
+- Five archetypes with distinct component expectations and human review prompts: theory/exposition; proof/derivation; numerical/computational method; experimental/laboratory; historical/source interpretation.
+- Structural checks for required components, conditional applicability decisions, reasoned not-applicable exceptions, existing discipline/content IDs, stable source locators, outcome IDs and independent-review metadata.
+- Synthetic valid, incomplete, unresolved, ambiguous/review and deliberately defective fixtures. The existing `curriculum-integrity.test.mjs` runs them in the Content Processing Engine workflow.
+
+### Exact-head validation
+
+The source head `0bc8c5ae729ea4639a146c76ada9b765f588e48c` passed:
+
+- Content Processing Engine [#50052496715](https://github.com/guiltythreee/Limitless/actions/runs/50052496715). Its log explicitly records: “Curriculum lesson archetype evidence fixtures passed” and “Curriculum integrity audit fixtures passed.”
+- Metallurgy Regression Tests [#50052496524](https://github.com/guiltythreee/Limitless/actions/runs/50052496524).
+- Shared Studies engine [#50052496572](https://github.com/guiltythreee/Limitless/actions/runs/50052496572).
+- P6 Learning Player Contract Types [#50052496564](https://github.com/guiltythreee/Limitless/actions/runs/50052496564).
+- Agent PR evidence [#50052597207](https://github.com/guiltythreee/Limitless/actions/runs/50052597207).
+
+### Explicit limitations
+
+This is not yet wired into live course profiles or the generated quality report. No course-specific topic/lesson parameter values, reference baselines, or approved discipline profiles were authored or changed. The five archetype fixtures are synthetic; no existing lesson has been retrospectively declared compliant. Structural validity never sets `certified=true`; source accuracy, proof correctness, visual effectiveness, experimental validity, historical interpretation and learner solvability remain subject-review matters.
+
+### Next safe step
+
+After the current-main dependency/evidence graph and question-bank diagnostics workstreams are reconciled, integrate this adapter into the shared profile/report contract without changing any course's parameter values. Then prove the adapter on one discipline-owned lesson source using synthetic or explicitly draft evidence. Only after that should subject owners approve course-specific scope, references and parameters. Keep #535 open and its completion gates unchecked.
+
+**Tracker coordination:** PR #583 currently changes `docs/PROJECT_TRACKER.md`; this handoff records the work now, while the overlapping tracker refresh should be reconciled after #583 merges.
