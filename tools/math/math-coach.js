@@ -139,10 +139,11 @@
     weak.forEach(function (r) { weights[r.skill] = Math.max(0.5, r.weakness); });
     return { skills: weak.map(function (r) { return r.skill; }), weights: weights, kind: weak[0].kind, rows: weak };
   }
-  function assessmentEvidenceRow(row) {
+  function assessmentEvidenceRow(row,sessionId) {
     if(!row||typeof row!=='object')return null;
     return{
       primarySkillId:typeof row.primarySkillId==='string'?row.primarySkillId:null,
+      run:'assessment:'+String(sessionId||'legacy'),
       questionId:typeof row.questionFingerprint==='string'?row.questionFingerprint:
         (typeof row.questionId==='string'?row.questionId:null),
       q:typeof row.text==='string'?row.text:(typeof row.q==='string'?row.q:''),
@@ -160,14 +161,14 @@
     (Array.isArray(history)?history:[]).forEach(function(session){
       if(!session||typeof session!=='object')return;
       (Array.isArray(session.screeningAttempts)?session.screeningAttempts:[]).forEach(function(row){
-        var adapted=assessmentEvidenceRow(row);if(adapted)rows.push(adapted);
+        var adapted=assessmentEvidenceRow(row,session.id);if(adapted)rows.push(adapted);
       });
       // Only completed confirmation summaries retain response-level outcomes.
       // Older imported summaries without responses remain readable but are not
       // reverse-engineered into synthetic question-level evidence.
       (Array.isArray(session.confirmationResults)?session.confirmationResults:[]).forEach(function(summary){
         (summary&&Array.isArray(summary.responses)?summary.responses:[]).forEach(function(row){
-          var adapted=assessmentEvidenceRow(row);if(adapted)rows.push(adapted);
+          var adapted=assessmentEvidenceRow(row,session.id);if(adapted)rows.push(adapted);
         });
       });
     });
@@ -240,7 +241,13 @@
   function buildRetentionPlan(options) {
     if(!R||typeof R.buildPlan!=='function'||!M||typeof M.evaluate!=='function')return null;
     options=Object.assign({},options||{});
-    var rows=learningEvidenceRows(),model=M.evaluate(rows);
+    var rows=learningEvidenceRows();
+    // Baseline screening and confirmation can inform initial diagnosis, but only
+    // ordinary practice should establish delayed-retention eligibility.
+    var trainingRows=rows.filter(function(row){
+      return !(typeof row.run==='string'&&row.run.indexOf('assessment:')===0);
+    });
+    var model=M.evaluate(trainingRows);
     var requested=Array.isArray(options.availableSkills)?options.availableSkills.slice():[];
     var taxonomySkills=T&&Array.isArray(T.SKILLS)?T.SKILLS:[];
     var leafIds=taxonomySkills.filter(function(skill){return skill&&skill.id&&!hasTaxonomyChildren(skill.id);})
@@ -253,7 +260,7 @@
       return row&&available.indexOf(row.skillId)>=0&&row.status==='demonstrated';
     })});
     var runs=KEY_RUNS?S.load(KEY_RUNS,[]):[];
-    return R.buildPlan(planningModel,rows,runs,{
+    return R.buildPlan(planningModel,trainingRows,runs,{
       now:options.now,familyIdsBySkill:familyMap,availableSkills:available,
       maxSkills:options.maxSkills||2
     });

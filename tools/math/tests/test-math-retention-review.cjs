@@ -22,6 +22,14 @@ assert.equal(plan.slots[0].skillId,skill);
 assert.equal(plan.slots[1].requireUnseenFamily,true,'the middle question explicitly checks a different family');
 assert.equal(plan.slots[0].excludeQuestionFingerprints.length,5);
 assert.equal(plan.dueSkills[0].stage,0);
+const assessmentOnly=attempts(base,5).map(row=>Object.assign({},row,{run:'assessment:baseline'}));
+plan=R.buildPlan(model(),assessmentOnly,[],{now:base+60*DAY,familyIdsBySkill:families});
+assert.equal(plan.slots.length,0,'baseline assessment responses cannot establish delayed-practice retention eligibility');
+const mixedEvidence=attempts(base,4).concat([
+  Object.assign(attempts(base,1,{0:{questionId:'assessment-only-prompt'}})[0],{run:'assessment:baseline'})
+]);
+plan=R.buildPlan(model(),mixedEvidence,[],{now:base+60*DAY,familyIdsBySkill:families});
+assert.equal(plan.slots.length,0,'assessment answers cannot top up an otherwise insufficient practice evidence base');
 plan=R.buildPlan(model('provisional-concern'),attempts(base,5),[],{now:base+60*DAY,familyIdsBySkill:families});
 assert.equal(plan.slots.length,0,'a provisional concern is not scheduled as retention');
 plan=R.buildPlan(model(),attempts(base,5,{2:{r:'skip'}}),[],{now:base+60*DAY,familyIdsBySkill:families});
