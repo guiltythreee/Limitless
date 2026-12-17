@@ -649,3 +649,6 @@ The deploy workflow previously ignored changes to its own workflow file. PR #707
 - Project #1 therefore contained 46 eligible active work items at this reconciliation checkpoint. The script completed all pagination and insertion steps successfully.
 - Remaining #733 acceptance item: independently read back Status values for #535, #418, #414, #394 and #311. Do not mark #733 complete until those values are checked and the next scheduled run is confirmed healthy.
 
+
+
+- **Independent-review runtime:** Existing OpenHands Agent Canvas is local-only and receives no GitHub credentials; its CI job is a container smoke test, not a model-backed review. No hosted reviewer endpoint/credential is configured. Full unattended semantic verification remains blocked pending an approved runtime/credential; see issue #715 and the AI-agent research verification handoff.
