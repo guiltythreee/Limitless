@@ -522,7 +522,7 @@
     $('assessment-skill').textContent=skill?skill.label:'Mathematics';
     $('assessment-question').textContent=assessmentCurrentQuestion.text;
     var answerMode=(assessmentCurrentQuestion.answer.n<0||assessmentCurrentQuestion.tag==='Fraction or decimal'||
-      /\\//.test(assessmentCurrentQuestion.answerText)||(assessmentCurrentQuestion.tol&&assessmentCurrentQuestion.tol.center<0))?'text':'decimal';
+      /\//.test(assessmentCurrentQuestion.answerText)||(assessmentCurrentQuestion.tol&&assessmentCurrentQuestion.tol.center<0))?'text':'decimal';
     $('assessment-answer').setAttribute('inputmode',answerMode);
     $('assessment-answer').value='';
     $('assessment-feedback').textContent='';
