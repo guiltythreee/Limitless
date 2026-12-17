@@ -29,7 +29,7 @@ jobs:
           node-version: 22
       - name: Install dependencies
         working-directory: statistics-source
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Build static website
         working-directory: statistics-source
         run: npm run build
