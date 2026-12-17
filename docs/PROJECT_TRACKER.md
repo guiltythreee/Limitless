@@ -419,3 +419,14 @@ Together, #566 and #560 prove the expanded Maths Trainer test-only auto-merge pa
 - **Not included yet:** calibrated uncertainty, first-use screening and confirmation, adaptive remediation/maintenance/transfer planning, delayed retention and full first-use UX acceptance remain later phases.
 - **Data preservation:** no localStorage/IndexedDB key, attempt history, export/import format, progress, XP/rewards, account state or Supabase row is removed or migrated. Existing q.id generator IDs remain unchanged.
 - **Handoff:** `docs/MATH_TRAINER_ADAPTIVE_LEARNING_HANDOFF_2026-12-17.md`.
+
+## JavaScript framework, browser and runtime refresh — 17 December 2026
+
+- **Rebased integration branch:** `deps/toolchain-refresh-current-main-20261217`, based on current main `eedd39036e19fbfe188d647980c0514e4d997bd1`. This carries forward the reviewed framework/browser/Wrangler work from PR #616 and the Probability Node.js 26 validation from PR #617.
+- **Frameworks:** all six Next.js workspaces use the patched 16.5.x release line (lockfiles resolve Next.js 16.5.3) and React/React DOM 19.3.1. Bookkeys and shared web-quality use Playwright 1.66.0.
+- **Reproducibility:** seven lockfiles are committed, including new Statistics and Bookkeys lockfiles. Statistics CI and Bookkeys scaffold/preview/production builds use npm ci. Wrangler Action v4.1.3 is commit-pinned and Wrangler CLI is pinned to 4.175.0.
+- **Runtime boundary:** Probability now has a non-publishing Node.js 26 compatibility job. Node.js 22 remains the application CI baseline and deployment runtime until broader exact-head evidence supports a separate migration. No Cloudflare deployment is part of this PR.
+- **Preservation:** the current-main Metallurgy question-quality test registration is retained while merging the framework dependency changes. No learner content, localStorage/IndexedDB data, Supabase rows, account state or generated exports are modified.
+- **Historical validation:** the original PR #616 and #617 heads passed their recorded app, browser, workflow-security and Node 26 checks. Those results are historical until rerun on this rebased branch.
+- **Related work:** TypeScript 7.0.2 compatibility is evaluated separately in PR #619; Docling 2.159.1 is isolated in PR #620. JupyterLite remains at 0.8.8 because its matching Pyodide/JupyterLab dependency line is not yet compatible with 0.9.
+- **Next:** run exact-head CI on this current-main branch, then retarget the TypeScript 7 evaluation and Docling patch to the current dependency baseline.
