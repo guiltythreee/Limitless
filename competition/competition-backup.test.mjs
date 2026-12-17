@@ -12,6 +12,8 @@ import {
 import { encodeCodeforcesAttemptArchive } from "./codeforces-sync.mjs";
 import { encodeRewardLedgerArchive, readRewardLedger } from "../shared/rewards.mjs";
 
+await import("../codeforces-red/storage-health-core.test.mjs");
+
 function makeStorage(seed = new Map()) {
   const values = new Map(seed);
   let failKey = "";
