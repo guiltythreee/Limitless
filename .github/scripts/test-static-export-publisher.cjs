@@ -38,10 +38,10 @@ test("publisher restricts targets and artifact provenance", () => {
   assert.match(publisher, /jq -e 'type == "array" and length > 0/);
   assert.match(publisher, /rsync -a --delete/);
   assert.match(publisher, /limitless-generated-export:v1/);
-  assert.match(publisher, /"sourceCommit": "\\${GITHUB_SHA}"/);
-  assert.match(publisher, /"sourceRunId": \\ ${GITHUB_RUN_ID}/);
-  assert.match(publisher, /"publisherWorkflowSha": "\\${PUBLISHER_WORKFLOW_SHA}"/);
-  assert.match(publisher, /"sourcePathspecs": \\ ${SOURCE_PATHS_JSON}/);
+  assert.ok(publisher.includes('"sourceCommit": "${GITHUB_SHA}"'));
+  assert.ok(publisher.includes('"sourceRunId": ${GITHUB_RUN_ID}'));
+  assert.ok(publisher.includes('"publisherWorkflowSha": "${PUBLISHER_WORKFLOW_SHA}"'));
+  assert.ok(publisher.includes('"sourcePathspecs": ${SOURCE_PATHS_JSON}'));
 });
 
 test("publisher fails closed on source races and reports changed paths", () => {
