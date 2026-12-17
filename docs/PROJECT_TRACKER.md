@@ -468,6 +468,6 @@ Together, #566 and #560 prove the expanded Maths Trainer test-only auto-merge pa
 
 ## CI Node.js runtime standardization — 17 December 2026
 
-- Prepared the CI migration from Node.js 22 to Node.js 26 across all non-deployment JavaScript build, test, browser-quality and tooling workflows.
+- Prepared the CI migration from Node.js 22 to Node.js 26 across application build/test and browser-quality workflows. DAISY Ace EPUB validation remains on Node.js 22 because its synthetic-EPUB check failed on Node.js 26 while passing on Node.js 22.
 - Production Cloudflare deployment and Bookkeys preview deployment remain on Node.js 22; this change does not alter the production deploy runtime.
 - The separate cross-workspace compatibility gate is running in PR #629. The standardization PR is based on the framework refresh and will be considered ready only after the compatibility gate and its own exact-head workflow matrix pass.
