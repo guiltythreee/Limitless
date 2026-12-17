@@ -1,6 +1,6 @@
 # Data durability, safe major updates and offline sections
 
-**Status:** Phase 0 audit underway; privacy correction is in [PR #713](https://github.com/guiltythreee/Limitless/pull/713), and all applicable exact-head CI checks passed. Merge/deploy is held for owner approval of the destructive legacy cloud-row cleanup. No migration of learner records or Bookkeys files has been run.
+**Status:** Phase 0 audit underway; privacy correction is in [PR #713](https://github.com/guiltythreee/Limitless/pull/713). The owner has explicitly confirmed that legacy Supabase Bookkeys/Lectern rows should be left untouched; there is no cleanup step or destructive data migration. The PR's purpose is to stop future uploads and prevent legacy cloud values from overwriting local device data.
 **Tracking issue:** [#697 — Data durability, safe major updates, and downloadable offline sections](https://github.com/guiltythreee/Limitless/issues/697)
 **Current base:** `d2cf37d18edbd9efc81e14b56a892437093d2f61` (17 December 2026).
 **Production:** Cloudflare Worker, `https://limitless.beyondthelimits.workers.dev`.
@@ -13,7 +13,7 @@ A user can update Limitless without losing any existing work, recover their data
 
 - `docs/CLOUD_SYNC_STORAGE_REGISTRY.md` is the explicit allowlist for localStorage keys mirrored by `supabase/cloud-sync.js`. Unknown keys remain local-only.
 - `supabase/README.md` documents local-first localStorage mirroring, account-scoped Supabase `user_progress`, per-account outbox/replay, tombstones, account-switch isolation and foreground hydration. The adapter does not cover IndexedDB-only or server-side data.
-- Bookkeys' original PDF/EPUB bytes and artwork live in the `bookkeys-lib` IndexedDB database (`meta` and `files` stores). The existing cloud-sync allowlist was also syncing book-specific localStorage records; this is being corrected. Preserve Bookkeys backup/import and preservation tests.
+- Bookkeys' original PDF/EPUB bytes and artwork live in the `bookkeys-lib` IndexedDB database (`meta` and `files` stores). The existing cloud-sync allowlist was also syncing book-specific localStorage records; PR #713 corrects this. Preserve Bookkeys backup/import and preservation tests.
 - Math Trainer Phase 6 PR #658 verifies selected records across its storage adapter, JSON serialization and additive import path, but the tracker records that a real browser download/upload round-trip remains unverified.
 - A recursive current-main tree inspection covered 1,840 paths and found no service-worker/Workbox/Cache Storage/web-manifest implementation path; code search found no `navigator.serviceWorker` or `caches.open` use. This makes a first-party section-download architecture not yet established; inspect build outputs and runtime dependencies before choosing one.
 - Repository-wide rules already require protection of localStorage, IndexedDB, imported books, annotations, progress, rewards, account state, Supabase rows and migrations. This project makes those protections executable for major releases.
@@ -36,8 +36,8 @@ The existing `supabase/cloud-sync.js` allowlist was not aligned with the local-o
 Branch: `fix/local-only-book-data-cloud-sync-20261217-v2`; PR [#713](https://github.com/guiltythreee/Limitless/pull/713).
 
 1. Reject the entire `bookkeys:*` namespace plus all `bookkeys-lsr1-*`, `limitless.bookTracker.*` and `limitless.lectern.*` keys from sync, guest import-to-cloud and outbox replay.
-2. Before account hydration or new uploads, delete the signed-in user's legacy Bookkeys/Lectern rows from `user_progress`. The existing Supabase RLS policy restricts deletion to the authenticated owner. If cleanup fails, cloud sync fails closed; local records are not deleted.
-3. Add a server-side `BEFORE INSERT OR UPDATE` trigger to `user_progress` that silently skips all Bookkeys/Lectern namespace rows, preventing older deployed clients from re-uploading them. The current `schema.sql` must be reapplied in Supabase for this guard to take effect.
+2. Leave all existing legacy Bookkeys/Lectern rows in `user_progress` untouched. No cleanup query, deletion, or account-wide data operation is required or included.
+3. Keep the server-side `BEFORE INSERT OR UPDATE` trigger in `user_progress` as a write-prevention safeguard for older deployed clients. Applying `schema.sql` adds protection against future writes; it does not remove existing rows.
 4. Filter legacy Bookkeys/Lectern namespace entries from stored sync outboxes. If an older release moved Bookkeys records into the local guest snapshot, restore them to localStorage when absent and preserve those snapshot rows; never upload them.
 5. Extend cloud-sync tests to assert that all current and future Bookkeys/Lectern namespace records and reward fingerprints remain local, legacy cloud rows remain untouched and are ignored, while old guest/outbox records are recovered without loss.
 6. Reuse the existing Build Logical Reasoning workflow for cloud-sync regression validation: `logical-reasoning-source`'s `npm run test:rewards` runs `node ../supabase/cloud-sync.test.mjs`, and the workflow path filter includes `supabase/**`. No duplicate workflow is needed.
@@ -46,8 +46,8 @@ Branch: `fix/local-only-book-data-cloud-sync-20261217-v2`; PR [#713](https://git
 
 - Original user files and artwork are in IndexedDB `bookkeys-lib` stores `meta` and `files`; the cloud-sync adapter has no IndexedDB data path. Do not introduce one.
 - The existing Bookkeys JSON backup exports Bookkeys localStorage keys but excludes IndexedDB book blobs. It is a user-controlled local download, not a server upload. Preserve that distinction.
-- All Lectern `limitless.bookTracker.*` and `limitless.lectern.*` records remain device-local. The server-side trigger blocks future writes from older clients after the updated schema is applied.
-- The storage registry is an allowlist; the updated Supabase trigger enforces the Bookkeys/Lectern local-only boundary even for outdated clients after schema application. No global replacement datastore is needed. Current scope should be to correct owners/allowlist and add release contracts, not to move learner records into a new database.
+- All Lectern `limitless.bookTracker.*` and `limitless.lectern.*` records remain device-local. The server-side trigger blocks future writes from older clients after the updated schema is applied; it does not delete legacy rows.
+- The storage registry is an allowlist; the updated Supabase trigger enforces the Bookkeys/Lectern local-only boundary even for outdated clients after schema application. Existing legacy rows remain untouched. No global replacement datastore or cleanup job is needed; scope is to correct the allowlist and add release contracts.
 - A full 1,840-path recursive tree scan found no service-worker/Workbox/Cache Storage/web-manifest path, and code search found no `navigator.serviceWorker` or `caches.open` implementation. Offline section downloads therefore need a platform-first design after asset/dependency inventory.
 - No `navigator.storage.persist()`, `navigator.storage.estimate()` or explicit quota-handling call was found in the current code search. Bookkeys/ Lectern local-only data is still subject to browser eviction, quota exhaustion and user-cleared site data. Phase 1 must request persistence where supported, estimate quota, surface failures and keep user-controlled local recovery paths. This is not a guarantee against deliberate clearing or device loss.
 - The optional DOI chapter-metadata feature is a separate user-initiated request: it sends only the DOI to Crossref/Thoth, never the PDF bytes. It is not used for automatic book identification or progress sync; retain it as an explicit action unless the owner separately asks to disable it.
@@ -76,7 +76,7 @@ This table is a first-pass classification from the inspected owners and registry
 
 ### Safety decision
 
-Bookkeys book files, book-identifying metadata, chapter maps, drafts, positions, annotations and reward fingerprints stay local. Bookkeys progress sync/backup across devices is deferred. Lectern's local reading tracker/fingerprints also stay local. Existing local user data must remain intact. The owner decided not to clean up legacy Supabase Bookkeys/Lectern rows because the remaining data is insubstantial; those rows remain untouched and are ignored by the current adapter.
+Bookkeys book files, book-identifying metadata, chapter maps, drafts, positions, annotations and reward fingerprints stay local. Bookkeys progress sync/backup across devices is deferred. Lectern's local reading tracker/fingerprints also stay local. Existing local user data must remain intact. The owner confirmed that legacy Supabase Bookkeys/Lectern rows are insubstantial and must remain untouched; current clients ignore them, and no cleanup is planned.
 
 ## Scope A — data durability and release safety
 
