@@ -96,7 +96,6 @@ console.log("Dashboard API rejects anonymous access and returns private no-store
 const dashboardPost = await fetch(new URL("/api/internal/dev-dashboard/summary", origin), {
   method: "POST",
   cache: "no-store",
-  headers: versionHeaders,
 });
 assert.equal(dashboardPost.status, 405, "Dashboard API must remain read-only.");
 console.log("Dashboard API rejects non-GET methods.");
