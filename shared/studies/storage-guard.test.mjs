@@ -1,0 +1,75 @@
+import assert from "node:assert/strict";
+import { createStorageGuard } from "./storage-guard.ts";
+import {
+  getStorageHealthSnapshot,
+  reportStorageSuccess,
+} from "./storage-health.ts";
+
+function fakeStorage(initial = {}) {
+  const values = new Map(Object.entries(initial));
+  let failReads = false;
+  let failWrites = false;
+  return {
+    getItem(key) {
+      if (failReads) throw new Error("storage blocked");
+      return values.has(key) ? values.get(key) : null;
+    },
+    setItem(key, value) {
+      if (failWrites) throw new Error("quota exceeded");
+      values.set(key, String(value));
+    },
+    values,
+    setFailReads(value) { failReads = value; },
+    setFailWrites(value) { failWrites = value; },
+  };
+}
+
+const key = "limitless.test.progress.v1";
+const storage = fakeStorage();
+const guard = createStorageGuard(key);
+assert.deepEqual(guard.read(storage), { status: "missing", raw: null, preserve: false });
+assert.equal(guard.isMissing(), true);
+assert.equal(guard.write(storage, '{"completed":["a"]}'), true);
+assert.equal(storage.getItem(key), '{"completed":["a"]}');
+assert.deepEqual(getStorageHealthSnapshot(), []);
+
+const conflictStorage = fakeStorage({ [key]: '{"completed":["old"]}' });
+const conflictGuard = createStorageGuard(key);
+assert.deepEqual(conflictGuard.read(conflictStorage), {
+  status: "available",
+  raw: '{"completed":["old"]}',
+  preserve: false,
+});
+conflictStorage.setItem(key, '{"completed":["new"]}');
+assert.deepEqual(conflictGuard.read(conflictStorage), { status: "conflict" });
+assert.equal(conflictGuard.write(conflictStorage, '{"completed":["stale"]}'), false);
+assert.equal(conflictStorage.getItem(key), '{"completed":["new"]}');
+assert.equal(getStorageHealthSnapshot().find((issue) => issue.key === key)?.kind, "conflict");
+
+const retryStorage = fakeStorage();
+const retryGuard = createStorageGuard(key);
+assert.equal(retryGuard.read(retryStorage).status, "missing");
+retryStorage.setFailWrites(true);
+assert.equal(retryGuard.write(retryStorage, '{"completed":["retry"]}'), false);
+assert.equal(getStorageHealthSnapshot().find((issue) => issue.key === key)?.kind, "write");
+retryStorage.setFailWrites(false);
+assert.equal(retryGuard.write(retryStorage, '{"completed":["retry"]}'), true);
+assert.equal(retryStorage.getItem(key), '{"completed":["retry"]}');
+assert.equal(getStorageHealthSnapshot().some((issue) => issue.key === key), false);
+
+const blockedStorage = fakeStorage({ [key]: "{broken" });
+const blockedGuard = createStorageGuard(key);
+assert.equal(blockedGuard.read(blockedStorage).status, "available");
+blockedGuard.blockWrites("read");
+assert.equal(blockedGuard.write(blockedStorage, '{"completed":[]}'), false);
+assert.equal(blockedStorage.getItem(key), "{broken");
+assert.equal(getStorageHealthSnapshot().find((issue) => issue.key === key)?.kind, "read");
+
+const unavailableGuard = createStorageGuard(key);
+blockedStorage.setFailReads(true);
+assert.deepEqual(unavailableGuard.read(blockedStorage), { status: "unavailable" });
+assert.equal(getStorageHealthSnapshot().find((issue) => issue.key === key)?.kind, "read");
+
+reportStorageSuccess(key);
+assert.equal(getStorageHealthSnapshot().some((issue) => issue.key === key), false);
+console.log("Study storage guard checks passed.");
