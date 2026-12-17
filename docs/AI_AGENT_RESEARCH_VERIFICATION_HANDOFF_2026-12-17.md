@@ -50,7 +50,7 @@ No application runtime, learner data, Bookkeys local-first storage, Supabase rec
 
 ## Latest integration checkpoint
 
-- PR #757 merged as `bca5ee264f5f478c4f6d8b07fe150fa957a6b760`; the Project #1 historical reconciliation workflow was triggered by the trusted-main push and is awaiting its result. This is separate from issue #715.
+- PR #757 merged as `bca5ee264f5f478c4f6d8b07fe150fa957a6b760`; trusted-main run #50123823935 completed the Project #1 backfill (46 eligible items, 32 already present, 14 added). Status readback for #535, #418, #414, #394 and #311 remains open under issue #733. This is separate from issue #715.
 - PR #760 was based on the prior main and became dirty after #757 merged. Its nine-file change set has been rebuilt on main `bca5ee264f5f478c4f6d8b07fe150fa957a6b760` as branch `fix/agent-research-verification-current-main-v3-20261217`; fresh exact-head CI is required.
 - The provenance verifier is a useful fail-closed check for immutable references and retrievability, but it is not an independent semantic verifier. Do not describe this work as hands-free research-quality verification until a separate review mechanism is implemented and validated.
 
