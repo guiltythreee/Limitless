@@ -547,7 +547,7 @@ The deploy workflow previously ignored changes to its own workflow file. PR #707
 
 ## Internal Development Dashboard — issue #721 (17 December 2026)
 
-**Status: implementation under validation in [PR #734](https://github.com/guiltythreee/Limitless/pull/734) on `feature/internal-dev-dashboard-v4-20261217`; exact-head CI and production acceptance pending.** Handoff: `docs/DEVELOPMENT_DASHBOARD_HANDOFF_2026-12-17.md`. The dashboard is deliberately separate from the Metallurgy resilience pilot and is tracked by [issue #721](https://github.com/guiltythreee/Limitless/issues/721).
+**Status: implementation under validation on `feature/internal-dev-dashboard-v4-20261217`; the active PR is linked from [issue #721](https://github.com/guiltythreee/Limitless/issues/721). Exact-head CI and production acceptance pending.** Handoff: `docs/DEVELOPMENT_DASHBOARD_HANDOFF_2026-12-17.md`. The dashboard is deliberately separate from the Metallurgy resilience pilot and is tracked by [issue #721](https://github.com/guiltythreee/Limitless/issues/721).
 
 The first version adds an owner-only read-only dashboard at `/internal/dev-dashboard/`. It reads open issues and PRs, exact-head check summaries (up to 15 recently updated PRs), recent merges and the latest main-branch Cloudflare deployment. GitHub remains the source of truth; no project database or learner-progress source is introduced. The dashboard has no merge, write, branch or deployment controls. Playwright browser regressions cover owner, signed-out, non-owner, empty/partial, mobile-width and keyboard-refresh states.
 
