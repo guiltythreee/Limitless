@@ -71,6 +71,8 @@ for(let i=0;i<3;i++){
 }
 assert.equal(new Set(multiplication.map(q=>q.questionFingerprint)).size,3,
   'targeted confirmation must generate three distinct prompts');
+assert.ok(new Set(multiplication.map(q=>q.questionFamilyId)).size>=2,
+  'targeted confirmation should span multiple available question families');
 const freshAfterScreening=E.assessmentQuestion('math.arithmetic.multiplication','adept',variedRng,variedCtx,
   {excludeQuestionFingerprints:[multiplication[0].questionFingerprint]});
 assert.notEqual(freshAfterScreening.questionFingerprint,multiplication[0].questionFingerprint,
