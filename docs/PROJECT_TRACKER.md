@@ -16,7 +16,7 @@ Protect every existing user-data surface through major application/course update
 - `docs/CLOUD_SYNC_STORAGE_REGISTRY.md` owns the allowlist of localStorage keys mirrored by `supabase/cloud-sync.js`; unknown keys remain local-only.
 - Supabase sync is local-first, account-scoped and has a per-account outbox/tombstone model. It does not cover IndexedDB-only data.
 - Bookkeys source files/artwork remain in its `bookkeys-lib` IndexedDB database and are not synced across devices; preserve its current backup/import contract.
-- Math Trainer PR #658 added serialization/import contract tests, but actual browser download/upload round-trip remains outstanding.
+- Math Trainer PR #658 added serialization/import contract tests; PR #740 now surfaces storage failures and passed its exact-head browser suite. PR #753 adds a static runtime dependency-closure test; exact-head CI is pending. Actual offline first-load and browser export/import round-trips remain separate acceptance items.
 - Full recursive current-main inspection covers 1,601 tracked files and finds no service-worker, Workbox, Cache Storage or web-manifest implementation; no navigator.serviceWorker/caches.open registration exists. Math Trainer has the first documented dependency closure; no offline package is available yet.
 
 ### Phase 0 audit findings — 17 December 2026
@@ -34,8 +34,8 @@ Protect every existing user-data surface through major application/course update
 - **Documentation drift corrected:** the Supabase integration plan, Supabase README, Bookkeys migration README/status and shared Bookkeys/Lectern handoff now state the local-only boundary instead of describing Bookkeys progress sync.
 - **Still open:** complete the storage-owner/migration inventory; inspect every IndexedDB/localStorage quota and transaction failure path; request persistent storage and estimate quota where supported; map every section's runtime dependency closure; implement and test the first offline package lifecycle; and apply/verify the Supabase write-prevention trigger. Phase 0 is not complete.
 
-- **Math Trainer dependency closure (audit, not offline-ready):** the local page/scripts/styles/transitive modules/theme images are inventoried in the durability handoff. Supabase sign-in and cloud sync remain online-only; static caches must exclude local progress, rewards, auth state and user uploads. The existing page's remote SDK is deferred by the pending offline-audit PR so it cannot block core HTML parsing.
-- **Statistics release gate:** PR #749 made Next.js build IDs deterministic from source/shared/build-contract tree hashes. The exact-head build ran twice and produced byte-identical output. The merged main push has started the validated Statistics export publisher; merge that generated-output PR only after its own exact-head checks pass. Keep closed PR #748 closed.
+- **Math Trainer dependency closure (audit, not offline-ready):** PR [#753](https://github.com/guiltythreee/Limitless/pull/753) records the local page/scripts/styles/transitive modules/theme images and adds a static dependency-closure test. Supabase sign-in and cloud sync remain online-only; static caches must exclude local progress, rewards, auth state and user uploads. The remote SDK is deferred so it cannot block core HTML parsing. Exact-head CI is pending.
+- **Statistics release gate:** PR #749 made Next.js build IDs deterministic from source/shared/build-contract tree hashes. The exact-head build ran twice and produced byte-identical output. The validated publisher created [PR #754](https://github.com/guiltythreee/Limitless/pull/754), with the source marker matching `4605de4`; its exact-head Content Engine check is still running. Keep closed PR #748 closed.
 
 
 ### Storage write-failure audit — first pass
@@ -64,7 +64,7 @@ Protect every existing user-data surface through major application/course update
 - No new datastore, migration framework or PWA framework until Phase 0 reuse research proves it necessary.
 
 **Reuse decision (initial): Borrow existing storage registry, Supabase outbox semantics, Bookkeys backup/IndexedDB, Math Trainer import contract and current CI/browser runners; pending full Phase 0 verification.**  
-**Next action:** Phase 0 storage/offline inventory. No runtime code or user data has been changed.
+**Next action:** finish exact-head CI for PR #753 and the Statistics export PR #754; then complete the remaining owner/dependency inventory and implement the shared storage-health/recovery contract. No user data was changed by this work.
 
 
 ## Current baseline — 17 December 2026
