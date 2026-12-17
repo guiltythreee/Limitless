@@ -67,6 +67,8 @@ export type ValidationProfile = {
     warnOptionLengthGiveaway?: boolean;
     requireObjectiveTraceability?: boolean;
     requireCognitiveSkill?: boolean;
+    /** Apply the versioned structural evidence contract for this question format. */
+    requireFormatEvidence?: boolean;
   };
   validateDomain?: (question: NormalizedQuestion) => QualityIssue[];
 };
