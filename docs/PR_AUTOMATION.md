@@ -1,6 +1,20 @@
 # Verified pull-request automation
 
-The `Verified PR auto-merge` workflow checks open pull requests every ten minutes and after each completed check suite. It merges eligible work without requiring a separate merge request in chat.
+The `Verified PR auto-merge` workflow checks open pull requests every ten minutes. A separate low-privilege dispatcher also requests a trusted-main recheck after configured PR validation workflows complete. It merges eligible work without requiring a separate merge request in chat.
+
+## Event-driven re-evaluation
+
+The lightweight `.github/workflows/dispatch-verified-pr-auto-merge.yml` workflow dispatches the trusted-main controller after relevant PR validation workflows complete. This closes the stale-branch recheck loop: when the controller updates an eligible branch against current `main`, the new head's validation runs complete and trigger another controller evaluation without waiting for the periodic schedule.
+
+The dispatcher:
+- listens only for completion of the explicitly listed repository validation workflows;
+- proceeds only when the completed run was triggered by the repository owner on a pull request whose head repository is this repository;
+- uses only the built-in token's `actions: write` permission to dispatch `verified-pr-auto-merge.yml` on `main`;
+- does not check out pull-request code, download workflow artifacts, execute PR scripts, or receive the merge token.
+
+The `zizmor/dangerous-triggers` suppression is intentionally narrow and documented at the trigger. The privileged controller is not run from PR context. The dispatcher only invokes the existing trusted-main workflow, consumes no PR artifact, and has no contents or pull-request write permission. The controller independently rechecks every merge precondition.
+
+All merge decisions remain in the trusted-main controller. It independently re-reads the open PR, changed paths, labels, base/head SHAs, reviews, exact-head checks and commit statuses; it updates stale branches non-force and waits for their new checks. The ten-minute schedule remains a fallback for external status changes or missed workflow events.
 
 ## Automatic merge policy
 
@@ -69,3 +83,21 @@ This automation is a repository-owner convenience, not a substitute for code rev
 The repository owner confirmed that GitHub Settings now requires pull requests and the exact **Agent PR evidence** status check for `main`; see the confirmation and readback limitation above. The connected integration still cannot independently read the protection endpoint (HTTP 403), so the setting is recorded as owner-confirmed. Issue #413 is closed. The successful strict-policy merge of PR #543 provides an end-to-end example of the controller enforcing the exact-head evidence gate.
 
 Protected operating documents (including `AGENTS.md`, `CHATGPT.md`, `docs/PROJECT_TRACKER.md`, `docs/PR_AUTOMATION.md`, and the core product/engineering standards) are deliberately excluded from the automatic-merge classifier. Changes to these files use the normal PR evidence and validation checks but require a human-controlled merge; do not add the opt-in marker to try to bypass this boundary.
+
+## Test-only validator coverage expansion — PR #547 — 2026-12-17
+
+PR [#547](https://github.com/guiltythreee/Limitless/pull/547) extended the exact-path allowlist in `.github/scripts/pr-automerge-policy.cjs` and its unit tests. It reused each existing regression workflow; it did not add a new workflow, runner, test framework or application implementation.
+
+The new explicitly mapped test paths are:
+
+- **Maths Trainer Regression Tests:** 14 selected `tools/math/tests/` files, including engine, input validation, difficulty, estimation, drill, coach and skill-coverage checks.
+- **Bookkeys Regression Tests:** eight selected `tools/typing/tests/` files for boot, blocks, EPUB, navigation, production entry, sections and theme.
+- **Lectern Tests:** `test-detect.mjs`, `test-lectern-rename.mjs`, `test-viewer-math.mjs` and `test-pdf-read.mjs`.
+- **P6 Learning Player Contract Types:** nine selected CP/competition/metadata/learning-intelligence tests.
+- **Overlapping validators:** `probability-source/app/lib/learning-intelligence.test.mjs` requires both **Build Probability** and **P6 Learning Player Contract Types**; `metallurgy-source/scripts/test-mt203-learning-intelligence.mjs` requires both **Metallurgy Regression Tests** and **P6 Learning Player Contract Types**.
+
+The policy now gathers **all** matching validator rules for a changed path rather than taking only the first match. Test-shaped filenames do not qualify by themselves: every path must be explicitly allowlisted and covered by its exact-head workflow. Sensitive reward/progress, backup, live metadata, sync, helper, UI and application files remain outside the automatic boundary.
+
+**Evidence:** PR #547 exact-head policy run [#50015780747](https://github.com/guiltythreee/Limitless/actions/runs/50015780747) passed 14/14 tests; refreshed Agent PR evidence [#50016047269](https://github.com/guiltythreee/Limitless/actions/runs/50016047269) passed; Cloudflare Workers Builds passed; production deployment [#50016105163](https://github.com/guiltythreee/Limitless/actions/runs/50016105163) succeeded after merge.
+
+**Runtime limit:** PR #547 modified the trusted policy itself, so it was deliberately merged manually. It does not establish a positive auto-merge event for a test-only PR. PR #543 remains the positive strict-policy docs-only example. The next proof is a separate, explicitly opted-in test-only PR whose changed test runs on its exact head and whose merge is observed in the trusted controller.
