@@ -235,9 +235,9 @@ test('trusted-main controller retries transient GitHub mergeability nulls', () =
 const dispatcherWorkflow = readFileSync('.github/workflows/dispatch-verified-pr-auto-merge.yml', 'utf8');
 
 test('trusted-main controller cannot recursively dispatch from its own check_suite', () => {
-  assert.equal(/^\\s*check_suite:/m.test(controllerWorkflow), false);
-  assert.match(controllerWorkflow, /^\\s*schedule:/m);
-  assert.match(controllerWorkflow, /^\\s*workflow_dispatch:/m);
-  assert.match(dispatcherWorkflow, /^\\s*workflow_run:/m);
-  assert.match(dispatcherWorkflow, /github\\.event\\.workflow_run\\.event == 'pull_request'/);
+  assert.equal(controllerWorkflow.includes('check_suite:'), false);
+  assert.ok(controllerWorkflow.includes('  schedule:'));
+  assert.ok(controllerWorkflow.includes('  workflow_dispatch:'));
+  assert.ok(dispatcherWorkflow.includes('  workflow_run:'));
+  assert.ok(dispatcherWorkflow.includes("github.event.workflow_run.event == 'pull_request'"));
 });
