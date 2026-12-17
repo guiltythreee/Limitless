@@ -39,7 +39,7 @@ Branch: `fix/local-only-book-data-cloud-sync-20261217-v2`; PR [#713](https://git
 2. Before account hydration or new uploads, delete the signed-in user's legacy Bookkeys/Lectern rows from `user_progress`. The existing Supabase RLS policy restricts deletion to the authenticated owner. If cleanup fails, cloud sync fails closed; local records are not deleted.
 3. Filter legacy Bookkeys/Lectern entries from stored sync outboxes. If an older release moved Bookkeys records into the local guest snapshot, restore them to localStorage when absent and preserve those snapshot rows; never upload them.
 4. Extend cloud-sync tests to assert that all current and future `bookkeys:*` records, reward fingerprints and Lectern data remain local, legacy cloud rows are purged, cleanup failure blocks uploads, and old guest/outbox records are recovered without loss.
-5. Add `.github/workflows/test-cloud-sync.yml`: the prior `supabase/cloud-sync.test.mjs` file was not wired into an existing workflow, so it could silently stop protecting this boundary. The new Node 22 workflow runs it on Supabase/registry changes.
+5. Reuse the existing Build Logical Reasoning workflow for cloud-sync regression validation: `logical-reasoning-source`'s `npm run test:rewards` runs `node ../supabase/cloud-sync.test.mjs`, and the workflow path filter includes `supabase/**`. No duplicate workflow is needed.
 
 ### Confirmed boundaries and remaining questions
 
