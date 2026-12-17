@@ -49,4 +49,4 @@ assert.equal(retrySave(), true, "a failed write must be retryable after storage 
 assert.deepEqual(JSON.parse(values.get(STORAGE_KEY)).completed, ["retry-after-quota"]);
 assert.equal(getStorageHealthSnapshot().some((issue) => issue.key === STORAGE_KEY), false,
   "a successful retry must clear the warning");
-console.log("Study progress storage recovery checks passed for MODULE.");
+console.log("Study progress storage recovery checks passed for Probability.");
