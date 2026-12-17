@@ -4,9 +4,8 @@
 **Issue:** [#572 — Build evidence-based adaptive training for Maths Trainer](https://github.com/guiltythreee/Limitless/issues/572)  
 **GitHub Project:** #1, Limitless Engineering Backlog  
 **Repository:** `guiltythreee/Limitless`  
-**Base main:** `544a6501504628e605885c248df5b0a1dfbc38e9`  
-**Branch:** `feat/math-trainer-adaptive-learning-phase1-clean-20261217`  
-**Status:** Phase 1 is in PR #583. Recipe/trick coverage and tracker reconciliation are being validated against current main; PR remains unmerged.
+**Current main at reconciliation:** `f4d36c07ce3a8bde10fb2d6fa4e81b55aeba7327`  
+**Phase 1:** PR #600 merged. **First-use Phase 2:** PR #622 merged and deployed to Cloudflare.
 
 ## User outcome
 
@@ -34,7 +33,7 @@ Taxonomy classification is not itself a diagnosis. One failed prompt cannot crea
 
 ## Verification
 
-Exact-head Maths Trainer Regression Tests and Agent PR evidence remain required. Changes are unmerged and not deployed.
+Phase 1 merged through PR #600. The follow-on first-use screening/confirmation experience merged through PR #622 as `0a9e8d2f60f79abf930ab7ebdb36602c379e58bb`. Exact-head Maths Trainer Regression Tests and Agent PR evidence passed on the Phase 2 PR head. Cloudflare production deployment and verification passed in run #50071275926 on main `f4d36c07ce3a8bde10fb2d6fa4e81b55aeba7327`. Browser interaction, responsive layout and accessibility review were explicitly waived by the owner for this release.
 
 ## Preservation
 
@@ -54,3 +53,8 @@ The clean implementation branch is being fast-forward reconciled onto main `f3ec
 ## Mainline update after curriculum-quality merge — 2026-12-17
 
 Main has advanced to `f196daf07f5b73028de0eb6e86f885eca18cd75a`, including the topic/visual/question evidence validator PR #582. This Maths Trainer phase remains separate and uses the original local attempt records and shared Studies intelligence adapter; it does not edit the new topic-evidence contract. The branch is reconciled as a descendant of this current main. The old `docs/PROJECT_TRACKER.md` snapshot remains intentionally excluded; shared project status is maintained separately. Re-run exact-head Maths Trainer Regression Tests, Agent PR evidence, Content Engine and navigation before merge.
+
+
+## Mainline completion — 17 December 2026
+
+Phase 1 evidence foundation (PR #600) and first-use screening/confirmation (PR #622) are both merged. The screening is a separate assessment flow and does not alter scored-run, coach, XP, rank, streak or reward histories. Production deployment is verified by Cloudflare run #50071275926. The calibrated learner evidence model is a separate, unmerged follow-on in PR #634; adaptive remediation and delayed-retention planning are not claimed as complete.
