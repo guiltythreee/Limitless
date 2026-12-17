@@ -87,6 +87,7 @@ class MemoryCacheStorage {
   async keys() { return [...this.items.keys()]; }
 }
 
+async function testServiceWorker() {
 const handlers = {};
 const cacheStorage = new MemoryCacheStorage();
 const scope = 'https://limitless.test/tools/math/';
@@ -194,3 +195,9 @@ handlers.fetch({
 assert.equal(postIntercepted, false, 'non-GET requests must bypass offline asset caching');
 
 console.log('PASS: Math Trainer offline manifest excludes user/auth data and cache replacement is interruption-safe.');
+}
+
+testServiceWorker().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
