@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "content-engine.config.json"
+      - ".github/workflows/test-content-engine.yml"
       - "scripts/content-engine.mjs"
       - "scripts/build-search-index.mjs"
       - "scripts/test-content-engine.mjs"
