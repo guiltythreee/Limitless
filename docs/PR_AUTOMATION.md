@@ -1,6 +1,6 @@
 # Verified pull-request automation
 
-The `Verified PR auto-merge` workflow checks open pull requests every ten minutes. A separate low-privilege dispatcher also requests a trusted-main recheck after configured PR validation workflows complete. It merges eligible work without requiring a separate merge request in chat.
+The `Verified PR auto-merge` workflow checks open pull requests every ten minutes. A separate low-privilege dispatcher also requests a trusted-main recheck after configured PR validation workflows complete. Eligible low-risk work is auto-merged by default after exact-head validation; no per-PR owner opt-in is required. Every open `main` PR is included in the controller's run summary with a status and explicit reason if it does not merge.
 
 ## Event-driven re-evaluation
 
@@ -14,29 +14,27 @@ The dispatcher:
 
 The `zizmor/dangerous-triggers` suppression is intentionally narrow and documented at the trigger. The privileged controller is not run from PR context. The dispatcher only invokes the existing trusted-main workflow, consumes no PR artifact, and has no contents or pull-request write permission. The controller independently rechecks every merge precondition.
 
-All merge decisions remain in the trusted-main controller. It independently re-reads the open PR, changed paths, labels, base/head SHAs, reviews, exact-head checks and commit statuses; it updates stale branches non-force and waits for their new checks. The ten-minute schedule remains a fallback for external status changes or missed workflow events.
+All merge decisions remain in the trusted-main controller. It independently re-reads the open PR, author, title, changed paths, labels, base/head SHAs, reviews, exact-head checks and commit statuses; it updates stale branches non-force and waits for their new checks. The ten-minute schedule remains a fallback for external status changes or missed workflow events.
 
 ## Automatic merge policy
 
 A PR is merged with **squash** only when all of the following are true:
 
-- It targets `main`, is not a draft, was opened by the repository owner, and its head belongs to this repository.
-- Its PR body contains the explicit opt-in marker `<!-- limitless-automerge: true -->`.
+- It targets `main`, is not a draft, and its head belongs to this repository. Owner-authored PRs use the mapped source/test policy; Dependabot PRs use the separate dependency-only scope validator.
+- No per-PR opt-in is required: low-risk, mapped changes are eligible by default.
 - Its changed files pass the conservative path policy in `.github/scripts/pr-automerge-policy.cjs`.
-- The change is documentation-only (excluding protected operating documents) or every non-documentation source path has an explicit mapped validator.
-- UI/visual files, generated HTML exports, `.github/**`, `shared/**`, infrastructure, package/lock files, security/authentication, database/migrations, learner-state/storage/progress, protected policy documents and unmapped source paths require manual review.
+- The owner-authored change is documentation-only (excluding protected operating documents) or every non-documentation source path has an explicit mapped validator. A Dependabot change must pass `.github/scripts/validate-dependabot-pr.cjs` and require `Open-source tooling validation` plus any owning module build validator.
+- Unmapped UI assets and generated HTML exports, `.github/**`, `shared/**`, infrastructure, package/lock files, security/authentication, database/migrations, learner-state/storage/progress, protected policy documents and unmapped source paths remain held. UI/visual files remain held with `VALIDATION_MISSING` until a verified exact-head browser regression validator is mapped; a build or unit-test pass alone is not treated as browser acceptance.
 - For routine source changes, every mapped module validator is present and successful on the exact PR head. All other latest check runs must also be successful (a deliberately skipped job is allowed).
 - The `Agent PR evidence` check specifically passed, all legacy commit statuses are successful, and no latest reviewer decision requests changes.
 - Its base SHA is current `main`; a safe stale branch update uses GitHub's non-force update and waits for checks to rerun.
 - GitHub reports the PR as mergeable with no conflicts, and the merge API accepts the exact checked head SHA.
 
-A failed, pending, conflicted, draft, forked, change-requested, unopted-in, UI/visual, high-risk, or unmapped PR remains open for manual review. A stale but conflict-free and policy-eligible PR is safely updated against main and rechecked before it can merge. The workflow does not bypass checks, dismiss reviews, rewrite branches, or delete source branches. It does not treat an unrelated failed check as ignorable: all latest checks on the PR head must pass.
+A failed, pending, conflicted, draft, forked, change-requested, high-risk, or unmapped PR remains open with a reason in the queue report. Dependabot updates are limited to dependency manifests/lockfiles, workflow pins and the canonical tooling integration registry; their Agent evidence gate, OSV differential scan, Open-source tooling validation and applicable module build must pass. A stale but conflict-free and policy-eligible PR is safely updated against main and rechecked before it can merge. The workflow does not bypass checks, dismiss reviews, rewrite branches, or delete source branches. It does not treat an unrelated failed check as ignorable: all latest checks on the PR head must pass.
 
-To opt in a routine PR, add this exact hidden marker to its body:
+To keep a PR out of automatic merging, leave it as a draft or apply a recognized manual hold label (`hold`, `manual-review`, `needs-human-review`, `needs-visual-review`, `do-not-merge`, `blocked`, or `requires-user-acceptance`). High-risk and unmapped paths remain fail-closed. Generated-export PRs stay manual until their source-run provenance and freshness checks are explicitly integrated into this single controller; do not assume the old publisher markers alone prove freshness.
 
-`<!-- limitless-automerge: true -->`
-
-To keep any PR manual, do not add the marker or leave the PR as a draft. Manual hold labels are also recognized when present. Generated-export PRs stay manual until their source-run provenance and freshness checks are explicitly integrated into this single controller; do not assume the old publisher markers alone prove freshness.
+Each controller run writes a queue table to the GitHub Actions job summary. Statuses include `MERGED`, `WAITING_FOR_CHECKS`, `CHECKS_FAILED`, `BRANCH_OUT_OF_DATE`, `MERGE_CONFLICT`, `VALIDATION_MISSING`, `HUMAN_REVIEW_REQUIRED`, and `AUTOMATION_ERROR`. The reason column identifies the blocker and next action. Dependabot PRs are evaluated by the scoped dependency-only policy; other third-party PRs are reported and held. No PR is silently omitted.
 
 ## One-time repository setup
 
@@ -78,11 +76,11 @@ This is proof of the strict documentation-only auto-merge path. The deliberately
 
 ## Important boundary
 
-This automation is a repository-owner convenience, not a substitute for code review. The file-path classifier is deliberately fail-closed: application code and visual assets do not become merge-eligible merely because a build passes, and unknown paths remain manual. The `Agent PR evidence` check validates PR-description evidence structure; it does not prove implementation quality. Keep the review and testing standards in `AGENTS.md` and `docs/ENGINEERING_OPERATING_SYSTEM.md`. For direct visual acceptance or other owner review, leave the PR as draft or omit the opt-in marker. Recognized manual labels are an additional hold mechanism, not the primary safety boundary.
+This automation is a repository-owner convenience, not a substitute for code review. The file-path classifier is deliberately fail-closed: application code and visual assets do not become merge-eligible merely because a build passes, and unknown paths remain manual. The `Agent PR evidence` check validates PR-description evidence structure; it does not prove implementation quality. Keep the review and testing standards in `AGENTS.md` and `docs/ENGINEERING_OPERATING_SYSTEM.md`. For direct visual acceptance or other owner review, leave the PR as draft or apply a manual hold label. Recognized manual labels are an additional hold mechanism, not the primary safety boundary.
 
-The repository owner confirmed that GitHub Settings now requires pull requests and the exact **Agent PR evidence** status check for `main`; see the confirmation and readback limitation above. The connected integration still cannot independently read the protection endpoint (HTTP 403), so the setting is recorded as owner-confirmed. Issue #413 is closed. The successful strict-policy merge of PR #543 provides an end-to-end example of the controller enforcing the exact-head evidence gate.
+The repository owner confirmed that GitHub Settings now requires pull requests and the exact **Agent PR evidence** status check for `main`; see the confirmation and readback limitation above. The connected integration still cannot independently read the protection endpoint (HTTP 403), so the setting is recorded as owner-confirmed. Issue #413 is closed. The successful strict-policy merge of PR #543 provides an end-to-end example of the controller enforcing the exact-head evidence gate. The default-eligible policy and queue reason reporting are introduced in the current automation update.
 
-Protected operating documents (including `AGENTS.md`, `CHATGPT.md`, `docs/PROJECT_TRACKER.md`, `docs/PR_AUTOMATION.md`, and the core product/engineering standards) are deliberately excluded from the automatic-merge classifier. Changes to these files use the normal PR evidence and validation checks but require a human-controlled merge; do not add the opt-in marker to try to bypass this boundary.
+Protected operating documents (including `AGENTS.md`, `CHATGPT.md`, `docs/PROJECT_TRACKER.md`, `docs/PR_AUTOMATION.md`, and the core product/engineering standards) are deliberately excluded from the automatic-merge classifier. Changes to these files use the normal PR evidence and validation checks but require a human-controlled merge; the default-eligibility policy and any legacy opt-in marker cannot bypass this boundary.
 
 ## Test-only validator coverage expansion — PR #547 — 2026-12-17
 
@@ -96,7 +94,7 @@ The new explicitly mapped test paths are:
 - **P6 Learning Player Contract Types:** nine selected CP/competition/metadata/learning-intelligence tests.
 - **Overlapping validators:** `probability-source/app/lib/learning-intelligence.test.mjs` requires both **Build Probability** and **P6 Learning Player Contract Types**; `metallurgy-source/scripts/test-mt203-learning-intelligence.mjs` requires both **Metallurgy Regression Tests** and **P6 Learning Player Contract Types**.
 
-The policy now gathers **all** matching validator rules for a changed path rather than taking only the first match. Test-shaped filenames do not qualify by themselves: every path must be explicitly allowlisted and covered by its exact-head workflow. Sensitive reward/progress, backup, live metadata, sync, helper, UI and application files remain outside the automatic boundary.
+The policy now gathers **all** matching validator rules for a changed path rather than taking only the first match. Test-shaped filenames do not qualify by themselves: every path must be explicitly allowlisted and covered by its exact-head workflow. Sensitive reward/progress, backup, live metadata, sync, helper and all UI/visual files remain outside the automatic boundary until their owning exact-head browser regression validator is mapped.
 
 **Evidence:** PR #547 exact-head policy run [#50015780747](https://github.com/guiltythreee/Limitless/actions/runs/50015780747) passed 14/14 tests; refreshed Agent PR evidence [#50016047269](https://github.com/guiltythreee/Limitless/actions/runs/50016047269) passed; Cloudflare Workers Builds passed; production deployment [#50016105163](https://github.com/guiltythreee/Limitless/actions/runs/50016105163) succeeded after merge.
 

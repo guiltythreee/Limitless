@@ -23,8 +23,8 @@ The Bookkeys importer retains its existing generic approximately 20-page navigat
 
 ## Data-preservation boundary
 
-- Preserve the existing Bookkeys IndexedDB v1 database, object stores, keys, book file bytes, artwork, book metadata, reading positions, chapter settings, typing progress, reward records and backup format.
-- Preserve existing localStorage keys and Supabase account/cloud-sync contracts.
+- Preserve the existing Bookkeys IndexedDB v1 database, object stores, keys, book file bytes, artwork, book metadata, reading positions, chapter settings, typing progress, reward records and backup format; all remain on the user's device.
+- Preserve existing Bookkeys localStorage keys and local backup/import contracts. Bookkeys is explicitly excluded from Supabase cloud sync: no book files, metadata, positions, chapter maps, drafts, annotations or reward fingerprints may be uploaded.
 - Do not clear, migrate, rewrite or seed user storage in tests or deployment.
 - Keep PDFs browser-local. Only an optional DOI identifier is sent to Crossref/Thoth; the source PDF is not uploaded for chapter detection or splitting.
 - Do not replace EPUB navigation or TXT section semantics with PDF page heuristics.

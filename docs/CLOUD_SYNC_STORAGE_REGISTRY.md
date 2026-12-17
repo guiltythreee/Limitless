@@ -46,30 +46,34 @@ merge module payloads.
 | `mm-mt203-drafts-v1` | Metallurgy / MT203 | User-authored content | Question drafts |
 | `mm-theme-v1` | Metallurgy | Preference | Metallurgy theme choice |
 | `limitless.study.mistake-classifications.v1` | Shared studies / Metallurgy | User-authored learning metadata | Mistake classifications |
-| `bookkeys:settings` | Bookkeys | Preference | Reader settings |
-| `bookkeys:size` | Bookkeys | Preference | Legacy reader-size setting |
-| `bookkeys:game` | Bookkeys | Learning progress | Legacy reader/game state |
-| `bookkeys:shelves` | Bookkeys | Library metadata | Shelf definitions, not book files |
-| `bookkeys:bgdef1`, `bookkeys:bgdef2` | Bookkeys | Preference metadata | One-time background migration flags |
-| `bookkeys-lsr1-v1` | Bookkeys / rewards | Reward ledger | LSR-1 awards |
-| `bookkeys:<book-key>` | Bookkeys | Learning progress | Legacy per-book progress record; scoped to the Bookkeys namespace |
-| `bookkeys:chap:<book-key>` | Bookkeys | Learning progress | Chapter progress lookup |
-| `bookkeys:chap:lib:<library-id>` | Bookkeys | Learning progress | Library-item chapter progress lookup |
-| `bookkeys:draft:<book-key>:<page-index>` | Bookkeys | User-authored content | Page drafts |
-| `bookkeys:lib:<library-id>` | Bookkeys | Library metadata | Local metadata pointer only |
-| `limitless.bookTracker.v1` | Book Tracker | Reading progress | Reading tracker state |
 
 ## Explicitly excluded
 
+- Every Bookkeys key: the full `bookkeys:*` namespace, `bookkeys-lsr1-*` reward ledgers, and all current/future book positions, chapter maps, drafts, shelves, settings and reward fingerprints remain device-local.
+- all Lectern `limitless.bookTracker.*` and `limitless.lectern.*` keys: imported book catalogue, reading ticks and PDF fingerprints remain device-local.
 - `limitless.site.theme` and `limitless.typing.v1.theme*`: visual preferences remain device-local.
 - `limitless.math.v1.topic`: sessionStorage, not localStorage.
 - Supabase auth keys beginning `sb-`.
 - Cloud-sync owner, outbox, guest snapshot, account-scoped guest-import choice marker and sign-out coordination keys beginning `__`.
+- Math Trainer first-use assessment history and unfinished draft: `limitless.math.v1.assessments` and `limitless.math.v1.assessmentDraft`. These remain local-only by design and are included in the Math Trainer progress export/import.
+- Competitive Programming Learning Centre checklist: `limitless.cp.learning-centre.v1`. This remains local-only.
+- Codeforces Road to Red checklist: `limitless.codeforces-red.training.v1`. This remains local-only.
 - Every unknown key, including keys from unrelated same-origin applications.
 
-Bookkeys IndexedDB database `bookkeys-lib` (stores `meta` and `files`) is not
-part of this registry. Original book files, EPUB/PDF bytes and artwork remain
-browser-local; this adapter only mirrors the listed localStorage records.
+## Known local-only backup coverage
+
+- Math Trainer assessment history/draft: local-only and covered by its module progress export/import contract.
+- CP Learning Centre and Road to Red checklist progress: local-only; no module export/restore path was found in the current page/controller audit. Track these in Data Durability Phase 2 before claiming they are recoverable across browser/device loss.
+- Bookkeys/ Lectern file stores: remain local-only. Their existing backups do not upload original PDF/EPUB files; browser eviction/site-data clearing remains a separate risk.
+
+Bookkeys IndexedDB database `bookkeys-lib` (stores `meta` and `files`) is
+not part of this registry. Original book files, EPUB/PDF bytes and artwork
+remain browser-local. **No Bookkeys localStorage record is cloud-synced**:
+this includes book-identifying metadata, page/chapter fingerprints, drafts,
+positions, annotations, shelves, settings and reward records. The Lectern
+Book Tracker and its PDF fingerprints are also local-only.
+
+Earlier adapter versions could sync Bookkeys and Lectern localStorage keys. The current adapter now excludes the entire Bookkeys and Lectern namespaces from uploads, outbox replay, guest import-to-cloud and remote hydration. Existing legacy rows in `user_progress` are deliberately left untouched; they are insignificant and no cleanup is needed. The updated `supabase/schema.sql` also installs a `BEFORE INSERT OR UPDATE` trigger that skips these namespaces even when an older browser client attempts to write them. Reapply the schema in the Supabase SQL Editor only when applying the server-side safeguard; this is a write-prevention guard, not a data-cleanup operation.
 
 This PR activates the shared Supabase runtime on every Metallurgy route
 by loading the Supabase client, configuration, client wrapper, cloud-sync

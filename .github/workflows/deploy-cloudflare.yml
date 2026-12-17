@@ -17,7 +17,6 @@ on:
       - "logical-reasoning-source/**"
       - ".github/workflows/test-site-search.yml"
       - ".github/workflows/test-content-engine.yml"
-      - ".github/workflows/deploy-cloudflare.yml"
       - "tools/typing-next-source/src/domain/rewards/shared-rewards.mjs"
       - "linear-algebra-source/**"
       - "content-engine.config.json"
@@ -36,6 +35,11 @@ on:
       - ".github/workflows/build-logical-reasoning.yml"
       - ".github/workflows/build-statistics.yml"
       - ".github/workflows/test-metallurgy.yml"
+      # CI publisher and deployment-workflow edits do not alter deployed assets;
+      # the module build and generated-export PR own the static release boundary.
+      - ".github/workflows/publish-static-export.yml"
+      - ".github/scripts/test-static-export-publisher.cjs"
+      - ".github/workflows/deploy-cloudflare.yml"
   workflow_dispatch:
 
 permissions:
@@ -161,26 +165,51 @@ jobs:
         if: steps.export-freshness.outputs.ready == 'true'
         run: node scripts/test-search-index.mjs
       - name: Deploy Worker and static assets
+        id: deploy-worker
         if: steps.export-freshness.outputs.ready == 'true'
-        uses: cloudflare/wrangler-action@9acf94ace14e7dc412b076f2c5c20b8ce93c79cd # v3
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy
           wranglerVersion: "4"
+      - name: Capture deployed Worker version ID
+        id: deployed-worker-version
+        if: steps.export-freshness.outputs.ready == 'true'
+        env:
+          WRANGLER_OUTPUT: ${{ steps.deploy-worker.outputs.command-output }}
+          WRANGLER_STDERR: ${{ steps.deploy-worker.outputs.command-stderr }}
+        run: |
+          version_id="$(
+            {
+              echo "$WRANGLER_OUTPUT"
+              echo "$WRANGLER_STDERR"
+            } | awk -F'Current Version ID: ' 'NF > 1 {print $2}' | tail -n 1
+          )"
+          if [[ ! "$version_id" =~ ^[0-9a-fA-F-]{36}$ ]]; then
+            echo "::error::Could not extract the deployed Worker version ID from Wrangler output."
+            exit 1
+          fi
+          echo "version_id=$version_id" >> "$GITHUB_OUTPUT"
+          echo "Production smoke tests will pin requests to Worker version $version_id."
       - name: Verify study routes and excluded source/build assets
         if: steps.export-freshness.outputs.ready == 'true'
         env:
           LIMITLESS_PRODUCTION_ORIGIN: https://limitless.beyondthelimits.workers.dev
+          LIMITLESS_WORKER_VERSION_ID: ${{ steps.deployed-worker-version.outputs.version_id }}
         run: node scripts/verify-static-assets-production.mjs
       - name: Verify deployed Bookkeys routes and static assets
         if: steps.export-freshness.outputs.ready == 'true'
+        env:
+          BOOKKEYS_PRODUCTION_ORIGIN: https://limitless.beyondthelimits.workers.dev
+          LIMITLESS_WORKER_VERSION_ID: ${{ steps.deployed-worker-version.outputs.version_id }}
         run: node scripts/verify-bookkeys-production.mjs
 
       - name: Verify deployed Open Source tooling lab assets
         if: steps.export-freshness.outputs.ready == 'true'
         env:
           LIMITLESS_PRODUCTION_ORIGIN: https://limitless.beyondthelimits.workers.dev
+          LIMITLESS_WORKER_VERSION_ID: ${{ steps.deployed-worker-version.outputs.version_id }}
         run: node scripts/verify-open-source-tooling-production.mjs
 
       - name: Install Chromium for Bookkeys browser verification
@@ -192,15 +221,20 @@ jobs:
         working-directory: tools/typing-next-source
         env:
           BOOKKEYS_PRODUCTION_ORIGIN: https://limitless.beyondthelimits.workers.dev
+          LIMITLESS_WORKER_VERSION_ID: ${{ steps.deployed-worker-version.outputs.version_id }}
         run: npx playwright test --grep "Bookkeys production-path export renders inside the host iframe"
       - name: Verify Maths Trainer production experience and progress backup round-trip
         if: steps.export-freshness.outputs.ready == 'true'
         working-directory: tools/typing-next-source
         env:
           MATH_TRAINER_PRODUCTION_ORIGIN: https://limitless.beyondthelimits.workers.dev
+          LIMITLESS_WORKER_VERSION_ID: ${{ steps.deployed-worker-version.outputs.version_id }}
         run: npx playwright test --config playwright.math.config.ts
       - name: Verify production search index is published
         if: steps.export-freshness.outputs.ready == 'true'
+        env:
+          LIMITLESS_PRODUCTION_URL: https://limitless.beyondthelimits.workers.dev
+          LIMITLESS_WORKER_VERSION_ID: ${{ steps.deployed-worker-version.outputs.version_id }}
         run: node scripts/test-production-search.mjs
 
 # Retry deployment after refreshing the Cloudflare API token.
