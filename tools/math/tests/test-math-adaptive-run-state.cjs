@@ -83,4 +83,20 @@ q=window.MathRunState.nextQuestion();
 assert.equal(q.adaptiveStrategy,'evidence','a repeated prompt fingerprint must not be claimed as fresh remediation evidence');
 assert.equal(q.adaptiveTargetSkillId,null);
 assert.ok(q.adaptiveReason.indexOf('already present')>=0);
+
+window.MathRunState.reset();
+returnedFamily='family-retention-new';returnedPrompt='retention-prompt-1';
+window.MathRunState.startRun({modeId:'drill',tierId:'adept',rng:()=>0.5,
+  adaptivePlan:{id:'retention-1',purpose:'delayed-retention',slots:[{
+    position:1,skillId:'math.arithmetic.addition',tierId:'adept',strategy:'retention',
+    retentionStage:1,retentionDueAt:123456,retentionEvidenceAt:120000,
+    requireUnseenFamily:false,excludeFamilyIds:['family-old'],excludeQuestionFingerprints:['old-prompt'],
+    reason:'Delayed check.',evidenceToChange:'A complete varied review advances the interval.'
+  }]},drill:{skills:[],kind:'standard'}});
+q=window.MathRunState.nextQuestion();
+assert.equal(q.adaptiveRetentionStage,1);
+assert.equal(q.adaptiveRetentionDueAt,123456);
+assert.equal(q.adaptiveRetentionEvidenceAt,120000);
+assert.equal(q.adaptiveReviewId,'retention-1');
+assert.equal(q.adaptiveTargetSkillId,'math.arithmetic.addition');
 console.log('PASS: run-state executes adaptive slots, excludes repeats and labels generator fallbacks honestly');
