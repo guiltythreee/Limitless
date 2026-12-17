@@ -5,8 +5,10 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const learner=require('../learner-model.js');
 const planner=require('../exercise-planner.js');
+const retention=require('../retention-review.js');
 const taxonomy=require('../skill-taxonomy.js');
 const skill='math.arithmetic.addition.with-carry';
+const DAY=24*60*60*1000;
 const attempts=[{
   run:'r1',i:1,s:'Addition',t:'adept',r:'wrong',time:8,target:10,ts:5,
   primarySkillId:skill,questionId:'training-prompt-5',questionFamilyId:'math.family.addition.variant-c',
@@ -38,13 +40,14 @@ const assessments=[{
     // Old summaries have no responses and must not be reverse-engineered.
   }]
 }];
+let runs=[];
 const storage={
   KEYS:{att:'attempts',profile:'profile',assessments:'assessments',runs:'runs'},
   LIMITS:{SKILL_WINDOW:60},
   load(key,fallback){
     if(key==='attempts')return attempts;
     if(key==='assessments')return assessments;
-    if(key==='runs')return [];
+    if(key==='runs')return runs;
     return fallback;
   }
 };
@@ -56,7 +59,7 @@ const ui={median(values){
 }};
 const engine={TIERS:[{id:'acolyte'},{id:'scribe'},{id:'adept'},{id:'sage'}],SKILLS:[]};
 const window={MathEngine:engine,MathStorage:storage,MathUI:ui,MathLearnerModel:learner,
-  MathExercisePlanner:planner,MathSkillTaxonomy:taxonomy};
+  MathExercisePlanner:planner,MathSkillTaxonomy:taxonomy,MathRetentionReview:retention};
 vm.runInNewContext(fs.readFileSync(require.resolve('../math-coach.js'),'utf8'),
   {window,globalThis:window,module:undefined},{filename:'math-coach.js'});
 const rows=window.MathCoach.learningEvidenceRows();
@@ -100,4 +103,28 @@ const sparsePlan=window.MathCoach.buildAdaptivePlan({
 });
 assert.ok(sparsePlan.slots.every(slot=>slot.strategy!=='remediation'),
   'the integrated coach must not prescribe remediation from a single screening miss');
-console.log('PASS: coach combines only real assessment responses with training evidence and builds an explained adaptive plan');
+
+attempts.splice(0,attempts.length,...Array.from({length:15},(_,i)=>({
+  run:'retention-seed',i:i+1,s:'Addition',t:'adept',r:'correct',time:8,target:10,
+  ts:1000000+i*1000,primarySkillId:skill,questionId:'retention-seed-'+i,
+  questionFamilyId:i%2?'math.family.addition.variant-b':'math.family.addition.variant-a',
+  independent:true,hintCount:0
+})));
+assessments.splice(0,assessments.length);
+runs=[];
+const retentionPlan=window.MathCoach.buildRetentionPlan({
+  availableSkills:['math.arithmetic.addition'],now:1000000+14000+DAY,
+  maxSkills:1
+});
+assert.ok(retentionPlan&&retentionPlan.slots.length===3,
+  'the coach schedules a delayed review only after calibrated demonstrated evidence reaches its first due interval');
+assert.ok(retentionPlan.slots.every(slot=>slot.skillId===skill&&slot.strategy==='retention'));
+runs=[{ts:1000000+14000+DAY,retentionReview:{completed:true,skillId:skill,
+  difficultyBand:'tier:adept',stage:0,reviewedAt:1000000+14000+DAY}}];
+const beforeNextInterval=window.MathCoach.buildRetentionPlan({
+  availableSkills:['math.arithmetic.addition'],now:1000000+14000+8*DAY-1,maxSkills:1
+});
+assert.equal(beforeNextInterval.slots.length,0,
+  'completed retention reviews advance the next check to the seven-day interval');
+
+console.log('PASS: coach combines assessment/training evidence, builds adaptive plans and schedules delayed retention reviews');
