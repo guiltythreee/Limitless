@@ -7,8 +7,6 @@ on:
       - '.github/scripts/pr-automerge-policy.cjs'
       - '.github/scripts/pr-automerge-policy.test.cjs'
       - '.github/workflows/verified-pr-auto-merge.yml'
-  check_suite:
-    types: [completed]
   schedule:
     - cron: "*/10 * * * *"
   workflow_dispatch:
