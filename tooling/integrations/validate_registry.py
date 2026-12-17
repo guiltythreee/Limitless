@@ -14,9 +14,10 @@ REQUIRED_INTEGRATION_FIELDS = {
     "contract_tests", "security_boundary", "upgrade_policy", "fallback",
     "human_acceptance", "health", "dependency_locking", "contract_test_paths",
 }
-REQUIRED_COMPONENT_FIELDS = {"name", "version", "upstream", "version_sources", "license_declaration"}
+REQUIRED_COMPONENT_FIELDS = {"name", "version", "upstream", "version_sources", "license_declaration", "update_monitor"}
 ALLOWED_LIFECYCLES = {"active", "pilot_unmerged"}
 ALLOWED_HEALTH = {"not_scheduled", "scheduled_pending_first_run", "awaiting_expert_review", "needs_attention", "degraded"}
+ALLOWED_UPDATE_MONITORS = {"dependabot", "github_release_watch", "pilot_release_watch"}
 
 
 def validate(data: object) -> list[str]:
@@ -67,6 +68,8 @@ def validate(data: object) -> list[str]:
             if missing_component:
                 errors.append(f"{cp} missing fields: {', '.join(sorted(missing_component))}")
                 continue
+            if component.get("update_monitor") not in ALLOWED_UPDATE_MONITORS:
+                errors.append(f"{cp}.update_monitor is invalid")
             if not isinstance(component["version"], str) or not component["version"].strip():
                 errors.append(f"{cp}.version must be a non-empty string")
             if not isinstance(component["version_sources"], list) or not component["version_sources"]:
