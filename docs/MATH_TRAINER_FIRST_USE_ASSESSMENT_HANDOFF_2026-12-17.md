@@ -33,7 +33,7 @@ A learner can start an untimed baseline check-in from the Math Trainer menu, ans
 
 ## Validation
 
-The existing Maths Trainer workflow discovers `tools/math/tests/test-*.cjs` automatically. On rebased code head `bf9b0f458f8beb37935a90d29fb81337276e9c33`, all 21 Maths Trainer regression files passed, including the new diagnostic and UI contract tests. Agent PR evidence, Site navigation contract, backlog registration and Content Processing Engine also passed. Subsequent documentation-only updates produced PR head `745bbf9058c3c07acb8be400a21909ecd061e91e`; all checks passed again on that head. Browser interaction and responsive/accessibility checks have not been directly exercised and remain required before merge.
+The existing Maths Trainer workflow discovers `tools/math/tests/test-*.cjs` automatically. On rebased code head `bf9b0f458f8beb37935a90d29fb81337276e9c33`, all 21 Maths Trainer regression files passed, including the new diagnostic and UI contract tests. Agent PR evidence, Site navigation contract, backlog registration and Content Processing Engine also passed. Subsequent commits contain documentation-only changes; no application code changed after the passing code-head regression run. All required PR workflows passed on the latest verified head. Browser interaction and responsive/accessibility checks have not been directly exercised and remain required before merge.
 
 ## Reconciliation
 
