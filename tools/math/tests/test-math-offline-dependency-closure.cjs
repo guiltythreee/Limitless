@@ -12,7 +12,7 @@ const scriptTags = [...html.matchAll(/<script\b([^>]*)>/gi)].map(match => match[
 const styleLinks = [...html.matchAll(/<link\b([^>]*rel=["']stylesheet["'][^>]*)>/gi)].map(match => match[1]);
 
 function attribute(source, name) {
-  const match = source.match(new RegExp('(?:^|\\s)' + name + '=["\\']([^"\\']+)["\\']', 'i'));
+  const match = source.match(new RegExp("(?:^|\\\\s)" + name + "=[\"']([^\"']+)[\"']", "i"));
   return match ? match[1] : null;
 }
 function localPath(url, baseFile) {
