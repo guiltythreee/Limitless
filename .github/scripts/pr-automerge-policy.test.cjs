@@ -137,3 +137,47 @@ test('test-shaped but unmapped files and application files remain manual', () =>
   assert.equal(classify(['tools/math/tests/test-math-new-unmapped.cjs']).autoMerge, false);
   assert.equal(classify(['codeforces-red/featured-contests.js']).autoMerge, false);
 });
+
+test('Dependabot dependency-only PRs require tooling and owning module validators', () => {
+  const result = policy.classifyPullRequest({
+    files: ['probability-source/package.json', 'probability-source/package-lock.json'],
+    title: 'chore(deps): bump react',
+    author: 'dependabot[bot]',
+    body: '',
+    labels: [],
+    draft: false,
+    headRepoFullName: repository,
+    repositoryFullName: repository,
+  });
+  assert.equal(result.autoMerge, true);
+  assert.equal(result.kind, 'dependency');
+  assert.deepEqual(result.requiredValidationWorkflows, ['Build Probability', 'Open-source tooling validation']);
+
+  const rejected = policy.classifyPullRequest({
+    files: ['probability-source/package.json', 'probability-source/app/page.tsx'],
+    title: 'chore(deps): bump react',
+    author: 'dependabot[bot]',
+    body: '',
+    labels: [],
+    draft: false,
+    headRepoFullName: repository,
+    repositoryFullName: repository,
+  });
+  assert.equal(rejected.autoMerge, false);
+  assert.match(rejected.reason, /non-dependency files changed/);
+});
+
+test('Dependabot GitHub Actions pin updates require the workflow security validator', () => {
+  const result = policy.classifyPullRequest({
+    files: ['.github/workflows/deploy-cloudflare.yml'],
+    title: 'chore(deps): bump actions/checkout',
+    author: 'dependabot[bot]',
+    body: '',
+    labels: [],
+    draft: false,
+    headRepoFullName: repository,
+    repositoryFullName: repository,
+  });
+  assert.equal(result.autoMerge, true);
+  assert.deepEqual(result.requiredValidationWorkflows, ['Open-source tooling validation']);
+});
