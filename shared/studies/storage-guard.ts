@@ -9,7 +9,8 @@ export type StorageLike = Pick<Storage, "getItem" | "setItem">;
 export type GuardReadResult =
   | { status: "missing"; raw: null; preserve: boolean }
   | { status: "available"; raw: string; preserve: boolean }
-  | { status: "unavailable" | "conflict" };
+  | { status: "unavailable" }
+  | { status: "conflict" };
 
 /**
  * Protect one module-owned localStorage record.
