@@ -159,7 +159,7 @@ export function validateCurriculumQualityParameterCatalog(catalog = parameterCat
   const representedGroups = new Set();
   const add = message => errors.push(message);
   if (catalog?.catalogId !== "limitless.curriculum-quality-parameters") add("Invalid catalogId.");
-  if (!Number.isInteger(catalog?.version) || catalog.version < 1) add("Catalog version must be a positive integer.");
+  if (!(nonEmpty(catalog?.version) || (Number.isInteger(catalog?.version) && catalog.version > 0))) add("Catalog version must be a non-empty version string or positive integer.");
   if (!isArray(catalog?.parameters) || catalog.parameters.length === 0) return [...errors,"Catalog parameters must be a non-empty array."];
   for (const item of catalog.parameters) {
     if (!nonEmpty(item?.id)) add("Every parameter needs a stable ID.");
