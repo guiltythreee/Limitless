@@ -169,3 +169,13 @@ The Probability registration now exposes one discipline-owned draft profile thro
 
 This is deliberately **not** an approval or certification. Reference verification, scope/prerequisite review, accessibility review and independent cold-solving remain pending. Core topic concepts, canonical elements, illustration decisions/assets, complete worked-example evidence and staged practice-family evidence are not fabricated; the draft profile leaves those fields empty so the shared audit reports the actual gaps. The topic dependency graph can now identify the 35 topic records and their source/lesson links while concept-level evidence is progressively authored.
 
+
+
+## Current shared-profile integration PR — 17 December 2026
+
+- [PR #611](https://github.com/guiltythreee/Limitless/pull/611) adds stable IDs to the 35 coverage areas and attaches a draft `CurriculumQualityProfile` to the existing Probability Studies registration.
+- The profile maps the existing 63 lesson objectives and their lesson-level teaching, example, quiz and assessment references. It projects the existing topic scope, reference crosswalk and prerequisite IDs.
+- Core topic concept records, canonical elements, illustration decisions/assets, complete worked-example records and staged practice families remain unpopulated; the shared audit should report these as review gaps. No evidence is inferred from the mere existence of a lesson or quiz.
+- Scope/reference/prerequisite review, accessibility and independent cold-solving remain pending. The profile stays `draft`; it must not be approved or certified by CI.
+- Exact-head Probability build, Content Engine profile report, shared Studies, P6, navigation and Agent PR evidence are required before merge. Production export freshness and Cloudflare deployment remain separate release gates.
+- Branch base: `96017572dc44202943a383c732570338bca021f4`. This handoff is internal maintainer evidence, not learner-facing content.
