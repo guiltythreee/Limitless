@@ -106,11 +106,11 @@ export function validateCoverageLedger(rows, knownLessonIds, lessonSources = [])
         fail("lesson-assessment-structure-missing", area, "Lesson " + id + " has no quiz/question assessment structure.");
       }
       if (block && row.scope === "core") {
-        const workedExamples = [...block.matchAll(/\\{\\s*title:\\s*"[^"]*",\\s*problem:/g)].length;
-        const workedSteps = [...block.matchAll(/\\bsteps:\\s*\\[/g)].length;
-        const questions = [...block.matchAll(/\\bquestion:\\s*"/g)].length;
-        const answers = [...block.matchAll(/\\banswer:\\s*\\d+/g)].length;
-        const explanations = [...block.matchAll(/\\bexplanation:\\s*"/g)].length;
+        const workedExamples = [...block.matchAll(/\{\s*title:\s*"[^"]*",\s*problem:/g)].length;
+        const workedSteps = [...block.matchAll(/\bsteps:\s*\[/g)].length;
+        const questions = [...block.matchAll(/\bquestion:\s*"/g)].length;
+        const answers = [...block.matchAll(/\banswer:\s*\d+/g)].length;
+        const explanations = [...block.matchAll(/\bexplanation:\s*"/g)].length;
         if (workedExamples < 2) fail("core-worked-examples-missing", area, "Core lesson " + id + " needs at least two worked examples.");
         if (workedSteps < workedExamples) fail("core-worked-solutions-missing", area, "Every Core worked example must contain solution steps: " + id);
         if (!questions || answers !== questions || explanations !== questions) {
