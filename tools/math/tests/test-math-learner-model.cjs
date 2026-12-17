@@ -16,7 +16,7 @@ const skill='math.arithmetic.addition.with-carry';
 let rows=[row(skill,'family-a',false)];
 assert.equal(state(rows,skill).status,'insufficient-evidence','one unusual failure cannot diagnose a weakness');
 rows=Array.from({length:8},(_,i)=>row(skill,i%2?'family-b':'family-a',i!==0));
-assert.equal(state(rows,skill).status,'insufficient-evidence','one miss among otherwise correct varied prompts is not a concern');
+assert.equal(state(rows,skill).status,'uncertain','one miss among otherwise correct varied prompts is inconclusive, not a weakness');
 rows=Array.from({length:8},(_,i)=>row(skill,i%2?'family-b':'family-a',i>=5));
 assert.equal(state(rows,skill).status,'provisional-concern','repeated independent failures across two families should surface a provisional concern');
 assert.equal(state(rows,skill).questionFamilies,2);
