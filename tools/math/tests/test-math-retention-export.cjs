@@ -60,6 +60,8 @@ assert.equal(Storage.isValidProgressFile(legacyProgress),true,
   'older progress files remain valid without retention metadata');
 assert.equal(Object.keys(Storage.KEYS).some(key=>/retention/i.test(key)),false,
   'retention does not introduce a separate storage key');
+assert.equal(Storage.LIMITS.MAX_RUNS,500,'run summaries retain the existing bounded-history limit');
+assert.equal(Storage.LIMITS.MAX_ATTEMPTS,5000,'attempt history retains the existing bounded-history limit');
 
 const game=fs.readFileSync(path.join(__dirname,'..','game.js'),'utf8');
 assert.ok(game.includes('runs: load(KEY_RUNS, []), attempts: load(KEY_ATT, [])'),
