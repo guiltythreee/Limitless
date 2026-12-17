@@ -19,7 +19,7 @@ const requiredIds = [
 for (const id of requiredIds) {
   assert.ok(html.includes('id="' + id + '"'), 'assessment UI must provide #' + id);
 }
-const ids = [...html.matchAll(/\\bid="([^"]+)"/g)].map(match => match[1]);
+const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
 assert.equal(new Set(ids).size, ids.length, 'HTML IDs must remain unique after adding the assessment screen');
 
 const scripts = ['skill-taxonomy.js', 'engine.js', 'storage.js', 'assessment.js', 'game.js']
@@ -28,7 +28,7 @@ assert.ok(scripts.every(index => index >= 0), 'all assessment dependencies must 
 assert.deepEqual(scripts, scripts.slice().sort((a, b) => a - b),
   'taxonomy, engine and storage must load before assessment and game');
 
-assert.match(game, /var A = window\\.MathAssessment;/);
+assert.match(game, /var A = window\.MathAssessment;/);
 assert.match(game, /'screen-assessment'/);
 for (const id of ['btn-assessment', 'assessment-submit', 'assessment-skip',
   'assessment-stop', 'assessment-confirm', 'assessment-finish']) {
@@ -39,14 +39,14 @@ const assessmentStart = game.indexOf('FIRST-USE SCREENING AND TARGETED CONFIRMAT
 const assessmentEnd = game.indexOf('function renderHistory()', assessmentStart);
 assert.ok(assessmentStart >= 0 && assessmentEnd > assessmentStart, 'assessment flow must remain a distinct section');
 const assessmentFlow = game.slice(assessmentStart, assessmentEnd);
-assert.doesNotMatch(assessmentFlow, /MathXP\\.awardXp|MathRunState\\.startRun|KEY_ATT/,
+assert.doesNotMatch(assessmentFlow, /MathXP\.awardXp|MathRunState\.startRun|KEY_ATT/,
   'assessment responses must not award XP or enter ordinary run-attempt history');
-assert.match(assessmentFlow, /S\\.save\\(KEYS\\.assessmentDraft/);
-assert.match(game, /assessments: load\\(KEYS\\.assessments, \\[\\]\\)/,
+assert.match(assessmentFlow, /S\.save\(KEYS\.assessmentDraft/);
+assert.match(game, /assessments: load\(KEYS\.assessments, \[\]\)/,
   'progress export must include completed assessment history');
-assert.match(game, /Array\\.isArray\\(data\\.assessments\\)/,
+assert.match(game, /Array\.isArray\(data\.assessments\)/,
   'progress import must merge assessment history additively');
-assert.match(storage, /assessments: STORAGE_PREFIX \\+ '\\.assessments'/);
-assert.match(storage, /assessmentDraft: STORAGE_PREFIX \\+ '\\.assessmentDraft'/);
+assert.match(storage, /assessments: STORAGE_PREFIX \+ '\.assessments'/);
+assert.match(storage, /assessmentDraft: STORAGE_PREFIX \+ '\.assessmentDraft'/);
 
 console.log('PASS: first-use assessment UI IDs, script order, event wiring, isolated attempt/reward path and additive persistence contract');
