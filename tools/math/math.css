@@ -258,3 +258,34 @@ kbd { padding: 2px 7px; border: 1px solid var(--border); border-radius: 3px; bac
 #btn-adaptive-plan {
   min-width: 220px;
 }
+
+
+/* Storage failures must remain visible across every trainer screen. */
+.math-storage-warning {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 940px;
+  margin: 16px auto 0;
+  padding: 14px 18px;
+  border: 1px solid var(--gold);
+  background: var(--plate);
+  color: var(--ink-soft);
+  backdrop-filter: blur(12px);
+}
+.math-storage-warning[hidden] { display: none; }
+.math-storage-warning-copy { min-width: 0; }
+.math-storage-warning-copy strong { color: var(--gold-bright); }
+.math-storage-warning-copy p {
+  margin: 5px 0 0;
+  color: var(--ink-soft);
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1.55;
+}
+@media (max-width: 560px) {
+  .math-storage-warning { align-items: flex-start; flex-direction: column; margin: 10px 12px 0; }
+}
