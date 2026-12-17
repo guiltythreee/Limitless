@@ -31,3 +31,10 @@ test("rejects arbitrary workflow-like files outside the workflow owner directory
   assert.equal(result.valid, false);
   assert.match(result.reason, /non-dependency files changed/);
 });
+
+test("accepts the canonical integration registry when a direct pin is synchronized", () => {
+  assert.equal(validateDependabotUpdate({
+    title: "chore(deps): bump tooling",
+    files: ["tooling/web-quality/package.json", "tooling/web-quality/package-lock.json", "tooling/integrations/registry.json"]
+  }).valid, true);
+});
