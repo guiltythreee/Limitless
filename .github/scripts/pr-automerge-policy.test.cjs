@@ -3,6 +3,14 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const policy = require('./pr-automerge-policy.cjs');
+const { readFileSync } = require('node:fs');
+const workflow = readFileSync('.github/workflows/verified-pr-auto-merge.yml', 'utf8');
+
+test('queue summary emits one Markdown table row per line', () => {
+  assert.ok(workflow.includes(' | %s |\\n"'), 'each queue row must end with a real newline escape');
+  assert.equal(workflow.includes(' | %s |\\\\n"'), false, 'do not emit a literal backslash-n into the job summary');
+});
+
 
 const marker = '<!-- limitless-automerge: true -->';
 const repository = 'guiltythreee/Limitless';
