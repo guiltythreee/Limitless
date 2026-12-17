@@ -64,8 +64,8 @@ The latest source hardening also includes finite timestamp and completion-counte
 - The default Library shelf retains the legacy ID `main`; existing books assigned to that shelf remain visible, and it cannot be deleted.
 - The migration opens the existing bookkeys-lib IndexedDB v1 database and keeps its existing store names and version.
 - Existing Bookkeys localStorage keys, per-book/library reading-position keys, both chapter-record lookup paths, the legacy bookkeys:size fallback and backup v1 formats are retained. The sample passage is typable but excluded from XP, rewards and saved book progress.
-- Original PDF/EPUB files and artwork remain browser-local; the reward ledger stores only page fingerprints and character counts, not book text.
-- The TypeScript preview does not sync original book files to the cloud.
+- Original PDF/EPUB files and artwork remain browser-local. Bookkeys reward records may contain page fingerprints/derived identifiers, so the entire Bookkeys namespace and reward ledger are excluded from Supabase cloud sync.
+- The TypeScript preview and production Bookkeys application keep all Bookkeys files, metadata and progress local; no book-identifying fingerprints or book-specific progress are sent to Limitless servers.
 - Removing a book deletes its local library file/metadata but intentionally retains the progress ledger and backup data.
 - No production cutover or live deployment has been performed.
 
