@@ -4,6 +4,7 @@ import { isMistakeCategory } from "../../../shared/studies/mistakes";
 import { allQuestions, grade, questionByKey, type Status } from "./questions";
 import { pathways } from "../content";
 import { buildRewardRecords, dispatchRewardUpdate, sanitiseRewardRecords, CHECKPOINT_PASS_THRESHOLD, type DifficultyTier, type RewardRecord } from "../../../shared/rewards.mjs";
+import { reportStorageFailure, reportStorageRecovered } from "../../../shared/storage-health.mjs";
 
 const REWARD_ACTIVATED_AT_KEY = "limitless.reward.linear-algebra-activated-at.v1";
 const PATHWAY_VERSION = "linear-algebra-lsr1-pathways-v1";
@@ -18,6 +19,10 @@ let rewardActivatedAt = 0;
     goal       - daily goal (questions per day), goalByDay - the goal that applied on each day
 */
 export const STORAGE_KEY = "la-progress-v1";
+const STORAGE_READ_OWNER = "Linear Algebra progress read";
+const STORAGE_WRITE_OWNER = "Linear Algebra progress save";
+const STORAGE_BASELINE_OWNER = "Linear Algebra reward baseline";
+let storageReadBlocked = false;
 
 export type Attempt = {
   id: string;
@@ -80,10 +85,13 @@ function migrate(): State {
 }
 
 function read(): State {
+  let raw: string | null = null;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const p = JSON.parse(raw);
+      storageReadBlocked = false;
+      reportStorageRecovered(STORAGE_READ_OWNER);
       return {
         ...unknownRootFields(p),
         completed: Array.isArray(p.completed) ? p.completed : [],
@@ -96,8 +104,17 @@ function read(): State {
         goalByDay: p.goalByDay && typeof p.goalByDay === "object" ? p.goalByDay : {},
       };
     }
-  } catch { /* fall through to migration */ }
-  return migrate();
+  } catch (error) {
+    if (raw !== null) {
+      try { localStorage.setItem(STORAGE_KEY + ".recovery", raw); } catch { /* preserve the canonical record */ }
+    }
+    storageReadBlocked = true;
+    reportStorageFailure(STORAGE_READ_OWNER, "read saved progress", error);
+    return migrate();
+  }
+  const migrated = migrate();
+  if (!storageReadBlocked) reportStorageRecovered(STORAGE_READ_OWNER);
+  return migrated;
 }
 
 let state: State = EMPTY;
@@ -105,12 +122,32 @@ let loaded = false;
 const listeners = new Set<() => void>();
 
 function persist(value: State = state): boolean {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(value)); return true; }
-  catch { /* storage full or blocked */ return false; }
+  if (storageReadBlocked) return false;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
+    reportStorageRecovered(STORAGE_WRITE_OWNER);
+    return true;
+  } catch (error) {
+    const retry = () => {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
+        reportStorageRecovered(STORAGE_WRITE_OWNER);
+        return true;
+      } catch (retryError) {
+        reportStorageFailure(STORAGE_WRITE_OWNER, "save learner progress", retryError, retry);
+        return false;
+      }
+    };
+    reportStorageFailure(STORAGE_WRITE_OWNER, "save learner progress", error, retry);
+    return false;
+  }
 }
 function commit(next: State): boolean {
-  // Keep the live UI responsive even when storage is unavailable, but report
-  // whether the canonical record was actually persisted before issuing rewards.
+  // A failed read blocks writes so a fallback snapshot cannot overwrite an
+  // existing record that the browser could not safely read.
+  if (storageReadBlocked) return false;
+  // Keep the live UI responsive after a write failure; the latest state is
+  // retained in memory and the warning offers a retry before leaving the page.
   const saved = persist(next);
   state = next;
   listeners.forEach((l) => l());
@@ -125,7 +162,7 @@ function ensureLoaded() {
     // being hydrated. The cloud adapter treats localStorage writes during
     // that window as edits, which could otherwise replace newer remote data.
     const cloudSync = (window as Window & { LimitlessCloudSync?: { isReady?: () => boolean } }).LimitlessCloudSync;
-    if (!cloudSync || cloudSync.isReady?.() !== false) persist();
+    if (!storageReadBlocked && (!cloudSync || cloudSync.isReady?.() !== false)) persist();
     window.addEventListener("storage", (e) => {
       if (e.key === STORAGE_KEY) { state = read(); listeners.forEach((l) => l()); }
     });
@@ -143,13 +180,19 @@ function ensureLoaded() {
         } else {
           rewardActivatedAt = setRewardActivationBaseline();
         }
-      } catch {
+      } catch (error) {
         rewardActivatedAt = Date.now();
+        reportStorageFailure(STORAGE_BASELINE_OWNER, "read reward baseline after cloud hydration", error);
       }
       state = read();
       // If this account has no canonical Linear Algebra record yet, finish any
       // deferred legacy migration now that cloud hydration has completed.
-      if (localStorage.getItem(STORAGE_KEY) === null) persist();
+      try {
+        if (!storageReadBlocked && localStorage.getItem(STORAGE_KEY) === null) persist();
+      } catch (error) {
+        storageReadBlocked = true;
+        reportStorageFailure(STORAGE_READ_OWNER, "check progress after cloud hydration", error);
+      }
       listeners.forEach((listener) => listener());
     });
   }
@@ -177,11 +220,31 @@ function rewardTier(difficulty: string | undefined): DifficultyTier {
 function setRewardActivationBaseline(): number {
   try {
     const raw = localStorage.getItem(REWARD_ACTIVATED_AT_KEY);
-    if (raw !== null && Number.isFinite(Number(raw)) && Number(raw) > 0) return Number(raw);
+    if (raw !== null && Number.isFinite(Number(raw)) && Number(raw) > 0) {
+      reportStorageRecovered(STORAGE_BASELINE_OWNER);
+      return Number(raw);
+    }
     const activatedAt = Date.now();
     localStorage.setItem(REWARD_ACTIVATED_AT_KEY, String(activatedAt));
+    reportStorageRecovered(STORAGE_BASELINE_OWNER);
     return activatedAt;
-  } catch {
+  } catch (error) {
+    const retry = () => {
+      try {
+        const raw = localStorage.getItem(REWARD_ACTIVATED_AT_KEY);
+        if (raw !== null && Number.isFinite(Number(raw)) && Number(raw) > 0) rewardActivatedAt = Number(raw);
+        else {
+          rewardActivatedAt = Date.now();
+          localStorage.setItem(REWARD_ACTIVATED_AT_KEY, String(rewardActivatedAt));
+        }
+        reportStorageRecovered(STORAGE_BASELINE_OWNER);
+        return true;
+      } catch (retryError) {
+        reportStorageFailure(STORAGE_BASELINE_OWNER, "save reward activation baseline", retryError, retry);
+        return false;
+      }
+    };
+    reportStorageFailure(STORAGE_BASELINE_OWNER, "read or save reward activation baseline", error, retry);
     return Date.now();
   }
 }
