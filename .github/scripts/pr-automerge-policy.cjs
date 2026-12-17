@@ -1,5 +1,7 @@
 'use strict';
 
+const { validateDependabotUpdate } = require('./validate-dependabot-pr.cjs');
+
 const VALIDATION_RULES = Object.freeze([
   { prefix: 'probability-source/', workflow: 'Build Probability' },
   { prefix: 'statistics-source/', workflow: 'Build Statistics' },
@@ -163,6 +165,8 @@ function classifyPullRequest({
   draft = false,
   headRepoFullName,
   repositoryFullName,
+  author,
+  title,
 }) {
   const paths = (files ?? []).map(normalizePath);
   const labelNames = new Set(labels.map(label => String(typeof label === 'string' ? label : label?.name ?? '').toLowerCase()));
@@ -173,15 +177,35 @@ function classifyPullRequest({
   if ([...MANUAL_LABELS].some(label => labelNames.has(label))) {
     return { autoMerge: false, kind: null, reason: 'A manual-review or hold label is present.' };
   }
-  if (!hasAutoMergeOptIn(body)) {
-    return { autoMerge: false, kind: null, reason: 'The PR has no explicit automatic-merge opt-in marker.' };
+  // Dependabot uses its existing narrow file-scope validator plus exact-head
+  // tooling/security checks. It does not inherit the owner-source path allowlist.
+  if (author === 'dependabot[bot]') {
+    const dependency = validateDependabotUpdate({ title, files: paths });
+    if (!dependency.valid) {
+      return { autoMerge: false, kind: null, reason: 'Dependabot scope rejected: ' + dependency.reason };
+    }
+    const required = new Set(['Open-source tooling validation']);
+    for (const path of paths) {
+      for (const rule of VALIDATION_RULES) {
+        if (rule.prefix && path.startsWith(rule.prefix)) required.add(rule.workflow);
+      }
+    }
+    return {
+      autoMerge: true,
+      kind: 'dependency',
+      reason: 'Dependency-only change passed the scoped Dependabot file validator; Open-source tooling validation, OSV differential scan, Agent PR evidence and all other exact-head checks must pass.',
+      requiredValidationWorkflows: Array.from(required).sort(),
+    };
   }
+
+  // Low-risk, fully mapped owner changes are eligible by default. Manual labels,
+  // drafts, forks, protected paths and missing validators remain fail-closed.
   if (!paths.length) return { autoMerge: false, kind: null, reason: 'Changed-file evidence is unavailable.' };
   if (paths.some(isHighRiskPath)) {
     return { autoMerge: false, kind: null, reason: 'Infrastructure, shared contracts, security, persistence, learner-state, or protected documents require manual review.' };
   }
   if (paths.some(isUiPath)) {
-    return { autoMerge: false, kind: null, reason: 'UI and visual changes require direct desktop/mobile acceptance.' };
+    return { autoMerge: false, kind: null, reason: 'No verified exact-head browser regression validator is mapped for UI/visual changes; add the owning browser acceptance check before enabling automatic merge.' };
   }
   if (isDocumentationOnly(paths)) {
     return {
