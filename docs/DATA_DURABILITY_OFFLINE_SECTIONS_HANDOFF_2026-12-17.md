@@ -52,6 +52,19 @@ Branch: `fix/local-only-book-data-cloud-sync-20261217-v2`; PR [#713](https://git
 - The optional DOI chapter-metadata feature is a separate user-initiated request: it sends only the DOI to Crossref/Thoth, never the PDF bytes. It is not used for automatic book identification or progress sync; retain it as an explicit action unless the owner separately asks to disable it.
 - All localStorage/sessionStorage owners, other IndexedDB stores, migration versions, Supabase row schema and full backup/restore coverage still require inventory. Phase 0 remains open.
 
+### Initial storage-owner inventory (not yet exhaustive)
+
+| Owner | Local store / keys | Cloud behavior after PR #713 | Existing recovery | Remaining gap |
+|---|---|---|---|---|
+| Bookkeys | IndexedDB `bookkeys-lib` (`meta`/`files`); localStorage `bookkeys:*`, `bookkeys-lsr1-v1` | Device-local; excluded from Supabase | Existing JSON backup covers Bookkeys localStorage state, not original IndexedDB PDF/EPUB blobs | Browser eviction/site-data clearing can remove stored books; original file must be retained by the user or re-imported. |
+| Lectern | IndexedDB files/annotations/attachments; `limitless.bookTracker.v1`, `limitless.lectern.fingerprints` | Device-local; excluded from Supabase | User-controlled JSON backup covers outlines, ticks, annotations, fingerprints and optional attachments; not original PDF bytes | Browser eviction/site-data clearing can remove source PDFs and local records. |
+| Math Trainer first-use assessment | `limitless.math.v1.assessments`, `limitless.math.v1.assessmentDraft` | Device-local by design | Included in Math Trainer progress export/import | Validate the real browser download/upload round-trip; not a cloud-sync defect. |
+| CP Learning Centre / Road to Red | `limitless.cp.learning-centre.v1`, `limitless.codeforces-red.training.v1` | Device-local; not in the sync allowlist | No export/restore path found in the current page/controller audit | Add these records to the full-backup coverage decision before claiming cross-device recovery. |
+| Approved course progress | `hc3-progress-v3`, `la-progress-v1`, `lr-progress-v1`, `mm-mt*-v1`, and other registered keys | Account-scoped Supabase mirror via the explicit allowlist | Existing local-first progress and outbox; Math Trainer export path exists | Validate each module's migration/backup coverage and account-switch behavior. |
+| Competition / CP problem data | Registered regional-qualification, account, Codeforces problemset, mistake-tag, note and virtual-contest keys | Account-scoped Supabase mirror | Competition has a module backup; several CP subrecords are mirrored | Check local recovery snapshots and module-level export completeness; keep local-only CP checklist separate. |
+
+This table is a first-pass classification from the inspected owners and registry, not a claim that every key/store has been inventoried. Continue the Phase 0 scan before selecting a generic backup format.
+
 ### Safety decision
 
 Bookkeys book files, book-identifying metadata, chapter maps, drafts, positions, annotations and reward fingerprints stay local. Bookkeys progress sync/backup across devices is deferred. Lectern's local reading tracker/fingerprints also stay local. Existing local user data must remain intact; the only remote deletion is the signed-in user's obsolete Bookkeys/Lectern rows from Supabase after successful authenticated access. This is destructive to any Bookkeys/Lectern progress that exists only in the cloud; the local device copy is left intact. Do not merge/deploy this automatic purge until the owner explicitly confirms that losing cloud-only progress is acceptable.
