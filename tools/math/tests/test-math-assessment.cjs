@@ -95,5 +95,9 @@ for(const subskill of [
   assert.ok(q&&q.primarySkillId&&within(q.primarySkillId,subskill),
     'adaptive generation must reach the requested taxonomy subskill through its parent recipe: '+subskill);
 }
+const near100Question=E.assessmentQuestion('math.arithmetic.multiplication.near-100','adept',
+  E.makeRng(81231),{recent:[]});
+assert.equal(near100Question.tier,'archon',
+  'near-100 practice must select the dedicated recipe tier, not a closer generic multiplication tier');
 
 console.log('PASS: first-use assessment sampling, one-failure safeguard, family diversity, independent evidence and repeated-prompt protection');
