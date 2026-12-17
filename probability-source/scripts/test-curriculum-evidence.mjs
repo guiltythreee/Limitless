@@ -11,7 +11,7 @@ const base = {
   prerequisiteLessonIds: [],
   assessmentLessonIds: ["intro"],
 };
-const source = '  { id: "intro", rank: 9, objective: "Model events.", body: ["Teach."], examples: [], quiz: [] }';
+const source = "  { id: \"intro\", rank: 9, objective: \"Model events.\", body: [\"Teach.\"], examples: [{ title: \"Example A\", problem: \"Model an event.\", steps: [\"Identify the outcomes.\"] }, { title: \"Example B\", problem: \"Count an event.\", steps: [\"Count the outcomes.\"] }], quiz: [{ question: \"Which is an event?\", options: [\"A\", \"B\"], answer: 0, explanation: \"An event is a subset of the sample space.\" }] }";
 
 const parsed = parseCoverageLedger([
   'export const coverageAreas = [',
@@ -41,6 +41,15 @@ const missingLesson = validateCoverageLedger(
 assert.ok(missingLesson.errors.some((item) => item.code === "lesson-reference-unresolved"));
 assert.ok(missingLesson.errors.some((item) => item.code === "lesson-unmapped"));
 
+const missingCoreSolution = validateCoverageLedger(
+  [base],
+  new Set(["intro"]),
+  ['  { id: "intro", rank: 9, objective: "Model events.", body: ["Teach."], examples: [{ title: "Example A", problem: "Model an event." }], quiz: [{ question: "Which is an event?", options: ["A", "B"], answer: 0 }] }'],
+);
+assert.ok(missingCoreSolution.errors.some((item) => item.code === "core-worked-examples-missing"));
+assert.ok(missingCoreSolution.errors.some((item) => item.code === "core-worked-solutions-missing"));
+assert.ok(missingCoreSolution.errors.some((item) => item.code === "core-assessment-solution-incomplete"));
+
 const missingAssessment = validateCoverageLedger(
   [{ ...base, assessmentLessonIds: [] }],
   new Set(["intro"]),
@@ -63,7 +72,7 @@ const cycle = validateCoverageLedger(
   new Set(["intro", "second"]),
   [
     source,
-    '  { id: "second", rank: 8, objective: "Use events.", body: ["Teach."], examples: [], quiz: [] }',
+    source.replace("id: \"intro\"", "id: \"second\""),
   ],
 );
 assert.ok(cycle.errors.some((item) => item.code === "prerequisite-cycle"));
