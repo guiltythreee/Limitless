@@ -1,6 +1,8 @@
 import { appendFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 
 export const STATIC_EXPORT_BUILD_INPUTS = Object.freeze({
   probability: [
@@ -62,7 +64,7 @@ export function deriveStaticExportBuildId(moduleKey, resolveTree = (path) =>
   return `${moduleKey}-${digest}`;
 }
 
-if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const moduleKey = process.argv[2];
   const buildId = deriveStaticExportBuildId(moduleKey);
   if (process.env.GITHUB_ENV) {
