@@ -348,6 +348,18 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          pr_number="${{ github.event.pull_request.number }}"
+          cat >> docs/PROJECT_TRACKER.md <<EOF
+
+          ## JavaScript dependency refresh — PR #${pr_number} — 17 December 2026
+
+          - **Scope:** update all six Next.js workspaces to Next.js 16.5.2 and React/React DOM 19.3.1; update Bookkeys and web-quality Playwright to 1.66.0.
+          - **Reproducibility:** regenerate and commit lockfiles for Statistics and Bookkeys, refresh the existing five npm lockfiles, and switch Statistics/Bookkeys CI and deployment installs to `npm ci`.
+          - **Runtime validation:** the dependency-refresh job runs the six Next.js workspaces and browser-quality suite on Node.js 26. Production and preview deployment runtimes remain on Node.js 22 pending separate deployment validation.
+          - **Preservation:** no learner content, generated exports, account state, Supabase records, localStorage or IndexedDB data is changed. TypeScript 7 remains a separate major-version evaluation.
+          - **Validation:** focused app tests, type-checks, builds, Bookkeys browser regressions, axe-core and Lighthouse run before the lockfile commit. Exact-head module workflows are dispatched after the commit.
+          - **Next:** review exact-head dispatch results, then evaluate TypeScript 7 and pin Wrangler separately after deployment dry-run/production-path validation.
+          EOF
           git add \
             probability-source/package-lock.json \
             metallurgy-source/package-lock.json \
@@ -355,7 +367,8 @@ jobs:
             logical-reasoning-source/package-lock.json \
             statistics-source/package-lock.json \
             tools/typing-next-source/package-lock.json \
-            tooling/web-quality/package-lock.json
+            tooling/web-quality/package-lock.json \
+            docs/PROJECT_TRACKER.md
           if git diff --cached --quiet; then
             echo "::error::Expected dependency lockfile changes, but none were generated."
             exit 1
@@ -371,12 +384,32 @@ jobs:
             test-metallurgy.yml \
             test-metallurgy-content.yml \
             test-metallurgy-learning.yml \
+            test-content-engine.yml \
+            test-shared-engine.yml \
+            test-p6-learning-player-contracts.yml \
             bookkeys-next-scaffold.yml \
             test-bookkeys.yml; do
             echo "Dispatching $workflow against refreshed branch $BRANCH"
             gh workflow run "$workflow" --ref "$BRANCH"
           done
-          echo "Generated lockfiles committed and exact-head module checks dispatched." >> "$GITHUB_STEP_SUMMARY"
+          gh pr view "$pr_number" --json body --jq .body > /tmp/dependency-refresh-pr-body.md
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("/tmp/dependency-refresh-pr-body.md")
+          body = path.read_text(encoding="utf-8")
+          marker = "<!-- dependency-refresh-validation-pending -->"
+          replacement = (
+              "- [x] Node.js 26 compatibility: all six Next.js workspaces completed their existing regression suites, "
+              "TypeScript checks and production builds; Bookkeys browser regressions, Playwright, axe-core and Lighthouse passed. "
+              "Evidence: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}.\n"
+              "- [x] Refreshed lockfiles were committed to the PR branch; exact-head module, curriculum, shared-engine, P6 and Bookkeys workflows were dispatched against that updated head."
+          )
+          if marker not in body:
+              raise SystemExit("PR body validation marker is missing.")
+          path.write_text(body.replace(marker, replacement), encoding="utf-8")
+          PY
+          gh pr edit "$pr_number" --body-file /tmp/dependency-refresh-pr-body.md
+          echo "Generated lockfiles committed, exact-head checks dispatched, and PR evidence updated." >> "$GITHUB_STEP_SUMMARY"
 
   jupyterlite-build:
     runs-on: ubuntu-latest
