@@ -62,6 +62,7 @@ merge module payloads.
 ## Explicitly excluded
 
 - `limitless.site.theme` and `limitless.typing.v1.theme*`: visual preferences remain device-local.
+- `limitless.learning-feedback.v1`: sound preferences remain device-local; they are not mirrored to Supabase.
 - `limitless.math.v1.topic`: sessionStorage, not localStorage.
 - Supabase auth keys beginning `sb-`.
 - Cloud-sync owner, outbox, guest snapshot, account-scoped guest-import choice marker and sign-out coordination keys beginning `__`.

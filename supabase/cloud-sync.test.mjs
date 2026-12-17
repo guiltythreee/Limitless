@@ -295,9 +295,11 @@ assert.equal(secondDevice.storage.getItem(CODEFORCES_ACCOUNT_HISTORY_KEY), archi
 const isolated = await boot({
   "limitless.cloud-sync.owner": "previous-user",
   "unrelated-app.private-state": "must-survive",
+  "limitless.learning-feedback.v1": "{\"enabled\":false,\"volume\":25}",
   "hc3-progress-v3": "previous-account-progress",
 }, []);
 assert.equal(isolated.storage.getItem("unrelated-app.private-state"), "must-survive");
+assert.equal(isolated.storage.getItem("limitless.learning-feedback.v1"), "{\"enabled\":false,\"volume\":25}", "device-local sound preferences survive account cleanup without being synced");
 assert.equal(isolated.storage.getItem("hc3-progress-v3"), null);
 
 // First sign-in with pre-existing unowned local data must not upload it

@@ -319,3 +319,49 @@
   max-width: 100%;
   overflow-wrap: anywhere;
 }
+
+/* Sound preferences are secondary controls and stay collapsed until opened. */
+[data-learning-player] .learning-feedback-settings {
+  justify-self: end;
+  width: min(100%, 25rem);
+  margin: 0 1rem 1rem auto;
+  color: var(--lp-color-text);
+  font-size: .78rem;
+}
+.learning-feedback-settings__summary {
+  width: fit-content;
+  padding: .35rem .6rem;
+  border: 1px solid var(--lp-color-border);
+  border-radius: var(--lp-radius-pill);
+  color: var(--lp-color-muted);
+  cursor: pointer;
+  list-style-position: inside;
+}
+.learning-feedback-settings__content {
+  display: grid;
+  gap: .5rem;
+  margin-top: .5rem;
+  padding: .7rem;
+  border: 1px solid var(--lp-color-border);
+  border-radius: var(--lp-radius-md);
+  background: var(--lp-color-surface);
+}
+.learning-feedback-settings__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  min-width: 0;
+}
+.learning-feedback-settings__option input[type="checkbox"] { flex: none; }
+.learning-feedback-settings__volume input { width: min(10rem, 48%); }
+.learning-feedback-settings :where(input, summary):focus-visible {
+  outline: 2px solid var(--lp-color-focus);
+  outline-offset: 3px;
+}
+@media (max-width: 40rem) {
+  [data-learning-player] .learning-feedback-settings {
+    width: auto;
+    margin: 0 .75rem .75rem;
+  }
+}
