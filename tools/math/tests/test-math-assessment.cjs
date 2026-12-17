@@ -100,4 +100,15 @@ const near100Question=E.assessmentQuestion('math.arithmetic.multiplication.near-
 assert.equal(near100Question.tier,'adept',
   'assessment-only near-100 variants must be available at the requested tier without changing normal drill recipes');
 
+for(const tier of E.TIERS){
+  const q=E.assessmentQuestion('math.arithmetic.multiplication.near-100',tier.id,
+    E.makeRng(90000+E.TIERS.indexOf(tier)),{recent:[]});
+  assert.equal(q.primarySkillId,'math.arithmetic.multiplication.near-100');
+  assert.equal(q.tier,tier.id,'near-100 adaptive sampling must honour the requested tier');
+}
+const broadMultiplication=E.assessmentQuestion('math.arithmetic.multiplication','adept',
+  E.makeRng(99117),{recent:[]});
+assert.notEqual(broadMultiplication.primarySkillId,'math.arithmetic.multiplication.near-100',
+  'a first-use broad multiplication screen must not sample the advanced near-100 subskill');
+
 console.log('PASS: first-use assessment sampling, one-failure safeguard, family diversity, independent evidence and repeated-prompt protection');
