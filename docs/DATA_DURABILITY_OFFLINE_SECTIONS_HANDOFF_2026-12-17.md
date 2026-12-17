@@ -1,6 +1,6 @@
 # Data durability, safe major updates and offline sections
 
-**Status:** Phase 0 audit underway; Bookkeys/Lectern privacy correction is under PR review. No migration of learner records or Bookkeys files has been run.
+**Status:** Phase 0 audit underway; privacy correction is in [PR #713](https://github.com/guiltythreee/Limitless/pull/713), exact-head checks pending. No migration of learner records or Bookkeys files has been run.
 **Tracking issue:** [#697 — Data durability, safe major updates, and downloadable offline sections](https://github.com/guiltythreee/Limitless/issues/697)
 **Current base:** `d2cf37d18edbd9efc81e14b56a892437093d2f61` (17 December 2026).
 **Production:** Cloudflare Worker, `https://limitless.beyondthelimits.workers.dev`.
@@ -33,12 +33,13 @@ The existing `supabase/cloud-sync.js` allowlist was not aligned with the local-o
 
 ### Remediation in progress
 
-Branch: `fix/local-only-book-data-cloud-sync-20261217-v2`.
+Branch: `fix/local-only-book-data-cloud-sync-20261217-v2`; PR [#713](https://github.com/guiltythreee/Limitless/pull/713).
 
 1. Reject the entire `bookkeys:*` namespace plus `bookkeys-lsr1-v1`, `limitless.bookTracker.v1` and `limitless.lectern.fingerprints` from sync, guest import-to-cloud and outbox replay.
 2. Before account hydration or new uploads, delete the signed-in user's legacy Bookkeys/Lectern rows from `user_progress`. The existing Supabase RLS policy restricts deletion to the authenticated owner. If cleanup fails, cloud sync fails closed; local records are not deleted.
 3. Filter legacy Bookkeys/Lectern entries from stored sync outboxes. If an older release moved Bookkeys records into the local guest snapshot, restore them to localStorage when absent and preserve those snapshot rows; never upload them.
 4. Extend cloud-sync tests to assert that all current and future `bookkeys:*` records, reward fingerprints and Lectern data remain local, legacy cloud rows are purged, cleanup failure blocks uploads, and old guest/outbox records are recovered without loss.
+5. Add `.github/workflows/test-cloud-sync.yml`: the prior `supabase/cloud-sync.test.mjs` file was not wired into an existing workflow, so it could silently stop protecting this boundary. The new Node 22 workflow runs it on Supabase/registry changes.
 
 ### Confirmed boundaries and remaining questions
 
