@@ -255,13 +255,13 @@ export function buildCurriculumQualityDependencyGraph(registrations = []) {
           sourceUrl: reference.sourceUrl ?? null,
           issuingAuthority: reference.issuingAuthority ?? null,
           verificationStatus: reference.verificationStatus ?? null,
-          revision: reference.revision ?? null,
-          contentHash: reference.contentHash ?? null,
-          contentHashScope: reference.contentHashScope ?? null,
           lastVerifiedAt: reference.lastVerifiedAt ?? null,
           authorityReviewStatus: reference.authorityReviewStatus ?? null,
           authorityReviewer: reference.authorityReviewer ?? null,
-          authorityReviewedAt: reference.authorityReviewedAt ?? null
+          authorityReviewedAt: reference.authorityReviewedAt ?? null,
+          revision: reference.revision ?? null,
+          contentHash: reference.contentHash ?? null,
+          contentHashScope: reference.contentHashScope ?? null
         });
         addDependency(profileNode, referenceNode, "profile-reference");
       }
