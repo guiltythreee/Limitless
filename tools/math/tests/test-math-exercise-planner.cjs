@@ -158,6 +158,10 @@ const retentionHistory=Array.from({length:8},(_,i)=>({
 }));
 const retentionModel=learner.evaluate(retentionHistory);
 assert.equal(retentionModel.skills[0].status,'demonstrated');
+const assessmentOnly=retentionHistory.map(row=>({...row,run:'assessment:baseline'}));
+assert.equal(planner.retentionDue(learner.evaluate(assessmentOnly),assessmentOnly,base+DAY*10,
+  { [strong]:['s1','s2','s3'] }).length,0,
+  'a baseline assessment alone must not schedule a training retention check');
 assert.equal(retentionModel.skills[0].sessionCount,2);
 const retentionOptions={tiers,availableSkills:[strong],familyIdsBySkill:{[strong]:['s1','s2','s3']},
   defaultTier:'scribe',now:base+DAY/2,sessionLength:12};
@@ -187,7 +191,7 @@ const afterSuccessModel=learner.evaluate(successfulRetention);
 retentionOptions.now=base+DAY*3;
 assert.equal(planner.retentionDue(afterSuccessModel,successfulRetention,retentionOptions.now,retentionOptions.familyIdsBySkill).length,0,
   'a successful two-family retrieval check advances the next interval to three days');
-retentionOptions.now=base+DAY*4+5;
+retentionOptions.now=base+DAY*4+8000;
 const advancedDue=planner.retentionDue(afterSuccessModel,successfulRetention,retentionOptions.now,retentionOptions.familyIdsBySkill);
 assert.equal(advancedDue.length,1);
 assert.equal(advancedDue[0].stage,1);
