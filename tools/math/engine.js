@@ -1357,7 +1357,10 @@
       return false;
     }
     var pool=DRILL_ENTRIES.concat(ASSESSMENT_EXTRA).filter(function(entry){
-      var family=SkillTaxonomy.FAMILIES[entry[0]];
+      var family=SkillTaxonomy.FAMILIES[entry[0]],settings=entry[2]||{};
+      // Near-100 is a distinct advanced subskill, not a representative first-use
+      // sample for the broad multiplication domain or its other children.
+      if(settings.near100===true&&skillId!=='math.arithmetic.multiplication.near-100')return false;
       return family&&(within(family.skillId,skillId)||within(skillId,family.skillId));
     });
     if(!pool.length)throw new Error('No assessment recipes mapped to '+skillId);
