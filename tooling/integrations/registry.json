@@ -127,16 +127,16 @@
         },
         {
           "name": "Lighthouse CI",
-          "version": "0.16.1",
+          "version": "0.17.0",
           "upstream": "https://github.com/GoogleChrome/lighthouse-ci",
           "version_sources": [
             {
               "path": "tooling/web-quality/package.json",
-              "contains": "0.16.1"
+              "contains": "0.17.0"
             },
             {
               "path": "tooling/web-quality/package-lock.json",
-              "contains": "0.16.1"
+              "contains": "0.17.0"
             }
           ],
           "license_declaration": "Apache-2.0",
@@ -195,7 +195,7 @@
         "npm ci --prefix tooling/web-quality"
       ],
       "security_boundary": "Runs against local static exports/previews; reports are not accessibility certification. Browser tooling is isolated under tooling/web-quality with a committed npm lockfile.",
-      "upgrade_policy": "Regenerate package-lock.json with package.json; run npm ci, browser interaction/axe checks and Lighthouse. Review Lighthouse overrides and license changes separately.",
+      "upgrade_policy": "Regenerate package-lock.json with package.json; run npm ci, browser interaction/axe checks and Lighthouse. Review Lighthouse overrides and license changes separately. For the 0.17.0 Lighthouse CI candidate, require current browser-quality CI (axe-core interactions and Lighthouse route checks) before merge.",
       "fallback": "Retain browser-native functionality and existing lab routes; do not remove checks because a newer browser runner is incompatible. Keep Lighthouse thresholds advisory until baselines are intentionally changed.",
       "human_acceptance": [
         "Manual keyboard, screen-reader, contrast, zoom and real-device review remains required for the labs."
