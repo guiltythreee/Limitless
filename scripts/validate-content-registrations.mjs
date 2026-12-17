@@ -48,28 +48,19 @@ for (const profile of qualityProfileReport.profiles) {
   profile.warningCount += warnings;
   if (errors) {
     profile.qualityStatus = "failed";
-    profile.resultState = "failed";
     profile.readyForOwnerDecision = false;
-  } else if (warnings && profile.resultState === "structurally-valid") {
+  } else if (warnings && profile.qualityStatus === "ready-for-owner-decision") {
     profile.qualityStatus = "needs-review";
-    profile.resultState = "needs-semantic-review";
     profile.readyForOwnerDecision = false;
   }
 }
 qualityProfileReport.summary.failedProfileCount = qualityProfileReport.profiles.filter(item => item.qualityStatus === "failed").length;
 qualityProfileReport.summary.needsReviewProfileCount = qualityProfileReport.profiles.filter(item => item.qualityStatus === "needs-review").length;
+qualityProfileReport.summary.notReadyProfileCount = qualityProfileReport.profiles.filter(item => item.qualityStatus === "not-ready").length;
 qualityProfileReport.summary.readyForOwnerDecisionCount = qualityProfileReport.profiles.filter(item => item.readyForOwnerDecision).length;
+qualityProfileReport.summary.certifiedProfileCount = 0;
 qualityProfileReport.summary.errorCount = qualityProfileReport.findings.filter(item => item.severity === "error").length;
 qualityProfileReport.summary.warningCount = qualityProfileReport.findings.filter(item => item.severity === "warning").length;
-qualityProfileReport.summary.resultStateCounts = {
-  "not-assessed":qualityProfileReport.summary.unprofiledRegistrationIds.length,
-  blocked:qualityProfileReport.profiles.filter(item => item.resultState === "blocked").length,
-  failed:qualityProfileReport.profiles.filter(item => item.resultState === "failed").length,
-  "needs-semantic-review":qualityProfileReport.profiles.filter(item => item.resultState === "needs-semantic-review").length,
-  "structurally-valid":qualityProfileReport.profiles.filter(item => item.resultState === "structurally-valid").length,
-  "subject-reviewed":qualityProfileReport.profiles.filter(item => item.resultState === "subject-reviewed").length,
-  "verified-within-scope":0
-};
 const qualityDependencyGraph = buildCurriculumQualityDependencyGraph(STUDY_REGISTRATIONS);
 qualityProfileReport.dependencyGraph = qualityDependencyGraph;
 qualityProfileReport.summary.dependencyGraph = qualityDependencyGraph.summary;
