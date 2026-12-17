@@ -1361,7 +1361,8 @@
      ================================================================== */
   function exportProgress() {
     var data = { app: 'limitless-math', version: 2, exportedAt: new Date().toISOString(),
-      runs: load(KEY_RUNS, []), attempts: load(KEY_ATT, []), assessments: load(KEYS.assessments, []), meta: meta };
+      runs: load(KEY_RUNS, []), attempts: load(KEY_ATT, []), assessments: load(KEYS.assessments, []),
+      assessmentDraft: S.load(KEYS.assessmentDraft, null), meta: meta };
     downloadJson(data, 'limitless-math-progress-' + new Date().toISOString().slice(0, 10) + '.json');
     $('io-note').textContent = 'Exported ' + data.runs.length + ' runs.';
   }
@@ -1394,6 +1395,13 @@
           assessments.forEach(function(row){if(row&&typeof row.id==='string')assessmentIds[row.id]=true;});
           data.assessments.forEach(function(row){if(row&&typeof row.id==='string'&&!assessmentIds[row.id]&&Array.isArray(row.screeningAttempts)){assessments.push(row);assessmentIds[row.id]=true;}});
           save(KEYS.assessments,assessments.slice(-50));
+        }
+        if (data.assessmentDraft && typeof data.assessmentDraft.id==='string' &&
+            Array.isArray(data.assessmentDraft.screeningAttempts) && Array.isArray(data.assessmentDraft.confirmationResults)) {
+          var currentDraft=S.load(KEYS.assessmentDraft,null);
+          var importedAt=Number(data.assessmentDraft.updatedAt||data.assessmentDraft.createdAt||0);
+          var currentAt=Number(currentDraft&&(currentDraft.updatedAt||currentDraft.createdAt)||0);
+          if(!currentDraft||importedAt>currentAt) S.save(KEYS.assessmentDraft,data.assessmentDraft);
         }
         if (data.meta) mergeMeta(data.meta, null);
         $('io-note').textContent = 'Imported ' + added + ' new runs.';
