@@ -25,14 +25,6 @@ export function validateQuestion(question, profile) {
   if (rules.requireCognitiveSkill && (typeof question.cognitiveSkill !== "string" || !question.cognitiveSkill.trim())) {
     add("CORE-008", "error", "Question must declare its intended cognitive skill", "cognitiveSkill");
   }
-  if (rules.requireObjectiveTraceability
-    && (!Array.isArray(question.objectiveIds) || question.objectiveIds.length === 0
-      || question.objectiveIds.some(id => typeof id !== "string" || !id.trim()))) {
-    add("CORE-007", "error", "Question must link to at least one stable learning outcome/objective ID", "objectiveIds");
-  }
-  if (rules.requireCognitiveSkill && (typeof question.cognitiveSkill !== "string" || !question.cognitiveSkill.trim())) {
-    add("CORE-008", "error", "Question must declare its intended cognitive skill", "cognitiveSkill");
-  }
 
   if (rules.requireAssertionReason &&
       (!question.metadata?.assertion?.trim() || !question.metadata?.reason?.trim())) {
