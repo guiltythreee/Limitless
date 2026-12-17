@@ -47,12 +47,13 @@ await test("owner receives read-only exact-head summary and private no-store res
     if (url.includes("/pulls?state=closed")) return response([{ number: 700, title: "Merged", html_url: "https://github.com/guiltythreee/Limitless/pull/700", state: "closed", merged_at: "2026-12-16T12:00:00Z", updated_at: "2026-12-16T12:00:00Z", head: { sha: "mergedsha" }, base: { ref: "main" }, labels: [], requested_reviewers: [] }]);
     if (url.includes("deploy-cloudflare.yml/runs")) return response({ workflow_runs: [{ name: "Cloudflare deploy", status: "completed", conclusion: "success", head_branch: "main", head_sha: "deploysha", html_url: "https://github.com/guiltythreee/Limitless/actions/runs/123", updated_at: "2026-12-17T12:00:00Z" }] });
     if (url.includes("/check-runs?")) return response({ check_runs: [{ name: "Build", status: "completed", conclusion: "success", html_url: "https://github.com/guiltythreee/Limitless/actions/runs/124" }, { name: "Browser", status: "in_progress" }] });
+    if (url.endsWith("/status")) return response({ state: "success", statuses: [{ context: "Legacy status", state: "success", target_url: "https://github.com/guiltythreee/Limitless/actions/runs/125" }] });
     throw new Error("Unexpected upstream URL: " + url);
   };
   const result = await worker.fetch(request("/api/internal/dev-dashboard/summary", { headers: { Authorization: "Bearer valid", Origin: "https://limitless.example" } }), env);
   assert.equal(result.status, 200); assert.match(result.headers.get("cache-control"), /private, no-store/); assert.equal(result.headers.get("access-control-allow-origin"), null);
   const data = await result.json();
-  assert.equal(data.issues[0].number, 721); assert.equal(data.pullRequests[0].checks.state, "pending"); assert.equal(data.pullRequests[0].checks.total, 2);
+  assert.equal(data.issues[0].number, 721); assert.equal(data.pullRequests[0].checks.state, "pending"); assert.equal(data.pullRequests[0].checks.total, 3); assert.equal(data.pullRequests[0].checks.success, 2);
   assert.equal(data.deployment.conclusion, "success"); assert.equal(data.recentMerges[0].number, 700);
   assert.ok(calls.some((call) => call.url.includes("/commits/abcdef123456/check-runs")));
   assert.ok(calls.every((call) => !call.init.method || call.init.method === "GET"));
@@ -94,6 +95,7 @@ await test("public GitHub responses cache on same-origin keys, not owner respons
       githubCalls += 1;
       if (url.includes("/issues?")) return response([], 200, { Link: '<https://api.github.com/repos/guiltythreee/Limitless/issues?state=open&per_page=100&page=2>; rel="next"' });
       if (url.includes("/pulls?") || url.includes("deploy-cloudflare.yml/runs")) return response(url.includes("deploy-cloudflare") ? { workflow_runs: [] } : []);
+      if (url.endsWith("/status")) return response({ state: "success", statuses: [] });
     }
     throw new Error("Unexpected URL: " + url);
   };
