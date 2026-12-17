@@ -7,7 +7,7 @@
 ## Data durability and offline sections — project to-do (17 December 2026)
 
 **Tracking issue:** [#697 — Data durability, safe major updates, and downloadable offline sections](https://github.com/guiltythreee/Limitless/issues/697).  
-**Initial base:** `031577c4c8c6ec0c1399a364416e80a8ab606668`. **Status:** Phase 0 audit underway; Bookkeys/Lectern privacy correction is under PR [#713](https://github.com/guiltythreee/Limitless/pull/713), exact-head checks pending.
+**Initial base:** `031577c4c8c6ec0c1399a364416e80a8ab606668`. **Status:** Phase 0 audit underway; Bookkeys/Lectern privacy correction is under PR [#713](https://github.com/guiltythreee/Limitless/pull/713), all applicable exact-head checks passed.
 
 ### Goal
 Protect every existing user-data surface through major application/course updates and let users explicitly download selected sections for reliable offline use, with truthful per-feature capability labels.
