@@ -46,8 +46,12 @@ assert.doesNotMatch(assessmentFlow, /MathXP\.awardXp|MathRunState\.startRun|KEY_
 assert.match(assessmentFlow, /S\.save\(KEYS\.assessmentDraft/);
 assert.match(game, /assessments: load\(KEYS\.assessments, \[\]\)/,
   'progress export must include completed assessment history');
+assert.match(game, /assessmentDraft: S\.load\(KEYS\.assessmentDraft, null\)/,
+  'progress export must include an unfinished assessment draft');
 assert.match(game, /Array\.isArray\(data\.assessments\)/,
   'progress import must merge assessment history additively');
+assert.match(game, /data\.assessmentDraft && typeof data\.assessmentDraft\.id==='string'/,
+  'progress import must validate and merge unfinished assessment drafts');
 assert.match(storage, /assessments: STORAGE_PREFIX \+ '\.assessments'/);
 assert.match(storage, /assessmentDraft: STORAGE_PREFIX \+ '\.assessmentDraft'/);
 
