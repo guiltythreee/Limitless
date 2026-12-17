@@ -14,9 +14,9 @@ function classify(files, extras = {}) {
   });
 }
 
-test('documentation-only PRs auto-merge only with explicit opt-in', () => {
+test('documentation-only PRs auto-merge by default except protected operating documents', () => {
   assert.equal(classify(['docs/USAGE.md', 'README.md']).autoMerge, true);
-  assert.equal(classify(['docs/USAGE.md'], { body: '' }).autoMerge, false);
+  assert.equal(classify(['docs/USAGE.md'], { body: '' }).autoMerge, true);
   assert.equal(classify(['docs/PROJECT_TRACKER.md']).autoMerge, false);
   assert.equal(classify(['docs/PR_AUTOMATION.md']).autoMerge, false);
 });
@@ -43,14 +43,18 @@ test('unknown non-UI source paths fail closed even when unrelated checks are gre
   assert.match(result.reason, /No explicit exact-head validator/);
 });
 
-test('UI, generated exports and application code remain manual', () => {
+test('mapped module UI code is eligible behind its owning validator; unmapped root UI and generated exports stay held', () => {
   for (const file of [
     'index.html', 'site-search.css', 'site-search.js', 'assets/logo.svg',
     'probability/index.html', 'metallurgy-source/app/page.tsx',
     'probability-source/app/components/card.tsx',
     'codeforces-red/cp-learning-centre.js',
   ]) {
-    assert.equal(classify([file]).autoMerge, false, file);
+    if (file === 'metallurgy-source/app/page.tsx' || file === 'probability-source/app/components/card.tsx') {
+      assert.equal(classify([file]).autoMerge, true, file);
+    } else {
+      assert.equal(classify([file]).autoMerge, false, file);
+    }
   }
 });
 
@@ -70,11 +74,13 @@ test('infrastructure, shared contracts, security and learner-state files remain 
   }
 });
 
-test('drafts, forks and manual labels can never opt into automatic merging', () => {
+test('low-risk changes are eligible without an opt-in marker; drafts, forks and manual labels remain blocked', () => {
   assert.equal(classify(['docs/USAGE.md'], { draft: true }).autoMerge, false);
   assert.equal(classify(['docs/USAGE.md'], { headRepoFullName: 'someone/fork' }).autoMerge, false);
   assert.equal(classify(['docs/USAGE.md'], { labels: ['manual-review'] }).autoMerge, false);
   assert.equal(classify(['docs/USAGE.md'], { labels: [{ name: 'needs-visual-review' }] }).autoMerge, false);
+  assert.equal(classify(['docs/USAGE.md'], { body: '' }).autoMerge, true);
+  assert.equal(classify(['tools/math/tests/test-math-engine.cjs'], { body: '' }).autoMerge, true);
 });
 
 test('mixed documentation and source work fails closed unless every source path is mapped', () => {
@@ -130,4 +136,64 @@ test('test-shaped but unmapped files and application files remain manual', () =>
   assert.equal(classify(['tools/typing/tests/helpers.mjs']).autoMerge, false);
   assert.equal(classify(['tools/math/tests/test-math-new-unmapped.cjs']).autoMerge, false);
   assert.equal(classify(['codeforces-red/featured-contests.js']).autoMerge, false);
+});
+
+test('Dependabot dependency-only PRs require tooling and owning module validators', () => {
+  const result = policy.classifyPullRequest({
+    files: ['probability-source/package.json', 'probability-source/package-lock.json'],
+    title: 'chore(deps): bump react',
+    author: 'dependabot[bot]',
+    body: '',
+    labels: [],
+    draft: false,
+    headRepoFullName: repository,
+    repositoryFullName: repository,
+  });
+  assert.equal(result.autoMerge, true);
+  assert.equal(result.kind, 'dependency');
+  assert.deepEqual(result.requiredValidationWorkflows, ['Build Probability', 'Open-source tooling validation']);
+
+  const rejected = policy.classifyPullRequest({
+    files: ['probability-source/package.json', 'probability-source/app/page.tsx'],
+    title: 'chore(deps): bump react',
+    author: 'dependabot[bot]',
+    body: '',
+    labels: [],
+    draft: false,
+    headRepoFullName: repository,
+    repositoryFullName: repository,
+  });
+  assert.equal(rejected.autoMerge, false);
+  assert.match(rejected.reason, /non-dependency files changed/);
+});
+
+test('Dependabot GitHub Actions pin updates require the workflow security validator', () => {
+  const result = policy.classifyPullRequest({
+    files: ['.github/workflows/deploy-cloudflare.yml'],
+    title: 'chore(deps): bump actions/checkout',
+    author: 'dependabot[bot]',
+    body: '',
+    labels: [],
+    draft: false,
+    headRepoFullName: repository,
+    repositoryFullName: repository,
+  });
+  assert.equal(result.autoMerge, true);
+  assert.deepEqual(result.requiredValidationWorkflows, ['Open-source tooling validation']);
+});
+
+
+test('Dependabot updates with an invalid title remain blocked even when files look like dependencies', () => {
+  const result = policy.classifyPullRequest({
+    files: ['probability-source/package.json'],
+    title: 'update package',
+    author: 'dependabot[bot]',
+    body: '',
+    labels: [],
+    draft: false,
+    headRepoFullName: repository,
+    repositoryFullName: repository,
+  });
+  assert.equal(result.autoMerge, false);
+  assert.match(result.reason, /title must use the chore\(deps\): prefix/);
 });
