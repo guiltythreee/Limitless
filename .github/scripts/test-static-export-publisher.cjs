@@ -74,3 +74,13 @@ test("Statistics source changes build first while generated exports retain the p
   assert.ok(ignoreBlock.includes('"statistics-source/**"'));
   assert.ok(!ignoreBlock.includes('"statistics/**"'));
 });
+
+test("publisher and contract-test changes trigger Statistics validation on push and pull request", () => {
+  for (const path of [
+    '.github/workflows/publish-static-export.yml',
+    '.github/scripts/test-static-export-publisher.cjs',
+  ]) {
+    const count = statistics.split("\\n").filter((line) => line.trim() === `- "${path}"`).length;
+    assert.equal(count, 2, `${path} must be included in both push and pull_request path filters`);
+  }
+});
