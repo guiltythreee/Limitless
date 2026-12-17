@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import { parseCoverageLedger, validateCoverageLedger } from "./curriculum-evidence.mjs";
 
 const base = {
+  id: "foundations",
   area: "Foundations",
   status: "expanded",
   scope: "core",
@@ -15,7 +17,7 @@ const source = "  { id: \"intro\", rank: 9, objective: \"Model events.\", body: 
 
 const parsed = parseCoverageLedger([
   'export const coverageAreas = [',
-  '  { area: "Foundations",',
+  '  { id: "foundations", area: "Foundations",',
   '    status: "expanded",',
   '    scope: "core",',
   '    pathways: ["Foundations"],',
@@ -27,6 +29,7 @@ const parsed = parseCoverageLedger([
   '];',
 ].join("\n"));
 assert.equal(parsed.length, 1);
+assert.equal(parsed[0].id, "foundations");
 assert.deepEqual(parsed[0].lessonIds, ["intro"]);
 assert.deepEqual(parsed[0].assessmentLessonIds, ["intro"]);
 
@@ -68,7 +71,7 @@ assert.ok(invalidPrerequisite.errors.some((item) => item.code === "prerequisite-
 const cycle = validateCoverageLedger(
   [
     { ...base, lessonIds: ["intro"], prerequisiteLessonIds: ["second"], assessmentLessonIds: ["intro"] },
-    { ...base, area: "Second", lessonIds: ["second"], prerequisiteLessonIds: ["intro"], assessmentLessonIds: ["second"] },
+    { ...base, id: "second", area: "Second", lessonIds: ["second"], prerequisiteLessonIds: ["intro"], assessmentLessonIds: ["second"] },
   ],
   new Set(["intro", "second"]),
   [
@@ -81,6 +84,7 @@ assert.ok(cycle.errors.some((item) => item.code === "prerequisite-cycle"));
 const planned = validateCoverageLedger(
   [{
     ...base,
+    id: "planned-topic",
     area: "Planned topic",
     status: "planned",
     scope: "planned",
@@ -96,8 +100,15 @@ assert.equal(planned.valid, false, "A planned-only ledger cannot leave an existi
 console.log("Curriculum evidence tests passed (valid evidence, unresolved links, missing assessment, invalid prerequisite, cycle and planned scope).");
 
 
-const coverageWithTopicIds = read("app/content/coverage.ts");
+const coverageWithTopicIds = fs.readFileSync(new URL("../app/content/coverage.ts", import.meta.url), "utf8");
 const topicIds = [...coverageWithTopicIds.matchAll(/\{\s*id:\s*"([a-z0-9-]+)",\s*area:/g)].map(match => match[1]);
 if (topicIds.length !== 35) throw new Error("Expected 35 stable topic IDs; found " + topicIds.length);
 if (new Set(topicIds).size !== topicIds.length) throw new Error("Coverage topic IDs must be unique.");
 if (topicIds.some(id => !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id))) throw new Error("Coverage topic IDs must be canonical lowercase slugs.");
+
+const duplicateTopicId = validateCoverageLedger(
+  [{ ...base, area: "First" }, { ...base, area: "Second", lessonIds: ["second"], assessmentLessonIds: ["second"] }],
+  new Set(["intro", "second"]),
+  [source, source.replace('id: "intro"', 'id: "second"')],
+);
+assert.ok(duplicateTopicId.errors.some((item) => item.code === "duplicate-topic-id"));
