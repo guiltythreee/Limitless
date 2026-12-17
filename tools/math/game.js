@@ -885,7 +885,10 @@
       primarySkillId:q.primarySkillId||null,conceptIds:Array.isArray(q.conceptIds)?q.conceptIds.slice():[],
       taxonomyVersion:Number(q.taxonomyVersion||0),classificationStatus:q.classificationStatus||'unclassified',
       questionFeatures:q.questionFeatures&&typeof q.questionFeatures==='object'?q.questionFeatures:null,
-      questionSettings:q.settings&&typeof q.settings==='object'?q.settings:null
+      questionSettings:q.settings&&typeof q.settings==='object'?q.settings:null,
+      adaptiveStrategy:q.adaptiveStrategy||null,adaptiveTargetSkillId:q.adaptiveTargetSkillId||null,
+      adaptiveReason:q.adaptiveReason||null,adaptiveEvidenceToChange:q.adaptiveEvidenceToChange||null,
+      adaptiveTierRequested:q.adaptiveTierRequested||null,adaptiveTierActual:q.adaptiveTierActual||null
     });
 
     var done = (s.count && s.attempts.length >= s.count) || (s.maxLives && s.lives <= 0);
@@ -930,7 +933,8 @@
       qualifying: summary.qualifying,
       cleared: summary.cleared,
       diff: r.diff,
-      drillSkills: r.drill && Array.isArray(r.drill.skills) ? r.drill.skills.slice() : []
+      drillSkills: r.adaptivePlan ? Array.from(new Set(r.adaptivePlan.slots.map(function(slot){return slot.skillId;})))
+        : (r.drill && Array.isArray(r.drill.skills) ? r.drill.skills.slice() : [])
     });
   }
 
@@ -961,9 +965,9 @@
     var speed = rights.length ? mean(rights.map(function (a) { return Math.min(1, effTarget(r, a) / Math.max(a.time, 0.2)); })) * 100 : 0;
     var mode = MODES[r.mode];
     var tier = r.tier ? E.TIER_BY_ID[r.tier] : null;
-    var qualifying = !!(mode.minSample && attempted >= mode.minSample);
+    var qualifying = !!(!r.adaptivePlan && mode.minSample && attempted >= mode.minSample);
     var medianRatio = median(ratios);
-    var cleared = !!(qualifying && tier && accuracy >= tier.accuracy && medianRatio <= 1);
+    var cleared = !!(!r.adaptivePlan && qualifying && tier && accuracy >= tier.accuracy && medianRatio <= 1);
     return {
       reason: reason, attempted: attempted, accuracy: accuracy,
       medianTime: median(times), medianTarget: median(answered.map(function (a) { return effTarget(r, a); })),
@@ -980,14 +984,19 @@
     s.xp = award.gained; s.rankUp = award.rankUp; s.xpInfo = info;
 
     var runs = load(KEY_RUNS, []);
-    runs.push({
+    var runRecord={
       id: r.id, ts: r.ts, mode: r.mode, tier: r.tier, penalty: r.penalty, diff: r.diff,
       topTier: E.TIERS[r.topTierIndex].id,
       correct: r.correct, wrong: r.wrong, skipped: r.skipped, timeouts: r.timeouts, attempted: s.attempted,
       accuracy: s.accuracy, medianTime: s.medianTime, medianRatio: s.medianRatio,
       points: r.points, speed: s.speed, bestStreak: r.bestStreak, duration: s.duration,
       qualifying: s.qualifying, cleared: s.cleared, xp: s.xp
-    });
+    };
+    if(r.adaptivePlan)runRecord.adaptivePlan={
+      version:r.adaptivePlan.version,id:r.adaptivePlan.id,sessionLength:r.adaptivePlan.sessionLength,
+      counts:r.adaptivePlan.summary&&r.adaptivePlan.summary.counts||{}
+    };
+    runs.push(runRecord);
     save(KEY_RUNS, runs.slice(-MAX_RUNS));
 
     var atts = load(KEY_ATT, []);
@@ -999,7 +1008,10 @@
         questionId:a.questionId||undefined,questionFamilyId:a.questionFamilyId||undefined,
         primarySkillId:a.primarySkillId||undefined,conceptIds:Array.isArray(a.conceptIds)?a.conceptIds.slice():undefined,
         taxonomyVersion:Number(a.taxonomyVersion||0),classificationStatus:a.classificationStatus||'unclassified',
-        questionFeatures:a.questionFeatures||undefined,questionSettings:a.questionSettings||undefined });
+        questionFeatures:a.questionFeatures||undefined,questionSettings:a.questionSettings||undefined,
+        adaptiveStrategy:a.adaptiveStrategy||undefined,adaptiveTargetSkillId:a.adaptiveTargetSkillId||undefined,
+        adaptiveReason:a.adaptiveReason||undefined,adaptiveEvidenceToChange:a.adaptiveEvidenceToChange||undefined,
+        adaptiveTierRequested:a.adaptiveTierRequested||undefined,adaptiveTierActual:a.adaptiveTierActual||undefined });
     });
     save(KEY_ATT, atts.slice(-MAX_ATTEMPTS));
   }
@@ -1024,7 +1036,11 @@
     var v = $('res-verdict');
     v.className = 'verdict' + (s.cleared ? ' is-cleared' : '');
     var tier = r.tier ? E.TIER_BY_ID[r.tier] : null;
-    if (r.mode === 'drill') {
+    if (r.adaptivePlan) {
+      var completedSlots=r.attempts.filter(function(a){return a.adaptiveTargetSkillId;}).length;
+      v.textContent='Adaptive session: '+completedSlots+' of '+r.adaptivePlan.slots.length+
+        ' planned skill questions produced targeted evidence. Your next plan will be recalculated from these responses.';
+    } else if (r.mode === 'drill') {
       v.textContent = (r.drill && r.drill.skills.length ? 'Drill on ' + U.sentenceList(r.drill.skills) + ' (' + DRILL_KINDS[r.drill.kind].name.toLowerCase() + '). ' : 'General drill. ') +
         'Accuracy ' + U.pct(s.accuracy) + ', median ' + U.fmtSec(s.medianTime) + ' against a target of ' + U.fmtSec(s.medianTarget) + '.';
     } else if (tier && s.qualifying) {
@@ -1047,6 +1063,12 @@
     var extra = $('res-extra'); U.clear(extra);
     var lines = [];
     var xi = s.xpInfo;
+    if (r.adaptivePlan) {
+      var strategyCounts=r.adaptivePlan.summary&&r.adaptivePlan.summary.counts||{};
+      var strategyText=Object.keys(strategyCounts).filter(function(key){return strategyCounts[key]>0;})
+        .map(function(key){return (window.MathExercisePlanner.STRATEGIES[key]||key)+' '+strategyCounts[key];}).join(', ');
+      lines.push('Adaptive plan mix: '+strategyText+'. New responses are included in the next evidence calculation.');
+    }
     if (xi) {
       var f2 = function (x) { return String(Math.round(x * 100) / 100); };
       lines.push('XP: ' + Math.round(xi.base) + ' base × tier ' + f2(xi.tierMult) + ' × penalty ' + f2(xi.penMult) + (xi.diffMult !== 1 ? ' × difficulty ' + f2(xi.diffMult) : '') + ' × rank fade ' + f2(xi.fade) +
@@ -1070,12 +1092,17 @@
     renderPace(r);
     renderSkills(r);
     renderMistakes(r);
-    renderResultCoach();
+    renderResultCoach(r);
     show('screen-results');
   }
 
-  function renderResultCoach() {
+  function renderResultCoach(run) {
     var box = $('res-coach'); U.clear(box);
+    if(run&&run.adaptivePlan){
+      box.appendChild(U.h('p','coach-line','The plan is not fixed. Your answers have been added to the evidence history; the next session will rebalance remediation, transfer, maintenance and progression from the updated model.'));
+      $('btn-res-drill').hidden=true;
+      return;
+    }
     var rx = C.prescription(C.analyse());
     if (rx) {
       var p = U.h('p', 'coach-line');
@@ -1479,6 +1506,7 @@
      WIRING
      ================================================================== */
   $('btn-assessment').addEventListener('click',startAssessment);
+  $('btn-adaptive-plan').addEventListener('click',startAdaptivePlan);
   $('assessment-submit').addEventListener('click',submitAssessmentAnswer);
   $('assessment-skip').addEventListener('click',function(){recordAssessmentAnswer('skipped','');});
   $('assessment-stop').addEventListener('click',pauseAssessment);
@@ -1491,6 +1519,7 @@
   $('btn-start').addEventListener('click', function () { startRun(); });
   $('btn-again').addEventListener('click', function () {
     if (!lastCfg) { startRun(); return; }
+    if(lastCfg.adaptivePlan){startAdaptivePlan();return;}
     prefs.mode = lastCfg.mode; if (lastCfg.tier) prefs.tier = lastCfg.tier;
     if (lastCfg.mode === 'drill') {
       var d = lastCfg.drill; d.before = C.snapshotBefore(d.skills);
