@@ -87,8 +87,9 @@ The new `probability-source/scripts/curriculum-evidence.mjs` validator is called
 5. Every assessment lesson is also represented as taught material.
 6. Every prerequisite resolves to an existing lesson; self-prerequisites and duplicate links are rejected.
 7. The prerequisite graph is acyclic.
-8. Every currently published lesson ID is mapped to at least one coverage area.
-9. Planned-only areas do not claim lesson or assessment evidence.
+8. Every Core lesson contains at least two worked examples with explicit solution steps, and every assessment question has an answer and explanation field.
+9. Every currently published lesson ID is mapped to at least one coverage area.
+10. Planned-only areas do not claim lesson or assessment evidence.
 
 Regression tests cover a valid record, the parser, unresolved lesson links, missing assessments, unresolved prerequisites, prerequisite cycles and planned-scope handling. The Probability workflow runs these tests as a separate CI step.
 
@@ -100,9 +101,10 @@ Regression tests cover a valid record, the parser, unresolved lesson links, miss
 - Unmapped published lesson IDs: **0**
 - Unresolved lesson/prerequisite/assessment references in the local source-level audit: **0**
 - Preregistered prerequisite cycles: **0**
+- Core lessons with at least two worked examples, solution steps, answer fields and explanation fields: **33 / 33**
 - Planned areas: **2**, with no invented teaching or assessment evidence
 
-These counts are source-structure evidence only. They do not establish that the mathematics is correct, that every exercise is fair or solvable, or that learners have mastered the outcomes.
+These counts are source-structure evidence only. The Core check verifies the presence of worked-example steps and per-question answer/explanation fields, not the mathematical completeness or quality of those solutions. They do not establish that every exercise is fair or solvable, or that learners have mastered the outcomes.
 
 ## Human review and readiness
 
