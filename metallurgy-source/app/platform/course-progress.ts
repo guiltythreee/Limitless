@@ -23,6 +23,7 @@ import {
 } from "./learning";
 import type { Activity, ActivityLog, AttemptMode } from "./learning";
 import type { TopicId } from "../courses/types";
+import { reportStorageFailure, reportStorageRecovered } from "../../../shared/storage-health.mjs";
 
 export type AnsweredState = { choice: string; correct: boolean; at: number };
 
@@ -69,16 +70,25 @@ const empty = (): CourseProgressRoot => ({ answered: {}, bookmarks: [], goal: DE
 
 export function createCourseProgress(cfg: CourseProgressConfig) {
   const { courseId, storageKey, topicOf } = cfg;
+  const readOwner = "Metallurgy " + courseId + " progress read";
+  const writeOwner = "Metallurgy " + courseId + " progress save";
+  let storageReadBlocked = false;
 
   function load(): CourseProgressRoot {
     if (typeof window === "undefined") return empty();
+    let raw: string | null = null;
     try {
-      const raw = window.localStorage.getItem(storageKey);
-      if (!raw) return empty();
+      raw = window.localStorage.getItem(storageKey);
+      if (!raw) {
+        storageReadBlocked = false;
+        reportStorageRecovered(readOwner);
+        return empty();
+      }
       const parsed: unknown = JSON.parse(raw);
-      if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) return empty();
+      if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
+        throw new Error("Stored course progress root is invalid");
+      }
       const p = parsed as CourseProgressRoot;
-      return {
         ...p,
         answered: p.answered && typeof p.answered === "object" ? p.answered : {},
         bookmarks: Array.isArray(p.bookmarks)
@@ -87,16 +97,38 @@ export function createCourseProgress(cfg: CourseProgressConfig) {
         goal: clampDailyGoal(p.goal ?? DEFAULT_DAILY_GOAL),
         goalByDay: sanitiseGoalByDay(p.goalByDay),
       };
-    } catch {
+      storageReadBlocked = false;
+      reportStorageRecovered(readOwner);
+      return result;
+    } catch (error) {
+      if (raw !== null) {
+        try { window.localStorage.setItem(storageKey + ".recovery", raw); } catch { /* preserve the canonical record */ }
+      }
+      storageReadBlocked = true;
+      reportStorageFailure(readOwner, "read course progress", error);
       return empty();
     }
   }
 
-  function save(p: CourseProgressRoot) {
+  function save(p: CourseProgressRoot): boolean {
+    if (typeof window === "undefined" || storageReadBlocked) return false;
     try {
       window.localStorage.setItem(storageKey, JSON.stringify(p));
-    } catch {
-      /* storage unavailable - progress just will not persist */
+      reportStorageRecovered(writeOwner);
+      return true;
+    } catch (error) {
+      const retry = () => {
+        try {
+          window.localStorage.setItem(storageKey, JSON.stringify(p));
+          reportStorageRecovered(writeOwner);
+          return true;
+        } catch (retryError) {
+          reportStorageFailure(writeOwner, "save course progress", retryError, retry);
+          return false;
+        }
+      };
+      reportStorageFailure(writeOwner, "save course progress", error, retry);
+      return false;
     }
   }
 
