@@ -1,5 +1,6 @@
 import parameterCatalog from "./curriculum-quality-parameters.json" with { type: "json" };
 import {
+  CURRICULUM_QUALITY_CONCEPT_ELEMENT_KINDS,
   validateCurriculumQualityConceptArchetypeCatalog,
   validateCurriculumQualityConceptArchetypeEvidence
 } from "./curriculum-quality-topic-archetypes.mjs";
@@ -155,12 +156,7 @@ const TOPIC_SCOPE_FIELDS = Object.freeze({
   planned: "planned",
   "out-of-scope": "exclusions",
 });
-const CONCEPT_ELEMENT_KINDS = new Set([
-  "definition","notation","assumptions","principle","result","method","proof","derivation",
-  "mechanism","experiment","canonical-example","problem-family","misconception","boundary","limitation",
-  "source-provenance","historical-context","source-claim","evidence-analysis","interpretation",
-  "alternative-reading","source-limitations"
-]);
+const CONCEPT_ELEMENT_KINDS = new Set(CURRICULUM_QUALITY_CONCEPT_ELEMENT_KINDS);
 const PRACTICE_STAGE_ORDER = ["guided","independent","variation","mixed","transfer"];
 const PRACTICE_STAGES = new Set(PRACTICE_STAGE_ORDER);
 const nonEmpty = value => typeof value === "string" && value.trim().length > 0;
