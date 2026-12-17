@@ -33,9 +33,17 @@ function externalDeclaration(section) {
 export function parseExternalCandidateReceipts(section) {
   const declaration = externalDeclaration(section);
   if (!declaration.declared) return { declared: false, localOnly: false, candidates: [] };
-  if (/^(?:none|n\/a|not warranted|local(?:-only)?(?: reuse)?)(?:\b|\s|[—-])/i.test(declaration.value)) {
-    return { declared: true, localOnly: true, candidates: [] };
+  const localOnly = /^(?:none|n\/a|not warranted|local(?:-only)?(?: reuse)?)(?:\b|\s|[—-])/i.test(declaration.value);
+  const hasCandidateReceipts = /^\s*###\s+External candidate:/im.test(declaration.value);
+  if (localOnly && hasCandidateReceipts) {
+    return {
+      declared: true,
+      localOnly: false,
+      candidates: [],
+      error: "A local-only declaration cannot be combined with external candidate receipt blocks.",
+    };
   }
+  if (localOnly) return { declared: true, localOnly: true, candidates: [] };
 
   const lines = declaration.value.split(/\r?\n/);
   const starts = [];
