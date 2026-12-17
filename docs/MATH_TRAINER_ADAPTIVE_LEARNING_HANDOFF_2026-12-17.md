@@ -7,7 +7,7 @@
 **Current main base:** `f7d02f0d413a1684b0bb6ca9fde0b0fc213c5718`  
 **Deployed application commit:** `526ba3fb79c8f69759672c58f9ef13f189d52915`  
 **Status:** Phases 1–3 are merged and deployed. Phase 4 is implemented in [PR #648](https://github.com/guiltythreee/Limitless/pull/648), based on the main SHA above; exact-head checks are queued. The implementation is not merged or deployed yet.  
-**Working branch:** `feat/math-trainer-phase4-consolidated-20261217` at `2d7ba8493ccf940719bece54d9eb8bb2985f6627`  
+**Working branch:** `feat/math-trainer-phase4-consolidated-20261217` at `4598660b85d3a775aa5d46a4a95d190417a0a3c8`  
 **Recovery branches:** `backup/math-trainer-phase4-pre-review-20261217` (pre-consolidation Phase 4 branch), `backup/math-trainer-phase4-planner-pre-integration-20261217` (earlier planner draft).
 
 ## Intended learner outcome
@@ -83,7 +83,7 @@ PR #622 introduced the first-use assessment and its `assessment.js` entry point.
 
 - `tools/math/exercise-planner.js` is pure and deterministic; it consumes the existing learner model and attempt history without persistence.
 - `math-coach.js` combines scored training attempts with real screening and completed confirmation response rows. Legacy confirmation summaries without response-level data are not reverse-engineered into synthetic attempts.
-- `engine.js` uses the existing question recipes and taxonomy mappings to generate exact supported skill/subskill questions.
+- `engine.js` uses the existing question recipes and taxonomy mappings to generate exact supported skill/subskill questions. Assessment-only near-100 variants reuse the existing multiplication generator and do not alter normal tier recipes, the 80-question deck or legacy weak-spot drill distribution.
 - `run-state.js` executes temporary plan slots; `game.js` owns the menu, question rationale, scoring and results.
 - `storage.js` remains the only persistence owner. Optional adaptive strategy/target/source-tier metadata is appended to existing attempt and run records. No new storage key, database, service or cloud store.
 - Existing normal modes, weak-spot drills, XP, rewards, import/export and legacy attempts remain in place.
@@ -100,7 +100,7 @@ PR #622 introduced the first-use assessment and its `assessment.js` entry point.
 ### Validation and release state
 
 - PR: [#648](https://github.com/guiltythreee/Limitless/pull/648).
-- Head at initial PR creation: `2d7ba8493ccf940719bece54d9eb8bb2985f6627`; check suites were queued. Revalidate exact head after any further edits.
+- Current head: `4598660b85d3a775aa5d46a4a95d190417a0a3c8`; exact-head regression and Agent evidence checks are running after the near-100 generator-coverage fix.
 - Direct browser/mobile/keyboard/screen-reader review is outstanding; static contract tests do not substitute for it.
 - No Cloudflare deployment has been run for Phase 4. Deploy only after merge; preserve the static-export freshness gate.
 
