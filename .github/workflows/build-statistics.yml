@@ -7,11 +7,15 @@ on:
       - "statistics-source/**"
       - "shared/**"
       - ".github/workflows/build-statistics.yml"
+      - ".github/workflows/publish-static-export.yml"
+      - ".github/scripts/test-static-export-publisher.cjs"
   pull_request:
     paths:
       - "statistics-source/**"
       - "shared/**"
       - ".github/workflows/build-statistics.yml"
+      - ".github/workflows/publish-static-export.yml"
+      - ".github/scripts/test-static-export-publisher.cjs"
   workflow_dispatch:
 
 permissions:
@@ -27,6 +31,8 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+      - name: Verify reusable publisher contract
+        run: node --test .github/scripts/test-static-export-publisher.cjs
       - name: Install dependencies
         working-directory: statistics-source
         run: npm ci --no-audit --no-fund
