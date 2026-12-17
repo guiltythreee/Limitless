@@ -27,7 +27,7 @@ Tracking issue: https://github.com/guiltythreee/Limitless/issues/699
 ## Validation status
 - Regression tests authored for failed-then-successful lesson loading and failed-then-successful MT201/MT202 chapter fetches.
 - Content-panel real-React-render test extended for retry interaction.
-- Exact-head Metallurgy regression run #50104954691: passed on `3bd159cec26f54e6309c17e5d3da16173a22f61f`, including the new failed-then-successful tests and the production static-export build. Other cross-repository checks also passed on that head. The Agent PR evidence gate initially failed on missing evidence wording; the PR body has since been corrected and the gate must be rerun on the synchronized head.
+- Exact-head Metallurgy regression run #50104954691: passed on `3bd159cec26f54e6309c17e5d3da16173a22f61f`, including the new failed-then-successful tests and the production static-export build. Other cross-repository checks also passed on that head. The Agent PR evidence gate initially failed because the validation evidence appeared only in a checked list item; its parser strips checked items before evaluating prose. The PR body now includes a standalone validation-evidence paragraph, and the gate must be rerun on the synchronized head.
 - Production deployment: not attempted; no export/runtime deployment expected until merge and the standard publisher workflow.
 
 ## Important scope distinction
