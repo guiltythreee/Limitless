@@ -75,6 +75,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
@@ -85,6 +86,8 @@ jobs:
           node --check scripts/test-content-engine.mjs
           node --check scripts/test-content-relationships.mjs
           node --check scripts/validate-content-registrations.mjs
+          node --check scripts/validate-curriculum-quality-change-impact.mjs
+          node --check scripts/test-curriculum-quality-change-impact.mjs
           node --check scripts/test-studies-visual-system.mjs
           node --check scripts/test-studies-design-system.mjs
           node --check scripts/render-academic-directories.mjs
@@ -95,6 +98,8 @@ jobs:
           node --check shared/studies/curriculum-integrity.mjs
           node --check shared/studies/curriculum-quality-dependencies.mjs
           node --check shared/studies/curriculum-quality-dependencies.test.mjs
+          node --check shared/studies/curriculum-quality-assets.mjs
+          node --check shared/studies/curriculum-quality-assets.test.mjs
           node --check shared/studies/curriculum-quality-contract.mjs
           node --check shared/studies/curriculum-quality-contract.test.mjs
           node --check game-theory/game-theory.test.mjs
@@ -118,6 +123,10 @@ jobs:
           node codeforces-red/cp-scroll-usability.test.mjs
       - name: Test curriculum quality evidence dependency graph
         run: node shared/studies/curriculum-quality-dependencies.test.mjs
+      - name: Test local curriculum illustration asset validation
+        run: node shared/studies/curriculum-quality-assets.test.mjs
+      - name: Test curriculum quality CI change-impact adapter
+        run: node scripts/test-curriculum-quality-change-impact.mjs
       - name: Test curriculum quality parameter contract
         run: node shared/studies/curriculum-quality-contract.test.mjs
       - name: Validate source-owned curriculum quality profiles
@@ -168,6 +177,12 @@ jobs:
           CURRICULUM_AUDIT_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           CURRICULUM_AUDIT_CHECK_EXTERNAL_LINKS: "true"
         run: node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs scripts/validate-content-registrations.mjs
+      - name: Calculate base-to-head curriculum evidence invalidation
+        if: github.event_name == 'pull_request'
+        env:
+          CURRICULUM_QUALITY_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          CURRICULUM_QUALITY_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node scripts/validate-curriculum-quality-change-impact.mjs
       - name: Preserve curriculum integrity report
         if: always() && hashFiles('curriculum-integrity-report.json') != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
