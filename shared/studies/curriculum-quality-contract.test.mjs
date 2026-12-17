@@ -118,3 +118,6 @@ assert.ok(applied.summary.warningCount>0);
 
 const invalidEmpty=auditCurriculumQualityProfiles([registration(profile({unitKind:"empty-workspace",scope:{identified:["x"],core:[],elective:[],enrichment:[],planned:["x"],exclusions:[],scopeReviewStatus:"pending"}}),[{id:"math-course",kind:"course"},{id:"unexpected-lesson",kind:"lesson"}])]);
 assert.ok(invalidEmpty.findings.some(f=>f.code==="curriculum-quality-empty-workspace-has-authored-content"));
+
+const invalidVersionCatalog=structuredClone(parameterCatalog); invalidVersionCatalog.version="";
+assert.ok(validateCurriculumQualityParameterCatalog(invalidVersionCatalog).some(message=>message.includes("Catalog version")));
