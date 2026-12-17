@@ -33,12 +33,45 @@ jobs:
           node-version: 22
       - name: Verify reusable publisher contract
         run: node --test .github/scripts/test-static-export-publisher.cjs
+      - name: Derive deterministic Statistics build ID
+        shell: bash
+        run: |
+          set -euo pipefail
+          input_trees="$(
+            git rev-parse HEAD:statistics-source
+            git rev-parse HEAD:shared
+            git rev-parse HEAD:.github/workflows/build-statistics.yml
+            git rev-parse HEAD:.github/workflows/publish-static-export.yml
+            git rev-parse HEAD:.github/scripts/test-static-export-publisher.cjs
+          )"
+          build_id="$(printf '%s\\n' "$input_trees" | sha256sum | cut -c1-20)"
+          echo "LIMITLESS_BUILD_ID=statistics-$build_id" >> "$GITHUB_ENV"
       - name: Install dependencies
         working-directory: statistics-source
         run: npm ci --no-audit --no-fund
       - name: Build static website
         working-directory: statistics-source
         run: npm run build
+      - name: Verify repeat-build determinism
+        shell: bash
+        run: |
+          set -euo pipefail
+          first="$RUNNER_TEMP/statistics-export-first.sha256"
+          second="$RUNNER_TEMP/statistics-export-second.sha256"
+          (
+            cd statistics-source/out
+            find . -type f -print0 | sort -z | xargs -0 sha256sum
+          ) > "$first"
+          npm run build --prefix statistics-source
+          (
+            cd statistics-source/out
+            find . -type f -print0 | sort -z | xargs -0 sha256sum
+          ) > "$second"
+          if ! diff -u "$first" "$second"; then
+            echo "::error::Statistics static export is not reproducible for identical source inputs."
+            exit 1
+          fi
+          echo "Repeated Statistics builds produced byte-identical static exports."
       - name: Type-check generated app
         working-directory: statistics-source
         run: npx tsc --noEmit
