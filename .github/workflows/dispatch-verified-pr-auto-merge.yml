@@ -9,6 +9,7 @@ on:
       - Add issues and pull requests to Engineering Backlog
       - Content Processing Engine
       - Site-wide Search Validation
+      - Verify Linear Algebra proofs (Lean)
       - Build Probability
       - Build Statistics
       - Build Linear Algebra
