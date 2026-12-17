@@ -70,7 +70,8 @@
       "contract_tests": [
         "actionlint -color .github/workflows/*.yml",
         "zizmor SARIF generation and repository-wide finding gate",
-        "OSV-Scanner reusable workflow completes and uploads SARIF for the repository dependency inventory."
+        "OSV-Scanner reusable workflow completes and uploads SARIF for the repository dependency inventory.",
+        "tooling/integrations/test_health_report.py"
       ],
       "security_boundary": "Read-only checkout with persist-credentials=false; actions pinned by full commit SHA; actionlint/zizmor release archives are pinned by version and SHA-256. OSV findings are reported to GitHub Security; scanning failures fail the dedicated job, but known findings are non-blocking review signals and no dependency is auto-updated. OSV uses --no-resolve; Python transitive coverage requires a committed lockfile.",
       "upgrade_policy": "Update action version and full pinned commit SHA together; run actionlint/zizmor and confirm a successful OSV scan plus SARIF upload. Review scanner permission changes and vulnerability findings separately.",
@@ -89,7 +90,8 @@
       },
       "dependency_locking": "Actions are pinned by full commit SHA in the workflow; actionlint/zizmor release archives are pinned by version and SHA-256. No package-manager transitive lockfile is used. OSV-Scanner reusable workflow is pinned to full commit SHA 32d3cd482bdadfb38b186c0ad1b031902d55d932 (v2.7.1).",
       "contract_test_paths": [
-        ".github/workflows/open-source-tooling.yml"
+        ".github/workflows/open-source-tooling.yml",
+        "tooling/integrations/test_health_report.py"
       ]
     },
     {
