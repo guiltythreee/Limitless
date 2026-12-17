@@ -31,6 +31,16 @@ function navigationRoute(item) {
 }
 
 const registrationErrors = validateStudyRegistry(STUDY_REGISTRATIONS);
+if (process.env.CURRICULUM_QUALITY_PROFILES_ONLY === "true") {
+  if (registrationErrors.length || qualityProfileReport.summary.errorCount) {
+    throw new Error("Curriculum quality profile audit failed: "
+      + (registrationErrors.length + qualityProfileReport.summary.errorCount) + " hard error(s).");
+  }
+  console.log("Curriculum quality profiles: " + qualityProfileReport.summary.profileCount
+    + " | hard errors: 0 | review findings: " + qualityProfileReport.summary.warningCount);
+  console.log("Unit kinds: " + [...new Set(qualityProfileReport.profiles.map(profile => profile.unitKind))].sort().join(", "));
+  process.exit(0);
+}
 const registry = JSON.parse(await readFile(REGISTRY_PATH, "utf8"));
 if (!Array.isArray(registry.documents) || registry.count !== registry.documents.length) {
   throw new Error("Content registry is missing or inconsistent. Run the content engine first.");
