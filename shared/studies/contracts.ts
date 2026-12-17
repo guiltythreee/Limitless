@@ -210,6 +210,96 @@ export type CurriculumQualityApplicability = "required" | "recommended" | "not-a
 export type CurriculumQualityUnitKind = "course" | "applied-module" | "programme" | "resource-directory" | "empty-workspace";
 export type CurriculumQualityEvidenceKind = "teaching" | "demonstration" | "practice" | "assessment";
 
+export type CurriculumQualityScopeClass = "core" | "elective" | "enrichment" | "planned" | "out-of-scope";
+export type CurriculumQualityConceptElementKind =
+  | "definition" | "notation" | "assumptions" | "principle" | "result"
+  | "method" | "proof" | "derivation" | "mechanism" | "experiment"
+  | "canonical-example" | "problem-family" | "misconception" | "boundary" | "limitation";
+
+export interface CurriculumQualityEvidenceReference {
+  /** Existing stable Studies content ID; nested material is located by locator. */
+  contentId: string;
+  /** Source-owned subsection, figure, example, exercise, question, or other stable locator. */
+  locator?: string;
+}
+
+export interface CurriculumQualityTopicElementEvidence {
+  kind: CurriculumQualityConceptElementKind;
+  evidence: readonly CurriculumQualityEvidenceReference[];
+}
+
+export interface CurriculumQualityIllustrationAsset {
+  /** Stable ID from the owning discipline's existing asset/source model. */
+  id: string;
+  /** Existing lesson/topic record that teaches or embeds this asset. */
+  contentId: string;
+  /** Actual path or URL to the visual, not a descriptive placeholder. */
+  assetRef: string;
+  purpose: string;
+  caption: string;
+  altText: string;
+  labels?: readonly string[];
+  units?: readonly string[];
+  scale?: string;
+  attribution?: string;
+}
+
+export interface CurriculumQualityIllustrationEvidence {
+  applicability: CurriculumQualityApplicability;
+  reason?: string;
+  assets?: readonly CurriculumQualityIllustrationAsset[];
+}
+
+export interface CurriculumQualityWorkedExampleEvidence {
+  /** Stable example ID in the discipline-owned source; not a new global content ID. */
+  id: string;
+  contentId: string;
+  locator?: string;
+  methodSelection: string;
+  setup: string;
+  reasoningSteps: readonly string[];
+  interpretation: string;
+  resultCheck: string;
+  unitsAndConditions?: string;
+}
+
+export type CurriculumQualityPracticeStage = "guided" | "independent" | "variation" | "mixed" | "transfer";
+export interface CurriculumQualityPracticeStageEvidence {
+  stage: CurriculumQualityPracticeStage;
+  evidence: readonly CurriculumQualityEvidenceReference[];
+}
+
+export interface CurriculumQualityPracticeFamilyEvidence {
+  id: string;
+  title: string;
+  family: string;
+  /** Stages required by this discipline's topic archetype; defaults to guided + independent. */
+  requiredStages?: readonly CurriculumQualityPracticeStage[];
+  stages: readonly CurriculumQualityPracticeStageEvidence[];
+}
+
+export interface CurriculumQualityConceptEvidence {
+  id: string;
+  title: string;
+  canonicalElements: readonly CurriculumQualityTopicElementEvidence[];
+  illustration: CurriculumQualityIllustrationEvidence;
+  workedExamples: readonly CurriculumQualityWorkedExampleEvidence[];
+  practiceFamilies: readonly CurriculumQualityPracticeFamilyEvidence[];
+}
+
+export interface CurriculumQualityTopicEvidence {
+  /** Stable topic ID from the existing discipline-owned ledger or registration. */
+  topicId: string;
+  title: string;
+  scopeClass: CurriculumQualityScopeClass;
+  /** Source file and stable row/key/heading where this topic is defined. */
+  sourcePath: string;
+  sourceLocator: string;
+  /** Optional existing StudyContentRef that anchors the topic in learner content. */
+  evidenceContentId?: string;
+  concepts: readonly CurriculumQualityConceptEvidence[];
+}
+
 export interface CurriculumQualityProfile {
   contractVersion: 1;
   profileId: string;
@@ -237,6 +327,8 @@ export interface CurriculumQualityProfile {
     id: string; statement: string;
     evidence: Partial<Record<CurriculumQualityEvidenceKind, readonly string[]>>;
   }[];
+  /** Topic/concept evidence stays with the owning discipline profile and source ledger. */
+  topicEvidence?: readonly CurriculumQualityTopicEvidence[];
   parameters: Partial<Record<CurriculumQualityParameterId, { applicability: CurriculumQualityApplicability; reason?: string }>>;
   resourceContentIds?: readonly string[];
   domainRequirements?: readonly {

@@ -27,6 +27,10 @@ export function adaptMT203Question(q, topic) {
       id: o.label,
       text: o.text,
       correct: o.label === q.answer,
+      ...(o.label !== q.answer && typeof q.distractors?.[o.label] === "string"
+        ? { rationale: q.distractors[o.label] } : {}),
+      ...(o.label !== q.answer && typeof q.misconceptions?.[o.label]?.tag === "string"
+        ? { misconceptionTag: q.misconceptions[o.label].tag } : {}),
     })),
     answer: q.answer,
     explanation: q.why,

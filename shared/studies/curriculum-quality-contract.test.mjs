@@ -29,13 +29,78 @@ function profile(overrides={}) {
     ...overrides
   };
 }
-const validContent=[{id:"math-course",kind:"course"},{id:"rank-nullity-lesson",kind:"lesson"},{id:"rank-nullity-practice",kind:"practice-set"},{id:"rank-nullity-assessment",kind:"assessment"}];
+const validContent=[{id:"math-course",kind:"course"},{id:"topic-rank-nullity",kind:"topic"},{id:"rank-nullity-lesson",kind:"lesson"},{id:"rank-nullity-practice",kind:"practice-set"},{id:"rank-nullity-guided",kind:"practice-set"},{id:"rank-nullity-independent",kind:"practice-set"},{id:"rank-nullity-variation",kind:"practice-set"},{id:"rank-nullity-mixed",kind:"practice-set"},{id:"rank-nullity-transfer",kind:"practice-set"},{id:"rank-nullity-assessment",kind:"assessment"}];
 const registration=(p,content=validContent)=>({descriptor:{id:"mathematics",title:"Mathematics"},content,curriculumQualityProfiles:[p],readProgress(){throw new Error("Quality checks must not inspect private learner progress.");}});
 
-const valid=auditCurriculumQualityProfiles([registration(profile())]);
+const rankNullityTopicEvidence = [{
+  topicId:"topic-rank-nullity",title:"Rank–nullity",scopeClass:"core",
+  sourcePath:"math/coverage.ts",sourceLocator:"topic:rank-nullity",evidenceContentId:"topic-rank-nullity",
+  concepts:[{
+    id:"rank-nullity-theorem",title:"Rank–nullity theorem",
+    canonicalElements:[
+      {kind:"result",evidence:[{contentId:"rank-nullity-lesson",locator:"theorem:rank-nullity"}]},
+      {kind:"assumptions",evidence:[{contentId:"rank-nullity-lesson",locator:"theorem:assumptions"}]}
+    ],
+    illustration:{applicability:"required",assets:[{
+      id:"rank-nullity-diagram",contentId:"rank-nullity-lesson",assetRef:"/assets/rank-nullity.svg",
+      purpose:"Show the map, kernel and image dimensions together.",
+      caption:"A finite-dimensional linear map decomposes dimension into rank and nullity.",
+      altText:"Diagram labels the domain, kernel and image dimensions and shows their sum."
+    }]},
+    workedExamples:[{
+      id:"rank-nullity-worked-example",contentId:"rank-nullity-lesson",locator:"example:rank-nullity",
+      methodSelection:"Use the theorem after establishing the rank and domain dimension.",
+      setup:"State the linear map and finite-dimensional domain.",
+      reasoningSteps:["Compute the rank.","Subtract the rank from the domain dimension."],
+      interpretation:"The result is the dimension of the kernel.",
+      resultCheck:"Verify that rank plus nullity equals the domain dimension."
+    }],
+    practiceFamilies:[{
+      id:"rank-nullity-routine",title:"Compute rank and nullity",family:"routine-calculation",
+      requiredStages:["guided","independent","variation","mixed","transfer"],
+      stages:[
+        {stage:"guided",evidence:[{contentId:"rank-nullity-guided"}]},
+        {stage:"independent",evidence:[{contentId:"rank-nullity-independent"}]},
+        {stage:"variation",evidence:[{contentId:"rank-nullity-variation"}]},
+        {stage:"mixed",evidence:[{contentId:"rank-nullity-mixed"}]},
+        {stage:"transfer",evidence:[{contentId:"rank-nullity-transfer"}]}
+      ]
+    }]
+  }]
+}];
+const validWithTopicEvidence = profile({topicEvidence:rankNullityTopicEvidence});
+const valid=auditCurriculumQualityProfiles([registration(validWithTopicEvidence)]);
 assert.equal(valid.summary.errorCount,0);
 assert.equal(valid.profiles[0].qualityStatus,"ready-for-owner-decision");
 assert.equal(valid.profiles[0].certified,false,"CI must never automatically certify academic completeness");
+assert.ok(!valid.findings.some(f=>f.code.startsWith("curriculum-quality-topic-") || f.code.startsWith("curriculum-quality-core-")
+  || f.code.startsWith("curriculum-quality-required-illustration") || f.code.startsWith("curriculum-quality-worked-example")
+  || f.code.startsWith("curriculum-quality-practice-")), "complete topic evidence should pass deterministic structure checks");
+
+const missingTopicComponents = structuredClone(rankNullityTopicEvidence);
+missingTopicComponents[0].concepts[0].illustration.assets = [];
+missingTopicComponents[0].concepts[0].workedExamples = [];
+missingTopicComponents[0].concepts[0].practiceFamilies[0].stages = [
+  {stage:"independent",evidence:[{contentId:"rank-nullity-independent"}]}
+];
+const topicGaps = auditCurriculumQualityProfiles([registration(profile({topicEvidence:missingTopicComponents}))]);
+assert.ok(topicGaps.findings.some(f=>f.code==="curriculum-quality-required-illustration-missing"));
+assert.ok(topicGaps.findings.some(f=>f.code==="curriculum-quality-core-worked-example-missing"));
+assert.ok(topicGaps.findings.some(f=>f.code==="curriculum-quality-practice-progression-incomplete"));
+assert.ok(topicGaps.findings.some(f=>f.code==="curriculum-quality-practice-progression-incomplete" && f.message.includes("variation")) || topicGaps.findings.some(f=>f.message.includes("transfer progression evidence")));
+assert.equal(topicGaps.profiles[0].qualityStatus,"failed");
+
+const unjustifiedNoVisual = structuredClone(rankNullityTopicEvidence);
+unjustifiedNoVisual[0].concepts[0].illustration = {applicability:"not-applicable"};
+const noVisualReason = auditCurriculumQualityProfiles([registration(profile({topicEvidence:unjustifiedNoVisual}))]);
+assert.ok(noVisualReason.findings.some(f=>f.code==="curriculum-quality-illustration-exception-reason-missing"));
+
+const unresolvedVisual = structuredClone(rankNullityTopicEvidence);
+unresolvedVisual[0].concepts[0].illustration.assets[0].assetRef = "";
+unresolvedVisual[0].concepts[0].illustration.assets[0].contentId = "missing-lesson";
+const brokenVisual = auditCurriculumQualityProfiles([registration(profile({topicEvidence:unresolvedVisual}))]);
+assert.ok(brokenVisual.findings.some(f=>f.code==="curriculum-quality-illustration-metadata-incomplete"));
+assert.ok(brokenVisual.findings.some(f=>f.code==="curriculum-quality-illustration-content-id-unresolved"));
 
 const broken=auditCurriculumQualityProfiles([registration(profile({outcomes:[{id:"rank-nullity",statement:"Use rank–nullity.",evidence:{teaching:["rank-nullity-lesson"],demonstration:["rank-nullity-lesson"],practice:["missing-practice"],assessment:[]}}]}))]);
 assert.ok(broken.findings.some(f=>f.code==="curriculum-quality-evidence-id-unresolved" && f.reference==="missing-practice"));
@@ -119,6 +184,10 @@ assert.ok(cyclic.findings.some(f=>f.code==="curriculum-quality-prerequisite-cycl
 const unprofiled=auditCurriculumQualityProfiles([{descriptor:{id:"unprofiled",title:"Unprofiled"},content:[],pathways:[]}]);
 assert.deepEqual(unprofiled.summary.unprofiledRegistrationIds,["unprofiled"]);
 assert.equal(unprofiled.summary.profileCount,0);
+assert.ok(auditCurriculumQualityProfiles([registration(profile())]).findings
+  .some(f=>f.code==="curriculum-quality-topic-evidence-missing" && f.severity==="error"),
+  "an approved course must not pass without the topic-level evidence map");
+
 console.log("Curriculum quality contract tests passed.");
 
 const appliedProfile=profile({profileId:"metallurgy.mt202",unitId:"mt202",unitKind:"applied-module",title:"Physical Metallurgy",
