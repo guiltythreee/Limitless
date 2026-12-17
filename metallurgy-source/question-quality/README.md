@@ -67,3 +67,8 @@ near-duplicates.
 
 The engine is read-only. It does not rewrite question text, alter answers,
 renumber questions, migrate user progress, or change the study UI.
+
+
+## Opt-in LQAS profile
+
+The registered `general.single-choice.lqas.v1` profile requires four options, one correct answer, explanation, source and valid difficulty metadata, plus option-specific distractor rationales and misconception tags. Registration does not enroll any live bank. A discipline must explicitly select the profile only after its adapter preserves rationale/tag metadata on stable option IDs and a human reviewer accepts the evidence. Bank diagnostics remain separate from per-question checks; target distributions are review signals, not universal quotas.
