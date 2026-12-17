@@ -3,8 +3,9 @@
 **Date:** 2026-12-17 (IST)  
 **Issue:** [#572 — Build evidence-based adaptive training for Maths Trainer](https://github.com/guiltythreee/Limitless/issues/572)  
 **Repository:** `guiltythreee/Limitless`  
-**Rebased onto current main:** `baaa239d581236cf61ea979649c7cd6022bd6e1d`  
-**Branch:** `feat/math-trainer-first-use-assessment-mainline-20261217` (rebased from a staging ref)
+**Current main at reconciliation:** `f4d36c07ce3a8bde10fb2d6fa4e81b55aeba7327`  
+**Merged PR:** [#622](https://github.com/guiltythreee/Limitless/pull/622), merge commit `0a9e8d2f60f79abf930ab7ebdb36602c379e58bb`  
+**Status:** Merged and deployed to Cloudflare; production verification run #50071275926 passed.
 
 ## User outcome
 
@@ -33,8 +34,12 @@ A learner can start an untimed baseline check-in from the Math Trainer menu, ans
 
 ## Validation
 
-The existing Maths Trainer workflow discovers `tools/math/tests/test-*.cjs` automatically. On rebased code head `bf9b0f458f8beb37935a90d29fb81337276e9c33`, all 21 Maths Trainer regression files passed, including the new diagnostic and UI contract tests. Agent PR evidence, Site navigation contract, backlog registration and Content Processing Engine also passed. Subsequent commits contain documentation-only changes; no application code changed after the passing code-head regression run. All required PR workflows passed on the latest verified head. Browser interaction and responsive/accessibility checks have not been directly exercised and remain required before merge.
+On exact PR head `00e96ecbdf158f6799f7626cead83d4b64c7c825`, all required checks passed: Maths Trainer Regression Tests (run #50066414824), Site navigation contract (#50066414872), Content Processing Engine (#50066414867), Agent PR evidence (#50066444933) and backlog sync. The Maths Trainer regression suite covered all 21 regression files, including diagnostic policy and UI contract tests. The merge commit also passed the mainline Maths Trainer regression workflow.
+
+Cloudflare production deployment [#50071275926](https://github.com/guiltythreee/Limitless/actions/runs/50071275926) succeeded on main `f4d36c07ce3a8bde10fb2d6fa4e81b55aeba7327`. It passed all five generated-export freshness checks, Bookkeys build, content registry and route validation, Studies/navigation interoperability, search compatibility, Worker deployment, Bookkeys route/assets checks, tooling-lab asset checks, Bookkeys iframe smoke and production search verification.
+
+The owner explicitly waived direct browser-interaction, responsive-layout and accessibility review for this release. Those checks were not performed; no claim is made that they passed.
 
 ## Reconciliation
 
-The original assessment branch and the pre-rebase clean branch are preserved as recovery sources. The active feature branch is rebased onto current main and carries only the Phase 2 assessment layer. Phase 1 remains owned by the merged mainline implementation. The three intervening main commits are included in the new base, not duplicated in the PR diff.
+The original assessment branch and the pre-rebase clean branch remain preserved as recovery sources. Phase 1 remains owned by merged PR #600; Phase 2 is owned by merged PR #622. The production release required refreshing four static exports (#603, #605, #607 and #608) after the initial deploy correctly rejected stale source markers. The final deployment passed without bypassing freshness checks.
