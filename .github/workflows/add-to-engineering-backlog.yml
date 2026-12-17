@@ -5,6 +5,9 @@ on:
     types: [opened, reopened, transferred, edited]
   pull_request:
     types: [opened, reopened, edited, synchronize]
+  # This privileged job runs only a pinned metadata action on trusted context; no checkout.
+  pull_request_target:
+    types: [opened, reopened, edited]
 
 # Project mutations use the narrowly scoped owner-managed ADD_TO_PROJECT_PAT.
 # The repository token stays read-only except for removing a one-shot request marker.
@@ -18,8 +21,8 @@ jobs:
     if: >-
       (github.event_name == 'issues' &&
        (github.event.action == 'opened' || github.event.action == 'reopened' || github.event.action == 'transferred')) ||
-      (github.event_name == 'pull_request' &&
-       (github.event.action == 'opened' || github.event.action == 'reopened') &&
+      (github.event_name == 'pull_request_target' &&
+       (github.event.action == 'opened' || github.event.action == 'reopened' || github.event.action == 'edited') &&
        github.event.pull_request.head.repo.full_name == github.repository)
     steps:
       - name: Add item to Limitless Engineering Backlog
