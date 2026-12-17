@@ -65,14 +65,14 @@
       ],
       "integration_points": [
         "Repository GitHub Actions workflow lint and security audit; SARIF artifact output.",
-        "Recursive OSV.dev vulnerability matching for committed npm and Python dependency manifests/lockfiles; findings are reported to GitHub Code Scanning without automated remediation."
+        "OSV.dev vulnerability matching over npm lockfiles (full resolved trees) and pinned Python requirements (declared direct packages only via --no-resolve); findings are reported to GitHub Code Scanning without automated remediation."
       ],
       "contract_tests": [
         "actionlint -color .github/workflows/*.yml",
         "zizmor SARIF generation and repository-wide finding gate",
         "OSV-Scanner reusable workflow completes and uploads SARIF for the repository dependency inventory."
       ],
-      "security_boundary": "Read-only checkout with persist-credentials=false; actions pinned by full commit SHA; actionlint/zizmor release archives are pinned by version and SHA-256. OSV findings are reported to GitHub Security; scanning failures fail the job, but known findings are non-blocking review signals and no dependency is auto-updated.",
+      "security_boundary": "Read-only checkout with persist-credentials=false; actions pinned by full commit SHA; actionlint/zizmor release archives are pinned by version and SHA-256. OSV findings are reported to GitHub Security; scanning failures fail the job, but known findings are non-blocking review signals and no dependency is auto-updated. OSV uses --no-resolve to avoid unpinned Python resolver expansion; Python transitive coverage requires a committed lockfile.",
       "upgrade_policy": "Update action version and full pinned commit SHA together; run actionlint/zizmor and confirm a successful OSV scan plus SARIF upload. Review scanner permission changes and vulnerability findings separately.",
       "fallback": "Keep workflow files valid and deployment guards intact; if the scanner release is unavailable or scanning fails, fail the dedicated dependency-vulnerability-scan job rather than silently skip the audit.",
       "human_acceptance": [
