@@ -157,6 +157,15 @@ const CONCEPT_ELEMENT_KINDS = new Set([
 ]);
 const PRACTICE_STAGE_ORDER = ["guided","independent","variation","mixed","transfer"];
 const PRACTICE_STAGES = new Set(PRACTICE_STAGE_ORDER);
+const LESSON_ARCHETYPE_REQUIREMENTS = Object.freeze({
+  theory: ["learning-outcome","conceptual-intuition","definitions-notation","principles-results","explanation-reasoning","example-application","limitations-boundaries"],
+  "proof-derivation": ["learning-outcome","prerequisite-link","statement-assumptions","proof-derivation-steps","conclusion-interpretation","counterexample-or-validation"],
+  "numerical-method": ["learning-outcome","problem-specification","method-selection","algorithm-procedure","worked-calculation","result-interpretation","result-validation"],
+  "experimental-laboratory": ["learning-outcome","experiment-objective","apparatus-materials","procedure","observations-data","uncertainty-error-analysis","conclusion"],
+  "historical-source-interpretation": ["learning-outcome","source-provenance","historical-context","interpretive-claim","supporting-evidence","alternative-interpretation","limitations-bias"]
+});
+const LESSON_ARCHETYPE_IDS = new Set(Object.keys(LESSON_ARCHETYPE_REQUIREMENTS));
+const LESSON_COMPONENT_KINDS = new Set(Object.values(LESSON_ARCHETYPE_REQUIREMENTS).flat());
 const nonEmpty = value => typeof value === "string" && value.trim().length > 0;
 const validDate = value => nonEmpty(value) && Number.isFinite(Date.parse(value));
 const isArray = Array.isArray;
@@ -377,6 +386,7 @@ export function auditCurriculumQualityProfiles(registrations = []) {
         } else {
           const seenTopicIds = new Set();
           const seenTopicTitles = new Set();
+          const seenLessonIds = new Set();
           const seenExampleIds = new Set();
           const seenVisualIds = new Set();
           const seenConceptIds = new Set();
@@ -493,6 +503,13 @@ export function auditCurriculumQualityProfiles(registrations = []) {
                   if (!nonEmpty(asset?.assetRef) || !nonEmpty(asset?.purpose) || !nonEmpty(asset?.caption) || !nonEmpty(asset?.altText)) add(profile,
                     disciplineId,"curriculum-quality-illustration-metadata-incomplete","accessibility-representation",
                     "A visual needs an actual asset reference, purpose, caption and meaningful text alternative.",gateSeverity(),asset?.id ?? conceptId);
+                  if (nonEmpty(asset?.assetRef) && !/^https?:\/\//i.test(asset.assetRef) && !nonEmpty(asset?.assetFilePath)) add(profile,
+                    disciplineId,"curriculum-quality-illustration-local-file-path-missing","accessibility-representation",
+                    "A local illustration must declare repository-relative assetFilePath so CI can verify the actual file.",gateSeverity(),asset?.id ?? conceptId);
+                  if (nonEmpty(asset?.assetFilePath)
+                    && (asset.assetFilePath.startsWith("/") || asset.assetFilePath.split(/[\\/]+/).includes(".."))) add(profile,
+                    disciplineId,"curriculum-quality-illustration-local-file-path-invalid","accessibility-representation",
+                    "assetFilePath must be repository-relative and cannot traverse outside the repository.","error",asset.assetFilePath);
                   if (nonEmpty(asset?.contentId) && !contentById.has(asset.contentId)) add(profile,disciplineId,
                     "curriculum-quality-illustration-content-id-unresolved","accessibility-representation",
                     "Illustration teaching anchor does not resolve to an existing content ID.","error",asset.contentId);
@@ -582,6 +599,117 @@ export function auditCurriculumQualityProfiles(registrations = []) {
               }
             }
           }
+          // Lesson archetypes enforce different teaching components while referencing
+          // the existing discipline-owned lesson and outcome IDs.
+          for (const topic of topicEvidence) {
+            if (!nonEmpty(topic?.topicId) || !nonEmpty(topic?.title)
+              || topic.scopeClass === "planned" || topic.scopeClass === "out-of-scope") continue;
+
+            const referencedLessonIds = new Set();
+            for (const concept of Array.isArray(topic.concepts) ? topic.concepts : []) {
+              for (const element of Array.isArray(concept?.canonicalElements) ? concept.canonicalElements : []) {
+                for (const reference of Array.isArray(element?.evidence) ? element.evidence : []) {
+                  if (contentById.get(reference?.contentId)?.kind === "lesson") referencedLessonIds.add(reference.contentId);
+                }
+              }
+              for (const example of Array.isArray(concept?.workedExamples) ? concept.workedExamples : []) {
+                if (contentById.get(example?.contentId)?.kind === "lesson") referencedLessonIds.add(example.contentId);
+              }
+              for (const asset of Array.isArray(concept?.illustration?.assets) ? concept.illustration.assets : []) {
+                if (contentById.get(asset?.contentId)?.kind === "lesson") referencedLessonIds.add(asset.contentId);
+              }
+              for (const family of Array.isArray(concept?.practiceFamilies) ? concept.practiceFamilies : []) {
+                for (const stage of Array.isArray(family?.stages) ? family.stages : []) {
+                  for (const reference of Array.isArray(stage?.evidence) ? stage.evidence : []) {
+                    if (contentById.get(reference?.contentId)?.kind === "lesson") referencedLessonIds.add(reference.contentId);
+                  }
+                }
+              }
+            }
+
+            const lessonEntries = isArray(topic.lessons) ? topic.lessons : [];
+            const lessonEvidenceById = new Map();
+            for (const lesson of lessonEntries) {
+              const lessonId = lesson?.lessonId;
+              if (!nonEmpty(lessonId)) {
+                add(profile,disciplineId,"curriculum-quality-lesson-id-missing","teaching-completeness",
+                  "Every lesson-archetype record needs an existing stable lessonId.",gateSeverity(),topic.topicId);
+                continue;
+              }
+              if (lessonEvidenceById.has(lessonId)) add(profile,disciplineId,
+                "curriculum-quality-lesson-evidence-duplicate","teaching-completeness",
+                "A lesson cannot repeat its archetype record within the same topic.","error",lessonId);
+              else lessonEvidenceById.set(lessonId,lesson);
+
+              if (!contentById.has(lessonId) || contentById.get(lessonId)?.kind !== "lesson") add(profile,
+                disciplineId,"curriculum-quality-lesson-content-unresolved","teaching-completeness",
+                "Lesson archetype evidence must resolve to an existing discipline-owned lesson content ID.","error",lessonId);
+
+              const requiredComponents = LESSON_ARCHETYPE_REQUIREMENTS[lesson.archetype];
+              if (!requiredComponents) add(profile,disciplineId,
+                "curriculum-quality-lesson-archetype-invalid","teaching-completeness",
+                "Lesson archetype must be theory, proof-derivation, numerical-method, experimental-laboratory or historical-source-interpretation.",
+                gateSeverity(),lessonId);
+
+              if (!isArray(lesson.outcomeIds) || lesson.outcomeIds.length === 0) add(profile,disciplineId,
+                "curriculum-quality-lesson-outcomes-missing","outcome-coverage",
+                "Each lesson must map to at least one existing observable course outcome.",gateSeverity(),lessonId);
+              else {
+                if (new Set(lesson.outcomeIds).size !== lesson.outcomeIds.length) add(profile,disciplineId,
+                  "curriculum-quality-lesson-outcome-duplicate","outcome-coverage",
+                  "A lesson cannot repeat an outcome ID.","error",lessonId);
+                for (const outcomeId of lesson.outcomeIds) if (!seenOutcomeIds.has(outcomeId)) add(profile,disciplineId,
+                  "curriculum-quality-lesson-outcome-unresolved","outcome-coverage",
+                  "Lesson archetype references an unknown outcome ID "+String(outcomeId)+".","error",outcomeId);
+              }
+
+              if (!isArray(lesson.components)) {
+                add(profile,disciplineId,"curriculum-quality-lesson-components-missing","teaching-completeness",
+                  "A lesson archetype must enumerate its required component evidence.",gateSeverity(),lessonId);
+                continue;
+              }
+              const componentsByKind = new Map();
+              for (const component of lesson.components) {
+                if (!LESSON_COMPONENT_KINDS.has(component?.kind)) {
+                  add(profile,disciplineId,"curriculum-quality-lesson-component-kind-invalid","teaching-completeness",
+                    "Lesson components must use a recognised component kind from the shared archetype contract.",gateSeverity(),lessonId);
+                  continue;
+                }
+                if (componentsByKind.has(component.kind)) add(profile,disciplineId,
+                  "curriculum-quality-lesson-component-duplicate","teaching-completeness",
+                  "A lesson cannot repeat the same component evidence kind.","error",lessonId+":"+component.kind);
+                componentsByKind.set(component.kind,component);
+                if (!isArray(component.evidence) || component.evidence.length === 0) {
+                  add(profile,disciplineId,"curriculum-quality-lesson-component-evidence-missing","teaching-completeness",
+                    "Lesson component "+component.kind+" must point to actual source content and a stable locator.",gateSeverity(),lessonId);
+                  continue;
+                }
+                for (const reference of component.evidence) {
+                  if (!reference || !nonEmpty(reference.contentId) || !contentById.has(reference.contentId)) add(profile,
+                    disciplineId,"curriculum-quality-lesson-component-reference-unresolved","teaching-completeness",
+                    "Lesson component "+component.kind+" references an unknown content ID.","error",reference?.contentId ?? lessonId);
+                  else if (reference.contentId === lessonId && !nonEmpty(reference.locator)) add(profile,disciplineId,
+                    "curriculum-quality-lesson-component-locator-missing","teaching-completeness",
+                    "A component inside its owning lesson must identify a stable subsection/heading locator.",gateSeverity(),lessonId+":"+component.kind);
+                }
+              }
+              for (const requiredKind of requiredComponents ?? []) if (!componentsByKind.has(requiredKind)) add(profile,
+                disciplineId,"curriculum-quality-lesson-component-missing","teaching-completeness",
+                "The "+String(lesson.archetype)+" lesson is missing required component: "+requiredKind+".",
+                gateSeverity(),lessonId);
+            }
+
+            if (topic.scopeClass === "core" && applies("teaching-completeness") && referencedLessonIds.size === 0) add(profile,
+              disciplineId,"curriculum-quality-topic-lesson-evidence-missing","teaching-completeness",
+              "A core topic must link its concepts to at least one typed lesson record.",gateSeverity(),topic.topicId);
+            for (const lessonId of referencedLessonIds) if (!lessonEvidenceById.has(lessonId)) add(profile,
+              disciplineId,"curriculum-quality-lesson-archetype-evidence-missing","teaching-completeness",
+              "Referenced lesson "+lessonId+" has no lesson-archetype evidence record.",gateSeverity(),lessonId);
+            for (const lessonId of lessonEvidenceById.keys()) if (!referencedLessonIds.has(lessonId)) add(profile,
+              disciplineId,"curriculum-quality-lesson-evidence-unlinked","teaching-completeness",
+              "Lesson-archetype evidence is not linked from a concept's canonical teaching evidence.","warning",lessonId);
+          }
+
           for (const expectedTitle of expectedTopicTitles) if (!mappedTopicTitles.has(expectedTitle)) add(profile,disciplineId,
             "curriculum-quality-topic-scope-unmapped","outcome-coverage",
             "Declared in-scope topic has no topic-level evidence map.",gateSeverity(),expectedTitle);
