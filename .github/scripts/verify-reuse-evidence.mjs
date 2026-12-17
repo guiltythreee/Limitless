@@ -18,9 +18,10 @@ export function extractReuseSection(body) {
 
 function externalDeclaration(section) {
   const lines = section.split(/\r?\n/);
-  const index = lines.findIndex((line) => /^\s*(?:\*\*)?External candidates(?:\*\*)?:/i.test(line));
+  const normalizeHeading = (line) => line.trim().replace(/^\\*+/, "").replace(/\\*+$/, "");
+  const index = lines.findIndex((line) => /^External candidates:\s*/i.test(normalizeHeading(line)));
   if (index < 0) return { declared: false, value: "" };
-  const first = lines[index].replace(/^\s*(?:\*\*)?External candidates(?:\*\*)?:\s*/i, "");
+  const first = normalizeHeading(lines[index]).replace(/^External candidates:\s*/i, "");
   const rest = [];
   for (let i = index + 1; i < lines.length; i += 1) {
     if (/^\s*\*\*?(?:Scope|Evidence|Architecture reuse|Decision|Tests|Verification|Next):/i.test(lines[i])) break;
