@@ -1,6 +1,6 @@
 # Open-source tooling adoption
 
-**Status:** merged in PR [#501](https://github.com/guiltythreee/Limitless/pull/501) as `197c244a2545fe8300a12e7b264cb3441700a68d7` and deployed to the Cloudflare Worker in [run #49533383211](https://github.com/guiltythreee/Limitless/actions/runs/49533383211). Pyodide and JSXGraph are deployed static lab routes; JupyterLite/Manim remain CI artifacts; Docling/MarkItDown, OpenRefine and OpenHands are scoped local tools. Adoption does not imply academic correctness or human accessibility approval.
+**Status:** merged in PR [#501](https://github.com/guiltythreee/Limitless/pull/501) as `197c244a2545fe8300a12e7b264cb3441700a68d7` and deployed to the Cloudflare Worker in [run #49533383211](https://github.com/guiltythreee/Limitless/actions/runs/49533383211). Pyodide and JSXGraph are deployed static lab routes; JupyterLite/Manim remain CI artifacts; Docling/MarkItDown, OpenRefine and OpenHands are scoped local tools. Adoption does not imply academic correctness or human accessibility approval. The machine-readable inventory, authoritative version-pin sources, ownership paths, contract tests, security boundaries, upgrade policies and evidence states are maintained in [`tooling/integrations/registry.json`](../tooling/integrations/registry.json); validate it with `python tooling/integrations/validate_registry.py`.
 
 ## Architecture decision
 
@@ -185,5 +185,5 @@ The production release containing the ten-tool adoption is main commit `45567363
 
 A first release attempt failed the Probability export-freshness check after a cloud-sync test-only change. The actual generated exports were refreshed through PR #513 (Logical Reasoning) and #514 (Probability). The release gate was not bypassed.
 
-The follow-up branch `fix/tooling-labs-dark-mode-and-production-smoke-20261215` adds explicit light/dark lab themes and automated production route checks. It remains a separate, not-yet-merged review. Neither lab is inserted into global navigation by this adoption. JupyterLite and Manim remain artifacts; local utilities remain local.
+The follow-up hardening work was merged in PR [#517](https://github.com/guiltythreee/Limitless/pull/517). It adds explicit light/dark lab themes and automated production route checks. Human visual/accessibility review and a successful post-merge Cloudflare production smoke remain separate acceptance gates. Neither lab is inserted into global navigation by this adoption. JupyterLite and Manim remain artifacts; local utilities remain local.
 
