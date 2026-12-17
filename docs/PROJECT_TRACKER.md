@@ -1,6 +1,6 @@
 # Limitless project tracker
 
-**Last updated:** 2026-12-17 (IST; current main `f7d02f0d413a1684b0bb6ca9fde0b0fc213c5718`; Maths Trainer Phase 4 implementation is in PR #648 on branch `feat/math-trainer-phase4-consolidated-20261217`; exact-head Maths Trainer, Content Engine, Site Navigation, Agent evidence and project status checks passed on `eb6fe1bd886e11381e5d4f52b67ca828cd68a59f`; external preview suites remain queued; production remains on application commit `526ba3fb79c8f69759672c58f9ef13f189d52915` deployed by Cloudflare run #50071865448).
+**Last updated:** 2026-12-17 (IST; current main `f7d02f0d413a1684b0bb6ca9fde0b0fc213c5718`; Maths Trainer Phase 4 implementation is in PR #648 on branch `feat/math-trainer-phase4-consolidated-20261217`; latest exact-head Maths Trainer, Content Engine, Site Navigation, Agent evidence and project status checks passed on test commit `262a18d303e23ba6b77d504194962d968f44caa2` (implementation code head `dafec530df0f12f1881933fd3fd10a6d26a5919d`); external preview suites remain queued; production remains on application commit `526ba3fb79c8f69759672c58f9ef13f189d52915` deployed by Cloudflare run #50071865448).
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
