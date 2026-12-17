@@ -202,6 +202,61 @@ export interface StudyCompletionSource {
   contentKind: "lesson";
 }
 
+export type CurriculumQualityParameterId =
+  | "identity-boundary" | "reference-provenance" | "outcome-coverage"
+  | "prerequisite-integrity" | "teaching-completeness" | "practice-completeness"
+  | "assessment-alignment" | "accessibility-representation" | "evidence-provenance";
+export type CurriculumQualityApplicability = "required" | "recommended" | "not-applicable";
+export type CurriculumQualityUnitKind = "course" | "applied-module" | "programme" | "resource-directory" | "empty-workspace";
+export type CurriculumQualityEvidenceKind = "teaching" | "demonstration" | "practice" | "assessment";
+
+export interface CurriculumQualityProfile {
+  contractVersion: 1;
+  profileId: string;
+  profileRevision: number;
+  unitId: string;
+  unitKind: CurriculumQualityUnitKind;
+  title: string;
+  learner: { level: string; intendedLearner: string };
+  scope: {
+    identified: readonly string[];
+    core: readonly string[];
+    elective: readonly string[];
+    enrichment: readonly string[];
+    planned: readonly string[];
+    exclusions: readonly string[];
+    scopeReviewStatus: "pending" | "approved";
+  };
+  prerequisites: readonly { ownerDisciplineId?: string; contentId: string; reason?: string }[];
+  prerequisiteReviewStatus: "pending" | "approved";
+  references: readonly {
+    id: string; title: string; edition?: string | null; publicationYear?: number | null;
+    sections: readonly string[]; sourceUrl?: string | null; verificationStatus: "pending" | "verified";
+  }[];
+  outcomes: readonly {
+    id: string; statement: string;
+    evidence: Partial<Record<CurriculumQualityEvidenceKind, readonly string[]>>;
+  }[];
+  parameters: Partial<Record<CurriculumQualityParameterId, { applicability: CurriculumQualityApplicability; reason?: string }>>;
+  resourceContentIds?: readonly string[];
+  domainRequirements?: readonly {
+    id: string; description: string; applicability: CurriculumQualityApplicability; reason?: string;
+    validationMode: "deterministic" | "semantic-signal" | "reference-drift" | "human-approval";
+    evidenceContentIds?: readonly string[];
+  }[];
+  accessibilityReview?: {
+    status: "pending" | "approved" | "not-applicable"; evidence?: readonly string[];
+    reason?: string; reviewer?: string; reviewedAt?: string;
+  };
+  sourceEvidence?: { sourcePaths: readonly string[]; sourceRevision?: string | null; lastVerifiedAt?: string | null };
+  review?: {
+    profileStatus: "draft" | "approved"; profileReviewer?: string; profileReviewedAt?: string;
+    independentSampleStatus: "pending" | "approved" | "not-applicable";
+    independentReviewer?: string; independentReviewedAt?: string; independentSampleReason?: string;
+  };
+  evidenceGranularity?: string;
+}
+
 export interface StudyDisciplineRegistration {
   descriptor: StudyDisciplineDescriptor;
   content: readonly StudyContentRef[];
@@ -210,4 +265,6 @@ export interface StudyDisciplineRegistration {
   readProgress?: () => readonly StudyProgressSnapshot[];
   /** Explicit syllabus completion source, when the discipline owns one. */
   completionSource?: StudyCompletionSource;
+  /** Optional quality profiles remain attached to their discipline-owned source registration. */
+  curriculumQualityProfiles?: readonly CurriculumQualityProfile[];
 }

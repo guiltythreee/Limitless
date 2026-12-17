@@ -1,3 +1,4 @@
+import { COMPUTER_SCIENCE_CURRICULUM_QUALITY_PROFILE } from "./curriculum-quality-profile";
 import type { StudyDisciplineRegistration } from "../shared/studies/contracts";
 
 /**
@@ -27,4 +28,5 @@ export const COMPUTER_SCIENCE_STUDIES_REGISTRATION = {
     sequenceLabel: "5 curated starting resources · 5 academic branches",
     contentIds: ["cs-algorithms-resource", "cs-cpp-resource", "cs-systems-resource", "cs-languages-resource", "cs-reference-resource"],
   }],
+  curriculumQualityProfiles: [COMPUTER_SCIENCE_CURRICULUM_QUALITY_PROFILE],
 } satisfies StudyDisciplineRegistration;
