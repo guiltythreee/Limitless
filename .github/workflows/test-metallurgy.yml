@@ -71,6 +71,9 @@ jobs:
       - name: MT203 content validation
         working-directory: metallurgy-source
         run: node --import ./scripts/ts-resolve-hook.mjs scripts/validate-mt203.mjs
+      - name: Shared question-format evidence contracts
+        working-directory: metallurgy-source
+        run: node question-quality/tests/format-evidence.test.mjs
       - name: Shared course-progress engine
         working-directory: metallurgy-source
         run: node --import ./scripts/ts-resolve-hook.mjs scripts/test-course-progress.mjs

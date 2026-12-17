@@ -1,3 +1,4 @@
+import { validateQuestionFormatEvidence } from "./format-evidence.mjs";
 /** Discipline- and format-neutral validation runner. No file or UI access. */
 export function validateQuestion(question, profile) {
   const issues = [];
@@ -122,6 +123,10 @@ export function validateQuestion(question, profile) {
         }
       }
     }
+  }
+
+  if (rules.requireFormatEvidence) {
+    issues.push(...validateQuestionFormatEvidence(question));
   }
 
   if (typeof profile.validateDomain === "function") {
