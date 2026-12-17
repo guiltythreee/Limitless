@@ -205,6 +205,8 @@ jobs:
             fi
 
             latest_checks="$(jq -c 'group_by([.name, (.workflow // "")]) | map(max_by(.startedAt // .completedAt // ""))' <<< "$checks")"
+            # Preserve the distinction between a validator that is still running
+            # and one that has failed; both block merging, but require different actions.
             if ! jq -e '
               length > 0
               and any(.[]; .name == "Agent PR evidence" and .bucket == "pass")
