@@ -36,7 +36,7 @@ assert.equal(Taxonomy.resolveQuestionMetadata({
 assert.equal(Taxonomy.resolveQuestionMetadata({
   recipeId:'mul',text:'99 × 98',questionFeatures:{near100:true}
 }).primarySkillId,'math.arithmetic.multiplication.near-100');
-}
+
 const fpA=Taxonomy.resolveQuestionMetadata({recipeId:'add',text:'12 + 34'}).questionFingerprint;
 const fpSame=Taxonomy.resolveQuestionMetadata({recipeId:'add',text:'12   +  34'}).questionFingerprint;
 const fpB=Taxonomy.resolveQuestionMetadata({recipeId:'add',text:'12 + 35'}).questionFingerprint;
