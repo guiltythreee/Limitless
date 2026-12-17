@@ -400,8 +400,11 @@
         return window.MathExercisePlanner.STRATEGIES[strategy]||strategy;
       }).join(', ')));
       item.appendChild(heading);
-      item.appendChild(U.h('p','adaptive-plan-reason',row.reason));
-      item.appendChild(U.h('p','note','Evidence that changes this decision: '+row.evidenceToChange));
+      (row.details||[{strategy:row.strategies[0],reason:row.reason,evidenceToChange:row.evidenceToChange}]).forEach(function(detail){
+        var label=window.MathExercisePlanner.STRATEGIES[detail.strategy]||detail.strategy;
+        item.appendChild(U.h('p','adaptive-plan-reason',label+': '+detail.reason));
+        item.appendChild(U.h('p','note','Evidence that changes this decision: '+detail.evidenceToChange));
+      });
       list.appendChild(item);
     });
     $('btn-adaptive-plan').disabled=false;
@@ -934,7 +937,7 @@
       qualifying: summary.qualifying,
       cleared: summary.cleared,
       diff: r.diff,
-      drillSkills: r.adaptivePlan ? Array.from(new Set(r.adaptivePlan.slots.map(function(slot){return slot.skillId;})))
+      drillSkills: r.adaptivePlan ? Array.from(new Set(r.attempts.map(function(attempt){return attempt.skill;}).filter(Boolean)))
         : (r.drill && Array.isArray(r.drill.skills) ? r.drill.skills.slice() : [])
     });
   }
