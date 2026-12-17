@@ -68,7 +68,7 @@ def validate(data: object) -> list[str]:
             if missing_component:
                 errors.append(f"{cp} missing fields: {', '.join(sorted(missing_component))}")
                 continue
-            if component["update_monitor"] not in ALLOWED_UPDATE_MONITORS:
+            if component.get("update_monitor") not in ALLOWED_UPDATE_MONITORS:
                 errors.append(f"{cp}.update_monitor is invalid")
             if not isinstance(component["version"], str) or not component["version"].strip():
                 errors.append(f"{cp}.version must be a non-empty string")
