@@ -119,7 +119,7 @@ PR #622 introduced the first-use assessment and its `assessment.js` entry point.
 
 ### Phase 5 validation added
 
-The Maths Trainer Regression Tests passed on implementation head `94320e9758f547f2c2f339298b5aeeb612ee2e5d` in [run #50089102688](https://github.com/guiltythreee/Limitless/actions/runs/50089102688). The PR evidence body now uses the required outcome, reuse and validation headings; this documentation synchronization commit triggers the final exact-head checks.
+The Maths Trainer Regression Tests passed on implementation head `94320e9758f547f2c2f339298b5aeeb612ee2e5d` in [run #50089102688](https://github.com/guiltythreee/Limitless/actions/runs/50089102688). The PR evidence body now uses the required outcome, reuse and validation headings, with an explicit reuse decision; the final evidence-gate run is pending after normalizing its architecture-reuse label.
 
 - Learner-model tests cover distinct session counts and first/last timestamps.
 - Planner tests cover first due date, assessment-only exclusion, two-family/two-prompt completion, interval advancement after successful retrieval, reset after a mixed check, and same-family/repeated-prompt safeguards.
