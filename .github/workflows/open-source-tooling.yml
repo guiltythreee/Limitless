@@ -246,7 +246,7 @@ jobs:
         with:
           node-version: "22"
           package-manager-cache: false
-      - name: Regenerate dependency lockfiles
+      - name: Regenerate dependency lockfiles # zizmor: ignore[adhoc-packages] intentional npm package-lock-only generation from declared manifests, immediately validated with npm ci
         shell: bash
         run: |
           set -euo pipefail
