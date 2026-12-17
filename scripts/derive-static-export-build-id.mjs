@@ -7,6 +7,7 @@ export const STATIC_EXPORT_BUILD_INPUTS = Object.freeze({
     "probability-source",
     "supabase",
     "shared",
+    "scripts/derive-static-export-build-id.mjs",
     "meta",
     "tools.js",
     ".github/workflows/build-probability.yml",
@@ -15,6 +16,7 @@ export const STATIC_EXPORT_BUILD_INPUTS = Object.freeze({
     "logical-reasoning-source",
     "supabase",
     "shared",
+    "scripts/derive-static-export-build-id.mjs",
     "meta",
     "tools.js",
     ".github/workflows/build-logical-reasoning.yml",
@@ -22,6 +24,7 @@ export const STATIC_EXPORT_BUILD_INPUTS = Object.freeze({
   statistics: [
     "statistics-source",
     "shared",
+    "scripts/derive-static-export-build-id.mjs",
     ".github/workflows/build-statistics.yml",
     ".github/workflows/publish-static-export.yml",
     ".github/scripts/test-static-export-publisher.cjs",
@@ -29,11 +32,13 @@ export const STATIC_EXPORT_BUILD_INPUTS = Object.freeze({
   "linear-algebra": [
     "linear-algebra-source",
     "shared",
+    "scripts/derive-static-export-build-id.mjs",
     ".github/workflows/build-linear-algebra.yml",
   ],
   metallurgy: [
     "metallurgy-source",
     "shared",
+    "scripts/derive-static-export-build-id.mjs",
     ".github/workflows/test-metallurgy.yml",
   ],
 });
