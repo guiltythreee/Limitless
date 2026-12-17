@@ -2,7 +2,7 @@
   "schema_version": 1,
   "registry_name": "Limitless Open-source Integration Registry",
   "purpose": "Internal maintenance inventory for adopted open-source tools and the separate Lean verification pilot. This is not a learner-data, curriculum, or runtime service registry.",
-  "audited_main_commit": "6fee5b572d492a3ff1836b52866f171c3b227e3a",
+  "audited_main_commit": "0c36a15a1dab60ab53b6761babd6429eb216c392",
   "registry_policy": {
     "version_source_of_truth": "Each component records its authoritative in-repository version pin or, for the Lean pilot, its open PR source. Update this registry in the same change as any version/pin change.",
     "transitive_dependencies": "Record exact transitive revisions only where a committed lockfile or manifest provides them. Do not infer transitive versions from a direct requirement pin.",
@@ -134,16 +134,16 @@
         },
         {
           "name": "Playwright",
-          "version": "1.56.1",
+          "version": "1.66.0",
           "upstream": "https://github.com/microsoft/playwright",
           "version_sources": [
             {
               "path": "tooling/web-quality/package.json",
-              "contains": "1.56.1"
+              "contains": "1.66.0"
             },
             {
               "path": "tooling/web-quality/package-lock.json",
-              "contains": "1.56.1"
+              "contains": "1.66.0"
             }
           ],
           "license_declaration": "Apache-2.0"
