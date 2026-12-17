@@ -1345,7 +1345,7 @@
     }
     var pool=DRILL_ENTRIES.filter(function(entry){
       var family=SkillTaxonomy.FAMILIES[entry[0]];
-      return family&&within(family.skillId,skillId);
+      return family&&(within(family.skillId,skillId)||within(skillId,family.skillId));
     });
     if(!pool.length)throw new Error('No assessment recipes mapped to '+skillId);
     var excluded=new Set(Array.isArray(options.excludeFamilyIds)?options.excludeFamilyIds:[]);
