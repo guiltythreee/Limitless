@@ -16,11 +16,12 @@ export function parseCoverageLedger(source) {
   const start = source.indexOf("export const coverageAreas");
   if (start < 0) throw new Error("Coverage ledger export is missing.");
   const ledger = source.slice(start);
-  const rows = [...ledger.matchAll(/^  \{ area: "([^"]+)"([\s\S]*?)^  \},/gm)];
+  const rows = [...ledger.matchAll(/^  \{ id: "([^"]+)", area: "([^"]+)"([\s\S]*?)^  \},/gm)];
   return rows.map((match) => {
     const block = match[0];
     return {
-      area: match[1],
+      id: match[1],
+      area: match[2],
       status: readString(block, "status"),
       scope: readString(block, "scope"),
       pathways: readStringArray(block, "pathways"),
@@ -50,6 +51,7 @@ export function validateCoverageLedger(rows, knownLessonIds, lessonSources = [])
   const errors = [];
   const known = knownLessonIds instanceof Set ? knownLessonIds : new Set(knownLessonIds);
   const seenAreas = new Set();
+  const seenTopicIds = new Set();
   const mappedLessons = new Set();
   const graph = new Map();
   const fail = (code, area, detail) => errors.push({ code, area, detail });
@@ -60,6 +62,13 @@ export function validateCoverageLedger(rows, knownLessonIds, lessonSources = [])
 
   for (const row of rows) {
     const area = row?.area ?? "(unnamed area)";
+    const topicId = row?.id;
+    if (typeof topicId !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(topicId)) {
+      fail("topic-id-invalid", area, "Every coverage row needs a canonical stable lowercase topic ID.");
+    } else if (seenTopicIds.has(topicId)) {
+      fail("duplicate-topic-id", area, "Coverage topic IDs must be unique.");
+    }
+    if (typeof topicId === "string") seenTopicIds.add(topicId);
     if (seenAreas.has(area)) fail("duplicate-area", area, "Coverage area names must be unique.");
     seenAreas.add(area);
 
