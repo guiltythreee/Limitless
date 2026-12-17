@@ -57,7 +57,9 @@ await test("owner receives read-only exact-head summary and private no-store res
   assert.equal(data.deployment.conclusion, "success"); assert.equal(data.recentMerges[0].number, 700);
   assert.ok(calls.some((call) => call.url.includes("/commits/abcdef123456/check-runs")));
   assert.ok(calls.every((call) => !call.init.method || call.init.method === "GET"));
-  assert.ok(calls.filter((call) => call.url.startsWith("https://api.github.com/")).every((call) => call.init.headers.Authorization === "Bearer github_read_only_test_token"));
+  const githubCalls = calls.filter((call) => call.url.startsWith("https://api.github.com/"));
+  assert.ok(githubCalls.filter((call) => call.url.includes("/check-runs?")).every((call) => call.init.headers.Authorization === undefined));
+  assert.ok(githubCalls.filter((call) => !call.url.includes("/check-runs?")).every((call) => call.init.headers.Authorization === "Bearer github_read_only_test_token"));
 });
 await test("GitHub rate limit becomes a partial-data warning", async () => {
   globalThis.fetch = async (input) => {
