@@ -194,6 +194,17 @@ export function saveProgress(p: Progress, notifyMeta = false): boolean {
   }
 }
 
+export function toggleBookmark(p: Progress, questionId: string): Progress {
+  if (!questionId) return p;
+  const current = Array.isArray(p.bookmarks) ? p.bookmarks : [];
+  const bookmarks = current.includes(questionId)
+    ? current.filter((q) => q !== questionId)
+    : [...current, questionId];
+  const next = { ...p, bookmarks };
+  saveProgress(next);
+  return next;
+}
+
 export function resetProgress() {
   const saved = loadProgress();
   if (progressReadBlocked) return;

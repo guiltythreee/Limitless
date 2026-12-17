@@ -123,7 +123,6 @@ export function saveProgress(p: Progress): boolean {
     window.localStorage.setItem(KEY, JSON.stringify(p));
     pendingProgressWrite = null;
     reportStorageRecovered("Metallurgy MT201", KEY, "write");
-    
     return true;
   } catch (error) {
     pendingProgressWrite = p;
@@ -132,11 +131,187 @@ export function saveProgress(p: Progress): boolean {
   }
 }
 
+function withDailyGoalSnapshot(p: Progress, now = Date.now()): Progress {
+  const goal = clampDailyGoal(p.goal ?? DEFAULT_DAILY_GOAL);
+  const goalByDay = sanitiseGoalByDay(p.goalByDay);
+  const today = dayKey(now);
+  if (today && goalByDay[today] === undefined) goalByDay[today] = goal;
+  return { ...p, goal, goalByDay };
+}
+
+export function setDailyGoal(p: Progress, value: number): Progress {
+  const goal = clampDailyGoal(value);
+  const today = dayKey(Date.now());
+  const goalByDay = sanitiseGoalByDay(p.goalByDay);
+  if (today) goalByDay[today] = goal;
+  const next = { ...p, goal, goalByDay };
+  saveProgress(next);
+  return next;
+}
+
+function logFor(root: Progress): ActivityLog {
+  return createActivityLog<Progress>({
+    courseId: COURSE_ID,
+    storageKey: KEY,
+    read: () => root,
+    write: saveProgress,
+    getStored: (r) => r.activities,
+    setStored: (r, activities) => ({ ...r, activities: [...activities] }),
+    deriveLegacy: (r) =>
+      deriveLegacyActivities(r.answered, { courseId: COURSE_ID, topicOf }),
+    cap: MAX_ACTIVITIES,
+  });
+}
+
+/**
+ * Read-only, storage-bound view for the history UI. It derives legacy rows
+ * without writing them into old payloads.
+ */
+export const activityLog: ActivityLog = createActivityLog<Progress>({
+  courseId: COURSE_ID,
+  storageKey: KEY,
+  read: loadProgress,
+  write: saveProgress,
+  getStored: (root) => root.activities,
+  setStored: (root, activities) => ({ ...root, activities: [...activities] }),
+  deriveLegacy: (root) =>
+    deriveLegacyActivities(root.answered, { courseId: COURSE_ID, topicOf }),
+  cap: MAX_ACTIVITIES,
+});
+
+/** Append through the shared log and hand back the root it persisted. */
+function appendAndReturn(
+  root: Progress,
+  incoming: readonly NewActivity[],
+  notifyMeta = false
+): Progress {
+  const next = { ...root, activities: logFor(root).append(incoming) };
+  if (notifyMeta) announceLsrRewardWrite();
+  return next;
+}
+
+/** One real answer = one `practice` activity, plus the usual `answered` entry. */
+export function recordAnswer(p: Progress, key: string, choice: string, correct: boolean, ms = 0, difficulty = 1): Progress {
+  const now = Date.now();
+  const fresh = p.answered[key] === undefined;
+  let next: Progress = {
+    ...p,
+    answered: { ...p.answered, [key]: { choice, correct, at: now } },
+  };
+
+  const topicId = topicOf(key);
+  if (!topicId) {
+    // Not an id this course owns: keep the answer as before and log nothing
+    // rather than invent a topic.
+    saveProgress(next);
+    return next;
+  }
+
+  // Snapshot the stored-or-derived history BEFORE this answer lands, so the
+  // answer is logged exactly once and never duplicated as a legacy twin.
+  // `load()` only reads — nothing is written or backfilled here.
+  if (fresh) next = appendLsrActivity(next, questionActivity("metallurgy-mt201", key, now, correct, 0, difficulty)).progress;
+  const goalSnapshot = withDailyGoalSnapshot(next, now);
+  return appendAndReturn({ ...goalSnapshot, activities: logFor(p).load() }, [
+    { q: key, topicId, picked: choice, correct, mode: "practice", ms, ts: now },
+  ], fresh);
+}
+
+/** One attempted question of a submitted exam. Blanks never reach the log. */
+export type ExamAnswer = {
+  /** Progress key, `qid(chapterId, n)` — the same string `answered` uses. */
+  key: string;
+  /** Topic taken from the question itself, never parsed out of the key. */
+  topicId: TopicId;
+  choice: string;
+  correct: boolean;
+};
+
+const sameExamBest = (a: Progress["examBest"], b: Progress["examBest"]) =>
+  a === b ||
+  (!!a && !!b && a.score === b.score && a.total === b.total && a.at === b.at);
+
+/**
+ * PHASE 5.1 — record a submitted exam: one `answered` entry and one `exam`
+ * activity per attempted question, PLUS the caller's already-computed
+ * `examBest`, all inside ONE persistent write.
+ *
+ * The best has to arrive here rather than be patched onto the returned root
+ * afterwards: this function's append is the final write of the exam flow, so a
+ * best applied by the caller afterwards would live only in memory until some
+ * later answer happened to save it, and would vanish on reload.
+ *
+ * A submission with nothing attempted writes only when a genuinely new best
+ * arrived, and writes nothing when the caller omits `examBest`.
+ */
+export function recordExamAnswers(
+  p: Progress,
+  attempted: readonly ExamAnswer[],
+  examBest?: Progress["examBest"],
+  assessment?: AssessmentInput
+): Progress {
+  // Blanks are skipped here as well as by the caller: no `answered` entry and
+  // no activity for an unanswered question.
+  const worked = attempted.filter((a) => Boolean(a.choice));
+  const best = examBest === undefined ? p.examBest : examBest;
+
+  if (worked.length === 0) {
+    // Nothing to batch: keep storage untouched unless a real new best came in
+    // (a first-place paper can still be blank), in which case one write carries it.
+    if (examBest === undefined || sameExamBest(best, p.examBest)) return p;
+    const only: Progress = { ...p, examBest: best };
+    saveProgress(only);
+    return only;
+  }
+
+  const now = Date.now();
+  const answered: Record<string, QState> = { ...p.answered };
+  for (const a of worked) {
+    answered[a.key] = { choice: a.choice, correct: a.correct, at: now };
+  }
+
+  // The single write of the exam flow: the shared log appends the activity
+  // batch onto THIS root, so answered + activities + examBest persist together.
+  // Nothing may be saved after it.
+  let root = withDailyGoalSnapshot({
+    ...p,
+    answered,
+    examBest: best,
+    activities: logFor(p).load(),
+  }, now);
+  const reward = assessment ? assessmentActivity("metallurgy-mt201", assessment) : null;
+  if (reward) root = appendLsrActivity(root, reward).progress;
+
+  return appendAndReturn(
+    root,
+    worked.map((a) => ({
+      q: a.key,
+      topicId: a.topicId,
+      picked: a.choice,
+      correct: a.correct,
+      mode: "exam",
+      ts: now,
+    })),
+    Boolean(reward)
+  );
+}
+
+export function toggleBookmark(p: Progress, questionId: string): Progress {
+  if (!questionId) return p;
+  const current = Array.isArray(p.bookmarks) ? p.bookmarks : [];
+  const bookmarks = current.includes(questionId)
+    ? current.filter((q) => q !== questionId)
+    : [...current, questionId];
+  const next = { ...p, bookmarks };
+  saveProgress(next);
+  return next;
+}
+
 export function resetProgress() {
   const saved = loadProgress();
   if (progressReadBlocked) return;
   mt201Drafts.clearAll();
-  saveProgress({ answered: {}, examBest: null, rewardLedger: saved.rewardLedger });
+  saveProgress({ answered: {}, examBest: null, bookmarks: [], goal: DEFAULT_DAILY_GOAL, goalByDay: {}, rewardLedger: saved.rewardLedger });
 }
 
 export function loadTheme(): "dark" | "light" {
