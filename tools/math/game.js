@@ -240,7 +240,9 @@
   function buildProfile() {
     var rows = C.analyse(), skills = {}, tiers = {};
     rows.forEach(function (r) {
-      skills[r.skill] = { n: r.n, acc: round(r.acc, 4), ratio: round(r.ratio, 3), medianTime: round(r.medTime, 2), diagnosis: r.diag.text };
+      skills[r.skill]={n:r.n,distinctQuestions:r.distinctQuestions||0,
+        distinctIncorrectQuestions:r.distinctIncorrectQuestions||0,acc:round(r.acc,4),
+        ratio:round(r.ratio,3),medianTime:round(r.medTime,2),diagnosis:r.diag.text};
     });
     var rx = C.prescription(rows);
     E.TIERS.forEach(function (t) {
@@ -614,9 +616,15 @@
     fb.textContent = msg; fb.className = cls;
 
     s.attempts.push({
-      i: s.attempts.length + 1, gen: q.id, skill: q.skill, text: q.text, answerText: q.answerText,
-      given: given, result: result, time: Math.round(time * 100) / 100, target: q.target, diff: q.diff,
-      tier: q.tier, independent: !showHint, hintCount: showHint ? 1 : 0
+      i:s.attempts.length+1,gen:q.id,skill:q.skill,text:q.text,answerText:q.answerText,
+      given:given,result:result,time:Math.round(time*100)/100,target:q.target,diff:q.diff,
+      tier:q.tier,independent:!showHint,hintCount:showHint?1:0,
+      questionInstanceId:String(s.id||'run')+':'+String(s.attempts.length+1),
+      questionId:q.questionFingerprint||null,questionFamilyId:q.questionFamilyId||null,
+      primarySkillId:q.primarySkillId||null,conceptIds:Array.isArray(q.conceptIds)?q.conceptIds.slice():[],
+      taxonomyVersion:Number(q.taxonomyVersion||0),classificationStatus:q.classificationStatus||'unclassified',
+      questionFeatures:q.questionFeatures&&typeof q.questionFeatures==='object'?q.questionFeatures:null,
+      questionSettings:q.settings&&typeof q.settings==='object'?q.settings:null
     });
 
     var done = (s.count && s.attempts.length >= s.count) || (s.maxLives && s.lives <= 0);
@@ -723,10 +731,14 @@
 
     var atts = load(KEY_ATT, []);
     r.attempts.forEach(function (a) {
-      atts.push({ run: r.id, i: a.i, t: a.tier, g: a.gen, s: a.skill, q: a.text, a: a.answerText,
-        x: a.given, r: a.result, time: a.time, target: a.target, effectiveTarget: effTarget(r, a), d: a.diff, ts: r.ts,
-        independent: a.independent === true, hintCount: Number(a.hintCount || 0),
-        mistakeCategory: a.mistakeCategory || undefined });
+      atts.push({run:r.id,i:a.i,t:a.tier,g:a.gen,s:a.skill,q:a.text,a:a.answerText,
+        x:a.given,r:a.result,time:a.time,target:a.target,effectiveTarget:effTarget(r,a),d:a.diff,ts:r.ts,
+        independent:a.independent===true,hintCount:Number(a.hintCount||0),mistakeCategory:a.mistakeCategory||undefined,
+        questionInstanceId:a.questionInstanceId||(String(r.id)+':'+String(a.i)),
+        questionId:a.questionId||undefined,questionFamilyId:a.questionFamilyId||undefined,
+        primarySkillId:a.primarySkillId||undefined,conceptIds:Array.isArray(a.conceptIds)?a.conceptIds.slice():undefined,
+        taxonomyVersion:Number(a.taxonomyVersion||0),classificationStatus:a.classificationStatus||'unclassified',
+        questionFeatures:a.questionFeatures||undefined,questionSettings:a.questionSettings||undefined });
     });
     save(KEY_ATT, atts.slice(-MAX_ATTEMPTS));
   }
