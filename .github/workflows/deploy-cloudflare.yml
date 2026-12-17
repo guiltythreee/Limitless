@@ -35,6 +35,10 @@ on:
       - ".github/workflows/build-logical-reasoning.yml"
       - ".github/workflows/build-statistics.yml"
       - ".github/workflows/test-metallurgy.yml"
+      # Publisher/test-contract changes do not alter deployed assets; the
+      # matching module build and generated-export PR own the release boundary.
+      - ".github/workflows/publish-static-export.yml"
+      - ".github/scripts/test-static-export-publisher.cjs"
   workflow_dispatch:
 
 permissions:
