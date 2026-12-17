@@ -163,7 +163,7 @@ const retentionOptions={tiers,availableSkills:[strong],familyIdsBySkill:{[strong
   defaultTier:'scribe',now:base+DAY/2,sessionLength:12};
 let retentionPlan=planner.buildPlan(retentionModel,retentionHistory,retentionOptions);
 assert.equal(retentionPlan.retentionDue.length,0,'retention is not due before the first spacing interval');
-retentionOptions.now=base+DAY+1;
+retentionOptions.now=base+DAY+7001;
 retentionPlan=planner.buildPlan(retentionModel,retentionHistory,retentionOptions);
 const retentionSlots=retentionPlan.slots.filter(slot=>slot.strategy==='retention');
 assert.equal(retentionSlots.length,2,'a due retention check uses two questions');
@@ -171,7 +171,9 @@ assert.equal(new Set(retentionSlots.map(slot=>slot.includeFamilyIds[0])).size,2,
   'a retention check revisits two different previously encountered families');
 assert.ok(retentionSlots.every(slot=>slot.requireKnownFamily&&slot.includeFamilyIds.length===1),
   'each delayed check is constrained to one known family');
-assert.ok(retentionPlan.retentionDue[0].dueAt===base+DAY);
+assert.ok(retentionPlan.retentionDue[0].dueAt===base+DAY+7000);
+assert.ok(retentionSlots.every(slot=>slot.excludeQuestionFingerprints.length===8),
+  'retention questions must exclude every previously displayed prompt for that skill and tier');
 
 const successfulRetention=retentionHistory.concat([
   {run:'retention-session-1',ts:base+DAY+1,primarySkillId:strong,questionFamilyId:'s1',
@@ -200,7 +202,7 @@ const failedRetention=retentionHistory.concat([
     adaptiveStrategy:'retention',adaptiveTargetSkillId:strong}
 ]);
 const failedModel=learner.evaluate(failedRetention);
-retentionOptions.now=base+DAY*2+5;
+retentionOptions.now=base+DAY*2+8000;
 const retryDue=planner.retentionDue(failedModel,failedRetention,retentionOptions.now,retentionOptions.familyIdsBySkill);
 assert.equal(retryDue.length,1);
 assert.equal(retryDue[0].stage,0,'a mixed retention check resets spacing but does not itself diagnose weakness');
