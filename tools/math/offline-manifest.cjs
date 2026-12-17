@@ -13,10 +13,12 @@ const RUNTIME_EXTENSIONS = new Set([
 ]);
 
 function isExcluded(relativePath) {
-  return /(?:^|\\/)(?:supabase|api|rest|graphql)\\//i.test(relativePath) ||
-    relativePath.split('/').some(part => part === 'tests' || part === 'node_modules') ||
-    /\.(?:pdf|epub)$/i.test(relativePath) ||
-    /(?:^|\/)(?:auth|uploads|user-uploads|user-content|attachments|private|user-data)(?:\/|$)/i.test(relativePath);
+  const segments = relativePath.split('/');
+  const forbidden = new Set([
+    'supabase', 'api', 'rest', 'graphql', 'tests', 'node_modules', 'auth',
+    'uploads', 'user-uploads', 'user-content', 'attachments', 'private', 'user-data'
+  ]);
+  return segments.some(segment => forbidden.has(segment)) || /\.(?:pdf|epub)$/i.test(relativePath);
 }
 
 function addFile(file, assets) {

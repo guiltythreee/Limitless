@@ -65,7 +65,12 @@ function validateManifest(manifest) {
     const url = new URL(asset, SCOPE_URL);
     if (url.origin !== self.location.origin) throw new Error('Offline pack cannot include cross-origin assets.');
     if (url.search || url.hash) throw new Error('Offline pack assets cannot include query strings or fragments.');
-    if (/\/(?:supabase|api|rest|graphql)\/|\/(?:auth|uploads|user-uploads|user-content|attachments|private|user-data)(?:\/|$)|\.(?:pdf|epub)$/i.test(url.pathname)) {
+    const segments = url.pathname.split('/').filter(Boolean);
+    const forbidden = new Set([
+      'supabase', 'api', 'rest', 'graphql', 'auth', 'uploads', 'user-uploads',
+      'user-content', 'attachments', 'private', 'user-data'
+    ]);
+    if (segments.some(segment => forbidden.has(segment)) || /\.(?:pdf|epub)$/i.test(url.pathname)) {
       throw new Error('Offline pack rejected a private, authenticated or uploaded asset.');
     }
     return url.href;
