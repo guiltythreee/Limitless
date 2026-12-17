@@ -107,6 +107,14 @@ assert.ok(noReasonResult.findings.some(finding =>
   finding.code === "lesson-component-exception-reason-missing"
   && finding.componentId === "safety-and-ethical-controls"));
 
+const staleException = makeLesson("theory-exposition");
+staleException.components.illustration = [{contentId:"missing-visual",locator:"figure:1"}];
+const staleExceptionResult = validateCurriculumQualityLessonEvidence(staleException,{contentIndex});
+assert.ok(staleExceptionResult.findings.some(finding =>
+  finding.code === "lesson-component-content-unresolved"
+  && finding.componentId === "illustration"),
+  "evidence attached to a not-applicable exception must still resolve");
+
 const recommendedGap = makeLesson("proof-derivation");
 recommendedGap.applicability.diagram = {applicability:"recommended",reason:"A diagram may aid intuition."};
 const recommendedResult = validateCurriculumQualityLessonEvidence(recommendedGap,{contentIndex});
