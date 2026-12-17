@@ -43,8 +43,29 @@ The same secret is also used by the five generated-export publishers when they c
 
 The workflow remains idle and reports the missing setup in its run summary until this secret is added; publishers fail their publish step with an explicit configuration error rather than creating an unvalidated PR. It deliberately does not fall back to `GITHUB_TOKEN`. A token-backed merge emits the normal `main` push event, allowing the existing Cloudflare deployment and generated-export workflows to run. A merge made with the default Actions token can suppress downstream workflow triggers.
 
+## Confirmed enforcement and strict-policy runtime proof — 2026-12-17
+
+The repository owner confirmed the GitHub Settings change for the classic branch-protection rule targeting `main`:
+
+- Pull requests are required before merging to `main`.
+- The exact status check **Agent PR evidence** is selected as required.
+- Branches must be up to date before merging.
+
+The connected integration still receives HTTP 403 from the branch-protection read endpoint, so this setting is owner-confirmed from the GitHub UI rather than independently API-read. Issue [#413](https://github.com/guiltythreee/Limitless/issues/413) was closed after the owner confirmed the save.
+
+The stricter post-#487 automatic-merge policy has now completed a positive real PR merge:
+
+- PR [#543](https://github.com/guiltythreee/Limitless/pull/543) opted in using the exact marker and changed only `docs/CI_WORKFLOW_POLICY.md`, which the classifier permits as documentation-only work.
+- The exact-head [Agent PR evidence gate](https://github.com/guiltythreee/Limitless/actions/runs/50001590741) passed.
+- Controller [run #50001613530](https://github.com/guiltythreee/Limitless/actions/runs/50001613530) passed all 8 classifier tests (8 passed, 0 failed), rechecked the PR's eligibility and exact head, and automatically squash-merged it.
+- Validated PR head: `ba28394b5769456ce28d414b617a64e33a47be78`. Merge commit on `main`: `8072fa89864f038aa712da79b9ea973c00faa668`.
+
+This is proof of the strict documentation-only auto-merge path. The deliberately manual exclusions and source-validator mappings are unchanged; it does not authorize automatic merging of UI, visual, shared, infrastructure, security, persistence, learner-state, generated-export or unmapped changes.
+
 ## Important boundary
 
 This automation is a repository-owner convenience, not a substitute for code review. The file-path classifier is deliberately fail-closed: application code and visual assets do not become merge-eligible merely because a build passes, and unknown paths remain manual. The `Agent PR evidence` check validates PR-description evidence structure; it does not prove implementation quality. Keep the review and testing standards in `AGENTS.md` and `docs/ENGINEERING_OPERATING_SYSTEM.md`. For direct visual acceptance or other owner review, leave the PR as draft or omit the opt-in marker. Recognized manual labels are an additional hold mechanism, not the primary safety boundary.
 
-GitHub branch-protection settings could not be changed by the connected integration (the protection endpoint returned 403). This workflow therefore performs its own strict pre-merge checks and does not claim that branch protection has been updated. Keep issue #413 open until an administrator configures and verifies required status checks in repository settings.
+The repository owner confirmed that GitHub Settings now requires pull requests and the exact **Agent PR evidence** status check for `main`; see the confirmation and readback limitation above. The connected integration still cannot independently read the protection endpoint (HTTP 403), so the setting is recorded as owner-confirmed. Issue #413 is closed. The successful strict-policy merge of PR #543 provides an end-to-end example of the controller enforcing the exact-head evidence gate.
+
+Protected operating documents (including `AGENTS.md`, `CHATGPT.md`, `docs/PROJECT_TRACKER.md`, `docs/PR_AUTOMATION.md`, and the core product/engineering standards) are deliberately excluded from the automatic-merge classifier. Changes to these files use the normal PR evidence and validation checks but require a human-controlled merge; do not add the opt-in marker to try to bypass this boundary.
