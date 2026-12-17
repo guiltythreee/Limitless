@@ -139,6 +139,8 @@ assert.equal(graph.summary.issueCount,0);
 assert.ok(graph.summary.nodeCount > 0);
 assert.ok(graph.summary.dependencyCount > 0);
 assert.ok(graph.nodes.some(node => node.kind === "visual-asset" && node.assetRef === "/assets/rank-nullity.svg"));
+assert.ok(graph.nodes.some(node => node.kind === "visual-asset"
+  && node.assetFilePath === "linear-algebra-source/public/assets/rank-nullity.svg"));
 assert.ok(graph.nodes.some(node => node.kind === "worked-example" && node.exampleId === "rank-nullity-example"));
 assert.ok(graph.nodes.some(node => node.kind === "practice-stage" && node.stage === "transfer"));
 assert.ok(graph.nodes.some(node => node.kind === "lesson-evidence" && node.archetype === "proof-derivation"));
@@ -237,11 +239,18 @@ assert.ok(duplicate.issues.some(issue => issue.code === "curriculum-quality-depe
 // evidence. Deleted files still match the last approved source-path record.
 const sourceImpact = findChangedCurriculumQualityEvidence(graph, [
   "linear-algebra/coverage.ts",
+  "linear-algebra-source/public/assets/rank-nullity.svg",
   "linear-algebra/removed-core-topic.mjs",
   "probability/_next/static/chunks/generated.js",
   "logical-reasoning/index.html"
 ]);
 assert.ok(sourceImpact.mappedSourcePaths.includes("linear-algebra/coverage.ts"));
+assert.ok(sourceImpact.mappedSourcePaths.includes("linear-algebra-source/public/assets/rank-nullity.svg"));
+const changedAssetNode = graph.nodes.find(node => node.kind === "visual-asset"
+  && node.assetFilePath === "linear-algebra-source/public/assets/rank-nullity.svg");
+assert.ok(changedAssetNode && sourceImpact.changedNodeIds.includes(changedAssetNode.id));
+assert.ok(sourceImpact.invalidatedNodeIds.includes(profileNode),
+  "editing a local illustration invalidates its concept, topic and owning profile evidence");
 assert.ok(sourceImpact.changedNodeIds.includes(
   curriculumQualitySourceNodeId("linear-algebra","math.rank-nullity","linear-algebra/coverage.ts")
 ));
