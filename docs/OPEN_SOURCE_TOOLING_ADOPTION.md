@@ -204,3 +204,11 @@ Statuses are deliberately conservative:
 - **Not run:** no mapped check passed, or a human-only acceptance gate remains outstanding.
 
 The report maps each integration to the existing functional checks rather than treating package installation as proof. Document ingestion requires both the lightweight MarkItDown smoke and the monthly Docling smoke; the browser-Python group requires both JupyterLite build and browser interaction evidence. Lean remains **Not run** until independent subject-expert review; CI cannot clear that gate. The registry's `scheduled_pending_first_run` status means the cadence is configured but no scheduled report has yet been produced. Historical adoption/deployment evidence is never promoted to current health.
+
+## Dependency vulnerability monitoring — 17 December 2026
+
+The existing open-source tooling workflow now runs Google's OSV-Scanner reusable workflow, pinned to action commit `32d3cd482bdadfb38b186c0ad1b031902d55d932` (release v2.7.1; Apache-2.0). It recursively scans supported dependency manifests and lockfiles across the repository against OSV.dev. The job runs on the existing weekly/monthly schedule, manual dispatch, dependency-manifest/lockfile pull requests and relevant main pushes.
+
+Results are uploaded as SARIF to GitHub Code Scanning and as the action's short-retention report artifact. Vulnerability findings are non-blocking review signals during the initial baseline period (`fail-on-vuln: false)); a scanner execution failure still fails the job. The scan does not run guided remediation, change lockfiles, open update PRs, or auto-merge dependencies. Workflow permissions are limited to read access plus the security-events permission required for SARIF upload.
+
+The scan covers dependency vulnerabilities, not a complete container base-image audit, action-pin drift audit, licence certification or proof that every nonstandard requirements filename is parsed. These remain separate review items. Upstream release/version drift and controlled update automation are not yet implemented. Existing dependency-refresh PRs remain the authoritative in-flight upgrade work; do not add a second update bot until those changes are reconciled and ownership/grouping policy is agreed.
