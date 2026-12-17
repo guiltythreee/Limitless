@@ -667,3 +667,11 @@ The deploy workflow previously ignored changes to its own workflow file. PR #707
 
 - PR #768 adds a read-only paginated ProjectV2 Status query for #535, #418, #414, #394 and #311, scoped by exact issue URL to this repository.
 - Tests for Project status sync pass on the current PR head; the Agent PR evidence check is queued. The actual values have not yet been read from the live board. Keep #733 open until the post-merge trusted-main job summary reports them.
+
+
+## Current mainline checkpoint — 17 December 2026
+
+- PR #763 merged as `c0e59488a3820c9955706fbafe24c3afcb18f693`. Its exact PR-head Agent PR evidence gate passed; the merged verifier includes mixed local-only receipt rejection and ensures the GitHub token is sent only to `api.github.com`.
+- The verifier establishes provenance and source retrievability only. It does not independently judge manifest/license meaning, compatibility, test relevance or diff-to-decision alignment. Issue #715 remains open.
+- PR #768 adds a read-only, paginated, repository-scoped Status audit for #535, #418, #414, #394 and #311. Its test changes are still awaiting the final exact-head Agent PR evidence gate; no live Status values have been read yet.
+- GitHub Models retired 30 July 2026. The documented Copilot CLI Actions path uses `copilot-requests: write`; for this personally-owned repository, usage is billed to the owner's Copilot seat. Do not enable it without explicit owner billing authorization and verified entitlement.
