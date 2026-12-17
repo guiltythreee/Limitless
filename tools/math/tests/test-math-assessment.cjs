@@ -85,4 +85,13 @@ assert.notEqual(freshAfterScreening.questionFingerprint,multiplication[0].questi
 assert.ok(multiplication.every(q=>within(q.primarySkillId,'math.arithmetic.multiplication')),
   'confirmation questions must remain within the requested skill');
 
+
+const childSkills=['math.arithmetic.multiplication.facts',
+  'math.number.decimals.multiplication','math.arithmetic.addition.with-carry'];
+for(const childSkill of childSkills){
+  const q=E.assessmentQuestion(childSkill,'adept',E.makeRng(0xA4D000+childSkills.indexOf(childSkill)),{recent:[]});
+  assert.equal(q.primarySkillId,childSkill,
+    'adaptive generation must support the exact taxonomy subskill rather than silently widening it: '+childSkill);
+}
+
 console.log('PASS: first-use assessment sampling, one-failure safeguard, family diversity, independent evidence and repeated-prompt protection');
