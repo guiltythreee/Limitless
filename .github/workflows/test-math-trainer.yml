@@ -7,6 +7,7 @@ on:
       - ".github/workflows/test-math-trainer.yml"
       - "tools/typing-next-source/e2e/math-trainer.spec.ts"
       - "tools/typing-next-source/playwright.math.config.ts"
+      - "tools/typing-next-source/playwright.config.ts"
       - "tools/math/tests/serve-math-static.mjs"
   push:
     branches:
@@ -30,7 +31,7 @@ jobs:
   regression:
     name: Node.js regression suite
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
 
     steps:
       - name: Check out repository
