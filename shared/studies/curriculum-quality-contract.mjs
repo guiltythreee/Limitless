@@ -338,7 +338,7 @@ export function auditCurriculumQualityProfiles(registrations = []) {
           "curriculum-quality-prerequisite-review-pending","prerequisite-integrity","Prerequisite completeness has not been independently reviewed.","warning");
       }
 
-      for (const cycle of cycles.filter(cycle => cycle.some(key => key.startsWith(disciplineId+"::"))) {
+      for (const cycle of cycles.filter(cycle => cycle.some(key => key.startsWith(disciplineId+"::")))) {
         add(profile,disciplineId,"curriculum-quality-prerequisite-cycle","prerequisite-integrity",
           "Registered prerequisite references contain a cycle: "+cycle.join(" -> "),"error",cycle.join(" -> "));
       }

@@ -13,6 +13,10 @@ const q = E.GENERATORS.sqrtApprox(E.makeRng(0xA11CE), { lo: 3, hi: 3 });
 assert.equal(q.answerText, '1.73');
 assert.equal(E.checkAnswer(q, '1.73', true).status, 'correct');
 assert.equal(E.checkAnswer(q, '1.734', true).status, 'correct');
+// A tolerated approximation must not trigger auto-advance before explicit submission.
+assert.deepEqual(E.checkAnswer(q, '1.73', false), { status: 'correct', exact: true });
+assert.deepEqual(E.checkAnswer(q, '1.734', false), { status: 'pending' });
+assert.deepEqual(E.checkAnswer(q, '1.734', true), { status: 'correct', exact: false });
 assert.equal(E.checkAnswer(q, '1.725', true).status, 'correct');
 assert.equal(E.checkAnswer(q, '1.74', true).status, 'wrong');
 assert.equal(E.checkAnswer(q, '1.735', true).status, 'wrong');
