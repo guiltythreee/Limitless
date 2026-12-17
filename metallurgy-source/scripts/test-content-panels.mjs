@@ -45,8 +45,11 @@ await show(h(ExamplesPanel, { items: [items[1]] }));
 assert.match(text(), /No worked examples yet/);
 await show(h(ToolsPanel, { tools: [] }));
 assert.match(text(), /No subject tools yet/);
-await show(h(TheoryPanel, { items: [], error: "Could not load the course content." }));
+let retried = 0;
+await show(h(TheoryPanel, { items: [], error: "Could not load the course content.", onRetry: () => retried++ }));
 assert.match(text(), /Could not load/, "a load failure is shown, not hidden behind a generic empty state");
+await click("Retry");
+assert.equal(retried, 1, "the error state exposes a working retry callback");
 
 // ---- theory: only topics with notes, first one open, switching works
 await show(h(TheoryPanel, { items }));
