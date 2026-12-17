@@ -193,3 +193,14 @@ Manual review is concentrated on initial discipline-profile and reference-baseli
 6. Apply the same contract to new courses and incrementally migrate existing courses without changing learner-progress contracts.
 
 **This is the intended operating model for issue #535.** The initial 11-registration inventory identifies where profiles and source evidence live; it is not a request to manually audit all content before the parameter system exists.
+
+## Detailed quality parameters
+
+The high-level operating model is now specified as a reusable, parameter-level contract:
+
+- [Curriculum Quality Parameter Contract](CURRICULUM_QUALITY_PARAMETER_CONTRACT.md) defines course, topic, lesson, illustration, worked-example, practice, assessment and question-quality requirements.
+- [Machine-readable parameter catalog](../shared/studies/curriculum-quality-parameters.json) supplies stable parameter IDs, applicability, severity, evidence expectations, validation modes and completion rules.
+
+The contract explicitly checks canonical/standard topic coverage, visual/illustration applicability and evidence, complete worked examples, practice-family progression, outcome-aligned assessment, and question/distractor/option quality. For single-correct MCQs it reuses LQAS-1.0: four options, one defensible key, three plausible misconception-based distractors and option-specific rationales. Other question types retain their own format rules.
+
+This is the definition stage only. It does not certify existing courses or claim that every adapter/validator already consumes the catalog. Course data remains in existing discipline owners; implementation and CI integration are the next stages.
