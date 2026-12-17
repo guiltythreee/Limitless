@@ -17,7 +17,8 @@ const E={
       primarySkillId:skillId,questionFamilyId:returnedFamily,questionFingerprint:returnedPrompt||'fp-'+calls.length};
   },
   nextQuestion(tierId){
-    return{text:'general',answerText:'4',answer:{n:4,d:1},tier:tierId,target:10,diff:1};
+    return{text:'general',answerText:'4',answer:{n:4,d:1},tier:tierId,target:10,diff:1,
+      primarySkillId:'math.probability.events',questionFamilyId:'general-family',questionFingerprint:'general-fp'};
   },
   makeRng(){return()=>0.5;},
   buildDeck(){return[];},
@@ -58,7 +59,7 @@ window.MathRunState.startRun({modeId:'drill',tierId:'adept',rng:()=>0.5,
   drill:{skills:[],kind:'standard'}});
 q=window.MathRunState.nextQuestion();
 assert.equal(q.adaptiveStrategy,'evidence','general fallback is never misreported as targeted practice');
-assert.equal(q.adaptiveTargetSkillId,null,'general fallback must not be attributed to the planned skill');
+assert.equal(q.adaptiveTargetSkillId,null,'general fallback must not be attributed to the planned skill even when the generic generator returns a taxonomy-mapped question');
 assert.equal(q.adaptiveReason.indexOf('general practice')>=0,true);
 
 window.MathRunState.reset();
