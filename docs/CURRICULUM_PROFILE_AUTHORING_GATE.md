@@ -4,7 +4,7 @@
 
 **Governing issue:** [#535 — Build a parameter-driven curriculum quality system across all disciplines](https://github.com/guiltythreee/Limitless/issues/535)
 
-**Current baseline:** `main` at `baaa239d581236cf61ea979649c7cd6022bd6e1d` (17 December 2026).
+**Initial implementation baseline:** `main` at `baaa239d581236cf61ea979649c7cd6022bd6e1d` (17 December 2026). The PR was opened against the subsequently advanced `main` at `0a9e8d2f60f79abf930ab7ebdb36602c379e58bb`.
 
 This document is a maintainer gate, not learner-facing content and not a declaration that any course is complete. It defines when a discipline may add or revise a **draft** quality profile, and what remains necessary before a profile can be approved or described as verified.
 
