@@ -44,7 +44,7 @@ jobs:
         run: npm ci --no-audit --no-fund && npm test
       - name: Install dependencies
         working-directory: tools/typing-next-source
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Persistence tests
         working-directory: tools/typing-next-source
         run: npm test
