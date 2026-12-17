@@ -17,7 +17,7 @@ Run the **complete current** `schema.sql` in Supabase Dashboard → SQL Editor. 
 - `profiles`, populated by the auth-user trigger
 - `user_progress`, a per-user key/value mirror protected by Row Level Security
 
-If you previously ran an earlier version of `schema.sql`, running the updated file again is safe: table and trigger creation are idempotent, and policies are recreated.
+If you previously ran an earlier version of `schema.sql`, running the updated file again is safe: table, triggers and policies are recreated. The current schema also installs a server-side `user_progress_block_local_only_book_data` trigger so older browser clients cannot upload Bookkeys/Lectern keys even if they still include them in an upsert.
 
 ## Authentication configuration
 1. In Authentication → URL Configuration, set the Site URL to the deployed Limitless origin.
@@ -36,14 +36,15 @@ If you previously ran an earlier version of `schema.sql`, running the updated fi
 - The adapter makes a best-effort flush when the page is backgrounded or closed; localStorage remains the immediate durable copy.
 - When an already-open page returns to the foreground, it refreshes the signed-in account's cloud snapshot (throttled to once every 15 seconds). Modules listening for `limitless:cloud-sync-hydrated` can redraw from the refreshed local mirror. This is foreground refresh, not continuous realtime subscription.
 - In-flight uploads are isolated from account switches, so one account's pending queue cannot be written into another account's outbox.
-- The bridge intentionally excludes Supabase auth tokens, internal test keys, and the theme preference.
+- The bridge intentionally excludes Supabase auth tokens, internal test keys, theme preferences, all `bookkeys:*`/`bookkeys-lsr1-*` keys and all `limitless.bookTracker.*`/`limitless.lectern.*` keys.
+- The database trigger independently rejects writes to those local-only Bookkeys/Lectern namespaces. Re-run the current `schema.sql` in Supabase Dashboard → SQL Editor to apply this server-side protection; the browser code alone cannot protect against older deployed clients.
 - The adapter mirrors only the explicit registry of approved `localStorage` keys. The entire Bookkeys namespace, Bookkeys reward fingerprints, Lectern reading state and Lectern PDF fingerprints are excluded. Bookkeys files remain in local IndexedDB; Lectern files/annotations/attachments remain in its local IndexedDB store. Neither product's book data is covered by cloud sync.
 
 ## Verification
 1. Run the current `schema.sql` in Supabase SQL Editor.
 2. Sign in to Limitless.
 3. Open Meta Progression, Competition and Math Trainer; create disposable test records in these approved sync modules.
-4. In Supabase Table Editor, confirm only approved module rows appear in `user_progress`. Bookkeys and Lectern records must never appear there.
+4. In Supabase Table Editor, confirm only approved module rows appear in `user_progress`. Bookkeys and Lectern records must never appear there. A test insert using an old Bookkeys key must be skipped by the database trigger.
 5. Open the site in another browser/device, sign in to the same account, and confirm the records hydrate.
 6. Delete a disposable test record and verify the deletion propagates on the other device.
 
