@@ -160,18 +160,6 @@ The shared question-quality suite covers all 12 declared normalized formats with
 
 A maintainer-facing controlled authoring gate is now documented in [CURRICULUM_PROFILE_AUTHORING_GATE.md](CURRICULUM_PROFILE_AUTHORING_GATE.md). It distinguishes draft authoring from approval/certification; specifies source ownership, real-ID traceability, format adapters, exact-head CI, change-impact inspection and preservation requirements; and records the reference-drift limitation and branch-protection verification boundary.
 
-### Outstanding
-
-- Reference-drift automation is not implemented. Reachability must not be treated as authority or content identity; manual revalidation remains required until explicit revision/hash semantics and a bounded checker are implemented.
-- Five current profiles remain drafts. Topic/concept/example/practice evidence and local visual paths are not comprehensively populated from source owners.
-- Repository rulesets returned an empty list; classic branch protection could not be read because the integration received HTTP 403. A repository administrator must verify Settings → Rules and configure required exact checks. No hard merge enforcement is claimed.
-- Independent subject-owner review, source/edition approval, answer/solution verification, accessibility review and Core cold-solvability remain human acceptance gates.
-
-No course is certified and issue #535 remains open. The next implementation step is a narrowly scoped reference-freshness design/validator, followed by controlled discipline-owned evidence population. Do not expand course profiles by inventing evidence or approving unreviewed scope.
-
-
----
-
 ## Live remote reference monitoring — 17 December 2026
 
 **Implementation branch:** `feat/curriculum-reference-live-monitor-current-main`  
@@ -192,3 +180,15 @@ The weekly workflow writes a JSON report artifact and Step Summary. It does not 
 PR #655 remains open and overlaps the reference metadata contract/dependency graph. Before merge, reconcile that PR with this branch so only one implementation of the provenance fields and deterministic drift helper lands. Issue #535 remains open; no course is certified.
 
 **Next action:** run the exact-head monitor workflow and fix every failing check; then review the combined diff against PR #655 and current main before merge. Do not merge without explicit owner authorization.
+
+### Outstanding
+
+- Reference-drift automation is not implemented. Reachability must not be treated as authority or content identity; manual revalidation remains required until explicit revision/hash semantics and a bounded checker are implemented.
+- Five current profiles remain drafts. Topic/concept/example/practice evidence and local visual paths are not comprehensively populated from source owners.
+- Repository rulesets returned an empty list; classic branch protection could not be read because the integration received HTTP 403. A repository administrator must verify Settings → Rules and configure required exact checks. No hard merge enforcement is claimed.
+- Independent subject-owner review, source/edition approval, answer/solution verification, accessibility review and Core cold-solvability remain human acceptance gates.
+
+No course is certified and issue #535 remains open. The next implementation step is a narrowly scoped reference-freshness design/validator, followed by controlled discipline-owned evidence population. Do not expand course profiles by inventing evidence or approving unreviewed scope.
+
+
+---
