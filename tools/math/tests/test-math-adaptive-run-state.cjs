@@ -83,4 +83,27 @@ q=window.MathRunState.nextQuestion();
 assert.equal(q.adaptiveStrategy,'evidence','a repeated prompt fingerprint must not be claimed as fresh remediation evidence');
 assert.equal(q.adaptiveTargetSkillId,null);
 assert.ok(q.adaptiveReason.indexOf('already present')>=0);
-console.log('PASS: run-state executes adaptive slots, excludes repeats and labels generator fallbacks honestly');
+
+window.MathRunState.reset();
+returnedFamily='known-family';returnedPrompt='new-retention-prompt';
+window.MathRunState.startRun({modeId:'drill',tierId:'adept',rng:()=>0.5,
+  adaptivePlan:{id:'p4',slots:[{position:1,skillId:'math.arithmetic.addition',tierId:'adept',
+    strategy:'retention',requireKnownFamily:true,includeFamilyIds:['known-family'],
+    excludeFamilyIds:[],excludeQuestionFingerprints:[],reason:'Delayed retrieval.',evidenceToChange:'Two-family retrieval evidence.'}]},
+  drill:{skills:[],kind:'standard'}});
+q=window.MathRunState.nextQuestion();
+assert.equal(calls[calls.length-1].options.includeFamilyIds[0],'known-family');
+assert.equal(q.adaptiveStrategy,'retention','a question from the requested known family remains a retention check');
+assert.equal(q.adaptiveTargetSkillId,'math.arithmetic.addition');
+
+window.MathRunState.reset();
+returnedFamily='unrelated-family';returnedPrompt='wrong-family-prompt';
+window.MathRunState.startRun({modeId:'drill',tierId:'adept',rng:()=>0.5,
+  adaptivePlan:{id:'p5',slots:[{position:1,skillId:'math.arithmetic.addition',tierId:'adept',
+    strategy:'retention',requireKnownFamily:true,includeFamilyIds:['known-family'],
+    excludeFamilyIds:[],excludeQuestionFingerprints:[],reason:'Delayed retrieval.',evidenceToChange:'Two-family retrieval evidence.'}]},
+  drill:{skills:[],kind:'standard'}});
+q=window.MathRunState.nextQuestion();
+assert.equal(q.adaptiveStrategy,'evidence','a generated question from the wrong family cannot be counted as retention');
+assert.equal(q.adaptiveTargetSkillId,null);
+console.log('PASS: run-state enforces fresh prompts, exact known-family retention and honest generator fallbacks');
