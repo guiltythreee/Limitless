@@ -242,3 +242,14 @@ See [Dependency security and upstream drift](DEPENDENCY_SECURITY_AND_UPSTREAM_DR
 ## Production verification — 17 December 2026
 
 Cloudflare deployment [#50093685852](https://github.com/guiltythreee/Limitless/actions/runs/50093685852) completed successfully on main after all five export-only refreshes were merged. The run passed the published-export freshness gate, Bookkeys production build, content registry and route validation, Studies/navigation interoperability, search-index compatibility, Worker/static-asset deployment, Bookkeys route/static-asset smoke, open-source tooling lab asset smoke, production Bookkeys iframe browser test and production search-index publication. This confirms the deployment gate was resolved by regenerating the affected static exports; no export freshness bypass was used. Human visual/accessibility review of the browser labs remains outstanding.
+
+
+## Maintenance and deployment closeout — 17 December 2026
+
+The dependency security and upstream drift monitor is merged and exercised on main. The initial OSV scan found ws 8.22.0 and glob 7.2.3 in two lockfiles. #675 (jsdom 31.3.0 in the Typing test harness) and #679 (Lighthouse CI 0.17.0) removed those entries. The fresh full mainline OSV scan [#50110947991](https://github.com/guiltythreee/Limitless/actions/runs/50110947991) uploaded SARIF with zero results.
+
+Reviewed dependency updates #673, #674, #675, #677, #679, #682, #687 and #688 are merged. The scoped Dependabot evidence gate and safe secret boundary are in #710; the existing Project action is updated to v2.0.1 in #717. Dependabot PRs are not automatically added to Project #1 because GitHub withholds the PAT from bot pull_request events; owner/human registration remains active.
+
+All five protected static exports are current. Generated export PRs #716 (Logical Reasoning), #718 (Linear Algebra), #719 (Metallurgy) and #720 (Probability) are merged. Cloudflare production deployment [#50113428828](https://github.com/guiltythreee/Limitless/actions/runs/50113428828) passed the export-freshness gate and all production route, Bookkeys iframe, Open Source tooling lab, Maths Trainer backup and search-index checks.
+
+The registry's scheduled-health state remains `scheduled_pending_first_run` until the first weekly scheduled run completes. Manual release drift remains review-only under issue #672; major TypeScript 7, Node type-definition 26, pdfjs-dist and Wrangler Action updates remain held for separate compatibility review.
