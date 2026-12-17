@@ -9,6 +9,17 @@ on:
       - '.github/workflows/verified-pr-auto-merge.yml'
   check_suite:
     types: [completed]
+  workflow_run:
+    # Re-evaluate when any mapped safe-path validator or the evidence gate finishes.
+    workflows:
+      - Maths Trainer Regression Tests
+      - Bookkeys Regression Tests
+      - Lectern Tests
+      - P6 Learning Player Contract Types
+      - Build Probability
+      - Metallurgy Regression Tests
+      - Agent PR evidence gate
+    types: [completed]
   schedule:
     - cron: "*/10 * * * *"
   workflow_dispatch:
@@ -35,7 +46,16 @@ jobs:
         run: node --test .github/scripts/pr-automerge-policy.test.cjs
 
   merge-eligible:
-    if: github.repository == 'guiltythreee/Limitless' && github.ref == 'refs/heads/main'
+    if: >-
+      github.repository == 'guiltythreee/Limitless' &&
+      github.ref == 'refs/heads/main' &&
+      (
+        github.event_name != 'workflow_run' ||
+        (
+          github.event.workflow_run.event == 'pull_request' &&
+          github.event.workflow_run.head_repository.full_name == github.repository
+        )
+      )
     permissions:
       contents: write
       pull-requests: write
