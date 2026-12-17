@@ -1,6 +1,6 @@
 # Limitless project tracker
 
-**Last updated:** 2026-12-17 (IST; current main `f3ecc484a260b915ae580deba3c8766a168b6d2c`; latest successful Cloudflare production deployment is run #50049246080 on this commit; all five static export freshness gates passed; 11 open issues and 5 open PRs remain under active triage).
+**Last updated:** 2026-12-17 (IST; current main `f3ecc484a260b915ae580deba3c8766a168b6d2c`; latest successful Cloudflare production deployment is run #50049246080 on this commit; all five static export freshness gates passed; 11 open issues and 6 open PRs remain under active triage).
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
@@ -398,4 +398,4 @@ Together, #566 and #560 prove the expanded Maths Trainer test-only auto-merge pa
 - **Auto-merge boundary:** generated export directories remain outside the trusted auto-merge validator allowlist and were merged manually after their exact-head checks passed. Do not weaken the policy or add export-path mappings without a separate review.
 - **Issue #535 remains open:** the metadata contract pilot is implemented, but subject-owner scope/reference approval, independent review, accessibility and Core cold-solvability remain human gates. The five profiles stay drafts.
 - **Next curriculum layer:** [PR #582](https://github.com/guiltythreee/Limitless/pull/582) adds topic/concept, visual, worked-example, practice-progression and option-specific question evidence. Its Agent PR evidence passed, but its Content Engine check was cancelled after main advanced to `f3ecc`; update it to current main and rerun the exact-head workflow before merge.
-- **Other open PRs:** #583 Maths Trainer adaptive evidence foundation, #582 topic/visual/question evidence, #553 Content Engine PR delta report, #551 shared sound feedback and #549 Lean rank-nullity pilot. There are 5 open PRs and 11 open issues.
+- **Other open PRs:** #583 Maths Trainer adaptive evidence foundation, #582 topic/visual/question evidence, #553 Content Engine PR delta report, #551 shared sound feedback and #549 Lean rank-nullity pilot; #585 final curriculum-quality production reconciliation. There are 6 open PRs and 11 open issues.
