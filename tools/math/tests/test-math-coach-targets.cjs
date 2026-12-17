@@ -58,7 +58,28 @@ assert.equal(statFor([
 ]).n, 2, 'Legacy records and skips should aggregate safely');
 assert.equal(coach.diagnose(1, 0.8, 3).text, 'Strong',
   'Diagnosis should continue to use the resulting pace ratio and accuracy');
-assert.equal(coach.analyse().length, 1,
-  'Skill aggregation should remain available');
+assert.equal(coach.analyse().length,1,'Skill aggregation should remain available');
+attempts=Array.from({length:5},()=>({s:'arithmetic',r:'wrong',q:'999 + 1',time:3,target:5,effectiveTarget:5}));
+assert.equal(coach.analyse()[0].distinctQuestions,1);
+assert.equal(coach.analyse()[0].diag.text,'Too few to judge',
+  'five attempts on one unusual prompt must not diagnose a weakness');
+assert.equal(coach.prescription(coach.analyse()),null,'repeating a prompt cannot trigger a skill drill');
+attempts=Array.from({length:5},(_,i)=>({
+  s:'arithmetic',r:i===0?'wrong':'correct',q:'999 + '+(i+1),time:3,target:5,effectiveTarget:5
+}));
+assert.equal(coach.analyse()[0].distinctQuestions,5);
+assert.equal(coach.analyse()[0].distinctIncorrectQuestions,1);
+assert.equal(coach.analyse()[0].diag.text,'Too few to judge',
+  'one failed variant among five distinct prompts is insufficient for a weakness diagnosis');
+assert.equal(coach.prescription(coach.analyse()),null,
+  'one isolated error must not generate an automatic weak-skill drill');
+
+attempts=Array.from({length:5},(_,i)=>({
+  s:'arithmetic',r:i<2?'wrong':'correct',q:'997 + '+(i+1),time:3,target:5,effectiveTarget:5
+}));
+assert.equal(coach.analyse()[0].distinctIncorrectQuestions,2);
+assert.equal(coach.analyse()[0].diag.text,'Needs practice');
+assert.notEqual(coach.prescription(coach.analyse()),null,
+  'two distinct failed variants can justify provisional targeted practice');
 
 console.log('PASS: effective-target pace analysis regression checks');

@@ -1,6 +1,6 @@
 # Limitless project tracker
 
-**Last updated:** 2026-12-17 (IST; current main `5bffb9ed07d22f859aea284ed0de98b91169c60b`; latest successful Cloudflare production verification remains run #50041289606 on application commit `f675c55aa1aa676e7551cc992675f262677dd002`; 11 open issues and 9 open PRs remain under active triage).
+**Last updated:** 2026-12-17 (IST; current main `5957ba1170f780864dbdcef1ec311db50764b793`; adaptive Maths Trainer work tracked in issue #572 and clean implementation branch `feat/math-trainer-adaptive-learning-phase1-clean-20261217`).
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
@@ -374,3 +374,14 @@ Together, #566 and #560 prove the expanded Maths Trainer test-only auto-merge pa
 - **Duplicate-work reconciliation:** [PR #569](https://github.com/guiltythreee/Limitless/pull/569) contains the earlier four-profile implementation; [PR #550](https://github.com/guiltythreee/Limitless/pull/550) contains the earlier specification-only stage. Both remain preserved/open until #570 exact-head Content Engine and affected discipline checks pass; then close #569 and #550 unmerged as superseded, retaining their branches as recovery points.
 - **Exact-head CI:** Agent PR evidence passed on the corrected evidence format before the latest integration additions; the final head must pass the Content Engine workflow, affected builds/type-checks and evidence gate before merge. No Cloudflare deploy is expected because no application export/runtime asset changes.
 - **Other open PRs remain separate:** #573 Node 24 action maintenance, #567 Probability evidence gate, #553 Content Engine delta report, #558 Logical Reasoning README correction, #551 shared sound feedback, and #549 Lean rank-nullity pilot. Do not merge them as part of #570.
+
+
+## Maths Trainer adaptive learning — issue #572 — 2026-12-17
+
+- **Project:** [Issue #572 — evidence-based adaptive training](https://github.com/guiltythreee/Limitless/issues/572), in the Limitless Engineering Backlog.
+- **Target journey:** low-pressure first-use screening, targeted confirmation, conservative identification of demonstrated skill gaps, varied personalised practice and longitudinal retention checks. A failed question alone is never a weakness diagnosis.
+- **Architecture:** extend the current engine, coach, run-state/storage and learning adapter; reuse `shared/studies/intelligence.mjs`. No second question engine, mastery engine, learner registry or progress store.
+- **Phase 1:** `feat/math-trainer-adaptive-learning-phase1-clean-20261217`, based on `5957ba1170f780864dbdcef1ec311db50764b793`. Adds versioned recipe/skill taxonomy, question fingerprints/instances, descriptive question features, additive attempt metadata, explicit timeout handling, at least five distinct questions and two distinct failed prompts before legacy coach weakness/drill, and five distinct prompts for Mathematics mastery.
+- **Preservation:** old local attempt keys and records, XP/rewards, export/import contracts and Supabase data are not deleted or migrated. Historical records remain broad; missing subskill details are not fabricated.
+- **Detailed handoff:** `docs/MATH_TRAINER_ADAPTIVE_LEARNING_HANDOFF_2026-12-17.md`.
+- **Status:** original implementation's Maths Trainer regression workflow passed; revalidation on this clean branch is required. PR #574 has a mixed diff and is being superseded; its branch is retained. No production deployment is claimed.
