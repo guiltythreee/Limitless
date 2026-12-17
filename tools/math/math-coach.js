@@ -16,8 +16,12 @@
   var SKILL_WINDOW = S.LIMITS.SKILL_WINDOW;
 
   /* ---------- pure diagnosis ---------- */
-  function diagnose(acc,ratio,n,distinctQuestions) {
-    if(n<3||(distinctQuestions!==undefined&&distinctQuestions<3))return{text:'Too few to judge',cls:''};
+  function diagnose(acc,ratio,n,distinctQuestions,distinctIncorrectQuestions) {
+    if(n<3||(distinctQuestions!==undefined&&distinctQuestions<5))return{text:'Too few to judge',cls:''};
+    // A single failed variant is an observation, not enough evidence for an accuracy diagnosis.
+    if(distinctQuestions!==undefined&&acc<0.95&&(distinctIncorrectQuestions||0)<2) {
+      return {text:'Too few to judge',cls:''};
+    }
     if (acc >= 0.95 && ratio <= 1) return { text: 'Strong', cls: 'strong' };
     if (acc >= 0.95) return { text: 'Accurate but slow', cls: 'warn' };
     if (acc < 0.8) return { text: 'Needs practice', cls: 'bad' };
@@ -49,9 +53,11 @@
       if (list.length < SKILL_WINDOW) list.push(a);
     }
     Object.keys(by).forEach(function (skill) {
-      var list = by[skill];
-      var right = list.filter(function (a) { return a.r === 'correct'; }).length;
-      out[skill]={n:list.length,distinctQuestions:distinctQuestionCount(list),acc:right/list.length,
+      var list=by[skill];
+      var right=list.filter(function(a){return a.r==='correct';}).length;
+      var incorrect=list.filter(function(a){return a.r==='wrong';});
+      out[skill]={n:list.length,distinctQuestions:distinctQuestionCount(list),
+        distinctIncorrectQuestions:distinctQuestionCount(incorrect),incorrect:incorrect.length,acc:right/list.length,
         ratio:U.median(list.map(function(a){return a.time/(a.effectiveTarget>0?a.effectiveTarget:a.target);})),
         medTime:U.median(list.map(function(a){return a.time;}))};
     });
@@ -65,10 +71,13 @@
     Object.keys(pri).forEach(function (k) { keys[k] = 1; });
     Object.keys(keys).forEach(function (k) {
       var l = loc[k], p = pri[k];
-      if(l&&!p){out[k]={n:l.n,distinctQuestions:l.distinctQuestions,acc:l.acc,ratio:l.ratio,medTime:l.medTime,src:'local'};return;}
-      if(p&&!l){out[k]={n:p.n,distinctQuestions:Number(p.distinctQuestions||0),acc:p.acc,ratio:p.ratio,medTime:p.medTime,src:'uploaded'};return;}
+      if(l&&!p){out[k]={n:l.n,distinctQuestions:l.distinctQuestions,
+        distinctIncorrectQuestions:l.distinctIncorrectQuestions,acc:l.acc,ratio:l.ratio,medTime:l.medTime,src:'local'};return;}
+      if(p&&!l){out[k]={n:p.n,distinctQuestions:Number(p.distinctQuestions||0),
+        distinctIncorrectQuestions:Number(p.distinctIncorrectQuestions||0),acc:p.acc,ratio:p.ratio,medTime:p.medTime,src:'uploaded'};return;}
       var wl=l.n,wp=Math.min(p.n,SKILL_WINDOW)*0.7,w=wl+wp;
       out[k]={n:l.n+Math.round(wp),distinctQuestions:l.distinctQuestions,
+        distinctIncorrectQuestions:l.distinctIncorrectQuestions,
         acc:(l.acc*wl+p.acc*wp)/w,ratio:(l.ratio*wl+p.ratio*wp)/w,
         medTime:(l.medTime*wl+p.medTime*wp)/w,src:'mixed'};
     });
@@ -85,9 +94,11 @@
       if (list.length < SKILL_WINDOW) list.push(a);
     }
     Object.keys(by).forEach(function (key) {
-      var list = by[key], parts = key.split('\\u0000');
-      var right = list.filter(function (a) { return a.r === 'correct'; }).length;
-      out.push({skill:parts[0],tier:parts[1],n:list.length,distinctQuestions:distinctQuestionCount(list),acc:right/list.length,
+      var list=by[key],parts=key.split('\\u0000');
+      var right=list.filter(function(a){return a.r==='correct';}).length;
+      var incorrect=list.filter(function(a){return a.r==='wrong';});
+      out.push({skill:parts[0],tier:parts[1],n:list.length,distinctQuestions:distinctQuestionCount(list),
+        distinctIncorrectQuestions:distinctQuestionCount(incorrect),incorrect:incorrect.length,acc:right/list.length,
         ratio:U.median(list.map(function(a){return a.time/(a.effectiveTarget>0?a.effectiveTarget:a.target);})),
         medTime:U.median(list.map(function(a){return a.time;}))});
     });
@@ -95,8 +106,9 @@
   }
   function analyseByTier() {
     var rows = localSkillTierStats().map(function (s) {
-      var dg=diagnose(s.acc,s.ratio,s.n,s.distinctQuestions);
-      return {skill:s.skill,tier:s.tier,n:s.n,distinctQuestions:s.distinctQuestions,acc:s.acc,ratio:s.ratio,medTime:s.medTime,diag:dg,
+      var dg=diagnose(s.acc,s.ratio,s.n,s.distinctQuestions,s.distinctIncorrectQuestions);
+      return {skill:s.skill,tier:s.tier,n:s.n,distinctQuestions:s.distinctQuestions,
+        distinctIncorrectQuestions:s.distinctIncorrectQuestions,acc:s.acc,ratio:s.ratio,medTime:s.medTime,diag:dg,
         kind: kindFor(dg.text),
         weakness: (1 - s.acc) * 3 + Math.max(0, Math.min(3, s.ratio) - 1) * 1.2 };
     });
@@ -107,8 +119,9 @@
   function analyse() {
     var st = skillStats(), rows = [];
     Object.keys(st).forEach(function (skill) {
-      var s=st[skill],dg=diagnose(s.acc,s.ratio,s.n,s.distinctQuestions);
-      rows.push({skill:skill,n:s.n,distinctQuestions:s.distinctQuestions,acc:s.acc,ratio:s.ratio,medTime:s.medTime,diag:dg,src:s.src,
+      var s=st[skill],dg=diagnose(s.acc,s.ratio,s.n,s.distinctQuestions,s.distinctIncorrectQuestions);
+      rows.push({skill:skill,n:s.n,distinctQuestions:s.distinctQuestions,
+        distinctIncorrectQuestions:s.distinctIncorrectQuestions,acc:s.acc,ratio:s.ratio,medTime:s.medTime,diag:dg,src:s.src,
         kind: kindFor(dg.text),
         weakness: (1 - s.acc) * 3 + Math.max(0, Math.min(3, s.ratio) - 1) * 1.2 });
     });
@@ -117,7 +130,8 @@
   }
   function prescription(rows) {
     var weak=rows.filter(function(r){return r.n>=5&&r.distinctQuestions>=5&&
-      r.diag.text!=='Strong'&&r.diag.text!=='Too few to judge';}).slice(0,3);
+      r.distinctIncorrectQuestions>=2&&r.diag.text!=='Strong'&&
+      r.diag.text!=='Too few to judge';}).slice(0,3);
     if (!weak.length) return null;
     var weights = {};
     weak.forEach(function (r) { weights[r.skill] = Math.max(0.5, r.weakness); });
@@ -125,7 +139,9 @@
   }
   function snapshotBefore(skills) {
     var st = skillStats(), out = {};
-    skills.forEach(function(k){if(st[k])out[k]={acc:st[k].acc,ratio:st[k].ratio,n:st[k].n,distinctQuestions:st[k].distinctQuestions||0};});
+    skills.forEach(function(k){if(st[k])out[k]={acc:st[k].acc,ratio:st[k].ratio,n:st[k].n,
+      distinctQuestions:st[k].distinctQuestions||0,
+      distinctIncorrectQuestions:st[k].distinctIncorrectQuestions||0};});
     return out;
   }
   function buildDrillCfg(forceAuto, drillFocus, skillsList, drillKinds) {

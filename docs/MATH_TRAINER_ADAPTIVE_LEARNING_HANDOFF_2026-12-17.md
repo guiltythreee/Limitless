@@ -26,11 +26,11 @@ Inspected `tools/math/engine.js`, `math-coach.js`, `learning-intelligence.mjs`, 
 4. Attempt records add question-instance, family, skill, taxonomy and feature metadata while retaining every existing key.
 5. Timeout is kept as a separate response type and excluded from conceptual-error/mastery evidence.
 6. Legacy rows use only their recorded broad skill label and actual prompt identity; no subskill is retroactively invented.
-7. The existing coach requires varied prompt evidence before diagnosis/prescription; shared mastery requires five distinct prompts for Mathematics.
+7. The existing coach requires at least five distinct prompts and two distinct failed prompts before an accuracy-based weakness label or prescription; shared mastery requires five distinct prompts for Mathematics.
 
 ## Limits
 
-Taxonomy classification is not itself a diagnosis. Carry/borrow metadata is recorded but not statistically calibrated. Difficulty/tier remains separate from skill. Repeated copies of one prompt count once. Historical rows remain broad legacy evidence. No first-use assessment or adaptive planner is activated in this phase.
+Taxonomy classification is not itself a diagnosis. One failed prompt cannot create an accuracy-based weakness label or automatic drill; the transitional coach requires two distinct failed prompts among at least five distinct prompts. This is a conservative interim guardrail, not the calibrated statistical learner model planned for a later phase. Carry/borrow metadata is recorded but not statistically calibrated. Difficulty/tier remains separate from skill. Repeated copies of one prompt count once. Historical rows remain broad legacy evidence. No first-use assessment or adaptive planner is activated in this phase.
 
 ## Verification
 

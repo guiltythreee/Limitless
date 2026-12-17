@@ -65,10 +65,21 @@ assert.equal(coach.analyse()[0].diag.text,'Too few to judge',
   'five attempts on one unusual prompt must not diagnose a weakness');
 assert.equal(coach.prescription(coach.analyse()),null,'repeating a prompt cannot trigger a skill drill');
 attempts=Array.from({length:5},(_,i)=>({
-  s:'arithmetic',r:i<3?'wrong':'correct',q:'999 + '+(i+1),time:3,target:5,effectiveTarget:5
+  s:'arithmetic',r:i===0?'wrong':'correct',q:'999 + '+(i+1),time:3,target:5,effectiveTarget:5
 }));
 assert.equal(coach.analyse()[0].distinctQuestions,5);
+assert.equal(coach.analyse()[0].distinctIncorrectQuestions,1);
+assert.equal(coach.analyse()[0].diag.text,'Too few to judge',
+  'one failed variant among five distinct prompts is insufficient for a weakness diagnosis');
+assert.equal(coach.prescription(coach.analyse()),null,
+  'one isolated error must not generate an automatic weak-skill drill');
+
+attempts=Array.from({length:5},(_,i)=>({
+  s:'arithmetic',r:i<2?'wrong':'correct',q:'997 + '+(i+1),time:3,target:5,effectiveTarget:5
+}));
+assert.equal(coach.analyse()[0].distinctIncorrectQuestions,2);
+assert.equal(coach.analyse()[0].diag.text,'Needs practice');
 assert.notEqual(coach.prescription(coach.analyse()),null,
-  'a varied sample may be considered for provisional practice');
+  'two distinct failed variants can justify provisional targeted practice');
 
 console.log('PASS: effective-target pace analysis regression checks');

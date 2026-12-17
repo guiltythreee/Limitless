@@ -240,7 +240,8 @@
   function buildProfile() {
     var rows = C.analyse(), skills = {}, tiers = {};
     rows.forEach(function (r) {
-      skills[r.skill]={n:r.n,distinctQuestions:r.distinctQuestions||0,acc:round(r.acc,4),
+      skills[r.skill]={n:r.n,distinctQuestions:r.distinctQuestions||0,
+        distinctIncorrectQuestions:r.distinctIncorrectQuestions||0,acc:round(r.acc,4),
         ratio:round(r.ratio,3),medianTime:round(r.medTime,2),diagnosis:r.diag.text};
     });
     var rx = C.prescription(rows);
