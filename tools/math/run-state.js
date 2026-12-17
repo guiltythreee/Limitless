@@ -25,7 +25,8 @@
      Pure: no DOM, no storage, no timer, no game.js rule tables. */
   function createRun(cfg) {
     var trick = cfg.trick || null;
-    var count = trick ? cfg.trickPhase.count : (cfg.modeId === 'drill' ? 40 : (cfg.modeId === 'test80' ? 80 : undefined));
+    var adaptivePlan=cfg.adaptivePlan&&Array.isArray(cfg.adaptivePlan.slots)?cfg.adaptivePlan:null;
+    var count = trick ? cfg.trickPhase.count : (adaptivePlan ? adaptivePlan.slots.length : (cfg.modeId === 'drill' ? 40 : (cfg.modeId === 'test80' ? 80 : undefined)));
     var deck = (cfg.modeId === 'test80') ? E.buildDeck(cfg.tierId, count, cfg.rng) : null;
 
     return {
@@ -38,6 +39,9 @@
       ctx: { recent: [] },
       trick: trick,
       drill: cfg.drill || null,
+      adaptivePlan: adaptivePlan,
+      adaptiveSeenFamilies: Object.create(null),
+      adaptiveSeenPrompts: Object.create(null),
       factor: cfg.factor,
       count: count,
       deck: deck,
@@ -99,7 +103,53 @@
         if (q) q.tag = 'Retry';
       }
       if (!q) {
-        if (s.mode === 'drill') q = E.drillQuestion(s.drill.skills, s.drill.weights, s.tier, s.rng, s.ctx, {
+        if (s.adaptivePlan && s.adaptivePlan.slots.length) {
+          var slot=s.adaptivePlan.slots[Math.min(s.attempts.length,s.adaptivePlan.slots.length-1)];
+          var seenFamilies=s.adaptiveSeenFamilies[slot.skillId]||[];
+          var seenPrompts=s.adaptiveSeenPrompts[slot.skillId]||[];
+          var excludedFamilies=(slot.excludeFamilyIds||[]).concat(seenFamilies);
+          var excludedPrompts=(slot.excludeQuestionFingerprints||[]).concat(seenPrompts);
+          try {
+            q=E.assessmentQuestion(slot.skillId,slot.tierId,s.rng,s.ctx,{
+              excludeFamilyIds:excludedFamilies,
+              excludeQuestionFingerprints:excludedPrompts
+            });
+          } catch (targetedError) {
+            try {
+              q=E.assessmentQuestion(slot.skillId,slot.tierId,s.rng,s.ctx,{});
+            } catch (unfilteredError) {
+              q=E.nextQuestion(slot.tierId||s.tier,s.rng,s.ctx);
+            }
+          }
+          var familyId=q&&q.questionFamilyId;
+          var promptId=q&&q.questionFingerprint;
+          var unseenFamily=familyId&&excludedFamilies.indexOf(familyId)<0;
+          var strategy=slot.strategy;
+          var reason=slot.reason;
+          if(slot.requireUnseenFamily&&!unseenFamily){
+            strategy='evidence';
+            reason='The generator could not supply an unused question family for this slot. This is treated as fresh evidence gathering, not a transfer check.';
+          }
+          if(!q||!q.primarySkillId){
+            strategy='evidence';
+            reason='A taxonomy-targeted question was unavailable, so this question is general practice and is not attributed to the planned skill.';
+          }
+          q.adaptiveStrategy=strategy;
+          q.adaptiveReason=reason;
+          q.adaptiveEvidenceToChange=slot.evidenceToChange;
+          q.adaptiveTargetSkillId=slot.skillId;
+          q.adaptiveTierRequested=slot.tierId;
+          q.adaptiveTierActual=q.tier||slot.tierId;
+          q.adaptiveSlotPosition=slot.position;
+          if(familyId){
+            if(!s.adaptiveSeenFamilies[slot.skillId])s.adaptiveSeenFamilies[slot.skillId]=[];
+            if(s.adaptiveSeenFamilies[slot.skillId].indexOf(familyId)<0)s.adaptiveSeenFamilies[slot.skillId].push(familyId);
+          }
+          if(promptId){
+            if(!s.adaptiveSeenPrompts[slot.skillId])s.adaptiveSeenPrompts[slot.skillId]=[];
+            if(s.adaptiveSeenPrompts[slot.skillId].indexOf(promptId)<0)s.adaptiveSeenPrompts[slot.skillId].push(promptId);
+          }
+        } else if (s.mode === 'drill') q = E.drillQuestion(s.drill.skills, s.drill.weights, s.tier, s.rng, s.ctx, {
           generalRate: s.drill.kind === 'standard' ? 0.25 : 0
         });
         else if (s.mode === 'test80') q = E.deckQuestion(s.deck[Math.min(s.attempts.length, s.deck.length - 1)], s.rng, s.ctx);
