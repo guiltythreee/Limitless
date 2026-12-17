@@ -681,26 +681,25 @@ export function findChangedCurriculumQualityEvidence(graph, changedPaths = []) {
   }
 
   // Universal contract/validator/question-engine changes can alter the
-  // meaning or enforcement of every declared profile. Invalidate each
-  // profile and its complete dependency closure, not just the profile node.
+  // interpretation of every profile. Record the profile nodes as the trigger,
+  // then explicitly invalidate the complete graph because every evidence
+  // record must be re-evaluated against the new contract revision.
   if (globalContractPaths.length) {
-    const dependenciesByDependent = new Map();
-    for (const edge of Array.isArray(graph?.dependencies) ? graph.dependencies : []) {
-      if (!dependenciesByDependent.has(edge.dependentId)) dependenciesByDependent.set(edge.dependentId, new Set());
-      dependenciesByDependent.get(edge.dependentId).add(edge.dependencyId);
-    }
-    const queue = nodes.filter(node => node?.kind === "profile" && nonEmpty(node.id)).map(node => node.id);
-    const visited = new Set();
-    while (queue.length) {
-      const current = queue.shift();
-      if (visited.has(current)) continue;
-      visited.add(current);
-      changedNodeIds.add(current);
-      for (const dependencyId of dependenciesByDependent.get(current) ?? []) queue.push(dependencyId);
-    }
+    for (const node of nodes) if (node?.kind === "profile" && nonEmpty(node.id)) changedNodeIds.add(node.id);
   }
 
   const impact = findAffectedCurriculumQualityEvidence(graph, [...changedNodeIds]);
+  const globalInvalidatedNodeIds = globalContractPaths.length ? nodes.map(node => node.id).filter(nonEmpty).sort() : [];
+  const globalInvalidatedSet = new Set(globalInvalidatedNodeIds);
+  const changedSet = new Set(impact.changedNodeIds);
+  const affectedNodeIds = [...new Set([
+    ...impact.affectedNodeIds,
+    ...globalInvalidatedNodeIds.filter(id => !changedSet.has(id))
+  ])].sort();
+  const invalidatedNodeIds = [...new Set([
+    ...impact.invalidatedNodeIds,
+    ...globalInvalidatedNodeIds
+  ])].sort();
   const nodeById = new Map(nodes.map(node => [node.id, node]));
   const describe = id => {
     const node = nodeById.get(id);
@@ -724,18 +723,19 @@ export function findChangedCurriculumQualityEvidence(graph, changedPaths = []) {
     mappedSourcePaths: mappedSourcePaths.sort(),
     unmappedSourcePaths: unmappedSourcePaths.sort(),
     changedNodeIds: impact.changedNodeIds,
-    affectedNodeIds: impact.affectedNodeIds,
-    invalidatedNodeIds: impact.invalidatedNodeIds,
-    affectedEvidence: impact.affectedNodeIds.map(describe),
-    invalidatedEvidence: impact.invalidatedNodeIds.map(describe),
+    affectedNodeIds,
+    invalidatedNodeIds,
+    globalInvalidatedNodeIds,
+    affectedEvidence: affectedNodeIds.map(describe),
+    invalidatedEvidence: invalidatedNodeIds.map(describe),
     summary: {
       changedPathCount: paths.length,
       globalContractChangeCount: globalContractPaths.length,
       mappedSourcePathCount: mappedSourcePaths.length,
       unmappedSourcePathCount: unmappedSourcePaths.length,
       changedNodeCount: impact.changedNodeIds.length,
-      affectedNodeCount: impact.affectedNodeIds.length,
-      invalidatedNodeCount: impact.invalidatedNodeIds.length,
+      affectedNodeCount: affectedNodeIds.length,
+      invalidatedNodeCount: invalidatedNodeIds.length,
       requiresReview: unmappedSourcePaths.length > 0
     }
   };
