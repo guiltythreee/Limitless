@@ -242,3 +242,10 @@ See [Dependency security and upstream drift](DEPENDENCY_SECURITY_AND_UPSTREAM_DR
 ## Production verification — 17 December 2026
 
 Cloudflare deployment [#50093685852](https://github.com/guiltythreee/Limitless/actions/runs/50093685852) completed successfully on main after all five export-only refreshes were merged. The run passed the published-export freshness gate, Bookkeys production build, content registry and route validation, Studies/navigation interoperability, search-index compatibility, Worker/static-asset deployment, Bookkeys route/static-asset smoke, open-source tooling lab asset smoke, production Bookkeys iframe browser test and production search-index publication. This confirms the deployment gate was resolved by regenerating the affected static exports; no export freshness bypass was used. Human visual/accessibility review of the browser labs remains outstanding.
+
+
+## Maintenance closeout — 17 December 2026
+
+The dependency security/upstream monitor is merged and has been exercised on main. The initial full OSV scan found two lockfile advisories (ws 8.22.0 and glob 7.2.3); #675 (jsdom 31.3.0 in the Typing test harness) and #679 (Lighthouse CI 0.17.0) removed those vulnerable entries. The fresh mainline OSV scan [#50110947991](https://github.com/guiltythreee/Limitless/actions/runs/50110947991) uploaded SARIF with zero results.
+
+The registry and scheduled health report remain authoritative. Do not mark registry health as fully scheduled-healthy until the first weekly scheduled report runs; push-triggered evidence is not a substitute. Manual release drift remains review-only: issue [#672](https://github.com/guiltythreee/Limitless/issues/672) tracks OpenRefine 3.10.1 and the Lean 4/Mathlib toolchain candidate. Major TypeScript 7, Node type-definition 26, pdfjs-dist and Wrangler Action updates remain held for separate compatibility review.
