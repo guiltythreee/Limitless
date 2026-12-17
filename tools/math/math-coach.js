@@ -137,7 +137,11 @@
     weak.forEach(function (r) { weights[r.skill] = Math.max(0.5, r.weakness); });
     return { skills: weak.map(function (r) { return r.skill; }), weights: weights, kind: weak[0].kind, rows: weak };
   }
-  function learnerModel() {\n    return M && typeof M.evaluate === 'function' ? M.evaluate(S.load(KEY_ATT, [])) : null;\n  }\n\n  function snapshotBefore(skills) {
+  function learnerModel() {
+    return M && typeof M.evaluate === 'function' ? M.evaluate(S.load(KEY_ATT, [])) : null;
+  }
+
+  function snapshotBefore(skills) {
     var st = skillStats(), out = {};
     skills.forEach(function(k){if(st[k])out[k]={acc:st[k].acc,ratio:st[k].ratio,n:st[k].n,
       distinctQuestions:st[k].distinctQuestions||0,
@@ -165,7 +169,8 @@
     localSkillTierStats: localSkillTierStats,
     skillStats: skillStats,
     analyse: analyse,
-    analyseByTier: analyseByTier,\n    learnerModel: learnerModel,
+    analyseByTier: analyseByTier,
+    learnerModel: learnerModel,
     prescription: prescription,
     snapshotBefore: snapshotBefore,
     buildDrillCfg: buildDrillCfg
