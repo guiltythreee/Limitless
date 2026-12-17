@@ -43,4 +43,19 @@ const skipped=row(skill,'family-a',false);skipped.r='skip';
 const timed=row(skill,'family-a',false);timed.r='timeout';
 assert.equal(model.evaluate([skipped,timed]).evidenceQuestions,0,'skips and timeouts are not conceptual errors');
 assert.ok(model.betaCdf(0.65,2,2)>0&&model.betaCdf(0.65,2,2)<1);
+
+function seeded(seed){let x=seed>>>0;return()=>{x=(1664525*x+1013904223)>>>0;return x/4294967296;};}
+function simulatedRate(trueAccuracy,seed,count=1000){
+  const random=seeded(seed);let concerns=0;
+  for(let learner=0;learner<count;learner++){
+    const sample=Array.from({length:12},(_,i)=>row(skill,i%2?'family-b':'family-a',random()<trueAccuracy));
+    if(state(sample,skill).status==='provisional-concern')concerns++;
+  }
+  return concerns/count;
+}
+const strongFalsePositive=simulatedRate(0.9,7123);
+const weakDetection=simulatedRate(0.45,9917);
+assert.ok(strongFalsePositive<0.01,'simulation should keep false weakness labels rare for strong learners');
+assert.ok(weakDetection>0.15,'simulation should detect a meaningful share of consistently weak learners after 12 varied questions');
+console.log('CALIBRATION n=12 strong_false_positive='+strongFalsePositive.toFixed(3)+' weak_detection='+weakDetection.toFixed(3));
 console.log('PASS: calibrated learner model evidence, uncertainty, difficulty isolation and safeguards');
