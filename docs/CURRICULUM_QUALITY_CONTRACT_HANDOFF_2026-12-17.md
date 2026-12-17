@@ -139,3 +139,32 @@ The generic lesson adapter now includes five distinct archetypes, a self-validat
 - Probability build [#50054080398](https://github.com/guiltythreee/Limitless/actions/runs/50054080398), Linear Algebra build [#50054080302](https://github.com/guiltythreee/Limitless/actions/runs/50054080302), Logical Reasoning build [#50054080296](https://github.com/guiltythreee/Limitless/actions/runs/50054080296), Statistics build [#50054081094](https://github.com/guiltythreee/Limitless/actions/runs/50054081094), and Bookkeys regression [#50054080263](https://github.com/guiltythreee/Limitless/actions/runs/50054080263) passed.
 
 **Still deliberately not done:** no course-specific profile values, authoritative course reference baselines, canonical syllabus mapping, topic parameter selections, live lesson-to-archetype migrations, human academic approvals or course certifications were created. The lesson validator is generic infrastructure only; live profile/report integration is deferred until the current-main dependency graph and bank-diagnostics workstreams are reconciled. Issue #535 remains open and its 12 completion gates remain unchecked.
+
+
+---
+
+## Current-main continuation — authoring gate and exact-head verification (17 December 2026)
+
+**Current main at this checkpoint:** `baaa239d581236cf61ea979649c7cd6022bd6e1d`.
+
+The pre-course generic foundation has now advanced through merged PRs #593, #594, #595 and #613:
+
+- #593 provides bank-level question diagnostics and opt-in LQAS.
+- #594 provides five lesson archetypes and structural/review-boundary fixtures.
+- #595 provides the source-evidence dependency graph and downstream invalidation.
+- #613 verifies repository-local illustration assets and runs exact base-to-head change-impact analysis.
+
+PR #613 exact-head Content Processing Engine run [#50060598837](https://github.com/guiltythreee/Limitless/actions/runs/50060598837) and Agent PR evidence [#50060692325](https://github.com/guiltythreee/Limitless/actions/runs/50060692325) passed on `3c254dd1d6bc37c743acc3fdd35decbb3de3bec7`. Its report records 5 draft profiles, 0 hard errors, 76 review findings, 0 certified profiles, 402 dependency nodes, 447 edges, 0 unresolved references, 0 cycles and 0 structural issues. No live profile declares a local illustration path (0 checked). The infrastructure-only PR mapped no course-source paths and invalidated all 402 nodes because shared contract files changed. Learner-progress inspection is prohibited and was not performed.
+
+The shared question-quality suite covers all 12 declared normalized formats with one positive and one deliberately defective fixture per format, verifies integration through the shared runner, and explicitly rejects unknown/null formats. The existing `test:quality` command runs the suite.
+
+A maintainer-facing controlled authoring gate is now documented in [CURRICULUM_PROFILE_AUTHORING_GATE.md](CURRICULUM_PROFILE_AUTHORING_GATE.md). It distinguishes draft authoring from approval/certification; specifies source ownership, real-ID traceability, format adapters, exact-head CI, change-impact inspection and preservation requirements; and records the reference-drift limitation and branch-protection verification boundary.
+
+### Outstanding
+
+- Reference-drift automation is not implemented. Reachability must not be treated as authority or content identity; manual revalidation remains required until explicit revision/hash semantics and a bounded checker are implemented.
+- Five current profiles remain drafts. Topic/concept/example/practice evidence and local visual paths are not comprehensively populated from source owners.
+- Repository rulesets returned an empty list; classic branch protection could not be read because the integration received HTTP 403. A repository administrator must verify Settings → Rules and configure required exact checks. No hard merge enforcement is claimed.
+- Independent subject-owner review, source/edition approval, answer/solution verification, accessibility review and Core cold-solvability remain human acceptance gates.
+
+No course is certified and issue #535 remains open. The next implementation step is a narrowly scoped reference-freshness design/validator, followed by controlled discipline-owned evidence population. Do not expand course profiles by inventing evidence or approving unreviewed scope.
