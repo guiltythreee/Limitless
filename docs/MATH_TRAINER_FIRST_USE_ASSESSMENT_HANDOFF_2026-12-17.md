@@ -33,7 +33,7 @@ A learner can start an untimed baseline check-in from the Math Trainer menu, ans
 
 ## Validation
 
-The existing Maths Trainer workflow discovers `tools/math/tests/test-*.cjs` automatically. The new test covers all 18 skill-to-generator mappings, one-miss protection, family diversity, unique prompt identity, independence, and inconclusive/settled confirmation behavior. Exact-head CI and browser interaction checks remain required before merge.
+The existing Maths Trainer workflow discovers `tools/math/tests/test-*.cjs` automatically. On rebased PR head `bf9b0f458f8beb37935a90d29fb81337276e9c33`, all 21 Maths Trainer regression files passed, including the new diagnostic and UI contract tests. Agent PR evidence and Site navigation contract checks also passed. Content Processing Engine is still running. Browser interaction and responsive/accessibility checks have not been directly exercised and remain required before merge.
 
 ## Reconciliation
 
