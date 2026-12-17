@@ -322,6 +322,7 @@ export interface CurriculumQualityProfile {
   references: readonly {
     id: string; title: string; edition?: string | null; publicationYear?: number | null;
     sections: readonly string[]; sourceUrl?: string | null; verificationStatus: "pending" | "verified";
+    revision?: string | null; contentHash?: string | null;
   }[];
   outcomes: readonly {
     id: string; statement: string;
@@ -340,7 +341,18 @@ export interface CurriculumQualityProfile {
     status: "pending" | "approved" | "not-applicable"; evidence?: readonly string[];
     reason?: string; reviewer?: string; reviewedAt?: string;
   };
-  sourceEvidence?: { sourcePaths: readonly string[]; sourceRevision?: string | null; lastVerifiedAt?: string | null };
+  sourceEvidence?: {
+    sourcePaths: readonly string[];
+    sourceRevision?: string | null;
+    lastVerifiedAt?: string | null;
+    /** Optional per-file fingerprints allow downstream evidence to be invalidated without changing content IDs. */
+    sourceFiles?: readonly {
+      path: string;
+      revision?: string | null;
+      contentHash?: string | null;
+      lastVerifiedAt?: string | null;
+    }[];
+  };
   review?: {
     profileStatus: "draft" | "approved"; profileReviewer?: string; profileReviewedAt?: string;
     independentSampleStatus: "pending" | "approved" | "not-applicable";
