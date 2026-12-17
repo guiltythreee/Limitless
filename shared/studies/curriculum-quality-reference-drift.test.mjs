@@ -80,12 +80,12 @@ assert.deepEqual(setDiff.map(item => item.status), ["drifted", "baseline-added"]
 // A changed edition/hash must therefore invalidate its dependent profile evidence.
 const makeGraph = reference => buildCurriculumQualityDependencyGraph([{
   descriptor: { id: "materials", title: "Materials", status: "active" },
-  curriculumQualityProfile: {
+  curriculumQualityProfiles: [{
     profileId: "materials-course",
     profileRevision: 1,
     references: [reference],
     outcomes: []
-  },
+  }],
   content: []
 }]);
 const graphDiff = diffCurriculumQualityDependencyGraphs(makeGraph(current), makeGraph(changed));
