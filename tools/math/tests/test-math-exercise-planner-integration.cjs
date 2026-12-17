@@ -78,6 +78,8 @@ const plan=window.MathCoach.buildAdaptivePlan({
 assert.ok(plan&&plan.slots.length===6);
 assert.ok(plan.slots.some(slot=>slot.strategy==='remediation'&&slot.skillId===skill),
   'the adaptive planner should consume calibrated assessment + training evidence');
+assert.ok(plan.slots.every(slot=>!taxonomy.SKILLS.some(node=>node.parentId===slot.skillId)),
+  'the planner targets generator-addressable leaf skills and never promotes child evidence to a parent');
 assert.ok(plan.slots.every(slot=>slot.reason&&slot.evidenceToChange),
   'the plan explains each selection and what evidence changes it');
 
