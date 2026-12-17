@@ -9,6 +9,8 @@ on:
       - ".github/workflows/build-statistics.yml"
       - ".github/workflows/publish-static-export.yml"
       - ".github/scripts/test-static-export-publisher.cjs"
+      - "scripts/derive-static-export-build-id.mjs"
+      - "scripts/test-static-export-build-id.mjs"
   pull_request:
     paths:
       - "statistics-source/**"
@@ -16,6 +18,8 @@ on:
       - ".github/workflows/build-statistics.yml"
       - ".github/workflows/publish-static-export.yml"
       - ".github/scripts/test-static-export-publisher.cjs"
+      - "scripts/derive-static-export-build-id.mjs"
+      - "scripts/test-static-export-build-id.mjs"
   workflow_dispatch:
 
 permissions:
@@ -33,19 +37,10 @@ jobs:
           node-version: 22
       - name: Verify reusable publisher contract
         run: node --test .github/scripts/test-static-export-publisher.cjs
+      - name: Test static-export build-ID contract
+        run: node --test scripts/test-static-export-build-id.mjs
       - name: Derive deterministic Statistics build ID
-        shell: bash
-        run: |
-          set -euo pipefail
-          input_trees="$(
-            git rev-parse HEAD:statistics-source
-            git rev-parse HEAD:shared
-            git rev-parse HEAD:.github/workflows/build-statistics.yml
-            git rev-parse HEAD:.github/workflows/publish-static-export.yml
-            git rev-parse HEAD:.github/scripts/test-static-export-publisher.cjs
-          )"
-          build_id="$(printf '%s\n' "$input_trees" | sha256sum | cut -c1-20)"
-          echo "LIMITLESS_BUILD_ID=statistics-$build_id" >> "$GITHUB_ENV"
+        run: node scripts/derive-static-export-build-id.mjs statistics
       - name: Install dependencies
         working-directory: statistics-source
         run: npm ci --no-audit --no-fund
@@ -104,7 +99,7 @@ jobs:
       module_label: Statistics
       artifact_name: statistics-export-${{ github.sha }}
       export_target: statistics
-      source_pathspecs_json: '["statistics-source/","shared/",".github/workflows/build-statistics.yml",".github/workflows/publish-static-export.yml",".github/scripts/test-static-export-publisher.cjs"]'
+      source_pathspecs_json: '["statistics-source/","shared/",".github/workflows/build-statistics.yml",".github/workflows/publish-static-export.yml",".github/scripts/test-static-export-publisher.cjs","scripts/derive-static-export-build-id.mjs"]'
       source_workflow: .github/workflows/build-statistics.yml
       source_description: "Deterministic Next.js build ID from module/shared/build-contract trees, two byte-identical static builds, npm ci, TypeScript type-check, and verification of the home and studies static routes."
       first_use_path: "Open Statistics from the Limitless Studies directory."
