@@ -1,0 +1,92 @@
+import assert from "node:assert/strict";
+import { readdir, readFile, stat } from "node:fs/promises";
+import { join, relative, resolve, sep } from "node:path";
+
+const root = resolve(process.argv[2] || process.env.LIMITLESS_STAGE_DIR || ".");
+const requiredFiles = [
+  "index.html", "studies-catalog.js", "home-dashboard.js", "site-theme.js",
+  "meta/index.html", "meta/meta.js", "shared/rewards.mjs",
+  "supabase/config.js", "supabase/client.js", "supabase/cloud-sync.js", "supabase/auth.js",
+  "content-registry.json", "search-index.json",
+  "tools/typing/index.html", "tools/typing/bookkeys-app/index.html", "tools/typing/bookkeys-app/_next",
+  "tools/math/index.html", "tools/math/retention-review.js",
+  "tooling/labs/pyodide/index.html", "tooling/labs/pyodide/app.js",
+  "tooling/labs/pyodide/python-worker.js", "tooling/labs/jsxgraph/index.html",
+  "tooling/labs/jsxgraph/app.js", "tooling/labs/lab.css",
+];
+const moduleRoutes = [
+  "probability/index.html", "probability/studies/index.html",
+  "logical-reasoning/index.html", "logical-reasoning/studies/index.html",
+  "statistics/index.html", "statistics/studies/index.html",
+  "linear-algebra/index.html", "linear-algebra/studies/index.html",
+  "metallurgy/index.html", "metallurgy/mt200/index.html",
+];
+const moduleRoots = ["probability", "logical-reasoning", "statistics", "linear-algebra", "metallurgy"];
+const forbiddenRoots = [
+  "probability-source", "logical-reasoning-source", "statistics-source",
+  "linear-algebra-source", "metallurgy-source", "tools/typing-next-source", "node_modules",
+];
+async function exists(path) {
+  try { await stat(path); return true; }
+  catch (error) { if (error.code === "ENOENT") return false; throw error; }
+}
+async function walk(directory) {
+  const files = [];
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) files.push(...await walk(path));
+    else if (entry.isFile()) files.push(path);
+  }
+  return files;
+}
+for (const path of [...requiredFiles, ...moduleRoutes, "worker.js", "wrangler.jsonc", ".assetsignore"]) {
+  assert.ok(await exists(join(root, path)), "Missing staged deployment input: " + path);
+}
+for (const name of forbiddenRoots) {
+  assert.ok(!(await exists(join(root, name))), "Build source leaked into staging tree: " + name);
+}
+const allFiles = await walk(root);
+for (const path of allFiles) {
+  const rel = relative(root, path).split(sep).join("/");
+  assert.ok(!rel.split("/").includes(".next"), "Next.js cache leaked into staging tree: " + rel);
+  assert.ok(!rel.endsWith(".source-commit"), "Git source marker leaked into staging tree: " + rel);
+}
+for (const moduleName of moduleRoots) {
+  const html = await readFile(join(root, moduleName, "index.html"), "utf8");
+  assert.match(html, /<html\b/i, "Expected an HTML document for " + moduleName);
+  assert.match(html, /\/_next\//, "Expected Next.js static assets for " + moduleName);
+  const attrs = [...html.matchAll(/(?:src|href)=["']([^"']+)["']/gi)].map((match) => match[1]);
+  for (const value of attrs) {
+    if (!value.startsWith("/")) continue;
+    const clean = decodeURIComponent(value.split(/[?#]/, 1)[0]);
+    if (!(clean.startsWith("/supabase/") || clean.startsWith("/shared/")
+      || clean.startsWith("/_next/") || clean === "/site-theme.js")) continue;
+    const target = resolve(root, "." + clean);
+    assert.ok(target === root || target.startsWith(root + sep), "Asset reference escaped staging root: " + value);
+    assert.ok(await exists(target), "Module references missing shared/root asset: " + value);
+  }
+}
+const ignoreText = await readFile(join(root, ".assetsignore"), "utf8");
+const ignoreEntries = ignoreText.split(/\r?\n/).map((line) => line.trim());
+for (const required of [
+  "probability-source/", "logical-reasoning-source/", "statistics-source/",
+  "linear-algebra-source/", "metallurgy-source/", "tools/typing-next-source/",
+  "**/.next/", "**/.source-commit",
+]) assert.ok(ignoreEntries.includes(required), ".assetsignore is missing required exclusion: " + required);
+for (const moduleName of moduleRoots) {
+  assert.ok(!ignoreEntries.includes(moduleName + "/"), ".assetsignore must retain generated output: " + moduleName);
+}
+const bytes = (await Promise.all(allFiles.map(async (path) => (await stat(path)).size))).reduce((sum, value) => sum + value, 0);
+const moduleStats = {};
+for (const moduleName of moduleRoots) {
+  const files = allFiles.filter((path) => relative(root, path).split(sep).join("/").startsWith(moduleName + "/"));
+  moduleStats[moduleName] = {
+    files: files.length,
+    bytes: (await Promise.all(files.map(async (path) => (await stat(path)).size))).reduce((sum, value) => sum + value, 0),
+  };
+}
+console.log(JSON.stringify({
+  stage: root, files: allFiles.length, bytes, moduleStats,
+  routesVerified: moduleRoutes.length, rootAssetsVerified: requiredFiles.length,
+  sourceWorkspacesExcluded: forbiddenRoots.length, cacheAndMarkerFilesExcluded: true,
+}, null, 2));
