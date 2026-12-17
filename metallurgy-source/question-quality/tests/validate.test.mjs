@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { validateQuestion, validateBank, summarizeQuestionBank, auditQuestionBank } from "../core/validate.mjs";
+import { getProfile } from "../index.mjs";
 
 const profile = {
   id: "test.single-choice.v1", discipline: "test", format: "single-choice",
@@ -213,3 +214,18 @@ assert.equal(questionLevelBankAudit.passed,false,"invalid single-choice keys fai
 assert.ok(questionLevelBankAudit.diagnostics.some(issue=>issue.rule==="BANK-008"));
 
 console.log("Shared question-quality and bank-audit tests passed");
+
+
+const lqasProfile = getProfile("general.single-choice.lqas.v1");
+const lqasQuestion = {
+  ...optionQualityQuestion,
+  explanation: "The theorem applies under the stated assumptions and gives the required dimension relationship for this linear map.",
+  source: {course:"Linear Algebra",chapter:"Linear maps",topic:"Rank and nullity",subtopic:"rank-nullity"},
+};
+assert.equal(validateQuestion(lqasQuestion,lqasProfile).passed,true);
+assert.ok(validateQuestion({...lqasQuestion,options:lqasQuestion.options.map(option=>
+  option.id==="b"?{...option,rationale:"Too short"}:option)},lqasProfile)
+  .issues.some(issue=>issue.rule==="FORMAT-011"));
+const lqasBankAudit=auditQuestionBank([lqasQuestion,{...lqasQuestion}],lqasProfile);
+assert.equal(lqasBankAudit.passed,false,"duplicate IDs remain a bank-level error under the opt-in LQAS profile");
+assert.deepEqual(lqasBankAudit.bankSummary.duplicateIds,[lqasQuestion.id]);
