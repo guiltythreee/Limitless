@@ -31,12 +31,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: limitless-static-export-stage-\${{ github.ref }}
+  group: limitless-static-export-stage-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   build-module-exports:
-    name: Build \${{ matrix.label }} export
+    name: Build ${{ matrix.label }} export
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
@@ -69,7 +69,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: \${{ matrix.workspace }}/package-lock.json
+          cache-dependency-path: ${{ matrix.workspace }}/package-lock.json
       - name: Materialize Probability Book 02 Markdown source
         if: matrix.module == 'probability'
         shell: bash
@@ -91,11 +91,11 @@ jobs:
             rsync -a "$source/" "$target/"
           fi
       - name: Install locked module dependencies
-        working-directory: \${{ matrix.workspace }}
+        working-directory: ${{ matrix.workspace }}
         run: npm ci --no-audit --no-fund
       - name: Run the existing module-specific regression suite
         env:
-          MODULE: \${{ matrix.module }}
+          MODULE: ${{ matrix.module }}
         shell: bash
         run: |
           set -euo pipefail
@@ -148,11 +148,11 @@ jobs:
               ;;
           esac
       - name: Build static module export
-        working-directory: \${{ matrix.workspace }}
+        working-directory: ${{ matrix.workspace }}
         run: npm run build
       - name: Verify generated module routes
         env:
-          MODULE: \${{ matrix.module }}
+          MODULE: ${{ matrix.module }}
         shell: bash
         run: |
           set -euo pipefail
@@ -182,8 +182,8 @@ jobs:
       - name: Upload immutable module export artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: \${{ matrix.module }}-export-\${{ github.sha }}
-          path: \${{ matrix.workspace }}/out/
+          name: ${{ matrix.module }}-export-${{ github.sha }}
+          path: ${{ matrix.workspace }}/out/
           if-no-files-found: error
           retention-days: 1
 
@@ -206,8 +206,8 @@ jobs:
       - name: Download all five exact-commit module exports
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: "*-export-\${{ github.sha }}"
-          path: \${{ runner.temp }}/module-exports
+          pattern: "*-export-${{ github.sha }}"
+          path: ${{ runner.temp }}/module-exports
           merge-multiple: false
       - name: Build and stage Bookkeys using the production command
         working-directory: tools/typing-next-source
@@ -280,8 +280,8 @@ jobs:
       - name: Upload assembled staging tree for inspection (no deployment)
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: limitless-static-stage-\${{ github.sha }}
-          path: \${{ runner.temp }}/limitless-static-stage/
+          name: limitless-static-stage-${{ github.sha }}
+          path: ${{ runner.temp }}/limitless-static-stage/
           if-no-files-found: error
           include-hidden-files: true
           retention-days: 3
