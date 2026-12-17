@@ -49,6 +49,39 @@ function nextPage(link) {
   } catch { return null; }
 }
 
+async function readBoundedText(response, maxBytes = 3_000_000) {
+  const declaredLength = Number(response.headers.get("Content-Length"));
+  if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
+    throw new Error("GitHub response exceeded the dashboard size limit.");
+  }
+  if (!response.body?.getReader) {
+    const text = await response.text();
+    if (new TextEncoder().encode(text).byteLength > maxBytes) throw new Error("GitHub response exceeded the dashboard size limit.");
+    return text;
+  }
+  const reader = response.body.getReader();
+  const chunks = [];
+  let size = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > maxBytes) {
+        await reader.cancel();
+        throw new Error("GitHub response exceeded the dashboard size limit.");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  return new TextDecoder().decode(bytes);
+}
+
 async function githubJson(url, token, origin) {
   const cache = globalThis.caches?.default;
   const key = new Request(new URL("/__internal-cache/github/" + encodeURIComponent(url), origin), { method: "GET" });
@@ -73,8 +106,7 @@ async function githubJson(url, token, origin) {
     error.status = response.status;
     throw error;
   }
-  const body = await response.text();
-  if (body.length > 3000000) throw new Error("GitHub response exceeded the dashboard size limit.");
+  const body = await readBoundedText(response);
   let data;
   try { data = JSON.parse(body); } catch { throw new Error("GitHub returned invalid JSON."); }
   const link = response.headers.get("Link");
