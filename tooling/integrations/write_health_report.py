@@ -9,7 +9,7 @@ import os
 from pathlib import Path
 
 INTEGRATIONS = [
-    ("workflow-security", "Workflow quality and security", ["workflow-security"]),
+    ("workflow-security", "Workflow quality and security", ["workflow-security", "dependency-vulnerability-scan"]),
     ("web-quality", "Browser accessibility and performance quality", ["browser-quality"]),
     ("math-answer-verification", "Mathematical answer comparison", ["python-verifiers"]),
     ("document-ingestion", "Local document extraction", ["python-verifiers", "manual-heavy-tools"]),
