@@ -32,6 +32,21 @@ assert.equal(result.relationships.removedDirectedEdges, 2);
 assert.equal(result.relationships.addedCrossDisciplineEdges, 2);
 assert.equal(result.relationships.removedCrossDisciplineEdges, 0);
 
+// Preserve edge identity while reporting changes to cross-discipline status and topic labels.
+const metadataBase = { documents: [{ id: "a", related: [
+  { id: "b", crossDiscipline: false, topicLabels: ["Probability"] },
+] }] };
+const metadataHead = { documents: [{ id: "a", related: [
+  { id: "b", crossDiscipline: true, topicLabels: ["Probability", "Statistics"] },
+] }] };
+const metadataDelta = compareContentArtifacts({ documents: [] }, { documents: [] }, metadataBase, metadataHead);
+assert.equal(metadataDelta.relationships.addedDirectedEdges, 0);
+assert.equal(metadataDelta.relationships.removedDirectedEdges, 0);
+assert.equal(metadataDelta.relationships.modifiedDirectedEdges, 1);
+assert.equal(metadataDelta.relationships.modifiedCrossDisciplineEdges, 1);
+assert.equal(metadataDelta.relationships.modifiedTopicLabelEdges, 1);
+assert.equal(metadataDelta.examples.modifiedRelationships.length, 1);
+
 const config = {
   html: { defaultCategory: "Limitless", categoryRules: [{ prefix: "probability/", category: "Probability" }] },
   sources: [
