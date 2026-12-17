@@ -509,3 +509,56 @@ Determine whether independently generated module exports are required, whether t
 **Boundary:** internal architecture work, not curriculum work. Do not expand courses, hand-edit generated exports, bypass freshness checks, or change hosting incidentally. Keep current release behavior until a tested replacement is approved.
 
 **First action:** read-only inventory of module manifests, export directories, `.source-commit` markers, build/publish workflows and production asset consumers.
+
+
+## Resilient Experience System — project to-do (17 December 2026)
+
+**Tracking issue:** [#699 — Build a resilient loading and network-recovery experience across Limitless](https://github.com/guiltythreee/Limitless/issues/699).
+**Status:** repository audit started; no runtime changes, new dependencies, cache-policy changes or hosting changes made.
+**Baseline:** main `1b9981849ea91b94620ddea85bc1d048ab300339`; production Cloudflare deployment [#50093685852](https://github.com/guiltythreee/Limitless/actions/runs/50093685852) succeeded. Revalidate main and production before implementation.
+
+### Goal
+
+Make every Limitless application understandable and usable during slow, partial, failed or interrupted network activity. Keep the existing Cloudflare + Supabase architecture, route ownership, course engines and learner-data boundaries. This is a cross-site experience/engineering standard, not a template adoption or framework migration.
+
+### Initial audit evidence
+
+- The application already contains useful route-local patterns: Codeforces request timeouts/cancellation and retry feedback; Competition partial-failure handling; Metallurgy local loading/error states; Cloudflare's endpoint-specific CSES cache; Bookkeys local-first storage; shared Studies/learning-player contracts; and Playwright, axe-core and Lighthouse tooling.
+- MT201/MT202 chapter loaders cache promises in module-level Maps. A rejected fetch promise remains cached, so another load can reuse the rejection rather than issue a fresh request.
+- `metallurgy-source/app/platform/useCourseLessons.ts` marks loading as started before the request succeeds. Its failure path records an error and empty items but does not reset the started flag or expose retry. Reproduce this with a failed-then-successful request test before changing it.
+- Some practice loaders isolate failures, but e.g. a failed mastery-count request is converted to numeric zero. Audit whether unavailable data can be mistaken for a real zero and represent unavailable distinctly where it affects decisions.
+- `worker.js` caches only successful public CSES profile HTML for five minutes. This is not a general static asset/course-content/authenticated-data cache policy.
+- Targeted code searches did not surface a shared online/offline controller, cross-app retry/cache contract or common loading/error boundary. This is a targeted finding, not proof no isolated implementation exists.
+- The deployment workflow validates exports, content registrations/routes, Studies/navigation, search, Worker/static assets and Bookkeys production paths. These checks do not prove degraded-network behaviour.
+- Existing issue [#](https://github.com/guiltythreee/Limitless/issues) for data durability/offline downloads is adjacent. Coordinate boundaries; this project owns network-degraded loading, partial failure, safe retry, stale-response protection and user feedback, not storage migrations or offline-download packaging.
+
+### Reuse decision
+
+**Borrow, then build only demonstrated gaps.** Preserve current Cloudflare/Supabase, Content Engine, shared Studies/player, Bookkeys local-first storage and existing browser-quality tests. Study Workbox caching/revalidation, TanStack Query lifecycle patterns and shadcn/ui loading components as reference implementations. Adopt a dependency only after route-specific need, license, compatibility, bundle/runtime impact and contract tests are established. No Next.js/React Router migration, global service worker, global query-cache dependency, whole-site template or indiscriminate private-data caching.
+
+### Project To-Do
+
+- [ ] Inventory every major route/application family, shell, critical asset, API request, storage owner and current loading/timeout/error/retry behaviour.
+- [ ] Inspect existing shared components, design tokens, Studies/player contracts, Supabase auth/session flows, Cloudflare Worker/asset headers, Bookkeys iframe and IndexedDB/localStorage boundaries, and the adjacent offline/data-durability issue.
+- [ ] Classify data as immutable public assets, public course content, public dynamic data, authenticated account data, or local/private learner data; document permitted cache, persistence and invalidation behaviour for each.
+- [ ] Build a route-by-route failure matrix covering slow first load, delayed JavaScript, partial asset/API failure, timeout, offline, reconnect, route change with pending requests, stale deployment assets and interrupted writes.
+- [ ] Reproduce and fix the MT201/MT202 rejected-promise retry defect and `useCourseLessons` no-retry state with deterministic regression tests, preserving existing UX and course data.
+- [ ] Define a small shared state contract for loading, partial loading, refreshing, stale-but-usable content, offline, section error, retry and recovery. Use thin adapters; keep route-owned data loaders and storage owners.
+- [ ] Define safe retry, timeout, cancellation and request-generation/stale-response rules. Never allow an older response to overwrite a newer route/request state.
+- [ ] Define explicit cache policy and version/deployment invalidation for public assets/content only where justified. Keep authentication, account records and learner progress private; never serve one user's data to another.
+- [ ] Integrate incrementally into the hub, Studies applications, Competition, Bookkeys and Maths Trainer only after the audit identifies the correct owners and compatibility tests.
+- [ ] Extend existing Playwright workflows for deterministic slow, failed, offline, reconnect, stale-response, interrupted-write and stale-asset scenarios; cover desktop and mobile journeys.
+- [ ] Record accessibility/keyboard/screen-reader and real-device acceptance gates; static tests must not be represented as manual UX validation.
+- [ ] Verify exact-head CI, production asset freshness and Cloudflare route/smoke checks after each deployment-relevant change; update the tracker and durable handoff with commit, evidence, decisions and remaining gates.
+
+### Acceptance and preservation
+
+- A usable application shell and unaffected sections remain available when an independent section fails.
+- Previously loaded content remains visible during safe refresh; loading/error states are explicit and actionable.
+- Recovery/retry issues a genuinely fresh request; stale responses cannot overwrite newer state.
+- Auth, Supabase records, learner progress, forms, Bookkeys IndexedDB/localStorage, backup/import formats, question IDs, routes and current course engines remain compatible.
+- Cache rules cannot expose private data or mix incompatible deployment assets.
+- Tests exercise realistic failure/recovery journeys and production verification is recorded where applicable.
+- No hosting/framework migration or duplicate registry/backend/datastore is introduced.
+
+**First milestone:** complete and publish the route/data-class findings matrix. Do not install dependencies or alter runtime/cache behaviour until the matrix identifies the smallest safe integration points.
