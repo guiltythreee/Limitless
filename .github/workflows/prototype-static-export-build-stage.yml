@@ -308,23 +308,30 @@ jobs:
             test -d "$source"
             mkdir -p "$stage/$module"
             rsync -a --delete "$source/" "$stage/$module/"
+            mkdir -p "$GITHUB_WORKSPACE/$module"
+            rsync -a --delete "$source/" "$GITHUB_WORKSPACE/$module/"
           done
           echo "LIMITLESS_STAGE_DIR=$stage" >> "$GITHUB_ENV"
-      - name: Build root content registry and search index against fresh staged module exports
+      - name: Build root content registry and validate fresh module outputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/content-engine.mjs build
+          node scripts/content-engine.mjs validate
+          node scripts/test-search-index.mjs
+          node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs scripts/validate-content-registrations.mjs
+          for generated in content-registry.json search-index.json content-relationships.json; do
+            if [ -f "$generated" ]; then
+              cp "$generated" "$LIMITLESS_STAGE_DIR/$generated"
+            fi
+          done
+      - name: Validate staged content registry and search index
         shell: bash
         run: |
           set -euo pipefail
           cd "$LIMITLESS_STAGE_DIR"
-          node scripts/content-engine.mjs build
           node scripts/content-engine.mjs validate
           node scripts/test-search-index.mjs
-      - name: Validate staged content against source registrations
-        shell: bash
-        run: |
-          set -euo pipefail
-          cp "$LIMITLESS_STAGE_DIR/content-registry.json" content-registry.json
-          cp "$LIMITLESS_STAGE_DIR/search-index.json" search-index.json
-          node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs scripts/validate-content-registrations.mjs
       - name: Verify root site, shared assets, module routes and exclusions
         run: |
           node "$LIMITLESS_STAGE_DIR/scripts/verify-static-assets-production.mjs" --check-config
