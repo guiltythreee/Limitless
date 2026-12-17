@@ -26,6 +26,8 @@
     prefs:   STORAGE_PREFIX + '.prefs',
     meta:    STORAGE_PREFIX + '.meta',
     profile: STORAGE_PREFIX + '.profile',
+    assessments: STORAGE_PREFIX + '.assessments',
+    assessmentDraft: STORAGE_PREFIX + '.assessmentDraft',
     topic:   STORAGE_PREFIX + '.topic'   // sessionStorage only
   };
 
