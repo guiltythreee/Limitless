@@ -53,6 +53,13 @@ const profile = (overrides = {}) => ({
     sourcePath: "linear-algebra/coverage.ts",
     sourceLocator: "topic:rank-nullity",
     evidenceContentId: "rank-nullity-topic",
+    lessons: [{
+      lessonId:"rank-nullity-lesson",archetype:"proof-derivation",outcomeIds:["rank-nullity"],
+      components:[{
+        kind:"proof-derivation-steps",
+        evidence:[{contentId:"rank-nullity-lesson",locator:"proof:rank-nullity"}]
+      }]
+    }],
     concepts: [{
       id: "rank-nullity-theorem",
       title: "Rank–nullity theorem",
@@ -65,6 +72,7 @@ const profile = (overrides = {}) => ({
         assets: [{
           id: "rank-nullity-diagram",
           assetRef: "/assets/rank-nullity.svg",
+          assetFilePath: "linear-algebra-source/public/assets/rank-nullity.svg",
           purpose: "Show the theorem's domain, kernel and image dimensions.",
           caption: "Dimension of the domain equals rank plus nullity.",
           altText: "Diagram labels the domain, image and kernel dimensions.",
@@ -130,6 +138,10 @@ assert.ok(graph.summary.dependencyCount > 0);
 assert.ok(graph.nodes.some(node => node.kind === "visual-asset" && node.assetRef === "/assets/rank-nullity.svg"));
 assert.ok(graph.nodes.some(node => node.kind === "worked-example" && node.exampleId === "rank-nullity-example"));
 assert.ok(graph.nodes.some(node => node.kind === "practice-stage" && node.stage === "transfer"));
+assert.ok(graph.nodes.some(node => node.kind === "lesson-evidence" && node.archetype === "proof-derivation"));
+assert.ok(graph.nodes.some(node => node.kind === "lesson-component" && node.componentKind === "proof-derivation-steps"));
+assert.ok(graph.nodes.some(node => node.kind === "visual-asset"
+  && node.assetFilePath === "linear-algebra-source/public/assets/rank-nullity.svg"));
 
 const lessonNode = curriculumQualityContentNodeId("linear-algebra","rank-nullity-lesson");
 const prerequisiteNode = curriculumQualityContentNodeId("linear-algebra","vector-space-basics");
@@ -141,6 +153,9 @@ assert.ok(graph.dependencies.some(edge => edge.dependentId === profileNode
   && edge.dependencyId === curriculumQualitySourceNodeId("linear-algebra","math.rank-nullity","linear-algebra/coverage.ts")));
 
 const changedLesson = findAffectedCurriculumQualityEvidence(graph,[lessonNode]);
+const lessonEvidenceNode = graph.nodes.find(node => node.kind === "lesson-evidence" && node.lessonId === "rank-nullity-lesson");
+assert.ok(lessonEvidenceNode);
+assert.ok(changedLesson.affectedNodeIds.includes(lessonEvidenceNode.id));
 assert.ok(changedLesson.affectedNodeIds.includes(outcomeNode));
 assert.ok(changedLesson.affectedNodeIds.includes(profileNode));
 assert.ok(!changedLesson.affectedNodeIds.includes(curriculumQualityContentNodeId("linear-algebra","unrelated-lesson")));
@@ -215,5 +230,41 @@ const duplicate = buildCurriculumQualityDependencyGraph([{
   curriculumQualityProfiles:[]
 }]);
 assert.ok(duplicate.issues.some(issue => issue.code === "curriculum-quality-dependency-content-id-duplicate"));
+
+
+// Base-to-head source path changes invalidate only graph records that declare
+// the changed source or local visual asset path.
+const sourceImpact = findChangedCurriculumQualityEvidence(graph,[
+  "linear-algebra/coverage.ts",
+  "linear-algebra-source/public/assets/rank-nullity.svg",
+  "linear-algebra/removed-core-topic.mjs",
+  "probability/_next/static/chunks/generated.js",
+  "logical-reasoning/index.html"
+]);
+assert.ok(sourceImpact.mappedSourcePaths.includes("linear-algebra/coverage.ts"));
+assert.ok(sourceImpact.mappedSourcePaths.includes("linear-algebra-source/public/assets/rank-nullity.svg"));
+const changedAssetNode = graph.nodes.find(node => node.kind === "visual-asset"
+  && node.assetFilePath === "linear-algebra-source/public/assets/rank-nullity.svg");
+assert.ok(changedAssetNode && sourceImpact.changedNodeIds.includes(changedAssetNode.id));
+assert.ok(sourceImpact.invalidatedNodeIds.includes(profileNode),
+  "editing a local visual asset invalidates its dependent concept, topic and profile evidence");
+assert.ok(sourceImpact.unmappedSourcePaths.includes("linear-algebra/removed-core-topic.mjs"));
+assert.ok(!sourceImpact.unmappedSourcePaths.includes("probability/_next/static/chunks/generated.js"));
+assert.ok(!sourceImpact.unmappedSourcePaths.includes("logical-reasoning/index.html"));
+assert.equal(sourceImpact.summary.requiresReview,true);
+
+const globalImpact = findChangedCurriculumQualityEvidence(graph,[
+  "shared/studies/curriculum-quality-parameters.json"
+]);
+assert.ok(globalImpact.changedNodeIds.includes(profileNode));
+assert.ok(globalImpact.invalidatedNodeIds.includes(outcomeNode));
+assert.ok(globalImpact.invalidatedEvidence.some(node=>node.kind==="visual-asset"));
+assert.equal(globalImpact.summary.globalContractChangeCount,1);
+
+const unmappedImpact = findChangedCurriculumQualityEvidence(graph,[
+  "linear-algebra/lessons/new-proof.mjs"
+]);
+assert.deepEqual(unmappedImpact.unmappedSourcePaths,["linear-algebra/lessons/new-proof.mjs"]);
+assert.equal(unmappedImpact.summary.requiresReview,true);
 
 console.log("Curriculum quality dependency graph tests passed.");
