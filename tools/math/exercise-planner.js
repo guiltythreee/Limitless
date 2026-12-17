@@ -231,7 +231,8 @@
       if(after===before)break;
     }
     var slots=[];
-    var order=['remediation','maintenance','transfer','progression','evidence'];
+    // Give transfer slots first access to unused families before remediation/maintenance use them.
+    var order=['transfer','remediation','maintenance','progression','evidence'];
     var max=Math.max.apply(null,order.map(function(strategy){return(selectedByStrategy[strategy]||[]).length;}));
     for(var i=0;i<max;i++)order.forEach(function(strategy){
       var list=selectedByStrategy[strategy]||[];
