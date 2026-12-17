@@ -37,6 +37,16 @@ Protect every existing user-data surface through major application/course update
 - **Math Trainer dependency closure (audit, not offline-ready):** the local page/scripts/styles/transitive modules/theme images are inventoried in the durability handoff. Supabase sign-in and cloud sync remain online-only; static caches must exclude local progress, rewards, auth state and user uploads. The existing page's remote SDK is deferred by the pending offline-audit PR so it cannot block core HTML parsing.
 - **Statistics release gate:** PR #749 made Next.js build IDs deterministic from source/shared/build-contract tree hashes. The exact-head build ran twice and produced byte-identical output. The merged main push has started the validated Statistics export publisher; merge that generated-output PR only after its own exact-head checks pass. Keep closed PR #748 closed.
 
+
+### Storage write-failure audit — first pass
+
+- **Fixed:** Math Trainer storage read/write failures now produce an accessible warning and retry path (PR #740 merged).
+- **Confirmed gaps:** Probability, Linear Algebra and Logical Reasoning store modules catch localStorage failures and return false from persist(); mutation commits return the result, but startup/migration/hydration writes ignore it and UI handling of failed commits still needs tracing.
+- **Confirmed gaps:** Metallurgy course-progress stores, CP Learning Centre, Road to Red, Codeforces problem/contest state and several note/snapshot writes swallow localStorage failures.
+- **Better existing pattern:** Competition verifies the persisted JSON by reading it back and displays a save failure in its storage note; its load path attempts a local recovery copy.
+- **IndexedDB owners:** Lectern's request/transaction wrappers and Bookkeys' typed database wrapper reject request and transaction errors; the UI caller paths still need verification.
+- **Next shared safeguard:** use the native StorageManager APIs for best-effort persistence requests and quota estimates, plus a common failure-reporting contract wired into each owning module. Do not add a second data store or assume quota estimates guarantee a later write.
+
 ### Phases
 1. [ ] **Phase 0 — inventory and threat/data-loss model:** enumerate every storage owner, schema/version, migration path, backup/import path, account boundary, offline queue, section asset graph and existing test. Record Take/Borrow/Build and release risks.
 2. [ ] **Phase 1 — preservation contract:** additive/idempotent versioned migrations, pre-migration recovery snapshots, integrity checks, atomic commit where possible, no-downgrade/unknown-key preservation, and CI release gate.
