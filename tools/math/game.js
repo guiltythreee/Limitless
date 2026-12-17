@@ -892,7 +892,9 @@
       questionSettings:q.settings&&typeof q.settings==='object'?q.settings:null,
       adaptiveStrategy:q.adaptiveStrategy||null,adaptiveTargetSkillId:q.adaptiveTargetSkillId||null,
       adaptiveReason:q.adaptiveReason||null,adaptiveEvidenceToChange:q.adaptiveEvidenceToChange||null,
-      adaptiveTierRequested:q.adaptiveTierRequested||null,adaptiveTierActual:q.adaptiveTierActual||null
+      adaptiveTierRequested:q.adaptiveTierRequested||null,adaptiveTierActual:q.adaptiveTierActual||null,
+      adaptiveSourceDifficultyBand:q.adaptiveSourceDifficultyBand||null,adaptiveSourceStatus:q.adaptiveSourceStatus||null,
+      adaptiveSlotPosition:q.adaptiveSlotPosition||null
     });
 
     var done = (s.count && s.attempts.length >= s.count) || (s.maxLives && s.lives <= 0);
@@ -1015,7 +1017,9 @@
         questionFeatures:a.questionFeatures||undefined,questionSettings:a.questionSettings||undefined,
         adaptiveStrategy:a.adaptiveStrategy||undefined,adaptiveTargetSkillId:a.adaptiveTargetSkillId||undefined,
         adaptiveReason:a.adaptiveReason||undefined,adaptiveEvidenceToChange:a.adaptiveEvidenceToChange||undefined,
-        adaptiveTierRequested:a.adaptiveTierRequested||undefined,adaptiveTierActual:a.adaptiveTierActual||undefined });
+        adaptiveTierRequested:a.adaptiveTierRequested||undefined,adaptiveTierActual:a.adaptiveTierActual||undefined,
+        adaptiveSourceDifficultyBand:a.adaptiveSourceDifficultyBand||undefined,
+        adaptiveSourceStatus:a.adaptiveSourceStatus||undefined,adaptiveSlotPosition:a.adaptiveSlotPosition||undefined });
     });
     save(KEY_ATT, atts.slice(-MAX_ATTEMPTS));
   }
