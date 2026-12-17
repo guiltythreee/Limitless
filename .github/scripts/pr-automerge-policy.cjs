@@ -204,6 +204,9 @@ function classifyPullRequest({
   if (paths.some(isHighRiskPath)) {
     return { autoMerge: false, kind: null, reason: 'Infrastructure, shared contracts, security, persistence, learner-state, or protected documents require manual review.' };
   }
+  if (paths.some(isUiPath)) {
+    return { autoMerge: false, kind: null, reason: 'No verified exact-head browser regression validator is mapped for UI/visual changes; add the owning browser acceptance check before enabling automatic merge.' };
+  }
   if (isDocumentationOnly(paths)) {
     return {
       autoMerge: true,
