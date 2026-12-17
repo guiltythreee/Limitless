@@ -1,57 +1,50 @@
-# Limitless Reasoning Archive
+# Logical Reasoning — Limitless
 
-A Next.js learning app for probability. Its curriculum is a shared set of chapters that can be followed through overlapping pathways: foundations, statistics and data science, quantitative finance, stochastic processes, and computational probability.
+A Next.js learning application for formal logic, deductive reasoning, structured puzzles, mathematical reasoning and estimation. One canonical lesson catalogue is exposed through three overlapping learning pathways.
 
-## Run locally
+## Local development
 
-- Node.js 20.9 or later
-- npm
+Requires Node.js 22 and npm.
 
 ```bash
 npm ci
 npm run dev
 ```
 
-Open http://localhost:3000.
+Open the local address printed by Next.js.
 
 ## Validate and build
 
 ```bash
 npm run validate:curriculum
+npm run test:app
 npm run test:rewards
 npx tsc --noEmit
 npm run build
 ```
 
+The repository workflow `.github/workflows/build-logical-reasoning.yml` runs these module checks, builds the static app and verifies the exported home and studies routes. Publication is handled by the protected-main export workflow; do not edit the generated `logical-reasoning/` directory by hand.
+
 ## Curriculum architecture
 
-- `app/content/types.ts`: shared lesson, example, formula, and quiz contracts.
-- `app/content/index.ts`: canonical shared lesson catalogue and stable lesson IDs.
-- `app/content/pathways.ts`: overlapping, ordered routes over the same lessons; the full archive remains available.
-- `app/content/coverage.ts`: topic-by-topic coverage ledger using Blitzstein–Hwang and Sheldon Ross as scope references.
-- `app/content/pathway-lessons.ts`: 30 original expanded lessons with 60 worked examples and 90 graded questions at easy, medium, and hard levels.
-- `app/components/TopicTree.tsx`: pathway selector and route-specific chapter navigation.
-- `app/components/Test.tsx`: cumulative tests restricted to the selected route unless the full archive is active.
-- `app/lib/store.ts`: browser-local progress, attempts, and an additive `rewardLedger` persisted with the same write as each rewarded action.
-- `../shared/rewards.mjs`: canonical LSR-1 award policy, pure calculator, repeat cap, level curve, registry and global summary.
-- `../meta/index.html` + `../meta/meta.js`: static global EXP/level dashboard. It counts registered LSR-1 ledgers only. Math Trainer and Bookkeys have separate new ledgers; their historical module-local XP remains deliberately excluded.
+- `app/content/index.ts`: canonical lesson catalogue and stable lesson IDs, ordered across ten sequences from 09 down to 00.
+- `app/content/rank09.ts` through `rank00.ts`: the authored lesson modules. The sequence covers propositional statements and equivalence; conditionals and arguments; quantifiers and syllogisms; truth-teller puzzles and proof by cases; ordering and matching; patterns and modular reasoning; induction and invariants; games and strategy; Fermi estimation; and mixed interview-style problems.
+- `app/content/pathways.ts`: three intersecting routes over that single catalogue:
+  - **Formal Logic Foundations** — statements, connectives, equivalence, conditionals, arguments, quantifiers and syllogisms.
+  - **Puzzle Solving & Case Analysis** — deduction, constraints, truth-teller puzzles, arithmetic patterns and mixed puzzle practice.
+  - **Quant Interview Reasoning** — precise statements, proof techniques, games, estimation and transfer problems.
+- `app/content/coverage.ts`: a 14-area topic ledger with scope notes, suggested references, pathway tags and an explicit `starter` / `planned` status. A starter entry records introductory authored material; it does not claim exhaustive coverage.
+- `app/content/types.ts`: lesson, worked-example, formula and quiz data contracts, plus the ten sequence labels.
 
-## LSR-1 reward pilot
+A lesson contains an observable objective, explanatory body, formulas or rules, worked examples with solution steps and graded questions. The discipline-owned validator checks lesson identity and ordering, pathway reachability, required teaching/example/question structure, answer indexes and coverage tags. Its exact assertions—not a generic question-count claim—are the source of truth for the current validation threshold.
 
-The shared `LSR-1` policy standardizes activity classes, difficulty multipliers, a capped quality bonus, a one-time checkpoint pass bonus, duplicate-event protection, and a configurable daily repeat cap. Probability was the first registered pilot; Math Trainer and Bookkeys followed, and additive adapters now cover Metallurgy MT201–MT203. Probability practice/assessment awards remain in its existing `lr-progress-v1` root with the related attempt/test record, and resetting ordinary Probability progress preserves its lifetime reward ledger. MT201–MT203 store new rewards in their existing course progress roots (`mm-mt201-v1`, `mm-mt202-v1`, and `mm-mt203-v1`) without importing legacy local XP. Math Trainer writes eligible completed-session and verified Trick Chamber awards to the separate `limitless-math-lsr1-v1` ledger; its existing `limitless.math.v1.*` records, including legacy rank XP, are not migrated or rewritten. Bookkeys records newly verified page, chapter, and required-section book completions in the separate `bookkeys-lsr1-v1` ledger through its same-origin shell bridge; historical `bookkeys:game` XP is not imported, and pre-existing pages or backup-imported progress without a fresh Bookkeys completion marker do not earn retroactive EXP.
+## Learning and assessment ownership
 
-The standard and starting values are provisional and require calibration from representative use. Global EXP is derived from saved LSR-1 award records rather than a separately incremented counter. The current integration registers the new MT201–MT203 reward ledgers; legacy Metallurgy XP remains separate and is deliberately excluded from global EXP. These integrations remain in an open draft PR and are not deployed until the dependency PRs are merged and the production build completes.
+The Practice and Test views use the shared learning-player runtime and keyboard/shell contracts through the Logical Reasoning adapter. The adapter and course remain responsible for Logical Reasoning question formats, grading (including partial credit where authored), attempt history and course-specific progress. Shared infrastructure does not replace the course's content or grading semantics.
 
-## Pathway design
+The pathways are filters over stable lesson IDs, not duplicated copies of lessons. Switching a pathway changes the visible route and test scope; it does not create a new lesson identity or reset saved work.
 
-A pathway is an ordered list of lesson IDs, not a duplicate course. Shared prerequisites appear in several routes but retain one lesson, question history, and completion identity. Changing pathways filters navigation and test setup; it does not reset progress. Sequence numbers group related topics, while each pathway can skip content irrelevant to its focus.
+## Scope references
 
-## Scope and quality standard
+The coverage ledger cites works such as Rosen, Velleman, Epp, Copi, Smullyan, Zeitz, Engel, Winkler, and Weinstein and Adam to guide topic selection and sequencing. They are scope references; the application contains original Limitless explanations and problems rather than reproduced textbook prose or exercises. The current `starter` ledger status is not a claim that every listed subject area is complete.
 
-Blitzstein–Hwang and Sheldon Ross guide topic selection and sequencing; this repository contains original explanations and problems rather than copied textbook text or solutions. The coverage ledger distinguishes expanded areas from starter and planned work. This is a substantial curriculum expansion, not a claim that every chapter or exercise in either textbook has been exhaustively covered.
-
-A lesson should not be treated as complete merely because it has a title. The expected standard includes accurate definitions, stated assumptions, worked reasoning, variation in question difficulty, and explanations of common misconceptions. The validator checks route references, lesson identity, authored lesson question counts, difficulty coverage, worked-example counts, and MCQ answer indexes.
-
-## Deployment
-
-The GitHub Actions workflow builds a static export into `probability/` when changes reach `main`. Pull-request builds validate and build the app without modifying deployed files.
