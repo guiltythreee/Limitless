@@ -335,7 +335,7 @@ jobs:
             if curl -fsS http://127.0.0.1:4173/tooling/labs/jsxgraph/index.html >/dev/null; then break; fi
             sleep 1
           done
-          node scripts/verify-open-source-tooling-production.mjs
+          LIMITLESS_PRODUCTION_ORIGIN=http://127.0.0.1:4173 node scripts/verify-open-source-tooling-production.mjs
           LIMITLESS_AUDIT_BASE_URL=http://127.0.0.1:4173 node tooling/web-quality/audit-labs.mjs
           tooling/web-quality/node_modules/.bin/lhci autorun --config=tooling/web-quality/lighthouserc.json
 
@@ -354,7 +354,7 @@ jobs:
           ## JavaScript dependency refresh — PR #${pr_number} — 17 December 2026
 
           - **Scope:** update all six Next.js workspaces to Next.js 16.5.2 and React/React DOM 19.3.1; update Bookkeys and web-quality Playwright to 1.66.0.
-          - **Reproducibility:** regenerate and commit lockfiles for Statistics and Bookkeys, refresh the existing five npm lockfiles, and switch Statistics/Bookkeys CI and deployment installs to `npm ci`.
+          - **Reproducibility:** regenerate and commit lockfiles for Statistics and Bookkeys, refresh the existing five npm lockfiles, and switch Statistics/Bookkeys CI and deployment installs to npm ci.
           - **Runtime validation:** the dependency-refresh job runs the six Next.js workspaces and browser-quality suite on Node.js 26. Production and preview deployment runtimes remain on Node.js 22 pending separate deployment validation.
           - **Preservation:** no learner content, generated exports, account state, Supabase records, localStorage or IndexedDB data is changed. TypeScript 7 remains a separate major-version evaluation.
           - **Validation:** focused app tests, type-checks, builds, Bookkeys browser regressions, axe-core and Lighthouse run before the lockfile commit. Exact-head module workflows are dispatched after the commit.
