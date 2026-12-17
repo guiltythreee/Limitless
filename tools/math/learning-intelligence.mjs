@@ -16,7 +16,7 @@ export function toMathTrainerLearningAttempts(rawAttempts, rawRuns = []) {
   const questionIdentity=(row,runId,index)=>{
     if(typeof row.questionId==="string"&&row.questionId)return row.questionId;
     if(typeof row.q==="string"&&row.q.trim())return "legacy-prompt:"+row.q.normalize("NFKC").replace(/\s+/g," ").trim();
-    return typeof row.g==="string"&&row.g?"legacy-generator:"+row.g:"legacy-attempt:"+runId+":"+index;
+    return typeof row.g==="string"&&row.g?"legacy-generator:"+row.g:"legacy-unknown-question";
   };
   const modes = new Map((Array.isArray(rawRuns) ? rawRuns : [])
     .filter((run) => run && typeof run.id === "string")

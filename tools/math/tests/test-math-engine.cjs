@@ -13,7 +13,29 @@ for(const recipeId of Object.keys(E.RECIPE_SKILL)){
   const metadata=Taxonomy.resolveQuestionMetadata({recipeId,legacySkill:E.RECIPE_SKILL[recipeId],text:'12 + 34'});
   assert.equal(metadata.classificationStatus,'classified',recipeId+' must be classified');
   assert.ok(metadata.questionFamilyId&&metadata.primarySkillId);
+  assert.ok(Taxonomy.getSkill(metadata.primarySkillId),
+    recipeId+' must map to a defined taxonomy skill');
   assert.equal(metadata.conceptIds.length,1,'only the primary measured concept is emitted');
+}
+for(const skill of Taxonomy.SKILLS){
+  assert.ok(!skill.parentId||Taxonomy.getSkill(skill.parentId),
+    skill.id+' must reference a valid parent skill');
+}
+assert.equal(Taxonomy.resolveQuestionMetadata({
+  recipeId:'add',text:'190 + 25',questionFeatures:{carryColumns:1,carryThroughZeroColumns:0}
+}).primarySkillId,'math.arithmetic.addition.with-carry');
+assert.equal(Taxonomy.resolveQuestionMetadata({
+  recipeId:'add',text:'191 + 5',questionFeatures:{carryColumns:0,carryThroughZeroColumns:0}
+}).primarySkillId,'math.arithmetic.addition.without-carry');
+assert.equal(Taxonomy.resolveQuestionMetadata({
+  recipeId:'add',text:'105 + 95',questionFeatures:{carryColumns:1,carryThroughZeroColumns:1}
+}).primarySkillId,'math.arithmetic.addition.carry-through-zero');
+assert.equal(Taxonomy.resolveQuestionMetadata({
+  recipeId:'sub',text:'100 - 1',questionFeatures:{borrowColumns:1,borrowThroughZeroColumns:1}
+}).primarySkillId,'math.arithmetic.subtraction.borrow-through-zero');
+assert.equal(Taxonomy.resolveQuestionMetadata({
+  recipeId:'mul',text:'99 × 98',questionFeatures:{near100:true}
+}).primarySkillId,'math.arithmetic.multiplication.near-100');
 }
 const fpA=Taxonomy.resolveQuestionMetadata({recipeId:'add',text:'12 + 34'}).questionFingerprint;
 const fpSame=Taxonomy.resolveQuestionMetadata({recipeId:'add',text:'12   +  34'}).questionFingerprint;

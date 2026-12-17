@@ -118,6 +118,8 @@
       classificationStatus:family?'classified':'unclassified',questionFingerprint:fingerprint};
   }
   function listRecipeIds(){return Object.keys(FAMILIES).sort();}
+  function getSkill(id){return BY_ID[id]||null;}
   return Object.freeze({VERSION:VERSION,SKILLS:SKILLS,FAMILIES:FAMILIES,
-    listRecipeIds:listRecipeIds,normalizePrompt:normalizePrompt,resolveQuestionMetadata:resolveQuestionMetadata});
+    listRecipeIds:listRecipeIds,getSkill:getSkill,normalizePrompt:normalizePrompt,
+    resolveQuestionMetadata:resolveQuestionMetadata});
 });

@@ -49,6 +49,11 @@ assert.equal(legacy.taxonomyVersion,0);
 assert.deepEqual(legacy.conceptIds,["Addition"]);
 assert.equal(legacy.questionId,"legacy-prompt:100 + 99",
   "legacy rows retain broad skill labels and use their recorded prompt identity");
+const unknownIdentity=toMathTrainerLearningAttempts([{
+  run:"run-a",i:7,t:"adept",s:"Addition",r:"wrong",ts:1_800_000_000_000
+}],runs)[0];
+assert.equal(unknownIdentity.questionId,"legacy-unknown-question",
+  "attempts without a prompt or generator cannot count as separate questions");
 const repeatedPrompt=Array.from({length:8},(_,i)=>({
   run:"run-a",i:i+10,t:"adept",g:"add",s:"Addition",q:"100 + 99",
   r:i===0?"wrong":"correct",ts:1_800_000_000_000+i,independent:true,hintCount:0
