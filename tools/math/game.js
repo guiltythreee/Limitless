@@ -373,6 +373,7 @@
   }
 
   var currentAdaptivePlan = null;
+  var currentRetentionPlan = null;
 
   function renderAdaptivePlan() {
     var plan=C.buildAdaptivePlan({
@@ -424,6 +425,29 @@
     });
   }
 
+  function renderRetentionReview() {
+    var plan=C.buildRetentionPlan({availableSkills:A.SCREENING_SKILLS,maxSkills:1,now:Date.now()});
+    currentRetentionPlan=plan;
+    var summary=$('retention-review-summary'),button=$('btn-retention-review');
+    if(!plan||!plan.slots.length){
+      if(plan&&plan.nextDueAt)summary.textContent='Next delayed check: '+new Date(plan.nextDueAt).toLocaleString()+'. Your demonstrated skills are scheduled for spaced reassessment.';
+      else summary.textContent='No delayed check is due yet. A skill first needs enough varied independent evidence to be demonstrated.';
+      button.disabled=true;button.textContent='No retention check due';return;
+    }
+    var selected=plan.dueSkills[0],skill=window.MathSkillTaxonomy.getSkill(selected.skillId);
+    summary.textContent='A delayed check is due for '+(skill?skill.label:selected.skillId)+' at '+selected.tierId+'. Three fresh questions will check whether the skill has been retained.';
+    button.disabled=false;button.textContent='Start 3-question retention check';
+  }
+
+  function startRetentionReview() {
+    renderRetentionReview();
+    var plan=currentRetentionPlan;
+    if(!plan||!plan.slots.length)return;
+    prefs.mode='drill';save(KEY_PREFS,prefs);
+    startRun({mode:'drill',tier:plan.dueSkills[0].tierId,
+      drill:{skills:[],weights:{},kind:'standard',before:{}},adaptivePlan:plan});
+  }
+
   function renderMenu() {
     setMood();
     var mode = MODES[prefs.mode];
@@ -435,6 +459,7 @@
     renderCoach();
     renderMathSharedInsights();
     renderAdaptivePlan();
+    renderRetentionReview();
     var assessmentDraft=S.load(KEYS.assessmentDraft,null);
     var assessmentHistory=load(KEYS.assessments,[]);
     $('btn-assessment').textContent=assessmentDraft?'Resume check-in':(assessmentHistory.length?'Retake check-in':'Check my starting point');
@@ -892,7 +917,9 @@
       adaptiveReason:q.adaptiveReason||null,adaptiveEvidenceToChange:q.adaptiveEvidenceToChange||null,
       adaptiveTierRequested:q.adaptiveTierRequested||null,adaptiveTierActual:q.adaptiveTierActual||null,
       adaptiveSourceDifficultyBand:q.adaptiveSourceDifficultyBand||null,adaptiveSourceStatus:q.adaptiveSourceStatus||null,
-      adaptiveSlotPosition:q.adaptiveSlotPosition||null
+      adaptiveSlotPosition:q.adaptiveSlotPosition||null,
+      adaptiveRetentionStage:q.adaptiveRetentionStage,adaptiveRetentionDueAt:q.adaptiveRetentionDueAt,
+      adaptiveRetentionEvidenceAt:q.adaptiveRetentionEvidenceAt,adaptiveReviewId:q.adaptiveReviewId
     });
 
     var done = (s.count && s.attempts.length >= s.count) || (s.maxLives && s.lives <= 0);
@@ -998,8 +1025,19 @@
     };
     if(r.adaptivePlan)runRecord.adaptivePlan={
       version:r.adaptivePlan.version,id:r.adaptivePlan.id,sessionLength:r.adaptivePlan.sessionLength,
+      purpose:r.adaptivePlan.purpose||'adaptive-practice',
       counts:r.adaptivePlan.summary&&r.adaptivePlan.summary.counts||{}
     };
+    if(r.adaptivePlan&&r.adaptivePlan.purpose==='delayed-retention'&&Array.isArray(r.adaptivePlan.dueSkills)&&r.adaptivePlan.dueSkills.length){
+      var due=r.adaptivePlan.dueSkills[0];
+      var reviewRows=r.attempts.filter(function(a){return a.adaptiveReviewId===r.adaptivePlan.id&&a.adaptiveTargetSkillId===due.skillId&&a.independent===true&&(a.result==='correct'||a.result==='wrong')&&a.questionId;});
+      var reviewPrompts=Array.from(new Set(reviewRows.map(function(a){return a.questionId;})));
+      var reviewFamilies=Array.from(new Set(reviewRows.map(function(a){return a.questionFamilyId;}).filter(Boolean)));
+      runRecord.retentionReview={version:1,skillId:due.skillId,difficultyBand:due.difficultyBand,stage:due.stage,
+        dueAt:due.dueAt,evidenceAt:due.latestEvidenceAt,reviewedAt:Date.now(),
+        completed:reviewPrompts.length>=3&&reviewFamilies.length>=2&&reviewRows.length>=3,
+        distinctQuestions:reviewPrompts.length,questionFamilies:reviewFamilies.length};
+    }
     runs.push(runRecord);
     save(KEY_RUNS, runs.slice(-MAX_RUNS));
 
@@ -1017,7 +1055,11 @@
         adaptiveReason:a.adaptiveReason||undefined,adaptiveEvidenceToChange:a.adaptiveEvidenceToChange||undefined,
         adaptiveTierRequested:a.adaptiveTierRequested||undefined,adaptiveTierActual:a.adaptiveTierActual||undefined,
         adaptiveSourceDifficultyBand:a.adaptiveSourceDifficultyBand||undefined,
-        adaptiveSourceStatus:a.adaptiveSourceStatus||undefined,adaptiveSlotPosition:a.adaptiveSlotPosition||undefined });
+        adaptiveSourceStatus:a.adaptiveSourceStatus||undefined,adaptiveSlotPosition:a.adaptiveSlotPosition||undefined,
+        adaptiveRetentionStage:a.adaptiveRetentionStage,adaptiveRetentionDueAt:a.adaptiveRetentionDueAt,
+        adaptiveRetentionEvidenceAt:a.adaptiveRetentionEvidenceAt,adaptiveReviewId:a.adaptiveReviewId,
+        adaptiveRetentionCompletedAt:runRecord.retentionReview&&runRecord.retentionReview.completed&&
+          a.adaptiveReviewId===r.adaptivePlan.id?runRecord.retentionReview.reviewedAt:undefined });
     });
     save(KEY_ATT, atts.slice(-MAX_ATTEMPTS));
   }
@@ -1028,7 +1070,7 @@
 
   function renderResults(r, s) {
     var mode = MODES[r.mode];
-    $('res-title').textContent = r.adaptivePlan ? 'Adaptive practice — mixed tiers' :
+    $('res-title').textContent = r.adaptivePlan ? (r.adaptivePlan.purpose==='delayed-retention'?'Delayed retention review':'Adaptive practice — mixed tiers') :
       (mode.name + ' — ' + (r.tier ? E.TIER_BY_ID[r.tier].name : 'reached ' + E.TIERS[r.topTierIndex].name));
     $('res-sub').textContent = s.reason + ' · ' + PENALTIES[r.penalty].name + (r.diff !== 'normal' ? ' · ' + DIFFS[r.diff].name : '') + ' · ' + U.fmtClock(s.duration);
 
@@ -1045,8 +1087,10 @@
     var tier = r.tier ? E.TIER_BY_ID[r.tier] : null;
     if (r.adaptivePlan) {
       var completedSlots=r.attempts.filter(function(a){return a.adaptiveTargetSkillId;}).length;
-      v.textContent='Adaptive session: '+completedSlots+' of '+r.adaptivePlan.slots.length+
-        ' planned skill questions produced targeted evidence. Your next plan will be recalculated from these responses.';
+      v.textContent=r.adaptivePlan.purpose==='delayed-retention'
+        ?'Retention check completed. Independent answers have been added to the same skill evidence history; a complete varied review advances the next spaced check.'
+        :'Adaptive session: '+completedSlots+' of '+r.adaptivePlan.slots.length+
+          ' planned skill questions produced targeted evidence.';
     } else if (r.mode === 'drill') {
       v.textContent = (r.drill && r.drill.skills.length ? 'Drill on ' + U.sentenceList(r.drill.skills) + ' (' + DRILL_KINDS[r.drill.kind].name.toLowerCase() + '). ' : 'General drill. ') +
         'Accuracy ' + U.pct(s.accuracy) + ', median ' + U.fmtSec(s.medianTime) + ' against a target of ' + U.fmtSec(s.medianTarget) + '.';
@@ -1514,6 +1558,7 @@
      ================================================================== */
   $('btn-assessment').addEventListener('click',startAssessment);
   $('btn-adaptive-plan').addEventListener('click',startAdaptivePlan);
+  $('btn-retention-review').addEventListener('click',startRetentionReview);
   $('assessment-submit').addEventListener('click',submitAssessmentAnswer);
   $('assessment-skip').addEventListener('click',function(){recordAssessmentAnswer('skipped','');});
   $('assessment-stop').addEventListener('click',pauseAssessment);
@@ -1526,7 +1571,11 @@
   $('btn-start').addEventListener('click', function () { startRun(); });
   $('btn-again').addEventListener('click', function () {
     if (!lastCfg) { startRun(); return; }
-    if(lastCfg.adaptivePlan){startAdaptivePlan();return;}
+    if(lastCfg.adaptivePlan){
+      if(lastCfg.adaptivePlan.purpose==='delayed-retention')startRetentionReview();
+      else startAdaptivePlan();
+      return;
+    }
     prefs.mode = lastCfg.mode; if (lastCfg.tier) prefs.tier = lastCfg.tier;
     if (lastCfg.mode === 'drill') {
       var d = lastCfg.drill; d.before = C.snapshotBefore(d.skills);

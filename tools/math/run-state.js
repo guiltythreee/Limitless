@@ -152,6 +152,10 @@
           q.adaptiveTierActual=q.tier||slot.tierId;
           q.adaptiveSourceDifficultyBand=targeted&&newPrompt?slot.sourceDifficultyBand||null:null;
           q.adaptiveSourceStatus=targeted&&newPrompt?slot.sourceStatus||null:null;
+          q.adaptiveRetentionStage=targeted&&newPrompt&&slot.strategy==='retention'&&Number.isInteger(slot.retentionStage)?slot.retentionStage:null;
+          q.adaptiveRetentionDueAt=targeted&&newPrompt&&slot.strategy==='retention'?Number(slot.retentionDueAt||0):null;
+          q.adaptiveRetentionEvidenceAt=targeted&&newPrompt&&slot.strategy==='retention'?Number(slot.retentionEvidenceAt||0):null;
+          q.adaptiveReviewId=targeted&&newPrompt&&s.adaptivePlan.purpose==='delayed-retention'?s.adaptivePlan.id:null;
           q.adaptiveSlotPosition=slot.position;
           if(targeted&&familyId){
             if(!s.adaptiveSeenFamilies[slot.skillId])s.adaptiveSeenFamilies[slot.skillId]=[];
