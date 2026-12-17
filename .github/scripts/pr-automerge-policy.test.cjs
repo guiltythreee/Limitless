@@ -222,3 +222,7 @@ test('Maths Trainer Playwright reload diagnostics use the existing browser regre
   assert.equal(result.autoMerge, true);
   assert.deepEqual(result.requiredValidationWorkflows, ['Maths Trainer Regression Tests']);
 });
+
+test('pull-request policy tests and trusted-main queue runs use separate concurrency groups', () => {
+  assert.match(controllerWorkflow, /group: verified-pr-auto-merge-\$\{\{ github\.event\.pull_request\.number \|\| 'main' \}\}/);
+});
