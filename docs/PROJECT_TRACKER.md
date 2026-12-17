@@ -454,3 +454,12 @@ Together, #566 and #560 prove the expanded Maths Trainer test-only auto-merge pa
 **Recommended execution order:** registry and source-of-truth reconciliation → test/contract coverage map → scheduled health artifact → vulnerability/upstream monitoring → controlled updates → production/accessibility acceptance → maths benchmark and Lean expert review. Do not broaden the tool set until these maintenance controls exist.
 
 **Reuse decision:** **Borrow.** Extend the existing adoption document, `.github/workflows/open-source-tooling.yml`, current tool-specific tests/lockfiles and Cloudflare post-deploy verification. No new runtime, data store, curriculum registry or test framework is justified. The new registry is internal maintenance metadata only.
+
+
+## Maths Trainer first-use assessment — Phase 2 — 17 December 2026
+
+- Phase 2 is proposed in [PR #622](https://github.com/guiltythreee/Limitless/pull/622), rebased onto current main `baaa239d581236cf61ea979649c7cd6022bd6e1d`; both earlier assessment branches are preserved as recovery sources.
+- Reuses Phase 1 taxonomy, question fingerprints, generator metadata, existing Math Trainer UI/navigation and storage adapter. No parallel learner model or data store is introduced.
+- Adds an untimed 18-skill screening, pause/resume, explicit targeted confirmation, and separate additive local-storage/export-import records, including resumable draft backup. Screening misses are observations only; provisional concerns require three distinct independently answered prompts and at least two question families, with at least two misses. Confirmation excludes previously seen prompt fingerprints across rounds.
+- Exact-head Maths Trainer Regression Tests, Agent PR evidence and navigation checks must be rerun after this mainline rebase. The previous code-head run passed all 21 Maths Trainer regression files, but it is historical and is not counted as current-head verification.
+- Browser interaction and responsive/accessibility review remain outstanding. Not merged or deployed. Handoff: `docs/MATH_TRAINER_FIRST_USE_ASSESSMENT_HANDOFF_2026-12-17.md`.
