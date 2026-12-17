@@ -95,7 +95,8 @@
   // checks are ordinary adaptive attempts, so no parallel schedule store exists.
   function retentionDue(model,rawAttempts,now,familiesBySkill){
     var DAY=24*60*60*1000,intervals=[DAY,3*DAY,7*DAY,14*DAY,30*DAY],rowsByKey=Object.create(null);
-    (Array.isArray(rawAttempts)?rawAttempts:[]).forEach(function(row){
+    var seenPrompts=Object.create(null);
+    (Array.isArray(rawAttempts)?rawAttempts.slice().sort(function(a,b){return Number(a&&a.ts||0)-Number(b&&b.ts||0);}):[]).forEach(function(row){
       if(!row||typeof row!=='object'||typeof row.primarySkillId!=='string')return;
       if(row.independent!==true||Number(row.hintCount||0)>0||row.assisted===true)return;
       var result=row.r||row.result;if(result!=='correct'&&result!=='wrong')return;
