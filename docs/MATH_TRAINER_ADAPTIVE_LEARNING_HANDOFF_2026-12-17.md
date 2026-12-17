@@ -4,9 +4,11 @@
 **Issue:** [#572 — Build evidence-based adaptive training for Maths Trainer](https://github.com/guiltythreee/Limitless/issues/572)  
 **GitHub Project:** #1, Limitless Engineering Backlog  
 **Repository:** `guiltythreee/Limitless`  
-**Current main:** `282a25c481496880832830f906c8a78c847cc2dd` (documentation-only reconciliation after the deployed application commit below)  
+**Current main base:** `f7d02f0d413a1684b0bb6ca9fde0b0fc213c5718`  
 **Deployed application commit:** `526ba3fb79c8f69759672c58f9ef13f189d52915`  
-**Status:** Phase 1 (PR #600), Phase 2 calibrated learner evidence (PR #640) and Phase 3 first-use screening (PR #622) are merged. Cloudflare deployment #50071865448 passed production verification.
+**Status:** Phases 1–3 are merged and deployed. Phase 4 is implemented in [PR #648](https://github.com/guiltythreee/Limitless/pull/648), based on the main SHA above. Exact implementation-head checks passed; merge and production deployment are still pending.  
+**Implementation head validated:** `8d854337a9d0c1844bd28959cdae6da725f791af` on branch `feat/math-trainer-phase4-consolidated-20261217` (the subsequent commit updates this handoff and project tracker only).  
+**Recovery branches:** `backup/math-trainer-phase4-pre-review-20261217` (pre-consolidation Phase 4 branch), `backup/math-trainer-phase4-planner-pre-integration-20261217` (earlier planner draft).
 
 ## Intended learner outcome
 
@@ -64,11 +66,48 @@ PR #622 introduced the first-use assessment and its `assessment.js` entry point.
 - Screening records remain separate from scored attempts and XP/rewards.
 - The owner explicitly waived manual browser interaction, responsive-layout, keyboard and screen-reader review for this release. Those checks were not performed; the automated production smoke suite does not claim to replace them.
 
+## Phase 4 — adaptive exercise planner (PR #648, exact-head CI passed; merge pending)
+
+**User outcome:** The Maths Trainer menu now offers an actual adaptive practice session. The learner reviews a 12-question plan grouped by skill and tier, sees strategy counts and the rationale for each selected strategy, then starts an untimed session. Each question displays why it was selected and what evidence would change the decision. Results report how many planned questions produced targeted skill evidence; the next menu visit recalculates the plan from newly saved attempts.
+
+### Strategy policy
+
+- **Remediation:** target only a calibrated provisional concern; one isolated miss or sparse evidence cannot create a remediation slot.
+- **Transfer:** test generalisation with a mapped family not present in recent independent scored evidence. The generator must avoid known family and prompt identities. If it cannot, the slot is downgraded to evidence gathering.
+- **Maintenance:** briefly sample demonstrated skill/tier evidence so competence is not forgotten.
+- **Progression:** sample the adjacent tier after demonstrated performance; source evidence tier and target question tier remain separate. A higher-tier concern blocks further progression without erasing lower-tier competence.
+- **Evidence building:** sample skills with insufficient or mixed evidence without assigning a weakness label.
+- Session selection is balanced across strategies and skills; no skill can occupy more than three slots in one session.
+
+### Reuse and integration
+
+- `tools/math/exercise-planner.js` is pure and deterministic; it consumes the existing learner model and attempt history without persistence.
+- `math-coach.js` combines scored training attempts with real screening and completed confirmation response rows. Legacy confirmation summaries without response-level data are not reverse-engineered into synthetic attempts.
+- `engine.js` uses the existing question recipes and taxonomy mappings to generate exact supported skill/subskill questions. Assessment-only near-100 variants reuse the existing multiplication generator at every tier and do not alter normal tier recipes, the 80-question deck or legacy weak-spot drill distribution. Broad first-use multiplication screening excludes those advanced near-100 variants so the baseline screen is not biased toward that subskill. The coach expands broad screening domains into generator-addressable taxonomy leaves; only an exact leaf-skill match is attributed as targeted evidence, so no parent/sibling inference occurs.
+- `run-state.js` executes temporary plan slots; `game.js` owns the menu, question rationale, scoring and results.
+- `storage.js` remains the only persistence owner. Optional adaptive strategy/target/source-tier metadata is appended to existing attempt and run records. No new storage key, database, service or cloud store.
+- Existing normal modes, weak-spot drills, XP, rewards, import/export and legacy attempts remain in place.
+
+### Tests added
+
+- `test-math-exercise-planner.cjs`: strategy balance, sparse evidence, transfer family coverage, maintenance, progression, mixed-tier separation, fairness and explanation contracts.
+- `test-math-exercise-planner-integration.cjs`: training + screening + completed confirmation evidence through MathCoach; old summary counts without response rows are excluded.
+- `test-math-adaptive-run-state.cjs`: planned slot execution, unseen-family enforcement, repeated prompt fingerprints and safe fallback attribution.
+- `test-math-adaptive-planner-ui.cjs`: script load order, plan UI, event wiring, evidence metadata and no competing persistence key.
+- `test-math-assessment.cjs`: exact taxonomy-subskill generator coverage.
+- Planner recent-family coverage accepts only independent correct/incorrect responses, ignores hints/assisted/skip/timeout rows and deduplicates displayed prompts.
+
+### Validation and release state
+
+- PR: [#648](https://github.com/guiltythreee/Limitless/pull/648).
+- Validated implementation head: `8d854337a9d0c1844bd28959cdae6da725f791af`. Exact-head Maths Trainer regression [#50078013172](https://github.com/guiltythreee/Limitless/actions/runs/50078013172) passed all 27 test files; Content Engine [#50078013065](https://github.com/guiltythreee/Limitless/actions/runs/50078013065), Site Navigation [#50078013047](https://github.com/guiltythreee/Limitless/actions/runs/50078013047), Agent evidence [#50078015287](https://github.com/guiltythreee/Limitless/actions/runs/50078015287) and Project status sync [#50078013174](https://github.com/guiltythreee/Limitless/actions/runs/50078013174) all passed. External Vercel/Cloudflare preview suites remain queued; production deployment is intentionally deferred until merge.
+- The owner explicitly waived direct browser/mobile/keyboard/screen-reader review for this release. Those checks were not performed and are not represented as completed.
+- No Cloudflare deployment has been run for Phase 4. Deploy only after merge; preserve the static-export freshness gate.
+
 ## Remaining phases
 
-1. **Phase 4 — adaptive planner:** balance remediation, maintenance, transfer/generalisation and progressive difficulty; explain why each skill is selected and what evidence would change the plan.
-2. **Phase 5 — longitudinal progression:** update evidence across sessions and add delayed retention/reassessment checks.
-3. **Release verification:** Cloudflare production routes, static assets, Bookkeys iframe and search-index checks passed in run #50071865448. Manual browser/mobile/accessibility review was waived by the owner; import/export compatibility and learner-data preservation remain regression boundaries for subsequent planner work.
+1. **Phase 5 — longitudinal progression:** update evidence across sessions and add delayed retention/reassessment checks.
+2. **Phase 6 — product acceptance:** direct browser/mobile/keyboard/accessibility review, import/export compatibility, learner-data preservation and Cloudflare production acceptance for the integrated adaptive experience.
 
 ## Validation status
 

@@ -45,3 +45,5 @@ A learner can start an untimed baseline check-in from the Math Trainer menu, ans
 ## Reconciliation and preservation
 
 Phase 1 remains the owner of evidence metadata and conservative weakness safeguards. PR #622 adds the first-use flow on top of those contracts; PR #640 adds a read-only calibrated evidence API without replacing the assessment flow or adding persistence. The original assessment branches remain preserved as recovery sources. No existing progress key or learner record was deleted or migrated. Adaptive planning and delayed-retention progression remain separate future phases.
+
+PR #648 adds an optional response-level evidence array to newly completed confirmation summaries so the calibrated learner model can combine those independent responses with later training attempts. This is additive: old imported summaries without response rows remain valid and are not reverse-engineered into synthetic outcomes. The assessment screening/confirmation thresholds and separate attempt/reward stream remain unchanged.

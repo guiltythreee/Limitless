@@ -35,6 +35,11 @@ assert.equal(variedSummary.status,'provisional-concern',
   'two independent failures across two families may produce only a provisional concern');
 assert.deepEqual(new Set(variedSummary.questionFingerprints),new Set(['m-1','m-2','m-3']));
 assert.equal(variedSummary.questionFamilyIds.length,2,'confirmation summary must retain family identities for later deduplication');
+assert.equal(variedSummary.responses.length,3,'completed confirmation must retain its three response-level evidence rows');
+assert.equal(variedSummary.responses[0].questionId,'m-1','response evidence must retain displayed-prompt identity');
+assert.equal(variedSummary.responses[0].result,'wrong','response evidence must preserve each independent outcome');
+assert.equal(variedSummary.responses[0].primarySkillId,null,
+  'the assessment summary must not invent a primary skill when the generator did not supply one');
 
 const sameFamily=varied.map(x=>({...x,questionFamilyId:'math.family.multiplication.facts'}));
 assert.equal(A.summarizeConfirmation('math.arithmetic.multiplication',sameFamily).status,'insufficient-evidence',
@@ -79,5 +84,31 @@ assert.notEqual(freshAfterScreening.questionFingerprint,multiplication[0].questi
   'confirmation generation must avoid reusing a screening/previous-session prompt fingerprint');
 assert.ok(multiplication.every(q=>within(q.primarySkillId,'math.arithmetic.multiplication')),
   'confirmation questions must remain within the requested skill');
+
+for(const subskill of [
+  'math.arithmetic.addition.with-carry',
+  'math.arithmetic.subtraction.with-borrow',
+  'math.arithmetic.multiplication.near-100',
+  'math.number.fractions.addition'
+]){
+  const q=E.assessmentQuestion(subskill,'adept',E.makeRng(subskill.length*7919),{recent:[]});
+  assert.ok(q&&q.primarySkillId&&within(q.primarySkillId,subskill),
+    'adaptive generation must reach the requested taxonomy subskill through its parent recipe: '+subskill);
+}
+const near100Question=E.assessmentQuestion('math.arithmetic.multiplication.near-100','adept',
+  E.makeRng(81231),{recent:[]});
+assert.equal(near100Question.tier,'adept',
+  'assessment-only near-100 variants must be available at the requested tier without changing normal drill recipes');
+
+for(const tier of E.TIERS){
+  const q=E.assessmentQuestion('math.arithmetic.multiplication.near-100',tier.id,
+    E.makeRng(90000+E.TIERS.indexOf(tier)),{recent:[]});
+  assert.equal(q.primarySkillId,'math.arithmetic.multiplication.near-100');
+  assert.equal(q.tier,tier.id,'near-100 adaptive sampling must honour the requested tier');
+}
+const broadMultiplication=E.assessmentQuestion('math.arithmetic.multiplication','adept',
+  E.makeRng(99117),{recent:[]});
+assert.notEqual(broadMultiplication.primarySkillId,'math.arithmetic.multiplication.near-100',
+  'a first-use broad multiplication screen must not sample the advanced near-100 subskill');
 
 console.log('PASS: first-use assessment sampling, one-failure safeguard, family diversity, independent evidence and repeated-prompt protection');

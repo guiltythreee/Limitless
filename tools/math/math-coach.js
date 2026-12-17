@@ -8,11 +8,13 @@
    MathStorage adapter; functions that need game configuration receive
    it as explicit parameters.
    ================================================================== */
-(function (root, E, S, U, M) {
+(function (root, E, S, U, M, P, T) {
   'use strict';
 
   var KEY_ATT = S.KEYS.att;
   var KEY_PROFILE = S.KEYS.profile;
+  var KEY_ASSESSMENTS = S.KEYS.assessments;
+  var KEY_RUNS = S.KEYS.runs;
   var SKILL_WINDOW = S.LIMITS.SKILL_WINDOW;
 
   /* ---------- pure diagnosis ---------- */
@@ -137,8 +139,102 @@
     weak.forEach(function (r) { weights[r.skill] = Math.max(0.5, r.weakness); });
     return { skills: weak.map(function (r) { return r.skill; }), weights: weights, kind: weak[0].kind, rows: weak };
   }
+  function assessmentEvidenceRow(row) {
+    if(!row||typeof row!=='object')return null;
+    return{
+      primarySkillId:typeof row.primarySkillId==='string'?row.primarySkillId:null,
+      questionId:typeof row.questionFingerprint==='string'?row.questionFingerprint:
+        (typeof row.questionId==='string'?row.questionId:null),
+      q:typeof row.text==='string'?row.text:(typeof row.q==='string'?row.q:''),
+      questionFamilyId:typeof row.questionFamilyId==='string'?row.questionFamilyId:null,
+      result:row.result,independent:row.independent===true,hintCount:0,
+      tier:typeof row.tier==='string'?row.tier:null,
+      t:typeof row.tier==='string'?row.tier:null,
+      ts:Number(row.createdAt||row.ts||0),time:null,target:null
+    };
+  }
+  function learningEvidenceRows() {
+    var rows=S.load(KEY_ATT,[]);
+    rows=Array.isArray(rows)?rows.slice():[];
+    var history=KEY_ASSESSMENTS?S.load(KEY_ASSESSMENTS,[]):[];
+    (Array.isArray(history)?history:[]).forEach(function(session){
+      if(!session||typeof session!=='object')return;
+      (Array.isArray(session.screeningAttempts)?session.screeningAttempts:[]).forEach(function(row){
+        var adapted=assessmentEvidenceRow(row);if(adapted)rows.push(adapted);
+      });
+      // Only completed confirmation summaries retain response-level outcomes.
+      // Older imported summaries without responses remain readable but are not
+      // reverse-engineered into synthetic question-level evidence.
+      (Array.isArray(session.confirmationResults)?session.confirmationResults:[]).forEach(function(summary){
+        (summary&&Array.isArray(summary.responses)?summary.responses:[]).forEach(function(row){
+          var adapted=assessmentEvidenceRow(row);if(adapted)rows.push(adapted);
+        });
+      });
+    });
+    return rows;
+  }
   function learnerModel() {
-    return M && typeof M.evaluate === "function" ? M.evaluate(S.load(KEY_ATT, [])) : null;
+    return M && typeof M.evaluate === "function" ? M.evaluate(learningEvidenceRows()) : null;
+  }
+  function isWithinSkill(candidateId,parentId) {
+    if(!T||typeof T.getSkill!=='function')return candidateId===parentId;
+    var node=T.getSkill(candidateId),guard=0;
+    while(node&&guard++<32){
+      if(node.id===parentId)return true;
+      node=node.parentId?T.getSkill(node.parentId):null;
+    }
+    return false;
+  }
+  function familyIdsBySkill(skillIds) {
+    var out=Object.create(null);
+    if(!T||!T.FAMILIES)return out;
+    skillIds.forEach(function(skillId){
+      var ids=[];
+      Object.keys(T.FAMILIES).forEach(function(recipeId){
+        var family=T.FAMILIES[recipeId];
+        if(family&&(isWithinSkill(family.skillId,skillId)||isWithinSkill(skillId,family.skillId))){
+          if(ids.indexOf(family.familyId)<0)ids.push(family.familyId);
+        }
+      });
+      out[skillId]=ids;
+    });
+    return out;
+  }
+  function hasTaxonomyChildren(skillId) {
+    return !!(T&&Array.isArray(T.SKILLS)&&T.SKILLS.some(function(skill){return skill.parentId===skillId;}));
+  }
+  function buildAdaptivePlan(options) {
+    if(!P||typeof P.buildPlan!=='function'||!M||typeof M.evaluate!=='function')return null;
+    options=Object.assign({},options||{});
+    var rows=learningEvidenceRows(),model=M.evaluate(rows);
+    var requested=Array.isArray(options.availableSkills)?options.availableSkills.slice():[];
+    var taxonomySkills=T&&Array.isArray(T.SKILLS)?T.SKILLS:[];
+    var leafIds=taxonomySkills.filter(function(skill){return skill&&skill.id&&!hasTaxonomyChildren(skill.id);})
+      .map(function(skill){return skill.id;});
+    var modelLeafIds=model.skills.filter(function(row){return row&&row.skillId&&!hasTaxonomyChildren(row.skillId);})
+      .map(function(row){return row.skillId;});
+    var allIds=leafIds.concat(modelLeafIds.filter(function(id){return leafIds.indexOf(id)<0;}));
+    var familyMap=options.familyIdsBySkill||familyIdsBySkill(allIds);
+    var available=allIds.filter(function(id){
+      var inRequestedScope=!requested.length||requested.some(function(parentId){return isWithinSkill(id,parentId);});
+      return inRequestedScope&&Array.isArray(familyMap[id])&&familyMap[id].length>0;
+    });
+    // Keep model evidence only at generator-addressable leaf skills. A parent
+    // observation is not promoted or used to prescribe a child/sibling exercise.
+    var planningModel=Object.assign({},model,{skills:model.skills.filter(function(row){
+      return row&&row.skillId&&!hasTaxonomyChildren(row.skillId)&&
+        Array.isArray(familyMap[row.skillId])&&familyMap[row.skillId].length>0;
+    })});
+    planningModel.skills.forEach(function(row){if(available.indexOf(row.skillId)<0&&
+      Array.isArray(familyMap[row.skillId])&&familyMap[row.skillId].length)available.push(row.skillId);});
+    if(!options.tiers)options.tiers=E.TIERS.map(function(tier){return tier.id;});
+    options.availableSkills=available;
+    options.familyIdsBySkill=familyMap;
+    if(options.rotationOffset===undefined){
+      var runs=KEY_RUNS?S.load(KEY_RUNS,[]):[];
+      options.rotationOffset=Array.isArray(runs)?runs.length:0;
+    }
+    return P.buildPlan(planningModel,rows,options);
   }
 
   function snapshotBefore(skills) {
@@ -171,8 +267,10 @@
     analyse: analyse,
     analyseByTier: analyseByTier,
     learnerModel: learnerModel,
+    learningEvidenceRows: learningEvidenceRows,
+    buildAdaptivePlan: buildAdaptivePlan,
     prescription: prescription,
     snapshotBefore: snapshotBefore,
     buildDrillCfg: buildDrillCfg
   };
-})(typeof window !== 'undefined' ? window : globalThis, window.MathEngine, window.MathStorage, window.MathUI, window.MathLearnerModel);
+})(typeof window !== 'undefined' ? window : globalThis, window.MathEngine, window.MathStorage, window.MathUI, window.MathLearnerModel, window.MathExercisePlanner, window.MathSkillTaxonomy);
