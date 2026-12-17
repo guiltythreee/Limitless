@@ -6,14 +6,6 @@
 
 > This is the cross-project entry point for every new development session. It is a live register, not a substitute for project-specific handoffs. Every status must be tied to a date, commit, PR or workflow. Revalidate it before acting.
 
-
-## Parameter-driven curriculum quality system — issue #535 (2026-12-17)
-
-- User direction: minimise recurring manual audits by defining universal course-quality parameters once, then applying discipline-specific profiles and automated evidence checks.
-- Issue #535 is now titled **Build a parameter-driven curriculum quality system across all disciplines**. It specifies universal parameters, discipline profiles, deterministic CI, semantic risk signals, reference-drift detection, exception handling and risk-based human review.
-- Human review is limited to initial scope/reference baseline approval, material scope changes, correctness-sensitive/high-risk claims, unresolved findings and risk-based sampling. Routine passing lesson edits should not require re-reading the entire course.
-- The audit report now records this operating model and implementation sequence. Existing taxonomy, registrations, discipline source owners and learner-progress contracts remain unchanged.
-
 ## Highest-priority working rules
 
 1. **Experience-first product delivery:** build the actual user outcome, not a page describing the architecture, curriculum plan, design rationale, or intended capabilities. See [Product Experience Standard](PRODUCT_EXPERIENCE_STANDARD.md). Internal plans remain internal unless the user explicitly requests them.
