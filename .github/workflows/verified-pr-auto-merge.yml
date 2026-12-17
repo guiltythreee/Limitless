@@ -182,7 +182,7 @@ jobs:
             policy_decision="$(printf '%s' "$policy_input" | node .github/scripts/pr-automerge-policy.cjs)"
             if [[ "$(jq -r '.autoMerge' <<< "$policy_decision")" != "true" ]]; then
               policy_reason="$(jq -r '.reason' <<< "$policy_decision")"
-              if [[ "$policy_reason" == *"validator"* ]]; then
+              if [[ "$policy_reason" == *"validator"* || "$policy_reason" == *"Generated export"* || "$policy_reason" == *"source inputs changed"* ]]; then
                 report_status "VALIDATION_MISSING" "$policy_reason"
               else
                 report_status "HUMAN_REVIEW_REQUIRED" "$policy_reason"
@@ -289,7 +289,12 @@ jobs:
             final_policy_input="$(jq -n --argjson pr "$final_pr" --argjson files "$changed_files" --arg repository_full_name "$GH_REPO" --arg head_ref_name "$head_ref" --argjson generated_export_validation "$generated_export_validation" '{files: $files, body: $pr.body, title: $pr.title, author: $pr.user.login, labels: $pr.labels, draft: $pr.draft, headRepoFullName: $pr.head.repo.full_name, repositoryFullName: $repository_full_name, headRefName: $head_ref_name, generatedExportValidation: $generated_export_validation}')"
             final_policy_decision="$(printf '%s' "$final_policy_input" | node .github/scripts/pr-automerge-policy.cjs)"
             if [[ "$(jq -r '.autoMerge' <<< "$final_policy_decision")" != "true" ]]; then
-              report_status "HUMAN_REVIEW_REQUIRED" "Final policy recheck: $(jq -r '.reason' <<< "$final_policy_decision")"
+              final_policy_reason="$(jq -r '.reason' <<< "$final_policy_decision")"
+              if [[ "$final_policy_reason" == *"Generated export"* || "$final_policy_reason" == *"source inputs changed"* ]]; then
+                report_status "VALIDATION_MISSING" "Final policy recheck: $final_policy_reason"
+              else
+                report_status "HUMAN_REVIEW_REQUIRED" "Final policy recheck: $final_policy_reason"
+              fi
               echo "Skip: final policy recheck requires a hold."
               echo "::endgroup::"
               continue
