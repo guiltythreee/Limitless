@@ -96,4 +96,42 @@ const second=planner.buildPlan({skills:[concern,uncertainRecord,demonstrated]},h
 assert.deepEqual(first.slots.map(x=>[x.strategy,x.skillId,x.tierId]),second.slots.map(x=>[x.strategy,x.skillId,x.tierId]),
   'same evidence and options must produce the same plan');
 
+
+const learner=require('../learner-model.js');
+const scored=[];
+for(let i=0;i<10;i++){
+  scored.push({
+    primarySkillId:weak,questionFamilyId:i%2?'f2':'f1',questionId:'calibrated-'+i,
+    r:i<4?'wrong':'correct',result:i<4?'wrong':'correct',independent:true,hintCount:0,
+    t:'adept',ts:100+i
+  });
+}
+const calibrated=learner.evaluate(scored);
+assert.equal(calibrated.skills[0].status,'uncertain',
+  'balanced independent responses should remain uncertain, not become a weakness diagnosis');
+const calibratedPlan=planner.buildPlan(calibrated,scored,{
+  tiers,availableSkills:[weak],familyIdsBySkill:{[weak]:['f1','f2','f3']},
+  defaultTier:'adept',now:1000,sessionLength:8
+});
+assert.ok(calibratedPlan.slots.some(slot=>slot.strategy==='transfer'),
+  'a calibrated uncertain skill should test an unused mapped family');
+const assistedFamily={primarySkillId:weak,questionFamilyId:'f3',questionId:'assisted-f3',
+  r:'wrong',result:'wrong',independent:false,hintCount:1,t:'adept',ts:110};
+const withAssisted=planner.buildPlan(learner.evaluate(scored.concat([assistedFamily])),scored.concat([assistedFamily]),{
+  tiers,availableSkills:[weak],familyIdsBySkill:{[weak]:['f1','f2','f3']},
+  defaultTier:'adept',now:1000,sessionLength:8
+});
+assert.ok(withAssisted.slots.some(slot=>slot.strategy==='transfer'),
+  'assisted responses must not consume an unseen family');
+const withIndependent=planner.buildPlan(learner.evaluate(scored.concat([Object.assign({},assistedFamily,{
+  questionId:'independent-f3',independent:true,hintCount:0
+})])),scored.concat([Object.assign({},assistedFamily,{
+  questionId:'independent-f3',independent:true,hintCount:0
+})]),{
+  tiers,availableSkills:[weak],familyIdsBySkill:{[weak]:['f1','f2','f3']},
+  defaultTier:'adept',now:1000,sessionLength:8
+});
+assert.equal(withIndependent.summary.counts.transfer,0,
+  'an independently sampled family is no longer eligible for a transfer claim');
+
 console.log('PASS: adaptive plan balance, conservative diagnosis, transfer, maintenance, progression and explanations');
