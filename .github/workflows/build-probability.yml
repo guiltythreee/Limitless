@@ -78,6 +78,9 @@ jobs:
       - name: Test LSR-1 shared reward standard
         working-directory: probability-source
         run: npm run test:rewards
+      - name: Test local progress storage recovery and conflict protection
+        working-directory: probability-source
+        run: npm run test:storage
 
       - name: Test the shared site header (links, current page, theme toggle)
         working-directory: probability-source
