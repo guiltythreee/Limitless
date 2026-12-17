@@ -80,4 +80,22 @@ assert.ok(plan.slots.some(slot=>slot.strategy==='remediation'&&slot.skillId===sk
   'the adaptive planner should consume calibrated assessment + training evidence');
 assert.ok(plan.slots.every(slot=>slot.reason&&slot.evidenceToChange),
   'the plan explains each selection and what evidence changes it');
+
+// A first-use screening miss alone remains a neutral evidence-building prompt.
+attempts.length=0;
+assessments[0].screeningAttempts=[{
+  targetSkillId:'math.arithmetic.addition',primarySkillId:skill,
+  questionFingerprint:'single-screening-miss',questionFamilyId:'math.family.addition.variant-a',
+  result:'wrong',independent:true,tier:'adept',createdAt:10
+}];
+assessments[0].confirmationResults=[];
+const sparseModel=window.MathCoach.learnerModel();
+assert.equal(sparseModel.skills[0].status,'insufficient-evidence');
+const sparsePlan=window.MathCoach.buildAdaptivePlan({
+  tiers:['acolyte','scribe','adept','sage'],
+  availableSkills:['math.arithmetic.addition','math.number.fractions','math.probability.events'],
+  defaultTier:'adept',sessionLength:6,now:1000
+});
+assert.ok(sparsePlan.slots.every(slot=>slot.strategy!=='remediation'),
+  'the integrated coach must not prescribe remediation from a single screening miss');
 console.log('PASS: coach combines only real assessment responses with training evidence and builds an explained adaptive plan');
