@@ -1,0 +1,118 @@
+name: Verify Linear Algebra proofs (Lean)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "formal/linear-algebra-rank-nullity/**"
+      - ".github/workflows/verify-linear-algebra-lean.yml"
+  pull_request:
+    paths:
+      - "formal/linear-algebra-rank-nullity/**"
+      - ".github/workflows/verify-linear-algebra-lean.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Build and audit formal proofs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Build Mathlib proofs and audit axioms
+        id: formal-proof
+        uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+        with:
+          lake-package-directory: formal/linear-algebra-rank-nullity
+          auto-config: false
+          build: true
+          axiom-audit: true
+          axiom-audit-root: LimitlessLinearAlgebra
+          axiom-audit-allow: propext,Classical.choice,Quot.sound
+          use-mathlib-cache: true
+
+      - name: Require a successful axiom audit
+        env:
+          AUDIT_STATUS: ${{ steps.formal-proof.outputs.axiom-audit-status }}
+        run: test "$AUDIT_STATUS" = "SUCCESS"
+
+  negative-axiom-audit:
+    name: Prove the audit rejects unsafe proofs
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Add temporary unfinished-proof fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > formal/linear-algebra-rank-nullity/LimitlessLinearAlgebra/NegativeProbe.lean <<'EOF'
+          namespace LimitlessLinearAlgebra
+          theorem unfinished_probe : True := by
+            sorry
+          end LimitlessLinearAlgebra
+          EOF
+          printf '\nimport LimitlessLinearAlgebra.NegativeProbe\n' >> formal/linear-algebra-rank-nullity/LimitlessLinearAlgebra.lean
+
+      - name: Confirm the audit rejects sorry
+        id: sorry-audit
+        continue-on-error: true
+        uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+        with:
+          lake-package-directory: formal/linear-algebra-rank-nullity
+          auto-config: false
+          build: true
+          axiom-audit: true
+          axiom-audit-root: LimitlessLinearAlgebra
+          axiom-audit-allow: propext,Classical.choice,Quot.sound
+          use-mathlib-cache: true
+
+      - name: Assert that sorry was rejected
+        env:
+          AUDIT_STATUS: ${{ steps.sorry-audit.outputs.axiom-audit-status }}
+          STEP_OUTCOME: ${{ steps.sorry-audit.outcome }}
+        run: |
+          test "$AUDIT_STATUS" = "FAILURE"
+          test "$STEP_OUTCOME" = "failure"
+
+      - name: Replace fixture with an unapproved axiom
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > formal/linear-algebra-rank-nullity/LimitlessLinearAlgebra/NegativeProbe.lean <<'EOF'
+          namespace LimitlessLinearAlgebra
+          axiom unapproved_probe : True
+          theorem uses_unapproved_probe : True := unapproved_probe
+          end LimitlessLinearAlgebra
+          EOF
+
+      - name: Confirm the audit rejects a home-rolled axiom
+        id: home-axiom-audit
+        continue-on-error: true
+        uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+        with:
+          lake-package-directory: formal/linear-algebra-rank-nullity
+          auto-config: false
+          build: true
+          axiom-audit: true
+          axiom-audit-root: LimitlessLinearAlgebra
+          axiom-audit-allow: propext,Classical.choice,Quot.sound
+          use-mathlib-cache: true
+
+      - name: Assert that the unapproved axiom was rejected
+        env:
+          AUDIT_STATUS: ${{ steps.home-axiom-audit.outputs.axiom-audit-status }}
+          STEP_OUTCOME: ${{ steps.home-axiom-audit.outcome }}
+        run: |
+          test "$AUDIT_STATUS" = "FAILURE"
+          test "$STEP_OUTCOME" = "failure"
