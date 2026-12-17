@@ -2,9 +2,9 @@
 
 **Date:** 2026-12-17 (IST)  
 **Issue:** [#535 Operationalise the Curriculum Design Standard across existing courses](https://github.com/guiltythreee/Limitless/issues/535)  
-**Base main:** `9605d0d3bf0b5d2d1012eb8f8e01e0cbdcc5f196`  
+**Base main:** `af0e84fcef23d6de93d49a78bc76b67fb2d779da`  
 **Pilot:** Probability, owned by `probability-source/`  
-**Implementation branch:** `feat/curriculum-standard-probability-pilot-20261217`
+**Implementation branch:** `feat/curriculum-standard-probability-pilot-mainline-20261217`
 
 ## Decision and scope
 
