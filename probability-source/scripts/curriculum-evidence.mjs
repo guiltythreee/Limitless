@@ -9,14 +9,14 @@ function readString(block, field) {
 function readStringArray(block, field) {
   const match = block.match(new RegExp("\\b" + field + ":\\s*\\[([^\\]]*)\\]"));
   if (!match) return null;
-  return [...match[1].matchAll(/\"([^\"]*)\"/g)].map((item) => item[1]);
+  return [...match[1].matchAll(/"([^"]*)"/g)].map((item) => item[1]);
 }
 
 export function parseCoverageLedger(source) {
   const start = source.indexOf("export const coverageAreas");
   if (start < 0) throw new Error("Coverage ledger export is missing.");
   const ledger = source.slice(start);
-  const rows = [...ledger.matchAll(/^  \\{ area: "([^"]+)"([\\s\\S]*?)^  \\},/gm)];
+  const rows = [...ledger.matchAll(/^  \{ area: "([^"]+)"([\s\S]*?)^  \},/gm)];
   return rows.map((match) => {
     const block = match[0];
     return {
@@ -38,7 +38,7 @@ function lessonBlockFor(id, sources) {
     const match = pattern.exec(source);
     if (!match) continue;
     const start = match.index;
-    const candidates = [source.indexOf("\\n  },", start), source.indexOf("\\n};", start)]
+    const candidates = [source.indexOf("\n  },", start), source.indexOf("\n};", start)]
       .filter((position) => position >= 0);
     const end = candidates.length ? Math.min(...candidates) : source.length;
     return source.slice(start, end);
@@ -99,10 +99,10 @@ export function validateCoverageLedger(rows, knownLessonIds, lessonSources = [])
       mappedLessons.add(id);
       const block = lessonBlockFor(id, lessonSources);
       if (lessonSources.length && !block) fail("lesson-source-unresolved", area, "No source record found for lesson: " + id);
-      if (block && (!/\\bobjective\\s*:/.test(block) || !/\\bbody\\s*:\\s*\\[/.test(block))) {
+      if (block && (!/\bobjective\s*:/.test(block) || !/\bbody\s*:\s*\[/.test(block))) {
         fail("lesson-teaching-structure-missing", area, "Lesson " + id + " must include an objective and teaching body.");
       }
-      if (block && !(/\\bquiz\\s*:/.test(block) || /\\bquestion\\s*:/.test(block))) {
+      if (block && !(/\bquiz\s*:/.test(block) || /\bquestion\s*:/.test(block))) {
         fail("lesson-assessment-structure-missing", area, "Lesson " + id + " has no quiz/question assessment structure.");
       }
       if (!graph.has(id)) graph.set(id, new Set());
