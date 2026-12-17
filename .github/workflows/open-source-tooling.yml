@@ -263,8 +263,8 @@ jobs:
           npm run test:header
           npm run validate:curriculum
           npm run test:curriculum-evidence
-          npx tsc --noEmit
           npm run build
+          npx tsc --noEmit
 
       - name: Validate Metallurgy on Node.js 26
         working-directory: metallurgy-source
@@ -277,8 +277,8 @@ jobs:
           npm run test:degree-planner
           npm run test:career-pathways
           npm run test:study-path
-          npx tsc --noEmit
           npm run build
+          npx tsc --noEmit
 
       - name: Validate Linear Algebra on Node.js 26
         working-directory: linear-algebra-source
