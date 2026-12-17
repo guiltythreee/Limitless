@@ -131,3 +131,62 @@ export function validateQuestion(question, profile) {
 export function validateBank(questions, profile) {
   return questions.map((question) => validateQuestion(question, profile));
 }
+
+
+/**
+ * Bank-level diagnostics are intentionally separate from per-question validity.
+ * Exact duplicates are deterministic; semantic similarity remains a human review task.
+ */
+export function summarizeQuestionBank(questions = []) {
+  const source = Array.isArray(questions) ? questions : [];
+  const countBy = (items) => {
+    const counts = new Map();
+    for (const item of items) counts.set(item, (counts.get(item) || 0) + 1);
+    return Object.fromEntries([...counts].sort(([a], [b]) => String(a).localeCompare(String(b))));
+  };
+  const ids = source.map(question => question?.id || "(missing-id)");
+  const stems = source.map(question => typeof question?.stem === "string"
+    ? question.stem.trim().replace(/\\s+/g, " ").toLowerCase() : "").filter(Boolean);
+  const formatCounts = countBy(source.map(question => question?.format || "(missing-format)"));
+  const difficultyCounts = countBy(source.map(question =>
+    Number.isInteger(question?.difficulty?.level) && Number.isInteger(question?.difficulty?.scale)
+      ? question.difficulty.level + "/" + question.difficulty.scale : "(missing)"));
+  const answerPositions = [];
+  for (const question of source) {
+    if (question?.format !== "single-choice" || !Array.isArray(question.options)) continue;
+    const index = question.options.findIndex(option => option?.correct === true);
+    if (index >= 0) answerPositions.push(String(index + 1));
+  }
+  const answerPositionCounts = countBy(answerPositions);
+  const answerTotal = answerPositions.length;
+  const answerPositionDistribution = Object.fromEntries(Object.entries(answerPositionCounts).map(([position, count]) =>
+    [position, answerTotal ? Number((count / answerTotal * 100).toFixed(1)) : 0]));
+  const duplicateIds = Object.entries(countBy(ids)).filter(([, count]) => count > 1).map(([id]) => id);
+  const duplicateStems = Object.entries(countBy(stems)).filter(([, count]) => count > 1).map(([stem]) => stem);
+  const diagnostics = [];
+  if (duplicateIds.length) diagnostics.push({rule:"BANK-001",severity:"error",ids:duplicateIds,
+    message:"Question IDs must be unique within a bank."});
+  if (duplicateStems.length) diagnostics.push({rule:"BANK-002",severity:"warning",count:duplicateStems.length,
+    message:"Exact duplicate stems require review; semantic near-duplicates need separate similarity review."});
+  const missingDifficultyCount = difficultyCounts["(missing)"] || 0;
+  if (missingDifficultyCount) diagnostics.push({rule:"BANK-003",severity:"warning",count:missingDifficultyCount,
+    message:"Some questions lack comparable difficulty metadata."});
+  if (answerTotal >= 10 && Math.max(...Object.values(answerPositionCounts)) / answerTotal > 0.5) {
+    diagnostics.push({rule:"BANK-004",severity:"warning",answerPositionDistribution,
+      message:"Correct-option positions are concentrated; review for answer-pattern clues."});
+  }
+  return {questionCount:source.length,formatCounts,difficultyCounts,answerPositionDistribution,
+    duplicateIds,exactDuplicateStemCount:duplicateStems.length,diagnostics};
+}
+
+export function auditQuestionBank(questions = [], profile) {
+  const questionResults = validateBank(questions, profile);
+  const bankSummary = summarizeQuestionBank(questions);
+  return {
+    questionCount:bankSummary.questionCount,
+    passed:questionResults.every(result=>result.passed)
+      && !bankSummary.diagnostics.some(diagnostic=>diagnostic.severity==="error"),
+    questionResults,
+    bankSummary,
+  };
+}

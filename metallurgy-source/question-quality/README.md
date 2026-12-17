@@ -45,3 +45,12 @@ flag likely giveaways; plausibility and defensibility remain human review gates.
 
 The engine is read-only. It does not rewrite question text, alter answers,
 renumber questions, migrate user progress, or change the study UI.
+
+
+## Bank-level diagnostics and LQAS opt-in profile
+
+`summarizeQuestionBank` reports duplicate IDs, exact duplicate stems, format/difficulty counts and correct-option position concentration. `auditQuestionBank` combines these diagnostics with the existing per-question validator. Duplicate IDs are errors; exact duplicate stems and concentrated key positions are review signals. These checks do not detect semantic near-duplicates or establish question correctness.
+
+The registered `general.single-choice.lqas.v1` profile is opt-in. It requires four options, one key, an explanation, source and difficulty metadata, a rationale and misconception tag on each distractor, and warns about conspicuously long correct options. Registering the profile does not automatically enrol any existing question bank. A course owner must compare audit results and approve enforcement.
+
+Run `npm run test:quality` from `metallurgy-source` to exercise the shared engine and discipline adapters.

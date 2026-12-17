@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { validateQuestion, validateBank } from "../core/validate.mjs";
+import { validateQuestion, validateBank, summarizeQuestionBank, auditQuestionBank } from "../core/validate.mjs";
+import { getProfile } from "../index.mjs";
 
 const profile = {
   id: "test.single-choice.v1", discipline: "test", format: "single-choice",
@@ -82,3 +83,36 @@ const giveawayQuestion = {...optionQualityQuestion,options:[
 assert.ok(validateQuestion(giveawayQuestion,giveawayProfile).issues.some(issue=>issue.rule==="HEURISTIC-001"),
   "a conspicuously long correct option is flagged for review without being auto-rejected");
 console.log("19 shared-engine tests passed");
+
+
+const lqasProfile = getProfile("general.single-choice.lqas.v1");
+const lqasQuestion = {
+  ...optionQualityQuestion,
+  explanation: "The theorem applies under the stated assumptions and gives the required dimension relationship for this linear map.",
+  source: {course:"Linear Algebra",chapter:"Linear maps",topic:"Rank and nullity",subtopic:"rank-nullity"},
+};
+assert.equal(validateQuestion(lqasQuestion,lqasProfile).passed,true);
+assert.ok(validateQuestion({...lqasQuestion,options:lqasQuestion.options.map(option=>
+  option.id==="b"?{...option,rationale:"Too short"}:option)},lqasProfile)
+  .issues.some(issue=>issue.rule==="FORMAT-011"));
+
+const duplicateBank = summarizeQuestionBank([
+  lqasQuestion,{...lqasQuestion},{...lqasQuestion,id:"q-3",stem:"A different question",format:"numerical",difficulty:{level:2,scale:5}}
+]);
+assert.deepEqual(duplicateBank.duplicateIds,[lqasQuestion.id]);
+assert.equal(duplicateBank.exactDuplicateStemCount,1);
+assert.equal(duplicateBank.formatCounts["single-choice"],2);
+assert.equal(duplicateBank.formatCounts.numerical,1);
+assert.ok(duplicateBank.diagnostics.some(issue=>issue.rule==="BANK-001"));
+assert.ok(duplicateBank.diagnostics.some(issue=>issue.rule==="BANK-002"));
+assert.ok(duplicateBank.diagnostics.some(issue=>issue.rule==="BANK-003"));
+const concentratedKeys = summarizeQuestionBank(Array.from({length:10},(_,index)=>({
+  id:"key-position-"+index,format:"single-choice",stem:"Question "+index,
+  options:[{id:"a",text:"Key",correct:true},{id:"b",text:"Distractor B"},
+    {id:"c",text:"Distractor C"},{id:"d",text:"Distractor D"}],
+  difficulty:{level:2,scale:5},
+})));
+assert.ok(concentratedKeys.diagnostics.some(issue=>issue.rule==="BANK-004"));
+assert.equal(auditQuestionBank([lqasQuestion],lqasProfile).passed,true);
+assert.equal(auditQuestionBank([lqasQuestion,{...lqasQuestion}],lqasProfile).passed,false,
+  "duplicate IDs are a bank-level error even when each question passes individually");

@@ -88,3 +88,10 @@ assert.equal(validateQuestion(matchQuestion, getProfile("mt203.match.v1")).passe
 assert.equal(validateQuestion({ ...matchQuestion, metadata: {} }, getProfile("mt203.match.v1")).passed, false);
 
 console.log("MT203 adapter tests passed (native taxonomy mapping + unknown-type guard)");
+
+const rationaleOnly = adaptMT203Question({
+  ...source,
+  distractors:{b:"Confuses the repeat unit with a complete polymer chain."},
+},topic);
+assert.equal(rationaleOnly.options.find(option=>option.id==="b").rationale,
+  "Confuses the repeat unit with a complete polymer chain.");
