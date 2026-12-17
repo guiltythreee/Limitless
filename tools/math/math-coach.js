@@ -16,8 +16,8 @@
   var SKILL_WINDOW = S.LIMITS.SKILL_WINDOW;
 
   /* ---------- pure diagnosis ---------- */
-  function diagnose(acc, ratio, n) {
-    if (n < 3) return { text: 'Too few to judge', cls: '' };
+  function diagnose(acc,ratio,n,distinctQuestions) {
+    if(n<3||(distinctQuestions!==undefined&&distinctQuestions<3))return{text:'Too few to judge',cls:''};
     if (acc >= 0.95 && ratio <= 1) return { text: 'Strong', cls: 'strong' };
     if (acc >= 0.95) return { text: 'Accurate but slow', cls: 'warn' };
     if (acc < 0.8) return { text: 'Needs practice', cls: 'bad' };
@@ -30,21 +30,30 @@
     return 'standard';
   }
 
+  function questionIdentity(a) {
+    if(a&&typeof a.questionId==='string'&&a.questionId)return a.questionId;
+    if(a&&typeof a.q==='string'&&a.q.trim())return a.q.normalize('NFKC').replace(/\s+/g,' ').trim();
+    return null;
+  }
+  function distinctQuestionCount(list) {
+    return new Set(list.map(questionIdentity).filter(Boolean)).size;
+  }
+
   /* ---------- skill statistics ---------- */
   function localSkillStats() {
     var atts = S.load(KEY_ATT, []), by = {}, out = {};
     for (var i = atts.length - 1; i >= 0; i--) {
       var a = atts[i];
-      if (!a || typeof a.s !== 'string' || a.r === 'skip' || !(a.target > 0)) continue;
+      if(!a||typeof a.s!=='string'||a.r==='skip'||a.r==='timeout'||!(a.target>0))continue;
       var list = by[a.s] || (by[a.s] = []);
       if (list.length < SKILL_WINDOW) list.push(a);
     }
     Object.keys(by).forEach(function (skill) {
       var list = by[skill];
       var right = list.filter(function (a) { return a.r === 'correct'; }).length;
-      out[skill] = { n: list.length, acc: right / list.length,
-        ratio: U.median(list.map(function (a) { return a.time / (a.effectiveTarget > 0 ? a.effectiveTarget : a.target); })),
-        medTime: U.median(list.map(function (a) { return a.time; })) };
+      out[skill]={n:list.length,distinctQuestions:distinctQuestionCount(list),acc:right/list.length,
+        ratio:U.median(list.map(function(a){return a.time/(a.effectiveTarget>0?a.effectiveTarget:a.target);})),
+        medTime:U.median(list.map(function(a){return a.time;}))};
     });
     return out;
   }
@@ -56,11 +65,12 @@
     Object.keys(pri).forEach(function (k) { keys[k] = 1; });
     Object.keys(keys).forEach(function (k) {
       var l = loc[k], p = pri[k];
-      if (l && !p) { out[k] = { n: l.n, acc: l.acc, ratio: l.ratio, medTime: l.medTime, src: 'local' }; return; }
-      if (p && !l) { out[k] = { n: p.n, acc: p.acc, ratio: p.ratio, medTime: p.medTime, src: 'uploaded' }; return; }
-      var wl = l.n, wp = Math.min(p.n, SKILL_WINDOW) * 0.7, w = wl + wp;
-      out[k] = { n: l.n + Math.round(wp), acc: (l.acc * wl + p.acc * wp) / w, ratio: (l.ratio * wl + p.ratio * wp) / w,
-        medTime: (l.medTime * wl + p.medTime * wp) / w, src: 'mixed' };
+      if(l&&!p){out[k]={n:l.n,distinctQuestions:l.distinctQuestions,acc:l.acc,ratio:l.ratio,medTime:l.medTime,src:'local'};return;}
+      if(p&&!l){out[k]={n:p.n,distinctQuestions:Number(p.distinctQuestions||0),acc:p.acc,ratio:p.ratio,medTime:p.medTime,src:'uploaded'};return;}
+      var wl=l.n,wp=Math.min(p.n,SKILL_WINDOW)*0.7,w=wl+wp;
+      out[k]={n:l.n+Math.round(wp),distinctQuestions:l.distinctQuestions,
+        acc:(l.acc*wl+p.acc*wp)/w,ratio:(l.ratio*wl+p.ratio*wp)/w,
+        medTime:(l.medTime*wl+p.medTime*wp)/w,src:'mixed'};
     });
     return out;
   }
@@ -69,7 +79,7 @@
     var atts = S.load(KEY_ATT, []), by = {}, out = [];
     for (var i = atts.length - 1; i >= 0; i--) {
       var a = atts[i];
-      if (!a || typeof a.s !== 'string' || typeof a.t !== 'string' || a.r === 'skip' || !(a.target > 0)) continue;
+      if(!a||typeof a.s!=='string'||typeof a.t!=='string'||a.r==='skip'||a.r==='timeout'||!(a.target>0))continue;
       var key = a.s + '\\u0000' + a.t;
       var list = by[key] || (by[key] = []);
       if (list.length < SKILL_WINDOW) list.push(a);
@@ -77,16 +87,16 @@
     Object.keys(by).forEach(function (key) {
       var list = by[key], parts = key.split('\\u0000');
       var right = list.filter(function (a) { return a.r === 'correct'; }).length;
-      out.push({ skill: parts[0], tier: parts[1], n: list.length, acc: right / list.length,
-        ratio: U.median(list.map(function (a) { return a.time / (a.effectiveTarget > 0 ? a.effectiveTarget : a.target); })),
-        medTime: U.median(list.map(function (a) { return a.time; })) });
+      out.push({skill:parts[0],tier:parts[1],n:list.length,distinctQuestions:distinctQuestionCount(list),acc:right/list.length,
+        ratio:U.median(list.map(function(a){return a.time/(a.effectiveTarget>0?a.effectiveTarget:a.target);})),
+        medTime:U.median(list.map(function(a){return a.time;}))});
     });
     return out;
   }
   function analyseByTier() {
     var rows = localSkillTierStats().map(function (s) {
-      var dg = diagnose(s.acc, s.ratio, s.n);
-      return { skill: s.skill, tier: s.tier, n: s.n, acc: s.acc, ratio: s.ratio, medTime: s.medTime, diag: dg,
+      var dg=diagnose(s.acc,s.ratio,s.n,s.distinctQuestions);
+      return {skill:s.skill,tier:s.tier,n:s.n,distinctQuestions:s.distinctQuestions,acc:s.acc,ratio:s.ratio,medTime:s.medTime,diag:dg,
         kind: kindFor(dg.text),
         weakness: (1 - s.acc) * 3 + Math.max(0, Math.min(3, s.ratio) - 1) * 1.2 };
     });
@@ -97,8 +107,8 @@
   function analyse() {
     var st = skillStats(), rows = [];
     Object.keys(st).forEach(function (skill) {
-      var s = st[skill], dg = diagnose(s.acc, s.ratio, s.n);
-      rows.push({ skill: skill, n: s.n, acc: s.acc, ratio: s.ratio, medTime: s.medTime, diag: dg, src: s.src,
+      var s=st[skill],dg=diagnose(s.acc,s.ratio,s.n,s.distinctQuestions);
+      rows.push({skill:skill,n:s.n,distinctQuestions:s.distinctQuestions,acc:s.acc,ratio:s.ratio,medTime:s.medTime,diag:dg,src:s.src,
         kind: kindFor(dg.text),
         weakness: (1 - s.acc) * 3 + Math.max(0, Math.min(3, s.ratio) - 1) * 1.2 });
     });
@@ -106,7 +116,8 @@
     return rows;
   }
   function prescription(rows) {
-    var weak = rows.filter(function (r) { return r.n >= 5 && r.diag.text !== 'Strong' && r.diag.text !== 'Too few to judge'; }).slice(0, 3);
+    var weak=rows.filter(function(r){return r.n>=5&&r.distinctQuestions>=5&&
+      r.diag.text!=='Strong'&&r.diag.text!=='Too few to judge';}).slice(0,3);
     if (!weak.length) return null;
     var weights = {};
     weak.forEach(function (r) { weights[r.skill] = Math.max(0.5, r.weakness); });
@@ -114,7 +125,7 @@
   }
   function snapshotBefore(skills) {
     var st = skillStats(), out = {};
-    skills.forEach(function (k) { if (st[k]) out[k] = { acc: st[k].acc, ratio: st[k].ratio, n: st[k].n }; });
+    skills.forEach(function(k){if(st[k])out[k]={acc:st[k].acc,ratio:st[k].ratio,n:st[k].n,distinctQuestions:st[k].distinctQuestions||0};});
     return out;
   }
   function buildDrillCfg(forceAuto, drillFocus, skillsList, drillKinds) {
