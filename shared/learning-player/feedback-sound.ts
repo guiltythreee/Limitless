@@ -111,7 +111,7 @@ export function subscribeLearningFeedbackPreferences(
 function createBrowserAudioContext(): AudioContext | null {
   if (typeof window === "undefined") return null;
   try {
-    const browser = window as Window & { webkitAudioContext?: typeof AudioContext };
+    const browser = window as Window & { AudioContext?: typeof AudioContext; webkitAudioContext?: typeof AudioContext };
     const Constructor = browser.AudioContext ?? browser.webkitAudioContext;
     return Constructor ? new Constructor() : null;
   } catch {
@@ -188,7 +188,7 @@ export function createLearningFeedbackSettingsControl(
   function syncControls(root: HTMLDetailsElement): void {
     const preferences = readLearningFeedbackPreferences();
     const controls = root.querySelectorAll<HTMLInputElement>("[data-feedback-control]");
-    for (const control of controls) {
+    for (const control of Array.from(controls)) {
       const name = control.dataset.feedbackControl;
       if (name === "enabled") control.checked = preferences.enabled;
       else if (name === "answerFeedback") control.checked = preferences.answerFeedback;
