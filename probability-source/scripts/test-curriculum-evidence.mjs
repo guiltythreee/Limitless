@@ -30,6 +30,7 @@ assert.equal(parsed.length, 1);
 assert.deepEqual(parsed[0].lessonIds, ["intro"]);
 assert.deepEqual(parsed[0].assessmentLessonIds, ["intro"]);
 
+// Keep the source-backed teaching/assessment happy path explicit beside the failure fixtures.
 const valid = validateCoverageLedger([base], new Set(["intro"]), [source]);
 assert.equal(valid.valid, true, JSON.stringify(valid.errors));
 
