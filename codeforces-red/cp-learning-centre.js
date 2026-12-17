@@ -1,6 +1,16 @@
 (function () {
   'use strict';
   const KEY='limitless.cp.learning-centre.v1';
+  const CP_CENTRE_READ_OWNER='CP Learning Centre progress read';
+  const CP_CENTRE_WRITE_OWNER='CP Learning Centre progress save';
+  let storageReadBlocked=false;
+  const cpCentreStorageHealth=import('../shared/storage-health.mjs').catch(()=>null);
+  function reportCpCentreStorageFailure(owner,operation,error,retry){
+    cpCentreStorageHealth.then(api=>api&&api.reportStorageFailure(owner,operation,error,retry));
+  }
+  function reportCpCentreStorageRecovered(owner){
+    cpCentreStorageHealth.then(api=>api&&api.reportStorageRecovered(owner));
+  }
   const $=id=>document.getElementById(id);
   const GFG_ALGO_QUIZ='https://www.geeksforgeeks.org/dsa/algorithms-gq/';
   const GFG_DS_QUIZ='https://www.geeksforgeeks.org/dsa/data-structure-quiz/';
@@ -129,8 +139,42 @@
   ];
   let state={checks:{}},track='all',stage='all',query='';
   function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-  function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||'{}');state={checks:x.checks&&typeof x.checks==='object'?x.checks:{}};}catch(_){state={checks:{}};}}
-  function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(_){}}
+  function load(){
+    let raw=null;
+    try{
+      raw=localStorage.getItem(KEY);
+      const x=JSON.parse(raw||'{}');
+      state={checks:x.checks&&typeof x.checks==='object'?x.checks:{}};
+      storageReadBlocked=false;
+      reportCpCentreStorageRecovered(CP_CENTRE_READ_OWNER);
+    }catch(error){
+      if(raw!==null){try{localStorage.setItem(KEY+'.recovery',raw);}catch(_){}}
+      storageReadBlocked=true;
+      state={checks:{}};
+      reportCpCentreStorageFailure(CP_CENTRE_READ_OWNER,'read learning checklist',error);
+    }
+  }
+  function save(){
+    if(storageReadBlocked)return false;
+    try{
+      localStorage.setItem(KEY,JSON.stringify(state));
+      reportCpCentreStorageRecovered(CP_CENTRE_WRITE_OWNER);
+      return true;
+    }catch(error){
+      const retry=()=>{
+        try{
+          localStorage.setItem(KEY,JSON.stringify(state));
+          reportCpCentreStorageRecovered(CP_CENTRE_WRITE_OWNER);
+          return true;
+        }catch(retryError){
+          reportCpCentreStorageFailure(CP_CENTRE_WRITE_OWNER,'save learning checklist',retryError,retry);
+          return false;
+        }
+      };
+      reportCpCentreStorageFailure(CP_CENTRE_WRITE_OWNER,'save learning checklist',error,retry);
+      return false;
+    }
+  }
   function renderLesson(lesson) {
     const sections = (lesson.sections || []).map((section) => {
       const points = section.points?.length
