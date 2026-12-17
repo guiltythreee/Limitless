@@ -35,7 +35,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Test conservative auto-merge path policy
-        run: node --test .github/scripts/pr-automerge-policy.test.cjs .github/scripts/generated-export-evidence.test.cjs .github/scripts/generated-export-evidence.test.cjs
+        run: node --test .github/scripts/pr-automerge-policy.test.cjs .github/scripts/generated-export-evidence.test.cjs
 
   merge-eligible:
     if: github.repository == 'guiltythreee/Limitless' && github.ref == 'refs/heads/main'
@@ -67,7 +67,7 @@ jobs:
 
       - name: Test pull-request auto-merge policy
         if: env.GH_TOKEN != ''
-        run: node --test .github/scripts/pr-automerge-policy.test.cjs
+        run: node --test .github/scripts/pr-automerge-policy.test.cjs .github/scripts/generated-export-evidence.test.cjs
 
       - name: Evaluate queue, merge eligible PRs, and explain every hold
         if: env.GH_TOKEN != ''
