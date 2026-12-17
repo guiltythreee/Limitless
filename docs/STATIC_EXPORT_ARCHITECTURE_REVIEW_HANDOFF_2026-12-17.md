@@ -229,3 +229,25 @@ Cloudflare also documents version skew: old HTML can request hashed chunks that 
 5. Keep committed exports and freshness checks until a complete alternative passes every acceptance gate and receives human approval.
 
 
+
+
+### Execution checkpoint — build-and-stage prototype (17 December 2026)
+
+**Publisher pilot:** PR #729 has merged. PR #737 corrected the reusable workflow reference to the merged main commit. This completed the initial Statistics publisher extraction, but the new export PR flow exposed a separate reproducibility issue: Statistics refresh PR #748 changes Next.js build IDs and HTML references even though statistics-source/ and shared/ inputs are unchanged. The generated snapshot is being held; do not merge it as build-only churn.
+
+**Prototype implementation:** PR #736 adds a branch-isolated, non-production GitHub Actions workflow and a local staged-tree verifier. The branch was rebased onto current main 0b89118b7ebf6f71a48fd7e9ea429cf6a2a08b91; prototype head at this checkpoint is ce7f255700dca4d250bdc5e64deb1562cd56b204. Its workflow:
+- builds Probability, Logical Reasoning, Statistics, Linear Algebra and Metallurgy in parallel, retaining their existing module-specific regression suites and static-export checks;
+- builds Bookkeys using the production build command and stages it at its existing route;
+- regenerates the Studies catalogue from the current registrations;
+- overlays the five fresh module outputs into a temporary copy of the root asset tree;
+- builds and validates the content registry/search index after the fresh module outputs have been staged;
+- verifies root-site assets, all ten module route roots, module/shared asset references, Bookkeys/Maths Trainer/Open Source tooling assets, and excludes source workspaces, Next.js caches and source markers;
+- invokes Wrangler with deploy --dry-run against the temporary directory and retains the staged tree as a short-lived artifact.
+
+**No production path is changed:** the prototype does not invoke the Cloudflare deploy action, use production credentials, change wrangler.jsonc on main, replace committed exports, or remove freshness markers. The five current generated-export directories remain in place.
+
+**Test corrections:** initial run #50117896618 found a module-workspace working-directory mistake in route verification and a Statistics type-check ordering mismatch. The module route step now runs inside each workspace; Statistics type-check now follows next build, matching its existing workflow. The exact-head run https://github.com/guiltythreee/Limitless/actions/runs/50119306240 is queued; no pass is claimed yet.
+
+**Current production freshness:** Probability and Logical Reasoning need refreshed export markers after Supabase input changes (PRs #746 and #744 are open). Statistics needs a marker refresh after its workflow change, but PR #748 is held because build IDs vary between repeat builds. Linear Algebra and Metallurgy are current under the actual deployment pathspecs. Keep the production freshness guard fail-closed.
+
+**Remaining experiment gates:** complete the current CI run; capture module build durations and staged file count/bytes; inspect Wrangler's dry-run bundle/asset manifest; run a clean repeat-build comparison (starting with Statistics); and separately test cache/version skew, interrupted builds and rollback in an isolated environment. Do not remove committed exports or change production deployment architecture until those checks pass and a human approves the migration.
