@@ -95,10 +95,18 @@
     });
     var queues={remediation:[],transfer:[],maintenance:[],progression:[],evidence:[]};
     var serial=0;
+    function recentUnique(rows,key,limit){
+      var out=[];
+      for(var i=rows.length-1;i>=0&&out.length<limit;i--){
+        var value=rows[i][key];
+        if(value&&out.indexOf(value)<0)out.push(value);
+      }
+      return out.reverse();
+    }
     function contextFor(skillId){
       var rows=recent[skillId]||[];
-      var familyIds=uniqueStrings(rows.map(function(row){return row.family;}).filter(Boolean)).slice(-4);
-      var prompts=uniqueStrings(rows.map(function(row){return row.prompt;}).filter(Boolean)).slice(-20);
+      var familyIds=recentUnique(rows,'family',4);
+      var prompts=recentUnique(rows,'prompt',20);
       var allFamilies=uniqueStrings(familiesBySkill[skillId]||[]);
       var unseen=allFamilies.filter(function(id){return familyIds.indexOf(id)<0;});
       return{recentFamilies:familyIds,recentPrompts:prompts,unseenFamilies:unseen,allFamilies:allFamilies};
