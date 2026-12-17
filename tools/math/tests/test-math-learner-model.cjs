@@ -31,6 +31,15 @@ assert.equal(state(rows,skill,'tier:abyss').status,'provisional-concern','higher
 rows=Array.from({length:10},(_,i)=>row(skill,i%2?'family-b':'family-a',true,'tier:adept',{time:30,target:10,effectiveTarget:10}));
 assert.equal(state(rows,skill).status,'demonstrated','slow accurate work is competence evidence, not conceptual weakness');
 assert.ok(state(rows,skill).pace.medianTargetRatio>1,'pace is reported separately from conceptual accuracy');
+const sessionRows=[
+  row(skill,'family-a',true,'tier:adept',{run:'session-a',ts:1000}),
+  row(skill,'family-b',true,'tier:adept',{run:'session-a',ts:1100}),
+  row(skill,'family-a',true,'tier:adept',{run:'session-b',ts:2000})
+];
+const longitudinal=state(sessionRows,skill);
+assert.equal(longitudinal.sessionCount,2,'the learner model reports distinct completed practice sessions');
+assert.equal(longitudinal.firstSeenAt,1000,'the learner model retains the first evidence timestamp');
+assert.equal(longitudinal.lastSeenAt,2000,'the learner model retains the latest evidence timestamp');
 rows=Array.from({length:10},(_,i)=>row(skill,i%2?'family-b':'family-a',false,'tier:adept',{independent:false,hintCount:1}));
 assert.equal(model.evaluate(rows).evidenceQuestions,0,'assisted answers are excluded');
 rows=[...Array.from({length:8},(_,i)=>row(skill,i%2?'family-b':'family-a',i>=5)),
