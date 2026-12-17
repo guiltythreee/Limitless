@@ -43,7 +43,7 @@ A generated export PR is recognized only when its head branch is the module's ex
 - module key and export target;
 - exact source commit and source workflow path;
 - source workflow run ID and artifact name;
-- reusable publisher workflow path and the exact publisher workflow blob SHA used by that run;
+- reusable publisher workflow path and the exact publisher workflow commit SHA pinned by the source workflow;
 - the exact source pathspec list whose contents must remain unchanged.
 
 The trusted-main controller independently checks the source workflow run is a successful push/workflow_dispatch on main at the declared source commit, both the build and publisher jobs succeeded, the run references the recorded publisher workflow revision, and the generated .source-commit matches. It verifies the source commit is an ancestor of current main and that none of the declared source paths changed after the build. The PR must change only the generated output directory; all normal exact-head checks, mapped validators and Agent PR evidence must pass. Main/head/body are rechecked immediately before the exact-head squash merge to prevent a stale-source or time-of-check/time-of-use merge.
