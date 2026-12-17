@@ -94,3 +94,10 @@ const planned = validateCoverageLedger(
 assert.equal(planned.valid, false, "A planned-only ledger cannot leave an existing published lesson unmapped.");
 
 console.log("Curriculum evidence tests passed (valid evidence, unresolved links, missing assessment, invalid prerequisite, cycle and planned scope).");
+
+
+const coverageWithTopicIds = read("app/content/coverage.ts");
+const topicIds = [...coverageWithTopicIds.matchAll(/\{\s*id:\s*"([a-z0-9-]+)",\s*area:/g)].map(match => match[1]);
+if (topicIds.length !== 35) throw new Error("Expected 35 stable topic IDs; found " + topicIds.length);
+if (new Set(topicIds).size !== topicIds.length) throw new Error("Coverage topic IDs must be unique.");
+if (topicIds.some(id => !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id))) throw new Error("Coverage topic IDs must be canonical lowercase slugs.");
