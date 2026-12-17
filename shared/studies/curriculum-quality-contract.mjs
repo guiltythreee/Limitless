@@ -524,7 +524,6 @@ export function auditCurriculumQualityProfiles(registrations = []) {
         } else {
           const seenTopicIds = new Set();
           const seenTopicTitles = new Set();
-          const seenLessonIds = new Set();
           const seenExampleIds = new Set();
           const seenVisualIds = new Set();
           const seenConceptIds = new Set();
@@ -767,12 +766,11 @@ export function auditCurriculumQualityProfiles(registrations = []) {
                   "Every lesson-archetype record needs an existing stable lessonId.",gateSeverity(),topic.topicId);
                 continue;
               }
-              if (lessonEvidenceById.has(lessonId) || seenLessonIds.has(lessonId)) add(profile,disciplineId,
+              if (lessonEvidenceById.has(lessonId)) add(profile,disciplineId,
                 "curriculum-quality-lesson-evidence-duplicate","teaching-completeness",
                 "A lesson must have exactly one archetype record within a profile.","error",lessonId);
               else {
                 lessonEvidenceById.set(lessonId,lesson);
-                seenLessonIds.add(lessonId);
               }
 
               const lessonContent = contentById.get(lessonId);
