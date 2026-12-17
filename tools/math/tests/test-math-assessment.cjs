@@ -30,8 +30,11 @@ const varied=[
   {targetSkillId:'math.arithmetic.multiplication',result:'wrong',questionFingerprint:'m-2',questionFamilyId:'math.family.multiplication.general',independent:true},
   {targetSkillId:'math.arithmetic.multiplication',result:'correct',questionFingerprint:'m-3',questionFamilyId:'math.family.multiplication.general',independent:true}
 ];
-assert.equal(A.summarizeConfirmation('math.arithmetic.multiplication',varied).status,'provisional-concern',
+const variedSummary=A.summarizeConfirmation('math.arithmetic.multiplication',varied);
+assert.equal(variedSummary.status,'provisional-concern',
   'two independent failures across two families may produce only a provisional concern');
+assert.deepEqual(new Set(variedSummary.questionFingerprints),new Set(['m-1','m-2','m-3']));
+assert.equal(variedSummary.questionFamilyIds.length,2,'confirmation summary must retain family identities for later deduplication');
 
 const sameFamily=varied.map(x=>({...x,questionFamilyId:'math.family.multiplication.facts'}));
 assert.equal(A.summarizeConfirmation('math.arithmetic.multiplication',sameFamily).status,'insufficient-evidence',
@@ -68,6 +71,10 @@ for(let i=0;i<3;i++){
 }
 assert.equal(new Set(multiplication.map(q=>q.questionFingerprint)).size,3,
   'targeted confirmation must generate three distinct prompts');
+const freshAfterScreening=E.assessmentQuestion('math.arithmetic.multiplication','adept',variedRng,variedCtx,
+  {excludeQuestionFingerprints:[multiplication[0].questionFingerprint]});
+assert.notEqual(freshAfterScreening.questionFingerprint,multiplication[0].questionFingerprint,
+  'confirmation generation must avoid reusing a screening/previous-session prompt fingerprint');
 assert.ok(multiplication.every(q=>within(q.primarySkillId,'math.arithmetic.multiplication')),
   'confirmation questions must remain within the requested skill');
 
