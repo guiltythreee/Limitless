@@ -13,9 +13,11 @@ const base = {
 };
 const source = '  { id: "intro", rank: 9, objective: "Model events.", body: ["Teach."], examples: [], quiz: [] }';
 
-const parsed = parseCoverageLedger('export const coverageAreas = [
-  { area: "Foundations", status: "expanded", scope: "core", pathways: ["Foundations"], referenceSections: ["Blitzstein & Hwang (2e), ch. 1", "Ross (10e), ch. 1"], lessonIds: ["intro"], prerequisiteLessonIds: [], assessmentLessonIds: ["intro"] },
-];');
+const parsed = parseCoverageLedger([
+  'export const coverageAreas = [',
+  '  { area: "Foundations", status: "expanded", scope: "core", pathways: ["Foundations"], referenceSections: ["Blitzstein & Hwang (2e), ch. 1", "Ross (10e), ch. 1"], lessonIds: ["intro"], prerequisiteLessonIds: [], assessmentLessonIds: ["intro"] },',
+  '];',
+].join("\n"));
 assert.equal(parsed.length, 1);
 assert.deepEqual(parsed[0].lessonIds, ["intro"]);
 assert.deepEqual(parsed[0].assessmentLessonIds, ["intro"]);
