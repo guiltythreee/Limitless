@@ -17,7 +17,7 @@
   function promptIdentity(row){
     if(typeof row.questionId==='string'&&row.questionId.trim())return row.questionId.trim();
     if(typeof row.questionFingerprint==='string'&&row.questionFingerprint.trim())return row.questionFingerprint.trim();
-    var prompt=String(row.q||row.text||'').normalize('NFKC').replace(/\\s+/g,' ').trim();
+    var prompt=String(row.q||row.text||'').normalize('NFKC').replace(/\s+/g,' ').trim();
     return prompt||null;
   }
   function bandOf(row){
