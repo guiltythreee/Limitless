@@ -89,6 +89,23 @@ Math Trainer is the strongest first pilot candidate because its practice engine 
 
 This is a dependency inventory, **not an offline-capability claim**. There is still no service worker or user-controlled section download, and no airplane-mode reload test. Before the pilot can be labelled offline, the future package must precache the complete local dependency closure, keep Supabase sign-in/sync explicitly online-only, verify reload and supported exercises in airplane mode, and prove cache updates are atomic with rollback to the last-known-good package. Other sections require their own full dependency graphs before rollout.
 
+### Storage write-failure audit — first pass (17 December 2026)
+
+The first cross-module scan confirms that Math Trainer was not the only silent-write risk. The full owner/caller audit is still in progress; the following are concrete code paths, not a claim that every storage path has been reviewed:
+
+| Owner | Current write/error behavior observed | Follow-up |
+|---|---|---|
+| Math Trainer | PR #740 surfaces read/write errors, holds failed writes for retry, and blocks fallback writes after failed reads. | Merged and tested. |
+| Probability / Linear Algebra / Logical Reasoning | Each app's app/lib/store.ts catches localStorage write errors and returns false from persist(); commit() returns that boolean, but startup/migration/hydration writes ignore it. UI handling of commit(false) still needs tracing. | Add a visible degraded-save state and ensure all mutation/startup paths report failures; preserve reward semantics and cloud-hydration ordering. |
+| Metallurgy course progress | app/lib/progress.ts and app/platform/course-progress.ts catch and discard localStorage write failures; callers receive no save result. | Surface failures through the course UI and test per-course progress/reward writes. |
+| CP Learning Centre / Road to Red / Codeforces problem and contest state | cp-learning-centre.js and codeforces-red.js swallow save exceptions; codeforces-problems.js and codeforces-contests.js also suppress failures for saved problems, notes, mistake tags and contest state. | Keep local-only keys local; add visible failure reporting and verify existing Competition backup v4 recovery. |
+| Competition | competition.js verifies the saved JSON by reading it back and updates its storage-note UI on success/failure; unreadable previous data is copied to a .recovery key when storage permits. | Keep this as the stronger existing pattern; test recovery-copy failure and import rollback. |
+| Lectern IndexedDB | tools/lectern/store.mjs rejects request and transaction errors/aborts rather than swallowing them. | Audit UI callers to confirm rejected writes become visible and do not discard in-memory edits. |
+| Bookkeys IndexedDB | bookkeys-v1-database.ts rejects request errors and transaction abort/error events. | Preserve; verify all import/write UI callers present recoverable failure states. |
+| Course drafts / Meta / theme preferences | Course drafts and Meta use direct localStorage writes; theme helpers catch preference failures silently. | Classify user-authored drafts/rewards as important; theme preference can remain best-effort. |
+
+No module calls navigator.storage.persist() or navigator.storage.estimate(), and no common storage-health UI/event contract exists. The local platform API is the first candidate: request persistence only after an explicit user action, show the grant/denial result, estimate usage/quota, and report actual write/transaction failures from the owning module. A persistence grant is best-effort, not a backup. Do not introduce a second data store or claim that a shared quota estimate prevents write failures.
+
 ### Phase 0 follow-on implementation checkpoints
 
 - **Math Trainer persistence:** PR #740 merged; failed browser-storage reads/writes are visible and retryable, with regression and browser checks passed.
