@@ -1,6 +1,6 @@
 # Data durability, safe major updates and offline sections
 
-**Status:** Phase 0 audit underway; privacy correction is in [PR #713](https://github.com/guiltythreee/Limitless/pull/713), exact-head checks pending. No migration of learner records or Bookkeys files has been run.
+**Status:** Phase 0 audit underway; privacy correction is in [PR #713](https://github.com/guiltythreee/Limitless/pull/713), and all applicable exact-head CI checks passed. Merge/deploy is held for owner approval of the destructive legacy cloud-row cleanup. No migration of learner records or Bookkeys files has been run.
 **Tracking issue:** [#697 — Data durability, safe major updates, and downloadable offline sections](https://github.com/guiltythreee/Limitless/issues/697)
 **Current base:** `d2cf37d18edbd9efc81e14b56a892437093d2f61` (17 December 2026).
 **Production:** Cloudflare Worker, `https://limitless.beyondthelimits.workers.dev`.
