@@ -31,6 +31,22 @@ assert.equal(state(rows,skill,'tier:abyss').status,'provisional-concern','higher
 rows=Array.from({length:10},(_,i)=>row(skill,i%2?'family-b':'family-a',true,'tier:adept',{time:30,target:10,effectiveTarget:10}));
 assert.equal(state(rows,skill).status,'demonstrated','slow accurate work is competence evidence, not conceptual weakness');
 assert.ok(state(rows,skill).pace.medianTargetRatio>1,'pace is reported separately from conceptual accuracy');
+const sessionRows=[
+  row(skill,'family-a',true,'tier:adept',{run:'practice-a',ts:1000}),
+  row(skill,'family-b',true,'tier:adept',{run:'practice-a',ts:1100}),
+  row(skill,'family-a',true,'tier:adept',{run:'practice-b',ts:2000})
+];
+const longitudinal=state(sessionRows,skill);
+assert.equal(longitudinal.sessionCount,2,'distinct practice runs are counted as separate sessions');
+assert.equal(longitudinal.firstSeenAt,1000,'the model retains the first practice timestamp');
+assert.equal(longitudinal.lastSeenAt,2000,'the model retains the latest practice timestamp');
+const withAssessment=sessionRows.concat([
+  row(skill,'family-a',true,'tier:adept',{run:'assessment:baseline',ts:500})
+]);
+const practiceOnly=state(withAssessment,skill);
+assert.equal(practiceOnly.sessionCount,2,'baseline assessments do not inflate practice session count');
+assert.equal(practiceOnly.firstSeenAt,1000,'assessment timestamps do not replace the first practice timestamp');
+assert.equal(practiceOnly.lastSeenAt,2000,'assessment timestamps do not replace the latest practice timestamp');
 rows=Array.from({length:10},(_,i)=>row(skill,i%2?'family-b':'family-a',false,'tier:adept',{independent:false,hintCount:1}));
 assert.equal(model.evaluate(rows).evidenceQuestions,0,'assisted answers are excluded');
 rows=[...Array.from({length:8},(_,i)=>row(skill,i%2?'family-b':'family-a',i>=5)),
