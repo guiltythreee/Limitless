@@ -465,3 +465,10 @@ Together, #566 and #560 prove the expanded Maths Trainer test-only auto-merge pa
 - **Historical validation:** the original PR #616 and #617 heads passed their recorded app, browser, workflow-security and Node 26 checks. Those results are historical until rerun on this rebased branch.
 - **Related work:** TypeScript 7.0.2 compatibility is evaluated separately in PR #619; Docling 2.159.1 is isolated in PR #620. JupyterLite remains at 0.8.8 because its matching Pyodide/JupyterLab dependency line is not yet compatible with 0.9.
 - **Next:** run exact-head CI on this current-main branch, then retarget the TypeScript 7 evaluation and Docling patch to the current dependency baseline.
+
+## Mathematical verification dependency refresh — 17 December 2026
+
+- Updated the exact math-verify pin from 0.8.0 to 0.9.0 while retaining the antlr4_13_2 extra and SymPy 1.14.0.
+- The update is isolated to the existing mathematical-verification environment; no app runtime, question data, proof artifacts or production deployment settings change.
+- The repository's existing Python verifier workflow is the validation owner. Its full verifier suite must pass on this branch before merge.
+- JupyterLite remains on the compatible 0.8.8/Pyodide kernel line; the stable kernel 0.8.* compatibility table requires jupyterlite-core below 0.9, so JupyterLite 0.9.0 is not upgraded independently.
