@@ -248,6 +248,7 @@ jobs:
         run: |
           set -euo pipefail
           cd "$LIMITLESS_STAGE_DIR"
+          node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs scripts/generate-studies-catalog.mjs
           node scripts/content-engine.mjs build
           node scripts/content-engine.mjs validate
           node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs scripts/validate-content-registrations.mjs
@@ -261,6 +262,7 @@ jobs:
         run: |
           set -euo pipefail
           cd "$LIMITLESS_STAGE_DIR"
+          printf '\n.wrangler/\n' >> .assetsignore
           npx --yes wrangler@4 deploy --dry-run --outdir "$RUNNER_TEMP/wrangler-dry-run" 2>&1 | tee "$RUNNER_TEMP/wrangler-dry-run.log"
           test -d "$RUNNER_TEMP/wrangler-dry-run"
           test -n "$(find "$RUNNER_TEMP/wrangler-dry-run" -type f -print -quit)"
