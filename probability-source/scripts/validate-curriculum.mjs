@@ -464,7 +464,7 @@ if (!evidenceResult.valid) {
   const details = evidenceResult.errors.map((item) =>
     [item.code, item.area ?? "ledger", item.detail].join(" — "),
   );
-  throw new Error("Curriculum evidence gate failed:\\n" + details.join("\\n"));
+  throw new Error("Curriculum evidence gate failed:\n" + details.join("\n"));
 }
 console.log("- Coverage evidence: " + evidenceResult.coverageAreaCount + " areas; " + evidenceResult.mappedLessonCount + " lessons mapped to teaching and assessment.");
 console.log("- Reference editions, scope classifications, prerequisite links and prerequisite acyclicity validated.");
