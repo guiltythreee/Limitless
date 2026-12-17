@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
   basePath,
   trailingSlash: true,
   images: { unoptimized: true },
+  generateBuildId: async () => process.env.LIMITLESS_BUILD_ID || "linear-algebra-local",
   // The shared learning-player runtime lives one directory above this app.
   // Widen Turbopack's root so both apps can resolve that single source.
   turbopack: { root: path.resolve(process.cwd(), "..") },
