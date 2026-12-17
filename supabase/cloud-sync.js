@@ -262,19 +262,6 @@
       key.startsWith("limitless.competition.codeforces-note.v1.");
   }
 
-  // Earlier releases mirrored Bookkeys/Book Tracker records to user_progress.
-  // Remove those legacy rows for the signed-in account before hydration. RLS
-  // restricts deletion to this user; local browser records are never touched.
-  async function purgeRemoteLocalOnlyBookData(userId) {
-    for (const prefix of LOCAL_ONLY_BOOK_DATA_PREFIXES) {
-      const result = await client.from(TABLE)
-        .delete()
-        .eq("user_id", userId)
-        .like("storage_key", prefix + "%");
-      if (result.error) throw result.error;
-    }
-  }
-
   function setState(next, detail) {
     state = next;
     window.dispatchEvent(new CustomEvent("limitless:cloud-sync-status", {
@@ -385,10 +372,9 @@
       }
       suppress = false;
 
-      // Purge legacy book-related cloud records before any account data is
-      // hydrated or new progress is uploaded. Failure is fail-closed.
-      await purgeRemoteLocalOnlyBookData(userId);
-
+      // Legacy Bookkeys/Lectern cloud rows are left untouched. The explicit
+      // sync allowlist below ignores them; the database trigger blocks new
+      // writes from both current and outdated clients.
       const { data: rows, error } = await client
         .from(TABLE)
         .select("storage_key,value_text,is_deleted")
