@@ -641,3 +641,16 @@ The deploy workflow previously ignored changes to its own workflow file. PR #707
 - **Other intentional holds:** #735 and #702 remain drafts; #736 is an isolated static-export staging prototype awaiting full five-module builds, artifact inspection and Wrangler dry-run; #711, #551 and #549 require their respective browser/accessibility/formal-methods review; broad CI/toolchain and curriculum-source changes remain fail-closed until exact-head validation and their specific review gates pass.
 
 **Engineering Backlog Project #1:** issue #733 owns the historical backfill. The reconciliation workflow adds only missing open issue/same-repository PR node IDs, leaves existing card fields untouched, runs once on the merge push, and then runs daily. This is an idempotent view refresh; GitHub Issues/PRs remain the source of truth.
+
+
+## Research-verification current-main refresh — 17 December 2026
+
+- PR #738 was closed as superseded; PR #760 was rebuilt after the Project backlog merge and is now superseded by branch `fix/agent-research-verification-current-main-v3-20261217`, based on main `bca5ee264f5f478c4f6d8b07fe150fa957a6b760`.
+- The current change set preserves the latest mainline Project #1 reconciliation updates. Fresh exact-head CI is required; historical 9/9 provenance tests on #738 are not acceptance evidence for this new head.
+- The provenance verifier checks immutable commit identity and non-empty retrieval of cited files. It does not independently validate manifest/license semantics, compatibility, test relevance or diff-to-decision alignment. The separate semantic-verification acceptance criterion remains open.
+
+## Engineering Backlog Project #1 — merge and backfill execution — 17 December 2026
+
+- PR #757 merged successfully as `bca5ee264f5f478c4f6d8b07fe150fa957a6b760` after all 18 check-run entries completed (required jobs passed; optional jobs were skipped by their conditions).
+- Trusted-main workflow run [#50123823935](https://github.com/guiltythreee/Limitless/actions/runs/50123823935) was triggered by the merge push. Its Project backfill job was queued at last inspection; historical board membership and item counts are not yet verified.
+- Next: inspect the completed backfill summary, then read back Project #1 membership and representative Status values. Keep #733 open until those checks pass.
