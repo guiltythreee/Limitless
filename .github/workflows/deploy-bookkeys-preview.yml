@@ -58,4 +58,4 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy --config wrangler.bookkeys-preview.jsonc
-          wranglerVersion: "4.175.0"
+          wranglerVersion: "4"
