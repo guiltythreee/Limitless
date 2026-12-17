@@ -49,7 +49,7 @@ jobs:
 
             const pullRequest = context.payload.pull_request;
             if (pullRequest?.user?.login === "dependabot[bot]") {
-              const { validateDependabotUpdate } = require("./.github/scripts/validate-dependabot-pr.cjs");
+              const { validateDependabotUpdate } = require(`${process.env.GITHUB_WORKSPACE}/.github/scripts/validate-dependabot-pr.cjs`);
               const files = await github.paginate(github.rest.pulls.listFiles, {
                 owner: context.repo.owner,
                 repo: context.repo.repo,
