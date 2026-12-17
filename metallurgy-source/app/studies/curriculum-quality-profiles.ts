@@ -20,7 +20,7 @@ export const METALLURGY_CURRICULUM_QUALITY_PROFILES: readonly CurriculumQualityP
  outcomes:chapters.map(topic=>({
   id:"mt202-"+topic.id,
   statement:LESSONS[topic.id]?.aim ?? ("Explain "+topic.title+"."),
-  evidence:{teaching:[lessonRef(topic.id)],demonstration:[lessonRef(topic.id)],practice:[lessonRef(topic.id)],assessment:[lessonRef(topic.id)]}
+  evidence:{teaching:[lessonRef(topic.id)],demonstration:[lessonRef(topic.id)],practice:[topicId(topic.id)],assessment:[topicId(topic.id)]}
  })),
  parameters:{
   "identity-boundary":{applicability:"required"},
