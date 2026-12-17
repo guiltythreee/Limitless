@@ -8,6 +8,7 @@ const PROGRESS_KEY = "hc3-progress-v3";
 const CODEFORCES_ACCOUNT_HISTORY_KEY = "limitless.competition.codeforces-learning-accounts.v1";
 const QUANT_CAREER_PROGRESS_KEY = "limitless.quant.career-track.v1";
 const OUTBOX_KEY = "__limitless.cloud-sync.pending.user-1";
+const GUEST_KEY = "__limitless.cloud-sync.guest.v1";
 
 function makeStorage(seed = {}) {
   class StorageMock {
