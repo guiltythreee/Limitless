@@ -52,7 +52,7 @@ jobs:
         shell: bash
         run: |
           cat > LimitlessLinearAlgebra/NegativeSorry.lean <<'LEAN'
-          import Mathlib
+          import LimitlessLinearAlgebra.RankNullity
 
           namespace LimitlessLinearAlgebra
 
@@ -91,7 +91,7 @@ jobs:
           sed -i '/import LimitlessLinearAlgebra.NegativeSorry/d' LimitlessLinearAlgebra.lean
           rm LimitlessLinearAlgebra/NegativeSorry.lean
           cat > LimitlessLinearAlgebra/NegativeAxiom.lean <<'LEAN'
-          import Mathlib
+          import LimitlessLinearAlgebra.RankNullity
 
           namespace LimitlessLinearAlgebra
 

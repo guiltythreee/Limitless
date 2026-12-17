@@ -1,4 +1,4 @@
-import Mathlib
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 namespace LimitlessLinearAlgebra
 
@@ -36,6 +36,7 @@ theorem counting_dimensions_example
     finrank ℝ (LinearMap.ker f) = 4 := by
   have h := rank_nullity f
   rw [hV, hr] at h
-  omega
+  have hfour : 3 + 4 = 7 := rfl
+  exact Nat.add_left_cancel (h.trans hfour.symm)
 
 end LimitlessLinearAlgebra
