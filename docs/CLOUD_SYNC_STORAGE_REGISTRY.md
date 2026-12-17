@@ -74,10 +74,14 @@ positions, annotations, shelves, settings and reward records. The Lectern
 Book Tracker and its PDF fingerprints are also local-only.
 
 Earlier adapter versions included Bookkeys and Lectern keys. On each account
-sign-in, the adapter now deletes that account's legacy `bookkeys:%` rows plus
-the exact historical reward/tracker keys before hydrating or uploading any
-records. The cleanup is scoped by Supabase row-level security to the signed-in
-user. If cleanup fails, sync fails closed and leaves all local data untouched.
+sign-in, the adapter now deletes that account's legacy `bookkeys:%`,
+`bookkeys-lsr1-%`, `limitless.bookTracker.%` and `limitless.lectern.%` rows
+before hydrating or uploading any records. The cleanup is scoped by Supabase
+row-level security to the signed-in user. If cleanup fails, sync fails closed
+and leaves all local data untouched. The updated `supabase/schema.sql` also
+installs a `BEFORE INSERT OR UPDATE` trigger that skips these namespaces even
+when an older browser client attempts to write them; reapply the schema in the
+Supabase SQL Editor before treating server-side enforcement as active.
 
 This PR activates the shared Supabase runtime on every Metallurgy route
 by loading the Supabase client, configuration, client wrapper, cloud-sync
