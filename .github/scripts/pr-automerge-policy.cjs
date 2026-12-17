@@ -173,9 +173,8 @@ function classifyPullRequest({
   if ([...MANUAL_LABELS].some(label => labelNames.has(label))) {
     return { autoMerge: false, kind: null, reason: 'A manual-review or hold label is present.' };
   }
-  if (!hasAutoMergeOptIn(body)) {
-    return { autoMerge: false, kind: null, reason: 'The PR has no explicit automatic-merge opt-in marker.' };
-  }
+  // Low-risk, fully mapped changes are eligible by default. Manual labels,
+  // drafts, forks, protected paths and missing validators remain fail-closed.
   if (!paths.length) return { autoMerge: false, kind: null, reason: 'Changed-file evidence is unavailable.' };
   if (paths.some(isHighRiskPath)) {
     return { autoMerge: false, kind: null, reason: 'Infrastructure, shared contracts, security, persistence, learner-state, or protected documents require manual review.' };
