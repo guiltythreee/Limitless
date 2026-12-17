@@ -3,6 +3,9 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
 const source = readFileSync(new URL("./cloud-sync.js", import.meta.url), "utf8");
+const schema = readFileSync(new URL("./schema.sql", import.meta.url), "utf8");
+assert.match(schema, /create policy "Users can delete their own progress" on public\.user_progress[\s\S]*?for delete to authenticated using \(\(select auth\.uid\(\)\) = user_id\)/i,
+  "legacy Bookkeys cleanup is restricted by the existing per-user Supabase RLS delete policy");
 const USER_ID = "user-1";
 const PROGRESS_KEY = "hc3-progress-v3";
 const CODEFORCES_ACCOUNT_HISTORY_KEY = "limitless.competition.codeforces-learning-accounts.v1";
@@ -323,7 +326,7 @@ Object.assign(registrySeed, {
 const legacyBookCloudRows = [
   "bookkeys:size", "bookkeys:game", "bookkeys:chap:private-book",
   "bookkeys:draft:private-book:0", "bookkeys:private-book",
-  "bookkeys-lsr1-v1", "limitless.bookTracker.v1",
+  "bookkeys-lsr1-v1", "limitless.bookTracker.v1", "limitless.lectern.fingerprints",
 ].map((storage_key) => ({ storage_key, value_text: "legacy-cloud-copy", is_deleted: false }));
 const registry = await boot(registrySeed, legacyBookCloudRows);
 await registry.window.LimitlessCloudSync.flush();
@@ -338,6 +341,8 @@ assert.equal(registry.storage.getItem("limitless.site.theme"), "light");
 assert.equal(registry.storage.getItem("limitless.typing.v1.theme"), "dark");
 assert.equal(registry.remoteRows.length, 0, "legacy Bookkeys and Lectern rows are deleted from this account's cloud data");
 assert.equal(registry.deletes.length, 2, "both Bookkeys namespace rows and exact legacy book keys are purged");
+assert.ok(registry.deletes.every((call) => call.userId === USER_ID),
+  "legacy cleanup is scoped to the currently authenticated account");
 for (const key of [
   "bookkeys:size", "bookkeys:settings", "bookkeys:game", "bookkeys:shelves",
   "bookkeys:bgdef1", "bookkeys:bgdef2", "bookkeys-lsr1-v1",
@@ -397,6 +402,18 @@ for (const row of oldGuestBookRows) {
 }
 assert.equal(restoredGuestBooks.upserts.flat().some((row) => row.storage_key.startsWith("bookkeys:")), false,
   "restored local-only guest books are never uploaded");
+
+// Device-local Bookkeys/Lectern data survives sign-out and account isolation.
+const localBooksAtSignout = await boot({
+  "limitless.cloud-sync.owner": USER_ID,
+  "bookkeys:private-book": oldBookProgress,
+  "limitless.bookTracker.v1": JSON.stringify({ books: ["Private title"] }),
+}, []);
+localBooksAtSignout.authEvent("SIGNED_OUT", null);
+assert.equal(localBooksAtSignout.storage.getItem("bookkeys:private-book"), oldBookProgress,
+  "Bookkeys reading state remains on this device after sign-out");
+assert.notEqual(localBooksAtSignout.storage.getItem("limitless.bookTracker.v1"), null,
+  "Lectern reading state remains on this device after sign-out");
 
 // If legacy cloud cleanup is denied or unavailable, fail closed: do not
 // hydrate remote book records or upload any new data. Local files/progress stay.
