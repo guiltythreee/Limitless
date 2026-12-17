@@ -35,9 +35,13 @@ const catalogErrors = validateCurriculumQualityParameterCatalog();
 if (catalogErrors.length) throw new Error("Curriculum quality parameter catalog is invalid:\n" + catalogErrors.map(error => "- " + error).join("\n"));
 const qualityProfileReport = auditCurriculumQualityProfiles(STUDY_REGISTRATIONS);
 if (process.env.CURRICULUM_QUALITY_PROFILES_ONLY === "true") {
-  if (registrationErrors.length || qualityProfileReport.summary.errorCount) {
+  const requiredPilotUnitKinds = ["course","programme","applied-module","resource-directory","empty-workspace"];
+  const actualPilotUnitKinds = new Set(qualityProfileReport.profiles.map(profile => profile.unitKind));
+  const missingPilotUnitKinds = requiredPilotUnitKinds.filter(kind => !actualPilotUnitKinds.has(kind));
+  if (registrationErrors.length || qualityProfileReport.summary.errorCount || missingPilotUnitKinds.length) {
     throw new Error("Curriculum quality profile audit failed: "
-      + (registrationErrors.length + qualityProfileReport.summary.errorCount) + " hard error(s).");
+      + (registrationErrors.length + qualityProfileReport.summary.errorCount) + " hard error(s); missing pilot kinds: "
+      + (missingPilotUnitKinds.join(", ") || "none") + ".");
   }
   console.log("Curriculum quality profiles: " + qualityProfileReport.summary.profileCount
     + " | hard errors: 0 | review findings: " + qualityProfileReport.summary.warningCount);
