@@ -4,6 +4,8 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import vm from "node:vm";
 import ts from "typescript";
+import { readStoredProgress } from "../../shared/studies/progress.ts";
+import { createStorageGuard } from "../../shared/studies/storage-guard.ts";
 import {
   buildRewardRecords,
   sanitiseRewardRecords,
@@ -66,6 +68,8 @@ function boot(seed, options = {}) {
   const module = { exports: {} };
   const require = (name) => {
     if (name === "react") return { useSyncExternalStore: (_subscribe, getSnapshot) => getSnapshot() };
+    if (name === "../../../shared/studies/progress") return { readStoredProgress };
+    if (name === "../../../shared/studies/storage-guard") return { createStorageGuard };
     if (name === "./questions") return fakeQuestions;
     if (name === "../content") return { pathways };
     if (name === "../../../shared/studies/mistakes") return {
