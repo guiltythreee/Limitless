@@ -472,4 +472,4 @@ Together, #566 and #560 prove the expanded Maths Trainer test-only auto-merge pa
 - Production Cloudflare deployment and Bookkeys preview deployment remain on Node.js 22; this change does not alter the production deploy runtime.
 - The separate cross-workspace compatibility gate is running in PR #629. The standardization PR is based on the framework refresh and will be considered ready only after the compatibility gate and its own exact-head workflow matrix pass.
 
-- **Node.js 26 test stabilization:** the Metallurgy view-history regression test used a fixed 5 ms sleep after History API traversal. It now awaits the actual popstate event with a bounded timeout, removing a timing race exposed by the Node.js 26 workflow run. The application history implementation is unchanged.
+- **Node.js 26 test stabilization:** the Metallurgy pure-module and React-hook view-history regression tests used fixed 5 ms sleeps after History API traversal. Both now await the actual popstate event with a bounded timeout, removing timing races exposed by the Node.js 26 workflow run. The application history implementation is unchanged.
