@@ -6,6 +6,7 @@ import { buildStudyCurriculumStateIndex } from "../shared/studies/academic-taxon
 import { SITE_NAV } from "../shared/site-nav.mjs";
 import { auditCurriculumQualityProfiles, validateCurriculumQualityParameterCatalog } from "../shared/studies/curriculum-quality-contract.mjs";
 import { buildCurriculumQualityDependencyGraph } from "../shared/studies/curriculum-quality-dependencies.mjs";
+import { auditCurriculumQualityIllustrationAssets } from "../shared/studies/curriculum-quality-assets.mjs";
 import {
   buildCurriculumIntegrityReport,
   checkExternalResourceReachability,
@@ -35,6 +36,40 @@ const registrationErrors = validateStudyRegistry(STUDY_REGISTRATIONS);
 const catalogErrors = validateCurriculumQualityParameterCatalog();
 if (catalogErrors.length) throw new Error("Curriculum quality parameter catalog is invalid:\n" + catalogErrors.map(error => "- " + error).join("\n"));
 const qualityProfileReport = auditCurriculumQualityProfiles(STUDY_REGISTRATIONS);
+const illustrationAssetFileReport = await auditCurriculumQualityIllustrationAssets(STUDY_REGISTRATIONS, {root:ROOT});
+qualityProfileReport.findings.push(...illustrationAssetFileReport.findings);
+qualityProfileReport.summary.illustrationAssetFiles = illustrationAssetFileReport.summary;
+for (const profile of qualityProfileReport.profiles) {
+  const assetFindings = illustrationAssetFileReport.findings.filter(finding =>
+    finding.sectionId === profile.disciplineId && finding.profileId === profile.profileId);
+  const errors = assetFindings.filter(finding => finding.severity === "error").length;
+  const warnings = assetFindings.filter(finding => finding.severity === "warning").length;
+  profile.errorCount += errors;
+  profile.warningCount += warnings;
+  if (errors) {
+    profile.qualityStatus = "failed";
+    profile.resultState = "failed";
+    profile.readyForOwnerDecision = false;
+  } else if (warnings && profile.resultState === "structurally-valid") {
+    profile.qualityStatus = "needs-review";
+    profile.resultState = "needs-semantic-review";
+    profile.readyForOwnerDecision = false;
+  }
+}
+qualityProfileReport.summary.failedProfileCount = qualityProfileReport.profiles.filter(profile => profile.qualityStatus === "failed").length;
+qualityProfileReport.summary.needsReviewProfileCount = qualityProfileReport.profiles.filter(profile => profile.qualityStatus === "needs-review").length;
+qualityProfileReport.summary.readyForOwnerDecisionCount = qualityProfileReport.profiles.filter(profile => profile.readyForOwnerDecision).length;
+qualityProfileReport.summary.errorCount = qualityProfileReport.findings.filter(finding => finding.severity === "error").length;
+qualityProfileReport.summary.warningCount = qualityProfileReport.findings.filter(finding => finding.severity === "warning").length;
+qualityProfileReport.summary.resultStateCounts = {
+  "not-assessed":qualityProfileReport.unprofiledRegistrations.length,
+  blocked:qualityProfileReport.profiles.filter(profile => profile.resultState === "blocked").length,
+  failed:qualityProfileReport.profiles.filter(profile => profile.resultState === "failed").length,
+  "needs-semantic-review":qualityProfileReport.profiles.filter(profile => profile.resultState === "needs-semantic-review").length,
+  "structurally-valid":qualityProfileReport.profiles.filter(profile => profile.resultState === "structurally-valid").length,
+  "subject-reviewed":qualityProfileReport.profiles.filter(profile => profile.resultState === "subject-reviewed").length,
+  "verified-within-scope":0
+};
 const qualityDependencyGraph = buildCurriculumQualityDependencyGraph(STUDY_REGISTRATIONS);
 qualityProfileReport.dependencyGraph = qualityDependencyGraph;
 qualityProfileReport.summary.dependencyGraph = qualityDependencyGraph.summary;
@@ -50,6 +85,9 @@ if (process.env.CURRICULUM_QUALITY_PROFILES_ONLY === "true") {
   console.log("Curriculum quality profiles: " + qualityProfileReport.summary.profileCount
     + " | hard errors: 0 | review findings: " + qualityProfileReport.summary.warningCount);
   console.log("Unit kinds: " + [...new Set(qualityProfileReport.profiles.map(profile => profile.unitKind))].sort().join(", "));
+  console.log("Local illustration files: " + illustrationAssetFileReport.summary.checkedAssetCount
+    + " checked | " + illustrationAssetFileReport.summary.missingAssetCount + " missing | "
+    + illustrationAssetFileReport.summary.invalidAssetCount + " invalid");
   console.log("Evidence dependency graph: " + qualityDependencyGraph.summary.nodeCount
     + " nodes | " + qualityDependencyGraph.summary.dependencyCount + " edges | "
     + qualityDependencyGraph.summary.unresolvedDependencyCount + " unresolved references | "
