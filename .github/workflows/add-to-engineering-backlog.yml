@@ -18,6 +18,9 @@ jobs:
   add-to-project:
     name: Add issue or pull request to Project #1
     runs-on: ubuntu-latest
+    concurrency:
+      group: engineering-backlog-project-sync
+      cancel-in-progress: false
     # GitHub withholds ADD_TO_PROJECT_PAT from Dependabot pull_request events.
     # Skip bot PR board mutation instead of failing CI; owner/human PRs still register normally.
     if: >-
@@ -37,6 +40,9 @@ jobs:
   update-project-status:
     name: Apply owner-requested Project #1 status
     runs-on: ubuntu-latest
+    concurrency:
+      group: engineering-backlog-project-sync
+      cancel-in-progress: false
     if: >-
       github.actor == github.repository_owner &&
       (
@@ -72,6 +78,9 @@ jobs:
   reconcile-project-backlog:
     name: Backfill and reconcile Project #1
     runs-on: ubuntu-latest
+    concurrency:
+      group: engineering-backlog-project-sync
+      cancel-in-progress: false
     if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
     concurrency:
       group: engineering-backlog-project-reconciliation
