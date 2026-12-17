@@ -1,4 +1,8 @@
 const productionBase = (process.env.LIMITLESS_PRODUCTION_URL || "https://limitless.beyondthelimits.workers.dev").replace(/\/$/, "");
+const workerVersionId = process.env.LIMITLESS_WORKER_VERSION_ID;
+const versionHeaders = workerVersionId
+  ? { "Cloudflare-Workers-Version-Overrides": `limitless="${workerVersionId}"` }
+  : {};
 const endpoint = productionBase + "/search-index.json";
 const requiredTerms = ["probability", "metallurgy", "logical reasoning", "quant trading", "lectern", "monte", "computer science", "icpc"];
 const requiredCategories = ["Probability", "Metallurgy", "Logical Reasoning", "Quant Trading", "Computer Science"];
@@ -6,7 +10,7 @@ let lastError;
 for (let attempt = 1; attempt <= 8; attempt++) {
   try {
     const response = await fetch(endpoint, {
-      headers: { "Accept": "application/json", "Cache-Control": "no-cache" },
+      headers: { ...versionHeaders, "Accept": "application/json", "Cache-Control": "no-cache" },
       signal: AbortSignal.timeout(15000)
     });
     if (!response.ok) throw new Error("HTTP " + response.status);
@@ -52,7 +56,7 @@ for (let attempt = 1; attempt <= 8; attempt++) {
     }
 
     const cpResponse = await fetch(productionBase + "/codeforces-red/", {
-      headers: { "Accept": "text/html", "Cache-Control": "no-cache" },
+      headers: { ...versionHeaders, "Accept": "text/html", "Cache-Control": "no-cache" },
       signal: AbortSignal.timeout(15000)
     });
     if (!cpResponse.ok) throw new Error("Competitive Programming production route returned HTTP " + cpResponse.status);
@@ -73,7 +77,7 @@ for (let attempt = 1; attempt <= 8; attempt++) {
     }
 
     const controllerResponse = await fetch(productionBase + "/codeforces-red/icpc-regional.js", {
-      headers: { "Accept": "text/javascript", "Cache-Control": "no-cache" },
+      headers: { ...versionHeaders, "Accept": "text/javascript", "Cache-Control": "no-cache" },
       signal: AbortSignal.timeout(15000)
     });
     if (!controllerResponse.ok) throw new Error("ICPC controller returned HTTP " + controllerResponse.status);
@@ -83,7 +87,7 @@ for (let attempt = 1; attempt <= 8; attempt++) {
     }
 
     const metallurgyResponse = await fetch(productionBase + "/metallurgy/career-pathways/", {
-      headers: { "Accept": "text/html", "Cache-Control": "no-cache" },
+      headers: { ...versionHeaders, "Accept": "text/html", "Cache-Control": "no-cache" },
       signal: AbortSignal.timeout(15000)
     });
     if (!metallurgyResponse.ok) {

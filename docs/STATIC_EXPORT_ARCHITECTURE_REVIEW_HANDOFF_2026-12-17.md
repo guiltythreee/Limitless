@@ -1,8 +1,8 @@
 # Static export architecture review — project handoff
 
-**Status:** Initial inventory recorded; asset-filter remediation in progress; architecture comparison in progress  
+**Status:** Source/export inventory and architecture comparison complete; PR #707 merged; export refreshes #716, #718, #719 and #720 merged; post-merge Cloudflare deployment #50113428828 succeeded after the Logical Reasoning export refresh merged. Publisher simplification is the recommended first migration; build-at-deploy remains a non-production prototype candidate.  
 **Created:** 17 December 2026  
-**Repository baseline:** `main` at `031577c4c8c6ec0c1399a364416e80a8ab606668`
+**Repository baseline:** `main` at `275a86e9abd1703a9ada4e52358bc222161a1436`
 
 ## Purpose
 
@@ -153,6 +153,18 @@ Evidence from Cloudflare deployment #50093685852: Wrangler read 31,644 candidate
 
 This is a packaging-boundary correction, not a decision to remove static exports. Keep all current generated module output directories intact.
 
+
+
+### Production smoke-test version pinning follow-up
+
+PR #704 merged as `9a10860d7aee1102910a21494bcccd4863425f14`. Cloudflare deployment run #50103626422 successfully published Worker version `0271f491-a81e-40e2-a3e8-77e2e59d3116`. All ten module route checks passed. The first unpinned exclusion smoke returned 404 for the already-excluded Probability and Metallurgy source paths, then observed HTTP 200 for `/linear-algebra-source/package.json` and stopped. The subsequent deployment run #50105110940 passed all ten module routes and all twelve source/cache/marker exclusion checks, confirming that the earlier 200 was a propagation/version-skew observation rather than a persistent ignore failure. Deployment #50106649629 later passed all 20 production deployment steps.
+
+This result was **not conclusive evidence that the new version included that file**: the smoke requests were not pinned to a Worker version, and Cloudflare documents that separate requests can reach different Worker versions during deployment propagation. The subsequent run's twelve 404/403 exclusions confirmed the source path was not persistently included.
+
+PR #707 captures the new Worker version ID from Wrangler's command output and sends the documented `Cloudflare-Workers-Version-Overrides` header on every production smoke request. The verifier retries for up to 40 seconds while the version override propagates. This distinguishes a genuine ignore-pattern failure from a request reaching an older version. Do not relax the exclusion test based only on HTTP 200; inspect the exact-version response first.
+
+References: [Cloudflare version overrides](https://developers.cloudflare.com/workers/versions-and-deployments/version-overrides/) and [version skew](https://developers.cloudflare.com/workers/versions-and-deployments/version-skew/).
+
 ### 8. Build-time and Cloudflare deployment evidence
 
 The five source build runs on commit `300c0ccd` completed in approximately 48–75 seconds each (Probability 48 s, Statistics 52 s, Linear Algebra 50 s, Logical Reasoning 55 s, Metallurgy 75 s). They ran concurrently. The successful Cloudflare deployment #50093685852 took about 73 seconds. These are single-run observations, not a stable performance benchmark, but they make a parallel build-and-stage prototype plausible enough to measure rather than reject on assumed cost.
@@ -164,12 +176,56 @@ Cloudflare's current Workers documentation confirms:
 
 This strengthens the technical feasibility of building into one staging directory, but it does not decide whether that is better than the current committed-export PR flow. Artifact reproducibility, root-site preservation, asset-set completeness, deployment atomicity, cache behavior and rollback remain acceptance gates.
 
+### 9. Architecture comparison and recommendation — 17 December 2026
+
+#### Current evidence
+
+- **Production owner:** `wrangler.jsonc` points the single Cloudflare Workers Static Assets collection at the repository root. `worker.js` delegates ordinary requests to `env.ASSETS.fetch(request)`; `/api/*` is routed through the Worker first.
+- **Module contract:** all five source workspaces use Next.js `output: "export"`, module-specific `basePath` values and trailing-slash routes. Their public route roots are `/probability/`, `/logical-reasoning/`, `/statistics/`, `/linear-algebra/` and `/metallurgy/`.
+- **Shared dependencies:** the root Studies catalogue links to the five route roots. Probability, Logical Reasoning, Linear Algebra and Metallurgy also load shared root-level Supabase scripts by absolute URL. A replacement must preserve the root site and these shared assets, not merely copy five Next.js `out/` directories.
+- **Publisher duplication:** each module workflow keeps its own tests and build, uploads a one-day artifact, then repeats the same publication sequence: trusted-main checkout, artifact download, `.source-commit` stamp, source-input race check, generated branch update, narrow export PR creation/update. Module test/build commands and input path sets differ; publisher mechanics are substantially shared.
+- **Tracked export footprint at `main` `275a86e`:** 447 files, 38,025,415 bytes uncompressed. Probability 29,768,254 bytes (132 files); Metallurgy 5,255,195 (211); Logical Reasoning 1,183,526 (39); Linear Algebra 1,141,830 (38); Statistics 676,610 (27). This is checkout size, not Git packfile size or deployment transfer size.
+- **Recent source workflow wall-clock durations:** Probability 76 s (run #50110947232), Linear Algebra 210 s (#50109424792), Logical Reasoning 144 s (#50109497366), Metallurgy 58 s (#50110917224). These are single workflow-run observations, not controlled build benchmarks; they include workflow setup/tests/publication, and Statistics has no comparable current run in this sample. The earlier 52 s Statistics measurement remains historical.
+- **Current export refreshes and deployment recovery:** #720 Probability, #718 Linear Algebra, #719 Metallurgy and #716 Logical Reasoning are all merged. The first post-#707 deploy (#50111881018) stopped at the then-stale Probability export. After #718–#720 merged, deploy #50113060696 passed Probability freshness but correctly stopped at Logical Reasoning: its marker was still `cb61f80087729b4fe6ea01598baeace78fb3dc1b`, while source commit `5484223ebb9b2f840efe4b54f1121fdb06c44f31` changed `logical-reasoning-source/package.json` and `package-lock.json` for the PostCSS patch. PR #716 published that validated export and merged as `275a86e9abd1703a9ada4e52358bc222161a1436`, updating the marker to `5484223e`. Cloudflare deployment #50113428828 then succeeded on main `275a86e`, including the export freshness check, asset exclusion policy, Bookkeys build and production iframe browser test, Maths Trainer backup/restore browser test, search-index verification and all post-deploy route checks. Wrangler deployed Worker version `3fb5e1aa-63bb-41a1-85d4-4ef7cdb2cb98`.
+
+#### Options
+
+| Dimension | A — Keep current pipeline | B — Simplify publishers | C — Build and stage at deploy |
+|---|---|---|---|
+| Module ownership | Preserved | Preserved | Can be preserved |
+| Module-specific tests/builds | Separate | Separate | Must be reused or rerun in deployment |
+| Generated exports in Git | Yes | Yes | Potentially no |
+| Freshness markers / export PRs | Retained | Retained | Can be removed only after equivalent build provenance exists |
+| CI cost | Builds only affected modules; separate publisher PRs | Similar to A | Every production deploy builds all five modules unless artifacts are safely reused |
+| Operational risk | Known release path; duplicated publisher code and stale-export holds | Lowest-risk change; same release and rollback boundary | Highest change surface: artifact assembly, root-site preservation, deploy coupling, cache/version skew and rollback |
+| Main benefit | No migration risk | Removes duplicated publication logic without coupling module builds | Eliminates committed-export drift and generated-output PRs |
+
+**A — Keep:** technically sound and preserves independent module release boundaries, but leaves five copies of artifact/publisher logic and the current stale-export recovery burden.
+
+**B — Simplify (recommended first):** extract only the common publisher job into one reusable GitHub Actions workflow (or a small existing-runner script if that is simpler). Keep each module's tests, build, artifact name, input paths, target directory and source ownership in its current workflow. The reusable publisher should accept those as explicit inputs and retain the source-SHA race check and protected-main PR boundary. This is a `Borrow` decision: extend GitHub Actions' existing reusable-workflow capability and the repository's current publisher contract; add no new deployment architecture, datastore, dependency or curriculum registry. It does not eliminate generated exports or freshness markers, but it removes duplicated mechanics with minimal production risk.
+
+**C — Build and stage at deploy:** technically feasible because the Worker needs one static-asset collection, not five. CI could build the five workspaces in parallel, assemble their `out/` directories alongside the root site and shared assets, and deploy that single asset tree. This could remove the tracked export directories and marker-driven export PRs. It also makes every production deployment depend on all five module builds and requires a proven staging/asset-filter contract. Cloudflare documents one asset collection per Worker and a configurable `assets.directory`; its Wrangler `--assets` CLI flag is marked beta, while passing an asset directory positionally is documented as interactive-only, not CI-safe. A prototype should therefore test a generated/explicit Wrangler configuration pointing at an isolated staging directory rather than depending on the beta flag. See [Workers Static Assets configuration](https://developers.cloudflare.com/workers/static-assets/binding/) and [Wrangler deploy command](https://developers.cloudflare.com/workers/wrangler/commands/workers/).
+
+Cloudflare also documents version skew: old HTML can request hashed chunks that are absent from a newer asset version during propagation. PR #707's version-pinned smoke tests make verification deterministic, but a replacement still needs a real-client cache/version-skew and rollback test. See [Workers version skew](https://developers.cloudflare.com/workers/versions-and-deployments/version-skew/).
+
+#### Decision and reversible sequence
+
+**Decision: Borrow.** Keep the existing five-module static-export architecture and the current Cloudflare Worker as the sole production asset owner. Implement option B first. Do not remove committed exports or freshness checks as part of publisher extraction.
+
+1. Pilot the reusable publisher with the smallest, least coupled module (Statistics). Compare its generated PR contents, source-SHA race protection, permissions and failure handling against the existing publisher.
+2. If parity passes, migrate the other four publisher jobs without changing module-specific tests, build inputs, routes or generated output.
+3. Separately create a manual/non-production build-and-stage prototype. Build all five modules in parallel, assemble a complete root asset tree, and verify all five route groups, shared root scripts, Studies/navigation, search, Bookkeys paths, forbidden source/cache paths, and Wrangler's exact asset manifest. Do not deploy it to production.
+4. Test cache/version skew, rollback to the previous asset version, interrupted builds and partial artifact availability. Compare actual end-to-end CI time and staged artifact size with option B.
+5. Only recommend option C if it is measurably simpler or more reliable and passes every preservation/production gate. Removing exports, markers or independent release boundaries remains a human-approval decision.
+
+**Preservation boundary:** no course content, question IDs, learner attempts, progress records, localStorage/IndexedDB contracts, account state, Supabase data, public route names, production configuration or hosting target has been changed by this review. The current fail-closed freshness guard remains in force.
+
 ### Next investigation
 
-1. Merge and verify the asset-filter remediation; confirm all five module route groups remain available and build-only source/cache/marker paths return 404/403.
-2. Reconcile each module's build/test/publish path filters with actual imports and the deploy freshness guard.
-3. Prototype a CI build-and-stage deployment into one temporary asset directory without changing production configuration.
-4. Compare that prototype with a reusable publisher-only workflow/action extraction; include build time, artifact size, root-site completeness, version skew and rollback tests.
-5. Only then recommend Keep / Simplify / Replace. Do not remove current generated exports before a complete alternative passes the acceptance gates.
+1. Pilot the reusable publisher on Statistics, then migrate other module publishers only after exact-output and source-SHA race-check parity passes.
+2. Build a manual/non-production CI build-and-stage prototype using an isolated asset directory and explicit Wrangler configuration; do not alter production configuration.
+3. Compare actual end-to-end build time, asset manifest/size, root-site completeness, version skew, interrupted-build behavior and rollback.
+4. Add regression tests proving source changes reach the exact assets served by Cloudflare.
+5. Keep committed exports and freshness checks until a complete alternative passes every acceptance gate and receives human approval.
 
 
