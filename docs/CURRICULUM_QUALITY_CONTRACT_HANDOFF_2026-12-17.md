@@ -187,7 +187,7 @@ Security boundaries:
 - Never follow redirects; reject non-identity encodings; cap DNS/request time at 10 seconds and response size at 8 MiB by default / 20 MiB hard maximum.
 - Workflow is read-only, creates no issues/commits/PRs and does not inspect learner progress or mutate baselines, review metadata, readiness or certification.
 
-The weekly workflow writes a JSON report artifact and Step Summary. It does not run external polling until the allowlist is configured. Current profile data contains five draft profiles with empty reference arrays, so the expected initial report is zero discovered references. Subject owners must supply real source baselines and approvals; no references or hashes may be invented.
+The weekly workflow writes a JSON report artifact and Step Summary. It does not run external polling until the allowlist is configured. The first workflow run discovered 14 references across current registrations. All 14 failed eligibility; zero were eligible for polling. The host allowlist was unset, so no external requests were made. Subject owners must review and complete genuine source provenance and baselines; no references or hashes may be invented.
 
 PR #655 remains open and overlaps the reference metadata contract/dependency graph. Before merge, reconcile that PR with this branch so only one implementation of the provenance fields and deterministic drift helper lands. Issue #535 remains open; no course is certified.
 
