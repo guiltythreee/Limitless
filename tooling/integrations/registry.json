@@ -262,7 +262,7 @@
         "tooling/math_verification/test_verify_answer.py"
       ],
       "security_boundary": "Raw answer text is parsed through Math-Verify; only parser-produced SymPy objects reach symbolic/numeric comparison. Never use eval/exec or treat the verifier as a code sandbox.",
-      "upgrade_policy": "Pin both packages together; run adversarial parser and answer-comparison tests. Review assumptions, tolerance and parser behaviour before any acceptance-policy change.",
+      "upgrade_policy": "Pin both packages together; run adversarial parser and answer-comparison tests. Review assumptions, tolerance and parser behaviour before any acceptance-policy change. For the 0.9.0 Math-Verify candidate, require the current Python verifier and answer-comparison tests before merge; parser changes must not weaken needs-review fallbacks.",
       "fallback": "Human-reviewed answer keys remain authoritative; if parsing is uncertain or unsupported, return needs-review rather than accepting an answer.",
       "human_acceptance": [
         "A subject reviewer must approve expected answers, domain assumptions, units and tolerance for any benchmark expansion."
