@@ -493,31 +493,31 @@ Together, #566 and #560 prove the expanded Maths Trainer test-only auto-merge pa
 
 ## Static export architecture review — project to-do (17 December 2026)
 
-**Status: initial inventory complete; asset-filter remediation PR #704 merged and production-verified; exact-version production verification PR #707 in progress; architecture comparison in progress.** Handoff: `docs/STATIC_EXPORT_ARCHITECTURE_REVIEW_HANDOFF_2026-12-17.md`.
+**Status: inventory and architecture comparison complete; PR #707 merged as `f5f06cb`; export refreshes #718, #719 and #720 merged; post-merge Cloudflare deployment #50113060696 remains blocked at the Logical Reasoning freshness check.** Handoff: `docs/STATIC_EXPORT_ARCHITECTURE_REVIEW_HANDOFF_2026-12-17.md`.
 
 Determine whether independently generated module exports are required, whether their build/publication pipeline can be simplified, or whether a different delivery model would be safer. Stale-export deployment blocks expose source/export drift as an operational cost, but do not prove that exports are architecturally wrong.
 
 - [x] Map all five module source workspaces to their generated export, freshness marker, publisher workflow, production consumer and Cloudflare route/asset.
-- [ ] Establish why each export exists and classify it as required, optional, redundant or legacy using code/workflow evidence.
-- [ ] Compare keeping separate exports, simplifying shared orchestration, and replacing exports with unified source-build delivery.
-- [ ] Evaluate reliability, CI/build cost, artifact size, caching, rollback, module ownership and developer maintenance.
-- [ ] Recommend a target architecture and reversible migration sequence with explicit rollback.
-- [ ] Preserve production routes/assets, course content, question IDs, learner progress, localStorage/IndexedDB, accounts and Supabase data.
-- [ ] Keep freshness checks fail-closed until a replacement has equivalent or stronger verified guarantees.
-- [ ] Add tests proving source changes reach the assets actually served by Cloudflare; verify production after each migration step.
+- [x] Establish why each export exists: all five generated route trees are required by the current Cloudflare asset contract; committing those generated files is not proven to be a technical requirement.
+- [x] Compare keeping separate exports, simplifying shared orchestration, and replacing exports with unified source-build delivery.
+- [x] Evaluate reliability, CI/build cost, tracked artifact size, cache/version skew, rollback, module ownership and developer maintenance using repository and Cloudflare documentation evidence.
+- [x] Recommend option B (reusable publisher) as the first reversible migration; retain option C as a non-production prototype until measured and approved.
+- [x] Preserve the existing production routes/assets and learner-data boundaries; this review made no application, data or production configuration changes.
+- [x] Keep freshness checks fail-closed; the post-merge deployment currently stops at Logical Reasoning and the mismatch is being diagnosed.
+- [ ] Add tests proving source changes reach the exact assets served by Cloudflare; verify production after each migration step.
 
 **Boundary:** internal architecture work, not curriculum work. Do not expand courses, hand-edit generated exports, bypass freshness checks, or change hosting incidentally. Keep current release behavior until a tested replacement is approved.
 
-**Initial inventory complete:** the linked handoff records all five source/export mappings, production consumers, publisher workflows, freshness markers, asset packaging and Cloudflare delivery constraints. Next: complete version-pinned verification in PR #707, then prototype build-at-deploy and compare it with reusable publisher-workflow reuse.
+**Comparison complete:** the linked handoff records the source/build/export/consumer path, current 38.0 MB tracked footprint, observed build workflow durations, the A/B/C trade-offs, the `Borrow` decision and a reversible sequence. PR #707 is merged; export refreshes #718/#719/#720 are merged. Deployment #50113060696 passed Probability freshness but reported Logical Reasoning stale; the direct tree comparison currently shows no changed declared inputs, so path-level diagnostics are required before any further marker action.
 
 
 ## Static export architecture review — inventory checkpoint (17 December 2026)
 
-**Status: inventory complete; asset-filter remediation PR #704 merged and production-verified; exact-version production verification PR #707 in progress; architecture comparison in progress.** Handoff: `docs/STATIC_EXPORT_ARCHITECTURE_REVIEW_HANDOFF_2026-12-17.md`. PR #670 established this project and is merged as `99f4a3233639e99b34279d71b9ffc724384405a0`.
+**Status: inventory and comparison complete; PR #707 merged; refresh PRs #718/#719/#720 merged; deployment #50113060696 blocked by the unresolved Logical Reasoning freshness diagnostic.** Handoff: `docs/STATIC_EXPORT_ARCHITECTURE_REVIEW_HANDOFF_2026-12-17.md`. PR #670 established this project and is merged as `99f4a3233639e99b34279d71b9ffc724384405a0`.
 
 Initial inspection maps five source workspaces to five generated root asset directories. All five apps use Next.js static export; Cloudflare Workers Static Assets serves the repository root, and the Worker delegates ordinary requests to `ASSETS.fetch`. The root Studies catalogue is separately generated from source-owned registrations and links into these module routes.
 
-All five freshness markers currently point to `300c0ccd`; the declared module source-input paths have not changed since then. Cloudflare deployment #50093685852 succeeded on `1b998184` after export PRs #662–#666 merged. Current generated output totals about 38 MB across 447 tracked files; Probability accounts for about 29.77 MB, including roughly 24.87 MB of byte-identical copies of source public assets.
+At the original inventory checkpoint all five markers pointed to `300c0ccd`. Current markers after the latest export refreshes are Probability `eda4b622`, Logical Reasoning `5484223e`, Statistics `300c0ccd`, Linear Algebra `f5eb4d56`, and Metallurgy `af306e41`. Deployment #50113060696 reports Probability fresh, then Logical Reasoning stale. A direct tree comparison of the Logical Reasoning marker commit against current main shows no changes in its declared input paths; do not bypass the guard until path-level diagnostics explain the discrepancy. Current generated output totals 38,025,415 bytes across 447 tracked files; Probability accounts for 29,768,254 bytes.
 
 **Early distinction:** static build output is required by the current Cloudflare asset-serving contract, but it is not yet proven that those generated files must be committed to Git. The five publishers repeat similar artifact/branch/PR mechanics, which is a candidate for reuse. No architecture choice or production behavior change has been made.
 
