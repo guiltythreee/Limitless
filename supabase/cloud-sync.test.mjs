@@ -339,7 +339,10 @@ assert.deepEqual(
 assert.equal(registry.storage.getItem("unrelated-app.private-state"), "must-stay-local");
 assert.equal(registry.storage.getItem("limitless.site.theme"), "light");
 assert.equal(registry.storage.getItem("limitless.typing.v1.theme"), "dark");
-assert.equal(registry.remoteRows.length, 0, "legacy Bookkeys and Lectern rows are deleted from this account's cloud data");
+assert.equal(registry.remoteRows.some((row) =>
+  row.storage_key.startsWith("bookkeys:") ||
+  ["bookkeys-lsr1-v1", "limitless.bookTracker.v1", "limitless.lectern.fingerprints"].includes(row.storage_key)
+), false, "legacy Bookkeys and Lectern rows are deleted while approved cloud progress remains");
 assert.equal(registry.deletes.length, 2, "both Bookkeys namespace rows and exact legacy book keys are purged");
 assert.ok(registry.deletes.every((call) => call.userId === USER_ID),
   "legacy cleanup is scoped to the currently authenticated account");
