@@ -7,7 +7,7 @@
 **Current main base:** `baaa239d581236cf61ea979649c7cd6022bd6e1d`  
 **Phase 2 branch:** `feat/math-trainer-calibrated-learner-model-20261217`  
 **Phase 2 PR:** [#634 — Maths Trainer Phase 2: calibrated learner evidence model](https://github.com/guiltythreee/Limitless/pull/634)  
-**Latest code head:** `87c12da474010265fd2a305128bd858c7162bc34`  
+**Latest application/test code head:** `8870c72a2881958e6153df22d5429cd278d34be1`  
 **Status:** Phase 1 merged. Phase 2 implementation is in draft PR #634; Maths Trainer regression suite passed on the latest code head. Content Engine is still running; Agent PR evidence is skipped while the PR is draft. No merge or deployment.
 
 ## Intended learner outcome
@@ -52,11 +52,11 @@ These are synthetic-policy checks, not real-cohort validation or a claim of univ
 
 ### Exact-head validation
 
-On code head `87c12da474010265fd2a305128bd858c7162bc34`:
-- Maths Trainer Regression Tests — [run #50068440657](https://github.com/guiltythreee/Limitless/actions/runs/50068440657), passed, including learner-model unit, coach-integration and seeded calibration simulation tests.
-- Site navigation — run #50068145856 passed on the preceding code head; the only subsequent code change was the learner-model test fixture, not navigation or runtime code.
-- Content Processing Engine — [run #50068440678](https://github.com/guiltythreee/Limitless/actions/runs/50068440678), pending at last inspection.
-- Agent PR evidence — skipped while PR #634 remains draft.
+On application/test code head `8870c72a2881958e6153df22d5429cd278d34be1`:
+- Maths Trainer Regression Tests — [run #50068893322](https://github.com/guiltythreee/Limitless/actions/runs/50068893322), passed, including learner-model unit, coach-integration, Beta CDF/quantile numerical checks and seeded calibration simulation tests.
+- Site navigation — [run #50068893348](https://github.com/guiltythreee/Limitless/actions/runs/50068893348), passed.
+- Content Processing Engine — [run #50068893336](https://github.com/guiltythreee/Limitless/actions/runs/50068893336), passed.
+- Agent PR evidence — skipped while PR #634 remains draft; mark ready after final documentation reconciliation to obtain the exact-head evidence result.
 - Direct browser/mobile accessibility review has not been performed. The Phase 2 change adds no learner-facing screen; it adds a script and pure API only.
 - Cloudflare deployment has not been attempted for this unmerged branch.
 
