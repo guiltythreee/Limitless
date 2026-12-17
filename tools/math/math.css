@@ -273,7 +273,7 @@ kbd { padding: 2px 7px; border: 1px solid var(--border); border-radius: 3px; bac
   padding: 14px 18px;
   border: 1px solid var(--gold);
   background: var(--plate);
-  color: var(--ink);
+  color: var(--ink-soft);
   backdrop-filter: blur(12px);
 }
 .math-storage-warning[hidden] { display: none; }
