@@ -27,6 +27,12 @@ on:
 permissions:
   actions: write
 
+# Many validators can finish together; this workflow only needs one pending
+# queue refresh because the trusted-main controller scans every open PR.
+concurrency:
+  group: dispatch-verified-pr-auto-merge
+  cancel-in-progress: false
+
 jobs:
   dispatch:
     if: >-
