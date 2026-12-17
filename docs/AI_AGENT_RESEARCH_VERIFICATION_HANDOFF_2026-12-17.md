@@ -3,7 +3,7 @@
 **Date:** 2026-12-17  
 **Issue:** [#715 — Add independent research and reuse verification for AI-agent PRs](https://github.com/guiltythreee/Limitless/issues/715)  
 **Current branch:** `feat/independent-agent-verification-current-main-20261217`  
-**Base main:** `6390323cdf0978a3a1c31ce4be658571d62c8f44`  
+**Base main:** `0b89118b7ebf6f71a48fd7e9ea429cf6a2a08b91`  
 **Superseded branch:** `feat/independent-agent-research-verification-main-20261217` (preserved; original PR #724 must not be merged over current main)
 
 ## Goal
@@ -29,8 +29,8 @@ The deterministic CI step proves provenance and retrievability, not semantic cor
 ## Exact validation
 
 - PR #724 exact-head CI at `75a4aaa97d36b80d6cab1c06d11a4f8576efff33`: verifier tests failed 1/9; the initial PR description and old run are not acceptance evidence.
-- Current branch base: `6390323cdf0978a3a1c31ce4be658571d62c8f44`.
-- **Current branch tests:** pending fresh exact-head CI.
+- Current branch base: `0b89118b7ebf6f71a48fd7e9ea429cf6a2a08b91`.
+- **Current branch tests:** fresh current-main PR #738 exact-head CI pending after base reconciliation.
 - **Independent semantic review:** pending; must be completed against the current PR head, not the original PR.
 - **Branch protection:** owner-confirmed in prior settings review; API readback is unavailable through the current integration. Do not claim new check names are required until verified through settings.
 
