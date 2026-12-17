@@ -1187,6 +1187,19 @@
   TIERS.forEach(function (t) { t.recipes.forEach(function (rec) { DRILL_ENTRIES.push([rec[0], rec[1], rec[2], t.index]); }); });
   EXTRA.forEach(function (e) { DRILL_ENTRIES.push(e); });
 
+  // Assessment-only recipe coverage. These variants extend the same existing
+  // multiplication generator for exact subskill sampling without changing the
+  // regular tier mix, 80-question deck, or legacy weak-spot drill distribution.
+  var ASSESSMENT_EXTRA = [
+    ['mul', 1, { near100: true }, 0],
+    ['mul', 1, { near100: true }, 1],
+    ['mul', 1, { near100: true }, 2],
+    ['mul', 1, { near100: true }, 3],
+    ['mul', 1, { near100: true }, 4],
+    ['mul', 1, { near100: true }, 5],
+    ['mul', 1, { near100: true }, 6]
+  ];
+
   function entryQuestion(rec, tierId, r, ctx) {
     ctx = ctx || {};
     var recent = ctx.recent || (ctx.recent = []);
@@ -1343,7 +1356,7 @@
       while(node&&guard++<32){if(node.id===parentId)return true;node=node.parentId?SkillTaxonomy.getSkill(node.parentId):null;}
       return false;
     }
-    var pool=DRILL_ENTRIES.filter(function(entry){
+    var pool=DRILL_ENTRIES.concat(ASSESSMENT_EXTRA).filter(function(entry){
       var family=SkillTaxonomy.FAMILIES[entry[0]];
       return family&&(within(family.skillId,skillId)||within(skillId,family.skillId));
     });
