@@ -59,13 +59,17 @@ export function createStorageGuard(key: string) {
   }
 
   function write(storage: StorageLike, serialized: string): boolean {
-    if (!initialized || blocked) return false;
+    if (!initialized || blocked) {
+      dirty = true;
+      return false;
+    }
 
     let current: string | null;
     try {
       current = storage.getItem(key);
     } catch {
       blocked = true;
+      dirty = true;
       reportStorageFailure(key, "read");
       return false;
     }
@@ -90,9 +94,13 @@ export function createStorageGuard(key: string) {
     }
   }
 
-  function isMissing() {
-    return initialized && baseline === null && !blocked && !dirty;
+  function canWrite() {
+    return initialized && !blocked && !dirty;
   }
 
-  return { read, write, blockWrites, isMissing };
+  function isMissing() {
+    return canWrite() && baseline === null;
+  }
+
+  return { read, write, blockWrites, isMissing, canWrite };
 }
