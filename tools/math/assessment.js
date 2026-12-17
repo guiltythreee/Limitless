@@ -65,9 +65,24 @@
         reason='Responses were mixed; keep the skill unclassified and gather more varied evidence later.';
       }
     }
+    // Keep response-level evidence so the calibrated model can combine completed
+    // confirmation sets with later training. Older imported summaries remain valid
+    // and are never reverse-engineered into fabricated per-question outcomes.
+    var responses=rows.map(function(row){
+      return{
+        questionId:typeof row.questionFingerprint==='string'?row.questionFingerprint:null,
+        questionFingerprint:typeof row.questionFingerprint==='string'?row.questionFingerprint:null,
+        questionFamilyId:typeof row.questionFamilyId==='string'?row.questionFamilyId:null,
+        primarySkillId:typeof row.primarySkillId==='string'?row.primarySkillId:null,
+        q:typeof row.text==='string'?row.text:'',
+        result:row.result,independent:row.independent===true,hintCount:0,
+        tier:typeof row.tier==='string'?row.tier:null,
+        ts:Number.isFinite(Number(row.createdAt))?Number(row.createdAt):0
+      };
+    });
     return{skillId:skillId,status:status,reason:reason,attempts:rows.length,
       distinctQuestions:questions.size,distinctFamilies:families.size,questionFingerprints:Array.from(questions),
-      questionFamilyIds:Array.from(families),correct:correct,incorrect:wrong};
+      questionFamilyIds:Array.from(families),correct:correct,incorrect:wrong,responses:responses};
   }
   function remainingCandidates(screeningAttempts,confirmationResults){
     var settled=new Set((Array.isArray(confirmationResults)?confirmationResults:[]).filter(function(row){
