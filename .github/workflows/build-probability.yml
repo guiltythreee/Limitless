@@ -161,7 +161,7 @@ jobs:
           branch="automation/probability-export"
           export_dir="$RUNNER_TEMP/probability-export"
           test -d "$export_dir"
-          printf "%s\\n" "$GITHUB_SHA" > "$export_dir/.source-commit"
+          printf "%s\n" "$GITHUB_SHA" > "$export_dir/.source-commit"
 
           git_auth_header="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 --wrap=0)"
           git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $git_auth_header" fetch origin main
