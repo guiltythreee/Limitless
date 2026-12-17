@@ -1,0 +1,60 @@
+const assert = require("node:assert/strict");
+const { readFileSync } = require("node:fs");
+const test = require("node:test");
+
+const publisher = readFileSync(".github/workflows/publish-static-export.yml", "utf8");
+const statistics = readFileSync(".github/workflows/build-statistics.yml", "utf8");
+
+test("shared publisher is callable and declares typed module inputs", () => {
+  assert.match(publisher, /^on:\n  workflow_call:/m);
+  for (const input of [
+    "module_key",
+    "module_label",
+    "artifact_name",
+    "export_target",
+    "source_pathspecs_json",
+    "source_workflow",
+    "source_description",
+    "first_use_path",
+  ]) {
+    assert.match(publisher, new RegExp(`^      ${input}:$`, "m"));
+    assert.match(publisher, new RegExp(`^        type: string$`, "m"));
+  }
+});
+
+test("publisher requires the dedicated write token and least-privilege permissions", () => {
+  assert.match(publisher, /LIMITLESS_AUTOMERGE_TOKEN:\n\s+description:/);
+  assert.match(publisher, /LIMITLESS_AUTOMERGE_TOKEN:\n\s+description:[^\n]*\n\s+required: true/);
+  assert.match(publisher, /permissions:\n  actions: read\n  contents: write\n  pull-requests: write/);
+  assert.match(publisher, /persist-credentials: false/);
+  assert.match(publisher, /fetch-depth: 0/);
+});
+
+test("publisher restricts targets and artifact provenance", () => {
+  assert.match(publisher, /probability:probability\|logical-reasoning:logical-reasoning\|statistics:statistics\|linear-algebra:linear-algebra\|metallurgy:metallurgy/);
+  assert.match(publisher, /ARTIFACT_NAME.*MODULE_KEY.*GITHUB_SHA/);
+  assert.match(publisher, /jq -e 'type == "array" and length > 0/);
+  assert.match(publisher, /rsync -a --delete/);
+});
+
+test("publisher fails closed on source races and reports changed paths", () => {
+  assert.match(publisher, /git diff --quiet "\$GITHUB_SHA" origin\/main -- "\$\{source_pathspecs\[@\]\}"/);
+  assert.match(publisher, /git diff --name-status/);
+  assert.match(publisher, /inputs changed while this export was building/);
+});
+
+test("publisher pushes only its generated branch and opens a PR", () => {
+  assert.match(publisher, /push --force origin "HEAD:refs\/heads\/\$branch"/);
+  assert.match(publisher, /gh pr list/);
+  assert.match(publisher, /gh pr edit/);
+  assert.match(publisher, /gh pr create/);
+  assert.doesNotMatch(publisher, /push --force origin "HEAD:refs\/heads\/main"/);
+});
+
+test("Statistics caller keeps its build and wires the exact artifact and freshness inputs", () => {
+  assert.match(statistics, /uses: \.\/\.github\/workflows\/publish-static-export\.yml/);
+  assert.match(statistics, /artifact_name: statistics-export-\$\{\{ github\.sha \}\}/);
+  assert.match(statistics, /source_pathspecs_json: '\["statistics-source\/","shared\/","\.github\/workflows\/build-statistics\.yml"\]'/);
+  assert.match(statistics, /LIMITLESS_AUTOMERGE_TOKEN: \$\{\{ secrets\.LIMITLESS_AUTOMERGE_TOKEN \}\}/);
+  assert.match(statistics, /run: npm run build/);
+});
