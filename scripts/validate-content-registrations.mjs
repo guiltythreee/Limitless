@@ -62,7 +62,7 @@ qualityProfileReport.summary.readyForOwnerDecisionCount = qualityProfileReport.p
 qualityProfileReport.summary.errorCount = qualityProfileReport.findings.filter(item => item.severity === "error").length;
 qualityProfileReport.summary.warningCount = qualityProfileReport.findings.filter(item => item.severity === "warning").length;
 qualityProfileReport.summary.resultStateCounts = {
-  "not-assessed":qualityProfileReport.unprofiledRegistrations.length,
+  "not-assessed":qualityProfileReport.summary.unprofiledRegistrationIds.length,
   blocked:qualityProfileReport.profiles.filter(item => item.resultState === "blocked").length,
   failed:qualityProfileReport.profiles.filter(item => item.resultState === "failed").length,
   "needs-semantic-review":qualityProfileReport.profiles.filter(item => item.resultState === "needs-semantic-review").length,
