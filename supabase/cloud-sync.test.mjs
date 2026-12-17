@@ -78,22 +78,13 @@ async function boot(seed, remoteRows, options = {}) {
             },
             async like(column, pattern) {
               assert.equal(column, "storage_key");
-              assert.equal(pattern, "bookkeys:%");
+              assert.ok(["bookkeys:%", "bookkeys-lsr1-%", "limitless.bookTracker.%", "limitless.lectern.%"].includes(pattern));
               deletes.push({ userId: targetUserId, type: "like", pattern });
               if (options.failDelete) return { error: { message: "simulated delete failure" } };
               const targetRows = options.remoteRowsByUser?.[targetUserId] ?? remoteRows;
+              const prefix = pattern.slice(0, -1);
               for (let i = targetRows.length - 1; i >= 0; i--) {
-                if (targetRows[i].storage_key.startsWith("bookkeys:")) targetRows.splice(i, 1);
-              }
-              return { error: null };
-            },
-            async in(column, values) {
-              assert.equal(column, "storage_key");
-              deletes.push({ userId: targetUserId, type: "in", values });
-              if (options.failDelete) return { error: { message: "simulated delete failure" } };
-              const targetRows = options.remoteRowsByUser?.[targetUserId] ?? remoteRows;
-              for (let i = targetRows.length - 1; i >= 0; i--) {
-                if (values.includes(targetRows[i].storage_key)) targetRows.splice(i, 1);
+                if (targetRows[i].storage_key.startsWith(prefix)) targetRows.splice(i, 1);
               }
               return { error: null };
             },
@@ -316,6 +307,7 @@ Object.assign(registrySeed, {
   "bookkeys:bgdef1": "1",
   "bookkeys:bgdef2": "1",
   "bookkeys-lsr1-v1": JSON.stringify({ pageFingerprint: "0123456789abcdef" }),
+  "bookkeys-lsr1-v2": JSON.stringify({ pageFingerprint: "future-fingerprint" }),
   "bookkeys:chap:private-book": JSON.stringify({ title: "Private chapter" }),
   "bookkeys:chap:lib:private-library": JSON.stringify({ title: "Private library chapter" }),
   "bookkeys:draft:private-book:0": JSON.stringify({ typed: "private text" }),
@@ -323,12 +315,16 @@ Object.assign(registrySeed, {
   "bookkeys:private-book": JSON.stringify({ position: 4 }),
   "bookkeys:future-key": "future-local-record",
   "limitless.bookTracker.v1": JSON.stringify({ books: ["Private Book"] }),
+  "limitless.bookTracker.v2": JSON.stringify({ books: ["Future Private Book"] }),
   "limitless.lectern.fingerprints": JSON.stringify({ deadbeef: "Private Book" }),
+  "limitless.lectern.annotations.v2": JSON.stringify({ private: true }),
 });
 const legacyBookCloudRows = [
   "bookkeys:size", "bookkeys:game", "bookkeys:chap:private-book",
   "bookkeys:draft:private-book:0", "bookkeys:private-book",
-  "bookkeys-lsr1-v1", "limitless.bookTracker.v1", "limitless.lectern.fingerprints",
+  "bookkeys-lsr1-v1", "bookkeys-lsr1-v2",
+  "limitless.bookTracker.v1", "limitless.bookTracker.v2",
+  "limitless.lectern.fingerprints", "limitless.lectern.annotations.v2",
 ].map((storage_key) => ({ storage_key, value_text: "legacy-cloud-copy", is_deleted: false }));
 const registry = await boot(registrySeed, legacyBookCloudRows);
 await registry.window.LimitlessCloudSync.flush();
@@ -342,19 +338,20 @@ assert.equal(registry.storage.getItem("unrelated-app.private-state"), "must-stay
 assert.equal(registry.storage.getItem("limitless.site.theme"), "light");
 assert.equal(registry.storage.getItem("limitless.typing.v1.theme"), "dark");
 assert.equal(registry.remoteRows.some((row) =>
-  row.storage_key.startsWith("bookkeys:") ||
-  ["bookkeys-lsr1-v1", "limitless.bookTracker.v1", "limitless.lectern.fingerprints"].includes(row.storage_key)
+  ["bookkeys:", "bookkeys-lsr1-", "limitless.bookTracker.", "limitless.lectern."]
+    .some((prefix) => row.storage_key.startsWith(prefix))
 ), false, "legacy Bookkeys and Lectern rows are deleted while approved cloud progress remains");
-assert.equal(registry.deletes.length, 2, "both Bookkeys namespace rows and exact legacy book keys are purged");
+assert.equal(registry.deletes.length, 4, "all Bookkeys, reward-ledger and Lectern namespaces are purged");
 assert.ok(registry.deletes.every((call) => call.userId === USER_ID),
   "legacy cleanup is scoped to the currently authenticated account");
 for (const key of [
   "bookkeys:size", "bookkeys:settings", "bookkeys:game", "bookkeys:shelves",
-  "bookkeys:bgdef1", "bookkeys:bgdef2", "bookkeys-lsr1-v1",
+  "bookkeys:bgdef1", "bookkeys:bgdef2", "bookkeys-lsr1-v1", "bookkeys-lsr1-v2",
   "bookkeys:chap:private-book", "bookkeys:chap:lib:private-library",
   "bookkeys:draft:private-book:0", "bookkeys:lib:private-library",
   "bookkeys:private-book", "bookkeys:future-key",
-  "limitless.bookTracker.v1", "limitless.lectern.fingerprints",
+  "limitless.bookTracker.v1", "limitless.bookTracker.v2",
+  "limitless.lectern.fingerprints", "limitless.lectern.annotations.v2",
 ]) {
   assert.notEqual(registry.storage.getItem(key), null, `local-only book data remains on device: ${key}`);
   assert.equal(registryRows.some((row) => row.storage_key === key), false, `book data is never uploaded: ${key}`);
