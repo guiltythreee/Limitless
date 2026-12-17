@@ -507,9 +507,8 @@
     }
     var screeningRows=assessmentState.screeningAttempts.filter(function(row){return row.targetSkillId===targetSkillId;});
     var previousResult=assessmentState.confirmationResults.find(function(row){return row.skillId===targetSkillId;});
-    var excludedRows=screeningRows.concat(prior);
-    var excluded=excludedRows.map(function(row){return row.questionFamilyId;}).filter(Boolean);
-    var excludedPrompts=excludedRows.map(function(row){return row.questionFingerprint;}).filter(Boolean);
+    var excluded=prior.map(function(row){return row.questionFamilyId;}).filter(Boolean);
+    var excludedPrompts=screeningRows.concat(prior).map(function(row){return row.questionFingerprint;}).filter(Boolean);
     if(previousResult){
       excluded=excluded.concat(previousResult.questionFamilyIds||[]);
       excludedPrompts=excludedPrompts.concat(previousResult.questionFingerprints||[]);
