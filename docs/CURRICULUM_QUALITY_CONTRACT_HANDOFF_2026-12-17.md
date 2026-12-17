@@ -2,7 +2,7 @@
 
 **Issue:** [#535 — Build a parameter-driven curriculum quality system across all disciplines](https://github.com/guiltythreee/Limitless/issues/535)  
 **Branch:** `feat/curriculum-quality-contract-mainline-20261217`  
-**Base:** `5bffb9ed07d22f859aea284ed0de98b91169c60b`
+**Base:** `5957ba1170f780864dbdcef1ec311db50764b793`
 
 ## User outcome
 
@@ -51,3 +51,12 @@ Use the warning report to guide subject-owner approval of the scope/reference ba
 - The trusted auto-merge policy skips these PRs for manual review because generated export directories are not mapped to the exact-path validator allowlist. The explicit body marker alone does not override this exclusion. Do not weaken the policy or modify source markers manually.
 - Once the owner approves and the five export PRs are merged, re-check the Cloudflare deployment triggered by the final export merge. Confirm source freshness, Worker/static assets, all five discipline routes, Bookkeys iframe and production search index.
 - PR #570's deterministic contract work is complete, but issue #535 remains open for human subject review. The five profiles are drafts; 73 findings remain review evidence, not automatic certification.
+
+
+## Post-merge continuation — 17 December 2026
+
+- Probability's source-owned evidence gate merged in PR #580 as `4313b69cd1f01080754e1a60c229293c60820096`. Its exact-head checks passed on `03b48f9c7355cfae38f9279d4e39a443e959941c`: Probability validation/evidence tests, TypeScript, static build/export, Content Engine, shared study engine, navigation, tooling/security and Agent PR evidence.
+- Logical Reasoning's copied README correction merged in PR #558 as `5957ba1170f780864dbdcef1ec311db50764b793`; no learner-facing code changed.
+- Current main at this handoff refresh is `5957ba1170f780864dbdcef1ec311db50764b793`.
+- These merges do not close #535. The 12-point acceptance gate remains incomplete; subject-owner scope/reference approval, independent Probability review, Core cold-solving, answer/solution verification and accessibility/first-use review are outstanding.
+- Cloudflare production publication is not claimed. The latest deploy freshness checks #50047469275 and #50047766219 failed safely; generated export PRs #577–#579 remain open.
