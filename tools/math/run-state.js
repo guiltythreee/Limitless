@@ -136,8 +136,10 @@
           }
           q.adaptiveStrategy=strategy;
           q.adaptiveReason=reason;
-          q.adaptiveEvidenceToChange=slot.evidenceToChange;
-          q.adaptiveTargetSkillId=slot.skillId;
+          q.adaptiveEvidenceToChange=strategy==='evidence'
+            ?'Only new, taxonomy-mapped independent responses can update this skill-level evidence; a general fallback is not attributed to the planned skill.'
+            :slot.evidenceToChange;
+          q.adaptiveTargetSkillId=q.primarySkillId?slot.skillId:null;
           q.adaptiveTierRequested=slot.tierId;
           q.adaptiveTierActual=q.tier||slot.tierId;
           q.adaptiveSlotPosition=slot.position;
