@@ -115,11 +115,11 @@
               excludeFamilyIds:excludedFamilies,
               excludeQuestionFingerprints:excludedPrompts
             });
-            targeted=!!(q&&q.primarySkillId);
+            targeted=!!(q&&q.primarySkillId===slot.skillId);
           } catch (targetedError) {
             try {
               q=E.assessmentQuestion(slot.skillId,slot.tierId,s.rng,s.ctx,{excludeQuestionFingerprints:excludedPrompts});
-              targeted=!!(q&&q.primarySkillId);
+              targeted=!!(q&&q.primarySkillId===slot.skillId);
             } catch (unfilteredError) {
               q=E.nextQuestion(slot.tierId||s.tier,s.rng,s.ctx);
             }
@@ -142,9 +142,11 @@
           }
           q.adaptiveStrategy=strategy;
           q.adaptiveReason=reason;
-          q.adaptiveEvidenceToChange=strategy==='evidence'
-            ?'Only new, taxonomy-mapped independent responses can update this skill-level evidence; repeated or general fallback prompts are not attributed to the planned skill.'
-            :slot.evidenceToChange;
+          q.adaptiveEvidenceToChange=(!targeted||!newPrompt)
+            ?'Repeated prompts and questions not mapped to the exact planned skill are not attributed as new evidence.'
+            :(slot.requireUnseenFamily&&!unseenFamily
+              ?'This is a new prompt but not a new question family. It may add one correctness observation, but it does not establish transfer across families.'
+              :slot.evidenceToChange);
           q.adaptiveTargetSkillId=targeted&&newPrompt?slot.skillId:null;
           q.adaptiveTierRequested=slot.tierId;
           q.adaptiveTierActual=q.tier||slot.tierId;
