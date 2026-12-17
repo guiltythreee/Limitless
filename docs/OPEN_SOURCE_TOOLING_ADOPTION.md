@@ -187,3 +187,20 @@ A first release attempt failed the Probability export-freshness check after a cl
 
 The follow-up hardening work was merged in PR [#517](https://github.com/guiltythreee/Limitless/pull/517). It adds explicit light/dark lab themes and automated production route checks. Human visual/accessibility review and a successful post-merge Cloudflare production smoke remain separate acceptance gates. Neither lab is inserted into global navigation by this adoption. JupyterLite and Manim remain artifacts; local utilities remain local.
 
+
+
+## Scheduled integration health evidence
+
+The existing workflow runs lightweight checks weekly at 06:17 UTC each Monday and heavyweight Docling/Manim/OpenHands checks monthly at 06:47 UTC on the first day of each month. Manual dispatch and the owner-authored PR heavy-tools opt-in remain available.
+
+Every workflow run publishes an `integration-health-<run-id>` artifact containing:
+- `integration-health.json` — machine-readable per-integration status, mapped job results, exact commit, run ID, event and generation timestamp.
+- `integration-health.md` — human-readable summary also written to the GitHub Actions step summary.
+
+Statuses are deliberately conservative:
+- **Healthy:** every mapped check completed successfully in that run.
+- **Needs attention:** some mapped checks passed but one or more were skipped or unavailable.
+- **Degraded:** at least one mapped check failed or was cancelled.
+- **Not run:** no mapped check passed, or a human-only acceptance gate remains outstanding.
+
+The report maps each integration to the existing functional checks rather than treating package installation as proof. Document ingestion requires both the lightweight MarkItDown smoke and the monthly Docling smoke; the browser-Python group requires both JupyterLite build and browser interaction evidence. Lean remains **Not run** until independent subject-expert review; CI cannot clear that gate. The registry's `scheduled_pending_first_run` status means the cadence is configured but no scheduled report has yet been produced. Historical adoption/deployment evidence is never promoted to current health.
