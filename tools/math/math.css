@@ -206,3 +206,23 @@ kbd { padding: 2px 7px; border: 1px solid var(--border); border-radius: 3px; bac
   .profile-strip { padding: 14px 16px; }
   .streak { text-align: left; }
 }
+
+/* ---------- first-use assessment ---------- */
+.assessment-entry { border-color: var(--gold); }
+.assessment-progress { margin: 0 0 12px; color: var(--gold); text-align: center; font: 12px Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+.assessment-question { margin: 24px 0; color: var(--gold-bright); font-size: clamp(28px, 5vw, 42px); line-height: 1.35; text-align: center; overflow-wrap: anywhere; }
+#assessment-skill { justify-content: center; text-align: center; }
+#assessment-answer { display: block; width: min(100%, 420px); margin: 10px auto 14px; }
+#assessment-feedback { min-height: 24px; text-align: center; }
+.assessment-results-table { width: 100%; border-collapse: collapse; font: 13px Arial, sans-serif; }
+.assessment-results-table th, .assessment-results-table td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--hair); }
+.assessment-results-table th { color: var(--gold); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+.assessment-status { color: var(--ink-soft); }
+.assessment-status.is-pending { color: var(--gold); }
+.assessment-status.is-concern { color: var(--gold-bright); }
+.assessment-explanation { color: var(--muted); font: 12px/1.65 Arial, sans-serif; margin: 8px 0 16px; }
+@media (max-width: 560px) {
+  .assessment-results-table th, .assessment-results-table td { padding: 8px 5px; font-size: 11px; }
+  .assessment-question { margin: 18px 0; }
+  #screen-assessment .io-row { justify-content: center; }
+}
