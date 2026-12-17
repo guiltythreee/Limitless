@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { parseCoverageLedger, validateCoverageLedger } from "./curriculum-evidence.mjs";
 
 const root = process.cwd();
 const read = (relative) => fs.readFileSync(path.join(root, relative), "utf8");
@@ -456,3 +457,14 @@ console.log("- Overlapping pathways: " + routeBlocks.length);
 console.log("- New lessons: " + starts.length);
 console.log("- New graded questions: " + questionTotal);
 console.log("- Every new lesson has two worked examples and easy/medium/hard questions with valid answer indexes.");
+
+const coverageEvidence = parseCoverageLedger(coverage);
+const evidenceResult = validateCoverageLedger(coverageEvidence, lessonIds, lessonSources);
+if (!evidenceResult.valid) {
+  const details = evidenceResult.errors.map((item) =>
+    [item.code, item.area ?? "ledger", item.detail].join(" — "),
+  );
+  throw new Error("Curriculum evidence gate failed:\n" + details.join("\n"));
+}
+console.log("- Coverage evidence: " + evidenceResult.coverageAreaCount + " areas; " + evidenceResult.mappedLessonCount + " lessons mapped to teaching and assessment.");
+console.log("- Reference editions, scope classifications, prerequisite links and prerequisite acyclicity validated.");
