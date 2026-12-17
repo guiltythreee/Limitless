@@ -48,7 +48,7 @@ The first draft branch was automatically updated with unrelated curriculum/expor
 
 ## Latest-main reconciliation — 2026-12-17
 
-The clean implementation branch has been reconciled onto the latest main. The final PR diff intentionally excludes the stale `docs/PROJECT_TRACKER.md` snapshot from the original branch; the canonical tracker is being updated separately against current GitHub state so this implementation cannot overwrite newer deployment, export or auto-merge records. Only this handoff and the 10 Maths Trainer source/test files are carried forward in PR #583. Exact-head Maths Trainer Regression Tests and Agent PR evidence must pass again after this reconciliation. The earlier run results are historical for the previous head.
+The clean implementation branch has been reconciled onto the latest main. The final PR diff intentionally excludes the stale `docs/PROJECT_TRACKER.md` snapshot from the original branch; the canonical tracker is being updated separately against current GitHub state so this implementation cannot overwrite newer deployment, export or auto-merge records. Only this handoff and the 11 Maths Trainer source/test files are carried forward in PR #583. Exact-head Maths Trainer Regression Tests and Agent PR evidence must pass again after this reconciliation. The earlier run results are historical for the previous head.
 
 
 ## Mainline update after curriculum-quality merge — 2026-12-17
