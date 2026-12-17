@@ -16,6 +16,7 @@
     transfer:'Transfer',
     maintenance:'Maintenance',
     progression:'Progression',
+    retention:'Delayed retention',
     evidence:'Evidence building'
   });
   var CHANGE=Object.freeze({
@@ -23,6 +24,7 @@
     transfer:'Additional independent responses from a previously unseen family update the evidence. A single response does not change the learner profile.',
     maintenance:'Repeated independent errors across multiple new families can move this demonstrated band back to uncertain or provisional concern.',
     progression:'Consistent performance across at least five distinct questions and two families at the next tier is needed before that tier becomes a maintenance target.',
+    retention:'A delayed retrieval check revisits two previously encountered question families. Two independent responses across those families update the next review interval; one response never establishes mastery.',
     evidence:'At least five distinct prompts, two known families and calibrated posterior evidence are needed before the planner diagnoses a concern or demonstrated competence.'
   });
   function finite(value){return typeof value==='number'&&Number.isFinite(value);}
@@ -87,6 +89,66 @@
     });
     return bySkill;
   }
+  // Spaced retrieval is derived from the existing attempt stream. Completed
+  // checks are ordinary adaptive attempts, so no parallel schedule store exists.
+  function retentionDue(model,rawAttempts,now,familiesBySkill){
+    var DAY=24*60*60*1000,intervals=[DAY,3*DAY,7*DAY,14*DAY,30*DAY],rowsByKey=Object.create(null);
+    (Array.isArray(rawAttempts)?rawAttempts:[]).forEach(function(row){
+      if(!row||typeof row!=='object'||typeof row.primarySkillId!=='string')return;
+      if(row.independent!==true||Number(row.hintCount||0)>0||row.assisted===true)return;
+      var result=row.r||row.result;if(result!=='correct'&&result!=='wrong')return;
+      var run=typeof row.run==='string'&&row.run?row.run:null,ts=Number(row.ts||row.createdAt||0);
+      if(!run||!finite(ts)||ts<=0)return;
+      var prompt=typeof row.questionId==='string'&&row.questionId?row.questionId:
+        (typeof row.questionFingerprint==='string'&&row.questionFingerprint?row.questionFingerprint:
+          (typeof row.q==='string'&&row.q.trim()?row.q.normalize('NFKC').replace(/\\s+/g,' ').trim():null));
+      if(!prompt)return;
+      var band=typeof row.difficultyBand==='string'&&row.difficultyBand?row.difficultyBand:
+        (typeof row.t==='string'&&row.t?'tier:'+row.t:(typeof row.tier==='string'&&row.tier?'tier:'+row.tier:'unbanded'));
+      var key=row.primarySkillId+'\\u0000'+band;
+      (rowsByKey[key]||(rowsByKey[key]=[])).push({run:run,ts:ts,prompt:prompt,
+        family:typeof row.questionFamilyId==='string'?row.questionFamilyId:null,result:result,
+        strategy:row.adaptiveStrategy||null,target:row.adaptiveTargetSkillId||null});
+    });
+    var due=[];
+    (model&&Array.isArray(model.skills)?model.skills:[]).forEach(function(record){
+      if(!record||record.status!=='demonstrated')return;
+      var rows=rowsByKey[record.skillId+'\\u0000'+record.difficultyBand]||[];
+      var practice=rows.filter(function(row){return row.strategy!=='retention';});
+      if(!practice.length)return;
+      var familyLast=Object.create(null),known=[];
+      practice.forEach(function(row){
+        if(!row.family)return;
+        if(known.indexOf(row.family)<0)known.push(row.family);
+        familyLast[row.family]=Math.max(familyLast[row.family]||0,row.ts);
+      });
+      var allowed=familiesBySkill&&familiesBySkill[record.skillId]||[];
+      var candidates=known.filter(function(id){return allowed.indexOf(id)>=0;})
+        .sort(function(a,b){return familyLast[a]-familyLast[b]||a.localeCompare(b);});
+      if(candidates.length<2)return;
+      var checks=Object.create(null);
+      rows.filter(function(row){return row.strategy==='retention'&&row.target===record.skillId;})
+        .forEach(function(row){(checks[row.run]||(checks[row.run]=[])).push(row);});
+      var completed=Object.keys(checks).map(function(run){
+        var check=checks[run],prompts=new Set(check.map(function(x){return x.prompt;}));
+        var families=new Set(check.map(function(x){return x.family;}).filter(Boolean));
+        if(prompts.size<2||families.size<2)return null;
+        return{ts:Math.max.apply(null,check.map(function(x){return x.ts;})),
+          passed:check.every(function(x){return x.result==='correct';})};
+      }).filter(Boolean).sort(function(a,b){return a.ts-b.ts;});
+      var stage=0;
+      completed.forEach(function(check){stage=check.passed?Math.min(intervals.length-1,stage+1):0;});
+      var lastPractice=Math.max.apply(null,practice.map(function(row){return row.ts;}));
+      var lastCheck=completed.length?completed[completed.length-1].ts:0;
+      var dueAt=Math.max(lastPractice,lastCheck)+intervals[stage];
+      if(dueAt<=now)due.push({skillId:record.skillId,
+        tierId:record.difficultyBand.indexOf('tier:')===0?record.difficultyBand.slice(5):null,
+        dueAt:dueAt,stage:stage,intervalMs:intervals[stage],
+        familyIds:candidates.slice(0,2),daysOverdue:Math.floor((now-dueAt)/DAY)});
+    });
+    return due.sort(function(a,b){return a.dueAt-b.dueAt||a.skillId.localeCompare(b.skillId);});
+  }
+
   function buildPlan(model,rawAttempts,options){
     options=options||{};
     model=model&&Array.isArray(model.skills)?model:{skills:[]};
@@ -98,6 +160,7 @@
     var available=uniqueStrings(options.availableSkills);
     var familiesBySkill=options.familyIdsBySkill||{};
     var recent=recentEvidence(rawAttempts,now,Number(options.recentWindowMs)||90*24*60*60*1000);
+    var retention=retentionDue(model,rawAttempts,now,familiesBySkill);
     var records=Object.create(null),skillRecords=Object.create(null);
     model.skills.forEach(function(record){
       if(!record||typeof record.skillId!=='string')return;
@@ -105,7 +168,7 @@
       records[key]=record;
       (skillRecords[record.skillId]||(skillRecords[record.skillId]=[])).push(record);
     });
-    var queues={remediation:[],transfer:[],maintenance:[],progression:[],evidence:[]};
+    var queues={remediation:[],transfer:[],maintenance:[],progression:[],retention:[],evidence:[]};
     var serial=0;
     function recentUnique(rows,key,limit){
       var out=[];
@@ -133,7 +196,8 @@
         reason:reason,evidenceToChange:CHANGE[strategy],
         excludeFamilyIds:context.recentFamilies.slice(),
         excludeQuestionFingerprints:context.recentPrompts.slice(),
-        requireUnseenFamily:strategy==='transfer',
+        includeFamilyIds:context.includeFamilyIds?context.includeFamilyIds.slice():undefined,
+        requireUnseenFamily:strategy==='transfer',requireKnownFamily:strategy==='retention',
         priority:priority,serial:serial++
       };
       queues[strategy].push(slot);
@@ -146,6 +210,16 @@
       add('evidence',record,tierId,priority,reason,context);
       add('evidence',record,tierId,priority-0.1,reason,context);
     }
+    retention.forEach(function(item){
+      var record=model.skills.filter(function(row){return row.skillId===item.skillId&&row.difficultyBand===('tier:'+item.tierId);})[0];
+      if(!record||!item.tierId)return;
+      item.familyIds.forEach(function(familyId,index){
+        var context=contextFor(item.skillId);context.includeFamilyIds=[familyId];
+        var days=Math.round(item.intervalMs/(24*60*60*1000));
+        var reason='Delayed retrieval is due for this demonstrated '+item.tierId+' skill. Revisit a previously encountered family after the '+days+'-day spacing interval.';
+        add('retention',record,item.tierId,140-item.stage-index,reason,context);
+      });
+    });
     model.skills.forEach(function(record){
       if(!record||typeof record.skillId!=='string')return;
       var context=contextFor(record.skillId);
@@ -202,12 +276,12 @@
       queues[key].sort(function(a,b){return b.priority-a.priority||a.skillId.localeCompare(b.skillId)||a.serial-b.serial;});
     });
     var targets={
-      remediation:Math.round(length*0.33),
-      transfer:Math.round(length*0.17),
-      maintenance:Math.round(length*0.25),
-      progression:Math.round(length*0.17)
+      remediation:Math.round(length*0.25),transfer:Math.round(length*0.17),
+      maintenance:Math.round(length*0.17),progression:Math.round(length*0.17),
+      retention:retention.length&&length>=8?2:0
     };
-    targets.evidence=Math.max(0,length-targets.remediation-targets.transfer-targets.maintenance-targets.progression);
+    targets.evidence=Math.max(0,length-targets.remediation-targets.transfer-targets.maintenance-
+      targets.progression-targets.retention);
     var perSkill=Object.create(null),selectedByStrategy={};
     function take(strategy,count){
       var queue=queues[strategy],chosen=[];
@@ -228,10 +302,10 @@
       }
       selectedByStrategy[strategy]=(selectedByStrategy[strategy]||[]).concat(chosen);
     }
-    ['remediation','transfer','maintenance','progression','evidence'].forEach(function(strategy){
+    ['retention','remediation','transfer','maintenance','progression','evidence'].forEach(function(strategy){
       take(strategy,targets[strategy]);
     });
-    var fallbackOrder=['evidence','transfer','maintenance','remediation','progression'];
+    var fallbackOrder=['evidence','transfer','maintenance','remediation','progression','retention'];
     while(fallbackOrder.some(function(strategy){return queues[strategy].length;})&&
           Object.keys(selectedByStrategy).reduce(function(n,key){return n+selectedByStrategy[key].length;},0)<length){
       var before=Object.keys(selectedByStrategy).reduce(function(n,key){return n+selectedByStrategy[key].length;},0);
@@ -244,7 +318,7 @@
     }
     var slots=[];
     // Give transfer slots first access to unused families before other strategies consume them.
-    var order=['transfer','remediation','maintenance','progression','evidence'];
+    var order=['retention','transfer','remediation','maintenance','progression','evidence'];
     var max=Math.max.apply(null,order.map(function(strategy){return(selectedByStrategy[strategy]||[]).length;}));
     for(var i=0;i<max;i++)order.forEach(function(strategy){
       var list=selectedByStrategy[strategy]||[];
@@ -252,13 +326,14 @@
         slot.id='adaptive-slot-'+(slots.length+1);slot.position=slots.length+1;slots.push(slot);}
     });
     slots=slots.slice(0,length);
-    var counts={remediation:0,transfer:0,maintenance:0,progression:0,evidence:0};
+    var counts={remediation:0,transfer:0,maintenance:0,progression:0,retention:0,evidence:0};
     slots.forEach(function(slot){counts[slot.strategy]++;});
     var planParts=[];
     if(counts.remediation)planParts.push('addresses evidence-backed provisional concerns');
     if(counts.transfer)planParts.push('tests transfer with less-recent question families');
     if(counts.maintenance)planParts.push('maintains demonstrated skills');
     if(counts.progression)planParts.push('samples adjacent difficulty tiers');
+    if(counts.retention)planParts.push('checks delayed retention of previously demonstrated skills');
     if(counts.evidence)planParts.push('gathers more evidence where confidence is limited');
     var skillPlans=[],grouped=Object.create(null);
     slots.forEach(function(slot){
@@ -274,11 +349,12 @@
     return{
       version:VERSION,id:'math-plan-'+now.toString(36),generatedAt:now,sessionLength:length,
       status:slots.length?'ready':'no-candidates',slots:slots,skillPlans:skillPlans,
+      retentionDue:retention.map(function(item){return{skillId:item.skillId,tierId:item.tierId,dueAt:item.dueAt,stage:item.stage,daysOverdue:item.daysOverdue};}),
       summary:{slotCount:slots.length,counts:counts,
         message:planParts.length
           ?'This session '+planParts.join('; ')+'. A single response does not change a learner diagnosis.'
           :'No generator-addressable skills are available for an adaptive session yet.'}
     };
   }
-  return Object.freeze({VERSION:VERSION,STRATEGIES:STRATEGIES,buildPlan:buildPlan});
+  return Object.freeze({VERSION:VERSION,STRATEGIES:STRATEGIES,buildPlan:buildPlan,retentionDue:retentionDue});
 });
