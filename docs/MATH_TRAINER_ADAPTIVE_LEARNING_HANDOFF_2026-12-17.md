@@ -8,7 +8,7 @@
 **Phase 2 branch:** `feat/math-trainer-calibrated-learner-model-20261217`  
 **Phase 2 PR:** [#634 — Maths Trainer Phase 2: calibrated learner evidence model](https://github.com/guiltythreee/Limitless/pull/634)  
 **Latest application/test code head:** `8870c72a2881958e6153df22d5429cd278d34be1`  
-**Status:** Phase 1 merged. Phase 2 implementation is in draft PR #634; Maths Trainer regression suite passed on the latest code head. Content Engine is still running; Agent PR evidence is skipped while the PR is draft. No merge or deployment.
+**Status:** Phase 1 merged. Phase 2 implementation is in ready-for-review PR #634. Maths Trainer regression, Site navigation, Project status sync, Content Processing Engine and Agent PR evidence passed. No merge or deployment.
 
 ## Intended learner outcome
 
@@ -56,7 +56,7 @@ On application/test code head `8870c72a2881958e6153df22d5429cd278d34be1`:
 - Maths Trainer Regression Tests — [run #50068893322](https://github.com/guiltythreee/Limitless/actions/runs/50068893322), passed, including learner-model unit, coach-integration, Beta CDF/quantile numerical checks and seeded calibration simulation tests.
 - Site navigation — [run #50068893348](https://github.com/guiltythreee/Limitless/actions/runs/50068893348), passed.
 - Content Processing Engine — [run #50068893336](https://github.com/guiltythreee/Limitless/actions/runs/50068893336), passed.
-- Agent PR evidence — skipped while PR #634 remains draft; mark ready after final documentation reconciliation to obtain the exact-head evidence result.
+- Agent PR evidence — [run #50069911676](https://github.com/guiltythreee/Limitless/actions/runs/50069911676), passed after PR #634 was marked ready for review on the same code/documentation head.
 - Direct browser/mobile accessibility review has not been performed. The Phase 2 change adds no learner-facing screen; it adds a script and pure API only.
 - Cloudflare deployment has not been attempted for this unmerged branch.
 
