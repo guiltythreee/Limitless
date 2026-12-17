@@ -50,6 +50,27 @@ drop policy if exists "Users can delete their own progress" on public.user_progr
 create policy "Users can delete their own progress" on public.user_progress
   for delete to authenticated using ((select auth.uid()) = user_id);
 
+-- Server-side privacy boundary: reject Bookkeys and Lectern data even from
+-- older clients that still include these keys in a cloud-sync upsert. Returning
+-- NULL from a BEFORE trigger skips only that row, allowing unrelated approved
+-- progress in the same batch to be written.
+create or replace function public.block_local_only_book_data_progress()
+returns trigger language plpgsql set search_path = '' as $$
+begin
+  if new.storage_key like 'bookkeys:%'
+    or new.storage_key like 'bookkeys-lsr1-%'
+    or new.storage_key like 'limitless.bookTracker.%'
+    or new.storage_key like 'limitless.lectern.%' then
+    return null;
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists user_progress_block_local_only_book_data on public.user_progress;
+create trigger user_progress_block_local_only_book_data
+  before insert or update on public.user_progress
+  for each row execute function public.block_local_only_book_data_progress();
+
 create or replace function public.set_user_progress_updated_at()
 returns trigger language plpgsql set search_path = '' as $$
 begin new.updated_at = now(); return new; end; $$;
