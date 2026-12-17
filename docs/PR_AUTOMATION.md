@@ -1,6 +1,18 @@
 # Verified pull-request automation
 
-The `Verified PR auto-merge` workflow checks open pull requests every ten minutes and after each completed check suite. It merges eligible work without requiring a separate merge request in chat.
+The `Verified PR auto-merge` workflow checks open pull requests every ten minutes and is also dispatched when a relevant pull-request validation workflow completes. It merges eligible work without requiring a separate merge request in chat.
+
+## Event-driven re-evaluation
+
+The lightweight `.github/workflows/dispatch-verified-pr-auto-merge.yml` workflow dispatches the trusted-main controller after relevant PR validation workflows complete. This closes the stale-branch recheck loop: when the controller updates an eligible branch against current `main`, the new head's validation runs complete and trigger another controller evaluation without waiting for the periodic schedule.
+
+The dispatcher:
+- listens only for completion of the named repository validation workflows;
+- proceeds only when the completed run was triggered by a pull request whose head repository is this repository;
+- uses only the built-in token's `actions: write` permission to dispatch `verified-pr-auto-merge.yml` on `main`;
+- does not check out pull-request code, download workflow artifacts, execute PR scripts, or receive the merge token.
+
+All merge decisions remain in the trusted-main controller. It independently re-reads the open PR, changed paths, labels, base/head SHAs, reviews, exact-head checks and commit statuses; it updates stale branches non-force and waits for their new checks. The ten-minute schedule remains a fallback for external status changes or missed workflow events.
 
 ## Automatic merge policy
 
