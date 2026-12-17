@@ -179,9 +179,6 @@ function classifyPullRequest({
   if (paths.some(isHighRiskPath)) {
     return { autoMerge: false, kind: null, reason: 'Infrastructure, shared contracts, security, persistence, learner-state, or protected documents require manual review.' };
   }
-  if (paths.some(isUiPath)) {
-    return { autoMerge: false, kind: null, reason: 'UI and visual changes require direct desktop/mobile acceptance.' };
-  }
   if (isDocumentationOnly(paths)) {
     return {
       autoMerge: true,
