@@ -104,25 +104,26 @@ const sparsePlan=window.MathCoach.buildAdaptivePlan({
 assert.ok(sparsePlan.slots.every(slot=>slot.strategy!=='remediation'),
   'the integrated coach must not prescribe remediation from a single screening miss');
 
+const retentionSkill='math.arithmetic.division';
 attempts.splice(0,attempts.length,...Array.from({length:15},(_,i)=>({
-  run:'retention-seed',i:i+1,s:'Addition',t:'adept',r:'correct',time:8,target:10,
-  ts:1000000+i*1000,primarySkillId:skill,questionId:'retention-seed-'+i,
-  questionFamilyId:i%2?'math.family.addition.variant-b':'math.family.addition.variant-a',
+  run:'retention-seed',i:i+1,s:'Division',t:'adept',r:'correct',time:8,target:10,
+  ts:1000000+i*1000,primarySkillId:retentionSkill,questionId:'retention-seed-'+i,
+  questionFamilyId:i%2?'math.family.division.remainder':'math.family.division.exact',
   independent:true,hintCount:0
 })));
 assessments.splice(0,assessments.length);
 runs=[];
 const retentionPlan=window.MathCoach.buildRetentionPlan({
-  availableSkills:['math.arithmetic.addition'],now:1000000+14000+DAY,
+  availableSkills:['math.arithmetic'],now:1000000+14000+DAY,
   maxSkills:1
 });
 assert.ok(retentionPlan&&retentionPlan.slots.length===3,
   'the coach schedules a delayed review only after calibrated demonstrated evidence reaches its first due interval');
-assert.ok(retentionPlan.slots.every(slot=>slot.skillId===skill&&slot.strategy==='retention'));
-runs=[{ts:1000000+14000+DAY,retentionReview:{completed:true,skillId:skill,
+assert.ok(retentionPlan.slots.every(slot=>slot.skillId===retentionSkill&&slot.strategy==='retention'));
+runs=[{ts:1000000+14000+DAY,retentionReview:{completed:true,skillId:retentionSkill,
   difficultyBand:'tier:adept',stage:0,reviewedAt:1000000+14000+DAY}}];
 const beforeNextInterval=window.MathCoach.buildRetentionPlan({
-  availableSkills:['math.arithmetic.addition'],now:1000000+14000+8*DAY-1,maxSkills:1
+  availableSkills:['math.arithmetic'],now:1000000+14000+8*DAY-1,maxSkills:1
 });
 assert.equal(beforeNextInterval.slots.length,0,
   'completed retention reviews advance the next check to the seven-day interval');
