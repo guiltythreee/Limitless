@@ -56,22 +56,36 @@
     };
   }
   function recentEvidence(rawAttempts,now,windowMs){
-    var bySkill=Object.create(null);
+    var bySkill=Object.create(null),seen=Object.create(null);
     (Array.isArray(rawAttempts)?rawAttempts:[]).forEach(function(row){
       if(!row||typeof row!=='object'||typeof row.primarySkillId!=='string')return;
+      if(row.independent!==true||Number(row.hintCount||0)>0||row.assisted===true)return;
+      var result=row.r||row.result;
+      if(result!=='correct'&&result!=='wrong')return;
       var ts=Number(row.ts||row.createdAt||0);
       if(ts>0&&now-ts>windowMs)return;
-      var skill=row.primarySkillId,list=bySkill[skill]||(bySkill[skill]=[]);
-      list.push({
+      var prompt=typeof row.questionId==='string'&&row.questionId?row.questionId:
+        (typeof row.questionFingerprint==='string'&&row.questionFingerprint?row.questionFingerprint:
+          (typeof row.q==='string'&&row.q.trim()?row.q.normalize('NFKC').replace(/\\s+/g,' ').trim():null));
+      if(!prompt)return;
+      var skill=row.primarySkillId,key=skill+'\\u0000'+prompt;
+      // Match the learner model's first-independent-observation rule. Retries,
+      // assisted work and unscored events cannot make a family look "seen".
+      if(seen[key])return;
+      seen[key]=true;
+      var list=bySkill[skill]||(bySkill[skill]={rows:[],families:[],prompts:[]});
+      list.rows.push({
         ts:finite(ts)?ts:0,
         family:typeof row.questionFamilyId==='string'?row.questionFamilyId:null,
-        prompt:typeof row.questionId==='string'?row.questionId:
-          (typeof row.questionFingerprint==='string'?row.questionFingerprint:null)
+        prompt:prompt
       });
     });
     Object.keys(bySkill).forEach(function(skill){
-      bySkill[skill].sort(function(a,b){return a.ts-b.ts;});
-      bySkill[skill]=bySkill[skill].slice(-30);
+      var bucket=bySkill[skill];
+      bucket.rows.sort(function(a,b){return a.ts-b.ts;});
+      bucket.families=uniqueStrings(bucket.rows.map(function(row){return row.family;}).filter(Boolean));
+      bucket.prompts=bucket.rows.slice(-20).map(function(row){return row.prompt;});
+      delete bucket.rows;
     });
     return bySkill;
   }
@@ -96,9 +110,9 @@
     var queues={remediation:[],transfer:[],maintenance:[],progression:[],evidence:[]};
     var serial=0;
     function contextFor(skillId){
-      var rows=recent[skillId]||[];
-      var familyIds=uniqueStrings(rows.map(function(row){return row.family;}).filter(Boolean)).slice(-4);
-      var prompts=uniqueStrings(rows.map(function(row){return row.prompt;}).filter(Boolean)).slice(-20);
+      var rows=recent[skillId]||{families:[],prompts:[]};
+      var familyIds=rows.families.slice();
+      var prompts=rows.prompts.slice();
       var allFamilies=uniqueStrings(familiesBySkill[skillId]||[]);
       var unseen=allFamilies.filter(function(id){return familyIds.indexOf(id)<0;});
       return{recentFamilies:familyIds,recentPrompts:prompts,unseenFamilies:unseen,allFamilies:allFamilies};
@@ -154,7 +168,7 @@
           ' families. Brief practice maintains this demonstrated skill.',context);
         var index=tiers.indexOf(tierId),nextTier=index>=0?tiers[index+1]:null;
         var nextRecord=nextTier?records[record.skillId+'\u0000tier:'+nextTier]:null;
-        if(nextTier&&(!nextRecord||nextRecord.status==='insufficient-evidence'||nextRecord.status==='uncertain')){
+        if(nextTier&&(!nextRecord||nextRecord.status==='insufficient-evidence')){
           add('progression',record,nextTier,50+priority,
             'The learner has demonstrated '+tierId+'. Sample the adjacent '+nextTier+
             ' tier once; higher-tier evidence remains separate and cannot erase lower-tier competence.',context);
