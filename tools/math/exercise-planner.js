@@ -116,7 +116,7 @@
     });
     var due=[];
     (model&&Array.isArray(model.skills)?model.skills:[]).forEach(function(record){
-      if(!record||record.status!=='demonstrated')return;
+      if(!record||['demonstrated','uncertain'].indexOf(record.status)<0)return;
       var rows=rowsByKey[record.skillId+'\u0000'+record.difficultyBand]||[];
       var practice=rows.filter(function(row){return row.strategy!=='retention';});
       if(!practice.length)return;
@@ -140,6 +140,7 @@
         return{ts:Math.max.apply(null,check.map(function(x){return x.ts;})),
           passed:check.every(function(x){return x.result==='correct';})};
       }).filter(Boolean).sort(function(a,b){return a.ts-b.ts;});
+      if(record.status==='uncertain'&&!completed.length)return;
       var stage=0;
       completed.forEach(function(check){stage=check.passed?Math.min(intervals.length-1,stage+1):0;});
       var lastPractice=Math.max.apply(null,practice.map(function(row){return row.ts;}));
