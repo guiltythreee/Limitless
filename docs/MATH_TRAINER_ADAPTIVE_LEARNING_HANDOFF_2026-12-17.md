@@ -53,10 +53,10 @@ These are synthetic-policy checks, not real-cohort validation or a claim of univ
 ### Exact-head validation
 
 On application/test code head `8870c72a2881958e6153df22d5429cd278d34be1`:
-- Maths Trainer Regression Tests — [run #50068893322](https://github.com/guiltythreee/Limitless/actions/runs/50068893322), passed, including learner-model unit, coach-integration, Beta CDF/quantile numerical checks and seeded calibration simulation tests.
-- Site navigation — [run #50068893348](https://github.com/guiltythreee/Limitless/actions/runs/50068893348), passed.
-- Content Processing Engine — [run #50068893336](https://github.com/guiltythreee/Limitless/actions/runs/50068893336), passed.
-- Agent PR evidence — [run #50069911676](https://github.com/guiltythreee/Limitless/actions/runs/50069911676), passed after PR #634 was marked ready for review on the same code/documentation head.
+- Maths Trainer Regression Tests — [run #50070021976](https://github.com/guiltythreee/Limitless/actions/runs/50070021976), passed on latest PR head `a72cc44aaa057fec60b0c6142b5b21ab01457f0c`, including learner-model unit, coach-integration, Beta CDF/quantile numerical checks and seeded calibration simulation tests.
+- Site navigation — [run #50070021869](https://github.com/guiltythreee/Limitless/actions/runs/50070021869), passed on latest PR head.
+- Content Processing Engine — [run #50070021928](https://github.com/guiltythreee/Limitless/actions/runs/50070021928), passed on latest PR head.
+- Agent PR evidence — [run #50070026998](https://github.com/guiltythreee/Limitless/actions/runs/50070026998), passed on latest PR head after the evidence headings were corrected.
 - Direct browser/mobile accessibility review has not been performed. The Phase 2 change adds no learner-facing screen; it adds a script and pure API only.
 - Cloudflare deployment has not been attempted for this unmerged branch.
 
