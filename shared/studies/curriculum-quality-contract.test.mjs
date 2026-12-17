@@ -77,6 +77,7 @@ const rankNullityTopicEvidence = [{
     ],
     illustration:{applicability:"required",assets:[{
       id:"rank-nullity-diagram",contentId:"rank-nullity-lesson",assetRef:"/assets/rank-nullity.svg",
+          assetFilePath:"linear-algebra-source/public/assets/rank-nullity.svg",
       purpose:"Show the map, kernel and image dimensions together.",
       caption:"A finite-dimensional linear map decomposes dimension into rank and nullity.",
       altText:"Diagram labels the domain, kernel and image dimensions and shows their sum."
