@@ -77,3 +77,12 @@ The 17 December Cloudflare production deployment emitted a Node 20 deprecation w
 - [OSV-Scanner GitHub reusable workflow](https://google.github.io/osv-scanner/github-action/)
 - [Dependabot configuration options](https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file)
 - [Cloudflare Wrangler Action v4.1.3 action metadata](https://github.com/cloudflare/wrangler-action/blob/v4.1.3/action.yml)
+
+
+## First mainline verification — 17 December 2026
+
+- PR [#671](https://github.com/guiltythreee/Limitless/pull/671) merged as `7ddc7a01210f65f010e8a7b8197975ebaa1f9844`. The exact-head Open-source tooling validation passed on run [#50097124116](https://github.com/guiltythreee/Limitless/actions/runs/50097124116).
+- Mainline Open-source tooling run [#50097794203](https://github.com/guiltythreee/Limitless/actions/runs/50097794203) passed. The full OSV source scan completed and uploaded SARIF to GitHub Code Scanning; its SARIF artifact was retained. The weekly upstream comparator checked 11 manually pinned components, reported 2 review candidates and 0 lookup errors. The integration-health JSON/Markdown artifact was produced for all 11 registry entries.
+- The release monitor created [issue #672](https://github.com/guiltythreee/Limitless/issues/672) for OpenRefine 3.10.1 and Lean 4 4.37.1. These are review candidates only; no pins changed. Lean/Mathlib compatibility and independent expert review remain required.
+- Cloudflare mainline deployment [#50097793121](https://github.com/guiltythreee/Limitless/actions/runs/50097793121) completed successfully on main commit `99f4a3233639e99b34279d71b9ffc724384405a0`. This is a CI/deployment verification only; the maintenance controls do not add learner runtime behavior.
+- The first scheduled health artifact is still pending. The push-triggered report is useful evidence but does not substitute for the first weekly scheduled run (Monday 06:17 UTC) or monthly heavyweight run (day 1, 06:47 UTC). The registry's `scheduled_pending_first_run` state remains correct until that scheduled evidence exists.
