@@ -18,6 +18,7 @@ const VALIDATION_RULES = Object.freeze([
     'scripts/validate-content-registrations.mjs',
   ]), workflow: 'Content Processing Engine' },
   { paths: new Set(['scripts/test-production-search.mjs']), workflow: 'Site-wide Search Validation' },
+  { paths: new Set(['tools/typing-next-source/e2e/math-trainer.spec.ts']), workflow: 'Maths Trainer Regression Tests' },
   // Test-only changes are eligible only when the existing workflow executes the
   // changed test on the exact PR head. Sensitive progress/reward/backup/sync
   // tests deliberately remain manual through the high-risk path guard below.
@@ -133,7 +134,7 @@ function isTestPath(value) {
 function isUiPath(value) {
   const path = normalizePath(value);
   if (path.startsWith('scripts/') || isTestPath(path)) return false;
-  return /\.(css|scss|sass|less|html?|js|mjs|ts|tsx|jsx|svg|png|jpe?g|gif|webp|avif|woff2?|ttf|otf)$/i.test(path);
+  return /\.(css|scss|sass|less|html?|js|mjs|tsx|jsx|svg|png|jpe?g|gif|webp|avif|woff2?|ttf|otf)$/i.test(path);
 }
 
 function isDocumentationOnly(files) {
