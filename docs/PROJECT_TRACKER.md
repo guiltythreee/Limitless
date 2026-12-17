@@ -465,3 +465,9 @@ Together, #566 and #560 prove the expanded Maths Trainer test-only auto-merge pa
 - **Historical validation:** the original PR #616 and #617 heads passed their recorded app, browser, workflow-security and Node 26 checks. Those results are historical until rerun on this rebased branch.
 - **Related work:** TypeScript 7.0.2 compatibility is evaluated separately in PR #619; Docling 2.159.1 is isolated in PR #620. JupyterLite remains at 0.8.8 because its matching Pyodide/JupyterLab dependency line is not yet compatible with 0.9.
 - **Next:** run exact-head CI on this current-main branch, then retarget the TypeScript 7 evaluation and Docling patch to the current dependency baseline.
+
+## CI Node.js runtime standardization — 17 December 2026
+
+- Prepared the CI migration from Node.js 22 to Node.js 26 across all non-deployment JavaScript build, test, browser-quality and tooling workflows.
+- Production Cloudflare deployment and Bookkeys preview deployment remain on Node.js 22; this change does not alter the production deploy runtime.
+- The separate cross-workspace compatibility gate is running in PR #629. The standardization PR is based on the framework refresh and will be considered ready only after the compatibility gate and its own exact-head workflow matrix pass.
