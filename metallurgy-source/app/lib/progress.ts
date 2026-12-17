@@ -30,6 +30,7 @@ import type {
 import type { TopicId } from "../courses/types";
 import { MT202_MANIFEST } from "../courses/manifests/mt202";
 import { sanitiseRewardRecords, type RewardRecord } from "../../../shared/rewards.mjs";
+import { reportStorageFailure, reportStorageRecovered } from "../../../shared/storage-health.mjs";
 import { appendLsrActivity, announceLsrRewardWrite, assessmentActivity, questionActivity, type AssessmentInput } from "./lsr1-rewards";
 
 export type QState = { choice: string; correct: boolean; at: number };
@@ -51,6 +52,9 @@ export type Progress = {
 
 const KEY = "mm-mt202-v1";
 const THEME_KEY = "limitless.site.theme";
+const STORAGE_READ_OWNER = "Metallurgy MT202 progress read";
+const STORAGE_WRITE_OWNER = "Metallurgy MT202 progress save";
+let storageReadBlocked = false;
 
 export function qid(chapterId: string, n: number) {
   return `${chapterId}-q${n}`;
@@ -66,12 +70,19 @@ function topicOf(q: string): string | undefined {
 
 export function loadProgress(): Progress {
   if (typeof window === "undefined") return { answered: {}, examBest: null, bookmarks: [], goal: DEFAULT_DAILY_GOAL, goalByDay: {} };
+  let raw: string | null = null;
   try {
-    const raw = window.localStorage.getItem(KEY);
-    if (!raw) return { answered: {}, examBest: null, bookmarks: [], goal: DEFAULT_DAILY_GOAL, goalByDay: {} };
+    raw = window.localStorage.getItem(KEY);
+    if (!raw) {
+      storageReadBlocked = false;
+      reportStorageRecovered(STORAGE_READ_OWNER);
+      return { answered: {}, examBest: null, bookmarks: [], goal: DEFAULT_DAILY_GOAL, goalByDay: {} };
+    }
     const p = JSON.parse(raw) as Progress;
     // `...p` preserves every unknown root field (activities, future additions).
     // Read-only: load never writes or backfills the activities field.
+    storageReadBlocked = false;
+    reportStorageRecovered(STORAGE_READ_OWNER);
     return {
       ...p,
       answered: p.answered ?? {},
@@ -81,16 +92,35 @@ export function loadProgress(): Progress {
       goalByDay: sanitiseGoalByDay(p.goalByDay),
       rewardLedger: sanitiseRewardRecords(p.rewardLedger),
     };
-  } catch {
+  } catch (error) {
+    if (raw !== null) {
+      try { window.localStorage.setItem(KEY + ".recovery", raw); } catch { /* preserve the canonical record */ }
+    }
+    storageReadBlocked = true;
+    reportStorageFailure(STORAGE_READ_OWNER, "read MT202 progress", error);
     return { answered: {}, examBest: null, bookmarks: [], goal: DEFAULT_DAILY_GOAL, goalByDay: {} };
   }
 }
 
-export function saveProgress(p: Progress) {
+export function saveProgress(p: Progress): boolean {
+  if (typeof window === "undefined" || storageReadBlocked) return false;
   try {
     window.localStorage.setItem(KEY, JSON.stringify(p));
-  } catch {
-    /* storage unavailable — progress just won't persist */
+    reportStorageRecovered(STORAGE_WRITE_OWNER);
+    return true;
+  } catch (error) {
+    const retry = () => {
+      try {
+        window.localStorage.setItem(KEY, JSON.stringify(p));
+        reportStorageRecovered(STORAGE_WRITE_OWNER);
+        return true;
+      } catch (retryError) {
+        reportStorageFailure(STORAGE_WRITE_OWNER, "save MT202 progress", retryError, retry);
+        return false;
+      }
+    };
+    reportStorageFailure(STORAGE_WRITE_OWNER, "save MT202 progress", error, retry);
+    return false;
   }
 }
 
