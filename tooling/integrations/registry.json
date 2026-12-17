@@ -127,16 +127,16 @@
         },
         {
           "name": "Lighthouse CI",
-          "version": "0.16.1",
+          "version": "0.17.0",
           "upstream": "https://github.com/GoogleChrome/lighthouse-ci",
           "version_sources": [
             {
               "path": "tooling/web-quality/package.json",
-              "contains": "0.16.1"
+              "contains": "0.17.0"
             },
             {
               "path": "tooling/web-quality/package-lock.json",
-              "contains": "0.16.1"
+              "contains": "0.17.0"
             }
           ],
           "license_declaration": "Apache-2.0",
