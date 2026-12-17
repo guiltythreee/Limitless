@@ -84,15 +84,37 @@ export function createStorageGuard(key: string) {
 
     try {
       storage.setItem(key, serialized);
-      baseline = serialized;
-      dirty = false;
-      reportStorageSuccess(key);
-      return true;
     } catch {
       dirty = true;
       reportStorageFailure(key, "write");
       return false;
     }
+
+    let verified: string | null;
+    try {
+      verified = storage.getItem(key);
+    } catch {
+      blocked = true;
+      dirty = true;
+      reportStorageFailure(key, "read");
+      return false;
+    }
+
+    if (verified !== serialized) {
+      dirty = true;
+      if (verified !== baseline) {
+        blocked = true;
+        reportStorageFailure(key, "conflict");
+      } else {
+        reportStorageFailure(key, "write");
+      }
+      return false;
+    }
+
+    baseline = serialized;
+    dirty = false;
+    reportStorageSuccess(key);
+    return true;
   }
 
   function canWrite() {
