@@ -116,7 +116,7 @@ const PROBABILITY_CURRICULUM_QUALITY_PROFILE: CurriculumQualityProfile = {
   accessibilityReview: { status: "pending" },
   sourceEvidence: {
     sourcePaths: PROBABILITY_CURRICULUM_SOURCE_PATHS,
-    sourceRevision: "96017572dc44202943a383c732570338bca021f4",
+    sourceRevision: "ef117be451599043d2e99210689363fb3e2bbb3e",
     lastVerifiedAt: "2026-12-17",
   },
   review: {
