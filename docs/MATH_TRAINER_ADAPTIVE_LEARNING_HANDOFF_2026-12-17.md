@@ -6,8 +6,8 @@
 **Repository:** `guiltythreee/Limitless`  
 **Current main base:** `f7d02f0d413a1684b0bb6ca9fde0b0fc213c5718`  
 **Deployed application commit:** `526ba3fb79c8f69759672c58f9ef13f189d52915`  
-**Status:** Phases 1–3 are merged and deployed. Phase 4 is implemented in [PR #648](https://github.com/guiltythreee/Limitless/pull/648), based on the main SHA above; exact-head checks are queued. The implementation is not merged or deployed yet.  
-**Implementation head validated:** `eb6fe1bd886e11381e5d4f52b67ca828cd68a59f` on branch `feat/math-trainer-phase4-consolidated-20261217` (subsequent branch commits only reconcile this handoff and the project tracker).  
+**Status:** Phases 1–3 are merged and deployed. Phase 4 is implemented in [PR #648](https://github.com/guiltythreee/Limitless/pull/648), based on the main SHA above. Exact implementation-head checks passed; merge and production deployment are still pending.  
+**Implementation head validated:** `8d854337a9d0c1844bd28959cdae6da725f791af` on branch `feat/math-trainer-phase4-consolidated-20261217` (the subsequent commit updates this handoff and project tracker only).  
 **Recovery branches:** `backup/math-trainer-phase4-pre-review-20261217` (pre-consolidation Phase 4 branch), `backup/math-trainer-phase4-planner-pre-integration-20261217` (earlier planner draft).
 
 ## Intended learner outcome
@@ -66,7 +66,7 @@ PR #622 introduced the first-use assessment and its `assessment.js` entry point.
 - Screening records remain separate from scored attempts and XP/rewards.
 - The owner explicitly waived manual browser interaction, responsive-layout, keyboard and screen-reader review for this release. Those checks were not performed; the automated production smoke suite does not claim to replace them.
 
-## Phase 4 — adaptive exercise planner (PR #648, validation pending)
+## Phase 4 — adaptive exercise planner (PR #648, exact-head CI passed; merge pending)
 
 **User outcome:** The Maths Trainer menu now offers an actual adaptive practice session. The learner reviews a 12-question plan grouped by skill and tier, sees strategy counts and the rationale for each selected strategy, then starts an untimed session. Each question displays why it was selected and what evidence would change the decision. Results report how many planned questions produced targeted skill evidence; the next menu visit recalculates the plan from newly saved attempts.
 
@@ -83,7 +83,7 @@ PR #622 introduced the first-use assessment and its `assessment.js` entry point.
 
 - `tools/math/exercise-planner.js` is pure and deterministic; it consumes the existing learner model and attempt history without persistence.
 - `math-coach.js` combines scored training attempts with real screening and completed confirmation response rows. Legacy confirmation summaries without response-level data are not reverse-engineered into synthetic attempts.
-- `engine.js` uses the existing question recipes and taxonomy mappings to generate exact supported skill/subskill questions. Assessment-only near-100 variants reuse the existing multiplication generator and do not alter normal tier recipes, the 80-question deck or legacy weak-spot drill distribution.
+- `engine.js` uses the existing question recipes and taxonomy mappings to generate exact supported skill/subskill questions. Assessment-only near-100 variants reuse the existing multiplication generator and do not alter normal tier recipes, the 80-question deck or legacy weak-spot drill distribution. The coach expands broad screening domains into generator-addressable taxonomy leaves; only an exact leaf-skill match is attributed as targeted evidence, so no parent/sibling inference occurs.
 - `run-state.js` executes temporary plan slots; `game.js` owns the menu, question rationale, scoring and results.
 - `storage.js` remains the only persistence owner. Optional adaptive strategy/target/source-tier metadata is appended to existing attempt and run records. No new storage key, database, service or cloud store.
 - Existing normal modes, weak-spot drills, XP, rewards, import/export and legacy attempts remain in place.
@@ -100,8 +100,8 @@ PR #622 introduced the first-use assessment and its `assessment.js` entry point.
 ### Validation and release state
 
 - PR: [#648](https://github.com/guiltythreee/Limitless/pull/648).
-- Current head: `eb6fe1bd886e11381e5d4f52b67ca828cd68a59f`. Exact-head Maths Trainer regression [#50077221688](https://github.com/guiltythreee/Limitless/actions/runs/50077221688), Content Engine [#50077221773](https://github.com/guiltythreee/Limitless/actions/runs/50077221773), Site Navigation [#50077221660](https://github.com/guiltythreee/Limitless/actions/runs/50077221660), Agent evidence [#50077221685](https://github.com/guiltythreee/Limitless/actions/runs/50077221685) and Project status sync [#50077221787](https://github.com/guiltythreee/Limitless/actions/runs/50077221787) all passed. Vercel and Cloudflare preview suites remain queued; production deployment is intentionally deferred until merge.
-- Direct browser/mobile/keyboard/screen-reader review is outstanding; static contract tests do not substitute for it.
+- Validated implementation head: `8d854337a9d0c1844bd28959cdae6da725f791af`. Exact-head Maths Trainer regression [#50078013172](https://github.com/guiltythreee/Limitless/actions/runs/50078013172) passed all 27 test files; Content Engine [#50078013065](https://github.com/guiltythreee/Limitless/actions/runs/50078013065), Site Navigation [#50078013047](https://github.com/guiltythreee/Limitless/actions/runs/50078013047), Agent evidence [#50078015287](https://github.com/guiltythreee/Limitless/actions/runs/50078015287) and Project status sync [#50078013174](https://github.com/guiltythreee/Limitless/actions/runs/50078013174) all passed. External Vercel/Cloudflare preview suites remain queued; production deployment is intentionally deferred until merge.
+- The owner explicitly waived direct browser/mobile/keyboard/screen-reader review for this release. Those checks were not performed and are not represented as completed.
 - No Cloudflare deployment has been run for Phase 4. Deploy only after merge; preserve the static-export freshness gate.
 
 ## Remaining phases
