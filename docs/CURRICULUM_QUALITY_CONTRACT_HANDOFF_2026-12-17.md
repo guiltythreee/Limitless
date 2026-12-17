@@ -2,7 +2,7 @@
 
 **Issue:** [#535 — Build a parameter-driven curriculum quality system across all disciplines](https://github.com/guiltythreee/Limitless/issues/535)  
 **Branch:** `feat/curriculum-quality-contract-mainline-20261217`  
-**Base:** `5bffb9ed07d22f859aea284ed0de98b91169c60b`
+**Base:** `5957ba1170f780864dbdcef1ec311db50764b793`
 
 ## User outcome
 
@@ -36,8 +36,27 @@ No routes, lesson/question IDs, grading, storage keys, progress data, localStora
 
 ## Validation
 
-Five draft profiles are attached to their source registrations: Logical Reasoning (course), Quant Trading (applied programme), MT202 (applied module), Computer Science (resource directory) and Statistics (empty workspace). The existing Content Engine registration audit validates the catalog and profile metadata, writes the result into `curriculum-integrity-report.json`, and fails on deterministic profile errors. The same workflow runs positive and negative contract fixtures. Exact-head CI evidence will be added after the workflow run.
+Five draft profiles are attached to their source registrations: Logical Reasoning (course), Quant Trading (applied programme), MT202 (applied module), Computer Science (resource directory) and Statistics (empty workspace). PR #570 merged as `6bcfa0bc3e2c7b7db9f894a66ddfa65d6915d6c0`. Exact-head validation passed: 21 checks passed, 9 conditional checks skipped, 0 failed or pending. The Content Engine report contains 5 profiles, 0 hard errors, 73 review findings, 4 needs-review profiles, 1 not-ready workspace, 0 ready-for-owner-decision profiles, 0 certified profiles and 6 unprofiled registrations. Artifact: `curriculum-integrity-report.json` from run #50046292227.
 
 ## Next
 
 Use the warning report to guide subject-owner approval of the scope/reference baselines; do not mark a profile approved until a qualified reviewer has checked the corresponding discipline evidence and Core solvability.
+
+
+## Post-merge publication state — 17 December 2026
+
+- Current main is `e4e0b24e4ab0a8cea46787dcc407b02d83011c80` after PR #570 and PR #573 merged.
+- Cloudflare deployment runs #50046730219 and #50046851898 failed safely at the source/export freshness gate because the Probability `.source-commit` marker was stale. No production deployment completed; production remains at the previous successful deployment.
+- Five export-only PRs were generated from successful current-main source publishers: #575 Linear Algebra, #576 Statistics, #577 Probability, #578 Logical Reasoning and #579 Metallurgy. Their source build/publisher workflows passed, and their Content Engine checks and latest Agent PR evidence passed.
+- The trusted auto-merge policy skips these PRs for manual review because generated export directories are not mapped to the exact-path validator allowlist. The explicit body marker alone does not override this exclusion. Do not weaken the policy or modify source markers manually.
+- Once the owner approves and the five export PRs are merged, re-check the Cloudflare deployment triggered by the final export merge. Confirm source freshness, Worker/static assets, all five discipline routes, Bookkeys iframe and production search index.
+- PR #570's deterministic contract work is complete, but issue #535 remains open for human subject review. The five profiles are drafts; 73 findings remain review evidence, not automatic certification.
+
+
+## Post-merge continuation — 17 December 2026
+
+- Probability's source-owned evidence gate merged in PR #580 as `4313b69cd1f01080754e1a60c229293c60820096`. Its exact-head checks passed on `03b48f9c7355cfae38f9279d4e39a443e959941c`: Probability validation/evidence tests, TypeScript, static build/export, Content Engine, shared study engine, navigation, tooling/security and Agent PR evidence.
+- Logical Reasoning's copied README correction merged in PR #558 as `5957ba1170f780864dbdcef1ec311db50764b793`; no learner-facing code changed.
+- Current main at this handoff refresh is `5957ba1170f780864dbdcef1ec311db50764b793`.
+- These merges do not close #535. The 12-point acceptance gate remains incomplete; subject-owner scope/reference approval, independent Probability review, Core cold-solving, answer/solution verification and accessibility/first-use review are outstanding.
+- Cloudflare production publication is not claimed. The latest deploy freshness checks #50047469275 and #50047766219 failed safely; generated export PRs #577–#579 remain open.
