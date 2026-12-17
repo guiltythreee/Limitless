@@ -641,3 +641,18 @@ The deploy workflow previously ignored changes to its own workflow file. PR #707
 - **Other intentional holds:** #735 and #702 remain drafts; #736 is an isolated static-export staging prototype awaiting full five-module builds, artifact inspection and Wrangler dry-run; #711, #551 and #549 require their respective browser/accessibility/formal-methods review; broad CI/toolchain and curriculum-source changes remain fail-closed until exact-head validation and their specific review gates pass.
 
 **Engineering Backlog Project #1:** issue #733 owns the historical backfill. The reconciliation workflow adds only missing open issue/same-repository PR node IDs, leaves existing card fields untouched, runs once on the merge push, and then runs daily. This is an idempotent view refresh; GitHub Issues/PRs remain the source of truth.
+
+
+## Internal Development Dashboard — issue #721 (17 December 2026)
+
+**Status:** implementation carried forward onto current `main` in `feature/internal-dev-dashboard-mainline-20261217`; replacement PR and exact-head validation pending. Supersedes stale-base draft #735, which remains preserved until replacement validation is established. Handoff: `docs/DEVELOPMENT_DASHBOARD_HANDOFF_2026-12-17.md`. Tracking issue: [#721](https://github.com/guiltythreee/Limitless/issues/721).
+
+The owner-only, read-only dashboard at `/internal/dev-dashboard/` reads open issues and PRs, exact-head check summaries for the 15 most recently updated PRs, recent merges and the latest main-branch Cloudflare deployment. GitHub remains the source of truth. The UI has no merge, write, branch, issue-mutation or deployment controls and does not read learner progress, Bookkeys uploads or account records.
+
+**Access boundary:** every summary request is authenticated server-side against Supabase Auth. The returned immutable user UUID must match `DASHBOARD_OWNER_USER_ID`; missing/expired sessions return 401 and other signed-in users return 403. The browser never receives the GitHub token or owner UUID. GitHub reads use `GITHUB_READ_TOKEN` server-side. Its fine-grained permissions are Actions: read, Commit statuses: read, Issues: read and Pull requests: read. Public check-runs are fetched anonymously because fine-grained PAT support for that endpoint is not relied upon. No Checks permission is required. Responses are GET-only, same-origin and private/no-store.
+
+The owner reports both Cloudflare Production secrets have been configured. Live production verification must still prove anonymous 401, owner 200 and non-owner 403; secrets are not exposed to this workflow or read by an agent.
+
+**Reuse decision: Borrow.** Reuse the existing Supabase browser session, Cloudflare Worker, GitHub REST API, existing Playwright dependency in `tools/typing-next-source`, static-page navigation registry and production static-asset verifier. No new auth provider, datastore, framework, dependency or dashboard service.
+
+**Validation:** the earlier exact-head run passed the focused dashboard security/contract workflow, Content Processing Engine, Site Navigation Contract and Open-source Tooling Validation. A regression now asserts public check-runs requests omit Authorization while all other GitHub API calls retain the restricted token. The new current-main branch must pass its own exact-head workflows; prior results are historical, not a substitute. Production owner/non-owner verification and deployment are not yet claimed.
