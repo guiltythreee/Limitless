@@ -119,7 +119,7 @@ Current prototype run: [#50122868597](https://github.com/guiltythreee/Limitless/
 
 ## Latest production/export verification — 17 December 2026
 
-- Main baseline: `cace5d1fd40a5091c5a3c283c4856c92b469ecd6`.
+- Main baseline: `9850e35e308b34f90841432c988119f81d48a059`.
 - Statistics export marker: `4605de4d359b6a78956ac14ae0efb1033ae254fa`; its deterministic build ID and repeat-build equality were verified before PR #754 merged.
 - Probability export marker: `4ba6abee164eebf4b8d53f8b46281a09c828c409`; source run #50125676768 passed the Probability build, Node 26 compatibility and publisher jobs before PR #769 merged.
 - Cloudflare deployment run #50127284611 passed on Worker version `8ddf6067-b3a1-48a5-acbb-07fdcc8dcd3b`; the Probability route and all other published module routes were verified.
