@@ -197,3 +197,47 @@ test('Dependabot updates with an invalid title remain blocked even when files lo
   assert.equal(result.autoMerge, false);
   assert.match(result.reason, /title must use the chore\(deps\): prefix/);
 });
+
+const { readFileSync } = require('node:fs');
+const controllerWorkflow = readFileSync('.github/workflows/verified-pr-auto-merge.yml', 'utf8');
+
+test('queue summary emits one Markdown table row per line', () => {
+  assert.ok(controllerWorkflow.includes(' | %s |\\n"'), 'each queue row must end with a real newline escape');
+  assert.equal(controllerWorkflow.includes(' | %s |\\\\n"'), false, 'do not emit a literal backslash-n into the job summary');
+});
+
+test('typed curriculum metadata uses its module validator rather than the browser UI gate', () => {
+  const result = classify([
+    'probability-source/app/content/coverage.ts',
+    'probability-source/app/studies/registration.ts',
+  ]);
+  assert.equal(result.autoMerge, true);
+  assert.deepEqual(result.requiredValidationWorkflows, ['Build Probability']);
+  assert.equal(classify(['probability-source/app/components/card.tsx']).autoMerge, false);
+  assert.equal(classify(['src/unmapped-model.ts']).autoMerge, false);
+});
+
+test('Maths Trainer Playwright reload diagnostics use the existing browser regression workflow', () => {
+  const result = classify(['tools/typing-next-source/e2e/math-trainer.spec.ts']);
+  assert.equal(result.autoMerge, true);
+  assert.deepEqual(result.requiredValidationWorkflows, ['Maths Trainer Regression Tests']);
+});
+
+test('pull-request policy tests and trusted-main queue runs use separate concurrency groups', () => {
+  assert.match(controllerWorkflow, /group: verified-pr-auto-merge-\$\{\{ github\.event\.pull_request\.number \|\| 'main' \}\}/);
+});
+
+test('trusted-main controller retries transient GitHub mergeability nulls', () => {
+  assert.ok(controllerWorkflow.includes('fetch_pr_with_mergeability()'));
+  assert.ok(controllerWorkflow.includes('for attempt in 1 2 3; do'));
+  assert.ok(controllerWorkflow.includes('pr="$(fetch_pr_with_mergeability "$number")"'));
+});
+const dispatcherWorkflow = readFileSync('.github/workflows/dispatch-verified-pr-auto-merge.yml', 'utf8');
+
+test('trusted-main controller cannot recursively dispatch from its own check_suite', () => {
+  assert.equal(controllerWorkflow.includes('check_suite:'), false);
+  assert.ok(controllerWorkflow.includes('  schedule:'));
+  assert.ok(controllerWorkflow.includes('  workflow_dispatch:'));
+  assert.ok(dispatcherWorkflow.includes('  workflow_run:'));
+  assert.ok(dispatcherWorkflow.includes("github.event.workflow_run.event == 'pull_request'"));
+});
