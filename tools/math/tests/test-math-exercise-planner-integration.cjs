@@ -72,7 +72,7 @@ assert.equal(concern.status,'provisional-concern',
   'the combined five-prompt, multi-family evidence can support a provisional concern');
 const plan=window.MathCoach.buildAdaptivePlan({
   tiers:['acolyte','scribe','adept','sage'],
-  availableSkills:['math.arithmetic.addition','math.number.fractions'],
+  availableSkills:['math.arithmetic.addition','math.number.fractions','math.probability.events'],
   defaultTier:'adept',sessionLength:6,now:1000
 });
 assert.ok(plan&&plan.slots.length===6);
