@@ -52,7 +52,7 @@ test("publisher pushes only its generated branch and opens a PR", () => {
 });
 
 test("Statistics caller keeps its build and wires the exact artifact and freshness inputs", () => {
-  assert.match(statistics, /uses: \$\/\.github\/workflows\/publish-static-export\.yml/);
+  assert.match(statistics, /uses: guiltythreee/Limitless/\.github/workflows/publish-static-export\.yml@6457f6d9b2ff1c26fd35d32ca4beec026f64e8bf/);
   assert.match(statistics, /artifact_name: statistics-export-\$\{\{ github\.sha \}\}/);
   assert.match(statistics, /source_pathspecs_json: '\["statistics-source\/","shared\/","\.github\/workflows\/build-statistics\.yml","\.github\/workflows\/publish-static-export\.yml","\.github\/scripts\/test-static-export-publisher\.cjs"\]'/);
   assert.match(statistics, /LIMITLESS_AUTOMERGE_TOKEN: \$\{\{ secrets\.LIMITLESS_AUTOMERGE_TOKEN \}\}/);
