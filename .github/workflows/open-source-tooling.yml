@@ -171,6 +171,7 @@ jobs:
           retention-days: 30
 
   browser-quality:
+    if: github.event_name != 'pull_request' || !contains(github.event.pull_request.body, '<!-- limitless-refresh-js-locks: true -->')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -210,6 +211,172 @@ jobs:
           path: tooling-web-quality-report
           if-no-files-found: ignore
           retention-days: 30
+
+  npm-lockfile-refresh:
+    name: Regenerate and validate JavaScript dependency lockfiles
+    if: >-
+      ${{ github.event_name == 'pull_request' &&
+        github.event.pull_request.user.login == github.repository_owner &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        contains(github.event.pull_request.body, '<!-- limitless-refresh-js-locks: true -->') }}
+    needs: workflow-security
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - name: Check out the owner-authored PR branch without persisting credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
+          ref: ${{ github.event.pull_request.head.ref }}
+          persist-credentials: false
+
+      - name: Set up Node.js 26
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+
+      - name: Regenerate all affected npm lockfiles
+        shell: bash
+        run: |
+          set -euo pipefail
+          for directory in \
+            probability-source \
+            metallurgy-source \
+            linear-algebra-source \
+            logical-reasoning-source \
+            statistics-source \
+            tools/typing-next-source \
+            tooling/web-quality; do
+            echo "::group::Lockfile: ${directory}"
+            (cd "${directory}" && npm install --package-lock-only --ignore-scripts --no-audit --no-fund)
+            echo "::endgroup::"
+          done
+
+      - name: Validate Probability on Node.js 26
+        working-directory: probability-source
+        run: |
+          npm ci --no-audit --no-fund
+          npm run test:rewards
+          npm run test:header
+          npm run validate:curriculum
+          npm run test:curriculum-evidence
+          npx tsc --noEmit
+          npm run build
+
+      - name: Validate Metallurgy on Node.js 26
+        working-directory: metallurgy-source
+        run: |
+          npm ci --no-audit --no-fund
+          npm run test:lsr1
+          npm run test:quality
+          npm run test:ingestion
+          npm run test:cloud-sync-wiring
+          npm run test:degree-planner
+          npm run test:career-pathways
+          npm run test:study-path
+          npx tsc --noEmit
+          npm run build
+
+      - name: Validate Linear Algebra on Node.js 26
+        working-directory: linear-algebra-source
+        run: |
+          npm ci --no-audit --no-fund
+          npm run test:rewards
+          npm run test:app
+          npx tsc --noEmit
+          npm run build
+
+      - name: Validate Logical Reasoning on Node.js 26
+        working-directory: logical-reasoning-source
+        run: |
+          npm ci --no-audit --no-fund
+          npm run test:rewards
+          npm run test:app
+          npx tsc --noEmit
+          npm run build
+
+      - name: Validate Statistics on Node.js 26
+        working-directory: statistics-source
+        run: |
+          npm ci --no-audit --no-fund
+          npx tsc --noEmit
+          npm run build
+
+      - name: Validate Bookkeys and Playwright on Node.js 26
+        working-directory: tools/typing-next-source
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+          npm run typecheck
+          npm run build
+          npx playwright install --with-deps chromium
+          npm run e2e
+          NEXT_PUBLIC_BOOKKEYS_BASE_PATH=/tools/typing/bookkeys-app npm run build
+          npx playwright test --grep "Bookkeys production-path export renders inside the host iframe"
+
+      - name: Validate web-quality Playwright dependency
+        working-directory: tooling/web-quality
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright --version
+
+      - name: Run browser accessibility and performance regression suite
+        shell: bash
+        run: |
+          set -euo pipefail
+          tooling/web-quality/node_modules/.bin/playwright install --with-deps chromium
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/limitless-http.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for _ in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/tooling/labs/jsxgraph/index.html >/dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/verify-open-source-tooling-production.mjs
+          LIMITLESS_AUDIT_BASE_URL=http://127.0.0.1:4173 node tooling/web-quality/audit-labs.mjs
+          tooling/web-quality/node_modules/.bin/lhci autorun --config=tooling/web-quality/lighthouserc.json
+
+      - name: Commit generated lockfiles and dispatch exact-head module checks
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add \
+            probability-source/package-lock.json \
+            metallurgy-source/package-lock.json \
+            linear-algebra-source/package-lock.json \
+            logical-reasoning-source/package-lock.json \
+            statistics-source/package-lock.json \
+            tools/typing-next-source/package-lock.json \
+            tooling/web-quality/package-lock.json
+          if git diff --cached --quiet; then
+            echo "::error::Expected dependency lockfile changes, but none were generated."
+            exit 1
+          fi
+          git commit -m "chore(deps): refresh JavaScript dependency lockfiles"
+          auth_header="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 --wrap=0)"
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth_header" push origin "HEAD:refs/heads/$BRANCH"
+          for workflow in \
+            build-probability.yml \
+            build-statistics.yml \
+            build-linear-algebra.yml \
+            build-logical-reasoning.yml \
+            test-metallurgy.yml \
+            test-metallurgy-content.yml \
+            test-metallurgy-learning.yml \
+            bookkeys-next-scaffold.yml \
+            test-bookkeys.yml; do
+            echo "Dispatching $workflow against refreshed branch $BRANCH"
+            gh workflow run "$workflow" --ref "$BRANCH"
+          done
+          echo "Generated lockfiles committed and exact-head module checks dispatched." >> "$GITHUB_STEP_SUMMARY"
 
   jupyterlite-build:
     runs-on: ubuntu-latest
