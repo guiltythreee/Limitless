@@ -56,7 +56,7 @@ export default function Mt200Practice() {
   // Back / Forward walk through these views instead of leaving the page.
   useViewHistory(view, setView, "practice");
   // Course-wide content screens load their lessons the first time one is opened.
-  const { items: lessonItems, error: lessonError } = useCourseLessons(
+  const { items: lessonItems, error: lessonError, retry: retryLessons } = useCourseLessons(
     () => loadCourseLessons({ course: "mt200", topics: MT200_MANIFEST.topics.map((t) => ({ id: t.id, title: t.title })) }),
     view === "theory" || view === "formulas" || view === "examples",
   );
@@ -313,9 +313,9 @@ export default function Mt200Practice() {
         {view === "mastery" && progress ? (
           <MasteryPanel activities={mt200Progress.activityLog.load()} topics={paperTopics} resolveTopic={mt200TopicOf} />
         ) : null}
-        {view === "theory" ? <TheoryPanel items={lessonItems} error={lessonError} /> : null}
-        {view === "formulas" ? <FormulaSheetPanel items={lessonItems} error={lessonError} /> : null}
-        {view === "examples" ? <ExamplesPanel items={lessonItems} error={lessonError} /> : null}
+        {view === "theory" ? <TheoryPanel items={lessonItems} error={lessonError} onRetry={retryLessons} /> : null}
+        {view === "formulas" ? <FormulaSheetPanel items={lessonItems} error={lessonError} onRetry={retryLessons} /> : null}
+        {view === "examples" ? <ExamplesPanel items={lessonItems} error={lessonError} onRetry={retryLessons} /> : null}
         {view === "tools" ? <ToolsPanel tools={MT200_MANIFEST.tools} /> : null}
         {view === "exam" && progress ? (
           <WrittenExam

@@ -527,3 +527,85 @@ All five freshness markers currently point to `300c0ccd`; the declared module so
 ### Immediate asset-packaging remediation (17 December 2026)
 
 The first Cloudflare asset-manifest audit found build-only workspace files and Bookkeys Next.js cache/output paths in the upload list. PR #704 adds missing source-workspace, nested .next-cache and .source-commit exclusions, plus a production check that confirms the five module route groups still serve and build-only paths are not served. This is separate from the architecture decision: generated module exports remain intact.
+
+## Resilient Experience System — project to-do (17 December 2026)
+
+**Tracking issue:** [#699 — Build a resilient loading and network-recovery experience across Limitless](https://github.com/guiltythreee/Limitless/issues/699).
+**Status:** initial audit underway; focused Metallurgy recovery pilot is in [PR #711](https://github.com/guiltythreee/Limitless/pull/711). Exact-head Metallurgy regression and static-export checks passed on the initial PR head; PR evidence gate rerun remains pending. No new dependencies, cache policy or hosting changes.
+**Baseline:** main `9a10860d7aee1102910a21494bcccd4863425f14` (17 December 2026). Revalidate production before deployment.
+
+### Goal
+
+Make every Limitless application understandable and usable during slow, partial, failed or interrupted network activity. Keep the existing Cloudflare + Supabase architecture, route ownership, course engines and learner-data boundaries. This is a cross-site experience/engineering standard, not a template adoption or framework migration.
+
+### Initial audit evidence
+
+- The application already contains useful route-local patterns: Codeforces request timeouts/cancellation and retry feedback; Competition partial-failure handling; Metallurgy local loading/error states; Cloudflare's endpoint-specific CSES cache; Bookkeys local-first storage; shared Studies/learning-player contracts; and Playwright, axe-core and Lighthouse tooling.
+- MT201/MT202 chapter loaders cache promises in module-level Maps. A rejected fetch promise remains cached, so another load can reuse the rejection rather than issue a fresh request.
+- `metallurgy-source/app/platform/useCourseLessons.ts` marks loading as started before the request succeeds. Its failure path records an error and empty items but does not reset the started flag or expose retry. Reproduce this with a failed-then-successful request test before changing it.
+- Some practice loaders isolate failures, but e.g. a failed mastery-count request is converted to numeric zero. Audit whether unavailable data can be mistaken for a real zero and represent unavailable distinctly where it affects decisions.
+- `worker.js` caches only successful public CSES profile HTML for five minutes. This is not a general static asset/course-content/authenticated-data cache policy.
+- Targeted code searches did not surface a shared online/offline controller, cross-app retry/cache contract or common loading/error boundary. This is a targeted finding, not proof no isolated implementation exists.
+- The deployment workflow validates exports, content registrations/routes, Studies/navigation, search, Worker/static assets and Bookkeys production paths. These checks do not prove degraded-network behaviour.
+- Existing issue [#697 — Data durability, safe major updates, and downloadable offline sections](https://github.com/guiltythreee/Limitless/issues/697) is adjacent. Coordinate boundaries; this project owns network-degraded loading, partial failure, safe retry, stale-response protection and user feedback, not storage migrations or offline-download packaging.
+
+### Reuse decision
+
+**Borrow, then build only demonstrated gaps.** Preserve current Cloudflare/Supabase, Content Engine, shared Studies/player, Bookkeys local-first storage and existing browser-quality tests. Study Workbox caching/revalidation, TanStack Query lifecycle patterns and shadcn/ui loading components as reference implementations. Adopt a dependency only after route-specific need, license, compatibility, bundle/runtime impact and contract tests are established. No Next.js/React Router migration, global service worker, global query-cache dependency, whole-site template or indiscriminate private-data caching.
+
+### Project To-Do
+
+- [ ] Inventory every major route/application family, shell, critical asset, API request, storage owner and current loading/timeout/error/retry behaviour.
+- [ ] Inspect existing shared components, design tokens, Studies/player contracts, Supabase auth/session flows, Cloudflare Worker/asset headers, Bookkeys iframe and IndexedDB/localStorage boundaries, and the adjacent offline/data-durability issue.
+- [ ] Classify data as immutable public assets, public course content, public dynamic data, authenticated account data, or local/private learner data; document permitted cache, persistence and invalidation behaviour for each.
+- [ ] Build a route-by-route failure matrix covering slow first load, delayed JavaScript, partial asset/API failure, timeout, offline, reconnect, route change with pending requests, stale deployment assets and interrupted writes.
+- [x] Implemented a focused Metallurgy pilot: `useCourseLessons` exposes retry; theory/formula/example panels show actionable retry; MT201/MT202 rejected fetch promises and MT203 rejected topic-import promises are evicted. Added deterministic hook/cache regression tests and wired them into Metallurgy CI. **Pending:** exact-head CI execution and review before merge.
+- [ ] Define a small shared state contract for loading, partial loading, refreshing, stale-but-usable content, offline, section error, retry and recovery. Use thin adapters; keep route-owned data loaders and storage owners.
+- [ ] Define safe retry, timeout, cancellation and request-generation/stale-response rules. Never allow an older response to overwrite a newer route/request state.
+- [ ] Define explicit cache policy and version/deployment invalidation for public assets/content only where justified. Keep authentication, account records and learner progress private; never serve one user's data to another.
+- [ ] Integrate incrementally into the hub, Studies applications, Competition, Bookkeys and Maths Trainer only after the audit identifies the correct owners and compatibility tests.
+- [ ] Extend existing Playwright workflows for deterministic slow, failed, offline, reconnect, stale-response, interrupted-write and stale-asset scenarios; cover desktop and mobile journeys.
+- [ ] Record accessibility/keyboard/screen-reader and real-device acceptance gates; static tests must not be represented as manual UX validation.
+- [ ] Verify exact-head CI, production asset freshness and Cloudflare route/smoke checks after each deployment-relevant change; update the tracker and durable handoff with commit, evidence, decisions and remaining gates.
+
+### Acceptance and preservation
+
+- A usable application shell and unaffected sections remain available when an independent section fails.
+- Previously loaded content remains visible during safe refresh; loading/error states are explicit and actionable.
+- Recovery/retry issues a genuinely fresh request; stale responses cannot overwrite newer state.
+- Auth, Supabase records, learner progress, forms, Bookkeys IndexedDB/localStorage, backup/import formats, question IDs, routes and current course engines remain compatible.
+- Cache rules cannot expose private data or mix incompatible deployment assets.
+- Tests exercise realistic failure/recovery journeys and production verification is recorded where applicable.
+- No hosting/framework migration or duplicate registry/backend/datastore is introduced.
+
+**First milestone:** complete and publish the route/data-class findings matrix. The Metallurgy pilot is a narrowly scoped, directly evidenced defect fix; no global abstraction, dependency, service worker or cache-policy change is included.
+
+## Limitless Development Dashboard — project to-do (17 December 2026)
+
+**Status:** planned; not started. This is an internal development-operations tool, separate from the learner-facing Limitless application.
+
+### Goal
+
+Give the project owner a persistent, at-a-glance view of Limitless development without requiring an AI agent for routine status checks. It must remain useful when no AI agent is available, while remaining connected to the existing GitHub workflow rather than becoming an independent source of truth.
+
+### Ownership and boundaries
+
+- GitHub remains authoritative for issues, pull requests, commits, reviews, branches and Actions results. Cloudflare remains authoritative for production deployment state.
+- The dashboard reads and organizes those sources; it does not duplicate them into a separately maintained project database.
+- AI assistance is optional and additive: it may explain findings or propose next actions, but routine status refresh, filtering and navigation must work without AI.
+- The first release is read-only. No merge, issue mutation, branch mutation, deployment, secret access or learner/account-data access.
+- Show source links, last-updated timestamps, stale-data indicators and the difference between automated evidence and human acceptance.
+- Optimize for one human maintainer with limited review capacity: surface a small, evidence-ranked queue of decisions and blockers rather than an unprioritized wall of activity.
+
+### Project To-Do
+
+- [ ] Inspect existing GitHub Projects, issue/PR intake automation, workflow summaries, deployment checks and tracker conventions; reuse them rather than create a competing workflow.
+- [ ] Define a minimal dashboard view for active projects, issues, PR/check status, recent merges, deployment status, audit findings, blockers and next actions.
+- [ ] Implement GitHub-backed read-only data retrieval with least-privilege permissions, pagination, rate-limit handling, caching and clear stale/error states.
+- [ ] Make project ownership and status derivable from existing issue/PR labels, milestones, tracker links and workflow metadata where possible; identify any small metadata gaps before adding new fields.
+- [ ] Provide a concise human-review queue that groups related PRs, identifies exact-head CI status, flags overlapping/stale branches and distinguishes decisions that genuinely require the owner.
+- [ ] Add automated refresh and deterministic tests for pagination, partial API failure, stale data, rate limits, missing permissions and empty states.
+- [ ] Choose hosting and deployment only after inspecting existing Limitless/Cloudflare infrastructure and access boundaries; do not add a new backend or datastore without demonstrated need.
+- [ ] Document setup, permissions, operating cost, failure modes and maintenance ownership. Keep the dashboard independently useful without AI and safe to leave unattended.
+
+**First milestone:** a read-only prototype that summarizes GitHub issues, PRs and exact-head checks from existing sources, with visible freshness and source links. No write actions or separate project database.
