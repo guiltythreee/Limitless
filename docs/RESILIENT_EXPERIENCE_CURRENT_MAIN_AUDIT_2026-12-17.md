@@ -1,7 +1,7 @@
 # Resilient Experience — current-main audit refresh
 
 **Audit date:** 17 December 2026 (IST)  
-**Exact source baseline:** `main` at `b75d88523e60e38d0b707e9e72b4ac51c8c18798`  
+**Exact source baseline:** `main` at `c0e59488a3820c9955706fbafe24c3afcb18f693`  
 **Tracking issue:** [#699 — Resilient loading and network recovery](https://github.com/guiltythreee/Limitless/issues/699)  
 **Prior matrix:** `docs/RESILIENT_EXPERIENCE_AUDIT_MATRIX_2026-12-17.md`, currently carried on the separate, stale PR #711 branch.  
 **Purpose:** refresh the earlier source audit against current `main` without editing files owned by active PRs #711, #767, #769 or #765.
@@ -79,7 +79,7 @@ Recommended sequence:
 
 ## Validation limits
 
-- This refresh inspected source and project records on `main` at `b75d88523e60e38d0b707e9e72b4ac51c8c18798`. The latest main commit adds only a non-production static-export staging prototype; it does not alter the audited route or data-owner source paths.
+- This refresh inspected source and project records on `main` at `c0e59488a3820c9955706fbafe24c3afcb18f693`. The current main baseline includes the non-production static-export staging prototype and a separate Reuse Before Build evidence-policy update; neither changes the audited route or data-owner source paths.
 - It did not change application code, dependencies, runtime cache policy, service-worker registration, hosting, learner data, Supabase rows or deployment configuration.
 - No live network-throttling, airplane-mode, reconnect or production fault-injection test was run.
 - The earlier matrix on PR #711 remains a useful historical record, but its source baseline predates 45 commits of current-main changes and must not be treated as the current audit by itself.
