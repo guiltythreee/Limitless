@@ -1,0 +1,116 @@
+import assert from "node:assert/strict";
+import worker from "../worker.js";
+
+const owner = "owner-user-uuid";
+const env = { SUPABASE_URL: "https://supabase.example", SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test", DASHBOARD_OWNER_USER_ID: owner, GITHUB_READ_TOKEN: "github_read_only_test_token" };
+const originalFetch = globalThis.fetch;
+const response = (data, status = 200, headers = {}) => new Response(typeof data === "string" ? data : JSON.stringify(data), { status, headers: { "Content-Type": "application/json", ...headers } });
+const request = (path = "/api/internal/dev-dashboard/summary", options = {}) => new Request("https://limitless.example" + path, options);
+async function test(name, fn) {
+  try { await fn(); process.stdout.write("PASS " + name + "\n"); }
+  catch (error) { process.stderr.write("FAIL " + name + "\n" + (error.stack || error) + "\n"); process.exitCode = 1; }
+  finally { globalThis.fetch = originalFetch; }
+}
+
+await test("missing bearer is rejected before contacting Supabase", async () => {
+  let calls = 0; globalThis.fetch = async () => { calls += 1; return response({ id: owner }); };
+  const result = await worker.fetch(request(), env);
+  assert.equal(result.status, 401); assert.equal(calls, 0); assert.match(result.headers.get("cache-control"), /no-store/);
+});
+await test("invalid Supabase session is rejected", async () => {
+  globalThis.fetch = async (url) => { assert.equal(String(url), "https://supabase.example/auth/v1/user"); return response({ message: "invalid" }, 401); };
+  const result = await worker.fetch(request("/api/internal/dev-dashboard/summary", { headers: { Authorization: "Bearer expired" } }), env);
+  assert.equal(result.status, 401);
+});
+await test("authenticated non-owner is forbidden before any GitHub request", async () => {
+  const calls = []; globalThis.fetch = async (url) => { calls.push(String(url)); return response({ id: "another-user" }); };
+  const result = await worker.fetch(request("/api/internal/dev-dashboard/summary", { headers: { Authorization: "Bearer valid" } }), env);
+  assert.equal(result.status, 403); assert.equal(calls.length, 1);
+});
+await test("cross-origin and non-GET requests are rejected", async () => {
+  let calls = 0; globalThis.fetch = async () => { calls += 1; return response({ id: owner }); };
+  const cross = await worker.fetch(request("/api/internal/dev-dashboard/summary", { headers: { Origin: "https://attacker.example", Authorization: "Bearer valid" } }), env);
+  const method = await worker.fetch(request("/api/internal/dev-dashboard/summary", { method: "POST", headers: { Authorization: "Bearer valid" } }), env);
+  assert.equal(cross.status, 403); assert.equal(method.status, 405); assert.equal(calls, 0);
+});
+await test("unknown dashboard API paths are not exposed", async () => {
+  const result = await worker.fetch(request("/api/internal/dev-dashboard/admin", { headers: { Authorization: "Bearer valid" } }), env);
+  assert.equal(result.status, 404);
+});
+await test("owner receives read-only exact-head summary and private no-store response", async () => {
+  const calls = [];
+  globalThis.fetch = async (input, init = {}) => {
+    const url = String(input); calls.push({ url, init });
+    if (url.startsWith("https://supabase.example/")) return response({ id: owner });
+    if (url.includes("/issues?")) return response([{ number: 721, title: "Dashboard", html_url: "https://github.com/guiltythreee/Limitless/issues/721", state: "open", updated_at: "2026-12-17T12:00:00Z", labels: [], assignees: [] }]);
+    if (url.includes("/pulls?state=open")) return response([{ number: 711, title: "Retry", html_url: "https://github.com/guiltythreee/Limitless/pull/711", state: "open", draft: false, updated_at: "2026-12-17T12:00:00Z", head: { sha: "abcdef123456", ref: "fix/retry" }, base: { ref: "main" }, mergeable_state: "behind", requested_reviewers: [], labels: [] }]);
+    if (url.includes("/pulls?state=closed")) return response([{ number: 700, title: "Merged", html_url: "https://github.com/guiltythreee/Limitless/pull/700", state: "closed", merged_at: "2026-12-16T12:00:00Z", updated_at: "2026-12-16T12:00:00Z", head: { sha: "mergedsha" }, base: { ref: "main" }, labels: [], requested_reviewers: [] }]);
+    if (url.includes("deploy-cloudflare.yml/runs")) return response({ workflow_runs: [{ name: "Cloudflare deploy", status: "completed", conclusion: "success", head_branch: "main", head_sha: "deploysha", html_url: "https://github.com/guiltythreee/Limitless/actions/runs/123", updated_at: "2026-12-17T12:00:00Z" }] });
+    if (url.includes("/check-runs?")) return response({ check_runs: [{ name: "Build", status: "completed", conclusion: "success", html_url: "https://github.com/guiltythreee/Limitless/actions/runs/124" }, { name: "Browser", status: "in_progress" }] });
+    if (url.endsWith("/status")) return response({ state: "success", statuses: [{ context: "Legacy status", state: "success", target_url: "https://github.com/guiltythreee/Limitless/actions/runs/125" }] });
+    throw new Error("Unexpected upstream URL: " + url);
+  };
+  const result = await worker.fetch(request("/api/internal/dev-dashboard/summary", { headers: { Authorization: "Bearer valid", Origin: "https://limitless.example" } }), env);
+  assert.equal(result.status, 200); assert.match(result.headers.get("cache-control"), /private, no-store/); assert.equal(result.headers.get("access-control-allow-origin"), null);
+  const data = await result.json();
+  assert.equal(data.issues[0].number, 721); assert.equal(data.pullRequests[0].checks.state, "pending"); assert.equal(data.pullRequests[0].checks.total, 3); assert.equal(data.pullRequests[0].checks.success, 2);
+  assert.equal(data.deployment.conclusion, "success"); assert.equal(data.recentMerges[0].number, 700);
+  assert.ok(calls.some((call) => call.url.includes("/commits/abcdef123456/check-runs")));
+  assert.ok(calls.every((call) => !call.init.method || call.init.method === "GET"));
+  assert.ok(calls.filter((call) => call.url.startsWith("https://api.github.com/")).every((call) => call.init.headers.Authorization === "Bearer github_read_only_test_token"));
+});
+await test("GitHub rate limit becomes a partial-data warning", async () => {
+  globalThis.fetch = async (input) => {
+    const url = String(input); if (url.startsWith("https://supabase.example/")) return response({ id: owner });
+    if (url.includes("/issues?")) return response({ message: "rate limit" }, 403);
+    if (url.includes("/pulls?state=open") || url.includes("/pulls?state=closed")) return response([]);
+    if (url.includes("deploy-cloudflare.yml/runs")) return response({ workflow_runs: [] });
+    throw new Error("Unexpected URL: " + url);
+  };
+  const result = await worker.fetch(request("/api/internal/dev-dashboard/summary", { headers: { Authorization: "Bearer valid" } }), env);
+  const data = await result.json(); assert.equal(result.status, 200); assert.equal(data.partial, true); assert.match(data.warnings.join(" "), /rate limit/i);
+});
+await test("GitHub pagination follows next links", async () => {
+  let pages = 0;
+  globalThis.fetch = async (input) => {
+    const url = String(input); if (url.startsWith("https://supabase.example/")) return response({ id: owner });
+    if (url.includes("/issues?")) {
+      pages += 1; const headers = pages === 1 ? { Link: '<https://api.github.com/repos/guiltythreee/Limitless/issues?state=open&per_page=100&page=2>; rel="next"' } : {};
+      return response([{ number: pages, title: "Issue " + pages, html_url: "https://github.com/guiltythreee/Limitless/issues/" + pages, state: "open", updated_at: "2026-12-17T12:00:00Z", labels: [], assignees: [] }], 200, headers);
+    }
+    if (url.includes("/pulls?state=open") || url.includes("/pulls?state=closed")) return response([]);
+    if (url.includes("deploy-cloudflare.yml/runs")) return response({ workflow_runs: [] });
+    throw new Error("Unexpected URL: " + url);
+  };
+  const result = await worker.fetch(request("/api/internal/dev-dashboard/summary", { headers: { Authorization: "Bearer valid" } }), env);
+  const data = await result.json(); assert.equal(pages, 2); assert.equal(data.issues.length, 2); assert.equal(data.issues[1].number, 2);
+});
+await test("public GitHub responses cache on same-origin keys, not owner responses", async () => {
+  const oldCaches = globalThis.caches, store = new Map();
+  globalThis.caches = { default: { async match(key) { return store.get(key.url)?.clone() || null; }, async put(key, value) { store.set(key.url, value.clone()); } } };
+  let githubCalls = 0;
+  globalThis.fetch = async (input) => {
+    const url = String(input); if (url.startsWith("https://supabase.example/")) return response({ id: owner });
+    if (url.startsWith("https://api.github.com/")) {
+      githubCalls += 1;
+      if (url.includes("/issues?")) return response([], 200, { Link: '<https://api.github.com/repos/guiltythreee/Limitless/issues?state=open&per_page=100&page=2>; rel="next"' });
+      if (url.includes("/pulls?") || url.includes("deploy-cloudflare.yml/runs")) return response(url.includes("deploy-cloudflare") ? { workflow_runs: [] } : []);
+      if (url.endsWith("/status")) return response({ state: "success", statuses: [] });
+    }
+    throw new Error("Unexpected URL: " + url);
+  };
+  try {
+    const options = { headers: { Authorization: "Bearer valid" } };
+    const first = await worker.fetch(request("/api/internal/dev-dashboard/summary", options), env); const count = githubCalls;
+    const second = await worker.fetch(request("/api/internal/dev-dashboard/summary", options), env);
+    assert.equal(first.status, 200); assert.equal(second.status, 200); assert.ok(count > 0); assert.equal(githubCalls, count);
+    assert.ok([...store.keys()].every((key) => key.startsWith("https://limitless.example/__internal-cache/github/")));
+    assert.equal(second.headers.get("cache-control"), "private, no-store");
+  } finally { if (oldCaches === undefined) delete globalThis.caches; else globalThis.caches = oldCaches; }
+});
+await test("missing owner or GitHub configuration fails closed", async () => {
+  globalThis.fetch = async () => response({ id: owner });
+  const noOwner = await worker.fetch(request("/api/internal/dev-dashboard/summary", { headers: { Authorization: "Bearer valid" } }), { ...env, DASHBOARD_OWNER_USER_ID: undefined });
+  const noToken = await worker.fetch(request("/api/internal/dev-dashboard/summary", { headers: { Authorization: "Bearer valid" } }), { ...env, GITHUB_READ_TOKEN: undefined });
+  assert.equal(noOwner.status, 503); assert.equal(noToken.status, 503);
+});
