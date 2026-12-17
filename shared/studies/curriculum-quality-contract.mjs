@@ -1,0 +1,465 @@
+/**
+ * Universal metadata contract for discipline-owned curriculum quality profiles.
+ *
+ * Profiles stay attached to existing StudyDisciplineRegistration objects. The
+ * owning discipline remains authoritative for lessons, questions, grading and
+ * learner progress. This module reads static registration metadata only: it
+ * never invokes readProgress or inspects browser/Supabase learner data.
+ */
+export const CURRICULUM_QUALITY_PARAMETER_DEFINITIONS = Object.freeze({
+  "identity-boundary": {
+    "title": "Identity and boundary",
+    "description": "Identify the unit, intended learner, entry level, prerequisites, declared scope, exclusions and observable outcomes.",
+    "severity": "error",
+    "validationModes": [
+      "deterministic",
+      "human-approval"
+    ],
+    "requiredEvidence": [
+      "unitId",
+      "unitKind",
+      "learner",
+      "scope",
+      "outcomes"
+    ]
+  },
+  "reference-provenance": {
+    "title": "Reference baseline and provenance",
+    "description": "Record applicable frameworks, syllabi and canonical references with edition/date and exact inspected sections or knowledge units.",
+    "severity": "error",
+    "validationModes": [
+      "deterministic",
+      "reference-drift",
+      "human-approval"
+    ],
+    "requiredEvidence": [
+      "references[].edition",
+      "references[].sections",
+      "references[].verificationStatus"
+    ]
+  },
+  "outcome-coverage": {
+    "title": "Outcome-to-evidence traceability",
+    "description": "Map each essential outcome to actual teaching, demonstration, independent practice and assessment evidence.",
+    "severity": "error",
+    "validationModes": [
+      "deterministic",
+      "semantic-signal",
+      "human-approval"
+    ],
+    "requiredEvidence": [
+      "outcomes[].evidence.teaching",
+      "outcomes[].evidence.demonstration",
+      "outcomes[].evidence.practice",
+      "outcomes[].evidence.assessment"
+    ]
+  },
+  "prerequisite-integrity": {
+    "title": "Prerequisite integrity",
+    "description": "Resolve assumed knowledge to taught or canonical prerequisites and detect missing references and dependency cycles.",
+    "severity": "error",
+    "validationModes": [
+      "deterministic",
+      "semantic-signal"
+    ],
+    "requiredEvidence": [
+      "prerequisites[]",
+      "content[].prerequisiteIds"
+    ]
+  },
+  "teaching-completeness": {
+    "title": "Teaching completeness",
+    "description": "Check subject-appropriate definitions, principles/results, derivations/proofs, methods, examples and limitations.",
+    "severity": "warning",
+    "validationModes": [
+      "deterministic",
+      "semantic-signal",
+      "human-approval"
+    ],
+    "requiredEvidence": [
+      "outcomes[].evidence.teaching",
+      "outcomes[].evidence.demonstration"
+    ]
+  },
+  "practice-completeness": {
+    "title": "Practice completeness",
+    "description": "Check guided and independent tasks, canonical problem families, transfer practice and useful feedback or solutions.",
+    "severity": "warning",
+    "validationModes": [
+      "deterministic",
+      "semantic-signal",
+      "human-approval"
+    ],
+    "requiredEvidence": [
+      "outcomes[].evidence.practice"
+    ]
+  },
+  "assessment-alignment": {
+    "title": "Assessment alignment",
+    "description": "Check that assessment measures the stated outcomes and includes a valid answer, worked solution or rubric.",
+    "severity": "error",
+    "validationModes": [
+      "deterministic",
+      "semantic-signal",
+      "human-approval"
+    ],
+    "requiredEvidence": [
+      "outcomes[].evidence.assessment"
+    ]
+  },
+  "accessibility-representation": {
+    "title": "Accessibility and representation",
+    "description": "Review notation, diagrams, alternative representations, keyboard operation and assistive-technology access where relevant.",
+    "severity": "warning",
+    "validationModes": [
+      "semantic-signal",
+      "human-approval"
+    ],
+    "requiredEvidence": [
+      "accessibilityReview.status",
+      "accessibilityReview.evidence"
+    ]
+  },
+  "evidence-provenance": {
+    "title": "Evidence provenance and freshness",
+    "description": "Retain stable source IDs, source paths/revisions, verification dates, review decisions and explicit exceptions.",
+    "severity": "error",
+    "validationModes": [
+      "deterministic",
+      "reference-drift",
+      "human-approval"
+    ],
+    "requiredEvidence": [
+      "sourceEvidence.sourcePaths",
+      "sourceEvidence.sourceRevision",
+      "review"
+    ]
+  }
+});
+export const CURRICULUM_QUALITY_PARAMETER_IDS = Object.freeze(Object.keys(CURRICULUM_QUALITY_PARAMETER_DEFINITIONS));
+
+const UNIT_KINDS = new Set(["course","applied-module","programme","resource-directory","empty-workspace"]);
+const APPLICABILITY = new Set(["required","recommended","not-applicable"]);
+const REVIEW_STATES = new Set(["draft","approved"]);
+const EVIDENCE_KINDS = ["teaching","demonstration","practice","assessment"];
+const VALIDATION_MODES = new Set(["deterministic","semantic-signal","reference-drift","human-approval"]);
+const nonEmpty = value => typeof value === "string" && value.trim().length > 0;
+const validDate = value => nonEmpty(value) && Number.isFinite(Date.parse(value));
+const isArray = Array.isArray;
+const nodeKey = (disciplineId,contentId) => disciplineId+"::"+contentId;
+
+/**
+ * Audit optional profiles inside the current discipline registrations.
+ * Incomplete draft profiles produce review findings. Once a profile is approved,
+ * required structural omissions become hard errors. No profile can be
+ * automatically certified by a successful deterministic audit.
+ */
+export function auditCurriculumQualityProfiles(registrations = []) {
+  const source = isArray(registrations) ? registrations : [];
+  const registrationsById = new Map(source
+    .filter(registration => nonEmpty(registration?.descriptor?.id))
+    .map(registration => [registration.descriptor.id,registration]));
+  const findings = [];
+  const profiles = [];
+  const unprofiledRegistrationIds = [];
+  const seenProfileIds = new Set();
+
+  const add = (profile,disciplineId,code,parameterId,message,severity="warning",reference=null) => {
+    findings.push({
+      severity,code,sectionId:disciplineId,profileId:profile?.profileId ?? null,
+      unitId:profile?.unitId ?? null,parameterId:parameterId ?? null,reference,message
+    });
+  };
+
+  // Check prerequisite edges already declared by the canonical content owners.
+  const nodes = new Map();
+  for (const registration of source) {
+    const disciplineId = registration?.descriptor?.id ?? "unknown";
+    for (const item of registration?.content ?? []) {
+      if (nonEmpty(item?.id)) nodes.set(nodeKey(disciplineId,item.id),{
+        prerequisites:(item.prerequisiteIds ?? []).map(id => nodeKey(disciplineId,id))
+      });
+    }
+  }
+  const visitState = new Map();
+  const cycles = [];
+  const visit = (key,stack) => {
+    if (visitState.get(key) === 2) return;
+    if (visitState.get(key) === 1) {
+      const start = stack.indexOf(key);
+      cycles.push(stack.slice(start).concat(key));
+      return;
+    }
+    visitState.set(key,1);
+    for (const next of nodes.get(key)?.prerequisites ?? []) {
+      if (nodes.has(next)) visit(next,[...stack,key]);
+    }
+    visitState.set(key,2);
+  };
+  for (const key of nodes.keys()) visit(key,[]);
+
+  for (const registration of source) {
+    const disciplineId = registration?.descriptor?.id ?? "unknown";
+    const content = isArray(registration?.content) ? registration.content : [];
+    const contentById = new Map(content.filter(item => nonEmpty(item?.id)).map(item => [item.id,item]));
+    const ownedProfiles = registration?.curriculumQualityProfiles;
+    if (ownedProfiles === undefined) {
+      unprofiledRegistrationIds.push(disciplineId);
+      continue;
+    }
+    if (!isArray(ownedProfiles)) {
+      add(null,disciplineId,"curriculum-quality-profiles-invalid",null,
+        "curriculumQualityProfiles must be an array attached to its owning discipline registration.","error");
+      continue;
+    }
+
+    for (const profile of ownedProfiles) {
+      const before = findings.length;
+      const profileId = profile?.profileId;
+      const approved = profile?.review?.profileStatus === "approved";
+      const gateSeverity = () => approved ? "error" : "warning";
+      const params = profile?.parameters ?? {};
+      const applies = id => params[id]?.applicability === "required";
+      const unitKind = profile?.unitKind;
+      const unitId = profile?.unitId;
+
+      if (!nonEmpty(profileId)) add(profile,disciplineId,"curriculum-quality-profile-id-missing",null,
+        "Every profile needs a stable profileId.",gateSeverity());
+      else if (seenProfileIds.has(profileId)) add(profile,disciplineId,"curriculum-quality-profile-id-duplicate",null,
+        "Profile IDs must be unique across all registrations.","error");
+      else seenProfileIds.add(profileId);
+
+      if (profile?.contractVersion !== 1) add(profile,disciplineId,"curriculum-quality-contract-version-invalid",null,
+        "The profile must declare contractVersion 1.",gateSeverity());
+      if (!Number.isInteger(profile?.profileRevision) || profile.profileRevision < 1) add(profile,disciplineId,"curriculum-quality-profile-revision-invalid",null,
+        "profileRevision must be a positive integer.",gateSeverity());
+      if (!UNIT_KINDS.has(unitKind)) add(profile,disciplineId,"curriculum-quality-unit-kind-invalid","identity-boundary",
+        "unitKind must distinguish course, applied-module, programme, resource-directory or empty-workspace.",gateSeverity());
+      if (!nonEmpty(unitId) || (unitId !== disciplineId && !contentById.has(unitId))) add(profile,disciplineId,"curriculum-quality-unit-id-unresolved","identity-boundary",
+        "unitId must resolve to the descriptor or an existing registered content ID.",gateSeverity(),unitId);
+      if (!nonEmpty(profile?.title)) add(profile,disciplineId,"curriculum-quality-title-missing","identity-boundary",
+        "The profile needs a human-readable unit title.",gateSeverity());
+      if (!nonEmpty(profile?.learner?.level) || !nonEmpty(profile?.learner?.intendedLearner)) add(profile,disciplineId,"curriculum-quality-learner-boundary-missing","identity-boundary",
+        "Declare the learner level and intended learner.",gateSeverity());
+
+      const scope = profile?.scope ?? {};
+      const scopeFields = ["identified","core","elective","enrichment","planned","exclusions"];
+      for (const field of scopeFields) {
+        if (!isArray(scope[field]) || scope[field].some(item => !nonEmpty(item))) add(profile,disciplineId,
+          "curriculum-quality-scope-field-invalid","identity-boundary","scope."+field+" must be an array of non-empty labels.",gateSeverity());
+      }
+      if (!isArray(scope.identified) || scope.identified.length === 0) add(profile,disciplineId,"curriculum-quality-scope-empty","identity-boundary",
+        "The profile must list identified scope; an empty list is not proof of completeness.",gateSeverity());
+      const classified = ["core","elective","enrichment","planned"].flatMap(field => isArray(scope[field]) ? scope[field] : []);
+      const identified = new Set(isArray(scope.identified) ? scope.identified : []);
+      const unclassified = [...identified].filter(item => !classified.includes(item));
+      const orphaned = classified.filter(item => !identified.has(item));
+      if (orphaned.length) add(profile,disciplineId,"curriculum-quality-scope-classification-orphan","identity-boundary",
+        "A scope classification contains items absent from scope.identified.",gateSeverity(),orphaned.join(", "));
+      if (unclassified.length && scope.scopeReviewStatus === "approved") add(profile,disciplineId,"curriculum-quality-scope-classification-incomplete","identity-boundary",
+        "Approved scope must classify every identified item as core, elective, enrichment or planned.","error",unclassified.join(", "));
+      if (scope.scopeReviewStatus !== "approved") add(profile,disciplineId,"curriculum-quality-scope-review-pending","identity-boundary",
+        "Core/elective/enrichment/planned boundaries still require subject-owner review.","warning");
+
+      for (const parameterId of CURRICULUM_QUALITY_PARAMETER_IDS) {
+        const declaration = params[parameterId];
+        if (!declaration || !APPLICABILITY.has(declaration.applicability)) {
+          add(profile,disciplineId,"curriculum-quality-parameter-declaration-missing",parameterId,
+            "Every universal parameter needs a required, recommended or not-applicable declaration.",gateSeverity());
+          continue;
+        }
+        if (declaration.applicability === "not-applicable" && !nonEmpty(declaration.reason)) add(profile,disciplineId,
+          "curriculum-quality-exception-reason-missing",parameterId,"A not-applicable parameter must explain why it does not fit this unit.",gateSeverity());
+      }
+      for (const parameterId of Object.keys(params)) if (!Object.hasOwn(CURRICULUM_QUALITY_PARAMETER_DEFINITIONS,parameterId)) {
+        add(profile,disciplineId,"curriculum-quality-parameter-unknown",parameterId,
+          "Unknown parameter; extend the shared contract deliberately before using it.","error");
+      }
+
+      if (applies("reference-provenance")) {
+        if (!isArray(profile?.references) || profile.references.length === 0) add(profile,disciplineId,
+          "curriculum-quality-reference-baseline-missing","reference-provenance","A required reference baseline has no source records.",gateSeverity());
+        else for (const ref of profile.references) {
+          if (!nonEmpty(ref?.id) || !nonEmpty(ref?.title) || !nonEmpty(ref?.edition)
+            || !isArray(ref?.sections) || ref.sections.length === 0) add(profile,disciplineId,
+            "curriculum-quality-reference-metadata-incomplete","reference-provenance",
+            "Each reference needs a stable ID, exact edition and inspected sections/knowledge units.",gateSeverity(),ref?.id ?? null);
+          if (ref?.verificationStatus !== "verified") add(profile,disciplineId,
+            "curriculum-quality-reference-review-pending","reference-provenance",
+            "The reference baseline has not been independently verified for this profile revision.","warning",ref?.id ?? null);
+        }
+      }
+
+      const outcomes = profile?.outcomes;
+      const requiresOutcomes = applies("outcome-coverage");
+      if (requiresOutcomes && (!isArray(outcomes) || outcomes.length === 0)) add(profile,disciplineId,
+        "curriculum-quality-outcomes-missing","outcome-coverage","A required outcome map must contain observable course outcomes.",gateSeverity());
+      const seenOutcomeIds = new Set();
+      if (isArray(outcomes)) for (const outcome of outcomes) {
+        if (!nonEmpty(outcome?.id) || !nonEmpty(outcome?.statement)) add(profile,disciplineId,
+          "curriculum-quality-outcome-invalid","outcome-coverage","Every outcome needs a stable ID and observable statement.",gateSeverity());
+        if (seenOutcomeIds.has(outcome?.id)) add(profile,disciplineId,"curriculum-quality-outcome-duplicate","outcome-coverage",
+          "Outcome IDs must be unique within a profile.",gateSeverity(),outcome?.id ?? null);
+        if (nonEmpty(outcome?.id)) seenOutcomeIds.add(outcome.id);
+        const evidence = outcome?.evidence ?? {};
+        for (const kind of EVIDENCE_KINDS) {
+          const required = requiresOutcomes
+            || (applies("teaching-completeness") && ["teaching","demonstration"].includes(kind))
+            || (applies("practice-completeness") && kind === "practice")
+            || (applies("assessment-alignment") && kind === "assessment");
+          const refs = evidence[kind];
+          if (required && (!isArray(refs) || refs.length === 0)) {
+            const parameterId = kind === "assessment" ? "assessment-alignment"
+              : kind === "practice" ? "practice-completeness" : "teaching-completeness";
+            add(profile,disciplineId,"curriculum-quality-outcome-evidence-missing",parameterId,
+              "Outcome "+String(outcome?.id ?? "(unknown)")+" has no "+kind+" evidence reference.",gateSeverity(),outcome?.id ?? null);
+            continue;
+          }
+          for (const contentId of refs ?? []) if (!contentById.has(contentId)) add(profile,disciplineId,
+            "curriculum-quality-evidence-id-unresolved","outcome-coverage",
+            "Outcome "+String(outcome?.id ?? "(unknown)")+" references unknown local content ID "+String(contentId)+".",
+            "error",contentId);
+        }
+      }
+
+      if (applies("prerequisite-integrity")) {
+        if (!isArray(profile?.prerequisites)) add(profile,disciplineId,"curriculum-quality-prerequisites-missing","prerequisite-integrity",
+          "Declare prerequisites explicitly, including an empty array when none are assumed.",gateSeverity());
+        else for (const prerequisite of profile.prerequisites) {
+          const ownerId = prerequisite?.ownerDisciplineId ?? disciplineId;
+          const owner = registrationsById.get(ownerId);
+          if (!owner || !nonEmpty(prerequisite?.contentId) || !(owner.content ?? []).some(item => item.id === prerequisite.contentId)) add(profile,
+            disciplineId,"curriculum-quality-prerequisite-unresolved","prerequisite-integrity",
+            "A prerequisite must resolve to an existing canonical content ID in its owning discipline.",gateSeverity(),prerequisite?.contentId ?? null);
+          if (ownerId === disciplineId && prerequisite?.contentId === unitId) add(profile,disciplineId,
+            "curriculum-quality-prerequisite-self-reference","prerequisite-integrity","A unit cannot list itself as its own prerequisite.","error",prerequisite.contentId);
+        }
+        if (profile?.prerequisiteReviewStatus !== "approved") add(profile,disciplineId,
+          "curriculum-quality-prerequisite-review-pending","prerequisite-integrity","Prerequisite completeness has not been independently reviewed.","warning");
+      }
+
+      for (const cycle of cycles.filter(cycle => cycle.some(key => key.startsWith(disciplineId+"::"))) {
+        add(profile,disciplineId,"curriculum-quality-prerequisite-cycle","prerequisite-integrity",
+          "Registered prerequisite references contain a cycle: "+cycle.join(" -> "),"error",cycle.join(" -> "));
+      }
+
+      if (unitKind === "resource-directory") {
+        const resourceIds = profile?.resourceContentIds;
+        if (!isArray(resourceIds) || resourceIds.length === 0) add(profile,disciplineId,"curriculum-quality-directory-resources-missing",
+          "reference-provenance","A resource-directory profile must list its existing curated resource IDs.",gateSeverity());
+        else for (const id of resourceIds) {
+          const item = contentById.get(id);
+          if (!item || item.kind !== "resource") add(profile,disciplineId,"curriculum-quality-directory-resource-unresolved",
+            "reference-provenance","Directory resource IDs must resolve to registered resource content.",gateSeverity(),id);
+          else if (!item.resource || !["type","url","source","attribution","usageNote"].every(field => nonEmpty(item.resource[field]))) add(profile,
+            disciplineId,"curriculum-quality-resource-provenance-incomplete","evidence-provenance",
+            "A curated resource needs source, attribution and a specific usage note, not just a URL.",gateSeverity(),id);
+        }
+      }
+
+      if (unitKind === "empty-workspace") {
+        const authored = content.filter(item => ["lesson","practice-set","assessment"].includes(item.kind));
+        if (authored.length) add(profile,disciplineId,"curriculum-quality-empty-workspace-has-authored-content","identity-boundary",
+          "An empty-workspace profile contains authored lessons or assessments; reclassify the unit.","error",authored.map(item => item.id).join(", "));
+        if (!isArray(scope.planned) || scope.planned.length === 0) add(profile,disciplineId,"curriculum-quality-empty-workspace-plan-missing",
+          "identity-boundary","An empty workspace must record intended next scope.",gateSeverity());
+      }
+
+      for (const req of profile?.domainRequirements ?? []) {
+        const severity = req?.validationMode === "deterministic" ? gateSeverity() : "warning";
+        if (!nonEmpty(req?.id) || !nonEmpty(req?.description) || !APPLICABILITY.has(req?.applicability) || !VALIDATION_MODES.has(req?.validationMode)) {
+          add(profile,disciplineId,"curriculum-quality-domain-requirement-invalid",null,
+            "Domain requirements need an ID, description, applicability and recognised validation mode.",severity);
+          continue;
+        }
+        if (req.applicability === "not-applicable" && !nonEmpty(req.reason)) add(profile,disciplineId,
+          "curriculum-quality-domain-exception-reason-missing",null,"A not-applicable domain requirement needs an explanation.",severity,req.id);
+        if (req.applicability === "required" && req.validationMode === "deterministic") {
+          if (!isArray(req.evidenceContentIds) || req.evidenceContentIds.length === 0) add(profile,disciplineId,
+            "curriculum-quality-domain-evidence-missing",null,"A required deterministic domain rule has no registered evidence IDs.",severity,req.id);
+          else for (const id of req.evidenceContentIds) if (!contentById.has(id)) add(profile,disciplineId,
+            "curriculum-quality-domain-evidence-unresolved",null,"Domain requirement references an unknown local content ID.","error",id);
+        }
+      }
+
+      const accessibility = profile?.accessibilityReview ?? {};
+      if (applies("accessibility-representation")) {
+        if (!["pending","approved","not-applicable"].includes(accessibility.status)) add(profile,disciplineId,
+          "curriculum-quality-accessibility-review-missing","accessibility-representation",
+          "Accessibility review must be pending, approved or explicitly not-applicable.",gateSeverity());
+        else if (accessibility.status === "pending") add(profile,disciplineId,
+          "curriculum-quality-accessibility-review-pending","accessibility-representation",
+          "Subject-appropriate accessibility/representation review remains open.","warning");
+        else if (accessibility.status === "not-applicable" && !nonEmpty(accessibility.reason)) add(profile,disciplineId,
+          "curriculum-quality-accessibility-exception-reason-missing","accessibility-representation",
+          "A not-applicable accessibility declaration must explain why.","error");
+      }
+
+      const sourceEvidence = profile?.sourceEvidence ?? {};
+      if (!isArray(sourceEvidence.sourcePaths) || !sourceEvidence.sourcePaths.length || sourceEvidence.sourcePaths.some(path => !nonEmpty(path))) add(profile,
+        disciplineId,"curriculum-quality-source-provenance-missing","evidence-provenance",
+        "The profile must identify its existing source/coverage owner files.",gateSeverity());
+      if (approved && (!nonEmpty(sourceEvidence.sourceRevision) || !validDate(sourceEvidence.lastVerifiedAt))) add(profile,
+        disciplineId,"curriculum-quality-source-revision-missing","evidence-provenance",
+        "Approved profiles must record the exact source revision and verification date.","error");
+      if (!REVIEW_STATES.has(profile?.review?.profileStatus)) add(profile,disciplineId,
+        "curriculum-quality-profile-review-state-invalid","evidence-provenance","review.profileStatus must be draft or approved.",gateSeverity());
+      if (approved && (!nonEmpty(profile.review.profileReviewer) || !validDate(profile.review.profileReviewedAt))) add(profile,
+        disciplineId,"curriculum-quality-profile-approval-provenance-missing","evidence-provenance",
+        "Profile approval must identify the reviewer and date.","error");
+      if (!approved) add(profile,disciplineId,"curriculum-quality-profile-review-pending","evidence-provenance",
+        "Initial scope and reference baseline still need discipline-owner approval.","warning");
+
+      const sampleStatus = profile?.review?.independentSampleStatus;
+      if (!["pending","approved","not-applicable"].includes(sampleStatus)) add(profile,disciplineId,
+        "curriculum-quality-independent-sample-status-invalid","evidence-provenance",
+        "Independent sample status must be pending, approved or not-applicable.",gateSeverity());
+      if (sampleStatus === "approved" && (!nonEmpty(profile.review.independentReviewer) || !validDate(profile.review.independentReviewedAt))) add(profile,
+        disciplineId,"curriculum-quality-independent-review-provenance-missing","evidence-provenance",
+        "An approved independent sample must identify the reviewer and date.","error");
+      if (sampleStatus === "pending") add(profile,disciplineId,"curriculum-quality-independent-sample-pending","evidence-provenance",
+        "Independent subject review/cold-solving remains a human gate.","warning");
+      if (sampleStatus === "not-applicable" && !nonEmpty(profile?.review?.independentSampleReason)) add(profile,
+        disciplineId,"curriculum-quality-independent-sample-exception-missing","evidence-provenance",
+        "A not-applicable independent review needs a reason.",gateSeverity());
+
+      const additions = findings.slice(before);
+      const errorCount = additions.filter(item => item.severity === "error").length;
+      const warningCount = additions.filter(item => item.severity === "warning").length;
+      let qualityStatus = "needs-review";
+      if (unitKind === "empty-workspace") qualityStatus = "not-ready";
+      else if (errorCount) qualityStatus = "failed";
+      else if (approved && sampleStatus !== "approved") qualityStatus = "deterministic-pass-pending-human-review";
+      else if (approved && sampleStatus === "approved") qualityStatus = "ready-for-owner-decision";
+      profiles.push({
+        disciplineId,profileId:profileId ?? null,unitId:unitId ?? null,unitKind:unitKind ?? "invalid",
+        title:profile?.title ?? "",profileRevision:profile?.profileRevision ?? null,qualityStatus,
+        certified:false,readyForOwnerDecision:qualityStatus === "ready-for-owner-decision",
+        errorCount,warningCount,evidenceGranularity:profile?.evidenceGranularity ?? "content-id"
+      });
+    }
+  }
+
+  profiles.sort((a,b) => a.disciplineId.localeCompare(b.disciplineId) || String(a.profileId).localeCompare(String(b.profileId)));
+  findings.sort((a,b) => a.severity.localeCompare(b.severity) || a.code.localeCompare(b.code)
+    || String(a.sectionId ?? "").localeCompare(String(b.sectionId ?? "")) || String(a.profileId ?? "").localeCompare(String(b.profileId ?? "")));
+  return {
+    schemaVersion:1,
+    summary:{
+      registrationCount:source.length,profiledRegistrationCount:new Set(profiles.map(p => p.disciplineId)).size,
+      unprofiledRegistrationIds:unprofiledRegistrationIds.sort(),profileCount:profiles.length,
+      failedProfileCount:profiles.filter(p => p.qualityStatus === "failed").length,
+      needsReviewProfileCount:profiles.filter(p => p.qualityStatus === "needs-review").length,
+      notReadyProfileCount:profiles.filter(p => p.qualityStatus === "not-ready").length,
+      readyForOwnerDecisionCount:profiles.filter(p => p.readyForOwnerDecision).length,
+      certifiedProfileCount:0,errorCount:findings.filter(f => f.severity === "error").length,
+      warningCount:findings.filter(f => f.severity === "warning").length
+    },
+    profiles,findings,
+    policy:{
+      contentOwnership:"discipline-registration-and-source",learnerProgressInspection:"prohibited",
+      automaticAcademicCertification:false,humanApprovalRequired:true,
+      semanticAndReferenceDriftChecks:"signals-only; not implemented by deterministic profile metadata validator"
+    }
+  };
+}
