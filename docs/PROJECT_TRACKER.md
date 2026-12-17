@@ -509,3 +509,14 @@ Determine whether independently generated module exports are required, whether t
 **Boundary:** internal architecture work, not curriculum work. Do not expand courses, hand-edit generated exports, bypass freshness checks, or change hosting incidentally. Keep current release behavior until a tested replacement is approved.
 
 **First action:** read-only inventory of module manifests, export directories, `.source-commit` markers, build/publish workflows and production asset consumers.
+
+
+## Curriculum reference live monitor — 17 December 2026
+
+- **Implementation branch:** `feat/curriculum-reference-live-monitor-current-main`, based on current main `99f4a3233639e99b34279d71b9ffc724384405a0`.
+- **Scope:** read-only weekly polling of discipline-owned, human-approved curriculum reference baselines. Uses `shared/studies/registrations.ts`; does not create a second registry or inspect learner progress.
+- **Security:** exact hostname allowlist via repository variable `CURRICULUM_REFERENCE_ALLOWED_HOSTS`; HTTPS/443 only; public IPv4 DNS pinning; no redirects; identity encoding; bounded DNS/request timeout and response size; SHA-256 entity-body comparison; no automatic metadata updates.
+- **Files:** `shared/studies/curriculum-reference-monitor.mjs`, its deterministic test, `scripts/monitor-curriculum-references.mjs`, `.github/workflows/monitor-curriculum-references.yml`, and `docs/CURRICULUM_REFERENCE_MONITOR.md`. Reference provenance fields are added to the shared profile contract and dependency graph.
+- **Current data limitation:** all five profiles still have empty reference arrays. The scheduled job will report zero discovered references; no source baselines or authority approvals are fabricated. Live polling remains inactive until subject owners add reviewed references and an administrator configures the exact-host allowlist.
+- **Validation state:** implementation and test fixtures are present; exact-head CI is pending. Do not mark this complete until the monitor test workflow passes and the PR head is inspected.
+- **Related work:** PR #655 remains open for baseline metadata drift assessment. Reconcile/coordinate its overlapping contract and dependency-graph changes before merge. Issue #535 remains open; no curriculum is certified.
