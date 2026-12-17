@@ -1,0 +1,42 @@
+name: Formal verification — Probability events
+
+on:
+  pull_request:
+    paths:
+      - "formal/probability-events/**"
+      - ".github/workflows/test-lean-probability.yml"
+  push:
+    branches: [main]
+    paths:
+      - "formal/probability-events/**"
+      - ".github/workflows/test-lean-probability.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lean-probability-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Lean build and axiom audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Build the pinned Lean project
+        uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+        with:
+          lake-package-directory: formal/probability-events
+          build: true
+          test: false
+          axiom-audit: false
+          use-mathlib-cache: true
+          use-github-cache: true
+
+      - name: Verify allowlisted axioms and reject unfinished proofs
+        working-directory: formal/probability-events
+        run: bash scripts/verify-axiom-audit.sh
