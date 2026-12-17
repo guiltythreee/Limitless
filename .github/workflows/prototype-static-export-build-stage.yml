@@ -1,4 +1,5 @@
 name: Prototype build-and-stage static exports (non-production)
+# Experimental-only: this workflow never invokes the Cloudflare deploy action.
 
 on:
   push:
