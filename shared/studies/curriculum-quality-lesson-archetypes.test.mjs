@@ -20,11 +20,11 @@ missingReviewCatalog["experimental-laboratory"].humanReview = [];
 assert.ok(validateCurriculumQualityLessonArchetypeCatalog(missingReviewCatalog)
   .some(message => message.includes("humanReview")));
 
-const contentIndex = new Set();
+const contentIndex = [];
 const makeLesson = archetypeId => {
   const archetype = CURRICULUM_QUALITY_LESSON_ARCHETYPES[archetypeId];
   const lessonId = "lesson-" + archetypeId;
-  contentIndex.add("synthetic-discipline::" + lessonId);
+  contentIndex.push({ownerDisciplineId:"synthetic-discipline",id:lessonId,sourcePath:"synthetic/lessons.mjs",sourceLocator:"lesson:" + lessonId});
   const components = Object.fromEntries(archetype.requiredComponents.map(componentId => [
     componentId,
     [{contentId:lessonId,locator:"component:" + componentId}]
@@ -203,6 +203,16 @@ const mismatchedSource = makeLesson("theory-exposition");
 mismatchedSource.source.contentId = "different-id";
 const mismatchResult = validateCurriculumQualityLessonEvidence(mismatchedSource,{contentIndex});
 assert.ok(mismatchResult.findings.some(finding => finding.code === "lesson-source-id-mismatch"));
+
+const sourcePathMismatch = makeLesson("theory-exposition");
+sourcePathMismatch.source.sourcePath = "synthetic/other.mjs";
+const sourcePathMismatchResult = validateCurriculumQualityLessonEvidence(sourcePathMismatch,{contentIndex});
+assert.ok(sourcePathMismatchResult.findings.some(finding => finding.code === "lesson-source-path-mismatch"));
+
+const sourceLocatorMismatch = makeLesson("theory-exposition");
+sourceLocatorMismatch.source.sourceLocator = "lesson:wrong";
+const sourceLocatorMismatchResult = validateCurriculumQualityLessonEvidence(sourceLocatorMismatch,{contentIndex});
+assert.ok(sourceLocatorMismatchResult.findings.some(finding => finding.code === "lesson-source-locator-mismatch"));
 
 const duplicateOutcomes = makeLesson("theory-exposition");
 duplicateOutcomes.outcomeIds = ["same","same"];
