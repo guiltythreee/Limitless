@@ -281,8 +281,6 @@ const extension = { owner: "another-module", nested: { schema: 4, flags: ["keep"
     "a two-question test is not a meaningful assessment reward");
 }
 
-console.log("Logical Reasoning LSR-1 store integration: all checks passed.");
-console.log("- Atomic test submission, idempotency, one-time pass record, topic/pathway mastery, and meaningful assessment gate verified.");
 {
   const malformed = "{broken-progress-json";
   const { api, storage, storageIssues } = boot({ "lr-progress-v1": malformed });
@@ -311,4 +309,6 @@ console.log("- Atomic test submission, idempotency, one-time pass record, topic/
   assert.equal(storageIssues.some((issue) => issue.operation === "write"), false, "successful retry clears the warning");
 }
 
+console.log("Logical Reasoning LSR-1 store integration: all checks passed.");
+console.log("- Atomic test submission, idempotency, one-time pass record, topic/pathway mastery, and meaningful assessment gate verified.");
 console.log("- Legacy and unknown progress-root fields survive writes and reset.");
