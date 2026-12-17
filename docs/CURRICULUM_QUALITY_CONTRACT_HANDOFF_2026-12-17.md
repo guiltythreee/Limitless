@@ -2,11 +2,11 @@
 
 **Issue:** [#535 — Build a parameter-driven curriculum quality system across all disciplines](https://github.com/guiltythreee/Limitless/issues/535)  
 **Branch:** `feat/curriculum-quality-contract-mainline-20261217`  
-**Base:** `3e9d2e3c5d6a9474176c253ff4430eecf12b9cbe`
+**Base:** `5bffb9ed07d22f859aea284ed0de98b91169c60b`
 
 ## User outcome
 
-Maintainers can inspect one deterministic report showing which existing discipline-owned curriculum profiles have valid identity/scope metadata, references, outcome evidence, prerequisites and human-review status. The report is an internal CI artifact and workflow summary, not a learner-facing dashboard.
+Maintainers can inspect one deterministic report showing which existing discipline-owned curriculum profiles have valid identity/scope metadata, references, outcome evidence, prerequisites and human-review status. The report is an internal CI artifact and workflow summary, not a learner-facing dashboard. Profile/catalog/validator source files are internal registration metadata and are explicitly excluded from learner content search by a content-engine regression check.
 
 ## Reuse decision
 
