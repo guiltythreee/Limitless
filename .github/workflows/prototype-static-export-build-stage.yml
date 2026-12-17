@@ -127,6 +127,20 @@ jobs:
               exit 1
               ;;
           esac
+      - name: Derive deterministic Statistics build ID from export inputs
+        if: matrix.module == 'statistics'
+        shell: bash
+        run: |
+          set -euo pipefail
+          input_trees="$(
+            git rev-parse HEAD:statistics-source
+            git rev-parse HEAD:shared
+            git rev-parse HEAD:.github/workflows/build-statistics.yml
+            git rev-parse HEAD:.github/workflows/publish-static-export.yml
+            git rev-parse HEAD:.github/scripts/test-static-export-publisher.cjs
+          )"
+          build_id="$(printf '%s\n' "$input_trees" | sha256sum | cut -c1-20)"
+          echo "LIMITLESS_BUILD_ID=statistics-$build_id" >> "$GITHUB_ENV"
       - name: Build static module export
         working-directory: ${{ matrix.workspace }}
         run: npm run build
@@ -152,7 +166,15 @@ jobs:
                 test "$(find out/probability-books/book-02/solutions -maxdepth 1 -type f -name 'chapter-*-solutions.md' | wc -l)" -eq 13
               fi
               ;;
-            logical-reasoning|linear-algebra|statistics)
+            statistics)
+              test -f out/index.html
+              test -f out/studies/index.html
+              test -d out/_next
+              test -f .next/BUILD_ID
+              test "$(cat .next/BUILD_ID)" = "$LIMITLESS_BUILD_ID"
+              test -d "out/_next/static/$LIMITLESS_BUILD_ID"
+              ;;
+            logical-reasoning|linear-algebra)
               test -f out/index.html
               test -f out/studies/index.html
               test -d out/_next
