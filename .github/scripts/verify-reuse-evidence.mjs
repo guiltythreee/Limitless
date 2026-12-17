@@ -18,7 +18,7 @@ export function extractReuseSection(body) {
 
 function externalDeclaration(section) {
   const lines = section.split(/\r?\n/);
-  const normalizeHeading = (line) => line.trim().replace(/^\*\*/, "").replace(/\*\*(?=:)/, "").replace(/\*\*$/, "");
+  const normalizeHeading = (line) => line.trim().replace(/\*\*/g, "");
   const index = lines.findIndex((line) => /^External candidates:\s*/i.test(normalizeHeading(line)));
   if (index < 0) return { declared: false, value: "" };
   const first = normalizeHeading(lines[index]).replace(/^External candidates:\s*/i, "");
