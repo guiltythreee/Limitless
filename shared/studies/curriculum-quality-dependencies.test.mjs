@@ -158,6 +158,7 @@ const unresolved = buildCurriculumQualityDependencyGraph([{
   curriculumQualityProfiles:[profile({
     profileId:"math.unresolved",
     unitId:"course",
+    prerequisites:[],
     outcomes:[{id:"missing-outcome",statement:"Missing evidence.",evidence:{teaching:["missing-lesson"]}}],
     topicEvidence:[]
   })]
