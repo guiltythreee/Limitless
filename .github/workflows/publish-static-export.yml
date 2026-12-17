@@ -115,6 +115,7 @@ jobs:
             exit 1
           fi
 
+          publisher_workflow_sha="$(git rev-parse "$GITHUB_SHA:.github/workflows/publish-static-export.yml")"
           git checkout -B "$branch" origin/main
           rsync -a --delete "$export_dir/" "$EXPORT_TARGET/"
           git add "$EXPORT_TARGET/"
@@ -169,6 +170,21 @@ jobs:
           - [ ] Cloudflare deployment and production route verification complete after this PR is merged.
 
           Validation evidence: the source build and export checks ran in workflow ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}. The post-merge Cloudflare deployment remains the final publication check.
+
+          <!-- limitless-generated-export:v1
+          {
+            "schemaVersion": 1,
+            "module": "${MODULE_KEY}",
+            "exportTarget": "${EXPORT_TARGET}",
+            "sourceCommit": "${GITHUB_SHA}",
+            "sourceRunId": ${GITHUB_RUN_ID},
+            "sourceWorkflow": "${SOURCE_WORKFLOW}",
+            "publisherWorkflow": ".github/workflows/publish-static-export.yml",
+            "publisherWorkflowSha": "${publisher_workflow_sha}",
+            "artifactName": "${ARTIFACT_NAME}",
+            "sourcePathspecs": ${SOURCE_PATHS_JSON}
+          }
+          -->
           EOF
 
           existing_pr="$(gh pr list --state open --base main --head "$GITHUB_REPOSITORY_OWNER:$branch" --json number --jq '.[0].number // empty')"
