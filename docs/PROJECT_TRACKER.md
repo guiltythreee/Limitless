@@ -1,10 +1,19 @@
 # Limitless project tracker
 
-**Last updated:** 2026-12-17 (IST; current main `e4e0b24e4ab0a8cea46787dcc407b02d83011c80`; latest successful Cloudflare production verification remains run #50041289606 on application commit `f675c55aa1aa676e7551cc992675f262677dd002`; post-merge freshness runs #50046730219 and #50046851898 failed safely before deployment; 11 open issues and 13 open PRs remain under active triage).
+**Last updated:** 2026-12-17 (IST; current main `5957ba1170f780864dbdcef1ec311db50764b793`; latest successful Cloudflare production verification remains run #50041289606 on application commit `f675c55aa1aa676e7551cc992675f262677dd002`; latest freshness runs #50047469275 and #50047766219 failed safely before deployment; 11 open issues and 8 open PRs remain under active triage).
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
 > This is the cross-project entry point for every new development session. It is a live register, not a substitute for project-specific handoffs. Every status must be tied to a date, commit, PR or workflow. Revalidate it before acting.
+
+## Current baseline — 17 December 2026
+
+- **Main:** `5957ba1170f780864dbdcef1ec311db50764b793`.
+- **Curriculum quality contract:** PR [#570](https://github.com/guiltythreee/Limitless/pull/570) merged as `6bcfa0bc3e2c7b7db9f894a66ddfa65d6915d6c0`; deterministic profile/catalog validation is in the Content Engine CI path. Five profiles remain drafts; the final report recorded 5 profiles, 0 hard errors, 73 review findings, 4 needs-review profiles, 1 not-ready workspace, 0 certified profiles and 6 unprofiled registrations.
+- **Probability evidence pilot:** PR [#580](https://github.com/guiltythreee/Limitless/pull/580) merged as `4313b69cd1f01080754e1a60c229293c60820096`. Its exact-head Probability validator/evidence fixtures, TypeScript, production build/static export, Content Engine, shared engine, navigation, tooling/security and Agent evidence checks passed. Independent subject review, Core cold-solving, answer-key verification and accessibility review remain outstanding.
+- **Logical Reasoning source README:** PR [#558](https://github.com/guiltythreee/Limitless/pull/558) merged as `5957ba1170f780864dbdcef1ec311db50764b793`; this was a one-file source-documentation correction, with Logical Reasoning build and latest Agent evidence passing.
+- **Production publication:** no new successful Cloudflare deployment is verified. Latest deployment attempts #50047469275 and #50047766219 failed safely at freshness validation; last known successful production verification remains run #50041289606. Generated export PRs #575 and #576 are merged; #577 Probability, #578 Logical Reasoning and #579 Metallurgy remain open for review/merge and subsequent deployment verification.
+- **Open work:** 11 issues and 8 PRs remain. Other active PRs include #574 adaptive Maths Trainer evidence foundation, #553 Content Engine PR-delta report, #551 shared sound feedback and #549 Lean/Mathlib rank-nullity pilot. Keep them separate; do not imply they are part of the curriculum pilot.
 
 ## Highest-priority working rules
 
