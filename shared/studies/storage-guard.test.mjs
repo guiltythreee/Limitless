@@ -41,9 +41,19 @@ assert.deepEqual(conflictGuard.read(conflictStorage), {
   preserve: false,
 });
 conflictStorage.setItem(key, '{"completed":["new"]}');
-assert.deepEqual(conflictGuard.read(conflictStorage), { status: "conflict" });
 assert.equal(conflictGuard.write(conflictStorage, '{"completed":["stale"]}'), false);
 assert.equal(conflictStorage.getItem(key), '{"completed":["new"]}');
+assert.equal(getStorageHealthSnapshot().find((issue) => issue.key === key)?.kind, "conflict");
+
+const dirtyConflictStorage = fakeStorage();
+const dirtyConflictGuard = createStorageGuard(key);
+assert.equal(dirtyConflictGuard.read(dirtyConflictStorage).status, "missing");
+dirtyConflictStorage.setFailWrites(true);
+assert.equal(dirtyConflictGuard.write(dirtyConflictStorage, '{"completed":["unsaved"]}'), false);
+dirtyConflictStorage.setFailWrites(false);
+dirtyConflictStorage.setItem(key, '{"completed":["from-another-tab"]}');
+assert.deepEqual(dirtyConflictGuard.read(dirtyConflictStorage), { status: "conflict" });
+assert.equal(dirtyConflictStorage.getItem(key), '{"completed":["from-another-tab"]}');
 assert.equal(getStorageHealthSnapshot().find((issue) => issue.key === key)?.kind, "conflict");
 
 const retryStorage = fakeStorage();
