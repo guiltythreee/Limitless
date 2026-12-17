@@ -53,3 +53,9 @@ No application runtime, learner data, Bookkeys local-first storage, Supabase rec
 - PR #757 merged as `bca5ee264f5f478c4f6d8b07fe150fa957a6b760`; the Project #1 historical reconciliation workflow was triggered by the trusted-main push and is awaiting its result. This is separate from issue #715.
 - PR #760 was based on the prior main and became dirty after #757 merged. Its nine-file change set has been rebuilt on main `bca5ee264f5f478c4f6d8b07fe150fa957a6b760` as branch `fix/agent-research-verification-current-main-v3-20261217`; fresh exact-head CI is required.
 - The provenance verifier is a useful fail-closed check for immutable references and retrievability, but it is not an independent semantic verifier. Do not describe this work as hands-free research-quality verification until a separate review mechanism is implemented and validated.
+
+## Independent-review runtime availability
+
+- Existing OpenHands Agent Canvas was inspected as the closest local agent runtime. Its README confirms it is optional local Docker tooling; a model provider must be configured in its local UI. The isolated workspace has no Git remote or GitHub/Cloudflare/Supabase credentials, and CI only smoke-tests the container rather than running a model-backed agent task.
+- No hosted model-review endpoint or credential is configured for GitHub Actions. Therefore no second-model reviewer can currently run unattended in CI. Do not weaken the isolation boundary or claim semantic verification from deterministic source-fetch tests.
+- Full autonomy remains blocked on an approved hosted model-review runtime and scoped credential, or a deliberately retained coordinator review step. Issue #715 records this limitation.
