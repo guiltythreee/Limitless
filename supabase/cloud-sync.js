@@ -81,8 +81,24 @@
 
   function persistGuest() {
     try {
-      if (guestChanges.size) {
-        original.setItem.call(localStorage, GUEST_KEY, JSON.stringify([...guestChanges.values()]));
+      // Older releases may have moved local-only book records into the guest
+      // snapshot before clearing the active localStorage surface. Preserve
+      // those records even when syncable guest progress is imported/discarded.
+      let preservedBookRows = [];
+      try {
+        const raw = localStorage.getItem(GUEST_KEY);
+        const rows = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(rows)) {
+          preservedBookRows = rows.filter(row =>
+            row && isLocalOnlyBookDataKey(row.storage_key) &&
+            typeof row.is_deleted === "boolean" &&
+            (row.is_deleted || typeof row.value_text === "string")
+          );
+        }
+      } catch { /* Keep the in-memory guest map; malformed snapshots are not trusted. */ }
+      const rows = [...preservedBookRows, ...guestChanges.values()];
+      if (rows.length) {
+        original.setItem.call(localStorage, GUEST_KEY, JSON.stringify(rows));
       } else {
         original.removeItem.call(localStorage, GUEST_KEY);
       }
@@ -99,8 +115,21 @@
       const rows = raw ? JSON.parse(raw) : [];
       if (!Array.isArray(rows)) return;
       for (const row of rows) {
-        if (!row || !isSyncable(row.storage_key) || typeof row.is_deleted !== "boolean") continue;
+        if (!row || typeof row.storage_key !== "string" || typeof row.is_deleted !== "boolean") continue;
         if (!row.is_deleted && typeof row.value_text !== "string") continue;
+        if (isLocalOnlyBookDataKey(row.storage_key)) {
+          // Recover pre-boundary guest records locally if an older release
+          // moved them out of the active storage surface. Never upload them.
+          if (!row.is_deleted && localStorage.getItem(row.storage_key) === null) {
+            try {
+              original.setItem.call(localStorage, row.storage_key, row.value_text);
+            } catch (error) {
+              console.warn("Local-only book data could not be restored from the guest snapshot:", error.message || error);
+            }
+          }
+          continue;
+        }
+        if (!isSyncable(row.storage_key)) continue;
         guestChanges.set(row.storage_key, {
           storage_key: row.storage_key,
           value_text: row.is_deleted ? null : row.value_text,
@@ -333,6 +362,9 @@
     setState("syncing");
 
     try {
+      // Rewrite the old outbox through the new allowlist, removing any
+      // Bookkeys/Lectern entries left by an earlier adapter version.
+      if (!persistPending(userId)) throw new Error("Pending cloud-sync records could not be safely updated locally.");
       const previousOwner = localStorage.getItem(OWNER_KEY);
       // First account sign-in on this browser: preserve any pre-account local
       // progress as a guest snapshot before account hydration can replace it.
