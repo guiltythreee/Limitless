@@ -627,3 +627,20 @@ The deploy workflow previously ignored changes to its own workflow file. PR #707
 - The stage job's previous attempt exposed that Studies registration/catalogue generation imports the source workspaces. The prototype now generates the catalogue while source workspaces are present, assembles the fresh static outputs, builds content/search indexes from the staged tree, then validates those indexes against source registrations from the workspace.
 - PR #754 is the new deterministic Statistics export refresh, with marker updated to main source commit 4605de4d359b6a78956ac14ae0efb1033ae254fa and build ID statistics-c173f41a155097327d4f. It is awaiting PR checks. Old nondeterministic PR #748 and duplicate implementation PR #751 were closed without merging.
 - Freshness: Probability, Logical Reasoning, Linear Algebra and Metallurgy markers match their guarded inputs. Statistics becomes current when PR #754 merges. Production deployment remains on the normal fail-closed path; the prototype never deploys.
+
+## AI-agent research verification — issue #715 — 17 December 2026
+
+- **Implementation candidate:** PR #738 (11035527b1b0e96988fd61a62e6d88072b5ed6f4) adds deterministic receipt parsing, immutable commit checks, same-revision source-file retrieval, adversarial Node tests, and wiring into the existing Agent PR evidence check.
+- **Exact-head CI:** Agent PR evidence passed on #738 head; the workflow log confirms 9/9 verifier tests passed. This is provenance/retrievability evidence only, not semantic source/diff validation.
+- **Independent review:** coordinator inspected the verifier and workflow. The verifier checks that cited source files resolve and are non-empty; it does not parse package manifests/license obligations, evaluate runtime compatibility, establish that tests exercise the claimed behavior, or compare implementation semantics to the reuse decision. Therefore the separate semantic-review gate remains incomplete.
+- **Integration:** #738 is based on stale main 3d449b6deccacb228897f3788458515a44257e8, while current main is b6ab9be5aaafcf5bdd45a062393ad0d848bbcadc; GitHub reports the branch diverged (3 commits ahead, 7 behind) and mergeability is dirty. Preserve #738; rebuild on current main before merging.
+- **Safety:** no application runtime, learner data, Bookkeys local-first storage, Supabase records, Cloudflare hosting or deployment behavior is changed.
+- **Next:** carry the validated changes onto current main without overwriting its tracker updates; address the semantic-verification limitation explicitly; rerun exact-head checks and update issue #715 only when acceptance evidence is complete.
+
+
+## Engineering Backlog Project #1 — issue #733 — 17 December 2026
+
+- **Current implementation:** PR #757 replaces superseded #742/#755 and is based on current main b6ab9be5aaafcf5bdd45a062393ad0d848bbcadc.
+- **Exact-head checks:** Agent PR evidence and backlog intake checks passed on #757 head f7db755df4983726677d411d37aa7e519f0796ee; Open-source tooling validation is still queued at this checkpoint.
+- **Actual board state:** historical backfill has not been verified. Do not equate workflow checks or issue intake with complete Project #1 membership.
+- **Next:** finish exact-head checks, merge only after required gates pass, then verify the backfill summary and Project #1 membership/status readback.

@@ -1,0 +1,43 @@
+# Independent AI-agent research verification — handoff
+
+**Date:** 2026-12-17  
+**Issue:** [#715 — Add independent research and reuse verification for AI-agent PRs](https://github.com/guiltythreee/Limitless/issues/715)  
+**Current branch:** `feat/independent-agent-verification-current-main-20261217`  
+**Base main:** `3d449b6deccacb228897f3788458515a44257e8e`  
+**Superseded branch:** `feat/independent-agent-research-verification-main-20261217` (preserved; original PR #724 must not be merged over current main)
+
+## Goal
+
+Make substantial AI-authored changes auditable without requiring the owner to manually re-check routine research receipts. Reuse the existing Reuse Before Build skill, Agent PR evidence workflow and PR template. Do not create a second evidence system or add an external AI credential/service without a separate approved decision.
+
+## Current implementation
+
+- Add a deterministic Node verifier that parses external-candidate receipts, requires immutable 40-character commit pins, checks same-revision artifact/manifest/implementation/test/license URLs, verifies the commit identity and fetches all four cited source files.
+- Permit a clearly documented local-only decision without external network calls. Keep explicitly unverified candidates out of adoption decisions.
+- Add adversarial tests for valid local-only and pinned-source receipts, mutable refs, revision mismatch, missing source evidence, candidate-count limits and unverified candidates.
+- Extend the existing Agent PR evidence workflow to run the tests and source-fetch verifier under the existing required status-check name.
+- Extend the existing PR template and agent instructions with the receipt and the separate semantic verification report/risk escalation boundary.
+
+## Verified defect/fix
+
+The first exact-head run on PR #724 failed the local-only case because the parser did not strip Markdown bold markers around the heading label. The normalization was corrected on the old branch, commit `4a862e48969b0c8de7df601817d73edfb4d7a385`. This current-main branch carries the fix. The previous run is historical failure evidence; the new branch still needs fresh CI.
+
+## What this does not prove
+
+The deterministic CI step proves provenance and retrievability, not semantic correctness. It cannot determine by itself whether a package truly fits the project, whether a test exercises the described behavior, or whether the diff implements the decision. The author must not self-certify. A separate verifier must read the primary sources and actual diff, record the exact PR-head SHA and checks, and leave unknowns explicit. The available workflow does not yet invoke a separate AI model automatically; no second-model runtime/credential has been added. Until such a runtime is available, the coordinating agent must carry out and record the separate review. This remains a limitation, not a completed hands-free semantic gate.
+
+## Exact validation
+
+- PR #724 exact-head CI at `75a4aaa97d36b80d6cab1c06d11a4f8576efff33`: verifier tests failed 1/9; the initial PR description and old run are not acceptance evidence.
+- Current branch base: `3d449b6deccacb228897f3788458515a44257e8e`.
+- **Current branch tests:** fresh exact-head CI pending after current-main reconciliation; previous PR #724 parser failure is historical.
+- **Independent semantic review:** pending; must be completed against the current PR head, not the original PR.
+- **Branch protection:** owner-confirmed in prior settings review; API readback is unavailable through the current integration. Do not claim new check names are required until verified through settings.
+
+## Related backlog issue
+
+[Issue #733 — Backfill and reconcile existing work in Engineering Backlog Project #1](https://github.com/guiltythreee/Limitless/issues/733) owns separate project-card reconciliation. PR #407 does not backfill. Five formerly pending temporary status markers (#535, #418, #414, #394 and #311) are now absent from issue bodies, but actual Project field readback is still needed.
+
+## Safety boundary
+
+No application runtime, learner data, Bookkeys local-first storage, Supabase records, Cloudflare hosting or deployment behavior is changed. Do not auto-merge or deploy based only on provenance checks. Escalate material architecture, security, privacy, licensing, financial, user-data-loss, irreversible or authorization decisions.
