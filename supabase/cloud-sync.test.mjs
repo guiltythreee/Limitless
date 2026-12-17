@@ -367,7 +367,7 @@ const restoredGuestBooks = await boot({
   [GUEST_KEY]: legacyGuestSnapshot,
   [OUTBOX_KEY]: legacyOutbox,
   "limitless.cloud-sync.owner": USER_ID,
-}, [], { confirmGuestImport: false });
+}, [], { confirmGuestImport: false, failures: 1 });
 assert.equal(restoredGuestBooks.storage.getItem("bookkeys:private-book"), oldBookProgress,
   "legacy guest Bookkeys progress is recovered to localStorage");
 assert.equal(restoredGuestBooks.storage.getItem("bookkeys:chap:private-book"),
