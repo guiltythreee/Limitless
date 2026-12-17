@@ -279,7 +279,7 @@ jobs:
 
             final_main_sha="$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq '.object.sha')"
             final_pr="$(gh api "repos/$GH_REPO/pulls/$number")"
-            if [[ "$final_main_sha" != "$main_sha" || "$(jq -r '.head.sha' <<< "$final_pr")" != "$head_sha" || "$(jq -r '.head.ref' <<< "$final_pr")" != "$head_ref" || "$(jq -r '.base.sha' <<< "$final_pr")" != "$final_main_sha" || "$(jq -r '.mergeable' <<< "$final_pr")" != "true" || "$(jq -r '.body // ""' <<< "$final_pr")" != "$(jq -r '.body // ""' <<< "$pr")" ]]; then
+            if [[ "$final_main_sha" != "$main_sha" || "$(jq -r '.head.sha' <<< "$final_pr")" != "$head_sha" || "$(jq -r '.head.ref' <<< "$final_pr")" != "$head_ref" || "$(jq -r '.base.ref' <<< "$final_pr")" != "main" || "$(jq -r '.base.sha' <<< "$final_pr")" != "$final_main_sha" || "$(jq -r '.title' <<< "$final_pr")" != "$(jq -r '.title' <<< "$pr")" || "$(jq -r '.mergeable' <<< "$final_pr")" != "true" || "$(jq -r '.body // ""' <<< "$final_pr")" != "$(jq -r '.body // ""' <<< "$pr")" ]]; then
               report_status "AUTOMATION_ERROR" "PR head, base, body or main changed during validation; the next scheduled run will reevaluate source freshness."
               echo "Skip: PR head/base/body/main/mergeability changed during validation."
               echo "::endgroup::"
