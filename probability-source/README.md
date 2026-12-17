@@ -18,6 +18,7 @@ Open http://localhost:3000.
 
 ```bash
 npm run validate:curriculum
+npm run test:curriculum-evidence
 npm run test:rewards
 npx tsc --noEmit
 npm run build
@@ -28,7 +29,9 @@ npm run build
 - `app/content/types.ts`: shared lesson, example, formula, and quiz contracts.
 - `app/content/index.ts`: canonical shared lesson catalogue and stable lesson IDs.
 - `app/content/pathways.ts`: overlapping, ordered routes over the same lessons; the full archive remains available.
-- `app/content/coverage.ts`: topic-by-topic coverage ledger using Blitzstein–Hwang and Sheldon Ross as scope references.
+- `app/content/coverage.ts`: owning topic-by-topic coverage ledger. Each area records core/elective/enrichment/planned scope, chapter-level reference crosswalks, stable lesson IDs, prerequisite links and the lesson IDs that contain its assessments.
+- `scripts/curriculum-evidence.mjs`: deterministic checks that every published lesson maps to a declared outcome area and has source-backed teaching and assessment structures; validates reference editions, unresolved links and prerequisite cycles; Core scope also requires two worked examples with solution steps and an answer plus explanation for every assessment question.
+- `scripts/test-curriculum-evidence.mjs`: regression tests for missing references, missing assessments, unresolved prerequisites and cyclic dependencies.
 - `app/content/pathway-lessons.ts`: 30 original expanded lessons with 60 worked examples and 90 graded questions at easy, medium, and hard levels.
 - `app/components/TopicTree.tsx`: pathway selector and route-specific chapter navigation.
 - `app/components/Test.tsx`: cumulative tests restricted to the selected route unless the full archive is active.
@@ -50,7 +53,7 @@ A pathway is an ordered list of lesson IDs, not a duplicate course. Shared prere
 
 Blitzstein–Hwang and Sheldon Ross guide topic selection and sequencing; this repository contains original explanations and problems rather than copied textbook text or solutions. The coverage ledger distinguishes expanded areas from starter and planned work. This is a substantial curriculum expansion, not a claim that every chapter or exercise in either textbook has been exhaustively covered.
 
-A lesson should not be treated as complete merely because it has a title. The expected standard includes accurate definitions, stated assumptions, worked reasoning, variation in question difficulty, and explanations of common misconceptions. The validator checks route references, lesson identity, authored lesson question counts, difficulty coverage, worked-example counts, and MCQ answer indexes.
+A lesson should not be treated as complete merely because it has a title. The expected standard includes accurate definitions, stated assumptions, worked reasoning, variation in question difficulty, and explanations of common misconceptions. The validator checks route references, lesson identity, authored lesson question counts, difficulty coverage, worked-example counts, MCQ answer indexes, and the coverage-evidence gate. The evidence gate is structural: it does not certify mathematical correctness, pedagogical fairness, mastery, accessibility, or independent subject review.
 
 ## Deployment
 
