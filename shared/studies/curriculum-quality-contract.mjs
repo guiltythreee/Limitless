@@ -332,7 +332,7 @@ export function auditCurriculumQualityProfiles(registrations = []) {
         if (nonEmpty(outcome?.id)) seenOutcomeIds.add(outcome.id);
         const evidence = outcome?.evidence ?? {};
         for (const kind of EVIDENCE_KINDS) {
-          const required = requiresOutcomes
+          const required = (requiresOutcomes && ["teaching","demonstration"].includes(kind))
             || (applies("teaching-completeness") && ["teaching","demonstration"].includes(kind))
             || (applies("practice-completeness") && kind === "practice")
             || (applies("assessment-alignment") && kind === "assessment");

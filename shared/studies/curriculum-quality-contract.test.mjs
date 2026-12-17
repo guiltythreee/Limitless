@@ -121,3 +121,25 @@ assert.ok(invalidEmpty.findings.some(f=>f.code==="curriculum-quality-empty-works
 
 const invalidVersionCatalog=structuredClone(parameterCatalog); invalidVersionCatalog.version="";
 assert.ok(validateCurriculumQualityParameterCatalog(invalidVersionCatalog).some(message=>message.includes("Catalog version")));
+
+const programmeProfile=profile({
+  profileId:"quant-trading.programme",unitId:"programme-course",unitKind:"programme",title:"Quant Trading programme",
+  scope:{identified:["Probability and statistical foundations"],core:[],elective:[],enrichment:[],planned:[],exclusions:[],scopeReviewStatus:"pending"},
+  outcomes:[{id:"probability-foundations",statement:"Model uncertain outcomes and interpret probability distributions in quantitative research.",evidence:{teaching:["programme-topic"],demonstration:["programme-topic"]}}],
+  parameters:{
+    "identity-boundary":{applicability:"required"},"reference-provenance":{applicability:"required"},
+    "outcome-coverage":{applicability:"required"},"prerequisite-integrity":{applicability:"required"},
+    "teaching-completeness":{applicability:"required"},
+    "practice-completeness":{applicability:"not-applicable",reason:"This programme currently provides topic outlines and curated external practice sources, not native Limitless practice sets."},
+    "assessment-alignment":{applicability:"not-applicable",reason:"The programme does not yet own an assessment bank or grading workflow."},
+    "accessibility-representation":{applicability:"required"},"evidence-provenance":{applicability:"required"}
+  },
+  sourceEvidence:{sourcePaths:["quant-trading/registration.ts","quant-trading/topics.mjs","quant-trading/resources.mjs"]},
+  review:{profileStatus:"draft",independentSampleStatus:"pending"}
+});
+const programme=auditCurriculumQualityProfiles([registration(programmeProfile,[
+  {id:"programme-course",kind:"course"},{id:"programme-topic",kind:"topic"}
+])]);
+assert.equal(programme.profiles[0].unitKind,"programme");
+assert.equal(programme.summary.errorCount,0,"a programme may explicitly defer native practice and assessment");
+assert.ok(!programme.findings.some(f=>f.code==="curriculum-quality-outcome-evidence-missing" && ["practice-completeness","assessment-alignment"].includes(f.parameterId)));

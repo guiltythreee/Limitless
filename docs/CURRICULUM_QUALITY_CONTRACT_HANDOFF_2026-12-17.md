@@ -17,6 +17,7 @@ The current local extension points were inspected: `StudyDisciplineRegistration`
 ## Pilot diversity
 
 - **Logical Reasoning (course):** maps 14 source coverage areas to registered lesson IDs. Its own validator remains responsible for lesson bodies, worked examples and embedded quiz structure. Existing reference strings do not yet include exact editions/sections; scope classification, independent cold-solving and accessibility review remain pending.
+- **Quant Trading (applied programme):** maps programme outcomes to its existing topic IDs. It declares native practice and assessment not applicable while those capabilities remain outside the current programme-owned source; curated cross-discipline resources remain pointers, not duplicated lessons.
 - **MT202 Physical Metallurgy (engineering/applied module):** maps eight lesson-bearing chapters to registered lesson IDs and uses the authored chapter aims as initial outcome statements. Chapter question banks and detailed solutions remain in their existing JSON, validated by the Metallurgy course validator. Canonical engineering syllabus/reference mapping and independent technical review remain pending. Chapter 09 remains a revision pool without a theory lesson.
 - **Computer Science (resource directory):** declares course teaching/practice/assessment not applicable with reasons and lists five existing resource IDs. Verified attribution/edition/use metadata and accessibility review remain gaps; it is not represented as a complete Limitless course.
 - **Statistics (empty workspace):** records the existing empty state and the registered Mean module whose lessons array is empty. The report marks the workspace not-ready rather than implying published course completeness.
@@ -35,7 +36,7 @@ No routes, lesson/question IDs, grading, storage keys, progress data, localStora
 
 ## Validation
 
-Four draft profiles are attached to their source registrations: Logical Reasoning (course), MT202 (applied module), Computer Science (resource directory) and Statistics (empty workspace). The existing Content Engine registration audit validates the catalog and profile metadata, writes the result into `curriculum-integrity-report.json`, and fails on deterministic profile errors. The same workflow runs positive and negative contract fixtures. Exact-head CI evidence will be added after the workflow run.
+Five draft profiles are attached to their source registrations: Logical Reasoning (course), Quant Trading (applied programme), MT202 (applied module), Computer Science (resource directory) and Statistics (empty workspace). The existing Content Engine registration audit validates the catalog and profile metadata, writes the result into `curriculum-integrity-report.json`, and fails on deterministic profile errors. The same workflow runs positive and negative contract fixtures. Exact-head CI evidence will be added after the workflow run.
 
 ## Next
 

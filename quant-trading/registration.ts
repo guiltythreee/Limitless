@@ -1,4 +1,5 @@
 import { QUANT_TRADING_TOPICS } from "./topics.mjs";
+import { QUANT_TRADING_CURRICULUM_QUALITY_PROFILE } from "./curriculum-quality-profile";
 import { referencesForQuantTopic } from "./math-links.mjs";
 import type { StudyDisciplineRegistration } from "../shared/studies/contracts";
 
@@ -38,6 +39,7 @@ export const QUANT_TRADING_STUDIES_REGISTRATION = {
       references: referencesForQuantTopic(topic.id),
     })),
   ],
+  curriculumQualityProfiles: [QUANT_TRADING_CURRICULUM_QUALITY_PROFILE],
   pathways: [{
     id: "quant-trading-roadmap",
     disciplineId: "quant-trading",
