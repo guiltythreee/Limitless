@@ -102,4 +102,43 @@ const second=planner.buildPlan({skills:[concern,uncertainRecord,demonstrated]},h
 assert.deepEqual(first.slots.map(x=>[x.strategy,x.skillId,x.tierId]),second.slots.map(x=>[x.strategy,x.skillId,x.tierId]),
   'same evidence and options must produce the same plan');
 
+
+const learner=require('../learner-model.js');
+const scoredRows=[];
+for(let i=0;i<10;i++){
+  scoredRows.push({
+    primarySkillId:weak,questionFamilyId:i%2?'f2':'f1',questionId:'recent-'+i,
+    r:i<4?'wrong':'correct',result:i<4?'wrong':'correct',independent:true,hintCount:0,
+    t:'adept',ts:100+i
+  });
+}
+const calibratedModel=learner.evaluate(scoredRows);
+assert.equal(calibratedModel.skills[0].status,'uncertain',
+  'mixed independent evidence should remain uncertain rather than become a weakness label');
+const recentOptions={tiers,availableSkills:[weak],familyIdsBySkill:{[weak]:['f1','f2','f3']},
+  defaultTier:'adept',now:1000,sessionLength:8};
+const mixedPlan=planner.buildPlan(calibratedModel,scoredRows,recentOptions);
+assert.ok(mixedPlan.slots.some(slot=>slot.strategy==='transfer'),
+  'an unused mapped family should be available for transfer');
+const assistedRows=scoredRows.concat([{
+  primarySkillId:weak,questionFamilyId:'f3',questionId:'assisted-family-c',
+  r:'wrong',result:'wrong',independent:false,hintCount:1,t:'adept',ts:120
+},{
+  primarySkillId:weak,questionFamilyId:'f3',questionId:'skipped-family-c',
+  r:'skip',result:'skip',independent:true,hintCount:0,t:'adept',ts:121
+},{
+  primarySkillId:weak,questionFamilyId:'f3',questionId:'timeout-family-c',
+  r:'timeout',result:'timeout',independent:true,hintCount:0,t:'adept',ts:122
+}]);
+const assistedPlan=planner.buildPlan(learner.evaluate(assistedRows),assistedRows,recentOptions);
+assert.ok(assistedPlan.slots.some(slot=>slot.strategy==='transfer'),
+  'assisted answers, skips and timeouts must not consume an unseen family');
+const independentRows=scoredRows.concat([{
+  primarySkillId:weak,questionFamilyId:'f3',questionId:'independent-family-c',
+  r:'wrong',result:'wrong',independent:true,hintCount:0,t:'adept',ts:123
+}]);
+const independentPlan=planner.buildPlan(learner.evaluate(independentRows),independentRows,recentOptions);
+assert.equal(independentPlan.summary.counts.transfer,0,
+  'a family with independent scored evidence is no longer unseen');
+
 console.log('PASS: adaptive plan balance, conservative diagnosis, transfer, maintenance, progression and explanations');
