@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { getStorageHealthSnapshot } from "../../../shared/studies/storage-health.ts";
+import { getStorageHealthSnapshot, requestStorageRetry } from "../../../shared/studies/storage-health.ts";
 
 function installStorage(initial = {}) {
   const values = new Map(Object.entries(initial));
@@ -48,7 +48,7 @@ retryModule.markComplete("retry-after-quota");
 assert.equal(getStorageHealthSnapshot().find((issue) => issue.key === progressKey)?.kind, "write",
   "a failed progress write must become visible");
 retryEnv.failWrites(false);
-assert.equal(retryModule.retrySave(), true, "a failed write must be retryable after storage becomes available");
+requestStorageRetry(progressKey);
 assert.deepEqual(JSON.parse(retryEnv.values.get(progressKey)).completed, ["retry-after-quota"]);
 assert.equal(getStorageHealthSnapshot().some((issue) => issue.key === progressKey), false,
   "a successful retry must clear the warning");
