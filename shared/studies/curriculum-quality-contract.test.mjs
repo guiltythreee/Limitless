@@ -29,7 +29,7 @@ function profile(overrides={}) {
     ...overrides
   };
 }
-const validContent=[{id:"math-course",kind:"course"},{id:"topic-rank-nullity",kind:"topic"},{id:"rank-nullity-lesson",kind:"lesson"},{id:"rank-nullity-practice",kind:"practice-set"},{id:"rank-nullity-guided",kind:"practice-set"},{id:"rank-nullity-independent",kind:"practice-set"},{id:"rank-nullity-assessment",kind:"assessment"}];
+const validContent=[{id:"math-course",kind:"course"},{id:"topic-rank-nullity",kind:"topic"},{id:"rank-nullity-lesson",kind:"lesson"},{id:"rank-nullity-practice",kind:"practice-set"},{id:"rank-nullity-guided",kind:"practice-set"},{id:"rank-nullity-independent",kind:"practice-set"},{id:"rank-nullity-variation",kind:"practice-set"},{id:"rank-nullity-mixed",kind:"practice-set"},{id:"rank-nullity-transfer",kind:"practice-set"},{id:"rank-nullity-assessment",kind:"assessment"}];
 const registration=(p,content=validContent)=>({descriptor:{id:"mathematics",title:"Mathematics"},content,curriculumQualityProfiles:[p],readProgress(){throw new Error("Quality checks must not inspect private learner progress.");}});
 
 const rankNullityTopicEvidence = [{
@@ -57,9 +57,13 @@ const rankNullityTopicEvidence = [{
     }],
     practiceFamilies:[{
       id:"rank-nullity-routine",title:"Compute rank and nullity",family:"routine-calculation",
+      requiredStages:["guided","independent","variation","mixed","transfer"],
       stages:[
         {stage:"guided",evidence:[{contentId:"rank-nullity-guided"}]},
-        {stage:"independent",evidence:[{contentId:"rank-nullity-independent"}]}
+        {stage:"independent",evidence:[{contentId:"rank-nullity-independent"}]},
+        {stage:"variation",evidence:[{contentId:"rank-nullity-variation"}]},
+        {stage:"mixed",evidence:[{contentId:"rank-nullity-mixed"}]},
+        {stage:"transfer",evidence:[{contentId:"rank-nullity-transfer"}]}
       ]
     }]
   }]
@@ -83,6 +87,7 @@ const topicGaps = auditCurriculumQualityProfiles([registration(profile({topicEvi
 assert.ok(topicGaps.findings.some(f=>f.code==="curriculum-quality-required-illustration-missing"));
 assert.ok(topicGaps.findings.some(f=>f.code==="curriculum-quality-core-worked-example-missing"));
 assert.ok(topicGaps.findings.some(f=>f.code==="curriculum-quality-practice-progression-incomplete"));
+assert.ok(topicGaps.findings.some(f=>f.code==="curriculum-quality-practice-progression-incomplete" && f.message.includes("variation")) || topicGaps.findings.some(f=>f.message.includes("transfer progression evidence")));
 assert.equal(topicGaps.profiles[0].qualityStatus,"failed");
 
 const unjustifiedNoVisual = structuredClone(rankNullityTopicEvidence);

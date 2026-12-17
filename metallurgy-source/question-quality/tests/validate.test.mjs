@@ -71,4 +71,14 @@ assert.ok(validateQuestion({
 const reorderedOptions = [...optionQualityQuestion.options].reverse();
 assert.equal(validateQuestion({...optionQualityQuestion,options:reorderedOptions},optionQualityProfile).passed,true,
   "option rationales remain associated with stable option IDs after reordering");
-console.log("18 shared-engine tests passed");
+const giveawayProfile = {...optionQualityProfile,id:"test.single-choice-giveaway.v1",
+  rules:{...optionQualityProfile.rules,warnOptionLengthGiveaway:true}};
+const giveawayQuestion = {...optionQualityQuestion,options:[
+  {id:"a",text:"This is the uniquely longest correct option with excessive explanatory wording.",correct:true},
+  {id:"b",text:"Wrong option length is short but still descriptive.",rationale:"Confuses the domain dimension with the codomain dimension.",misconceptionTag:"domain-codomain-confusion"},
+  {id:"c",text:"Another wrong option is also a descriptive sentence.",rationale:"Assumes that every linear map must have a trivial kernel.",misconceptionTag:"trivial-kernel-assumption"},
+  {id:"d",text:"A final plausible but incorrect alternative appears here.",rationale:"Subtracts the wrong dimension after computing the matrix rank.",misconceptionTag:"incorrect-dimension-subtraction"}
+]};
+assert.ok(validateQuestion(giveawayQuestion,giveawayProfile).issues.some(issue=>issue.rule==="HEURISTIC-001"),
+  "a conspicuously long correct option is flagged for review without being auto-rejected");
+console.log("19 shared-engine tests passed");

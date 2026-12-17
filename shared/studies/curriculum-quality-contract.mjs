@@ -560,9 +560,20 @@ export function auditCurriculumQualityProfiles(registrations = []) {
                         "Embedded practice needs a stable nested locator within its lesson/topic content ID.",gateSeverity(),reference.contentId);
                     }
                   }
-                  if (!stageNames.includes("guided") || !stageNames.includes("independent")) add(profile,disciplineId,
+                  const requiredStages = isArray(family.requiredStages) ? family.requiredStages : ["guided","independent"];
+                  if (!requiredStages.length || requiredStages.some(stage => !PRACTICE_STAGES.has(stage))) add(profile,disciplineId,
+                    "curriculum-quality-required-practice-stages-invalid","practice-completeness",
+                    "requiredStages must be a non-empty list of recognised stages for this topic archetype.",gateSeverity(),family?.id ?? conceptId);
+                  if (new Set(requiredStages).size !== requiredStages.length) add(profile,disciplineId,
+                    "curriculum-quality-required-practice-stages-duplicate","practice-completeness",
+                    "requiredStages cannot repeat a stage.",gateSeverity(),family?.id ?? conceptId);
+                  for (const requiredStage of requiredStages) if (!stageNames.includes(requiredStage)) add(profile,disciplineId,
                     "curriculum-quality-practice-progression-incomplete","practice-completeness",
-                    "Core practice must include both guided and independent stages.",gateSeverity(),family?.id ?? conceptId);
+                    "Core practice is missing required "+requiredStage+" progression evidence.",gateSeverity(),family?.id ?? conceptId);
+                  const requiredPositions = requiredStages.map(stage => PRACTICE_STAGE_ORDER.indexOf(stage));
+                  if (requiredPositions.some((position,index) => index > 0 && position < requiredPositions[index-1])) add(profile,
+                    disciplineId,"curriculum-quality-required-practice-stage-order-invalid","practice-completeness",
+                    "requiredStages must be declared in guided-to-transfer order.",gateSeverity(),family?.id ?? conceptId);
                   const stagePositions = stageNames.map(stage => PRACTICE_STAGE_ORDER.indexOf(stage));
                   if (stagePositions.some((position,index) => index > 0 && position < stagePositions[index-1])) add(profile,
                     disciplineId,"curriculum-quality-practice-progression-order-invalid","practice-completeness",

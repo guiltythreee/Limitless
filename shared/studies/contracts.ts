@@ -273,6 +273,8 @@ export interface CurriculumQualityPracticeFamilyEvidence {
   id: string;
   title: string;
   family: string;
+  /** Stages required by this discipline's topic archetype; defaults to guided + independent. */
+  requiredStages?: readonly CurriculumQualityPracticeStage[];
   stages: readonly CurriculumQualityPracticeStageEvidence[];
 }
 
