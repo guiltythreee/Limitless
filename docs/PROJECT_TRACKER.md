@@ -1,4 +1,4 @@
-**Last updated:** 2026-12-17 (IST; current main `1b9981849ea91b94620ddea85bc1d048ab300339`; Maths Trainer Phase 5 PR #652 and assessment/retention correctness follow-up PR #659 merged; Phase 6 export/import contract test PR #658 merged; all five generated static exports refreshed through PRs #662–#666; Cloudflare deployment #50093685852 succeeded; direct Phase 6 browser/accessibility acceptance remains outstanding.)
+**Last updated:** 2026-12-17 (IST; current main `7ddc7a01210f65f010e8a7b8197975ebaa1f9844`; Maths Trainer Phase 5 PR #652 and assessment/retention correctness follow-up PR #659 merged; Phase 6 export/import contract test PR #658 merged; all five generated static exports refreshed through PRs #662–#666; Cloudflare deployment #50093685852 succeeded; direct Phase 6 browser/accessibility acceptance remains outstanding.)
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
@@ -489,3 +489,14 @@ Together, #566 and #560 prove the expanded Maths Trainer test-only auto-merge pa
 - **Expected skips:** publisher jobs were skipped on the pull-request event; heavyweight manual tools and OpenHands runtime remain behind explicit opt-in. No production deployment occurred.
 - **Preservation:** no learner-facing content, generated exports, Supabase records, accounts, localStorage/IndexedDB data or progress records are modified. No production deployment or data migration is intended by the dependency refresh.
 - **Post-merge:** verify normal CI and Cloudflare release workflow independently. Do not represent a skipped PR publisher as a production deployment.
+
+
+## Curriculum reference live monitor — 17 December 2026
+
+- **Implementation branch:** `feat/curriculum-reference-live-monitor-mainline`, based on current main `7ddc7a01210f65f010e8a7b8197975ebaa1f9844`.
+- **Scope:** read-only weekly polling of discipline-owned, human-approved curriculum reference baselines. Uses `shared/studies/registrations.ts`; does not create a second registry or inspect learner progress.
+- **Security:** exact hostname allowlist via repository variable `CURRICULUM_REFERENCE_ALLOWED_HOSTS`; HTTPS/443 only; public IPv4 DNS pinning; no redirects; identity encoding; bounded DNS/request timeout and response size; SHA-256 entity-body comparison; no automatic metadata updates.
+- **Files:** `shared/studies/curriculum-reference-monitor.mjs`, its deterministic test, `scripts/monitor-curriculum-references.mjs`, `.github/workflows/monitor-curriculum-references.yml`, and `docs/CURRICULUM_REFERENCE_MONITOR.md`. Reference provenance fields are added to the shared profile contract and dependency graph.
+- **Current data limitation:** all five profiles still have empty reference arrays. The scheduled job will report zero discovered references; no source baselines or authority approvals are fabricated. Live polling remains inactive until subject owners add reviewed references and an administrator configures the exact-host allowlist.
+- **Validation state:** implementation and test fixtures are present; exact-head CI has not yet been run. Do not mark this complete until the monitor test workflow passes and the PR head is inspected.
+- **Related work:** PR #655 remains open for baseline metadata drift assessment. Reconcile/coordinate its overlapping contract and dependency-graph changes before merging either branch. Issue #535 remains open; no curriculum is certified.
