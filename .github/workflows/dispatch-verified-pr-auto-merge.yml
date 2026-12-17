@@ -1,0 +1,44 @@
+name: Dispatch verified PR auto-merge after checks
+
+on:
+  # Re-evaluate eligible PRs when their exact-head validation workflows finish.
+  # zizmor: ignore[dangerous-triggers] -- this trigger only dispatches the trusted-main controller; it never checks out PR code or consumes PR artifacts, and the job is restricted to owner-triggered same-repository PR runs.
+  workflow_run:
+    workflows:
+      - Agent PR evidence gate
+      - Add issues and pull requests to Engineering Backlog
+      - Content Processing Engine
+      - Site-wide Search Validation
+      - Verify Linear Algebra proofs (Lean)
+      - Build Probability
+      - Build Statistics
+      - Build Linear Algebra
+      - Build Logical Reasoning
+      - Metallurgy Regression Tests
+      - Maths Trainer Regression Tests
+      - Bookkeys Regression Tests
+      - Lectern Tests
+      - P6 Learning Player Contract Types
+      - Test shared study engine
+      - Site navigation contract
+      - Open-source tooling validation
+    types: [completed]
+
+permissions:
+  actions: write
+
+jobs:
+  dispatch:
+    if: >-
+      github.repository == 'guiltythreee/Limitless' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.actor.login == 'guiltythreee' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Dispatch trusted-main merge controller
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run verified-pr-auto-merge.yml --repo "$GH_REPO" --ref main
