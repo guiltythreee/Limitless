@@ -64,7 +64,7 @@ External references inspected:
 
 | Work | Current owner | Coordination rule |
 |---|---|---|
-| Metallurgy retry pilot | PR #711 | Keep its source changes with that PR. It is based on an old merge base and is 43 commits behind current main in this audit; do not wholesale merge it. Reconcile the narrow source changes against current main, add the real `loadCourseLessons` failed-file → recovery integration test, then rerun exact-head CI. |
+| Metallurgy retry pilot | PR #711 | Keep its source changes with that PR. It is based on an old merge base and is 45 commits behind current main in this audit; do not wholesale merge it. Reconcile the narrow source changes against current main, add the real `loadCourseLessons` failed-file → recovery integration test, then rerun exact-head CI. |
 | Owner-only development dashboard | PR #767 / issue #721 | Independent internal Worker/UI/auth work. This audit changes no Worker, auth, dashboard, navigation or tracker files. |
 | Probability export publication | PR #769 | Generated-output-only publication. Do not change Probability source until its source-SHA freshness gate is resolved; then add the Book 01/02 retry work as a separate source PR and publish a fresh export. |
 | Durability/offline packages | Issue #697 | Owns persistent-storage requests, export/restore, offline downloads and any Workbox/service-worker decision. Preserve the Bookkeys local-only boundary. |
@@ -82,4 +82,4 @@ Recommended sequence:
 - This refresh inspected source and project records on `main` at `b75d88523e60e38d0b707e9e72b4ac51c8c18798`. The latest main commit adds only a non-production static-export staging prototype; it does not alter the audited route or data-owner source paths.
 - It did not change application code, dependencies, runtime cache policy, service-worker registration, hosting, learner data, Supabase rows or deployment configuration.
 - No live network-throttling, airplane-mode, reconnect or production fault-injection test was run.
-- The earlier matrix on PR #711 remains a useful historical record, but its source baseline predates 43 commits of current-main changes and must not be treated as the current audit by itself.
+- The earlier matrix on PR #711 remains a useful historical record, but its source baseline predates 45 commits of current-main changes and must not be treated as the current audit by itself.
