@@ -242,15 +242,16 @@
   // Bookkeys and Lectern contain user books, book-derived identifiers, reading
   // positions, drafts, annotations and other book-specific state. Keep every
   // such record on this device; do not sync even apparently harmless metadata.
-  const LOCAL_ONLY_BOOK_DATA_KEYS = new Set([
-    "bookkeys-lsr1-v1",
-    "limitless.bookTracker.v1",
-    "limitless.lectern.fingerprints"
-  ]);
+  const LOCAL_ONLY_BOOK_DATA_PREFIXES = [
+    "bookkeys:",
+    "bookkeys-lsr1-",
+    "limitless.bookTracker.",
+    "limitless.lectern."
+  ];
 
   function isLocalOnlyBookDataKey(key) {
     return typeof key === "string" &&
-      (key.startsWith("bookkeys:") || LOCAL_ONLY_BOOK_DATA_KEYS.has(key));
+      LOCAL_ONLY_BOOK_DATA_PREFIXES.some(prefix => key.startsWith(prefix));
   }
 
   function isSyncable(key) {
@@ -265,21 +266,13 @@
   // Remove those legacy rows for the signed-in account before hydration. RLS
   // restricts deletion to this user; local browser records are never touched.
   async function purgeRemoteLocalOnlyBookData(userId) {
-    const legacyNamespace = await client.from(TABLE)
-      .delete()
-      .eq("user_id", userId)
-      .like("storage_key", "bookkeys:%");
-    if (legacyNamespace.error) throw legacyNamespace.error;
-
-    const legacyExactKeys = await client.from(TABLE)
-      .delete()
-      .eq("user_id", userId)
-      .in("storage_key", [
-        "bookkeys-lsr1-v1",
-        "limitless.bookTracker.v1",
-        "limitless.lectern.fingerprints"
-      ]);
-    if (legacyExactKeys.error) throw legacyExactKeys.error;
+    for (const prefix of LOCAL_ONLY_BOOK_DATA_PREFIXES) {
+      const result = await client.from(TABLE)
+        .delete()
+        .eq("user_id", userId)
+        .like("storage_key", prefix + "%");
+      if (result.error) throw result.error;
+    }
   }
 
   function setState(next, detail) {
