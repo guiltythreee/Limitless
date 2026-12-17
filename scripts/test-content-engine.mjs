@@ -8,6 +8,15 @@ if (!result.relationships) throw new Error("No related-resource links were gener
 if (!result.crossDisciplineLinks) throw new Error("No cross-discipline relationships were generated.");
 const registry = JSON.parse(await readFile("content-registry.json", "utf8"));
 const search = JSON.parse(await readFile("search-index.json", "utf8"));
+const internalCurriculumQualityDocuments = [...registry.documents, ...search.documents].filter((document) =>
+  /curriculum[-_ ]quality[-_ ](?:profile|contract|parameter)/i.test(document.source ?? "")
+  || /curriculum quality (?:profile|contract|parameter)/i.test(document.title ?? "")
+);
+if (internalCurriculumQualityDocuments.length) {
+  throw new Error("Internal curriculum-quality metadata must never enter learner content search: "
+    + internalCurriculumQualityDocuments.map(document => document.source).join(", "));
+}
+
 const cpModules = registry.documents.filter((document) => document.sourceGroup === "codeforces-curriculum");
 const cpSearchDocuments = search.documents.filter((document) => document.sourceGroup === "codeforces-curriculum");
 const cpIds = cpModules.map((document) => document.source.split("#").at(-1));

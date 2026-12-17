@@ -1,4 +1,5 @@
 import { statisticsModules } from "../content";
+import { STATISTICS_CURRICULUM_QUALITY_PROFILE } from "./curriculum-quality-profile";
 import type { StudyDisciplineRegistration } from "../../../shared/studies/contracts";
 
 export const STATISTICS_STUDIES_REGISTRATION = {
@@ -30,5 +31,6 @@ export const STATISTICS_STUDIES_REGISTRATION = {
     })),
   ],
   pathways: [],
+  curriculumQualityProfiles: [STATISTICS_CURRICULUM_QUALITY_PROFILE],
   readProgress: () => [],
 } satisfies StudyDisciplineRegistration;

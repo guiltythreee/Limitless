@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "content-engine.config.json"
+      - ".github/workflows/test-content-engine.yml"
       - "scripts/content-engine.mjs"
       - "scripts/build-search-index.mjs"
       - "scripts/test-content-engine.mjs"
@@ -25,14 +26,16 @@ on:
       - "shared/site-nav.mjs"
       - "shared/studies/**"
       - "probability-source/app/studies/registration.ts"
-      - "logical-reasoning-source/app/studies/registration.ts"
+      - "logical-reasoning-source/app/studies/**"
       - "linear-algebra-source/app/studies/registration.ts"
       - "linear-algebra-source/app/content/**"
       - "linear-algebra/**"
       - "statistics-source/**"
       - "statistics/**"
-      - "metallurgy-source/app/studies/registration.ts"
+      - "metallurgy-source/app/studies/**"
+      - "computer-science/**"
       - "quant-trading/registration.ts"
+      - "computer-science/curriculum-quality-profile.ts"
       - "game-theory/**"
       - "calculus/**"
       - "quant-trading/**"
@@ -90,6 +93,8 @@ jobs:
           node --check scripts/test-academic-taxonomy.mjs
           node --check shared/studies/curriculum-integrity.test.mjs
           node --check shared/studies/curriculum-integrity.mjs
+          node --check shared/studies/curriculum-quality-contract.mjs
+          node --check shared/studies/curriculum-quality-contract.test.mjs
           node --check game-theory/game-theory.test.mjs
           node --check quant-trading/quant-trading.test.mjs
           node --check codeforces-red/icpc-regional.js
@@ -109,6 +114,12 @@ jobs:
           node scripts/sync-site-nav.mjs --check
           node codeforces-red/icpc-regional.test.mjs
           node codeforces-red/cp-scroll-usability.test.mjs
+      - name: Test curriculum quality parameter contract
+        run: node shared/studies/curriculum-quality-contract.test.mjs
+      - name: Validate source-owned curriculum quality profiles
+        env:
+          CURRICULUM_QUALITY_PROFILES_ONLY: "true"
+        run: node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs scripts/validate-content-registrations.mjs
       - name: Verify shared Studies visual system
         run: node scripts/test-studies-visual-system.mjs
       - name: Verify Studies design-system gallery and component contracts
