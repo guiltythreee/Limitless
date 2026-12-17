@@ -11,7 +11,7 @@ permissions:
 
 concurrency:
   group: limitless-static-export-stage-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build-module-exports:
