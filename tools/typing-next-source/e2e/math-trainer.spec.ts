@@ -147,12 +147,53 @@ test("Maths Trainer exports and imports retention metadata through a real browse
   expect(repeatedImport.runs).toHaveLength(2);
   expect(repeatedImport.attempts).toHaveLength(2);
 
-  await destinationPage.reload();
-  const afterReload = await destinationPage.evaluate(({ runsKey, attemptsKey }) => ({
+  const beforeReload = await destinationPage.evaluate(({ runsKey, attemptsKey }) => ({
     runs: JSON.parse(localStorage.getItem(runsKey) || "[]"),
     attempts: JSON.parse(localStorage.getItem(attemptsKey) || "[]"),
+    cloudStatus: (window as any).LimitlessCloudSync?.getStatus?.() ?? "unavailable",
+    hasAccountOwner: Boolean(localStorage.getItem("limitless.cloud-sync.owner")),
+    guestSnapshot: Boolean(localStorage.getItem("__limitless.cloud-sync.guest.v1")),
   }), { runsKey: RUNS_KEY, attemptsKey: ATTEMPTS_KEY });
-  expect(afterReload.runs.find((row: { id: string }) => row.id === sourceRun.id).retentionReview).toEqual(retentionReview);
+  console.log("Math Trainer before-reload persistence state:", JSON.stringify({
+    runIds: beforeReload.runs.map((row: { id: string }) => row.id),
+    attemptCount: beforeReload.attempts.length,
+    cloudStatus: beforeReload.cloudStatus,
+    hasAccountOwner: beforeReload.hasAccountOwner,
+    guestSnapshot: beforeReload.guestSnapshot,
+  }));
+
+  await destinationPage.reload();
+  const afterReload = await destinationPage.evaluate(async ({ runsKey, attemptsKey }) => {
+    const win = window as any;
+    const sessionResult = await win.limitlessSupabase?.auth?.getSession?.().catch((error: unknown) => ({ error: String(error) }));
+    const runs = JSON.parse(localStorage.getItem(runsKey) || "[]");
+    const attempts = JSON.parse(localStorage.getItem(attemptsKey) || "[]");
+    return {
+      runs,
+      attempts,
+      cloudStatus: win.LimitlessCloudSync?.getStatus?.() ?? "unavailable",
+      hasAccountOwner: Boolean(localStorage.getItem("limitless.cloud-sync.owner")),
+      guestSnapshot: Boolean(localStorage.getItem("__limitless.cloud-sync.guest.v1")),
+      hasAuthSession: Boolean((sessionResult as any)?.data?.session?.user),
+      signoutInProgress: Boolean(localStorage.getItem("__limitless.cloud-sync.signout-start")),
+      signoutCompleted: Boolean(localStorage.getItem("__limitless.cloud-sync.signout-done")),
+    };
+  }, { runsKey: RUNS_KEY, attemptsKey: ATTEMPTS_KEY });
+  const persistedSourceRun = afterReload.runs.find((row: { id: string }) => row.id === sourceRun.id);
+  if (!persistedSourceRun) {
+    console.log("Math Trainer after-reload persistence diagnostics:", JSON.stringify({
+      runIds: afterReload.runs.map((row: { id: string }) => row.id),
+      attemptCount: afterReload.attempts.length,
+      cloudStatus: afterReload.cloudStatus,
+      hasAccountOwner: afterReload.hasAccountOwner,
+      guestSnapshot: afterReload.guestSnapshot,
+      hasAuthSession: afterReload.hasAuthSession,
+      signoutInProgress: afterReload.signoutInProgress,
+      signoutCompleted: afterReload.signoutCompleted,
+    }));
+  }
+  expect(persistedSourceRun, "imported run must remain in local storage after reload").toBeTruthy();
+  expect(persistedSourceRun.retentionReview).toEqual(retentionReview);
   expect(afterReload.attempts.find((row: { run: string }) => row.run === sourceRun.id).adaptiveReviewId)
     .toBe(sourceAttempt.adaptiveReviewId);
   expect(sourceErrors).toEqual([]);
