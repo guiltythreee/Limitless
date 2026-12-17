@@ -1,4 +1,4 @@
-**Last updated:** 2026-12-17 (IST; current main `031577c4c8c6ec0c1399a364416e80a8ab606668`; Maths Trainer Phase 5 PR #652 and assessment/retention correctness follow-up PR #659 merged; Phase 6 export/import contract test PR #658 merged; all five generated static exports refreshed through PRs #662–#666; Cloudflare deployment #50093685852 succeeded; direct Phase 6 browser/accessibility acceptance remains outstanding.)
+**Last updated:** 2026-12-17 (IST; current main `420c9f0dc777bcaa66aff1e095eb144cb35e95fa`; Maths Trainer Phase 6 browser acceptance PR #696 merged as `cb61f80087729b4fe6ea01598baeace78fb3dc1b`; initial signed-out local-progress regression corrected; Cloudflare deployment #50106649629 passed production browser export/import/reload and mobile keyboard checks; manual screen-reader/accessibility review remains outstanding.)
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
@@ -6,7 +6,7 @@
 
 ## Current baseline — 17 December 2026
 
-- **Main:** `1b9981849ea91b94620ddea85bc1d048ab300339`.
+- **Main:** `420c9f0dc777bcaa66aff1e095eb144cb35e95fa`.
 - **Curriculum quality contract:** PR [#570](https://github.com/guiltythreee/Limitless/pull/570) merged as `6bcfa0bc3e2c7b7db9f894a66ddfa65d6915d6c0`; deterministic profile/catalog validation is in the Content Engine CI path. Five profiles remain drafts; the final report recorded 5 profiles, 0 hard errors, 73 review findings, 4 needs-review profiles, 1 not-ready workspace, 0 certified profiles and 6 unprofiled registrations.
 - **Probability evidence pilot:** PR [#580](https://github.com/guiltythreee/Limitless/pull/580) merged as `4313b69cd1f01080754e1a60c229293c60820096`. Its exact-head Probability validator/evidence fixtures, TypeScript, production build/static export, Content Engine, shared engine, navigation, tooling/security and Agent evidence checks passed. Independent subject review, Core cold-solving, answer-key verification and accessibility review remain outstanding.
 - **Logical Reasoning source README:** PR [#558](https://github.com/guiltythreee/Limitless/pull/558) merged as `5957ba1170f780864dbdcef1ec311db50764b793`; this was a one-file source-documentation correction, with Logical Reasoning build and latest Agent evidence passing.
@@ -527,3 +527,13 @@ All five freshness markers currently point to `300c0ccd`; the declared module so
 ### Immediate asset-packaging remediation (17 December 2026)
 
 The first Cloudflare asset-manifest audit found build-only workspace files and Bookkeys Next.js cache/output paths in the upload list. PR #704 adds missing source-workspace, nested .next-cache and .source-commit exclusions, plus a production check that confirms the five module route groups still serve and build-only paths are not served. This is separate from the architecture decision: generated module exports remain intact.
+
+
+## Maths Trainer Phase 6 — production acceptance closeout — 17 December 2026
+
+- **PR #696 merged:** `cb61f80087729b4fe6ea01598baeace78fb3dc1b`. The browser acceptance suite now exercises the real progress export/download, import/upload, duplicate-import idempotency, and post-reload persistence path, including retention metadata and preservation of existing destination records.
+- **Root cause:** Supabase's initial signed-out session callback was incorrectly treated as an explicit account sign-out. That path moved unowned local-first progress into a guest queue and cleared the active localStorage records. The corrected initial signed-out path leaves unowned records active; explicit sign-out still isolates account-owned records, and subsequent sign-in retains the existing guest-import confirmation flow.
+- **Exact-head validation:** Maths Trainer Regression Tests [#50104306999](https://github.com/guiltythreee/Limitless/actions/runs/50104306999), Bookkeys TypeScript Migration [#50104306867](https://github.com/guiltythreee/Limitless/actions/runs/50104306867), and Open-source tooling validation [#50104307494](https://github.com/guiltythreee/Limitless/actions/runs/50104307494) passed.
+- **Deployment:** Cloudflare attempt [#50104306989](https://github.com/guiltythreee/Limitless/actions/runs/50104306989) stopped at the fail-closed stale Probability export guard. After generated exports were refreshed, deployment [#50106649629](https://github.com/guiltythreee/Limitless/actions/runs/50106649629) passed all 20 deployment steps. Its production Playwright suite passed both the browser backup round-trip/reload persistence test and mobile keyboard assessment test against the deployed Worker.
+- **Follow-up PR #714:** adds diagnostics to the existing browser test while keeping the persistence assertion strict. Exact-head Maths Trainer tests passed [#50105998683](https://github.com/guiltythreee/Limitless/actions/runs/50105998683); its Agent PR evidence gate initially failed due to incomplete description evidence. The description has been updated; the new gate result is pending. This test-only diagnostic PR is not required for the merged runtime correction and remains unmerged.
+- **Remaining human acceptance:** screen-reader and full manual accessibility review remain outstanding.
