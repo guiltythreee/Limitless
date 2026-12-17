@@ -465,3 +465,10 @@ Together, #566 and #560 prove the expanded Maths Trainer test-only auto-merge pa
 - **Historical validation:** the original PR #616 and #617 heads passed their recorded app, browser, workflow-security and Node 26 checks. Those results are historical until rerun on this rebased branch.
 - **Related work:** TypeScript 7.0.2 compatibility is evaluated separately in PR #619; Docling 2.159.1 is isolated in PR #620. JupyterLite remains at 0.8.8 because its matching Pyodide/JupyterLab dependency line is not yet compatible with 0.9.
 - **Next:** run exact-head CI on this current-main branch, then retarget the TypeScript 7 evaluation and Docling patch to the current dependency baseline.
+
+## Node.js 26 cross-workspace compatibility gate — 17 December 2026
+
+- Added a validation-only job to the existing open-source tooling workflow, gated by an explicit PR-body marker. It runs all six Next.js workspaces plus the Bookkeys and shared browser-quality suites on Node.js 26.
+- The job reuses each workspace's existing lockfile, regression commands, type-check/build scripts and Playwright/Axe/Lighthouse checks. It has read-only repository permissions and no publish/deploy path.
+- Statistics has no standalone tsconfig, so its Next.js production build is the compiler validation; no standalone tsc command is forced.
+- Node.js 22 remains the production build/deployment baseline until this cross-workspace compatibility gate passes. The subsequent runtime migration will remain a separate PR.
