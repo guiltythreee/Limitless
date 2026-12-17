@@ -1,5 +1,5 @@
 import { statisticsModules } from "../content";
-import { STATISTICS_CURRICULUM_QUALITY_PROFILE } from "../content/curriculum-quality-profile";
+import { STATISTICS_CURRICULUM_QUALITY_PROFILE } from "./curriculum-quality-profile";
 import type { StudyDisciplineRegistration } from "../../../shared/studies/contracts";
 
 export const STATISTICS_STUDIES_REGISTRATION = {
