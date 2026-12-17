@@ -9,6 +9,7 @@ function fakeStorage(initial = {}) {
   const values = new Map(Object.entries(initial));
   let failReads = false;
   let failWrites = false;
+  let ignoreWrites = false;
   return {
     getItem(key) {
       if (failReads) throw new Error("storage blocked");
@@ -16,11 +17,12 @@ function fakeStorage(initial = {}) {
     },
     setItem(key, value) {
       if (failWrites) throw new Error("quota exceeded");
-      values.set(key, String(value));
+      if (!ignoreWrites) values.set(key, String(value));
     },
     values,
     setFailReads(value) { failReads = value; },
     setFailWrites(value) { failWrites = value; },
+    setIgnoreWrites(value) { ignoreWrites = value; },
   };
 }
 
@@ -34,6 +36,19 @@ assert.equal(guard.write(storage, '{"completed":["a"]}'), true);
 assert.equal(guard.canWrite(), true);
 assert.equal(storage.getItem(key), '{"completed":["a"]}');
 assert.deepEqual(getStorageHealthSnapshot(), []);
+
+const verifyStorage = fakeStorage();
+const verifyGuard = createStorageGuard(key);
+assert.equal(verifyGuard.read(verifyStorage).status, "missing");
+verifyStorage.setIgnoreWrites(true);
+assert.equal(verifyGuard.write(verifyStorage, '{"completed":["not-really-written"]}'), false,
+  "a successful setItem call must still be verified by reading the record back");
+assert.equal(verifyGuard.canWrite(), false);
+assert.equal(getStorageHealthSnapshot().find((issue) => issue.key === key)?.kind, "write");
+verifyStorage.setIgnoreWrites(false);
+assert.equal(verifyGuard.write(verifyStorage, '{"completed":["not-really-written"]}'), true,
+  "a write that verifies on retry must clear the dirty state");
+assert.equal(verifyStorage.getItem(key), '{"completed":["not-really-written"]}');
 
 const conflictStorage = fakeStorage({ [key]: '{"completed":["old"]}' });
 const conflictGuard = createStorageGuard(key);
