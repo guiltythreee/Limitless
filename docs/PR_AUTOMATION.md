@@ -24,7 +24,7 @@ A PR is merged with **squash** only when all of the following are true:
 - No per-PR opt-in is required: low-risk, mapped changes are eligible by default.
 - Its changed files pass the conservative path policy in `.github/scripts/pr-automerge-policy.cjs`.
 - The owner-authored change is documentation-only (excluding protected operating documents) or every non-documentation source path has an explicit mapped validator. A Dependabot change must pass `.github/scripts/validate-dependabot-pr.cjs` and require `Open-source tooling validation` plus any owning module build validator.
-- Unmapped UI assets and generated HTML exports, `.github/**`, `shared/**`, infrastructure, package/lock files, security/authentication, database/migrations, learner-state/storage/progress, protected policy documents and unmapped source paths remain held. UI/visual files remain held with `VALIDATION_MISSING` until a verified exact-head browser regression validator is mapped; a build or unit-test pass alone is not treated as browser acceptance.
+- Unmapped UI assets, `.github/**`, `shared/**`, infrastructure, package/lock files, security/authentication, database/migrations, learner-state/storage/progress, protected policy documents and unmapped source paths remain held. Generated HTML exports are a separate narrow class: they are eligible only when the trusted source-run provenance/freshness validator passes for that exact module, their changed files are confined to the generated asset directory, and the required exact-head export validators pass. UI/visual application changes remain held with `VALIDATION_MISSING` until a verified exact-head browser regression validator is mapped; a build or unit-test pass alone is not treated as browser acceptance.
 - For routine source changes, every mapped module validator is present and successful on the exact PR head. All other latest check runs must also be successful (a deliberately skipped job is allowed).
 - The `Agent PR evidence` check specifically passed, all legacy commit statuses are successful, and no latest reviewer decision requests changes.
 - Its base SHA is current `main`; a safe stale branch update uses GitHub's non-force update and waits for checks to rerun.
@@ -32,9 +32,23 @@ A PR is merged with **squash** only when all of the following are true:
 
 A failed, pending, conflicted, draft, forked, change-requested, high-risk, or unmapped PR remains open with a reason in the queue report. Dependabot updates are limited to dependency manifests/lockfiles, workflow pins and the canonical tooling integration registry; their Agent evidence gate, OSV differential scan, Open-source tooling validation and applicable module build must pass. A stale but conflict-free and policy-eligible PR is safely updated against main and rechecked before it can merge. The workflow does not bypass checks, dismiss reviews, rewrite branches, or delete source branches. It does not treat an unrelated failed check as ignorable: all latest checks on the PR head must pass.
 
-To keep a PR out of automatic merging, leave it as a draft or apply a recognized manual hold label (`hold`, `manual-review`, `needs-human-review`, `needs-visual-review`, `do-not-merge`, `blocked`, or `requires-user-acceptance`). High-risk and unmapped paths remain fail-closed. Generated-export PRs stay manual until their source-run provenance and freshness checks are explicitly integrated into this single controller; do not assume the old publisher markers alone prove freshness.
+To keep a PR out of automatic merging, leave it as a draft or apply a recognized manual hold label (`hold`, `manual-review`, `needs-human-review`, `needs-visual-review`, `do-not-merge`, `blocked`, or `requires-user-acceptance`). High-risk and unmapped paths remain fail-closed. Generated-export PRs are not eligible based on the publisher's old prose or source marker alone. The controller now accepts only the supported Statistics export contract when its machine-readable provenance marker, source workflow run, build and publisher jobs, exact publisher revision, source marker, current-main source-path diff and generated-only file scope all validate. Other generated modules remain fail-closed until their own source workflows and pathspecs are mapped into the same validator.
 
 Each controller run writes a queue table to the GitHub Actions job summary. Statuses include `MERGED`, `WAITING_FOR_CHECKS`, `CHECKS_FAILED`, `BRANCH_OUT_OF_DATE`, `MERGE_CONFLICT`, `VALIDATION_MISSING`, `HUMAN_REVIEW_REQUIRED`, and `AUTOMATION_ERROR`. The reason column identifies the blocker and next action. Dependabot PRs are evaluated by the scoped dependency-only policy; other third-party PRs are reported and held. No PR is silently omitted.
+
+## Generated export provenance and freshness contract
+
+A generated export PR is recognized only when its head branch is the module's exact publisher branch and its changed files are confined to that module's generated asset directory, including its .source-commit marker. The trusted publisher adds a machine-readable limitless-generated-export:v1 marker containing:
+
+- module key and export target;
+- exact source commit and source workflow path;
+- source workflow run ID and artifact name;
+- reusable publisher workflow path and the exact publisher workflow commit SHA pinned by the source workflow;
+- the exact source pathspec list whose contents must remain unchanged.
+
+The trusted-main controller independently checks the source workflow run is a successful push/workflow_dispatch on main at the declared source commit, both the build and publisher jobs succeeded, the run references the recorded publisher workflow revision, and the generated .source-commit matches. It verifies the source commit is an ancestor of current main and that none of the declared source paths changed after the build. The PR must change only the generated output directory; all normal exact-head checks, mapped validators and Agent PR evidence must pass. Main/head/body are rechecked immediately before the exact-head squash merge to prevent a stale-source or time-of-check/time-of-use merge.
+
+**Current support:** Statistics only. Its source workflow has a deterministic build ID and a byte-identical repeat-build test. Probability, Logical Reasoning, Linear Algebra and Metallurgy exports remain explicitly held until their distinct source workflows and source pathspecs are mapped and their publishers emit the same provenance contract. Unsupported or missing metadata produces VALIDATION_MISSING with the reason and regeneration action; it is never silently treated as a routine UI PR.
 
 ## One-time repository setup
 

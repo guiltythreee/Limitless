@@ -167,6 +167,8 @@ function classifyPullRequest({
   repositoryFullName,
   author,
   title,
+  headRefName,
+  generatedExportValidation,
 }) {
   const paths = (files ?? []).map(normalizePath);
   const labelNames = new Set(labels.map(label => String(typeof label === 'string' ? label : label?.name ?? '').toLowerCase()));
@@ -176,6 +178,27 @@ function classifyPullRequest({
   }
   if ([...MANUAL_LABELS].some(label => labelNames.has(label))) {
     return { autoMerge: false, kind: null, reason: 'A manual-review or hold label is present.' };
+  }
+
+  // Generated static exports are eligible only when the trusted publisher
+  // provenance, exact source run, source marker and current-main freshness
+  // have all been independently verified by generated-export-evidence.cjs.
+  if (generatedExportValidation?.candidate === true) {
+    if (generatedExportValidation.valid !== true) {
+      return {
+        autoMerge: false,
+        kind: 'generated-export',
+        reason: generatedExportValidation.reason || 'Generated export provenance/freshness validation did not pass.',
+      };
+    }
+    return {
+      autoMerge: true,
+      kind: 'generated-export',
+      reason: 'Trusted source build and protected publisher succeeded; source inputs are unchanged; generated output is path-scoped; all exact-head export validators and Agent PR evidence must pass.',
+      requiredValidationWorkflows: Array.isArray(generatedExportValidation.requiredValidationWorkflows)
+        ? generatedExportValidation.requiredValidationWorkflows
+        : [],
+    };
   }
   // Dependabot uses its existing narrow file-scope validator plus exact-head
   // tooling/security checks. It does not inherit the owner-source path allowlist.

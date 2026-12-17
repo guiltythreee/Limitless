@@ -27,6 +27,10 @@ on:
         description: Workflow file that owns module-specific tests and the build.
         required: true
         type: string
+      publisher_workflow_sha:
+        description: Exact commit SHA pinned by the caller's reusable-workflow uses reference.
+        required: true
+        type: string
       source_description:
         description: Concise summary of the caller's validation and export checks.
         required: true
@@ -71,6 +75,7 @@ jobs:
           EXPORT_TARGET: ${{ inputs.export_target }}
           SOURCE_PATHS_JSON: ${{ inputs.source_pathspecs_json }}
           SOURCE_WORKFLOW: ${{ inputs.source_workflow }}
+          PUBLISHER_WORKFLOW_SHA: ${{ inputs.publisher_workflow_sha }}
           SOURCE_DESCRIPTION: ${{ inputs.source_description }}
           FIRST_USE_PATH: ${{ inputs.first_use_path }}
         shell: bash
@@ -115,6 +120,10 @@ jobs:
             exit 1
           fi
 
+          if [[ ! "$PUBLISHER_WORKFLOW_SHA" =~ ^[a-f0-9]{40}$ ]]; then
+            echo "::error::Publisher workflow revision must be a full commit SHA."
+            exit 1
+          fi
           git checkout -B "$branch" origin/main
           rsync -a --delete "$export_dir/" "$EXPORT_TARGET/"
           git add "$EXPORT_TARGET/"
@@ -169,6 +178,21 @@ jobs:
           - [ ] Cloudflare deployment and production route verification complete after this PR is merged.
 
           Validation evidence: the source build and export checks ran in workflow ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}. The post-merge Cloudflare deployment remains the final publication check.
+
+          <!-- limitless-generated-export:v1
+          {
+            "schemaVersion": 1,
+            "module": "${MODULE_KEY}",
+            "exportTarget": "${EXPORT_TARGET}",
+            "sourceCommit": "${GITHUB_SHA}",
+            "sourceRunId": ${GITHUB_RUN_ID},
+            "sourceWorkflow": "${SOURCE_WORKFLOW}",
+            "publisherWorkflow": ".github/workflows/publish-static-export.yml",
+            "publisherWorkflowSha": "${PUBLISHER_WORKFLOW_SHA}",
+            "artifactName": "${ARTIFACT_NAME}",
+            "sourcePathspecs": ${SOURCE_PATHS_JSON}
+          }
+          -->
           EOF
 
           existing_pr="$(gh pr list --state open --base main --head "$GITHUB_REPOSITORY_OWNER:$branch" --json number --jq '.[0].number // empty')"

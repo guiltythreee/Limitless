@@ -15,6 +15,7 @@ test("shared publisher is callable and declares typed module inputs", () => {
     "export_target",
     "source_pathspecs_json",
     "source_workflow",
+    "publisher_workflow_sha",
     "source_description",
     "first_use_path",
   ]) {
@@ -36,6 +37,11 @@ test("publisher restricts targets and artifact provenance", () => {
   assert.match(publisher, /ARTIFACT_NAME.*MODULE_KEY.*GITHUB_SHA/);
   assert.match(publisher, /jq -e 'type == "array" and length > 0/);
   assert.match(publisher, /rsync -a --delete/);
+  assert.match(publisher, /limitless-generated-export:v1/);
+  assert.ok(publisher.includes('"sourceCommit": "${GITHUB_SHA}"'));
+  assert.ok(publisher.includes('"sourceRunId": ${GITHUB_RUN_ID}'));
+  assert.ok(publisher.includes('"publisherWorkflowSha": "${PUBLISHER_WORKFLOW_SHA}"'));
+  assert.ok(publisher.includes('"sourcePathspecs": ${SOURCE_PATHS_JSON}'));
 });
 
 test("publisher fails closed on source races and reports changed paths", () => {
@@ -53,7 +59,8 @@ test("publisher pushes only its generated branch and opens a PR", () => {
 });
 
 test("Statistics caller keeps its build and wires the exact artifact and freshness inputs", () => {
-  assert.ok(statistics.includes("uses: guiltythreee/Limitless/.github/workflows/publish-static-export.yml@630012cadda2e8de42ee497e82fd7963eae84626"));
+  assert.ok(statistics.includes("uses: guiltythreee/Limitless/.github/workflows/publish-static-export.yml@69072c31c7a220b799a933a264ec3db07ba5e8d2"));
+  assert.ok(statistics.includes("publisher_workflow_sha: 69072c31c7a220b799a933a264ec3db07ba5e8d2"));
   assert.match(statistics, /artifact_name: statistics-export-\$\{\{ github\.sha \}\}/);
   assert.match(statistics, /source_pathspecs_json: '\["statistics-source\/","shared\/","\.github\/workflows\/build-statistics\.yml","\.github\/workflows\/publish-static-export\.yml","\.github\/scripts\/test-static-export-publisher\.cjs"\]'/);
   assert.match(statistics, /LIMITLESS_AUTOMERGE_TOKEN: \$\{\{ secrets\.LIMITLESS_AUTOMERGE_TOKEN \}\}/);
