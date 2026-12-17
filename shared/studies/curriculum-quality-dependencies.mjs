@@ -353,7 +353,7 @@ export function buildCurriculumQualityDependencyGraph(registrations = []) {
             conceptId: concept.id,
             title: concept.title ?? null
           });
-          addDependency(conceptNode, topicNode, "concept-topic");
+          addDependency(topicNode, conceptNode, "topic-concept");
 
           for (const element of Array.isArray(concept.canonicalElements) ? concept.canonicalElements : []) {
             const elementNode = nodeId("concept-element", disciplineId, profileId, topic.topicId, concept.id, element.kind ?? "unknown");
@@ -397,6 +397,7 @@ export function buildCurriculumQualityDependencyGraph(registrations = []) {
                 conceptId: concept.id,
                 assetId: asset?.id ?? null,
                 assetRef: asset?.assetRef ?? null,
+                assetFilePath: asset?.assetFilePath ?? null,
                 purpose: asset?.purpose ?? null,
                 caption: asset?.caption ?? null,
                 altText: asset?.altText ?? null,
@@ -659,10 +660,12 @@ export function findChangedCurriculumQualityEvidence(graph, changedPaths = []) {
   const nodes = Array.isArray(graph?.nodes) ? graph.nodes : [];
   const nodesBySourcePath = new Map();
   for (const node of nodes) {
-    const sourcePath = normaliseRepositoryPath(node?.sourcePath);
-    if (!sourcePath) continue;
-    if (!nodesBySourcePath.has(sourcePath)) nodesBySourcePath.set(sourcePath, []);
-    nodesBySourcePath.get(sourcePath).push(node.id);
+    for (const declaredPath of [node?.sourcePath, node?.assetFilePath]) {
+      const sourcePath = normaliseRepositoryPath(declaredPath);
+      if (!sourcePath) continue;
+      if (!nodesBySourcePath.has(sourcePath)) nodesBySourcePath.set(sourcePath, []);
+      nodesBySourcePath.get(sourcePath).push(node.id);
+    }
   }
 
   const globalContractPaths = paths.filter(isGlobalCurriculumContractChange);
