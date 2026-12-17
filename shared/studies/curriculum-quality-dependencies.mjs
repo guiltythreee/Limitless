@@ -299,6 +299,48 @@ export function buildCurriculumQualityDependencyGraph(registrations = []) {
           addDependency(topicNode, topicSourceNode, "topic-source");
         }
 
+        // Lesson archetype nodes reference existing content/outcome IDs and
+        // exact nested component locators; no second lesson registry is created.
+        for (const lesson of Array.isArray(topic.lessons) ? topic.lessons : []) {
+          if (!nonEmpty(lesson?.lessonId)) continue;
+          const lessonNode = nodeId("lesson-evidence", disciplineId, profileId, topic.topicId, lesson.lessonId);
+          addNode({
+            id: lessonNode,
+            kind: "lesson-evidence",
+            disciplineId,
+            profileId,
+            topicId: topic.topicId,
+            lessonId: lesson.lessonId,
+            archetype: lesson.archetype ?? null,
+            outcomeIds: Array.isArray(lesson.outcomeIds) ? [...lesson.outcomeIds] : []
+          });
+          addDependency(topicNode, lessonNode, "topic-lesson-evidence");
+          addContentEvidence(lessonNode, lesson.lessonId, "lesson-source", {disciplineId});
+          for (const outcomeId of Array.isArray(lesson.outcomeIds) ? lesson.outcomeIds : []) {
+            addDependency(lessonNode,
+              curriculumQualityOutcomeNodeId(disciplineId, profileId, outcomeId),
+              "lesson-outcome");
+          }
+          for (const component of Array.isArray(lesson.components) ? lesson.components : []) {
+            if (!nonEmpty(component?.kind)) continue;
+            const componentNode = nodeId("lesson-component", disciplineId, profileId,
+              topic.topicId, lesson.lessonId, component.kind);
+            addNode({
+              id: componentNode,
+              kind: "lesson-component",
+              disciplineId,
+              profileId,
+              topicId: topic.topicId,
+              lessonId: lesson.lessonId,
+              componentKind: component.kind
+            });
+            addDependency(lessonNode, componentNode, "lesson-component");
+            for (const reference of Array.isArray(component.evidence) ? component.evidence : []) {
+              addContentEvidence(componentNode, reference, "lesson-component-" + component.kind, {disciplineId});
+            }
+          }
+        }
+
         for (const concept of Array.isArray(topic.concepts) ? topic.concepts : []) {
           if (!nonEmpty(concept?.id)) continue;
           const conceptNode = nodeId("concept", disciplineId, profileId, topic.topicId, concept.id);
