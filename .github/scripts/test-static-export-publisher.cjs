@@ -65,4 +65,5 @@ test("publisher-only changes do not start a production deployment before the gen
   const ignoreBlock = deploy.match(/paths-ignore:\n([\s\S]*?)\n  workflow_dispatch:/)?.[1] ?? "";
   assert.match(ignoreBlock, /\.github\/workflows\/publish-static-export\.yml/);
   assert.match(ignoreBlock, /\.github\/scripts\/test-static-export-publisher\.cjs/);
+  assert.match(ignoreBlock, /\.github\/workflows\/deploy-cloudflare\.yml/);
 });
