@@ -1,8 +1,24 @@
 import assert from "node:assert/strict";
 import {
   CURRICULUM_QUALITY_LESSON_ARCHETYPES,
+  validateCurriculumQualityLessonArchetypeCatalog,
   validateCurriculumQualityLessonEvidence
 } from "./curriculum-quality-lesson-archetypes.mjs";
+
+assert.deepEqual(validateCurriculumQualityLessonArchetypeCatalog(), [],
+  "the canonical lesson-archetype catalog must satisfy its own structural contract");
+const duplicateComponentCatalog = structuredClone(CURRICULUM_QUALITY_LESSON_ARCHETYPES);
+duplicateComponentCatalog["theory-exposition"].conditionalComponents.push("core-definitions");
+assert.ok(validateCurriculumQualityLessonArchetypeCatalog(duplicateComponentCatalog)
+  .some(message => message.includes("repeats or overlaps component ID")));
+const malformedCatalog = structuredClone(CURRICULUM_QUALITY_LESSON_ARCHETYPES);
+malformedCatalog["proof-derivation"].id = "different-id";
+assert.ok(validateCurriculumQualityLessonArchetypeCatalog(malformedCatalog)
+  .some(message => message.includes("key and declared ID must match")));
+const missingReviewCatalog = structuredClone(CURRICULUM_QUALITY_LESSON_ARCHETYPES);
+missingReviewCatalog["experimental-laboratory"].humanReview = [];
+assert.ok(validateCurriculumQualityLessonArchetypeCatalog(missingReviewCatalog)
+  .some(message => message.includes("humanReview")));
 
 const contentIndex = new Set();
 const makeLesson = archetypeId => {
@@ -148,6 +164,11 @@ assert.ok(incompleteReviewResult.findings.some(finding => finding.code === "less
 
 // Negative fixtures cover missing source indexes, mismatched stable IDs,
 // duplicate outcome IDs and unknown archetypes.
+const unsafeSourcePath = makeLesson("theory-exposition");
+unsafeSourcePath.source.sourcePath = "../outside/course.ts";
+const unsafeSourceResult = validateCurriculumQualityLessonEvidence(unsafeSourcePath,{contentIndex});
+assert.ok(unsafeSourceResult.findings.some(finding => finding.code === "lesson-source-provenance-incomplete"));
+
 const noIndex = validateCurriculumQualityLessonEvidence(makeLesson("theory-exposition"));
 assert.ok(noIndex.findings.some(finding => finding.code === "lesson-content-index-missing"));
 
