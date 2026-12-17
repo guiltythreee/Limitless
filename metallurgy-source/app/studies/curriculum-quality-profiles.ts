@@ -20,7 +20,12 @@ export const METALLURGY_CURRICULUM_QUALITY_PROFILES: readonly CurriculumQualityP
  outcomes:chapters.map(topic=>({
   id:"mt202-"+topic.id,
   statement:LESSONS[topic.id]?.aim ?? ("Explain "+topic.title+"."),
-  evidence:{teaching:[lessonRef(topic.id)],demonstration:[lessonRef(topic.id)]}
+  evidence:{
+   teaching:[lessonRef(topic.id)],
+   demonstration:[lessonRef(topic.id)],
+   practice:[lessonRef(topic.id)],
+   assessment:[lessonRef(topic.id)]
+  }
  })),
  parameters:{
   "identity-boundary":{applicability:"required"},
@@ -34,6 +39,7 @@ export const METALLURGY_CURRICULUM_QUALITY_PROFILES: readonly CurriculumQualityP
   "evidence-provenance":{applicability:"required"}
  },
  domainRequirements:[
+  {id:"chapter-question-bank-validation",description:"Use the existing MT202 course validator to verify the chapter-owned question banks, answer keys and detailed solutions; the registered lesson ID is the evidence anchor, not a new question record.",applicability:"required",validationMode:"deterministic",evidenceContentIds:chapters.map(topic=>lessonRef(topic.id))},
   {id:"microstructure-property-reasoning",description:"Review links among atomic bonding, crystal structures, defects and material properties.",applicability:"required",validationMode:"semantic-signal",evidenceContentIds:[lessonRef("ch01"),lessonRef("ch02"),lessonRef("ch05")]},
   {id:"processing-and-phase-transformations",description:"Review solidification, alloy constitution and phase transformations as connected processing/microstructure concepts.",applicability:"required",validationMode:"semantic-signal",evidenceContentIds:[lessonRef("ch03"),lessonRef("ch04")]},
   {id:"deformation-strengthening-diffusion",description:"Review deformation, strengthening and diffusion with engineering assumptions and applications.",applicability:"required",validationMode:"semantic-signal",evidenceContentIds:[lessonRef("ch06"),lessonRef("ch07"),lessonRef("ch08")]},
