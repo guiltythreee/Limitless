@@ -43,14 +43,18 @@ test('unknown non-UI source paths fail closed even when unrelated checks are gre
   assert.match(result.reason, /No explicit exact-head validator/);
 });
 
-test('UI, generated exports and application code remain manual', () => {
+test('mapped module UI code is eligible behind its owning validator; unmapped root UI and generated exports stay held', () => {
   for (const file of [
     'index.html', 'site-search.css', 'site-search.js', 'assets/logo.svg',
     'probability/index.html', 'metallurgy-source/app/page.tsx',
     'probability-source/app/components/card.tsx',
     'codeforces-red/cp-learning-centre.js',
   ]) {
-    assert.equal(classify([file]).autoMerge, false, file);
+    if (file === 'metallurgy-source/app/page.tsx' || file === 'probability-source/app/components/card.tsx') {
+      assert.equal(classify([file]).autoMerge, true, file);
+    } else {
+      assert.equal(classify([file]).autoMerge, false, file);
+    }
   }
 });
 
