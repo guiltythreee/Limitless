@@ -1332,6 +1332,39 @@
     throw new Error('Could not build a trick question for ' + id);
   }
 
+  /* First-use assessment: choose a fresh recipe mapped to the requested taxonomy skill.
+     Prefer unseen question families for confirmation; if only one family is available,
+     return it and let the evidence layer withhold a diagnosis. */
+  function assessmentQuestion(skillId, tierId, r, ctx, options) {
+    options=options||{};ctx=ctx||{};
+    if(!SkillTaxonomy||!SkillTaxonomy.getSkill(skillId))throw new Error('Unknown assessment skill: '+skillId);
+    function within(candidateId,parentId){
+      var node=SkillTaxonomy.getSkill(candidateId),guard=0;
+      while(node&&guard++<32){if(node.id===parentId)return true;node=node.parentId?SkillTaxonomy.getSkill(node.parentId):null;}
+      return false;
+    }
+    var pool=DRILL_ENTRIES.filter(function(entry){
+      var family=SkillTaxonomy.FAMILIES[entry[0]];
+      return family&&within(family.skillId,skillId);
+    });
+    if(!pool.length)throw new Error('No assessment recipes mapped to '+skillId);
+    var excluded=new Set(Array.isArray(options.excludeFamilyIds)?options.excludeFamilyIds:[]);
+    var varied=pool.filter(function(entry){
+      var family=SkillTaxonomy.FAMILIES[entry[0]];
+      return family&&!excluded.has(family.familyId);
+    });
+    if(varied.length)pool=varied;
+    var targetTier=TIER_BY_ID[tierId]?TIER_BY_ID[tierId].index:TIER_BY_ID.adept.index;
+    var nearest=Math.min.apply(null,pool.map(function(entry){return Math.abs(entry[3]-targetTier);}));
+    pool=pool.filter(function(entry){return Math.abs(entry[3]-targetTier)===nearest;});
+    for(var attempt=0;attempt<80;attempt++){
+      var recipe=weightedPick(r,pool,null);
+      var q=entryQuestion(recipe,TIERS[recipe[3]].id,r,ctx);
+      if(q&&q.primarySkillId&&within(q.primarySkillId,skillId))return q;
+    }
+    throw new Error('Could not build a distinct assessment question for '+skillId);
+  }
+
   /* strict timer: a hard per-question limit, as a multiple of the target time */
   function strictLimit(q, factor) { return round1(clamp(q.target * (factor || 1.6), 3, 45)); }
 
@@ -1343,7 +1376,7 @@
     SKILLS: SKILLS, RECIPE_SKILL: RECIPE_SKILL, TRICKS: TRICKS, TRICK_BY_ID: TRICK_BY_ID,
     TAXONOMY_VERSION:SkillTaxonomy?SkillTaxonomy.VERSION:0,
     drillQuestion: drillQuestion, retryQuestion: retryQuestion, buildDeck: buildDeck, deckQuestion: deckQuestion,
-    trickQuestion: trickQuestion, strictLimit: strictLimit
+    trickQuestion: trickQuestion, assessmentQuestion: assessmentQuestion, strictLimit: strictLimit
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MathEngine = api;
