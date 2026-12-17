@@ -25,7 +25,7 @@ assert.equal(plan.dueSkills[0].stage,0);
 plan=R.buildPlan(model('provisional-concern'),attempts(base,5),[],{now:base+60*DAY,familyIdsBySkill:families});
 assert.equal(plan.slots.length,0,'a provisional concern is not scheduled as retention');
 plan=R.buildPlan(model(),attempts(base,5,{2:{r:'skip'}}),[],{now:base+60*DAY,familyIdsBySkill:families});
-assert.equal(plan.slots.length,3,'non-scored rows do not erase prior demonstrated model status or count as new evidence');
+assert.equal(plan.slots.length,0,'non-scored rows do not count toward the five distinct scored-question evidence base');
 const completed=[{ts:base+DAY,retentionReview:{completed:true,skillId:skill,difficultyBand:'tier:adept',stage:0,reviewedAt:base+DAY}}];
 plan=R.buildPlan(model(),attempts(base,5),completed,{now:base+DAY+7*DAY-1,familyIdsBySkill:families});
 assert.equal(plan.slots.length,0,'second check is spaced seven days after a completed first review');
@@ -37,7 +37,7 @@ plan=R.buildPlan(model(),refreshed,completed,{now:base+3*DAY+4000,familyIdsBySki
 assert.equal(plan.dueSkills[0].stage,0,'fresh independent practice restarts the spacing sequence');
 assert.equal(plan.dueSkills[0].dueAt,base+3*DAY+4000);
 const incomplete=[{ts:base+DAY,retentionReview:{completed:false,skillId:skill,difficultyBand:'tier:adept',stage:0,reviewedAt:base+DAY}}];
-plan=R.buildPlan(model(),attempts(base,5),incomplete,{now:base+DAY,familyIdsBySkill:families});
+plan=R.buildPlan(model(),attempts(base,5),incomplete,{now:base+4000+DAY,familyIdsBySkill:families});
 assert.equal(plan.dueSkills[0].stage,0,'an incomplete review does not consume a spacing interval');
 const repeated=attempts(base,5).map(row=>Object.assign({},row,{questionId:'same-prompt'}));
 plan=R.buildPlan(model(),repeated,[],{now:base+60*DAY,familyIdsBySkill:families});
