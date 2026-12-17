@@ -181,6 +181,42 @@ jobs:
           path: ${{ matrix.workspace }}/out/
           if-no-files-found: error
           retention-days: 1
+      - name: Compare clean Statistics rebuild with the first export
+        if: matrix.module == 'statistics'
+        working-directory: statistics-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          first="$RUNNER_TEMP/statistics-first-build"
+          mkdir -p "$first"
+          cp -a out/. "$first/"
+          rm -rf .next out
+          npm run build
+          manifest() {
+            (cd "$1" && find . -type f -print0 | sort -z | xargs -0 sha256sum)
+          }
+          manifest "$first" > "$RUNNER_TEMP/statistics-first.manifest"
+          manifest out > "$RUNNER_TEMP/statistics-second.manifest"
+          if cmp -s "$RUNNER_TEMP/statistics-first.manifest" "$RUNNER_TEMP/statistics-second.manifest"; then
+            echo "Statistics export is byte-for-byte reproducible across clean builds."
+            echo "Statistics repeat-build reproducibility: PASS" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::Statistics repeat build differs from the first clean build."
+            diff -u "$RUNNER_TEMP/statistics-first.manifest" "$RUNNER_TEMP/statistics-second.manifest" > "$RUNNER_TEMP/statistics-reproducibility.diff" || true
+            echo "Statistics repeat-build reproducibility: FAIL (non-blocking experiment result)" >> "$GITHUB_STEP_SUMMARY"
+            head -n 60 "$RUNNER_TEMP/statistics-reproducibility.diff" || true
+          fi
+      - name: Upload Statistics repeat-build evidence
+        if: matrix.module == 'statistics'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: statistics-repeat-build-evidence-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/statistics-first.manifest
+            ${{ runner.temp }}/statistics-second.manifest
+            ${{ runner.temp }}/statistics-reproducibility.diff
+          if-no-files-found: warn
+          retention-days: 3
 
   assemble-complete-root-asset-tree:
     name: Assemble and verify isolated Cloudflare asset tree
