@@ -209,13 +209,8 @@ jobs:
           cp -R out/. ../typing/bookkeys-app/
           test -f ../typing/bookkeys-app/index.html
           test -d ../typing/bookkeys-app/_next
-      - name: Build root content registry and search index
-        run: |
-          node scripts/content-engine.mjs build
-          node scripts/content-engine.mjs validate
-          node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs scripts/validate-content-registrations.mjs
-          node scripts/test-search-index.mjs
-          node scripts/sync-site-nav.mjs --check
+      - name: Verify root navigation source
+        run: node scripts/sync-site-nav.mjs --check
       - name: Assemble isolated static asset staging directory
         shell: bash
         run: |
@@ -248,6 +243,15 @@ jobs:
             rsync -a --delete "$source/" "$stage/$module/"
           done
           echo "LIMITLESS_STAGE_DIR=$stage" >> "$GITHUB_ENV"
+      - name: Build root content registry and search index against fresh staged module exports
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$LIMITLESS_STAGE_DIR"
+          node scripts/content-engine.mjs build
+          node scripts/content-engine.mjs validate
+          node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs scripts/validate-content-registrations.mjs
+          node scripts/test-search-index.mjs
       - name: Verify root site, shared assets, module routes and exclusions
         run: |
           node "$LIMITLESS_STAGE_DIR/scripts/verify-static-assets-production.mjs" --check-config
