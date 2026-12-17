@@ -6,6 +6,7 @@ on:
       - "internal/dev-dashboard/**"
       - "scripts/test-dev-dashboard-worker.mjs"
       - "scripts/test-dev-dashboard-ui-contract.mjs"
+      - "scripts/test-dev-dashboard-browser.mjs"
       - ".github/workflows/test-dev-dashboard.yml"
   push:
     paths:
@@ -30,6 +31,14 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+      - name: Install existing Playwright test dependencies
+        working-directory: tools/typing-next-source
+        run: npm ci --no-audit --no-fund
+      - name: Install Chromium for dashboard browser regression
+        working-directory: tools/typing-next-source
+        run: npx playwright install chromium
+      - name: Verify signed-out, owner, non-owner, partial, mobile and keyboard states
+        run: node --experimental-default-type=module scripts/test-dev-dashboard-browser.mjs
       - name: Test owner authorization, read-only routes, GitHub failures and pagination
         run: node --experimental-default-type=module scripts/test-dev-dashboard-worker.mjs
       - name: Verify dashboard contains no embedded credentials or write actions
