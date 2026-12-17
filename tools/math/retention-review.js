@@ -99,7 +99,7 @@
           strategy:'retention',retentionStage:row.stage,retentionDueAt:row.dueAt,
           retentionEvidenceAt:row.latestEvidenceAt,difficultyBand:row.difficultyBand,
           requireUnseenFamily:i===1,
-          excludeFamilyIds:row.recentFamilyIds.slice(),
+          excludeFamilyIds:[],
           excludeQuestionFingerprints:row.recentPromptIds.slice(),
           reason:'A previously demonstrated skill is due for a delayed check. This question tests retention rather than introducing a new topic.',
           evidenceToChange:'A complete review with three distinct independent responses across at least two question families advances the spacing interval. Mixed or incomplete results do not create a weakness label.'
