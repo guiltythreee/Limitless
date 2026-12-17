@@ -17,7 +17,10 @@
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
       if (saved.codeforcesHandle && saved.codeforcesHandle.trim()) handle = saved.codeforcesHandle.trim();
-    } catch (_) {}
+      reportRoadToRedStorageRecovered('Codeforces linked handle read');
+    } catch (error) {
+      reportRoadToRedStorageFailure('Codeforces linked handle read', 'read linked account', error);
+    }
     $('linked-handle').textContent = handle;
   }
   const ROADMAP_KEY = 'limitless.codeforces-red.training.v1';
