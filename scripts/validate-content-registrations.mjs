@@ -31,6 +31,9 @@ function navigationRoute(item) {
 }
 
 const registrationErrors = validateStudyRegistry(STUDY_REGISTRATIONS);
+const catalogErrors = validateCurriculumQualityParameterCatalog();
+if (catalogErrors.length) throw new Error("Curriculum quality parameter catalog is invalid:\n" + catalogErrors.map(error => "- " + error).join("\n"));
+const qualityProfileReport = auditCurriculumQualityProfiles(STUDY_REGISTRATIONS);
 if (process.env.CURRICULUM_QUALITY_PROFILES_ONLY === "true") {
   if (registrationErrors.length || qualityProfileReport.summary.errorCount) {
     throw new Error("Curriculum quality profile audit failed: "
@@ -139,9 +142,6 @@ let curriculumReport = buildCurriculumIntegrityReport({
 if (process.env.CURRICULUM_AUDIT_CHECK_EXTERNAL_LINKS === "true") {
   curriculumReport = await checkExternalResourceReachability(curriculumReport);
 }
-const catalogErrors = validateCurriculumQualityParameterCatalog();
-if (catalogErrors.length) throw new Error("Curriculum quality parameter catalog is invalid:\n" + catalogErrors.map(error => "- " + error).join("\n"));
-const qualityProfileReport = auditCurriculumQualityProfiles(STUDY_REGISTRATIONS);
 curriculumReport.qualityProfiles = qualityProfileReport;
 curriculumReport.summary.qualityProfileCount = qualityProfileReport.summary.profileCount;
 curriculumReport.summary.qualityProfileErrorCount = qualityProfileReport.summary.errorCount;
