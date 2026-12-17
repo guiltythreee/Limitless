@@ -1,6 +1,8 @@
 
 import type { Metadata } from "next";
 import "./globals.css";
+import StorageHealthNotice from "../../shared/studies/StorageHealthNotice";
+import "../../shared/studies/storage-health.css";
 import "../../theme-backgrounds.css";
 import "../../shared/learning-player/player.css";
 import "../../shared/studies/landing.css";
@@ -43,7 +45,7 @@ export default function RootLayout({
         <script src="/supabase/cloud-sync.js" />
         <script src="/supabase/auth.js" />
       </head>
-      <body className="study-neon">{children}</body>
+      <body className="study-neon"><StorageHealthNotice />{children}</body>
     </html>
   );
 }
