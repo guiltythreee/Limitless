@@ -98,6 +98,21 @@ After a merge, rebase or reconcile dependent work against the new `main` and rer
 
 The [Agent PR evidence gate](../.github/workflows/agent-pr-evidence.yml) checks whether required PR sections contain minimum outcome, product-acceptance, reuse and validation evidence. It checks evidence structure, not implementation truth or product quality. Keep actual code review and user-outcome testing mandatory. Require this check through `main` branch protection only after verifying its exact check name and behaviour.
 
+### Independent verification and risk-based autonomy
+
+For every substantial AI-authored change, separate evidence production from evidence verification. The authoring agent supplies a concise receipt; a different verifier inspects the actual diff and primary evidence rather than trusting the receipt. Verify:
+
+1. The cited local files/symbols exist on the stated base, and external sources resolve at the exact immutable revision claimed.
+2. Manifest/runtime and peer-dependency claims match the inspected manifest; license claims match the applicable license text and obligations.
+3. The inspected implementation contains the claimed behaviour, and the cited test or real call site actually exercises the relevant path and failure mode.
+4. The final diff follows the declared Take/Borrow/Build decision and does not introduce duplicate architecture, unnecessary dependencies or unreviewed copied code.
+5. Test commands/results correspond to the exact PR head and current inputs; distinguish fresh execution from historical, planned, skipped or blocked checks.
+6. The actual user journey and preservation risks are validated where applicable.
+
+The verifier must record exact source URLs/revisions, paths/symbols, test commands/results, PR-head SHA, rejected/unknown claims and a risk classification. A second model's unsupported summary is not proof; the verifier must inspect the primary evidence. If evidence is inaccessible or contradictory, mark it unverified/blocked rather than approving adoption or treating missing research as permission to Build.
+
+**Autonomy boundary:** low-risk, reversible work can proceed without owner intervention when the independent verification and required CI are green. Escalate only material architecture, security, privacy, licensing, financial, user-data-loss, irreversible or authorization decisions, plus unresolved contradictions. This gate does not grant permission to bypass review, required checks, merge protections or Cloudflare deployment controls. Deterministic CI can validate provenance, links, declared fields and executable tests; it cannot by itself prove semantic truth or replace the independent verifier.
+
 ## 5. Preserve data and established contracts
 
 Treat localStorage, IndexedDB, imported books, annotations, learning progress, account snapshots, rewards, Supabase rows and migrations as protected data surfaces. Do not read, rewrite, delete, upload, merge or migrate user-owned data without a scoped reason and explicit tests.
