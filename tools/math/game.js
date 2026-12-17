@@ -418,7 +418,7 @@
     if(!plan||!plan.slots.length)return;
     prefs.mode='drill';save(KEY_PREFS,prefs);
     startRun({
-      mode:'drill',tier:plan.slots[0].tierId||prefs.tier,
+      mode:'drill',tier:prefs.tier,
       drill:{skills:[],weights:{},kind:'standard',before:{}},
       adaptivePlan:plan
     });
@@ -1026,7 +1026,8 @@
 
   function renderResults(r, s) {
     var mode = MODES[r.mode];
-    $('res-title').textContent = mode.name + ' — ' + (r.tier ? E.TIER_BY_ID[r.tier].name : 'reached ' + E.TIERS[r.topTierIndex].name);
+    $('res-title').textContent = r.adaptivePlan ? 'Adaptive practice — mixed tiers' :
+      (mode.name + ' — ' + (r.tier ? E.TIER_BY_ID[r.tier].name : 'reached ' + E.TIERS[r.topTierIndex].name));
     $('res-sub').textContent = s.reason + ' · ' + PENALTIES[r.penalty].name + (r.diff !== 'normal' ? ' · ' + DIFFS[r.diff].name : '') + ' · ' + U.fmtClock(s.duration);
 
     var tiles = $('res-tiles'); U.clear(tiles);
