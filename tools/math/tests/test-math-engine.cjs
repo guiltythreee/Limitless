@@ -5,7 +5,50 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const E = require('../engine.js');
+const E=require('../engine.js');
+const Taxonomy=require('../skill-taxonomy.js');
+assert.deepEqual(Object.keys(E.RECIPE_SKILL).sort(),Taxonomy.listRecipeIds(),
+  'every active recipe must have an explicit taxonomy family');
+for(const recipeId of Object.keys(E.RECIPE_SKILL)){
+  const metadata=Taxonomy.resolveQuestionMetadata({recipeId,legacySkill:E.RECIPE_SKILL[recipeId],text:'12 + 34'});
+  assert.equal(metadata.classificationStatus,'classified',recipeId+' must be classified');
+  assert.ok(metadata.questionFamilyId&&metadata.primarySkillId);
+  assert.ok(Taxonomy.getSkill(metadata.primarySkillId),
+    recipeId+' must map to a defined taxonomy skill');
+  assert.equal(metadata.conceptIds.length,1,'only the primary measured concept is emitted');
+}
+for(const skill of Taxonomy.SKILLS){
+  assert.ok(!skill.parentId||Taxonomy.getSkill(skill.parentId),
+    skill.id+' must reference a valid parent skill');
+}
+assert.equal(Taxonomy.resolveQuestionMetadata({
+  recipeId:'add',text:'190 + 25',questionFeatures:{carryColumns:1,carryThroughZeroColumns:0}
+}).primarySkillId,'math.arithmetic.addition.with-carry');
+assert.equal(Taxonomy.resolveQuestionMetadata({
+  recipeId:'add',text:'191 + 5',questionFeatures:{carryColumns:0,carryThroughZeroColumns:0}
+}).primarySkillId,'math.arithmetic.addition.without-carry');
+assert.equal(Taxonomy.resolveQuestionMetadata({
+  recipeId:'add',text:'105 + 95',questionFeatures:{carryColumns:1,carryThroughZeroColumns:1}
+}).primarySkillId,'math.arithmetic.addition.carry-through-zero');
+assert.equal(Taxonomy.resolveQuestionMetadata({
+  recipeId:'sub',text:'100 - 1',questionFeatures:{borrowColumns:1,borrowThroughZeroColumns:1}
+}).primarySkillId,'math.arithmetic.subtraction.borrow-through-zero');
+assert.equal(Taxonomy.resolveQuestionMetadata({
+  recipeId:'mul',text:'99 × 98',questionFeatures:{near100:true}
+}).primarySkillId,'math.arithmetic.multiplication.near-100');
+
+const fpA=Taxonomy.resolveQuestionMetadata({recipeId:'add',text:'12 + 34'}).questionFingerprint;
+const fpSame=Taxonomy.resolveQuestionMetadata({recipeId:'add',text:'12   +  34'}).questionFingerprint;
+const fpB=Taxonomy.resolveQuestionMetadata({recipeId:'add',text:'12 + 35'}).questionFingerprint;
+assert.equal(fpA,fpSame,'whitespace is normalized in question identity');
+assert.notEqual(fpA,fpB,'different prompts receive distinct fingerprints');
+const tablePrompt=Taxonomy.resolveQuestionMetadata({recipeId:'table',text:'3 × 4'}).questionFingerprint;
+const generalMulPrompt=Taxonomy.resolveQuestionMetadata({recipeId:'mul',text:'3 × 4'}).questionFingerprint;
+assert.equal(tablePrompt,generalMulPrompt,
+  'the same displayed problem from different recipes must count as one question identity');
+const generated=E.nextQuestion('adept',E.makeRng(0xA11CE),{});
+assert.equal(generated.taxonomyVersion,Taxonomy.VERSION);
+assert.ok(generated.questionFingerprint&&generated.questionFamilyId&&generated.primarySkillId);
 
 function validateQuestion(q, context) {
   assert.ok(q && typeof q.text === 'string' && q.text.length > 0, 'question text is required');
@@ -107,5 +150,13 @@ for (const trick of E.TRICKS) {
   const ctx = { recent: [] };
   for (let i = 0; i < 40; i++) validateQuestion(E.trickQuestion(trick.id, rng, ctx));
 }
+
+const addFeatures=E.GENERATORS.add(E.makeRng(0xC0FFEE),{da:3,db:3}).questionFeatures;
+assert.ok(Number.isInteger(addFeatures.carryColumns)&&addFeatures.carryColumns>=0);
+assert.ok(Number.isInteger(addFeatures.carryThroughZeroColumns)&&addFeatures.carryThroughZeroColumns>=0);
+assert.ok(Number.isInteger(addFeatures.zeroOperandColumns)&&addFeatures.zeroOperandColumns>=0);
+const subFeatures=E.GENERATORS.sub(E.makeRng(0xC0FFEE),{da:3,db:3}).questionFeatures;
+assert.ok(Number.isInteger(subFeatures.borrowColumns)&&subFeatures.borrowColumns>=0);
+assert.ok(Number.isInteger(subFeatures.borrowThroughZeroColumns)&&subFeatures.borrowThroughZeroColumns>=0);
 
 console.log('PASS: maths engine generation, answer consistency, seeded reproducibility, recent-repeat avoidance, decks, drills, retries, and tricks');
