@@ -57,15 +57,18 @@ assert.ok(assessCurriculumQualityReference({
   ...current, verificationStatus: "pending"
 }, options).findings.includes("source-verification-pending"));
 assert.ok(assessCurriculumQualityReference({
+  ...current, authorityReviewedAt: "2025-01-01T00:00:00.000Z"
+}, options).findings.includes("authority-review-stale"));
+assert.ok(assessCurriculumQualityReference({
   ...current, lastVerifiedAt: "2027-01-01T00:00:00.000Z"
 }, options).findings.includes("verification-date-in-future"));
 
 const changed = {
-  ...current, edition: "2026 edition", revision: "rev-3", contentHash: "b".repeat(64)
+  ...current, issuingAuthority: "Updated Standards Body", edition: "2026 edition", revision: "rev-3", contentHash: "b".repeat(64), contentHashScope: "New official PDF bytes; SHA-256"
 };
 const drift = diffCurriculumQualityReferenceBaseline(current, changed);
 assert.equal(drift.status, "drifted");
-assert.deepEqual(drift.changedFields, ["edition", "revision", "contentHash"]);
+assert.deepEqual(drift.changedFields, ["issuingAuthority", "edition", "revision", "contentHash", "contentHashScope"]);
 assert.equal(drift.requiresHumanRevalidation, true);
 assert.equal(diffCurriculumQualityReferenceBaseline(current, current).status, "unchanged");
 assert.equal(diffCurriculumQualityReferenceBaseline(null, current).status, "baseline-added");
