@@ -111,5 +111,7 @@ const slowRows=coach.analyse();
 assert.equal(slowRows[0].diag.text,'Accurate but slow');
 const slowPrescription=coach.prescription(slowRows);
 assert.equal(slowPrescription.kind,'speed','high accuracy and slow pace remain speed practice, not an accuracy drill');
+assert.equal(slowPrescription.skills.length,1,'an accurate but slow skill remains eligible without wrong answers');
+
 
 console.log('PASS: effective-target pace and independent-evidence regression checks');

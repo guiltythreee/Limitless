@@ -131,9 +131,12 @@
     return rows;
   }
   function prescription(rows) {
-    var weak=rows.filter(function(r){return r.n>=5&&r.distinctQuestions>=5&&
-      r.distinctIncorrectQuestions>=2&&r.diag.text!=='Strong'&&
-      r.diag.text!=='Too few to judge';}).slice(0,3);
+    var weak=rows.filter(function(r){
+      var accuracyConcern=r.diag.text==='Needs practice'||r.diag.text==='Fast but sloppy'||r.diag.text==='Developing';
+      var repeatedErrors=!accuracyConcern||r.distinctIncorrectQuestions>=2;
+      return r.n>=5&&r.distinctQuestions>=5&&repeatedErrors&&
+        r.diag.text!=='Strong'&&r.diag.text!=='Too few to judge';
+    }).slice(0,3);
     if (!weak.length) return null;
     var weights = {};
     weak.forEach(function (r) { weights[r.skill] = Math.max(0.5, r.weakness); });
