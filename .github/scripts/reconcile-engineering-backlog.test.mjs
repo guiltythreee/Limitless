@@ -126,6 +126,7 @@ test("reads the requested issue Status values without changing Project fields", 
     token: "token",
     graphqlRequest,
     targetIssueNumbers: [535, 418, 414],
+    repository,
   });
   assert.deepEqual(calls, [null, "cursor-2"]);
   assert.deepEqual(result.map(item => [item.number, item.status, item.cards.length]), [
@@ -138,20 +139,20 @@ test("reads the requested issue Status values without changing Project fields", 
 test("reports unset and duplicate Project status cards explicitly", async () => {
   const graphqlRequest = async () => ({ node: { items: {
     nodes: [
-      { id: "A", content: { __typename: "Issue", number: 1 }, fieldValues: { nodes: [] } },
-      { id: "B", content: { __typename: "Issue", number: 2 }, fieldValues: { nodes: [{ name: "Todo", field: { name: "Status" } }] } },
-      { id: "C", content: { __typename: "Issue", number: 2 }, fieldValues: { nodes: [{ name: "Done", field: { name: "Status" } }] } },
+      { id: "A", content: { __typename: "Issue", number: 1, url: `https://github.com/${repository}/issues/1` }, fieldValues: { nodes: [] } },
+      { id: "B", content: { __typename: "Issue", number: 2, url: `https://github.com/${repository}/issues/2` }, fieldValues: { nodes: [{ name: "Todo", field: { name: "Status" } }] } },
+      { id: "C", content: { __typename: "Issue", number: 2, url: `https://github.com/${repository}/issues/2` }, fieldValues: { nodes: [{ name: "Done", field: { name: "Status" } }] } },
     ],
     pageInfo: { hasNextPage: false, endCursor: null },
   } } });
-  const result = await readProjectStatuses({ projectId: "project", token: "token", graphqlRequest, targetIssueNumbers: [1, 2, 3] });
+  const result = await readProjectStatuses({ projectId: "project", token: "token", graphqlRequest, targetIssueNumbers: [1, 2, 3], repository });
   assert.deepEqual(result.map(item => item.status), ["(unset)", "(duplicate cards)", "(not on project)"]);
 });
 
 test("fails closed when historical status pagination does not advance", async () => {
   const graphqlRequest = async () => ({ node: { items: { nodes: [], pageInfo: { hasNextPage: true, endCursor: null } } } });
   await assert.rejects(
-    () => readProjectStatuses({ projectId: "project", token: "token", graphqlRequest, targetIssueNumbers: [535] }),
+    () => readProjectStatuses({ projectId: "project", token: "token", graphqlRequest, targetIssueNumbers: [535], repository }),
     /did not advance/,
   );
 });
