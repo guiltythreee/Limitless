@@ -105,7 +105,9 @@ jobs:
           node --check game-theory/game-theory.test.mjs
           node --check quant-trading/quant-trading.test.mjs
           node --check codeforces-red/icpc-regional.js
+          node --check codeforces-red/codeforces-red.js
           node --check codeforces-red/cp-learning-centre.js
+          node shared/storage-health.test.mjs
           node --check humanities/humanities.js
           node --check humanities/curriculum-data.mjs
       - name: Validate academic taxonomy and generated directory output
