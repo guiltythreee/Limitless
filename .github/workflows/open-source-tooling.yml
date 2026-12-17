@@ -260,7 +260,12 @@ jobs:
             echo "::group::TypeScript 7 compatibility: $workspace"
             npm install --package-lock-only --ignore-scripts --no-audit --no-fund --save-dev --save-exact typescript@7.0.2 --prefix "$workspace"
             npm ci --ignore-scripts --no-audit --no-fund --prefix "$workspace"
-            (cd "$workspace" && npx tsc --noEmit && npm run build)
+            if [[ -f "$workspace/tsconfig.json" ]]; then
+              (cd "$workspace" && npx tsc --noEmit)
+            else
+              echo "No tsconfig.json in $workspace; standalone tsc is not applicable."
+            fi
+            (cd "$workspace" && npm run build)
             echo "::endgroup::"
           done
 
