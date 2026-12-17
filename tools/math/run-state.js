@@ -148,6 +148,8 @@
           q.adaptiveTargetSkillId=targeted&&newPrompt?slot.skillId:null;
           q.adaptiveTierRequested=slot.tierId;
           q.adaptiveTierActual=q.tier||slot.tierId;
+          q.adaptiveSourceDifficultyBand=targeted&&newPrompt?slot.sourceDifficultyBand||null:null;
+          q.adaptiveSourceStatus=targeted&&newPrompt?slot.sourceStatus||null:null;
           q.adaptiveSlotPosition=slot.position;
           if(targeted&&familyId){
             if(!s.adaptiveSeenFamilies[slot.skillId])s.adaptiveSeenFamilies[slot.skillId]=[];
