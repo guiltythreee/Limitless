@@ -30,6 +30,8 @@ assert.deepEqual(scripts, scripts.slice().sort((a, b) => a - b),
 
 assert.match(game, /var A = window\.MathAssessment;/);
 assert.match(game, /'screen-assessment'/);
+assert.match(game, /assessment-answer'\\)\\.setAttribute\\('inputmode'/,
+  'assessment input must support fraction and negative-answer keyboards');
 for (const id of ['btn-assessment', 'assessment-submit', 'assessment-skip',
   'assessment-stop', 'assessment-confirm', 'assessment-finish']) {
   assert.ok(game.includes("$('" + id + "')"), 'game must wire #' + id);
