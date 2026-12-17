@@ -30,8 +30,11 @@ vm.runInNewContext(
 );
 const coach = window.MathCoach;
 
-function attempt(skill, tier, result, time, target = 10) {
-  return { s: skill, t: tier, r: result, time, target, effectiveTarget: target };
+let questionSequence=0;
+function attempt(skill,tier,result,time,target=10) {
+  questionSequence++;
+  return {s:skill,t:tier,r:result,time,target,effectiveTarget:target,
+    q:skill+' '+tier+' prompt '+questionSequence};
 }
 
 attempts = [
@@ -47,9 +50,11 @@ const stats = coach.localSkillTierStats();
 assert.equal(stats.length, 3, 'Tier stats should group skill/tier pairs and ignore missing tiers');
 const scribe = stats.find(row => row.skill === 'Multiplication' && row.tier === 'scribe');
 const abyss = stats.find(row => row.skill === 'Multiplication' && row.tier === 'abyss');
-assert.equal(scribe.n, 5, 'Skips should not count toward tier sample size');
+assert.equal(scribe.n,5,'Skips should not count toward tier sample size');
+assert.equal(scribe.distinctQuestions,5,'tier-level prompt breadth is tracked');
 assert.equal(scribe.acc, 1, 'Scribe accuracy should remain separate');
-assert.equal(abyss.n, 5, 'Abyss sample size should remain separate');
+assert.equal(abyss.n,5,'Abyss sample size should remain separate');
+assert.equal(abyss.distinctQuestions,5,'hard-tier prompt breadth remains separate');
 assert.equal(abyss.acc, 0.4, 'Abyss accuracy should not be hidden by Scribe results');
 
 const analysed = coach.analyseByTier();
