@@ -116,7 +116,7 @@
             });
           } catch (targetedError) {
             try {
-              q=E.assessmentQuestion(slot.skillId,slot.tierId,s.rng,s.ctx,{});
+              q=E.assessmentQuestion(slot.skillId,slot.tierId,s.rng,s.ctx,{excludeQuestionFingerprints:excludedPrompts});
             } catch (unfilteredError) {
               q=E.nextQuestion(slot.tierId||s.tier,s.rng,s.ctx);
             }
