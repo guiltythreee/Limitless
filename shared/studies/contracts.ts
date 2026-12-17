@@ -214,7 +214,18 @@ export type CurriculumQualityScopeClass = "core" | "elective" | "enrichment" | "
 export type CurriculumQualityConceptElementKind =
   | "definition" | "notation" | "assumptions" | "principle" | "result"
   | "method" | "proof" | "derivation" | "mechanism" | "experiment"
-  | "canonical-example" | "problem-family" | "misconception" | "boundary" | "limitation";
+  | "canonical-example" | "problem-family" | "misconception" | "boundary" | "limitation"
+  | "source-provenance" | "historical-context" | "source-claim" | "evidence-analysis"
+  | "interpretation" | "alternative-reading" | "source-limitations";
+
+export type CurriculumQualityConceptArchetypeId =
+  | "concept-principle"
+  | "theorem-result"
+  | "method-algorithm"
+  | "quantitative-model"
+  | "mechanism-process"
+  | "experimental-observation"
+  | "historical-source-interpretation";
 
 export interface CurriculumQualityEvidenceReference {
   /** Existing stable Studies content ID; nested material is located by locator. */
@@ -281,6 +292,8 @@ export interface CurriculumQualityPracticeFamilyEvidence {
 export interface CurriculumQualityConceptEvidence {
   id: string;
   title: string;
+  /** Optional generic concept archetype; required for approved authored concepts. */
+  archetype?: CurriculumQualityConceptArchetypeId;
   canonicalElements: readonly CurriculumQualityTopicElementEvidence[];
   illustration: CurriculumQualityIllustrationEvidence;
   workedExamples: readonly CurriculumQualityWorkedExampleEvidence[];
