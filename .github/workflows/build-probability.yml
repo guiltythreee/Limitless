@@ -90,6 +90,10 @@ jobs:
         working-directory: probability-source
         run: npm run validate:curriculum
 
+      - name: Test curriculum evidence validator
+        working-directory: probability-source
+        run: npm run test:curriculum-evidence
+
       - name: Type-check
         working-directory: probability-source
         run: npx tsc --noEmit
