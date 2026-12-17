@@ -60,8 +60,6 @@ jobs:
           ref: main
       - name: Test Project status request parser
         run: node --test .github/scripts/sync-project-status.test.mjs
-      - name: Test Project backlog reconciliation
-        run: node --test .github/scripts/reconcile-engineering-backlog.test.mjs
       - name: Apply status to GitHub Project #1
         env:
           PROJECT_TOKEN: ${{ secrets.ADD_TO_PROJECT_PAT }}
@@ -99,7 +97,8 @@ jobs:
           REPOSITORY: ${{ github.repository }}
         run: node .github/scripts/reconcile-engineering-backlog.mjs
 
-  validate-project-status-sync:    name: Test Project status sync
+  validate-project-status-sync:
+    name: Test Project status sync
     runs-on: ubuntu-latest
     if: github.event_name == 'pull_request' && (github.event.action == 'opened' || github.event.action == 'reopened' || github.event.action == 'synchronize' || github.event.action == 'edited')
     permissions:
@@ -111,3 +110,5 @@ jobs:
           persist-credentials: false
       - name: Test Project status request parser
         run: node --test .github/scripts/sync-project-status.test.mjs
+      - name: Test Project backlog reconciliation
+        run: node --test .github/scripts/reconcile-engineering-backlog.test.mjs
