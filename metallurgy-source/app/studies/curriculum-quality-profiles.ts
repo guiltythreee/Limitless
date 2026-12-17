@@ -22,9 +22,7 @@ export const METALLURGY_CURRICULUM_QUALITY_PROFILES: readonly CurriculumQualityP
   statement:LESSONS[topic.id]?.aim ?? ("Explain "+topic.title+"."),
   evidence:{
    teaching:[lessonRef(topic.id)],
-   demonstration:[lessonRef(topic.id)],
-   practice:[lessonRef(topic.id)],
-   assessment:[lessonRef(topic.id)]
+   demonstration:[lessonRef(topic.id)]
   }
  })),
  parameters:{
