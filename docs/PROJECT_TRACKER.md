@@ -1,6 +1,6 @@
 # Limitless project tracker
 
-**Last updated:** 2026-12-17 (IST; current main `f196daf07f5b73028de0eb6e86f885eca18cd75a`; latest successful Cloudflare production deployment is run #50049246080 on deployed commit `f3ecc484a260b915ae580deba3c8766a168b6d2c`; five post-#582 export refresh PRs #588–#592 are awaiting review/merge; 11 open issues and 10 open PRs remain under active triage).
+**Last updated:** 2026-12-17 (IST; current main `4b37f15ba6ed80b5e5107040f455a3180a647f23`; latest Cloudflare deployment #50052493101 failed safely at the Statistics export freshness gate; production remains on last successful run #50049246080 at `f3ecc484a260b915ae580deba3c8766a168b6d2c`; static export marker fix PR #597 and curriculum dependency graph PR #595 are in validation).
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
@@ -409,3 +409,13 @@ Together, #566 and #560 prove the expanded Maths Trainer test-only auto-merge pa
 - **Next validation layer:** [PR #587](https://github.com/guiltythreee/Limitless/pull/587) is a draft dependency graph/invalidation implementation. Its exact-head CI and generated report review are not yet complete.
 - **Production status:** the latest successful Cloudflare deployment is still [run #50049246080](https://github.com/guiltythreee/Limitless/actions/runs/50049246080) on commit `f3ecc484a260b915ae580deba3c8766a168b6d2c`, before PR #582. All five export refresh PRs #588–#592 were generated from the post-#582 source builds and are awaiting owner review/merge; no post-#582 production deployment is claimed.
 - **Open work:** 11 issues and 10 PRs at this snapshot, including #587 (draft dependency/invalidation), #583 (Maths Trainer), #553 (Content Engine delta report), #551 (sound feedback) and #549 (Lean pilot). Five generated export PRs #588–#592 remain outside the trusted auto-merge allowlist pending owner review.
+
+
+## Maths Trainer adaptive learning — issue #572 — 17 December 2026
+
+- **Phase 1 evidence foundation:** The clean-mainline implementation is in PR #600. It extends the existing Math Trainer generator, attempt lifecycle, coach and shared Studies intelligence; no second learner model or storage layer is introduced.
+- **Taxonomy and identity:** All active tier recipes and eight trick generators have versioned skill mappings. Prompt fingerprints identify the normalised learner-visible question independently of generator recipe; attempts retain additive family/instance/feature metadata.
+- **False-positive safeguards:** Accuracy-based weakness labels and targeted drills require at least five distinct prompts and at least two distinct failed prompts. Repeated copies of one prompt count once. Timeouts are separate from conceptual errors. Unknown or legacy metadata is not fabricated.
+- **Not included yet:** calibrated uncertainty, first-use screening and confirmation, adaptive remediation/maintenance/transfer planning, delayed retention and full first-use UX acceptance remain later phases.
+- **Data preservation:** no localStorage/IndexedDB key, attempt history, export/import format, progress, XP/rewards, account state or Supabase row is removed or migrated. Existing q.id generator IDs remain unchanged.
+- **Handoff:** `docs/MATH_TRAINER_ADAPTIVE_LEARNING_HANDOFF_2026-12-17.md`.
