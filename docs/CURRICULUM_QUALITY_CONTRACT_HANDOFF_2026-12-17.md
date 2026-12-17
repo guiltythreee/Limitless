@@ -119,3 +119,23 @@ This is not yet wired into live course profiles or the generated quality report.
 After the current-main dependency/evidence graph and question-bank diagnostics workstreams are reconciled, integrate this adapter into the shared profile/report contract without changing any course's parameter values. Then prove the adapter on one discipline-owned lesson source using synthetic or explicitly draft evidence. Only after that should subject owners approve course-specific scope, references and parameters. Keep #535 open and its completion gates unchecked.
 
 **Tracker coordination:** PR #583 currently changes `docs/PROJECT_TRACKER.md`; this handoff records the work now, while the overlapping tracker refresh should be reconciled after #583 merges.
+
+
+## Lesson-archetype foundation — final exact-head verification
+
+**Implementation PR:** [#594 — discipline-neutral lesson archetype validation](https://github.com/guiltythreee/Limitless/pull/594)  
+**Exact tested head:** `7a5de5c9ceadce66dd44ec89e4e46c4961c769fd`  
+**Base:** `4b37f15ba6ed80b5e5107040f455a3180a647f23`.
+
+The generic lesson adapter now includes five distinct archetypes, a self-validating archetype catalogue, required/conditional component checks, explicit non-applicability reasons, stable registered content/source references, repository-relative path validation, source path/locator consistency, and a review boundary that never sets academic certification. The synthetic suite includes valid fixtures and deliberately defective, incomplete, unresolved and ambiguous cases for each relevant rule.
+
+**Exact-head workflow evidence on `7a5de5c9ceadce66dd44ec89e4e46c4961c769fd`:**
+
+- Content Processing Engine [#50054080289](https://github.com/guiltythreee/Limitless/actions/runs/50054080289) passed. Its log records both the lesson-archetype fixture suite and the existing curriculum-integrity suite as passed. The source-only audit recorded 5 profiles, 0 hard errors, 76 review findings; that is a metadata/structural report, not course certification.
+- Metallurgy Regression Tests [#50054080353](https://github.com/guiltythreee/Limitless/actions/runs/50054080353) passed.
+- Shared Studies engine [#50054080413](https://github.com/guiltythreee/Limitless/actions/runs/50054080413) passed.
+- P6 Learning Player Contract Types [#50054080701](https://github.com/guiltythreee/Limitless/actions/runs/50054080701) passed.
+- Agent PR evidence [#50054080551](https://github.com/guiltythreee/Limitless/actions/runs/50054080551) passed.
+- Probability build [#50054080398](https://github.com/guiltythreee/Limitless/actions/runs/50054080398), Linear Algebra build [#50054080302](https://github.com/guiltythreee/Limitless/actions/runs/50054080302), Logical Reasoning build [#50054080296](https://github.com/guiltythreee/Limitless/actions/runs/50054080296), Statistics build [#50054081094](https://github.com/guiltythreee/Limitless/actions/runs/50054081094), and Bookkeys regression [#50054080263](https://github.com/guiltythreee/Limitless/actions/runs/50054080263) passed.
+
+**Still deliberately not done:** no course-specific profile values, authoritative course reference baselines, canonical syllabus mapping, topic parameter selections, live lesson-to-archetype migrations, human academic approvals or course certifications were created. The lesson validator is generic infrastructure only; live profile/report integration is deferred until the current-main dependency graph and bank-diagnostics workstreams are reconciled. Issue #535 remains open and its 12 completion gates remain unchecked.
