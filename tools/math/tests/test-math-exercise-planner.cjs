@@ -61,6 +61,10 @@ assert.ok(plan.slots.some(slot=>slot.strategy==='maintenance'&&slot.skillId===st
   'demonstrated competence receives maintenance');
 assert.ok(plan.slots.some(slot=>slot.strategy==='progression'&&slot.skillId===strong&&slot.tierId==='adept'),
   'demonstrated lower-tier competence may sample the adjacent higher tier');
+const progressionSlot=plan.slots.find(slot=>slot.strategy==='progression'&&slot.skillId===strong);
+assert.equal(progressionSlot.sourceDifficultyBand,'tier:scribe');
+assert.equal(progressionSlot.difficultyBand,'tier:adept',
+  'progression slot must distinguish the demonstrated source tier from the target tier');
 assert.ok(plan.skillPlans.every(skillPlan=>Array.isArray(skillPlan.details)&&skillPlan.details.length>0),
   'grouped skill explanations must retain the rationale for each selected strategy');
 assert.ok(plan.slots.every(slot=>slot.reason&&slot.evidenceToChange),
