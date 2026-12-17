@@ -144,7 +144,7 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy
-          wranglerVersion: "4.175.0"
+          wranglerVersion: "4"
       - name: Verify deployed Bookkeys routes and static assets
         if: steps.export-freshness.outputs.ready == 'true'
         run: node scripts/verify-bookkeys-production.mjs
