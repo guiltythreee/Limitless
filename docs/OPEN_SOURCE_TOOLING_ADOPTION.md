@@ -214,3 +214,26 @@ Results are uploaded as SARIF to GitHub Code Scanning and as the action's short-
 The scan uses `--no-resolve`: npm package-lock files already contain their full resolved dependency trees, while pinned Python requirements files are checked for their declared direct packages only. It does not claim transitive Python coverage until reproducible Python lockfiles are introduced. It also does not provide a complete container base-image audit, action-pin drift audit, licence certification or proof that every nonstandard requirements filename is parsed. Upstream release/version drift and controlled update automation remain separate follow-ups; reconcile existing dependency-refresh PRs before introducing another update bot.
 
 **Initial vulnerability baseline — 17 December 2026:** Scan run [#50091883827](https://github.com/guiltythreee/Limitless/actions/runs/50091883827), performed before the latest JS toolchain refresh merged, found 13 distinct advisory IDs across 21 package/lockfile occurrences in Probability, Metallurgy, web-quality and Bookkeys test tooling. Affected packages included Next.js 16.4.0/16.4.2, semver 7.8.5, glob 7.2.3 and ws 8.22.0; the highest reported CVSS score was 9.5. SARIF uploaded successfully. The JS toolchain refresh PR [#630](https://github.com/guiltythreee/Limitless/pull/630) has since merged as `300c0ccd1db2dc98dbbb499603aa6c3838ddb684`, updating Next.js and semver across workspaces. The exact-head post-refresh scan [#50092734491](https://github.com/guiltythreee/Limitless/actions/runs/50092734491) now reports 2 remaining advisory IDs across 2 lockfiles: GHSA-c6wh-w8c3-cv3g affects glob 7.2.3 in tooling/web-quality (via @lhci/cli 0.16.1 → chrome-launcher 0.13.4 → rimraf 3.0.2); OSV lists 14.0.6 as fixed, but this crosses the rimraf 3 glob range and must be resolved by a compatibility-reviewed upstream parent upgrade rather than an untested forced override. GHSA-37g9-w4hg-h9qr affects ws 8.22.0 in tools/typing/tests (via jsdom 26.1.0); OSV lists 8.23.0 as fixed and jsdom's declared range already permits it, so a lockfile refresh is the bounded remediation. The scan's SARIF upload and per-integration health report both succeeded. These 2 findings remain open.
+
+
+## Dependency updates, vulnerability scanning and upstream drift
+
+Dependabot is the repository's single version-update bot, configured in .github/dependabot.yml. It monitors nine npm project directories, four pip project directories and GitHub Actions. npm/pip version updates run monthly; GitHub Actions updates run weekly. Patch/minor updates are grouped within each project; major updates remain separate PRs. Dependabot opens review PRs only—there is no auto-merge or automatic lockfile write to main.
+
+OSV-Scanner v2.8.0 is pinned by immutable reusable-workflow commit SHA in this workflow. It provides:
+- Weekly/full source scans on main pushes and scheduled runs, with SARIF uploaded to GitHub Code Scanning.
+- Differential PR scans for same-repository pull requests. They fail only when a new vulnerability is introduced; SARIF upload is disabled in PR context.
+- Monthly OpenHands Agent Canvas container-image scans, with findings reported but not auto-remediated.
+- Explicit parser hints for the nonstandard Docling and MarkItDown requirements filenames, plus --include-git-root so the repository root is not skipped.
+
+The Python scan uses --no-resolve because the current pinned torchvision 0.4.1.post2 caused the upstream resolver to fail. This checks declared direct Python requirement pins; npm package-lock files provide the resolved transitive tree. All nine npm project directories now have committed package-lock.json files after the JS toolchain refresh. Python transitive dependency coverage remains a known limitation until Python lockfiles are adopted.
+
+A read-only weekly release watcher uses the registry's update_monitor ownership field. Dependabot-managed packages are excluded from the release report to avoid duplicate alerts. The watcher checks eight manual pins (actionlint, zizmor, EPUBCheck, DAISY Ace, Pyodide, JSXGraph, OpenRefine and OpenHands Agent Canvas) plus three unmerged Lean pilot pins (Lean 4, Mathlib and lean-action). Newer or uncomparable releases create or update one human-review issue. No version, checksum, CDN URL or container tag is changed automatically.
+
+The initial release comparison on 17 December 2026 identified potential drift in OpenRefine (3.10.0 → 3.10.1) and Lean 4 (4.37.0 → 4.37.1); Mathlib remained at 4.37.0. These are review candidates, not approved upgrades. Lean and Mathlib must be evaluated as a compatible pair, and the independent subject-expert review remains mandatory.
+
+The OpenHands upstream repository is canonicalized to OpenHands/OpenHands. Its GitHub release is only a proxy for the Agent Canvas image; a matching GHCR tag and isolated container smoke are required before any image update.
+
+The deployment warning for cloudflare/wrangler-action is upstream: latest v4.1.3 still declares Node 20. Dependabot will surface the major v4 update separately, but a version bump alone does not remove the warning; validate the Wrangler minimum version and production deploy before accepting it.
+
+See [Dependency security and upstream drift](DEPENDENCY_SECURITY_AND_UPSTREAM_DRIFT.md) for schedules, exact paths, coverage limits and review semantics.
