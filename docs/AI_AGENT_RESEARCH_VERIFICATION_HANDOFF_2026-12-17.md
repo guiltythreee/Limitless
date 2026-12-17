@@ -2,8 +2,8 @@
 
 **Date:** 2026-12-17  
 **Issue:** [#715 — Add independent research and reuse verification for AI-agent PRs](https://github.com/guiltythreee/Limitless/issues/715)  
-**Current branch:** `fix/agent-research-verification-current-main-v2-20261217`  
-**Base main:** `8d4a5c118401fb2cb93e525c286e73cb0047acf1`  
+**Current branch:** `fix/agent-research-verification-current-main-v3-20261217`  
+**Base main:** `bca5ee264f5f478c4f6d8b07fe150fa957a6b760`  
 **Superseded branch:** `feat/independent-agent-research-verification-main-20261217` (preserved; original PR #724 must not be merged over current main)
 
 ## Goal
@@ -45,5 +45,11 @@ No application runtime, learner data, Bookkeys local-first storage, Supabase rec
 ## Current-main reconciliation checkpoint
 
 - Rebuilt the nine-file change set on current main `8d4a5c118401fb2cb93e525c286e73cb0047acf1`; the previous stale-base branch is preserved.
-- Current replacement commit: `a5f01b4d1fccbe1ba99df847f0b1c95daba86ee0` before this handoff refresh.
+- Current replacement commit: `133d05509d791cd9ad77d0698914fd5b1190e01a` before this handoff refresh.
 - Historical checks from the old branch are not acceptance evidence for the replacement commit. Fresh exact-head CI and a distinct semantic review remain required.
+
+## Latest integration checkpoint
+
+- PR #757 merged as `bca5ee264f5f478c4f6d8b07fe150fa957a6b760`; the Project #1 historical reconciliation workflow was triggered by the trusted-main push and is awaiting its result. This is separate from issue #715.
+- PR #760 was based on the prior main and became dirty after #757 merged. Its nine-file change set has been rebuilt on main `bca5ee264f5f478c4f6d8b07fe150fa957a6b760` as branch `fix/agent-research-verification-current-main-v3-20261217`; fresh exact-head CI is required.
+- The provenance verifier is a useful fail-closed check for immutable references and retrievability, but it is not an independent semantic verifier. Do not describe this work as hands-free research-quality verification until a separate review mechanism is implemented and validated.
