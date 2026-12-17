@@ -530,7 +530,7 @@ Make every Limitless application understandable and usable during slow, partial,
 - `worker.js` caches only successful public CSES profile HTML for five minutes. This is not a general static asset/course-content/authenticated-data cache policy.
 - Targeted code searches did not surface a shared online/offline controller, cross-app retry/cache contract or common loading/error boundary. This is a targeted finding, not proof no isolated implementation exists.
 - The deployment workflow validates exports, content registrations/routes, Studies/navigation, search, Worker/static assets and Bookkeys production paths. These checks do not prove degraded-network behaviour.
-- Existing issue [#](https://github.com/guiltythreee/Limitless/issues) for data durability/offline downloads is adjacent. Coordinate boundaries; this project owns network-degraded loading, partial failure, safe retry, stale-response protection and user feedback, not storage migrations or offline-download packaging.
+- Existing issue [#697 — Data durability, safe major updates, and downloadable offline sections](https://github.com/guiltythreee/Limitless/issues/697) is adjacent. Coordinate boundaries; this project owns network-degraded loading, partial failure, safe retry, stale-response protection and user feedback, not storage migrations or offline-download packaging.
 
 ### Reuse decision
 
