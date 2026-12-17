@@ -135,6 +135,19 @@ const remoteRows = [{
   is_deleted: false,
 }];
 
+// An initial signed-out session must leave unowned local-first progress
+// available after reload. Only an actual account sign-out may clear that surface.
+const initialGuestValue = JSON.stringify({ completed: ["guest-progress-before-reload"] });
+const initialSignedOut = await boot({
+  [PROGRESS_KEY]: initialGuestValue,
+}, [], { signedOut: true, allowSyncError: true });
+initialSignedOut.authEvent("INITIAL_SESSION", null);
+assert.equal(initialSignedOut.window.LimitlessCloudSync.getStatus(), "signed-out");
+assert.equal(initialSignedOut.storage.getItem(PROGRESS_KEY), initialGuestValue,
+  "initial signed-out hydration preserves local guest progress");
+assert.equal(initialSignedOut.storage.getItem("__limitless.cloud-sync.guest.v1"), null,
+  "initial signed-out hydration does not unnecessarily move active guest progress out of local storage");
+
 // First session: a local write is persisted immediately, but its cloud upsert fails.
 const first = await boot({}, remoteRows, { failures: 1 });
 first.storage.setItem(PROGRESS_KEY, offlineLocalValue);

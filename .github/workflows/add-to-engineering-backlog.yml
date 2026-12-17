@@ -15,10 +15,13 @@ jobs:
   add-to-project:
     name: Add issue or pull request to Project #1
     runs-on: ubuntu-latest
+    # GitHub withholds ADD_TO_PROJECT_PAT from Dependabot pull_request events.
+    # Skip bot PR board mutation instead of failing CI; owner/human PRs still register normally.
     if: >-
       (github.event_name == 'issues' &&
        (github.event.action == 'opened' || github.event.action == 'reopened' || github.event.action == 'transferred')) ||
       (github.event_name == 'pull_request' &&
+       github.actor != 'dependabot[bot]' &&
        (github.event.action == 'opened' || github.event.action == 'reopened') &&
        github.event.pull_request.head.repo.full_name == github.repository)
     steps:
