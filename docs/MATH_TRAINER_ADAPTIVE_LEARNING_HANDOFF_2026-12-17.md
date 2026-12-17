@@ -5,7 +5,7 @@
 **GitHub Project:** #1, Limitless Engineering Backlog  
 **Repository:** `guiltythreee/Limitless`  
 **Current main:** `282a25c481496880832830f906c8a78c847cc2dd`  
-**Status:** Phases 1, 2 and 3 are merged. Phase 2 is deployed to the Cloudflare Worker. Phase 3 browser/accessibility acceptance remains open.
+**Status:** Phases 1, 2 and 3 are merged. The calibrated learner model and first-use assessment are deployed to the Cloudflare Worker. Manual browser/accessibility review was waived by the owner for this release.
 
 ## Intended learner outcome
 
@@ -62,7 +62,7 @@ All checks passed on Phase 2 PR head `7efbca84c5d3b35242b990858b36474908ebb526`:
 - Adds an untimed screen across 18 skills, pause/resume, skip handling, a transparent results view and explicit three-question confirmation for possible gaps.
 - Screening records remain separate from scored attempts and XP/rewards.
 - Phase 2 preserves the Phase 3 `assessment.js` entry point; the prior Phase 2 branch was not merged because it would have removed that script.
-- Direct browser interaction, responsive layout, keyboard and screen-reader acceptance still need review before final product acceptance.
+- The owner explicitly waived manual browser interaction, responsive-layout, keyboard and screen-reader review for this release. Those checks were not performed and are not represented as passed.
 
 ## Production deployment
 
@@ -72,7 +72,7 @@ Cloudflare deployment [#50071865448](https://github.com/guiltythreee/Limitless/a
 
 1. **Phase 4 — adaptive planner:** balance remediation, maintenance, transfer/generalisation and progressive difficulty; explain why each skill is selected and what evidence would change the plan.
 2. **Phase 5 — longitudinal progression:** update evidence across sessions and add delayed retention/reassessment checks.
-3. **Phase 6 — product acceptance:** test the complete first-use-to-training journey, desktop/mobile, keyboard/accessibility, import/export compatibility and existing learner-data preservation.
+3. **Phase 6 — remaining data/flow acceptance:** preserve import/export compatibility and learner records while integrating the adaptive planner. Manual browser, responsive and accessibility review is waived for this release at the owner's direction.
 
 ## Preservation boundaries
 
