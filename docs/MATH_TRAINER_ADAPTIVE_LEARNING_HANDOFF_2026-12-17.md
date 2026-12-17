@@ -4,10 +4,10 @@
 **Issue:** [#572 — Build evidence-based adaptive training for Maths Trainer](https://github.com/guiltythreee/Limitless/issues/572)  
 **GitHub Project:** #1, Limitless Engineering Backlog  
 **Repository:** `guiltythreee/Limitless`  
-**Current main:** `08956d5ca579dd1673d47603a63ffe73e78662a1`  
-**Deployed application commit:** `526ba3fb79c8f69759672c58f9ef13f189d52915`  
-**Status:** Phases 1–4 are merged. Phase 4 merged through [PR #648](https://github.com/guiltythreee/Limitless/pull/648) as `08956d5ca579dd1673d47603a63ffe73e78662a1`. Exact-head CI passed. Post-merge Cloudflare deployment and direct browser/mobile/accessibility acceptance remain outstanding.
-**Implementation head validated:** `8d854337a9d0c1844bd28959cdae6da725f791af` on branch `feat/math-trainer-phase4-consolidated-20261217` (the subsequent commit updates this handoff and project tracker only).  
+**Current main:** `0c36a15a1dab60ab53b6761babd6429eb216c392`  
+**Last verified deployed application commit before Phase 5:** `6fee5b572d492a3ff1836b52866f171c3b227e3a`  
+**Status:** Phases 1–5 are merged. Phase 5 merged through [PR #652](https://github.com/guiltythreee/Limitless/pull/652) as `0c36a15a1dab60ab53b6761babd6429eb216c392`. Exact-head CI passed. Post-merge Cloudflare deployment is queued as run [#50089949073](https://github.com/guiltythreee/Limitless/actions/runs/50089949073); direct browser/mobile/accessibility acceptance remains Phase 6 work.
+**Phase 5 implementation head validated:** `9a544b3cf21f0d07083499f74473016b7dff891f` on branch `feat/math-trainer-longitudinal-retention-mainline-20261217`; merged by PR #652. The previous Phase 4 implementation head remains recorded below.  
 **Recovery branches:** `backup/math-trainer-phase4-pre-review-20261217` (pre-consolidation Phase 4 branch), `backup/math-trainer-phase4-planner-pre-integration-20261217` (earlier planner draft).
 
 ## Intended learner outcome
@@ -104,17 +104,30 @@ PR #622 introduced the first-use assessment and its `assessment.js` entry point.
 - The owner explicitly waived direct browser/mobile/keyboard/screen-reader review for this release. Those checks were not performed and are not represented as completed.
 - Cloudflare production deployment and route verification remain pending after merge; preserve the static-export freshness gate.
 
+## Phase 5 — longitudinal progression and delayed retention (merged)
+
+- [PR #652](https://github.com/guiltythreee/Limitless/pull/652) merged as `0c36a15a1dab60ab53b6761babd6429eb216c392`.
+- Added pure `tools/math/retention-review.js`, exposed through `MathCoach.buildRetentionPlan()`; it owns scheduling only, not persistence or question generation.
+- The learner-facing Maths Trainer menu now shows a Spaced retention check panel and starts a three-question session for one exact demonstrated skill/difficulty band.
+- Eligibility requires the calibrated learner model to report demonstrated competence, at least five distinct independent scored prompts, and at least two available taxonomy-mapped question families.
+- Initial spacing defaults are 1 day, 7 days and 30 days. These are v1 policy defaults, not empirically calibrated population parameters.
+- Each review uses three fresh prompt identities; the middle slot requests an unseen family within the session. A completed review requires three distinct independent scored responses across at least two families. Assisted/hinted, skipped, timed-out, repeated-prompt, unsupported-fallback and incomplete responses do not advance the schedule.
+- New independent practice after a completed review restarts spacing from the latest evidence. Retention responses feed the existing exact-skill/difficulty learner model; no parent/sibling inference is introduced.
+- Completion is recorded additively on existing run and attempt records. A compact attempt marker preserves spacing after the bounded run-summary history rolls over and remains within the existing progress export/import contract. No new storage key, database, cloud store, dependency or migration was added.
+- Exact-head CI on `9a544b3cf21f0d07083499f74473016b7dff891f`: Maths Trainer Regression Tests [#50089444525](https://github.com/guiltythreee/Limitless/actions/runs/50089444525) passed all 28 test files; Content Processing Engine [#50089444443](https://github.com/guiltythreee/Limitless/actions/runs/50089444443), Site Navigation [#50089444554](https://github.com/guiltythreee/Limitless/actions/runs/50089444554), Agent evidence [#50089444420](https://github.com/guiltythreee/Limitless/actions/runs/50089444420) and Project status sync [#50089444502](https://github.com/guiltythreee/Limitless/actions/runs/50089444502) all passed.
+- Direct desktop/mobile/keyboard/screen-reader review was not performed. It remains an explicit Phase 6 acceptance gate, not a CI claim.
+
 ## Remaining phases
 
-1. **Phase 5 — longitudinal progression:** update evidence across sessions and add delayed retention/reassessment checks.
-2. **Phase 6 — product acceptance:** direct browser/mobile/keyboard/accessibility review, import/export compatibility, learner-data preservation and Cloudflare production acceptance for the integrated adaptive experience.
+1. **Phase 6 — product acceptance:** direct browser/mobile/keyboard/accessibility review, import/export compatibility, learner-data preservation, and post-Phase-5 Cloudflare production acceptance for the integrated adaptive experience.
 
 ## Validation status
 
 - **PR #640 exact head:** `7efbca84c5d3b35242b990858b36474908ebb526`; Maths Trainer Regression Tests [#50071090610](https://github.com/guiltythreee/Limitless/actions/runs/50071090610), Content Processing Engine [#50071090476](https://github.com/guiltythreee/Limitless/actions/runs/50071090476), Site Navigation [#50071090678](https://github.com/guiltythreee/Limitless/actions/runs/50071090678), Agent PR evidence [#50071090731](https://github.com/guiltythreee/Limitless/actions/runs/50071090731) and backlog sync [#50071090782](https://github.com/guiltythreee/Limitless/actions/runs/50071090782) all passed.
 - **PR #622 exact head:** `00e96ecbdf158f6799f7626cead83d4b64c7c825`; all seven associated PR workflow runs passed, including Maths Trainer Regression Tests, Site Navigation, Content Processing Engine, Agent PR evidence and backlog sync.
 - **Current main:** Maths Trainer Regression Tests and Site Navigation passed on `526ba3fb79c8f69759672c58f9ef13f189d52915`.
-- **Production:** Cloudflare deployment [#50071865448](https://github.com/guiltythreee/Limitless/actions/runs/50071865448) succeeded; all export freshness, build, registry/route, navigation/search, Worker, static-asset, Bookkeys iframe and production search checks passed.
+- **Production before Phase 5:** Cloudflare deployment [#50087092848](https://github.com/guiltythreee/Limitless/actions/runs/50087092848) succeeded on main `6fee5b572d492a3ff1836b52866f171c3b227e3a`, including export freshness, Bookkeys build/staging, content registry/routes, Studies/navigation, search, Worker/static assets, Bookkeys iframe, Open Source tooling assets and production search-index checks.
+- **Post-Phase-5 production:** Cloudflare deployment [#50089949073](https://github.com/guiltythreee/Limitless/actions/runs/50089949073) was queued on merge commit `0c36a15a1dab60ab53b6761babd6429eb216c392`; verify its result and production routes before claiming Phase 5 deployed.
 - Manual browser/mobile/accessibility review was explicitly waived by the owner for this release and was not performed.
 
 ## Preservation boundaries
