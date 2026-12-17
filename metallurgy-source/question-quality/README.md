@@ -41,6 +41,28 @@ per incorrect option. Rationales and tags stay on the option object so they
 remain bound to the stable option ID when choices are reordered. Heuristics may
 flag likely giveaways; plausibility and defensibility remain human review gates.
 
+## Bank-level diagnostics
+
+Use `summarizeQuestionBank` to inspect a bank without imposing one universal
+question distribution. It reports stable-ID duplicates, exact normalized
+duplicate stems, source-subtopic and objective traceability, format/cognitive
+skill/difficulty distributions, explanatory-feedback coverage, option
+rationale and misconception-tag coverage, single-choice key validity, correct
+option positions and repeated answer-position patterns.
+
+`auditQuestionBank` combines the bank summary with the selected
+question-format profile. Duplicate IDs, invalid single-choice keys and
+question-level hard failures block the audit. Missing metadata, duplicate
+stems, concentrated answer positions, repeated key sequences and deviations
+from a profile-declared target produce review warnings.
+
+Profiles may declare optional minimum format coverage and target format,
+cognitive-skill and difficulty distributions. Each target can carry its own
+tolerance. These are diagnostic comparisons, not universal quotas. Difficulty
+levels are grouped by their declared scale; scales must not be compared as if
+they were equivalent. Exact duplicate stems do not detect semantic
+near-duplicates.
+
 ## Safety guarantees
 
 The engine is read-only. It does not rewrite question text, alter answers,
