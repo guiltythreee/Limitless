@@ -18,6 +18,29 @@
   var $ = function (id) { return document.getElementById(id); };
   var MINUS = '−';
 
+  function renderStorageStatus(status) {
+    var warning = $('math-storage-warning');
+    if (!warning || !status) return;
+    warning.hidden = !!status.ok;
+    if (status.ok) return;
+    var message = $('math-storage-warning-message');
+    if (status.operation === 'read') {
+      message.textContent = 'A saved progress record could not be read. The trainer is preventing a fallback from overwriting it. Keep this tab open and retry; do not clear site data.';
+    } else if (status.operation === 'serialize') {
+      message.textContent = 'A progress record could not be prepared for saving. It was not written to browser storage. Keep this tab open while you recover the data.';
+    } else {
+      message.textContent = 'Your latest progress could not be saved to this browser. The trainer is holding the latest changes in this tab for a retry. Keep this tab open, free browser storage space if needed, then retry.';
+    }
+  }
+
+  window.addEventListener('math-storage-status', function (event) {
+    renderStorageStatus(event.detail);
+  });
+  $('math-storage-retry').addEventListener('click', function () {
+    renderStorageStatus(S.retryPending());
+  });
+  renderStorageStatus(S.getStatus());
+
   /* ---------- the rules ---------- */
   var MODES = {
     test80: { name: '80 in 8', desc: '80 questions in 8 minutes. The test-style run.', count: 80, seconds: 480, usesTier: true, minSample: 60 },
