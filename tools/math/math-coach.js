@@ -204,10 +204,35 @@
     if(!P||typeof P.buildPlan!=='function'||!M||typeof M.evaluate!=='function')return null;
     options=Object.assign({},options||{});
     var rows=learningEvidenceRows(),model=M.evaluate(rows);
-    var skills=(Array.isArray(options.availableSkills)?options.availableSkills:[]).slice();
-    model.skills.forEach(function(row){if(row&&row.skillId&&skills.indexOf(row.skillId)<0)skills.push(row.skillId);});
+    var scope=Array.isArray(options.availableSkills)?options.availableSkills.slice():[];
+    var skills=[];
+    // Expand the first-use screening scope to the existing taxonomy's supported
+    // skill/subskill nodes. This lets the planner practise the same granularity
+    // that the evidence model actually measures, rather than inventing parent
+    // diagnoses from child attempts.
+    if(T&&Array.isArray(T.SKILLS)){
+      T.SKILLS.forEach(function(node){
+        if(!node||node.level==='domain')return;
+        if(scope.some(function(parentId){return isWithinSkill(node.id,parentId);})&&skills.indexOf(node.id)<0){
+          skills.push(node.id);
+        }
+      });
+    }
+    model.skills.forEach(function(row){
+      if(row&&row.skillId&&skills.indexOf(row.skillId)<0)skills.push(row.skillId);
+    });
+    var families=familyIdsBySkill(skills);
+    skills=skills.filter(function(skillId){return Array.isArray(families[skillId])&&families[skillId].length>0;});
+    // If evidence exists for a specific child, do not create a duplicate parent
+    // slot for the same evidence. Unmeasured sibling skills remain eligible.
+    skills=skills.filter(function(skillId){
+      return !model.skills.some(function(row){
+        return row&&row.skillId!==skillId&&isWithinSkill(row.skillId,skillId);
+      });
+    });
     if(!options.tiers)options.tiers=E.TIERS.map(function(tier){return tier.id;});
-    if(!options.familyIdsBySkill)options.familyIdsBySkill=familyIdsBySkill(skills);
+    options.availableSkills=skills;
+    options.familyIdsBySkill=familyIdsBySkill(skills);
     if(options.rotationOffset===undefined){
       var runs=KEY_RUNS?S.load(KEY_RUNS,[]):[];
       options.rotationOffset=Array.isArray(runs)?runs.length:0;
