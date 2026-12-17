@@ -13,6 +13,8 @@ on:
   push:
     paths:
       - "worker.js"
+      - "docs/DEVELOPMENT_DASHBOARD_HANDOFF_2026-12-17.md"
+      - "docs/PROJECT_TRACKER.md"
       - "internal/dev-dashboard/**"
       - "scripts/test-dev-dashboard-worker.mjs"
       - "scripts/test-dev-dashboard-ui-contract.mjs"
