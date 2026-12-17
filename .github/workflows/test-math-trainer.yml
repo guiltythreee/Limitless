@@ -5,12 +5,19 @@ on:
     paths:
       - "tools/math/**"
       - ".github/workflows/test-math-trainer.yml"
+      - "tools/typing-next-source/e2e/math-trainer.spec.ts"
+      - "tools/typing-next-source/playwright.math.config.ts"
+      - "tools/typing-next-source/playwright.config.ts"
+      - "tools/math/tests/serve-math-static.mjs"
   push:
     branches:
       - main
     paths:
       - "tools/math/**"
       - ".github/workflows/test-math-trainer.yml"
+      - "tools/typing-next-source/e2e/math-trainer.spec.ts"
+      - "tools/typing-next-source/playwright.math.config.ts"
+      - "tools/math/tests/serve-math-static.mjs"
   workflow_dispatch:
 
 permissions:
@@ -24,7 +31,7 @@ jobs:
   regression:
     name: Node.js regression suite
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
 
     steps:
       - name: Check out repository
@@ -56,3 +63,13 @@ jobs:
           node tools/math/tests/learning-intelligence.test.mjs
           node --check tools/math/learning-intelligence.mjs
           node --check tools/math/game.js
+
+      - name: Install existing Playwright test dependencies
+        working-directory: tools/typing-next-source
+        run: npm ci --no-audit --no-fund
+      - name: Install Chromium for Maths Trainer browser acceptance
+        working-directory: tools/typing-next-source
+        run: npx playwright install --with-deps chromium
+      - name: Run Maths Trainer browser acceptance against the PR source
+        working-directory: tools/typing-next-source
+        run: npx playwright test --config playwright.math.config.ts

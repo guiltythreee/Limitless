@@ -5,6 +5,8 @@ const routes = {
   shell: "/tools/typing/",
   legacy: "/tools/typing/bookkeys.html",
   app: "/tools/typing/bookkeys-app/",
+  math: "/tools/math/",
+  mathRetention: "/tools/math/retention-review.js",
 };
 
 async function fetchWithRetry(url, attempts = 12) {
@@ -55,4 +57,21 @@ for (const assetPath of uniqueAssets) {
     `static asset must not fall through to an HTML page: ${assetUrl}`);
 }
 
-console.log(`Bookkeys production smoke passed: shell, legacy redirect, app HTML and ${uniqueAssets.length} static assets.`);
+const mathUrl = new URL(routes.math, origin);
+const mathResponse = await fetchWithRetry(mathUrl);
+assert.match(mathResponse.headers.get("content-type") || "", /text\/html/i,
+  "the Maths Trainer production route must return HTML");
+const mathHtml = await mathResponse.text();
+assert.match(mathHtml, /<title>Math Trainer — Limitless<\/title>/,
+  "the Maths Trainer route must serve the application shell");
+assert.match(mathHtml, /retention-review\.js/,
+  "the deployed Maths Trainer shell must load its retention scheduler");
+
+const retentionResponse = await fetchWithRetry(new URL(routes.mathRetention, origin));
+assert.match(retentionResponse.headers.get("content-type") || "", /javascript/i,
+  "the retention scheduler route must return JavaScript");
+const retentionSource = await retentionResponse.text();
+assert.match(retentionSource, /MathRetentionReview/,
+  "the deployed retention scheduler must expose its browser API");
+
+console.log(`Production smoke passed: Bookkeys routes/assets plus Maths Trainer HTML and retention scheduler.`);
