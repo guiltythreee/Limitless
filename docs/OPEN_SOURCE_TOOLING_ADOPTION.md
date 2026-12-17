@@ -1,23 +1,27 @@
 # Open-source tooling adoption
 
-**Status:** merged in PR [#501](https://github.com/guiltythreee/Limitless/pull/501) as `197c244a2545fe8300a12e7b264cb3441700a68d7` and deployed to the Cloudflare Worker in [run #49533383211](https://github.com/guiltythreee/Limitless/actions/runs/49533383211). Pyodide and JSXGraph are deployed static lab routes; JupyterLite/Manim remain CI artifacts; Docling/MarkItDown, OpenRefine and OpenHands are scoped local tools. Adoption does not imply academic correctness or human accessibility approval.
+**Status:** merged in PR [#501](https://github.com/guiltythreee/Limitless/pull/501) as `197c244a2545fe8300a12e7b264cb3441700a68d7` and deployed to the Cloudflare Worker in [run #49533383211](https://github.com/guiltythreee/Limitless/actions/runs/49533383211). Pyodide and JSXGraph are deployed static lab routes; JupyterLite/Manim remain CI artifacts; Docling/MarkItDown, OpenRefine and OpenHands are scoped local tools. Adoption does not imply academic correctness or human accessibility approval. The machine-readable inventory, authoritative version-pin sources, ownership paths, contract tests, security boundaries, upgrade policies and current evidence states are maintained in [`tooling/integrations/registry.json`](../tooling/integrations/registry.json); validate it with `python tooling/integrations/validate_registry.py`.
 
 ## Architecture decision
 
 **Decision: Borrow.** Keep the existing Cloudflare Worker/static-asset deployment, Supabase persistence, Content Engine, Studies registrations, course-owned schemas, learning player, Bookkeys IndexedDB model and question-quality framework. The new tools are local adapters, authoring aids, CI validators or optional static/browser pilots. No second content registry, learner datastore, backend, question renderer or production execution service is introduced.
 
-| Group | Pinned tool(s) | Limitless use | Execution boundary |
+| Group | Tool(s) — authoritative pins are in the registry | Limitless use | Execution boundary |
 |---|---|---|---|
-| 1. Workflow quality | actionlint 1.7.12; zizmor 1.33.1 | Lint Actions YAML and audit workflow security | GitHub Actions; zizmor findings are retained as SARIF |
-| 2. Web quality | axe-core 4.14.1; Lighthouse CI 0.16.1 | Desktop/mobile accessibility smoke checks and performance budgets for isolated pilots | Playwright in CI; Lighthouse warnings are initially advisory |
-| 3. Mathematical verification | Math-Verify 0.8.0; SymPy 1.14.0 | Compare mathematical expressions, symbolic equivalents and numeric answers with explicit absolute tolerance | Local Python authoring/CI; never replaces expert review |
-| 4. Document ingestion | Docling 2.159.0; MarkItDown 0.1.10 | Convert locally selected PDFs, Word, PowerPoint, Excel and other documents into reviewable Markdown plus source hash | Local Python process; no upload; synthetic HTML/table extraction passes in heavyweight CI; real PDF/OCR review remains |
-| 5. EPUB quality | EPUBCheck 5.4.0; DAISY Ace 1.4.6 | EPUB conformance and accessibility reports for a selected file | Local Node/Java tools; does not scan Bookkeys storage |
-| 6. Browser Python | JupyterLite 0.8.8; jupyterlite-pyodide-kernel 0.8.8; Pyodide 314.0.8 | Browser notebook with an explicitly installed Pyodide kernel plus a fixed Monte Carlo lab | Static build artifact and local Web Worker; no server-side code execution |
-| 7. Interactive maths | JSXGraph 1.14.4 | Interactive function/tangent/derivative explorer | Static browser component |
-| 8. Math animation | Manim Community 0.22.1 | Reproducible mathematical video source (law of large numbers pilot) | Exact-head render passes in heavyweight CI; MP4 is an artifact, not auto-published |
-| 9. Dataset cleaning | OpenRefine 3.10.0 | Reviewed whitespace-normalisation recipe for local CSV/TSV copies | Local loopback only; external API is internal/unversioned, so pin and regression-test |
-| 10. Coding agent platform | OpenHands Agent Canvas 1.54.0 + repository microagent | Run an agent against a clean, isolated snapshot and export a reviewable patch | Local Docker container; no source history, remote, GitHub credentials, production secrets, Docker socket or host home mount |
+| 1. Workflow quality | actionlint; zizmor | Lint Actions YAML and audit workflow security | GitHub Actions; zizmor findings are retained as SARIF |
+| 2. Web quality | axe-core; Lighthouse CI; Lighthouse; Playwright | Desktop/mobile accessibility smoke checks and performance budgets for isolated pilots | Playwright in CI; Lighthouse warnings are initially advisory |
+| 3. Mathematical verification | Math-Verify; SymPy | Compare mathematical expressions, symbolic equivalents and numeric answers with explicit absolute tolerance | Local Python authoring/CI; never replaces expert review |
+| 4. Document ingestion | Docling; MarkItDown | Convert locally selected PDFs, Word, PowerPoint, Excel and other documents into reviewable Markdown plus source hash | Local Python process; no upload; synthetic HTML/table extraction passes in heavyweight CI; real PDF/OCR review remains |
+| 5. EPUB quality | EPUBCheck; DAISY Ace | EPUB conformance and accessibility reports for a selected file | Local Node/Java tools; does not scan Bookkeys storage |
+| 6. Browser Python | JupyterLite; jupyterlite-pyodide-kernel; Pyodide | Browser notebook with an explicitly installed Pyodide kernel plus a fixed Monte Carlo lab | Static build artifact and local Web Worker; no server-side code execution |
+| 7. Interactive maths | JSXGraph | Interactive function/tangent/derivative explorer | Static browser component |
+| 8. Math animation | Manim Community | Reproducible mathematical video source (law of large numbers pilot) | Exact-head render passes in heavyweight CI; MP4 is an artifact, not auto-published |
+| 9. Dataset cleaning | OpenRefine | Reviewed whitespace-normalisation recipe for local CSV/TSV copies | Local loopback only; external API is internal/unversioned, so pin and regression-test |
+| 10. Coding agent platform | OpenHands Agent Canvas + repository microagent | Run an agent against a clean, isolated snapshot and export a reviewable patch | Local Docker container; no source history, remote, GitHub credentials, production secrets, Docker socket or host home mount |
+
+## Registry and version ownership
+
+`tooling/integrations/registry.json` is the canonical machine-readable inventory for the ten adopted tool groups and the separate unmerged Lean pilot. Each component points to the repository file that owns its version pin; the registry validator checks those paths and pin strings using only the Python standard library. Update the registry in the same PR as a version or execution-boundary change. The table above is a human-readable overview, not an independent source of version truth. Lean is marked `pilot_unmerged` until PR #549 is merged and independently reviewed.
 
 ## Commands
 
@@ -185,5 +189,5 @@ The production release containing the ten-tool adoption is main commit `45567363
 
 A first release attempt failed the Probability export-freshness check after a cloud-sync test-only change. The actual generated exports were refreshed through PR #513 (Logical Reasoning) and #514 (Probability). The release gate was not bypassed.
 
-The follow-up branch `fix/tooling-labs-dark-mode-and-production-smoke-20261215` adds explicit light/dark lab themes and automated production route checks. It remains a separate, not-yet-merged review. Neither lab is inserted into global navigation by this adoption. JupyterLite and Manim remain artifacts; local utilities remain local.
+The follow-up hardening work was merged in PR [#517](https://github.com/guiltythreee/Limitless/pull/517). It adds explicit light/dark lab themes and automated production route checks. Human visual/accessibility review and a successful post-merge Cloudflare production smoke remain separate acceptance gates. Neither lab is inserted into global navigation by this adoption. JupyterLite and Manim remain artifacts; local utilities remain local.
 
