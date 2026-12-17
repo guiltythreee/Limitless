@@ -1,18 +1,6 @@
 # Limitless project tracker
 
 **Last updated:** 2026-12-17 (IST; main baseline before this protected-doc reconciliation `8072fa89864f038aa712da79b9ea973c00faa668`; strict-policy automatic merge proven by PR #543; Agent PR evidence is owner-confirmed as a required `main` check; issue #413 closed; open PR queue empty).
-
-
-## Repository-wide curriculum audit — issue #535 (2026-12-17)
-
-
-- First detailed source pass refined the inventory: Computer Science is a resource directory, Humanities graph nodes are draft with planned/empty mappings, Statistics' only registered Mean module has no lessons, Game Theory currently declares three stages/seven topics (the earlier two-stage/five-topic handoff is stale), Metallurgy has five separate course manifests, and Quant Trading has a 48-topic directory above eight imported authored course modules. The Logical Reasoning README is copied from Probability and is not a valid subject baseline. Full findings are in the audit report; no content was modified.
-- Issue [#535](https://github.com/guiltythreee/Limitless/issues/535) has been reframed from a single-course pilot to a repository-wide audit and quality programme covering every current Studies registration. Probability is one discipline-specific implementation, not the gatekeeper.
-- Initial inventory identifies 11 current registrations: Probability, Statistics, Logical Reasoning, Linear Algebra, Metallurgy, Quant Trading, Game Theory, Humanities, Calculus, Combinatorics and Computer Science. Planned/unregistered taxonomy entries are tracked separately and are not treated as authored courses.
-- Canonical ownership is retained: `shared/studies/academic-taxonomy.json` for academic placement/readiness, `shared/studies/registrations.ts` for the registration list, and each discipline's existing source modules for its content, assessments and progress contracts. No global curriculum registry will be added.
-- Initial audit record and per-course method: [`docs/CURRICULUM_ECOSYSTEM_AUDIT_2026-12-17.md`](CURRICULUM_ECOSYSTEM_AUDIT_2026-12-17.md). This is an inventory, not a completeness certification; full source/reference audits and independent reviews remain outstanding.
-- PR [#546](https://github.com/guiltythreee/Limitless/pull/546) has been reframed as a Probability-specific structural evidence gate. Its existing checks do not prove Probability's subject completeness and do not block audits of other courses.
-- Branch `docs/curriculum-ecosystem-audit-20261217` contains the initial audit and tracker update. No course content, readiness labels, IDs, learner state, storage or production deployment was changed.
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
