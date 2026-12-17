@@ -67,7 +67,7 @@ This table is a first-pass classification from the inspected owners and registry
 
 ### Safety decision
 
-Bookkeys book files, book-identifying metadata, chapter maps, drafts, positions, annotations and reward fingerprints stay local. Bookkeys progress sync/backup across devices is deferred. Lectern's local reading tracker/fingerprints also stay local. Existing local user data must remain intact; the only remote deletion is the signed-in user's obsolete Bookkeys/Lectern rows from Supabase after successful authenticated access. This is destructive to any Bookkeys/Lectern progress that exists only in the cloud; the local device copy is left intact. Do not merge/deploy this automatic purge until the owner explicitly confirms that losing cloud-only progress is acceptable.
+Bookkeys book files, book-identifying metadata, chapter maps, drafts, positions, annotations and reward fingerprints stay local. Bookkeys progress sync/backup across devices is deferred. Lectern's local reading tracker/fingerprints also stay local. Existing local user data must remain intact; the only remote deletion is the signed-in user's obsolete Bookkeys/Lectern rows from Supabase after successful authenticated access. The owner confirmed that at most one user's data exists and approved removal of those obsolete cloud-only rows.
 
 ## Scope A — data durability and release safety
 
