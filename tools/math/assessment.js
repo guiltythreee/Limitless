@@ -69,8 +69,10 @@
       distinctQuestions:questions.size,distinctFamilies:families.size,correct:correct,incorrect:wrong};
   }
   function remainingCandidates(screeningAttempts,confirmationResults){
-    var completed=new Set((Array.isArray(confirmationResults)?confirmationResults:[]).map(function(row){return row.skillId;}));
-    return confirmationCandidates(screeningAttempts).filter(function(skillId){return!completed.has(skillId);});
+    var settled=new Set((Array.isArray(confirmationResults)?confirmationResults:[]).filter(function(row){
+      return row.status==='provisional-concern'||row.status==='no-concern-observed';
+    }).map(function(row){return row.skillId;}));
+    return confirmationCandidates(screeningAttempts).filter(function(skillId){return!settled.has(skillId);});
   }
   return Object.freeze({VERSION:1,SCREENING_SKILLS:SCREENING_SKILLS,createScreening:createScreening,
     screeningSummary:screeningSummary,confirmationCandidates:confirmationCandidates,
