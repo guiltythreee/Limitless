@@ -8,7 +8,8 @@ Tracking issue: https://github.com/guiltythreee/Limitless/issues/699
 ## Current baseline
 - Main at project resumption: `9a10860d7aee1102910a21494bcccd4863425f14`.
 - Feature branch: `fix/metallurgy-resilient-course-loaders`.
-- Implementation PR: [#711](https://github.com/guiltythreee/Limitless/pull/711); current PR base at creation: `0011fddaeb46533a8623d0252f96249fe7023723`.
+- Implementation PR: [#711](https://github.com/guiltythreee/Limitless/pull/711); current PR head after audit documentation: `01ee768c0399cd210cbab47b25a2771089a06257`.
+- Current main observed after audit: `a9fa4e58779aba620b48dc309e0ca5ff56fdf854`; the PR branch is six commits behind and has not been synchronized. No workflow runs were returned for the latest docs-synchronized PR head, so earlier passes are historical, not exact-head validation.
 - Initial exact-head Metallurgy regression run #50104954691 passed, including `npm run test:resilience`, content-panel tests, full source regression suite and static export. This run tested commit `3bd159cec26f54e6309c17e5d3da16173a22f61f`; rerun is required if the PR head changes.
 - This branch contains a narrow Metallurgy pilot and this handoff/tracker update.
 - No dependency, hosting, global cache, service-worker, storage schema or learner-data changes.
@@ -68,3 +69,8 @@ The source-level route/data-class matrix is now published at `docs/RESILIENT_EXP
 2. Add direct retry + failed-then-successful tests to Probability Book 01/02 and MT200 paper loading.
 3. Ensure Learning Pulse's optional import failure replaces its stuck loading placeholder with an actionable error/retry state.
 4. Add browser failure scenarios using existing Playwright infrastructure before proposing a shared state contract.
+
+
+## Planned Development Dashboard
+
+The project tracker now includes **Limitless Development Dashboard — project to-do**. This is a separate internal development-operations project: read-only GitHub-backed status, no duplicate source of truth, no required AI agent for routine use, no write/merge/deploy controls in the first release. The dashboard is intended to reduce the owner's manual status-check and review load; it is not part of the resilience runtime architecture.
