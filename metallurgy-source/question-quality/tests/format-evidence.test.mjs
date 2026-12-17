@@ -113,7 +113,7 @@ assert.deepEqual(Object.keys(fixtures).sort(),Object.keys(QUESTION_FORMAT_EVIDEN
 for(const [format,question] of Object.entries(fixtures)){
   const issues=validateQuestionFormatEvidence(question);
   assert.deepEqual(issues,[],format+" valid fixture");
-  const profile={id:"strict."+format,format,rules:{requireFormatEvidence:true}};
+  const profile={id:"strict."+format,format,rules:{requireFormatEvidence:true,allowMultipleCorrect:format==="multiple-choice"}};
   assert.equal(validateQuestion(question,profile).passed,true,format+" integrates through validateQuestion");
 }
 
@@ -151,7 +151,7 @@ const defective = [
 for(const [format,question,expectedRule] of defective){
   const issues=validateQuestionFormatEvidence(question);
   assert.ok(issues.some(issue=>issue.rule===expectedRule),format+" defective fixture must fail with "+expectedRule);
-  const result=validateQuestion(question,{id:"strict."+format,format,rules:{requireFormatEvidence:true}});
+  const result=validateQuestion(question,{id:"strict."+format,format,rules:{requireFormatEvidence:true,allowMultipleCorrect:format==="multiple-choice"}});
   assert.equal(result.passed,false,format+" defective fixture must fail through the shared runner");
 }
 
