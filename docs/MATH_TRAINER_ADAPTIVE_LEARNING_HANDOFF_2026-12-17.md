@@ -7,7 +7,7 @@
 **Current main base:** `f7d02f0d413a1684b0bb6ca9fde0b0fc213c5718`  
 **Deployed application commit:** `526ba3fb79c8f69759672c58f9ef13f189d52915`  
 **Status:** Phases 1–3 are merged and deployed. Phase 4 is implemented in [PR #648](https://github.com/guiltythreee/Limitless/pull/648), based on the main SHA above; exact-head checks are queued. The implementation is not merged or deployed yet.  
-**Working branch:** `feat/math-trainer-phase4-consolidated-20261217` at `4598660b85d3a775aa5d46a4a95d190417a0a3c8`  
+**Working branch:** `feat/math-trainer-phase4-consolidated-20261217` at `eb6fe1bd886e11381e5d4f52b67ca828cd68a59f`  
 **Recovery branches:** `backup/math-trainer-phase4-pre-review-20261217` (pre-consolidation Phase 4 branch), `backup/math-trainer-phase4-planner-pre-integration-20261217` (earlier planner draft).
 
 ## Intended learner outcome
@@ -100,7 +100,7 @@ PR #622 introduced the first-use assessment and its `assessment.js` entry point.
 ### Validation and release state
 
 - PR: [#648](https://github.com/guiltythreee/Limitless/pull/648).
-- Current head: `4598660b85d3a775aa5d46a4a95d190417a0a3c8`; exact-head regression and Agent evidence checks are running after the near-100 generator-coverage fix.
+- Current head: `eb6fe1bd886e11381e5d4f52b67ca828cd68a59f`. Exact-head Maths Trainer regression [#50077221688](https://github.com/guiltythreee/Limitless/actions/runs/50077221688), Content Engine [#50077221773](https://github.com/guiltythreee/Limitless/actions/runs/50077221773), Site Navigation [#50077221660](https://github.com/guiltythreee/Limitless/actions/runs/50077221660), Agent evidence [#50077221685](https://github.com/guiltythreee/Limitless/actions/runs/50077221685) and Project status sync [#50077221787](https://github.com/guiltythreee/Limitless/actions/runs/50077221787) all passed. Vercel and Cloudflare preview suites remain queued; production deployment is intentionally deferred until merge.
 - Direct browser/mobile/keyboard/screen-reader review is outstanding; static contract tests do not substitute for it.
 - No Cloudflare deployment has been run for Phase 4. Deploy only after merge; preserve the static-export freshness gate.
 
