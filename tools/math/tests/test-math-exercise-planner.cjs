@@ -51,6 +51,8 @@ plan=planner.buildPlan({skills:[concern,uncertainRecord,demonstrated]},history,{
   tiers,availableSkills:[weak,strong,uncertain,'math.arithmetic.addition','math.arithmetic.subtraction','math.arithmetic.multiplication','math.arithmetic.division','math.number.decimals','math.number.fractions'],familyIdsBySkill:familyMap,defaultTier:'adept',now:1000,sessionLength:12
 });
 assert.equal(plan.slots.length,12,'a full session should fill its requested slot count');
+assert.equal(plan.slots[0].strategy,'transfer',
+  'transfer slots are scheduled before other strategies consume unused families');
 assert.ok(plan.slots.some(slot=>slot.strategy==='remediation'&&slot.skillId===weak),
   'only a calibrated provisional concern receives remediation');
 assert.ok(plan.slots.some(slot=>slot.strategy==='transfer'&&slot.skillId===weak&&slot.requireUnseenFamily),
@@ -74,6 +76,11 @@ assert.ok(plan.slots.every(slot=>(plan.slots.filter(other=>other.skillId===slot.
 const weakTransfer=plan.slots.find(slot=>slot.strategy==='transfer'&&slot.skillId===weak);
 assert.deepEqual(weakTransfer.excludeFamilyIds.slice().sort(),['f1','f2'],
   'transfer slots exclude recently used families for that skill');
+const weakRemediation=plan.slots.find(slot=>slot.strategy==='remediation'&&slot.skillId===weak);
+assert.deepEqual(weakRemediation.excludeFamilyIds.slice().sort(),['f1','f2'],
+  'remediation also prefers fresh families without claiming a transfer check');
+assert.ok(plan.summary.message.includes('tests transfer'),
+  'the summary names transfer only when transfer slots are actually present');
 
 const higherConcern=record(strong,'adept','provisional-concern',{
   distinctQuestions:8,distinctIncorrectQuestions:5,questionFamilies:2,accuracy:0.375,
