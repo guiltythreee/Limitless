@@ -84,7 +84,7 @@ export async function resolvePublicIPv4(hostname, lookup = dnsLookup) {
   return ipv4[0].address;
 }
 
-function httpsGetPinned(url, { timeoutMs, maxBytes, resolveHost }) {
+export function httpsGetPinned(url, { timeoutMs, maxBytes, resolveHost, requestImpl = https.request }) {
   return new Promise((resolve, reject) => {
     let settled = false;
     const finish = (fn, value) => { if (!settled) { settled = true; fn(value); } };
@@ -95,7 +95,7 @@ function httpsGetPinned(url, { timeoutMs, maxBytes, resolveHost }) {
     resolveHost(url.hostname).then(address => {
       clearTimeout(dnsTimer);
       if (settled) return;
-      const request = https.request(url, {
+      const request = requestImpl(url, {
         method: "GET",
         agent: false,
         servername: url.hostname,
