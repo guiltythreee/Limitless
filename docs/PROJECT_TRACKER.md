@@ -4,6 +4,40 @@
 
 > This is the cross-project entry point for every new development session. It is a live register, not a substitute for project-specific handoffs. Every status must be tied to a date, commit, PR or workflow. Revalidate it before acting.
 
+## Data durability and offline sections — project to-do (17 December 2026)
+
+**Tracking issue:** [#697 — Data durability, safe major updates, and downloadable offline sections](https://github.com/guiltythreee/Limitless/issues/697).  
+**Initial base:** `7ddc7a01210f65f010e8a7b8197975ebaa1f9844`. **Status:** project registered; Phase 0 reconnaissance not yet complete.
+
+### Goal
+Protect every existing user-data surface through major application/course updates and let users explicitly download selected sections for reliable offline use, with truthful per-feature capability labels.
+
+### Existing architecture to preserve
+- `docs/CLOUD_SYNC_STORAGE_REGISTRY.md` owns the allowlist of localStorage keys mirrored by `supabase/cloud-sync.js`; unknown keys remain local-only.
+- Supabase sync is local-first, account-scoped and has a per-account outbox/tombstone model. It does not cover IndexedDB-only data.
+- Bookkeys source files/artwork remain in its `bookkeys-lib` IndexedDB database and are not synced across devices; preserve its current backup/import contract.
+- Math Trainer PR #658 added serialization/import contract tests, but actual browser download/upload round-trip remains outstanding.
+- Initial service-worker search did not identify a first-party registration; full-tree verification is required before choosing an offline architecture.
+
+### Phases
+1. [ ] **Phase 0 — inventory and threat/data-loss model:** enumerate every storage owner, schema/version, migration path, backup/import path, account boundary, offline queue, section asset graph and existing test. Record Take/Borrow/Build and release risks.
+2. [ ] **Phase 1 — preservation contract:** additive/idempotent versioned migrations, pre-migration recovery snapshots, integrity checks, atomic commit where possible, no-downgrade/unknown-key preservation, and CI release gate.
+3. [ ] **Phase 2 — full backup/restore:** user-controlled export and validated restore for supported local and cloud-backed data, checksums/metadata/omissions, actual browser download/upload round-trip and rollback.
+4. [ ] **Phase 3 — offline foundation:** section manifests, explicit downloads, progress/pause/cancel/remove/update, integrity, atomic replacement, quota/eviction handling and strict exclusion of auth/private/user-upload data.
+5. [ ] **Phase 4 — one offline pilot:** airplane-mode first use, supported lessons/exercises, local progress, reconnect sync, interruption recovery and update rollback.
+6. [ ] **Phase 5 — measured rollout:** expand only after per-section capability, size, accessibility, mobile/browser and production acceptance.
+
+### Non-negotiable boundaries
+- Preserve existing localStorage/IndexedDB keys, Bookkeys file bytes, annotations, reading positions, attempts, progress, rewards, account state, Supabase records, outbox/tombstones and stable IDs.
+- Do not replace Supabase, module-owned stores, Bookkeys IndexedDB or course progress engines.
+- Do not upload private books/files or cache auth/private responses in shared offline caches.
+- Do not silently reset, downgrade or partially migrate data. Keep a recoverable old state until a new state is verified.
+- Do not promise that external embeds, remote APIs or AI features work offline unless all dependencies are bundled and tested.
+- No new datastore, migration framework or PWA framework until Phase 0 reuse research proves it necessary.
+
+**Reuse decision (initial): Borrow existing storage registry, Supabase outbox semantics, Bookkeys backup/IndexedDB, Math Trainer import contract and current CI/browser runners; pending full Phase 0 verification.**  
+**Next action:** Phase 0 storage/offline inventory. No runtime code or user data has been changed.
+
 ## Current baseline — 17 December 2026
 
 - **Main:** `1b9981849ea91b94620ddea85bc1d048ab300339`.
