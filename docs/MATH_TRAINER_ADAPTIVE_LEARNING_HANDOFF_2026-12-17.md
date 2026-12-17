@@ -5,8 +5,8 @@
 **GitHub Project:** #1, Limitless Engineering Backlog  
 **Repository:** `guiltythreee/Limitless`  
 **Current main:** `0c36a15a1dab60ab53b6761babd6429eb216c392`  
-**Last verified deployed application commit before Phase 5:** `6fee5b572d492a3ff1836b52866f171c3b227e3a`  
-**Status:** Phases 1–5 are merged. Phase 5 merged through [PR #652](https://github.com/guiltythreee/Limitless/pull/652) as `0c36a15a1dab60ab53b6761babd6429eb216c392`. Exact-head CI passed. Post-merge Cloudflare deployment is queued as run [#50089949073](https://github.com/guiltythreee/Limitless/actions/runs/50089949073); direct browser/mobile/accessibility acceptance remains Phase 6 work.
+**Post-Phase-5 deployed application commit:** `0c36a15a1dab60ab53b6761babd6429eb216c392`  
+**Status:** Phases 1–5 are merged. Phase 5 merged through [PR #652](https://github.com/guiltythreee/Limitless/pull/652) as `0c36a15a1dab60ab53b6761babd6429eb216c392`. Exact-head CI passed. Post-merge Cloudflare deployment [#50089949073](https://github.com/guiltythreee/Limitless/actions/runs/50089949073) succeeded; Wrangler logs confirm the Maths Trainer HTML and retention scheduler assets were uploaded. Direct browser/mobile/accessibility and a dedicated HTTP GET check for the Maths Trainer route remain Phase 6 work.
 **Phase 5 implementation head validated:** `9a544b3cf21f0d07083499f74473016b7dff891f` on branch `feat/math-trainer-longitudinal-retention-mainline-20261217`; merged by PR #652. The previous Phase 4 implementation head remains recorded below.  
 **Recovery branches:** `backup/math-trainer-phase4-pre-review-20261217` (pre-consolidation Phase 4 branch), `backup/math-trainer-phase4-planner-pre-integration-20261217` (earlier planner draft).
 
@@ -119,15 +119,15 @@ PR #622 introduced the first-use assessment and its `assessment.js` entry point.
 
 ## Remaining phases
 
-1. **Phase 6 — product acceptance:** direct browser/mobile/keyboard/accessibility review, import/export compatibility, learner-data preservation, and post-Phase-5 Cloudflare production acceptance for the integrated adaptive experience.
+1. **Phase 6 — product acceptance:** direct browser/mobile/keyboard/accessibility review, explicit import/export round-trip tests for additive retention metadata, learner-data preservation, and a dedicated production HTTP GET/smoke check for the Maths Trainer HTML and scheduler asset.
 
 ## Validation status
 
 - **PR #640 exact head:** `7efbca84c5d3b35242b990858b36474908ebb526`; Maths Trainer Regression Tests [#50071090610](https://github.com/guiltythreee/Limitless/actions/runs/50071090610), Content Processing Engine [#50071090476](https://github.com/guiltythreee/Limitless/actions/runs/50071090476), Site Navigation [#50071090678](https://github.com/guiltythreee/Limitless/actions/runs/50071090678), Agent PR evidence [#50071090731](https://github.com/guiltythreee/Limitless/actions/runs/50071090731) and backlog sync [#50071090782](https://github.com/guiltythreee/Limitless/actions/runs/50071090782) all passed.
 - **PR #622 exact head:** `00e96ecbdf158f6799f7626cead83d4b64c7c825`; all seven associated PR workflow runs passed, including Maths Trainer Regression Tests, Site Navigation, Content Processing Engine, Agent PR evidence and backlog sync.
 - **Current main:** Maths Trainer Regression Tests and Site Navigation passed on `526ba3fb79c8f69759672c58f9ef13f189d52915`.
-- **Production before Phase 5:** Cloudflare deployment [#50087092848](https://github.com/guiltythreee/Limitless/actions/runs/50087092848) succeeded on main `6fee5b572d492a3ff1836b52866f171c3b227e3a`, including export freshness, Bookkeys build/staging, content registry/routes, Studies/navigation, search, Worker/static assets, Bookkeys iframe, Open Source tooling assets and production search-index checks.
-- **Post-Phase-5 production:** Cloudflare deployment [#50089949073](https://github.com/guiltythreee/Limitless/actions/runs/50089949073) was queued on merge commit `0c36a15a1dab60ab53b6761babd6429eb216c392`; verify its result and production routes before claiming Phase 5 deployed.
+- **Production before Phase 5:** Cloudflare deployment [#50087092848](https://github.com/guiltythreee/Limitless/actions/runs/50087092848) succeeded on main `6fee5b572d492a3ff1836b52866f171c3b227e3a`.
+- **Post-Phase-5 production:** Cloudflare deployment [#50089949073](https://github.com/guiltythreee/Limitless/actions/runs/50089949073) succeeded on merge commit `0c36a15a1dab60ab53b6761babd6429eb216c392`. All 17 deployment steps passed, including export freshness, build/registry/route validation, Worker/static asset deployment, Bookkeys iframe and production search-index verification. Wrangler logs explicitly list `/tools/math/index.html`, `/tools/math/game.js`, `/tools/math/math-coach.js`, `/tools/math/run-state.js` and `/tools/math/retention-review.js` among uploaded assets. The dedicated HTTP GET/learner browser check for the Maths Trainer route remains Phase 6 work.
 - Manual browser/mobile/accessibility review was explicitly waived by the owner for this release and was not performed.
 
 ## Preservation boundaries
