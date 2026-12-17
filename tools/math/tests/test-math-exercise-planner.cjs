@@ -48,7 +48,7 @@ const history=[
   attempt(strong,'s1','old-5',5),attempt(strong,'s2','old-6',6)
 ];
 plan=planner.buildPlan({skills:[concern,uncertainRecord,demonstrated]},history,{
-  tiers,availableSkills:[weak,strong,uncertain],familyIdsBySkill:familyMap,defaultTier:'adept',now:1000,sessionLength:12
+  tiers,availableSkills:[weak,strong,uncertain,'math.arithmetic.addition','math.arithmetic.subtraction','math.arithmetic.multiplication','math.arithmetic.division','math.number.decimals','math.number.fractions'],familyIdsBySkill:familyMap,defaultTier:'adept',now:1000,sessionLength:12
 });
 assert.equal(plan.slots.length,12,'a full session should fill its requested slot count');
 assert.ok(plan.slots.some(slot=>slot.strategy==='remediation'&&slot.skillId===weak),
