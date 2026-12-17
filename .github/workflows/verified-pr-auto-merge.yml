@@ -161,9 +161,9 @@ jobs:
                   source_run_id="$(jq -r '.metadata.sourceRunId' <<< "$generated_export_inspect")"
                   export_target="$(jq -r '.metadata.exportTarget' <<< "$generated_export_inspect")"
                   mapfile -t source_pathspecs < <(jq -r '.sourcePathspecs[]' <<< "$generated_export_inspect")
-                  source_run="$(gh api "repos/$GH_REPO/actions/runs/$source_run_id" 2>/dev/null || printf '{}')"
-                  source_jobs="$(gh api "repos/$GH_REPO/actions/runs/$source_run_id/jobs?per_page=100" 2>/dev/null || printf '{"jobs":[]}')"
-                  marker_response="$(gh api "repos/$GH_REPO/contents/$export_target/.source-commit?ref=$head_sha" 2>/dev/null || printf '{}')"
+                  source_run="$(GH_TOKEN="$GITHUB_TOKEN" gh api "repos/$GH_REPO/actions/runs/$source_run_id" 2>/dev/null || printf '{}')"
+                  source_jobs="$(GH_TOKEN="$GITHUB_TOKEN" gh api "repos/$GH_REPO/actions/runs/$source_run_id/jobs?per_page=100" 2>/dev/null || printf '{"jobs":[]}')"
+                  marker_response="$(GH_TOKEN="$GITHUB_TOKEN" gh api "repos/$GH_REPO/contents/$export_target/.source-commit?ref=$head_sha" 2>/dev/null || printf '{}')"
                   source_marker="$(jq -r '.content // ""' <<< "$marker_response" | base64 --decode 2>/dev/null | tr -d '\r\n' || true)"
                   source_commit_is_ancestor=false
                   main_diff_files='[]'
