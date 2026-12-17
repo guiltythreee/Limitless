@@ -193,6 +193,12 @@ jobs:
         env:
           BOOKKEYS_PRODUCTION_ORIGIN: https://limitless.beyondthelimits.workers.dev
         run: npx playwright test --grep "Bookkeys production-path export renders inside the host iframe"
+      - name: Verify Maths Trainer production experience and progress backup round-trip
+        if: steps.export-freshness.outputs.ready == 'true'
+        working-directory: tools/typing-next-source
+        env:
+          MATH_TRAINER_PRODUCTION_ORIGIN: https://limitless.beyondthelimits.workers.dev
+        run: npx playwright test --config playwright.math.config.ts
       - name: Verify production search index is published
         if: steps.export-freshness.outputs.ready == 'true'
         run: node scripts/test-production-search.mjs
