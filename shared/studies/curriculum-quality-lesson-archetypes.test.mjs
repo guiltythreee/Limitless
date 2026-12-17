@@ -175,7 +175,7 @@ assert.ok(incompleteReviewResult.findings.some(finding => finding.code === "less
 const unsafeSourcePath = makeLesson("theory-exposition");
 unsafeSourcePath.source.sourcePath = "../outside/course.ts";
 const unsafeSourceResult = validateCurriculumQualityLessonEvidence(unsafeSourcePath,{contentIndex});
-assert.ok(unsafeSourceResult.findings.some(finding => finding.code === "lesson-source-provenance-incomplete"));
+assert.ok(unsafeSourceResult.findings.some(finding => finding.code === "lesson-source-path-invalid"));
 
 const noIndex = validateCurriculumQualityLessonEvidence(makeLesson("theory-exposition"));
 assert.ok(noIndex.findings.some(finding => finding.code === "lesson-content-index-missing"));
