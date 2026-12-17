@@ -1,4 +1,5 @@
 import { MT201_MANIFEST } from "../courses/manifests/mt201";
+import { METALLURGY_CURRICULUM_QUALITY_PROFILES } from "./curriculum-quality-profiles";
 import { MT202_MANIFEST } from "../courses/manifests/mt202";
 import { MT203_MANIFEST } from "../courses/manifests/mt203";
 import { MT200_MANIFEST } from "../courses/manifests/mt200";
@@ -101,6 +102,7 @@ export const METALLURGY_STUDIES_REGISTRATION = {
   },
   content,
   pathways: [],
+  curriculumQualityProfiles: METALLURGY_CURRICULUM_QUALITY_PROFILES,
   /**
    * Read each course's existing browser-local record directly. These reads
    * deliberately bypass loadProgress() so discovery cannot normalise, migrate,

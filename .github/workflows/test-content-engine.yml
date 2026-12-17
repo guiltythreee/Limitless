@@ -148,6 +148,8 @@ jobs:
         run: node scripts/content-engine.mjs validate
       - name: Validate generated Studies catalogue
         run: node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs scripts/generate-studies-catalog.mjs
+      - name: Test curriculum quality parameter contract
+        run: node shared/studies/curriculum-quality-contract.test.mjs
       - name: Validate Studies and navigation interoperability
         env:
           CURRICULUM_AUDIT_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}

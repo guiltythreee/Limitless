@@ -4,6 +4,7 @@ import { STUDY_REGISTRATIONS } from "../shared/studies/registrations.ts";
 import { validateStudyRegistry, resolveStudyContentReference } from "../shared/studies/registry.ts";
 import { buildStudyCurriculumStateIndex } from "../shared/studies/academic-taxonomy.mjs";
 import { SITE_NAV } from "../shared/site-nav.mjs";
+import { auditCurriculumQualityProfiles, validateCurriculumQualityParameterCatalog } from "../shared/studies/curriculum-quality-contract.mjs";
 import {
   buildCurriculumIntegrityReport,
   checkExternalResourceReachability,
@@ -128,6 +129,13 @@ let curriculumReport = buildCurriculumIntegrityReport({
 if (process.env.CURRICULUM_AUDIT_CHECK_EXTERNAL_LINKS === "true") {
   curriculumReport = await checkExternalResourceReachability(curriculumReport);
 }
+const catalogErrors = validateCurriculumQualityParameterCatalog();
+if (catalogErrors.length) throw new Error("Curriculum quality parameter catalog is invalid:\n" + catalogErrors.map(error => "- " + error).join("\n"));
+const qualityProfileReport = auditCurriculumQualityProfiles(STUDY_REGISTRATIONS);
+curriculumReport.qualityProfiles = qualityProfileReport;
+curriculumReport.summary.qualityProfileCount = qualityProfileReport.summary.profileCount;
+curriculumReport.summary.qualityProfileErrorCount = qualityProfileReport.summary.errorCount;
+curriculumReport.summary.qualityProfileWarningCount = qualityProfileReport.summary.warningCount;
 await writeFile(AUDIT_PATH, JSON.stringify(curriculumReport, null, 2) + "\n", "utf8");
 const auditSummary = [
   "### Cross-section curriculum integrity audit",
@@ -146,6 +154,11 @@ const auditSummary = [
     + " | " + section.registeredContentCount + " | " + section.indexedDocumentCount
     + " | " + (section.missingItems.join(", ") || "—") + " |"),
   "",
+  "Quality profiles: " + qualityProfileReport.summary.profileCount
+    + " | hard errors: " + qualityProfileReport.summary.errorCount
+    + " | review findings: " + qualityProfileReport.summary.warningCount,
+  "Profile unit kinds: " + [...new Set(qualityProfileReport.profiles.map(profile => profile.unitKind))].sort().join(", "),
+  "Unprofiled registrations: " + qualityProfileReport.summary.unprofiledRegistrationIds.join(", "),
   "Report artifact: curriculum-integrity-report.json",
   "Progress inspection: prohibited; only static source IDs and synthetic fixtures are used.",
   "",
@@ -154,9 +167,9 @@ if (process.env.GITHUB_STEP_SUMMARY) {
   await appendFile(process.env.GITHUB_STEP_SUMMARY, auditSummary, "utf8");
 }
 console.log(auditSummary);
-if (curriculumReport.summary.errorCount) {
-  throw new Error("Curriculum integrity audit found " + curriculumReport.summary.errorCount
-    + " hard integrity error(s). See curriculum-integrity-report.json and the workflow summary.");
+if (curriculumReport.summary.errorCount || qualityProfileReport.summary.errorCount) {
+  throw new Error("Curriculum integrity/profile audit found " + (curriculumReport.summary.errorCount + qualityProfileReport.summary.errorCount)
+    + " hard error(s). See curriculum-integrity-report.json and the workflow summary.");
 }
 const documentsByRoute = new Map();
 for (const document of registry.documents) {
