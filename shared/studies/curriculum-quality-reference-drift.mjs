@@ -86,7 +86,8 @@ export function assessCurriculumQualityReference(reference, {
     findings: [...new Set(findings)].sort(),
     authorityApproved: reference?.authorityReviewStatus === "approved"
       && nonEmpty(reference?.authorityReviewer)
-      && authorityReviewedAt !== null && now !== null && authorityReviewedAt <= now\n      && now - authorityReviewedAt <= maxAgeDays * 86400000,
+      && authorityReviewedAt !== null && now !== null && authorityReviewedAt <= now
+      && now - authorityReviewedAt <= maxAgeDays * 86400000,
     freshnessWindowDays: maxAgeDays
   };
 }
