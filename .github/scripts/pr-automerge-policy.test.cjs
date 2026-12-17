@@ -197,3 +197,14 @@ test('Dependabot updates with an invalid title remain blocked even when files lo
   assert.equal(result.autoMerge, false);
   assert.match(result.reason, /title must use the chore\(deps\): prefix/);
 });
+
+test('typed curriculum metadata uses its module validator rather than the browser UI gate', () => {
+  const result = classify([
+    'probability-source/app/content/coverage.ts',
+    'probability-source/app/studies/registration.ts',
+  ]);
+  assert.equal(result.autoMerge, true);
+  assert.deepEqual(result.requiredValidationWorkflows, ['Build Probability']);
+  assert.equal(classify(['probability-source/app/components/card.tsx']).autoMerge, false);
+  assert.equal(classify(['src/unmapped-model.ts']).autoMerge, false);
+});
