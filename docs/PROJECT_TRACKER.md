@@ -654,3 +654,16 @@ The deploy workflow previously ignored changes to its own workflow file. PR #707
 - PR #763 contains the deterministic pinned-source provenance verifier. Its Node tests have passed historically, but current exact-head CI is still being corrected; it is not approved for merge yet.
 - The verifier is not a semantic reviewer. GitHub Models was retired on 30 July 2026. GitHub's supported Copilot CLI Actions route can use GITHUB_TOKEN with `copilot-requests: write`, but usage in a personally-owned repository is billed to the owner's Copilot seat. No Copilot review job is enabled; explicit owner authorization and confirmed entitlement are required before introducing that billing path.
 - Issue #715 owns the semantic-review gate and records this limitation. No new paid service, API secret or model endpoint has been introduced.
+
+
+## Research-verification merge checkpoint — 17 December 2026
+
+- PR #763 merged as `c0e59488a3820c9955706fbafe24c3afcb18f693`. Its exact PR-head Agent PR evidence gate passed; verifier tests and source-level inspection were completed.
+- The merged deterministic verifier checks immutable commit identity, same-revision evidence links, source-file retrievability/non-empty content, mixed local-only/external declaration rejection, and avoids sending the GitHub token to raw.githubusercontent.com.
+- This is provenance verification only. It does not semantically interpret licenses/manifests, runtime compatibility, test relevance or diff-to-reuse alignment. Issue #715 remains open.
+- GitHub Models was retired 30 July 2026. Copilot CLI in GitHub Actions is the currently documented path, but using GITHUB_TOKEN in this personally-owned repository is billed to the owner's Copilot seat. No model reviewer has been enabled pending explicit billing authorization and confirmed entitlement.
+
+## Engineering Backlog Project #1 — Status readback — 17 December 2026
+
+- PR #768 adds a read-only paginated ProjectV2 Status query for #535, #418, #414, #394 and #311, scoped by exact issue URL to this repository.
+- Tests for Project status sync pass on the current PR head; the Agent PR evidence check is queued. The actual values have not yet been read from the live board. Keep #733 open until the post-merge trusted-main job summary reports them.
