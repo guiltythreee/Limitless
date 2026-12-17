@@ -105,7 +105,7 @@ const invalidConceptArchetypeAudit = auditCurriculumQualityProfiles([
   registration(profile({topicEvidence:invalidConceptArchetype}))
 ]);
 assert.ok(invalidConceptArchetypeAudit.findings.some(f =>
-  f.code==="curriculum-quality-concept-archetype-concept-archetype-unknown" && f.severity==="error"));
+  f.code==="curriculum-quality-concept-archetype-unknown" && f.severity==="error"));
 
 const draftWithoutArchetype = auditCurriculumQualityProfiles([registration(profile({
   review:{profileStatus:"draft",independentSampleStatus:"pending"},
