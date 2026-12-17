@@ -64,7 +64,7 @@ jobs:
         if: env.GH_TOKEN != ''
         run: node --test .github/scripts/pr-automerge-policy.test.cjs
 
-      - name: Merge only fully validated PRs and explain every hold
+      - name: Evaluate queue, merge eligible PRs, and explain every hold
         if: env.GH_TOKEN != ''
         shell: bash
         run: |
@@ -72,25 +72,58 @@ jobs:
 
           main_sha="$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq '.object.sha')"
           echo "Evaluating open PRs against main $main_sha"
+          echo "## Automatic PR queue" >> "$GITHUB_STEP_SUMMARY"
+          echo "| PR | Status | Explicit reason / next action |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|---|" >> "$GITHUB_STEP_SUMMARY"
+
+          report_status() {
+            local status="$1"
+            local reason="$2"
+            reason="$(printf '%s' "$reason" | tr '\n' ' ' | sed 's/|/\\|/g')"
+            printf '| [#%s](https://github.com/%s/pull/%s) | `%s` | %s |\n' "$number" "$GH_REPO" "$number" "$status" "$reason" >> "$GITHUB_STEP_SUMMARY"
+          }
 
           gh api --paginate --jq '
             .[]
             | select(.base.ref == "main")
-            | select(.draft == false)
-            | select(.user.login == "guiltythreee")
-            | select(.head.repo.full_name == "guiltythreee/Limitless")
-            | [.number, .head.sha, .head.ref]
-            | @tsv
+            | {number, head_sha: .head.sha, head_ref: .head.ref,
+               author: .user.login, head_repo: (.head.repo.full_name // ""),
+               draft, title}
+            | @json
           ' "repos/$GH_REPO/pulls?state=open&per_page=100" |
-          while IFS=$'\t' read -r number head_sha head_ref; do
+          while IFS= read -r snapshot; do
+            number="$(jq -r '.number' <<< "$snapshot")"
+            head_sha="$(jq -r '.head_sha' <<< "$snapshot")"
+            head_ref="$(jq -r '.head_ref' <<< "$snapshot")"
+            author="$(jq -r '.author' <<< "$snapshot")"
+            head_repo="$(jq -r '.head_repo' <<< "$snapshot")"
+            draft_snapshot="$(jq -r '.draft' <<< "$snapshot")"
             [[ -n "$number" ]] || continue
             echo "::group::PR #$number ($head_ref)"
+
+            if [[ "$author" != "guiltythreee" ]]; then
+              report_status "HUMAN_REVIEW_REQUIRED" "Author '$author' is outside the trusted owner-authored policy. Dependency/third-party PRs need the dedicated dependency validator policy."
+              echo "Hold: third-party/dependency PR."
+              echo "::endgroup::"
+              continue
+            fi
+            if [[ "$head_repo" != "$GH_REPO" ]]; then
+              report_status "HUMAN_REVIEW_REQUIRED" "Fork PRs are excluded from privileged auto-merge."
+              echo "Hold: fork PR."
+              echo "::endgroup::"
+              continue
+            fi
+            if [[ "$draft_snapshot" == "true" ]]; then
+              report_status "HUMAN_REVIEW_REQUIRED" "Draft PR. Mark ready for review when implementation and tests are complete."
+              echo "Hold: draft PR."
+              echo "::endgroup::"
+              continue
+            fi
 
             pr="$(gh api "repos/$GH_REPO/pulls/$number")"
             current_head="$(jq -r '.head.sha' <<< "$pr")"
             base_ref_sha="$(jq -r '.base.sha' <<< "$pr")"
             mergeable="$(jq -r '.mergeable' <<< "$pr")"
-            draft="$(jq -r '.draft' <<< "$pr")"
 
             if [[ "$current_head" != "$head_sha" ]]; then
               report_status "AUTOMATION_ERROR" "PR head changed while the queue was being read; it will be reconsidered on the next run."
@@ -101,7 +134,7 @@ jobs:
 
             if jq -e '
               [.labels[]?.name | ascii_downcase]
-              | any(. == "hold" or . == "manual-review" or . == "needs-human-review" or . == "needs-visual-review" or . == "do-not-merge")
+              | any(. == "hold" or . == "manual-review" or . == "needs-human-review" or . == "needs-visual-review" or . == "do-not-merge" or . == "blocked" or . == "requires-user-acceptance")
             ' <<< "$pr" >/dev/null; then
               report_status "HUMAN_REVIEW_REQUIRED" "A manual-review/hold label is present; remove it only after the underlying concern is resolved."
               echo "Skip: a manual-review/hold label is present."
@@ -113,26 +146,38 @@ jobs:
             policy_input="$(jq -n --argjson pr "$pr" --argjson files "$changed_files" --arg repository_full_name "$GH_REPO" '{files: $files, body: $pr.body, labels: $pr.labels, draft: $pr.draft, headRepoFullName: $pr.head.repo.full_name, repositoryFullName: $repository_full_name}')"
             policy_decision="$(printf '%s' "$policy_input" | node .github/scripts/pr-automerge-policy.cjs)"
             if [[ "$(jq -r '.autoMerge' <<< "$policy_decision")" != "true" ]]; then
-              report_status "VALIDATION_MISSING" "$(jq -r '.reason' <<< "$policy_decision")"
-              echo "Skip: policy hold — $(jq -r '.reason' <<< "$policy_decision")"
+              policy_reason="$(jq -r '.reason' <<< "$policy_decision")"
+              if [[ "$policy_reason" == *"validator"* ]]; then
+                report_status "VALIDATION_MISSING" "$policy_reason"
+              else
+                report_status "HUMAN_REVIEW_REQUIRED" "$policy_reason"
+              fi
+              echo "Skip: policy hold — $policy_reason"
               echo "::endgroup::"
               continue
             fi
             echo "Policy approved: $(jq -r '.kind' <<< "$policy_decision")"
-            if [[ "$mergeable" != "true" ]]; then
-              report_status "MERGE_CONFLICT" "GitHub has not confirmed a conflict-free merge; resolve conflicts or wait for mergeability to refresh."
-              echo "Skip: GitHub has not confirmed a conflict-free merge."
+
+            if [[ "$mergeable" == "false" ]]; then
+              report_status "MERGE_CONFLICT" "GitHub reports this PR is not mergeable. Resolve conflicts, then checks will rerun."
+              echo "Skip: GitHub reports a merge conflict."
+              echo "::endgroup::"
+              continue
+            elif [[ "$mergeable" != "true" ]]; then
+              report_status "WAITING_FOR_CHECKS" "GitHub is still calculating mergeability. The controller will retry on its next run."
+              echo "Skip: mergeability is not yet known."
               echo "::endgroup::"
               continue
             fi
+
             if [[ "$base_ref_sha" != "$main_sha" ]]; then
               echo "PR is behind main; requesting GitHub's non-force branch update."
               if gh pr update-branch "$number"; then
                 report_status "BRANCH_OUT_OF_DATE" "Branch update requested against main; exact-head checks must rerun before merge."
-                echo "Branch update requested. Checks will rerun on the new head; this PR will be reconsidered later."
+                echo "Branch update requested. Checks will rerun on the new head."
               else
-                report_status "BRANCH_OUT_OF_DATE" "GitHub could not update the branch; resolve conflicts or update it manually, then checks will rerun."
-                echo "::warning::GitHub could not update PR #$number; it remains open for conflict resolution."
+                report_status "BRANCH_OUT_OF_DATE" "GitHub could not update the branch. Resolve conflicts or update it manually; checks must rerun."
+                echo "::warning::GitHub could not update PR #$number."
               fi
               echo "::endgroup::"
               continue
@@ -140,25 +185,23 @@ jobs:
 
             reviews="$(gh api --paginate --slurp "repos/$GH_REPO/pulls/$number/reviews?per_page=100")"
             if jq -e '[.[][]?] | group_by(.user.login) | map(max_by(.submitted_at // "")) | any(.state == "CHANGES_REQUESTED")' <<< "$reviews" >/dev/null; then
-              report_status "HUMAN_REVIEW_REQUIRED" "The latest submitted review requests changes; address its feedback before retrying."
+              report_status "HUMAN_REVIEW_REQUIRED" "The latest submitted review requests changes. Address the requested changes before retrying."
               echo "Skip: a latest reviewer decision requests changes."
               echo "::endgroup::"
               continue
             fi
 
-            # gh pr checks exposes the current PR rollup, including workflow
-            # identity and pending states. It may return exit code 8 while
-            # checks are pending, so validate the captured JSON separately.
             set +e
             checks="$(GH_TOKEN="$GITHUB_TOKEN" gh pr checks "$number" --json name,state,bucket,workflow,startedAt,completedAt 2>&1)"
             checks_exit=$?
             set -e
             if ! jq -e 'type == "array"' <<< "$checks" >/dev/null 2>&1; then
-              report_status "AUTOMATION_ERROR" "Could not read the check rollup (gh exit $checks_exit); verify token permissions and GitHub API availability."
-              echo "Skip: could not read the PR check rollup (gh exit $checks_exit)."
+              report_status "AUTOMATION_ERROR" "Could not read the check rollup (gh exit $checks_exit). Verify token permissions and GitHub API availability."
+              echo "Skip: could not read the PR check rollup."
               echo "::endgroup::"
               continue
             fi
+
             latest_checks="$(jq -c 'group_by([.name, (.workflow // "")]) | map(max_by(.startedAt // .completedAt // ""))' <<< "$checks")"
             if ! jq -e '
               length > 0
@@ -168,7 +211,7 @@ jobs:
               pending_failed="$(jq -r '[.[] | select(.bucket != "pass" and .bucket != "skipping") | "\(.name): \(.bucket)"] | join("; ")' <<< "$latest_checks")"
               [[ -n "$pending_failed" ]] || pending_failed="Agent PR evidence has not passed."
               report_status "WAITING_FOR_CHECKS" "$pending_failed"
-              echo "Skip: at least one latest check is pending/failed, or Agent PR evidence has not passed."
+              echo "Skip: latest checks are pending/failed or Agent PR evidence has not passed."
               jq -r '.[] | "  - \(.name) [\(.workflow // "external")]: \(.bucket)"' <<< "$latest_checks"
               echo "::endgroup::"
               continue
@@ -177,7 +220,7 @@ jobs:
             while IFS= read -r required_workflow; do
               [[ -n "$required_workflow" ]] || continue
               if ! jq -e --arg workflow "$required_workflow" 'any(.[]; .workflow == $workflow and .bucket == "pass")' <<< "$latest_checks" >/dev/null; then
-                report_status "VALIDATION_MISSING" "Required exact-head validator `$required_workflow` is missing or not passing; inspect that workflow run."
+                report_status "VALIDATION_MISSING" "Required exact-head validator '$required_workflow' is missing or not passing. Inspect that workflow run."
                 echo "Skip: required exact-head validator is missing or not passing: $required_workflow"
                 echo "::endgroup::"
                 continue 2
@@ -186,15 +229,12 @@ jobs:
 
             statuses="$(gh api "repos/$GH_REPO/commits/$head_sha/status")"
             if ! jq -e 'all(.statuses[]; .state == "success")' <<< "$statuses" >/dev/null; then
-              report_status "CHECKS_FAILED" "One or more legacy commit statuses are not successful; inspect commit status contexts."
+              report_status "CHECKS_FAILED" "One or more legacy commit statuses are not successful; inspect their status contexts."
               echo "Skip: one or more legacy commit statuses are not successful."
               echo "::endgroup::"
               continue
             fi
 
-            # Re-read both refs immediately before merging. The SHA guard
-            # protects the PR head; this additional check protects the base
-            # from advancing while the checks were being evaluated.
             final_main_sha="$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq '.object.sha')"
             final_pr="$(gh api "repos/$GH_REPO/pulls/$number")"
             if [[ "$(jq -r '.head.sha' <<< "$final_pr")" != "$head_sha" || "$(jq -r '.base.sha' <<< "$final_pr")" != "$final_main_sha" || "$(jq -r '.mergeable' <<< "$final_pr")" != "true" ]]; then
@@ -207,20 +247,18 @@ jobs:
             final_policy_input="$(jq -n --argjson pr "$final_pr" --argjson files "$changed_files" --arg repository_full_name "$GH_REPO" '{files: $files, body: $pr.body, labels: $pr.labels, draft: $pr.draft, headRepoFullName: $pr.head.repo.full_name, repositoryFullName: $repository_full_name}')"
             final_policy_decision="$(printf '%s' "$final_policy_input" | node .github/scripts/pr-automerge-policy.cjs)"
             if [[ "$(jq -r '.autoMerge' <<< "$final_policy_decision")" != "true" ]]; then
-              report_status "VALIDATION_MISSING" "Final policy recheck: $(jq -r '.reason' <<< "$final_policy_decision")"
-              echo "Skip: latest PR body/labels/path policy requires manual review — $(jq -r '.reason' <<< "$final_policy_decision")"
+              report_status "HUMAN_REVIEW_REQUIRED" "Final policy recheck: $(jq -r '.reason' <<< "$final_policy_decision")"
+              echo "Skip: final policy recheck requires a hold."
               echo "::endgroup::"
               continue
             fi
 
-            # The SHA guard prevents a race from merging a commit different
-            # from the exact head whose checks were inspected above.
             if merge_result="$(gh api --method PUT "repos/$GH_REPO/pulls/$number/merge" -f sha="$head_sha" -f merge_method=squash 2>&1)"; then
               if [[ "$(jq -r '.merged' <<< "$merge_result")" == "true" ]]; then
                 report_status "MERGED" "All policy, exact-head checks, required validators and mergeability checks passed."
                 echo "Merged PR #$number at validated head $head_sha."
               else
-                report_status "AUTOMATION_ERROR" "GitHub merge endpoint declined the request: $(jq -r '.message // .' <<< "$merge_result" 2>/dev/null || printf '%s' "$merge_result")"
+                report_status "AUTOMATION_ERROR" "GitHub did not merge this PR: $(jq -r '.message // "No merge message returned"' <<< "$merge_result")"
                 echo "::warning::GitHub did not merge PR #$number: $merge_result"
               fi
             else
