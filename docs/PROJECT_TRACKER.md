@@ -509,3 +509,16 @@ Determine whether independently generated module exports are required, whether t
 **Boundary:** internal architecture work, not curriculum work. Do not expand courses, hand-edit generated exports, bypass freshness checks, or change hosting incidentally. Keep current release behavior until a tested replacement is approved.
 
 **First action:** read-only inventory of module manifests, export directories, `.source-commit` markers, build/publish workflows and production asset consumers.
+
+
+## Static export architecture review — inventory checkpoint (17 December 2026)
+
+**Status: initial repository inventory recorded; architecture comparison in progress.** Handoff: `docs/STATIC_EXPORT_ARCHITECTURE_REVIEW_HANDOFF_2026-12-17.md`. PR #670 established this project and is merged as `99f4a3233639e99b34279d71b9ffc724384405a0`.
+
+Initial inspection maps five source workspaces to five generated root asset directories. All five apps use Next.js static export; Cloudflare Workers Static Assets serves the repository root, and the Worker delegates ordinary requests to `ASSETS.fetch`. The root Studies catalogue is separately generated from source-owned registrations and links into these module routes.
+
+All five freshness markers currently point to `300c0ccd`; the declared module source-input paths have not changed since then. Cloudflare deployment #50093685852 succeeded on `1b998184` after export PRs #662–#666 merged. Current generated output totals about 38 MB across 447 tracked files; Probability accounts for about 29.77 MB, including roughly 24.87 MB of byte-identical copies of source public assets.
+
+**Early distinction:** static build output is required by the current Cloudflare asset-serving contract, but it is not yet proven that those generated files must be committed to Git. The five publishers repeat similar artifact/branch/PR mechanics, which is a candidate for reuse. No architecture choice or production behavior change has been made.
+
+**Next:** reconcile each workflow's path filters with actual imports; evaluate CI build-and-stage deployment options, route-level smoke tests, build durations, artifact size and rollback/atomicity. Keep the existing freshness guard fail-closed until a replacement is proven.
