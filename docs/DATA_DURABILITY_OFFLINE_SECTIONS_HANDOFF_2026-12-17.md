@@ -1,8 +1,8 @@
 # Data durability, safe major updates and offline sections
 
-**Status:** Phase 0 audit underway; privacy correction is in [PR #713](https://github.com/guiltythreee/Limitless/pull/713). The owner has explicitly confirmed that legacy Supabase Bookkeys/Lectern rows should be left untouched; there is no cleanup step or destructive data migration. The PR's purpose is to stop future uploads and prevent legacy cloud values from overwriting local device data.
+**Status:** Phase 0 remains open. Privacy correction [PR #713](https://github.com/guiltythreee/Limitless/pull/713) merged as `e1d40c8632ba68c3e8bb0949f8c7ce82445534db`; Math Trainer silent-save recovery [PR #740](https://github.com/guiltythreee/Limitless/pull/740) merged as `4d795f31e92f4651199a4b733909a94f60d6c8cb`; CP local checklist backup [PR #747](https://github.com/guiltythreee/Limitless/pull/747) merged as `3fb5732ada765340d9401411c0a07a8aff288516`; deterministic Statistics export [PR #749](https://github.com/guiltythreee/Limitless/pull/749) merged as `4605de4d359b6a78956ac14ae0efb1033ae254fa`. Legacy Supabase Bookkeys/Lectern rows remain untouched; no cleanup or destructive migration is authorized.
 **Tracking issue:** [#697 — Data durability, safe major updates, and downloadable offline sections](https://github.com/guiltythreee/Limitless/issues/697)
-**Current base:** `d2cf37d18edbd9efc81e14b56a892437093d2f61` (17 December 2026).
+**Current base:** `4605de4d359b6a78956ac14ae0efb1033ae254fa` (17 December 2026).
 **Production:** Cloudflare Worker, `https://limitless.beyondthelimits.workers.dev`.
 
 ## User outcome
@@ -15,7 +15,7 @@ A user can update Limitless without losing any existing work, recover their data
 - `supabase/README.md` documents local-first localStorage mirroring, account-scoped Supabase `user_progress`, per-account outbox/replay, tombstones, account-switch isolation and foreground hydration. The adapter does not cover IndexedDB-only or server-side data.
 - Bookkeys' original PDF/EPUB bytes and artwork live in the `bookkeys-lib` IndexedDB database (`meta` and `files` stores). The existing cloud-sync allowlist was also syncing book-specific localStorage records; PR #713 corrects this. Preserve Bookkeys backup/import and preservation tests.
 - Math Trainer Phase 6 PR #658 verifies selected records across its storage adapter, JSON serialization and additive import path, but the tracker records that a real browser download/upload round-trip remains unverified.
-- A recursive current-main tree inspection covered 1,840 paths and found no service-worker/Workbox/Cache Storage/web-manifest implementation path; code search found no `navigator.serviceWorker` or `caches.open` use. This makes a first-party section-download architecture not yet established; inspect build outputs and runtime dependencies before choosing one.
+- A recursive current-main tree inspection now covers 1,601 paths and finds no service-worker/Workbox/Cache Storage/web-manifest implementation path; code search finds no `navigator.serviceWorker`, `caches.open`, `navigator.storage.persist()` or `navigator.storage.estimate()` use. This makes a first-party section-download architecture not yet established; inspect build outputs and runtime dependencies before choosing one.
 - Repository-wide rules already require protection of localStorage, IndexedDB, imported books, annotations, progress, rewards, account state, Supabase rows and migrations. This project makes those protections executable for major releases.
 
 
@@ -31,16 +31,16 @@ The existing `supabase/cloud-sync.js` allowlist was not aligned with the local-o
 - It explicitly allowed `limitless.bookTracker.v1`, which belongs to Lectern. Lectern's own project plan says its reading data remains on-device and is not sent to Supabase.
 - Bookkeys LSR-1 reward records can contain page fingerprints/derived identifiers; these are not suitable for cloud sync under the owner's privacy boundary.
 
-### Remediation in progress
+### Remediation merged
 
-Branch: `fix/local-only-book-data-cloud-sync-20261217-v2`; PR [#713](https://github.com/guiltythreee/Limitless/pull/713).
+PR [#713](https://github.com/guiltythreee/Limitless/pull/713) merged as `e1d40c8632ba68c3e8bb0949f8c7ce82445534db`.
 
-1. Reject the entire `bookkeys:*` namespace plus all `bookkeys-lsr1-*`, `limitless.bookTracker.*` and `limitless.lectern.*` keys from sync, guest import-to-cloud and outbox replay.
-2. Leave all existing legacy Bookkeys/Lectern rows in `user_progress` untouched. No cleanup query, deletion, or account-wide data operation is required or included.
-3. Keep the server-side `BEFORE INSERT OR UPDATE` trigger in `user_progress` as a write-prevention safeguard for older deployed clients. Applying `schema.sql` adds protection against future writes; it does not remove existing rows.
-4. Filter legacy Bookkeys/Lectern namespace entries from stored sync outboxes. If an older release moved Bookkeys records into the local guest snapshot, restore them to localStorage when absent and preserve those snapshot rows; never upload them.
-5. Extend cloud-sync tests to assert that all current and future Bookkeys/Lectern namespace records and reward fingerprints remain local, legacy cloud rows remain untouched and are ignored, while old guest/outbox records are recovered without loss.
-6. Reuse the existing Build Logical Reasoning workflow for cloud-sync regression validation: `logical-reasoning-source`'s `npm run test:rewards` runs `node ../supabase/cloud-sync.test.mjs`, and the workflow path filter includes `supabase/**`. No duplicate workflow is needed.
+1. The merged adapter rejects the entire `bookkeys:*` namespace plus all `bookkeys-lsr1-*`, `limitless.bookTracker.*` and `limitless.lectern.*` keys from sync, guest import-to-cloud and outbox replay.
+2. All existing legacy Bookkeys/Lectern rows in `user_progress` remain untouched. No cleanup query, deletion, or account-wide data operation was included.
+3. The server-side `BEFORE INSERT OR UPDATE` trigger is included in `supabase/schema.sql` as a write-prevention safeguard for older deployed clients. **Production application of this SQL is not verified**; applying it adds protection against future writes and does not remove existing rows.
+4. The merged adapter filters legacy Bookkeys/Lectern namespace entries from stored sync outboxes. If an older release moved Bookkeys records into the local guest snapshot, it restores them to localStorage when absent and preserves those snapshot rows; it never uploads them.
+5. Regression tests for current/future Bookkeys/Lectern namespace records, reward fingerprints, ignored legacy cloud rows and recovery of guest/outbox records passed in the merged PR workflow.
+6. The existing Build Logical Reasoning workflow validates cloud-sync regression: `logical-reasoning-source`'s `npm run test:rewards` runs `node ../supabase/cloud-sync.test.mjs`, and its path filter includes `supabase/**`. No duplicate workflow was added..
 
 ### Confirmed boundaries and remaining questions
 
@@ -60,7 +60,7 @@ Branch: `fix/local-only-book-data-cloud-sync-20261217-v2`; PR [#713](https://git
 | Bookkeys | IndexedDB `bookkeys-lib` (`meta`/`files`); localStorage `bookkeys:*`, `bookkeys-lsr1-v1` | Device-local; excluded from Supabase | Existing JSON backup covers Bookkeys localStorage state, not original IndexedDB PDF/EPUB blobs | Browser eviction/site-data clearing can remove stored books; original file must be retained by the user or re-imported. |
 | Lectern | IndexedDB files/annotations/attachments; `limitless.bookTracker.v1`, `limitless.lectern.fingerprints` | Device-local; excluded from Supabase | User-controlled JSON backup covers outlines, ticks, annotations, fingerprints and optional attachments; not original PDF bytes | Browser eviction/site-data clearing can remove source PDFs and local records. |
 | Math Trainer first-use assessment | `limitless.math.v1.assessments`, `limitless.math.v1.assessmentDraft` | Device-local by design | Included in Math Trainer progress export/import | Validate the real browser download/upload round-trip; not a cloud-sync defect. |
-| CP Learning Centre / Road to Red | `limitless.cp.learning-centre.v1`, `limitless.codeforces-red.training.v1` | Device-local; not in the sync allowlist | No export/restore path found in the current page/controller audit | Add these records to the full-backup coverage decision before claiming cross-device recovery. |
+| CP Learning Centre / Road to Red | `limitless.cp.learning-centre.v1`, `limitless.codeforces-red.training.v1` | Device-local; not in the sync allowlist | Included in Competition backup v4; PR #747 merged with validation, rollback, legacy-import and reset-isolation tests | Existing Competition export/import supports user-controlled cross-device transfer; records remain local-only until a user imports a backup. |
 | Approved course progress | `hc3-progress-v3`, `la-progress-v1`, `lr-progress-v1`, `mm-mt*-v1`, and other registered keys | Account-scoped Supabase mirror via the explicit allowlist | Existing local-first progress and outbox; Math Trainer export path exists | Validate each module's migration/backup coverage and account-switch behavior. |
 | Competition / CP problem data | Registered regional-qualification, account, Codeforces problemset, mistake-tag, note and virtual-contest keys | Account-scoped Supabase mirror | Competition has a module backup; several CP subrecords are mirrored | Check local recovery snapshots and module-level export completeness; keep local-only CP checklist separate. |
 
@@ -68,11 +68,34 @@ This table is a first-pass classification from the inspected owners and registry
 
 ### Additional failure-mode findings
 
-- **Math Trainer silent persistence failure:** `tools/math/storage.js` catches storage/quota/disabled-storage errors, returns the fallback from `load()` and `false` from `save()`, but intentionally hides the error. Multiple callers in `tools/math/game.js` and `tools/math/math-xp.js` ignore the return value. A full/denied browser store can therefore make a learner believe progress was saved when it was not. Add visible degraded-save state and retry/export guidance before silently continuing; never overwrite an existing good record with a fallback merely because a read failed.
+- **Math Trainer silent persistence failure — fixed:** PR #740 (`4d795f31`) adds a persistent accessible warning, in-memory retry for failed writes, and write-blocking after failed reads so fallback data cannot overwrite an existing record. The exact-head Node regression and existing Playwright suite passed (2/2 browser tests). Browser eviction and deliberate site-data clearing remain possible; this does not replace export or persistent-storage requests.
 - **Bookkeys backup scope:** the existing Bookkeys v1 backup serializes Bookkeys localStorage keys only; the original PDF/EPUB Blob records and artwork stored in IndexedDB are not included. This is consistent with the owner's instruction not to upload books, but it means a browser data eviction/site-data clear can remove the device's imported copy. Keep the source file with the user so they can re-import it; do not add automatic server backup or cloud book identification.
 - **Lectern backup scope:** the JSON backup includes outlines/ticks, annotations, fingerprints and optional annotation attachments, but not the original source PDF from the browser's local file store. Retain the original PDF with the user.
 - **Storage quota:** no first-party shared browser-storage health/eviction handling was found. In addition to `navigator.storage.persist()`/`estimate()`, individual IndexedDB transactions and localStorage writes need surfaced errors. Math Trainer is a confirmed silent-failure case, not merely a theoretical risk.
 
+
+### Offline runtime dependency audit — Math Trainer candidate (17 December 2026)
+
+The current-main recursive tree contains 1,601 tracked files. No service worker, Workbox, Cache Storage, web manifest or first-party offline package manager exists. Code searches found no navigator.serviceWorker, caches.open, navigator.storage.persist(), navigator.storage.estimate() or explicit QuotaExceededError handling.
+
+Math Trainer is the strongest first pilot candidate because its practice engine is local-first and its dependency closure is compact:
+
+- **Page and styles:** tools/math/index.html; base.css, math.css, math-theme.css, and root theme-backgrounds.css.
+- **Local scripts:** site-theme.js, math-theme.js, math-rewards.mjs, skill-taxonomy.js, engine.js, storage.js, math-ui.js, math-xp.js, learner-model.js, exercise-planner.js, retention-review.js, math-coach.js, run-state.js, trick-progression.js, assessment.js, and game.js.
+- **Transitive modules:** math-rewards.mjs imports shared/rewards.mjs; game.js dynamically imports learning-intelligence.mjs, which imports shared/studies/intelligence.mjs.
+- **Images:** root shared theme images under themes/shared/ and Math Trainer portrait/landscape images under tools/math/themes/{dark,light}/; root favicon /favicon.svg.
+- **Only remote script:** https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2, used for optional account authentication and cloud sync. supabase/client.js, supabase/cloud-sync.js and supabase/auth.js fail closed when the SDK/client is unavailable; local practice does not require the remote service. The Math Trainer offline dependency audit branch defers the SDK and dependent scripts so the CDN request does not block HTML parsing, and adds a static dependency-closure test to the existing Maths Trainer regression runner.
+- **Local progress boundary:** limitless.math.v1.runs, .attempts, .prefs, .meta, .profile, .assessments, .assessmentDraft are localStorage records; .topic is sessionStorage; limitless-math-lsr1-v1 is the separate local reward ledger. Do not place any user progress, reward, account, auth or upload data in a shared static cache.
+
+This is a dependency inventory, **not an offline-capability claim**. There is still no service worker or user-controlled section download, and no airplane-mode reload test. Before the pilot can be labelled offline, the future package must precache the complete local dependency closure, keep Supabase sign-in/sync explicitly online-only, verify reload and supported exercises in airplane mode, and prove cache updates are atomic with rollback to the last-known-good package. Other sections require their own full dependency graphs before rollout.
+
+### Phase 0 follow-on implementation checkpoints
+
+- **Math Trainer persistence:** PR #740 merged; failed browser-storage reads/writes are visible and retryable, with regression and browser checks passed.
+- **CP local recovery:** PR #747 merged; the existing Competition backup v4 includes both local-only CP checklists, validates before restore and rolls back partial writes. The reset path intentionally leaves these separate records untouched.
+- **Statistics export reproducibility:** PR #749 merged; the source build ran twice with identical source-derived build IDs and produced byte-identical output. The generated Statistics export is now being republished through the existing publisher; do not revive or merge the closed build-churn PR #748.
+- **Cloudflare publication:** the earlier deployment attempt failed at the static-export freshness gate. Probability and Logical Reasoning export refreshes have merged; the Statistics export must be generated and merged before retrying production deployment.
+- **Supabase server guard:** the SQL trigger is present in the merged schema file, but production application is unverified. No Supabase cleanup or row deletion is allowed.
 
 ### Safety decision
 
