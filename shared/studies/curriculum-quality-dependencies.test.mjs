@@ -75,6 +75,7 @@ const profile = (overrides = {}) => ({
         assets: [{
           id: "rank-nullity-diagram",
           assetRef: "/assets/rank-nullity.svg",
+          assetFilePath: "linear-algebra-source/public/assets/rank-nullity.svg",
           purpose: "Show the theorem's domain, kernel and image dimensions.",
           caption: "Dimension of the domain equals rank plus nullity.",
           altText: "Diagram labels the domain, image and kernel dimensions.",
