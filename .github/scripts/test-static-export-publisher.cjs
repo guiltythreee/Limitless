@@ -4,6 +4,7 @@ const test = require("node:test");
 
 const publisher = readFileSync(".github/workflows/publish-static-export.yml", "utf8");
 const statistics = readFileSync(".github/workflows/build-statistics.yml", "utf8");
+const statisticsNextConfig = readFileSync("statistics-source/next.config.ts", "utf8");
 const deploy = readFileSync(".github/workflows/deploy-cloudflare.yml", "utf8");
 
 test("shared publisher is callable and declares typed module inputs", () => {
@@ -83,4 +84,16 @@ test("publisher and contract-test changes trigger Statistics validation on push 
     const count = statistics.split("\n").filter((line) => line.trim() === `- "${path}"`).length;
     assert.equal(count, 2, `${path} must be included in both push and pull_request path filters`);
   }
+});
+
+test("Statistics uses a stable build ID derived from the exact source and shared trees", () => {
+  assert.match(statisticsNextConfig, /const nextBuildId = process\\.env\\.NEXT_BUILD_ID/);
+  assert.match(statisticsNextConfig, /generateBuildId: async \\(\\) => nextBuildId/);
+  assert.match(statistics, /git rev-parse HEAD:statistics-source/);
+  assert.match(statistics, /git rev-parse HEAD:shared/);
+  assert.match(statistics, /sha256sum/);
+  assert.match(statistics, /NEXT_BUILD_ID=\\$build_id/);
+  assert.match(statistics, /cat statistics-source\\/\\.next\\/BUILD_ID/);
+  assert.match(statistics, /out\\/_next\\/static\\/\\$NEXT_BUILD_ID/);
+  assert.ok(statistics.indexOf("Derive stable Next.js build ID") < statistics.indexOf("Build static website"));
 });
