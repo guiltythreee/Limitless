@@ -1,4 +1,4 @@
-**Last updated:** 2026-12-17 (IST; current main `1b9981849ea91b94620ddea85bc1d048ab300339`; Maths Trainer Phase 5 PR #652 and assessment/retention correctness follow-up PR #659 merged; Phase 6 export/import contract test PR #658 merged; all five generated static exports refreshed through PRs #662–#666; Cloudflare deployment #50093685852 succeeded; direct Phase 6 browser/accessibility acceptance remains outstanding.)
+**Last updated:** 2026-12-17 (IST; current main at project registration `7ddc7a01210f65f010e8a7b8197975ebaa1f9844`; Cloudflare deployment #50093685852 succeeded on application commit `1b9981849ea91b94620ddea85bc1d048ab300339`; all five generated static exports refreshed through PRs #662–#666; direct Maths Trainer Phase 6 browser/accessibility acceptance remains outstanding.)
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
@@ -40,7 +40,7 @@ Protect every existing user-data surface through major application/course update
 
 ## Current baseline — 17 December 2026
 
-- **Main:** `1b9981849ea91b94620ddea85bc1d048ab300339`.
+- **Main:** `7ddc7a01210f65f010e8a7b8197975ebaa1f9844` (documentation-only commits after the successfully deployed application commit `1b9981849ea91b94620ddea85bc1d048ab300339`).
 - **Curriculum quality contract:** PR [#570](https://github.com/guiltythreee/Limitless/pull/570) merged as `6bcfa0bc3e2c7b7db9f894a66ddfa65d6915d6c0`; deterministic profile/catalog validation is in the Content Engine CI path. Five profiles remain drafts; the final report recorded 5 profiles, 0 hard errors, 73 review findings, 4 needs-review profiles, 1 not-ready workspace, 0 certified profiles and 6 unprofiled registrations.
 - **Probability evidence pilot:** PR [#580](https://github.com/guiltythreee/Limitless/pull/580) merged as `4313b69cd1f01080754e1a60c229293c60820096`. Its exact-head Probability validator/evidence fixtures, TypeScript, production build/static export, Content Engine, shared engine, navigation, tooling/security and Agent evidence checks passed. Independent subject review, Core cold-solving, answer-key verification and accessibility review remain outstanding.
 - **Logical Reasoning source README:** PR [#558](https://github.com/guiltythreee/Limitless/pull/558) merged as `5957ba1170f780864dbdcef1ec311db50764b793`; this was a one-file source-documentation correction, with Logical Reasoning build and latest Agent evidence passing.
