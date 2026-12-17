@@ -119,7 +119,7 @@ PR #622 introduced the first-use assessment and its `assessment.js` entry point.
 
 ## Remaining phases
 
-1. **Phase 6 — product acceptance:** direct browser/mobile/keyboard/accessibility review, actual browser download/upload round-trip, learner-data preservation, and a dedicated production HTTP GET/smoke check for the Maths Trainer HTML and scheduler asset. The automated retention metadata serialization/import contract is already covered by PR #658; it is not a substitute for a real browser round-trip.
+1. **Phase 6 — product acceptance:** direct browser/mobile/keyboard/accessibility review, actual browser download/upload round-trip, learner-data preservation, and a dedicated production HTTP GET/smoke check for the Maths Trainer HTML and scheduler asset. The automated retention metadata serialization/import contract is already covered by PR #658; it is not a substitute for a real browser round-trip. Tracker/handoff reconciliation is submitted in [PR #661](https://github.com/guiltythreee/Limitless/pull/661).
 
 ## Validation status
 
