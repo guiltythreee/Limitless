@@ -87,13 +87,13 @@ test("publisher and contract-test changes trigger Statistics validation on push 
 });
 
 test("Statistics uses a stable build ID derived from the exact source and shared trees", () => {
-  assert.match(statisticsNextConfig, /const nextBuildId = process\\.env\\.NEXT_BUILD_ID/);
-  assert.match(statisticsNextConfig, /generateBuildId: async \\(\\) => nextBuildId/);
+  assert.match(statisticsNextConfig, /const nextBuildId = process\.env\.NEXT_BUILD_ID/);
+  assert.match(statisticsNextConfig, /generateBuildId: async \(\) => nextBuildId/);
   assert.match(statistics, /git rev-parse HEAD:statistics-source/);
   assert.match(statistics, /git rev-parse HEAD:shared/);
   assert.match(statistics, /sha256sum/);
-  assert.match(statistics, /NEXT_BUILD_ID=\\$build_id/);
-  assert.match(statistics, /cat statistics-source\\/\\.next\\/BUILD_ID/);
-  assert.match(statistics, /out\\/_next\\/static\\/\\$NEXT_BUILD_ID/);
+  assert.match(statistics, /NEXT_BUILD_ID=\$build_id/);
+  assert.match(statistics, /cat statistics-source\/\.next\/BUILD_ID/);
+  assert.match(statistics, /out\/_next\/static\/\$NEXT_BUILD_ID/);
   assert.ok(statistics.indexOf("Derive stable Next.js build ID") < statistics.indexOf("Build static website"));
 });
