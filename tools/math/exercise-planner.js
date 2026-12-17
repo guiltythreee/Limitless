@@ -66,9 +66,9 @@
       if(ts>0&&now-ts>windowMs)return;
       var prompt=typeof row.questionId==='string'&&row.questionId?row.questionId:
         (typeof row.questionFingerprint==='string'&&row.questionFingerprint?row.questionFingerprint:
-          (typeof row.q==='string'&&row.q.trim()?row.q.normalize('NFKC').replace(/\\s+/g,' ').trim():null));
+          (typeof row.q==='string'&&row.q.trim()?row.q.normalize('NFKC').replace(/\s+/g,' ').trim():null));
       if(!prompt)return;
-      var skill=row.primarySkillId,key=skill+'\\u0000'+prompt;
+      var skill=row.primarySkillId,key=skill+String.fromCharCode(0)+prompt;
       // Match the learner model's first-independent-observation rule. Retries,
       // assisted work and unscored events cannot make a family look "seen".
       if(seen[key])return;
