@@ -113,9 +113,10 @@
       var alpha=PRIOR.alpha+correct,beta=PRIOR.beta+incorrect;
       var pWeak=betaCdf(policy.weaknessAccuracyThreshold,alpha,beta);
       var low=betaQuantile((1-policy.credibleMass)/2,alpha,beta),high=betaQuantile(1-(1-policy.credibleMass)/2,alpha,beta);
-      var breadth=n>=policy.minDistinctQuestions&&incorrect>=policy.minDistinctIncorrectQuestions&&families.size>=policy.minQuestionFamilies;
+      var breadth=n>=policy.minDistinctQuestions&&families.size>=policy.minQuestionFamilies;
+      var concernBreadth=breadth&&incorrect>=policy.minDistinctIncorrectQuestions;
       var status='insufficient-evidence',reason='More independent, varied questions are needed.';
-      if(breadth&&pWeak>=policy.posteriorConcernProbability){
+      if(concernBreadth&&pWeak>=policy.posteriorConcernProbability){
         status='provisional-concern';reason='Independent results across varied question families indicate a likely difficulty at this difficulty band.';
       }else if(breadth&&pWeak<=1-policy.posteriorSecureProbability&&correct/n>=policy.secureAccuracyThreshold){
         status='demonstrated';reason='Independent results across varied question families support current competence at this difficulty band.';
