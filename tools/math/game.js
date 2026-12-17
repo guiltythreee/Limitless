@@ -1569,7 +1569,11 @@
   $('btn-start').addEventListener('click', function () { startRun(); });
   $('btn-again').addEventListener('click', function () {
     if (!lastCfg) { startRun(); return; }
-    if(lastCfg.adaptivePlan){startAdaptivePlan();return;}
+    if(lastCfg.adaptivePlan){
+      if(lastCfg.adaptivePlan.purpose==='delayed-retention')startRetentionReview();
+      else startAdaptivePlan();
+      return;
+    }
     prefs.mode = lastCfg.mode; if (lastCfg.tier) prefs.tier = lastCfg.tier;
     if (lastCfg.mode === 'drill') {
       var d = lastCfg.drill; d.before = C.snapshotBefore(d.skills);
