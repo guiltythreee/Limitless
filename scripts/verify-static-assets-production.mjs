@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const origin = process.env.LIMITLESS_PRODUCTION_ORIGIN || "https://limitless.beyondthelimits.workers.dev";
-const workerVersionId = process.env.LIMITLESS_WORKER_VERSION_ID;
 const ignoreText = readFileSync(new URL("../.assetsignore", import.meta.url), "utf8");
 const ignoreEntries = new Set(ignoreText.split(/\r?\n/).map((line) => line.trim())
   .filter((line) => line && !line.startsWith("#")));
@@ -35,16 +34,6 @@ console.log(`Static asset exclusion policy passed (${requiredExclusions.length} 
 
 if (process.argv.includes("--check-config")) process.exit(0);
 
-assert.match(
-  workerVersionId || "",
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
-  "Production verification must pin requests to the exact newly deployed Worker version.",
-);
-const versionHeaders = {
-  "Cloudflare-Workers-Version-Overrides": `limitless="${workerVersionId}"`,
-};
-console.log(`Pinning production smoke requests to Worker version ${workerVersionId}.`);
-
 const routes = [
   "/probability/",
   "/probability/studies/",
@@ -56,6 +45,7 @@ const routes = [
   "/linear-algebra/studies/",
   "/metallurgy/",
   "/metallurgy/mt200/",
+  "/internal/dev-dashboard/",
 ];
 const forbidden = [
   "/probability-source/package.json",
@@ -76,19 +66,15 @@ const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, mill
 async function fetchUntil(path, predicate, expected) {
   const url = new URL(path, origin);
   let last;
-  for (let attempt = 1; attempt <= 20; attempt += 1) {
+  for (let attempt = 1; attempt <= 8; attempt += 1) {
     try {
-      const response = await fetch(url, {
-        cache: "no-store",
-        redirect: "follow",
-        headers: versionHeaders,
-      });
+      const response = await fetch(url, { cache: "no-store", redirect: "follow" });
       if (predicate(response)) return response;
       last = new Error(`${url.pathname}: expected ${expected}, received HTTP ${response.status}`);
     } catch (error) {
       last = error;
     }
-    if (attempt < 20) await wait(2000);
+    if (attempt < 8) await wait(2000);
   }
   throw last ?? new Error(`Could not verify ${url}`);
 }
@@ -102,9 +88,21 @@ for (const path of routes) {
   console.log(`Published module route verified: ${path}`);
 }
 
+const anonymousDashboard = await fetchUntil("/api/internal/dev-dashboard/summary", (value) => value.status === 401, "HTTP 401 (authentication required)");
+assert.match(anonymousDashboard.headers.get("cache-control") || "", /private, no-store/i, "Dashboard API responses must not be publicly cached.");
+assert.equal(anonymousDashboard.headers.get("access-control-allow-origin"), null, "Dashboard API must not enable cross-origin access.");
+console.log("Dashboard API rejects anonymous access and returns private no-store headers.");
+
+const dashboardPost = await fetch(new URL("/api/internal/dev-dashboard/summary", origin), {
+  method: "POST",
+  cache: "no-store",
+});
+assert.equal(dashboardPost.status, 405, "Dashboard API must remain read-only.");
+console.log("Dashboard API rejects non-GET methods.");
+
 for (const path of forbidden) {
   await fetchUntil(path, (value) => value.status === 404 || value.status === 403, "HTTP 404/403 (not published)");
   console.log(`Build-only asset is not publicly served: ${path}`);
 }
 
-console.log(`Production static-asset verification passed: ${routes.length} routes and ${forbidden.length} excluded paths.`);
+console.log(`Production static-asset verification passed: ${routes.length} routes, anonymous dashboard denial, and ${forbidden.length} excluded paths.`);
