@@ -35,6 +35,7 @@
     var seen=Object.create(null),rows=[];
     (Array.isArray(attempts)?attempts:[]).forEach(function(row){
       if(!row||row.primarySkillId!==skillId||bandOf(row)!==band||!scored(row))return;
+      if(typeof row.run==='string'&&row.run.indexOf('assessment:')===0)return;
       var id=promptIdentity(row);if(!id||seen[id])return;
       seen[id]=true;
       var ts=Number(row.ts||row.createdAt||0);

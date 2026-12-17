@@ -96,6 +96,7 @@
       // or overwrite the first independent observation.
       if(!byKey.has(key))byKey.set(key,{skillId:skill,difficultyBand:band,questionId:question,
         familyId:typeof row.questionFamilyId==='string'?row.questionFamilyId:'unknown-family',
+        sessionId:typeof row.run==='string'&&row.run?row.run:null,
         correct:result===1,ts:finite(Number(row.ts))?Number(row.ts):0,
         elapsed:Number.isFinite(Number(row.time))?Number(row.time):null,
         target:Number.isFinite(Number(row.effectiveTarget||row.target))?Number(row.effectiveTarget||row.target):null});
@@ -110,6 +111,10 @@
       group.items.sort(function(a,b){return a.ts-b.ts;});
       var n=group.items.length,correct=group.items.filter(function(x){return x.correct;}).length;
       var incorrect=n-correct,families=new Set(group.items.map(function(x){return x.familyId;}).filter(function(x){return x!=='unknown-family';}));
+      // Baseline assessment responses inform diagnosis but are not practice sessions.
+      var practiceItems=group.items.filter(function(x){return x.sessionId&&x.sessionId.indexOf('assessment:')!==0;});
+      var sessions=new Set(practiceItems.map(function(x){return x.sessionId;}));
+      var practiceTimestamps=practiceItems.map(function(x){return x.ts;}).filter(function(x){return x>0;});
       var alpha=PRIOR.alpha+correct,beta=PRIOR.beta+incorrect;
       var pWeak=betaCdf(policy.weaknessAccuracyThreshold,alpha,beta);
       var low=betaQuantile((1-policy.credibleMass)/2,alpha,beta),high=betaQuantile(1-(1-policy.credibleMass)/2,alpha,beta);
@@ -127,6 +132,8 @@
       var medianPace=pace.length?(pace.length%2?pace[(pace.length-1)/2]:(pace[pace.length/2-1]+pace[pace.length/2])/2):null;
       return {skillId:group.skillId,difficultyBand:group.difficultyBand,status:status,reason:reason,
         distinctQuestions:n,distinctIncorrectQuestions:incorrect,questionFamilies:families.size,
+        sessionCount:sessions.size,firstSeenAt:practiceTimestamps.length?Math.min.apply(null,practiceTimestamps):null,
+        lastSeenAt:practiceTimestamps.length?Math.max.apply(null,practiceTimestamps):null,
         correct:correct,accuracy:n?correct/n:null,posterior:{alpha:alpha,beta:beta,mean:alpha/(alpha+beta),
           probabilityBelowWeaknessThreshold:pWeak,credibleInterval90:[low,high]},
         pace:{correctTimedQuestions:pace.length,medianTargetRatio:medianPace}};

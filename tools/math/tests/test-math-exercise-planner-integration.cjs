@@ -64,6 +64,8 @@ vm.runInNewContext(fs.readFileSync(require.resolve('../math-coach.js'),'utf8'),
   {window,globalThis:window,module:undefined},{filename:'math-coach.js'});
 const rows=window.MathCoach.learningEvidenceRows();
 assert.equal(rows.length,5,'training, screening and new response-level confirmation evidence should be combined');
+assert.equal(rows.filter(row=>row.run==='assessment:saved-assessment-1').length,4,
+  'screening and confirmation responses retain their assessment-session identity');
 assert.ok(!rows.some(row=>row.questionId==='legacy-1'),
   'old summary counts/fingerprints without response outcomes must not become synthetic attempts');
 const model=window.MathCoach.learnerModel();
@@ -103,6 +105,22 @@ const sparsePlan=window.MathCoach.buildAdaptivePlan({
 });
 assert.ok(sparsePlan.slots.every(slot=>slot.strategy!=='remediation'),
   'the integrated coach must not prescribe remediation from a single screening miss');
+assert.equal(sparseModel.skills[0].sessionCount,0,
+  'assessment-only evidence is not counted as a practice session');
+
+// A complete baseline screen may inform diagnosis, but cannot schedule delayed practice.
+attempts.length=0;
+assessments[0].screeningAttempts=Array.from({length:6},(_,i)=>({
+  primarySkillId:'math.arithmetic.division',questionFingerprint:'baseline-'+i,
+  questionFamilyId:i%2?'math.family.division.remainder':'math.family.division.exact',
+  result:'correct',independent:true,tier:'adept',createdAt:100+i
+}));
+assessments[0].confirmationResults=[];
+const baselineOnlyReview=window.MathCoach.buildRetentionPlan({
+  availableSkills:['math.arithmetic'],now:100+6+60*DAY,maxSkills:1
+});
+assert.equal(baselineOnlyReview.slots.length,0,
+  'baseline assessment evidence alone cannot trigger a delayed retention review');
 
 const retentionSkill='math.arithmetic.division';
 attempts.splice(0,attempts.length,...Array.from({length:15},(_,i)=>({
