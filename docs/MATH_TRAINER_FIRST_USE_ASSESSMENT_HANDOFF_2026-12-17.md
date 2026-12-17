@@ -1,0 +1,40 @@
+# Maths Trainer first-use assessment — handoff
+
+**Date:** 2026-12-17 (IST)  
+**Issue:** [#572 — Build evidence-based adaptive training for Maths Trainer](https://github.com/guiltythreee/Limitless/issues/572)  
+**Repository:** `guiltythreee/Limitless`  
+**Base main at branch creation:** `ef2801ae2a5f0b944dc7da754d4c0e1efc837884`  
+**Branch:** `feat/math-trainer-first-use-assessment-mainline-20261217`
+
+## User outcome
+
+A learner can start an untimed baseline check-in from the Math Trainer menu, answer or skip screening questions, pause and resume, review observations, and explicitly complete targeted confirmation for possible gaps. This is separate from scored runs and rewards.
+
+## Reuse decision
+
+**Borrow and extend.** The existing `tools/math/engine.js` generator and `skill-taxonomy.js` taxonomy remain the owners of question generation and skill identity. The existing `storage.js` adapter remains the sole persistence owner; the assessment uses two additive keys. The existing `game.js` screen/navigation and `index.html` entry point own the interaction. No second generator, learner model, or storage abstraction is introduced. External candidates were not needed because the local architecture already supplies the required generator, taxonomy, and persistence boundaries.
+
+## Diagnostic safeguards
+
+- Screening covers 18 taxonomy skills. A single wrong response is only an observation and creates a confirmation candidate; it is never a weakness diagnosis.
+- Confirmation requires three independent responses to three distinct prompt fingerprints.
+- A provisional concern requires at least two incorrect responses across at least two distinct question families.
+- Two or more correct responses with no more than one miss produce “no concern observed”, not a mastery claim.
+- Same-family-only, repeated-prompt, assisted, mixed, or incomplete evidence remains inconclusive.
+- Skips are recorded as unmeasured, not wrong. Unparseable input is not recorded.
+- Inconclusive skills remain eligible for a later explicit confirmation.
+
+## Data and compatibility
+
+- Adds `limitless.math.v1.assessments` and `limitless.math.v1.assessmentDraft`; existing keys and records are retained.
+- Assessment attempts are not written into ordinary run attempts, coach statistics, XP, rank, streaks, or rewards.
+- Progress export/import includes completed assessment history additively; unfinished draft remains local to the browser.
+- No account, Supabase, or server-side schema is changed.
+
+## Validation
+
+The existing Maths Trainer workflow discovers `tools/math/tests/test-*.cjs` automatically. The new test covers all 18 skill-to-generator mappings, one-miss protection, family diversity, unique prompt identity, independence, and inconclusive/settled confirmation behavior. Exact-head CI and browser interaction checks remain required before merge.
+
+## Reconciliation
+
+The original assessment branch is preserved unchanged as a recovery source. This branch starts at current main and carries only the Phase 2 assessment layer. Phase 1 remains owned by the merged mainline implementation. Main subsequently advanced by two unrelated Metallurgy commits; this branch does not modify those files.
