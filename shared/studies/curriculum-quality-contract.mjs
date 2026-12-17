@@ -1,4 +1,8 @@
 import parameterCatalog from "./curriculum-quality-parameters.json" with { type: "json" };
+import {
+  validateCurriculumQualityConceptArchetypeCatalog,
+  validateCurriculumQualityConceptArchetypeEvidence
+} from "./curriculum-quality-topic-archetypes.mjs";
 /**
  * Universal metadata contract for discipline-owned curriculum quality profiles.
  *
@@ -153,7 +157,9 @@ const TOPIC_SCOPE_FIELDS = Object.freeze({
 });
 const CONCEPT_ELEMENT_KINDS = new Set([
   "definition","notation","assumptions","principle","result","method","proof","derivation",
-  "mechanism","experiment","canonical-example","problem-family","misconception","boundary","limitation"
+  "mechanism","experiment","canonical-example","problem-family","misconception","boundary","limitation",
+  "source-provenance","historical-context","source-claim","evidence-analysis","interpretation",
+  "alternative-reading","source-limitations"
 ]);
 const PRACTICE_STAGE_ORDER = ["guided","independent","variation","mixed","transfer"];
 const PRACTICE_STAGES = new Set(PRACTICE_STAGE_ORDER);
@@ -212,6 +218,10 @@ export function auditCurriculumQualityProfiles(registrations = []) {
       unitId:profile?.unitId ?? null,parameterId:parameterId ?? null,reference,message
     });
   };
+
+  const conceptArchetypeCatalogErrors = validateCurriculumQualityConceptArchetypeCatalog();
+  for (const message of conceptArchetypeCatalogErrors) add(null,"curriculum-quality",
+    "curriculum-quality-concept-archetype-catalog-invalid","teaching-completeness",message,"error");
 
   // Check prerequisite edges already declared by the canonical content owners.
   const nodes = new Map();
@@ -454,6 +464,17 @@ export function auditCurriculumQualityProfiles(registrations = []) {
               if (seenConceptIds.has(globalConceptKey)) add(profile,disciplineId,"curriculum-quality-concept-id-duplicate",
                 "outcome-coverage","Concept IDs must be unique within their topic.","error",globalConceptKey);
               seenConceptIds.add(globalConceptKey);
+
+              if (!nonEmpty(concept.archetype)) {
+                add(profile,disciplineId,"curriculum-quality-concept-archetype-missing","teaching-completeness",
+                  "Each authored concept must select a generic concept archetype before an approved profile can pass.",
+                  gateSeverity(),conceptId);
+              } else {
+                const archetypeReport = validateCurriculumQualityConceptArchetypeEvidence(concept);
+                for (const archetypeFinding of archetypeReport.findings) add(profile,disciplineId,
+                  "curriculum-quality-"+archetypeFinding.code,"teaching-completeness",
+                  archetypeFinding.message,gateSeverity(),conceptId);
+              }
 
               const elements = concept.canonicalElements;
               if (!isArray(elements) || elements.length === 0) add(profile,disciplineId,
