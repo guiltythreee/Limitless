@@ -69,7 +69,7 @@ test("publisher-only changes do not start a production deployment before the gen
 });
 
 test("Statistics source changes build first while generated exports retain the production deploy trigger", () => {
-  const ignoreBlock = deploy.match(/paths-ignore:\\n([\\s\\S]*?)\\n  workflow_dispatch:/)?.[1] ?? "";
+  const ignoreBlock = deploy.match(/paths-ignore:\n([\s\S]*?)\n  workflow_dispatch:/)?.[1] ?? "";
   assert.ok(statistics.includes('"statistics-source/**"'));
   assert.ok(ignoreBlock.includes('"statistics-source/**"'));
   assert.ok(!ignoreBlock.includes('"statistics/**"'));
@@ -80,7 +80,7 @@ test("publisher and contract-test changes trigger Statistics validation on push 
     '.github/workflows/publish-static-export.yml',
     '.github/scripts/test-static-export-publisher.cjs',
   ]) {
-    const count = statistics.split("\\n").filter((line) => line.trim() === `- "${path}"`).length;
+    const count = statistics.split("\n").filter((line) => line.trim() === `- "${path}"`).length;
     assert.equal(count, 2, `${path} must be included in both push and pull_request path filters`);
   }
 });
