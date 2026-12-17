@@ -419,3 +419,13 @@ Together, #566 and #560 prove the expanded Maths Trainer test-only auto-merge pa
 - **Not included yet:** calibrated uncertainty, first-use screening and confirmation, adaptive remediation/maintenance/transfer planning, delayed retention and full first-use UX acceptance remain later phases.
 - **Data preservation:** no localStorage/IndexedDB key, attempt history, export/import format, progress, XP/rewards, account state or Supabase row is removed or migrated. Existing q.id generator IDs remain unchanged.
 - **Handoff:** `docs/MATH_TRAINER_ADAPTIVE_LEARNING_HANDOFF_2026-12-17.md`.
+
+## Runtime and dependency refresh checkpoint — 17 December 2026
+
+- **Node.js runtime:** PR #598 adds a validation-only Node.js 26 job to the Probability workflow. The Node 22 publishing build passed and the Node 26 regression/curriculum/type-check/static-build job passed. Production publishing remains on Node 22 pending broader app compatibility evidence.
+- **GitHub Actions:** the Probability workflow's missed v4 references were replaced with the repository's verified commit-pinned checkout v7.0.1, setup-node v7.2.0, upload-artifact v7.0.2 and download-artifact v8.0.2.
+- **Framework/browser refresh:** Next.js lockfiles resolve 16.5.3 and React 19.3.1 across Probability, Metallurgy, Linear Algebra, Logical Reasoning, Statistics and Bookkeys. Playwright resolves 1.66.0 in Bookkeys and shared web-quality. Seven package-lock files are committed, including new lockfiles for Statistics and Bookkeys.
+- **Reproducibility:** the isolated lock-refresh CI job regenerated all seven locks and ran `npm ci` successfully in each workspace. The final PR removes the temporary lock-generation/commit jobs; only the generated lockfiles and durable `npm ci` workflow changes remain.
+- **Cloudflare toolchain:** the two existing deployment workflows pin Wrangler Action v4.1.3 by commit SHA and Wrangler CLI 4.175.0. No production deployment was performed as part of the version audit.
+- **Deferred compatibility work:** TypeScript 7 is a major compiler migration and remains a separate test-only evaluation. Python package updates and JupyterLite 0.9.x remain separate compatibility work; current Python pins are not being changed without per-tool tests.
+- **Data safety:** no learner content, user data, Supabase rows, local persistence keys, generated exports or production assets were changed.
