@@ -70,11 +70,13 @@ test('infrastructure, shared contracts, security and learner-state files remain 
   }
 });
 
-test('drafts, forks and manual labels can never opt into automatic merging', () => {
+test('low-risk changes are eligible without an opt-in marker; drafts, forks and manual labels remain blocked', () => {
   assert.equal(classify(['docs/USAGE.md'], { draft: true }).autoMerge, false);
   assert.equal(classify(['docs/USAGE.md'], { headRepoFullName: 'someone/fork' }).autoMerge, false);
   assert.equal(classify(['docs/USAGE.md'], { labels: ['manual-review'] }).autoMerge, false);
   assert.equal(classify(['docs/USAGE.md'], { labels: [{ name: 'needs-visual-review' }] }).autoMerge, false);
+  assert.equal(classify(['docs/USAGE.md'], { body: '' }).autoMerge, true);
+  assert.equal(classify(['tools/math/tests/test-math-engine.cjs'], { body: '' }).autoMerge, true);
 });
 
 test('mixed documentation and source work fails closed unless every source path is mapped', () => {
