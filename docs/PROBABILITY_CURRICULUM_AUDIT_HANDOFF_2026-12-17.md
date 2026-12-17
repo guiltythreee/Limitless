@@ -159,3 +159,5 @@ The Probability evidence implementation was replayed onto current main after PR 
 - The evidence gate is deterministic and structural. It does not prove mathematical correctness, pedagogy, accessibility or mastery. This file is an internal maintainer handoff, not learner-facing course content.
 - Remaining Probability acceptance: independent review of the scope/reference baseline, theorem statements and derivations, worked solutions and answer keys; cold-solving a representative Core sample; accessibility and first-use review; record exact defects against the owning coverage ledger.
 - Issue #535 remains open; do not claim cross-discipline completion or close it until all 12 issue gates have evidence.
+
+Validation boundary: the passing PR #580 workflow is historical implementation evidence tied to its exact source head; this handoff correction does not rerun that application build or substitute for the independent academic and accessibility reviews listed above.
