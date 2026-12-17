@@ -1,0 +1,180 @@
+import { expect, test } from "@playwright/test";
+import { readFile } from "node:fs/promises";
+
+const RUNS_KEY = "limitless.math.v1.runs";
+const ATTEMPTS_KEY = "limitless.math.v1.attempts";
+
+const retentionReview = {
+  version: 1,
+  skillId: "math.arithmetic.addition",
+  difficultyBand: "tier:adept",
+  stage: 1,
+  dueAt: 1_767_225_600_000,
+  evidenceAt: 1_767_139_200_000,
+  reviewedAt: 1_767_225_700_000,
+  completed: true,
+  distinctQuestions: 3,
+  questionFamilies: 2,
+};
+
+const sourceRun = {
+  id: "math-retention-browser-export-source",
+  ts: 1_767_225_600_000,
+  mode: "drill",
+  tier: "adept",
+  retentionReview,
+};
+
+const sourceAttempt = {
+  run: sourceRun.id,
+  i: 1,
+  questionId: "fresh-retention-prompt-browser-2",
+  questionFamilyId: "family-b",
+  primarySkillId: retentionReview.skillId,
+  t: "adept",
+  r: "correct",
+  independent: true,
+  hintCount: 0,
+  adaptiveStrategy: "retention",
+  adaptiveTargetSkillId: retentionReview.skillId,
+  adaptiveRetentionStage: retentionReview.stage,
+  adaptiveRetentionDueAt: retentionReview.dueAt,
+  adaptiveRetentionEvidenceAt: retentionReview.evidenceAt,
+  adaptiveReviewId: "math-retention-browser-review-1",
+  adaptiveRetentionCompletedAt: retentionReview.reviewedAt,
+};
+
+const existingRun = {
+  id: "math-retention-browser-destination-existing",
+  ts: 1_767_000_000_000,
+  mode: "drill",
+  tier: "adept",
+};
+
+const existingAttempt = {
+  run: existingRun.id,
+  i: 1,
+  questionId: "existing-destination-prompt",
+  t: "adept",
+  r: "correct",
+  independent: true,
+};
+
+test("Maths Trainer exports and imports retention metadata through a real browser download/upload without replacing existing progress", async ({ browser }) => {
+  const sourceContext = await browser.newContext({ viewport: { width: 1365, height: 900 } });
+  const sourcePage = await sourceContext.newPage();
+  const sourceErrors: string[] = [];
+  sourcePage.on("pageerror", (error) => sourceErrors.push(error.message));
+  await sourcePage.addInitScript(({ runs, attempts }) => {
+    localStorage.setItem("limitless.math.v1.runs", JSON.stringify(runs));
+    localStorage.setItem("limitless.math.v1.attempts", JSON.stringify(attempts));
+  }, { runs: [sourceRun], attempts: [sourceAttempt] });
+
+  const sourceResponse = await sourcePage.goto("/tools/math/", { waitUntil: "domcontentloaded" });
+  expect(sourceResponse?.status()).toBe(200);
+  await expect(sourcePage.getByRole("heading", { name: "Math Trainer" })).toBeVisible();
+  await expect(sourcePage.locator("#retention-review-panel")).toBeVisible();
+  await expect(sourcePage.getByRole("heading", { name: "Your records" })).toBeVisible();
+
+  const exportButton = sourcePage.getByRole("button", { name: "Export progress" });
+  await exportButton.scrollIntoViewIfNeeded();
+  await exportButton.focus();
+  const [download] = await Promise.all([
+    sourcePage.waitForEvent("download"),
+    sourcePage.keyboard.press("Enter"),
+  ]);
+  expect(download.suggestedFilename()).toMatch(/^limitless-math-progress-.*\.json$/);
+  const downloadPath = await download.path();
+  expect(downloadPath).toBeTruthy();
+  const backupBytes = await readFile(downloadPath!);
+  const backup = JSON.parse(backupBytes.toString("utf8"));
+  expect(backup.app).toBe("limitless-math");
+  expect(backup.runs).toContainEqual(sourceRun);
+  expect(backup.attempts).toContainEqual(sourceAttempt);
+  expect(backup.runs[0].retentionReview).toEqual(retentionReview);
+  expect(backup.attempts[0].adaptiveReviewId).toBe(sourceAttempt.adaptiveReviewId);
+
+  const destinationContext = await browser.newContext({ viewport: { width: 1365, height: 900 } });
+  const destinationPage = await destinationContext.newPage();
+  const destinationErrors: string[] = [];
+  destinationPage.on("pageerror", (error) => destinationErrors.push(error.message));
+  await destinationPage.addInitScript(({ runs, attempts }) => {
+    localStorage.setItem("limitless.math.v1.runs", JSON.stringify(runs));
+    localStorage.setItem("limitless.math.v1.attempts", JSON.stringify(attempts));
+  }, { runs: [existingRun], attempts: [existingAttempt] });
+
+  const destinationResponse = await destinationPage.goto("/tools/math/", { waitUntil: "domcontentloaded" });
+  expect(destinationResponse?.status()).toBe(200);
+  await expect(destinationPage.getByRole("heading", { name: "Math Trainer" })).toBeVisible();
+  await destinationPage.locator("#file-import").setInputFiles({
+    name: download.suggestedFilename(),
+    mimeType: "application/json",
+    buffer: backupBytes,
+  });
+  await expect(destinationPage.locator("#io-note")).toContainText("Imported 1 new runs.");
+
+  const imported = await destinationPage.evaluate(({ runsKey, attemptsKey }) => ({
+    runs: JSON.parse(localStorage.getItem(runsKey) || "[]"),
+    attempts: JSON.parse(localStorage.getItem(attemptsKey) || "[]"),
+  }), { runsKey: RUNS_KEY, attemptsKey: ATTEMPTS_KEY });
+  expect(imported.runs.map((row: { id: string }) => row.id).sort()).toEqual([
+    existingRun.id,
+    sourceRun.id,
+  ].sort());
+  expect(imported.runs.find((row: { id: string }) => row.id === existingRun.id)).toEqual(existingRun);
+  expect(imported.runs.find((row: { id: string }) => row.id === sourceRun.id).retentionReview).toEqual(retentionReview);
+  expect(imported.attempts).toContainEqual(existingAttempt);
+  expect(imported.attempts).toContainEqual(sourceAttempt);
+
+  // Re-importing the same backup must be idempotent and must not duplicate runs or attempts.
+  await destinationPage.locator("#file-import").setInputFiles({
+    name: download.suggestedFilename(),
+    mimeType: "application/json",
+    buffer: backupBytes,
+  });
+  await expect(destinationPage.locator("#io-note")).toContainText("Imported 0 new runs.");
+  const repeatedImport = await destinationPage.evaluate(({ runsKey, attemptsKey }) => ({
+    runs: JSON.parse(localStorage.getItem(runsKey) || "[]"),
+    attempts: JSON.parse(localStorage.getItem(attemptsKey) || "[]"),
+  }), { runsKey: RUNS_KEY, attemptsKey: ATTEMPTS_KEY });
+  expect(repeatedImport.runs).toHaveLength(2);
+  expect(repeatedImport.attempts).toHaveLength(2);
+
+  await destinationPage.reload();
+  const afterReload = await destinationPage.evaluate(({ runsKey, attemptsKey }) => ({
+    runs: JSON.parse(localStorage.getItem(runsKey) || "[]"),
+    attempts: JSON.parse(localStorage.getItem(attemptsKey) || "[]"),
+  }), { runsKey: RUNS_KEY, attemptsKey: ATTEMPTS_KEY });
+  expect(afterReload.runs.find((row: { id: string }) => row.id === sourceRun.id).retentionReview).toEqual(retentionReview);
+  expect(afterReload.attempts.find((row: { run: string }) => row.run === sourceRun.id).adaptiveReviewId)
+    .toBe(sourceAttempt.adaptiveReviewId);
+  expect(sourceErrors).toEqual([]);
+  expect(destinationErrors).toEqual([]);
+
+  await sourceContext.close();
+  await destinationContext.close();
+});
+
+test("Maths Trainer first-use check is keyboard operable and fits a mobile viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const pageErrors: string[] = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  const response = await page.goto("/tools/math/", { waitUntil: "domcontentloaded" });
+  expect(response?.status()).toBe(200);
+  await expect(page.getByRole("heading", { name: "Math Trainer" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Check my starting point" })).toBeVisible();
+
+  const initialOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(initialOverflow).toBeLessThanOrEqual(1);
+
+  const start = page.getByRole("button", { name: "Check my starting point" });
+  await start.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "Maths check-in" })).toBeVisible();
+  await expect(page.locator("#assessment-answer")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Pause and return later" })).toBeVisible();
+
+  const assessmentOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(assessmentOverflow).toBeLessThanOrEqual(1);
+  expect(pageErrors).toEqual([]);
+});
