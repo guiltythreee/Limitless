@@ -355,6 +355,7 @@ export function buildCurriculumQualityDependencyGraph(registrations = []) {
                 conceptId: concept.id,
                 assetId: asset?.id ?? null,
                 assetRef: asset?.assetRef ?? null,
+                assetFilePath: asset?.assetFilePath ?? null,
                 purpose: asset?.purpose ?? null,
                 caption: asset?.caption ?? null,
                 altText: asset?.altText ?? null,
@@ -554,6 +555,148 @@ export function findAffectedCurriculumQualityEvidence(graph, changedNodeIds = []
     changedNodeIds: changed,
     affectedNodeIds: [...affected].sort(),
     invalidatedNodeIds: [...new Set([...changed, ...affected])].sort()
+  };
+}
+
+const GLOBAL_CURRICULUM_CONTRACT_FILES = new Set([
+  "docs/CURRICULUM_DESIGN_STANDARD.md",
+  "QUESTION_AUTHORING_STANDARD.md",
+  "shared/studies/contracts.ts",
+  "shared/studies/academic-taxonomy.json",
+  "shared/studies/registrations.ts",
+  "shared/studies/registry.ts",
+  "shared/studies/curriculum-quality-parameters.json",
+  "shared/studies/curriculum-quality-contract.mjs",
+  "shared/studies/curriculum-quality-dependencies.mjs",
+  "scripts/validate-content-registrations.mjs"
+]);
+const GLOBAL_CURRICULUM_CONTRACT_PREFIXES = [
+  "metallurgy-source/question-quality/core/",
+  "metallurgy-source/question-quality/profiles/",
+  "metallurgy-source/question-quality/adapters/"
+];
+const COURSE_SOURCE_ROOTS = [
+  "probability-source/","statistics-source/","linear-algebra-source/",
+  "logical-reasoning-source/","metallurgy-source/","probability/",
+  "statistics/","linear-algebra/","logical-reasoning/","metallurgy/",
+  "quant-trading/","calculus/","combinatorics/","game-theory/",
+  "humanities/","computer-science/"
+];
+const SOURCE_FILE_EXTENSION = /\.(?:ts|tsx|js|jsx|mjs|cjs|json|md|mdx|tex|csv|svg|png|webp|jpe?g|gif)$/i;
+
+function normaliseRepositoryPath(value) {
+  return String(value ?? "").replaceAll("\\", "/").replace(/^\.\/+/, "").replace(/^\/+/, "");
+}
+function isGeneratedOutputPath(path) {
+  return /(^|\/)(?:_next|\.next|node_modules|out|dist|coverage)(\/|$)/.test(path)
+    || /(^|\/)(?:index|404)\.html$/.test(path)
+    || /\.(?:source-commit|txt)$/.test(path);
+}
+function isCourseSourceChange(path) {
+  return COURSE_SOURCE_ROOTS.some(root => path.startsWith(root))
+    && SOURCE_FILE_EXTENSION.test(path)
+    && !isGeneratedOutputPath(path)
+    && !/(?:^|[.-])(?:test|spec)\.(?:mjs|cjs|js|ts|tsx)$/.test(path)
+    && !/(?:^|\/)package(?:-lock)?\.json$/.test(path);
+}
+function isGlobalCurriculumContractChange(path) {
+  return GLOBAL_CURRICULUM_CONTRACT_FILES.has(path)
+    || GLOBAL_CURRICULUM_CONTRACT_PREFIXES.some(prefix => path.startsWith(prefix));
+}
+
+/**
+ * Translate a base-to-head git path diff into source/profile invalidation.
+ * This is deliberately conservative: contract changes invalidate every
+ * declared profile; source changes invalidate only graph nodes that cite the
+ * changed path. Unmapped course-source paths are surfaced for review, never
+ * silently treated as unaffected. Generated exports are ignored.
+ */
+export function findChangedCurriculumQualityEvidence(graph, changedPaths = []) {
+  const paths = [...new Set((Array.isArray(changedPaths) ? changedPaths : [])
+    .map(normaliseRepositoryPath).filter(nonEmpty))].sort();
+  const nodes = Array.isArray(graph?.nodes) ? graph.nodes : [];
+  const nodesBySourcePath = new Map();
+  for (const node of nodes) {
+    for (const declaredPath of [node?.sourcePath, node?.assetFilePath]) {
+      const sourcePath = normaliseRepositoryPath(declaredPath);
+      if (!sourcePath) continue;
+      if (!nodesBySourcePath.has(sourcePath)) nodesBySourcePath.set(sourcePath, []);
+      nodesBySourcePath.get(sourcePath).push(node.id);
+    }
+  }
+
+  const globalContractPaths = paths.filter(isGlobalCurriculumContractChange);
+  const mappedSourcePaths = [];
+  const changedNodeIds = new Set();
+  const unmappedSourcePaths = [];
+  for (const path of paths) {
+    if (isGlobalCurriculumContractChange(path)) continue;
+    const matches = nodesBySourcePath.get(path) ?? [];
+    if (matches.length) {
+      mappedSourcePaths.push(path);
+      for (const id of matches) changedNodeIds.add(id);
+    } else if (isCourseSourceChange(path)) {
+      unmappedSourcePaths.push(path);
+    }
+  }
+
+  // Universal contract/validator/question-engine changes can alter the
+  // interpretation of every profile. Record the profile nodes as the trigger,
+  // then explicitly invalidate the complete graph because every evidence
+  // record must be re-evaluated against the new contract revision.
+  if (globalContractPaths.length) {
+    for (const node of nodes) if (node?.kind === "profile" && nonEmpty(node.id)) changedNodeIds.add(node.id);
+  }
+
+  const impact = findAffectedCurriculumQualityEvidence(graph, [...changedNodeIds]);
+  const globalInvalidatedNodeIds = globalContractPaths.length ? nodes.map(node => node.id).filter(nonEmpty).sort() : [];
+  const changedSet = new Set(impact.changedNodeIds);
+  const affectedNodeIds = [...new Set([
+    ...impact.affectedNodeIds,
+    ...globalInvalidatedNodeIds.filter(id => !changedSet.has(id))
+  ])].sort();
+  const invalidatedNodeIds = [...new Set([
+    ...impact.invalidatedNodeIds,
+    ...globalInvalidatedNodeIds
+  ])].sort();
+  const nodeById = new Map(nodes.map(node => [node.id, node]));
+  const describe = id => {
+    const node = nodeById.get(id);
+    if (!node) return {id};
+    return {
+      id,
+      kind: node.kind,
+      disciplineId: node.disciplineId ?? null,
+      profileId: node.profileId ?? null,
+      contentId: node.contentId ?? null,
+      topicId: node.topicId ?? null,
+      conceptId: node.conceptId ?? null,
+      sourcePath: node.sourcePath ?? null
+    };
+  };
+
+  return {
+    schemaVersion: 1,
+    changedPaths: paths,
+    globalContractPaths,
+    mappedSourcePaths: mappedSourcePaths.sort(),
+    unmappedSourcePaths: unmappedSourcePaths.sort(),
+    changedNodeIds: impact.changedNodeIds,
+    affectedNodeIds,
+    invalidatedNodeIds,
+    globalInvalidatedNodeIds,
+    affectedEvidence: affectedNodeIds.map(describe),
+    invalidatedEvidence: invalidatedNodeIds.map(describe),
+    summary: {
+      changedPathCount: paths.length,
+      globalContractChangeCount: globalContractPaths.length,
+      mappedSourcePathCount: mappedSourcePaths.length,
+      unmappedSourcePathCount: unmappedSourcePaths.length,
+      changedNodeCount: impact.changedNodeIds.length,
+      affectedNodeCount: affectedNodeIds.length,
+      invalidatedNodeCount: invalidatedNodeIds.length,
+      requiresReview: unmappedSourcePaths.length > 0
+    }
   };
 }
 
