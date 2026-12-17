@@ -87,15 +87,23 @@ export async function resolvePublicIPv4(hostname, lookup = dnsLookup) {
 export function httpsGetPinned(url, { timeoutMs, maxBytes, resolveHost, requestImpl = https.request }) {
   return new Promise((resolve, reject) => {
     let settled = false;
-    const finish = (fn, value) => { if (!settled) { settled = true; fn(value); } };
-    const dnsTimer = setTimeout(() => {
-      const error = new Error("DNS resolution timed out"); error.code = "ETIMEDOUT";
+    let request;
+    let totalTimer;
+    const finish = (fn, value) => {
+      if (!settled) {
+        settled = true;
+        clearTimeout(totalTimer);
+        fn(value);
+      }
+    };
+    totalTimer = setTimeout(() => {
+      const error = new Error("Total request deadline exceeded"); error.code = "ETIMEDOUT";
+      request?.destroy(error);
       finish(reject, error);
     }, timeoutMs);
     resolveHost(url.hostname).then(address => {
-      clearTimeout(dnsTimer);
       if (settled) return;
-      const request = requestImpl(url, {
+      request = requestImpl(url, {
         method: "GET",
         agent: false,
         servername: url.hostname,
@@ -131,7 +139,7 @@ export function httpsGetPinned(url, { timeoutMs, maxBytes, resolveHost, requestI
       });
       request.on("error", error => finish(reject, error));
       request.end();
-    }).catch(error => { clearTimeout(dnsTimer); finish(reject, error); });
+    }).catch(error => finish(reject, error));
   });
 }
 
