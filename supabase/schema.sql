@@ -55,7 +55,7 @@ create policy "Users can delete their own progress" on public.user_progress
 -- NULL from a BEFORE trigger skips only that row, allowing unrelated approved
 -- progress in the same batch to be written.
 create or replace function public.block_local_only_book_data_progress()
-returns trigger language plpgsql set search_path = '' as $
+returns trigger language plpgsql set search_path = '' as $$
 begin
   if new.storage_key like 'bookkeys:%'
     or new.storage_key like 'bookkeys-lsr1-%'
@@ -65,7 +65,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 drop trigger if exists user_progress_block_local_only_book_data on public.user_progress;
 create trigger user_progress_block_local_only_book_data
   before insert or update on public.user_progress
