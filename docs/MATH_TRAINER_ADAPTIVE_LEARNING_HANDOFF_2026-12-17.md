@@ -25,7 +25,7 @@ Inspected `tools/math/engine.js`, `math-coach.js`, `learning-intelligence.mjs`, 
 3. Initial question features record operand sizes and carry/borrow through-zero structure; carry-through-zero requires the carry to exit the zero column. Trick questions use explicit family mappings while contributing to the same canonical skill evidence.
 4. Attempt records add question-instance, family, skill, taxonomy and feature metadata while retaining every existing key.
 5. Timeout is kept as a separate response type and excluded from conceptual-error/mastery evidence.
-6. Legacy rows use only their recorded broad skill label and actual prompt identity; no subskill is retroactively invented.
+6. Legacy rows use only their recorded broad skill label and actual prompt identity; a generator recipe alone is not a distinct question identity. If the prompt is missing, all such legacy rows share one unknown identity; no subskill is retroactively invented.
 7. The existing coach requires at least five distinct independent prompts and two distinct independent failed prompts before an accuracy-based weakness label or prescription. Explicitly hinted/assisted attempts are excluded; legacy rows without assistance flags retain their previous broad semantics. High accuracy with slow pace remains a speed category, not a conceptual weakness. Shared mastery requires five distinct prompts for Mathematics.
 
 ## Limits
