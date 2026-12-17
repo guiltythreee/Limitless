@@ -76,6 +76,12 @@ test("Maths Trainer exports and imports retention metadata through a real browse
   }, { runs: [sourceRun], attempts: [sourceAttempt] });
   await sourcePage.reload({ waitUntil: "domcontentloaded" });
   await expect(sourcePage.getByRole("heading", { name: "Math Trainer" })).toBeVisible();
+  const persistedSource = await sourcePage.evaluate(() => ({
+    runs: JSON.parse(localStorage.getItem("limitless.math.v1.runs") || "[]"),
+    attempts: JSON.parse(localStorage.getItem("limitless.math.v1.attempts") || "[]"),
+  }));
+  expect(persistedSource.runs).toContainEqual(sourceRun);
+  expect(persistedSource.attempts).toContainEqual(sourceAttempt);
   await expect(sourcePage.locator("#retention-review-panel")).toBeVisible();
   await expect(sourcePage.getByRole("heading", { name: "Your records" })).toBeVisible();
 
@@ -91,6 +97,7 @@ test("Maths Trainer exports and imports retention metadata through a real browse
   expect(downloadPath).toBeTruthy();
   const backupBytes = await readFile(downloadPath!);
   const backup = JSON.parse(backupBytes.toString("utf8"));
+  expect(sourcePage.locator("#io-note")).toContainText("Exported 1 runs.");
   expect(backup.app).toBe("limitless-math");
   expect(backup.runs).toContainEqual(sourceRun);
   expect(backup.attempts).toContainEqual(sourceAttempt);
