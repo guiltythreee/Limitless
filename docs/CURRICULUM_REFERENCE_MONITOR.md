@@ -48,7 +48,7 @@ Do not use wildcards, URL paths or schemes. Only HTTPS on port 443 is accepted. 
 
 ## Current data state
 
-The five existing curriculum quality profiles currently declare empty reference arrays. Therefore, the workflow should report zero discovered references until subject owners populate source-owned reference records and complete the human review gate. Do not manufacture references or hashes to make the monitor appear active. No profile is certified by this workflow.
+The first pull-request workflow run discovered 14 references across the current registrations. All 14 failed the eligibility gate; zero were eligible for polling. The repository host allowlist was unset, and the report shows no external requests were made. Subject owners must review and complete genuine source metadata and approval before any of these references can be polled. Do not manufacture references or hashes. No profile is certified by this workflow.
 
 ## Validation
 
