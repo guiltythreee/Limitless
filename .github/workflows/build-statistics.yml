@@ -42,7 +42,7 @@ jobs:
           set -euo pipefail
           source_tree="$(git rev-parse HEAD:statistics-source)"
           shared_tree="$(git rev-parse HEAD:shared)"
-          build_id="$(printf '%s\\n%s\\n' "$source_tree" "$shared_tree" | sha256sum | cut -d' ' -f1)"
+          build_id="$(printf '%s\n%s\n' "$source_tree" "$shared_tree" | sha256sum | cut -d' ' -f1)"
           echo "NEXT_BUILD_ID=$build_id" >> "$GITHUB_ENV"
           echo "Statistics deterministic build ID: $build_id"
       - name: Build static website
