@@ -185,7 +185,7 @@ The production release containing the ten-tool adoption is main commit `45567363
 
 A first release attempt failed the Probability export-freshness check after a cloud-sync test-only change. The actual generated exports were refreshed through PR #513 (Logical Reasoning) and #514 (Probability). The release gate was not bypassed.
 
-The follow-up hardening work was merged in PR [#517](https://github.com/guiltythreee/Limitless/pull/517). It adds explicit light/dark lab themes and automated production route checks. Human visual/accessibility review and a successful post-merge Cloudflare production smoke remain separate acceptance gates. Neither lab is inserted into global navigation by this adoption. JupyterLite and Manim remain artifacts; local utilities remain local.
+The follow-up hardening work was merged in PR [#517](https://github.com/guiltythreee/Limitless/pull/517). It adds explicit light/dark lab themes and automated production route checks. Human visual/accessibility review remains outstanding; the post-merge Cloudflare production smoke passed in run [#50089178723](https://github.com/guiltythreee/Limitless/actions/runs/50089178723). Neither lab is inserted into global navigation by this adoption. JupyterLite and Manim remain artifacts; local utilities remain local.
 
 
 
@@ -204,3 +204,23 @@ Statuses are deliberately conservative:
 - **Not run:** no mapped check passed, or a human-only acceptance gate remains outstanding.
 
 The report maps each integration to the existing functional checks rather than treating package installation as proof. Document ingestion requires both the lightweight MarkItDown smoke and the monthly Docling smoke; the browser-Python group requires both JupyterLite build and browser interaction evidence. Lean remains **Not run** until independent subject-expert review; CI cannot clear that gate. The registry's `scheduled_pending_first_run` status means the cadence is configured but no scheduled report has yet been produced. Historical adoption/deployment evidence is never promoted to current health.
+
+
+## Production verification — 17 December 2026
+
+Cloudflare deployment [#50089178723](https://github.com/guiltythreee/Limitless/actions/runs/50089178723) passed after PR #650. It uploaded the updated Worker/static assets, verified the Bookkeys shell/legacy redirect/app HTML and ten static assets, passed the seven-route open-source tooling production smoke (including the Pyodide and JSXGraph assets), passed the Bookkeys production iframe Playwright test, and verified a 300-document production search index. A later mainline deployment [#50089949073](https://github.com/guiltythreee/Limitless/actions/runs/50089949073) also succeeded after Maths Trainer Phase 5. Human visual/accessibility review of the browser labs remains outstanding.
+
+## Dependency vulnerability and upstream release monitoring
+
+The canonical version-update configuration is .github/dependabot.yml; vulnerability and release monitoring are implemented in .github/workflows/dependency-security.yml.
+
+- Dependabot monitors nine npm directories, four pip directories and GitHub Actions. npm/pip updates are monthly; GitHub Actions updates are weekly. Patch/minor updates are grouped within each project; major updates remain separate PRs. Dependency PRs are never auto-merged.
+- OSV-Scanner v2.8.0 is pinned by reusable-workflow commit SHA. It runs weekly recursive source scans, differential scans for same-repository PRs and monthly OpenHands Agent Canvas image scans. Full scans publish SARIF; PR scans fail on newly introduced vulnerabilities only. Findings create review work, not automatic fixes.
+- The source scan includes the Git repository root, recursively scans tracked package lockfiles and Python requirements, and explicitly parses the two nonstandard Docling/MarkItDown requirements filenames.
+- A read-only weekly GitHub-release watcher monitors manually pinned CLI, CDN, local-tool, container and Lean pilot revisions. Newer or uncomparable releases create or update one human-review issue. Dependabot-managed npm/pip components are excluded to avoid duplicate alerts.
+- The OpenHands upstream reference is canonicalized to OpenHands/OpenHands. Its release tag is a proxy for the Agent Canvas image; any update requires a matching GHCR tag and isolated container smoke.
+- Initial release comparison on 17 December 2026 found potential drift in OpenRefine (3.10.0 → 3.10.1) and Lean 4 (4.37.0 → 4.37.1). Mathlib remained at 4.37.0. These are review candidates, not approved upgrades; Lean and Mathlib must be checked together and the independent expert-review gate remains.
+- Two npm project directories, statistics-source and tools/typing-next-source, currently lack checked-in package lockfiles. Dependabot still manages direct manifest updates, but transitive OSV coverage remains incomplete until lockfiles are added.
+- The deployment warning for cloudflare/wrangler-action is not resolved by a simple version bump: upstream v4.1.3 still declares Node 20. The major v4 update remains a separate compatibility review.
+
+See [Dependency security and upstream drift](DEPENDENCY_SECURITY_AND_UPSTREAM_DRIFT.md) for schedules, exact ownership paths and review semantics.
