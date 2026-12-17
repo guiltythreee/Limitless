@@ -148,4 +148,74 @@ const independentPlan=planner.buildPlan(learner.evaluate(independentRows),indepe
 assert.equal(independentPlan.summary.counts.transfer,0,
   'a family with independent scored evidence is no longer unseen');
 
-console.log('PASS: adaptive plan balance, conservative diagnosis, transfer, maintenance, progression and explanations');
+// Delayed retrieval is scheduled from existing run history, never from an
+// assessment-only profile or a single unvaried question.
+const DAY=24*60*60*1000,base=100*DAY;
+const retentionHistory=Array.from({length:8},(_,i)=>({
+  run:i<4?'learning-session-a':'learning-session-b',ts:base+i*1000,
+  primarySkillId:strong,questionFamilyId:i%2?'s2':'s1',questionId:'learn-'+i,
+  t:'scribe',r:'correct',result:'correct',independent:true,hintCount:0
+}));
+const retentionModel=learner.evaluate(retentionHistory);
+assert.equal(retentionModel.skills[0].status,'demonstrated');
+assert.equal(retentionModel.skills[0].sessionCount,2);
+const retentionOptions={tiers,availableSkills:[strong],familyIdsBySkill:{[strong]:['s1','s2','s3']},
+  defaultTier:'scribe',now:base+DAY/2,sessionLength:12};
+let retentionPlan=planner.buildPlan(retentionModel,retentionHistory,retentionOptions);
+assert.equal(retentionPlan.retentionDue.length,0,'retention is not due before the first spacing interval');
+retentionOptions.now=base+DAY+1;
+retentionPlan=planner.buildPlan(retentionModel,retentionHistory,retentionOptions);
+const retentionSlots=retentionPlan.slots.filter(slot=>slot.strategy==='retention');
+assert.equal(retentionSlots.length,2,'a due retention check uses two questions');
+assert.equal(new Set(retentionSlots.map(slot=>slot.includeFamilyIds[0])).size,2,
+  'a retention check revisits two different previously encountered families');
+assert.ok(retentionSlots.every(slot=>slot.requireKnownFamily&&slot.includeFamilyIds.length===1),
+  'each delayed check is constrained to one known family');
+assert.ok(retentionPlan.retentionDue[0].dueAt===base+DAY);
+
+const successfulRetention=retentionHistory.concat([
+  {run:'retention-session-1',ts:base+DAY+1,primarySkillId:strong,questionFamilyId:'s1',
+    questionId:'retention-new-1',t:'scribe',r:'correct',result:'correct',independent:true,hintCount:0,
+    adaptiveStrategy:'retention',adaptiveTargetSkillId:strong},
+  {run:'retention-session-1',ts:base+DAY+2,primarySkillId:strong,questionFamilyId:'s2',
+    questionId:'retention-new-2',t:'scribe',r:'correct',result:'correct',independent:true,hintCount:0,
+    adaptiveStrategy:'retention',adaptiveTargetSkillId:strong}
+]);
+const afterSuccessModel=learner.evaluate(successfulRetention);
+retentionOptions.now=base+DAY*3;
+assert.equal(planner.retentionDue(afterSuccessModel,successfulRetention,retentionOptions.now,retentionOptions.familyIdsBySkill).length,0,
+  'a successful two-family retrieval check advances the next interval to three days');
+retentionOptions.now=base+DAY*4+5;
+const advancedDue=planner.retentionDue(afterSuccessModel,successfulRetention,retentionOptions.now,retentionOptions.familyIdsBySkill);
+assert.equal(advancedDue.length,1);
+assert.equal(advancedDue[0].stage,1);
+assert.equal(advancedDue[0].intervalMs,3*DAY);
+
+const failedRetention=retentionHistory.concat([
+  {run:'retention-session-fail',ts:base+DAY+1,primarySkillId:strong,questionFamilyId:'s1',
+    questionId:'retention-fail-1',t:'scribe',r:'wrong',result:'wrong',independent:true,hintCount:0,
+    adaptiveStrategy:'retention',adaptiveTargetSkillId:strong},
+  {run:'retention-session-fail',ts:base+DAY+2,primarySkillId:strong,questionFamilyId:'s2',
+    questionId:'retention-fail-2',t:'scribe',r:'correct',result:'correct',independent:true,hintCount:0,
+    adaptiveStrategy:'retention',adaptiveTargetSkillId:strong}
+]);
+const failedModel=learner.evaluate(failedRetention);
+retentionOptions.now=base+DAY*2+5;
+const retryDue=planner.retentionDue(failedModel,failedRetention,retentionOptions.now,retentionOptions.familyIdsBySkill);
+assert.equal(retryDue.length,1);
+assert.equal(retryDue[0].stage,0,'a mixed retention check resets spacing but does not itself diagnose weakness');
+
+const oneFamilyRetention=retentionHistory.concat([
+  {run:'retention-session-one-family',ts:base+DAY+1,primarySkillId:strong,questionFamilyId:'s1',
+    questionId:'retention-one-1',t:'scribe',r:'correct',result:'correct',independent:true,hintCount:0,
+    adaptiveStrategy:'retention',adaptiveTargetSkillId:strong},
+  {run:'retention-session-one-family',ts:base+DAY+2,primarySkillId:strong,questionFamilyId:'s1',
+    questionId:'retention-one-2',t:'scribe',r:'correct',result:'correct',independent:true,hintCount:0,
+    adaptiveStrategy:'retention',adaptiveTargetSkillId:strong}
+]);
+const oneFamilyModel=learner.evaluate(oneFamilyRetention);
+retentionOptions.now=base+DAY*3;
+const oneFamilyDue=planner.retentionDue(oneFamilyModel,oneFamilyRetention,retentionOptions.now,retentionOptions.familyIdsBySkill);
+assert.equal(oneFamilyDue[0].stage,0,'two prompts from one family cannot advance the retention interval');
+
+console.log('PASS: adaptive planning and spaced retention across sessions, with two-family retrieval safeguards');
