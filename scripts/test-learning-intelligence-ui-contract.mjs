@@ -112,9 +112,10 @@ assert.ok(homeModule.includes('tools/math/index.html'), "homepage focus must use
 
 assert.ok(mathHtml.includes('id="math-learning-insights"'));
 assert.ok(mathJs.includes("import('./learning-intelligence.mjs')"));
-assert.ok(mathJs.includes("independent: !showHint"));
-assert.ok(mathJs.includes("mistakeCategory: a.mistakeCategory || undefined"));
+assert.match(mathJs, /independent:\s*!showHint/, "attempt independence must remain tied to whether the hint was shown");
+assert.match(mathJs, /mistakeCategory:\s*a\.mistakeCategory\s*\|\|\s*undefined/, "attempt classification must remain optional and preserve legacy attempts");
 assert.ok(mathJs.includes("persistMistakeClassification"));
+assert.match(mathJs, /questionInstanceId:\s*a\.questionInstanceId\s*\|\|\s*\(String\(r\.id\)\s*\+\s*['"]:['"]\s*\+\s*String\(a\.i\)\)/, "legacy attempt fallback must retain a stable per-run instance identity");
 
 assert.ok(overview.includes("../../tools/math/learning-intelligence.mjs"));
 assert.ok(!overview.includes("math-refactored"), "shared overview must not import the retired Math Trainer path");
