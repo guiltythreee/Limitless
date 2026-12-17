@@ -106,3 +106,10 @@ test("keeps explicitly unverified candidates out of adoption decisions", async (
   assert.match(result.warnings.join("\n"), /explicitly unverified/);
   assert.equal(result.checked, 0);
 });
+
+test("rejects a local-only declaration that also includes external candidate receipts", async () => {
+  const mixed = `Decision: Borrow\n**External candidates:** None — local-only\n${block()}`;
+  const result = await verifyExternalReuseEvidence(mixed, { fetchImpl: mockFetch().fetchImpl });
+  assert.equal(result.valid, false);
+  assert.match(result.errors.join("\\n"), /local-only declaration cannot be combined/);
+});
