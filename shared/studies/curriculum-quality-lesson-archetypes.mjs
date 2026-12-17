@@ -202,11 +202,12 @@ const isRepositoryRelativePath = value => NON_EMPTY(value)
   && !value.split("/").includes("..");
 
 function normalizeContentIndex(contentIndex) {
-  if (contentIndex instanceof Set) return contentIndex;
+  if (contentIndex instanceof Map) return contentIndex;
+  if (contentIndex instanceof Set) return new Map([...contentIndex].map(key => [key, null]));
   if (Array.isArray(contentIndex)) {
-    return new Set(contentIndex
+    return new Map(contentIndex
       .filter(item => NON_EMPTY(item?.ownerDisciplineId) && NON_EMPTY(item?.id))
-      .map(item => contentKey(item.ownerDisciplineId, item.id)));
+      .map(item => [contentKey(item.ownerDisciplineId, item.id), item]));
   }
   return null;
 }
@@ -286,11 +287,22 @@ export function validateCurriculumQualityLessonEvidence(lesson, options = {}) {
   if (!contentIds) {
     add("lesson-content-index-missing", "error",
       "Pass the owning registrations' existing content IDs so every evidence link can be resolved.", "contentIndex");
-  } else if (NON_EMPTY(source.ownerDisciplineId) && NON_EMPTY(source.contentId)
-    && !contentIds.has(contentKey(source.ownerDisciplineId, source.contentId))) {
-    add("lesson-source-content-unresolved", "error",
-      "The lesson source content ID does not resolve in the supplied discipline registrations.",
-      "source.contentId", contentKey(source.ownerDisciplineId, source.contentId));
+  } else if (NON_EMPTY(source.ownerDisciplineId) && NON_EMPTY(source.contentId)) {
+    const sourceKey = contentKey(source.ownerDisciplineId, source.contentId);
+    const sourceRecord = contentIds.get(sourceKey);
+    if (!sourceRecord && !contentIds.has(sourceKey)) {
+      add("lesson-source-content-unresolved", "error",
+        "The lesson source content ID does not resolve in the supplied discipline registrations.",
+        "source.contentId", sourceKey);
+    } else if (sourceRecord?.sourcePath && sourceRecord.sourcePath !== source.sourcePath) {
+      add("lesson-source-path-mismatch", "error",
+        "The supplied source path does not match the source path registered for this lesson ID.",
+        "source.sourcePath", source.sourcePath);
+    } else if (sourceRecord?.sourceLocator && sourceRecord.sourceLocator !== source.sourceLocator) {
+      add("lesson-source-locator-mismatch", "error",
+        "The supplied source locator does not match the source locator registered for this lesson ID.",
+        "source.sourceLocator", source.sourceLocator);
+    }
   }
 
   const components = lesson.components ?? {};
