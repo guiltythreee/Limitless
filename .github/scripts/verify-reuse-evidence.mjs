@@ -1,7 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 
-const SHA = /^[0-9a-f]{40}$/i;
 const REPO_TREE = /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/tree\/([0-9a-f]{40})\/?$/i;
 const REPO_BLOB = /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/([0-9a-f]{40})\/(.+)$/i;
 const FIELDS = ["Artifact", "Compatibility", "Behavior", "Corroboration", "Rights"];
@@ -128,7 +127,8 @@ export async function verifyExternalReuseEvidence(section, options = {}) {
     const headers = { Accept: "application/vnd.github+json" };
     if (token) headers.Authorization = `Bearer ${token}`;
     try {
-      const commitResponse = await fetchImpl(`https://api.github.com/repos/${identity.owner}/${identity.repo}/commits/${identity.sha}`, { headers });
+      const requestOptions = { headers, signal: AbortSignal.timeout(15000) };
+      const commitResponse = await fetchImpl(`https://api.github.com/repos/${identity.owner}/${identity.repo}/commits/${identity.sha}`, requestOptions);
       if (!commitResponse.ok) {
         errors.push(`Candidate ${candidate.identity} pinned commit could not be resolved (HTTP ${commitResponse.status}).`);
         continue;
@@ -140,7 +140,7 @@ export async function verifyExternalReuseEvidence(section, options = {}) {
       }
       for (const [field, source] of Object.entries(sourceUrls)) {
         const rawUrl = `https://raw.githubusercontent.com/${source.owner}/${source.repo}/${source.sha}/${source.path}`;
-        const response = await fetchImpl(rawUrl, { headers });
+        const response = await fetchImpl(rawUrl, requestOptions);
         if (!response.ok) errors.push(`Candidate ${candidate.identity} ${field} source file could not be fetched at the pinned revision (HTTP ${response.status}): ${source.path}`);
         else {
           const text = await response.text();
