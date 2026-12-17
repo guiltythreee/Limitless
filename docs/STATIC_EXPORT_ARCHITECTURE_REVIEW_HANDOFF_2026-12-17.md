@@ -1,6 +1,6 @@
 # Static export architecture review — project handoff
 
-**Status:** Initial read-only inventory in progress  
+**Status:** Initial read-only inventory recorded; architecture comparison in progress  
 **Created:** 17 December 2026  
 **Repository baseline:** `main` at `fea8cc64681268036add2ac0b567ff6bb41c688b`
 
@@ -71,6 +71,82 @@ Do not assume every export is unnecessary or that every module is consumed in th
 6. **Implement incrementally:** create small reversible PRs, preserve a known-good release path, run exact-head tests and verify Cloudflare production after each step.
 7. **Close:** update this handoff and `docs/PROJECT_TRACKER.md` with the resulting architecture, evidence and remaining maintenance work.
 
-## First next action
 
-Start with a read-only inventory of all module workspace manifests, export directories, `.source-commit` markers, build/publish workflows and production asset consumers. Do not change build or deployment behavior during this inventory.
+## Initial repository inventory — 17 December 2026
+
+**Inspection baseline:** `main` at `99f4a3233639e99b34279d71b9ffc724384405a0`. Read-only inspection; no application or deployment behavior changed.
+
+### 1. Source-to-export mapping
+
+| Module | Source workspace | Generated production directory | Build/publish workflow |
+|---|---|---|---|
+| Probability | `probability-source/` | `probability/` | `.github/workflows/build-probability.yml` |
+| Logical Reasoning | `logical-reasoning-source/` | `logical-reasoning/` | `.github/workflows/build-logical-reasoning.yml` |
+| Statistics | `statistics-source/` | `statistics/` | `.github/workflows/build-statistics.yml` |
+| Linear Algebra | `linear-algebra-source/` | `linear-algebra/` | `.github/workflows/build-linear-algebra.yml` |
+| Metallurgy | `metallurgy-source/` | `metallurgy/` | `.github/workflows/test-metallurgy.yml` (despite its name, it also builds and publishes the static export) |
+
+All five source apps use Next.js static export (`output: "export"`) with module-specific base paths and trailing-slash routes. Their build output is `out/`. The Metallurgy workflow is a full source regression/build/publish pipeline, not just a test job.
+
+### 2. Why the generated directories are currently needed
+
+- `wrangler.jsonc` sets the Cloudflare Workers Static Assets directory to the repository root (`assets.directory: "."`).
+- `worker.js` sends ordinary non-API requests to `env.ASSETS.fetch(request)`; the Worker therefore serves the checked-in module directories as static assets.
+- Each app's Next config sets its base path to its production directory (for example `/probability`, `/linear-algebra`, `/metallurgy`).
+- `shared/studies/registrations.ts` imports each module's source-owned registration. `scripts/generate-studies-catalog.mjs` generates `studies-catalog.js`; root `index.html` loads that catalogue and `home-dashboard.js`. The generated catalogue supplies the Studies-directory links to the module routes. Metallurgy also has a direct home-page route.
+- Probability, Logical Reasoning, Linear Algebra and Metallurgy layouts load shared root-level Supabase scripts by absolute path. The exports are not completely self-contained; they rely on other root assets remaining available.
+
+**Important distinction:** static build output is required by the current Worker asset-serving contract. This does **not** yet prove that the generated output must be committed to Git. CI could potentially stage build outputs into a deployment asset directory, but that would need to preserve the rest of the root site, shared assets, all module routes and atomic deployment behavior.
+
+### 3. Existing build and publication pipeline
+
+Each module workflow:
+1. Checks out the repository and installs that module's dependencies.
+2. Runs module-specific tests/validation (scope differs by module).
+3. Runs the Next.js production build and verifies expected output files/routes.
+4. Uploads a short-lived GitHub Actions artifact (one-day retention).
+5. On a main-branch push or manual dispatch, downloads the artifact, stamps `.source-commit`, checks that the module's source inputs have not changed during the build, copies the output into the root production directory, and pushes a generated-output branch.
+6. Opens or updates a narrow export-only PR; protected `main` is not pushed directly.
+
+The publisher logic is substantially repeated across the five workflows. Their test/build portions are appropriately module-specific, but the artifact transfer, source-SHA race check, generated branch and PR creation mechanics are nearly the same. This is a concrete simplification candidate; do not combine module tests or source ownership merely to deduplicate the publisher.
+
+The deploy workflow separately checks all five markers against their declared source-input path sets and fails closed on stale output. It ignores module source changes so those changes cannot deploy before their matching generated export is published. After freshness passes, it builds Bookkeys/content indexes, deploys the Worker plus root static assets, and runs production checks for Bookkeys, Open Source tooling and search. It does not currently show a dedicated post-deploy smoke check for each of the five study-module route roots.
+
+### 4. Freshness and current production state
+
+All five `.source-commit` files currently contain `300c0ccd1db2dc98dbbb499603aa6c3838ddb684`. Comparing that source commit with current `main` `99f4a3233639e99b34279d71b9ffc724384405a0` showed nine later commits and 282 changed files, but no changes in the five modules' declared source-input path sets. The markers therefore still match the current source inputs under the deploy workflow's existing rule.
+
+Cloudflare deployment [#50093685852](https://github.com/guiltythreee/Limitless/actions/runs/50093685852) succeeded on `1b9981849ea91b94620ddea85bc1d048ab300339`, after the five export-refresh PRs #662–#666 merged. The later `main` changes through this inspection baseline are documentation-only for this review; no new production deploy is required for this docs checkpoint.
+
+### 5. Checked-out footprint
+
+Git tree metadata at the inspection baseline reports the following tracked files and uncompressed sizes (these are working-tree sizes, not Git packfile storage):
+
+| Export directory | Files | Size |
+|---|---:|---:|
+| `probability/` | 132 | 29.77 MB |
+| `metallurgy/` | 211 | 5.25 MB |
+| `logical-reasoning/` | 39 | 1.18 MB |
+| `linear-algebra/` | 38 | 1.14 MB |
+| `statistics/` | 27 | 0.68 MB |
+| **Total** | **447** | **about 38.0 MB** |
+
+The source and generated trees duplicate some public assets byte-for-byte: Probability has 56 identical files (about 24.87 MB), Metallurgy 51 (about 1.84 MB), and Linear Algebra/Logical Reasoning two each (about 23 KB per module). Statistics has no `public/` assets in its source workspace. This is strong evidence of a repository-footprint cost, but not a measure of Git's compressed storage or deployment bandwidth.
+
+### 6. Initial assessment (not the final architecture decision)
+
+- **Established:** static assets must exist in the Worker deployment. Current checked-in export directories are how that contract is satisfied today.
+- **Not established:** that generated export files must remain committed in the source repository.
+- **Likely low-risk improvement to evaluate first:** extract the repeated publisher mechanics into one reusable workflow/action while leaving module-specific tests, builds, routes and source ownership separate.
+- **Higher-impact option to evaluate:** build/stage all required module outputs into the Cloudflare asset tree during a single release pipeline, then deploy the assembled site. This could remove generated output commits and freshness markers, but must be measured for build time, artifact assembly, reproducibility, rollback, atomicity and shared root-asset compatibility.
+- **Do not decide yet:** retain the current fail-closed freshness guard and deployment path until alternatives have been prototyped and validated against production route contracts.
+
+### Next investigation
+
+1. Inspect the full set of module build inputs/imports and reconcile workflow path filters with actual dependencies (especially the differing `supabase/`, `meta/` and `tools.js` coverage).
+2. Inspect deployment artifact assembly options supported by the current Wrangler/Workers Static Assets setup and current CI capabilities.
+3. Add route-level production smoke coverage for all five modules to the acceptance comparison.
+4. Collect real workflow durations and deployment artifact sizes; compare a reusable publisher-only refactor against a generated-at-deploy prototype.
+5. Only then recommend Keep / Simplify / Replace. No generated export or hosting behavior has been changed.
+
+
