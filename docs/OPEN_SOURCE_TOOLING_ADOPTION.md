@@ -185,7 +185,7 @@ The production release containing the ten-tool adoption is main commit `45567363
 
 A first release attempt failed the Probability export-freshness check after a cloud-sync test-only change. The actual generated exports were refreshed through PR #513 (Logical Reasoning) and #514 (Probability). The release gate was not bypassed.
 
-The follow-up hardening work was merged in PR [#517](https://github.com/guiltythreee/Limitless/pull/517). It adds explicit light/dark lab themes and automated production route checks. Human visual/accessibility review and a successful post-merge Cloudflare production smoke remain separate acceptance gates. Neither lab is inserted into global navigation by this adoption. JupyterLite and Manim remain artifacts; local utilities remain local.
+The follow-up hardening work was merged in PR [#517](https://github.com/guiltythreee/Limitless/pull/517). It adds explicit light/dark lab themes and automated production route checks. Human visual/accessibility review remains outstanding; the post-merge Cloudflare production deployment and asset smoke passed in run [#50093685852](https://github.com/guiltythreee/Limitless/actions/runs/50093685852). Neither lab is inserted into global navigation by this adoption. JupyterLite and Manim remain artifacts; local utilities remain local.
 
 
 
@@ -237,3 +237,8 @@ The OpenHands upstream repository is canonicalized to OpenHands/OpenHands. Its G
 The deployment warning for cloudflare/wrangler-action is upstream: latest v4.1.3 still declares Node 20. Dependabot will surface the major v4 update separately, but a version bump alone does not remove the warning; validate the Wrangler minimum version and production deploy before accepting it.
 
 See [Dependency security and upstream drift](DEPENDENCY_SECURITY_AND_UPSTREAM_DRIFT.md) for schedules, exact paths, coverage limits and review semantics.
+
+
+## Production verification — 17 December 2026
+
+Cloudflare deployment [#50093685852](https://github.com/guiltythreee/Limitless/actions/runs/50093685852) completed successfully on main after all five export-only refreshes were merged. The run passed the published-export freshness gate, Bookkeys production build, content registry and route validation, Studies/navigation interoperability, search-index compatibility, Worker/static-asset deployment, Bookkeys route/static-asset smoke, open-source tooling lab asset smoke, production Bookkeys iframe browser test and production search-index publication. This confirms the deployment gate was resolved by regenerating the affected static exports; no export freshness bypass was used. Human visual/accessibility review of the browser labs remains outstanding.
