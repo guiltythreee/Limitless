@@ -68,6 +68,15 @@
         <p class="note">Nothing is saved on the website itself. Download your weak-spot analysis after training, and upload it next time to start drilling straight away.</p>
       </div>
 
+      <div class="panel assessment-entry">
+        <h2 class="step-title">Find your starting point</h2>
+        <p class="note">A short, untimed check across the trainer's supported skills. It is not a test or a rank, and one missed question never becomes a weakness label.</p>
+        <div class="io-row">
+          <button class="button button-primary small" id="btn-assessment" type="button">Check my starting point</button>
+          <span class="note" id="assessment-last-result" aria-live="polite"></span>
+        </div>
+      </div>
+
       <div class="panel">
         <h2 class="step-title"><span>1</span> Choose a mode</h2>
         <div class="chips" id="mode-chips" role="radiogroup" aria-label="Mode"></div>
@@ -124,6 +133,37 @@
         </div>
         <p class="note">Progress is saved in this browser only. Export a backup before clearing site data.</p>
         <p class="note">Global Meta EXP is tracked separately from the legacy Math Trainer rank. Only eligible completed sessions count; your existing Math Trainer XP is unchanged.</p>
+      </div>
+    </section>
+
+    <!-- ===================== FIRST-USE ASSESSMENT ===================== -->
+    <section id="screen-assessment" class="screen" hidden>
+      <div class="page-head">
+        <h1 class="page-title">Maths check-in</h1>
+        <p class="page-sub" id="assessment-sub">Untimed · no penalties · no XP or rank changes</p>
+      </div>
+      <div class="panel" id="assessment-question-panel">
+        <p class="assessment-progress" id="assessment-progress" aria-live="polite"></p>
+        <h2 class="step-title" id="assessment-skill"></h2>
+        <div class="assessment-question" id="assessment-question" role="status" aria-live="polite"></div>
+        <label class="note" for="assessment-answer">Your answer</label>
+        <input id="assessment-answer" class="answer" type="text" inputmode="decimal" autocomplete="off"
+               autocapitalize="off" spellcheck="false" placeholder="Type your answer">
+        <p class="feedback" id="assessment-feedback" aria-live="polite"></p>
+        <div class="io-row">
+          <button class="button button-primary small" id="assessment-submit" type="button">Submit answer</button>
+          <button class="button button-secondary small" id="assessment-skip" type="button">Skip</button>
+          <button class="button button-secondary small" id="assessment-stop" type="button">Pause and return later</button>
+        </div>
+        <p class="note">Take your time. Speed is not scored. If a question feels unfamiliar, skip it; it will be recorded as unmeasured, not incorrect.</p>
+      </div>
+      <div class="panel" id="assessment-results" hidden>
+        <h2 class="step-title">Your starting profile</h2>
+        <div id="assessment-report"></div>
+        <div class="io-row">
+          <button class="button button-primary small" id="assessment-confirm" type="button">Confirm a possible gap</button>
+          <button class="button button-secondary small" id="assessment-finish" type="button">Finish and return</button>
+        </div>
       </div>
     </section>
 
@@ -222,6 +262,7 @@
   <script src="math-coach.js" defer></script>
   <script src="run-state.js" defer></script>
   <script src="trick-progression.js" defer></script>
+  <script src="assessment.js" defer></script>
   <script src="game.js" defer></script>
 
   <!-- Limitless account + Supabase foundation -->
