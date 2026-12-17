@@ -1,4 +1,4 @@
-**Last updated:** 2026-12-17 (IST; current main `a9fa4e58779aba620b48dc309e0ca5ff56fdf854`; Maths Trainer Phase 6 browser acceptance PR #696 merged as `cb61f80087729b4fe6ea01598baeace78fb3dc1b`; initial signed-out local-progress regression corrected; Cloudflare deployment #50106649629 passed production browser export/import/reload and mobile keyboard checks; manual screen-reader/accessibility review remains outstanding.)
+**Last updated:** 2026-12-17 (IST; current main `19b2a16d8fa81c0ddd7685f8783cabf04dc49d09`; Maths Trainer Phase 6 browser acceptance PR #696 merged as `cb61f80087729b4fe6ea01598baeace78fb3dc1b`; initial signed-out local-progress regression corrected; Cloudflare deployment #50106649629 passed production browser export/import/reload and mobile keyboard checks; manual screen-reader/accessibility review remains outstanding.)
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
@@ -6,7 +6,7 @@
 
 ## Current baseline — 17 December 2026
 
-- **Main:** `420c9f0dc777bcaa66aff1e095eb144cb35e95fa`.
+- **Main:** `19b2a16d8fa81c0ddd7685f8783cabf04dc49d09` (rechecked 2026-12-17).
 - **Curriculum quality contract:** PR [#570](https://github.com/guiltythreee/Limitless/pull/570) merged as `6bcfa0bc3e2c7b7db9f894a66ddfa65d6915d6c0`; deterministic profile/catalog validation is in the Content Engine CI path. Five profiles remain drafts; the final report recorded 5 profiles, 0 hard errors, 73 review findings, 4 needs-review profiles, 1 not-ready workspace, 0 certified profiles and 6 unprofiled registrations.
 - **Probability evidence pilot:** PR [#580](https://github.com/guiltythreee/Limitless/pull/580) merged as `4313b69cd1f01080754e1a60c229293c60820096`. Its exact-head Probability validator/evidence fixtures, TypeScript, production build/static export, Content Engine, shared engine, navigation, tooling/security and Agent evidence checks passed. Independent subject review, Core cold-solving, answer-key verification and accessibility review remain outstanding.
 - **Logical Reasoning source README:** PR [#558](https://github.com/guiltythreee/Limitless/pull/558) merged as `5957ba1170f780864dbdcef1ec311db50764b793`; this was a one-file source-documentation correction, with Logical Reasoning build and latest Agent evidence passing.
@@ -493,7 +493,7 @@ Together, #566 and #560 prove the expanded Maths Trainer test-only auto-merge pa
 
 ## Static export architecture review — project to-do (17 December 2026)
 
-**Status: initial inventory complete; asset-filter remediation PR #704 merged and production-verified; exact-version production verification PR #707 in progress; architecture comparison in progress.** Handoff: `docs/STATIC_EXPORT_ARCHITECTURE_REVIEW_HANDOFF_2026-12-17.md`.
+**Status: initial read-only inventory in progress.** Handoff: `docs/STATIC_EXPORT_ARCHITECTURE_REVIEW_HANDOFF_2026-12-17.md`.
 
 Determine whether independently generated module exports are required, whether their build/publication pipeline can be simplified, or whether a different delivery model would be safer. Stale-export deployment blocks expose source/export drift as an operational cost, but do not prove that exports are architecturally wrong.
 
@@ -508,12 +508,12 @@ Determine whether independently generated module exports are required, whether t
 
 **Boundary:** internal architecture work, not curriculum work. Do not expand courses, hand-edit generated exports, bypass freshness checks, or change hosting incidentally. Keep current release behavior until a tested replacement is approved.
 
-**Initial inventory complete:** the linked handoff records all five source/export mappings, production consumers, publisher workflows, freshness markers, asset packaging and Cloudflare delivery constraints. Next: complete version-pinned verification in PR #707, then prototype build-at-deploy and compare it with reusable publisher-workflow reuse.
+**First action:** read-only inventory of module manifests, export directories, `.source-commit` markers, build/publish workflows and production asset consumers.
 
 
 ## Static export architecture review — inventory checkpoint (17 December 2026)
 
-**Status: inventory complete; asset-filter remediation PR #704 merged and production-verified; exact-version production verification PR #707 in progress; architecture comparison in progress.** Handoff: `docs/STATIC_EXPORT_ARCHITECTURE_REVIEW_HANDOFF_2026-12-17.md`. PR #670 established this project and is merged as `99f4a3233639e99b34279d71b9ffc724384405a0`.
+**Status: initial repository inventory recorded; asset-filter remediation PR #704 in progress; architecture comparison in progress.** Handoff: `docs/STATIC_EXPORT_ARCHITECTURE_REVIEW_HANDOFF_2026-12-17.md`. PR #670 established this project and is merged as `99f4a3233639e99b34279d71b9ffc724384405a0`.
 
 Initial inspection maps five source workspaces to five generated root asset directories. All five apps use Next.js static export; Cloudflare Workers Static Assets serves the repository root, and the Worker delegates ordinary requests to `ASSETS.fetch`. The root Studies catalogue is separately generated from source-owned registrations and links into these module routes.
 
@@ -521,12 +521,12 @@ All five freshness markers currently point to `300c0ccd`; the declared module so
 
 **Early distinction:** static build output is required by the current Cloudflare asset-serving contract, but it is not yet proven that those generated files must be committed to Git. The five publishers repeat similar artifact/branch/PR mechanics, which is a candidate for reuse. No architecture choice or production behavior change has been made.
 
-**Next:** finish exact-version verification in PR #707; then reconcile module workflow input filters and compare CI build-and-stage with reusable publisher extraction. Keep the existing freshness guard fail-closed until a replacement is proven.
+**Next:** remediate incomplete static-asset exclusions in PR #704 and verify production route/404 behavior; then reconcile workflow input filters and compare CI build-and-stage with reusable publisher extraction. Keep the existing freshness guard fail-closed until a replacement is proven.
 
 
 ### Immediate asset-packaging remediation (17 December 2026)
 
-The first Cloudflare asset-manifest audit found build-only workspace files and Bookkeys Next.js cache/output paths in the upload list. PR #704 merged missing source-workspace, nested .next-cache and .source-commit exclusions. Deployment #50105110940 subsequently passed all ten module routes and all twelve excluded source/cache/marker paths, confirming the earlier unpinned HTTP 200 was transient propagation/version skew. Deployment #50106649629 then passed all 20 deployment steps. Generated module exports remain intact.
+The first Cloudflare asset-manifest audit found build-only workspace files and Bookkeys Next.js cache/output paths in the upload list. PR #704 adds missing source-workspace, nested .next-cache and .source-commit exclusions, plus a production check that confirms the five module route groups still serve and build-only paths are not served. This is separate from the architecture decision: generated module exports remain intact.
 
 
 ## Maths Trainer Phase 6 — production acceptance closeout — 17 December 2026
@@ -539,8 +539,14 @@ The first Cloudflare asset-manifest audit found build-only workspace files and B
 - **Remaining human acceptance:** screen-reader and full manual accessibility review remain outstanding.
 
 
-### Exact-version production verification (PR #707)
+## Independent AI-agent research verification — issue #715 — 17 December 2026
 
-PR #707 captures the deployed Worker version and pins all post-deploy HTTP verifiers, production search checks and Playwright contexts to that version. The prior Maths Trainer backup/restore failure was a separate local-first persistence bug in the initial signed-out Supabase callback; the corrected mainline behavior is documented in the Maths Trainer Phase 6 closeout above, and deployment #50106649629 passed the browser backup/restore and mobile keyboard tests. PR #707 does not change learner-data code; it makes deployment verification version-consistent.
+- **Issue:** [#715 — Add independent research and reuse verification for AI-agent PRs](https://github.com/guiltythreee/Limitless/issues/715). **Project status: Todo** (status update was applied through the existing Project #1 automation; temporary status marker was removed after the workflow completed).
+- **Branch:** `feat/independent-agent-research-verification-main-20261217`, based on main `59dcece38f922558d5c313dd48b30920c486f329`.
+- **Verified gap:** the existing Reuse Before Build skill and Agent PR evidence check require evidence structure, but explicitly do not independently establish that sources were read, claims are true, license/runtime fit is correct, tests exercise the claimed behaviour, or the diff follows the decision.
+- **Reuse decision:** Borrow the existing skill, `AGENTS.md`, `CHATGPT.md`, Engineering Operating System, PR template and Agent PR evidence workflow. Add an independent verifier role and risk-based autonomy; do not create a competing skill or bypass merge/deployment controls.
+- **Current change set:** updates to `AGENTS.md`, `CHATGPT.md`, `docs/ENGINEERING_OPERATING_SYSTEM.md` and `.github/PULL_REQUEST_TEMPLATE.md` require a verifier other than the author to inspect the actual diff, pinned primary sources, manifests/runtime, license terms, corroborating tests/call sites, exact-head CI and implementation-to-decision consistency. They distinguish deterministic CI from semantic verification and define escalation only for consequential risks or missing authorization.
+- **Next:** implement deterministic provenance checks and adversarial fixtures in the existing Agent PR evidence workflow; define a reviewable verifier report format; run exact-head CI; then verify that the existing branch-protection configuration requires the intended checks. Do not add an external AI API credential or auto-merge/deploy permission.
+- **Project backlog reconciliation:** the existing `.github/workflows/add-to-engineering-backlog.yml` adds newly opened/reopened issues and PRs but does not backfill older open work (also recorded in issue #414). On 2026-12-17, owner-requested status markers were applied to the 14 open issues. Nine issue status updates were confirmed by successful marker removal; five still retain their temporary markers and require workflow-result reconciliation. Confirmed statuses: #715 Todo, #699 In Progress, #697 Todo, #672 Todo, #536 Blocked, #433 Todo, #428 Backlog, #421 Backlog, #419 Backlog. Pending: #535, #418, #414, #394 and #311. Do not report the full board backfill complete until those five are verified.
+- **Preservation:** no application runtime, learner data, Bookkeys local-first storage, Supabase, hosting or deployment configuration changed in this documentation/policy stage.
 
-The deploy workflow previously ignored changes to its own workflow file. PR #707 removes that self-ignore so merging a deployment-workflow change triggers the production release path and exercises the new version-pinned checks.
