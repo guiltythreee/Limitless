@@ -9,7 +9,7 @@ function readString(block, field) {
 function readStringArray(block, field) {
   const match = block.match(new RegExp("\\b" + field + ":\\s*\\[([^\\]]*)\\]"));
   if (!match) return null;
-  return [...match[1].matchAll(/\"((?:\\\\.|[^\"])*)\"/g)].map((item) => item[1]);
+  return [...match[1].matchAll(/\"([^\"]*)\"/g)].map((item) => item[1]);
 }
 
 export function parseCoverageLedger(source) {
@@ -33,8 +33,7 @@ export function parseCoverageLedger(source) {
 }
 
 function lessonBlockFor(id, sources) {
-  const escaped = id.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\$&");
-  const pattern = new RegExp("\\bid:\\s*\"" + escaped + "\"\\s*,");
+  const pattern = new RegExp("\\bid:\\s*\"" + id + "\"\\s*,");
   for (const source of sources) {
     const match = pattern.exec(source);
     if (!match) continue;
