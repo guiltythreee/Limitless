@@ -5,6 +5,9 @@ on:
     types: [opened, reopened, transferred, edited]
   pull_request:
     types: [opened, reopened, edited, synchronize]
+  workflow_dispatch:
+  schedule:
+    - cron: "17 6 * * *"
 
 # Project mutations use the narrowly scoped owner-managed ADD_TO_PROJECT_PAT.
 # The repository token stays read-only except for removing a one-shot request marker.
@@ -57,6 +60,8 @@ jobs:
           ref: main
       - name: Test Project status request parser
         run: node --test .github/scripts/sync-project-status.test.mjs
+      - name: Test Project backlog reconciliation
+        run: node --test .github/scripts/reconcile-engineering-backlog.test.mjs
       - name: Apply status to GitHub Project #1
         env:
           PROJECT_TOKEN: ${{ secrets.ADD_TO_PROJECT_PAT }}
@@ -66,8 +71,35 @@ jobs:
           REPOSITORY: ${{ github.repository }}
         run: node .github/scripts/sync-project-status.mjs
 
-  validate-project-status-sync:
-    name: Test Project status sync
+  reconcile-project-backlog:
+    name: Backfill and reconcile Project #1
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
+    concurrency:
+      group: engineering-backlog-project-reconciliation
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    steps:
+      - name: Check out trusted main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Test reconciliation logic
+        run: node --test .github/scripts/reconcile-engineering-backlog.test.mjs
+      - name: Reconcile open repository items with Project #1
+        env:
+          PROJECT_TOKEN: ${{ secrets.ADD_TO_PROJECT_PAT }}
+          REPOSITORY_TOKEN: ${{ github.token }}
+          PROJECT_OWNER: ${{ github.repository_owner }}
+          PROJECT_NUMBER: "1"
+          REPOSITORY: ${{ github.repository }}
+        run: node .github/scripts/reconcile-engineering-backlog.mjs
+
+  validate-project-status-sync:    name: Test Project status sync
     runs-on: ubuntu-latest
     if: github.event_name == 'pull_request' && (github.event.action == 'opened' || github.event.action == 'reopened' || github.event.action == 'synchronize' || github.event.action == 'edited')
     permissions:
