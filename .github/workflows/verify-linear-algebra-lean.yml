@@ -41,8 +41,10 @@ jobs:
 
       - name: Verify clean axiom audit passed
         shell: bash
+        env:
+          AUDIT_STATUS: ${{ steps.clean-audit.outputs.axiom-audit-status }}
         run: |
-          test "${{ steps.clean-audit.outputs.axiom-audit-status }}" = "SUCCESS"
+          test "$AUDIT_STATUS" = "SUCCESS"
 
       - name: Add an unfinished-proof negative fixture
         working-directory: linear-algebra-source/formal
@@ -76,8 +78,10 @@ jobs:
 
       - name: Assert sorry was rejected
         shell: bash
+        env:
+          AUDIT_STATUS: ${{ steps.sorry-audit.outputs.axiom-audit-status }}
         run: |
-          test "${{ steps.sorry-audit.outputs.axiom-audit-status }}" = "FAILURE"
+          test "$AUDIT_STATUS" = "FAILURE"
 
       - name: Replace the fixture with an unapproved axiom
         working-directory: linear-algebra-source/formal
@@ -115,5 +119,7 @@ jobs:
 
       - name: Assert unapproved axiom was rejected
         shell: bash
+        env:
+          AUDIT_STATUS: ${{ steps.unapproved-axiom-audit.outputs.axiom-audit-status }}
         run: |
-          test "${{ steps.unapproved-axiom-audit.outputs.axiom-audit-status }}" = "FAILURE"
+          test "$AUDIT_STATUS" = "FAILURE"
