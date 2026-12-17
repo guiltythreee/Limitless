@@ -13,10 +13,12 @@ const VALID_CATEGORIES = new Set([
 /** Adapt Math Trainer's compact attempt history without changing its storage format. */
 export function toMathTrainerLearningAttempts(rawAttempts, rawRuns = []) {
   if (!Array.isArray(rawAttempts)) return [];
-  const questionIdentity=(row,runId,index)=>{
+  const questionIdentity=(row)=>{
     if(typeof row.questionId==="string"&&row.questionId)return row.questionId;
     if(typeof row.q==="string"&&row.q.trim())return "legacy-prompt:"+row.q.normalize("NFKC").replace(/\s+/g," ").trim();
-    return typeof row.g==="string"&&row.g?"legacy-generator:"+row.g:"legacy-unknown-question";
+    // A generator recipe identifies a family, not a distinct displayed question.
+    // Without prompt identity, legacy attempts must not inflate question breadth.
+    return "legacy-unknown-question";
   };
   const modes = new Map((Array.isArray(rawRuns) ? rawRuns : [])
     .filter((run) => run && typeof run.id === "string")
