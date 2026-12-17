@@ -1,4 +1,4 @@
-**Last updated:** 2026-12-17 (IST; verified main `630012cadda2e8de42ee497e82fd7963eae84626`; current repository inventory: 16 open issues and 31 open pull requests; Project #1 historical reconciliation is being added.)
+**Last updated:** 2026-12-17 (IST; verified main `0b89118b7ebf6f71a48fd7e9ea429cf6a2a08b91`; live repository inventory: 16 open issues and 35 open pull requests; see the Project #1 reconciliation milestone below.)
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
@@ -56,12 +56,12 @@ Protect every existing user-data surface through major application/course update
 
 ## Current baseline — 17 December 2026
 
-- **Main:** `630012cadda2e8de42ee497e82fd7963eae84626` (rechecked 2026-12-17).
+- **Main:** `0b89118b7ebf6f71a48fd7e9ea429cf6a2a08b91` (rechecked 2026-12-17).
 - **Curriculum quality contract:** PR [#570](https://github.com/guiltythreee/Limitless/pull/570) merged as `6bcfa0bc3e2c7b7db9f894a66ddfa65d6915d6c0`; deterministic profile/catalog validation is in the Content Engine CI path. Five profiles remain drafts; the final report recorded 5 profiles, 0 hard errors, 73 review findings, 4 needs-review profiles, 1 not-ready workspace, 0 certified profiles and 6 unprofiled registrations.
 - **Probability evidence pilot:** PR [#580](https://github.com/guiltythreee/Limitless/pull/580) merged as `4313b69cd1f01080754e1a60c229293c60820096`. Its exact-head Probability validator/evidence fixtures, TypeScript, production build/static export, Content Engine, shared engine, navigation, tooling/security and Agent evidence checks passed. Independent subject review, Core cold-solving, answer-key verification and accessibility review remain outstanding.
 - **Logical Reasoning source README:** PR [#558](https://github.com/guiltythreee/Limitless/pull/558) merged as `5957ba1170f780864dbdcef1ec311db50764b793`; this was a one-file source-documentation correction, with Logical Reasoning build and latest Agent evidence passing.
 - **Production publication:** Cloudflare deployment [#50087092848](https://github.com/guiltythreee/Limitless/actions/runs/50087092848) succeeded on main `6fee5b572d492a3ff1836b52866f171c3b227e3a`. Phase 5 deployment [#50089949073](https://github.com/guiltythreee/Limitless/actions/runs/50089949073) succeeded on `0c36a15a1dab60ab53b6761babd6429eb216c392`. After the dependency/toolchain refresh, deployment [#50092894202](https://github.com/guiltythreee/Limitless/actions/runs/50092894202) correctly stopped at the stale-export guard. The five publishers regenerated Probability, Linear Algebra, Statistics, Logical Reasoning and Metallurgy through PRs [#662](https://github.com/guiltythreee/Limitless/pull/662)–[#666](https://github.com/guiltythreee/Limitless/pull/666); all five `.source-commit` markers now point to source commit `300c0ccd1db2dc98dbbb499603aa6c3838ddb684`. Cloudflare deployment [#50093685852](https://github.com/guiltythreee/Limitless/actions/runs/50093685852) then succeeded on main `1b9981849ea91b94620ddea85bc1d048ab300339`; the export freshness gate and all 20 deployment steps passed, including Worker/static assets, Bookkeys iframe and production search. The dedicated HTTP GET/learner browser check for Maths Trainer remains Phase 6.
-- **Open work:** 16 open issues and 31 open pull requests were observed in the current repository search; old smaller counts are historical snapshots.
+- **Open work:** 16 open issues and 35 open pull requests were returned by the latest live repository search. Smaller counts in historical sections are snapshots, not current totals.
 
 ## Highest-priority working rules
 
@@ -599,10 +599,10 @@ The deploy workflow previously ignored changes to its own workflow file. PR #707
 ## Engineering Backlog Project #1 — historical backfill — 17 December 2026
 
 - **Issue:** [#733 — Backfill and reconcile existing work in Engineering Backlog Project #1](https://github.com/guiltythreee/Limitless/issues/733).
-- **Root cause:** merged PR #407 automatically adds newly opened/reopened items but intentionally does not backfill pre-existing work. Owner-requested one-shot status markers are a separate single-item path.
-- **Verified intake:** issue #733 itself was successfully added by workflow run [#50116188149](https://github.com/guiltythreee/Limitless/actions/runs/50116188149). Its add-to-project job passed. This verifies the existing new-item path only; it does not prove historical coverage.
-- **Current implementation branch:** `fix/engineering-backlog-reconciliation-20261217`, based on `630012cadda2e8de42ee497e82fd7963eae84626`.
-- **Planned reconciliation:** use the existing GitHub Projects v2 API path and `ADD_TO_PROJECT_PAT`; enumerate all open issues and same-repository open PRs with REST pagination; read every Project #1 item page; add only absent content IDs; stop visibly on pagination/permission errors. Keep Project as a view, not a second database.
-- **Preservation:** existing cards and their Status/Repository/Priority/Type values are not rewritten. New card status uses the existing Project default. Closed items and fork PRs are excluded; no cards/issues/PRs are deleted.
-- **Validation:** Node tests cover REST and Project pagination, duplicate prevention, fork exclusion, partial failures, idempotent reruns and visible summaries. Scheduled and manual reconciliation will use read-only repository permissions plus the existing Project-scoped token for Project mutations.
-- **Next:** run exact-head workflow tests, merge only through existing checks, then run a manual reconciliation and verify the resulting count/summary against the live Project.
+- **Root cause:** merged PR #407 automatically adds newly opened/reopened items but does not backfill pre-existing work. Owner-requested status markers are a separate single-item mechanism.
+- **Verified new-item intake:** issue #733 was automatically added by [workflow run #50116188149](https://github.com/guiltythreee/Limitless/actions/runs/50116188149); its Add-to-Project job passed. This verifies only the new-item path, not historical coverage.
+- **Implementation:** [PR #742](https://github.com/guiltythreee/Limitless/pull/742), branch `fix/engineering-backlog-reconciliation-20261217`, reconciles all open issues and same-repository open PRs against paginated Project #1 item IDs. It extends the existing GraphQL/workflow boundary and does not introduce a second project client or datastore.
+- **Preservation:** only missing cards are added. Existing card fields and statuses are not changed; new cards use the board's existing default. Closed items and fork-head PRs are excluded. No cards or repository records are deleted.
+- **Current repository snapshot:** 16 open issues and 35 open PRs (live search, 2026-12-17). These are repository counts, not verified Project item counts.
+- **Current validation:** first push exposed a malformed job header in the workflow YAML before jobs were created. The job structure has been corrected on the branch; fresh exact-head CI is required.
+- **Next:** pass exact-head tests, merge through normal checks, manually dispatch reconciliation, and verify the resulting Project item count and status sample. A failed/incomplete page must stop before any add operation.
