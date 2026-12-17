@@ -113,16 +113,16 @@ attempts.splice(0,attempts.length,...Array.from({length:15},(_,i)=>({
 assessments.splice(0,assessments.length);
 runs=[];
 const retentionPlan=window.MathCoach.buildRetentionPlan({
-  availableSkills:['math.arithmetic.addition'],now:1000000+DAY,
+  availableSkills:['math.arithmetic.addition'],now:1000000+14000+DAY,
   maxSkills:1
 });
 assert.ok(retentionPlan&&retentionPlan.slots.length===3,
   'the coach schedules a delayed review only after calibrated demonstrated evidence reaches its first due interval');
 assert.ok(retentionPlan.slots.every(slot=>slot.skillId===skill&&slot.strategy==='retention'));
-runs=[{ts:1000000+DAY,retentionReview:{completed:true,skillId:skill,
-  difficultyBand:'tier:adept',stage:0,reviewedAt:1000000+DAY}}];
+runs=[{ts:1000000+14000+DAY,retentionReview:{completed:true,skillId:skill,
+  difficultyBand:'tier:adept',stage:0,reviewedAt:1000000+14000+DAY}}];
 const beforeNextInterval=window.MathCoach.buildRetentionPlan({
-  availableSkills:['math.arithmetic.addition'],now:1000000+8*DAY-1,maxSkills:1
+  availableSkills:['math.arithmetic.addition'],now:1000000+14000+8*DAY-1,maxSkills:1
 });
 assert.equal(beforeNextInterval.slots.length,0,
   'completed retention reviews advance the next check to the seven-day interval');
