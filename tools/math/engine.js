@@ -1344,8 +1344,13 @@
       return false;
     }
     var pool=DRILL_ENTRIES.filter(function(entry){
-      var family=SkillTaxonomy.FAMILIES[entry[0]];
-      return family&&(within(family.skillId,skillId)||within(skillId,family.skillId));
+      var family=SkillTaxonomy.FAMILIES[entry[0]],settings=entry[2]||{};
+      // Near-100 multiplication is a distinct subskill and exists only in
+      // the dedicated near100 recipe. Do not select an ordinary mul recipe
+      // at a closer tier and then loop hoping it classifies as near100.
+      var supportsTarget=skillId!=='math.arithmetic.multiplication.near-100'||
+        (entry[0]==='mul'&&settings.near100===true);
+      return family&&supportsTarget&&(within(family.skillId,skillId)||within(skillId,family.skillId));
     });
     if(!pool.length)throw new Error('No assessment recipes mapped to '+skillId);
     var excluded=new Set(Array.isArray(options.excludeFamilyIds)?options.excludeFamilyIds:[]);
