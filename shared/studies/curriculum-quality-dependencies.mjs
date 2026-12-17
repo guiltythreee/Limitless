@@ -299,6 +299,48 @@ export function buildCurriculumQualityDependencyGraph(registrations = []) {
           addDependency(topicNode, topicSourceNode, "topic-source");
         }
 
+        // Lesson-specific evidence is a graph projection over existing lesson IDs.
+        // It links the lesson, outcome mapping and each instructional component.
+        for (const lesson of Array.isArray(topic.lessons) ? topic.lessons : []) {
+          if (!nonEmpty(lesson?.lessonId)) continue;
+          const lessonNode = nodeId("lesson-evidence", disciplineId, profileId, topic.topicId, lesson.lessonId);
+          addNode({
+            id: lessonNode,
+            kind: "lesson-evidence",
+            disciplineId,
+            profileId,
+            topicId: topic.topicId,
+            lessonId: lesson.lessonId,
+            archetype: lesson.archetype ?? null,
+            outcomeIds: Array.isArray(lesson.outcomeIds) ? [...lesson.outcomeIds] : []
+          });
+          addDependency(lessonNode, topicNode, "lesson-topic");
+          addContentEvidence(lessonNode, lesson.lessonId, "lesson-source", {disciplineId});
+          for (const outcomeId of Array.isArray(lesson.outcomeIds) ? lesson.outcomeIds : []) {
+            addDependency(lessonNode,
+              curriculumQualityOutcomeNodeId(disciplineId, profileId, outcomeId),
+              "lesson-outcome");
+          }
+          for (const component of Array.isArray(lesson.components) ? lesson.components : []) {
+            if (!nonEmpty(component?.kind)) continue;
+            const componentNode = nodeId("lesson-component", disciplineId, profileId,
+              topic.topicId, lesson.lessonId, component.kind);
+            addNode({
+              id: componentNode,
+              kind: "lesson-component",
+              disciplineId,
+              profileId,
+              topicId: topic.topicId,
+              lessonId: lesson.lessonId,
+              componentKind: component.kind
+            });
+            addDependency(lessonNode, componentNode, "lesson-component");
+            for (const reference of Array.isArray(component.evidence) ? component.evidence : []) {
+              addContentEvidence(componentNode, reference, "lesson-component-" + component.kind, {disciplineId});
+            }
+          }
+        }
+
         for (const concept of Array.isArray(topic.concepts) ? topic.concepts : []) {
           if (!nonEmpty(concept?.id)) continue;
           const conceptNode = nodeId("concept", disciplineId, profileId, topic.topicId, concept.id);
@@ -312,6 +354,31 @@ export function buildCurriculumQualityDependencyGraph(registrations = []) {
             title: concept.title ?? null
           });
           addDependency(conceptNode, topicNode, "concept-topic");
+          const conceptLessonIds = new Set();
+          for (const element of Array.isArray(concept.canonicalElements) ? concept.canonicalElements : []) {
+            for (const reference of Array.isArray(element?.evidence) ? element.evidence : []) {
+              if (nonEmpty(reference?.contentId) && Array.isArray(topic.lessons)
+                && topic.lessons.some(lesson => lesson?.lessonId === reference.contentId)) conceptLessonIds.add(reference.contentId);
+            }
+          }
+          for (const example of Array.isArray(concept.workedExamples) ? concept.workedExamples : []) {
+            if (Array.isArray(topic.lessons) && topic.lessons.some(lesson => lesson?.lessonId === example?.contentId)) conceptLessonIds.add(example.contentId);
+          }
+          for (const asset of Array.isArray(concept.illustration?.assets) ? concept.illustration.assets : []) {
+            if (Array.isArray(topic.lessons) && topic.lessons.some(lesson => lesson?.lessonId === asset?.contentId)) conceptLessonIds.add(asset.contentId);
+          }
+          for (const family of Array.isArray(concept.practiceFamilies) ? concept.practiceFamilies : []) {
+            for (const stage of Array.isArray(family?.stages) ? family.stages : []) {
+              for (const reference of Array.isArray(stage?.evidence) ? stage.evidence : []) {
+                if (Array.isArray(topic.lessons) && topic.lessons.some(lesson => lesson?.lessonId === reference?.contentId)) conceptLessonIds.add(reference.contentId);
+              }
+            }
+          }
+          for (const lessonId of conceptLessonIds) {
+            addDependency(conceptNode,
+              nodeId("lesson-evidence", disciplineId, profileId, topic.topicId, lessonId),
+              "concept-lesson-evidence");
+          }
 
           for (const element of Array.isArray(concept.canonicalElements) ? concept.canonicalElements : []) {
             const elementNode = nodeId("concept-element", disciplineId, profileId, topic.topicId, concept.id, element.kind ?? "unknown");
@@ -355,6 +422,7 @@ export function buildCurriculumQualityDependencyGraph(registrations = []) {
                 conceptId: concept.id,
                 assetId: asset?.id ?? null,
                 assetRef: asset?.assetRef ?? null,
+                assetFilePath: asset?.assetFilePath ?? null,
                 purpose: asset?.purpose ?? null,
                 caption: asset?.caption ?? null,
                 altText: asset?.altText ?? null,
@@ -554,6 +622,128 @@ export function findAffectedCurriculumQualityEvidence(graph, changedNodeIds = []
     changedNodeIds: changed,
     affectedNodeIds: [...affected].sort(),
     invalidatedNodeIds: [...new Set([...changed, ...affected])].sort()
+  };
+}
+
+
+const GLOBAL_CURRICULUM_CONTRACT_FILES = new Set([
+  "docs/CURRICULUM_DESIGN_STANDARD.md",
+  "QUESTION_AUTHORING_STANDARD.md",
+  "shared/studies/contracts.ts",
+  "shared/studies/academic-taxonomy.json",
+  "shared/studies/registrations.ts",
+  "shared/studies/registry.ts",
+  "shared/studies/curriculum-quality-parameters.json",
+  "shared/studies/curriculum-quality-contract.mjs",
+  "shared/studies/curriculum-quality-dependencies.mjs",
+  "shared/studies/curriculum-quality-assets.mjs",
+  "scripts/validate-content-registrations.mjs"
+]);
+const GLOBAL_CURRICULUM_CONTRACT_PREFIXES = [
+  "metallurgy-source/question-quality/core/",
+  "metallurgy-source/question-quality/profiles/",
+  "metallurgy-source/question-quality/adapters/"
+];
+const COURSE_SOURCE_ROOTS = [
+  "probability-source/","statistics-source/","linear-algebra-source/",
+  "logical-reasoning-source/","metallurgy-source/","probability/",
+  "statistics/","linear-algebra/","logical-reasoning/","metallurgy/",
+  "quant-trading/","calculus/","combinatorics/","game-theory/",
+  "humanities/","computer-science/"
+];
+const SOURCE_FILE_EXTENSION = /\.(?:ts|tsx|js|jsx|mjs|cjs|json|md|mdx|tex|csv|svg|png|webp|jpe?g|gif|avif|pdf)$/i;
+
+function normaliseRepositoryPath(value) {
+  return String(value ?? "").replaceAll("\\","/").replace(/^\.\/+/,"").replace(/^\/+/,"");
+}
+function isGeneratedOutputPath(path) {
+  return /(^|\/)(?:_next|\.next|node_modules|out|dist|coverage)(\/|$)/.test(path)
+    || /(^|\/)(?:index|404)\.html$/.test(path)
+    || /\.(?:source-commit|txt)$/.test(path);
+}
+function isCourseSourceChange(path) {
+  return COURSE_SOURCE_ROOTS.some(root => path.startsWith(root))
+    && SOURCE_FILE_EXTENSION.test(path)
+    && !isGeneratedOutputPath(path)
+    && !/(?:^|[.-])(?:test|spec)\.(?:mjs|cjs|js|ts|tsx)$/.test(path)
+    && !/(?:^|\/)package(?:-lock)?\.json$/.test(path);
+}
+function isGlobalCurriculumContractChange(path) {
+  return GLOBAL_CURRICULUM_CONTRACT_FILES.has(path)
+    || GLOBAL_CURRICULUM_CONTRACT_PREFIXES.some(prefix => path.startsWith(prefix));
+}
+
+/** Map a base-to-head path diff to affected source-owned curriculum evidence. */
+export function findChangedCurriculumQualityEvidence(graph, changedPaths = []) {
+  const paths = [...new Set((Array.isArray(changedPaths) ? changedPaths : [])
+    .map(normaliseRepositoryPath).filter(nonEmpty))].sort();
+  const nodes = Array.isArray(graph?.nodes) ? graph.nodes : [];
+  const nodesBySourcePath = new Map();
+  for (const node of nodes) {
+    for (const declaredPath of [node?.sourcePath,node?.assetFilePath]) {
+      const sourcePath = normaliseRepositoryPath(declaredPath);
+      if (!sourcePath) continue;
+      if (!nodesBySourcePath.has(sourcePath)) nodesBySourcePath.set(sourcePath,[]);
+      nodesBySourcePath.get(sourcePath).push(node.id);
+    }
+  }
+
+  const globalContractPaths = paths.filter(isGlobalCurriculumContractChange);
+  const mappedSourcePaths = [];
+  const changedNodeIds = new Set();
+  const unmappedSourcePaths = [];
+  for (const path of paths) {
+    if (isGlobalCurriculumContractChange(path)) continue;
+    const matches = nodesBySourcePath.get(path) ?? [];
+    if (matches.length) {
+      mappedSourcePaths.push(path);
+      for (const id of matches) changedNodeIds.add(id);
+    } else if (isCourseSourceChange(path)) unmappedSourcePaths.push(path);
+  }
+  if (globalContractPaths.length) {
+    for (const node of nodes) if (node?.kind === "profile" && nonEmpty(node.id)) changedNodeIds.add(node.id);
+  }
+
+  const impact = findAffectedCurriculumQualityEvidence(graph,[...changedNodeIds]);
+  const globalInvalidatedNodeIds = globalContractPaths.length ? nodes.map(node=>node.id).filter(nonEmpty).sort() : [];
+  const changedSet = new Set(impact.changedNodeIds);
+  const affectedNodeIds = [...new Set([
+    ...impact.affectedNodeIds,
+    ...globalInvalidatedNodeIds.filter(id=>!changedSet.has(id))
+  ])].sort();
+  const invalidatedNodeIds = [...new Set([...impact.invalidatedNodeIds,...globalInvalidatedNodeIds])].sort();
+  const nodeById = new Map(nodes.map(node=>[node.id,node]));
+  const describe = id => {
+    const node=nodeById.get(id);
+    if(!node) return {id};
+    return {
+      id,kind:node.kind,disciplineId:node.disciplineId??null,profileId:node.profileId??null,
+      contentId:node.contentId??null,topicId:node.topicId??null,conceptId:node.conceptId??null,
+      sourcePath:node.sourcePath??null,assetFilePath:node.assetFilePath??null
+    };
+  };
+  return {
+    schemaVersion:1,
+    changedPaths:paths,
+    globalContractPaths,
+    mappedSourcePaths:mappedSourcePaths.sort(),
+    unmappedSourcePaths:unmappedSourcePaths.sort(),
+    changedNodeIds:impact.changedNodeIds,
+    affectedNodeIds,
+    invalidatedNodeIds,
+    globalInvalidatedNodeIds,
+    affectedEvidence:affectedNodeIds.map(describe),
+    invalidatedEvidence:invalidatedNodeIds.map(describe),
+    summary:{
+      changedPathCount:paths.length,
+      globalContractChangeCount:globalContractPaths.length,
+      mappedSourcePathCount:mappedSourcePaths.length,
+      unmappedSourcePathCount:unmappedSourcePaths.length,
+      changedNodeCount:impact.changedNodeIds.length,
+      affectedNodeCount:affectedNodeIds.length,
+      invalidatedNodeCount:invalidatedNodeIds.length,
+      requiresReview:unmappedSourcePaths.length>0
+    }
   };
 }
 
