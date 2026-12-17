@@ -1,4 +1,4 @@
-**Last updated:** 2026-12-17 (IST; current main `1b9981849ea91b94620ddea85bc1d048ab300339`; Maths Trainer Phase 5 PR #652 and assessment/retention correctness follow-up PR #659 merged; Phase 6 export/import contract test PR #658 merged; all five generated static exports refreshed through PRs #662–#666; Cloudflare deployment #50093685852 succeeded; direct Phase 6 browser/accessibility acceptance remains outstanding.)
+**Last updated:** 2026-12-17 (IST; current main `031577c4c8c6ec0c1399a364416e80a8ab606668`; Maths Trainer Phase 5 PR #652 and assessment/retention correctness follow-up PR #659 merged; Phase 6 export/import contract test PR #658 merged; all five generated static exports refreshed through PRs #662–#666; Cloudflare deployment #50093685852 succeeded; direct Phase 6 browser/accessibility acceptance remains outstanding.)
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
@@ -497,7 +497,7 @@ Together, #566 and #560 prove the expanded Maths Trainer test-only auto-merge pa
 
 Determine whether independently generated module exports are required, whether their build/publication pipeline can be simplified, or whether a different delivery model would be safer. Stale-export deployment blocks expose source/export drift as an operational cost, but do not prove that exports are architecturally wrong.
 
-- [ ] Map each module source workspace to its generated export, freshness marker, publisher, production consumer and Cloudflare route/asset.
+- [x] Map all five module source workspaces to their generated export, freshness marker, publisher workflow, production consumer and Cloudflare route/asset.
 - [ ] Establish why each export exists and classify it as required, optional, redundant or legacy using code/workflow evidence.
 - [ ] Compare keeping separate exports, simplifying shared orchestration, and replacing exports with unified source-build delivery.
 - [ ] Evaluate reliability, CI/build cost, artifact size, caching, rollback, module ownership and developer maintenance.
@@ -513,7 +513,7 @@ Determine whether independently generated module exports are required, whether t
 
 ## Static export architecture review — inventory checkpoint (17 December 2026)
 
-**Status: initial repository inventory recorded; architecture comparison in progress.** Handoff: `docs/STATIC_EXPORT_ARCHITECTURE_REVIEW_HANDOFF_2026-12-17.md`. PR #670 established this project and is merged as `99f4a3233639e99b34279d71b9ffc724384405a0`.
+**Status: initial repository inventory recorded; asset-filter remediation PR #704 in progress; architecture comparison in progress.** Handoff: `docs/STATIC_EXPORT_ARCHITECTURE_REVIEW_HANDOFF_2026-12-17.md`. PR #670 established this project and is merged as `99f4a3233639e99b34279d71b9ffc724384405a0`.
 
 Initial inspection maps five source workspaces to five generated root asset directories. All five apps use Next.js static export; Cloudflare Workers Static Assets serves the repository root, and the Worker delegates ordinary requests to `ASSETS.fetch`. The root Studies catalogue is separately generated from source-owned registrations and links into these module routes.
 
@@ -521,4 +521,9 @@ All five freshness markers currently point to `300c0ccd`; the declared module so
 
 **Early distinction:** static build output is required by the current Cloudflare asset-serving contract, but it is not yet proven that those generated files must be committed to Git. The five publishers repeat similar artifact/branch/PR mechanics, which is a candidate for reuse. No architecture choice or production behavior change has been made.
 
-**Next:** reconcile each workflow's path filters with actual imports; evaluate CI build-and-stage deployment options, route-level smoke tests, build durations, artifact size and rollback/atomicity. Keep the existing freshness guard fail-closed until a replacement is proven.
+**Next:** remediate incomplete static-asset exclusions in PR #704 and verify production route/404 behavior; then reconcile workflow input filters and compare CI build-and-stage with reusable publisher extraction. Keep the existing freshness guard fail-closed until a replacement is proven.
+
+
+### Immediate asset-packaging remediation (17 December 2026)
+
+The first Cloudflare asset-manifest audit found build-only workspace files and Bookkeys Next.js cache/output paths in the upload list. PR #704 adds missing source-workspace, nested .next-cache and .source-commit exclusions, plus a production check that confirms the five module route groups still serve and build-only paths are not served. This is separate from the architecture decision: generated module exports remain intact.

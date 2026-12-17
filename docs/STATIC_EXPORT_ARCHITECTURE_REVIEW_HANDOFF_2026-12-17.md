@@ -1,8 +1,8 @@
 # Static export architecture review — project handoff
 
-**Status:** Initial read-only inventory recorded; architecture comparison in progress  
+**Status:** Initial inventory recorded; asset-filter remediation in progress; architecture comparison in progress  
 **Created:** 17 December 2026  
-**Repository baseline:** `main` at `fea8cc64681268036add2ac0b567ff6bb41c688b`
+**Repository baseline:** `main` at `031577c4c8c6ec0c1399a364416e80a8ab606668`
 
 ## Purpose
 
@@ -141,12 +141,35 @@ The source and generated trees duplicate some public assets byte-for-byte: Proba
 - **Higher-impact option to evaluate:** build/stage all required module outputs into the Cloudflare asset tree during a single release pipeline, then deploy the assembled site. This could remove generated output commits and freshness markers, but must be measured for build time, artifact assembly, reproducibility, rollback, atomicity and shared root-asset compatibility.
 - **Do not decide yet:** retain the current fail-closed freshness guard and deployment path until alternatives have been prototyped and validated against production route contracts.
 
+
+
+### 7. Deployment asset-filtering defect and remediation
+
+The current asset directory is the repository root, so `.assetsignore` is the boundary between build/source inputs and public static assets. The ignore list already excluded `probability-source/` and `metallurgy-source/`, but omitted `linear-algebra-source/`, `logical-reasoning-source/`, `statistics-source/` and the Bookkeys build workspace `tools/typing-next-source/`. It also did not exclude nested Next.js `.next` caches or the five `.source-commit` freshness markers.
+
+Evidence from Cloudflare deployment #50093685852: Wrangler read 31,644 candidate files and its changed-asset list explicitly included `logical-reasoning-source/package.json`, `statistics-source/package.json`, and files under `tools/typing-next-source/.next/cache/` and `tools/typing-next-source/out/`. This shows build-only source/cache files entered the asset upload set. A repository search found no learner-facing links to these source-workspace paths; the actual module routes point to the sibling generated directories.
+
+**Remediation:** PR #704 (asset hygiene) adds all five source-workspace exclusions, excludes nested `.next` directories and `.source-commit` markers, and adds a production verifier for all five module route roots plus forbidden source/cache/marker paths. The verifier checks the ignore policy before deploy and confirms expected 200/404-or-403 responses after deploy. The live URL could not be independently fetched from this execution environment, so the post-deploy check is the required production confirmation.
+
+This is a packaging-boundary correction, not a decision to remove static exports. Keep all current generated module output directories intact.
+
+### 8. Build-time and Cloudflare deployment evidence
+
+The five source build runs on commit `300c0ccd` completed in approximately 48–75 seconds each (Probability 48 s, Statistics 52 s, Linear Algebra 50 s, Logical Reasoning 55 s, Metallurgy 75 s). They ran concurrently. The successful Cloudflare deployment #50093685852 took about 73 seconds. These are single-run observations, not a stable performance benchmark, but they make a parallel build-and-stage prototype plausible enough to measure rather than reject on assumed cost.
+
+Cloudflare's current Workers documentation confirms:
+- A Worker can attach only one static-asset collection, but its configured `assets.directory` can point to a chosen folder; this permits a single assembled staging directory containing the root site and all five generated module outputs ([configuration and bindings](https://developers.cloudflare.com/workers/static-assets/binding/)).
+- Worker versions include code, configuration and their static assets. Requests use the asset set for the selected version ([versions and deployments](https://developers.cloudflare.com/workers/versions-and-deployments/)).
+- During propagation, HTML and subsequent asset requests can reach different versions; old pages can request hashed chunks missing from a new version. Any replacement must explicitly account for version skew and rollback ([version skew and static assets](https://developers.cloudflare.com/workers/versions-and-deployments/version-skew/)).
+
+This strengthens the technical feasibility of building into one staging directory, but it does not decide whether that is better than the current committed-export PR flow. Artifact reproducibility, root-site preservation, asset-set completeness, deployment atomicity, cache behavior and rollback remain acceptance gates.
+
 ### Next investigation
 
-1. Inspect the full set of module build inputs/imports and reconcile workflow path filters with actual dependencies (especially the differing `supabase/`, `meta/` and `tools.js` coverage).
-2. Inspect deployment artifact assembly options supported by the current Wrangler/Workers Static Assets setup and current CI capabilities.
-3. Add route-level production smoke coverage for all five modules to the acceptance comparison.
-4. Collect real workflow durations and deployment artifact sizes; compare a reusable publisher-only refactor against a generated-at-deploy prototype.
-5. Only then recommend Keep / Simplify / Replace. No generated export or hosting behavior has been changed.
+1. Merge and verify the asset-filter remediation; confirm all five module route groups remain available and build-only source/cache/marker paths return 404/403.
+2. Reconcile each module's build/test/publish path filters with actual imports and the deploy freshness guard.
+3. Prototype a CI build-and-stage deployment into one temporary asset directory without changing production configuration.
+4. Compare that prototype with a reusable publisher-only workflow/action extraction; include build time, artifact size, root-site completeness, version skew and rollback tests.
+5. Only then recommend Keep / Simplify / Replace. Do not remove current generated exports before a complete alternative passes the acceptance gates.
 
 
