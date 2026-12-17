@@ -321,10 +321,11 @@ export function toggleBookmark(p: Progress, questionId: string): Progress {
   return next;
 }
 
-export function resetProgress() {
+export function resetProgress(): boolean {
+  if (storageReadBlocked) return false;
   mt202Drafts.clearAll();
   const saved = loadProgress();
-  saveProgress({ answered: {}, examBest: null, rewardLedger: saved.rewardLedger });
+  return saveProgress({ answered: {}, examBest: null, rewardLedger: saved.rewardLedger });
 }
 
 export function loadTheme(): "dark" | "light" {
