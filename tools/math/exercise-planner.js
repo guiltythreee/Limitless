@@ -66,8 +66,8 @@
       if(ts>0&&now-ts>windowMs)return;
       var prompt=typeof row.questionId==='string'&&row.questionId?row.questionId:
         (typeof row.questionFingerprint==='string'&&row.questionFingerprint?row.questionFingerprint:
-          (typeof row.q==='string'&&row.q.trim()?row.q.normalize('NFKC').replace(/\\s+/g,' ').trim():
-            (typeof row.text==='string'&&row.text.trim()?row.text.normalize('NFKC').replace(/\\s+/g,' ').trim():null)));
+          (typeof row.q==='string'&&row.q.trim()?row.q.normalize('NFKC').replace(/\s+/g,' ').trim():
+            (typeof row.text==='string'&&row.text.trim()?row.text.normalize('NFKC').replace(/\s+/g,' ').trim():null)));
       if(!prompt)return;
       var skill=row.primarySkillId,key=skill+String.fromCharCode(0)+prompt;
       // Only the first independent scored observation for a displayed prompt
