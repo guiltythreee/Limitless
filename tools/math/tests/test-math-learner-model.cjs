@@ -42,7 +42,7 @@ assert.equal(state(rows,'math.arithmetic.subtraction.with-borrow').status,'insuf
 const skipped=row(skill,'family-a',false);skipped.r='skip';
 const timed=row(skill,'family-a',false);timed.r='timeout';
 assert.equal(model.evaluate([skipped,timed]).evidenceQuestions,0,'skips and timeouts are not conceptual errors');
-assert.ok(model.betaCdf(0.65,2,2)>0&&model.betaCdf(0.65,2,2)<1);
+assert.ok(model.betaCdf(0.65,2,2)>0&&model.betaCdf(0.65,2,2)<1);\nassert.ok(Math.abs(model.betaCdf(0.65,2,2)-(3*Math.pow(0.65,2)-2*Math.pow(0.65,3)))<1e-10,\n  'regularized beta CDF should match the closed-form Beta(2,2) result');\nassert.ok(Math.abs(model.betaQuantile(0.5,2,2)-0.5)<1e-10,\n  'symmetric Beta(2,2) median should be 0.5');
 
 function seeded(seed){let x=seed>>>0;return()=>{x=(1664525*x+1013904223)>>>0;return x/4294967296;};}
 function simulatedRate(trueAccuracy,seed,count=1000){
