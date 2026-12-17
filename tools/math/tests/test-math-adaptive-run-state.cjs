@@ -57,6 +57,6 @@ window.MathRunState.startRun({modeId:'drill',tierId:'adept',rng:()=>0.5,
   drill:{skills:[],kind:'standard'}});
 q=window.MathRunState.nextQuestion();
 assert.equal(q.adaptiveStrategy,'evidence','general fallback is never misreported as targeted practice');
-assert.equal(q.adaptiveTargetSkillId,'math.arithmetic.addition');
+assert.equal(q.adaptiveTargetSkillId,null,'general fallback must not be attributed to the planned skill');
 assert.equal(q.adaptiveReason.indexOf('general practice')>=0,true);
 console.log('PASS: run-state executes adaptive slots, excludes repeats and labels generator fallbacks honestly');
