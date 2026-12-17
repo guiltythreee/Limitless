@@ -168,3 +168,27 @@ A maintainer-facing controlled authoring gate is now documented in [CURRICULUM_P
 - Independent subject-owner review, source/edition approval, answer/solution verification, accessibility review and Core cold-solvability remain human acceptance gates.
 
 No course is certified and issue #535 remains open. The next implementation step is a narrowly scoped reference-freshness design/validator, followed by controlled discipline-owned evidence population. Do not expand course profiles by inventing evidence or approving unreviewed scope.
+
+
+---
+
+## Live remote reference monitoring — 17 December 2026
+
+**Implementation branch:** `feat/curriculum-reference-live-monitor-mainline`  
+**Base:** `7ddc7a01210f65f010e8a7b8197975ebaa1f9844`  
+**Status:** implementation and deterministic fixtures added; exact-head CI pending.
+
+The new monitor extends the discipline-owned `curriculumQualityProfiles[].references` metadata and the existing shared evidence dependency graph. It does not add a global reference registry. The monitor requires verified source metadata, a current verification date, a named issuing authority, recent human authority approval, a pinned SHA-256 baseline and the exact supported byte-hash scope. It compares the HTTP entity-body bytes returned with `Accept-Encoding: identity`; this detects byte-level drift, not semantic academic changes.
+
+Security boundaries:
+- Exact host allowlist supplied through repository Actions variable `CURRICULUM_REFERENCE_ALLOWED_HOSTS`; empty means no network requests.
+- HTTPS port 443 only; reject credentials, fragments, literal IP URLs and unsupported URLs.
+- Resolve and pin public IPv4 in the request's socket lookup; reject private/special-use or mixed/IPv6 DNS results.
+- Never follow redirects; reject non-identity encodings; cap DNS/request time at 10 seconds and response size at 8 MiB by default / 20 MiB hard maximum.
+- Workflow is read-only, creates no issues/commits/PRs and does not inspect learner progress or mutate baselines, review metadata, readiness or certification.
+
+The weekly workflow writes a JSON report artifact and Step Summary. It does not run external polling until the allowlist is configured. Current profile data contains five draft profiles with empty reference arrays, so the expected initial report is zero discovered references. Subject owners must supply real source baselines and approvals; no references or hashes may be invented.
+
+The previous PR #655 remains open and overlaps the reference metadata contract/dependency graph. Before merge, reconcile that PR with this branch so only one implementation of the provenance fields and deterministic drift helper lands. Issue #535 remains open; no course is certified.
+
+**Next action:** run the exact-head monitor workflow and fix every failing check; then review the combined diff against PR #655 and current main before opening/retargeting a PR. Do not merge without explicit owner authorization.
