@@ -39,6 +39,8 @@ expectValue('.5', 1, 2, 'leading decimal point');
 expectValue('1,000/2', 500, 1, 'grouped fraction numerator');
 expectValue('1/1,000', 1, 1000, 'grouped fraction denominator');
 expectValue('0', 0, 1, 'zero');
+expectValue(' \t1,234 \n', 1234, 1, 'trimmed grouped integer pasted with surrounding whitespace');
+expectValue('\n-1/2\t', -1, 2, 'trimmed negative fraction pasted with surrounding whitespace');
 
 for (const input of ['1,2', '12,34', '1234,567', '1,,000', ',123', '1,', '1,23,456', '1,000.2,3', '1/2,00', '1,000/2,00',
   '1/2/3', '1.2.3', '1-2', '--3', '1abc2', '12.3xyz', '1/2garbage']) {
