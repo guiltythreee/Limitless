@@ -639,9 +639,23 @@ export function findChangedCurriculumQualityEvidence(graph, changedPaths = []) {
   }
 
   // Universal contract/validator/question-engine changes can alter the
-  // meaning or enforcement of every declared profile.
+  // meaning or enforcement of every declared profile. Invalidate each
+  // profile and its complete dependency closure, not just the profile node.
   if (globalContractPaths.length) {
-    for (const node of nodes) if (node?.kind === "profile" && nonEmpty(node.id)) changedNodeIds.add(node.id);
+    const dependenciesByDependent = new Map();
+    for (const edge of Array.isArray(graph?.dependencies) ? graph.dependencies : []) {
+      if (!dependenciesByDependent.has(edge.dependentId)) dependenciesByDependent.set(edge.dependentId, new Set());
+      dependenciesByDependent.get(edge.dependentId).add(edge.dependencyId);
+    }
+    const queue = nodes.filter(node => node?.kind === "profile" && nonEmpty(node.id)).map(node => node.id);
+    const visited = new Set();
+    while (queue.length) {
+      const current = queue.shift();
+      if (visited.has(current)) continue;
+      visited.add(current);
+      changedNodeIds.add(current);
+      for (const dependencyId of dependenciesByDependent.get(current) ?? []) queue.push(dependencyId);
+    }
   }
 
   const impact = findAffectedCurriculumQualityEvidence(graph, [...changedNodeIds]);
