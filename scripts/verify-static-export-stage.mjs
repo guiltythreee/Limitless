@@ -66,6 +66,11 @@ for (const moduleName of moduleRoots) {
     assert.ok(await exists(target), "Module references missing shared/root asset: " + value);
   }
 }
+const catalogText = await readFile(join(root, "studies-catalog.js"), "utf8");
+for (const moduleName of moduleRoots) {
+  assert.ok(catalogText.includes(moduleName + "/") || catalogText.includes("/" + moduleName + "/"),
+    "Generated Studies catalogue is missing module route: " + moduleName);
+}
 const ignoreText = await readFile(join(root, ".assetsignore"), "utf8");
 const ignoreEntries = ignoreText.split(/\r?\n/).map((line) => line.trim());
 for (const required of [
