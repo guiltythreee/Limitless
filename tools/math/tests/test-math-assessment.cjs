@@ -55,6 +55,20 @@ assert.equal(A.summarizeConfirmation('math.arithmetic.multiplication',repeats).s
 
 assert.deepEqual(A.remainingCandidates(oneFailure.screeningAttempts,[
   {skillId:'math.arithmetic.multiplication',status:'insufficient-evidence'}
-]),[],'a completed confirmation remains recorded and is not silently repeated');
+]),['math.arithmetic.multiplication'],'inconclusive evidence remains eligible for a later, explicitly requested confirmation');
+assert.deepEqual(A.remainingCandidates(oneFailure.screeningAttempts,[
+  {skillId:'math.arithmetic.multiplication',status:'no-concern-observed'}
+]),[],'a settled confirmation is not needlessly repeated');
+
+const variedRng=E.makeRng(0xC0FFEE),variedCtx={recent:[]},multiplication=[];
+for(let i=0;i<3;i++){
+  const q=E.assessmentQuestion('math.arithmetic.multiplication','adept',variedRng,variedCtx,
+    {excludeFamilyIds:multiplication.map(row=>row.questionFamilyId)});
+  multiplication.push(q);
+}
+assert.equal(new Set(multiplication.map(q=>q.questionFingerprint)).size,3,
+  'targeted confirmation must generate three distinct prompts');
+assert.ok(multiplication.every(q=>within(q.primarySkillId,'math.arithmetic.multiplication')),
+  'confirmation questions must remain within the requested skill');
 
 console.log('PASS: first-use assessment sampling, one-failure safeguard, family diversity, independent evidence and repeated-prompt protection');
