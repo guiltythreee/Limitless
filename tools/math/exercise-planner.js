@@ -116,7 +116,7 @@
       var evidence=evidenceSummary(record);
       var slot={
         strategy:strategy,skillId:skillId,tierId:tierId,
-        difficultyBand:record.difficultyBand||('tier:'+tierId),
+        difficultyBand:'tier:'+tierId,sourceDifficultyBand:record.difficultyBand||null,
         sourceStatus:evidence.status,evidence:evidence,
         reason:reason,evidenceToChange:CHANGE[strategy],
         excludeFamilyIds:strategy==='transfer'?context.recentFamilies.slice():[],
