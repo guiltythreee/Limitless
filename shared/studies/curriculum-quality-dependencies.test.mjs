@@ -54,6 +54,15 @@ const profile = (overrides = {}) => ({
     sourcePath: "linear-algebra/coverage.ts",
     sourceLocator: "topic:rank-nullity",
     evidenceContentId: "rank-nullity-topic",
+    lessons: [{
+      lessonId:"rank-nullity-lesson",
+      archetype:"proof-derivation",
+      outcomeIds:["rank-nullity"],
+      components:[{
+        kind:"proof-derivation-steps",
+        evidence:[{contentId:"rank-nullity-lesson",locator:"proof:rank-nullity"}]
+      }]
+    }],
     concepts: [{
       id: "rank-nullity-theorem",
       title: "Rank–nullity theorem",
@@ -131,6 +140,8 @@ assert.ok(graph.summary.dependencyCount > 0);
 assert.ok(graph.nodes.some(node => node.kind === "visual-asset" && node.assetRef === "/assets/rank-nullity.svg"));
 assert.ok(graph.nodes.some(node => node.kind === "worked-example" && node.exampleId === "rank-nullity-example"));
 assert.ok(graph.nodes.some(node => node.kind === "practice-stage" && node.stage === "transfer"));
+assert.ok(graph.nodes.some(node => node.kind === "lesson-evidence" && node.archetype === "proof-derivation"));
+assert.ok(graph.nodes.some(node => node.kind === "lesson-component" && node.componentKind === "proof-derivation-steps"));
 
 const lessonNode = curriculumQualityContentNodeId("linear-algebra","rank-nullity-lesson");
 const prerequisiteNode = curriculumQualityContentNodeId("linear-algebra","vector-space-basics");
@@ -142,6 +153,9 @@ assert.ok(graph.dependencies.some(edge => edge.dependentId === profileNode
   && edge.dependencyId === curriculumQualitySourceNodeId("linear-algebra","math.rank-nullity","linear-algebra/coverage.ts")));
 
 const changedLesson = findAffectedCurriculumQualityEvidence(graph,[lessonNode]);
+const lessonEvidenceNode = graph.nodes.find(node => node.kind === "lesson-evidence" && node.lessonId === "rank-nullity-lesson");
+assert.ok(lessonEvidenceNode);
+assert.ok(changedLesson.affectedNodeIds.includes(lessonEvidenceNode.id));
 assert.ok(changedLesson.affectedNodeIds.includes(outcomeNode));
 assert.ok(changedLesson.affectedNodeIds.includes(profileNode));
 assert.ok(!changedLesson.affectedNodeIds.includes(curriculumQualityContentNodeId("linear-algebra","unrelated-lesson")));
