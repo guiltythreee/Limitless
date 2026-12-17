@@ -8,7 +8,7 @@
    MathStorage adapter; functions that need game configuration receive
    it as explicit parameters.
    ================================================================== */
-(function (root, E, S, U, M) {
+(function (root, E, S, U, M, P, T) {
   'use strict';
 
   var KEY_ATT = S.KEYS.att;
