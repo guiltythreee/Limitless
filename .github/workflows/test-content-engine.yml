@@ -34,6 +34,7 @@ on:
       - "metallurgy-source/app/studies/**"
       - "computer-science/**"
       - "quant-trading/registration.ts"
+      - "computer-science/curriculum-quality-profile.ts"
       - "game-theory/**"
       - "calculus/**"
       - "quant-trading/**"
