@@ -1,6 +1,6 @@
 # Verified pull-request automation
 
-The `Verified PR auto-merge` workflow checks open pull requests every ten minutes and after each completed check suite. It merges eligible work without requiring a separate merge request in chat.
+The `Verified PR auto-merge` workflow checks open pull requests when a GitHub check suite completes, when any mapped safe-path validator or the `Agent PR evidence gate` workflow completes, and on a scheduled ten-minute sweep. The validator-completion trigger runs the controller from trusted `main` after same-repository PR checks finish; it does not check out or execute PR code. This makes the final required validator completion an immediate re-evaluation point instead of relying only on check-suite events or the scheduled fallback. It merges eligible work without requiring a separate merge request in chat.
 
 ## Automatic merge policy
 
