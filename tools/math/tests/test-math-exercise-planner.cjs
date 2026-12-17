@@ -66,7 +66,7 @@ assert.ok(plan.slots.every(slot=>slot.reason&&slot.evidenceToChange),
 assert.ok(plan.slots.every(slot=>(plan.slots.filter(other=>other.skillId===slot.skillId).length)<=3),
   'one skill cannot dominate the session');
 const weakTransfer=plan.slots.find(slot=>slot.strategy==='transfer'&&slot.skillId===weak);
-assert.deepEqual(weakTransfer.excludeFamilyIds,['f1','f2'],
+assert.deepEqual(weakTransfer.excludeFamilyIds.slice().sort(),['f1','f2'],
   'transfer slots exclude recently used families for that skill');
 
 const higherConcern=record(strong,'adept','provisional-concern',{
