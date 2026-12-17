@@ -32,6 +32,7 @@ const base = {
   title: 'build(statistics): refresh published static export',
   headRefName: 'automation/statistics-export',
   sourceMarker: sourceCommit,
+  repositoryFullName: 'guiltythreee/Limitless',
   sourceCommitIsAncestor: true,
   mainDiffFiles: [],
   sourceRun: {
@@ -41,6 +42,7 @@ const base = {
     event: 'push',
     status: 'completed',
     conclusion: 'success',
+    repository: { full_name: 'guiltythreee/Limitless' },
     referenced_workflows: [{
       path: 'guiltythreee/Limitless/.github/workflows/publish-static-export.yml@' + publisherSha,
       sha: publisherSha,
