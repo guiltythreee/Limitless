@@ -413,7 +413,7 @@ Together, #566 and #560 prove the expanded Maths Trainer test-only auto-merge pa
 
 ## Maths Trainer adaptive learning — issue #572 — 17 December 2026
 
-- **Phase 1 evidence foundation:** The clean-mainline implementation is in PR #598. It extends the existing Math Trainer generator, attempt lifecycle, coach and shared Studies intelligence; no second learner model or storage layer is introduced.
+- **Phase 1 evidence foundation:** The clean-mainline implementation is in PR #600. It extends the existing Math Trainer generator, attempt lifecycle, coach and shared Studies intelligence; no second learner model or storage layer is introduced.
 - **Taxonomy and identity:** All active tier recipes and eight trick generators have versioned skill mappings. Prompt fingerprints identify the normalised learner-visible question independently of generator recipe; attempts retain additive family/instance/feature metadata.
 - **False-positive safeguards:** Accuracy-based weakness labels and targeted drills require at least five distinct prompts and at least two distinct failed prompts. Repeated copies of one prompt count once. Timeouts are separate from conceptual errors. Unknown or legacy metadata is not fabricated.
 - **Not included yet:** calibrated uncertainty, first-use screening and confirmation, adaptive remediation/maintenance/transfer planning, delayed retention and full first-use UX acceptance remain later phases.
