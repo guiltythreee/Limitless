@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-17 (IST)  
 **Issue:** [#535 Operationalise the Curriculum Design Standard across existing courses](https://github.com/guiltythreee/Limitless/issues/535)  
-**Base main:** `e4e0b24e4ab0a8cea46787dcc407b02d83011c80`  
+**Base main:** `f9f62fde7f1eccb87e417c9c53053ce81ad16f9b`  
 **Pilot:** Probability, owned by `probability-source/`  
 **Implementation branch:** `feat/probability-curriculum-evidence-mainline-20261217`
 
@@ -137,16 +137,27 @@ The Mathematics taxonomy currently labels Probability `published`. This pilot do
 
 ## Mainline integration refresh — 2026-12-17
 
-The original implementation branch and PR #546 are preserved. This refreshed integration branch starts from current main `42760480cc11e6f785573370f5d59abb78b68353` and carries the same eight Probability-only source/workflow/handoff files forward without rewriting lesson IDs, question IDs, pathways, grading or learner state. The intervening mainline changes (#547 auto-merge policy expansion and #556 protected-doc reconciliation) are retained as the first parent. Exact-head course, cross-discipline and Agent PR checks must be rerun on this refreshed branch. Independent Probability subject review, Core cold-solving, answer/solution review and accessibility/first-use review remain mandatory and are not claimed complete.
+Historical refresh note: the original Probability evidence implementation was consolidated through PR #567, then replayed onto the mainline in PR #580 after the curriculum-quality contract landed. PR #567 was closed unmerged as superseded; its branch remains available as recovery history. PR #580 is the merged implementation. It carries the eight Probability-owned source/workflow/handoff files without rewriting lesson IDs, question IDs, pathways, grading or learner state.
 
 
 ## Current-main reconciliation — 2026-12-17
 
-This branch is based on main `e4e0b24e4ab0a8cea46787dcc407b02d83011c80`, after the curriculum quality contract PR #570 was merged. The Probability implementation remains limited to the same eight owning files; it does not import any unrelated PR changes or modify learner-facing behaviour/data.
+PR #580 was based on main `e4e0b24e4ab0a8cea46787dcc407b02d83011c80`, after the curriculum quality contract PR #570 was merged. PR #580 merged as `4313b69cd1f01080754e1a60c229293c60820096`; the current main has since advanced to `f9f62fde7f1eccb87e417c9c53053ce81ad16f9b`. The Probability implementation remains limited to its eight owning files; it does not import unrelated PR changes or modify learner-facing behaviour/data.
 
 The preceding candidate PR #565 passed Probability, Content Engine, shared-study, tooling/security, navigation and Agent PR checks on its own exact head, but main advanced afterwards. Those results are historical for this branch. All required validators and Agent PR evidence must pass again against this branch's exact head before review/merge. Independent subject-matter review, Core cold-solving, solution/answer-key verification, and accessibility/first-use review remain outstanding.
 
 
 ## Current mainline refresh — 2026-12-17
 
-The Probability evidence implementation has been replayed onto current main after PR #570. This branch is zero commits behind its base. All prior checks on PR #567 are historical until the refreshed exact head passes its own CI. Independent Probability subject-matter review, Core cold-solving, answer/solution verification and accessibility/first-use review remain outstanding.
+The Probability evidence implementation was replayed onto current main after PR #570 and merged as PR #580. Exact-head checks passed on `03b48f9c7355cfae38f9279d4e39a443e959941c`: Probability curriculum validator and evidence fixtures, TypeScript, production build/static export, Content Engine, shared study engine, navigation, tooling/security and Agent PR evidence. Independent Probability subject-matter review, Core cold-solving, answer/solution verification and accessibility/first-use review remain outstanding.
+
+
+## Current handoff state — 17 December 2026
+
+- Current main: `f9f62fde7f1eccb87e417c9c53053ce81ad16f9b`.
+- Merged implementation: [PR #580](https://github.com/guiltythreee/Limitless/pull/580), merge commit `4313b69cd1f01080754e1a60c229293c60820096`.
+- The evidence gate is deterministic and structural. It does not prove mathematical correctness, pedagogy, accessibility or mastery. This file is an internal maintainer handoff, not learner-facing course content.
+- Remaining Probability acceptance: independent review of the scope/reference baseline, theorem statements and derivations, worked solutions and answer keys; cold-solving a representative Core sample; accessibility and first-use review; record exact defects against the owning coverage ledger.
+- Issue #535 remains open; do not claim cross-discipline completion or close it until all 12 issue gates have evidence.
+
+Validation boundary: the passing PR #580 workflow is historical implementation evidence tied to its exact source head; this handoff correction does not rerun that application build or substitute for the independent academic and accessibility reviews listed above.
