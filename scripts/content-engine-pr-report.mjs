@@ -49,8 +49,17 @@ export function compareContentArtifacts(baseRegistry, headRegistry, baseGraph, h
   });
   const baseEdges = relationshipEdges(baseGraph);
   const headEdges = relationshipEdges(headGraph);
-  const addedEdges = [...headEdges.values()].filter((edge) => !baseEdges.has(edge.from + "->" + edge.to));
-  const removedEdges = [...baseEdges.values()].filter((edge) => !headEdges.has(edge.from + "->" + edge.to));
+  const edgeKey = (edge) => edge.from + "->" + edge.to;
+  const edgeSignature = (edge) => JSON.stringify({
+    crossDiscipline: edge.crossDiscipline,
+    topics: [...edge.topics].sort(),
+  });
+  const addedEdges = [...headEdges.values()].filter((edge) => !baseEdges.has(edgeKey(edge)));
+  const removedEdges = [...baseEdges.values()].filter((edge) => !headEdges.has(edgeKey(edge)));
+  const modifiedEdges = [...headEdges.values()].filter((edge) => {
+    const prior = baseEdges.get(edgeKey(edge));
+    return prior && edgeSignature(prior) !== edgeSignature(edge);
+  });
 
   return {
     documents: {
@@ -66,8 +75,14 @@ export function compareContentArtifacts(baseRegistry, headRegistry, baseGraph, h
     relationships: {
       baseDirectedEdges: baseEdges.size, headDirectedEdges: headEdges.size,
       addedDirectedEdges: addedEdges.length, removedDirectedEdges: removedEdges.length,
+      modifiedDirectedEdges: modifiedEdges.length,
       addedCrossDisciplineEdges: addedEdges.filter((edge) => edge.crossDiscipline).length,
       removedCrossDisciplineEdges: removedEdges.filter((edge) => edge.crossDiscipline).length,
+      modifiedCrossDisciplineEdges: modifiedEdges.filter((edge) => edge.crossDiscipline).length,
+      modifiedTopicLabelEdges: modifiedEdges.filter((edge) => {
+        const prior = baseEdges.get(edgeKey(edge));
+        return JSON.stringify([...prior.topics].sort()) !== JSON.stringify([...edge.topics].sort());
+      }).length,
     },
     examples: {
       added: added.slice(0, 12).map((item) => ({ id: item.id, title: item.title, category: item.category, source: item.source })),
@@ -75,6 +90,7 @@ export function compareContentArtifacts(baseRegistry, headRegistry, baseGraph, h
       modified: modified.slice(0, 12).map((item) => ({ id: item.id, title: item.title, category: item.category, source: item.source })),
       addedRelationships: addedEdges.slice(0, 12),
       removedRelationships: removedEdges.slice(0, 12),
+      modifiedRelationships: modifiedEdges.slice(0, 12),
     },
   };
 }
@@ -136,7 +152,8 @@ function summarizeMarkdown(report) {
     "- Head: " + report.headSha,
     "- Indexed documents: " + d.base + " → " + d.head + " (+" + d.added + " added, −" + d.removed + " removed, " + d.modified + " modified)",
     "- Related-resource edges: " + r.baseDirectedEdges + " → " + r.headDirectedEdges + " (+" + r.addedDirectedEdges + " added, −" + r.removedDirectedEdges + " removed)",
-    "- Cross-discipline edges: +" + r.addedCrossDisciplineEdges + " added, −" + r.removedCrossDisciplineEdges + " removed",
+    "- Relationship metadata changes: " + r.modifiedDirectedEdges + " modified (" + r.modifiedCrossDisciplineEdges + " cross-discipline status changes; " + r.modifiedTopicLabelEdges + " topic-label changes)",
+    "- Cross-discipline edges: +" + r.addedCrossDisciplineEdges + " added, −" + r.removedCrossDisciplineEdges + " removed, " + r.modifiedCrossDisciplineEdges + " modified",
     "",
     "### Document delta by source group",
     "",
