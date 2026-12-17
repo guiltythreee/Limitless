@@ -120,7 +120,7 @@ PR #622 introduced the first-use assessment and its `assessment.js` entry point.
 
 ## Remaining phases
 
-1. **Phase 6 — product acceptance:** direct browser/mobile/keyboard/accessibility review, actual browser download/upload round-trip, learner-data preservation, and a dedicated production HTTP GET/smoke check for the Maths Trainer HTML and scheduler asset. The automated retention metadata serialization/import contract is covered by PR #658; the assessment/practice separation is covered by PR #659. Neither substitutes for a real browser download/upload round-trip. Tracker/handoff reconciliation was merged through PR #661.
+- **Manual accessibility acceptance remains outstanding:** screen-reader and full manual accessibility review has not been completed. Automated keyboard/mobile coverage is not a substitute.
 
 ## Validation status
 
@@ -136,3 +136,14 @@ PR #622 introduced the first-use assessment and its `assessment.js` entry point.
 ## Preservation boundaries
 
 Do not delete or rewrite localStorage/IndexedDB data, existing attempt history, progress keys, import/export formats, uploaded analysis files, XP/rewards, account data, Supabase records, route IDs or generated exports. Keep all changes additive and backwards-compatible. Work on feature branches, retain old branches as recovery points, and never push directly to `main`.
+
+
+## Phase 6 closeout — 17 December 2026
+
+- **Browser acceptance:** PR [#696](https://github.com/guiltythreee/Limitless/pull/696) merged as `cb61f80087729b4fe6ea01598baeace78fb3dc1b`. It adds a real Playwright download/upload/re-import/reload round-trip, verifies retention metadata and existing destination progress, checks idempotent re-import, and exercises the first-use assessment at a mobile viewport with keyboard activation.
+- **Root cause and correction:** the initial signed-out Supabase auth callback was incorrectly treated like an explicit account sign-out. It snapshotted then cleared unowned local-first progress, making records disappear after reload. The initial signed-out path now leaves unowned local records active and sets the sync state to signed-out. Explicit account sign-out still isolates account-owned records; a later sign-in snapshots guest data and asks before importing it. A cloud-sync regression test covers initial signed-out hydration while existing sign-out/account-isolation tests remain in place.
+- **Exact-head CI:** Maths Trainer Regression Tests passed on merged head in [run #50104306999](https://github.com/guiltythreee/Limitless/actions/runs/50104306999), including the Playwright browser round-trip and mobile keyboard test. Bookkeys TypeScript Migration [#50104306867](https://github.com/guiltythreee/Limitless/actions/runs/50104306867) and Open-source tooling validation [#50104307494](https://github.com/guiltythreee/Limitless/actions/runs/50104307494) also passed.
+- **Deployment recovery:** initial Cloudflare deployment [#50104306989](https://github.com/guiltythreee/Limitless/actions/runs/50104306989) correctly failed closed because the Probability static export was stale; no deployment steps ran. After the normal export refreshes, Cloudflare deployment [#50106649629](https://github.com/guiltythreee/Limitless/actions/runs/50106649629) succeeded on current main and all 20 deployment steps passed.
+- **Production acceptance:** the successful Cloudflare deployment ran the production Maths Trainer browser suite against `https://limitless.beyondthelimits.workers.dev`; both tests passed: real export/import/re-import/reload persistence and mobile keyboard assessment entry. The same deployment verified Bookkeys production iframe behavior and production search.
+- **Follow-up diagnostics:** PR [#714](https://github.com/guiltythreee/Limitless/pull/714) adds bounded diagnostics to the same browser test without weakening the persistence assertion. Exact-head Maths Trainer Regression Tests passed in [#50105998683](https://github.com/guiltythreee/Limitless/actions/runs/50105998683). Its Agent PR evidence gate initially failed on incomplete PR-description evidence; the description has since been corrected and the gate rerun is pending. PR #714 is not merged and is not required for the Phase 6 runtime fix.
+- **Outstanding human check:** manual screen-reader and full accessibility review remains open. Do not represent automated keyboard/mobile tests as completing that review.
