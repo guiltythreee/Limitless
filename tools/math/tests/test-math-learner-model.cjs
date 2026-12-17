@@ -33,7 +33,7 @@ assert.equal(state(rows,skill).status,'demonstrated','slow accurate work is comp
 assert.ok(state(rows,skill).pace.medianTargetRatio>1,'pace is reported separately from conceptual accuracy');
 rows=Array.from({length:10},(_,i)=>row(skill,i%2?'family-b':'family-a',false,'tier:adept',{independent:false,hintCount:1}));
 assert.equal(model.evaluate(rows).evidenceQuestions,0,'assisted answers are excluded');
-rows=[...Array.from({length:8},(_,i)=>row(skill,i%2?'family-b':'family-a',i>=3)),
+rows=[...Array.from({length:8},(_,i)=>row(skill,i%2?'family-b':'family-a',i>=5)),
   row('math.arithmetic.subtraction.with-borrow','sub-family-a',true),
   row('math.arithmetic.subtraction.with-borrow','sub-family-b',true)];
 assert.equal(state(rows,skill).status,'provisional-concern');
