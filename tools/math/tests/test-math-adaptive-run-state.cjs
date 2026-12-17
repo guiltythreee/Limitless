@@ -31,7 +31,7 @@ vm.runInNewContext(fs.readFileSync(require.resolve('../run-state.js'),'utf8'),
 const plan={id:'p1',version:1,slots:[
   {position:1,skillId:'math.arithmetic.addition',tierId:'adept',strategy:'transfer',
     requireUnseenFamily:true,excludeFamilyIds:['family-old'],excludeQuestionFingerprints:['old-fp'],
-    reason:'Test an unseen family.',evidenceToChange:'More independent evidence.'},
+    sourceDifficultyBand:'tier:scribe',sourceStatus:'demonstrated',reason:'Test an unseen family.',evidenceToChange:'More independent evidence.'},
   {position:2,skillId:'math.arithmetic.addition',tierId:'adept',strategy:'transfer',
     requireUnseenFamily:true,excludeFamilyIds:['family-new'],excludeQuestionFingerprints:[],
     reason:'Test a second unseen family.',evidenceToChange:'More independent evidence.'}
@@ -40,6 +40,10 @@ window.MathRunState.startRun({modeId:'drill',tierId:'adept',rng:()=>0.5,adaptive
 let q=window.MathRunState.nextQuestion();
 assert.equal(window.MathRunState.state().count,2,'adaptive session count follows the selected plan');
 assert.equal(q.adaptiveStrategy,'transfer','a genuinely new family remains a transfer question');
+assert.equal(q.adaptiveSourceDifficultyBand,'tier:scribe','progression source evidence tier is retained separately');
+assert.equal(q.adaptiveSourceStatus,'demonstrated');
+assert.equal(q.adaptiveTierRequested,'adept');
+assert.equal(q.adaptiveSlotPosition,1);
 assert.deepEqual(calls[0].options.excludeFamilyIds,['family-old']);
 assert.deepEqual(calls[0].options.excludeQuestionFingerprints,['old-fp']);
 window.MathRunState.state().attempts.push({result:'correct'});
@@ -60,6 +64,7 @@ window.MathRunState.startRun({modeId:'drill',tierId:'adept',rng:()=>0.5,
 q=window.MathRunState.nextQuestion();
 assert.equal(q.adaptiveStrategy,'evidence','general fallback is never misreported as targeted practice');
 assert.equal(q.adaptiveTargetSkillId,null,'general fallback must not be attributed to the planned skill even when the generic generator returns a taxonomy-mapped question');
+assert.equal(q.adaptiveSourceStatus,null,'general fallback must not inherit the planned skill evidence status');
 assert.equal(q.adaptiveReason.indexOf('general practice')>=0,true);
 
 window.MathRunState.reset();
