@@ -48,7 +48,8 @@
     var atts = S.load(KEY_ATT, []), by = {}, out = {};
     for (var i = atts.length - 1; i >= 0; i--) {
       var a = atts[i];
-      if(!a||typeof a.s!=='string'||a.r==='skip'||a.r==='timeout'||!(a.target>0))continue;
+      if(!a||typeof a.s!=='string'||a.r==='skip'||a.r==='timeout'||
+        a.independent===false||Number(a.hintCount||0)>0||!(a.target>0))continue;
       var list = by[a.s] || (by[a.s] = []);
       if (list.length < SKILL_WINDOW) list.push(a);
     }
@@ -88,7 +89,8 @@
     var atts = S.load(KEY_ATT, []), by = {}, out = [];
     for (var i = atts.length - 1; i >= 0; i--) {
       var a = atts[i];
-      if(!a||typeof a.s!=='string'||typeof a.t!=='string'||a.r==='skip'||a.r==='timeout'||!(a.target>0))continue;
+      if(!a||typeof a.s!=='string'||typeof a.t!=='string'||a.r==='skip'||a.r==='timeout'||
+        a.independent===false||Number(a.hintCount||0)>0||!(a.target>0))continue;
       var key = a.s + '\\u0000' + a.t;
       var list = by[key] || (by[key] = []);
       if (list.length < SKILL_WINDOW) list.push(a);

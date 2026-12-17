@@ -57,6 +57,13 @@ assert.equal(abyss.n,5,'Abyss sample size should remain separate');
 assert.equal(abyss.distinctQuestions,5,'hard-tier prompt breadth remains separate');
 assert.equal(abyss.acc, 0.4, 'Abyss accuracy should not be hidden by Scribe results');
 
+attempts=Array.from({length:6},(_,i)=>({
+  s:'Multiplication',t:'scribe',r:'wrong',time:3,target:5,effectiveTarget:5,
+  q:'assisted tier prompt '+i,independent:false,hintCount:1
+}));
+assert.deepEqual(coach.localSkillTierStats(),[],
+  'hinted/assisted attempts must not create tier-level independent evidence');
+
 const analysed = coach.analyseByTier();
 assert.equal(analysed.find(row => row.skill === 'Multiplication' && row.tier === 'scribe').diag.text, 'Strong');
 assert.equal(analysed.find(row => row.skill === 'Multiplication' && row.tier === 'abyss').diag.text, 'Needs practice');

@@ -6,7 +6,7 @@
 **Repository:** `guiltythreee/Limitless`  
 **Base main:** `4b37f15ba6ed80b5e5107040f455a3180a647f23`  
 **Branch:** `feat/math-trainer-adaptive-learning-phase1-clean-20261217`  
-**Status:** Phase 1 implementation is in PR #583. The pre-reconciliation head passed Maths Trainer Regression Tests, Content Engine, Site navigation, Agent PR evidence and Project status sync; exact-head validation is being rerun after latest-main reconciliation.
+**Status:** Phase 1 foundation is in PR #583. Assisted-attempt and carry-through-zero safeguards are included; exact-head Maths Trainer, Content Engine, navigation and Agent evidence checks must pass before merge.
 
 ## User outcome
 
@@ -22,11 +22,11 @@ Inspected `tools/math/engine.js`, `math-coach.js`, `learning-intelligence.mjs`, 
 
 1. Versioned taxonomy maps every active tier recipe and all eight mental-maths trick generators to stable question families and canonical skills/subskills.
 2. Generated questions carry a stable prompt fingerprint and taxonomy metadata without changing legacy generator IDs.
-3. Initial question features record operand sizes and carry/borrow through-zero structure. Trick questions use explicit family mappings while contributing to the same canonical skill evidence.
+3. Initial question features record operand sizes and carry/borrow through-zero structure; carry-through-zero requires the carry to exit the zero column. Trick questions use explicit family mappings while contributing to the same canonical skill evidence.
 4. Attempt records add question-instance, family, skill, taxonomy and feature metadata while retaining every existing key.
 5. Timeout is kept as a separate response type and excluded from conceptual-error/mastery evidence.
 6. Legacy rows use only their recorded broad skill label and actual prompt identity; no subskill is retroactively invented.
-7. The existing coach requires at least five distinct prompts and two distinct failed prompts before an accuracy-based weakness label or prescription; shared mastery requires five distinct prompts for Mathematics.
+7. The existing coach requires at least five distinct independent prompts and two distinct independent failed prompts before an accuracy-based weakness label or prescription. Explicitly hinted/assisted attempts are excluded; legacy rows without assistance flags retain their previous broad semantics. High accuracy with slow pace remains a speed category, not a conceptual weakness. Shared mastery requires five distinct prompts for Mathematics.
 
 ## Limits
 
@@ -54,3 +54,11 @@ The clean implementation branch has been reconciled onto the latest main. The fi
 ## Mainline update after curriculum-quality merge — 2026-12-17
 
 Main has advanced to `f196daf07f5b73028de0eb6e86f885eca18cd75a`, including the topic/visual/question evidence validator PR #582. This Maths Trainer phase remains separate and uses the original local attempt records and shared Studies intelligence adapter; it does not edit the new topic-evidence contract. All newer mainline tracker/deployment/export records are preserved. The Math Trainer status is appended from current main rather than restoring an older tracker snapshot. Re-run exact-head Maths Trainer Regression Tests, Agent PR evidence, Content Engine and navigation before merge.
+
+
+## Evidence-safety refinement
+
+- Hinted trick-practice responses are marked assisted by the current game lifecycle and are excluded from the coach's independent accuracy, question-breadth and distinct-failure samples. Existing rows without assistance metadata remain readable.
+- Malformed/parser-incomplete answers return `incomplete`; game input handling records only explicit wrong/correct outcomes.
+- Carry-through-zero is counted only if the carry enters and exits the zero column. Regression fixtures distinguish `109 + 1` from `109 + 91`.
+- High accuracy with slow pace remains the existing `Accurate but slow` / speed-practice pathway.

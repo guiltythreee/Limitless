@@ -50,6 +50,14 @@ for (const input of ['1,2', '12,34', '1234,567', '1,,000', ',123', '1,', '1,23,4
 }
 for (const input of ['', '.', '-', '-.', '1/0', '1e3']) expectInvalid(input);
 
+const sampleQuestion=E.nextQuestion('adept',E.makeRng(0x1BAD),{});
+for(const malformed of ['1,2','12,34','1,,000','1.2.3','1abc2','1/0','1e3']){
+  assert.equal(E.checkAnswer(sampleQuestion,cleanAnswer(malformed),true).status,'incomplete',
+    'parser/input failures stay incomplete rather than becoming wrong answers: '+malformed);
+}
+assert.match(gameSource,/else if \(res\.status === 'wrong'\) resolve\('wrong'/,
+  'only a parser-confirmed wrong answer may be recorded as a conceptual error');
+
 // Valid grouped input and Unicode minus survive UI cleaning and parse to exact values.
 for (const input of ['1,234', '-1,234.50', '1,000/2', '1/1,000']) {
   assert.equal(cleanAnswer(input), input, 'UI cleaning must preserve valid grouped input: ' + input);

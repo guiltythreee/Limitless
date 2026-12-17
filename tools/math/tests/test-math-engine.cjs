@@ -173,5 +173,23 @@ assert.ok(Number.isInteger(addFeatures.zeroOperandColumns)&&addFeatures.zeroOper
 const subFeatures=E.GENERATORS.sub(E.makeRng(0xC0FFEE),{da:3,db:3}).questionFeatures;
 assert.ok(Number.isInteger(subFeatures.borrowColumns)&&subFeatures.borrowColumns>=0);
 assert.ok(Number.isInteger(subFeatures.borrowThroughZeroColumns)&&subFeatures.borrowThroughZeroColumns>=0);
+{
+  const values=[109,1];
+  const q=E.GENERATORS.add({int:()=>values.shift()},{da:3,db:1});
+  assert.equal(q.questionFeatures.carryThroughZeroColumns,0,
+    '109 + 1 enters the zero tens column but the carry does not exit it');
+}
+{
+  const values=[109,91];
+  const q=E.GENERATORS.add({int:()=>values.shift()},{da:3,db:2});
+  assert.equal(q.questionFeatures.carryThroughZeroColumns,1,
+    '109 + 91 propagates a carry through the zero tens column');
+}
+{
+  const values=[100,1];
+  const q=E.GENERATORS.sub({int:()=>values.shift()},{da:3,db:1});
+  assert.equal(q.questionFeatures.borrowThroughZeroColumns,1,
+    '100 − 1 borrows through its zero tens column');
+}
 
-console.log('PASS: maths engine generation, answer consistency, seeded reproducibility, recent-repeat avoidance, decks, drills, retries, and tricks');
+console.log('PASS: maths engine generation, answer consistency, seeded reproducibility, recent-repeat avoidance, decks, drills, retries, tricks, and carry/borrow evidence');

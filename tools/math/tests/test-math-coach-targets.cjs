@@ -82,4 +82,34 @@ assert.equal(coach.analyse()[0].diag.text,'Needs practice');
 assert.notEqual(coach.prescription(coach.analyse()),null,
   'two distinct failed variants can justify provisional targeted practice');
 
-console.log('PASS: effective-target pace analysis regression checks');
+attempts=Array.from({length:8},(_,i)=>({
+  s:'arithmetic',r:i<6?'wrong':'correct',q:'assisted '+i,
+  time:3,target:5,effectiveTarget:5,independent:false,hintCount:1
+}));
+assert.equal(coach.analyse().length,0,'assisted-only attempts cannot create independent skill evidence');
+assert.equal(coach.prescription(coach.analyse()),null,'assisted-only failures cannot trigger automatic weakness coaching');
+
+const independentSample=Array.from({length:5},(_,i)=>({
+  s:'arithmetic',r:i<2?'wrong':'correct',q:'independent '+i,
+  time:3,target:5,effectiveTarget:5,independent:true,hintCount:0
+}));
+const assistedNoise=Array.from({length:7},(_,i)=>({
+  s:'arithmetic',r:'wrong',q:'hinted '+i,
+  time:3,target:5,effectiveTarget:5,independent:false,hintCount:1
+}));
+attempts=independentSample.concat(assistedNoise);
+const independentStats=coach.localSkillStats().arithmetic;
+assert.equal(independentStats.n,5,'assisted rows are excluded from the independent sample');
+assert.equal(independentStats.distinctQuestions,5,'assisted prompts do not inflate question breadth');
+assert.equal(independentStats.distinctIncorrectQuestions,2,'assisted failures do not inflate distinct conceptual failures');
+
+attempts=Array.from({length:5},(_,i)=>({
+  s:'arithmetic',r:'correct',q:'accurate slow '+i,
+  time:12,target:5,effectiveTarget:5,independent:true,hintCount:0
+}));
+const slowRows=coach.analyse();
+assert.equal(slowRows[0].diag.text,'Accurate but slow');
+const slowPrescription=coach.prescription(slowRows);
+assert.equal(slowPrescription.kind,'speed','high accuracy and slow pace remain speed practice, not an accuracy drill');
+
+console.log('PASS: effective-target pace and independent-evidence regression checks');
