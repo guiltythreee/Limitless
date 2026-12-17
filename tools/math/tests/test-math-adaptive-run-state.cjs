@@ -99,4 +99,4 @@ assert.equal(q.adaptiveRetentionDueAt,123456);
 assert.equal(q.adaptiveRetentionEvidenceAt,120000);
 assert.equal(q.adaptiveReviewId,'retention-1');
 assert.equal(q.adaptiveTargetSkillId,'math.arithmetic.addition');
-\nconsole.log('PASS: run-state executes adaptive slots, excludes repeats and labels generator fallbacks honestly');
+console.log('PASS: run-state executes adaptive slots, excludes repeats and labels generator fallbacks honestly');
