@@ -161,3 +161,11 @@ The Probability evidence implementation was replayed onto current main after PR 
 - Issue #535 remains open; do not claim cross-discipline completion or close it until all 12 issue gates have evidence.
 
 Validation boundary: the passing PR #580 workflow is historical implementation evidence tied to its exact source head; this handoff correction does not rerun that application build or substitute for the independent academic and accessibility reviews listed above.
+
+
+## Shared curriculum-quality profile integration — 17 December 2026
+
+The Probability registration now exposes one discipline-owned draft profile through the existing `curriculumQualityProfiles` contract. It reuses the 35 coverage rows as stable topic records and maps the 63 canonical lesson objectives to their existing lesson IDs. Prerequisite links, scope classes, reference crosswalks and source paths are projected from the existing Probability ledger and source catalogue.
+
+This is deliberately **not** an approval or certification. Reference verification, scope/prerequisite review, accessibility review and independent cold-solving remain pending. Core topic concepts, canonical elements, illustration decisions/assets, complete worked-example evidence and staged practice-family evidence are not fabricated; the draft profile leaves those fields empty so the shared audit reports the actual gaps. The topic dependency graph can now identify the 35 topic records and their source/lesson links while concept-level evidence is progressively authored.
+
