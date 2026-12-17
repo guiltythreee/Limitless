@@ -8,7 +8,7 @@
    MathStorage adapter; functions that need game configuration receive
    it as explicit parameters.
    ================================================================== */
-(function (root, E, S, U, M, P, T) {
+(function (root, E, S, U, M, P, T, R) {
   'use strict';
 
   var KEY_ATT = S.KEYS.att;
@@ -237,6 +237,28 @@
     return P.buildPlan(planningModel,rows,options);
   }
 
+  function buildRetentionPlan(options) {
+    if(!R||typeof R.buildPlan!=='function'||!M||typeof M.evaluate!=='function')return null;
+    options=Object.assign({},options||{});
+    var rows=learningEvidenceRows(),model=M.evaluate(rows);
+    var requested=Array.isArray(options.availableSkills)?options.availableSkills.slice():[];
+    var taxonomySkills=T&&Array.isArray(T.SKILLS)?T.SKILLS:[];
+    var leafIds=taxonomySkills.filter(function(skill){return skill&&skill.id&&!hasTaxonomyChildren(skill.id);})
+      .map(function(skill){return skill.id;});
+    var available=leafIds.filter(function(id){
+      return !requested.length||requested.some(function(parentId){return isWithinSkill(id,parentId);});
+    });
+    var familyMap=familyIdsBySkill(available);
+    var planningModel=Object.assign({},model,{skills:model.skills.filter(function(row){
+      return row&&available.indexOf(row.skillId)>=0&&row.status==='demonstrated';
+    })});
+    var runs=KEY_RUNS?S.load(KEY_RUNS,[]):[];
+    return R.buildPlan(planningModel,rows,runs,{
+      now:options.now,familyIdsBySkill:familyMap,availableSkills:available,
+      maxSkills:options.maxSkills||2
+    });
+  }
+
   function snapshotBefore(skills) {
     var st = skillStats(), out = {};
     skills.forEach(function(k){if(st[k])out[k]={acc:st[k].acc,ratio:st[k].ratio,n:st[k].n,
@@ -269,8 +291,9 @@
     learnerModel: learnerModel,
     learningEvidenceRows: learningEvidenceRows,
     buildAdaptivePlan: buildAdaptivePlan,
+    buildRetentionPlan: buildRetentionPlan,
     prescription: prescription,
     snapshotBefore: snapshotBefore,
     buildDrillCfg: buildDrillCfg
   };
-})(typeof window !== 'undefined' ? window : globalThis, window.MathEngine, window.MathStorage, window.MathUI, window.MathLearnerModel, window.MathExercisePlanner, window.MathSkillTaxonomy);
+})(typeof window !== 'undefined' ? window : globalThis, window.MathEngine, window.MathStorage, window.MathUI, window.MathLearnerModel, window.MathExercisePlanner, window.MathSkillTaxonomy, window.MathRetentionReview);
