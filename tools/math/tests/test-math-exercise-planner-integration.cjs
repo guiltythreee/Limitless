@@ -66,6 +66,8 @@ assert.ok(!rows.some(row=>row.questionId==='legacy-1'),
 const model=window.MathCoach.learnerModel();
 const concern=model.skills.find(row=>row.skillId===skill&&row.difficultyBand==='tier:adept');
 assert.equal(concern.distinctQuestions,5);
+assert.equal(concern.sessionCount,2,
+  'the combined learner evidence identifies the distinct training and first-use assessment sessions');
 assert.equal(concern.distinctIncorrectQuestions,4);
 assert.equal(concern.questionFamilies,3);
 assert.equal(concern.status,'provisional-concern',

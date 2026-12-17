@@ -113,12 +113,15 @@
           try {
             q=E.assessmentQuestion(slot.skillId,slot.tierId,s.rng,s.ctx,{
               excludeFamilyIds:excludedFamilies,
-              excludeQuestionFingerprints:excludedPrompts
+              excludeQuestionFingerprints:excludedPrompts,
+              includeFamilyIds:slot.includeFamilyIds
             });
             targeted=!!(q&&q.primarySkillId===slot.skillId);
           } catch (targetedError) {
             try {
-              q=E.assessmentQuestion(slot.skillId,slot.tierId,s.rng,s.ctx,{excludeQuestionFingerprints:excludedPrompts});
+              q=E.assessmentQuestion(slot.skillId,slot.tierId,s.rng,s.ctx,{
+                excludeQuestionFingerprints:excludedPrompts,includeFamilyIds:slot.includeFamilyIds
+              });
               targeted=!!(q&&q.primarySkillId===slot.skillId);
             } catch (unfilteredError) {
               q=E.nextQuestion(slot.tierId||s.tier,s.rng,s.ctx);
@@ -127,6 +130,7 @@
           var familyId=q&&q.questionFamilyId;
           var promptId=q&&q.questionFingerprint;
           var unseenFamily=familyId&&excludedFamilies.indexOf(familyId)<0;
+          var knownFamily=!slot.requireKnownFamily||(familyId&&Array.isArray(slot.includeFamilyIds)&&slot.includeFamilyIds.indexOf(familyId)>=0);
           var newPrompt=promptId&&excludedPrompts.indexOf(promptId)<0;
           var strategy=slot.strategy;
           var reason=slot.reason;
@@ -139,6 +143,9 @@
           }else if(slot.requireUnseenFamily&&!unseenFamily){
             strategy='evidence';
             reason='The generator could not supply an unused question family for this slot. This is treated as fresh evidence gathering, not a transfer check.';
+          }else if(!knownFamily){
+            strategy='evidence';
+            reason='The generator could not reproduce a previously encountered question family. This question is not counted as a delayed retention check.';
           }
           q.adaptiveStrategy=strategy;
           q.adaptiveReason=reason;
@@ -147,11 +154,11 @@
             :(slot.requireUnseenFamily&&!unseenFamily
               ?'This is a new prompt but not a new question family. It may add one correctness observation, but it does not establish transfer across families.'
               :slot.evidenceToChange);
-          q.adaptiveTargetSkillId=targeted&&newPrompt?slot.skillId:null;
+          q.adaptiveTargetSkillId=targeted&&newPrompt&&knownFamily?slot.skillId:null;
           q.adaptiveTierRequested=slot.tierId;
           q.adaptiveTierActual=q.tier||slot.tierId;
-          q.adaptiveSourceDifficultyBand=targeted&&newPrompt?slot.sourceDifficultyBand||null:null;
-          q.adaptiveSourceStatus=targeted&&newPrompt?slot.sourceStatus||null:null;
+          q.adaptiveSourceDifficultyBand=targeted&&newPrompt&&knownFamily?slot.sourceDifficultyBand||null:null;
+          q.adaptiveSourceStatus=targeted&&newPrompt&&knownFamily?slot.sourceStatus||null:null;
           q.adaptiveSlotPosition=slot.position;
           if(targeted&&familyId){
             if(!s.adaptiveSeenFamilies[slot.skillId])s.adaptiveSeenFamilies[slot.skillId]=[];
