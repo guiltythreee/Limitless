@@ -17,7 +17,7 @@ The static page shell is not treated as security. It is unlinked from learner na
 
 Every request to /api/internal/dev-dashboard/summary requires a bearer token from the existing Supabase session. The Worker validates the token through Supabase Auth /auth/v1/user and compares the returned immutable user UUID with the Cloudflare secret DASHBOARD_OWNER_USER_ID. Missing/expired sessions return 401; another signed-in account returns 403. The check is server-side; hiding the route or checking identity only in JavaScript is insufficient.
 
-GitHub is called only by the Worker using GITHUB_READ_TOKEN. The browser never receives this token, the owner UUID, a service-role key or Worker secrets. The token must be fine-grained and limited to this repository with Actions read, Checks read, Issues read and Pull requests read; Metadata read is automatic. No write, administration or deployment permission. Do not reuse LIMITLESS_AUTOMERGE_TOKEN.
+GitHub is called only by the Worker using GITHUB_READ_TOKEN. The browser never receives this token, the owner UUID, a service-role key or Worker secrets. The token must be fine-grained and limited to this repository with Actions read, Checks read, Commit statuses read, Issues read and Pull requests read; Metadata read is automatic. No write, administration or deployment permission. Do not reuse LIMITLESS_AUTOMERGE_TOKEN.
 
 The Worker exposes only a GET summary route. It rejects cross-origin requests, non-GET methods and unknown internal routes. Authenticated responses are private/no-store. Only public GitHub source responses are cached briefly under same-origin synthetic cache keys. No Supabase user_progress, learner account data, Bookkeys uploads, local files or secrets are queried.
 
