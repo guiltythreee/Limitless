@@ -96,4 +96,7 @@ test("Statistics uses a stable build ID derived from the exact source and shared
   assert.match(statistics, /cat statistics-source\/\.next\/BUILD_ID/);
   assert.match(statistics, /out\/_next\/static\/\$NEXT_BUILD_ID/);
   assert.ok(statistics.indexOf("Derive stable Next.js build ID") < statistics.indexOf("Build static website"));
+  assert.match(statistics, /if: github\.event_name == 'pull_request'/);
+  assert.match(statistics, /Verify clean rebuild is byte-for-byte reproducible/);
+  assert.match(statistics, /diff -qr/);
 });
