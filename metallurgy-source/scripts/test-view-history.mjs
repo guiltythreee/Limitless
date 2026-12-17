@@ -8,9 +8,20 @@ import { JSDOM } from "jsdom";
 const dom = new JSDOM("<!doctype html><body></body>", { url: "http://localhost/mt201/", pretendToBeVisual: true });
 const win = dom.window;
 const KEY = "__limitlessView";
-const wait = (ms = 5) => new Promise((r) => setTimeout(r, ms));
-const back = async () => { win.history.back(); await wait(); };
-const forward = async () => { win.history.forward(); await wait(); };
+const traverse = (direction) => new Promise((resolve, reject) => {
+  const onPop = (event) => {
+    clearTimeout(timeout);
+    resolve(event);
+  };
+  const timeout = setTimeout(() => {
+    win.removeEventListener("popstate", onPop);
+    reject(new Error(`Timed out waiting for history.${direction} popstate`));
+  }, 1000);
+  win.addEventListener("popstate", onPop, { once: true });
+  win.history[direction]();
+});
+const back = () => traverse("back");
+const forward = () => traverse("forward");
 
 // ---- 0. THE BUG: with plain state, in-app view changes never touch history, so Back leaves the page.
 {
