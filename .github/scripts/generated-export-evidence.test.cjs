@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const evidence = require('./generated-export-evidence.cjs');
 
 const sourceCommit = '4605de4d359b6a78956ac14ae0efb1033ae254fa';
-const publisherSha = '630012cadda2e8de42ee497e82fd7963eae84626';
+const publisherSha = '69072c31c7a220b799a933a264ec3db07ba5e8d2';
 const metadata = {
   schemaVersion: 1,
   module: 'statistics',
