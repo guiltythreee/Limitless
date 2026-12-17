@@ -4,6 +4,11 @@ import { readFile } from "node:fs/promises";
 const RUNS_KEY = "limitless.math.v1.runs";
 const ATTEMPTS_KEY = "limitless.math.v1.attempts";
 
+const workerVersionId = process.env.LIMITLESS_WORKER_VERSION_ID;
+const versionHeaders = workerVersionId
+  ? { "Cloudflare-Workers-Version-Overrides": `limitless="${workerVersionId}"` }
+  : {};
+
 const retentionReview = {
   version: 1,
   skillId: "math.arithmetic.addition",
@@ -61,7 +66,7 @@ const existingAttempt = {
 };
 
 test("Maths Trainer exports and imports retention metadata through a real browser download/upload without replacing existing progress", async ({ browser }) => {
-  const sourceContext = await browser.newContext({ viewport: { width: 1365, height: 900 } });
+  const sourceContext = await browser.newContext({ viewport: { width: 1365, height: 900 }, extraHTTPHeaders: versionHeaders });
   const sourcePage = await sourceContext.newPage();
   const sourceErrors: string[] = [];
   sourcePage.on("pageerror", (error) => sourceErrors.push(error.message));
@@ -102,7 +107,7 @@ test("Maths Trainer exports and imports retention metadata through a real browse
   expect(backup.runs[0].retentionReview).toEqual(retentionReview);
   expect(backup.attempts[0].adaptiveReviewId).toBe(sourceAttempt.adaptiveReviewId);
 
-  const destinationContext = await browser.newContext({ viewport: { width: 1365, height: 900 } });
+  const destinationContext = await browser.newContext({ viewport: { width: 1365, height: 900 }, extraHTTPHeaders: versionHeaders });
   const destinationPage = await destinationContext.newPage();
   const destinationErrors: string[] = [];
   destinationPage.on("pageerror", (error) => destinationErrors.push(error.message));
