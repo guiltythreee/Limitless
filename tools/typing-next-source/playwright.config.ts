@@ -5,6 +5,7 @@ const productionOrigin = process.env.BOOKKEYS_PRODUCTION_ORIGIN?.replace(/\/+$/,
 
 export default defineConfig({
   testDir: "./e2e",
+  testMatch: "**/bookkeys.spec.ts",
   fullyParallel: false,
   reporter: "list",
   timeout: 45_000,
