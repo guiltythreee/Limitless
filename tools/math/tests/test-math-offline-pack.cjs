@@ -182,6 +182,7 @@ assert.ok(statusMessages.some(item => item.type === 'PACK_STATUS' && item.ready)
 
 // A user-requested refresh must fetch the latest manifest rather than reusing
 // the manifest stored inside the previous completed pack.
+offline = false;
 currentManifest = {
   ...currentManifest,
   assets: [...currentManifest.assets, '/tools/math/new-runtime-asset.js'],
@@ -192,6 +193,7 @@ const refreshedName = (await cacheStorage.keys()).find(name => name.startsWith('
 const refreshedCache = await cacheStorage.open(refreshedName);
 assert.ok(await refreshedCache.match(new URL('new-runtime-asset.js', scope).href),
   'refresh must download newly listed runtime assets');
+offline = true;
 let apiResponse = null;
 handlers.fetch({
   request: new Request(new URL('/supabase/rest/v1/progress', scope).href),
