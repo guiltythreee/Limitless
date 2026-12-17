@@ -122,6 +122,79 @@ async function graphql(token, query, variables, fetchImpl = fetch) {
   return result.data;
 }
 
+export async function readProjectStatuses({ projectId, token, graphqlRequest, targetIssueNumbers, repository }) {
+  if (!projectId || !token || typeof graphqlRequest !== "function" || !repository) {
+    throw new Error("Project status readback requires project ID, token and GraphQL client.");
+  }
+  const targets = new Set((targetIssueNumbers ?? []).filter(Number.isInteger));
+  const found = new Map();
+  let cursor = null;
+  const cursors = new Set();
+  do {
+    const query = `
+      query ProjectStatusReadback($projectId: ID!, $cursor: String) {
+        node(id: $projectId) {
+          ... on ProjectV2 {
+            items(first: 100, after: $cursor) {
+              nodes {
+                id
+                content {
+                  ... on Issue { __typename id number title url }
+                  ... on PullRequest { __typename id number title url }
+                }
+                fieldValues(first: 100) {
+                  nodes {
+                    ... on ProjectV2ItemFieldSingleSelectValue {
+                      name
+                      field { ... on ProjectV2SingleSelectField { name } }
+                    }
+                  }
+                }
+              }
+              pageInfo { hasNextPage endCursor }
+            }
+          }
+        }
+      }
+    `;
+    const data = await graphqlRequest(token, query, { projectId, cursor });
+    const connection = data.node?.items;
+    if (!connection || !Array.isArray(connection.nodes) || !connection.pageInfo) {
+      throw new Error("GitHub Projects returned an incomplete status readback page.");
+    }
+    for (const item of connection.nodes) {
+      const issue = item.content;
+      if (issue?.__typename !== "Issue" || !targets.has(issue.number)) continue;
+      if (issue.url !== `https://github.com/${repository}/issues/${issue.number}`) continue;
+      const statusValue = item.fieldValues?.nodes?.find(value => value.field?.name === "Status");
+      const entries = found.get(issue.number) ?? [];
+      entries.push({
+        number: issue.number,
+        title: issue.title,
+        url: issue.url,
+        itemId: item.id,
+        status: statusValue?.name ?? "(unset)",
+      });
+      found.set(issue.number, entries);
+    }
+    if (!connection.pageInfo.hasNextPage) break;
+    cursor = connection.pageInfo.endCursor;
+    if (!cursor || cursors.has(cursor)) {
+      throw new Error("GitHub Projects status pagination did not advance; refusing a partial readback.");
+    }
+    cursors.add(cursor);
+  } while (cursor);
+
+  return [...targets].sort((a, b) => a - b).map(number => {
+    const entries = found.get(number) ?? [];
+    return {
+      number,
+      status: entries.length === 1 ? entries[0].status : entries.length === 0 ? "(not on project)" : "(duplicate cards)",
+      cards: entries,
+    };
+  });
+}
+
 export async function reconcileEngineeringBacklog({ repository, owner, projectNumber = 1, repositoryToken, projectToken, fetchImpl = fetch }) {
   if (!repository || !owner || !repositoryToken || !projectToken) throw new Error("Backlog reconciliation requires repository, owner, repository token and Project token.");
   const api = `https://api.github.com/repos/${repository}`;
@@ -136,6 +209,13 @@ export async function reconcileEngineeringBacklog({ repository, owner, projectNu
   if (!project?.id) throw new Error(`GitHub user project #${projectNumber} was not found for ${owner}.`);
   const graphqlRequest = (token, query, variables) => graphql(token, query, variables, fetchImpl);
   const existing = await loadExistingProjectNodeIds({ projectId: project.id, token: projectToken, graphqlRequest });
+  const statusReadback = await readProjectStatuses({
+    projectId: project.id,
+    token: projectToken,
+    graphqlRequest,
+    targetIssueNumbers: [535, 418, 414, 394, 311],
+    repository,
+  });
   const addMutation = `mutation AddBacklogItem($projectId: ID!, $contentId: ID!) { addProjectV2ItemById(input: { projectId: $projectId, contentId: $contentId }) { item { id } } }`;
   const result = await addMissingProjectItems({
     candidates,
@@ -153,6 +233,7 @@ export async function reconcileEngineeringBacklog({ repository, owner, projectNu
     plannedAdditions: result.planned,
     added: result.added,
     failure: result.failure,
+    statusReadback,
   };
 }
 
@@ -167,6 +248,12 @@ export function formatSummary(result) {
     `- Newly added: ${result.added} of ${result.plannedAdditions}` ,
     "- Existing card fields and statuses were not modified.",
   ];
+  if (Array.isArray(result.statusReadback)) {
+    lines.push("", "### Historical status readback (read-only)", "", "| Issue | Status | Card count |", "|---:|---|---:|");
+    for (const item of result.statusReadback) {
+      lines.push(`| #${item.number} | ${item.status} | ${item.cards.length} |`);
+    }
+  }
   if (result.failure) lines.push(`- Failure: ${result.failure.message} (item #${result.failure.item.number})`);
   return lines.join("\n");
 }
