@@ -41,6 +41,35 @@ per incorrect option. Rationales and tags stay on the option object so they
 remain bound to the stable option ID when choices are reordered. Heuristics may
 flag likely giveaways; plausibility and defensibility remain human review gates.
 
+## Format-specific evidence contracts
+
+`core/format-evidence.mjs` defines a versioned structural evidence contract for
+all 12 normalized formats: single-choice, multiple-choice, statement-selection,
+assertion–reason, numerical, match, sequence, true/false, data-reading,
+graph-data, short-answer and proof.
+
+The contracts validate format-specific evidence such as:
+
+- A single-correct key that agrees with the stable correct-option ID; a
+  multiple-correct answer set that matches every and only the correct options.
+- Distinct statement IDs and a declared correct-statement set; assertion and
+  reason text with separately declared truth values and a logical relation.
+- Numerical expected values, explicit units/unitless status, tolerance or
+  accepted range, precision and rounding rule.
+- Complete match mappings and sequence permutations over stable item IDs.
+- Explicit proposition/boolean key, data-source provenance, graph axes/units/
+  scales/series, short-answer rubric arithmetic, and proof assumptions/steps/
+  conclusion/verification.
+
+The shared runner applies these checks only when a selected profile opts into
+`rules.requireFormatEvidence`. Existing course profiles and live question
+banks are not automatically enrolled. A discipline must first supply a
+lossless adapter view, fixtures from its real source records, and a reviewed
+format profile. The synthetic format suite proves that the generic validators
+accept valid shapes and reject missing, malformed, conflicting and unknown
+evidence; it does not establish that the answer is scientifically correct,
+that wording is unambiguous, or that distractors are genuinely plausible.
+
 ## Bank-level diagnostics
 
 Use `summarizeQuestionBank` to inspect a bank without imposing one universal
