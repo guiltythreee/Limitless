@@ -38,7 +38,7 @@ assert.equal(variedSummary.questionFamilyIds.length,2,'confirmation summary must
 assert.equal(variedSummary.responses.length,3,'completed confirmation must retain its three response-level evidence rows');
 assert.equal(variedSummary.responses[0].questionId,'m-1','response evidence must retain displayed-prompt identity');
 assert.equal(variedSummary.responses[0].result,'wrong','response evidence must preserve each independent outcome');
-assert.equal(variedSummary.responses[0].primarySkillId,undefined,
+assert.equal(variedSummary.responses[0].primarySkillId,null,
   'the assessment summary must not invent a primary skill when the generator did not supply one');
 
 const sameFamily=varied.map(x=>({...x,questionFamilyId:'math.family.multiplication.facts'}));
