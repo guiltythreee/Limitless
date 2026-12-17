@@ -4,27 +4,6 @@ on:
   push:
     branches:
       - prototype/static-export-build-stage
-    paths:
-      - ".github/workflows/prototype-static-export-build-stage.yml"
-      - "scripts/verify-static-export-stage.mjs"
-      - "probability-source/**"
-      - "logical-reasoning-source/**"
-      - "statistics-source/**"
-      - "linear-algebra-source/**"
-      - "metallurgy-source/**"
-      - "shared/**"
-      - "supabase/**"
-      - "meta/**"
-      - "tools/typing-next-source/**"
-      - "content-engine.config.json"
-      - "content-registry.json"
-      - "search-index.json"
-      - "studies-catalog.js"
-      - "index.html"
-      - "home-dashboard.js"
-      - "worker.js"
-      - "wrangler.jsonc"
-      - ".assetsignore"
   workflow_dispatch:
 
 permissions:
@@ -157,7 +136,17 @@ jobs:
         run: |
           set -euo pipefail
           case "$MODULE" in
-            probability|logical-reasoning|linear-algebra|statistics)
+            probability)
+              test -f out/index.html
+              test -f out/studies/index.html
+              test -d out/_next
+              if [[ -f probability-source/book-02-markdown-source.zip ]]; then
+                test -f out/probability-books/book-02/book.json
+                test "$(find out/probability-books/book-02/chapters -maxdepth 1 -type f -name 'chapter-*.md' | wc -l)" -eq 13
+                test "$(find out/probability-books/book-02/solutions -maxdepth 1 -type f -name 'chapter-*-solutions.md' | wc -l)" -eq 13
+              fi
+              ;;
+            logical-reasoning|linear-algebra|statistics)
               test -f out/index.html
               test -f out/studies/index.html
               test -d out/_next
