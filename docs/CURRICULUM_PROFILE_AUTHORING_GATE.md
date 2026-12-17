@@ -65,18 +65,22 @@ A draft may intentionally fail or produce review findings. Do not remove finding
 
 ## 4. Reference freshness boundary
 
-**Reference drift automation is not yet implemented.** Existing `revision`, `contentHash`, `sourceRevision` and per-file fingerprint fields support provenance and invalidation, but they do not themselves prove that an external reference is unchanged or still authoritative.
+**Phase 1 metadata drift guard is implemented in this branch; live remote-content polling is deliberately not implemented.** The new `shared/studies/curriculum-quality-reference-drift.mjs` module evaluates declared provenance metadata and compares successive baselines. It does not fetch URLs, infer an issuing authority, or claim that a remote source is unchanged.
 
-Until a dedicated drift checker is implemented and reviewed:
+For a reference to be reported as `metadata-current`, its record must include a stable ID/title, issuing authority, HTTPS source URL, edition or revision, inspected sections, a valid verification date within the configured freshness window, `verificationStatus: "verified"`, and explicit human authority-review metadata. If a content hash is supplied, it must be a SHA-256 hex digest and declare the exact bytes/representation it covers. This state means the metadata and recorded review are current; it does **not** certify academic correctness or authority.
+
+The baseline comparator flags additions, removals and changes to source URL, issuing authority, edition, revision, content hash or hash scope as requiring human revalidation. The existing dependency graph already represents each reference as a stable node; changes to its edition/revision/hash metadata are therefore included in graph diffs and invalidate downstream profile evidence.
+
+Until a separately reviewed live checker exists:
 
 1. Treat HTTP success as **reachable only**, never as proof of unchanged content, current edition or authority.
-2. Record the issuing body/publisher, exact edition/revision and sections used. Prefer stable identifiers (DOI, ISBN, standards number, official release/tag or archived revision) over mutable landing pages.
-3. If a content hash is recorded, state exactly which bytes or normalized representation it covers, how it was obtained and when it was checked. Never compare a PDF hash with an HTML landing-page hash or silently replace a baseline hash.
-4. A changed hash, edition, redirect target or unavailable source creates a revalidation finding. It must not auto-approve a replacement source.
+2. Prefer stable identifiers (DOI, ISBN, standards number, official release/tag or archived revision) over mutable landing pages.
+3. Never silently replace a baseline hash or compare hashes over different representations (for example, a PDF byte hash against an HTML landing-page hash).
+4. A changed hash, edition, revision, source URL or unavailable source creates a revalidation finding. It must not auto-approve a replacement source.
 5. Sources without stable machine-checkable revisions remain subject to manual revalidation by the discipline owner at profile revision and scheduled review.
-6. Any automated check must use bounded timeouts, response-size limits, explicit allowed schemes, no credentials, no arbitrary local-file URLs and no mutation of source metadata.
+6. Any future network checker must use bounded timeouts, response-size limits, explicit allowlisted hosts/schemes, safe redirect handling, no credentials, no private/local destinations and no mutation of source metadata.
 
-This limitation is a required disclosure in every profile PR until the drift job exists.
+The deterministic fixtures run in the Content Processing Engine workflow. The five live draft profiles have not been populated or upgraded by this infrastructure change.
 
 ## 5. Approval and certification gates
 
@@ -107,6 +111,6 @@ At this checkpoint the GitHub integration returned no repository rulesets. The c
 - **Controlled draft-profile authoring:** may proceed only under Section 3, with the reference-freshness limitation in Section 4 disclosed.
 - **Profile approval/certification:** blocked until Section 5's subject-owner, independent review, accessibility and Core cold-solvability evidence is recorded.
 - **Hard merge enforcement:** unverified; administrator action required under Section 6.
-- **Reference drift automation:** outstanding.
+- **Reference baseline metadata drift/freshness guard:** implemented in the current PR branch with deterministic fixtures; live remote-content polling remains outstanding and must be separately security-reviewed.
 
 Keep #535 open. Do not change any existing course readiness label or mark any profile certified merely because the generic infrastructure is green.
