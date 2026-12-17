@@ -8,6 +8,8 @@ Tracking issue: https://github.com/guiltythreee/Limitless/issues/699
 ## Current baseline
 - Main at project resumption: `9a10860d7aee1102910a21494bcccd4863425f14`.
 - Feature branch: `fix/metallurgy-resilient-course-loaders`.
+- Implementation PR: [#711](https://github.com/guiltythreee/Limitless/pull/711); current PR base at creation: `0011fddaeb46533a8623d0252f96249fe7023723`.
+- Initial exact-head Metallurgy regression run #50104954691 passed, including `npm run test:resilience`, content-panel tests, full source regression suite and static export. This run tested commit `3bd159cec26f54e6309c17e5d3da16173a22f61f`; rerun is required if the PR head changes.
 - This branch contains a narrow Metallurgy pilot and this handoff/tracker update.
 - No dependency, hosting, global cache, service-worker, storage schema or learner-data changes.
 
@@ -25,7 +27,7 @@ Tracking issue: https://github.com/guiltythreee/Limitless/issues/699
 ## Validation status
 - Regression tests authored for failed-then-successful lesson loading and failed-then-successful MT201/MT202 chapter fetches.
 - Content-panel real-React-render test extended for retry interaction.
-- Exact-head GitHub Actions results: pending; do not merge until required checks pass.
+- Exact-head Metallurgy regression run #50104954691: passed on `3bd159cec26f54e6309c17e5d3da16173a22f61f`, including the new failed-then-successful tests and the production static-export build. Other cross-repository checks also passed on that head. The Agent PR evidence gate initially failed on missing evidence wording; the PR body has since been corrected and the gate must be rerun on the synchronized head.
 - Production deployment: not attempted; no export/runtime deployment expected until merge and the standard publisher workflow.
 
 ## Important scope distinction
