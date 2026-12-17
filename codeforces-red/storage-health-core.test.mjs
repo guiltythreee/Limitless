@@ -56,6 +56,21 @@ failWrite = false;
 assert.equal(writeIssue.retry(), true, "the latest failed write can be retried");
 assert.deepEqual(JSON.parse(values.get("cp-test-progress")), { checks: { item: true } });
 
+const nestedCorrupt = JSON.stringify({ checks: "not-an-object" });
+values.set("cp-test-progress", nestedCorrupt);
+const strictStore = api.createJsonStore({
+  owner: "CP strict test",
+  key: "cp-test-progress",
+  fallback: () => ({ checks: {} }),
+  normalize: (value) => {
+    if (value.checks != null && (typeof value.checks !== "object" || Array.isArray(value.checks))) throw new Error("invalid checks");
+    return { checks: value.checks || {} };
+  },
+});
+assert.deepEqual(JSON.parse(JSON.stringify(strictStore.load())), { checks: {} });
+assert.equal(strictStore.save({ checks: { replaced: true } }), false);
+assert.equal(values.get("cp-test-progress"), nestedCorrupt, "invalid nested state must also be protected from fallback overwrite");
+
 assert.ok(html.indexOf("storage-health-core.js") < html.indexOf("./codeforces-red.js"), "storage core must load before Road to Red");
 assert.ok(html.indexOf("storage-health-ui.js") < html.indexOf("./cp-learning-centre.js"), "storage UI must load before Learning Centre");
 assert.match(roadmap, /roadmapStore\.load\(\)/);

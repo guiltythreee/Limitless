@@ -132,7 +132,10 @@
     owner:'CP Learning Centre',
     key:KEY,
     fallback:()=>({checks:{}}),
-    normalize:(saved)=>({checks:saved.checks&&typeof saved.checks==='object'&&!Array.isArray(saved.checks)?saved.checks:{}})
+    normalize:(saved)=>{
+      if(saved.checks!=null&&(typeof saved.checks!=='object'||Array.isArray(saved.checks))) throw new Error('Saved checklist has an invalid checks field.');
+      return {checks:saved.checks||{}};
+    }
   });
   function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
   function load(){state=checklistStore.load();}

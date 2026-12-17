@@ -84,6 +84,15 @@
     key: ROADMAP_KEY,
     fallback: defaultRoadmapState,
     normalize(saved) {
+      for (const field of ["checks", "resourceChecks", "weekly", "weeklyManual", "nextBandCounts"]) {
+        const value = saved[field];
+        if (value != null && (typeof value !== "object" || Array.isArray(value))) {
+          throw new Error("Saved Road to Red field has an invalid format: " + field);
+        }
+      }
+      if (saved.ready != null && !Array.isArray(saved.ready)) {
+        throw new Error("Saved Road to Red ready list has an invalid format.");
+      }
       return {
         ...defaultRoadmapState(),
         ...saved,
