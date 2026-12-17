@@ -101,3 +101,35 @@ Each registered course receives its own row-level evidence and gap register, usi
 ## Preservation constraints
 
 No lesson/question IDs, route IDs, registrations, grading, localStorage/IndexedDB contracts, learner progress, account records, Supabase rows or schemas were changed by this inventory. Do not read or mutate private learner state as part of curriculum auditing.
+
+
+## Source-level findings from the first detailed pass
+
+The following findings correct the initial inventory where a top-level registration is not equivalent to a standalone taught course:
+
+| Area | Source evidence inspected | Current interpretation / audit consequence |
+|---|---|---|
+| Statistics | `statistics-source/app/studies/registration.ts`, `statistics-source/app/content/modules/index.ts`, `statistics-source/app/content/modules/topics/mean.ts` | One registered module (Mean) exists, but its `lessons` array is empty. Treat Statistics as an empty registered workspace, not as a substantive course. Audit whether the intended scope is a full Statistics course or a narrower first module before authoring. |
+| Computer Science | `computer-science/registration.ts` | The source comment explicitly defines this as an academic directory, not a published course; its registration curates external resources. Audit resource quality/coverage and taxonomy promises separately from lesson-course completeness. |
+| Humanities | `humanities/registration.ts`, `humanities/graph/graph-data.mjs`, `humanities/curriculum-data.mjs` | Current graph nodes are marked `draft`; NCERT mapping is `planned` with no mappings and learning paths are empty. This is a draft knowledge explorer, not an independently taught Humanities curriculum. It needs an explicit decision about whether to audit as a resource/graph directory or develop a subject-by-subject course. |
+| Game Theory | `game-theory/registration.ts`, `game-theory/curriculum-data.mjs` | The current canonical data declares three stages and seven topics (3 + 2 + 2), with lesson teaching, worked examples, exercises and checkpoints in the topic records. The older handoff snapshot claiming two stages/five topics is stale. Audit current data, not the stale handoff. The registration itself does not claim learner-progress or assessment capability. |
+| Quant Trading | `quant-trading/registration.ts`, `quant-trading/topics.mjs`, `quant-trading/curriculum.mjs` and eight imported course modules | The top-level 48-topic map is not 48 complete courses. Eight separately imported applied modules have substantial lesson/project/checkpoint content; other topics may be outlines or links. Audit each module and topic independently, retain finance-specific applications and do not duplicate general Mathematics material. |
+| Metallurgy | `metallurgy-source/app/page.tsx`, `metallurgy-source/app/courses/hub-courses.ts` | The hub currently composes five course manifests (MT200, WO200, MT201, MT202, MT203). Audit each course as a separate unit with its own syllabus, questions, solutions, tools and progress owner. |
+| Calculus | `calculus/registration.ts`, `calculus/lessons.mjs` | Registration deliberately exposes only `PUBLISHED_CALCULUS_TOPICS`; internal topic outlines are not counted as published. Keep this distinction in the scope audit. |
+| Combinatorics | `combinatorics/registration.ts`, `combinatorics/index.html` | The registration currently exposes a course root rather than per-topic lesson nodes; the learner-facing page and its lesson source must be inspected directly before judging coverage. Existing handoff reports four authored lesson modules, while additional topic metadata remains unpublished. |
+| Probability | `probability-source/README.md`, `probability-source/app/content/index.ts`, existing coverage ledger and PR #546 | The 63-lesson catalogue and 35-area ledger are useful structural inputs. They do not establish that Probability's intended standalone subject boundary is complete. PR #546 validates links and required fields, not canonical scope or mathematical quality. |
+| Logical Reasoning | `logical-reasoning-source/app/content/index.ts`, `logical-reasoning-source/scripts/validate-curriculum.mjs`, `logical-reasoning-source/README.md` | Ten rank groups and a discipline-owned validator exist. The README incorrectly describes a Probability curriculum and cites Probability's pathways/textbooks; this is a documentation defect and makes the README unsuitable as a scope baseline. It should be corrected in a separate bounded docs change after the actual Logical Reasoning source/ledger is audited. |
+| Linear Algebra | `linear-algebra-source/README.md`, existing source catalogue, coverage ledger and validator | The module has a discipline-owned validator/build and 21 lessons per the recent handoff. Recent expansion still needs a section-level canonical scope map and independent derivation/cold-solve review. |
+
+### Important classification correction
+
+The initial list of 11 registrations is a directory of registered learning areas, not 11 equivalent courses. For audit scheduling, split it into:
+
+- **Course-like curriculum owners:** Probability, Logical Reasoning, Linear Algebra, Calculus, Combinatorics, Game Theory, Statistics (empty), plus each Metallurgy course and each authored Quant Trading module.
+- **Programme/resource/knowledge directories:** Computer Science and Humanities until their own lesson-based subject boundaries are explicitly defined; Quant Trading's top-level 48-topic index is also a directory above its smaller set of authored modules.
+
+This prevents empty workspaces, draft graph nodes and resource links from being counted as lessons or treated as a finished curriculum. It also prevents a broad programme from being judged using one flat topic count.
+
+### Source documentation issue
+
+The Logical Reasoning README is copied from Probability and names Probability's curriculum, pathway structure, reference textbooks and lesson counts. This is a source-documentation defect, not proof that the Logical Reasoning content itself is wrong. Record it for correction after the Logical Reasoning syllabus baseline has been established; do not reuse those references as its academic scope.
