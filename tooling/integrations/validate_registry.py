@@ -16,7 +16,7 @@ REQUIRED_INTEGRATION_FIELDS = {
 }
 REQUIRED_COMPONENT_FIELDS = {"name", "version", "upstream", "version_sources", "license_declaration"}
 ALLOWED_LIFECYCLES = {"active", "pilot_unmerged"}
-ALLOWED_HEALTH = {"not_scheduled", "awaiting_expert_review", "needs_attention", "degraded"}
+ALLOWED_HEALTH = {"not_scheduled", "scheduled_pending_first_run", "awaiting_expert_review", "needs_attention", "degraded"}
 
 
 def validate(data: object) -> list[str]:
