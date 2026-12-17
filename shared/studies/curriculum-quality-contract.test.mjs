@@ -49,9 +49,26 @@ function profile(overrides={}) {
 const validContent=[{id:"math-course",kind:"course"},{id:"topic-rank-nullity",kind:"topic"},{id:"rank-nullity-lesson",kind:"lesson"},{id:"rank-nullity-practice",kind:"practice-set"},{id:"rank-nullity-guided",kind:"practice-set"},{id:"rank-nullity-independent",kind:"practice-set"},{id:"rank-nullity-variation",kind:"practice-set"},{id:"rank-nullity-mixed",kind:"practice-set"},{id:"rank-nullity-transfer",kind:"practice-set"},{id:"rank-nullity-assessment",kind:"assessment"}];
 const registration=(p,content=validContent)=>({descriptor:{id:"mathematics",title:"Mathematics"},content,curriculumQualityProfiles:[p],readProgress(){throw new Error("Quality checks must not inspect private learner progress.");}});
 
+const lessonArchetypeComponents = {
+  theory:["learning-outcome","conceptual-intuition","definitions-notation","principles-results","explanation-reasoning","example-application","limitations-boundaries"],
+  "proof-derivation":["learning-outcome","prerequisite-link","statement-assumptions","proof-derivation-steps","conclusion-interpretation","counterexample-or-validation"],
+  "numerical-method":["learning-outcome","problem-specification","method-selection","algorithm-procedure","worked-calculation","result-interpretation","result-validation"],
+  "experimental-laboratory":["learning-outcome","experiment-objective","apparatus-materials","procedure","observations-data","uncertainty-error-analysis","conclusion"],
+  "historical-source-interpretation":["learning-outcome","source-provenance","historical-context","interpretive-claim","supporting-evidence","alternative-interpretation","limitations-bias"]
+};
+const proofLessonEvidence = {
+  lessonId:"rank-nullity-lesson",
+  archetype:"proof-derivation",
+  outcomeIds:["rank-nullity"],
+  components:lessonArchetypeComponents["proof-derivation"].map(kind=>({
+    kind,evidence:[{contentId:"rank-nullity-lesson",locator:"lesson-section:"+kind}]
+  }))
+};
+
 const rankNullityTopicEvidence = [{
   topicId:"topic-rank-nullity",title:"Rank–nullity",scopeClass:"core",
   sourcePath:"math/coverage.ts",sourceLocator:"topic:rank-nullity",evidenceContentId:"topic-rank-nullity",
+  lessons:[proofLessonEvidence],
   concepts:[{
     id:"rank-nullity-theorem",title:"Rank–nullity theorem",
     canonicalElements:[
@@ -93,6 +110,47 @@ assert.equal(valid.profiles[0].certified,false,"CI must never automatically cert
 assert.ok(!valid.findings.some(f=>f.code.startsWith("curriculum-quality-topic-") || f.code.startsWith("curriculum-quality-core-")
   || f.code.startsWith("curriculum-quality-required-illustration") || f.code.startsWith("curriculum-quality-worked-example")
   || f.code.startsWith("curriculum-quality-practice-")), "complete topic evidence should pass deterministic structure checks");
+
+// Every lesson archetype has a distinct, independently checked component contract.
+for (const [archetype, componentKinds] of Object.entries(lessonArchetypeComponents)) {
+  const evidence = structuredClone(rankNullityTopicEvidence);
+  evidence[0].lessons = [{
+    lessonId:"rank-nullity-lesson",archetype,outcomeIds:["rank-nullity"],
+    components:componentKinds.map(kind=>({kind,evidence:[{contentId:"rank-nullity-lesson",locator:"lesson-section:"+kind}]}))
+  }];
+  const audit = auditCurriculumQualityProfiles([registration(profile({topicEvidence:evidence}))]);
+  assert.ok(!audit.findings.some(f=>f.code==="curriculum-quality-lesson-component-missing"),
+    archetype+" must use its own required instructional components");
+  assert.ok(!audit.findings.some(f=>f.code==="curriculum-quality-lesson-archetype-invalid"));
+}
+
+const missingArchetype = structuredClone(rankNullityTopicEvidence);
+missingArchetype[0].lessons[0].components = missingArchetype[0].lessons[0].components
+  .filter(component=>component.kind!=="proof-derivation-steps");
+const missingArchetypeAudit = auditCurriculumQualityProfiles([registration(profile({topicEvidence:missingArchetype}))]);
+assert.ok(missingArchetypeAudit.findings.some(f=>f.code==="curriculum-quality-lesson-component-missing"
+  && f.reference==="rank-nullity-lesson"));
+assert.equal(missingArchetypeAudit.profiles[0].qualityStatus,"failed");
+
+const unresolvedLessonOutcome = structuredClone(rankNullityTopicEvidence);
+unresolvedLessonOutcome[0].lessons[0].outcomeIds=["unknown-outcome"];
+const unresolvedLessonOutcomeAudit = auditCurriculumQualityProfiles([registration(profile({topicEvidence:unresolvedLessonOutcome}))]);
+assert.ok(unresolvedLessonOutcomeAudit.findings.some(f=>f.code==="curriculum-quality-lesson-outcome-unresolved"));
+
+const missingLessonMap = structuredClone(rankNullityTopicEvidence);
+missingLessonMap[0].lessons=[];
+const missingLessonMapAudit = auditCurriculumQualityProfiles([registration(profile({topicEvidence:missingLessonMap}))]);
+assert.ok(missingLessonMapAudit.findings.some(f=>f.code==="curriculum-quality-lesson-archetype-evidence-missing"));
+
+const draftWithoutLessonArchetypes = profile({
+  topicEvidence:missingLessonMap,
+  review:{profileStatus:"draft",independentSampleStatus:"pending"}
+});
+const draftLessonAudit = auditCurriculumQualityProfiles([registration(draftWithoutLessonArchetypes)]);
+assert.equal(draftLessonAudit.summary.errorCount,0,
+  "draft topic evidence reports missing lesson archetypes as review findings until baseline approval");
+assert.ok(draftLessonAudit.findings.some(f=>f.code==="curriculum-quality-lesson-archetype-evidence-missing"
+  && f.severity==="warning"));
 
 const missingTopicComponents = structuredClone(rankNullityTopicEvidence);
 missingTopicComponents[0].concepts[0].illustration.assets = [];
