@@ -41,22 +41,16 @@ export function createStorageGuard(key: string) {
         reportStorageFailure(key, "conflict");
         return { status: "conflict" };
       }
-      return {
-        status: current === null ? "missing" : "available",
-        raw: current,
-        preserve: true,
-      };
+      if (current === null) return { status: "missing", raw: null, preserve: true };
+      return { status: "available", raw: current, preserve: true };
     }
 
     baseline = current;
     initialized = true;
     blocked = false;
     reportStorageSuccess(key);
-    return {
-      status: current === null ? "missing" : "available",
-      raw: current,
-      preserve: false,
-    };
+    if (current === null) return { status: "missing", raw: null, preserve: false };
+    return { status: "available", raw: current, preserve: false };
   }
 
   function blockWrites(kind: StorageFailureKind = "read") {
