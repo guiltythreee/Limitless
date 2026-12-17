@@ -6,6 +6,8 @@ export { CODEFORCES_ACCOUNT_HISTORY_STORAGE_KEY };
 
 export const CODEFORCES_SYNC_STORAGE_KEY = "limitless.competition.codeforces-learning.v1";
 export const COMPETITION_REWARD_STORAGE_KEY = "limitless-competitive-programming-lsr1-v1";
+export const CP_LEARNING_CENTRE_STORAGE_KEY = "limitless.cp.learning-centre.v1";
+export const CODEFORCES_RED_TRAINING_STORAGE_KEY = "limitless.codeforces-red.training.v1";
 
 const isRecord = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 
@@ -24,18 +26,38 @@ function readStoredJsonForBackup(storage, key) {
   }
 }
 
-/** Version 3 backups include the two additive Codeforces stores. */
+function validLearningCentre(value) {
+  return isRecord(value) && isRecord(value.checks) &&
+    Object.values(value.checks).every((checked) => typeof checked === "boolean");
+}
+
+function validCodeforcesRedTraining(value) {
+  if (!isRecord(value) || !isRecord(value.checks) || !isRecord(value.resourceChecks) ||
+      !isRecord(value.weekly) || !isRecord(value.weeklyManual) || !Array.isArray(value.ready)) return false;
+  if (Object.values(value.checks).some((tasks) => !Array.isArray(tasks) ||
+      tasks.some((task) => !Number.isSafeInteger(task) || task < 0))) return false;
+  if (Object.values(value.resourceChecks).some((checked) => typeof checked !== "boolean")) return false;
+  if (!Number.isFinite(value.weekly.solved) || value.weekly.solved < 0 ||
+      !Number.isFinite(value.weekly.contests) || value.weekly.contests < 0 ||
+      !Number.isFinite(value.weeklyManual.contests) || value.weeklyManual.contests < 0 ||
+      value.ready.some((stage) => !Number.isSafeInteger(stage) || stage < 0)) return false;
+  return true;
+}
+
+/** Version 4 adds the two module-owned, device-local CP checklists. */
 export function createCompetitionBackup(storage, state, exportedAt = new Date().toISOString()) {
   if (!storage || typeof storage.getItem !== "function") {
     throw new TypeError("Competition backup requires readable storage");
   }
   const backup = {
-    version: 3,
+    version: 4,
     exportedAt,
     data: state,
     codeforcesLearning: readStoredJsonForBackup(storage, CODEFORCES_SYNC_STORAGE_KEY),
     codeforcesAccountHistories: readStoredJsonForBackup(storage, CODEFORCES_ACCOUNT_HISTORY_STORAGE_KEY),
     codeforcesRewards: readStoredJsonForBackup(storage, COMPETITION_REWARD_STORAGE_KEY),
+    cpLearningCentre: readStoredJsonForBackup(storage, CP_LEARNING_CENTRE_STORAGE_KEY),
+    codeforcesRedTraining: readStoredJsonForBackup(storage, CODEFORCES_RED_TRAINING_STORAGE_KEY),
   };
   const validation = inspectBackupExtras(backup);
   if (!validation.ok) {
@@ -81,6 +103,8 @@ function inspectBackupExtras(parsed) {
   const hasLearning = Object.prototype.hasOwnProperty.call(parsed, "codeforcesLearning");
   const hasRewards = Object.prototype.hasOwnProperty.call(parsed, "codeforcesRewards");
   const hasAccountHistories = Object.prototype.hasOwnProperty.call(parsed, "codeforcesAccountHistories");
+  const hasCpLearningCentre = Object.prototype.hasOwnProperty.call(parsed, "cpLearningCentre");
+  const hasCodeforcesRedTraining = Object.prototype.hasOwnProperty.call(parsed, "codeforcesRedTraining");
   if (hasLearning && parsed.codeforcesLearning !== null && !validCodeforcesLearning(parsed.codeforcesLearning)) {
     return { ok: false, error: "invalid-codeforces-learning" };
   }
@@ -93,14 +117,24 @@ function inspectBackupExtras(parsed) {
   if (hasRewards && parsed.codeforcesRewards !== null && !validCodeforcesRewards(parsed.codeforcesRewards)) {
     return { ok: false, error: "invalid-codeforces-rewards" };
   }
+  if (hasCpLearningCentre && parsed.cpLearningCentre !== null && !validLearningCentre(parsed.cpLearningCentre)) {
+    return { ok: false, error: "invalid-cp-learning-centre" };
+  }
+  if (hasCodeforcesRedTraining && parsed.codeforcesRedTraining !== null && !validCodeforcesRedTraining(parsed.codeforcesRedTraining)) {
+    return { ok: false, error: "invalid-codeforces-red-training" };
+  }
   return {
     ok: true,
     hasLearning,
     hasRewards,
     hasAccountHistories,
+    hasCpLearningCentre,
+    hasCodeforcesRedTraining,
     codeforcesAccountHistories: parsed.codeforcesAccountHistories,
     codeforcesLearning: parsed.codeforcesLearning,
     codeforcesRewards: parsed.codeforcesRewards,
+    cpLearningCentre: parsed.cpLearningCentre,
+    codeforcesRedTraining: parsed.codeforcesRedTraining,
   };
 }
 
@@ -142,6 +176,16 @@ export function restoreCompetitionBackup(storage, primaryKey, state, parsed) {
   if (extras.hasRewards) updates.push({
     key: COMPETITION_REWARD_STORAGE_KEY,
     value: extras.codeforcesRewards === null ? null : JSON.stringify(extras.codeforcesRewards),
+  });
+  // Null means the exporting device had no record; preserve the importing
+  // device's local-only checklist rather than treating absence as deletion.
+  if (extras.hasCpLearningCentre && extras.cpLearningCentre !== null) updates.push({
+    key: CP_LEARNING_CENTRE_STORAGE_KEY,
+    value: JSON.stringify(extras.cpLearningCentre),
+  });
+  if (extras.hasCodeforcesRedTraining && extras.codeforcesRedTraining !== null) updates.push({
+    key: CODEFORCES_RED_TRAINING_STORAGE_KEY,
+    value: JSON.stringify(extras.codeforcesRedTraining),
   });
 
   const previous = updates.map(({ key }) => storage.getItem(key));
