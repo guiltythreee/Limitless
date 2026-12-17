@@ -222,7 +222,8 @@
     // Keep model evidence only at generator-addressable leaf skills. A parent
     // observation is not promoted or used to prescribe a child/sibling exercise.
     var planningModel=Object.assign({},model,{skills:model.skills.filter(function(row){
-      return row&&row.skillId&&!hasTaxonomyChildren(row.skillId);
+      return row&&row.skillId&&!hasTaxonomyChildren(row.skillId)&&
+        Array.isArray(familyMap[row.skillId])&&familyMap[row.skillId].length>0;
     })});
     planningModel.skills.forEach(function(row){if(available.indexOf(row.skillId)<0&&
       Array.isArray(familyMap[row.skillId])&&familyMap[row.skillId].length)available.push(row.skillId);});
