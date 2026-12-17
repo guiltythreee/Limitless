@@ -23,12 +23,12 @@ export default function StorageHealthNotice() {
         const copy = issue.kind === "read"
           ? {
               title: "Saved progress could not be read",
-              message: "The existing browser record was left untouched, and automatic writes are paused to protect it. Restore browser storage access before reloading this page.",
+              message: "The existing browser record was left untouched, and automatic writes are paused to protect it. Keep this tab open; do not reset site data or reload until the existing record has been recovered.",
             }
           : issue.kind === "conflict"
             ? {
                 title: "A newer progress record was found",
-                message: "This tab stopped its write to avoid overwriting progress changed in another tab or session. Reload to load the newer record before continuing.",
+                message: "This tab stopped its write to avoid overwriting progress changed elsewhere. Your unsaved changes remain in this tab; preserve them before reloading to load the newer record.",
               }
             : {
                 title: "Your latest progress could not be saved",
