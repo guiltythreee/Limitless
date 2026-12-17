@@ -124,7 +124,7 @@ jobs:
 
 
   dependency-vulnerability-scan:
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     name: OSV full dependency vulnerability scan
     uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0
     with:
@@ -164,7 +164,7 @@ jobs:
       security-events: write
 
   openhands-image-vulnerability-scan:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && github.event.schedule == '47 6 1 * *')
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && github.event.schedule == '47 6 1 * *'))
     name: Monthly OpenHands Agent Canvas image scan
     uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0
     with:
@@ -213,6 +213,7 @@ jobs:
     if: >-
       ${{ needs.upstream-release-drift.result == 'success' &&
           needs.upstream-release-drift.outputs.drift_count != '0' &&
+          github.ref == 'refs/heads/main' &&
           (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
     name: Create human review work for upstream drift
     runs-on: ubuntu-latest

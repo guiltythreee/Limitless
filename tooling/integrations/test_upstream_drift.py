@@ -79,6 +79,16 @@ class UpstreamDriftTests(unittest.TestCase):
         self.assertIn("--lockfile=requirements.txt:./tooling/document_ingestion/requirements-markitdown.txt", workflow)
         self.assertIn("ghcr.io/openhands/agent-canvas:1.54.0", workflow)
 
+
+    def test_privileged_manual_scans_and_issue_publication_are_main_only(self):
+        workflow = (ROOT / ".github/workflows/open-source-tooling.yml").read_text(encoding="utf-8")
+        full_scan = workflow.split("  dependency-vulnerability-scan:", 1)[1].split("\n  dependency-vulnerability-pr:", 1)[0]
+        image_scan = workflow.split("  openhands-image-vulnerability-scan:", 1)[1].split("\n  upstream-release-drift:", 1)[0]
+        issue_publisher = workflow.split("  publish-upstream-drift-review:", 1)[1].split("\n  python-verifiers:", 1)[0]
+        self.assertIn("github.ref == 'refs/heads/main'", full_scan)
+        self.assertIn("github.ref == 'refs/heads/main'", image_scan)
+        self.assertIn("github.ref == 'refs/heads/main'", issue_publisher)
+
     def test_github_repo_extracts_canonical_owner_and_repository(self):
         self.assertEqual(github_repo("https://github.com/OpenHands/OpenHands.git"), "OpenHands/OpenHands")
 

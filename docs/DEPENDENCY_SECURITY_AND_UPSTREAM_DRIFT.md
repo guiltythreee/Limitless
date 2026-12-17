@@ -67,7 +67,7 @@ The 17 December Cloudflare production deployment emitted a Node 20 deprecation w
 4. A parser, mathematical verifier, container, action, security boundary or deployment action requires its own compatibility and functional review.
 5. Lean and Mathlib updates must be validated together; independent subject-expert review remains mandatory.
 6. OSV findings are review work. Full scans publish SARIF; PR scans fail only when the proposed change introduces a new known vulnerability.
-7. A missing lockfile, skipped scan, failed upstream API request or unreviewed release is never reported as healthy.
+7. A missing lockfile, skipped scan, failed upstream API request or unrun check is never reported as healthy. A Healthy row means the mapped scan/report completed successfully; it does not mean the SARIF or release-drift report contains zero findings. Findings remain explicit review work.
 
 ## References
 
