@@ -85,6 +85,8 @@ store.set("mm-mt200-v1", "{not json");
 assert.deepEqual(mt200Progress.load().answered, {});
 store.set("mm-mt200-v1", "[1,2]");
 assert.deepEqual(mt200Progress.load().answered, {});
+store.set("mm-mt200-v1", "{}");
+mt200Progress.load(); // explicit successful read clears the safety block
 
 // 10. reset removes only its own key
 store.set("mm-mt201-v1", "keep");
