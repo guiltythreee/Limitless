@@ -11,8 +11,6 @@ on:
       - ".github/workflows/**"
       - ".github/dependabot.yml"
       - "docs/DEPENDENCY_SECURITY_AND_UPSTREAM_DRIFT.md"
-      - ".github/dependabot.yml"
-      - "docs/DEPENDENCY_SECURITY_AND_UPSTREAM_DRIFT.md"
       - "**/package.json"
       - "**/package-lock.json"
       - "**/requirements*.txt"
