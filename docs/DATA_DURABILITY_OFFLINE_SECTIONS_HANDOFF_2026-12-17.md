@@ -39,7 +39,7 @@ Branch: `fix/local-only-book-data-cloud-sync-20261217-v2`; PR [#713](https://git
 2. Before account hydration or new uploads, delete the signed-in user's legacy Bookkeys/Lectern rows from `user_progress`. The existing Supabase RLS policy restricts deletion to the authenticated owner. If cleanup fails, cloud sync fails closed; local records are not deleted.
 3. Add a server-side `BEFORE INSERT OR UPDATE` trigger to `user_progress` that silently skips all Bookkeys/Lectern namespace rows, preventing older deployed clients from re-uploading them. The current `schema.sql` must be reapplied in Supabase for this guard to take effect.
 4. Filter legacy Bookkeys/Lectern namespace entries from stored sync outboxes. If an older release moved Bookkeys records into the local guest snapshot, restore them to localStorage when absent and preserve those snapshot rows; never upload them.
-5. Extend cloud-sync tests to assert that all current and future Bookkeys/Lectern namespace records and reward fingerprints remain local, legacy cloud rows are purged, cleanup failure blocks uploads, and old guest/outbox records are recovered without loss.
+5. Extend cloud-sync tests to assert that all current and future Bookkeys/Lectern namespace records and reward fingerprints remain local, legacy cloud rows remain untouched and are ignored, while old guest/outbox records are recovered without loss.
 6. Reuse the existing Build Logical Reasoning workflow for cloud-sync regression validation: `logical-reasoning-source`'s `npm run test:rewards` runs `node ../supabase/cloud-sync.test.mjs`, and the workflow path filter includes `supabase/**`. No duplicate workflow is needed.
 
 ### Confirmed boundaries and remaining questions
@@ -76,7 +76,7 @@ This table is a first-pass classification from the inspected owners and registry
 
 ### Safety decision
 
-Bookkeys book files, book-identifying metadata, chapter maps, drafts, positions, annotations and reward fingerprints stay local. Bookkeys progress sync/backup across devices is deferred. Lectern's local reading tracker/fingerprints also stay local. Existing local user data must remain intact; the only remote deletion is the signed-in user's obsolete Bookkeys/Lectern rows from Supabase after successful authenticated access. The owner confirmed that at most one user's data exists and approved removal of those obsolete cloud-only rows.
+Bookkeys book files, book-identifying metadata, chapter maps, drafts, positions, annotations and reward fingerprints stay local. Bookkeys progress sync/backup across devices is deferred. Lectern's local reading tracker/fingerprints also stay local. Existing local user data must remain intact. The owner decided not to clean up legacy Supabase Bookkeys/Lectern rows because the remaining data is insubstantial; those rows remain untouched and are ignored by the current adapter.
 
 ## Scope A — data durability and release safety
 
