@@ -9,7 +9,7 @@ if (!result.crossDisciplineLinks) throw new Error("No cross-discipline relations
 const registry = JSON.parse(await readFile("content-registry.json", "utf8"));
 const search = JSON.parse(await readFile("search-index.json", "utf8"));
 const internalCurriculumQualityDocuments = [...registry.documents, ...search.documents].filter((document) =>
-  /curriculum-quality-(?:profile|contract|parameters)(?:\.ts|\.mjs|\.json)?/i.test(document.source ?? "")
+  /curriculum[-_ ]quality[-_ ](?:profile|contract|parameter)/i.test(document.source ?? "")
   || /curriculum quality (?:profile|contract|parameter)/i.test(document.title ?? "")
 );
 if (internalCurriculumQualityDocuments.length) {
