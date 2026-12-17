@@ -10,6 +10,8 @@ import {
   CHECKPOINT_PASS_THRESHOLD,
 } from "../../shared/rewards.mjs";
 import { dayKey } from "../../shared/studies/engine/time.ts";
+import { readStoredProgress } from "../../shared/studies/progress.ts";
+import { createStorageGuard } from "../../shared/studies/storage-guard.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(join(here, "../app/lib/store.ts"), "utf8");
@@ -76,6 +78,8 @@ function boot(seed, options = {}) {
     };
     // The real shared day-key (not a fake): store.ts re-exports it and uses it for goal days.
     if (name === "../../../shared/studies/engine/time") return { dayKey };
+    if (name === "../../../shared/studies/progress") return { readStoredProgress };
+    if (name === "../../../shared/studies/storage-guard") return { createStorageGuard };
     if (name === "../../../shared/rewards.mjs") return {
       buildRewardRecords,
       sanitiseRewardRecords,
