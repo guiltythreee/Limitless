@@ -32,9 +32,24 @@ function profile(overrides={}) {
 const validContent=[{id:"math-course",kind:"course"},{id:"topic-rank-nullity",kind:"topic"},{id:"rank-nullity-lesson",kind:"lesson"},{id:"rank-nullity-practice",kind:"practice-set"},{id:"rank-nullity-guided",kind:"practice-set"},{id:"rank-nullity-independent",kind:"practice-set"},{id:"rank-nullity-variation",kind:"practice-set"},{id:"rank-nullity-mixed",kind:"practice-set"},{id:"rank-nullity-transfer",kind:"practice-set"},{id:"rank-nullity-assessment",kind:"assessment"}];
 const registration=(p,content=validContent)=>({descriptor:{id:"mathematics",title:"Mathematics"},content,curriculumQualityProfiles:[p],readProgress(){throw new Error("Quality checks must not inspect private learner progress.");}});
 
+const lessonArchetypeComponents = {
+  theory:["learning-outcome","conceptual-intuition","definitions-notation","principles-results","explanation-reasoning","example-application","limitations-boundaries"],
+  "proof-derivation":["learning-outcome","prerequisite-link","statement-assumptions","proof-derivation-steps","conclusion-interpretation","counterexample-or-validation"],
+  "numerical-method":["learning-outcome","problem-specification","method-selection","algorithm-procedure","worked-calculation","result-interpretation","result-validation"],
+  "experimental-laboratory":["learning-outcome","experiment-objective","apparatus-materials","procedure","observations-data","uncertainty-error-analysis","conclusion"],
+  "historical-source-interpretation":["learning-outcome","source-provenance","historical-context","interpretive-claim","supporting-evidence","alternative-interpretation","limitations-bias"]
+};
+const proofLessonEvidence = {
+  lessonId:"rank-nullity-lesson",archetype:"proof-derivation",outcomeIds:["rank-nullity"],
+  components:lessonArchetypeComponents["proof-derivation"].map(kind=>({
+    kind,evidence:[{contentId:"rank-nullity-lesson",locator:"lesson-section:"+kind}]
+  }))
+};
+
 const rankNullityTopicEvidence = [{
   topicId:"topic-rank-nullity",title:"Rank–nullity",scopeClass:"core",
   sourcePath:"math/coverage.ts",sourceLocator:"topic:rank-nullity",evidenceContentId:"topic-rank-nullity",
+  lessons:[proofLessonEvidence],
   concepts:[{
     id:"rank-nullity-theorem",title:"Rank–nullity theorem",
     canonicalElements:[
@@ -42,7 +57,7 @@ const rankNullityTopicEvidence = [{
       {kind:"assumptions",evidence:[{contentId:"rank-nullity-lesson",locator:"theorem:assumptions"}]}
     ],
     illustration:{applicability:"required",assets:[{
-      id:"rank-nullity-diagram",contentId:"rank-nullity-lesson",assetRef:"/assets/rank-nullity.svg",
+      id:"rank-nullity-diagram",contentId:"rank-nullity-lesson",assetRef:"/assets/rank-nullity.svg",assetFilePath:"linear-algebra-source/public/assets/rank-nullity.svg",
       purpose:"Show the map, kernel and image dimensions together.",
       caption:"A finite-dimensional linear map decomposes dimension into rank and nullity.",
       altText:"Diagram labels the domain, kernel and image dimensions and shows their sum."
@@ -76,6 +91,51 @@ assert.equal(valid.profiles[0].certified,false,"CI must never automatically cert
 assert.ok(!valid.findings.some(f=>f.code.startsWith("curriculum-quality-topic-") || f.code.startsWith("curriculum-quality-core-")
   || f.code.startsWith("curriculum-quality-required-illustration") || f.code.startsWith("curriculum-quality-worked-example")
   || f.code.startsWith("curriculum-quality-practice-")), "complete topic evidence should pass deterministic structure checks");
+
+// Each lesson archetype has a distinct required instructional component set.
+for (const [archetype, componentKinds] of Object.entries(lessonArchetypeComponents)) {
+  const evidence = structuredClone(rankNullityTopicEvidence);
+  evidence[0].lessons = [{
+    lessonId:"rank-nullity-lesson",archetype,outcomeIds:["rank-nullity"],
+    components:componentKinds.map(kind=>({
+      kind,evidence:[{contentId:"rank-nullity-lesson",locator:"lesson-section:"+kind}]
+    }))
+  }];
+  const audit = auditCurriculumQualityProfiles([registration(profile({topicEvidence:evidence}))]);
+  assert.ok(!audit.findings.some(f=>f.code==="curriculum-quality-lesson-component-missing"),
+    archetype+" must satisfy its own lesson component contract");
+  assert.ok(!audit.findings.some(f=>f.code==="curriculum-quality-lesson-archetype-invalid"));
+}
+
+const missingProofComponent = structuredClone(rankNullityTopicEvidence);
+missingProofComponent[0].lessons[0].components = missingProofComponent[0].lessons[0].components
+  .filter(component=>component.kind!=="proof-derivation-steps");
+const missingProofAudit = auditCurriculumQualityProfiles([registration(profile({topicEvidence:missingProofComponent}))]);
+assert.ok(missingProofAudit.findings.some(f=>f.code==="curriculum-quality-lesson-component-missing"
+  && f.reference==="rank-nullity-lesson"));
+
+const unknownLessonOutcome = structuredClone(rankNullityTopicEvidence);
+unknownLessonOutcome[0].lessons[0].outcomeIds=["unknown-outcome"];
+const unknownLessonOutcomeAudit = auditCurriculumQualityProfiles([registration(profile({topicEvidence:unknownLessonOutcome}))]);
+assert.ok(unknownLessonOutcomeAudit.findings.some(f=>f.code==="curriculum-quality-lesson-outcome-unresolved"));
+
+const missingLessonArchetype = structuredClone(rankNullityTopicEvidence);
+missingLessonArchetype[0].lessons=[];
+const missingLessonAudit = auditCurriculumQualityProfiles([registration(profile({topicEvidence:missingLessonArchetype}))]);
+assert.ok(missingLessonAudit.findings.some(f=>f.code==="curriculum-quality-lesson-archetype-evidence-missing"));
+
+const draftMissingLessonArchetype = auditCurriculumQualityProfiles([registration(profile({
+  topicEvidence:missingLessonArchetype,
+  review:{profileStatus:"draft",independentSampleStatus:"pending"}
+}))]);
+assert.equal(draftMissingLessonArchetype.summary.errorCount,0);
+assert.ok(draftMissingLessonArchetype.findings.some(f=>f.code==="curriculum-quality-lesson-archetype-evidence-missing"
+  && f.severity==="warning"));
+
+const missingLocalAssetPath = structuredClone(rankNullityTopicEvidence);
+delete missingLocalAssetPath[0].concepts[0].illustration.assets[0].assetFilePath;
+const missingLocalAssetPathAudit = auditCurriculumQualityProfiles([registration(profile({topicEvidence:missingLocalAssetPath}))]);
+assert.ok(missingLocalAssetPathAudit.findings.some(f=>f.code==="curriculum-quality-illustration-local-file-path-missing"));
 
 const missingTopicComponents = structuredClone(rankNullityTopicEvidence);
 missingTopicComponents[0].concepts[0].illustration.assets = [];
