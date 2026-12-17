@@ -144,6 +144,19 @@ const APPLICABILITY = new Set(["required","recommended","not-applicable"]);
 const REVIEW_STATES = new Set(["draft","approved"]);
 const EVIDENCE_KINDS = ["teaching","demonstration","practice","assessment"];
 const VALIDATION_MODES = new Set(["deterministic","semantic-signal","reference-drift","human-approval"]);
+const TOPIC_SCOPE_FIELDS = Object.freeze({
+  core: "core",
+  elective: "elective",
+  enrichment: "enrichment",
+  planned: "planned",
+  "out-of-scope": "exclusions",
+});
+const CONCEPT_ELEMENT_KINDS = new Set([
+  "definition","notation","assumptions","principle","result","method","proof","derivation",
+  "mechanism","experiment","canonical-example","problem-family","misconception","boundary","limitation"
+]);
+const PRACTICE_STAGE_ORDER = ["guided","independent","variation","mixed","transfer"];
+const PRACTICE_STAGES = new Set(PRACTICE_STAGE_ORDER);
 const nonEmpty = value => typeof value === "string" && value.trim().length > 0;
 const validDate = value => nonEmpty(value) && Number.isFinite(Date.parse(value));
 const isArray = Array.isArray;
@@ -348,6 +361,219 @@ export function auditCurriculumQualityProfiles(registrations = []) {
             "curriculum-quality-evidence-id-unresolved","outcome-coverage",
             "Outcome "+String(outcome?.id ?? "(unknown)")+" references unknown local content ID "+String(contentId)+".",
             "error",contentId);
+        }
+      }
+
+      // Topic-level evidence is the learning-level bridge from approved scope
+      // to actual teaching, visuals, worked examples and practice.
+      // Directories and empty workspaces are deliberately outside this course contract.
+      const topicEvidenceApplies = !["resource-directory","empty-workspace"].includes(unitKind)
+        && (applies("outcome-coverage") || applies("teaching-completeness") || applies("practice-completeness"));
+      if (topicEvidenceApplies) {
+        const topicEvidence = profile?.topicEvidence;
+        if (!isArray(topicEvidence) || topicEvidence.length === 0) {
+          add(profile,disciplineId,"curriculum-quality-topic-evidence-missing","outcome-coverage",
+            "A taught course/programme must map its declared topics to concept-level source evidence.",gateSeverity());
+        } else {
+          const seenTopicIds = new Set();
+          const seenTopicTitles = new Set();
+          const seenExampleIds = new Set();
+          const seenVisualIds = new Set();
+          const seenConceptIds = new Set();
+          const expectedTopicTitles = new Set([
+            ...(scope.core ?? []),...(scope.elective ?? []),...(scope.enrichment ?? []),...(scope.planned ?? [])
+          ]);
+          const mappedTopicTitles = new Set();
+
+          const checkEvidenceReference = (reference, parameterId, ownerLabel) => {
+            if (!reference || !nonEmpty(reference.contentId)) {
+              add(profile,disciplineId,"curriculum-quality-topic-evidence-reference-invalid",parameterId,
+                ownerLabel+" must identify an existing contentId.","error");
+              return;
+            }
+            if (!contentById.has(reference.contentId)) {
+              add(profile,disciplineId,"curriculum-quality-topic-evidence-reference-unresolved",parameterId,
+                ownerLabel+" references unknown local content ID "+reference.contentId+".","error",reference.contentId);
+            }
+          };
+
+          for (const topic of topicEvidence) {
+            const topicId = topic?.topicId;
+            const title = topic?.title;
+            const scopeClass = topic?.scopeClass;
+            if (!nonEmpty(topicId) || !nonEmpty(title)) {
+              add(profile,disciplineId,"curriculum-quality-topic-identity-invalid","outcome-coverage",
+                "Each topic evidence record needs a stable topicId and title.",gateSeverity());
+              continue;
+            }
+            if (seenTopicIds.has(topicId)) add(profile,disciplineId,"curriculum-quality-topic-id-duplicate","outcome-coverage",
+              "Topic evidence IDs must be unique within a profile.","error",topicId);
+            if (seenTopicTitles.has(title)) add(profile,disciplineId,"curriculum-quality-topic-title-duplicate","outcome-coverage",
+              "A declared scope topic must have only one evidence record.","error",title);
+            seenTopicIds.add(topicId);
+            seenTopicTitles.add(title);
+            mappedTopicTitles.add(title);
+
+            if (!Object.hasOwn(TOPIC_SCOPE_FIELDS,scopeClass)) add(profile,disciplineId,
+              "curriculum-quality-topic-scope-class-invalid","identity-boundary",
+              "Topic scopeClass must be core, elective, enrichment, planned or out-of-scope.",gateSeverity(),topicId);
+            else if (!(scope[TOPIC_SCOPE_FIELDS[scopeClass]] ?? []).includes(title)) add(profile,disciplineId,
+              "curriculum-quality-topic-scope-mismatch","identity-boundary",
+              "Topic scope class/title does not match the corresponding course scope declaration.",gateSeverity(),title);
+
+            if (!nonEmpty(topic.sourcePath) || !nonEmpty(topic.sourceLocator)) add(profile,disciplineId,
+              "curriculum-quality-topic-source-location-missing","evidence-provenance",
+              "Each topic must identify its discipline-owned source file and stable row/key/heading locator.",gateSeverity(),topicId);
+            else if (!((profile?.sourceEvidence?.sourcePaths ?? []).includes(topic.sourcePath))) add(profile,disciplineId,
+              "curriculum-quality-topic-source-path-unregistered","evidence-provenance",
+              "Topic sourcePath must also be listed in profile.sourceEvidence.sourcePaths.",gateSeverity(),topic.sourcePath);
+            if (topic.evidenceContentId && !contentById.has(topic.evidenceContentId)) add(profile,disciplineId,
+              "curriculum-quality-topic-content-id-unresolved","outcome-coverage",
+              "Topic evidenceContentId does not resolve to an existing registered content ID.","error",topic.evidenceContentId);
+
+            // Planned and explicitly excluded topics are mapped for scope integrity,
+            // but they do not pretend that authored teaching already exists.
+            if (scopeClass === "planned" || scopeClass === "out-of-scope") continue;
+
+            const concepts = topic.concepts;
+            const isCoreTopic = scopeClass === "core";
+            if (!isArray(concepts) || (isCoreTopic && concepts.length === 0)) {
+              add(profile,disciplineId,"curriculum-quality-topic-concepts-missing","outcome-coverage",
+                "A core topic must enumerate its actual concepts before it can be treated as covered.",gateSeverity(),topicId);
+              continue;
+            }
+
+            for (const concept of concepts) {
+              const conceptId = concept?.id;
+              if (!nonEmpty(conceptId) || !nonEmpty(concept?.title)) {
+                add(profile,disciplineId,"curriculum-quality-concept-identity-invalid","outcome-coverage",
+                  "Each concept needs a stable source ID and title.",gateSeverity(),topicId);
+                continue;
+              }
+              const globalConceptKey = topicId+"::"+conceptId;
+              if (seenConceptIds.has(globalConceptKey)) add(profile,disciplineId,"curriculum-quality-concept-id-duplicate",
+                "outcome-coverage","Concept IDs must be unique within their topic.","error",globalConceptKey);
+              seenConceptIds.add(globalConceptKey);
+
+              const elements = concept.canonicalElements;
+              if (!isArray(elements) || elements.length === 0) add(profile,disciplineId,
+                "curriculum-quality-concept-elements-missing","teaching-completeness",
+                "A concept must state the applicable canonical teaching elements and map them to actual evidence.",gateSeverity(),conceptId);
+              else for (const element of elements) {
+                if (!CONCEPT_ELEMENT_KINDS.has(element?.kind)) add(profile,disciplineId,
+                  "curriculum-quality-concept-element-kind-invalid","teaching-completeness",
+                  "Concept elements must use a recognised domain-neutral element kind.",gateSeverity(),conceptId);
+                if (!isArray(element?.evidence) || element.evidence.length === 0) add(profile,disciplineId,
+                  "curriculum-quality-concept-element-evidence-missing","teaching-completeness",
+                  "Each declared canonical element must resolve to existing teaching/source evidence.",gateSeverity(),conceptId);
+                else for (const reference of element.evidence) checkEvidenceReference(reference,"teaching-completeness",
+                  "Concept "+conceptId+" element "+String(element?.kind ?? "(unknown)"));
+              }
+
+              const illustration = concept.illustration;
+              if (!illustration || !APPLICABILITY.has(illustration.applicability)) add(profile,disciplineId,
+                "curriculum-quality-illustration-decision-missing","accessibility-representation",
+                "Every core concept needs a required, recommended or not-applicable illustration decision.",gateSeverity(),conceptId);
+              else {
+                const assets = isArray(illustration.assets) ? illustration.assets : [];
+                if (illustration.applicability === "not-applicable" && !nonEmpty(illustration.reason)) add(profile,disciplineId,
+                  "curriculum-quality-illustration-exception-reason-missing","accessibility-representation",
+                  "A concept with no useful visual must record why a visual is not applicable.",gateSeverity(),conceptId);
+                if (illustration.applicability === "required" && assets.length === 0) add(profile,disciplineId,
+                  "curriculum-quality-required-illustration-missing","accessibility-representation",
+                  "A required visual must reference at least one real asset.",gateSeverity(),conceptId);
+                if (illustration.applicability === "recommended" && assets.length === 0) add(profile,disciplineId,
+                  "curriculum-quality-recommended-illustration-missing","accessibility-representation",
+                  "A recommended visual is not yet represented in the source evidence.","warning",conceptId);
+                for (const asset of assets) {
+                  if (!nonEmpty(asset?.id) || seenVisualIds.has(asset.id)) add(profile,disciplineId,
+                    "curriculum-quality-illustration-id-invalid","accessibility-representation",
+                    "Illustration asset IDs must be present and unique within the profile.","error",asset?.id ?? conceptId);
+                  else seenVisualIds.add(asset.id);
+                  if (!nonEmpty(asset?.assetRef) || !nonEmpty(asset?.purpose) || !nonEmpty(asset?.caption) || !nonEmpty(asset?.altText)) add(profile,
+                    disciplineId,"curriculum-quality-illustration-metadata-incomplete","accessibility-representation",
+                    "A visual needs an actual asset reference, purpose, caption and meaningful text alternative.",gateSeverity(),asset?.id ?? conceptId);
+                  if (nonEmpty(asset?.contentId) && !contentById.has(asset.contentId)) add(profile,disciplineId,
+                    "curriculum-quality-illustration-content-id-unresolved","accessibility-representation",
+                    "Illustration teaching anchor does not resolve to an existing content ID.","error",asset.contentId);
+                  else if (!nonEmpty(asset?.contentId)) add(profile,disciplineId,
+                    "curriculum-quality-illustration-anchor-missing","accessibility-representation",
+                    "Illustration evidence must point to the existing lesson/topic that teaches it.",gateSeverity(),asset?.id ?? conceptId);
+                }
+              }
+
+              if (isCoreTopic && applies("teaching-completeness")) {
+                const examples = concept.workedExamples;
+                if (!isArray(examples) || examples.length === 0) add(profile,disciplineId,
+                  "curriculum-quality-core-worked-example-missing","worked-example-coverage",
+                  "Every core concept needs at least one complete worked example.",gateSeverity(),conceptId);
+                else for (const example of examples) {
+                  if (!nonEmpty(example?.id) || seenExampleIds.has(example.id)) add(profile,disciplineId,
+                    "curriculum-quality-worked-example-id-invalid","worked-example-coverage",
+                    "Worked-example IDs must be present and unique within the profile.","error",example?.id ?? conceptId);
+                  else seenExampleIds.add(example.id);
+                  checkEvidenceReference(example,"worked-example-coverage","Worked example "+String(example?.id ?? "(unknown)"));
+                  const missingParts = ["methodSelection","setup","interpretation","resultCheck"]
+                    .filter(field => !nonEmpty(example?.[field]));
+                  if (!isArray(example?.reasoningSteps) || example.reasoningSteps.length === 0
+                    || example.reasoningSteps.some(step => !nonEmpty(step))) missingParts.push("reasoningSteps");
+                  if (missingParts.length) add(profile,disciplineId,"curriculum-quality-worked-example-incomplete",
+                    "worked-example-coverage","Worked example is missing "+missingParts.join(", ")+".",gateSeverity(),example?.id ?? conceptId);
+                  if (!nonEmpty(example?.locator)) add(profile,disciplineId,"curriculum-quality-worked-example-locator-missing",
+                    "worked-example-coverage","Worked example must identify its nested source locator.",gateSeverity(),example?.id ?? conceptId);
+                }
+              }
+
+              if (isCoreTopic && applies("practice-completeness")) {
+                const families = concept.practiceFamilies;
+                if (!isArray(families) || families.length === 0) add(profile,disciplineId,
+                  "curriculum-quality-core-practice-family-missing","practice-completeness",
+                  "Every core concept must map to its applicable practice family/families.",gateSeverity(),conceptId);
+                else for (const family of families) {
+                  if (!nonEmpty(family?.id) || !nonEmpty(family?.title) || !nonEmpty(family?.family)) add(profile,
+                    disciplineId,"curriculum-quality-practice-family-invalid","practice-completeness",
+                    "Practice families need stable ID, title and domain-specific family label.",gateSeverity(),conceptId);
+                  const stages = family?.stages;
+                  if (!isArray(stages)) {
+                    add(profile,disciplineId,"curriculum-quality-practice-stages-missing","practice-completeness",
+                      "A practice family must list its learning progression stages.",gateSeverity(),family?.id ?? conceptId);
+                    continue;
+                  }
+                  const stageNames = [];
+                  for (const stage of stages) {
+                    if (!PRACTICE_STAGES.has(stage?.stage)) {
+                      add(profile,disciplineId,"curriculum-quality-practice-stage-invalid","practice-completeness",
+                        "Practice stages must use guided, independent, variation, mixed or transfer.",gateSeverity(),family?.id ?? conceptId);
+                      continue;
+                    }
+                    if (stageNames.includes(stage.stage)) add(profile,disciplineId,"curriculum-quality-practice-stage-duplicate",
+                      "practice-completeness","A practice family cannot repeat the same progression stage.","error",family?.id ?? conceptId);
+                    stageNames.push(stage.stage);
+                    if (!isArray(stage.evidence) || stage.evidence.length === 0) add(profile,disciplineId,
+                      "curriculum-quality-practice-stage-evidence-missing","practice-completeness",
+                      "Each declared practice stage must link to one or more real practice/task records.",gateSeverity(),family?.id ?? conceptId);
+                    else for (const reference of stage.evidence) {
+                      checkEvidenceReference(reference,"practice-completeness","Practice family "+String(family?.id ?? "(unknown)")+" stage "+stage.stage);
+                      const target = contentById.get(reference?.contentId);
+                      if (target && !["practice-set","assessment"].includes(target.kind) && !nonEmpty(reference?.locator)) add(profile,
+                        disciplineId,"curriculum-quality-practice-locator-missing","practice-completeness",
+                        "Embedded practice needs a stable nested locator within its lesson/topic content ID.",gateSeverity(),reference.contentId);
+                    }
+                  }
+                  if (!stageNames.includes("guided") || !stageNames.includes("independent")) add(profile,disciplineId,
+                    "curriculum-quality-practice-progression-incomplete","practice-completeness",
+                    "Core practice must include both guided and independent stages.",gateSeverity(),family?.id ?? conceptId);
+                  const stagePositions = stageNames.map(stage => PRACTICE_STAGE_ORDER.indexOf(stage));
+                  if (stagePositions.some((position,index) => index > 0 && position < stagePositions[index-1])) add(profile,
+                    disciplineId,"curriculum-quality-practice-progression-order-invalid","practice-completeness",
+                    "Practice progression stages must appear in guided-to-transfer order.",gateSeverity(),family?.id ?? conceptId);
+                }
+              }
+            }
+          }
+          for (const expectedTitle of expectedTopicTitles) if (!mappedTopicTitles.has(expectedTitle)) add(profile,disciplineId,
+            "curriculum-quality-topic-scope-unmapped","outcome-coverage",
+            "Declared in-scope topic has no topic-level evidence map.",gateSeverity(),expectedTitle);
         }
       }
 

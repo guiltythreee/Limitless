@@ -15,11 +15,15 @@ and question format.
 
 ## Current support
 
-- Shared validation contracts and runner.
-- Initial general single-choice profile.
-- No course is enrolled in enforcement yet. The MT203 MCQ-QS validator remains
-  the legacy course-specific audit until its adapter is implemented and compared
-  against its existing results.
+- Shared validation contracts and runner for all declared question formats.
+- Optional single-choice rules for stable option IDs, distractor-specific rationales,
+  misconception tags, and heuristic length-giveaway warnings.
+- The MT203 adapter now preserves legacy distractor explanations and misconception
+  tags when they exist. This does not automatically enroll a bank in the stricter
+  profile or certify distractor plausibility.
+- MT203's existing MCQ-QS validator remains the authoritative legacy audit until
+  its complete-bank output is compared with the normalized engine on a reviewed
+  source revision.
 
 ## Adding a discipline
 
@@ -29,7 +33,13 @@ and question format.
 4. Add fixtures from real questions, including edge cases.
 5. Compare old and new audit outputs before replacing any validator.
 6. Enrol the course only after a human review; never infer scientific correctness
-   from structural checks alone.
+   or distractor plausibility from structural checks alone.
+
+For single-correct MCQs, opt into `requireOptionRationales` and
+`requireMisconceptionTags` only after the native adapter supplies both fields
+per incorrect option. Rationales and tags stay on the option object so they
+remain bound to the stable option ID when choices are reordered. Heuristics may
+flag likely giveaways; plausibility and defensibility remain human review gates.
 
 ## Safety guarantees
 

@@ -71,6 +71,49 @@ export function validateQuestion(question, profile) {
         add("FORMAT-006", "error", "Option matches a prohibited answer-choice pattern", "options");
       }
     }
+
+    const incorrectOptions = options.filter((option) => option?.correct !== true);
+    if (rules.requireOptionRationales) {
+      const minimumWords = Number.isInteger(rules.minimumOptionRationaleWords) && rules.minimumOptionRationaleWords > 0
+        ? rules.minimumOptionRationaleWords : 6;
+      for (const option of incorrectOptions) {
+        const rationale = typeof option?.rationale === "string" ? option.rationale.trim() : "";
+        const wordCount = rationale ? rationale.split(/\\s+/).filter(Boolean).length : 0;
+        if (!rationale) add("FORMAT-010", "error",
+          `Distractor option ${option?.id || "?"} has no option-specific rationale`, "options.rationale");
+        else if (wordCount < minimumWords) add("FORMAT-011", "error",
+          `Distractor option ${option?.id || "?"} rationale has ${wordCount} words; at least ${minimumWords} are required`,
+          "options.rationale");
+      }
+    }
+
+    if (rules.requireMisconceptionTags) {
+      const kebabTag = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+      for (const option of incorrectOptions) {
+        if (!kebabTag.test(option?.misconceptionTag || "")) add("FORMAT-012", "error",
+          `Distractor option ${option?.id || "?"} needs a stable kebab-case misconception tag`,
+          "options.misconceptionTag");
+      }
+      if (options.some((option) => option?.correct === true && option?.misconceptionTag)) {
+        add("FORMAT-013", "error", "A misconception tag must not be attached to the correct option",
+          "options.misconceptionTag");
+      }
+    }
+
+    if (rules.warnOptionLengthGiveaway) {
+      const correct = options.filter((option) => option?.correct === true);
+      const proseOptions = options.filter((option) => typeof option?.text === "string" && option.text.length > 15);
+      if (correct.length === 1 && proseOptions.length === options.length && incorrectOptions.length === 3) {
+        const wrongLengths = incorrectOptions.map((option) => option.text.length);
+        const meanWrongLength = wrongLengths.reduce((sum, length) => sum + length, 0) / wrongLengths.length;
+        const correctLength = correct[0].text.length;
+        if (correctLength > Math.max(...wrongLengths) && correctLength >= 1.3 * meanWrongLength) {
+          add("HEURISTIC-001", "warning",
+            "Correct option is uniquely longest and materially longer than the distractor mean; review for a length giveaway",
+            "options");
+        }
+      }
+    }
   }
 
   if (typeof profile.validateDomain === "function") {
