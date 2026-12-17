@@ -14,23 +14,23 @@ The dispatcher:
 
 The `zizmor/dangerous-triggers` suppression is intentionally narrow and documented at the trigger. The privileged controller is not run from PR context. The dispatcher only invokes the existing trusted-main workflow, consumes no PR artifact, and has no contents or pull-request write permission. The controller independently rechecks every merge precondition.
 
-All merge decisions remain in the trusted-main controller. It independently re-reads the open PR, changed paths, labels, base/head SHAs, reviews, exact-head checks and commit statuses; it updates stale branches non-force and waits for their new checks. The ten-minute schedule remains a fallback for external status changes or missed workflow events.
+All merge decisions remain in the trusted-main controller. It independently re-reads the open PR, author, title, changed paths, labels, base/head SHAs, reviews, exact-head checks and commit statuses; it updates stale branches non-force and waits for their new checks. The ten-minute schedule remains a fallback for external status changes or missed workflow events.
 
 ## Automatic merge policy
 
 A PR is merged with **squash** only when all of the following are true:
 
-- It targets `main`, is not a draft, was opened by the repository owner, and its head belongs to this repository.
+- It targets `main`, is not a draft, and its head belongs to this repository. Owner-authored PRs use the mapped source/test policy; Dependabot PRs use the separate dependency-only scope validator.
 - No per-PR opt-in is required: low-risk, mapped changes are eligible by default.
 - Its changed files pass the conservative path policy in `.github/scripts/pr-automerge-policy.cjs`.
-- The change is documentation-only (excluding protected operating documents) or every non-documentation source path has an explicit mapped validator.
+- The owner-authored change is documentation-only (excluding protected operating documents) or every non-documentation source path has an explicit mapped validator. A Dependabot change must pass `.github/scripts/validate-dependabot-pr.cjs` and require `Open-source tooling validation` plus any owning module build validator.
 - Unmapped UI assets and generated HTML exports, `.github/**`, `shared/**`, infrastructure, package/lock files, security/authentication, database/migrations, learner-state/storage/progress, protected policy documents and unmapped source paths remain held. UI/application files inside a module with an owning exact-head build/regression validator are eligible only when that validator and every other triggered check pass.
 - For routine source changes, every mapped module validator is present and successful on the exact PR head. All other latest check runs must also be successful (a deliberately skipped job is allowed).
 - The `Agent PR evidence` check specifically passed, all legacy commit statuses are successful, and no latest reviewer decision requests changes.
 - Its base SHA is current `main`; a safe stale branch update uses GitHub's non-force update and waits for checks to rerun.
 - GitHub reports the PR as mergeable with no conflicts, and the merge API accepts the exact checked head SHA.
 
-A failed, pending, conflicted, draft, forked, change-requested, high-risk, or unmapped PR remains open with a reason in the queue report. A stale but conflict-free and policy-eligible PR is safely updated against main and rechecked before it can merge. The workflow does not bypass checks, dismiss reviews, rewrite branches, or delete source branches. It does not treat an unrelated failed check as ignorable: all latest checks on the PR head must pass.
+A failed, pending, conflicted, draft, forked, change-requested, high-risk, or unmapped PR remains open with a reason in the queue report. Dependabot updates are limited to dependency manifests/lockfiles, workflow pins and the canonical tooling integration registry; their Agent evidence gate, OSV differential scan, Open-source tooling validation and applicable module build must pass. A stale but conflict-free and policy-eligible PR is safely updated against main and rechecked before it can merge. The workflow does not bypass checks, dismiss reviews, rewrite branches, or delete source branches. It does not treat an unrelated failed check as ignorable: all latest checks on the PR head must pass.
 
 To keep a PR out of automatic merging, leave it as a draft or apply a recognized manual hold label (`hold`, `manual-review`, `needs-human-review`, `needs-visual-review`, `do-not-merge`, `blocked`, or `requires-user-acceptance`). High-risk and unmapped paths remain fail-closed. Generated-export PRs stay manual until their source-run provenance and freshness checks are explicitly integrated into this single controller; do not assume the old publisher markers alone prove freshness.
 
