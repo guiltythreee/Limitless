@@ -6,6 +6,8 @@ const source = readFileSync(new URL("./cloud-sync.js", import.meta.url), "utf8")
 const schema = readFileSync(new URL("./schema.sql", import.meta.url), "utf8");
 assert.match(schema, /create policy "Users can delete their own progress" on public\.user_progress[\s\S]*?for delete to authenticated using \(\(select auth\.uid\(\)\) = user_id\)/i,
   "legacy Bookkeys cleanup is restricted by the existing per-user Supabase RLS delete policy");
+assert.doesNotMatch(source, /indexedDB|bookkeys-lib/i,
+  "the generic cloud-sync adapter must never access Bookkeys or Lectern IndexedDB file stores");
 const USER_ID = "user-1";
 const PROGRESS_KEY = "hc3-progress-v3";
 const CODEFORCES_ACCOUNT_HISTORY_KEY = "limitless.competition.codeforces-learning-accounts.v1";
