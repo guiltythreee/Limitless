@@ -173,8 +173,9 @@
     var count=0, carry=0;
     while(a>0||b>0) {
       var da=a%10, db=b%10;
-      if(carry&&(da===0||db===0)) count++;
-      carry=da+db+carry>=10?1:0;
+      var sum=da+db+carry;
+      if(carry&&(da===0||db===0)&&sum>=10) count++;
+      carry=sum>=10?1:0;
       a=Math.floor(a/10); b=Math.floor(b/10);
     }
     return count;
