@@ -132,7 +132,7 @@
           var reason=slot.reason;
           if(!targeted){
             strategy='evidence';
-            reason='A taxonomy-targeted question was unavailable, so this general question is not attributed to the planned skill.';
+            reason='A taxonomy-targeted question was unavailable, so this general practice question is not attributed to the planned skill.';
           }else if(!newPrompt){
             strategy='evidence';
             reason='The generator returned a prompt fingerprint already present in recent evidence. A repeated prompt is not counted as new independent evidence.';
