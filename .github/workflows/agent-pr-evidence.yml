@@ -14,6 +14,8 @@ jobs:
     if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     steps:
+      - name: Test scoped Dependabot evidence validation
+        run: node --test .github/scripts/validate-dependabot-pr.test.cjs
       - name: Require outcome, reuse and validation evidence
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
@@ -45,6 +47,22 @@ jobs:
                 .trim();
             }
 
+            const pullRequest = context.payload.pull_request;
+            if (pullRequest?.user?.login === "dependabot[bot]") {
+              const { validateDependabotUpdate } = require("./.github/scripts/validate-dependabot-pr.cjs");
+              const files = await github.paginate(github.rest.pulls.listFiles, {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                pull_number: pullRequest.number,
+                per_page: 100
+              });
+              const result = validateDependabotUpdate({
+                title: pullRequest.title,
+                files: files.map(file => file.filename)
+              });
+              if (!result.valid) core.setFailed("Dependabot PR is outside the permitted dependency-only scope: " + result.reason);
+              else core.info("Scoped Dependabot update accepted. Changed files: " + files.map(file => file.filename).join(", "));
+            } else {
             const failures = [];
             const outcome = section("User outcome and experience");
             const product = section("Product experience acceptance");
@@ -97,4 +115,5 @@ jobs:
               core.setFailed("PR evidence is incomplete:\n- " + failures.join("\n- "));
             } else {
               core.info("Required PR evidence sections are present and contain substantive responses. This checks evidence shape, not the truth or quality of the implementation; reviewers must still inspect the actual diff and user outcome.");
+            }
             }
