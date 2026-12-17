@@ -115,6 +115,25 @@ assert.ok(staleExceptionResult.findings.some(finding =>
   && finding.componentId === "illustration"),
   "evidence attached to a not-applicable exception must still resolve");
 
+const requiredConditionalMissing = makeLesson("theory-exposition");
+requiredConditionalMissing.applicability.illustration = {applicability:"required"};
+const requiredConditionalMissingResult = validateCurriculumQualityLessonEvidence(requiredConditionalMissing,{contentIndex});
+assert.ok(requiredConditionalMissingResult.findings.some(finding =>
+  finding.code === "lesson-component-evidence-missing"
+  && finding.componentId === "illustration"));
+
+const requiredConditionalPresent = makeLesson("theory-exposition");
+requiredConditionalPresent.applicability.illustration = {applicability:"required"};
+requiredConditionalPresent.components.illustration = [{
+  contentId:requiredConditionalPresent.lessonId,locator:"figure:core-idea"
+}];
+assert.equal(validateCurriculumQualityLessonEvidence(requiredConditionalPresent,{contentIndex}).status,"structurally-valid");
+
+const unknownComponent = makeLesson("theory-exposition");
+unknownComponent.components["invented-section"] = [{contentId:unknownComponent.lessonId,locator:"section:unknown"}];
+assert.ok(validateCurriculumQualityLessonEvidence(unknownComponent,{contentIndex}).findings.some(finding =>
+  finding.code === "lesson-component-unknown"));
+
 const recommendedGap = makeLesson("proof-derivation");
 recommendedGap.applicability.diagram = {applicability:"recommended",reason:"A diagram may aid intuition."};
 const recommendedResult = validateCurriculumQualityLessonEvidence(recommendedGap,{contentIndex});
