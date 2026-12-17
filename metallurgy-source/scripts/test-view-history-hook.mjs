@@ -15,9 +15,22 @@ const { act, createElement: h, StrictMode, useState } = await import("react");
 const { createRoot } = await import("react-dom/client");
 const { useViewHistory } = await import("../app/platform/useViewHistory.ts");
 
-const wait = (ms = 5) => new Promise((r) => setTimeout(r, ms));
-const goBack = async () => act(async () => { window.history.back(); await wait(); });
-const goForward = async () => act(async () => { window.history.forward(); await wait(); });
+const traverse = (direction) => act(async () => {
+  await new Promise((resolve, reject) => {
+    const onPop = () => {
+      clearTimeout(timeout);
+      resolve();
+    };
+    const timeout = setTimeout(() => {
+      window.removeEventListener("popstate", onPop);
+      reject(new Error(`Timed out waiting for history.${direction} popstate`));
+    }, 1000);
+    window.addEventListener("popstate", onPop, { once: true });
+    window.history[direction]();
+  });
+});
+const goBack = () => traverse("back");
+const goForward = () => traverse("forward");
 
 // A stand-in page built the way MT201-203 are: view lives in useState, set by clicks.
 function Page() {
