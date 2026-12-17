@@ -199,4 +199,4 @@ No live profile metadata, course content, question/lesson IDs, learner progress,
 
 ### Next action
 
-Open the replacement PR against the current mainline, inspect exact-head Content Processing Engine and Agent PR evidence runs, review the dependency graph fixture and any generated report, and fix failures before merge. Keep all five profiles in draft and issue #535 open.
+Review PR [#655](https://github.com/guiltythreee/Limitless/pull/655) on its latest exact head; inspect Content Processing Engine and Agent PR evidence runs, review the dependency graph fixture and any generated report, and fix failures before merge. Keep all five profiles in draft and issue #535 open.
