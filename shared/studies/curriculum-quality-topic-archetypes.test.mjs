@@ -1,12 +1,20 @@
 import assert from "node:assert/strict";
 import {
   CURRICULUM_QUALITY_CONCEPT_ARCHETYPES,
+  CURRICULUM_QUALITY_CONCEPT_ELEMENT_KINDS,
   validateCurriculumQualityConceptArchetypeCatalog,
   validateCurriculumQualityConceptArchetypeEvidence
 } from "./curriculum-quality-topic-archetypes.mjs";
 
 assert.deepEqual(validateCurriculumQualityConceptArchetypeCatalog(),[],
   "the generic concept-archetype catalog must satisfy its own schema");
+assert.ok(CURRICULUM_QUALITY_CONCEPT_ELEMENT_KINDS.includes("source-provenance"));
+assert.ok(CURRICULUM_QUALITY_CONCEPT_ELEMENT_KINDS.includes("alternative-reading"));
+
+const overlappingKinds = structuredClone(CURRICULUM_QUALITY_CONCEPT_ARCHETYPES);
+overlappingKinds["concept-principle"].conditionalElements.push("definition");
+assert.ok(validateCurriculumQualityConceptArchetypeCatalog(overlappingKinds)
+  .some(message => message.includes("both required and conditional")));
 
 const fixtures = [
   ["concept-principle",["definition","principle","canonical-example"]],
