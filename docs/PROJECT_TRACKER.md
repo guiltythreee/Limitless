@@ -641,3 +641,16 @@ The deploy workflow previously ignored changes to its own workflow file. PR #707
 - **Other intentional holds:** #735 and #702 remain drafts; #736 is an isolated static-export staging prototype awaiting full five-module builds, artifact inspection and Wrangler dry-run; #711, #551 and #549 require their respective browser/accessibility/formal-methods review; broad CI/toolchain and curriculum-source changes remain fail-closed until exact-head validation and their specific review gates pass.
 
 **Engineering Backlog Project #1:** issue #733 owns the historical backfill. The reconciliation workflow adds only missing open issue/same-repository PR node IDs, leaves existing card fields untouched, runs once on the merge push, and then runs daily. This is an idempotent view refresh; GitHub Issues/PRs remain the source of truth.
+
+
+## Engineering Backlog Project #1 — historical Status audit — 17 December 2026
+
+- PR #757 merged and trusted-main backfill completed: 16 eligible open issues + 30 eligible same-repository PRs = 46 items; 32 cards were already present and 14 were added. Existing card fields/statuses were preserved.
+- PR #768 adds a read-only GitHub Projects v2 query for the five historical issues #535, #418, #414, #394 and #311. It uses the existing paginated GraphQL client and reports missing, unset or duplicate cards without mutating them.
+- Exact-head tests must pass before merge. The next trusted-main reconciliation run will emit actual Status values in its job summary. Keep issue #733 open until those values are read and recorded.
+
+## AI-agent research verification — current state — 17 December 2026
+
+- PR #763 contains the deterministic pinned-source provenance verifier. Its Node tests have passed historically, but current exact-head CI is still being corrected; it is not approved for merge yet.
+- The verifier is not a semantic reviewer. GitHub Models was retired on 30 July 2026. GitHub's supported Copilot CLI Actions route can use GITHUB_TOKEN with `copilot-requests: write`, but usage in a personally-owned repository is billed to the owner's Copilot seat. No Copilot review job is enabled; explicit owner authorization and confirmed entitlement are required before introducing that billing path.
+- Issue #715 owns the semantic-review gate and records this limitation. No new paid service, API secret or model endpoint has been introduced.
