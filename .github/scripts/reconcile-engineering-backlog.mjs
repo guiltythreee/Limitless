@@ -122,8 +122,8 @@ async function graphql(token, query, variables, fetchImpl = fetch) {
   return result.data;
 }
 
-export async function readProjectStatuses({ projectId, token, graphqlRequest, targetIssueNumbers }) {
-  if (!projectId || !token || typeof graphqlRequest !== "function") {
+export async function readProjectStatuses({ projectId, token, graphqlRequest, targetIssueNumbers, repository }) {
+  if (!projectId || !token || typeof graphqlRequest !== "function" || !repository) {
     throw new Error("Project status readback requires project ID, token and GraphQL client.");
   }
   const targets = new Set((targetIssueNumbers ?? []).filter(Number.isInteger));
@@ -165,6 +165,7 @@ export async function readProjectStatuses({ projectId, token, graphqlRequest, ta
     for (const item of connection.nodes) {
       const issue = item.content;
       if (issue?.__typename !== "Issue" || !targets.has(issue.number)) continue;
+      if (issue.url !== `https://github.com/${repository}/issues/${issue.number}`) continue;
       const statusValue = item.fieldValues?.nodes?.find(value => value.field?.name === "Status");
       const entries = found.get(issue.number) ?? [];
       entries.push({
@@ -213,6 +214,7 @@ export async function reconcileEngineeringBacklog({ repository, owner, projectNu
     token: projectToken,
     graphqlRequest,
     targetIssueNumbers: [535, 418, 414, 394, 311],
+    repository,
   });
   const addMutation = `mutation AddBacklogItem($projectId: ID!, $contentId: ID!) { addProjectV2ItemById(input: { projectId: $projectId, contentId: $contentId }) { item { id } } }`;
   const result = await addMissingProjectItems({
