@@ -231,6 +231,44 @@ jobs:
           path: /tmp/limitless-jupyterlite
           retention-days: 14
 
+  typescript-7-compatibility:
+    if: >-
+      ${{ github.event_name == 'pull_request' &&
+        startsWith(github.event.pull_request.head.ref, 'ts7-compat/') &&
+        github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          package-manager-cache: false
+      - name: Temporarily resolve TypeScript 7.0.2 for compatibility testing # zizmor: ignore[adhoc-packages] temporary lockfile-only resolution of an exact TypeScript version for a test-only compiler evaluation; no manifest or lockfile is committed
+        shell: bash
+        run: |
+          set -euo pipefail
+          for workspace in \
+            probability-source \
+            metallurgy-source \
+            linear-algebra-source \
+            logical-reasoning-source \
+            statistics-source \
+            tools/typing-next-source; do
+            echo "::group::TypeScript 7 compatibility: $workspace"
+            npm install --package-lock-only --ignore-scripts --no-audit --no-fund --save-dev --save-exact typescript@7.0.2 --prefix "$workspace"
+            npm ci --ignore-scripts --no-audit --no-fund --prefix "$workspace"
+            if [[ -f "$workspace/tsconfig.json" ]]; then
+              (cd "$workspace" && npx tsc --noEmit)
+            else
+              echo "No tsconfig.json in $workspace; standalone tsc is not applicable."
+            fi
+            (cd "$workspace" && npm run build)
+            echo "::endgroup::"
+          done
+
   manual-heavy-tools:
     if: >-
       ${{ github.event_name == 'workflow_dispatch' ||
