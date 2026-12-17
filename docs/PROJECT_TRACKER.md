@@ -458,7 +458,7 @@ Together, #566 and #560 prove the expanded Maths Trainer test-only auto-merge pa
 ## JavaScript framework, browser and runtime refresh — 17 December 2026
 
 - **Rebased integration branch:** `deps/toolchain-refresh-current-main-20261217`, based on current main `baaa239d581236cf61ea979649c7cd6022bd6e1d`. This carries forward the reviewed framework/browser dependency work from PR #616 and the Probability Node.js 26 validation from PR #617.
-- **Frameworks:** all six Next.js workspaces use the patched 16.5.x release line (lockfiles resolve Next.js 16.5.3) and React/React DOM 19.3.1. Bookkeys and shared web-quality use Playwright 1.66.0.
+- **Frameworks:** all six Next.js workspaces declare `^16.5.2` (committed lockfiles resolve Next.js 16.5.3) and React/React DOM 19.3.1. Bookkeys and shared web-quality use Playwright 1.66.0.
 - **Reproducibility:** seven lockfiles are committed, including new Statistics and Bookkeys lockfiles. Statistics CI and Bookkeys scaffold/preview/production builds use npm ci. Wrangler action and CLI versions remain unchanged; their upgrade is deferred to a separate deployment dry run.
 - **Runtime boundary:** Probability now has a non-publishing Node.js 26 compatibility job. Node.js 22 remains the application CI baseline and deployment runtime until broader exact-head evidence supports a separate migration. No Cloudflare deployment is part of this PR.
 - **Preservation:** the current-main Metallurgy question-quality test registration is retained while merging the framework dependency changes. No learner content, localStorage/IndexedDB data, Supabase rows, account state or generated exports are modified.
