@@ -472,3 +472,15 @@ Together, #566 and #560 prove the expanded Maths Trainer test-only auto-merge pa
 - **Production evidence:** the successful deployment completed export freshness, Bookkeys build/staging, content registry and route validation, Studies/navigation, search compatibility, Worker/static asset deployment, Bookkeys route/static asset checks, Open Source tooling asset checks, Bookkeys production iframe browser test and production search-index verification. Wrangler serves repository-root static assets through the Worker; `tools/math/index.html` and `assessment.js` are present in the deployed asset tree.
 - **Manual UX checks:** owner explicitly waived manual browser interaction, responsive-layout and accessibility review for this delivery. These checks were not performed and are not represented as CI evidence.
 - **Handoff:** `docs/MATH_TRAINER_FIRST_USE_ASSESSMENT_HANDOFF_2026-12-17.md`.
+
+
+## Curriculum quality — reference baseline drift guard (17 December 2026)
+
+- **Workstream:** issue [#535](https://github.com/guiltythreee/Limitless/issues/535); implementation branch `feat/curriculum-reference-drift-guard`, based on main `6fee5b572d492a3ff1836b52866f171c3b227e3a`.
+- **Reuse decision — Borrow:** reuse `shared/studies/curriculum-quality-dependencies.mjs` reference nodes and graph-diff invalidation. Add only a deterministic metadata evaluator/comparator; no second source registry, database, network client or test framework.
+- **Implemented in this branch:** reference metadata completeness/freshness assessment; HTTPS URL and credential/private-host guards; SHA-256 format plus explicit hash-scope validation; explicit human authority-review metadata; baseline addition/removal/drift comparison for source URL, issuer, edition, revision, content hash and hash scope; graph-diff regression fixture proving changed reference metadata invalidates the dependent profile.
+- **CI:** new deterministic test is wired into `.github/workflows/test-content-engine.yml` with syntax checks. Exact-head Actions validation is pending; no local execution is claimed.
+- **Security/meaning boundary:** no remote URL is fetched. `metadata-current` means only that the declared record is complete and recently reviewed; it is not a claim of academic correctness or source authority. Live remote-content polling remains a separate task requiring explicit host allowlisting, redirect/SSRF controls, bounded response handling and human review.
+- **Preservation:** no course profiles, lesson/question IDs, learner progress, routes, generated exports, Supabase records or Cloudflare configuration were changed.
+- **Current status:** PR creation and exact-head CI pending. Keep all five profiles as drafts and keep #535 open.
+- **Next:** run Content Processing Engine and Agent PR evidence on the exact PR head; inspect artifacts and graph invalidation; address any failures before asking for merge.
