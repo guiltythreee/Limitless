@@ -630,12 +630,12 @@ The deploy workflow previously ignored changes to its own workflow file. PR #707
 
 ## AI-agent research verification — issue #715 — 17 December 2026
 
-- **Implementation candidate:** PR #738 (11035527b1b0e96988fd61a62e6d88072b5ed6f4) adds deterministic receipt parsing, immutable commit checks, same-revision source-file retrieval, adversarial Node tests, and wiring into the existing Agent PR evidence check.
+- **Implementation candidate:** current-main replacement branch `fix/agent-research-verification-current-main-v2-20261217` adds deterministic receipt parsing, immutable commit checks, same-revision source-file retrieval, adversarial Node tests, and wiring into the existing Agent PR evidence check.
 - **Exact-head CI:** Agent PR evidence passed on #738 head; the workflow log confirms 9/9 verifier tests passed. This is provenance/retrievability evidence only, not semantic source/diff validation.
 - **Independent review:** coordinator inspected the verifier and workflow. The verifier checks that cited source files resolve and are non-empty; it does not parse package manifests/license obligations, evaluate runtime compatibility, establish that tests exercise the claimed behavior, or compare implementation semantics to the reuse decision. Therefore the separate semantic-review gate remains incomplete.
 - **Integration:** #738 is based on stale main 3d449b6deccacb228897f3788458515a44257e8, while current main is b6ab9be5aaafcf5bdd45a062393ad0d848bbcadc; GitHub reports the branch diverged (3 commits ahead, 7 behind) and mergeability is dirty. Preserve #738; rebuild on current main before merging.
 - **Safety:** no application runtime, learner data, Bookkeys local-first storage, Supabase records, Cloudflare hosting or deployment behavior is changed.
-- **Next:** carry the validated changes onto current main without overwriting its tracker updates; address the semantic-verification limitation explicitly; rerun exact-head checks and update issue #715 only when acceptance evidence is complete.
+- **Next:** run exact-head checks on the current-main replacement; close the verifier gaps or document them as unresolved; complete distinct semantic review and update issue #715 only when acceptance evidence is complete.
 
 
 ## Engineering Backlog Project #1 — issue #733 — 17 December 2026
