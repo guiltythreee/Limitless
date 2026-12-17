@@ -21,6 +21,14 @@ jobs:
           persist-credentials: false
       - name: Test scoped Dependabot evidence validation
         run: node --test .github/scripts/validate-dependabot-pr.test.cjs
+      - name: Test pinned reuse evidence verifier
+        if: github.actor != 'dependabot[bot]'
+        run: node --test .github/scripts/verify-reuse-evidence.test.mjs
+      - name: Verify external reuse evidence against pinned sources
+        if: github.actor != 'dependabot[bot]'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node .github/scripts/verify-reuse-evidence.mjs
       - name: Require outcome, reuse and validation evidence
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
