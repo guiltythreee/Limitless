@@ -71,7 +71,7 @@ jobs:
       module_label: Statistics
       artifact_name: statistics-export-${{ github.sha }}
       export_target: statistics
-      source_pathspecs_json: '["statistics-source/","shared/",".github/workflows/build-statistics.yml"]'
+      source_pathspecs_json: '["statistics-source/","shared/",".github/workflows/build-statistics.yml",".github/workflows/publish-static-export.yml",".github/scripts/test-static-export-publisher.cjs"]'
       source_workflow: .github/workflows/build-statistics.yml
       source_description: "npm ci, npm run build, TypeScript type-check, and verification of the home and studies static routes."
       first_use_path: "Open Statistics from the Limitless Studies directory."
