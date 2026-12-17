@@ -65,6 +65,14 @@ Branch: `fix/local-only-book-data-cloud-sync-20261217-v2`; PR [#713](https://git
 
 This table is a first-pass classification from the inspected owners and registry, not a claim that every key/store has been inventoried. Continue the Phase 0 scan before selecting a generic backup format.
 
+### Additional failure-mode findings
+
+- **Math Trainer silent persistence failure:** `tools/math/storage.js` catches storage/quota/disabled-storage errors, returns the fallback from `load()` and `false` from `save()`, but intentionally hides the error. Multiple callers in `tools/math/game.js` and `tools/math/math-xp.js` ignore the return value. A full/denied browser store can therefore make a learner believe progress was saved when it was not. Add visible degraded-save state and retry/export guidance before silently continuing; never overwrite an existing good record with a fallback merely because a read failed.
+- **Bookkeys backup scope:** the existing Bookkeys v1 backup serializes Bookkeys localStorage keys only; the original PDF/EPUB Blob records and artwork stored in IndexedDB are not included. This is consistent with the owner's instruction not to upload books, but it means a browser data eviction/site-data clear can remove the device's imported copy. Keep the source file with the user so they can re-import it; do not add automatic server backup or cloud book identification.
+- **Lectern backup scope:** the JSON backup includes outlines/ticks, annotations, fingerprints and optional annotation attachments, but not the original source PDF from the browser's local file store. Retain the original PDF with the user.
+- **Storage quota:** no first-party shared browser-storage health/eviction handling was found. In addition to `navigator.storage.persist()`/`estimate()`, individual IndexedDB transactions and localStorage writes need surfaced errors. Math Trainer is a confirmed silent-failure case, not merely a theoretical risk.
+
+
 ### Safety decision
 
 Bookkeys book files, book-identifying metadata, chapter maps, drafts, positions, annotations and reward fingerprints stay local. Bookkeys progress sync/backup across devices is deferred. Lectern's local reading tracker/fingerprints also stay local. Existing local user data must remain intact; the only remote deletion is the signed-in user's obsolete Bookkeys/Lectern rows from Supabase after successful authenticated access. The owner confirmed that at most one user's data exists and approved removal of those obsolete cloud-only rows.
