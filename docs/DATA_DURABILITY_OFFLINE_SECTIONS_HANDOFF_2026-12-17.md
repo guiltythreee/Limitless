@@ -35,9 +35,10 @@ The existing `supabase/cloud-sync.js` allowlist was not aligned with the local-o
 
 Branch: `fix/local-only-book-data-cloud-sync-20261217-v2`; PR [#713](https://github.com/guiltythreee/Limitless/pull/713).
 
-1. Reject the entire `bookkeys:*` namespace plus `bookkeys-lsr1-v1`, `limitless.bookTracker.v1` and `limitless.lectern.fingerprints` from sync, guest import-to-cloud and outbox replay.
+1. Reject the entire `bookkeys:*` namespace plus all `bookkeys-lsr1-*`, `limitless.bookTracker.*` and `limitless.lectern.*` keys from sync, guest import-to-cloud and outbox replay.
 2. Before account hydration or new uploads, delete the signed-in user's legacy Bookkeys/Lectern rows from `user_progress`. The existing Supabase RLS policy restricts deletion to the authenticated owner. If cleanup fails, cloud sync fails closed; local records are not deleted.
-3. Filter legacy Bookkeys/Lectern entries from stored sync outboxes. If an older release moved Bookkeys records into the local guest snapshot, restore them to localStorage when absent and preserve those snapshot rows; never upload them.
+3. Add a server-side `BEFORE INSERT OR UPDATE` trigger to `user_progress` that silently skips all Bookkeys/Lectern namespace rows, preventing older deployed clients from re-uploading them. The current `schema.sql` must be reapplied in Supabase for this guard to take effect.
+3. Filter legacy Bookkeys/Lectern namespace entries from stored sync outboxes. If an older release moved Bookkeys records into the local guest snapshot, restore them to localStorage when absent and preserve those snapshot rows; never upload them.
 4. Extend cloud-sync tests to assert that all current and future `bookkeys:*` records, reward fingerprints and Lectern data remain local, legacy cloud rows are purged, cleanup failure blocks uploads, and old guest/outbox records are recovered without loss.
 5. Reuse the existing Build Logical Reasoning workflow for cloud-sync regression validation: `logical-reasoning-source`'s `npm run test:rewards` runs `node ../supabase/cloud-sync.test.mjs`, and the workflow path filter includes `supabase/**`. No duplicate workflow is needed.
 
