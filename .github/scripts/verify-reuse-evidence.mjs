@@ -133,11 +133,13 @@ export async function verifyExternalReuseEvidence(section, options = {}) {
     }
     if (FIELDS.slice(1).some((field) => !sourceUrls[field])) continue;
 
-    const headers = { Accept: "application/vnd.github+json" };
-    if (token) headers.Authorization = `Bearer ${token}`;
+    const apiHeaders = { Accept: "application/vnd.github+json" };
+    if (token) apiHeaders.Authorization = `Bearer ${token}`;
     try {
-      const requestOptions = { headers, signal: AbortSignal.timeout(15000) };
-      const commitResponse = await fetchImpl(`https://api.github.com/repos/${identity.owner}/${identity.repo}/commits/${identity.sha}`, requestOptions);
+      const signal = AbortSignal.timeout(15000);
+      const apiRequestOptions = { headers: apiHeaders, signal };
+      const rawRequestOptions = { headers: { Accept: "text/plain" }, signal };
+      const commitResponse = await fetchImpl(`https://api.github.com/repos/${identity.owner}/${identity.repo}/commits/${identity.sha}`, apiRequestOptions);
       if (!commitResponse.ok) {
         errors.push(`Candidate ${candidate.identity} pinned commit could not be resolved (HTTP ${commitResponse.status}).`);
         continue;
@@ -149,7 +151,7 @@ export async function verifyExternalReuseEvidence(section, options = {}) {
       }
       for (const [field, source] of Object.entries(sourceUrls)) {
         const rawUrl = `https://raw.githubusercontent.com/${source.owner}/${source.repo}/${source.sha}/${source.path}`;
-        const response = await fetchImpl(rawUrl, requestOptions);
+        const response = await fetchImpl(rawUrl, rawRequestOptions);
         if (!response.ok) errors.push(`Candidate ${candidate.identity} ${field} source file could not be fetched at the pinned revision (HTTP ${response.status}): ${source.path}`);
         else {
           const text = await response.text();
