@@ -1,9 +1,9 @@
 # Repository-wide curriculum audit — initial inventory
 
 **Date:** 2026-12-17 (IST)  
-**Issue:** [#535 — Audit and operationalise curriculum quality across all existing disciplines](https://github.com/guiltythreee/Limitless/issues/535)  
-**Base:** `main` (current at branch creation)  
-**Branch:** `docs/curriculum-ecosystem-audit-20261217`
+**Issue:** [#535 — Build a parameter-driven curriculum quality system across all disciplines](https://github.com/guiltythreee/Limitless/issues/535)  
+**Base:** `5bffb9ed07d22f859aea284ed0de98b91169c60b`  
+**Branch:** `feat/curriculum-quality-contract-mainline-20261217`
 
 ## Purpose and boundary
 
@@ -203,4 +203,4 @@ The high-level operating model is now specified as a reusable, parameter-level c
 
 The contract explicitly checks canonical/standard topic coverage, visual/illustration applicability and evidence, complete worked examples, practice-family progression, outcome-aligned assessment, and question/distractor/option quality. For single-correct MCQs it reuses LQAS-1.0: four options, one defensible key, three plausible misconception-based distractors and option-specific rationales. Other question types retain their own format rules.
 
-This is the definition stage only. It does not certify existing courses or claim that every adapter/validator already consumes the catalog. Course data remains in existing discipline owners; implementation and CI integration are the next stages.
+The 17-parameter catalog is consumed by the deterministic profile validator and checked in the existing Content Engine CI path. Five source-owned draft profiles exercise unlike unit shapes. This is an implementation pilot, not certification: discipline-specific academic review, reference verification, accessibility review and Core cold-solvability remain human gates.
