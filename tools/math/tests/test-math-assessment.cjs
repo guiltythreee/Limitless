@@ -35,6 +35,11 @@ assert.equal(variedSummary.status,'provisional-concern',
   'two independent failures across two families may produce only a provisional concern');
 assert.deepEqual(new Set(variedSummary.questionFingerprints),new Set(['m-1','m-2','m-3']));
 assert.equal(variedSummary.questionFamilyIds.length,2,'confirmation summary must retain family identities for later deduplication');
+assert.equal(variedSummary.responses.length,3,'completed confirmation must retain its three response-level evidence rows');
+assert.equal(variedSummary.responses[0].questionId,'m-1','response evidence must retain displayed-prompt identity');
+assert.equal(variedSummary.responses[0].result,'wrong','response evidence must preserve each independent outcome');
+assert.equal(variedSummary.responses[0].primarySkillId,undefined,
+  'the assessment summary must not invent a primary skill when the generator did not supply one');
 
 const sameFamily=varied.map(x=>({...x,questionFamilyId:'math.family.multiplication.facts'}));
 assert.equal(A.summarizeConfirmation('math.arithmetic.multiplication',sameFamily).status,'insufficient-evidence',
