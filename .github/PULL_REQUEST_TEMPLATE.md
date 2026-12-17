@@ -31,6 +31,22 @@ Complete this before substantial implementation. Keep it concise but evidence-ba
 
 **Evidence:** Existing Limitless paths/symbols, prior PRs/branches, platform/dependency options, and (only when a material gap remained) external repository + pinned revision and inspected files. State when external search was not warranted because local evidence already satisfied the requirement.
 
+**External candidates:** None — local/platform evidence already satisfies the requirement; or list each candidate below. Do not list an uninspected candidate as selected/rejected. Uninspected candidates must be marked `unverified`.
+
+For each external GitHub candidate, use one immutable commit SHA and provide all five source links (each file URL must use that same SHA):
+
+```markdown
+### External candidate: owner/repository@<40-character-commit-sha>
+- Status: selected | rejected | unverified
+- Artifact: https://github.com/owner/repository/tree/<40-character-commit-sha>
+- Compatibility: manifest/runtime evidence — https://github.com/owner/repository/blob/<40-character-commit-sha>/package.json
+- Behavior: implementation path and symbol — https://github.com/owner/repository/blob/<40-character-commit-sha>/src/implementation.ts
+- Corroboration: test or real call site — https://github.com/owner/repository/blob/<40-character-commit-sha>/test/implementation.test.ts
+- Rights: license text — https://github.com/owner/repository/blob/<40-character-commit-sha>/LICENSE
+```
+
+The CI verifier confirms the pinned commit and that the cited files are retrievable. This is provenance validation, not proof that the code semantically supports the claim; the independent verifier must read and assess the contents.
+
 **Architecture reuse:** Are we using an existing architecture? Name its canonical owner/modules, boundaries, contracts and extension points. State what is reused/extended/adapted. If introducing a new architecture, identify the proven gap that existing systems cannot meet and explain coexistence/migration. For a small bounded change that does not affect architecture, state why this is not applicable.
 
 **Decision:** Take | Borrow | Build | Blocked | Needs human approval — explain why. For Build, name the strongest rejected reuse options and the incompatibility/gap. Do not call an unread candidate rejected or suitable.
@@ -46,6 +62,20 @@ Complete this before substantial implementation. Keep it concise but evidence-ba
 - [ ] Remaining unverified behaviour and known risks are stated below.
 
 **Validation evidence / screenshots / test paths:**
+
+## Independent verification (complete for substantial changes; verifier must not be the author)
+
+**Verifier:**
+
+**Exact PR-head SHA inspected:**
+
+**Primary evidence independently checked:** local paths/symbols; external repository + immutable revision; manifest/runtime; license text; implementation; test/call site.
+
+**Diff-to-decision check:** Does the implementation follow the recorded Take/Borrow/Build decision without duplicate architecture or unjustified dependencies?
+
+**Exact-head tests independently inspected or rerun:**
+
+**Result:** Verified | Partially verified | Blocked — include evidence links and explain any unknowns. Do not select Verified when decisive evidence is inaccessible or only author-reported.
 
 **Related PRs, branches, upstream projects, or references:**
 
