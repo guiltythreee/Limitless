@@ -1,6 +1,6 @@
 # Limitless project tracker
 
-**Last updated:** 2026-12-17 (IST; current main `5957ba1170f780864dbdcef1ec311db50764b793`; latest successful Cloudflare production verification remains run #50041289606 on application commit `f675c55aa1aa676e7551cc992675f262677dd002`; latest freshness runs #50047469275 and #50047766219 failed safely before deployment; 11 open issues and 8 open PRs remain under active triage).
+**Last updated:** 2026-12-17 (IST; current main `f3ecc484a260b915ae580deba3c8766a168b6d2c`; latest successful Cloudflare production deployment is run #50049246080 on this commit; all five static export freshness gates passed; 11 open issues and 5 open PRs remain under active triage).
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
@@ -374,7 +374,7 @@ Together, #566 and #560 prove the expanded Maths Trainer test-only auto-merge pa
 **Recovery policy:** Closed/superseded branches remain intact. No historical branch was deleted or force-updated by this reconciliation.
 
 
-## Curriculum quality contract implementation and export reconciliation — 17 December 2026
+## Curriculum quality contract implementation and interim export reconciliation — 17 December 2026 (superseded by final publication below)
 
 - **Current main:** `e4e0b24e4ab0a8cea46787dcc407b02d83011c80`. PR #570 merged as `6bcfa0bc3e2c7b7db9f894a66ddfa65d6915d6c0` (merged by the repository owner); PR #573 subsequently merged the Node 24 workflow maintenance.
 - **Implementation:** [PR #570](https://github.com/guiltythreee/Limitless/pull/570) delivered the 17-parameter catalog mapped to nine profile groups, TypeScript profile contract, deterministic catalog/profile validation, source-only validation mode, regression fixtures and integration into the existing Content Engine report/workflow.
@@ -387,3 +387,15 @@ Together, #566 and #560 prove the expanded Maths Trainer test-only auto-merge pa
 - **Next publication step:** review and merge the five export-only PRs. Their merges will refresh all five source markers; then verify a new Cloudflare deployment and production routes/assets. Do not edit `.source-commit` markers by hand.
 - **Remaining human curriculum work:** keep issue #535 open. The five profiles remain drafts; subject-owner review, authoritative references, accessibility, outcome-to-teaching/practice/assessment evidence and Core cold-solvability are not certified by deterministic CI.
 - **Other open PRs remain separate:** #574 adaptive Maths Trainer evidence, #580 Probability source-backed evidence, #567 Probability evidence gate, #553 Content Engine PR delta report, #558 Logical Reasoning README correction, #551 shared sound feedback and #549 Lean rank-nullity pilot; #581 post-merge tracker reconciliation.
+
+
+## Final curriculum-quality publication and Cloudflare deployment — 17 December 2026
+
+- **Current main:** `f3ecc484a260b915ae580deba3c8766a168b6d2c`.
+- **Merged implementation:** PR #570 merged as `6bcfa0bc3e2c7b7db9f894a66ddfa65d6915d6c0`. PRs #575 Linear Algebra, #576 Statistics, #577 Probability, #578 Logical Reasoning and #579 Metallurgy refreshed all five generated static exports. PRs #558, #580 and #581 also merged. Duplicate implementation PRs #550 and #569 remain closed unmerged with their branches preserved.
+- **Curriculum quality report:** 5 profiles, 0 hard errors, 73 review findings, 4 needs-review profiles, 1 not-ready workspace, 0 ready-for-owner-decision profiles, 0 certified profiles and 6 unprofiled registrations. Exact-head validation recorded 21 passed checks, 9 conditional skips and 0 failures. Findings remain human review evidence; they are not automatic certification.
+- **Production deployment:** [Cloudflare run #50049246080](https://github.com/guiltythreee/Limitless/actions/runs/50049246080) succeeded on the current main commit. All five export freshness checks passed; Bookkeys production build, content registry/routes, Studies/navigation, search compatibility, Worker/static assets, Bookkeys production iframe and production search index checks passed. This is the verified production deployment after the curriculum contract merge.
+- **Auto-merge boundary:** generated export directories remain outside the trusted auto-merge validator allowlist and were merged manually after their exact-head checks passed. Do not weaken the policy or add export-path mappings without a separate review.
+- **Issue #535 remains open:** the metadata contract pilot is implemented, but subject-owner scope/reference approval, independent review, accessibility and Core cold-solvability remain human gates. The five profiles stay drafts.
+- **Next curriculum layer:** [PR #582](https://github.com/guiltythreee/Limitless/pull/582) adds topic/concept, visual, worked-example, practice-progression and option-specific question evidence. Its Agent PR evidence passed, but its Content Engine check was cancelled after main advanced to `f3ecc`; update it to current main and rerun the exact-head workflow before merge.
+- **Other open PRs:** #583 Maths Trainer adaptive evidence foundation, #582 topic/visual/question evidence, #553 Content Engine PR delta report, #551 shared sound feedback and #549 Lean rank-nullity pilot. There are 5 open PRs and 11 open issues.
