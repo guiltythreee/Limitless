@@ -4,7 +4,7 @@
 
 **Keep the current production deployment architecture for now.** Adopt the improvements already validated—shared export publisher and deterministic Statistics build IDs—but do not remove committed module exports or the production freshness guard yet.
 
-The CI build-and-stage alternative is being tested in [PR #736](https://github.com/guiltythreee/Limitless/pull/736). Its five-module build matrix and Statistics repeat-build gate pass. The final staging assembly and Wrangler dry-run are still queued in [run #50122868597](https://github.com/guiltythreee/Limitless/actions/runs/50122868597), so end-to-end feasibility is not yet proven.
+The CI build-and-stage alternative was tested in [PR #736](https://github.com/guiltythreee/Limitless/pull/736). All five module builds, the Statistics repeat-build gate, complete isolated staging validation and Wrangler dry-run passed in [run #50122868597](https://github.com/guiltythreee/Limitless/actions/runs/50122868597). This proves build/stage feasibility, not live Cloudflare version-skew or rollback safety.
 
 A production deployment after the Statistics refresh passed completely: [run #50122391969](https://github.com/guiltythreee/Limitless/actions/runs/50122391969), Worker version `c4a1a2ff-4f96-442e-b16e-08c15319e485`.
 
@@ -84,7 +84,7 @@ Current prototype run: [#50122868597](https://github.com/guiltythreee/Limitless/
 - Compressed module artifacts total approximately 29.1 MB: Probability 26.0 MB, Metallurgy 2.12 MB, Logical Reasoning 0.36 MB, Linear Algebra 0.35 MB, Statistics 0.21 MB. These are GitHub artifact ZIP sizes, not Cloudflare upload size.
 - The module matrix completed in approximately 29–45 seconds per job, with the five jobs running in parallel.
 - Earlier staging attempts exposed two pipeline assumptions: Studies catalogue generation imports source workspaces, and the content engine reads configured source content roots. The current prototype generates the catalogue before staging, overlays fresh module outputs into the workspace root for content-engine generation/registration validation, then copies the generated content registry, search index and relationships into the isolated stage tree.
-- The final stage assembly, source/cache exclusion check and Wrangler dry-run have not yet passed; the stage job is queued.
+- The final stage assembly, source/cache exclusion check and Wrangler dry-run all passed. The assembled staging artifact was uploaded at 47,356,712 bytes. This remains a non-production prototype.
 
 ## Recommendation
 
@@ -92,7 +92,7 @@ Current prototype run: [#50122868597](https://github.com/guiltythreee/Limitless/
 2. **Keep** the reusable publisher and exact-source freshness checks.
 3. **Keep** deterministic Statistics build IDs and the repeat-build regression gate.
 4. **Do not remove committed exports or freshness markers yet.** The production pipeline is stable and has just passed a full deployment.
-5. Complete PR #736's stage assembly and Wrangler dry-run. If they pass, use the result as a feasibility proof—not as authorization to switch production.
+5. Treat PR #736's successful stage assembly and Wrangler dry-run as a feasibility proof—not as authorization to switch production. Before any migration, validate cache/version skew and rollback on an isolated Cloudflare staging Worker.
 6. Before any production migration, test an isolated Cloudflare staging Worker for:
    - old HTML requesting assets after a new Worker version is activated;
    - cache headers and immutable chunk behavior;
@@ -106,3 +106,12 @@ Current prototype run: [#50122868597](https://github.com/guiltythreee/Limitless/
 - PR #736 remains open for review because the repository auto-merge policy treats every `.github/` path as high-risk infrastructure. This is an explicit policy hold, not a failed test.
 - PR #754 was automatically merged after its required checks passed, confirming low-risk generated-export PR auto-merge is functioning.
 - No curriculum content, question IDs, learner progress, Supabase records or user-uploaded Bookkeys files were modified by this architecture work. Bookkeys uploads remain client-local; the CI build only packages application code.
+
+
+## Latest verification checkpoint — 17 December 2026
+
+- Current main at evidence capture: `bca5ee264f5f478c4f6d8b07fe150fa957a6b760`; the five production export markers all match their declared source-input pathspecs.
+- Statistics generated-export PR #754 merged as `c4e4f68b0abb2333449e981582a9205151622fba`. Cloudflare deployment [#50122391969](https://github.com/guiltythreee/Limitless/actions/runs/50122391969) passed all deployment and production verification steps. Worker version: `c4a1a2ff-4f96-442e-b16e-08c15319e485`.
+- Build-and-stage run [#50122868597](https://github.com/guiltythreee/Limitless/actions/runs/50122868597) passed all five module build/test jobs, the Statistics byte-identical rebuild, isolated asset-tree assembly, content/search validation, route/exclusion validation and Wrangler dry-run. Artifact: 47,356,712 bytes.
+- PR #736 remains open because `.github/` changes are classified as high-risk infrastructure by the repository auto-merge policy. Its successful dry-run is not a human approval to replace the current committed-export release path.
+- **Decision remains Borrow / keep current production architecture.** The shared publisher, deterministic build contract and freshness gate are now validated. Build-at-deploy still needs real staging-Worker cache/version-skew and rollback evidence before any migration proposal.
