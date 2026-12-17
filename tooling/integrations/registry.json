@@ -2,11 +2,11 @@
   "schema_version": 1,
   "registry_name": "Limitless Open-source Integration Registry",
   "purpose": "Internal maintenance inventory for adopted open-source tools and the separate Lean verification pilot. This is not a learner-data, curriculum, or runtime service registry.",
-  "audited_main_commit": "2644d243cad843043b7e90d36888245fa786611e",
+  "audited_main_commit": "6fee5b572d492a3ff1836b52866f171c3b227e3a",
   "registry_policy": {
     "version_source_of_truth": "Each component records its authoritative in-repository version pin or, for the Lean pilot, its open PR source. Update this registry in the same change as any version/pin change.",
     "transitive_dependencies": "Record exact transitive revisions only where a committed lockfile or manifest provides them. Do not infer transitive versions from a direct requirement pin.",
-    "health_semantics": "not_scheduled means the integration has no recurring health evidence yet; historical CI or deployment success is not current continuous health.",
+    "health_semantics": "scheduled_pending_first_run means the recurring workflow is configured but no scheduled run has yet produced a report; the dated per-run health artifact is authoritative. not_scheduled means no recurring check exists. Historical CI/deployment evidence is never current continuous health.",
     "license_semantics": "license_declaration is the upstream declaration recorded by the adoption review, not a substitute for reviewing the complete license text, model weights, or transitive notices before redistribution.",
     "status_semantics": [
       "active",
@@ -65,7 +65,7 @@
         "Review new or suppressed zizmor findings and any changed workflow trust boundary."
       ],
       "health": {
-        "status": "not_scheduled",
+        "status": "scheduled_pending_first_run",
         "last_evidence": {
           "kind": "adoption_release",
           "commit": "4556736383817d8738e14c28aab7c5eeb81dde54",
@@ -173,7 +173,7 @@
         "Manual keyboard, screen-reader, contrast, zoom and real-device review remains required for the labs."
       ],
       "health": {
-        "status": "not_scheduled",
+        "status": "scheduled_pending_first_run",
         "last_evidence": {
           "kind": "historical_ci",
           "commit": "4556736383817d8738e14c28aab7c5eeb81dde54",
@@ -238,7 +238,7 @@
         "A subject reviewer must approve expected answers, domain assumptions, units and tolerance for any benchmark expansion."
       ],
       "health": {
-        "status": "not_scheduled",
+        "status": "scheduled_pending_first_run",
         "last_evidence": {
           "kind": "historical_ci",
           "commit": "4556736383817d8738e14c28aab7c5eeb81dde54",
@@ -308,7 +308,7 @@
         "Real PDF/OCR, equations, tables, diagrams, citations and layout need source-by-source review before academic use."
       ],
       "health": {
-        "status": "not_scheduled",
+        "status": "scheduled_pending_first_run",
         "last_evidence": {
           "kind": "historical_ci",
           "commit": "4556736383817d8738e14c28aab7c5eeb81dde54",
@@ -378,7 +378,7 @@
         "Automated checks are not full accessibility certification; review reading order, screen-reader behaviour, keyboard use, headings, tables, alternatives and contrast."
       ],
       "health": {
-        "status": "not_scheduled",
+        "status": "scheduled_pending_first_run",
         "last_evidence": {
           "kind": "historical_ci",
           "commit": "4556736383817d8738e14c28aab7c5eeb81dde54",
@@ -460,7 +460,7 @@
         "JupyterLite first-use, browser compatibility, download size, offline behaviour and accessibility must be accepted before production promotion."
       ],
       "health": {
-        "status": "not_scheduled",
+        "status": "scheduled_pending_first_run",
         "last_evidence": {
           "kind": "historical_ci",
           "commit": "4556736383817d8738e14c28aab7c5eeb81dde54",
@@ -513,7 +513,7 @@
         "Review keyboard operation, graph description, contrast, zoom and mobile usability."
       ],
       "health": {
-        "status": "not_scheduled",
+        "status": "scheduled_pending_first_run",
         "last_evidence": {
           "kind": "historical_ci",
           "commit": "4556736383817d8738e14c28aab7c5eeb81dde54",
@@ -566,7 +566,7 @@
         "Review mathematical correctness, equations, labels, pacing, visual density and exported video."
       ],
       "health": {
-        "status": "not_scheduled",
+        "status": "scheduled_pending_first_run",
         "last_evidence": {
           "kind": "historical_ci",
           "commit": "4556736383817d8738e14c28aab7c5eeb81dde54",
@@ -617,7 +617,7 @@
         "Review recipe preview and output on a disposable copy before using any canonical dataset."
       ],
       "health": {
-        "status": "not_scheduled",
+        "status": "scheduled_pending_first_run",
         "last_evidence": {
           "kind": "historical_ci",
           "commit": "4556736383817d8738e14c28aab7c5eeb81dde54",
@@ -673,7 +673,7 @@
         "Native Windows/Docker Desktop preflight and model-backed first-use are not yet verified; review actual exported patches before application."
       ],
       "health": {
-        "status": "not_scheduled",
+        "status": "scheduled_pending_first_run",
         "last_evidence": {
           "kind": "historical_ci",
           "commit": "4556736383817d8738e14c28aab7c5eeb81dde54",
