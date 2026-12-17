@@ -61,7 +61,7 @@ attempts=Array.from({length:6},(_,i)=>({
   s:'Multiplication',t:'scribe',r:'wrong',time:3,target:5,effectiveTarget:5,
   q:'assisted tier prompt '+i,independent:false,hintCount:1
 }));
-assert.deepEqual(coach.localSkillTierStats(),[],
+assert.equal(coach.localSkillTierStats().length,0,
   'hinted/assisted attempts must not create tier-level independent evidence');
 
 const analysed = coach.analyseByTier();
