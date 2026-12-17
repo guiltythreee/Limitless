@@ -77,3 +77,26 @@ The 17 December Cloudflare production deployment emitted a Node 20 deprecation w
 - [OSV-Scanner GitHub reusable workflow](https://google.github.io/osv-scanner/github-action/)
 - [Dependabot configuration options](https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file)
 - [Cloudflare Wrangler Action v4.1.3 action metadata](https://github.com/cloudflare/wrangler-action/blob/v4.1.3/action.yml)
+
+
+## Verified remediation and deployment closeout — 17 December 2026
+
+The initial full OSV scan found two resolved-package vulnerabilities:
+- `ws@8.22.0`, GHSA-37g9-w4hg-h9qr, in `tools/typing/tests/package-lock.json`.
+- `glob@7.2.3`, GHSA-c6wh-w8c3-cv3g, in `tooling/web-quality/package-lock.json`.
+
+Both were removed from the resolved dependency trees:
+- [PR #675](https://github.com/guiltythreee/Limitless/pull/675) upgraded jsdom to 31.3.0 in the Typing test harness. The updated lockfile contains no `ws` entry; Bookkeys regression and TypeScript migration tests passed.
+- [PR #679](https://github.com/guiltythreee/Limitless/pull/679) upgraded Lighthouse CI to 0.17.0 and synchronized the integration registry. The updated lockfile contains no `glob` entry; browser interaction, axe-core and Lighthouse checks passed.
+
+The fresh full mainline OSV scan [#50110947991](https://github.com/guiltythreee/Limitless/actions/runs/50110947991), on commit `eda4b622c2f9867aa817582dda3f4414f0688b17`, completed successfully and uploaded SARIF with **zero results**. This is the post-remediation verification. The scan ran after #673, #674, #675, #677, #679, #682, #687 and #688 were merged.
+
+Dependabot PR handling is now bounded: only dependency manifests, lockfiles, GitHub Actions workflow pins and the canonical integration registry are permitted in a bot-authored `chore(deps):` PR. Other source paths are rejected. Dependabot PRs skip the PAT-backed Project #1 add action because the secret is withheld from their `pull_request` event; owner/human PR registration is unchanged. The existing action is pinned to v2.0.1.
+
+The five protected static exports were refreshed through #716 Logical Reasoning, #718 Linear Algebra, #719 Metallurgy and #720 Probability. The post-merge Cloudflare deployment [#50113428828](https://github.com/guiltythreee/Limitless/actions/runs/50113428828) passed the all-five-export freshness gate and production smoke tests for study routes, asset exclusions, Bookkeys, Open Source tooling labs, Maths Trainer progress/backup and the production search index.
+
+Major TypeScript 7, Node type-definition 26, jsdom 31.3 in other course workspaces, pdfjs-dist 6.5 and Wrangler Action v4 remain unmerged for separate compatibility review. TypeScript 7 builds failed in Logical Reasoning and Linear Algebra. The Wrangler Action v4.1.3 metadata still declares Node 20, so the v4 update is not an automatic deprecation fix.
+
+Issue [#672](https://github.com/guiltythreee/Limitless/issues/672) remains the human-review queue for OpenRefine 3.10.1 and Lean 4 4.37.1. No source pin was changed automatically. Lean/Mathlib compatibility and independent expert review remain mandatory.
+
+The first scheduled health report is still pending. The push-triggered report is not a substitute for the weekly Monday 06:17 UTC first-run gate or the monthly day-1 06:47 UTC OpenHands image scan.
