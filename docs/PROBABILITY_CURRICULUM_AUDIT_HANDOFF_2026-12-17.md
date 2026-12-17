@@ -2,9 +2,9 @@
 
 **Date:** 2026-12-17 (IST)  
 **Issue:** [#535 Operationalise the Curriculum Design Standard across existing courses](https://github.com/guiltythreee/Limitless/issues/535)  
-**Base main:** `711bc1e5f262ed00c78d9a0b537423a86d3a65dc`  
+**Base main:** `e4e0b24e4ab0a8cea46787dcc407b02d83011c80`  
 **Pilot:** Probability, owned by `probability-source/`  
-**Implementation branch:** `feat/probability-evidence-latest-main-20261217`
+**Implementation branch:** `feat/probability-curriculum-evidence-mainline-20261217`
 
 ## Decision and scope
 
@@ -142,6 +142,11 @@ The original implementation branch and PR #546 are preserved. This refreshed int
 
 ## Current-main reconciliation — 2026-12-17
 
-This branch is based on main `711bc1e5f262ed00c78d9a0b537423a86d3a65dc`, which includes the protected tracker/automation reconciliation, the event-driven auto-merge dispatcher, the positive test-only auto-merge demonstration PR #566 (merge commit `f675c55aa1aa676e7551cc992675f262677dd002`), and the complete historical branch inventory merge PR #552. The Probability implementation remains limited to the same eight owning files; it does not import any unrelated PR changes or modify learner-facing behaviour/data.
+This branch is based on main `e4e0b24e4ab0a8cea46787dcc407b02d83011c80`, after the curriculum quality contract PR #570 was merged. The Probability implementation remains limited to the same eight owning files; it does not import any unrelated PR changes or modify learner-facing behaviour/data.
 
 The preceding candidate PR #565 passed Probability, Content Engine, shared-study, tooling/security, navigation and Agent PR checks on its own exact head, but main advanced afterwards. Those results are historical for this branch. All required validators and Agent PR evidence must pass again against this branch's exact head before review/merge. Independent subject-matter review, Core cold-solving, solution/answer-key verification, and accessibility/first-use review remain outstanding.
+
+
+## Current mainline refresh — 2026-12-17
+
+The Probability evidence implementation has been replayed onto current main after PR #570. This branch is zero commits behind its base. All prior checks on PR #567 are historical until the refreshed exact head passes its own CI. Independent Probability subject-matter review, Core cold-solving, answer/solution verification and accessibility/first-use review remain outstanding.
