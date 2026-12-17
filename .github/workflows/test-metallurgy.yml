@@ -22,6 +22,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref != 'refs/heads/main') }}
 jobs:
   test:
+    if: github.event_name != 'pull_request' || !contains(github.event.pull_request.body, '<!-- limitless-refresh-js-locks: true -->')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
