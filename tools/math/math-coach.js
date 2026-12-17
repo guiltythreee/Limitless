@@ -290,7 +290,8 @@
     analyseByTier: analyseByTier,
     learnerModel: learnerModel,
     learningEvidenceRows: learningEvidenceRows,
-    buildAdaptivePlan: buildAdaptivePlan,\n    buildRetentionPlan: buildRetentionPlan,
+    buildAdaptivePlan: buildAdaptivePlan,
+    buildRetentionPlan: buildRetentionPlan,
     prescription: prescription,
     snapshotBefore: snapshotBefore,
     buildDrillCfg: buildDrillCfg
