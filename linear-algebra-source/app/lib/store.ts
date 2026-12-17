@@ -170,6 +170,9 @@ function ensureLoaded() {
 }
 
 export function retrySave(): boolean {
+  if (typeof window === "undefined") return false;
+  const cloudSync = (window as Window & { LimitlessCloudSync?: { isReady?: () => boolean } }).LimitlessCloudSync;
+  if (cloudSync?.isReady?.() === false) return false;
   ensureLoaded();
   const saved = persist(state);
   if (saved) listeners.forEach((listener) => listener());
