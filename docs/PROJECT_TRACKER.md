@@ -579,3 +579,33 @@ Make every Limitless application understandable and usable during slow, partial,
 - No hosting/framework migration or duplicate registry/backend/datastore is introduced.
 
 **First milestone:** complete and publish the route/data-class findings matrix. The Metallurgy pilot is a narrowly scoped, directly evidenced defect fix; no global abstraction, dependency, service worker or cache-policy change is included.
+
+## Limitless Development Dashboard — project to-do (17 December 2026)
+
+**Status:** planned; not started. This is an internal development-operations tool, separate from the learner-facing Limitless application.
+
+### Goal
+
+Give the project owner a persistent, at-a-glance view of Limitless development without requiring an AI agent for routine status checks. It must remain useful when no AI agent is available, while remaining connected to the existing GitHub workflow rather than becoming an independent source of truth.
+
+### Ownership and boundaries
+
+- GitHub remains authoritative for issues, pull requests, commits, reviews, branches and Actions results. Cloudflare remains authoritative for production deployment state.
+- The dashboard reads and organizes those sources; it does not duplicate them into a separately maintained project database.
+- AI assistance is optional and additive: it may explain findings or propose next actions, but routine status refresh, filtering and navigation must work without AI.
+- The first release is read-only. No merge, issue mutation, branch mutation, deployment, secret access or learner/account-data access.
+- Show source links, last-updated timestamps, stale-data indicators and the difference between automated evidence and human acceptance.
+- Optimize for one human maintainer with limited review capacity: surface a small, evidence-ranked queue of decisions and blockers rather than an unprioritized wall of activity.
+
+### Project To-Do
+
+- [ ] Inspect existing GitHub Projects, issue/PR intake automation, workflow summaries, deployment checks and tracker conventions; reuse them rather than create a competing workflow.
+- [ ] Define a minimal dashboard view for active projects, issues, PR/check status, recent merges, deployment status, audit findings, blockers and next actions.
+- [ ] Implement GitHub-backed read-only data retrieval with least-privilege permissions, pagination, rate-limit handling, caching and clear stale/error states.
+- [ ] Make project ownership and status derivable from existing issue/PR labels, milestones, tracker links and workflow metadata where possible; identify any small metadata gaps before adding new fields.
+- [ ] Provide a concise human-review queue that groups related PRs, identifies exact-head CI status, flags overlapping/stale branches and distinguishes decisions that genuinely require the owner.
+- [ ] Add automated refresh and deterministic tests for pagination, partial API failure, stale data, rate limits, missing permissions and empty states.
+- [ ] Choose hosting and deployment only after inspecting existing Limitless/Cloudflare infrastructure and access boundaries; do not add a new backend or datastore without demonstrated need.
+- [ ] Document setup, permissions, operating cost, failure modes and maintenance ownership. Keep the dashboard independently useful without AI and safe to leave unattended.
+
+**First milestone:** a read-only prototype that summarizes GitHub issues, PRs and exact-head checks from existing sources, with visible freshness and source links. No write actions or separate project database.
