@@ -25,7 +25,7 @@ on:
       - "shared/site-nav.mjs"
       - "shared/studies/**"
       - "probability-source/app/studies/registration.ts"
-      - "logical-reasoning-source/app/studies/registration.ts"
+      - "logical-reasoning-source/app/studies/**"
       - "linear-algebra-source/app/studies/registration.ts"
       - "linear-algebra-source/app/content/**"
       - "linear-algebra/**"
