@@ -246,8 +246,9 @@
     slots.forEach(function(slot){
       var key=slot.skillId+'\u0000'+slot.tierId;
       if(!grouped[key])grouped[key]={skillId:slot.skillId,tierId:slot.tierId,strategies:[],reason:slot.reason,
-        evidence:slot.evidence,evidenceToChange:slot.evidenceToChange};
+        evidence:slot.evidence,evidenceToChange:slot.evidenceToChange,details:[]};
       if(grouped[key].strategies.indexOf(slot.strategy)<0)grouped[key].strategies.push(slot.strategy);
+      grouped[key].details.push({strategy:slot.strategy,reason:slot.reason,evidenceToChange:slot.evidenceToChange});
     });
     Object.keys(grouped).forEach(function(key){skillPlans.push(grouped[key]);});
     return{
