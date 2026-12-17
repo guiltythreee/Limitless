@@ -531,7 +531,7 @@ The first Cloudflare asset-manifest audit found build-only workspace files and B
 ## Resilient Experience System — project to-do (17 December 2026)
 
 **Tracking issue:** [#699 — Build a resilient loading and network-recovery experience across Limitless](https://github.com/guiltythreee/Limitless/issues/699).
-**Status:** initial audit underway; focused Metallurgy recovery pilot is in [PR #711](https://github.com/guiltythreee/Limitless/pull/711). Exact-head Metallurgy regression and static-export checks passed on the initial PR head; PR evidence gate rerun remains pending. No new dependencies, cache policy or hosting changes.
+**Status:** source-level route audit matrix recorded in [RESILIENT_EXPERIENCE_AUDIT_MATRIX_2026-12-17.md](RESILIENT_EXPERIENCE_AUDIT_MATRIX_2026-12-17.md). Focused Metallurgy recovery pilot is in [PR #711](https://github.com/guiltythreee/Limitless/pull/711); exact-head CI must be rerun after documentation changes and main-branch synchronization. The audit found that per-topic fetch errors in `course-lessons.ts` are swallowed as missing content, so the retry hook may not receive the failure; MT200 paper fetch also lacks retry. No new dependencies, cache policy or hosting changes.
 **Baseline:** main `9a10860d7aee1102910a21494bcccd4863425f14` (17 December 2026). Revalidate production before deployment.
 
 ### Goal
@@ -539,6 +539,8 @@ The first Cloudflare asset-manifest audit found build-only workspace files and B
 Make every Limitless application understandable and usable during slow, partial, failed or interrupted network activity. Keep the existing Cloudflare + Supabase architecture, route ownership, course engines and learner-data boundaries. This is a cross-site experience/engineering standard, not a template adoption or framework migration.
 
 ### Initial audit evidence
+
+The route-by-route source audit is recorded in [the resilience matrix](RESILIENT_EXPERIENCE_AUDIT_MATRIX_2026-12-17.md). It covers the hub, Probability, Linear Algebra, Statistics, Logical Reasoning, Metallurgy, Competition, Bookkeys, Maths Trainer and Quant Trading. Browser throttling/offline acceptance remains unperformed.
 
 - The application already contains useful route-local patterns: Codeforces request timeouts/cancellation and retry feedback; Competition partial-failure handling; Metallurgy local loading/error states; Cloudflare's endpoint-specific CSES cache; Bookkeys local-first storage; shared Studies/learning-player contracts; and Playwright, axe-core and Lighthouse tooling.
 - MT201/MT202 chapter loaders cache promises in module-level Maps. A rejected fetch promise remains cached, so another load can reuse the rejection rather than issue a fresh request.
@@ -578,7 +580,7 @@ Make every Limitless application understandable and usable during slow, partial,
 - Tests exercise realistic failure/recovery journeys and production verification is recorded where applicable.
 - No hosting/framework migration or duplicate registry/backend/datastore is introduced.
 
-**First milestone:** complete and publish the route/data-class findings matrix. The Metallurgy pilot is a narrowly scoped, directly evidenced defect fix; no global abstraction, dependency, service worker or cache-policy change is included.
+**First milestone:** source-level route/data-class matrix is published. Before treating the Metallurgy pilot as validated, add an integration test for a failed individual lesson/example fetch through `loadCourseLessons`; current per-file catches can turn request failure into missing content and bypass the hook's retry state. Then add targeted retry coverage for Probability and MT200, and fix the hub's stuck Learning Pulse loading placeholder. No global abstraction, dependency, service worker or cache-policy change is justified yet.
 
 ## Limitless Development Dashboard — project to-do (17 December 2026)
 
