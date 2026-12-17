@@ -3,8 +3,7 @@
 **Date:** 2026-12-17 (IST)  
 **Issue:** [#572 — Build evidence-based adaptive training for Maths Trainer](https://github.com/guiltythreee/Limitless/issues/572)  
 **Repository:** `guiltythreee/Limitless`  
-**Rebased onto current main:** `baaa239d581236cf61ea979649c7cd6022bd6e1d`  
-**Branch:** `feat/math-trainer-first-use-assessment-mainline-20261217` (rebased from a staging ref)
+**Status:** Phase 2 merged and included in the successful Cloudflare production deployment.
 
 ## User outcome
 
@@ -12,7 +11,7 @@ A learner can start an untimed baseline check-in from the Math Trainer menu, ans
 
 ## Reuse decision
 
-**Borrow and extend.** The existing `tools/math/engine.js` generator and `skill-taxonomy.js` taxonomy remain the owners of question generation and skill identity. The existing `storage.js` adapter remains the sole persistence owner; the assessment uses two additive keys. The existing `game.js` screen/navigation and `index.html` entry point own the interaction. No second generator, learner model, or storage abstraction is introduced. External candidates were not needed because the local architecture already supplies the required generator, taxonomy, and persistence boundaries.
+**Borrow and extend.** The existing `tools/math/engine.js` generator and `skill-taxonomy.js` taxonomy remain the owners of question generation and skill identity. The existing `storage.js` adapter remains the sole persistence owner; the assessment uses two additive keys. The existing `game.js` screen/navigation and `index.html` entry point own the interaction. No second generator, learner model, or storage abstraction is introduced. The local architecture already supplies the required generator, taxonomy and persistence boundaries.
 
 ## Diagnostic safeguards
 
@@ -26,15 +25,21 @@ A learner can start an untimed baseline check-in from the Math Trainer menu, ans
 
 ## Data and compatibility
 
-- Adds `limitless.math.v1.assessments` and `limitless.math.v1.assessmentDraft`; existing keys and records are retained.
+- Adds `limitless.math.v1.assessments` and `limitless.math.v1.assessmentDraft`.
 - Assessment attempts are not written into ordinary run attempts, coach statistics, XP, rank, streaks, or rewards.
 - Progress export/import includes completed assessment history and the unfinished draft additively; importing a draft preserves a newer local draft.
 - No account, Supabase, or server-side schema is changed.
 
-## Validation
+## Merge and validation
 
-The existing Maths Trainer workflow discovers `tools/math/tests/test-*.cjs` automatically. On rebased code head `bf9b0f458f8beb37935a90d29fb81337276e9c33`, all 21 Maths Trainer regression files passed, including the new diagnostic and UI contract tests. Agent PR evidence, Site navigation contract, backlog registration and Content Processing Engine also passed. Subsequent commits contain documentation-only changes; no application code changed after the passing code-head regression run. All required PR workflows passed on the latest verified head. Browser interaction and responsive/accessibility checks have not been directly exercised and remain required before merge.
+- **PR:** [#622](https://github.com/guiltythreee/Limitless/pull/622), merged to `main` as `0a9e8d2f60f79abf930ab7ebdb36602c379e58bb`.
+- **Exact PR head:** `00e96ecbdf158f6799f7626cead83d4b64c7c825`.
+- **CI:** all seven associated PR workflow runs passed: Maths Trainer Regression Tests, both Agent PR evidence gate runs, Site navigation contract, Content Processing Engine and both Engineering Backlog sync runs.
+- **Cloudflare:** initial run [#50069509074](https://github.com/guiltythreee/Limitless/actions/runs/50069509074) stopped safely because the Probability export was stale. The normal publisher merged Probability export PR #608. Subsequent deployment [#50071275926](https://github.com/guiltythreee/Limitless/actions/runs/50071275926) passed on main `f4d36c07ce3a8bde10fb2d6fa4e81b55aeba7327`.
+- The successful deploy passed all five export-freshness checks, Bookkeys build/staging, content registry/routes, Studies/navigation, search compatibility, Worker/static assets, Bookkeys production routes, Open Source tooling assets, Bookkeys production iframe browser test and production search-index verification.
+- Wrangler serves root static assets via the Worker. The deployed asset tree includes `tools/math/index.html` and `tools/math/assessment.js`.
+- Manual browser interaction, responsive-layout and accessibility review were explicitly waived by the owner for this delivery. They were not performed and are not claimed as automated coverage.
 
-## Reconciliation
+## Reconciliation and preservation
 
-The original assessment branch and the pre-rebase clean branch are preserved as recovery sources. The active feature branch is rebased onto current main and carries only the Phase 2 assessment layer. Phase 1 remains owned by the merged mainline implementation. The three intervening main commits are included in the new base, not duplicated in the PR diff.
+Phase 1 remains the owner of evidence metadata and conservative weakness safeguards. Phase 2 adds the first-use flow on top of those contracts. The original assessment branches remain preserved as recovery sources. No existing progress key or learner record was deleted or migrated.
