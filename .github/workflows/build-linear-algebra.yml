@@ -45,6 +45,9 @@ jobs:
       - name: Test learning adapter, intelligence and landing page
         working-directory: linear-algebra-source
         run: npm run test:app
+      - name: Test local progress storage recovery and conflict protection
+        working-directory: linear-algebra-source
+        run: npm run test:storage
 
       - name: Validate curriculum routes and question quality
         working-directory: linear-algebra-source
