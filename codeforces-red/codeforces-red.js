@@ -76,7 +76,7 @@
     ]}
   ];
   function defaultRoadmapState() {
-    return {checks:{},resourceChecks:{},weekly:{solved:0,contests:0},weeklyManual:{contests:0},active:0,ready:[]};
+    return {checks:{},resourceChecks:{},weekly:{solved:0,contests:0},weeklyManual:{contests:0},active:0,ready:[],nextBandCounts:{}};
   }
   let roadmapState = defaultRoadmapState();
   const roadmapStore = window.LimitlessStorageHealth.createJsonStore({
