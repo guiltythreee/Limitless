@@ -235,7 +235,7 @@ export interface CurriculumQualityIllustrationAsset {
   contentId: string;
   /** Actual path or URL to the visual, not a descriptive placeholder. */
   assetRef: string;
-  /** Repository-relative path for a local asset; CI verifies it resolves to a real file. */
+  /** Repository-relative path for a local asset; CI verifies the file exists inside the repository. */
   assetFilePath?: string;
   purpose: string;
   caption: string;
@@ -289,38 +289,6 @@ export interface CurriculumQualityConceptEvidence {
   practiceFamilies: readonly CurriculumQualityPracticeFamilyEvidence[];
 }
 
-export type CurriculumQualityLessonArchetype =
-  | "theory"
-  | "proof-derivation"
-  | "numerical-method"
-  | "experimental-laboratory"
-  | "historical-source-interpretation";
-
-export type CurriculumQualityLessonComponentKind =
-  | "learning-outcome" | "conceptual-intuition" | "definitions-notation"
-  | "principles-results" | "explanation-reasoning" | "example-application"
-  | "limitations-boundaries" | "prerequisite-link" | "statement-assumptions"
-  | "proof-derivation-steps" | "conclusion-interpretation" | "counterexample-or-validation"
-  | "problem-specification" | "method-selection" | "algorithm-procedure"
-  | "worked-calculation" | "result-interpretation" | "result-validation"
-  | "experiment-objective" | "apparatus-materials" | "procedure"
-  | "observations-data" | "uncertainty-error-analysis" | "conclusion"
-  | "source-provenance" | "historical-context" | "interpretive-claim"
-  | "supporting-evidence" | "alternative-interpretation" | "limitations-bias";
-
-export interface CurriculumQualityLessonComponentEvidence {
-  kind: CurriculumQualityLessonComponentKind;
-  evidence: readonly CurriculumQualityEvidenceReference[];
-}
-
-/** Structural evidence view over an existing lesson; it is not a new lesson record. */
-export interface CurriculumQualityLessonEvidence {
-  lessonId: string;
-  archetype: CurriculumQualityLessonArchetype;
-  outcomeIds: readonly string[];
-  components: readonly CurriculumQualityLessonComponentEvidence[];
-}
-
 export interface CurriculumQualityTopicEvidence {
   /** Stable topic ID from the existing discipline-owned ledger or registration. */
   topicId: string;
@@ -331,8 +299,6 @@ export interface CurriculumQualityTopicEvidence {
   sourceLocator: string;
   /** Optional existing StudyContentRef that anchors the topic in learner content. */
   evidenceContentId?: string;
-  /** Lesson archetypes reference existing lesson IDs and source locators. */
-  lessons?: readonly CurriculumQualityLessonEvidence[];
   concepts: readonly CurriculumQualityConceptEvidence[];
 }
 
