@@ -156,6 +156,6 @@ The Probability evidence implementation was replayed onto current main after PR 
 
 - Current main: `f9f62fde7f1eccb87e417c9c53053ce81ad16f9b`.
 - Merged implementation: [PR #580](https://github.com/guiltythreee/Limitless/pull/580), merge commit `4313b69cd1f01080754e1a60c229293c60820096`.
-- The evidence gate is deterministic and structural. It does not prove mathematical correctness, pedagogy, accessibility or mastery.
+- The evidence gate is deterministic and structural. It does not prove mathematical correctness, pedagogy, accessibility or mastery. This file is an internal maintainer handoff, not learner-facing course content.
 - Remaining Probability acceptance: independent review of the scope/reference baseline, theorem statements and derivations, worked solutions and answer keys; cold-solving a representative Core sample; accessibility and first-use review; record exact defects against the owning coverage ledger.
 - Issue #535 remains open; do not claim cross-discipline completion or close it until all 12 issue gates have evidence.
