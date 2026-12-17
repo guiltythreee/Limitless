@@ -9,6 +9,13 @@ on:
       - "scripts/verify-open-source-tooling-production.mjs"
       - "docs/OPEN_SOURCE_TOOLING_ADOPTION.md"
       - ".github/workflows/**"
+      - "**/package.json"
+      - "**/package-lock.json"
+      - "**/requirements*.txt"
+      - "**/pyproject.toml"
+      - "**/uv.lock"
+      - "**/poetry.lock"
+      - "**/Pipfile.lock"
   push:
     branches: [main]
     paths:
@@ -18,6 +25,13 @@ on:
       - "scripts/verify-open-source-tooling-production.mjs"
       - "docs/OPEN_SOURCE_TOOLING_ADOPTION.md"
       - ".github/workflows/**"
+      - "**/package.json"
+      - "**/package-lock.json"
+      - "**/requirements*.txt"
+      - "**/pyproject.toml"
+      - "**/uv.lock"
+      - "**/poetry.lock"
+      - "**/Pipfile.lock"
   workflow_dispatch:
   schedule:
     - cron: "17 6 * * 1" # Weekly lightweight integration health checks
@@ -103,6 +117,23 @@ jobs:
           name: zizmor-sarif-${{ github.sha }}
           path: zizmor.sarif
           retention-days: 30
+
+
+  dependency-vulnerability-scan:
+    name: OSV dependency vulnerability scan (non-blocking findings)
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+    with:
+      scan-args: |
+        --no-resolve
+        --recursive
+        ./
+      # Report findings to GitHub Security without auto-remediation or merge automation.
+      upload-sarif: true
+      fail-on-vuln: false
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
 
   python-verifiers:
     runs-on: ubuntu-latest
@@ -304,6 +335,7 @@ jobs:
       - jupyterlite-build
       - manual-heavy-tools
       - openhands-runtime
+      - dependency-vulnerability-scan
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
