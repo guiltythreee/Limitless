@@ -1,4 +1,5 @@
 import type { StudyDisciplineRegistration } from "../shared/studies/contracts";
+import { COMPUTER_SCIENCE_CURRICULUM_QUALITY_PROFILE } from "./curriculum-quality-profile";
 
 /**
  * Computer Science is an academic discipline directory, not a published course.
@@ -21,6 +22,7 @@ export const COMPUTER_SCIENCE_STUDIES_REGISTRATION = {
     { id: "cs-cpp-resource", disciplineId: "computer-science", kind: "resource", title: "C++ language", description: "A structured C++ learning reference.", route: "https://www.learncpp.com/" },
     { id: "cs-reference-resource", disciplineId: "computer-science", kind: "resource", title: "C++ standard library reference", description: "Language and standard-library reference.", route: "https://en.cppreference.com/w/" },
   ],
+  curriculumQualityProfiles: [COMPUTER_SCIENCE_CURRICULUM_QUALITY_PROFILE],
   pathways: [{
     id: "computer-science-entry-path", disciplineId: "computer-science", title: "Computer Science entry path",
     description: "Start with algorithms and programming, then study systems, languages and software engineering.",

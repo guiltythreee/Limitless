@@ -31,7 +31,8 @@ on:
       - "linear-algebra/**"
       - "statistics-source/**"
       - "statistics/**"
-      - "metallurgy-source/app/studies/registration.ts"
+      - "metallurgy-source/app/studies/**"
+      - "computer-science/**"
       - "quant-trading/registration.ts"
       - "game-theory/**"
       - "calculus/**"
@@ -90,6 +91,8 @@ jobs:
           node --check scripts/test-academic-taxonomy.mjs
           node --check shared/studies/curriculum-integrity.test.mjs
           node --check shared/studies/curriculum-integrity.mjs
+          node --check shared/studies/curriculum-quality-contract.mjs
+          node --check shared/studies/curriculum-quality-contract.test.mjs
           node --check game-theory/game-theory.test.mjs
           node --check quant-trading/quant-trading.test.mjs
           node --check codeforces-red/icpc-regional.js
@@ -102,6 +105,7 @@ jobs:
           node scripts/render-academic-navigation.mjs --check
           node scripts/test-academic-taxonomy.mjs
           node shared/studies/curriculum-integrity.test.mjs
+          node shared/studies/curriculum-quality-contract.test.mjs
           node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs shared/studies/registry.test.mjs
           node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs shared/studies/reference-registrations.test.mjs
           node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs game-theory/game-theory.test.mjs
@@ -158,7 +162,9 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: curriculum-integrity-${{ github.event.pull_request.head.sha || github.sha }}
-          path: curriculum-integrity-report.json
+          path: |
+            curriculum-integrity-report.json
+            curriculum-quality-profile-report.json
           if-no-files-found: error
           retention-days: 30
       - name: Test processing contract

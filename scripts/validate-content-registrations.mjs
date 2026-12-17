@@ -4,6 +4,7 @@ import { STUDY_REGISTRATIONS } from "../shared/studies/registrations.ts";
 import { validateStudyRegistry, resolveStudyContentReference } from "../shared/studies/registry.ts";
 import { buildStudyCurriculumStateIndex } from "../shared/studies/academic-taxonomy.mjs";
 import { SITE_NAV } from "../shared/site-nav.mjs";
+import { auditCurriculumQualityProfiles } from "../shared/studies/curriculum-quality-contract.mjs";
 import {
   buildCurriculumIntegrityReport,
   checkExternalResourceReachability,
@@ -17,6 +18,7 @@ const REGISTRY_PATH = resolve(ROOT, "content-registry.json");
 const SEARCH_PATH = resolve(ROOT, "search-index.json");
 const OUTPUT_PATH = resolve(ROOT, "content-registration-map.json");
 const AUDIT_PATH = resolve(ROOT, "curriculum-integrity-report.json");
+const QUALITY_AUDIT_PATH = resolve(ROOT, "curriculum-quality-profile-report.json");
 
 function normalizeRoute(route) {
   const path = String(route ?? "/").split(/[?#]/, 1)[0];
@@ -154,6 +156,31 @@ if (process.env.GITHUB_STEP_SUMMARY) {
   await appendFile(process.env.GITHUB_STEP_SUMMARY, auditSummary, "utf8");
 }
 console.log(auditSummary);
+const qualityProfileReport = auditCurriculumQualityProfiles(STUDY_REGISTRATIONS);
+await writeFile(QUALITY_AUDIT_PATH, JSON.stringify(qualityProfileReport, null, 2) + "\n", "utf8");
+const qualitySummary = [
+  "### Discipline-owned curriculum quality profiles",
+  "",
+  "Profiles: " + qualityProfileReport.summary.profileCount
+    + " | Registrations without a profile: " + qualityProfileReport.summary.unprofiledRegistrationIds.length,
+  "Hard errors: " + qualityProfileReport.summary.errorCount
+    + " | Review findings: " + qualityProfileReport.summary.warningCount,
+  "",
+  "| Discipline | Unit | Profile status | Errors | Review findings |",
+  "|---|---|---|---:|---:|",
+  ...qualityProfileReport.profiles.map(profile => "| " + profile.disciplineId + " | " + profile.title
+    + " | " + profile.qualityStatus + " | " + profile.errorCount + " | " + profile.warningCount + " |"),
+  "",
+  "Profile report artifact: curriculum-quality-profile-report.json",
+  "Learner progress inspection: prohibited. Academic certification: never automatic.",
+  "",
+].join("\n");
+if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, qualitySummary, "utf8");
+if (qualityProfileReport.summary.errorCount) {
+  throw new Error("Curriculum quality profile validation found " + qualityProfileReport.summary.errorCount
+    + " hard error(s). See curriculum-quality-profile-report.json and the workflow summary.");
+}
+
 if (curriculumReport.summary.errorCount) {
   throw new Error("Curriculum integrity audit found " + curriculumReport.summary.errorCount
     + " hard integrity error(s). See curriculum-integrity-report.json and the workflow summary.");

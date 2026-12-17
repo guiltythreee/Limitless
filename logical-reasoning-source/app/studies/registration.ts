@@ -1,4 +1,5 @@
 import { lessons, pathways } from "../content";
+import { LOGICAL_REASONING_CURRICULUM_QUALITY_PROFILE } from "../content/curriculum-quality-profile";
 import { allQuestions } from "../lib/questions";
 import {
   activitySnapshot,
@@ -86,6 +87,7 @@ export const LOGICAL_REASONING_STUDIES_REGISTRATION = {
    * its normal hydration path may initialise reward metadata or persist a
    * migration. A missing key is an empty record; malformed data stays unknown.
    */
+  curriculumQualityProfiles: [LOGICAL_REASONING_CURRICULUM_QUALITY_PROFILE],
   completionSource: {
     type: "explicit-id-array",
     storageKey: "lr-progress-v1",
