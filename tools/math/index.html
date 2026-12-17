@@ -161,6 +161,14 @@
         <p class="note">Progress is saved in this browser only. Export a backup before clearing site data.</p>
         <p class="note">Global Meta EXP is tracked separately from the legacy Math Trainer rank. Only eligible completed sessions count; your existing Math Trainer XP is unchanged.</p>
       </div>
+      <div class="panel" id="offline-pack-panel">
+        <h2 class="step-title">Offline access</h2>
+        <p class="note">Download the Math Trainer's static app files for offline reload and practice. The pack does not include progress, authentication state or uploaded files. Progress remains in this browser; export a backup separately.</p>
+        <div class="io-row">
+          <button class="button button-secondary small" id="btn-offline-pack" type="button" disabled>Download offline pack</button>
+          <span class="note offline-pack-status" id="offline-pack-status" role="status" aria-live="polite">Checking offline support…</span>
+        </div>
+      </div>
     </section>
 
     <!-- ===================== FIRST-USE ASSESSMENT ===================== -->
@@ -294,6 +302,7 @@
   <script src="trick-progression.js" defer></script>
   <script src="assessment.js" defer></script>
   <script src="game.js" defer></script>
+  <script src="offline.js" defer></script>
 
   <!-- Limitless account + Supabase foundation -->
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
