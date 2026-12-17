@@ -419,3 +419,12 @@ Together, #566 and #560 prove the expanded Maths Trainer test-only auto-merge pa
 - **Not included yet:** calibrated uncertainty, first-use screening and confirmation, adaptive remediation/maintenance/transfer planning, delayed retention and full first-use UX acceptance remain later phases.
 - **Data preservation:** no localStorage/IndexedDB key, attempt history, export/import format, progress, XP/rewards, account state or Supabase row is removed or migrated. Existing q.id generator IDs remain unchanged.
 - **Handoff:** `docs/MATH_TRAINER_ADAPTIVE_LEARNING_HANDOFF_2026-12-17.md`.
+
+
+## Maths Trainer first-use assessment — Phase 2 — 17 December 2026
+
+- Phase 2 is being integrated on a clean branch from current main `ef2801ae2a5f0b944dc7da754d4c0e1efc837884`; the original pre-mainline assessment branch remains preserved and is not used as a merge base.
+- Reuses Phase 1 taxonomy, question fingerprints, generator metadata, existing Math Trainer UI/navigation and storage adapter. No parallel learner model or data store is introduced.
+- Adds an untimed 18-skill screening, pause/resume, explicit targeted confirmation, and separate additive local-storage/export-import records. Screening misses are observations only; provisional concerns require three distinct independently answered prompts and at least two question families, with at least two misses.
+- Existing Maths Trainer regression workflow automatically discovers `test-*.cjs`; the new assessment suite is included without adding a second runner.
+- Status at this checkpoint: implementation transplanted onto current main; exact-head regression and browser-flow verification pending. Not merged or deployed. Handoff: `docs/MATH_TRAINER_FIRST_USE_ASSESSMENT_HANDOFF_2026-12-17.md`.
