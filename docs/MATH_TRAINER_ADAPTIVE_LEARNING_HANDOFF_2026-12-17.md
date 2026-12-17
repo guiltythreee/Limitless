@@ -23,6 +23,8 @@ The learner should get a reliable indication of demonstrated strengths, provisio
 
 No competing generator, learner registry, storage layer, course registry or cloud persistence is introduced.
 
+**Documentation ownership:** `docs/PROJECT_TRACKER.md` remains the canonical cross-project register and owns current state, dependencies, deployment status, PR links and next actions. This handoff remains the implementation-specific record and owns the Maths Trainer architecture boundaries, phase sequencing, evidence policy, validation results, preservation constraints and outstanding product acceptance. The tracker links here for detail rather than duplicating the full technical record. This closeout changes only the Maths Trainer status and its handoff; it preserves the tracker's other project records, the existing first-use handoff and deployment history. Future maintainers should use the tracker as the entry point and this handoff for implementation context. No parallel status registry, new tool or runtime dependency is added.
+
 ## Phase 1 — question taxonomy and evidence foundation (merged)
 
 - [PR #600](https://github.com/guiltythreee/Limitless/pull/600) merged as `2aed6de8d67586279b9429e1fe5ec77fcfd4f26d`.
