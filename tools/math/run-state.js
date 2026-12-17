@@ -109,14 +109,17 @@
           var seenPrompts=s.adaptiveSeenPrompts[slot.skillId]||[];
           var excludedFamilies=(slot.excludeFamilyIds||[]).concat(seenFamilies);
           var excludedPrompts=(slot.excludeQuestionFingerprints||[]).concat(seenPrompts);
+          var targeted=false;
           try {
             q=E.assessmentQuestion(slot.skillId,slot.tierId,s.rng,s.ctx,{
               excludeFamilyIds:excludedFamilies,
               excludeQuestionFingerprints:excludedPrompts
             });
+            targeted=!!(q&&q.primarySkillId);
           } catch (targetedError) {
             try {
               q=E.assessmentQuestion(slot.skillId,slot.tierId,s.rng,s.ctx,{excludeQuestionFingerprints:excludedPrompts});
+              targeted=!!(q&&q.primarySkillId);
             } catch (unfilteredError) {
               q=E.nextQuestion(slot.tierId||s.tier,s.rng,s.ctx);
             }
@@ -127,31 +130,30 @@
           var newPrompt=promptId&&excludedPrompts.indexOf(promptId)<0;
           var strategy=slot.strategy;
           var reason=slot.reason;
-          if(!newPrompt){
+          if(!targeted){
+            strategy='evidence';
+            reason='A taxonomy-targeted question was unavailable, so this general question is not attributed to the planned skill.';
+          }else if(!newPrompt){
             strategy='evidence';
             reason='The generator returned a prompt fingerprint already present in recent evidence. A repeated prompt is not counted as new independent evidence.';
           }else if(slot.requireUnseenFamily&&!unseenFamily){
             strategy='evidence';
             reason='The generator could not supply an unused question family for this slot. This is treated as fresh evidence gathering, not a transfer check.';
           }
-          if(!q||!q.primarySkillId){
-            strategy='evidence';
-            reason='A taxonomy-targeted question was unavailable, so this question is general practice and is not attributed to the planned skill.';
-          }
           q.adaptiveStrategy=strategy;
           q.adaptiveReason=reason;
           q.adaptiveEvidenceToChange=strategy==='evidence'
             ?'Only new, taxonomy-mapped independent responses can update this skill-level evidence; repeated or general fallback prompts are not attributed to the planned skill.'
             :slot.evidenceToChange;
-          q.adaptiveTargetSkillId=q.primarySkillId&&newPrompt?slot.skillId:null;
+          q.adaptiveTargetSkillId=targeted&&newPrompt?slot.skillId:null;
           q.adaptiveTierRequested=slot.tierId;
           q.adaptiveTierActual=q.tier||slot.tierId;
           q.adaptiveSlotPosition=slot.position;
-          if(familyId){
+          if(targeted&&familyId){
             if(!s.adaptiveSeenFamilies[slot.skillId])s.adaptiveSeenFamilies[slot.skillId]=[];
             if(s.adaptiveSeenFamilies[slot.skillId].indexOf(familyId)<0)s.adaptiveSeenFamilies[slot.skillId].push(familyId);
           }
-          if(promptId){
+          if(targeted&&newPrompt&&promptId){
             if(!s.adaptiveSeenPrompts[slot.skillId])s.adaptiveSeenPrompts[slot.skillId]=[];
             if(s.adaptiveSeenPrompts[slot.skillId].indexOf(promptId)<0)s.adaptiveSeenPrompts[slot.skillId].push(promptId);
           }
