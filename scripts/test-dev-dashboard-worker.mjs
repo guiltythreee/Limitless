@@ -108,6 +108,46 @@ await test("public GitHub responses cache on same-origin keys, not owner respons
     assert.equal(second.headers.get("cache-control"), "private, no-store");
   } finally { if (oldCaches === undefined) delete globalThis.caches; else globalThis.caches = oldCaches; }
 });
+await test("GitHub 5xx failures become explicit partial-data warnings", async () => {
+  globalThis.fetch = async (input) => {
+    const url = String(input);
+    if (url.startsWith("https://supabase.example/")) return response({ id: owner });
+    if (url.includes("/issues?") || url.includes("/pulls?state=closed")) return response([]);
+    if (url.includes("/pulls?state=open")) return response({ message: "upstream unavailable" }, 502);
+    if (url.includes("deploy-cloudflare.yml/runs")) return response({ workflow_runs: [] });
+    throw new Error("Unexpected URL: " + url);
+  };
+  const result = await worker.fetch(request("/api/internal/dev-dashboard/summary", { headers: { Authorization: "Bearer valid" } }), env);
+  const data = await result.json();
+  assert.equal(result.status, 200);
+  assert.equal(data.partial, true);
+  assert.match(data.warnings.join(" "), /temporarily unavailable/i);
+});
+
+await test("oversized GitHub response is stopped at the configured byte limit", async () => {
+  let cancelled = false;
+  globalThis.fetch = async (input) => {
+    const url = String(input);
+    if (url.startsWith("https://supabase.example/")) return response({ id: owner });
+    if (url.includes("/issues?")) {
+      const stream = new ReadableStream({
+        start(controller) { controller.enqueue(new TextEncoder().encode("x".repeat(3_000_001))); },
+        cancel() { cancelled = true; },
+      });
+      return new Response(stream, { headers: { "Content-Type": "application/json" } });
+    }
+    if (url.includes("/pulls?")) return response([]);
+    if (url.includes("deploy-cloudflare.yml/runs")) return response({ workflow_runs: [] });
+    throw new Error("Unexpected URL: " + url);
+  };
+  const result = await worker.fetch(request("/api/internal/dev-dashboard/summary", { headers: { Authorization: "Bearer valid" } }), env);
+  const data = await result.json();
+  assert.equal(result.status, 200);
+  assert.equal(data.partial, true);
+  assert.match(data.warnings.join(" "), /size limit/i);
+  assert.equal(cancelled, true);
+});
+
 await test("missing owner or GitHub configuration fails closed", async () => {
   globalThis.fetch = async () => response({ id: owner });
   const noOwner = await worker.fetch(request("/api/internal/dev-dashboard/summary", { headers: { Authorization: "Bearer valid" } }), { ...env, DASHBOARD_OWNER_USER_ID: undefined });
