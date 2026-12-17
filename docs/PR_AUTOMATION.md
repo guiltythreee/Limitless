@@ -24,13 +24,13 @@ A PR is merged with **squash** only when all of the following are true:
 - No per-PR opt-in is required: low-risk, mapped changes are eligible by default.
 - Its changed files pass the conservative path policy in `.github/scripts/pr-automerge-policy.cjs`.
 - The change is documentation-only (excluding protected operating documents) or every non-documentation source path has an explicit mapped validator.
-- UI/visual files, generated HTML exports, `.github/**`, `shared/**`, infrastructure, package/lock files, security/authentication, database/migrations, learner-state/storage/progress, protected policy documents and unmapped source paths require manual review.
+- Unmapped UI assets and generated HTML exports, `.github/**`, `shared/**`, infrastructure, package/lock files, security/authentication, database/migrations, learner-state/storage/progress, protected policy documents and unmapped source paths remain held. UI/application files inside a module with an owning exact-head build/regression validator are eligible only when that validator and every other triggered check pass.
 - For routine source changes, every mapped module validator is present and successful on the exact PR head. All other latest check runs must also be successful (a deliberately skipped job is allowed).
 - The `Agent PR evidence` check specifically passed, all legacy commit statuses are successful, and no latest reviewer decision requests changes.
 - Its base SHA is current `main`; a safe stale branch update uses GitHub's non-force update and waits for checks to rerun.
 - GitHub reports the PR as mergeable with no conflicts, and the merge API accepts the exact checked head SHA.
 
-A failed, pending, conflicted, draft, forked, change-requested, UI/visual, high-risk, or unmapped PR remains open with a reason in the queue report. A stale but conflict-free and policy-eligible PR is safely updated against main and rechecked before it can merge. The workflow does not bypass checks, dismiss reviews, rewrite branches, or delete source branches. It does not treat an unrelated failed check as ignorable: all latest checks on the PR head must pass.
+A failed, pending, conflicted, draft, forked, change-requested, high-risk, or unmapped PR remains open with a reason in the queue report. A stale but conflict-free and policy-eligible PR is safely updated against main and rechecked before it can merge. The workflow does not bypass checks, dismiss reviews, rewrite branches, or delete source branches. It does not treat an unrelated failed check as ignorable: all latest checks on the PR head must pass.
 
 To keep a PR out of automatic merging, leave it as a draft or apply a recognized manual hold label (`hold`, `manual-review`, `needs-human-review`, `needs-visual-review`, `do-not-merge`, `blocked`, or `requires-user-acceptance`). High-risk and unmapped paths remain fail-closed. Generated-export PRs stay manual until their source-run provenance and freshness checks are explicitly integrated into this single controller; do not assume the old publisher markers alone prove freshness.
 
@@ -94,7 +94,7 @@ The new explicitly mapped test paths are:
 - **P6 Learning Player Contract Types:** nine selected CP/competition/metadata/learning-intelligence tests.
 - **Overlapping validators:** `probability-source/app/lib/learning-intelligence.test.mjs` requires both **Build Probability** and **P6 Learning Player Contract Types**; `metallurgy-source/scripts/test-mt203-learning-intelligence.mjs` requires both **Metallurgy Regression Tests** and **P6 Learning Player Contract Types**.
 
-The policy now gathers **all** matching validator rules for a changed path rather than taking only the first match. Test-shaped filenames do not qualify by themselves: every path must be explicitly allowlisted and covered by its exact-head workflow. Sensitive reward/progress, backup, live metadata, sync, helper, UI and application files remain outside the automatic boundary.
+The policy now gathers **all** matching validator rules for a changed path rather than taking only the first match. Test-shaped filenames do not qualify by themselves: every path must be explicitly allowlisted and covered by its exact-head workflow. Sensitive reward/progress, backup, live metadata, sync, helper, unmapped UI and application files remain outside the automatic boundary. Module UI/application files inherit their module's exact-head build/regression validator.
 
 **Evidence:** PR #547 exact-head policy run [#50015780747](https://github.com/guiltythreee/Limitless/actions/runs/50015780747) passed 14/14 tests; refreshed Agent PR evidence [#50016047269](https://github.com/guiltythreee/Limitless/actions/runs/50016047269) passed; Cloudflare Workers Builds passed; production deployment [#50016105163](https://github.com/guiltythreee/Limitless/actions/runs/50016105163) succeeded after merge.
 
