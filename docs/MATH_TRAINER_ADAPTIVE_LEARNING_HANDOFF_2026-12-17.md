@@ -117,7 +117,9 @@ PR #622 introduced the first-use assessment and its `assessment.js` entry point.
 - Retention questions exclude every previously displayed prompt for the skill/tier, not merely the most recent sample. Question family and difficulty boundaries remain exact.
 - No new persistence key, database, cloud store or scheduler state is introduced. Existing attempts and runs remain the source of truth; current import/export formats remain unchanged.
 
-### Phase 5 validation added (pending exact-head CI)
+### Phase 5 validation added
+
+The Maths Trainer Regression Tests passed on implementation head `94320e9758f547f2c2f339298b5aeeb612ee2e5d` in [run #50089102688](https://github.com/guiltythreee/Limitless/actions/runs/50089102688). The PR evidence gate is being rerun after its required heading/acceptance format was normalized; a subsequent documentation-only commit will trigger final exact-head checks.
 
 - Learner-model tests cover distinct session counts and first/last timestamps.
 - Planner tests cover first due date, assessment-only exclusion, two-family/two-prompt completion, interval advancement after successful retrieval, reset after a mixed check, and same-family/repeated-prompt safeguards.
