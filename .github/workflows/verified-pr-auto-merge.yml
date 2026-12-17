@@ -246,7 +246,7 @@ jobs:
               continue
             fi
 
-            final_policy_input="$(jq -n --argjson pr "$final_pr" --argjson files "$changed_files" --arg repository_full_name "$GH_REPO" '{files: $files, body: $pr.body, labels: $pr.labels, draft: $pr.draft, headRepoFullName: $pr.head.repo.full_name, repositoryFullName: $repository_full_name}')"
+            final_policy_input="$(jq -n --argjson pr "$final_pr" --argjson files "$changed_files" --arg repository_full_name "$GH_REPO" '{files: $files, body: $pr.body, title: $pr.title, author: $pr.user.login, labels: $pr.labels, draft: $pr.draft, headRepoFullName: $pr.head.repo.full_name, repositoryFullName: $repository_full_name}')"
             final_policy_decision="$(printf '%s' "$final_policy_input" | node .github/scripts/pr-automerge-policy.cjs)"
             if [[ "$(jq -r '.autoMerge' <<< "$final_policy_decision")" != "true" ]]; then
               report_status "HUMAN_REVIEW_REQUIRED" "Final policy recheck: $(jq -r '.reason' <<< "$final_policy_decision")"
