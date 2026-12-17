@@ -49,6 +49,21 @@ assert.equal(pending.summary.errorCount,0,"draft profiles surface unfinished rev
 assert.ok(pending.summary.warningCount>0);
 assert.equal(pending.profiles[0].qualityStatus,"needs-review");
 
+// Draft profiles must expose missing required practice/assessment evidence as
+// review warnings rather than silently passing or blocking the engineering gate.
+const draftWithoutPracticeAssessment = profile({
+  outcomes:[{
+    id:"rank-nullity",
+    statement:"Use rank and nullity to determine the dimension of a matrix kernel.",
+    evidence:{teaching:["rank-nullity-lesson"],demonstration:["rank-nullity-lesson"]}
+  }],
+  review:{profileStatus:"draft",independentSampleStatus:"pending"}
+});
+const incompleteDraft=auditCurriculumQualityProfiles([registration(draftWithoutPracticeAssessment)]);
+assert.equal(incompleteDraft.summary.errorCount,0);
+assert.ok(incompleteDraft.findings.some(f=>f.code==="curriculum-quality-outcome-evidence-missing" && f.parameterId==="practice-completeness" && f.severity==="warning"));
+assert.ok(incompleteDraft.findings.some(f=>f.code==="curriculum-quality-outcome-evidence-missing" && f.parameterId==="assessment-alignment" && f.severity==="warning"));
+
 const directoryProfile=profile({
  profileId:"computer-science.resources",unitId:"computer-science",unitKind:"resource-directory",title:"Computer Science resource directory",
  scope:{identified:["Algorithms"],core:[],elective:[],enrichment:[],planned:[],exclusions:[],scopeReviewStatus:"pending"},
