@@ -165,28 +165,124 @@ const PROFILE_GROUPS = new Set(Object.keys(CURRICULUM_QUALITY_PARAMETER_DEFINITI
 const CATALOG_SEVERITIES = new Set(["blocker","major","review"]);
 const CATALOG_VALIDATION_MODES = new Set(["deterministic","automated-signal","human-approval","profile-defined"]);
 
-/** Validate the canonical 17-parameter catalog and its mapping to profile groups. */
+/** Validate the entire machine-readable catalog contract, not only its IDs. */
 export function validateCurriculumQualityParameterCatalog(catalog = parameterCatalog) {
   const errors = [];
+  const add = message => errors.push(message);
+  const exactObject = (value,keys,label) => {
+    if (!value || typeof value !== "object" || Array.isArray(value)) {
+      add(label+" must be an object.");
+      return false;
+    }
+    const allowed = new Set(keys);
+    for (const key of Object.keys(value)) if (!allowed.has(key)) add(label+" has unknown property "+key+".");
+    for (const key of keys) if (!Object.hasOwn(value,key)) add(label+" is missing required property "+key+".");
+    return true;
+  };
+  const stringArray = (value,label,{allowEmpty=false,unique=true}={}) => {
+    if (!isArray(value) || (!allowEmpty && value.length === 0) || value.some(item => !nonEmpty(item))) {
+      add(label+" must be "+(allowEmpty?"an array":"a non-empty array")+" of non-empty strings.");
+      return false;
+    }
+    if (unique && new Set(value).size !== value.length) add(label+" contains duplicate values.");
+    return true;
+  };
+  const sameMembers = (actual,expected) =>
+    isArray(actual) && actual.length === expected.length
+      && expected.every(value => actual.includes(value));
+
+  const catalogKeys = ["catalogId","version","status","purpose","authorities","architecture","enums","profileModel","parameters"];
+  if (!exactObject(catalog,catalogKeys,"Catalog")) return errors;
+  if (catalog.catalogId !== "limitless.curriculum-quality-parameters") add("Invalid catalogId.");
+  if (!nonEmpty(catalog.version) || !/^\d+\.\d+\.\d+$/.test(catalog.version)) add("Catalog version must use semantic version form X.Y.Z.");
+  if (!["definition","active","deprecated"].includes(catalog.status)) add("Catalog status must be definition, active or deprecated.");
+  if (!nonEmpty(catalog.purpose)) add("Catalog purpose must be a non-empty explanation.");
+  const authorityValid = stringArray(catalog.authorities,"Catalog authorities");
+  const authoritySet = new Set(isArray(catalog.authorities) ? catalog.authorities : []);
+
+  if (exactObject(catalog.architecture,["sourceOfTruth","sharedOwners","adapterRule","forbiddenParallelSystems"],"Catalog architecture")) {
+    if (!nonEmpty(catalog.architecture.sourceOfTruth)) add("Catalog architecture sourceOfTruth must be non-empty.");
+    if (!nonEmpty(catalog.architecture.adapterRule)) add("Catalog architecture adapterRule must be non-empty.");
+    stringArray(catalog.architecture.forbiddenParallelSystems,"Catalog forbiddenParallelSystems");
+    if (exactObject(catalog.architecture.sharedOwners,[
+      "academicPlacement","registrations","crossDisciplineIntegrity","questionQuality"
+    ],"Catalog architecture sharedOwners")) {
+      for (const [key,value] of Object.entries(catalog.architecture.sharedOwners)) {
+        if (!nonEmpty(value)) add("Catalog shared owner "+key+" must be a source path.");
+      }
+    }
+  }
+
+  const expectedEnums = {
+    scopeClass:["core","elective","enrichment","out-of-scope"],
+    illustrationApplicability:["required","recommended","not-applicable"],
+    result:["pass","fail","needs-review","not-applicable"],
+    severity:["blocker","major","review"],
+    validationMode:["deterministic","automated-signal","human-approval","profile-defined"]
+  };
+  if (exactObject(catalog.enums,Object.keys(expectedEnums),"Catalog enums")) {
+    for (const [key,expected] of Object.entries(expectedEnums)) {
+      const value = catalog.enums[key];
+      stringArray(value,"Catalog enum "+key);
+      if (!sameMembers(value,expected)) add("Catalog enum "+key+" must contain exactly the registered values.");
+    }
+  }
+
+  if (exactObject(catalog.profileModel,["storage","requiredCapabilities","constraints"],"Catalog profileModel")) {
+    if (!nonEmpty(catalog.profileModel.storage)) add("Catalog profileModel.storage must be non-empty.");
+    stringArray(catalog.profileModel.requiredCapabilities,"Catalog profileModel.requiredCapabilities");
+    stringArray(catalog.profileModel.constraints,"Catalog profileModel.constraints");
+  }
+
+  if (!isArray(catalog.parameters) || catalog.parameters.length === 0) {
+    add("Catalog parameters must be a non-empty array.");
+    return errors;
+  }
+  const allowedParameterKeys = [
+    "id","level","severity","applicability","validationModes","requiredEvidence",
+    "deterministicChecks","automatedSignals","humanChecks","completionRule","authority","profileGroup"
+  ];
+  const levels = new Set(["course","topic","lesson","assessment","question","assessment-bank","course-evidence"]);
   const seen = new Set();
   const representedGroups = new Set();
-  const add = message => errors.push(message);
-  if (catalog?.catalogId !== "limitless.curriculum-quality-parameters") add("Invalid catalogId.");
-  if (!(nonEmpty(catalog?.version) || (Number.isInteger(catalog?.version) && catalog.version > 0))) add("Catalog version must be a non-empty version string or positive integer.");
-  if (!isArray(catalog?.parameters) || catalog.parameters.length === 0) return [...errors,"Catalog parameters must be a non-empty array."];
-  for (const item of catalog.parameters) {
-    if (!nonEmpty(item?.id)) add("Every parameter needs a stable ID.");
+  const knownModes = new Set(expectedEnums.validationMode);
+  const knownSeverities = new Set(expectedEnums.severity);
+
+  catalog.parameters.forEach((item,index) => {
+    const label = "Parameter "+String(item?.id ?? "#"+index);
+    if (!exactObject(item,allowedParameterKeys,label)) return;
+    if (!nonEmpty(item.id) || !/^[a-z][a-z0-9-]*(\.[a-z0-9][a-z0-9.-]*)+$/.test(item.id)) add(label+" needs a stable namespaced lowercase ID.");
     else if (seen.has(item.id)) add("Duplicate catalog parameter ID: "+item.id);
     else seen.add(item.id);
-    if (!PROFILE_GROUPS.has(item?.profileGroup)) add("Parameter "+String(item?.id ?? "(unknown)")+" has an unknown or missing profileGroup.");
+    if (!levels.has(item.level)) add(label+" has an unsupported level.");
+    if (!knownSeverities.has(item.severity)) add(label+" has invalid severity.");
+    if (!nonEmpty(item.applicability)) add(label+" needs an explicit applicability rule.");
+    if (!authoritySet.has(item.authority)) add(label+" authority must resolve to one of catalog.authorities.");
+    if (!PROFILE_GROUPS.has(item.profileGroup)) add(label+" has an unknown or missing profileGroup.");
     else representedGroups.add(item.profileGroup);
-    if (!nonEmpty(item?.level)) add("Parameter "+String(item?.id ?? "(unknown)")+" needs a level.");
-    if (!CATALOG_SEVERITIES.has(item?.severity)) add("Parameter "+String(item?.id ?? "(unknown)")+" has invalid severity.");
-    if (!isArray(item?.requiredEvidence) || !item.requiredEvidence.length || item.requiredEvidence.some(value => !nonEmpty(value))) add("Parameter "+String(item?.id ?? "(unknown)")+" needs requiredEvidence.");
-    if (!isArray(item?.validationModes) || !item.validationModes.length || item.validationModes.some(mode => !CATALOG_VALIDATION_MODES.has(mode))) add("Parameter "+String(item?.id ?? "(unknown)")+" has invalid validationModes.");
-    if (!isArray(item?.deterministicChecks) || item.deterministicChecks.some(value => !nonEmpty(value))) add("Parameter "+String(item?.id ?? "(unknown)")+" must declare deterministicChecks.");
+    stringArray(item.requiredEvidence,label+" requiredEvidence");
+    stringArray(item.validationModes,label+" validationModes");
+    if (isArray(item.validationModes)) {
+      if (item.validationModes.some(mode => !knownModes.has(mode))) add(label+" has an unsupported validation mode.");
+      if (new Set(item.validationModes).size !== item.validationModes.length) add(label+" has duplicate validation modes.");
+    }
+    for (const key of ["deterministicChecks","automatedSignals","humanChecks"]) {
+      stringArray(item[key],label+" "+key,{allowEmpty:true});
+    }
+    if (isArray(item.validationModes) && item.validationModes.includes("deterministic")
+      && isArray(item.deterministicChecks) && item.deterministicChecks.length === 0) {
+      add(label+" declares deterministic validation but has no deterministic checks.");
+    }
+    if (isArray(item.validationModes) && item.validationModes.includes("human-approval")
+      && isArray(item.humanChecks) && item.humanChecks.length === 0) {
+      add(label+" declares human approval but has no human checks.");
+    }
+    if (!nonEmpty(item.completionRule)) add(label+" needs a measurable completionRule.");
+  });
+  for (const group of PROFILE_GROUPS) {
+    if (!representedGroups.has(group)) add("No catalog parameter maps to profile group "+group+".");
   }
-  for (const group of PROFILE_GROUPS) if (!representedGroups.has(group)) add("No catalog parameter maps to profile group "+group+".");
+  if (!authorityValid) return errors;
   return errors;
 }
 
@@ -206,10 +302,37 @@ export function auditCurriculumQualityProfiles(registrations = []) {
   const unprofiledRegistrationIds = [];
   const seenProfileIds = new Set();
 
+  const inferValidationMode = code => {
+    if (/review-pending|approval|independent.*pending|sample-pending|accessibility-review/i.test(code)) return "human-approval";
+    if (/semantic|plausibility|instructional-relevance|likely-gap/i.test(code)) return "automated-signal";
+    return "deterministic";
+  };
+  const remediationFor = (code,sourcePaths) => {
+    const owner = sourcePaths.length ? sourcePaths.join(", ") : "the discipline-owned source";
+    if (/unresolved|broken|missing.*id/.test(code)) return "Resolve the stable evidence ID in "+owner+", or correct it to the canonical owner.";
+    if (/review-pending|approval|independent.*sample|accessibility-review/.test(code)) return "Complete the required independent review and record reviewer, date, evidence IDs and disposition in "+owner+".";
+    if (/missing|invalid|incomplete|duplicate|cycle/.test(code)) return "Correct the declared evidence or dependency in "+owner+" and rerun the owning validator.";
+    return "Inspect "+owner+" and resolve this finding; use an explicit, approved exception only when the requirement genuinely does not apply.";
+  };
   const add = (profile,disciplineId,code,parameterId,message,severity="warning",reference=null) => {
+    const sourcePaths = Array.isArray(profile?.sourceEvidence?.sourcePaths)
+      ? profile.sourceEvidence.sourcePaths.filter(nonEmpty) : [];
+    const profileId = profile?.profileId ?? null;
+    const stableParts = [disciplineId,profileId ?? "unprofiled",code,parameterId ?? "",reference ?? ""]
+      .map(value => encodeURIComponent(String(value)));
     findings.push({
-      severity,code,sectionId:disciplineId,profileId:profile?.profileId ?? null,
-      unitId:profile?.unitId ?? null,parameterId:parameterId ?? null,reference,message
+      id:"curriculum-quality:"+stableParts.join(":"),
+      severity,
+      severityClass:severity === "error" ? "blocker" : "review",
+      validationMode:inferValidationMode(code),
+      ownerDisciplineId:disciplineId,
+      ownerSourcePaths:sourcePaths,
+      sourceRevision:profile?.sourceEvidence?.sourceRevision ?? null,
+      profileRevision:profile?.profileRevision ?? null,
+      code,sectionId:disciplineId,profileId,
+      unitId:profile?.unitId ?? null,parameterId:parameterId ?? null,
+      reference,evidenceId:typeof reference === "string" ? reference : null,
+      message,remediation:remediationFor(code,sourcePaths)
     });
   };
 
@@ -697,9 +820,18 @@ export function auditCurriculumQualityProfiles(registrations = []) {
       else if (errorCount) qualityStatus = "failed";
       else if (approved && sampleStatus !== "approved") qualityStatus = "deterministic-pass-pending-human-review";
       else if (approved && sampleStatus === "approved") qualityStatus = "ready-for-owner-decision";
+      const resultState = errorCount ? "failed"
+        : unitKind === "empty-workspace" ? "blocked"
+        : warningCount ? "needs-semantic-review"
+        : approved && sampleStatus === "approved" ? "subject-reviewed"
+        : "structurally-valid";
+      const reviewState = approved && sampleStatus === "approved" ? "approved"
+        : approved && sampleStatus === "not-applicable" ? "not-applicable"
+        : "pending";
       profiles.push({
         disciplineId,profileId:profileId ?? null,unitId:unitId ?? null,unitKind:unitKind ?? "invalid",
         title:profile?.title ?? "",profileRevision:profile?.profileRevision ?? null,qualityStatus,
+        resultState,reviewState,certificationState:"not-certified",
         certified:false,readyForOwnerDecision:qualityStatus === "ready-for-owner-decision",
         errorCount,warningCount,evidenceGranularity:profile?.evidenceGranularity ?? "content-id"
       });
@@ -709,6 +841,19 @@ export function auditCurriculumQualityProfiles(registrations = []) {
   profiles.sort((a,b) => a.disciplineId.localeCompare(b.disciplineId) || String(a.profileId).localeCompare(String(b.profileId)));
   findings.sort((a,b) => a.severity.localeCompare(b.severity) || a.code.localeCompare(b.code)
     || String(a.sectionId ?? "").localeCompare(String(b.sectionId ?? "")) || String(a.profileId ?? "").localeCompare(String(b.profileId ?? "")));
+  const unprofiledRegistrations = unprofiledRegistrationIds.sort().map(disciplineId => ({
+    disciplineId,resultState:"not-assessed",reviewState:"not-assessed",certificationState:"not-certified",
+    reason:"No discipline-owned quality profile has been declared."
+  }));
+  const resultStateCounts = {
+    "not-assessed":unprofiledRegistrations.length,
+    blocked:profiles.filter(profile => profile.resultState === "blocked").length,
+    failed:profiles.filter(profile => profile.resultState === "failed").length,
+    "needs-semantic-review":profiles.filter(profile => profile.resultState === "needs-semantic-review").length,
+    "structurally-valid":profiles.filter(profile => profile.resultState === "structurally-valid").length,
+    "subject-reviewed":profiles.filter(profile => profile.resultState === "subject-reviewed").length,
+    "verified-within-scope":0
+  };
   return {
     schemaVersion:1,
     summary:{
@@ -718,14 +863,18 @@ export function auditCurriculumQualityProfiles(registrations = []) {
       needsReviewProfileCount:profiles.filter(p => p.qualityStatus === "needs-review").length,
       notReadyProfileCount:profiles.filter(p => p.qualityStatus === "not-ready").length,
       readyForOwnerDecisionCount:profiles.filter(p => p.readyForOwnerDecision).length,
-      certifiedProfileCount:0,errorCount:findings.filter(f => f.severity === "error").length,
+      resultStateCounts,
+      reviewPendingProfileCount:profiles.filter(p => p.reviewState === "pending").length,
+      notCertifiedProfileCount:profiles.length,certifiedProfileCount:0,
+      errorCount:findings.filter(f => f.severity === "error").length,
       warningCount:findings.filter(f => f.severity === "warning").length
     },
-    profiles,findings,
+    profiles,findings,unprofiledRegistrations,
     contractCatalog:{catalogId:parameterCatalog.catalogId,version:parameterCatalog.version,parameterCount:parameterCatalog.parameters.length},
     policy:{
       contentOwnership:"discipline-registration-and-source",learnerProgressInspection:"prohibited",
       automaticAcademicCertification:false,humanApprovalRequired:true,
+      finalStatesNotEmitted:["verified-within-scope"],
       semanticAndReferenceDriftChecks:"signals-only; not implemented by deterministic profile metadata validator"
     }
   };

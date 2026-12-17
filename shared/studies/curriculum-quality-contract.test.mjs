@@ -10,6 +10,23 @@ const unmappedCatalog=structuredClone(parameterCatalog); delete unmappedCatalog.
 assert.ok(validateCurriculumQualityParameterCatalog(unmappedCatalog).some(message=>message.includes("unknown or missing profileGroup")));
 const incompleteCatalog=structuredClone(parameterCatalog); incompleteCatalog.parameters[0].requiredEvidence=[];
 assert.ok(validateCurriculumQualityParameterCatalog(incompleteCatalog).some(message=>message.includes("requiredEvidence")));
+const unknownTopLevel = structuredClone(parameterCatalog); unknownTopLevel.mystery = true;
+assert.ok(validateCurriculumQualityParameterCatalog(unknownTopLevel).some(message=>message.includes("unknown property")));
+const missingTopLevel = structuredClone(parameterCatalog); delete missingTopLevel.purpose;
+assert.ok(validateCurriculumQualityParameterCatalog(missingTopLevel).some(message=>message.includes("missing required property purpose")));
+const invalidStatus = structuredClone(parameterCatalog); invalidStatus.status = "certified";
+assert.ok(validateCurriculumQualityParameterCatalog(invalidStatus).some(message=>message.includes("Catalog status")));
+const unresolvedAuthority = structuredClone(parameterCatalog); unresolvedAuthority.parameters[0].authority = "unknown.md";
+assert.ok(validateCurriculumQualityParameterCatalog(unresolvedAuthority).some(message=>message.includes("authority must resolve")));
+const unknownParameterField = structuredClone(parameterCatalog); unknownParameterField.parameters[0].unreviewedShortcut = true;
+assert.ok(validateCurriculumQualityParameterCatalog(unknownParameterField).some(message=>message.includes("unknown property")));
+const missingCompletionRule = structuredClone(parameterCatalog); delete missingCompletionRule.parameters[0].completionRule;
+assert.ok(validateCurriculumQualityParameterCatalog(missingCompletionRule).some(message=>message.includes("completionRule")));
+const duplicateEvidence = structuredClone(parameterCatalog); duplicateEvidence.parameters[0].requiredEvidence.push(duplicateEvidence.parameters[0].requiredEvidence[0]);
+assert.ok(validateCurriculumQualityParameterCatalog(duplicateEvidence).some(message=>message.includes("duplicate values")));
+const emptyHumanGate = structuredClone(parameterCatalog); emptyHumanGate.parameters[0].humanChecks = [];
+assert.ok(validateCurriculumQualityParameterCatalog(emptyHumanGate).some(message=>message.includes("human approval but has no human checks")));
+
 
 const ids = ["identity-boundary","reference-provenance","outcome-coverage","prerequisite-integrity","teaching-completeness","practice-completeness","assessment-alignment","accessibility-representation","evidence-provenance"];
 const requiredParameters = () => Object.fromEntries(ids.map(id => [id,{applicability:"required"}]));
@@ -187,6 +204,24 @@ assert.equal(unprofiled.summary.profileCount,0);
 assert.ok(auditCurriculumQualityProfiles([registration(profile())]).findings
   .some(f=>f.code==="curriculum-quality-topic-evidence-missing" && f.severity==="error"),
   "an approved course must not pass without the topic-level evidence map");
+
+assert.equal(valid.profiles[0].resultState,"subject-reviewed");
+assert.equal(valid.profiles[0].reviewState,"approved");
+assert.equal(valid.profiles[0].certificationState,"not-certified");
+assert.equal(broken.profiles[0].resultState,"failed");
+assert.equal(pending.profiles[0].resultState,"needs-semantic-review");
+assert.equal(empty.profiles[0].resultState,"blocked");
+assert.equal(unprofiled.unprofiledRegistrations[0].resultState,"not-assessed");
+assert.equal(unprofiled.unprofiledRegistrations[0].certificationState,"not-certified");
+assert.equal(valid.summary.resultStateCounts["verified-within-scope"],0,
+  "deterministic checks and subject review must never imply final academic certification");
+assert.ok(pending.findings.every(f =>
+  f.id && f.ownerDisciplineId === "mathematics"
+  && Array.isArray(f.ownerSourcePaths) && f.remediation
+  && ["deterministic","automated-signal","human-approval"].includes(f.validationMode)
+  && ["blocker","review"].includes(f.severityClass)
+), "findings must be stable, owned, source-addressable and actionable");
+
 
 console.log("Curriculum quality contract tests passed.");
 
