@@ -72,6 +72,7 @@ export function createStorageGuard(key: string) {
 
     if (current !== baseline) {
       blocked = true;
+      dirty = true;
       reportStorageFailure(key, "conflict");
       return false;
     }
