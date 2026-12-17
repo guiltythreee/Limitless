@@ -36,8 +36,18 @@ No routes, lesson/question IDs, grading, storage keys, progress data, localStora
 
 ## Validation
 
-Five draft profiles are attached to their source registrations: Logical Reasoning (course), Quant Trading (applied programme), MT202 (applied module), Computer Science (resource directory) and Statistics (empty workspace). The existing Content Engine registration audit validates the catalog and profile metadata, writes the result into `curriculum-integrity-report.json`, and fails on deterministic profile errors. The same workflow runs positive and negative contract fixtures. Exact-head CI evidence will be added after the workflow run.
+Five draft profiles are attached to their source registrations: Logical Reasoning (course), Quant Trading (applied programme), MT202 (applied module), Computer Science (resource directory) and Statistics (empty workspace). PR #570 merged as `6bcfa0bc3e2c7b7db9f894a66ddfa65d6915d6c0`. Exact-head validation passed: 21 checks passed, 9 conditional checks skipped, 0 failed or pending. The Content Engine report contains 5 profiles, 0 hard errors, 73 review findings, 4 needs-review profiles, 1 not-ready workspace, 0 ready-for-owner-decision profiles, 0 certified profiles and 6 unprofiled registrations. Artifact: `curriculum-integrity-report.json` from run #50046292227.
 
 ## Next
 
 Use the warning report to guide subject-owner approval of the scope/reference baselines; do not mark a profile approved until a qualified reviewer has checked the corresponding discipline evidence and Core solvability.
+
+
+## Post-merge publication state — 17 December 2026
+
+- Current main is `e4e0b24e4ab0a8cea46787dcc407b02d83011c80` after PR #570 and PR #573 merged.
+- Cloudflare deployment runs #50046730219 and #50046851898 failed safely at the source/export freshness gate because the Probability `.source-commit` marker was stale. No production deployment completed; production remains at the previous successful deployment.
+- Five export-only PRs were generated from successful current-main source publishers: #575 Linear Algebra, #576 Statistics, #577 Probability, #578 Logical Reasoning and #579 Metallurgy. Their source build/publisher workflows passed, and their Content Engine checks and latest Agent PR evidence passed.
+- The trusted auto-merge policy skips these PRs for manual review because generated export directories are not mapped to the exact-path validator allowlist. The explicit body marker alone does not override this exclusion. Do not weaken the policy or modify source markers manually.
+- Once the owner approves and the five export PRs are merged, re-check the Cloudflare deployment triggered by the final export merge. Confirm source freshness, Worker/static assets, all five discipline routes, Bookkeys iframe and production search index.
+- PR #570's deterministic contract work is complete, but issue #535 remains open for human subject review. The five profiles are drafts; 73 findings remain review evidence, not automatic certification.
