@@ -181,3 +181,19 @@ test('Dependabot GitHub Actions pin updates require the workflow security valida
   assert.equal(result.autoMerge, true);
   assert.deepEqual(result.requiredValidationWorkflows, ['Open-source tooling validation']);
 });
+
+
+test('Dependabot updates with an invalid title remain blocked even when files look like dependencies', () => {
+  const result = policy.classifyPullRequest({
+    files: ['probability-source/package.json'],
+    title: 'update package',
+    author: 'dependabot[bot]',
+    body: '',
+    labels: [],
+    draft: false,
+    headRepoFullName: repository,
+    repositoryFullName: repository,
+  });
+  assert.equal(result.autoMerge, false);
+  assert.match(result.reason, /title must use the chore\(deps\): prefix/);
+});
