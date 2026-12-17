@@ -1,6 +1,6 @@
 # Limitless project tracker
 
-**Last updated:** 2026-12-17 (IST; current main `5957ba1170f780864dbdcef1ec311db50764b793`; latest successful Cloudflare production verification remains run #50041289606 on application commit `f675c55aa1aa676e7551cc992675f262677dd002`; latest freshness runs #50047469275 and #50047766219 failed safely before deployment; 11 open issues and 8 open PRs remain under active triage).
+**Last updated:** 2026-12-17 (IST; current main `f196daf07f5b73028de0eb6e86f885eca18cd75a`; adaptive Maths Trainer issue #572 and PR #583 are tracked here).
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
@@ -13,7 +13,7 @@
 - **Probability evidence pilot:** PR [#580](https://github.com/guiltythreee/Limitless/pull/580) merged as `4313b69cd1f01080754e1a60c229293c60820096`. Its exact-head Probability validator/evidence fixtures, TypeScript, production build/static export, Content Engine, shared engine, navigation, tooling/security and Agent evidence checks passed. Independent subject review, Core cold-solving, answer-key verification and accessibility review remain outstanding.
 - **Logical Reasoning source README:** PR [#558](https://github.com/guiltythreee/Limitless/pull/558) merged as `5957ba1170f780864dbdcef1ec311db50764b793`; this was a one-file source-documentation correction, with Logical Reasoning build and latest Agent evidence passing.
 - **Production publication:** no new successful Cloudflare deployment is verified. Latest deployment attempts #50047469275 and #50047766219 failed safely at freshness validation; last known successful production verification remains run #50041289606. Generated export PRs #575 and #576 are merged; #577 Probability, #578 Logical Reasoning and #579 Metallurgy remain open for review/merge and subsequent deployment verification.
-- **Open work:** 11 issues and 8 PRs remain. Other active PRs include #574 adaptive Maths Trainer evidence foundation, #553 Content Engine PR-delta report, #551 shared sound feedback and #549 Lean/Mathlib rank-nullity pilot. Keep them separate; do not imply they are part of the curriculum pilot.
+- **Open work:** 11 issues and 8 PRs remain. Other active PRs include #583 adaptive Maths Trainer evidence foundation (issue #572), #553 Content Engine PR-delta report, #551 shared sound feedback and #549 Lean/Mathlib rank-nullity pilot. Keep them separate; do not imply they are part of the curriculum pilot.
 
 ## Highest-priority working rules
 
@@ -386,4 +386,16 @@ Together, #566 and #560 prove the expanded Maths Trainer test-only auto-merge pa
 - **Auto-merge boundary:** the trusted controller deliberately skips these generated-export PRs. Their output directories have no exact-path validator mapping in `.github/scripts/pr-automerge-policy.cjs`; adding the body opt-in marker alone would not make them eligible. Keep them manual unless the owner explicitly approves a policy change or manual merge.
 - **Next publication step:** review and merge the five export-only PRs. Their merges will refresh all five source markers; then verify a new Cloudflare deployment and production routes/assets. Do not edit `.source-commit` markers by hand.
 - **Remaining human curriculum work:** keep issue #535 open. The five profiles remain drafts; subject-owner review, authoritative references, accessibility, outcome-to-teaching/practice/assessment evidence and Core cold-solvability are not certified by deterministic CI.
-- **Other open PRs remain separate:** #574 adaptive Maths Trainer evidence, #580 Probability source-backed evidence, #567 Probability evidence gate, #553 Content Engine PR delta report, #558 Logical Reasoning README correction, #551 shared sound feedback and #549 Lean rank-nullity pilot; #581 post-merge tracker reconciliation.
+- **Other open PRs remain separate:** #583 adaptive Maths Trainer evidence (issue #572), #580 Probability source-backed evidence, #567 Probability evidence gate, #553 Content Engine PR delta report, #558 Logical Reasoning README correction, #551 shared sound feedback and #549 Lean rank-nullity pilot; #581 post-merge tracker reconciliation.
+
+## Maths Trainer adaptive learning — issue #572 — 17 December 2026
+
+- **Project registration:** [Issue #572](https://github.com/guiltythreee/Limitless/issues/572) was successfully added to GitHub Project #1, Limitless Engineering Backlog (workflow [#50043843386](https://github.com/guiltythreee/Limitless/actions/runs/50043843386)).
+- **Implementation:** Phase 1 is in [PR #583](https://github.com/guiltythreee/Limitless/pull/583): versioned skill taxonomy, question-family IDs, prompt identities, carry/borrow features, additive attempt metadata, timeout separation, legacy compatibility, and conservative coach/mastery evidence gates.
+- **False-positive guard:** accuracy-based weakness coaching requires at least five distinct prompts and at least two distinct failed prompts. A single failure cannot create an automatic weak-skill drill; repeated copies of the same prompt count only once.
+- **Question identity:** fingerprints use the normalized learner-visible prompt rather than generator recipe, while recipe family remains separately available for interpretation.
+- **Architecture:** reuse the existing Math Trainer generator, coach, attempt persistence and shared Studies intelligence; no duplicate question engine, learner registry, mastery engine or data store.
+- **Validation on PR head `6b97b3620a9c2d1401dcdb317338217ff500456b`:** Maths Trainer Regression Tests [#50049562780](https://github.com/guiltythreee/Limitless/actions/runs/50049562780), Content Engine [#50049562722](https://github.com/guiltythreee/Limitless/actions/runs/50049562722), Site navigation [#50049562822](https://github.com/guiltythreee/Limitless/actions/runs/50049562822), and Agent PR evidence [#50049562805](https://github.com/guiltythreee/Limitless/actions/runs/50049562805) all passed.
+- **Next phases:** uncertainty-calibrated learner evidence model, first-use screening/confirmation, adaptive remediation/maintenance/transfer planner, longitudinal retention, and full product/Cloudflare acceptance remain open under issue #572.
+- **Preservation:** existing attempts, local storage, exports/imports, XP/rewards, account and Supabase data are not deleted or migrated. Legacy rows remain broad, and no missing subskill information is invented.
+- **Handoff:** `docs/MATH_TRAINER_ADAPTIVE_LEARNING_HANDOFF_2026-12-17.md`.
