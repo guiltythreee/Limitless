@@ -249,6 +249,12 @@ const globalImpact = findChangedCurriculumQualityEvidence(graph, [
 assert.ok(globalImpact.globalContractPaths.includes("shared/studies/curriculum-quality-parameters.json"));
 assert.ok(globalImpact.changedNodeIds.includes(profileNode));
 assert.ok(globalImpact.invalidatedNodeIds.includes(profileNode));
+assert.ok(globalImpact.invalidatedNodeIds.includes(outcomeNode),
+  "a global contract change invalidates the profile's outcome evidence too");
+assert.ok(globalImpact.invalidatedEvidence.some(node => node.kind === "topic"),
+  "a global contract change invalidates topic-level evidence too");
+assert.ok(globalImpact.invalidatedEvidence.some(node => node.kind === "visual-asset"),
+  "a global contract change invalidates illustration evidence too");
 assert.equal(globalImpact.summary.globalContractChangeCount,1);
 
 // A content source path that is not declared by the current profile is a
