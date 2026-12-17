@@ -46,30 +46,29 @@ merge module payloads.
 | `mm-mt203-drafts-v1` | Metallurgy / MT203 | User-authored content | Question drafts |
 | `mm-theme-v1` | Metallurgy | Preference | Metallurgy theme choice |
 | `limitless.study.mistake-classifications.v1` | Shared studies / Metallurgy | User-authored learning metadata | Mistake classifications |
-| `bookkeys:settings` | Bookkeys | Preference | Reader settings |
-| `bookkeys:size` | Bookkeys | Preference | Legacy reader-size setting |
-| `bookkeys:game` | Bookkeys | Learning progress | Legacy reader/game state |
-| `bookkeys:shelves` | Bookkeys | Library metadata | Shelf definitions, not book files |
-| `bookkeys:bgdef1`, `bookkeys:bgdef2` | Bookkeys | Preference metadata | One-time background migration flags |
-| `bookkeys-lsr1-v1` | Bookkeys / rewards | Reward ledger | LSR-1 awards |
-| `bookkeys:<book-key>` | Bookkeys | Learning progress | Legacy per-book progress record; scoped to the Bookkeys namespace |
-| `bookkeys:chap:<book-key>` | Bookkeys | Learning progress | Chapter progress lookup |
-| `bookkeys:chap:lib:<library-id>` | Bookkeys | Learning progress | Library-item chapter progress lookup |
-| `bookkeys:draft:<book-key>:<page-index>` | Bookkeys | User-authored content | Page drafts |
-| `bookkeys:lib:<library-id>` | Bookkeys | Library metadata | Local metadata pointer only |
-| `limitless.bookTracker.v1` | Book Tracker | Reading progress | Reading tracker state |
 
 ## Explicitly excluded
 
+- Every Bookkeys key: the full `bookkeys:*` namespace, `bookkeys-lsr1-v1`, and all current/future book positions, chapter maps, drafts, shelves, settings and reward fingerprints remain device-local.
+- Lectern's `limitless.bookTracker.v1` and `limitless.lectern.fingerprints`: imported book catalogue, reading ticks and PDF fingerprints remain device-local.
 - `limitless.site.theme` and `limitless.typing.v1.theme*`: visual preferences remain device-local.
 - `limitless.math.v1.topic`: sessionStorage, not localStorage.
 - Supabase auth keys beginning `sb-`.
 - Cloud-sync owner, outbox, guest snapshot, account-scoped guest-import choice marker and sign-out coordination keys beginning `__`.
 - Every unknown key, including keys from unrelated same-origin applications.
 
-Bookkeys IndexedDB database `bookkeys-lib` (stores `meta` and `files`) is not
-part of this registry. Original book files, EPUB/PDF bytes and artwork remain
-browser-local; this adapter only mirrors the listed localStorage records.
+Bookkeys IndexedDB database `bookkeys-lib` (stores `meta` and `files`) is
+not part of this registry. Original book files, EPUB/PDF bytes and artwork
+remain browser-local. **No Bookkeys localStorage record is cloud-synced**:
+this includes book-identifying metadata, page/chapter fingerprints, drafts,
+positions, annotations, shelves, settings and reward records. The Lectern
+Book Tracker and its PDF fingerprints are also local-only.
+
+Earlier adapter versions included Bookkeys and Lectern keys. On each account
+sign-in, the adapter now deletes that account's legacy `bookkeys:%` rows plus
+the exact historical reward/tracker keys before hydrating or uploading any
+records. The cleanup is scoped by Supabase row-level security to the signed-in
+user. If cleanup fails, sync fails closed and leaves all local data untouched.
 
 This PR activates the shared Supabase runtime on every Metallurgy route
 by loading the Supabase client, configuration, client wrapper, cloud-sync
