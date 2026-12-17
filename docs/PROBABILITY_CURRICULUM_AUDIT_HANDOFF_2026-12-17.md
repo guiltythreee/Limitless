@@ -1,0 +1,135 @@
+# Probability curriculum operationalisation — pilot handoff
+
+**Date:** 2026-12-17 (IST)  
+**Issue:** [#535 Operationalise the Curriculum Design Standard across existing courses](https://github.com/guiltythreee/Limitless/issues/535)  
+**Base main:** `9605d0d3bf0b5d2d1012eb8f8e01e0cbdcc5f196`  
+**Pilot:** Probability, owned by `probability-source/`  
+**Implementation branch:** `feat/curriculum-standard-probability-pilot-20261217`
+
+## Decision and scope
+
+Probability was selected because it is already registered as a published Mathematics subject, has a 63-lesson canonical catalogue, five overlapping learning pathways, an owning coverage ledger, lesson-level quizzes, cumulative tests and a module-specific curriculum validator. The pilot extends those existing owners. It does not add a global curriculum registry or a second source of truth.
+
+The work in this pilot is deliberately limited to source-level curriculum evidence and deterministic validation. It does not rewrite lessons, questions, pathways, stable IDs, routes, grading, progress storage or learner records.
+
+## Existing owners reused
+
+| Concern | Existing owner | Pilot use |
+|---|---|---|
+| Canonical lesson identities and teaching order | `probability-source/app/content/index.ts` | Source of the 63 lesson IDs and assembled lesson catalogue |
+| Learning outcomes and lesson content | `probability-source/app/content/*.ts` | Each lesson's `objective`, `body`, `examples`, formulas and quiz/question content |
+| Topic coverage | `probability-source/app/content/coverage.ts` | Extended in place; no parallel ledger |
+| Learning pathways | `probability-source/app/content/pathways.ts` | Existing Foundations, Statistics, Quant Finance, Stochastic and Computation routes |
+| Topic navigation | `probability-source/app/components/TopicTree.tsx` | Existing optional focus filters the shared catalogue; full curriculum remains available |
+| Cumulative assessment | `probability-source/app/components/Test.tsx` | Existing learner-selected, mixed-topic tests and test history |
+| Curriculum validation | `probability-source/scripts/validate-curriculum.mjs` | Existing validator now invokes the evidence gate |
+| CI | `.github/workflows/build-probability.yml` | Existing Probability build runs the evidence regression tests before type-check/build |
+
+## Reference baseline and scope decisions
+
+The coverage ledger now records, for every one of its 35 topic areas:
+
+- Scope classification: **core**, **elective**, **enrichment** or **planned**.
+- A chapter-level crosswalk to the stated editions of both reference textbooks.
+- Stable teaching lesson IDs.
+- Stable prerequisite lesson IDs.
+- Assessment-bearing lesson IDs, checked against the lesson source.
+
+Canonical references used to establish the broad subject map:
+
+1. Joseph K. Blitzstein and Jessica Hwang, *Introduction to Probability*, 2nd edition, Chapman & Hall/CRC. The official Routledge table of contents lists the core sequence from Probability and Counting through Markov Chain Monte Carlo and Poisson Processes: https://www.routledge.com/Introduction-to-Probability-Second-Edition/Blitzstein-Hwang/p/book/9781138369917
+2. Sheldon M. Ross, *A First Course in Probability*, 10th edition, Pearson. Pearson's official table of contents gives the ten-chapter structure, including combinatorial analysis, axioms, conditional probability, random variables, continuous and joint distributions, expectation, limit theorems, additional topics and simulation: https://www.pearson.com/en-us/subject-catalog/p/first-course-in-probability-a/P200000006334/9780138027889
+
+**Reference limitation:** this is a chapter-level scope crosswalk based on the publishers' official tables of contents. It is not a claim that every cited textbook section or exercise has been read, reproduced or exhausted. Advanced topics outside the introductory textbook scope are explicitly identified as extensions rather than silently treated as canonical first-course coverage. A deeper section-by-section comparison belongs in the human subject review.
+
+The two planned areas remain explicitly planned and have no fabricated lesson or assessment links:
+- Characteristic functions and a proof of the CLT.
+- Gaussian processes and mean-reverting models.
+
+## Framework application
+
+### Constructive alignment — Carnegie Mellon Eberly Center
+
+The Eberly Center requires observable learning objectives to align with the instructional activities and the assessments used to measure them:
+
+- Learning objectives: https://www.cmu.edu/teaching/designteach/syllabus/newcourse/learningobjectives.html
+- Alignment of objectives, assessment and instruction: https://www.cmu.edu/teaching/assessment/basics/alignment.html
+
+**Applied in the pilot:** every published coverage area maps to actual lesson records. The evidence validator resolves those IDs and requires each mapped lesson to contain an objective, a teaching body and a quiz/question structure. Assessment links must resolve to lessons that are also linked as taught material. This is a structural alignment gate; a subject reviewer must still decide whether the question actually measures the stated objective at the intended level.
+
+### Learning science — *How People Learn II*
+
+The National Academies' 2018 report identifies retrieval practice, spaced practice, interleaved/varied practice, summarising/drawing and explanatory/self-explanation strategies as promising approaches: https://www.nationalacademies.org/read/24783/chapter/7
+
+**Applied / observed:**
+- Retrieval: lesson quizzes and the cumulative test system give learners opportunities to retrieve knowledge rather than only reread lesson text.
+- Interleaving: the existing test builder can combine questions across learner-selected lessons or a whole pathway, with random selection from the selected pool.
+- Explanation: lesson questions include worked explanations/answer feedback where authored.
+
+**Gap recorded, not hidden:** the inspected Probability workflow does not provide an automatic spaced-retrieval scheduler. Reopening lessons or choosing another test is learner-directed revisit, not evidence of scheduled spacing. Do not claim that spacing is implemented until a deliberate, tested review schedule exists. No scheduler was added in this pilot.
+
+### Accessibility and learner variability — CAST UDL Guidelines 3.0
+
+CAST UDL 3.0 (2024) covers multiple means of engagement, representation, and action/expression: https://udlguidelines.cast.org/
+
+**Applied / observed:** the course offers multiple topic pathways over one shared lesson catalogue, and lessons use text, formulas, worked examples and varied question forms. The pathways are alternate routes through the same stable content, not duplicate lessons.
+
+**Human review still required:** this source audit does not certify screen-reader output, keyboard-only operation, mathematical notation accessibility, contrast, alternative representations for visually dependent explanations, or equivalent ways to demonstrate learning. These require direct accessibility and first-use review.
+
+## Deterministic evidence gate
+
+The new `probability-source/scripts/curriculum-evidence.mjs` validator is called by the existing `validate-curriculum.mjs`. It checks:
+
+1. Every coverage row has a valid status, scope classification, existing pathway, and edition-specific references for both textbooks.
+2. Every authored coverage area links to at least one existing teaching lesson and one assessment-bearing lesson.
+3. Every lesson ID resolves against the canonical lesson source catalogue.
+4. Every mapped lesson source contains a learning objective, teaching body and quiz/question structure.
+5. Every assessment lesson is also represented as taught material.
+6. Every prerequisite resolves to an existing lesson; self-prerequisites and duplicate links are rejected.
+7. The prerequisite graph is acyclic.
+8. Every Core lesson contains at least two worked examples with explicit solution steps, and every assessment question has an answer and explanation field.
+9. Every currently published lesson ID is mapped to at least one coverage area.
+10. Planned-only areas do not claim lesson or assessment evidence.
+
+Regression tests cover a valid record, the parser, unresolved lesson links, missing assessments, unresolved prerequisites, prerequisite cycles and planned-scope handling. The Probability workflow runs these tests as a separate CI step.
+
+### Source-level pilot checkpoint
+
+- Coverage areas: **35**
+- Canonical lesson IDs: **63**
+- Lesson IDs mapped to coverage areas: **63 / 63**
+- Unmapped published lesson IDs: **0**
+- Unresolved lesson/prerequisite/assessment references in the local source-level audit: **0**
+- Preregistered prerequisite cycles: **0**
+- Core lessons with at least two worked examples, solution steps, answer fields and explanation fields: **33 / 33**
+- Planned areas: **2**, with no invented teaching or assessment evidence
+
+These counts are source-structure evidence only. The Core check verifies the presence of worked-example steps and per-question answer/explanation fields, not the mathematical completeness or quality of those solutions. They do not establish that every exercise is fair or solvable, or that learners have mastered the outcomes.
+
+## Human review and readiness
+
+**Independent subject-matter review is not complete.** No independent reviewer has yet signed off the Probability syllabus map, theorem statements, derivations, worked solutions, question answer keys or core solvability. A reviewer must:
+
+1. Compare the core scope against the stated textbook baselines and relevant university syllabi.
+2. Cold-solve a representative sample of Core problems without relying on the supplied solutions.
+3. Check assumptions, edge cases, derivations, answer keys and whether explanations teach the required reasoning.
+4. Review the distinction between Core, elective and quant/stochastic enrichment.
+5. Record named review evidence and unresolved gaps before the pilot is called complete.
+
+The Mathematics taxonomy currently labels Probability `published`. This pilot does not change that route/readiness metadata: the route and a substantial curriculum exist, while the taxonomy label is not a pedagogical certification. The evidence gate and this handoff must not be used to claim that Probability has passed the independent review.
+
+## Preservation and deployment
+
+- No learner progress, attempts, rewards, accounts, localStorage, IndexedDB, Supabase rows or database schemas were changed.
+- No stable lesson, question, pathway, route or registration IDs were changed.
+- No lesson/question content was rewritten.
+- No generated production export was edited by hand.
+- The existing Probability publisher remains responsible for generating and proposing the static export after a merge. This source-only curriculum change must pass the existing build and export checks before publication.
+
+## Remaining work within issue #535
+
+1. Complete the independent mathematics review and cold-solving checkpoint above.
+2. Review accessibility and first-use behaviour against CAST UDL 3.0.
+3. Decide whether a deliberate spaced-review feature is justified; do not add one without a measured learning need and a separate product design.
+4. Correct any gaps found by human review and record their exact lesson/question IDs in this owning coverage ledger.
+5. Use the validated Probability pilot as the pattern for the next discipline-specific audit; do not clone its schema into a global registry.
