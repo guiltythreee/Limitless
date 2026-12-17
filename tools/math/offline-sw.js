@@ -28,18 +28,26 @@ async function findActiveCache() {
   return null;
 }
 
-async function loadManifest() {
+async function fetchLatestManifest() {
+  const response = await fetch(MANIFEST_URL, {
+    cache: 'no-store',
+    headers: { [INTERNAL_HEADER]: '1' },
+  });
+  if (!response.ok) throw new Error('Offline asset manifest could not be downloaded.');
+  const manifest = await response.json();
+  manifestPromise = Promise.resolve(manifest);
+  return manifest;
+}
+
+async function loadManifest(preferNetwork = false) {
+  // A user-requested refresh must not reuse the previous pack's cached manifest.
+  if (preferNetwork) return fetchLatestManifest();
   if (manifestPromise) return manifestPromise;
   manifestPromise = (async () => {
     const active = await findActiveCache();
     const cached = active && await active.match(MANIFEST_URL);
     if (cached) return cached.json();
-    const response = await fetch(MANIFEST_URL, {
-      cache: 'no-store',
-      headers: { [INTERNAL_HEADER]: '1' },
-    });
-    if (!response.ok) throw new Error('Offline asset manifest could not be downloaded.');
-    return response.json();
+    return fetchLatestManifest();
   })();
   try {
     return await manifestPromise;
@@ -67,7 +75,7 @@ async function downloadPack(port) {
   let stageName = null;
   let finalName = null;
   try {
-    const manifest = await loadManifest();
+    const manifest = await loadManifest(true);
     const assets = validateManifest(manifest);
     const id = Date.now().toString(36);
     stageName = STAGE_PREFIX + id;

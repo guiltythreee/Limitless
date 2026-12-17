@@ -93,7 +93,7 @@ const cacheStorage = new MemoryCacheStorage();
 const scope = 'https://limitless.test/tools/math/';
 const manifestUrl = new URL('offline-manifest.json', scope).href;
 const markerUrl = new URL('.offline-pack-complete', scope).href;
-const tinyManifest = {
+let currentManifest = {
   schemaVersion: 1,
   assets: ['/tools/math/', '/tools/math/index.html', '/tools/math/game.js', '/tools/math/offline-manifest.json'],
 };
@@ -102,7 +102,7 @@ let offline = false;
 const fetchMock = async (input) => {
   const url = typeof input === 'string' ? input : input.url;
   if (offline) throw new Error('network unavailable');
-  if (url === manifestUrl) return new Response(JSON.stringify(tinyManifest), { status: 200 });
+  if (url === manifestUrl) return new Response(JSON.stringify(currentManifest), { status: 200 });
   if (failAsset && new URL(url).pathname.endsWith(failAsset)) throw new Error('simulated interrupted download');
   return new Response('asset:' + url, { status: 200 });
 };
@@ -179,6 +179,19 @@ assert.equal(await (await fetchResponse).text(), 'asset:' + new URL('index.html'
 
 const statusMessages = await message('CHECK_OFFLINE_PACK');
 assert.ok(statusMessages.some(item => item.type === 'PACK_STATUS' && item.ready));
+
+// A user-requested refresh must fetch the latest manifest rather than reusing
+// the manifest stored inside the previous completed pack.
+currentManifest = {
+  ...currentManifest,
+  assets: [...currentManifest.assets, '/tools/math/new-runtime-asset.js'],
+};
+const refreshedMessages = await message('DOWNLOAD_OFFLINE_PACK');
+assert.ok(refreshedMessages.some(item => item.type === 'COMPLETE'));
+const refreshedName = (await cacheStorage.keys()).find(name => name.startsWith('limitless-math-offline-pack-'));
+const refreshedCache = await cacheStorage.open(refreshedName);
+assert.ok(await refreshedCache.match(new URL('new-runtime-asset.js', scope).href),
+  'refresh must download newly listed runtime assets');
 let apiResponse = null;
 handlers.fetch({
   request: new Request(new URL('/supabase/rest/v1/progress', scope).href),
