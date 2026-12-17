@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
+import { EventEmitter } from "node:events";
 import {
   CURRICULUM_REFERENCE_HASH_SCOPE,
   assessLiveMonitorEligibility,
   isPublicIPv4,
+  httpsGetPinned,
   monitorCurriculumReferences,
   parseAllowedHosts,
   pollCurriculumReference,
@@ -47,6 +49,68 @@ for (const invalid of [
   { ...approved, contentHashScope: "PDF bytes" },
   { ...approved, issuingAuthority: "" }
 ]) assert.equal(assessLiveMonitorEligibility(invalid, { asOf: now }).eligible, false);
+
+
+let pinnedRequestCount = 0;
+let pinnedOptions;
+const pinnedResponse = await httpsGetPinned(new URL(approved.sourceUrl), {
+  timeoutMs: 1000,
+  maxBytes: 1024,
+  resolveHost: async hostname => { assert.equal(hostname, "standards.example.org"); return "8.8.8.8"; },
+  requestImpl: (_url, options, onResponse) => {
+    pinnedRequestCount++;
+    pinnedOptions = options;
+    const request = new EventEmitter();
+    request.setTimeout = () => {};
+    request.destroy = error => request.emit("error", error);
+    request.end = () => {
+      options.lookup("standards.example.org", {}, (error, address, family) => {
+        assert.equal(error, null);
+        assert.equal(address, "8.8.8.8");
+        assert.equal(family, 4);
+        const response = new EventEmitter();
+        response.statusCode = 200;
+        response.headers = { "content-type": "application/pdf", "content-encoding": "identity" };
+        response.resume = () => {};
+        response.destroy = () => {};
+        onResponse(response);
+        response.emit("data", body);
+        response.emit("end");
+      });
+    };
+    return request;
+  }
+});
+assert.equal(pinnedRequestCount, 1, "one HTTPS request is made");
+assert.equal(pinnedOptions.servername, "standards.example.org", "TLS SNI retains the original hostname");
+assert.equal(pinnedOptions.headers["Accept-Encoding"], "identity");
+assert.equal(pinnedResponse.body.toString(), body.toString());
+
+let redirectRequestCount = 0;
+const redirectedTransport = await httpsGetPinned(new URL(approved.sourceUrl), {
+  timeoutMs: 1000, maxBytes: 1024, resolveHost: async () => "8.8.8.8",
+  requestImpl: (_url, _options, onResponse) => {
+    redirectRequestCount++;
+    const request = new EventEmitter();
+    request.setTimeout = () => {};
+    request.destroy = error => request.emit("error", error);
+    request.end = () => {
+      const response = new EventEmitter();
+      response.statusCode = 302;
+      response.headers = { location: "https://elsewhere.example/" };
+      response.resume = () => {};
+      onResponse(response);
+    };
+    return request;
+  }
+});
+assert.equal(redirectedTransport.statusCode, 302);
+assert.equal(redirectRequestCount, 1, "redirect response is not followed");
+
+await assert.rejects(() => httpsGetPinned(new URL(approved.sourceUrl), {
+  timeoutMs: 10, maxBytes: 1024, resolveHost: () => new Promise(() => {}),
+  requestImpl: () => { throw new Error("request must not start before DNS completes"); }
+}), error => error.code === "ETIMEDOUT");
 
 let calls = 0;
 const fakeFetch = async (_url, _options) => {
