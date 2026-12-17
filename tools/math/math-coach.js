@@ -168,7 +168,7 @@
       // reverse-engineered into synthetic question-level evidence.
       (Array.isArray(session.confirmationResults)?session.confirmationResults:[]).forEach(function(summary){
         (summary&&Array.isArray(summary.responses)?summary.responses:[]).forEach(function(row){
-          var adapted=assessmentEvidenceRow(row);if(adapted)rows.push(adapted);
+          var adapted=assessmentEvidenceRow(row,session.id);if(adapted)rows.push(adapted);
         });
       });
     });
