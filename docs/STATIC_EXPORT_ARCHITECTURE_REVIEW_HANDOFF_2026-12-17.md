@@ -283,4 +283,19 @@ Cloudflare also documents version skew: old HTML can request hashed chunks that 
 2. Exercise old-release and new-release asset sets in both directions to prove the version-skew detector catches missing hashed chunks.
 3. Validate rollback selection against an immutable prior artifact and document Cloudflare's version-retention limits; do not issue a production rollback or deploy during this experiment.
 4. Only then design a separate production deployment proposal. Keep committed exports, freshness markers, the current production workflow and Cloudflare configuration unchanged until the owner approves a fully tested migration.
+### Cloudflare version-skew and rollback constraints — 17 December 2026
 
+Cloudflare's current documentation adds a deployment constraint that must be resolved before the generated-export migration can be considered production-safe:
+
+- A Worker version includes its own code, configuration and static-asset manifest. Each browser request is routed independently; HTML from one version does not pin later script, stylesheet or imported-chunk requests to that version. This can happen during ordinary 100%-traffic deployment propagation, not only gradual rollouts.
+- Cloudflare documents two principal controls: version affinity (the same key on every related request) and version overrides (the selected version must remain in the active deployment). A missing asset is not automatically served from another version's manifest.
+- The configured production endpoint in this repository is a `workers.dev` hostname. Cloudflare explicitly states that Transform Rules are unavailable on `workers.dev`; its documented query-parameter-to-version-override pattern requires a proxied hostname on a Cloudflare zone. Version-affinity headers can still be sent by clients or upstream Workers, but the repository has no Service Worker implementation to add those headers to ordinary browser asset requests. There is no verified request-affinity mechanism in the current deployment.
+- A Cloudflare rollback replaces the active deployment with the selected older version at 100% and removes the other version from a split deployment. Pages already loaded from the newer version can still request its assets after rollback. Cloudflare retains the 100 most recent versions; versions older than 30 days may be deleted, and only the latest 100 are eligible for rollback.
+
+**Decision:** Do not change the production publisher or deployment path yet. The current artifacts show stable chunk path/content sets between two same-source builds, but they do not test a real source change that adds/removes chunks. Before migration, choose and test a strategy that covers both directions:
+1. old HTML requesting assets after a new release becomes active; and
+2. new HTML requesting assets after rollback to an older release.
+
+Potential strategies to evaluate (not approved or implemented): retaining a compatibility union of old/new content-hashed assets in each forward release and rollback release; moving versioned assets to a stable external asset origin; or introducing a proxied custom domain plus version metadata/override handling. The last option requires an intentional URL and Worker-routing design; it is not available on the current `workers.dev` hostname through Transform Rules. Do not introduce a Service Worker, custom domain, R2 bucket, or production binding as an incidental fix.
+
+Cloudflare references: [Version skew and static assets](https://developers.cloudflare.com/workers/versions-and-deployments/version-skew/), [Version affinity](https://developers.cloudflare.com/workers/versions-and-deployments/gradual-deployments/version-affinity/), [Version overrides](https://developers.cloudflare.com/workers/versions-and-deployments/version-overrides/), and [Rollbacks](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/).
