@@ -97,7 +97,7 @@ assert.ok(validateQuestion({...lqasQuestion,options:lqasQuestion.options.map(opt
   .issues.some(issue=>issue.rule==="FORMAT-011"));
 
 const duplicateBank = summarizeQuestionBank([
-  lqasQuestion,{...lqasQuestion},{...lqasQuestion,id:"q-3",stem:"A different question",format:"numerical",difficulty:{level:2,scale:5}}
+  lqasQuestion,{...lqasQuestion},{...lqasQuestion,id:"q-3",stem:"A different question",format:"numerical",difficulty:undefined}
 ]);
 assert.deepEqual(duplicateBank.duplicateIds,[lqasQuestion.id]);
 assert.equal(duplicateBank.exactDuplicateStemCount,1);
