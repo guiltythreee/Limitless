@@ -8,7 +8,7 @@
 
 ## Current baseline — 17 December 2026
 
-- **Main:** `08956d5ca579dd1673d47603a63ffe73e78662a1`.
+- **Main at this task's pre-change baseline:** `0c36a15a1dab60ab53b6761babd6429eb216c392` (includes merged integration registry PR #649 and scheduled health monitoring PR #650).
 - **Curriculum quality contract:** PR [#570](https://github.com/guiltythreee/Limitless/pull/570) merged as `6bcfa0bc3e2c7b7db9f894a66ddfa65d6915d6c0`; deterministic profile/catalog validation is in the Content Engine CI path. Five profiles remain drafts; the final report recorded 5 profiles, 0 hard errors, 73 review findings, 4 needs-review profiles, 1 not-ready workspace, 0 certified profiles and 6 unprofiled registrations.
 - **Probability evidence pilot:** PR [#580](https://github.com/guiltythreee/Limitless/pull/580) merged as `4313b69cd1f01080754e1a60c229293c60820096`. Its exact-head Probability validator/evidence fixtures, TypeScript, production build/static export, Content Engine, shared engine, navigation, tooling/security and Agent evidence checks passed. Independent subject review, Core cold-solving, answer-key verification and accessibility review remain outstanding.
 - **Logical Reasoning source README:** PR [#558](https://github.com/guiltythreee/Limitless/pull/558) merged as `5957ba1170f780864dbdcef1ec311db50764b793`; this was a one-file source-documentation correction, with Logical Reasoning build and latest Agent evidence passing.
@@ -474,3 +474,14 @@ Together, #566 and #560 prove the expanded Maths Trainer test-only auto-merge pa
 - **Production evidence:** the successful deployment completed export freshness, Bookkeys build/staging, content registry and route validation, Studies/navigation, search compatibility, Worker/static asset deployment, Bookkeys route/static asset checks, Open Source tooling asset checks, Bookkeys production iframe browser test and production search-index verification. Wrangler serves repository-root static assets through the Worker; `tools/math/index.html` and `assessment.js` are present in the deployed asset tree.
 - **Manual UX checks:** owner explicitly waived manual browser interaction, responsive-layout and accessibility review for this delivery. These checks were not performed and are not represented as CI evidence.
 - **Handoff:** `docs/MATH_TRAINER_FIRST_USE_ASSESSMENT_HANDOFF_2026-12-17.md`.
+
+
+- Dependency vulnerability monitoring is implemented in PR #TBD; see the adoption guide. Upstream release/version drift and update automation remain open.
+
+## Dependency vulnerability monitoring — 17 December 2026
+
+- **Implementation:** OSV-Scanner reusable workflow v2.7.1 is pinned by full commit SHA in `.github/workflows/open-source-tooling.yml`. It scans supported repository dependency manifests/lockfiles recursively on the existing weekly/monthly schedule, dependency-related PRs, relevant main pushes and manual dispatch.
+- **Reporting:** SARIF is uploaded to GitHub Code Scanning. Known vulnerability findings are non-blocking review signals during baseline establishment; scanner execution failures fail the job. No guided remediation, dependency writes, automatic update PRs or auto-merge are enabled.
+- **Scope limitation:** this does not certify container base images, GitHub Action versions, licences, or parsing of every nonstandard requirements filename. Upstream release/version drift and controlled update automation remain outstanding; reconcile existing dependency-refresh PRs before introducing another update bot.
+- **Reuse:** Borrow the existing open-source tooling workflow and health/reporting ownership. OSV-Scanner is Apache-2.0; no runtime dependency, learner data, generated export, Supabase record or production deployment is changed.
+- **Base audited:** `0c36a15a1dab60ab53b6761babd6429eb216c392`.
