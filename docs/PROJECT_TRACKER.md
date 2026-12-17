@@ -7,7 +7,7 @@
 ## Data durability and offline sections — project to-do (17 December 2026)
 
 **Tracking issue:** [#697 — Data durability, safe major updates, and downloadable offline sections](https://github.com/guiltythreee/Limitless/issues/697).  
-**Initial base:** `031577c4c8c6ec0c1399a364416e80a8ab606668`. **Status:** Phase 0 audit underway; Bookkeys/Lectern privacy correction is under PR review.
+**Initial base:** `031577c4c8c6ec0c1399a364416e80a8ab606668`. **Status:** Phase 0 audit underway; Bookkeys/Lectern privacy correction is under PR [#713](https://github.com/guiltythreee/Limitless/pull/713), exact-head checks pending.
 
 ### Goal
 Protect every existing user-data surface through major application/course updates and let users explicitly download selected sections for reliable offline use, with truthful per-feature capability labels.
@@ -22,10 +22,11 @@ Protect every existing user-data surface through major application/course update
 ### Phase 0 audit findings — 17 December 2026
 
 - **Confirmed privacy-boundary violation:** `supabase/cloud-sync.js` explicitly synced the Bookkeys `bookkeys:*` namespace (including book positions, chapter maps, drafts, shelves, game state and settings), `bookkeys-lsr1-v1` reward fingerprints, and `limitless.bookTracker.v1` (Lectern reading state). This contradicted the owner requirement for Bookkeys to remain local and Lectern's own documented no-Supabase boundary.
-- **Remediation branch:** `fix/local-only-book-data-cloud-sync-20261217-v2` removes those keys and prefixes from the sync allowlist, rejects all future `bookkeys:*` keys, and purges legacy rows for the signed-in account before cloud hydration. The purge uses the existing owner-scoped `user_progress` delete policy; a failed purge blocks sync rather than continuing unsafely.
+- **Remediation:** PR [#713](https://github.com/guiltythreee/Limitless/pull/713) removes those keys and prefixes from the sync allowlist, rejects all future `bookkeys:*` keys, and purges legacy rows for the signed-in account before cloud hydration. The purge uses the existing owner-scoped `user_progress` delete policy; a failed purge blocks sync rather than continuing unsafely.
 - **Legacy preservation:** previous releases may have placed Bookkeys/Lectern records in local guest snapshots or sync outboxes. The adapter now restores those guest records to local storage, preserves them in the local guest snapshot, and filters them out of cloud outboxes. It does not delete local Bookkeys/Lectern state.
 - **Book file boundary:** original PDF/EPUB blobs and artwork remain in Bookkeys IndexedDB `bookkeys-lib` (`meta`/`files`). The existing user-controlled Bookkeys JSON backup excludes those IndexedDB blobs; it is a local download, not a server upload. Do not add these blobs to generic cloud backup or offline caches.
 - **Offline architecture search:** the recursive current-main tree contained 1,840 paths and no service-worker, Workbox, Cache Storage or web-manifest implementation path; code search found no `navigator.serviceWorker` or `caches.open` registration. Treat section-level offline packaging as not yet established; inspect build output and runtime dependencies before selecting an implementation.
+- **CI gap found and addressed:** `supabase/cloud-sync.test.mjs` had no workflow invoking it. PR #713 adds `.github/workflows/test-cloud-sync.yml` to run the Node regression suite and syntax check for Supabase changes.
 - **Still open:** inventory all storage owners and migrations, inspect storage quota/persistence handling, validate Math Trainer's real browser export/import round-trip, and map per-section runtime dependencies. Phase 0 is not complete.
 
 ### Phase 0 audit findings — 17 December 2026
