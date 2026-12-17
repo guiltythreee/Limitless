@@ -195,8 +195,8 @@ This is a **metadata baseline drift guard**, not live remote-content monitoring.
 
 ### Preservation and validation
 
-No live profile metadata, course content, question/lesson IDs, learner progress, routes, exports, Supabase data or Cloudflare settings were changed. The new deterministic fixture is wired into CI; exact-head workflow validation has not yet been observed at this checkpoint. Do not claim tests passed until the run completes.
+No live profile metadata, course content, question/lesson IDs, learner progress, routes, exports, Supabase data or Cloudflare settings were changed. The new deterministic fixture passed in Content Processing Engine [run #50089892437](https://github.com/guiltythreee/Limitless/actions/runs/50089892437) on exact head `c198c63cb510792384fb7ec7f07c91cc783aebbc`. Shared Studies #50089892410, Metallurgy #50089892548, P6 #50089892425, Bookkeys #50089892420, Probability #50089892397, Linear Algebra #50089892641, Statistics #50089892427, Open Source tooling #50089892400 and Agent PR evidence #50090117833 also passed on that head. The first Agent evidence run failed because required headings were absent; the PR body was corrected and the rerun passed. The documentation-only follow-up commit will receive a fresh exact-head validation.
 
 ### Next action
 
-Review PR [#655](https://github.com/guiltythreee/Limitless/pull/655) on its latest exact head; inspect Content Processing Engine and Agent PR evidence runs, review the dependency graph fixture and any generated report, and fix failures before merge. Keep all five profiles in draft and issue #535 open.
+Review PR [#655](https://github.com/guiltythreee/Limitless/pull/655) on its final exact head and confirm the regenerated CI checks; then leave it for owner review. Do not merge without explicit approval. Keep all five profiles in draft and issue #535 open.
