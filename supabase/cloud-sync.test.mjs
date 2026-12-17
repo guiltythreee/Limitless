@@ -36,6 +36,7 @@ async function boot(seed, remoteRows, options = {}) {
   const events = [];
   const windowListeners = new Map();
   const upserts = [];
+  const deletes = [];
   let failures = options.failures ?? 0;
   let authListener = null;
   let resolveUpsertStarted;
@@ -60,6 +61,38 @@ async function boot(seed, remoteRows, options = {}) {
               return { data: options.remoteRowsByUser?.[value] ?? remoteRows, error: null };
             },
           };
+        },
+        delete() {
+          let targetUserId = null;
+          const query = {
+            eq(column, value) {
+              assert.equal(column, "user_id");
+              targetUserId = value;
+              return query;
+            },
+            async like(column, pattern) {
+              assert.equal(column, "storage_key");
+              assert.equal(pattern, "bookkeys:%");
+              deletes.push({ userId: targetUserId, type: "like", pattern });
+              if (options.failDelete) return { error: { message: "simulated delete failure" } };
+              const targetRows = options.remoteRowsByUser?.[targetUserId] ?? remoteRows;
+              for (let i = targetRows.length - 1; i >= 0; i--) {
+                if (targetRows[i].storage_key.startsWith("bookkeys:")) targetRows.splice(i, 1);
+              }
+              return { error: null };
+            },
+            async in(column, values) {
+              assert.equal(column, "storage_key");
+              deletes.push({ userId: targetUserId, type: "in", values });
+              if (options.failDelete) return { error: { message: "simulated delete failure" } };
+              const targetRows = options.remoteRowsByUser?.[targetUserId] ?? remoteRows;
+              for (let i = targetRows.length - 1; i >= 0; i--) {
+                if (values.includes(targetRows[i].storage_key)) targetRows.splice(i, 1);
+              }
+              return { error: null };
+            },
+          };
+          return query;
         },
         async upsert(rows, upsertOptions) {
           assert.equal(upsertOptions.onConflict, "user_id,storage_key");
@@ -117,7 +150,7 @@ async function boot(seed, remoteRows, options = {}) {
   assert.ok(window.LimitlessCloudSync, "cloud-sync API is installed");
   if (!options.allowSyncError) assert.equal(window.LimitlessCloudSync.isReady(), true, "account hydration completes");
   return {
-    storage, window, remoteRows, upserts, events, upsertStarted,
+    storage, window, remoteRows, upserts, deletes, events, upsertStarted,
     authEvent(event, session) { authListener?.(event, session); },
     storageEvent(key, newValue) {
       for (const callback of windowListeners.get("storage") ?? []) {
@@ -240,25 +273,13 @@ const expectedRegistryKeys = [
   "mm-mt201-v1",
   "mm-mt202-v1",
   "mm-mt203-v1",
+  "mm-degree-planner-v1",
   "mm-mt201-drafts-v1",
   "mm-mt202-drafts-v1",
   "mm-mt203-drafts-v1",
   "mm-theme-v1",
   "limitless.study.mistake-classifications.v1",
-  "bookkeys:size",
-  "bookkeys:settings",
-  "bookkeys:game",
-  "bookkeys:shelves",
-  "bookkeys:bgdef1",
-  "bookkeys:bgdef2",
-  "bookkeys-lsr1-v1",
-  "limitless.bookTracker.v1",
   "limitless.competition.codeforces-note.v1.123A",
-  "bookkeys:chap:book-a",
-  "bookkeys:chap:lib:library-a",
-  "bookkeys:draft:book-a:0",
-  "bookkeys:lib:library-a",
-  "bookkeys:book-a",
 ];
 const archivedAccountHistory = JSON.stringify({
   version: 1,
@@ -282,8 +303,28 @@ Object.assign(registrySeed, {
   "unrelated-app.private-state": "must-stay-local",
   "limitless.site.theme": "light",
   "limitless.typing.v1.theme": "dark",
+  "bookkeys:size": "22",
+  "bookkeys:settings": JSON.stringify({ fontSize: 22 }),
+  "bookkeys:game": JSON.stringify({ xp: 40, bookProgress: { "private-book": 3 } }),
+  "bookkeys:shelves": JSON.stringify([{ id: "private-shelf", name: "My Books" }]),
+  "bookkeys:bgdef1": "1",
+  "bookkeys:bgdef2": "1",
+  "bookkeys-lsr1-v1": JSON.stringify({ pageFingerprint: "0123456789abcdef" }),
+  "bookkeys:chap:private-book": JSON.stringify({ title: "Private chapter" }),
+  "bookkeys:chap:lib:private-library": JSON.stringify({ title: "Private library chapter" }),
+  "bookkeys:draft:private-book:0": JSON.stringify({ typed: "private text" }),
+  "bookkeys:lib:private-library": "0",
+  "bookkeys:private-book": JSON.stringify({ position: 4 }),
+  "bookkeys:future-key": "future-local-record",
+  "limitless.bookTracker.v1": JSON.stringify({ books: ["Private Book"] }),
+  "limitless.lectern.fingerprints": JSON.stringify({ deadbeef: "Private Book" }),
 });
-const registry = await boot(registrySeed, []);
+const legacyBookCloudRows = [
+  "bookkeys:size", "bookkeys:game", "bookkeys:chap:private-book",
+  "bookkeys:draft:private-book:0", "bookkeys:private-book",
+  "bookkeys-lsr1-v1", "limitless.bookTracker.v1",
+].map((storage_key) => ({ storage_key, value_text: "legacy-cloud-copy", is_deleted: false }));
+const registry = await boot(registrySeed, legacyBookCloudRows);
 await registry.window.LimitlessCloudSync.flush();
 const registryRows = registry.upserts.flat();
 assert.deepEqual(
@@ -294,6 +335,19 @@ assert.deepEqual(
 assert.equal(registry.storage.getItem("unrelated-app.private-state"), "must-stay-local");
 assert.equal(registry.storage.getItem("limitless.site.theme"), "light");
 assert.equal(registry.storage.getItem("limitless.typing.v1.theme"), "dark");
+assert.equal(registry.remoteRows.length, 0, "legacy Bookkeys and Lectern rows are deleted from this account's cloud data");
+assert.equal(registry.deletes.length, 2, "both Bookkeys namespace rows and exact legacy book keys are purged");
+for (const key of [
+  "bookkeys:size", "bookkeys:settings", "bookkeys:game", "bookkeys:shelves",
+  "bookkeys:bgdef1", "bookkeys:bgdef2", "bookkeys-lsr1-v1",
+  "bookkeys:chap:private-book", "bookkeys:chap:lib:private-library",
+  "bookkeys:draft:private-book:0", "bookkeys:lib:private-library",
+  "bookkeys:private-book", "bookkeys:future-key",
+  "limitless.bookTracker.v1", "limitless.lectern.fingerprints",
+]) {
+  assert.notEqual(registry.storage.getItem(key), null, `local-only book data remains on device: ${key}`);
+  assert.equal(registryRows.some((row) => row.storage_key === key), false, `book data is never uploaded: ${key}`);
+}
 
 const archivedAccountRow = registryRows.find((row) => row.storage_key === CODEFORCES_ACCOUNT_HISTORY_KEY);
 assert.equal(archivedAccountRow?.value_text, archivedAccountHistory,
@@ -303,6 +357,59 @@ assert.equal(archivedAccountRow?.value_text, archivedAccountHistory,
 const secondDevice = await boot({ "limitless.cloud-sync.owner": USER_ID }, registryRows);
 assert.equal(secondDevice.storage.getItem(CODEFORCES_ACCOUNT_HISTORY_KEY), archivedAccountHistory,
   "per-account Codeforces history is restored on another device after sign-in");
+
+// Legacy guest snapshots/outboxes may already contain Bookkeys data from
+// older releases. Restore it locally, strip it from cloud queues, and retain
+// it in the guest snapshot even when the user declines/imports other progress.
+const oldBookProgress = JSON.stringify({ position: 12, book: "private-book" });
+const oldGuestBookRows = [
+  { storage_key: "bookkeys:private-book", value_text: oldBookProgress, is_deleted: false },
+  { storage_key: "bookkeys:chap:private-book", value_text: JSON.stringify({ title: "Private chapter" }), is_deleted: false },
+  { storage_key: "limitless.bookTracker.v1", value_text: JSON.stringify({ books: ["Private title"] }), is_deleted: false },
+];
+const legacyGuestSnapshot = JSON.stringify([
+  ...oldGuestBookRows,
+  { storage_key: PROGRESS_KEY, value_text: "guest-maths-progress", is_deleted: false },
+]);
+const legacyOutbox = JSON.stringify([
+  { storage_key: "bookkeys:private-book", value_text: oldBookProgress, is_deleted: false },
+  { storage_key: PROGRESS_KEY, value_text: "pending-maths-progress", is_deleted: false },
+]);
+const restoredGuestBooks = await boot({
+  [GUEST_KEY]: legacyGuestSnapshot,
+  [OUTBOX_KEY]: legacyOutbox,
+  "limitless.cloud-sync.owner": USER_ID,
+}, [], { confirmGuestImport: false, failures: 1 });
+assert.equal(restoredGuestBooks.storage.getItem("bookkeys:private-book"), oldBookProgress,
+  "legacy guest Bookkeys progress is recovered to localStorage");
+assert.equal(restoredGuestBooks.storage.getItem("bookkeys:chap:private-book"),
+  oldGuestBookRows[1].value_text, "legacy chapter metadata is recovered locally");
+assert.equal(restoredGuestBooks.storage.getItem("limitless.bookTracker.v1"),
+  oldGuestBookRows[2].value_text, "legacy Lectern reading data is recovered locally");
+const cleanedOutbox = JSON.parse(restoredGuestBooks.storage.getItem(OUTBOX_KEY));
+assert.deepEqual(cleanedOutbox.map((row) => row.storage_key), [PROGRESS_KEY],
+  "legacy book records are removed from the cloud outbox without losing other queued progress");
+const retainedGuestRows = JSON.parse(restoredGuestBooks.storage.getItem(GUEST_KEY));
+for (const row of oldGuestBookRows) {
+  assert.ok(retainedGuestRows.some((saved) => saved.storage_key === row.storage_key),
+    `local-only guest snapshot retains ${row.storage_key}`);
+}
+assert.equal(restoredGuestBooks.upserts.flat().some((row) => row.storage_key.startsWith("bookkeys:")), false,
+  "restored local-only guest books are never uploaded");
+
+// If legacy cloud cleanup is denied or unavailable, fail closed: do not
+// hydrate remote book records or upload any new data. Local files/progress stay.
+const cleanupBlocked = await boot({
+  "limitless.cloud-sync.owner": USER_ID,
+  "hc3-progress-v3": "local-progress",
+  "bookkeys:private-book": "local-book-progress",
+}, [{ storage_key: "bookkeys:private-book", value_text: "old-cloud", is_deleted: false }], {
+  failDelete: true,
+  allowSyncError: true,
+});
+assert.equal(cleanupBlocked.upserts.flat().length, 0, "no data uploads when legacy book-data cleanup fails");
+assert.equal(cleanupBlocked.storage.getItem("bookkeys:private-book"), "local-book-progress",
+  "fail-closed cleanup never deletes local book progress");
 
 // Unknown keys survive the old-owner cleanup path too.
 const isolated = await boot({
