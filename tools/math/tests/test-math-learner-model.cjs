@@ -1,0 +1,46 @@
+#!/usr/bin/env node
+'use strict';
+const assert=require('node:assert/strict');
+const model=require('../learner-model.js');
+let seq=0;
+function row(skill,family,correct,band='tier:adept',extra={}){
+  seq++;
+  return Object.assign({primarySkillId:skill,questionFamilyId:family,questionId:'prompt-'+seq,
+    questionInstanceId:'run-'+seq,r:correct?'correct':'wrong',independent:true,hintCount:0,
+    t:band.slice(5),time:correct?18:5,target:10,effectiveTarget:10,ts:seq},extra);
+}
+function state(rows,skill,band='tier:adept'){
+  return model.evaluate(rows).skills.find(x=>x.skillId===skill&&x.difficultyBand===band);
+}
+const skill='math.arithmetic.addition.with-carry';
+let rows=[row(skill,'family-a',false)];
+assert.equal(state(rows,skill).status,'insufficient-evidence','one unusual failure cannot diagnose a weakness');
+rows=Array.from({length:8},(_,i)=>row(skill,i%2?'family-b':'family-a',i!==0));
+assert.equal(state(rows,skill).status,'insufficient-evidence','one miss among otherwise correct varied prompts is not a concern');
+rows=Array.from({length:8},(_,i)=>row(skill,i%2?'family-b':'family-a',i>=3));
+assert.equal(state(rows,skill).status,'provisional-concern','repeated independent failures across two families should surface a provisional concern');
+assert.equal(state(rows,skill).questionFamilies,2);
+const repeat=row(skill,'family-a',false);
+rows=[repeat,...Array.from({length:12},()=>Object.assign({},repeat,{questionInstanceId:'retry-'+(++seq)}))];
+assert.equal(state(rows,skill).distinctQuestions,1,'same displayed prompt repeated under new attempt IDs counts once');
+assert.equal(state(rows,skill).status,'insufficient-evidence');
+rows=Array.from({length:10},(_,i)=>row(skill,i%2?'family-b':'family-a',true,'tier:adept'));
+rows.push(...Array.from({length:8},(_,i)=>row(skill,i%2?'family-b':'family-a',false,'tier:abyss')));
+assert.equal(state(rows,skill,'tier:adept').status,'demonstrated','hard-tier failures must not erase lower-tier competence');
+assert.equal(state(rows,skill,'tier:abyss').status,'provisional-concern','higher-tier evidence remains local to its difficulty band');
+rows=Array.from({length:10},(_,i)=>row(skill,i%2?'family-b':'family-a',true,'tier:adept',{time:30,target:10,effectiveTarget:10}));
+assert.equal(state(rows,skill).status,'demonstrated','slow accurate work is competence evidence, not conceptual weakness');
+assert.ok(state(rows,skill).pace.medianTargetRatio>1,'pace is reported separately from conceptual accuracy');
+rows=Array.from({length:10},(_,i)=>row(skill,i%2?'family-b':'family-a',false,'tier:adept',{independent:false,hintCount:1}));
+assert.equal(model.evaluate(rows).evidenceQuestions,0,'assisted answers are excluded');
+rows=[...Array.from({length:8},(_,i)=>row(skill,i%2?'family-b':'family-a',i>=3)),
+  row('math.arithmetic.subtraction.with-borrow','sub-family-a',true),
+  row('math.arithmetic.subtraction.with-borrow','sub-family-b',true)];
+assert.equal(state(rows,skill).status,'provisional-concern');
+assert.equal(state(rows,'math.arithmetic.subtraction.with-borrow').status,'insufficient-evidence',
+  'evidence must not leak into sibling skills');
+const skipped=row(skill,'family-a',false);skipped.r='skip';
+const timed=row(skill,'family-a',false);timed.r='timeout';
+assert.equal(model.evaluate([skipped,timed]).evidenceQuestions,0,'skips and timeouts are not conceptual errors');
+assert.ok(model.betaCdf(0.65,2,2)>0&&model.betaCdf(0.65,2,2)<1);
+console.log('PASS: calibrated learner model evidence, uncertainty, difficulty isolation and safeguards');
