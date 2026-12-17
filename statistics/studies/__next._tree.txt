@@ -1,4 +1,4 @@
 :HL["/statistics/_next/static/chunks/3io9a20-l37g2.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"studies","h":96,"c":"$Q2"}]]
-0:{"b":"cO8wRUg9qC2PTyrK0sk9d","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"j_n1w8MqoM8nOIgK7hcBn","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
