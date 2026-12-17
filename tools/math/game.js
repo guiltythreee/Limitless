@@ -755,9 +755,7 @@
       if (factor) factor = factor * diff.target;
     }
     var rng = E.makeRng((Math.random() * 4294967296) >>> 0);
-    var tierId = mode.usesTier ? (adaptivePlan
-      ? (cfg.tier || adaptivePlan.slots[0].tierId || prefs.tier)
-      : (cfg.tier || prefs.tier)) : null;
+    var tierId = mode.usesTier ? (cfg.tier || prefs.tier) : null;
     lastCfg = trick ? null : { mode: modeId, tier: tierId, penalty: penaltyId, drill: drill, adaptivePlan: adaptivePlan };
 
     MathRunState.startRun({
