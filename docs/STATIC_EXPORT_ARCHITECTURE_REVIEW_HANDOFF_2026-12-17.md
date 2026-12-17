@@ -2,7 +2,7 @@
 
 **Status:** Initial inventory recorded; asset-filter remediation merged and production-verified; exact-version production verification PR #707 in progress; architecture comparison in progress  
 **Created:** 17 December 2026  
-**Repository baseline:** `main` at `420c9f0dc777bcaa66aff1e095eb144cb35e95fa`
+**Repository baseline:** `main` at `a9fa4e58779aba620b48dc309e0ca5ff56fdf854`
 
 ## Purpose
 
