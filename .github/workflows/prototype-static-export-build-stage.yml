@@ -87,7 +87,7 @@ jobs:
               (cd logical-reasoning-source && npm run test:rewards && npm run test:app && npm run validate:curriculum && npx tsc --noEmit)
               ;;
             statistics)
-              (cd statistics-source && npx tsc --noEmit)
+              # Statistics' existing workflow type-checks after next build bootstraps TypeScript.
               ;;
             linear-algebra)
               (cd linear-algebra-source && npm run test:rewards && npm run test:app && npm run validate:curriculum && npx tsc --noEmit)
@@ -129,7 +129,12 @@ jobs:
       - name: Build static module export
         working-directory: ${{ matrix.workspace }}
         run: npm run build
+      - name: Type-check Statistics after its existing Next.js bootstrap
+        if: matrix.module == 'statistics'
+        working-directory: statistics-source
+        run: npx tsc --noEmit
       - name: Verify generated module routes
+        working-directory: ${{ matrix.workspace }}
         env:
           MODULE: ${{ matrix.module }}
         shell: bash
