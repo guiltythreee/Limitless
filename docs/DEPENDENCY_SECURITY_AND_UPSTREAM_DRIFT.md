@@ -77,3 +77,27 @@ The 17 December Cloudflare production deployment emitted a Node 20 deprecation w
 - [OSV-Scanner GitHub reusable workflow](https://google.github.io/osv-scanner/github-action/)
 - [Dependabot configuration options](https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file)
 - [Cloudflare Wrangler Action v4.1.3 action metadata](https://github.com/cloudflare/wrangler-action/blob/v4.1.3/action.yml)
+
+
+## Remediation and verification closeout — 17 December 2026
+
+The initial full OSV scan identified two vulnerable resolved packages:
+- `ws@8.22.0`, GHSA-37g9-w4hg-h9qr, in `tools/typing/tests/package-lock.json`.
+- `glob@7.2.3`, GHSA-c6wh-w8c3-cv3g, in `tooling/web-quality/package-lock.json`.
+
+Both were removed from the resolved dependency trees:
+- [PR #675](https://github.com/guiltythreee/Limitless/pull/675) updated the Typing test harness to jsdom 31.3.0. The new lockfile contains no `ws` package entry. Bookkeys regression and TypeScript migration tests passed.
+- [PR #679](https://github.com/guiltythreee/Limitless/pull/679) updated Lighthouse CI to 0.17.0 and synchronized the integration registry. The new lockfile contains no `glob` package entry. Browser interaction, axe-core and Lighthouse checks passed.
+
+The fresh full mainline OSV scan on commit `eda4b622c2f9867aa817582dda3f4414f0688b17`, run [#50110947991](https://github.com/guiltythreee/Limitless/actions/runs/50110947991), completed successfully and uploaded SARIF with **zero results**. This is the post-remediation verification; the earlier two findings are no longer present in the scanned dependency tree.
+
+Other reviewed updates merged:
+- #673 fake-indexeddb patch, #674/#677 postcss patches.
+- #682 Math-Verify 0.9.0, with its registry source pin synchronized.
+- #687 Metallurgy and #688 Probability patch/minor dependency groups.
+- #710 Dependabot-only evidence and project-board failure handling.
+- #717 `actions/add-to-project@v2.0.1`, pinned to the immutable upstream SHA.
+
+Major framework/runtime candidates remain separate and unmerged: TypeScript 7, Node type-definition 26, jsdom 31.3 in other course workspaces, pdfjs-dist 6.5, and Wrangler Action v4. TypeScript 7 builds failed in Logical Reasoning and Linear Algebra; do not merge those candidates without a dedicated compatibility fix. Wrangler Action v4.1.3 still declares Node 20, so a major bump alone does not resolve the runtime deprecation.
+
+The first scheduled health report is still pending. Push-triggered health artifacts do not satisfy the weekly Monday 06:17 UTC first-run gate. Keep registry health at `scheduled_pending_first_run` until scheduled evidence is produced.
