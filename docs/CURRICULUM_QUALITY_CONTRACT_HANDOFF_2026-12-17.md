@@ -2,7 +2,7 @@
 
 **Issue:** [#535 — Build a parameter-driven curriculum quality system across all disciplines](https://github.com/guiltythreee/Limitless/issues/535)  
 **Implementation PR:** [#570 — merged](https://github.com/guiltythreee/Limitless/pull/570)  
-**Final main:** `f3ecc484a260b915ae580deba3c8766a168b6d2c`
+**Final main:** `f196daf07f5b73028de0eb6e86f885eca18cd75a`
 
 ## User outcome
 
@@ -73,3 +73,13 @@ Use the warning report to guide subject-owner approval of the scope/reference ba
 - Issue #535 remains open for independent subject review, authoritative references, accessibility and Core cold-solvability. Keep all five profiles in draft state until their subject owners complete those gates.
 - [PR #582](https://github.com/guiltythreee/Limitless/pull/582) is the next quality-contract layer: topic/concept evidence, visual evidence, worked examples, practice progression and option-specific question rationale/tags. Agent PR evidence passed; its Content Engine check was cancelled after main advanced. Update it to current main and rerun exact-head CI before merge.
 - [PR #583](https://github.com/guiltythreee/Limitless/pull/583) is the separate Maths Trainer adaptive-evidence foundation. Do not duplicate it while planning the next stage.
+
+
+## Post-PR #582 evidence and publication state — 17 December 2026
+
+- PR #582 merged as `f196daf07f5b73028de0eb6e86f885eca18cd75a`. Its exact-head validation passed on `53a9a1f77b7d9cdd10f8a13f5b0ea9af887c8169`: Content Processing Engine, shared question-quality engine, Metallurgy regression, shared Studies, Probability/Statistics/Linear Algebra/Logical Reasoning builds, Bookkeys, P6 contract types, navigation and Agent evidence.
+- The Content Engine report from run #50049605347 records 5 profiles, 0 hard errors, 76 profile review findings, 4 needs-review profiles, 1 not-ready workspace, 0 ready-for-owner-decision profiles and 0 certified profiles. Three topic-evidence gaps are reported for Logical Reasoning, MT202 and Quant Trading; six registrations remain unprofiled.
+- The new contract checks require topic scope mapping, concept evidence, illustration decisions/assets, complete worked examples and configurable practice progression. The question-quality engine preserves option-specific rationales and misconception tags and emits an advisory-only length-giveaway warning. It does not establish plausibility or correctness.
+- PR #587 is the draft dependency graph/invalidation layer. It consumes the existing profile/content IDs and adds reverse dependency traversal and graph-diff invalidation; exact-head CI and report review remain pending.
+- All five new export publisher workflows after PR #582 completed successfully and created PRs #588–#592. They are not yet merged. The latest successful Cloudflare deployment remains run #50049246080 on deployed commit `f3ecc484a260b915ae580deba3c8766a168b6d2c`; no deployment after PR #582 is claimed.
+- Issue #535 remains open. Independent subject review, reference verification, actual asset-file existence, accessibility, worked-solution verification and Core cold-solvability remain outstanding.
