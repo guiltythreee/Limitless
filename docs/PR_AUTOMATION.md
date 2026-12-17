@@ -100,4 +100,33 @@ The policy now gathers **all** matching validator rules for a changed path rathe
 
 **Evidence:** PR #547 exact-head policy run [#50015780747](https://github.com/guiltythreee/Limitless/actions/runs/50015780747) passed 14/14 tests; refreshed Agent PR evidence [#50016047269](https://github.com/guiltythreee/Limitless/actions/runs/50016047269) passed; Cloudflare Workers Builds passed; production deployment [#50016105163](https://github.com/guiltythreee/Limitless/actions/runs/50016105163) succeeded after merge.
 
-**Runtime limit:** PR #547 modified the trusted policy itself, so it was deliberately merged manually. It does not establish a positive auto-merge event for a test-only PR. PR #543 remains the positive strict-policy docs-only example. The next proof is a separate, explicitly opted-in test-only PR whose changed test runs on its exact head and whose merge is observed in the trusted controller.
+**Runtime proof status:** PR #547 changed the trusted policy itself and was therefore merged manually. PR #543 established the documentation-only path. The expanded test-only path is now independently proven by PRs #566 and #560, described below; both were automatically squash-merged by the trusted-main controller after their exact-head mapped Maths Trainer suite and Agent PR evidence passed.
+
+## Positive end-to-end test-only auto-merge proof — 2026-12-17
+
+The expanded Maths Trainer test-only path is no longer merely a unit-tested classifier mapping. Two owner-authored, same-repository PRs with the explicit opt-in marker were automatically merged by the trusted-main controller after their exact-head mapped validator and Agent PR evidence passed.
+
+### PR #566 — input normalization tests
+
+- Changed only `tools/math/tests/test-math-input-validation.cjs`.
+- Added coverage for pasted grouped integers and negative fractions with leading/trailing whitespace. The existing parser's `String(...).trim()` behavior is now locked down by the regression suite; application/parser code was not changed.
+- Exact-head Maths Trainer Regression Tests: [run #50041179909](https://github.com/guiltythreee/Limitless/actions/runs/50041179909) — passed.
+- Exact-head Agent PR evidence: [run #50041179910](https://github.com/guiltythreee/Limitless/actions/runs/50041179910) — passed.
+- Trusted-main controller: [run #50041199926](https://github.com/guiltythreee/Limitless/actions/runs/50041199926) — passed; the controller re-ran all 14 policy tests (14 passed, 0 failed), logged `Policy approved: routine`, and merged validated head `18339168dbc8ae3d575d78443e62b1940333c52e`.
+- Squash merge commit: `f675c55aa1aa676e7551cc992675f262677dd002`. The subsequent Cloudflare production verification [#50041289606](https://github.com/guiltythreee/Limitless/actions/runs/50041289606) completed successfully.
+
+### PR #560 — answer grading regression tests
+
+- Changed only `tools/math/tests/test-math-answer-validation.cjs`.
+- Exact-head Maths Trainer Regression Tests: [run #50042110667](https://github.com/guiltythreee/Limitless/actions/runs/50042110667) — passed.
+- Exact-head Agent PR evidence: [run #50042110783](https://github.com/guiltythreee/Limitless/actions/runs/50042110783) — passed.
+- Trusted-main controller: [run #50042098268](https://github.com/guiltythreee/Limitless/actions/runs/50042098268) — passed; it classified the PR as routine and logged merging validated head `4a6641f9c6a81b6924662dfe09b9fa9f2040ce1b`.
+- Squash merge commit on `main`: `3e9d2e3c5d6a9474176c253ff4430eecf12b9cbe`.
+
+These are two separate successful positive runtime demonstrations of the new exact-path Maths Trainer test mapping. They do not imply that every mapped Bookkeys, Lectern, P6, Probability or Metallurgy path has already been exercised end to end.
+
+## Dispatcher implementation choice
+
+PR [#564](https://github.com/guiltythreee/Limitless/pull/564) is the canonical event-driven re-evaluation implementation. It uses a separate low-privilege `.github/workflows/dispatch-verified-pr-auto-merge.yml` dispatcher with `actions: write` only. It dispatches the trusted controller on `main` after enumerated same-repository owner PR validators complete. It does not check out PR code, download artifacts, execute PR scripts or receive the merge PAT. The trusted controller remains the only component that reads merge eligibility and can merge.
+
+The earlier direct `workflow_run` proposal in PR #562 was closed unmerged in favor of #564 to keep the privileged merge workflow isolated from PR-triggered events. Its branch remains preserved.
