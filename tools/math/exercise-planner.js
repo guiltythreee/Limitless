@@ -60,7 +60,8 @@
   }
   function recentEvidence(rawAttempts,now,windowMs){
     var bySkill=Object.create(null),seen=Object.create(null);
-    (Array.isArray(rawAttempts)?rawAttempts:[]).forEach(function(row){
+    var seenPrompts=Object.create(null);
+    (Array.isArray(rawAttempts)?rawAttempts.slice().sort(function(a,b){return Number(a&&a.ts||0)-Number(b&&b.ts||0);}):[]).forEach(function(row){
       if(!row||typeof row!=='object'||typeof row.primarySkillId!=='string')return;
       if(row.independent!==true||Number(row.hintCount||0)>0||row.assisted===true)return;
       var result=row.r||row.result;
@@ -102,11 +103,13 @@
       if(!run||!finite(ts)||ts<=0)return;
       var prompt=typeof row.questionId==='string'&&row.questionId?row.questionId:
         (typeof row.questionFingerprint==='string'&&row.questionFingerprint?row.questionFingerprint:
-          (typeof row.q==='string'&&row.q.trim()?row.q.normalize('NFKC').replace(/\\s+/g,' ').trim():null));
+          (typeof row.q==='string'&&row.q.trim()?row.q.normalize('NFKC').replace(/\s+/g,' ').trim():null));
       if(!prompt)return;
       var band=typeof row.difficultyBand==='string'&&row.difficultyBand?row.difficultyBand:
         (typeof row.t==='string'&&row.t?'tier:'+row.t:(typeof row.tier==='string'&&row.tier?'tier:'+row.tier:'unbanded'));
-      var key=row.primarySkillId+'\\u0000'+band;
+      var key=row.primarySkillId+'\u0000'+band,identity=key+'\u0000'+prompt;
+      if(seenPrompts[identity])return;
+      seenPrompts[identity]=true;
       (rowsByKey[key]||(rowsByKey[key]=[])).push({run:run,ts:ts,prompt:prompt,
         family:typeof row.questionFamilyId==='string'?row.questionFamilyId:null,result:result,
         strategy:row.adaptiveStrategy||null,target:row.adaptiveTargetSkillId||null});
@@ -114,7 +117,7 @@
     var due=[];
     (model&&Array.isArray(model.skills)?model.skills:[]).forEach(function(record){
       if(!record||record.status!=='demonstrated')return;
-      var rows=rowsByKey[record.skillId+'\\u0000'+record.difficultyBand]||[];
+      var rows=rowsByKey[record.skillId+'\u0000'+record.difficultyBand]||[];
       var practice=rows.filter(function(row){return row.strategy!=='retention';});
       if(!practice.length)return;
       var familyLast=Object.create(null),known=[];
@@ -145,7 +148,8 @@
       if(dueAt<=now)due.push({skillId:record.skillId,
         tierId:record.difficultyBand.indexOf('tier:')===0?record.difficultyBand.slice(5):null,
         dueAt:dueAt,stage:stage,intervalMs:intervals[stage],
-        familyIds:candidates.slice(0,2),daysOverdue:Math.floor((now-dueAt)/DAY)});
+        familyIds:candidates.slice(0,2),excludeQuestionFingerprints:practice.map(function(row){return row.prompt;}),
+        daysOverdue:Math.floor((now-dueAt)/DAY)});
     });
     return due.sort(function(a,b){return a.dueAt-b.dueAt||a.skillId.localeCompare(b.skillId);});
   }
@@ -216,6 +220,7 @@
       if(!record||!item.tierId)return;
       item.familyIds.forEach(function(familyId,index){
         var context=contextFor(item.skillId);context.includeFamilyIds=[familyId];
+        context.recentPrompts=item.excludeQuestionFingerprints.slice();
         var days=Math.round(item.intervalMs/(24*60*60*1000));
         var reason='Delayed retrieval is due for this demonstrated '+item.tierId+' skill. Revisit a previously encountered family after the '+days+'-day spacing interval.';
         add('retention',record,item.tierId,140-item.stage-index,reason,context);
