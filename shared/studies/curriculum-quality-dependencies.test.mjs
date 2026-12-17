@@ -56,10 +56,13 @@ const profile = (overrides = {}) => ({
     concepts: [{
       id: "rank-nullity-theorem",
       title: "Rank–nullity theorem",
-      canonicalElements: [{
-        kind: "result",
-        evidence: [{contentId: "rank-nullity-lesson", locator: "theorem:rank-nullity"}]
-      }],
+      archetype: "theorem-result",
+      canonicalElements: [
+        {kind:"result",evidence:[{contentId:"rank-nullity-lesson",locator:"theorem:rank-nullity"}]},
+        {kind:"assumptions",evidence:[{contentId:"rank-nullity-lesson",locator:"theorem:assumptions"}]},
+        {kind:"proof",evidence:[{contentId:"rank-nullity-lesson",locator:"theorem:proof"}]},
+        {kind:"canonical-example",evidence:[{contentId:"rank-nullity-lesson",locator:"theorem:example"}]}
+      ],
       illustration: {
         applicability: "required",
         assets: [{
@@ -130,6 +133,13 @@ assert.ok(graph.summary.dependencyCount > 0);
 assert.ok(graph.nodes.some(node => node.kind === "visual-asset" && node.assetRef === "/assets/rank-nullity.svg"));
 assert.ok(graph.nodes.some(node => node.kind === "worked-example" && node.exampleId === "rank-nullity-example"));
 assert.ok(graph.nodes.some(node => node.kind === "practice-stage" && node.stage === "transfer"));
+const conceptNode = graph.nodes.find(node => node.kind === "concept" && node.conceptId === "rank-nullity-theorem");
+const conceptArchetypeContract = graph.nodes.find(node =>
+  node.kind === "quality-contract" && node.contractId === "concept-archetypes");
+assert.equal(conceptNode.archetype,"theorem-result");
+assert.ok(conceptArchetypeContract, "the generic concept-archetype contract must be represented in the graph");
+assert.ok(graph.dependencies.some(edge => edge.dependentId === conceptNode.id
+  && edge.dependencyId === conceptArchetypeContract.id && edge.reason === "concept-archetype-contract"));
 
 const lessonNode = curriculumQualityContentNodeId("linear-algebra","rank-nullity-lesson");
 const prerequisiteNode = curriculumQualityContentNodeId("linear-algebra","vector-space-basics");
@@ -192,6 +202,17 @@ assert.ok(diff.updatedNodeIds.includes(curriculumQualityReferenceNodeId("linear-
 assert.ok(diff.updatedNodeIds.includes(curriculumQualitySourceNodeId("linear-algebra","math.rank-nullity","linear-algebra/coverage.ts")));
 assert.ok(diff.affectedNodeIds.includes(profileNode));
 assert.ok(diff.invalidatedNodeIds.includes(profileNode));
+
+const archetypeChangedTopics = structuredClone(profile().topicEvidence);
+archetypeChangedTopics[0].concepts[0].archetype = "quantitative-model";
+const archetypeChangedGraph = buildCurriculumQualityDependencyGraph([
+  mathRegistration({topicEvidence:archetypeChangedTopics}), statisticsRegistration
+]);
+const archetypeChangedDiff = diffCurriculumQualityDependencyGraphs(graph,archetypeChangedGraph);
+assert.ok(archetypeChangedDiff.updatedNodeIds.includes(conceptNode.id),
+  "changing a concept archetype must update that concept's stable dependency node");
+assert.ok(archetypeChangedDiff.affectedNodeIds.includes(profileNode),
+  "a changed concept archetype must invalidate its owning profile");
 
 // A prerequisite cycle is reported with the exact stable content node IDs.
 const cyclic = buildCurriculumQualityDependencyGraph([{
