@@ -697,14 +697,3 @@ Use issue [#535](https://github.com/guiltythreee/Limitless/issues/535) for the r
 **Remaining owner acceptance:** the owner previously opened the original dashboard successfully. Refresh the existing bookmark while signed into the intended Limitless account and confirm the new course/integration overview is visible. Do not share secret values.
 
 **Reuse decision: Borrow.** Reuse the canonical Studies catalogue/taxonomy, generated CP progress tracker, integration registry and existing health-report job contract, Cloudflare deployment smoke checks, Supabase session and current Worker. No new framework, database, auth provider, external dependency or learner-data path was added.
-
-
-## Static export closure and deterministic build IDs — current-main revalidation, 18 December 2026
-
-PR [#784](https://github.com/guiltythreee/Limitless/pull/784) has been retargeted to current main `929983a71094bd2a521e23aaf33c41ec83bf08c0`. It extends the existing non-production staging verifier to recursively inspect every HTML route and local HTML/CSS/JavaScript resource reference, compares two release trees for bidirectional version skew, and makes the five module build IDs deterministic from declared source-input tree hashes.
-
-The earlier exact-head shared-contract type-check failed because the then-current base still contained an undefined `QUANT_TRADING_CURRICULUM` reference in `quant-trading/registration.ts`. Merged PR #814 corrected that source to use the already imported `QUANT_CURRICULUM` export. This explains the old failure; it does not count as a passing check for the retargeted PR.
-
-The combined current-main prototype staging run [#50326265070](https://github.com/guiltythreee/Limitless/actions/runs/50326265070) passed five clean rebuilds, byte-identical output comparisons, the 10-case asset-closure/version-skew suite, full staged-tree verification (67 HTML pages, 362 resource references, 23 explicit existing exceptions) and Wrangler dry-run. The retargeted exact-head PR checks must still pass independently.
-
-**Release boundary:** no production deployment, rollback, asset migration or compatibility-union publisher is included. The PR changes trusted GitHub workflows and this protected tracker document, so the existing high-risk manual-review hold remains in force. Do not bypass it or enable native auto-merge.
