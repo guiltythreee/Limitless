@@ -1,22 +1,9 @@
 import { coverageAreas } from "../content/coverage";
 import type { CurriculumQualityProfile } from "../../../shared/studies/contracts";
 
-const lessonEvidence: Record<string, readonly string[]> = {
-  "Statements, connectives and truth tables": ["statements-connectives","tautologies-simplification"],
-  "Logical equivalence and De Morgan": ["logical-equivalence","tautologies-simplification"],
-  "Conditionals and contrapositive": ["conditionals","necessary-sufficient"],
-  "Valid arguments and rules of inference": ["valid-arguments"],
-  "Quantifiers": ["quantifiers","quantified-proofs"],
-  "Categorical syllogisms and set diagrams": ["syllogisms-sets"],
-  "Truth-teller and liar puzzles": ["knights-knaves","self-reference-consistency"],
-  "Case analysis and proof by contradiction": ["case-analysis"],
-  "Ordering, seating and grid puzzles": ["linear-ordering","grid-matching","arrangements-adjacency"],
-  "Sequences, patterns and modular reasoning": ["sequences-patterns","modular-reasoning","divisibility-digits"],
-  "Induction, invariants and extremal arguments": ["induction","strong-induction","invariants-extremal"],
-  "Games, strategy and backward induction": ["winning-positions","strategy-symmetry","nim-xor"],
-  "Estimation and Fermi reasoning": ["fermi-estimation","bounds-sanity","scaling-rates"],
-  "Interview-style brain teasers": ["information-counting","mixed-problem-sets","hats-parity"]
-};
+const slug=(value:string)=>value.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const allLessons=[...new Set(coverageAreas.flatMap(area=>area.lessonIds))];
+
 const slug=(value:string)=>value.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const allLessons=[...new Set(Object.values(lessonEvidence).flat())];
 
@@ -37,7 +24,7 @@ export const LOGICAL_REASONING_CURRICULUM_QUALITY_PROFILE: CurriculumQualityProf
   title:area.references,edition:null,publicationYear:null,sections:[],verificationStatus:"pending"
  })),
  outcomes:coverageAreas.map(area=>{
-  const ids=lessonEvidence[area.area] ?? [];
+  const ids=area.lessonIds;
   return {id:slug(area.area),statement:area.acceptance,evidence:{teaching:ids,demonstration:ids,practice:ids,assessment:ids}};
  }),
  parameters:{
