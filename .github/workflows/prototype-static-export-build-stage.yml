@@ -127,20 +127,12 @@ jobs:
               exit 1
               ;;
           esac
-      - name: Derive deterministic Statistics build ID from export inputs
-        if: matrix.module == 'statistics'
-        shell: bash
-        run: |
-          set -euo pipefail
-          input_trees="$(
-            git rev-parse HEAD:statistics-source
-            git rev-parse HEAD:shared
-            git rev-parse HEAD:.github/workflows/build-statistics.yml
-            git rev-parse HEAD:.github/workflows/publish-static-export.yml
-            git rev-parse HEAD:.github/scripts/test-static-export-publisher.cjs
-          )"
-          build_id="$(printf '%s\n' "$input_trees" | sha256sum | cut -c1-20)"
-          echo "LIMITLESS_BUILD_ID=statistics-$build_id" >> "$GITHUB_ENV"
+      - name: Test static-export build-ID contract
+        run: node --test scripts/test-static-export-build-id.mjs
+      - name: Derive deterministic module build ID
+        env:
+          MODULE: ${{ matrix.module }}
+        run: node scripts/derive-static-export-build-id.mjs "$MODULE"
       - name: Build static module export
         working-directory: ${{ matrix.workspace }}
         run: npm run build
@@ -196,6 +188,10 @@ jobs:
               test -f out/data/wo200/lessons-and-question-bank.md
               ;;
           esac
+          test -f .next/BUILD_ID
+          test "$(cat .next/BUILD_ID)" = "$LIMITLESS_BUILD_ID"
+          test -d "out/_next/static/$LIMITLESS_BUILD_ID"
+
       - name: Upload immutable module export artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -203,13 +199,14 @@ jobs:
           path: ${{ matrix.workspace }}/out/
           if-no-files-found: error
           retention-days: 1
-      - name: Compare clean Statistics rebuild with the first export
-        if: matrix.module == 'statistics'
-        working-directory: statistics-source
+      - name: Compare clean module rebuild with the first export
+        working-directory: ${{ matrix.workspace }}
+        env:
+          MODULE: ${{ matrix.module }}
         shell: bash
         run: |
           set -euo pipefail
-          first="$RUNNER_TEMP/statistics-first-build"
+          first="$RUNNER_TEMP/$MODULE-first-build"
           mkdir -p "$first"
           cp -a out/. "$first/"
           rm -rf .next out
@@ -217,27 +214,27 @@ jobs:
           manifest() {
             (cd "$1" && find . -type f -print0 | sort -z | xargs -0 sha256sum)
           }
-          manifest "$first" > "$RUNNER_TEMP/statistics-first.manifest"
-          manifest out > "$RUNNER_TEMP/statistics-second.manifest"
-          if cmp -s "$RUNNER_TEMP/statistics-first.manifest" "$RUNNER_TEMP/statistics-second.manifest"; then
-            echo "Statistics export is byte-for-byte reproducible across clean builds."
-            echo "Statistics repeat-build reproducibility: PASS" >> "$GITHUB_STEP_SUMMARY"
+          manifest "$first" > "$RUNNER_TEMP/$MODULE-first.manifest"
+          manifest out > "$RUNNER_TEMP/$MODULE-second.manifest"
+          if cmp -s "$RUNNER_TEMP/$MODULE-first.manifest" "$RUNNER_TEMP/$MODULE-second.manifest"; then
+            echo "$MODULE export is byte-for-byte reproducible across clean builds."
+            echo "$MODULE repeat-build reproducibility: PASS" >> "$GITHUB_STEP_SUMMARY"
           else
-            diff -u "$RUNNER_TEMP/statistics-first.manifest" "$RUNNER_TEMP/statistics-second.manifest" > "$RUNNER_TEMP/statistics-reproducibility.diff" || true
-            echo "Statistics repeat-build reproducibility: FAIL" >> "$GITHUB_STEP_SUMMARY"
-            head -n 60 "$RUNNER_TEMP/statistics-reproducibility.diff" || true
-            echo "::error::Statistics export differs between clean builds with identical source inputs."
+            diff -u "$RUNNER_TEMP/$MODULE-first.manifest" "$RUNNER_TEMP/$MODULE-second.manifest" > "$RUNNER_TEMP/$MODULE-reproducibility.diff" || true
+            echo "$MODULE repeat-build reproducibility: FAIL" >> "$GITHUB_STEP_SUMMARY"
+            head -n 60 "$RUNNER_TEMP/$MODULE-reproducibility.diff" || true
+            echo "::error::$MODULE export differs between clean builds with identical source inputs."
             exit 1
           fi
-      - name: Upload Statistics repeat-build evidence
-        if: always() && matrix.module == 'statistics'
+      - name: Upload module repeat-build evidence
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: statistics-repeat-build-evidence-${{ github.sha }}
+          name: ${{ matrix.module }}-repeat-build-evidence-${{ github.sha }}
           path: |
-            ${{ runner.temp }}/statistics-first.manifest
-            ${{ runner.temp }}/statistics-second.manifest
-            ${{ runner.temp }}/statistics-reproducibility.diff
+            ${{ runner.temp }}/${{ matrix.module }}-first.manifest
+            ${{ runner.temp }}/${{ matrix.module }}-second.manifest
+            ${{ runner.temp }}/${{ matrix.module }}-reproducibility.diff
           if-no-files-found: warn
           retention-days: 3
 
@@ -335,6 +332,7 @@ jobs:
       - name: Test static export asset closure and synthetic version skew
         run: node --test scripts/test-static-export-asset-closure.mjs
       - name: Verify root site, shared assets, module routes and exclusions
+        shell: bash
         run: |
           set -euo pipefail
           node "$LIMITLESS_STAGE_DIR/scripts/verify-static-assets-production.mjs" --check-config
