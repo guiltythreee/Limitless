@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - "tooling/**"
+      - "probability-source/app/content/types.ts"
+      - "probability-source/app/content/probability-final-bank.ts"
       - ".openhands/microagents/**"
       - "tools/typing-next-source/scripts/validate-epub.mjs"
       - "scripts/verify-open-source-tooling-production.mjs"
@@ -22,6 +24,8 @@ on:
     branches: [main]
     paths:
       - "tooling/**"
+      - "probability-source/app/content/types.ts"
+      - "probability-source/app/content/probability-final-bank.ts"
       - ".openhands/microagents/**"
       - "tools/typing-next-source/scripts/validate-epub.mjs"
       - "scripts/verify-open-source-tooling-production.mjs"
@@ -264,6 +268,8 @@ jobs:
           python tooling/math_verification/test_verify_answer.py
           python tooling/math_verification/test_validate_manifest.py
           python tooling/math_verification/validate_manifest.py --manifest tooling/math_verification/fixtures/authoring-regression-cases.json
+          python tooling/math_verification/test_validate_probability_bank.py
+          python tooling/math_verification/validate_probability_bank.py
       - name: Test local document-ingestion and OpenRefine contracts
         run: |
           python tooling/document_ingestion/test_convert_document.py
