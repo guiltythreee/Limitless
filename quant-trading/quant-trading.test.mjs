@@ -17,6 +17,20 @@ assert.equal(QUANT_TRADING_TOPICS.length,48);
 assert.equal(new Set(QUANT_TRADING_TOPICS.map((topic)=>topic.id)).size,48);
 assert.equal(QUANT_TRADING_GROUPS.length,5);
 assert.equal(QUANT_TRADING_STUDIES_REGISTRATION.content.filter((item)=>item.kind==="topic").length,48);
+const registeredQuantLessons = QUANT_TRADING_STUDIES_REGISTRATION.content.filter((item) => item.kind === "lesson");
+const quantLessonModuleIds = new Set([
+  "python", "market-microstructure", "market-making", "options-derivatives",
+  "position-sizing-kelly", "quant-interview-prep",
+]);
+const expectedQuantLessons = QUANT_TRADING_TOPICS.reduce((sum, topic) =>
+  sum + (quantLessonModuleIds.has(topic.id) ? (QUANT_CURRICULUM[topic.id]?.lessons?.length ?? 0) : 0), 0);
+assert.equal(registeredQuantLessons.length, expectedQuantLessons,
+  "every existing Quant Trading module lesson must be exposed under its source topic");
+for (const topic of QUANT_TRADING_TOPICS) {
+  const children = registeredQuantLessons.filter((item) => item.parentId === topic.id);
+  assert.equal(children.length, quantLessonModuleIds.has(topic.id) ? (QUANT_CURRICULUM[topic.id]?.lessons?.length ?? 0) : 0,
+    topic.id + " lesson nodes must follow the existing curriculum module");
+}
 assert.deepEqual(QUANT_TRADING_STUDIES_REGISTRATION.pathways[0].contentIds,QUANT_TRADING_TOPICS.map((topic)=>topic.id));
 
 const calculusReferences = referencesForQuantTopic("calculus");

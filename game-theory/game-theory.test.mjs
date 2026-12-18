@@ -10,9 +10,17 @@ const registeredTopicIds = new Set(GAME_THEORY_STUDIES_REGISTRATION.content
   .map((item) => item.id));
 assert.deepEqual([...registeredTopicIds].sort(), [...ids].sort(),
   "every canonical Game Theory topic must appear in its Studies registration, with no orphaned registration topic");
-assert.ok(GAME_THEORY_STUDIES_REGISTRATION.content.every((item) =>
-  item.kind === "course" || item.parentId === "game-theory-course"),
-"every Game Theory topic must point to the registered course parent");
+for (const topic of GAME_THEORY_TOPICS) {
+  const registeredTopic = GAME_THEORY_STUDIES_REGISTRATION.content.find((item) => item.id === topic.id);
+  assert.equal(registeredTopic?.parentId, "game-theory-course", topic.id + " must point to the registered course parent");
+  const registeredLessons = GAME_THEORY_STUDIES_REGISTRATION.content.filter((item) =>
+    item.kind === "lesson" && item.parentId === topic.id);
+  assert.equal(registeredLessons.length, topic.lessons.length, topic.id + " must expose every source-authored lesson title");
+  assert.ok(registeredLessons.every((item) => item.id.startsWith(topic.id + ":lesson:")),
+    topic.id + " lesson outline IDs must remain scoped to their source topic");
+}
+assert.equal(GAME_THEORY_STUDIES_REGISTRATION.content.filter((item) => item.kind === "lesson").length,
+  GAME_THEORY_TOPICS.reduce((sum, topic) => sum + topic.lessons.length, 0));
 assert.ok(GAME_THEORY_STAGES.length >= 1, "at least one stage");
 for (const stage of GAME_THEORY_STAGES) {
   assert.ok(stage.id && stage.title && stage.note && stage.topicIds.length > 0, "stage " + stage.id + " is incomplete");
