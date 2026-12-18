@@ -42,7 +42,6 @@ assert.match(worker, /tooling\/integrations\/registry\.json/);
 assert.match(worker, /trackedLessonDenominators/);
 assert.match(worker, /buildRegisteredContentTree/);
 assert.ok(worker.includes("tooling/generated/studies-curriculum-index.json"));
-assert.ok(worker.includes("tooling/generated/studies-curriculum-index.json"));
 assert.match(worker, /contentItems/);
 assert.doesNotMatch(worker, /user_progress|SUPABASE_SERVICE_ROLE_KEY/);
 const pythonHealthMap = [...integrationHealth.matchAll(/\("([^"]+)",\s*"[^"]+",\s*\[([^\]]*)\]\)/g)]
