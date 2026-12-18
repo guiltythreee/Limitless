@@ -2,7 +2,7 @@
   "schema_version": 1,
   "registry_name": "Limitless Open-source Integration Registry",
   "purpose": "Internal maintenance inventory for adopted open-source tools and the separate Lean verification pilot. This is not a learner-data, curriculum, or runtime service registry.",
-  "audited_main_commit": "fc4765b015c7398638a7bed0bcdc00ab9418a040",
+  "audited_main_commit": "30b2fae5fe4d714e14b86f3ab118573afe545b37",
   "registry_policy": {
     "version_source_of_truth": "Each component records its authoritative in-repository version pin or, for the Lean pilot, its open PR source. Update this registry in the same change as any version/pin change.",
     "transitive_dependencies": "Record exact transitive revisions only where a committed lockfile or manifest provides them. Do not infer transitive versions from a direct requirement pin.",
@@ -303,12 +303,16 @@
       "components": [
         {
           "name": "Docling",
-          "version": "2.159.0",
+          "version": "2.159.1",
           "upstream": "https://github.com/docling-project/docling",
           "version_sources": [
             {
+              "path": "tooling/document_ingestion/requirements.txt",
+              "contains": "docling==2.159.1"
+            },
+            {
               "path": "tooling/document_ingestion/requirements-docling.txt",
-              "contains": "docling==2.159.0"
+              "contains": "docling==2.159.1"
             }
           ],
           "license_declaration": "MIT",
