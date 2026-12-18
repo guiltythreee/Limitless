@@ -11,6 +11,6 @@ if (!previousRoot || !nextRoot) {
     console.error("Static asset sets are not mutually compatible for old-page/new-page version skew.");
     process.exitCode = 1;
   } else {
-    console.log("Both releases contain the complete referenced asset closure; shared immutable paths have identical bytes.");
+    console.log("Both releases contain the complete referenced asset closure; shared referenced resource paths have identical bytes.");
   }
 }
