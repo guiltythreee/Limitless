@@ -66,3 +66,8 @@ test("incomplete review context can never produce a passing result", () => {
   assert.equal(enforceReviewCompleteness({ ...validPass, decision: "ESCALATE" }, false).valid, true);
   assert.equal(enforceReviewCompleteness(validPass, true).valid, true);
 });
+
+test("malformed findings and unknowns containers fail validation without throwing", () => {
+  assert.equal(validateReviewResult({ ...validPass, findings: "not-an-array" }).valid, false);
+  assert.equal(validateReviewResult({ ...validPass, unknowns: "not-an-array" }).valid, false);
+});
