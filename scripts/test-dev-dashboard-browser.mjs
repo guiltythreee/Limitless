@@ -29,7 +29,7 @@ const sample = {
   courses: {
     registeredCount: 1, trackedLessonDenominators: 1, plannedSubjectCount: 1,
     semantics: "Taxonomy readiness is not certification.",
-    curriculumTree: { directories: [{ id: "studies", title: "Studies & Disciplines", kind: "directory", children: [{ id: "mathematics", title: "Mathematics", kind: "academic-discipline", children: [{ id: "probability-stochastic", title: "Probability and Stochastic Mathematics", kind: "branch", children: [{ id: "probability", title: "Probability", kind: "subject", readiness: "published", registered: true, description: "Events, random variables and distributions.", courseUnits: [{ id: "probability-course", title: "Probability Archive", route: "/", capabilities: ["theory", "practice"] }], lessonDenominator: 63, capabilities: ["theory", "practice"], children: [] }] }] }] }], tools: [] },
+    curriculumTree: { directories: [{ id: "studies", title: "Studies & Disciplines", kind: "directory", children: [{ id: "mathematics", title: "Mathematics", kind: "academic-discipline", children: [{ id: "probability-stochastic", title: "Probability and Stochastic Mathematics", kind: "branch", children: [{ id: "probability", title: "Probability", kind: "subject", readiness: "published", registered: true, description: "Events, random variables and distributions.", courseUnits: [{ id: "probability-course", title: "Probability Archive", kind: "course", route: "/", capabilities: ["theory", "practice"], children: [{ id: "probability-topic", title: "Events", kind: "topic", children: [{ id: "probability-lesson", title: "Sample spaces", kind: "lesson", route: "/probability/?lesson=sample-space", children: [] }] }] }], lessonDenominator: 63, capabilities: ["theory", "practice"], children: [] }] }] }] }], tools: [] },
     disciplines: [{ id: "probability", title: "Probability", description: "Probability curriculum", href: "/probability/studies/", readiness: "published", courseCount: 1, courseUnits: [{ id: "probability-course", title: "Probability Archive", route: "/", capabilities: ["theory", "practice"] }], lessonDenominator: 63, capabilities: ["theory", "practice"] }],
     plannedSubjects: [{ id: "stochastic-processes", title: "Stochastic Processes", description: "Planned mathematics subject." }],
     additionalPrograms: [{ id: "cpLearningCentre", title: "Competitive Programming Learning Centre", href: "/codeforces-red/#learning", moduleCount: 30, checkpoints: ["concept", "cpp", "practice"], kind: "learning-track" }],
@@ -80,9 +80,12 @@ try {
     assert.match(await page.locator("#course-list").textContent(), /Mathematics/);
     assert.match(await page.locator("#course-list").textContent(), /Probability/);
     assert.match(await page.locator("#course-list").textContent(), /63 lessons in the registered completion denominator/);
-    assert.equal(await page.locator("#course-list details").count(), 5);
+    assert.match(await page.locator("#course-list").textContent(), /Registered course content/);
+    assert.match(await page.locator("#course-list").textContent(), /Sample spaces/);
+    assert.equal(await page.locator('#course-list [data-content-kind="lesson"]').count(), 1);
+    assert.equal(await page.locator("#course-list details").count(), 7);
     await page.locator("#expand-curriculum").click();
-    assert.equal(await page.locator("#course-list details[open]").count(), 5);
+    assert.equal(await page.locator("#course-list details[open]").count(), 7);
     await page.locator("#collapse-curriculum").click();
     assert.equal(await page.locator("#course-list details[open]").count(), 0);
     assert.match(await page.locator("#integration-list").textContent(), /Browser quality/);
