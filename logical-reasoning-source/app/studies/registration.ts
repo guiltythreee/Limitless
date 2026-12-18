@@ -1,6 +1,6 @@
-import { lessons, pathways } from "../content";
+import { lessons, pathways, coverageAreas } from "../content";
 import { allQuestions } from "../lib/questions";
-import { LOGICAL_REASONING_CURRICULUM_QUALITY_PROFILE } from "./curriculum-quality-profile";
+import { LOGICAL_REASONING_CURRICULUM_QUALITY_PROFILE, LOGICAL_REASONING_TOPIC_LESSONS } from "./curriculum-quality-profile";
 import {
   activitySnapshot,
   completedSnapshot,
@@ -11,6 +11,20 @@ import type { StudyDisciplineRegistration } from "../../../shared/studies/contra
 // Must stay aligned with the canonical key in app/lib/store.ts. Kept local to
 // this adapter so the framework-neutral registry tests do not import React.
 const LOGICAL_REASONING_STORAGE_KEY = "lr-progress-v1";
+
+const topicSlug = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const topicIdForArea = (area: string) => `reasoning-topic-${topicSlug(area)}`;
+const lessonTopicById = new Map(
+  Object.entries(LOGICAL_REASONING_TOPIC_LESSONS).flatMap(([area, ids]) => ids.map((id) => [id, area] as const)),
+);
+// The shared "tautologies-simplification" lesson is filed under equivalence,
+// its most specific canonical topic, rather than duplicated under two parents.
+lessonTopicById.set("tautologies-simplification", "Logical equivalence and De Morgan");
+const unmappedLessons = lessons.filter((lesson) => !lessonTopicById.has(lesson.id));
+if (unmappedLessons.length) {
+  throw new Error(`Logical Reasoning Studies registration has lessons without a coverage topic: ${unmappedLessons.map((lesson) => lesson.id).join(", ")}`);
+}
+
 
 /**
  * Logical Reasoning registration for the shared Studies directory.
@@ -58,13 +72,21 @@ export const LOGICAL_REASONING_STUDIES_REGISTRATION = {
         "revision", "bookmarks", "drafts", "timers", "attempt-history", "analytics", "goals", "mastery",
       ],
     },
+    ...coverageAreas.map((area) => ({
+      id: topicIdForArea(area.area),
+      disciplineId: "logical-reasoning",
+      kind: "topic" as const,
+      title: area.area,
+      description: area.scope,
+      parentId: "reasoning-course",
+    })),
     ...lessons.map((lesson) => ({
       id: lesson.id,
       disciplineId: "logical-reasoning",
       kind: "lesson" as const,
       title: lesson.title,
       description: lesson.description,
-      parentId: "reasoning-course",
+      parentId: topicIdForArea(lessonTopicById.get(lesson.id)!),
     })),
   ],
   pathways: pathways.map((pathway) => ({
