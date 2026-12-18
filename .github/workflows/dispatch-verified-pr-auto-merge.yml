@@ -2,10 +2,11 @@ name: Dispatch verified PR auto-merge after checks
 
 on:
   # Re-evaluate eligible PRs when their exact-head validation workflows finish.
-  # zizmor: ignore[dangerous-triggers] -- this trigger only dispatches the trusted-main controller; it never checks out PR code or consumes PR artifacts, and the job is restricted to owner-triggered same-repository PR runs.
+  # zizmor: ignore[dangerous-triggers] -- this trigger only dispatches the trusted-main controller after owner-triggered same-repository pull_request or pull_request_target runs; it never checks out PR code or consumes PR artifacts.
   workflow_run:
     workflows:
       - Agent PR evidence gate
+      - Independent semantic review
       - Add issues and pull requests to Engineering Backlog
       - Content Processing Engine
       - Site-wide Search Validation
@@ -37,7 +38,7 @@ jobs:
   dispatch:
     if: >-
       github.repository == 'guiltythreee/Limitless' &&
-      github.event.workflow_run.event == 'pull_request' &&
+      (github.event.workflow_run.event == 'pull_request' || github.event.workflow_run.event == 'pull_request_target') &&
       github.event.workflow_run.actor.login == 'guiltythreee' &&
       github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
