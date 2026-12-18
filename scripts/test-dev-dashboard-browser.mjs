@@ -29,6 +29,7 @@ const sample = {
   courses: {
     registeredCount: 1, trackedLessonDenominators: 1, plannedSubjectCount: 1,
     semantics: "Taxonomy readiness is not certification.",
+    curriculumTree: { directories: [{ id: "studies", title: "Studies & Disciplines", kind: "directory", children: [{ id: "mathematics", title: "Mathematics", kind: "academic-discipline", children: [{ id: "probability-stochastic", title: "Probability and Stochastic Mathematics", kind: "branch", children: [{ id: "probability", title: "Probability", kind: "subject", readiness: "published", registered: true, description: "Events, random variables and distributions.", courseUnits: [{ id: "probability-course", title: "Probability Archive", route: "/", capabilities: ["theory", "practice"] }], lessonDenominator: 63, capabilities: ["theory", "practice"], children: [] }] }] }] }], tools: [] },
     disciplines: [{ id: "probability", title: "Probability", description: "Probability curriculum", href: "/probability/studies/", readiness: "published", courseCount: 1, courseUnits: [{ id: "probability-course", title: "Probability Archive", route: "/", capabilities: ["theory", "practice"] }], lessonDenominator: 63, capabilities: ["theory", "practice"] }],
     plannedSubjects: [{ id: "stochastic-processes", title: "Stochastic Processes", description: "Planned mathematics subject." }],
     additionalPrograms: [{ id: "cpLearningCentre", title: "Competitive Programming Learning Centre", href: "/codeforces-red/#learning", moduleCount: 30, checkpoints: ["concept", "cpp", "practice"], kind: "learning-track" }],
@@ -76,9 +77,14 @@ try {
     assert.equal(await page.locator("#metric-lessons").textContent(), "1/1");
     assert.equal(await page.locator("#metric-planned").textContent(), "1");
     assert.equal(await page.locator("#metric-integrations").textContent(), "1/1");
+    assert.match(await page.locator("#course-list").textContent(), /Mathematics/);
     assert.match(await page.locator("#course-list").textContent(), /Probability/);
-    assert.match(await page.locator("#course-list").textContent(), /63 registered lessons/);
-    assert.match(await page.locator("#planned-subject-list").textContent(), /Stochastic Processes/);
+    assert.match(await page.locator("#course-list").textContent(), /63 lessons in the registered completion denominator/);
+    assert.equal(await page.locator("#course-list details").count(), 4);
+    await page.locator("#expand-curriculum").click();
+    assert.equal(await page.locator("#course-list details[open]").count(), 4);
+    await page.locator("#collapse-curriculum").click();
+    assert.equal(await page.locator("#course-list details[open]").count(), 0);
     assert.match(await page.locator("#integration-list").textContent(), /Browser quality/);
     assert.match(await page.locator("#integration-list").textContent(), /Healthy/);
     assert.match(await page.locator("#learning-track-list").textContent(), /Competitive Programming Learning Centre/);
