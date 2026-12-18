@@ -51,6 +51,7 @@ function qualityEvidenceForOutcome(profile, outcome) {
   const evidence = outcome.evidence || {};
   return {
     profileId: profile.profileId,
+    mapped: true,
     teaching: Array.isArray(evidence.teaching) && evidence.teaching.length > 0,
     demonstration: Array.isArray(evidence.demonstration) && evidence.demonstration.length > 0,
     practice: Array.isArray(evidence.practice) && evidence.practice.length > 0,
@@ -62,6 +63,7 @@ function qualityEvidenceForTopic(profile, topic) {
   const concepts = Array.isArray(topic.concepts) ? topic.concepts : [];
   return {
     profileId: profile.profileId,
+    mapped: true,
     conceptCount: concepts.length,
     canonicalElementCount: concepts.reduce((sum, concept) => sum + (Array.isArray(concept.canonicalElements) ? concept.canonicalElements.length : 0), 0),
     illustrationAssetCount: concepts.reduce((sum, concept) => sum + (Array.isArray(concept.illustration?.assets) ? concept.illustration.assets.length : 0), 0),
@@ -92,17 +94,32 @@ const catalogue = registrations.map((registration) => {
     }
   }
 
+  const owningProfileFor = (item) => {
+    let cursor = item;
+    const seen = new Set();
+    while (cursor && !seen.has(cursor.id)) {
+      seen.add(cursor.id);
+      const profile = profileByUnitId.get(cursor.id);
+      if (profile) return profile;
+      cursor = cursor.parentId ? contentById.get(cursor.parentId) : null;
+    }
+    return profileByUnitId.get(descriptor.id) || null;
+  };
+
   const projectedContent = content.map((item) => {
     const profile = profileByUnitId.get(item.id);
-    const outcomeProfile = profiles.find((candidate) =>
-      Array.isArray(candidate.outcomes) && candidate.outcomes.some((outcome) => outcome.id === item.id),
-    );
-    const outcome = outcomeProfile?.outcomes?.find((candidate) => candidate.id === item.id);
+    const owningProfile = owningProfileFor(item);
+    const outcome = owningProfile?.outcomes?.find((candidate) => candidate.id === item.id);
     const qualityProfile = profile ? profileSummaries.get(profile.profileId) : null;
-    const qualityEvidence = item.kind === "topic"
-      ? topicEvidenceById.get(item.id) || null
-      : item.kind === "lesson" && outcome && outcomeProfile
-        ? qualityEvidenceForOutcome(outcomeProfile, outcome)
+    const qualityEvidence = item.kind === "topic" && owningProfile
+      ? topicEvidenceById.get(item.id) || {
+          profileId: owningProfile.profileId, mapped: false, conceptCount: 0,
+          canonicalElementCount: 0, illustrationAssetCount: 0, workedExampleCount: 0, practiceFamilyCount: 0,
+        }
+      : item.kind === "lesson" && owningProfile
+        ? outcome
+          ? qualityEvidenceForOutcome(owningProfile, outcome)
+          : { profileId: owningProfile.profileId, mapped: false, teaching: false, demonstration: false, practice: false, assessment: false }
         : null;
     return {
       id: item.id,
