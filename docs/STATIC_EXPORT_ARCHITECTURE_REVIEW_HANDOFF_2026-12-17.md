@@ -313,3 +313,13 @@ The tracked tree contains 63 HTML files totalling 6,433,752 bytes. `tools/typing
 The active Bookkeys shell at `tools/typing/index.html` loads the exported React app under `bookkeys-app/`, and `tools/typing/bookkeys.html` redirects to that app. The legacy file is excluded from content indexing, but `.assetsignore` does not exclude it, so the direct legacy URL remains part of the published static tree. Do not delete it, mark it as generated, or remove it from deployment without a separate compatibility decision: old direct links and migration tests may depend on it.
 
 This explains the unusually large HTML language share much better than the number of hand-authored HTML pages. It does not indicate that the application is primarily implemented in HTML.
+
+
+### Independent asset-closure verifier review — 18 December 2026
+
+An independent code inspection found one concrete parser gap in the JavaScript resource scanner: static side-effect imports such as `import "./polyfills.js"` have no `from` clause and were not included in the original closure. The scanner now handles literal side-effect imports separately from dynamic imports and named imports. A dedicated fixture proves the imported local file enters the closure. The CSS `@import` scanner is preserved unchanged.
+
+- Regression run [#50324035332](https://github.com/guiltythreee/Limitless/actions/runs/50324035332) passed all 10 synthetic cases on implementation head `fa90ea2`, including the new side-effect-import case.
+- The five module source-build jobs passed on staging run [#50324181744](https://github.com/guiltythreee/Limitless/actions/runs/50324181744); its isolated staging/Wrangler dry-run job was still running at this checkpoint. Do not count that stage as passed until its job concludes successfully.
+- The PR has been reconstructed on top of current main `30a497a524dbcb5947b22799506ee0164b63a5df` to preserve intervening dashboard, Probability export and tooling changes. Re-run exact-head checks and complete staging against that current-main tree before merge.
+- No production deployment, rollback, asset migration, Worker configuration change, or learner-data change occurred.
