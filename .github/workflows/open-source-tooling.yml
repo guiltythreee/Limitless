@@ -260,7 +260,10 @@ jobs:
       - name: Install mathematical verification packages
         run: python -m pip install -r tooling/math_verification/requirements.txt
       - name: Test symbolic and numeric answer comparison
-        run: python tooling/math_verification/test_verify_answer.py
+        run: |
+          python tooling/math_verification/test_verify_answer.py
+          python tooling/math_verification/test_validate_manifest.py
+          python tooling/math_verification/validate_manifest.py --manifest tooling/math_verification/fixtures/authoring-regression-cases.json
       - name: Test local document-ingestion and OpenRefine contracts
         run: |
           python tooling/document_ingestion/test_convert_document.py
