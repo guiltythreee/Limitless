@@ -46,6 +46,7 @@ function extractHtmlReferences(source) {
 
 function extractJsReferences(source) {
   const refs = [];
+  // Bare package specifiers (for example, react) are dependencies, not local static files.
   const addLocal = (value) => { if (value.startsWith("/") || value.startsWith("./") || value.startsWith("../")) refs.push(value); };
   for (const match of source.matchAll(/\bimport\s*\(\s*["']([^"']+)["']\s*\)/g)) addLocal(match[1]);
   for (const match of source.matchAll(/\bfrom\s*["']([^"']+)["']/g)) addLocal(match[1]);
