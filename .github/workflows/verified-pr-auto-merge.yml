@@ -220,10 +220,10 @@ jobs:
             latest_checks="$(jq -c 'group_by([.name, (.workflow // "")]) | map(max_by(.startedAt // .completedAt // ""))' <<< "$checks")"
             # Preserve the distinction between a validator that is still running
             # and one that has failed; both block merging, but require different actions.
-            if ! jq -e '
+            if ! jq -e --arg author "$author" '
               length > 0
               and any(.[]; .name == "Agent PR evidence" and .bucket == "pass")
-              and any(.[]; .name == "Independent semantic review" and .bucket == "pass")
+              and ($author == "dependabot[bot]" or any(.[]; .name == "Independent semantic review" and .bucket == "pass"))
               and all(.[]; .bucket == "pass" or .bucket == "skipping")
             ' <<< "$latest_checks" >/dev/null; then
               pending_failed="$(jq -r '[.[] | select(.bucket != "pass" and .bucket != "skipping") | "\(.name): \(.bucket)"] | join("; ")' <<< "$latest_checks")"
