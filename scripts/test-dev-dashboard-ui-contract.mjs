@@ -32,13 +32,15 @@ assert.match(script, /renderPlatformSystems\(data\.platformSystems\)/);
 assert.match(worker, /LIMITLESS_STUDY_PROGRESS_TRACKERS/);
 assert.match(worker, /Verify Maths Trainer production experience/);
 assert.match(script, /renderCourses\(data\.courses\)/);
+assert.match(script, /renderContentNode/);
+assert.match(script, /Registered source content/);
 assert.match(script, /renderIntegrations\(data\)/);
 assert.match(worker, /studies-catalog\.js/);
 assert.match(worker, /tooling\/integrations\/registry\.json/);
 assert.match(worker, /trackedLessonDenominators/);
 assert.match(worker, /buildRegisteredContentTree/);
+assert.ok(worker.includes("tooling/generated/studies-curriculum-index.json"));
 assert.match(worker, /contentItems/);
-assert.match(worker, /tooling\\/generated\\/studies-curriculum-index\\.json/);
 assert.doesNotMatch(worker, /user_progress|SUPABASE_SERVICE_ROLE_KEY/);
 const pythonHealthMap = [...integrationHealth.matchAll(/\("([^"]+)",\s*"[^"]+",\s*\[([^\]]*)\]\)/g)]
   .map((match) => [match[1], [...match[2].matchAll(/"([^"]+)"/g)].map((item) => item[1])]);
