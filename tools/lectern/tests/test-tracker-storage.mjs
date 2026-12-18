@@ -143,6 +143,7 @@ const empty = () => ({ books: [], done: {} });
     storage, key, currentState: previous, nextState: next, bookId: "a",
   });
   assert.equal(result.ok, false);
+  assert.equal(result.rollbackSucceeded, true, "a rejected quota write must leave the already-persisted prior value intact");
   assert.equal(called, false);
   assert.equal(result.state, previous);
 }
