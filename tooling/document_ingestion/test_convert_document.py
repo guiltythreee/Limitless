@@ -29,12 +29,18 @@ class DocumentIngestionTests(unittest.TestCase):
             self.assertEqual(sha256_file(path), sha256_file(path))
             self.assertEqual(len(sha256_file(path)), 64)
 
-    def test_conversion_records_hash_of_exact_local_source(self):
+    def test_conversion_records_hash_of_exact_local_snapshot(self):
         with tempfile.TemporaryDirectory() as root:
             source = Path(root) / "notes.txt"
             output_dir = Path(root) / "converted"
             source.write_text("Private author notes.", encoding="utf-8")
-            with patch.dict(sys.modules, {"markitdown": self.markitdown_module()}):
+
+            def read_snapshot(snapshot):
+                self.assertNotEqual(snapshot, source)
+                self.assertEqual(snapshot.read_text(encoding="utf-8"), "Private author notes.")
+                return "# Extracted local content"
+
+            with patch.dict(sys.modules, {"markitdown": self.markitdown_module(read_snapshot)}):
                 markdown, metadata_path = convert(source, output_dir)
             metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
             self.assertEqual(markdown.read_text(encoding="utf-8"), "# Extracted local content\n")
@@ -49,11 +55,11 @@ class DocumentIngestionTests(unittest.TestCase):
             output_dir = Path(root) / "converted"
             source.write_text("Original source.", encoding="utf-8")
 
-            def mutate_during_conversion(path):
-                path.write_text("Changed during conversion.", encoding="utf-8")
-                return "# Stale extraction"
+            def mutate_original_during_conversion(snapshot):
+                source.write_text("Changed during conversion.", encoding="utf-8")
+                return snapshot.read_text(encoding="utf-8")
 
-            with patch.dict(sys.modules, {"markitdown": self.markitdown_module(mutate_during_conversion)}):
+            with patch.dict(sys.modules, {"markitdown": self.markitdown_module(mutate_original_during_conversion)}):
                 with self.assertRaisesRegex(RuntimeError, "Source changed during conversion"):
                     convert(source, output_dir)
             self.assertEqual(list(output_dir.iterdir()), [])
