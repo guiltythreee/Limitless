@@ -42,7 +42,7 @@ export function validateReviewResult(value) {
   const severities = new Set(["critical", "high", "medium", "low"]);
   for (const [index, finding] of (Array.isArray(value.findings) ? value.findings : []).entries()) {
     if (!finding || typeof finding !== "object" || !severities.has(finding.severity)) errors.push("finding " + index + " has an invalid severity.");
-    if (typeof finding?.file !== "string" || finding.file.length > 300) errors.push("finding " + index + " must identify a file.");
+    if (typeof finding?.file !== "string" || !finding.file.trim() || finding.file.length > 300) errors.push("finding " + index + " must identify a file.");
     if (!(finding?.line === null || (Number.isInteger(finding?.line) && finding.line > 0))) errors.push("finding " + index + " line must be a positive integer or null.");
     if (typeof finding?.evidence !== "string" || !finding.evidence.trim() || finding.evidence.length > 2000) errors.push("finding " + index + " needs concise evidence.");
     if (typeof finding?.recommendation !== "string" || !finding.recommendation.trim() || finding.recommendation.length > 1000) errors.push("finding " + index + " needs a recommendation.");
@@ -84,7 +84,10 @@ export function buildReviewPrompt(context) {
 }
 
 function safeText(value) {
-  return String(value ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/[&<>]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[char]).replace(new RegExp(String.fromCharCode(96), "g"), "'");
+  return String(value ?? "")
+    .replace(/[\u0000-\u001f\u007f]/g, " ")
+    .replace(/[&<>]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[char])
+    .replace(new RegExp("[" + String.fromCharCode(96) + "*_{}\\[\\]()!|]", "g"), (char) => "&#" + char.charCodeAt(0) + ";");
 }
 
 export function formatReviewSummary(result, headSha) {
