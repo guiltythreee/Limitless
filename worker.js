@@ -136,6 +136,147 @@ async function githubPages(path, token, origin) {
   return { items, truncated: Boolean(url) };
 }
 
+
+function decodeGithubContent(file) {
+  if (!file || file.encoding !== "base64" || typeof file.content !== "string") throw new Error("GitHub did not return a supported file representation.");
+  const binary = atob(file.content.split("\n").join("").split("\r").join(""));
+  const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+async function githubFileText(path, token, origin) {
+  const result = await githubJson(GITHUB_API + "/repos/" + REPOSITORY + "/contents/" + path + "?ref=main", token, origin);
+  return decodeGithubContent(result.data);
+}
+function parseGeneratedAssignment(source, name) {
+  const prefix = "globalThis." + name + " = ";
+  const start = source.indexOf(prefix);
+  if (start < 0) throw new Error("Generated Studies catalogue is missing " + name + ".");
+  const valueStart = start + prefix.length;
+  const end = source.indexOf(";\n", valueStart);
+  if (end < 0) throw new Error("Generated Studies catalogue has an incomplete " + name + " assignment.");
+  return JSON.parse(source.slice(valueStart, end));
+}
+function flattenTaxonomy(taxonomy) {
+  const nodes = [];
+  for (const directory of taxonomy?.directories || []) {
+    nodes.push({ ...directory, kind: "directory" });
+    for (const item of directory.items || []) {
+      nodes.push({ ...item, kind: item.kind || "academic-discipline" });
+      for (const branch of item.branches || []) {
+        nodes.push({ ...branch, kind: "branch" });
+        for (const subject of branch.subjects || []) nodes.push({ ...subject, kind: "subject" });
+      }
+    }
+  }
+  for (const tool of taxonomy?.tools || []) nodes.push({ ...tool, kind: "learning-tool" });
+  return nodes;
+}
+function buildCourseOverview(catalogue, taxonomy) {
+  if (!Array.isArray(catalogue) || !Array.isArray(taxonomy?.directories)) throw new Error("Studies catalogue or academic taxonomy has an invalid shape.");
+  const nodes = flattenTaxonomy(taxonomy);
+  const byRegistration = new Map(nodes.filter((node) => node.registrationId).map((node) => [node.registrationId, node]));
+  const disciplines = catalogue.map((item) => {
+    const node = byRegistration.get(item.id) || nodes.find((candidate) => candidate.id === item.id) || null;
+    const completion = item.completion && item.completion.contentKind === "lesson" ? {
+      contentKind: "lesson", totalContent: Number.isInteger(item.completion.totalContent) ? item.completion.totalContent : null,
+    } : null;
+    const courses = Array.isArray(item.courses) ? item.courses : [];
+    return {
+      id: item.id, title: item.title, description: item.description || "",
+      href: item.href ? (item.href.startsWith("/") ? item.href : "/" + item.href) : null,
+      readiness: node?.curriculumReadiness || null,
+      routeAvailability: node?.status === "planned" ? "planned" : node?.route ? "available" : "not-declared",
+      courseCount: courses.length,
+      courseUnits: courses.map((course) => ({
+        id: course.id, title: course.title, route: course.route || null,
+        capabilities: Array.isArray(course.capabilities) ? course.capabilities : [],
+      })),
+      lessonDenominator: completion?.totalContent ?? null,
+      completionSource: completion ? "canonical-registration" : null,
+      capabilities: Array.isArray(item.capabilities) ? item.capabilities : [],
+    };
+  });
+  const registered = new Set(disciplines.map((item) => item.id));
+  const plannedSubjects = nodes
+    .filter((node) => node.kind === "subject" && node.curriculumReadiness === "planned" && !node.registrationId && !registered.has(node.id))
+    .map((node) => ({ id: node.id, title: node.title, description: node.description || "", parentId: node.parentId || null }));
+  return {
+    disciplines, registeredCount: disciplines.length,
+    trackedLessonDenominators: disciplines.filter((item) => item.lessonDenominator !== null).length,
+    plannedSubjects, plannedSubjectCount: plannedSubjects.length,
+    source: "shared/studies/registrations.ts + studies-catalog.js + shared/studies/academic-taxonomy.json",
+    semantics: "Lesson denominators are shown only where the canonical registration exposes a lesson completion source. Taxonomy readiness is not a percentage or academic certification. Learner progress is not read.",
+  };
+}
+const INTEGRATION_JOB_GROUPS = {
+  "web-quality": ["browser-quality"],
+  "math-answer-verification": ["python-verifiers"],
+  "document-ingestion": ["python-verifiers", "manual-heavy-tools"],
+  "epub-validation": ["epub-quality"],
+  "browser-python": ["jupyterlite-build", "browser-quality"],
+  "interactive-mathematics": ["browser-quality"],
+  "math-animation": ["manual-heavy-tools"],
+  "dataset-cleaning": ["python-verifiers"],
+  "isolated-coding-agent": ["openhands-runtime"],
+  "lean-formal-verification": [],
+};
+const INTEGRATION_JOB_ALIASES = {
+  "dependency-vulnerability-scan": ["dependency-vulnerability-scan", "OSV full dependency vulnerability scan / osv-scan"],
+  "dependency-vulnerability-pr": ["dependency-vulnerability-pr", "OSV differential pull-request scan"],
+  "openhands-image-vulnerability-scan": ["openhands-image-vulnerability-scan", "Monthly OpenHands Agent Canvas image scan"],
+};
+function integrationJob(jobMap, name) {
+  for (const candidate of [name, ...(INTEGRATION_JOB_ALIASES[name] || [])]) if (jobMap.has(candidate)) return jobMap.get(candidate);
+  return null;
+}
+function integrationHealth(registry, run, jobs) {
+  if (!Array.isArray(registry?.integrations)) throw new Error("Integration registry has an invalid shape.");
+  const jobMap = new Map((jobs || []).map((job) => [job.name, job]));
+  const rows = registry.integrations.map((item) => {
+    let required = INTEGRATION_JOB_GROUPS[item.id] ? [...INTEGRATION_JOB_GROUPS[item.id]] : [];
+    if (item.id === "workflow-security") {
+      required = ["workflow-security", run?.event === "pull_request" ? "dependency-vulnerability-pr" : "dependency-vulnerability-scan"];
+      const monthly = Boolean(integrationJob(jobMap, "openhands-image-vulnerability-scan"));
+      if (run?.event !== "schedule" || !monthly) required.push("upstream-release-drift");
+    }
+    if (item.id === "isolated-coding-agent" && integrationJob(jobMap, "openhands-image-vulnerability-scan")) required.push("openhands-image-vulnerability-scan");
+    const states = required.map((name) => {
+      const job = integrationJob(jobMap, name);
+      return { name, status: job?.status || "unavailable", conclusion: job?.conclusion || null };
+    });
+    const failed = states.some((entry) => ["failure", "cancelled", "timed_out", "action_required"].includes(entry.conclusion));
+    const passed = states.filter((entry) => entry.conclusion === "success").length;
+    let status = "Not run", rationale = "No mapped automated check ran; a human review gate or manual-only workflow remains.";
+    if (failed) { status = "Degraded"; rationale = "At least one mapped check failed or was cancelled."; }
+    else if (states.length && states.every((entry) => entry.conclusion === "success")) {
+      status = "Healthy"; rationale = "Every mapped check completed successfully in the latest main-branch integration run.";
+    } else if (passed > 0) { status = "Needs attention"; rationale = "Some mapped checks passed, but one or more are skipped, pending or unavailable."; }
+    return {
+      id: item.id, name: item.name, lifecycleStatus: item.lifecycle_status || "unknown",
+      category: item.category || "uncategorized",
+      components: (item.components || []).map((component) => ({
+        name: component.name, version: component.version || null, upstream: component.upstream || null,
+        license: component.license_declaration || null,
+      })),
+      executionModes: item.execution_modes || [], ownerPaths: item.owner_paths || [],
+      integrationPoints: item.integration_points || [], contractTests: item.contract_tests || [],
+      securityBoundary: item.security_boundary || "", humanAcceptance: item.human_acceptance || [],
+      health: { status, rationale, jobs: states },
+    };
+  });
+  const runView = run ? {
+    id: run.id, event: run.event || "unknown", status: run.status || "unknown",
+    conclusion: run.conclusion || null, headSha: run.head_sha || null,
+    url: run.html_url || null, updatedAt: run.updated_at || null,
+  } : null;
+  return { integrations: rows, run: runView, counts: {
+    total: rows.length, healthy: rows.filter((item) => item.health.status === "Healthy").length,
+    needsAttention: rows.filter((item) => item.health.status === "Needs attention").length,
+    degraded: rows.filter((item) => item.health.status === "Degraded").length,
+    notRun: rows.filter((item) => item.health.status === "Not run").length,
+  } };
+}
+
 function issueView(item) {
   return {
     number: item.number, title: String(item.title || "Untitled issue"), url: item.html_url,
@@ -186,6 +327,10 @@ async function summary(env, origin) {
     githubPages("/repos/" + REPOSITORY + "/pulls?state=open&per_page=100&sort=updated&direction=desc", token, origin),
     githubPages("/repos/" + REPOSITORY + "/pulls?state=closed&per_page=30&sort=updated&direction=desc", token, origin),
     githubJson(GITHUB_API + "/repos/" + REPOSITORY + "/actions/workflows/deploy-cloudflare.yml/runs?branch=main&per_page=5", token, origin),
+    githubFileText("studies-catalog.js", token, origin),
+    githubFileText("shared/studies/academic-taxonomy.json", token, origin),
+    githubFileText("tooling/integrations/registry.json", token, origin),
+    githubJson(GITHUB_API + "/repos/" + REPOSITORY + "/actions/workflows/open-source-tooling.yml/runs?branch=main&per_page=1", token, origin),
   ]);
   const issues = results[0].status === "fulfilled" ? results[0].value.items.filter((item) => !item.pull_request).map(issueView) : (warnings.push("Issues: " + sourceError(results[0].reason)), []);
   const pulls = results[1].status === "fulfilled" ? results[1].value.items.map(pullView) : (warnings.push("Pull requests: " + sourceError(results[1].reason)), []);
@@ -217,10 +362,34 @@ async function summary(env, origin) {
     conclusion: latest.conclusion || null, branch: latest.head_branch || "main", headSha: latest.head_sha || null,
     url: latest.html_url || null, updatedAt: latest.updated_at || latest.run_started_at || null,
   } : null;
+
+  let courses = null;
+  if (results[4].status === "fulfilled" && results[5].status === "fulfilled") {
+    try {
+      courses = buildCourseOverview(
+        parseGeneratedAssignment(results[4].value, "LIMITLESS_STUDIES_CATALOG"),
+        JSON.parse(results[5].value),
+      );
+    } catch (error) { warnings.push("Course content overview: " + sourceError(error)); }
+  } else warnings.push("Course content overview: " + sourceError(results[4].reason || results[5].reason));
+
+  let integrations = null;
+  if (results[6].status === "fulfilled" && results[7].status === "fulfilled") {
+    try {
+      const integrationRun = Array.isArray(results[7].value.data.workflow_runs) ? results[7].value.data.workflow_runs[0] || null : null;
+      let integrationJobs = [];
+      if (integrationRun) {
+        const jobsResult = await githubJson(GITHUB_API + "/repos/" + REPOSITORY + "/actions/runs/" + integrationRun.id + "/jobs?per_page=100", token, origin);
+        integrationJobs = Array.isArray(jobsResult.data.jobs) ? jobsResult.data.jobs : [];
+      }
+      integrations = integrationHealth(JSON.parse(results[6].value), integrationRun, integrationJobs);
+    } catch (error) { warnings.push("Integration health: " + sourceError(error)); }
+  } else warnings.push("Integration registry/health: " + sourceError(results[6].reason || results[7].reason));
+
   return {
     generatedAt: new Date().toISOString(), sourceCacheTtlSeconds: CACHE_SECONDS, repository: REPOSITORY,
     partial: warnings.length > 0 || results.some((result) => result.status === "rejected"),
-    issues, pullRequests, recentMerges: merges, deployment, warnings,
+    courses, integrations, issues, pullRequests, recentMerges: merges, deployment, warnings,
   };
 }
 
