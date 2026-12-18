@@ -57,12 +57,257 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         ]
       },
       {
+        "id": "probability-topic-sample-spaces-events-axioms-set-algebra",
+        "kind": "topic",
+        "title": "Sample spaces, events, axioms, set algebra",
+        "description": "expanded · core",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "probability-topic-counting-permutations-combinations-inclusion-exclusion",
+        "kind": "topic",
+        "title": "Counting, permutations, combinations, inclusion–exclusion",
+        "description": "expanded · core",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "probability-topic-occupancy-birthday-matching-and-coupon-collection",
+        "kind": "topic",
+        "title": "Occupancy, birthday/matching and coupon collection",
+        "description": "expanded · elective",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "probability-topic-conditional-probability-independence-bayes",
+        "kind": "topic",
+        "title": "Conditional probability, independence, Bayes",
+        "description": "expanded · core",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "probability-topic-discrete-random-variables-and-standard-distributions",
+        "kind": "topic",
+        "title": "Discrete random variables and standard distributions",
+        "description": "expanded · core",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "probability-topic-continuous-random-variables-and-transformations",
+        "kind": "topic",
+        "title": "Continuous random variables and transformations",
+        "description": "expanded · core",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "probability-topic-joint-laws-covariance-conditional-expectation",
+        "kind": "topic",
+        "title": "Joint laws, covariance, conditional expectation",
+        "description": "expanded · core",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "probability-topic-generating-functions",
+        "kind": "topic",
+        "title": "Generating functions",
+        "description": "expanded · elective",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "probability-topic-inequalities-lln-clt-and-convergence",
+        "kind": "topic",
+        "title": "Inequalities, LLN, CLT and convergence",
+        "description": "expanded · core",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "probability-topic-geometric-probability",
+        "kind": "topic",
+        "title": "Geometric probability",
+        "description": "expanded · elective",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "probability-topic-borel-cantelli-and-events-infinitely-often",
+        "kind": "topic",
+        "title": "Borel–Cantelli and events infinitely often",
+        "description": "expanded · elective",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "probability-topic-markov-chains-and-random-walks",
+        "kind": "topic",
+        "title": "Markov chains and random walks",
+        "description": "expanded · elective",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "probability-topic-poisson-processes-and-waiting-times",
+        "kind": "topic",
+        "title": "Poisson processes and waiting times",
+        "description": "expanded · elective",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "probability-topic-martingales-and-stopping-times",
+        "kind": "topic",
+        "title": "Martingales and stopping times",
+        "description": "expanded · enrichment",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "probability-topic-monte-carlo-and-mcmc",
+        "kind": "topic",
+        "title": "Monte Carlo and MCMC",
+        "description": "expanded · elective",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "probability-topic-random-permutations-derangements-and-fixed-points",
+        "kind": "topic",
+        "title": "Random permutations, derangements and fixed points",
+        "description": "expanded · elective",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "probability-topic-negative-binomial-waiting-times",
+        "kind": "topic",
+        "title": "Negative-binomial waiting times",
+        "description": "expanded · core",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "probability-topic-normal-gamma-exponential-and-beta-distributions",
+        "kind": "topic",
+        "title": "Normal, gamma, exponential and beta distributions",
+        "description": "expanded · core",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "probability-topic-sums-convolution-and-order-statistics",
+        "kind": "topic",
+        "title": "Sums, convolution and order statistics",
+        "description": "expanded · elective",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "probability-topic-bayesian-updating-and-posterior-prediction",
+        "kind": "topic",
+        "title": "Bayesian updating and posterior prediction",
+        "description": "expanded · core",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "probability-topic-joint-transformations-and-jacobians",
+        "kind": "topic",
+        "title": "Joint transformations and Jacobians",
+        "description": "expanded · elective",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "probability-topic-chernoff-and-hoeffding-inequalities",
+        "kind": "topic",
+        "title": "Chernoff and Hoeffding inequalities",
+        "description": "expanded · elective",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "probability-topic-random-walks-and-gambler-s-ruin",
+        "kind": "topic",
+        "title": "Random walks and gambler’s ruin",
+        "description": "expanded · elective",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "probability-topic-branching-processes-renewal-queueing-and-reliability",
+        "kind": "topic",
+        "title": "Branching processes, renewal, queueing and reliability",
+        "description": "expanded · elective",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "probability-topic-advanced-measure-theoretic-probability",
+        "kind": "topic",
+        "title": "Advanced measure-theoretic probability",
+        "description": "expanded · enrichment",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "probability-topic-multivariate-normal-and-gaussian-vectors",
+        "kind": "topic",
+        "title": "Multivariate normal and Gaussian vectors",
+        "description": "expanded · elective",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "probability-topic-copulas-and-dependence-beyond-correlation",
+        "kind": "topic",
+        "title": "Copulas and dependence beyond correlation",
+        "description": "expanded · enrichment",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "probability-topic-heavy-tails-and-extreme-values",
+        "kind": "topic",
+        "title": "Heavy tails and extreme values",
+        "description": "expanded · enrichment",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "probability-topic-brownian-motion-and-geometric-brownian-motion",
+        "kind": "topic",
+        "title": "Brownian motion and geometric Brownian motion",
+        "description": "expanded · enrichment",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "probability-topic-change-of-measure-and-importance-sampling",
+        "kind": "topic",
+        "title": "Change of measure and importance sampling",
+        "description": "expanded · enrichment",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "probability-topic-bayesian-computation-and-posterior-diagnostics",
+        "kind": "topic",
+        "title": "Bayesian computation and posterior diagnostics",
+        "description": "expanded · elective",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "probability-topic-likelihood-and-statistical-estimation",
+        "kind": "topic",
+        "title": "Likelihood and statistical estimation",
+        "description": "expanded · elective",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "probability-topic-confidence-intervals-and-hypothesis-testing",
+        "kind": "topic",
+        "title": "Confidence intervals and hypothesis testing",
+        "description": "expanded · elective",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "probability-topic-characteristic-functions-and-the-proof-of-the-clt",
+        "kind": "topic",
+        "title": "Characteristic functions and the proof of the CLT",
+        "description": "planned · planned",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "probability-topic-gaussian-processes-and-mean-reverting-models",
+        "kind": "topic",
+        "title": "Gaussian processes and mean-reverting models",
+        "description": "planned · planned",
+        "parentId": "probability-course"
+      },
+      {
         "id": "sample-space",
         "kind": "lesson",
         "title": "Sample Spaces & Events",
         "description": "List what can happen before asking how likely it is.",
         "route": "/probability/?lesson=sample-space",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-sample-spaces-events-axioms-set-algebra"
       },
       {
         "id": "events-operations",
@@ -70,7 +315,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Events & Event Operations",
         "description": "Combine events with “or”, “and” and “not”.",
         "route": "/probability/?lesson=events-operations",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-sample-spaces-events-axioms-set-algebra"
       },
       {
         "id": "set-theory",
@@ -78,7 +323,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Set Theory & Event Algebra",
         "description": "The rules that let events be combined like algebra.",
         "route": "/probability/?lesson=set-theory",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-sample-spaces-events-axioms-set-algebra"
       },
       {
         "id": "mutually-exclusive",
@@ -86,7 +331,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Mutually Exclusive Events",
         "description": "Events that can never happen together.",
         "route": "/probability/?lesson=mutually-exclusive",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-sample-spaces-events-axioms-set-algebra"
       },
       {
         "id": "exhaustive-partitions",
@@ -94,7 +339,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Exhaustive Events & Partitions",
         "description": "Events that together cover every possibility.",
         "route": "/probability/?lesson=exhaustive-partitions",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-sample-spaces-events-axioms-set-algebra"
       },
       {
         "id": "counting",
@@ -102,7 +347,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "The Multiplication Rule & Permutations",
         "description": "Count outcomes by building them one stage at a time.",
         "route": "/probability/?lesson=counting",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-counting-permutations-combinations-inclusion-exclusion"
       },
       {
         "id": "combinations",
@@ -110,7 +355,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Combinations & Binomial Coefficients",
         "description": "Count selections when the order does not matter.",
         "route": "/probability/?lesson=combinations",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-counting-permutations-combinations-inclusion-exclusion"
       },
       {
         "id": "multinomials",
@@ -118,7 +363,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Repeated Items & Multinomials",
         "description": "Count arrangements when some objects look identical, and splits into groups.",
         "route": "/probability/?lesson=multinomials",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-counting-permutations-combinations-inclusion-exclusion"
       },
       {
         "id": "axioms",
@@ -126,7 +371,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "The Axioms of Probability",
         "description": "Build probability from three simple rules.",
         "route": "/probability/?lesson=axioms",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-sample-spaces-events-axioms-set-algebra"
       },
       {
         "id": "properties",
@@ -134,7 +379,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Properties of Probability",
         "description": "Useful facts that follow from the three axioms.",
         "route": "/probability/?lesson=properties",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-sample-spaces-events-axioms-set-algebra"
       },
       {
         "id": "equally-likely",
@@ -142,7 +387,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Equally Likely Outcomes",
         "description": "When every outcome has the same chance.",
         "route": "/probability/?lesson=equally-likely",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-sample-spaces-events-axioms-set-algebra"
       },
       {
         "id": "probability-counting",
@@ -150,7 +395,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Probability Using Counting",
         "description": "Combine counting rules with equally likely outcomes.",
         "route": "/probability/?lesson=probability-counting",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-sample-spaces-events-axioms-set-algebra"
       },
       {
         "id": "geometric-probability",
@@ -158,7 +403,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Geometric Probability",
         "description": "Choose a point at random and measure length, area or volume.",
         "route": "/probability/?lesson=geometric-probability",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-geometric-probability"
       },
       {
         "id": "de-morgan",
@@ -166,7 +411,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "De Morgan’s Laws",
         "description": "How complements turn “or” into “and”.",
         "route": "/probability/?lesson=de-morgan",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-sample-spaces-events-axioms-set-algebra"
       },
       {
         "id": "continuity",
@@ -174,7 +419,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Continuity of Probability",
         "description": "Probabilities of growing or shrinking sequences of events.",
         "route": "/probability/?lesson=continuity",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-sample-spaces-events-axioms-set-algebra"
       },
       {
         "id": "advanced-counting",
@@ -182,7 +427,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Inclusion–Exclusion & Counting by Cases",
         "description": "Count complicated events without double-counting outcomes.",
         "route": "/probability/?lesson=advanced-counting",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-counting-permutations-combinations-inclusion-exclusion"
       },
       {
         "id": "occupancy-coupon",
@@ -190,7 +435,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Occupancy, Matching & Coupon Collection",
         "description": "Model repeated choices, collisions, and waiting until every type appears.",
         "route": "/probability/?lesson=occupancy-coupon",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-occupancy-birthday-matching-and-coupon-collection"
       },
       {
         "id": "random-permutations",
@@ -198,7 +443,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Random Permutations, Fixed Points & Derangements",
         "description": "Analyse random arrangements without treating position events as independent.",
         "route": "/probability/?lesson=random-permutations",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-random-permutations-derangements-and-fixed-points"
       },
       {
         "id": "conditional",
@@ -206,7 +451,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Conditional Probability",
         "description": "Update probabilities when new information arrives.",
         "route": "/probability/?lesson=conditional",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-conditional-probability-independence-bayes"
       },
       {
         "id": "conditional-independence",
@@ -214,7 +459,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Conditional Probability & Independence",
         "description": "Separate independence, mutual exclusion, and independence after observing evidence.",
         "route": "/probability/?lesson=conditional-independence",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-conditional-probability-independence-bayes"
       },
       {
         "id": "total-probability",
@@ -222,7 +467,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Partitions, Total Probability & Bayes",
         "description": "Combine multiple possible causes and update beliefs from evidence.",
         "route": "/probability/?lesson=total-probability",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-conditional-probability-independence-bayes"
       },
       {
         "id": "gamblers-ruin",
@@ -230,7 +475,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "First-Step Analysis & Gambler's Ruin",
         "description": "Use first-step analysis to solve a classic random-walk problem.",
         "route": "/probability/?lesson=gamblers-ruin",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-random-walks-and-gambler-s-ruin"
       },
       {
         "id": "simpson-prosecutor",
@@ -238,7 +483,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Simpson's Paradox & the Prosecutor's Fallacy",
         "description": "Two classic traps involving conditional probabilities and base rates.",
         "route": "/probability/?lesson=simpson-prosecutor",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-bayesian-updating-and-posterior-prediction"
       },
       {
         "id": "bayes",
@@ -246,7 +491,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Bayes' Theorem",
         "description": "Reverse a conditional probability carefully.",
         "route": "/probability/?lesson=bayes",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-bayesian-updating-and-posterior-prediction"
       },
       {
         "id": "bayesian-inference",
@@ -254,7 +499,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Bayesian Updating & Posterior Prediction",
         "description": "Update an uncertain probability and predict future observations.",
         "route": "/probability/?lesson=bayesian-inference",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-bayesian-updating-and-posterior-prediction"
       },
       {
         "id": "random-variables",
@@ -262,7 +507,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Random Variables & Expectation",
         "description": "Turn outcomes into numbers and summarize them.",
         "route": "/probability/?lesson=random-variables",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-discrete-random-variables-and-standard-distributions"
       },
       {
         "id": "distributions",
@@ -270,7 +515,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Core Distributions",
         "description": "Recognize common models and when to use them.",
         "route": "/probability/?lesson=distributions",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-discrete-random-variables-and-standard-distributions"
       },
       {
         "id": "discrete-distributions",
@@ -278,7 +523,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Discrete Distributions & Model Choice",
         "description": "Choose a distribution from the experiment, not from a memorised list.",
         "route": "/probability/?lesson=discrete-distributions",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-discrete-random-variables-and-standard-distributions"
       },
       {
         "id": "negative-binomial",
@@ -286,7 +531,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Negative Binomial & Repeated Successes",
         "description": "Model the number of trials needed to collect a fixed number of successes.",
         "route": "/probability/?lesson=negative-binomial",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-negative-binomial-waiting-times"
       },
       {
         "id": "expectation-variance",
@@ -294,7 +539,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Expectation, Indicators & Variance",
         "description": "Use weighted averages and indicators to simplify random quantities.",
         "route": "/probability/?lesson=expectation-variance",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-joint-laws-covariance-conditional-expectation"
       },
       {
         "id": "continuous-rv",
@@ -302,7 +547,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Continuous Random Variables & Transformations",
         "description": "Work with densities, distribution functions, and transformed random quantities.",
         "route": "/probability/?lesson=continuous-rv",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-continuous-random-variables-and-transformations"
       },
       {
         "id": "normal-distribution",
@@ -310,7 +555,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Normal Distribution & Standardization",
         "description": "Standardize normal variables and combine independent normal measurements.",
         "route": "/probability/?lesson=normal-distribution",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-normal-gamma-exponential-and-beta-distributions"
       },
       {
         "id": "gamma-beta-distributions",
@@ -318,7 +563,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Gamma, Exponential & Beta Distributions",
         "description": "Connect waiting-time distributions and models on a bounded interval.",
         "route": "/probability/?lesson=gamma-beta-distributions",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-normal-gamma-exponential-and-beta-distributions"
       },
       {
         "id": "joint-distributions",
@@ -326,7 +571,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Joint Distributions, Covariance & Dependence",
         "description": "Move from one random variable to vectors of random variables.",
         "route": "/probability/?lesson=joint-distributions",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-joint-laws-covariance-conditional-expectation"
       },
       {
         "id": "conditional-expectation",
@@ -334,7 +579,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Conditional Expectation & Variance Decomposition",
         "description": "Average within each information set, then average across information sets.",
         "route": "/probability/?lesson=conditional-expectation",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-joint-laws-covariance-conditional-expectation"
       },
       {
         "id": "joint-transformations",
@@ -342,7 +587,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Joint Transformations & the Jacobian",
         "description": "Transform two random variables without losing probability mass.",
         "route": "/probability/?lesson=joint-transformations",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-joint-transformations-and-jacobians"
       },
       {
         "id": "multivariate-normal",
@@ -350,7 +595,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "The Multivariate Normal & Gaussian Vectors",
         "description": "Describe jointly normal variables through a mean vector and covariance matrix, and use them for portfolios and conditioning.",
         "route": "/probability/?lesson=multivariate-normal",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-multivariate-normal-and-gaussian-vectors"
       },
       {
         "id": "sums-convolution",
@@ -358,7 +603,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Sums of Random Variables & Convolution",
         "description": "Find distributions of sums by combining the ways variables can add to a target.",
         "route": "/probability/?lesson=sums-convolution",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-sums-convolution-and-order-statistics"
       },
       {
         "id": "generating-functions",
@@ -366,7 +611,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Probability Generating Functions & MGFs",
         "description": "Encode a distribution in a function so sums and moments become easier.",
         "route": "/probability/?lesson=generating-functions",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-generating-functions"
       },
       {
         "id": "order-statistics",
@@ -374,7 +619,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Order Statistics, Minima & Maxima",
         "description": "Find the distributions of the smallest and largest sample observations.",
         "route": "/probability/?lesson=order-statistics",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-sums-convolution-and-order-statistics"
       },
       {
         "id": "copulas-dependence",
@@ -382,7 +627,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Dependence Beyond Correlation: Copulas & Tail Dependence",
         "description": "Separate marginal distributions from dependence, and measure dependence with rank correlations and tail dependence.",
         "route": "/probability/?lesson=copulas-dependence",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-copulas-and-dependence-beyond-correlation"
       },
       {
         "id": "limit-theorems",
@@ -390,7 +635,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Law of Large Numbers",
         "description": "Understand why empirical averages stabilize.",
         "route": "/probability/?lesson=limit-theorems",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-inequalities-lln-clt-and-convergence"
       },
       {
         "id": "limit-theorems-deep",
@@ -398,7 +643,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Convergence, LLN & the Central Limit Theorem",
         "description": "Understand what becomes stable with many observations—and what remains random.",
         "route": "/probability/?lesson=limit-theorems-deep",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-inequalities-lln-clt-and-convergence"
       },
       {
         "id": "concentration-inequalities",
@@ -406,7 +651,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Markov, Chebyshev & Concentration Bounds",
         "description": "Prove conservative bounds when the full distribution is unknown.",
         "route": "/probability/?lesson=concentration-inequalities",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-chernoff-and-hoeffding-inequalities"
       },
       {
         "id": "chernoff-hoeffding",
@@ -414,7 +659,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Chernoff & Hoeffding Tail Bounds",
         "description": "Use exponential moments to bound rare deviations of sums.",
         "route": "/probability/?lesson=chernoff-hoeffding",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-chernoff-and-hoeffding-inequalities"
       },
       {
         "id": "heavy-tails-extremes",
@@ -422,7 +667,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Heavy Tails, Extremes & Rare Events",
         "description": "Compare light and heavy tails, see when moments and the CLT fail, and size the largest of many observations.",
         "route": "/probability/?lesson=heavy-tails-extremes",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-heavy-tails-and-extreme-values"
       },
       {
         "id": "borel-cantelli",
@@ -430,7 +675,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Limsup, Liminf & Borel–Cantelli",
         "description": "Events that happen infinitely often, and when that has probability 0.",
         "route": "/probability/?lesson=borel-cantelli",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-borel-cantelli-and-events-infinitely-often"
       },
       {
         "id": "likelihood-estimation",
@@ -438,7 +683,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Likelihood, Estimation & Maximum Likelihood",
         "description": "Turn a probability model into an estimator and assess its sampling behaviour.",
         "route": "/probability/?lesson=likelihood-estimation",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-likelihood-and-statistical-estimation"
       },
       {
         "id": "confidence-hypothesis-tests",
@@ -446,7 +691,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Confidence Intervals & Hypothesis Testing",
         "description": "Quantify estimation uncertainty and make decisions with controlled error rates.",
         "route": "/probability/?lesson=confidence-hypothesis-tests",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-confidence-intervals-and-hypothesis-testing"
       },
       {
         "id": "markov",
@@ -454,7 +699,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Markov Chains",
         "description": "Model systems that move between states.",
         "route": "/probability/?lesson=markov",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-markov-chains-and-random-walks"
       },
       {
         "id": "markov-chain-analysis",
@@ -462,7 +707,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Markov Chains: Stationarity & Hitting",
         "description": "Study long-run behaviour, absorbing states, and expected times to reach a target.",
         "route": "/probability/?lesson=markov-chain-analysis",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-markov-chains-and-random-walks"
       },
       {
         "id": "random-walks",
@@ -470,7 +715,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Random Walks & Gambler's Ruin",
         "description": "Analyse hitting probabilities and absorption times in discrete random walks.",
         "route": "/probability/?lesson=random-walks",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-random-walks-and-gambler-s-ruin"
       },
       {
         "id": "brownian-motion",
@@ -478,7 +723,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Brownian Motion & Geometric Brownian Motion",
         "description": "Define Brownian motion as the continuous-time limit of a random walk and use its covariance, reflection principle and exponential form.",
         "route": "/probability/?lesson=brownian-motion",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-brownian-motion-and-geometric-brownian-motion"
       },
       {
         "id": "branching-processes",
@@ -486,7 +731,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Branching Processes & Extinction",
         "description": "Model populations that reproduce independently each generation.",
         "route": "/probability/?lesson=branching-processes",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-branching-processes-renewal-queueing-and-reliability"
       },
       {
         "id": "poisson-processes",
@@ -494,7 +739,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Poisson Processes & Waiting Times",
         "description": "Connect event counts, exponential waiting times, and independent increments.",
         "route": "/probability/?lesson=poisson-processes",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-poisson-processes-and-waiting-times"
       },
       {
         "id": "reliability-hazards",
@@ -502,7 +747,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Reliability, Survival & Hazard Rates",
         "description": "Model component lifetimes and combine component reliability.",
         "route": "/probability/?lesson=reliability-hazards",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-branching-processes-renewal-queueing-and-reliability"
       },
       {
         "id": "measure-theoretic-foundations",
@@ -510,7 +755,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Measure-Theoretic Foundations: σ-Algebras, Integrals & Convergence",
         "description": "Make the foundations precise: events as a σ-algebra, expectation as an integral, and the convergence theorems that justify exchanging limits.",
         "route": "/probability/?lesson=measure-theoretic-foundations",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-advanced-measure-theoretic-probability"
       },
       {
         "id": "martingales",
@@ -518,7 +763,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Martingales, Stopping Times & Fair Games",
         "description": "Formalize fair-game reasoning using conditional expectation.",
         "route": "/probability/?lesson=martingales",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-martingales-and-stopping-times"
       },
       {
         "id": "change-of-measure",
@@ -526,7 +771,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Change of Measure, Likelihood Ratios & Risk-Neutral Pricing",
         "description": "Reweight a probability model with a likelihood ratio, use it for importance sampling, and see how risk-neutral pricing arises.",
         "route": "/probability/?lesson=change-of-measure",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-change-of-measure-and-importance-sampling"
       },
       {
         "id": "renewal-queueing",
@@ -534,7 +779,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Renewal Processes & the M/M/1 Queue",
         "description": "Connect renewal rates with a basic queueing model.",
         "route": "/probability/?lesson=renewal-queueing",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-branching-processes-renewal-queueing-and-reliability"
       },
       {
         "id": "monte-carlo",
@@ -542,7 +787,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Monte Carlo Estimation & Variance Reduction",
         "description": "Turn random sampling into a numerical method with measurable error.",
         "route": "/probability/?lesson=monte-carlo",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-monte-carlo-and-mcmc"
       },
       {
         "id": "mcmc",
@@ -550,7 +795,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "MCMC & Metropolis–Hastings",
         "description": "Sample from distributions that are difficult to normalize or sample from directly.",
         "route": "/probability/?lesson=mcmc",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-monte-carlo-and-mcmc"
       },
       {
         "id": "bayesian-computation",
@@ -558,7 +803,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Bayesian Computation & Posterior Diagnostics",
         "description": "Approximate posterior expectations with simulation and judge whether an MCMC run is trustworthy.",
         "route": "/probability/?lesson=bayesian-computation",
-        "parentId": "probability-course"
+        "parentId": "probability-topic-bayesian-computation-and-posterior-diagnostics"
       }
     ],
     "capabilities": [

@@ -7,6 +7,7 @@ import {
   resolveStudyContentReference,
 } from "./registry.ts";
 import { PROBABILITY_STUDIES_REGISTRATION } from "../../probability-source/app/studies/registration.ts";
+import { coverageAreas } from "../../probability-source/app/content/index.ts";
 import { METALLURGY_STUDIES_REGISTRATION } from "../../metallurgy-source/app/studies/registration.ts";
 import { QUANT_TRADING_STUDIES_REGISTRATION } from "../../quant-trading/registration.ts";
 import { QUANT_TRADING_TOPICS } from "../../quant-trading/topics.mjs";
@@ -36,6 +37,28 @@ assert.equal(gameTheoryResolved?.curriculumState?.curriculumReadiness, "partial"
 const probability = PROBABILITY_STUDIES_REGISTRATION;
 assert.equal(probability.pathways.length, 5);
 assert.ok(probability.content.some((item) => item.id === "sample-space" && item.kind === "lesson"));
+const probabilityTopics = probability.content.filter((item) => item.kind === "topic");
+const probabilityLessons = probability.content.filter((item) => item.kind === "lesson");
+const probabilityTopicIds = new Set(probabilityTopics.map((item) => item.id));
+assert.equal(probabilityTopics.length, coverageAreas.length);
+assert.equal(new Set(probabilityTopics.map((item) => item.title)).size, coverageAreas.length);
+assert.ok(probabilityTopics.every((item) => item.parentId === "probability-course"));
+assert.equal(probabilityLessons.length, coverageAreas.reduce((sum, area) => sum + area.lessonIds.length, 0));
+assert.ok(probabilityLessons.every((item) => item.parentId && probabilityTopicIds.has(item.parentId)),
+  "every canonical Probability lesson must appear under exactly one source-owned topic");
+assert.equal(new Set(probabilityLessons.map((item) => item.id)).size, probabilityLessons.length,
+  "topic navigation must not duplicate lesson/progress identities");
+for (const area of coverageAreas) {
+  assert.ok(area.id, `coverage topic ${area.area} must have a stable ID`);
+  assert.ok(probabilityTopicIds.has(`probability-topic-${area.id}`),
+    `coverage topic ${area.area} must be represented in Studies`);
+  for (const lessonId of area.lessonIds) {
+    assert.equal(probabilityLessons.find((item) => item.id === lessonId)?.parentId,
+      `probability-topic-${area.id}`, `lesson ${lessonId} must stay under its owning topic`);
+  }
+}
+
+
 const probabilityAppearances = probability.pathways.reduce((sum, pathway) => sum + pathway.contentIds.length, 0);
 const probabilityUnique = uniquePathwayContentRefs([probability])
   .filter((item) => item.disciplineId === "probability").length;
