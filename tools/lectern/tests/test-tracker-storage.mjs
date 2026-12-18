@@ -59,6 +59,37 @@ const empty = () => ({ books: [], done: {} });
   assert.equal(storage.getItem(key), JSON.stringify({ unrelated: true }));
 }
 
+// A blocked storage read is also fail-closed; import cannot overwrite data
+// while the browser refuses to expose the existing record.
+{
+  const storage = makeStorage({ [key]: JSON.stringify(previous) });
+  storage.failReads = true;
+  const loaded = readJsonState(storage, key, parse, empty);
+  assert.equal(loaded.blocked, true);
+  assert.equal(writeJsonState(storage, key, previous, {
+    blocked: true,
+    allowUnreadableReplacement: true,
+  }).ok, false);
+}
+
+// A failed read-back restores the exact previous bytes instead of leaving an
+// unverified partial write as the active state.
+{
+  const originalRaw = JSON.stringify(previous);
+  const storage = makeStorage({ [key]: originalRaw });
+  let reads = 0;
+  const getItem = storage.getItem.bind(storage);
+  storage.getItem = function (name) {
+    reads += name === key ? 1 : 0;
+    if (name === key && reads === 2) return "mismatched concurrent value";
+    return getItem(name);
+  };
+  const saved = writeJsonState(storage, key, next);
+  assert.equal(saved.ok, false);
+  assert.equal(saved.rollbackSucceeded, true);
+  assert.equal(storage.values.get(key), originalRaw);
+}
+
 // An explicit backup import can replace a corrupt record only after preserving
 // the exact original bytes in a local recovery key.
 {
