@@ -197,7 +197,7 @@ function buildCourseOverview(catalogue, taxonomy, progressTrackers = {}) {
   });
   const registered = new Set(disciplines.map((item) => item.id));
   const plannedSubjects = nodes
-    .filter((node) => node.kind === "subject" && node.curriculumReadiness === "planned" && !node.registrationId && !registered.has(node.id))
+    .filter((node) => node.kind === "subject" && node.curriculumReadiness === "planned" && !registered.has(node.registrationId) && !registered.has(node.id))
     .map((node) => ({ id: node.id, title: node.title, description: node.description || "", parentId: node.parentId || null }));
   const additionalPrograms = Object.entries(progressTrackers || {}).map(([id, item]) => ({
     id, title: item.title || id, href: item.href ? (item.href.startsWith("/") ? item.href : "/" + item.href) : null,
