@@ -263,7 +263,7 @@ function runCopilot(prompt, token, cwd) {
   const args = ["--output-format", "text", "--no-auto-update", "--disable-client-telemetry", "--disable-builtin-mcps", "--no-custom-instructions", "--deny-tool=shell", "--deny-tool=write", "--deny-tool=read", "--deny-tool=url", "--deny-tool=memory", "--no-ask-user", "-s"];
   const result = spawnSync("copilot", args, {
     cwd, input: prompt, encoding: "utf8", timeout: 12 * 60 * 1000, maxBuffer: 2 * 1024 * 1024,
-    env: { PATH: process.env.PATH, HOME: process.env.HOME, COPILOT_HOME: cwd + "/copilot-home", CI: "true", GITHUB_TOKEN: token, COPILOT_AUTO_UPDATE: "false", GITHUB_COPILOT_PROMPT_MODE_EXTENSIONS: "false", GITHUB_COPILOT_PROMPT_MODE_REPO_HOOKS: "false", GITHUB_COPILOT_PROMPT_MODE_WORKSPACE_MCP: "false" },
+    env: { PATH: process.env.PATH, HOME: cwd + "/copilot-home", COPILOT_HOME: cwd + "/copilot-home", CI: "true", GITHUB_TOKEN: token, COPILOT_AUTO_UPDATE: "false", GITHUB_COPILOT_PROMPT_MODE_EXTENSIONS: "false", GITHUB_COPILOT_PROMPT_MODE_REPO_HOOKS: "false", GITHUB_COPILOT_PROMPT_MODE_WORKSPACE_MCP: "false" },
   });
   if (result.error) throw new Error("Copilot CLI could not complete: " + result.error.message);
   if (result.status !== 0) throw new Error("Copilot CLI exited with status " + result.status + ": " + String(result.stderr ?? "").slice(-2000));
