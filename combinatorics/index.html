@@ -270,15 +270,12 @@
 
   <script type="module">
     import { LESSONS } from "./lessons.mjs";
+    import { COMBINATORICS_PUBLISHED_TOPICS } from "./published-topics.mjs";
     import { FIGURES } from "./figures.mjs";
 
     const $ = (id) => document.getElementById(id);
-    const publishedTopics = [
-      { id: "counting", title: "Counting principles", summary: "Sum rule, product rule and complements" },
-      { id: "permutations", title: "Permutations", summary: "Arrangements where order matters" },
-      { id: "combinations", title: "Combinations", summary: "Selections where order does not matter" },
-      { id: "binomial", title: "Binomial theorem and Pascal's triangle", summary: "Counting inside an expansion" }
-    ].filter((topic) => Object.prototype.hasOwnProperty.call(LESSONS, topic.id));
+    const publishedTopics = COMBINATORICS_PUBLISHED_TOPICS
+      .filter((topic) => Object.prototype.hasOwnProperty.call(LESSONS, topic.id));
     const topicNav = $("combinatorics-topic-nav");
     const resources = [
       {
