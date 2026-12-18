@@ -35,10 +35,10 @@ assert.match(worker, /studies-catalog\.js/);
 assert.match(worker, /tooling\/integrations\/registry\.json/);
 assert.match(worker, /trackedLessonDenominators/);
 assert.doesNotMatch(worker, /user_progress|SUPABASE_SERVICE_ROLE_KEY/);
-const pythonHealthMap = [...integrationHealth.matchAll(/\\("([^"]+)",\\s*"[^"]+",\\s*\\[([^\\]]*)\\]\\)/g)]
+const pythonHealthMap = [...integrationHealth.matchAll(/\("([^"]+)",\s*"[^"]+",\s*\[([^\]]*)\]\)/g)]
   .map((match) => [match[1], [...match[2].matchAll(/"([^"]+)"/g)].map((item) => item[1])]);
-const workerMapBlock = /const INTEGRATION_JOB_GROUPS = \\{([\\s\\S]*?)\\n\\};/.exec(worker)?.[1] || "";
-const workerHealthMap = [...workerMapBlock.matchAll(/"([^"]+)":\\s*\\[([^\\]]*)\\]/g)]
+const workerMapBlock = /const INTEGRATION_JOB_GROUPS = \{([\s\S]*?)\n\};/.exec(worker)?.[1] || "";
+const workerHealthMap = [...workerMapBlock.matchAll(/"([^"]+)":\s*\[([^\]]*)\]/g)]
   .map((match) => [match[1], [...match[2].matchAll(/"([^"]+)"/g)].map((item) => item[1])]);
 assert.deepEqual(Object.fromEntries(workerHealthMap), Object.fromEntries(pythonHealthMap),
   "Dashboard integration job mapping must stay aligned with the existing integration health report.");
