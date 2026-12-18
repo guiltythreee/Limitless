@@ -286,7 +286,7 @@ test('typed curriculum metadata uses its module validator rather than the browse
     'probability-source/app/studies/registration.ts',
   ]);
   assert.equal(result.autoMerge, true);
-  assert.deepEqual(result.requiredValidationWorkflows, ['Build Probability']);
+  assert.deepEqual(result.requiredValidationWorkflows, ['Build Probability', 'Content Processing Engine']);
   assert.equal(classify(['probability-source/app/components/card.tsx']).autoMerge, false);
   assert.equal(classify(['src/unmapped-model.ts']).autoMerge, false);
 });
