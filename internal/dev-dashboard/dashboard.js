@@ -158,10 +158,16 @@
       + (profile.illustrationAssetCount ?? 0) + " visual assets"));
     const evidence = profile.outcomeEvidence || {};
     body.append(el("p", "dev-quality-facts",
-      "Lesson outcomes with mapped links — theory: " + (evidence.teaching ?? 0) + "/" + (profile.outcomeCount ?? 0)
+      "Outcomes with evidence links — theory: " + (evidence.teaching ?? 0) + "/" + (profile.outcomeCount ?? 0)
       + " · examples: " + (evidence.demonstration ?? 0) + "/" + (profile.outcomeCount ?? 0)
       + " · practice: " + (evidence.practice ?? 0) + "/" + (profile.outcomeCount ?? 0)
       + " · assessment: " + (evidence.assessment ?? 0) + "/" + (profile.outcomeCount ?? 0)));
+    const lessonEvidence = profile.lessonEvidence || {};
+    body.append(el("p", "dev-quality-facts",
+      "Lesson records with mapped links — theory: " + (lessonEvidence.teaching ?? 0) + "/" + (profile.lessonCount ?? 0)
+      + " · examples: " + (lessonEvidence.demonstration ?? 0) + "/" + (profile.lessonCount ?? 0)
+      + " · practice: " + (lessonEvidence.practice ?? 0) + "/" + (profile.lessonCount ?? 0)
+      + " · assessment: " + (lessonEvidence.assessment ?? 0) + "/" + (profile.lessonCount ?? 0)));
     body.append(el("p", "dev-quality-facts",
       "References verified: " + (profile.verifiedReferenceCount ?? 0) + "/" + (profile.referenceCount ?? 0)
       + " · pending: " + (profile.pendingReferenceCount ?? 0)
