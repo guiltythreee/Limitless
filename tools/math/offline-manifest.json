@@ -1,13 +1,6 @@
 {
   "schemaVersion": 1,
   "assets": [
-    "/favicon.svg",
-    "/site-theme.js",
-    "/theme-backgrounds.css",
-    "/themes/shared/limitless-dark-desktop.webp",
-    "/themes/shared/limitless-dark-mobile.webp",
-    "/themes/shared/limitless-light-desktop.webp",
-    "/themes/shared/limitless-light-mobile.webp",
     "/tools/math/",
     "/tools/math/assessment.js",
     "/tools/math/base.css",
