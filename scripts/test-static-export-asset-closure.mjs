@@ -17,7 +17,7 @@ async function fixture(files) {
 
 test("walks every HTML page and follows local HTML, CSS, JS and srcset references", async (t) => {
   const root = await fixture({
-    "index.html": '<link rel="stylesheet" href="/assets/site.css"><script src="/probability/_next/static/chunks/app.js"></script><img srcset="/images/a.webp 1x, /images/b.webp 2x"><a href="/not-a-static-route/">Navigation only</a><style>.inline{background:url("/images/inline-bg.webp")}</style>',
+    "index.html": '<link rel="stylesheet" href="/assets/site.css"><script src="/assets/app.js"></script><img srcset="/images/a.webp 1x, /images/b.webp 2x"><a href="/not-a-static-route/">Navigation only</a><style>.inline{background:url("/images/inline-bg.webp")}</style>',
     "studies/index.html": '<a href="/index.html">Home</a><img src="/images/a.webp">',
     "assets/site.css": 'body{background:url("../images/bg.webp")}@import "./nested.css";',
     "assets/nested.css": '@font-face{src:url("/fonts/site.woff2")}',
@@ -40,7 +40,7 @@ test("walks every HTML page and follows local HTML, CSS, JS and srcset reference
 
 test("reports a missing asset referenced by any route", async (t) => {
   const root = await fixture({
-    "index.html": '<script src="/probability/_next/static/chunks/app.js"></script>',
+    "index.html": '<script src="/assets/app.js"></script>',
     "course/lesson/index.html": '<img src="/images/missing.webp">',
     "assets/app.js": "export {};",
   });
@@ -111,12 +111,12 @@ test("rejects changed bytes under a shared immutable asset path", async (t) => {
 
 test("ignores bare package imports and allows HTML page content to differ", async (t) => {
   const previous = await fixture({
-    "index.html": '<a href="/course/index.html">Course</a><script src="/probability/_next/static/chunks/app.js"></script>',
+    "index.html": '<a href="/course/index.html">Course</a><script src="/assets/app.js"></script>',
     "course/index.html": "<h1>Previous release</h1>",
     "assets/app.js": 'import React from "react"; export const ready = true;',
   });
   const next = await fixture({
-    "index.html": '<a href="/course/index.html">Course</a><script src="/probability/_next/static/chunks/app.js"></script>',
+    "index.html": '<a href="/course/index.html">Course</a><script src="/assets/app.js"></script>',
     "course/index.html": "<h1>Next release</h1>",
     "assets/app.js": 'import React from "react"; export const ready = true;',
   });
