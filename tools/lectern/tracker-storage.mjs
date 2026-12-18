@@ -52,6 +52,7 @@ export function writeJsonState(storage, key, value, {
 
 function restoreRaw(storage, key, raw) {
   try {
+    if (storage.getItem(key) === raw) return true;
     if (raw === null) storage.removeItem(key);
     else storage.setItem(key, raw);
     return storage.getItem(key) === raw;
