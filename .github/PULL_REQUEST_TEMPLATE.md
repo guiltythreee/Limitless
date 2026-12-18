@@ -65,6 +65,9 @@ The CI verifier confirms the pinned commit and that the cited files are retrieva
 
 ## Independent verification (complete for substantial changes; verifier must not be the author)
 
+
+The `Independent semantic review` workflow is a separate model-assisted check. Its job summary records the exact head, findings and unknowns. Do not copy an AI PASS into this section as proof: deterministic checks and the risk-based human-review requirements still apply. High-risk changes must remain held for human review.
+
 **Verifier:**
 
 **Exact PR-head SHA inspected:**
