@@ -132,6 +132,56 @@
   function readinessClass(value) {
     return value === "published" ? "success" : value === "partial" ? "pending" : value === "empty" ? "failure" : "unknown";
   }
+  function contentKindLabel(kind) {
+    return ({
+      course: "Course",
+      topic: "Topic",
+      lesson: "Lesson",
+      "practice-set": "Practice",
+      assessment: "Assessment",
+      resource: "Resource",
+    })[kind] || "Content";
+  }
+
+  function contentLink(path, label) {
+    let parsed;
+    try { parsed = new URL(path, window.location.origin); } catch { return el("span", "dev-content-link", label); }
+    if (parsed.origin === window.location.origin) return internalLink(parsed.toString(), label, "dev-content-link");
+    if (parsed.protocol !== "https:") return el("span", "dev-content-link", label);
+    const item = el("a", "dev-content-link", label);
+    item.href = parsed.toString();
+    item.target = "_blank";
+    item.rel = "noopener noreferrer";
+    return item;
+  }
+
+  function renderContentNode(node) {
+    const details = el("details", "dev-content-node");
+    const summary = el("summary", "dev-content-summary");
+    summary.append(el("span", "dev-content-title", node.title || node.id));
+    const meta = el("span", "dev-content-meta");
+    meta.append(el("span", "dev-tree-kind", contentKindLabel(node.kind)));
+    if (node.children && node.children.length) meta.append(el("span", "dev-content-count", node.children.length + " nested"));
+    summary.append(meta);
+    details.append(summary);
+
+    const body = el("div", "dev-content-body");
+    if (node.description) body.append(el("p", "dev-tree-description", node.description));
+    if (node.route && node.route !== "/") body.append(contentLink(node.route, "Open source item ↗"));
+    if (node.capabilities && node.capabilities.length) {
+      body.append(el("p", "dev-tree-facts", "Capabilities: " + node.capabilities.join(" · ")));
+    }
+    if (node.children && node.children.length) {
+      const children = el("div", "dev-content-children");
+      for (const child of node.children) children.append(renderContentNode(child));
+      body.append(children);
+    } else if (node.kind === "course" || node.kind === "topic") {
+      body.append(el("p", "dev-tree-empty", "No deeper content is currently registered under this source item."));
+    }
+    details.append(body);
+    return details;
+  }
+
   function renderCurriculumNode(node, depth = 0) {
     const details = el("details", "dev-tree-node");
     details.dataset.depth = String(depth);
@@ -149,7 +199,12 @@
     const body = el("div", "dev-tree-body");
     if (node.description) body.append(el("p", "dev-tree-description", node.description));
     if (node.route) body.append(internalLink(node.route, "Open section ↗", "dev-tree-link"));
-    if (node.courseUnits && node.courseUnits.length) {
+    if (node.contentTree && node.contentTree.length) {
+      body.append(el("h4", "dev-tree-subheading", "Registered source content"));
+      const contentTree = el("div", "dev-content-tree");
+      for (const item of node.contentTree) contentTree.append(renderContentNode(item));
+      body.append(contentTree);
+    } else if (node.courseUnits && node.courseUnits.length) {
       const heading = el("h4", "dev-tree-subheading", "Registered course units");
       body.append(heading);
       const units = el("div", "dev-tree-units");
@@ -167,6 +222,12 @@
       }
       body.append(units);
     }
+    if (node.contentCounts && node.contentCounts.total) {
+      const order = ["course", "topic", "lesson", "practice-set", "assessment", "resource"];
+      const labels = { course: "courses", topic: "topics", lesson: "lessons", "practice-set": "practice sets", assessment: "assessments", resource: "resources" };
+      const counts = order.filter((kind) => node.contentCounts[kind]).map((kind) => node.contentCounts[kind] + " " + labels[kind]);
+      body.append(el("p", "dev-tree-facts", "Registered source items: " + counts.join(" · ")));
+    }
     if (node.lessonDenominator !== null && node.lessonDenominator !== undefined) {
       body.append(el("p", "dev-tree-facts", node.lessonDenominator + " lessons in the registered completion denominator. Learner progress is not read here."));
     } else if (node.registered) {
@@ -179,7 +240,7 @@
       const children = el("div", "dev-tree-children");
       for (const child of node.children) children.append(renderCurriculumNode(child, depth + 1));
       body.append(children);
-    } else if (!(node.courseUnits && node.courseUnits.length)) {
+    } else if (!(node.courseUnits && node.courseUnits.length) && !(node.contentTree && node.contentTree.length)) {
       body.append(el("p", "dev-tree-empty", node.registered
         ? "No child topic or lesson nodes are currently exposed by this discipline's shared registration."
         : "No child sections are currently declared in the academic taxonomy."));
