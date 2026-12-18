@@ -78,10 +78,10 @@ console.log("Learner-facing curriculum boundary: all visibility and preservation
   const { FIGURES: combFigures } = await import("../combinatorics/figures.mjs");
   const { COMBINATORICS_PUBLISHED_TOPICS } = await import("../combinatorics/published-topics.mjs");
   const { COMBINATORICS_STAGES, COMBINATORICS_TOPICS } = await import("../combinatorics/curriculum-data.mjs");
-  assert.match(page, /import \\{ LESSONS \\} from "\\.\\/lessons\\.mjs"/);
-  assert.match(page, /import \\{ FIGURES \\} from "\\.\\/figures\\.mjs"/);
-  assert.doesNotMatch(page, /curriculum-data\\.mjs|COMBINATORICS_STAGES|COMBINATORICS_TOPICS/);
-  assert.match(page, /hasOwnProperty\\.call\\(LESSONS, topic\\.id\\)/);
+  assert.ok(page.includes('import { LESSONS } from "./lessons.mjs"'));
+  assert.ok(page.includes('import { FIGURES } from "./figures.mjs"'));
+  assert.ok(!page.includes("curriculum-data.mjs") && !page.includes("COMBINATORICS_STAGES") && !page.includes("COMBINATORICS_TOPICS"));
+  assert.ok(page.includes("hasOwnProperty.call(LESSONS, topic.id)"));
   assert.deepEqual(Object.keys(combLessons), ["counting", "permutations", "combinations", "binomial"]);
   assert.deepEqual(COMBINATORICS_PUBLISHED_TOPICS.map((topic) => topic.id), Object.keys(combLessons));
   assert.deepEqual(COMBINATORICS_PUBLISHED_TOPICS.map((topic) => topic.stageId), ["counting", "counting", "counting", "binomial"]);
@@ -105,5 +105,5 @@ console.log("Learner-facing curriculum boundary: all visibility and preservation
       assert.ok(q && options.length === 4 && Number.isInteger(answerIndex) && answerIndex >= 0 && answerIndex < 4 && explanation);
     }
   }
-  assert.match(data, /COMBINATORICS_STAGES = \\[/);
+  assert.ok(data.includes("COMBINATORICS_STAGES = ["));
 }
