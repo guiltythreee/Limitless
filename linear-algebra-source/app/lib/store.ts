@@ -102,7 +102,7 @@ function reportReadFailure(error: unknown) {
 function read(): State {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
+    if (raw !== null) {
       const p = JSON.parse(raw);
       if (!p || typeof p !== "object" || Array.isArray(p)) throw new Error("Saved progress has an invalid root value.");
       const value: State = {
