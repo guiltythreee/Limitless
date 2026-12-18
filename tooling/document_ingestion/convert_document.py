@@ -21,6 +21,19 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _snapshot_source(source: Path, snapshot: Path) -> tuple[str, int]:
+    digest = hashlib.sha256()
+    size = 0
+    with source.open("rb") as original, snapshot.open("wb") as copy:
+        for chunk in iter(lambda: original.read(1024 * 1024), b""):
+            copy.write(chunk)
+            digest.update(chunk)
+            size += len(chunk)
+        copy.flush()
+        os.fsync(copy.fileno())
+    return digest.hexdigest(), size
+
+
 def _stage_text(destination: Path, target_name: str, content: str) -> Path:
     descriptor, temporary_name = tempfile.mkstemp(
         prefix=f".{target_name}.", suffix=".tmp", dir=destination
@@ -52,10 +65,6 @@ def convert(source_path: Path, output_dir: Path, engine: Engine = "auto", overwr
     if selected == "auto":
         selected = "docling" if source.suffix.lower() in {".pdf", ".docx", ".pptx", ".xlsx"} else "markitdown"
 
-    # Keep the exact selected source immutable throughout conversion and provenance capture.
-    source_sha256 = sha256_file(source)
-    source_bytes = source.stat().st_size
-
     output = destination / f"{source.stem}.md"
     metadata_path = output.with_suffix(".metadata.json")
     for target in (output, metadata_path):
@@ -68,17 +77,25 @@ def convert(source_path: Path, output_dir: Path, engine: Engine = "auto", overwr
     if not overwrite and (output.exists() or metadata_path.exists()):
         raise FileExistsError(f"Output already exists: {output}; choose a new directory or pass --overwrite.")
 
-    if selected == "docling":
-        from docling.document_converter import DocumentConverter
-        markdown = DocumentConverter().convert(str(source)).document.export_to_markdown()
-    else:
-        from markitdown import MarkItDown
-        markdown = MarkItDown(enable_plugins=False).convert(str(source)).text_content
+    # Convert an immutable local snapshot so the provenance hash always describes
+    # the exact bytes passed to Docling/MarkItDown, not a later read of the source.
+    with tempfile.TemporaryDirectory(prefix=".limitless-ingest-", dir=destination) as temporary_dir:
+        snapshot = Path(temporary_dir) / source.name
+        source_sha256, source_bytes = _snapshot_source(source, snapshot)
+        if sha256_file(source) != source_sha256:
+            raise RuntimeError("Source changed while creating the conversion snapshot; no output was written.")
 
-    if not isinstance(markdown, str) or not markdown.strip():
-        raise ValueError("The selected converter produced no Markdown content.")
-    if sha256_file(source) != source_sha256 or source.stat().st_size != source_bytes:
-        raise RuntimeError("Source changed during conversion; no output was written.")
+        if selected == "docling":
+            from docling.document_converter import DocumentConverter
+            markdown = DocumentConverter().convert(str(snapshot)).document.export_to_markdown()
+        else:
+            from markitdown import MarkItDown
+            markdown = MarkItDown(enable_plugins=False).convert(str(snapshot)).text_content
+
+        if not isinstance(markdown, str) or not markdown.strip():
+            raise ValueError("The selected converter produced no Markdown content.")
+        if sha256_file(source) != source_sha256:
+            raise RuntimeError("Source changed during conversion; no output was written.")
 
     metadata = {
         "source_filename": source.name,
