@@ -43,6 +43,22 @@ const empty = () => ({ books: [], done: {} });
   assert.equal(storage.getItem(key), "{broken json");
 }
 
+// Valid JSON with an invalid schema is also corruption; it must not be
+// sanitized into an empty library and then written over the original record.
+{
+  const storage = makeStorage({ [key]: JSON.stringify({ unrelated: true }) });
+  const parseStoredState = raw => {
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.books)) {
+      throw new Error("invalid stored shape");
+    }
+    return parsed;
+  };
+  const loaded = readJsonState(storage, key, parseStoredState, empty);
+  assert.equal(loaded.blocked, true);
+  assert.equal(storage.getItem(key), JSON.stringify({ unrelated: true }));
+}
+
 // An explicit backup import can replace a corrupt record only after preserving
 // the exact original bytes in a local recovery key.
 {
