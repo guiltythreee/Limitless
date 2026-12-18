@@ -1,6 +1,6 @@
 import { lessons, pathways, coverageAreas } from "../content";
 import { allQuestions } from "../lib/questions";
-import { LOGICAL_REASONING_CURRICULUM_QUALITY_PROFILE, LOGICAL_REASONING_TOPIC_LESSONS } from "./curriculum-quality-profile";
+import { LOGICAL_REASONING_CURRICULUM_QUALITY_PROFILE } from "./curriculum-quality-profile";
 import {
   activitySnapshot,
   completedSnapshot,
@@ -12,20 +12,20 @@ import type { StudyDisciplineRegistration } from "../../../shared/studies/contra
 // this adapter so the framework-neutral registry tests do not import React.
 const LOGICAL_REASONING_STORAGE_KEY = "lr-progress-v1";
 
-const topicIdForArea = (area: string) => {
-  const id = coverageAreas.find((entry) => entry.area === area)?.id;
-  if (!id) throw new Error(`Missing stable coverage ID for topic: ${area}`);
-  return `reasoning-topic-${id}`;
-};
-const lessonTopicById = new Map(
-  Object.entries(LOGICAL_REASONING_TOPIC_LESSONS).flatMap(([area, ids]) => ids.map((id) => [id, area] as const)),
-);
-// The shared "tautologies-simplification" lesson is filed under equivalence,
-// its most specific canonical topic, rather than duplicated under two parents.
-lessonTopicById.set("tautologies-simplification", "Logical equivalence and De Morgan");
+const topicIdForAreaId = (areaId: string) => `reasoning-topic-${areaId}`;
+const lessonTopicById = new Map<string, string>();
+for (const area of coverageAreas) {
+  if (!area.id) throw new Error(`Logical Reasoning coverage area "${area.area}" is missing its stable topic ID.`);
+  for (const lessonId of area.lessonIds) {
+    if (lessonTopicById.has(lessonId)) {
+      throw new Error(`Logical Reasoning lesson "${lessonId}" is assigned to multiple dashboard topics.`);
+    }
+    lessonTopicById.set(lessonId, topicIdForAreaId(area.id));
+  }
+}
 const unmappedLessons = lessons.filter((lesson) => !lessonTopicById.has(lesson.id));
 if (unmappedLessons.length) {
-  throw new Error(`Logical Reasoning Studies registration has lessons without a coverage topic: ${unmappedLessons.map((lesson) => lesson.id).join(", ")}`);
+  throw new Error("Logical Reasoning lessons missing coverage topics: " + unmappedLessons.map((lesson) => lesson.id).join(", "));
 }
 
 
@@ -89,7 +89,7 @@ export const LOGICAL_REASONING_STUDIES_REGISTRATION = {
       kind: "lesson" as const,
       title: lesson.title,
       description: lesson.description,
-      parentId: topicIdForArea(lessonTopicById.get(lesson.id)!),
+      parentId: lessonTopicById.get(lesson.id)!,
     })),
   ],
   pathways: pathways.map((pathway) => ({
