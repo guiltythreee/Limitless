@@ -192,7 +192,9 @@ async function buildContext(payload, token) {
     }
   }
 
-  const localPaths = [...files.filter((file) => file.status !== "added").map((file) => file.previous_filename || file.filename), ...extractLocalEvidencePaths(reuseSection)];
+  const changedBasePaths = files.filter((file) => file.status !== "added").map((file) => file.previous_filename || file.filename);
+  const evidencePaths = extractLocalEvidencePaths(reuseSection);
+  const localPaths = [...changedBasePaths, ...evidencePaths];
   const uniqueLocalPaths = [...new Set(localPaths)].filter((path) => typeof path === "string" && path && !path.startsWith("/") && !path.split("/").includes(".."));
   if (uniqueLocalPaths.length > 20) complete = false;
   const localSources = [];
@@ -201,7 +203,7 @@ async function buildContext(payload, token) {
     if (localBudget <= 0) { complete = false; break; }
     const item = await fetchBaseFile(repo, path, pr.base.sha, token);
     if (!item.available) {
-      if (files.some((file) => file.filename === path && file.status !== "added")) complete = false;
+      if (changedBasePaths.includes(path) || (evidencePaths.includes(path) && !files.some((file) => file.filename === path && file.status === "added"))) complete = false;
       localSources.push(item);
       continue;
     }
