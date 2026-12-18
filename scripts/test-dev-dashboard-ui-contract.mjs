@@ -21,9 +21,11 @@ assert.match(worker, /user\.id !== env\.DASHBOARD_OWNER_USER_ID/);
 assert.match(worker, /Cache-Control": "private, no-store"/);
 assert.match(css, /@media\(max-width:680px\)/);
 assert.match(html, /aria-live="polite"/);
-assert.match(html, /Course and content progress/);
+assert.match(html, /All disciplines, branches and topics/);
+assert.match(html, /expand-curriculum/);
+assert.match(html, /collapse-curriculum/);
 assert.match(html, /Integration health/);
-assert.match(html, /planned-subject-list/);
+
 assert.match(html, /Other learning tracks/);
 assert.match(html, /Platform systems/);
 assert.match(script, /renderPlatformSystems\(data\.platformSystems\)/);
