@@ -223,6 +223,7 @@ const INTEGRATION_JOB_GROUPS = {
 const INTEGRATION_JOB_ALIASES = {
   "dependency-vulnerability-scan": ["dependency-vulnerability-scan", "OSV full dependency vulnerability scan / osv-scan"],
   "dependency-vulnerability-pr": ["dependency-vulnerability-pr", "OSV differential pull-request scan"],
+  "upstream-release-drift": ["upstream-release-drift", "Read-only upstream release drift report"],
   "openhands-image-vulnerability-scan": ["openhands-image-vulnerability-scan", "Monthly OpenHands Agent Canvas image scan"],
 };
 function integrationJob(jobMap, name) {
