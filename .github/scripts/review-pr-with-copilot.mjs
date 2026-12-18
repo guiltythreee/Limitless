@@ -160,9 +160,13 @@ async function fetchExternalSource(reference) {
 }
 
 async function buildContext(payload, token) {
-  const pr = payload.pull_request;
+  const eventPr = payload.pull_request;
   const repo = payload.repository?.full_name ?? process.env.GITHUB_REPOSITORY;
-  if (!pr?.number || !pr.head?.sha || !pr.base?.sha || !repo || !token) throw new Error("A pull_request event, exact base/head SHAs, repository and GitHub token are required.");
+  if (!eventPr?.number || !eventPr.head?.sha || !eventPr.base?.sha || !repo || !token) throw new Error("A pull_request_target event, exact base/head SHAs, repository and GitHub token are required.");
+  const metadataResponse = await apiRequest("https://api.github.com/repos/" + repo + "/pulls/" + eventPr.number, token);
+  const pr = await metadataResponse.json();
+  if (pr.head?.sha !== eventPr.head.sha || pr.base?.sha !== eventPr.base.sha || pr.body !== eventPr.body) throw new Error("PR head, base or body changed before review began; refusing to review a stale event.");
+  if (pr.base?.ref !== "main" || pr.head?.repo?.full_name !== repo || pr.user?.login !== "guiltythreee" || pr.draft) throw new Error("PR is outside the permitted owner-authored, same-repository, non-draft main-branch review scope.");
   const diffResponse = await apiRequest("https://api.github.com/repos/" + repo + "/pulls/" + pr.number, token, "application/vnd.github.v3.diff");
   const diff = await diffResponse.text();
   const files = await fetchChangedFiles(repo, pr.number, token);
@@ -217,7 +221,11 @@ async function buildContext(payload, token) {
   if (externalSize > MAX_EXTERNAL_SOURCE_CHARS) complete = false;
   const checksResponse = await apiRequest("https://api.github.com/repos/" + repo + "/commits/" + pr.head.sha + "/check-runs?per_page=100", token);
   const checksPayload = await checksResponse.json();
+  if (checksPayload.total_count > (checksPayload.check_runs ?? []).length) complete = false;
   const checks = (checksPayload.check_runs ?? []).map((item) => ({ name: item.name, status: item.status, conclusion: item.conclusion, head_sha: item.head_sha, app: item.app?.slug ?? null })).filter((item) => item.name !== "Independent semantic review");
+  const finalMetadataResponse = await apiRequest("https://api.github.com/repos/" + repo + "/pulls/" + pr.number, token);
+  const finalMetadata = await finalMetadataResponse.json();
+  if (finalMetadata.head?.sha !== pr.head.sha || finalMetadata.base?.sha !== pr.base.sha || finalMetadata.body !== pr.body) throw new Error("PR head, base or body changed during evidence collection; refusing a mismatched review.");
   const context = {
     repository: repo,
     pullRequest: { number: pr.number, title: pr.title, author: pr.user?.login ?? null, baseSha: pr.base.sha, headSha: pr.head.sha, changedFiles: files.map((file) => ({ path: file.filename, status: file.status, additions: file.additions, deletions: file.deletions })), body: pr.body ?? "" },
@@ -234,10 +242,10 @@ async function buildContext(payload, token) {
 }
 
 function runCopilot(prompt, token, cwd) {
-  const args = ["-p", prompt, "--output-format", "text", "--no-auto-update", "--disable-client-telemetry", "--disable-builtin-mcps", "--deny-tool=shell", "--deny-tool=write", "--deny-tool=read", "--deny-tool=url", "--deny-tool=memory", "--no-ask-user", "-s"];
+  const args = ["--output-format", "text", "--no-auto-update", "--disable-client-telemetry", "--disable-builtin-mcps", "--no-custom-instructions", "--deny-tool=shell", "--deny-tool=write", "--deny-tool=read", "--deny-tool=url", "--deny-tool=memory", "--no-ask-user", "-s"];
   const result = spawnSync("copilot", args, {
-    cwd, encoding: "utf8", timeout: 12 * 60 * 1000, maxBuffer: 2 * 1024 * 1024,
-    env: { PATH: process.env.PATH, HOME: process.env.HOME, CI: "true", GITHUB_TOKEN: token, COPILOT_AUTO_UPDATE: "false", GITHUB_COPILOT_PROMPT_MODE_EXTENSIONS: "false", GITHUB_COPILOT_PROMPT_MODE_REPO_HOOKS: "false", GITHUB_COPILOT_PROMPT_MODE_WORKSPACE_MCP: "false" },
+    cwd, input: prompt, encoding: "utf8", timeout: 12 * 60 * 1000, maxBuffer: 2 * 1024 * 1024,
+    env: { PATH: process.env.PATH, HOME: process.env.HOME, COPILOT_HOME: cwd + "/copilot-home", CI: "true", GITHUB_TOKEN: token, COPILOT_AUTO_UPDATE: "false", GITHUB_COPILOT_PROMPT_MODE_EXTENSIONS: "false", GITHUB_COPILOT_PROMPT_MODE_REPO_HOOKS: "false", GITHUB_COPILOT_PROMPT_MODE_WORKSPACE_MCP: "false" },
   });
   if (result.error) throw new Error("Copilot CLI could not complete: " + result.error.message);
   if (result.status !== 0) throw new Error("Copilot CLI exited with status " + result.status + ": " + String(result.stderr ?? "").slice(-2000));
@@ -252,6 +260,7 @@ async function main() {
   if (!eventPath || !token || !summaryPath || !tempDir) throw new Error("Required GitHub Actions environment is missing.");
   const payload = JSON.parse(await readFile(eventPath, "utf8"));
   const { prompt, headSha, complete } = await buildContext(payload, token);
+  if (!complete) throw new Error("Review context is incomplete or truncated; Copilot inference was not run. The check is blocked rather than paying for a partial review.");
   const output = runCopilot(prompt, token, tempDir);
   const parsed = parseReviewOutput(output);
   if (!parsed.valid) throw new Error("Independent reviewer returned an invalid result: " + parsed.errors.join(" "));
