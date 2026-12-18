@@ -1,4 +1,7 @@
 import { GAME_THEORY_TOPICS } from "./curriculum-data.mjs";
+
+const sectionContentId = (topicId: string, title: string) => `${topicId}-lesson-${title
+  .toLowerCase().replace(/^lesson\\s+\\d+\\s*[.: -]*/, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
 import type { StudyDisciplineRegistration } from "../shared/studies/contracts";
 
 /**
@@ -32,7 +35,14 @@ export const GAME_THEORY_STUDIES_REGISTRATION = {
     description: topic.summary,
     parentId: "game-theory-course",
     capabilities: ["theory"] as const,
-  }))],
+  })), ...GAME_THEORY_TOPICS.flatMap((topic) => topic.lessons.map((lesson) => ({
+    id: sectionContentId(topic.id, lesson.title),
+    disciplineId: "game-theory",
+    kind: "lesson" as const,
+    title: lesson.title,
+    description: Array.isArray(lesson.teach) ? String(lesson.teach[0] || "").slice(0, 260) : "",
+    parentId: topic.id,
+  })))],
   pathways: [{
     id: "game-theory-roadmap",
     disciplineId: "game-theory",
