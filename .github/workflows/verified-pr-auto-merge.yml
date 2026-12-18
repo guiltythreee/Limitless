@@ -239,6 +239,13 @@ jobs:
               continue
             fi
 
+            if [[ "$author" != "dependabot[bot]" ]] && ! jq -e 'any(.[]; .name == "Independent semantic review" and .bucket == "pass")' <<< "$latest_checks" >/dev/null; then
+              report_status "WAITING_FOR_CHECKS" "Independent semantic review is missing or not passing on this exact PR head; trusted-main review must complete."
+              echo "Skip: independent semantic review is missing or not passing."
+              echo "::endgroup::"
+              continue
+            fi
+
             while IFS= read -r required_workflow; do
               [[ -n "$required_workflow" ]] || continue
               if ! jq -e --arg workflow "$required_workflow" 'any(.[]; .workflow == $workflow and .bucket == "pass")' <<< "$latest_checks" >/dev/null; then
