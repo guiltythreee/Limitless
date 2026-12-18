@@ -670,3 +670,13 @@ The owner reports both Cloudflare Production secrets are configured. Live produc
 **Merge/deployment state:** PR #767 remains open. No merge or Cloudflare production deployment has occurred. The repository's issue/PR acceptance policy requires manual review of Worker, UI and authentication paths; do not bypass this security gate.
 
 **Next action:** complete the required security review, then proceed with the approved merge/deployment and live anonymous 401 / owner 200 / non-owner 403 production smoke tests. Do not expose or request secret values.
+
+
+## Independent semantic reviewer — 18 December 2026
+
+- PR [#797](https://github.com/guiltythreee/Limitless/pull/797) adds a separate Copilot CLI semantic-review pass inside the existing Agent PR evidence workflow/status check; the deterministic pinned-source verifier remains intact.
+- The reviewer receives the exact PR head SHA, changed-file patches and head contents, local source paths cited in the PR body, and external primary files from immutable candidate receipts. It writes a report to the Actions job summary.
+- Copilot runs in a temporary isolated home directory with shell, read, write, URL, memory and built-in MCP tools denied. The workflow grants only contents/read, pull-requests/read and copilot-requests: write; no PAT or new secret is used. For this personally owned repository, inference usage is billed to the owner's Copilot seat.
+- CLI is installed at @github/copilot@1.0.128 under Node 22. The reviewer is fail-closed on malformed output, unknown/failing checks, high/critical findings, missing source evidence, unavailable Copilot access and partial diffs. Dependabot retains its scoped dependency-only gate; fork PRs are excluded from model inference and fail closed for manual review.
+- Current branch: feat/independent-copilot-semantic-review-20261218; PR head at creation: a90ca29a8c4d2d6c78cc289c5120727e806c3e6e; base main: 30b2fae5fe4d714e14b86f3ab118573afe545b37.
+- Exact-head CI and the first real Copilot request are pending. Do not mark #715 complete or claim autonomous semantic verification until the PR's exact-head run succeeds and the hosted reviewer returns a valid report. The model is an independent review signal, not proof of correctness; consequential security/privacy/data/license/architecture/irreversible decisions remain escalated.
