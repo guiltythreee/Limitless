@@ -57,6 +57,12 @@ Prefer reuse when it reduces maintenance and integration risk. Do not import a r
 
 For a UI task, compare the live Limitless surface with relevant, real products. Recommend a short list of concrete websites and the specific interaction or visual system worth studying when this would accelerate design. Extract useful principles and adapt them to Limitless's architecture and design system; do not copy branding or force a blanket reskin. Keep the user's existing design decisions and protected visual systems intact.
 
+### Independent semantic review
+
+The `Independent AI PR review` workflow is a second, model-assisted review pass for same-repository owner/Dependabot PRs. It inspects the exact diff, base versions of changed/cited local files, and the actual pinned upstream manifest, implementation, tests/call sites and license contents. It is deliberately separate from the authoring agent and the structural Agent PR evidence gate. The CLI runs from a clean temporary directory, does not check out or execute PR code, and has shell/read/write/URL/memory tools and built-in MCPs disabled. Its short-lived Actions token has only read access to repository/PR/check metadata and `copilot-requests: write`; no PAT or repository secret is used. Copilot inference is billed to the repository owner's Copilot seat.
+
+The reviewer must return strict JSON. Invalid output, incomplete/truncated source context, unknowns, or medium/high/critical findings fail closed. PASS is a probabilistic signal only: deterministic provenance checks, exact-head CI, risk policy and existing merge controls remain mandatory. High-risk architecture, security, privacy, license ambiguity, user-data, financial and irreversible changes remain human-review cases. A missing or unavailable Copilot entitlement must block the check rather than skip it.
+
 ## 3. Salvage existing work before restarting
 
 A project is not "new" merely because its old branch is behind `main`.
