@@ -1,4 +1,5 @@
 import { lessons, pathways, coverageAreas } from "../content";
+import { PROBABILITY_CURRICULUM_QUALITY_PROFILE } from "./curriculum-quality-profile";
 import { allQuestions } from "../lib/questions";
 import {
   activitySnapshot,
@@ -108,6 +109,7 @@ export const PROBABILITY_STUDIES_REGISTRATION = {
     })(),
     contentIds: [...pathway.lessonIds],
   })),
+  curriculumQualityProfiles: [PROBABILITY_CURRICULUM_QUALITY_PROFILE],
   /**
    * Read only the canonical v3 payload. In particular, do not call useStore():
    * its normal hydration path may initialise reward metadata or persist a
