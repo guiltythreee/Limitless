@@ -12,6 +12,8 @@ import { coverageAreas as linearAlgebraCoverageAreas } from "../../linear-algebr
 import { LOGICAL_REASONING_STUDIES_REGISTRATION } from "../../logical-reasoning-source/app/studies/registration.ts";
 import { coverageAreas as logicalReasoningCoverageAreas } from "../../logical-reasoning-source/app/content/index.ts";
 import { COMBINATORICS_STUDIES_REGISTRATION } from "../../combinatorics/registration.ts";
+import { CALCULUS_STUDIES_REGISTRATION } from "../../calculus/registration.ts";
+import { LESSONS as CALCULUS_LESSONS, PUBLISHED_CALCULUS_TOPICS } from "../../calculus/lessons.mjs";
 import { COMBINATORICS_PUBLISHED_TOPICS } from "../../combinatorics/published-topics.mjs";
 import { LESSONS as COMBINATORICS_LESSONS } from "../../combinatorics/lessons.mjs";
 import { coverageAreas } from "../../probability-source/app/content/index.ts";
@@ -139,6 +141,24 @@ assert.ok(combinatoricsTopics.every((topic) => topic.route?.startsWith("/combina
 assert.ok(!combinatorics.content.some((item) =>
   ["stars-bars", "inclusion", "recurrence", "pigeonhole", "generating"].some((id) => item.id.includes(id))),
   "internal Combinatorics outlines must not be presented as published topics or lessons");
+
+const calculus = CALCULUS_STUDIES_REGISTRATION;
+const calculusTopics = calculus.content.filter((item) => item.kind === "topic");
+const calculusLessons = calculus.content.filter((item) => item.kind === "lesson");
+assert.equal(PUBLISHED_CALCULUS_TOPICS.length, 13);
+assert.deepEqual(PUBLISHED_CALCULUS_TOPICS.map((topic) => topic.id), Object.keys(CALCULUS_LESSONS));
+assert.equal(calculusTopics.length, PUBLISHED_CALCULUS_TOPICS.length);
+assert.equal(calculusLessons.length, Object.keys(CALCULUS_LESSONS).length);
+assert.deepEqual(calculusLessons.map((item) => item.id), Object.keys(CALCULUS_LESSONS),
+  "Calculus lesson IDs must remain unchanged when topic parents are introduced");
+assert.ok(calculusTopics.every((item) => item.parentId === "calculus-course"));
+for (const topic of PUBLISHED_CALCULUS_TOPICS) {
+  const topicNode = calculusTopics.find((item) => item.id === `calculus-topic-${topic.id}`);
+  const lessonNode = calculusLessons.find((item) => item.id === topic.id);
+  assert.ok(topicNode, `Calculus topic missing: ${topic.id}`);
+  assert.equal(lessonNode?.parentId, topicNode.id, `Calculus lesson ${topic.id} must be nested under its topic`);
+  assert.equal(lessonNode?.route, `/calculus/#topic-${topic.id}`, "existing Calculus hash routes must remain intact");
+}
 
 const probabilityAppearances = probability.pathways.reduce((sum, pathway) => sum + pathway.contentIds.length, 0);
 const probabilityUnique = uniquePathwayContentRefs([probability])

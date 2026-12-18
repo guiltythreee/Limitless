@@ -4292,12 +4292,116 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         ]
       },
       {
+        "id": "calculus-topic-limits",
+        "kind": "topic",
+        "title": "Functions and limits",
+        "description": "How a function behaves near a point",
+        "route": "/calculus/#topic-limits",
+        "parentId": "calculus-course"
+      },
+      {
+        "id": "calculus-topic-continuity",
+        "kind": "topic",
+        "title": "Continuity",
+        "description": "Functions with no breaks",
+        "route": "/calculus/#topic-continuity",
+        "parentId": "calculus-course"
+      },
+      {
+        "id": "calculus-topic-derivatives",
+        "kind": "topic",
+        "title": "Derivatives",
+        "description": "Instantaneous rate of change",
+        "route": "/calculus/#topic-derivatives",
+        "parentId": "calculus-course"
+      },
+      {
+        "id": "calculus-topic-applications",
+        "kind": "topic",
+        "title": "Applications of derivatives",
+        "description": "What the derivative says about a graph",
+        "route": "/calculus/#topic-applications",
+        "parentId": "calculus-course"
+      },
+      {
+        "id": "calculus-topic-integrals",
+        "kind": "topic",
+        "title": "Definite and indefinite integrals",
+        "description": "Area as a limit of sums",
+        "route": "/calculus/#topic-integrals",
+        "parentId": "calculus-course"
+      },
+      {
+        "id": "calculus-topic-techniques",
+        "kind": "topic",
+        "title": "Techniques of integration",
+        "description": "Turning hard integrals into known ones",
+        "route": "/calculus/#topic-techniques",
+        "parentId": "calculus-course"
+      },
+      {
+        "id": "calculus-topic-int-apps",
+        "kind": "topic",
+        "title": "Applications and improper integrals",
+        "description": "Using integrals to measure",
+        "route": "/calculus/#topic-int-apps",
+        "parentId": "calculus-course"
+      },
+      {
+        "id": "calculus-topic-sequences",
+        "kind": "topic",
+        "title": "Sequences and series",
+        "description": "Adding infinitely many terms",
+        "route": "/calculus/#topic-sequences",
+        "parentId": "calculus-course"
+      },
+      {
+        "id": "calculus-topic-taylor",
+        "kind": "topic",
+        "title": "Power and Taylor series",
+        "description": "Polynomials that approximate functions",
+        "route": "/calculus/#topic-taylor",
+        "parentId": "calculus-course"
+      },
+      {
+        "id": "calculus-topic-partials",
+        "kind": "topic",
+        "title": "Partial derivatives",
+        "description": "Change in one direction at a time",
+        "route": "/calculus/#topic-partials",
+        "parentId": "calculus-course"
+      },
+      {
+        "id": "calculus-topic-multiple",
+        "kind": "topic",
+        "title": "Multiple integrals",
+        "description": "Accumulation over regions",
+        "route": "/calculus/#topic-multiple",
+        "parentId": "calculus-course"
+      },
+      {
+        "id": "calculus-topic-vector",
+        "kind": "topic",
+        "title": "Vector calculus",
+        "description": "Fields, flux and circulation",
+        "route": "/calculus/#topic-vector",
+        "parentId": "calculus-course"
+      },
+      {
+        "id": "calculus-topic-odes",
+        "kind": "topic",
+        "title": "Differential equations",
+        "description": "Equations involving derivatives",
+        "route": "/calculus/#topic-odes",
+        "parentId": "calculus-course"
+      },
+      {
         "id": "limits",
         "kind": "lesson",
         "title": "Functions and limits",
         "description": "How a function behaves near a point",
         "route": "/calculus/#topic-limits",
-        "parentId": "calculus-course"
+        "parentId": "calculus-topic-limits"
       },
       {
         "id": "continuity",
@@ -4305,7 +4409,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Continuity",
         "description": "Functions with no breaks",
         "route": "/calculus/#topic-continuity",
-        "parentId": "calculus-course"
+        "parentId": "calculus-topic-continuity"
       },
       {
         "id": "derivatives",
@@ -4313,7 +4417,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Derivatives",
         "description": "Instantaneous rate of change",
         "route": "/calculus/#topic-derivatives",
-        "parentId": "calculus-course"
+        "parentId": "calculus-topic-derivatives"
       },
       {
         "id": "applications",
@@ -4321,7 +4425,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Applications of derivatives",
         "description": "What the derivative says about a graph",
         "route": "/calculus/#topic-applications",
-        "parentId": "calculus-course"
+        "parentId": "calculus-topic-applications"
       },
       {
         "id": "integrals",
@@ -4329,7 +4433,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Definite and indefinite integrals",
         "description": "Area as a limit of sums",
         "route": "/calculus/#topic-integrals",
-        "parentId": "calculus-course"
+        "parentId": "calculus-topic-integrals"
       },
       {
         "id": "techniques",
@@ -4337,7 +4441,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Techniques of integration",
         "description": "Turning hard integrals into known ones",
         "route": "/calculus/#topic-techniques",
-        "parentId": "calculus-course"
+        "parentId": "calculus-topic-techniques"
       },
       {
         "id": "int-apps",
@@ -4345,7 +4449,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Applications and improper integrals",
         "description": "Using integrals to measure",
         "route": "/calculus/#topic-int-apps",
-        "parentId": "calculus-course"
+        "parentId": "calculus-topic-int-apps"
       },
       {
         "id": "sequences",
@@ -4353,7 +4457,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Sequences and series",
         "description": "Adding infinitely many terms",
         "route": "/calculus/#topic-sequences",
-        "parentId": "calculus-course"
+        "parentId": "calculus-topic-sequences"
       },
       {
         "id": "taylor",
@@ -4361,7 +4465,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Power and Taylor series",
         "description": "Polynomials that approximate functions",
         "route": "/calculus/#topic-taylor",
-        "parentId": "calculus-course"
+        "parentId": "calculus-topic-taylor"
       },
       {
         "id": "partials",
@@ -4369,7 +4473,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Partial derivatives",
         "description": "Change in one direction at a time",
         "route": "/calculus/#topic-partials",
-        "parentId": "calculus-course"
+        "parentId": "calculus-topic-partials"
       },
       {
         "id": "multiple",
@@ -4377,7 +4481,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Multiple integrals",
         "description": "Accumulation over regions",
         "route": "/calculus/#topic-multiple",
-        "parentId": "calculus-course"
+        "parentId": "calculus-topic-multiple"
       },
       {
         "id": "vector",
@@ -4385,7 +4489,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Vector calculus",
         "description": "Fields, flux and circulation",
         "route": "/calculus/#topic-vector",
-        "parentId": "calculus-course"
+        "parentId": "calculus-topic-vector"
       },
       {
         "id": "odes",
@@ -4393,7 +4497,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Differential equations",
         "description": "Equations involving derivatives",
         "route": "/calculus/#topic-odes",
-        "parentId": "calculus-course"
+        "parentId": "calculus-topic-odes"
       }
     ],
     "capabilities": [
