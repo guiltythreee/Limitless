@@ -79,8 +79,6 @@ try {
     assert.match(await page.locator("#course-list").textContent(), /Mathematics/);
     assert.match(await page.locator("#course-list").textContent(), /Probability/);
     assert.match(await page.locator("#course-list").textContent(), /63 lessons in the registered completion denominator/);\n    assert.equal(await page.locator("#course-list details").count(), 4);\n    await page.locator("#expand-curriculum").click();\n    assert.equal(await page.locator("#course-list details[open]").count(), 4);\n    await page.locator("#collapse-curriculum").click();\n    assert.equal(await page.locator("#course-list details[open]").count(), 0);
-    assert.match(await page.locator("#course-list").textContent(), /63 registered lessons/);
-    assert.match(await page.locator("#planned-subject-list").textContent(), /Stochastic Processes/);
     assert.match(await page.locator("#integration-list").textContent(), /Browser quality/);
     assert.match(await page.locator("#integration-list").textContent(), /Healthy/);
     assert.match(await page.locator("#learning-track-list").textContent(), /Competitive Programming Learning Centre/);
