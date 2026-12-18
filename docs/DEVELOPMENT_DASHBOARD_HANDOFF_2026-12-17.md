@@ -5,8 +5,9 @@ Repository: `guiltythreee/Limitless`
 Issue: [#721](https://github.com/guiltythreee/Limitless/issues/721)  
 Original owner-only dashboard PR: [#767](https://github.com/guiltythreee/Limitless/pull/767)  
 Product-overview PR: [#791](https://github.com/guiltythreee/Limitless/pull/791)  
+Expandable curriculum explorer PR: [#802](https://github.com/guiltythreee/Limitless/pull/802)  
 Probability export freshness PR: [#793](https://github.com/guiltythreee/Limitless/pull/793)  
-Production deployment: [#50316715961](https://github.com/guiltythreee/Limitless/actions/runs/50316715961)
+Production deployment: [#50322474974](https://github.com/guiltythreee/Limitless/actions/runs/50322474974)
 
 ## User outcome
 
@@ -26,6 +27,7 @@ The owner opens `/internal/dev-dashboard/` and first sees the state of Limitless
 ## Progress semantics and limitations
 
 - All 11 registered Studies disciplines are displayed.
+- The taxonomy tree renders all currently declared academic branches and subjects. It does not invent lesson/section children absent from a discipline-owned registration; deeper topic/lesson coverage maps remain part of issue #535.
 - Only 3/11 currently expose a canonical shared lesson completion denominator. Other course cards show taxonomy readiness and registered course structure, and explicitly say when a comparable lesson denominator is not exposed.
 - CP Learning Centre is shown as a separate learning track, not misclassified as an academic discipline.
 - Planned taxonomy subjects are shown separately from active registrations.
@@ -43,8 +45,8 @@ The dashboard does not read learner progress, Supabase user-progress rows, Bookk
 
 ## Implementation
 
-- `worker.js`: owner identity verification, bounded read-only GitHub projection, course/taxonomy parsing, integration health, deployment subsystem evidence, partial-source handling and synthetic cache keys.
-- `internal/dev-dashboard/`: responsive product-first UI, course cards, learning-track cards, planned subjects, integration details, platform-system evidence, engineering activity and auth/denial states.
+- `worker.js`: owner identity verification, bounded read-only GitHub projection, expandable taxonomy/course-tree projection, integration health, deployment subsystem evidence, partial-source handling and synthetic cache keys.
+- `internal/dev-dashboard/`: responsive product-first UI, expandable taxonomy/course tree, global expand/collapse controls, learning-track cards, integration details, platform-system evidence, engineering activity and auth/denial states.
 - `scripts/test-dev-dashboard-worker.mjs`: auth, read-only methods, public/privileged GitHub request boundaries, bounded pagination, partial failures, cache isolation, integration schedule semantics and course/platform projections.
 - `scripts/test-dev-dashboard-ui-contract.mjs`: credential absence, no learner-data access, read-only behavior, source mapping parity and layout/accessibility contracts.
 - `scripts/test-dev-dashboard-browser.mjs`: owner/signed-out/non-owner, empty/partial, course and CP track rendering, integration/platform cards, mobile layout and keyboard interaction.
@@ -58,13 +60,15 @@ The dashboard does not read learner progress, Supabase user-progress rows, Bookk
 - Corrected Agent PR evidence [#50315913862](https://github.com/guiltythreee/Limitless/actions/runs/50315913862): passed.
 - Probability source/export build [#50315825805](https://github.com/guiltythreee/Limitless/actions/runs/50315825805): passed; PR #793 refreshed the generated Probability directory and `.source-commit` marker.
 - PR #793 merged as `d6bf928163b8209254673e14372fc5625d0cac38`.
-- Cloudflare deployment [#50316715961](https://github.com/guiltythreee/Limitless/actions/runs/50316715961): success.
-- Deployed Worker version: `81b76151-d21a-4374-b968-ed021ffa6004`.
+- Original product-overview deployment [#50316715961](https://github.com/guiltythreee/Limitless/actions/runs/50316715961): success.
+- Expandable curriculum explorer deployment [#50322474974](https://github.com/guiltythreee/Limitless/actions/runs/50322474974): success; deployed Worker version `c653c334-ca47-4f58-9bc8-c97e0fc20e73`.
+- Dashboard Worker/UI/Playwright suite [#50322946974](https://github.com/guiltythreee/Limitless/actions/runs/50322946974): passed on the test-only correction branch; PR #803 carries the passing test correction to main.
 - All five academic export freshness checks passed. Production smoke checks passed for the dashboard route, anonymous API denial, private/no-store headers, POST rejection, excluded source/build paths, Bookkeys routes and iframe, Maths Trainer persistence/mobile flow, open-source tool routes and production search.
 
 ## Backups
 
 - `backup/dev-dashboard-product-overview-20261218` — product-first dashboard merge `fc4765b015c7398638a7bed0bcdc00ab9418a040`.
+- `backup/dev-dashboard-expandable-curriculum-20261218` — expandable curriculum explorer deployment `b0770fa782f40310346eaa17b62f2e29f7e1c30b`.
 - `backup/probability-static-export-20261218` — fresh Probability export merge `d6bf928163b8209254673e14372fc5625d0cac38`.
 - Earlier v1 dashboard reconciliation backup remains `backup/dev-dashboard-pr767-before-reconcile-20261218`.
 

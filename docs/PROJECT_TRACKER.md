@@ -662,6 +662,7 @@ The deploy workflow previously ignored changes to its own workflow file. PR #707
 ### Product overview
 
 - **Courses:** all 11 registered Studies disciplines from `shared/studies/registrations.ts` and `studies-catalog.js`, with taxonomy readiness, course units, capabilities and canonical lesson denominators where available.
+- **Expandable curriculum explorer:** the canonical taxonomy currently exposes 2 directories, 5 top-level disciplines, 14 branches, 49 subjects and one learning tool. All 11 registered disciplines match a taxonomy node; each node and registered course unit is independently expandable, with global Expand all / Collapse all controls.
 - **Separate learning tracks:** Competitive Programming Learning Centre from `LIMITLESS_STUDY_PROGRESS_TRACKERS` (30 modules, three checkpoints).
 - **Roadmap:** planned academic subjects from `shared/studies/academic-taxonomy.json` that do not yet have registered course owners.
 - **Integrations:** the existing `tooling/integrations/registry.json`, component/version metadata, contract-test references, owner paths, security boundaries and human acceptance gates. Health is projected from the latest main-branch Open-source Tooling Validation jobs. A contract test keeps the dashboard's job mapping aligned with `tooling/integrations/write_health_report.py`, including weekly/monthly conditional scans.
@@ -670,7 +671,7 @@ The deploy workflow previously ignored changes to its own workflow file. PR #707
 
 ### Progress semantics and known gaps
 
-The dashboard does not invent completion percentages. Only **3 of 11** registered Studies disciplines currently expose a shared lesson completion denominator in the generated catalogue. The other courses show their taxonomy readiness and registered structure, with the missing denominator explicitly labelled. Some programmes are multi-course or non-lesson directories and need their own source-owned coverage ledger. Taxonomy values such as `published` or `partial` are readiness labels, not academic certification or learner mastery.
+The dashboard does not invent completion percentages. Only **3 of 11** registered Studies disciplines currently expose a shared lesson completion denominator in the generated catalogue. The tree renders every declared taxonomy node and registration-backed course unit; it does not fabricate lesson/section children where the discipline-owned registration has not declared them. Issue #535 remains the owner for the topic/lesson evidence maps needed to expose deeper source-backed sections. The other courses show their taxonomy readiness and registered structure, with the missing denominator explicitly labelled. Some programmes are multi-course or non-lesson directories and need their own source-owned coverage ledger. Taxonomy values such as `published` or `partial` are readiness labels, not academic certification or learner mastery.
 
 Use issue [#535](https://github.com/guiltythreee/Limitless/issues/535) for the repository-wide curriculum scope/coverage audit and future discipline-owned evidence ledgers. Do not create a second curriculum registry or manually maintained dashboard database.
 
@@ -684,6 +685,9 @@ Use issue [#535](https://github.com/guiltythreee/Limitless/issues/535) for the r
 ### Validation and production deployment
 
 - Product dashboard PR [#791](https://github.com/guiltythreee/Limitless/pull/791) merged as `fc4765b015c7398638a7bed0bcdc00ab9418a040`.
+- Expandable curriculum explorer PR [#802](https://github.com/guiltythreee/Limitless/pull/802) merged as `b0770fa782f40310346eaa17b62f2e29f7e1c30b`.
+- Cloudflare deployment [#50322474974](https://github.com/guiltythreee/Limitless/actions/runs/50322474974) succeeded with Worker version `c653c334-ca47-4f58-9bc8-c97e0fc20e73`. Production subsystem smoke checks passed.
+- Dashboard Worker/UI/Playwright exact-head run [#50322946974](https://github.com/guiltythreee/Limitless/actions/runs/50322946974) passed on the test-correction branch; PR [#803](https://github.com/guiltythreee/Limitless/pull/803) is the test-only correction carrying that exact passing test run into `main`.
 - Probability export refresh PR [#793](https://github.com/guiltythreee/Limitless/pull/793) merged as `d6bf928163b8209254673e14372fc5625d0cac38`. It updated the stale Probability export marker to source commit `c358e09d1a9ae9a7bf010227e367c66442cb1c86`.
 - Exact-head dashboard Worker/UI/Playwright suite [#50315670543](https://github.com/guiltythreee/Limitless/actions/runs/50315670543) passed; Content Processing Engine [#50315670512](https://github.com/guiltythreee/Limitless/actions/runs/50315670512) passed; corrected Agent PR evidence [#50315913862](https://github.com/guiltythreee/Limitless/actions/runs/50315913862) passed.
 - Probability export source build [#50315825805](https://github.com/guiltythreee/Limitless/actions/runs/50315825805) passed; export PR checks and Agent evidence passed.
