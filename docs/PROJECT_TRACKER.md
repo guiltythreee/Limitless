@@ -652,3 +652,19 @@ The deploy workflow previously ignored changes to its own workflow file. PR #707
 
 
 - **Independent-review runtime:** Existing OpenHands Agent Canvas is local-only and receives no GitHub credentials; its CI job is a container smoke test, not a model-backed review. No hosted reviewer endpoint/credential is configured. Full unattended semantic verification remains blocked pending an approved runtime/credential; see issue #715 and the AI-agent research verification handoff.
+
+## Internal Development Dashboard — issue #721 (18 December 2026)
+
+**Status:** implementation reconciled onto current main in PR [#767](https://github.com/guiltythreee/Limitless/pull/767). Integration base: 9850e35e308b34f90841432c988119f81d48a059. The previous dashboard head is preserved at backup/dev-dashboard-pr767-before-reconcile-20261218. Exact-head validation has not yet run on the reconciled commit. No merge or production deployment is claimed.
+
+The owner-only, read-only dashboard at /internal/dev-dashboard/ projects open issues and PRs, exact-head check summaries, recent merges and the latest main-branch Cloudflare deployment. GitHub remains the source of truth. The interface has no write, merge, branch, issue-mutation or deployment controls and does not read learner progress, account records or Bookkeys uploads.
+
+**Access boundary:** each summary request is authenticated by the existing Supabase session at the Cloudflare Worker. The immutable Supabase Auth user UUID must match DASHBOARD_OWNER_USER_ID; missing/invalid sessions return 401 and other signed-in users return 403. The browser receives neither the GitHub token nor Worker secrets. Server-side GitHub reads use GITHUB_READ_TOKEN with repository-scoped Actions: read, Commit statuses: read, Issues: read and Pull requests: read. Public check-runs are fetched anonymously; Checks permission is not required. The API is same-origin, GET-only and private/no-store.
+
+The owner reports both Cloudflare Production secrets are configured. Live production acceptance remains pending: anonymous 401, owner 200, non-owner 403, response/cache headers and deployed Worker version. Do not request or expose secret values.
+
+**Reuse decision: Borrow.** Existing Supabase browser session, worker.js, GitHub REST API, Playwright dependency in tools/typing-next-source, site-navigation registry and static-asset production verifier are reused. No new auth provider, datastore, framework, runtime dependency or project database. External research was unnecessary because local platform and repository components satisfy the required boundary.
+
+**Validation history:** on previous PR head b38f6af0f20194910c6351c8754e2e7767968bc5, worker/UI contracts, site navigation, Content Processing Engine, workflow security and browser-quality passed in run #50126516622. Agent PR evidence failed because the PR body used noncanonical section headings, not because implementation tests failed. Those results are historical and do not validate the reconciled head.
+
+**Next action:** run all PR workflows against the new exact head; inspect failures and independently verify Worker authorization/data boundaries. Keep deployment blocked until required checks pass. After an approved merge/deployment, perform live anonymous/owner/non-owner smoke tests.
