@@ -158,6 +158,7 @@ await test("owner receives read-only exact-head summary and private no-store res
   const data = await result.json();
   assert.equal(data.issues[0].number, 721); assert.equal(data.pullRequests[0].checks.state, "pending"); assert.equal(data.pullRequests[0].checks.total, 3); assert.equal(data.pullRequests[0].checks.success, 2);
   assert.equal(data.deployment.conclusion, "success"); assert.equal(data.recentMerges[0].number, 700);
+  assert.ok(data.courses, "course overview must build from the generated catalogue: " + (data.warnings || []).join(" | "));
   assert.equal(data.courses.registeredCount, 1);
   assert.equal(data.courses.curriculumTree.directories[0].children[0].id, "probability");
   assert.equal(data.courses.curriculumTree.directories[0].children[0].courseUnits[0].title, "Probability Archive");
