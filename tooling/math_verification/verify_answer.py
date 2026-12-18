@@ -66,18 +66,18 @@ _UNIT_TOKENS = (
     "mm", "cm", "km", "kg", "mg", "mL", "ml", "m", "g", "s",
     "sec", "min", "hr", "h", "Hz", "kHz", "MHz", "N", "kN",
     "Pa", "kPa", "MPa", "J", "kJ", "W", "kW", "L", "mol",
-    "V", "A", "K", "\\u03a9", "\\u00b0C", "\\u00b0F",
+    "V", "A", "K", "Ω", "°C", "°F",
 )
 _UNIT_PATTERN = "(?:" + "|".join(sorted(_UNIT_TOKENS, key=len, reverse=True)) + ")"
 _NUMERIC_UNIT_SUFFIX = re.compile(
-    r"(?<![A-Za-z])(?:[-+]?\\d+(?:[.,]\\d+)?|\\})\\s*(?:\\\\[,;!]\\s*)?"
+    r"(?<![A-Za-z])(?:[-+]?\d+(?:[.,]\d+)?|\})\s*(?:\\[,;!]\s*)?"
     + _UNIT_PATTERN
     + r"(?![A-Za-z])"
 )
 _LATEX_UNIT_GROUP = re.compile(
-    r"\\\\(?:mathrm|text|operatorname)\\s*\\{[^}]*"
+    r"\\(?:mathrm|text|operatorname)\s*\{[^}]*"
     + _UNIT_PATTERN
-    + r"[^}]*\\}"
+    + r"[^}]*\}"
 )
 
 
@@ -88,7 +88,6 @@ def reject_unit_bearing_answers(*answers: str) -> None:
                 "Unit-bearing answers are not auto-compared because this verifier "
                 "does not perform dimensional analysis; send this pair for subject review."
             )
-
 
 def compare(gold_text: str, candidate_text: str, tolerance: float | None = None) -> dict[str, Any]:
     if tolerance is not None and (not math.isfinite(tolerance) or tolerance < 0):
