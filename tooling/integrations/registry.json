@@ -2,7 +2,7 @@
   "schema_version": 1,
   "registry_name": "Limitless Open-source Integration Registry",
   "purpose": "Internal maintenance inventory for adopted open-source tools and the separate Lean verification pilot. This is not a learner-data, curriculum, or runtime service registry.",
-  "audited_main_commit": "1b9981849ea91b94620ddea85bc1d048ab300339",
+  "audited_main_commit": "5229744421eec24f1ebd6118f4b5692bb5948c8f",
   "registry_policy": {
     "version_source_of_truth": "Each component records its authoritative in-repository version pin or, for the Lean pilot, its open PR source. Update this registry in the same change as any version/pin change.",
     "transitive_dependencies": "Record exact transitive revisions only where a committed lockfile or manifest provides them. Do not infer transitive versions from a direct requirement pin.",
@@ -256,10 +256,13 @@
         "tooling/math_verification/"
       ],
       "integration_points": [
-        "Parsed answer-expression comparison for symbolic equivalence and numeric tolerance; no learner-runtime or general Python execution."
+        "Parsed answer-expression comparison for symbolic equivalence and numeric tolerance; no learner-runtime or general Python execution.",
+        "Batch authoring manifest validates selected discipline-owned answer pairs by stable question ID and emits a per-case JSON report; it does not auto-discover or rewrite course content."
       ],
       "contract_tests": [
-        "tooling/math_verification/test_verify_answer.py"
+        "tooling/math_verification/test_verify_answer.py",
+        "tooling/math_verification/test_validate_manifest.py",
+        "tooling/math_verification/validate_manifest.py --manifest tooling/math_verification/fixtures/authoring-regression-cases.json"
       ],
       "security_boundary": "Raw answer text is parsed through Math-Verify; only parser-produced SymPy objects reach symbolic/numeric comparison. Never use eval/exec or treat the verifier as a code sandbox.",
       "upgrade_policy": "Pin both packages together; run adversarial parser and answer-comparison tests. Review assumptions, tolerance and parser behaviour before any acceptance-policy change. For the 0.9.0 Math-Verify candidate, require the current Python verifier and answer-comparison tests before merge; parser changes must not weaken needs-review fallbacks.",
@@ -278,7 +281,10 @@
       },
       "dependency_locking": "Direct Python requirements are pinned; no complete transitive Python lockfile is committed. Reproducible transitive resolution is a follow-up gap.",
       "contract_test_paths": [
-        "tooling/math_verification/test_verify_answer.py"
+        "tooling/math_verification/test_verify_answer.py",
+        "tooling/math_verification/test_validate_manifest.py",
+        "tooling/math_verification/validate_manifest.py",
+        "tooling/math_verification/fixtures/authoring-regression-cases.json"
       ]
     },
     {
