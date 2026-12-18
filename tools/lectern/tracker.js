@@ -65,11 +65,25 @@ function loadPdfjs() {
   return pdfjsPromise;
 }
 
+function parseStoredState(raw) {
+  const parsed = JSON.parse(raw);
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || !Array.isArray(parsed.books)) {
+    throw new Error('The saved Lectern record has an invalid shape.');
+  }
+  if (parsed.books.some(book => !book || typeof book.id !== 'string' || typeof book.outline !== 'string')) {
+    throw new Error('The saved Lectern book list contains an invalid record.');
+  }
+  if (parsed.done != null && (typeof parsed.done !== 'object' || Array.isArray(parsed.done))) {
+    throw new Error('The saved Lectern progress map has an invalid shape.');
+  }
+  return sanitizeState(parsed);
+}
+
 function load() {
   const result = readJsonState(
     localStorage,
     STORAGE_KEY,
-    raw => sanitizeState(JSON.parse(raw)),
+    parseStoredState,
     emptyState,
   );
   storageReadBlocked = result.blocked;
