@@ -10,38 +10,138 @@ if (errors.length) {
   throw new Error("Invalid Studies registry:\n" + errors.map((error) => "- " + error).join("\n"));
 }
 
-const catalogue = registrations.map(({ descriptor, content, completionSource }) => ({
-  id: descriptor.id,
-  title: descriptor.title,
-  description: descriptor.description,
-  href: descriptor.route.split("/").filter(Boolean).join("/") + "/",
-  status: descriptor.status === "active" ? "beta" : "soon",
-  symbol: descriptor.id === "probability" ? "◇" : descriptor.id === "statistics" ? "σ" : descriptor.id === "logical-reasoning" ? "⊢" : descriptor.id === "linear-algebra" ? "⊞" : descriptor.id === "metallurgy" ? "⚗" : descriptor.id === "quant-trading" ? "⌁" : descriptor.id === "game-theory" ? "♟" : descriptor.id === "humanities" ? "◎" : descriptor.id === "calculus" ? "∫" : descriptor.id === "combinatorics" ? "C" : descriptor.id === "computer-science" ? "⌘" : "✧",
-  courses: content.filter((item) => item.kind === "course").map(({ id, title, route, capabilities, symbol }) => ({
-    id, title, route, capabilities: capabilities ?? [], symbol,
-  })),
-  // Publish only source-owned structural metadata for the read-only dashboard.
-  // Lesson bodies, questions, answers and learner progress are never copied here.
-  content: content.map(({ id, kind, title, description, route, parentId, capabilities }) => ({
-    id,
+function qualityProfileSummary(profile) {
+  const topics = Array.isArray(profile.topicEvidence) ? profile.topicEvidence : [];
+  const concepts = topics.flatMap((topic) => Array.isArray(topic.concepts) ? topic.concepts : []);
+  const outcomes = Array.isArray(profile.outcomes) ? profile.outcomes : [];
+  const references = Array.isArray(profile.references) ? profile.references : [];
+  const evidenceKinds = ["teaching", "demonstration", "practice", "assessment"];
+  const outcomeEvidence = Object.fromEntries(evidenceKinds.map((kind) => [
     kind,
-    title: title ?? id,
-    ...(description ? { description } : {}),
-    ...(route ? { route } : {}),
-    ...(parentId ? { parentId } : {}),
-    ...(capabilities ? { capabilities: [...capabilities] } : {}),
-  })),
-  capabilities: [...descriptor.capabilities],
-  ...(completionSource ? {
-    completion: {
-      type: completionSource.type,
-      storageKey: completionSource.storageKey,
-      field: completionSource.field,
-      contentKind: completionSource.contentKind,
-      totalContent: content.filter((item) => item.kind === completionSource.contentKind).length,
-    },
-  } : {}),
-}));
+    outcomes.filter((outcome) => Array.isArray(outcome.evidence?.[kind]) && outcome.evidence[kind].length > 0).length,
+  ]));
+  return {
+    unitId: profile.unitId,
+    profileId: profile.profileId,
+    title: profile.title,
+    revision: profile.profileRevision,
+    profileStatus: profile.review?.profileStatus ?? "draft",
+    scopeReviewStatus: profile.scope?.scopeReviewStatus ?? "pending",
+    prerequisiteReviewStatus: profile.prerequisiteReviewStatus ?? "pending",
+    accessibilityReviewStatus: profile.accessibilityReview?.status ?? "pending",
+    independentSampleStatus: profile.review?.independentSampleStatus ?? "pending",
+    referenceCount: references.length,
+    verifiedReferenceCount: references.filter((reference) => reference.verificationStatus === "verified").length,
+    pendingReferenceCount: references.filter((reference) => reference.verificationStatus !== "verified").length,
+    outcomeCount: outcomes.length,
+    outcomeEvidence,
+    topicCount: topics.length,
+    topicsWithConceptsCount: topics.filter((topic) => Array.isArray(topic.concepts) && topic.concepts.length > 0).length,
+    conceptCount: concepts.length,
+    canonicalElementCount: concepts.reduce((sum, concept) => sum + (Array.isArray(concept.canonicalElements) ? concept.canonicalElements.length : 0), 0),
+    illustrationAssetCount: concepts.reduce((sum, concept) => sum + (Array.isArray(concept.illustration?.assets) ? concept.illustration.assets.length : 0), 0),
+    workedExampleCount: concepts.reduce((sum, concept) => sum + (Array.isArray(concept.workedExamples) ? concept.workedExamples.length : 0), 0),
+    practiceFamilyCount: concepts.reduce((sum, concept) => sum + (Array.isArray(concept.practiceFamilies) ? concept.practiceFamilies.length : 0), 0),
+    sourceRevision: profile.sourceEvidence?.sourceRevision ?? null,
+    lastVerifiedAt: profile.sourceEvidence?.lastVerifiedAt ?? null,
+  };
+}
+
+function qualityEvidenceForOutcome(profile, outcome) {
+  const evidence = outcome.evidence || {};
+  return {
+    profileId: profile.profileId,
+    teaching: Array.isArray(evidence.teaching) && evidence.teaching.length > 0,
+    demonstration: Array.isArray(evidence.demonstration) && evidence.demonstration.length > 0,
+    practice: Array.isArray(evidence.practice) && evidence.practice.length > 0,
+    assessment: Array.isArray(evidence.assessment) && evidence.assessment.length > 0,
+  };
+}
+
+function qualityEvidenceForTopic(profile, topic) {
+  const concepts = Array.isArray(topic.concepts) ? topic.concepts : [];
+  return {
+    profileId: profile.profileId,
+    conceptCount: concepts.length,
+    canonicalElementCount: concepts.reduce((sum, concept) => sum + (Array.isArray(concept.canonicalElements) ? concept.canonicalElements.length : 0), 0),
+    illustrationAssetCount: concepts.reduce((sum, concept) => sum + (Array.isArray(concept.illustration?.assets) ? concept.illustration.assets.length : 0), 0),
+    workedExampleCount: concepts.reduce((sum, concept) => sum + (Array.isArray(concept.workedExamples) ? concept.workedExamples.length : 0), 0),
+    practiceFamilyCount: concepts.reduce((sum, concept) => sum + (Array.isArray(concept.practiceFamilies) ? concept.practiceFamilies.length : 0), 0),
+  };
+}
+
+const catalogue = registrations.map((registration) => {
+  const { descriptor, content, completionSource } = registration;
+  const profiles = Array.isArray(registration.curriculumQualityProfiles) ? registration.curriculumQualityProfiles : [];
+  const summaries = profiles.map(qualityProfileSummary);
+  const profileByUnitId = new Map(profiles.map((profile) => [profile.unitId, profile]));
+  const profileSummaries = new Map(summaries.map((profile) => [profile.profileId, profile]));
+  const contentById = new Map(content.map((item) => [item.id, item]));
+  const topicEvidenceById = new Map();
+
+  for (const profile of profiles) {
+    for (const topic of Array.isArray(profile.topicEvidence) ? profile.topicEvidence : []) {
+      let topicNode = contentById.get(topic.topicId);
+      if (topicNode?.kind !== "topic") topicNode = null;
+      if (!topicNode && topic.evidenceContentId) {
+        const anchor = contentById.get(topic.evidenceContentId);
+        const parent = anchor?.parentId ? contentById.get(anchor.parentId) : null;
+        if (parent?.kind === "topic") topicNode = parent;
+      }
+      if (topicNode) topicEvidenceById.set(topicNode.id, qualityEvidenceForTopic(profile, topic));
+    }
+  }
+
+  const projectedContent = content.map((item) => {
+    const profile = profileByUnitId.get(item.id);
+    const outcomeProfile = profiles.find((candidate) =>
+      Array.isArray(candidate.outcomes) && candidate.outcomes.some((outcome) => outcome.id === item.id),
+    );
+    const outcome = outcomeProfile?.outcomes?.find((candidate) => candidate.id === item.id);
+    const qualityProfile = profile ? profileSummaries.get(profile.profileId) : null;
+    const qualityEvidence = item.kind === "topic"
+      ? topicEvidenceById.get(item.id) || null
+      : item.kind === "lesson" && outcome && outcomeProfile
+        ? qualityEvidenceForOutcome(outcomeProfile, outcome)
+        : null;
+    return {
+      id: item.id,
+      kind: item.kind,
+      title: item.title ?? item.id,
+      ...(item.description ? { description: item.description } : {}),
+      ...(item.route ? { route: item.route } : {}),
+      ...(item.parentId ? { parentId: item.parentId } : {}),
+      ...(item.capabilities ? { capabilities: [...item.capabilities] } : {}),
+      ...(qualityProfile ? { qualityProfile } : {}),
+      ...(qualityEvidence ? { qualityEvidence } : {}),
+    };
+  });
+
+  return {
+    id: descriptor.id,
+    title: descriptor.title,
+    description: descriptor.description,
+    href: descriptor.route.split("/").filter(Boolean).join("/") + "/",
+    status: descriptor.status === "active" ? "beta" : "soon",
+    symbol: descriptor.id === "probability" ? "◇" : descriptor.id === "statistics" ? "σ" : descriptor.id === "logical-reasoning" ? "⊢" : descriptor.id === "linear-algebra" ? "⊞" : descriptor.id === "metallurgy" ? "⚗" : descriptor.id === "quant-trading" ? "⌁" : descriptor.id === "game-theory" ? "♟" : descriptor.id === "humanities" ? "◎" : descriptor.id === "calculus" ? "∫" : descriptor.id === "combinatorics" ? "C" : descriptor.id === "computer-science" ? "⌘" : "✧",
+    courses: content.filter((item) => item.kind === "course").map(({ id, title, route, capabilities, symbol }) => ({
+      id, title, route, capabilities: capabilities ?? [], symbol,
+    })),
+    // Structural source references only; no lesson bodies, questions, answers or learner progress.
+    content: projectedContent,
+    qualityProfiles: summaries,
+    capabilities: [...descriptor.capabilities],
+    ...(completionSource ? {
+      completion: {
+        type: completionSource.type,
+        storageKey: completionSource.storageKey,
+        field: completionSource.field,
+        contentKind: completionSource.contentKind,
+        totalContent: content.filter((item) => item.kind === completionSource.contentKind).length,
+      },
+    } : {}),
+  };
+});
 
 // Publish resolved, taxonomy-aware cross-discipline references for browser consumers.
 const taxonomy = JSON.parse(await readFile(resolve("shared/studies/academic-taxonomy.json"), "utf8"));
