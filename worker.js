@@ -253,10 +253,13 @@ function buildCurriculumTree(taxonomy, disciplines) {
     tools: (taxonomy.tools || []).map((tool) => view(tool, "learning-tool")),
   };
 }
-function buildCourseOverview(catalogue, taxonomy, progressTrackers = {}) {
+function buildCourseOverview(catalogue, taxonomy, progressTrackers = {}, evidenceCatalogue = null) {
   if (!Array.isArray(catalogue) || !Array.isArray(taxonomy?.directories)) throw new Error("Studies catalogue or academic taxonomy has an invalid shape.");
   const nodes = flattenTaxonomy(taxonomy);
   const byRegistration = new Map(nodes.filter((node) => node.registrationId).map((node) => [node.registrationId, node]));
+  const evidenceByDiscipline = new Map((Array.isArray(evidenceCatalogue?.disciplines) ? evidenceCatalogue.disciplines : [])
+    .filter((item) => item && typeof item.disciplineId === "string")
+    .map((item) => [item.disciplineId, item]));
   const disciplines = catalogue.map((item) => {
     const node = byRegistration.get(item.id) || nodes.find((candidate) => candidate.id === item.id) || null;
     const completion = item.completion && item.completion.contentKind === "lesson" ? {
@@ -264,17 +267,54 @@ function buildCourseOverview(catalogue, taxonomy, progressTrackers = {}) {
     } : null;
     const courses = Array.isArray(item.courses) ? item.courses : [];
     const registeredContent = Array.isArray(item.content) ? item.content : [];
-    const qualityProfiles = Array.isArray(item.qualityProfiles)
-      ? item.qualityProfiles.filter((profile) => profile && typeof profile.profileId === "string")
+    const evidence = evidenceByDiscipline.get(item.id) || {};
+    const qualityProfiles = Array.isArray(evidence.profiles)
+      ? evidence.profiles.filter((profile) => profile && typeof profile.profileId === "string")
       : [];
+    const profileByUnitId = new Map(qualityProfiles.map((profile) => [profile.unitId, profile]));
+    const topicEvidence = evidence.topics && typeof evidence.topics === "object" ? evidence.topics : {};
+    const lessonEvidence = evidence.lessons && typeof evidence.lessons === "object" ? evidence.lessons : {};
+    const contentById = new Map(registeredContent.map((contentItem) => [contentItem.id, contentItem]));
+    const profileForItem = (contentItem) => {
+      let cursor = contentItem;
+      const seen = new Set();
+      while (cursor && !seen.has(cursor.id)) {
+        seen.add(cursor.id);
+        const profile = profileByUnitId.get(cursor.id);
+        if (profile) return profile;
+        cursor = cursor.parentId ? contentById.get(cursor.parentId) : null;
+      }
+      return null;
+    };
+    const projectedContent = registeredContent.map((contentItem) => {
+      const profile = profileByUnitId.get(contentItem.id) || null;
+      const ownerProfile = profileForItem(contentItem);
+      let qualityEvidence = null;
+      if (contentItem.kind === "topic" && ownerProfile) {
+        qualityEvidence = topicEvidence[contentItem.id] || {
+          profileId: ownerProfile.profileId, mapped: false, conceptCount: 0,
+          canonicalElementCount: 0, illustrationAssetCount: 0, workedExampleCount: 0, practiceFamilyCount: 0,
+        };
+      } else if (contentItem.kind === "lesson" && ownerProfile) {
+        qualityEvidence = lessonEvidence[contentItem.id] || {
+          profileId: ownerProfile.profileId, mapped: false,
+          teaching: false, demonstration: false, practice: false, assessment: false,
+        };
+      }
+      return {
+        ...contentItem,
+        ...(profile ? { qualityProfile: profile } : {}),
+        ...(qualityEvidence ? { qualityEvidence } : {}),
+      };
+    });
     const attachedProfileUnits = new Set(registeredContent.map((contentItem) => contentItem.id));
     const unassignedQualityProfiles = qualityProfiles.filter((profile) => !attachedProfileUnits.has(profile.unitId));
-    const courseUnits = registeredContent.length
-      ? buildRegisteredContentTree(registeredContent)
+    const courseUnits = projectedContent.length
+      ? buildRegisteredContentTree(projectedContent)
       : courses.map((course) => ({
         id: course.id, title: course.title, kind: "course", route: course.route || null,
         capabilities: Array.isArray(course.capabilities) ? course.capabilities : [],
-        qualityProfile: qualityProfiles.find((profile) => profile.unitId === course.id) || null,
+        qualityProfile: profileByUnitId.get(course.id) || null,
         qualityEvidence: null, children: [],
       }));
     return {
@@ -307,7 +347,7 @@ function buildCourseOverview(catalogue, taxonomy, progressTrackers = {}) {
     trackedLessonDenominators: disciplines.filter((item) => item.lessonDenominator !== null).length,
     plannedSubjects, plannedSubjectCount: plannedSubjects.length,
     additionalPrograms, additionalProgramCount: additionalPrograms.length,
-    source: "shared/studies/registrations.ts + studies-catalog.js + shared/studies/academic-taxonomy.json",
+    source: "shared/studies/registrations.ts + studies-catalog.js + internal/dev-dashboard/curriculum-evidence-catalog.js + shared/studies/academic-taxonomy.json",
     semantics: "Lesson denominators are shown only where the canonical registration exposes a lesson completion source. Curriculum evidence profiles are structural source links, not proof of correctness, teaching depth, learner mastery or academic certification. Taxonomy readiness is not a percentage. Separate learning tracks are listed from the generated progress tracker. Learner progress is not read.",
   };
 }
