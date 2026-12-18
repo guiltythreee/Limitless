@@ -109,6 +109,19 @@ test("rejects changed bytes under a shared immutable asset path", async (t) => {
 });
 
 
+
+test("follows literal side-effect imports from JavaScript assets", async (t) => {
+  const root = await fixture({
+    "index.html": '<script src="/assets/app.js"></script>',
+    "assets/app.js": 'import "./polyfills.js"; export const ready = true;',
+    "assets/polyfills.js": 'globalThis.limitlessReady = true;',
+  });
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const result = await inspectStaticAssetClosure(root, { allowlist: [] });
+  assert.deepEqual(result.missingReferences, []);
+  assert.ok(result.referencedAssets.has("assets/polyfills.js"));
+});
+
 test("ignores bare package imports and allows HTML page content to differ", async (t) => {
   const previous = await fixture({
     "index.html": '<a href="/course/index.html">Course</a><script src="/assets/app.js"></script>',
