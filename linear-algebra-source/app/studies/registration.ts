@@ -1,4 +1,4 @@
-import { lessons, pathways } from "../content";
+import { lessons, pathways, coverageAreas } from "../content";
 import { allQuestions } from "../lib/questions";
 import {
   activitySnapshot,
@@ -9,6 +9,22 @@ import type { StudyDisciplineRegistration } from "../../../shared/studies/contra
 
 // Must stay aligned with the canonical key in app/lib/store.ts. Kept local to
 // this adapter so the framework-neutral registry tests do not import React.
+const linearAlgebraTopicId = (areaId: string) => `linear-algebra-topic-${areaId}`;
+const linearAlgebraTopicByLessonId = new Map<string, string>();
+for (const area of coverageAreas) {
+  if (!area.id) throw new Error("Linear Algebra coverage area is missing its stable topic ID.");
+  for (const lessonId of area.lessonIds) {
+    if (linearAlgebraTopicByLessonId.has(lessonId)) {
+      throw new Error(`Linear Algebra lesson ${lessonId} is assigned to multiple dashboard topics.`);
+    }
+    linearAlgebraTopicByLessonId.set(lessonId, linearAlgebraTopicId(area.id));
+  }
+}
+const unmappedLinearAlgebraLessons = lessons.filter((lesson) => !linearAlgebraTopicByLessonId.has(lesson.id));
+if (unmappedLinearAlgebraLessons.length) {
+  throw new Error("Linear Algebra lessons missing coverage topics: " + unmappedLinearAlgebraLessons.map((lesson) => lesson.id).join(", "));
+}
+
 const LINEAR_ALGEBRA_STORAGE_KEY = "la-progress-v1";
 
 /**
@@ -57,6 +73,14 @@ export const LINEAR_ALGEBRA_STUDIES_REGISTRATION = {
         "revision", "bookmarks", "drafts", "timers", "attempt-history", "analytics", "goals", "mastery",
       ],
     },
+    ...coverageAreas.map((area) => ({
+      id: linearAlgebraTopicId(area.id),
+      disciplineId: "linear-algebra",
+      kind: "topic" as const,
+      title: area.area,
+      description: `${area.status} · ${area.scope}`,
+      parentId: linearAlgebraTopicByLessonId.get(lesson.id)!,
+    })),
     ...lessons.map((lesson) => ({
       id: lesson.id,
       disciplineId: "linear-algebra",
