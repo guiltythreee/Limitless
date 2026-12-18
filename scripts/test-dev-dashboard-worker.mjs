@@ -89,6 +89,8 @@ await test("owner receives read-only exact-head summary and private no-store res
   assert.equal(data.issues[0].number, 721); assert.equal(data.pullRequests[0].checks.state, "pending"); assert.equal(data.pullRequests[0].checks.total, 3); assert.equal(data.pullRequests[0].checks.success, 2);
   assert.equal(data.deployment.conclusion, "success"); assert.equal(data.recentMerges[0].number, 700);
   assert.equal(data.courses.registeredCount, 1);
+  assert.equal(data.courses.curriculumTree.directories[0].items[0].id, "probability");
+  assert.equal(data.courses.curriculumTree.directories[0].items[0].courseUnits[0].title, "Probability Archive");
   assert.equal(data.courses.disciplines[0].lessonDenominator, 63);
   assert.equal(data.courses.disciplines[0].readiness, "published");
   assert.equal(data.courses.trackedLessonDenominators, 1);
