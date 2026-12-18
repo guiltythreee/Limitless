@@ -22,8 +22,10 @@ assert.ok(manifest.assets.includes('/tools/math/game.js'));
 assert.ok(manifest.assets.includes('/tools/math/engine.js'));
 assert.ok(manifest.assets.includes('/tools/math/learning-intelligence.mjs'));
 assert.ok(manifest.assets.includes('/tools/math/math-rewards.mjs'));
-assert.ok(manifest.assets.includes('/site-theme.js'));
-assert.ok(manifest.assets.includes('/theme-backgrounds.css'));
+assert.ok(manifest.assets.every(asset => asset.startsWith('/tools/math/')),
+  'every offline asset must be inside the Math Trainer service-worker scope');
+assert.ok(!manifest.assets.includes('/site-theme.js'));
+assert.ok(!manifest.assets.includes('/theme-backgrounds.css'));
 assert.ok(manifest.assets.includes('/tools/math/offline-sw.js'));
 assert.ok(manifest.assets.includes('/tools/math/offline.js'));
 assert.ok(!manifest.assets.some(asset => /(^|\/)supabase\//i.test(asset)), 'Supabase integration code must not be cached');
@@ -51,6 +53,7 @@ assert.match(workerSource, /\.offline-pack-complete/);
 assert.match(workerSource, /if \(await oldCache\.match\(MARKER_URL\)\) await caches\.delete\(name\)/);
 assert.match(workerSource, /request\.method !== 'GET'/);
 assert.match(workerSource, /manifest\.assets\.map/);
+assert.match(workerSource, /outside the service-worker scope/);
 assert.match(workerSource, /INTERNAL_HEADER/);
 
 class MemoryCache {
