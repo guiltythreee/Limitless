@@ -1,4 +1,4 @@
-import { appendFile, readFile } from "node:fs/promises";
+import { appendFile, mkdir, readFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { extractReuseSection, parseExternalCandidateReceipts, verifyExternalReuseEvidence } from "./verify-reuse-evidence.mjs";
@@ -127,7 +127,7 @@ async function fetchChangedFiles(repo, number, token) {
 
 function isReviewableTextPath(value) {
   const path = String(value ?? "");
-  if (/\.(?:mjs|cjs|js|ts|tsx|jsx|json|jsonc|ya?ml|md|mdx|toml|py|sh|css|scss|html?|sql|txt|xml|graphql|gql|go|rs|java|kt|c|h|cpp|cs|rb|php)$/i.test(path)) return true;
+  if (/\.(?:mjs|cjs|js|ts|tsx|jsx|json|jsonc|ya?ml|md|mdx|toml|py|sh|lock|css|scss|html?|sql|txt|xml|graphql|gql|go|rs|java|kt|c|h|cpp|cs|rb|php)$/i.test(path)) return true;
   return /(^|\/)(?:LICENSE(?:\.[^/]*)?|COPYING(?:\.[^/]*)?|NOTICE(?:\.[^/]*)?|Makefile|Dockerfile|README|CODEOWNERS|\.gitignore|\.editorconfig|\.nvmrc)$/i.test(path);
 }
 
@@ -276,6 +276,7 @@ async function main() {
   const payload = JSON.parse(await readFile(eventPath, "utf8"));
   const { prompt, headSha, complete } = await buildContext(payload, token);
   if (!complete) throw new Error("Review context is incomplete or truncated; Copilot inference was not run. The check is blocked rather than paying for a partial review.");
+  await mkdir(tempDir + "/copilot-home", { recursive: true });
   const output = runCopilot(prompt, token, tempDir);
   const parsed = parseReviewOutput(output);
   if (!parsed.valid) throw new Error("Independent reviewer returned an invalid result: " + parsed.errors.join(" "));
