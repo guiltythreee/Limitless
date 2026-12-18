@@ -24,6 +24,10 @@ The trusted workflow uses contents/read, pull-requests/read, checks/write and co
 
 Copilot usage is billed to the repository owner's Copilot entitlement. No PAT or new repository secret is used. If the entitlement, quota, inference service or review output is unavailable, the check fails closed. A one-time bootstrap is necessary when first adding this workflow: because pull_request_target executes only the version already on main, the initial implementation PR cannot run the new trusted workflow before merge. After it is merged through the existing protected/manual path, run the workflow_dispatch input with the initial PR number to validate the first hosted review. Subsequent owner PRs are reviewed automatically.
 
+### Branch-protection boundary
+
+The existing classic branch-protection rule is owner-confirmed to require Agent PR evidence. The connected GitHub integration returns HTTP 403 for branch-protection read/write, so this change cannot add Independent semantic review to that rule. The trusted-main auto-merge controller now independently requires the new check-run for owner-authored PRs; this protects the automated merge path. A manual merge could still bypass that controller-only requirement until the repository owner adds Independent semantic review as a required status check in Settings. Do not manually merge owner PRs outside the trusted controller after this rollout.
+
 ## Automatic merge policy
 
 A PR is merged with **squash** only when all of the following are true:
