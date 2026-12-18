@@ -651,7 +651,7 @@ The deploy workflow previously ignored changes to its own workflow file. PR #707
 
 
 
-- **Independent-review runtime:** Existing OpenHands Agent Canvas is local-only and receives no GitHub credentials; its CI job is a container smoke test, not a model-backed review. No hosted reviewer endpoint/credential is configured. Full unattended semantic verification remains blocked pending an approved runtime/credential; see issue #715 and the AI-agent research verification handoff.
+- **Independent-review runtime:** Copilot CLI integration is now implemented in [PR #788](https://github.com/guiltythreee/Limitless/pull/788), based on main `5229744421eec24f1ebd6118f4b5692bb5948c8f`. It uses the short-lived Actions `GITHUB_TOKEN` with `copilot-requests: write`, no PAT or stored secret, and no PR-code execution or agent tools. The reviewer and trusted-main auto-merge requirement are implemented; exact PR-head CI and the first post-merge Copilot authentication/model invocation remain pending. The PR touches protected `.github/**` automation and operating documents, so it remains a human-review hold under the existing policy. See issue #715.
 
 ## Internal Development Dashboard — issue #721 (18 December 2026)
 
@@ -670,3 +670,20 @@ The owner reports both Cloudflare Production secrets are configured. Live produc
 **Merge/deployment state:** PR #767 remains open. No merge or Cloudflare production deployment has occurred. The repository's issue/PR acceptance policy requires manual review of Worker, UI and authentication paths; do not bypass this security gate.
 
 **Next action:** complete the required security review, then proceed with the approved merge/deployment and live anonymous 401 / owner 200 / non-owner 403 production smoke tests. Do not expose or request secret values.
+
+
+## Independent Copilot semantic review — issue #715 (18 December 2026)
+
+**Implementation PR:** [#788](https://github.com/guiltythreee/Limitless/pull/788), branch `feat/independent-copilot-review-20261218`, base `5229744421eec24f1ebd6118f4b5692bb5948c8f`, current head `b2424419083a5a7ac4f29102ea0508d776bcb26f`.
+
+**Reused architecture:** the existing Agent PR evidence workflow and `.github/scripts/verify-reuse-evidence.mjs` remain responsible for evidence structure and deterministic pinned-source provenance. The new read-only reviewer supplies semantic assessment; `.github/workflows/verified-pr-auto-merge.yml` remains the only merge authority. The dispatcher now re-evaluates the queue after the review workflow completes.
+
+**Security boundary:** reviewer runs only for non-draft, same-repository owner-authored PRs. Dependabot keeps its existing dependency-only validation path. Copilot receives the short-lived Actions token with `copilot-requests: write`; repository, PR and check permissions are read-only. No PAT or new secret is required. PR code is never checked out or executed; the Copilot CLI runs in a clean temporary directory with shell/read/write/URL/memory tools and built-in MCPs disabled. Copilot requests are billed to the repository owner's Copilot seat.
+
+**Evidence assembly:** the reviewer fetches the exact PR diff, base versions of changed/cited local files, pinned upstream manifest/implementation/test/license files, and exact-head check metadata. It rejects malformed model output and refuses PASS when evidence is missing, truncated, or unknown, or when medium/high/critical findings remain. The reviewer is probabilistic and does not replace deterministic CI or human review of protected/high-risk changes.
+
+**Tests:** Node built-in unit tests passed on the exact branch head `b2424419083a5a7ac4f29102ea0508d776bcb26f` in [run 50311294382](https://github.com/guiltythreee/Limitless/actions/runs/50311294382). This push run validates the output/evidence guards only; it does not call Copilot. Exact PR-head checks are pending.
+
+**Bootstrap limitation:** GitHub loads the pull_request workflow from the base branch, so PR #788 cannot execute the workflow it introduces. The first eligible owner-authored PR after merge must be used as the Copilot authentication/runtime smoke test. Do not mark issue #715 complete until that run succeeds and the report is inspected.
+
+**Merge state:** PR #788 remains open. It changes protected `.github/**` automation and operating documents, so the existing policy must keep it out of automatic merge. Do not weaken the risk policy or bypass required checks to merge it.
