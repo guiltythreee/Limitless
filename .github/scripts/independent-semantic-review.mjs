@@ -7,8 +7,8 @@ import { extractReuseSection, parseExternalCandidateReceipts } from "./verify-re
 
 const REQUIRED_CHECKS = ["reuse_decision", "architecture_alignment", "primary_source_claims", "license_and_compatibility", "test_relevance", "diff_alignment"];
 const VALID_RESULTS = new Set(["pass", "fail", "unknown", "not_applicable"]);
-const MAX_CHANGED_FILES = 20;
-const MAX_EXTERNAL_SOURCE_CHARS = 24_000;
+const MAX_CHANGED_FILES = 15;
+const MAX_EXTERNAL_SOURCE_CHARS = 18_000;
 
 function truncate(value, limit) {
   const text = String(value ?? "");
@@ -38,7 +38,7 @@ async function collectExternalSources(section, fetchImpl = fetch) {
       const url = "https://raw.githubusercontent.com/" + blob.owner + "/" + blob.repo + "/" + blob.sha + "/" + blob.path;
       try {
         const content = await fetchText(url, fetchImpl);
-        const bounded = truncate(content, Math.min(2_000, remaining));
+        const bounded = truncate(content, Math.min(1_500, remaining));
         sources.push({ candidate: candidate.identity, field, revision: blob.sha, path: blob.path, content: bounded });
         remaining -= bounded.length;
       } catch (error) { errors.push(candidate.identity + " " + field + ": " + error.message); }
@@ -66,7 +66,7 @@ export async function collectReviewContext(payload, token, fetchImpl = fetch) {
       const rawUrl = "https://raw.githubusercontent.com/" + repository + "/" + pr.head.sha + "/" + rawPath;
       try {
         const candidate = await fetchText(rawUrl, fetchImpl);
-        if (!candidate.includes("\u0000")) content = truncate(candidate, 1_500);
+        if (!candidate.includes("\u0000")) content = truncate(candidate, 1_200);
       } catch { /* Patch remains fallback evidence. */ }
     }
     return {
@@ -77,7 +77,9 @@ export async function collectReviewContext(payload, token, fetchImpl = fetch) {
   }));
   const body = String(pr.body ?? "");
   const localPaths = [...new Set([...body.matchAll(/(?:^|[\s"'(\x60])((?:\.github|docs|src|scripts|tests|test|components|lib|app|data)\/[A-Za-z0-9_./-]+\.(?:mjs|cjs|js|ts|tsx|jsx|json|yml|yaml|md))/g)].map((match) => match[1]))].slice(0, 8);
-  const localSources = await Promise.all(localPaths.map(async (path) => {
+  const localSourceCount = localPaths.length;
+  const selectedLocalPaths = localPaths.slice(0, 6);
+  const localSources = await Promise.all(selectedLocalPaths.map(async (path) => {
     const rawPath = path.split("/").map(encodeURIComponent).join("/");
     const rawUrl = "https://raw.githubusercontent.com/" + repository + "/" + pr.head.sha + "/" + rawPath;
     try { return { path, content: truncate(await fetchText(rawUrl, fetchImpl), 2_000) }; }
@@ -85,10 +87,10 @@ export async function collectReviewContext(payload, token, fetchImpl = fetch) {
   }));
   const external = await collectExternalSources(extractReuseSection(body), fetchImpl);
   return {
-    repository, number: pr.number, title: pr.title, body: truncate(body, 10_000),
+    repository, number: pr.number, title: pr.title, body: truncate(body, 8_000),
     head_sha: pr.head.sha, base_sha: pr.base.sha,
     changed_file_count: files.length, omitted_changed_files: Math.max(0, files.length - changedFiles.length),
-    changed_files: changedFiles, local_sources: localSources, external_sources: external.sources,
+    changed_files: changedFiles, local_sources: localSources, local_source_count: localSourceCount, omitted_local_sources: Math.max(0, localSourceCount - localSources.length), external_sources: external.sources,
     evidence_collection_errors: external.errors, reuse_receipts: external.parsed,
   };
 }
@@ -177,11 +179,11 @@ async function main() {
   if (!eventPath) throw new Error("GITHUB_EVENT_PATH is required.");
   const payload = JSON.parse(await readFile(eventPath, "utf8"));
   const context = await collectReviewContext(payload, token);
+  if (context.changed_file_count >= 100) throw new Error("GitHub returned a full 100-file page; refusing a potentially paginated partial diff.");
+  if (context.omitted_changed_files > 0) throw new Error("The PR changes " + context.changed_file_count + " files; only " + context.changed_files.length + " can be supplied. Refusing to spend inference on a partial diff.");
+  if (context.omitted_local_sources > 0) throw new Error("The PR cites " + context.local_source_count + " local source files; only " + context.local_sources.length + " can be supplied. Refusing partial evidence.");
   if (context.evidence_collection_errors.length) throw new Error("Primary-source evidence could not be collected: " + context.evidence_collection_errors.join("; "));
   const result = await runIndependentReview({ context, token });
-  if (context.omitted_changed_files > 0 && result.review.verdict === "pass") {
-    throw new Error("The PR changes " + context.changed_file_count + " files; only " + context.changed_files.length + " were supplied to the reviewer. A partial diff cannot pass.");
-  }
   const summary = formatReviewSummary(result.review, context);
   console.log(summary);
   console.log("\nReviewer prompt size: " + result.promptCharacters + " characters; changed files supplied: " + context.changed_files.length + "/" + context.changed_file_count + "; pinned source files supplied: " + context.external_sources.length + ".");
