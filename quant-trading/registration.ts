@@ -1,7 +1,11 @@
 import { QUANT_TRADING_TOPICS } from "./topics.mjs";
+import { QUANT_CURRICULUM } from "./curriculum.mjs";
 import { QUANT_TRADING_CURRICULUM_QUALITY_PROFILE } from "./curriculum-quality-profile";
 import { referencesForQuantTopic } from "./math-links.mjs";
 import type { StudyDisciplineRegistration } from "../shared/studies/contracts";
+
+const sectionContentId = (topicId: string, title: string) => `${topicId}-lesson-${title
+  .toLowerCase().replace(/^lesson\\s+\\d+\\s*[.: -]*/, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
 
 /**
  * Quant Trading registration. The workspace provides topic outlines, learning
@@ -38,6 +42,14 @@ export const QUANT_TRADING_STUDIES_REGISTRATION = {
       capabilities: ["theory"] as const,
       references: referencesForQuantTopic(topic.id),
     })),
+    ...QUANT_TRADING_TOPICS.flatMap((topic) => (QUANT_CURRICULUM[topic.id]?.lessons || []).map((lesson) => ({
+      id: sectionContentId(topic.id, lesson.title),
+      disciplineId: "quant-trading",
+      kind: "lesson" as const,
+      title: lesson.title,
+      description: Array.isArray(lesson.teach) ? String(lesson.teach[0] || "").slice(0, 260) : "",
+      parentId: topic.id,
+    }))),
   ],
   curriculumQualityProfiles: [QUANT_TRADING_CURRICULUM_QUALITY_PROFILE],
   pathways: [{
