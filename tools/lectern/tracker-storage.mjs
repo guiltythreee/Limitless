@@ -25,15 +25,14 @@ export function writeJsonState(storage, key, value, {
     return { ok: false, reason: "read-blocked" };
   }
 
+  let previous;
   try {
-    if (blocked && allowUnreadableReplacement) {
-      const previous = storage.getItem(key);
-      if (previous !== null) {
-        const recoveryKey = key + ".recovery";
-        storage.setItem(recoveryKey, previous);
-        if (storage.getItem(recoveryKey) !== previous) {
-          throw new Error("The unreadable Lectern record could not be backed up.");
-        }
+    previous = storage.getItem(key);
+    if (blocked && allowUnreadableReplacement && previous !== null) {
+      const recoveryKey = key + ".recovery";
+      storage.setItem(recoveryKey, previous);
+      if (storage.getItem(recoveryKey) !== previous) {
+        throw new Error("The unreadable Lectern record could not be backed up.");
       }
     }
 
@@ -44,7 +43,10 @@ export function writeJsonState(storage, key, value, {
     }
     return { ok: true };
   } catch (error) {
-    return { ok: false, reason: "write-failed", error };
+    const rollbackSucceeded = previous === undefined
+      ? false
+      : restoreRaw(storage, key, previous);
+    return { ok: false, reason: "write-failed", error, rollbackSucceeded };
   }
 }
 
