@@ -242,6 +242,8 @@ function buildCurriculumTree(taxonomy, disciplines) {
       registered: Boolean(discipline),
       courseUnits: discipline ? discipline.courseUnits : [],
       lessonDenominator: discipline ? discipline.lessonDenominator : null,
+      qualityProfiles: discipline ? discipline.qualityProfiles : [],
+      qualityProfileCount: discipline ? discipline.qualityProfileCount : null,
       capabilities: discipline ? discipline.capabilities : (node.capabilities || []),
       children,
     };
