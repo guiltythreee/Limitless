@@ -57,7 +57,7 @@ export const QUANT_TRADING_STUDIES_REGISTRATION = {
         capabilities: ["theory"] as const,
         references: referencesForQuantTopic(topic.id),
       },
-      ...(QUANT_TRADING_LESSON_MODULE_IDS.has(topic.id) ? (QUANT_TRADING_CURRICULUM[topic.id]?.lessons ?? []) : []).map((lesson) => ({
+      ...(QUANT_TRADING_LESSON_MODULE_IDS.has(topic.id) ? (QUANT_CURRICULUM[topic.id]?.lessons ?? []) : []).map((lesson) => ({
         id: lessonContentId(topic.id, lesson.title),
         disciplineId: "quant-trading",
         kind: "lesson" as const,
