@@ -11,6 +11,7 @@ on:
       - "scripts/test-content-relationships.mjs"
       - "scripts/test-search-index.mjs"
       - "scripts/generate-studies-catalog.mjs"
+      - "tooling/generated/studies-curriculum-index.json"
       - "scripts/render-academic-directories.mjs"
       - "scripts/render-academic-navigation.mjs"
       - "scripts/test-academic-taxonomy.mjs"
