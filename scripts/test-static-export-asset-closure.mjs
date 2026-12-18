@@ -105,3 +105,25 @@ test("rejects changed bytes under a shared immutable asset path", async (t) => {
   assert.equal(result.compatible, false);
   assert.deepEqual(result.changedSharedAssets.map((asset) => asset.path), ["assets/app.js"]);
 });
+
+
+test("ignores bare package imports and allows HTML page content to differ", async (t) => {
+  const previous = await fixture({
+    "index.html": '<a href="/course/index.html">Course</a><script src="/assets/app.js"></script>',
+    "course/index.html": "<h1>Previous release</h1>",
+    "assets/app.js": 'import React from "react"; export const ready = true;',
+  });
+  const next = await fixture({
+    "index.html": '<a href="/course/index.html">Course</a><script src="/assets/app.js"></script>',
+    "course/index.html": "<h1>Next release</h1>",
+    "assets/app.js": 'import React from "react"; export const ready = true;',
+  });
+  t.after(() => Promise.all([
+    rm(previous, { recursive: true, force: true }),
+    rm(next, { recursive: true, force: true }),
+  ]));
+  const result = await compareStaticAssetCompatibility(previous, next);
+  assert.equal(result.compatible, true);
+  assert.deepEqual(result.previousMissingReferences, []);
+  assert.deepEqual(result.nextMissingReferences, []);
+});
