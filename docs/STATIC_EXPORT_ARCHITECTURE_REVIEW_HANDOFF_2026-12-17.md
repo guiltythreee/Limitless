@@ -283,3 +283,21 @@ The earlier staging verifier checked ten required module route roots and their d
 **Preservation:** No committed export, source marker, public route, learner content/progress, localStorage/IndexedDB contract, Supabase state, Cloudflare production config, custom domain, R2 bucket, Service Worker, or hosting target is changed. The current fail-closed freshness guard remains unchanged.
 
 **Next gates:** exact-head unit/CI checks; run the expanded verifier against a fresh complete staging artifact; run the release comparator against the two previously captured immutable staging artifacts; deliberately mutate a copied release tree to confirm the detector fails; and only then write a separate, reviewed proposal for any production compatibility strategy. Do not deploy or roll back production as part of these tests.
+
+
+### Asset-closure verifier correction and existing exceptions — 18 December 2026
+
+The first full staging run on the asset-closure branch built all five modules and passed its seven synthetic tests, but the full-tree verifier assertion failed. The GitHub Actions step nevertheless continued through Wrangler dry-run and artifact upload because the verifier was piped through `tee` without `set -o pipefail`. **That workflow-level green result is not a valid asset-verifier pass.** The staging step now enables `set -euo pipefail` so a verifier failure stops the job.
+
+The initial parser also mixed navigation links and inline-script strings with fetched resources. The corrected parser limits HTML checks to resource-bearing tags, strips inline script bodies before HTML parsing, decodes HTML entities in attributes, follows CSS/JS dependencies, and only treats literal local fetch/import paths as static dependencies. It no longer mistakes Next.js runtime suffixes such as `base + "/index.txt"` or `base + "/book.json"` for root assets.
+
+The actual static-tree audit found 23 pre-existing missing references, now recorded as exact-path exceptions in `scripts/static-export-asset-closure-allowlist.json`:
+- 1 intentional optional resource: `codeforces-red/contests.json`; its consumer explicitly handles the absent data file and disables only the unpublished rating-band simulation panel.
+- 16 missing PDF.js viewer icons under `tools/lectern/vendor/images/`; `tools/lectern/vendor/pdf_viewer.css` references them, but the image set is absent from the repository.
+- 6 Bookkeys background paths under `tools/typing-next-preview/backgrounds/`; the generated Bookkeys CSS still points at the retired preview path, while the actual files are exported under `tools/typing/bookkeys-app/backgrounds/`. Bookkeys recovery remains intentionally deferred.
+
+The verifier fails on every unapproved missing path and on stale allowlist entries. The exceptions are visible in stage metrics; they are not treated as resolved assets.
+
+**Additional version-skew finding:** the two captured staging artifacts have identical module chunk path sets and identical bytes for all 161 shared `_next/static` paths, but they differ in 12 build-ID-scoped manifest paths (three manifests each in Probability, Logical Reasoning, Linear Algebra and Metallurgy). Statistics' manifest paths remain stable. The old and new manifest files have identical contents under different build-ID directories. The release comparator now includes all module `_next/static/` files, not only chunks, and therefore reports these manifest paths as old-only/new-only. This corrects the earlier narrower statement that chunk compatibility alone established full static compatibility. The deterministic build-ID change avoids this churn for identical source inputs; a real source change can still create a new build-ID namespace and requires a separate compatibility strategy.
+
+**Current status:** 9 synthetic tests are implemented; exact-head CI and a fresh staging run with the corrected verifier/pipefail are pending. No production deployment or rollback was performed.
