@@ -78,6 +78,44 @@ test("collects exact PR head and changed-file content without sending token to r
   assert.ok(calls.slice(1).every((call) => !("Authorization" in call.headers)));
 });
 
+
+test("fetches every selected candidate source at its pinned revision without forwarding the token", async () => {
+  const sha = "0123456789abcdef0123456789abcdef01234567";
+  const prefix = "https://github.com/example/project/blob/" + sha + "/";
+  const body = [
+    "## Reuse Decision",
+    "**External candidates:**",
+    "### External candidate: example/project@" + sha,
+    "- Status: selected",
+    "- Artifact: https://github.com/example/project/tree/" + sha,
+    "- Compatibility: package manifest " + prefix + "package.json",
+    "- Behavior: implementation " + prefix + "src/index.js",
+    "- Corroboration: test " + prefix + "test/index.test.js",
+    "- Rights: license " + prefix + "LICENSE",
+  ].join("\n");
+  const calls = [];
+  const fetchImpl = async (url, options = {}) => {
+    calls.push({ url, headers: options.headers ?? {} });
+    if (url.includes("/pulls/8/files")) return { ok: true, json: async () => [] };
+    if (url.startsWith("https://raw.githubusercontent.com/")) return { ok: true, text: async () => "source evidence" };
+    throw new Error("Unexpected URL " + url);
+  };
+  const payload = {
+    repository: { full_name: "owner/repo" },
+    pull_request: {
+      number: 8, title: "Reuse", body,
+      head: { sha: "a".repeat(40), repo: { full_name: "owner/repo" } },
+      base: { sha: "b".repeat(40) },
+    },
+  };
+  const context = await collectReviewContext(payload, "token-only-for-api", fetchImpl);
+  assert.equal(context.external_sources.length, 4);
+  assert.ok(context.external_sources.every((source) => source.revision === sha));
+  const rawCalls = calls.filter((call) => call.url.startsWith("https://raw.githubusercontent.com/"));
+  assert.equal(rawCalls.length, 4);
+  assert.ok(rawCalls.every((call) => !("Authorization" in call.headers)));
+});
+
 test("rejects fork PRs before any network request", async () => {
   let called = false;
   const payload = {
