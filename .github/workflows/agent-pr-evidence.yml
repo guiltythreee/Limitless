@@ -131,5 +131,5 @@ jobs:
             }
             }
       - name: Test independent semantic review policy
-        if: github.actor != 'dependabot[bot]'
+        if: always() && github.actor != 'dependabot[bot]'
         run: node --test .github/scripts/independent-semantic-review.test.mjs
