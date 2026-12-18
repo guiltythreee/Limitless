@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "id": "fraction-equivalence",
+      "gold": "\\frac{2}{6}",
+      "candidate": "\\frac{1}{3}"
+    },
+    {
+      "id": "symbolic-equivalence",
+      "gold": "$2x+2x$",
+      "candidate": "$4x$"
+    },
+    {
+      "id": "numeric-rounding-with-explicit-tolerance",
+      "gold": "1/7",
+      "candidate": "0.1428",
+      "tolerance": 0.0001
+    }
+  ]
+}
