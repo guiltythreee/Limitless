@@ -265,7 +265,7 @@ Human visual/accessibility acceptance is still open: inspect the current preview
 
 ## Docling patch update — 18 December 2026
 
-**PR #795 is merged** at `b9aa3033b353181a56389ca055d2058f0ea154bd`. The two direct Docling requirements pins and the integration registry now consistently record version 2.159.1. Exact-head Open-source Tooling Validation [#50317003366](https://github.com/guiltythreee/Limitless/actions/runs/50317003366) passed: the opted-in heavyweight job completed the Docling structured-HTML conversion, the local PDF extraction/provenance contract and original Manim scene render. Browser-quality, Python verifiers, workflow-security, JupyterLite, EPUB, OSV differential scan and OpenHands runtime also passed. The upstream release-drift report passed.
+**PR #795 is merged** at `627b06f5d1a4b3487b7ec99fa5526ce6901d3224`. The two direct Docling requirements pins and the integration registry now consistently record version 2.159.1. Exact-head Open-source Tooling Validation [#50317003366](https://github.com/guiltythreee/Limitless/actions/runs/50317003366) passed: the opted-in heavyweight job completed the Docling structured-HTML conversion, the local PDF extraction/provenance contract and original Manim scene render. Browser-quality, Python verifiers, workflow-security, JupyterLite, EPUB, OSV differential scan and OpenHands runtime also passed. The upstream release-drift report passed.
 
 The registry records this as historical exact-head evidence; `scheduled_pending_first_run` remains unchanged until a scheduled recurring health report exists. Stale PR #620 was closed as superseded. No production deployment or learner-data change was made.
 
