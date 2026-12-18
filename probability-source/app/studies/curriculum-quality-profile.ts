@@ -6,6 +6,7 @@ const PROBABILITY_CURRICULUM_SOURCE_PATHS = [
   "probability-source/app/content/index.ts",
   "probability-source/app/content/pathways.ts",
   "probability-source/app/studies/registration.ts",
+  "probability-source/app/studies/curriculum-quality-profile.ts",
   "probability-source/app/content/rank09.ts",
   "probability-source/app/content/rank09-extra.ts",
   "probability-source/app/content/legacy.ts",
