@@ -65,6 +65,10 @@ function validateManifest(manifest) {
     const url = new URL(asset, SCOPE_URL);
     if (url.origin !== self.location.origin) throw new Error('Offline pack cannot include cross-origin assets.');
     if (url.search || url.hash) throw new Error('Offline pack assets cannot include query strings or fragments.');
+    const scopePath = new URL(SCOPE_URL).pathname;
+    if (!url.pathname.startsWith(scopePath)) {
+      throw new Error('Offline asset is outside the service-worker scope.');
+    }
     const segments = url.pathname.split('/').filter(Boolean);
     const forbidden = new Set([
       'supabase', 'api', 'rest', 'graphql', 'auth', 'uploads', 'user-uploads',
