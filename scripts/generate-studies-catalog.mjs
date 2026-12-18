@@ -20,6 +20,17 @@ const catalogue = registrations.map(({ descriptor, content, completionSource }) 
   courses: content.filter((item) => item.kind === "course").map(({ id, title, route, capabilities, symbol }) => ({
     id, title, route, capabilities: capabilities ?? [], symbol,
   })),
+  // Publish only source-owned structural metadata for the read-only dashboard.
+  // Lesson bodies, questions, answers and learner progress are never copied here.
+  content: content.map(({ id, kind, title, description, route, parentId, capabilities }) => ({
+    id,
+    kind,
+    title: title ?? id,
+    ...(description ? { description } : {}),
+    ...(route ? { route } : {}),
+    ...(parentId ? { parentId } : {}),
+    ...(capabilities ? { capabilities: [...capabilities] } : {}),
+  })),
   capabilities: [...descriptor.capabilities],
   ...(completionSource ? {
     completion: {
