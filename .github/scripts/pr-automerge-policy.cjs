@@ -23,6 +23,16 @@ const VALIDATION_RULES = Object.freeze([
   { paths: new Set(['studies-catalog.js']), workflow: 'Content Processing Engine' },
   { paths: new Set(['studies-catalog.js']), workflow: 'Development dashboard security and contract tests' },
   { paths: new Set(['docs/PROBABILITY_CURRICULUM_AUDIT_HANDOFF_2026-12-17.md']), workflow: 'Content Processing Engine' },
+  // Logical Reasoning and Linear Algebra source-owned curriculum metadata also feed the generated dashboard tree.
+  { paths: new Set([
+    'logical-reasoning-source/app/content/coverage.ts',
+    'logical-reasoning-source/app/studies/registration.ts',
+    'logical-reasoning-source/app/studies/curriculum-quality-profile.ts',
+    'logical-reasoning-source/scripts/validate-curriculum.mjs',
+    'linear-algebra-source/app/content/coverage.ts',
+    'linear-algebra-source/app/studies/registration.ts',
+    'linear-algebra-source/scripts/validate-curriculum.mjs',
+  ]), workflow: 'Content Processing Engine' },
   { prefix: 'probability-source/', workflow: 'Build Probability' },
   { prefix: 'statistics-source/', workflow: 'Build Statistics' },
   { prefix: 'linear-algebra-source/', workflow: 'Build Linear Algebra' },
@@ -156,7 +166,9 @@ function isUiPath(value) {
   const path = normalizePath(value);
   if (path === 'studies-catalog.js'
     || path === 'probability-source/scripts/curriculum-evidence.mjs'
-    || path === 'probability-source/scripts/validate-curriculum.mjs') return false;
+    || path === 'probability-source/scripts/validate-curriculum.mjs'
+    || path === 'logical-reasoning-source/scripts/validate-curriculum.mjs'
+    || path === 'linear-algebra-source/scripts/validate-curriculum.mjs') return false;
   if (path.startsWith('scripts/') || isTestPath(path)) return false;
   return /\.(css|scss|sass|less|html?|js|mjs|tsx|jsx|svg|png|jpe?g|gif|webp|avif|woff2?|ttf|otf)$/i.test(path);
 }
