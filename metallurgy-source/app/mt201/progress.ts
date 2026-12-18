@@ -1,3 +1,4 @@
+import { reportStorageFailure, reportStorageRecovered } from "../../../shared/storage/health";
 // Browser-local progress for the MT201 archive. Same shape as the shared
 // MT202 store, but its own key so the two courses never tangle.
 // Progress: mm-mt201-v1. Theme stays shared: mm-theme-v1.
@@ -69,20 +70,37 @@ export function topicOf(q: string): TopicId | undefined {
   return /^\d+$/.test(q.slice(at + 2)) ? chapterId : undefined;
 }
 
+let progressReadBlocked = false;
+let pendingProgressWrite: Progress | null = null;
+
+function retryProgressRead(): boolean {
+  loadProgress();
+  if (progressReadBlocked) return false;
+  if (typeof window !== "undefined" && typeof window.location?.reload === "function") window.location.reload();
+  return true;
+}
+
+function retryPendingProgressWrite(): boolean {
+  if (progressReadBlocked || pendingProgressWrite === null) return false;
+  return saveProgress(pendingProgressWrite);
+}
+
 export function loadProgress(): Progress {
   if (typeof window === "undefined") return { answered: {}, examBest: null, bookmarks: [], goal: DEFAULT_DAILY_GOAL, goalByDay: {} };
   try {
     const raw = window.localStorage.getItem(KEY);
-    if (!raw) return { answered: {}, examBest: null, bookmarks: [], goal: DEFAULT_DAILY_GOAL, goalByDay: {} };
-    const parsed: unknown = JSON.parse(raw);
-    // Non-object payloads keep the empty defaults, exactly as before.
-    if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
+    if (!raw) {
+      progressReadBlocked = false;
+      reportStorageRecovered("Metallurgy MT201", KEY, "read");
       return { answered: {}, examBest: null, bookmarks: [], goal: DEFAULT_DAILY_GOAL, goalByDay: {} };
     }
+    const parsed: unknown = JSON.parse(raw);
+    if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
+      throw new Error("Saved course progress has an invalid root value.");
+    }
+    progressReadBlocked = false;
+    reportStorageRecovered("Metallurgy MT201", KEY, "read");
     const p = parsed as Progress;
-    // `answered`/`examBest` keep their original defaults; every other field —
-    // known or unknown, including `activities` — rides along untouched so a
-    // later save cannot drop it. Reading never writes.
     return {
       ...p,
       answered: p.answered ?? {},
@@ -92,25 +110,27 @@ export function loadProgress(): Progress {
       goalByDay: sanitiseGoalByDay(p.goalByDay),
       rewardLedger: sanitiseRewardRecords(p.rewardLedger),
     };
-  } catch {
+  } catch (error) {
+    progressReadBlocked = true;
+    reportStorageFailure({ owner: "Metallurgy MT201", key: KEY, operation: "read", error, retry: retryProgressRead });
     return { answered: {}, examBest: null, bookmarks: [], goal: DEFAULT_DAILY_GOAL, goalByDay: {} };
   }
 }
 
-export function saveProgress(p: Progress) {
+export function saveProgress(p: Progress): boolean {
+  if (progressReadBlocked || typeof window === "undefined") return false;
   try {
     window.localStorage.setItem(KEY, JSON.stringify(p));
-  } catch {
-    /* storage unavailable — progress just won't persist */
+    pendingProgressWrite = null;
+    reportStorageRecovered("Metallurgy MT201", KEY, "write");
+    return true;
+  } catch (error) {
+    pendingProgressWrite = p;
+    reportStorageFailure({ owner: "Metallurgy MT201", key: KEY, operation: "write", error, retry: retryPendingProgressWrite });
+    return false;
   }
 }
 
-/**
- * PHASE 5.1 — the shared activity log bound to one root. `read` is the caller's
- * in-memory root (every MT201 mutation already persists immediately), and
- * `write` is this file's own saveProgress, so the log can neither invent a
- * storage key nor replace a whole payload.
- */
 function withDailyGoalSnapshot(p: Progress, now = Date.now()): Progress {
   const goal = clampDailyGoal(p.goal ?? DEFAULT_DAILY_GOAL);
   const goalByDay = sanitiseGoalByDay(p.goalByDay);
@@ -288,9 +308,10 @@ export function toggleBookmark(p: Progress, questionId: string): Progress {
 }
 
 export function resetProgress() {
-  mt201Drafts.clearAll();
   const saved = loadProgress();
-  saveProgress({ answered: {}, examBest: null, rewardLedger: saved.rewardLedger });
+  if (progressReadBlocked) return;
+  mt201Drafts.clearAll();
+  saveProgress({ answered: {}, examBest: null, bookmarks: [], goal: DEFAULT_DAILY_GOAL, goalByDay: {}, rewardLedger: saved.rewardLedger });
 }
 
 export function loadTheme(): "dark" | "light" {

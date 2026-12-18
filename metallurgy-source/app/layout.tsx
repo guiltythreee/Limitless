@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import StorageHealthBanner from "./components/StorageHealthBanner";
 import "./globals.css";
 import "./semester-landing.css";
 import "./degree-planner/degree-planner.css";
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <div className="bg" aria-hidden="true" />
+        <StorageHealthBanner />
         {children}
       </body>
     </html>

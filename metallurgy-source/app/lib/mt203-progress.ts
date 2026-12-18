@@ -1,3 +1,4 @@
+import { reportStorageFailure, reportStorageRecovered } from "../../../shared/storage/health";
 // Browser-local progress for the MT203 Polymers archive.
 // Follows the MT202 "mm-*" localStorage pattern (mm-mt202-v1) but is richer:
 // it keeps a full attempt history (needed for spaced revision and weak-area
@@ -137,23 +138,59 @@ function sanitise(raw: unknown): Progress {
   };
 }
 
+let progressReadBlocked = false;
+let pendingProgressWrite: Progress | null = null;
+let pendingProgressNotifyMeta = false;
+
+function retryProgressRead(): boolean {
+  loadProgress();
+  if (progressReadBlocked) return false;
+  if (typeof window !== "undefined" && typeof window.location?.reload === "function") window.location.reload();
+  return true;
+}
+
+function retryPendingProgressWrite(): boolean {
+  if (progressReadBlocked || pendingProgressWrite === null) return false;
+  return saveProgress(pendingProgressWrite, pendingProgressNotifyMeta);
+}
+
 export function loadProgress(): Progress {
   if (typeof window === "undefined") return { ...EMPTY, awarded: {}, days: {} };
   try {
     const raw = window.localStorage.getItem(KEY);
-    if (!raw) return { ...EMPTY, awarded: {}, days: {} };
-    return sanitise(JSON.parse(raw));
-  } catch {
+    if (!raw) {
+      progressReadBlocked = false;
+      reportStorageRecovered("Metallurgy MT203", KEY, "read");
+      return { ...EMPTY, awarded: {}, days: {} };
+    }
+    const parsed: unknown = JSON.parse(raw);
+    if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
+      throw new Error("Saved course progress has an invalid root value.");
+    }
+    progressReadBlocked = false;
+    reportStorageRecovered("Metallurgy MT203", KEY, "read");
+    return sanitise(parsed);
+  } catch (error) {
+    progressReadBlocked = true;
+    reportStorageFailure({ owner: "Metallurgy MT203", key: KEY, operation: "read", error, retry: retryProgressRead });
     return { ...EMPTY, awarded: {}, days: {} };
   }
 }
 
-export function saveProgress(p: Progress, notifyMeta = false) {
+export function saveProgress(p: Progress, notifyMeta = false): boolean {
+  if (progressReadBlocked || typeof window === "undefined") return false;
   try {
     window.localStorage.setItem(KEY, JSON.stringify(p));
+    pendingProgressWrite = null;
+    pendingProgressNotifyMeta = false;
+    reportStorageRecovered("Metallurgy MT203", KEY, "write");
     if (notifyMeta) announceLsrRewardWrite();
-  } catch {
-    /* storage unavailable or full — progress just will not persist */
+    return true;
+  } catch (error) {
+    pendingProgressWrite = p;
+    pendingProgressNotifyMeta = notifyMeta;
+    reportStorageFailure({ owner: "Metallurgy MT203", key: KEY, operation: "write", error, retry: retryPendingProgressWrite });
+    return false;
   }
 }
 
@@ -169,8 +206,9 @@ export function toggleBookmark(p: Progress, questionId: string): Progress {
 }
 
 export function resetProgress() {
-  mt203Drafts.clearAll();
   const saved = loadProgress();
+  if (progressReadBlocked) return;
+  mt203Drafts.clearAll();
   saveProgress({ ...EMPTY, rewardLedger: saved.rewardLedger });
 }
 

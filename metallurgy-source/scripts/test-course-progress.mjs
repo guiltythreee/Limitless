@@ -6,14 +6,22 @@ import assert from "node:assert/strict";
 // Minimal localStorage double that records every write.
 const store = new Map();
 let writes = 0;
+let failRead = false;
+let failWrite = false;
+const storageEvents = [];
+globalThis.CustomEvent = class CustomEvent {
+  constructor(type, options = {}) { this.type = type; this.detail = options.detail; }
+};
 globalThis.window = {
+  dispatchEvent(event) { storageEvents.push(event); return true; },
   localStorage: {
-    getItem: (k) => (store.has(k) ? store.get(k) : null),
-    setItem: (k, v) => { writes++; store.set(k, String(v)); },
-    removeItem: (k) => { store.delete(k); },
+    getItem(k) { if (failRead) throw new Error("storage read blocked"); return store.has(k) ? store.get(k) : null; },
+    setItem(k, v) { writes++; if (failWrite) throw new Error("quota exceeded"); store.set(k, String(v)); },
+    removeItem(k) { store.delete(k); },
   },
 };
 
+const { getStorageHealthIssues } = await import("../../shared/storage/health.ts");
 const { createCourseProgress } = await import("../app/platform/course-progress.ts");
 const { mt200Progress, mt200TopicOf, mt200QuestionKey, mt200ExamRecord } = await import("../app/lib/mt200-progress.ts");
 
@@ -77,6 +85,8 @@ store.set("mm-mt200-v1", "{not json");
 assert.deepEqual(mt200Progress.load().answered, {});
 store.set("mm-mt200-v1", "[1,2]");
 assert.deepEqual(mt200Progress.load().answered, {});
+store.set("mm-mt200-v1", "{}");
+mt200Progress.load(); // explicit successful read clears the safety block
 
 // 10. reset removes only its own key
 store.set("mm-mt201-v1", "keep");
@@ -149,6 +159,32 @@ assert.equal(other.activityLog.load().length, 1);
   assert.equal(after.answered["II:B1"], undefined, "an unmarked question leaves no answer");
   const mistakes = mt200Progress.activityLog.load().filter((a) => !a.correct).map((a) => a.q).sort();
   assert.deepEqual(mistakes, ["II:A2", "II:B2"], "partly right shows up as a mistake to revise");
+}
+
+{
+  const key = "mm-x1-v1";
+  const corrupt = "{broken-course-progress";
+  store.set(key, corrupt);
+  const loaded = other.load();
+  assert.deepEqual(loaded.answered, {});
+  other.save({ ...loaded, answered: { "t-1": { choice: "A", correct: true, at: 1 } } });
+  assert.equal(store.get(key), corrupt, "failed reads must prevent empty defaults from replacing the saved course record");
+  assert.ok(getStorageHealthIssues().some((issue) => issue.key === key && issue.operation === "read"));
+}
+
+{
+  const key = "mm-x1-v1";
+  store.set(key, JSON.stringify({ answered: {}, bookmarks: [], goal: 10, goalByDay: {} }));
+  other.load(); // a successful read clears the prior read block
+  failWrite = true;
+  other.save({ ...other.load(), goal: 31 });
+  const issue = getStorageHealthIssues().find((item) => item.key === key && item.operation === "write");
+  assert.ok(issue, "quota errors must be surfaced to the storage-health UI");
+  assert.equal(JSON.parse(store.get(key)).goal, 10, "the last durable value must remain intact after a failed write");
+  failWrite = false;
+  assert.equal(issue.retry(), true, "the newest in-memory course state must be retryable");
+  assert.equal(JSON.parse(store.get(key)).goal, 31);
+  assert.ok(!getStorageHealthIssues().some((item) => item.key === key && item.operation === "write"));
 }
 
 console.log("course-progress: all checks passed");
