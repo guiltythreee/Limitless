@@ -200,7 +200,7 @@ test("runs Copilot with all agent tools denied and an isolated home directory", 
     },
   });
   assert.equal(result.review.verdict, "pass");
-  for (const flag of ["--deny-tool=read,write,shell,url,memory", "--disable-builtin-mcps", "--disable-client-telemetry", "--no-custom-instructions"]) {
+  for (const flag of ["--available-tools=", "--deny-tool=read,write,shell,url,memory", "--disable-builtin-mcps", "--disable-client-telemetry", "--no-custom-instructions"]) {
     assert.ok(captured.args.includes(flag), "missing " + flag);
   }
   assert.equal(captured.options.env.GITHUB_TOKEN, "short-lived-token");
