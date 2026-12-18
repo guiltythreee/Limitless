@@ -137,7 +137,12 @@ function retryPendingWrite(): boolean {
 function persist(value: State = state): boolean {
   if (readBlocked) return false;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
+    const serialized = JSON.stringify(value);
+    if (typeof serialized !== "string") throw new Error("Progress could not be serialized.");
+    localStorage.setItem(STORAGE_KEY, serialized);
+    if (localStorage.getItem(STORAGE_KEY) !== serialized) {
+      throw new Error("Saved progress did not match the value written to browser storage.");
+    }
     pendingWrite = null;
     reportStorageRecovered("Logical Reasoning", STORAGE_KEY, "write");
     return true;
