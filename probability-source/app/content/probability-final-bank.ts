@@ -44,7 +44,8 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "explanation": "Answer (A). Complement rule: 1 − 0.3 = 0.7. Why the others are wrong: (B) Confuses A with Aᶜ; they have different probabilities unless P(A) = 1/2. (C) Adds instead of subtracting; probabilities cannot exceed 1. (D) Probabilities are never negative.",
       "difficulty": "easy",
-      "source": "E12"
+      "source": "E12",
+      "answerVerification": { "expression": "1 - 0.3", "tolerance": 1e-12 }
     },
     {
       "question": "A sample space has three outcomes a, b, c. Which assignment is a valid probability distribution?",
@@ -83,7 +84,8 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 2,
       "explanation": "Answer (C). Σₖ≥1 (1/6)(5/6)^(2k−1) = (5/36)/(1 − 25/36) = 5/11. Why the others are wrong: (A) Parity is not symmetric: the first roll has a head start, so odd is more likely than even. (B) This is the probability of an odd roll number. (D) Has no derivation; it ignores the geometric series.",
       "difficulty": "medium",
-      "source": "M27"
+      "source": "M27",
+      "answerVerification": { "expression": "(5/36)/(1 - 25/36)" }
     },
     {
       "question": "Two players alternate tossing a fair coin; A starts and the first head wins. P(A wins) =",
@@ -96,7 +98,8 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "explanation": "Answer (A). Σₖ≥0 (1/2)^(2k) · 1/2 = (1/2)/(1 − 1/4) = 2/3. Why the others are wrong: (B) Ignores the advantage of tossing first. (C) This is P(B wins). (D) No derivation; the series gives 2/3.",
       "difficulty": "medium",
-      "source": "M29"
+      "source": "M29",
+      "answerVerification": { "expression": "(1/2)/(1 - 1/4)" }
     },
     {
       "question": "A fair coin is tossed repeatedly. P(the first head occurs on a toss number divisible by 3) =",
@@ -109,7 +112,8 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 2,
       "explanation": "Answer (C). Σₖ≥1 2^(−3k) = (1/8)/(1 − 1/8) = 1/7. Why the others are wrong: (A) Wrongly assumes every residue class mod 3 is equally likely. (B) No derivation; only the first term gives 1/8. (D) This is the probability of residue class 2 mod 3 ((1/4)/(7/8) = 2/7).",
       "difficulty": "medium",
-      "source": "M44"
+      "source": "M44",
+      "answerVerification": { "expression": "(1/8)/(1 - 1/8)" }
     },
     {
       "question": "A random variable X takes the values 1, 2, 3, … with P(X = n) = 1/2ⁿ. What is the probability that X is even?",
@@ -122,7 +126,8 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 1,
       "explanation": "Answer (B). By countable additivity, P(X even) = 1/2² + 1/2⁴ + 1/2⁶ + … = (1/4)/(1 − 1/4) = 1/3. Why the others are wrong: (A) Assumes even and odd are equally likely. Smaller values are more likely, which favours odd (1 is odd). (C) This is P(X odd) = 1/2 + 1/8 + … = 2/3. (D) This is P(X = 2) only. The values 4, 6, … also count.",
       "difficulty": "medium",
-      "source": "new-Z01"
+      "source": "new-Z01",
+      "answerVerification": { "expression": "(1/4)/(1 - 1/4)" }
     },
     {
       "question": "P(A) = 0.6 and P(B) = 0.7. Which of these values of P(A ∩ B) is impossible?",
@@ -176,7 +181,8 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 2,
       "explanation": "Answer (C). C(3,1)·C(2,1)/C(5,2) = 6/10 = 3/5. Why the others are wrong: (A) This is P(both red). (B) A with-replacement probability for the single ordering “red then blue”. (D) 2 · 3/5 · 2/5: the with-replacement value for exactly one red; here draws are without replacement.",
       "difficulty": "easy",
-      "source": "E66"
+      "source": "E66",
+      "answerVerification": { "expression": "6/10" }
     },
     {
       "question": "A committee of 3 is chosen from 8 people. Two of them, Ann and Bob, refuse to serve together. How many committees are possible?",
@@ -189,7 +195,8 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 3,
       "explanation": "Answer (D). All committees: C(8, 3) = 56. Committees with both Ann and Bob: the third member is any of the other 6, so 6. Allowed: 56 − 6 = 50. Why the others are wrong: (A) This is C(8, 3), the number of committees with no restriction. (B) This is the number of committees that contain BOTH Ann and Bob. Those are the ones to remove. (C) This is C(6, 3), the committees with neither Ann nor Bob. Committees with exactly one of them are also allowed.",
       "difficulty": "easy",
-      "source": "new-CB1"
+      "source": "new-CB1",
+      "answerVerification": { "expression": "56 - 6" }
     },
     {
       "question": "A 5-card hand is dealt from a standard deck. P(exactly two aces) ≈",
@@ -241,7 +248,8 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 2,
       "explanation": "Answer (C). Choose three distinct values (C(6,3) = 20); exactly one ordering is increasing: 20/216 = 5/54. Why the others are wrong: (A) Given all three distinct, each of the 6 orderings is equally likely (1/6); but the event “all distinct” has probability only 5/9. (B) Has no derivation. (D) This is P(all three different).",
       "difficulty": "medium",
-      "source": "M37"
+      "source": "M37",
+      "answerVerification": { "expression": "20/216" }
     },
     {
       "question": "A 5-card hand is dealt from a standard deck. What is the probability that it contains exactly 2 hearts?",
@@ -427,7 +435,8 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 2,
       "explanation": "Answer (C). 4! = 24. Why the others are wrong: (A) Counts the books, not the arrangements. (B) 4 · 2 has no meaning here. (D) 4² or 2⁴: ignores that each book is used exactly once.",
       "difficulty": "easy",
-      "source": "E68"
+      "source": "E68",
+      "answerVerification": { "expression": "4*3*2*1" }
     },
     {
       "question": "A licence plate has 3 different letters followed by 2 different digits. How many such plates are possible?",
@@ -440,7 +449,8 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 1,
       "explanation": "Answer (B). 26 × 25 × 24 choices for the letters and 10 × 9 for the digits: 15,600 × 90 = 1,404,000. Why the others are wrong: (A) Allows repeated letters and digits. Both are required to be different. (C) Chooses sets of letters and digits, ignoring their order. The plates 'ABC12' and 'CBA21' are different. (D) Adds the two counts instead of multiplying. Each letter choice can go with every digit choice.",
       "difficulty": "easy",
-      "source": "new-C01"
+      "source": "new-C01",
+      "answerVerification": { "expression": "26*25*24*10*9" }
     },
     {
       "question": "In how many ways can 5 people stand in a row if two particular people, Ann and Bob, must stand next to each other?",
@@ -453,7 +463,8 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "explanation": "Answer (A). Glue Ann and Bob into one block. Then 4 items can be arranged in 4! = 24 ways, and the block can be ordered 2 ways: 48. Why the others are wrong: (B) This is 5!, the number of arrangements without the restriction. (C) Treats Ann and Bob as one block (4! = 24) but forgets that they can stand in either order. (D) Counts the swap twice, giving 4! × 4. The pair can be ordered in 2 ways, not 4.",
       "difficulty": "easy",
-      "source": "new-C02"
+      "source": "new-C02",
+      "answerVerification": { "expression": "4*3*2*1*2" }
     },
     {
       "question": "How many 4-digit PINs have no repeated digit and do not start with 0?",
@@ -466,7 +477,8 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 2,
       "explanation": "Answer (C). First digit: 9 choices (1–9). Second: 9 (any digit except the first, including 0). Third: 8. Fourth: 7. Total 9 × 9 × 8 × 7 = 4,536. Why the others are wrong: (A) This is 10 × 9 × 8 × 7. It allows a leading 0. (B) This counts every 4-digit string, allowing repeats and a leading 0. (D) Uses 9 × 8 × 7 × 6. The second digit can be any of the 9 digits other than the first, including 0.",
       "difficulty": "easy",
-      "source": "new-C03"
+      "source": "new-C03",
+      "answerVerification": { "expression": "9*9*8*7" }
     },
     {
       "question": "Four distinct books are arranged on a shelf in random order. P(two specified books are next to each other) =",
@@ -479,7 +491,8 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 2,
       "explanation": "Answer (C). Adjacent ordered position pairs: 2 · 3 = 6 of 4 · 3 = 12; probability 2/n = 1/2. Why the others are wrong: (A) Uses 1/n; it ignores that either book can be on the left. (B) No counting argument gives 1/3. (D) 2/3 is the adjacency probability around a round table of 4 (2/(n−1)); a shelf is a row, not a circle.",
       "difficulty": "medium",
-      "source": "E69"
+      "source": "E69",
+      "answerVerification": { "expression": "6/12" }
     },
     {
       "question": "Three people A, B, C stand in a random order. P(A is ahead of B) =",
@@ -546,7 +559,8 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 3,
       "explanation": "Answer (D). “Neither” is (A ∪ B)ᶜ, so its probability is 1 − P(A ∪ B) = 1 − (0.4 + 0.5 − 0.2) = 0.3. Why the others are wrong: (A) Computes 1 − 0.4 − 0.5 and forgets to add back P(A ∩ B) = 0.2. (B) This is P(A ∪ B), the probability that at least one occurs. (C) This is P(A ∩ B), the probability that both occur.",
       "difficulty": "easy",
-      "source": "new-D01"
+      "source": "new-D01",
+      "answerVerification": { "expression": "1 - (0.4 + 0.5 - 0.2)", "tolerance": 1e-12 }
     },
     {
       "question": "How many of the integers 1, 2, …, 100 are divisible by neither 2 nor 5?",
@@ -559,7 +573,8 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 2,
       "explanation": "Answer (C). Multiples of 2: 50. Multiples of 5: 20. Multiples of 10 (both): 10. So 50 + 20 − 10 = 60 are divisible by 2 or 5, and 100 − 60 = 40 are divisible by neither. Why the others are wrong: (A) Computes 100 − 50 − 20 and forgets to add back the 10 multiples of 10, which were removed twice. (B) This is the number of integers not divisible by 2. Some of them are divisible by 5. (D) This is the number of integers not divisible by 5. Half of them are even.",
       "difficulty": "easy",
-      "source": "new-D02"
+      "source": "new-D02",
+      "answerVerification": { "expression": "100 - 50 - 20 + 10" }
     },
     {
       "question": "A and B are independent events with P(A) = 0.5 and P(B) = 0.3. What is the probability that A and B do not both occur?",
@@ -572,7 +587,8 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 2,
       "explanation": "Answer (C). “Not both” is the complement of “both”. P(A ∩ B) = 0.5 × 0.3 = 0.15 by independence, so the answer is 1 − 0.15 = 0.85. Why the others are wrong: (A) This is P(A ∩ B) = 0.5 × 0.3, the probability that both occur. (B) This is P(neither) = 0.5 × 0.7. “Not both” also includes the cases where exactly one occurs. (D) This is P(A ∪ B) = 0.65, the probability that at least one occurs. “Not both” includes the case where neither occurs.",
       "difficulty": "easy",
-      "source": "new-D03"
+      "source": "new-D03",
+      "answerVerification": { "expression": "1 - 0.5*0.3", "tolerance": 1e-12 }
     },
     {
       "question": "A fair die is rolled. A is the event {1, 2, 3} and B is the event {3, 4}. What is the probability that neither A nor B occurs?",
@@ -585,7 +601,8 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 3,
       "explanation": "Answer (D). A ∪ B = {1, 2, 3, 4}, so (A ∪ B)ᶜ = {5, 6} and the probability is 2/6 = 1/3. Why the others are wrong: (A) This is the probability of one outcome. Both 5 and 6 satisfy “neither”. (B) This is P(Aᶜ) = 3/6. It does not remove B. (C) This is P(A ∪ B) = 4/6, the probability that at least one occurs.",
       "difficulty": "easy",
-      "source": "new-W14"
+      "source": "new-W14",
+      "answerVerification": { "expression": "2/6" }
     },
     {
       "question": "Which expression equals the complement of “all three events A, B and C occur”?",
@@ -611,7 +628,8 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "explanation": "Answer (A). “At least one fails” is the complement of “all work”: 1 − 0.9³ = 1 − 0.729 = 0.271. Why the others are wrong: (B) Adds 0.1 + 0.1 + 0.1. That overcounts the cases where more than one component fails. (C) This is the probability that ALL components work. (D) This is the failure probability of a single component.",
       "difficulty": "easy",
-      "source": "new-W16"
+      "source": "new-W16",
+      "answerVerification": { "expression": "1 - 0.9^3", "tolerance": 1e-12 }
     },
     {
       "question": "How many of the integers from 1 to 1,000 are divisible by none of 2, 3 and 5?",
@@ -624,7 +642,8 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "explanation": "Answer (A). By inclusion-exclusion: 1000 − (500 + 333 + 200) + (166 + 100 + 66) − 33 = 266. Why the others are wrong: (B) Uses 1000 − (500 + 333 + 200) + (166 + 100 + 66) = 299 and leaves out the final term −33 for the multiples of 30. (C) Rounds 1000 × (1/2)(2/3)(4/5) = 266.67 up. The exact count is 266. (D) This is the number of multiples of 3, which has no connection with the count of non-multiples.",
       "difficulty": "medium",
-      "source": "new-W17"
+      "source": "new-W17",
+      "answerVerification": { "expression": "1000 - (500 + 333 + 200) + (166 + 100 + 66) - 33" }
     },
     {
       "question": "Independent events A₁,…,Aₙ each have probability p. What is the probability at least one occurs?",
@@ -678,7 +697,8 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 1,
       "explanation": "Answer (B). Both dice must show ≥ 3: 4 · 4 = 16 of 36, so 4/9. Why the others are wrong: (A) Has no derivation; “at least 3” for one die has probability 2/3. (C) This is the probability for one die to be at least 3. (D) This is the complement of 4/9.",
       "difficulty": "easy",
-      "source": "M36"
+      "source": "M36",
+      "answerVerification": { "expression": "16/36" }
     },
     {
       "question": "Two fair dice are rolled. P(the second die shows a larger number than the first) =",
@@ -730,7 +750,8 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 0,
       "explanation": "Answer (A). There are 27 ordered triples with sum 10 (six unordered patterns weighted by their number of orderings): 27/216 = 1/8. Why the others are wrong: (B) This is 6/216: counts only the six unordered decompositions. (C) This is P(sum = 9). (D) Has no derivation; 36 favourable triples is too many.",
       "difficulty": "medium",
-      "source": "M34"
+      "source": "M34",
+      "answerVerification": { "expression": "27/216" }
     },
     {
       "question": "Three fair dice are rolled. P(the maximum is exactly 4) =",
@@ -743,7 +764,8 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "answer": 2,
       "explanation": "Answer (C). P(max ≤ 4) − P(max ≤ 3) = (64−27)/(216) = 37/216. Why the others are wrong: (A) Assumes the maximum is uniform on {1,...,6}; it is not. (B) This is P(max ≤ 4) = 64/216, which includes smaller maxima. (D) 3/216 counts only the outcomes with exactly one 4 and two lower values in a fixed pattern; it omits most cases.",
       "difficulty": "medium",
-      "source": "M35"
+      "source": "M35",
+      "answerVerification": { "expression": "(64 - 27)/216" }
     },
     {
       "question": "Three dice give a, b, c for ax² + bx + c = 0. P(real roots) =",
