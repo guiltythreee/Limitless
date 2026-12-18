@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 import sys
 from typing import Any
 
@@ -50,9 +51,49 @@ def within_absolute_tolerance(gold: list[Any], candidate: list[Any], tolerance: 
     return False
 
 
+
+# Math-Verify's default LaTeX normalization removes units before symbolic
+# comparison. This verifier has no dimensional-analysis layer, so accepting
+# unit-bearing pairs could equate (for example) 10 cm with 10 m. Fail closed
+# and leave those cases to a subject reviewer instead of silently stripping
+# the units.
+_UNIT_TOKENS = (
+    "millimeters?", "millimetres?", "centimeters?", "centimetres?",
+    "kilometers?", "kilometres?", "meters?", "metres?",
+    "micrometers?", "micrometres?", "nanometers?", "nanometres?",
+    "kilograms?", "grams?", "milligrams?", "seconds?", "minutes?",
+    "hours?", "liters?", "litres?", "milliliters?", "millilitres?",
+    "mm", "cm", "km", "kg", "mg", "mL", "ml", "m", "g", "s",
+    "sec", "min", "hr", "h", "Hz", "kHz", "MHz", "N", "kN",
+    "Pa", "kPa", "MPa", "J", "kJ", "W", "kW", "L", "mol",
+    "V", "A", "K", "\\u03a9", "\\u00b0C", "\\u00b0F",
+)
+_UNIT_PATTERN = "(?:" + "|".join(sorted(_UNIT_TOKENS, key=len, reverse=True)) + ")"
+_NUMERIC_UNIT_SUFFIX = re.compile(
+    r"(?<![A-Za-z])(?:[-+]?\\d+(?:[.,]\\d+)?|\\})\\s*(?:\\\\[,;!]\\s*)?"
+    + _UNIT_PATTERN
+    + r"(?![A-Za-z])"
+)
+_LATEX_UNIT_GROUP = re.compile(
+    r"\\\\(?:mathrm|text|operatorname)\\s*\\{[^}]*"
+    + _UNIT_PATTERN
+    + r"[^}]*\\}"
+)
+
+
+def reject_unit_bearing_answers(*answers: str) -> None:
+    for answer in answers:
+        if _NUMERIC_UNIT_SUFFIX.search(answer) or _LATEX_UNIT_GROUP.search(answer):
+            raise ValueError(
+                "Unit-bearing answers are not auto-compared because this verifier "
+                "does not perform dimensional analysis; send this pair for subject review."
+            )
+
+
 def compare(gold_text: str, candidate_text: str, tolerance: float | None = None) -> dict[str, Any]:
     if tolerance is not None and (not math.isfinite(tolerance) or tolerance < 0):
         raise ValueError("Tolerance must be finite and non-negative.")
+    reject_unit_bearing_answers(gold_text, candidate_text)
     gold = parse_answer(gold_text)
     candidate = parse_answer(candidate_text)
     exact = bool(verify(gold, candidate))
