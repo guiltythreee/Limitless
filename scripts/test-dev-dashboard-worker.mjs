@@ -8,7 +8,9 @@ const response = (data, status = 200, headers = {}) => new Response(typeof data 
 const request = (path = "/api/internal/dev-dashboard/summary", options = {}) => new Request("https://limitless.example" + path, options);
 const sampleCatalogSource = "globalThis.LIMITLESS_STUDIES_CATALOG = " + JSON.stringify([
   { id: "probability", title: "Probability", description: "Probability curriculum", href: "probability/studies/", courses: [{ id: "probability-course", title: "Probability Archive", route: "/" }], capabilities: ["theory", "practice"], completion: { contentKind: "lesson", totalContent: 63 } },
-]) + ";\n";
+]) + ";\n" + "globalThis.LIMITLESS_STUDY_PROGRESS_TRACKERS = " + JSON.stringify({
+  cpLearningCentre: { title: "Competitive Programming Learning Centre", href: "codeforces-red/#learning", moduleIds: Array.from({ length: 30 }, (_, index) => "module-" + index), checkpoints: ["concept", "cpp", "practice"] },
+}) + ";\n";
 const sampleTaxonomy = { directories: [{ id: "studies", items: [{ id: "probability", title: "Probability", kind: "academic-discipline", route: "probability/studies/", status: "available", registrationId: "probability", curriculumReadiness: "published" }] }], tools: [] };
 const sampleIntegrationRegistry = { integrations: [
   { id: "workflow-security", name: "Workflow security", lifecycle_status: "active", category: "ci_security", components: [{ name: "actionlint", version: "1.7.12" }], execution_modes: ["github_actions"], contract_tests: ["actionlint"], owner_paths: [".github/workflows/"], integration_points: ["Workflow checks"], security_boundary: "Read-only CI", human_acceptance: ["Review new findings"] },
@@ -17,6 +19,13 @@ const sampleIntegrationRegistry = { integrations: [
 const githubFile = (content) => ({ encoding: "base64", content: Buffer.from(content, "utf8").toString("base64") });
 const sampleHealthRun = { id: 999, event: "push", status: "completed", conclusion: "success", head_sha: "healthsha", html_url: "https://github.com/guiltythreee/Limitless/actions/runs/999", updated_at: "2026-12-18T12:00:00Z" };
 const sampleHealthJobs = { jobs: ["workflow-security", "dependency-vulnerability-scan", "upstream-release-drift", "browser-quality"].map((name) => ({ name, status: "completed", conclusion: "success" })) };
+const sampleDeploymentJobs = { jobs: [{ name: "deploy", status: "completed", conclusion: "success", steps: [
+  "Deploy Worker and static assets", "Capture deployed Worker version ID",
+  "Verify deployed Bookkeys routes and static assets", "Verify Bookkeys renders inside the production iframe",
+  "Verify Maths Trainer production experience and progress backup round-trip",
+  "Validate content registry and published routes", "Validate Studies and navigation interoperability",
+  "Verify production search index is published", "Verify deployed Open Source tooling lab assets",
+].map((name) => ({ name, status: "completed", conclusion: "success" })) }] };
 
 async function test(name, fn) {
   try { await fn(); process.stdout.write("PASS " + name + "\n"); }
@@ -57,12 +66,13 @@ await test("owner receives read-only exact-head summary and private no-store res
     if (url.includes("/issues?")) return response([{ number: 721, title: "Dashboard", html_url: "https://github.com/guiltythreee/Limitless/issues/721", state: "open", updated_at: "2026-12-17T12:00:00Z", labels: [], assignees: [] }]);
     if (url.includes("/pulls?state=open")) return response([{ number: 711, title: "Retry", html_url: "https://github.com/guiltythreee/Limitless/pull/711", state: "open", draft: false, updated_at: "2026-12-17T12:00:00Z", head: { sha: "abcdef123456", ref: "fix/retry" }, base: { ref: "main" }, mergeable_state: "behind", requested_reviewers: [], labels: [] }]);
     if (url.includes("/pulls?state=closed")) return response([{ number: 700, title: "Merged", html_url: "https://github.com/guiltythreee/Limitless/pull/700", state: "closed", merged_at: "2026-12-16T12:00:00Z", updated_at: "2026-12-16T12:00:00Z", head: { sha: "mergedsha" }, base: { ref: "main" }, labels: [], requested_reviewers: [] }]);
-    if (url.includes("deploy-cloudflare.yml/runs")) return response({ workflow_runs: [{ name: "Cloudflare deploy", status: "completed", conclusion: "success", head_branch: "main", head_sha: "deploysha", html_url: "https://github.com/guiltythreee/Limitless/actions/runs/123", updated_at: "2026-12-17T12:00:00Z" }] });
+    if (url.includes("deploy-cloudflare.yml/runs")) return response({ workflow_runs: [{ id: 123, name: "Cloudflare deploy", status: "completed", conclusion: "success", head_branch: "main", head_sha: "deploysha", html_url: "https://github.com/guiltythreee/Limitless/actions/runs/123", updated_at: "2026-12-17T12:00:00Z" }] });
     if (url.includes("/contents/studies-catalog.js")) return response(githubFile(sampleCatalogSource));
     if (url.includes("/contents/shared/studies/academic-taxonomy.json")) return response(githubFile(JSON.stringify(sampleTaxonomy)));
     if (url.includes("/contents/tooling/integrations/registry.json")) return response(githubFile(JSON.stringify(sampleIntegrationRegistry)));
     if (url.includes("open-source-tooling.yml/runs")) return response({ workflow_runs: [sampleHealthRun] });
     if (url.includes("/actions/runs/999/jobs")) return response(sampleHealthJobs);
+    if (url.includes("/actions/runs/123/jobs")) return response(sampleDeploymentJobs);
     if (url.includes("/check-runs?")) return response({ check_runs: [{ name: "Build", status: "completed", conclusion: "success", html_url: "https://github.com/guiltythreee/Limitless/actions/runs/124" }, { name: "Browser", status: "in_progress" }] });
     if (url.endsWith("/status")) return response({ state: "success", statuses: [{ context: "Legacy status", state: "success", target_url: "https://github.com/guiltythreee/Limitless/actions/runs/125" }] });
     throw new Error("Unexpected upstream URL: " + url);
@@ -78,6 +88,9 @@ await test("owner receives read-only exact-head summary and private no-store res
   assert.equal(data.courses.trackedLessonDenominators, 1);
   assert.equal(data.integrations.counts.healthy, 2);
   assert.equal(data.integrations.integrations[0].health.status, "Healthy");
+  assert.equal(data.courses.additionalPrograms[0].moduleCount, 30);
+  assert.equal(data.platformSystems[0].status, "Verified");
+  assert.equal(data.platformSystems.find((item) => item.id === "maths-trainer").status, "Verified");
   assert.ok(calls.some((call) => call.url.includes("/commits/abcdef123456/check-runs")));
   assert.ok(calls.every((call) => !call.init.method || call.init.method === "GET"));
   const githubCalls = calls.filter((call) => call.url.startsWith("https://api.github.com/"));
