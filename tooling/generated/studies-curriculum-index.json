@@ -3102,6 +3102,636 @@
           "capabilities": [
             "theory"
           ]
+        },
+        {
+          "id": "calculus-lesson-functions-limits-and-continuity",
+          "kind": "lesson",
+          "title": "Lesson 1. Functions, limits and continuity",
+          "description": "A function is a rule that turns each input into exactly one output. We write f(x) for the output. Calculus asks what happens to f(x) as x gets close to some value a, without necessarily reaching it. That question is a limit, written lim f(x) as x → a.",
+          "parentId": "calculus",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "calculus-lesson-the-derivative-definition-and-rules",
+          "kind": "lesson",
+          "title": "Lesson 2. The derivative: definition and rules",
+          "description": "Take a function f and two points x and x + h. The secant line through them has slope (f(x + h) − f(x))/h, the average rate of change over that step. Shrink h towards zero and the secant turns into the tangent line. The derivative is the limit of the secant slo",
+          "parentId": "calculus",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "calculus-lesson-using-derivatives-optimisation-linearisation-and-convexity",
+          "kind": "lesson",
+          "title": "Lesson 3. Using derivatives: optimisation, linearisation and convexity",
+          "description": "At a smooth maximum or minimum the tangent line is flat, so f'(x) = 0. Such a point is a critical point. To tell what kind it is, look at the second derivative: f'' < 0 means the graph bends downward (concave), so the critical point is a maximum; f'' > 0 means",
+          "parentId": "calculus",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "calculus-lesson-taylor-series-and-approximation",
+          "kind": "lesson",
+          "title": "Lesson 4. Taylor series and approximation",
+          "description": "Linearisation copies a function's value and slope at a point. Taylor's idea is to copy more: the value, the slope, the curvature and so on. The Taylor series of f about 0 is f(0) + f'(0)x + f''(0)x²/2! + f'''(0)x³/3! + ... The partial sum up to degree n is a p",
+          "parentId": "calculus",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "calculus-lesson-integration-accumulation-and-the-fundamental-theorem",
+          "kind": "lesson",
+          "title": "Lesson 5. Integration: accumulation and the fundamental theorem",
+          "description": "The derivative breaks a quantity into rates. The integral puts rates back together. The definite integral of f from a to b is the signed area under the graph. Cut [a, b] into thin strips, add width times height for each, and take the limit as the strips get th",
+          "parentId": "calculus",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "calculus-lesson-improper-integrals-and-the-gaussian-integral",
+          "kind": "lesson",
+          "title": "Lesson 6. Improper integrals and the Gaussian integral",
+          "description": "An improper integral has an infinite range or an integrand that blows up. We define it as a limit: ∫₁^∞ f = lim ∫₁ᵇ f as b → ∞. The test case is ∫₁^∞ x^(−p) dx, which equals 1/(p − 1) when p > 1 and diverges for p ≤ 1. Near zero the story reverses: ∫₀¹ x^(−p) ",
+          "parentId": "calculus",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "calculus-lesson-sequences-series-and-convergence",
+          "kind": "lesson",
+          "title": "Lesson 7. Sequences, series and convergence",
+          "description": "A sequence is a list a₁, a₂, a₃, ... and it converges if the terms settle on one number. A series is the sum of a sequence's terms, Σ aₖ, and it converges if the running totals (the partial sums) settle. A series can only converge if its terms go to zero, but ",
+          "parentId": "calculus",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "linear-algebra-lesson-vectors-dot-products-and-geometry",
+          "kind": "lesson",
+          "title": "Lesson 1. Vectors, dot products and geometry",
+          "description": "A vector is an ordered list of numbers, such as (3, 4) or the weights (0.6, 0.4) of a two-asset portfolio. Geometrically a vector in the plane is an arrow from the origin; in higher dimensions you lose the picture but keep the rules. You add vectors entry by e",
+          "parentId": "linear-algebra",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "linear-algebra-lesson-matrices-and-linear-maps",
+          "kind": "lesson",
+          "title": "Lesson 2. Matrices and linear maps",
+          "description": "A matrix is a rectangular table of numbers. An m × n matrix has m rows and n columns. Its main job is to act on vectors: the product Ax takes a vector x with n entries and returns a vector with m entries, each one the dot product of a row of A with x. We say A",
+          "parentId": "linear-algebra",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "linear-algebra-lesson-linear-systems-elimination-determinants-and-inverses",
+          "kind": "lesson",
+          "title": "Lesson 3. Linear systems, elimination, determinants and inverses",
+          "description": "A linear system such as 2x + y = 5, x − y = 1 is one matrix equation Ax = b. Gaussian elimination solves it: use row operations (add a multiple of one row to another, swap rows, scale a row) to reach an upper-triangular form, then solve from the bottom up by b",
+          "parentId": "linear-algebra",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "linear-algebra-lesson-vector-spaces-independence-basis-rank-and-null-space",
+          "kind": "lesson",
+          "title": "Lesson 4. Vector spaces: independence, basis, rank and null space",
+          "description": "Vectors v₁, ..., vₖ are linearly independent if the only way to combine them to get the zero vector is with all coefficients zero. If one can be built from the others, they are dependent and one of them is redundant. The span of a set of vectors is everything ",
+          "parentId": "linear-algebra",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "linear-algebra-lesson-orthogonality-projection-and-least-squares",
+          "kind": "lesson",
+          "title": "Lesson 5. Orthogonality, projection and least squares",
+          "description": "Orthogonal vectors have dot product zero. An orthonormal set is orthogonal and made of unit vectors. Orthonormal bases are the nicest: if the basis vectors are e₁, ..., eₖ, the coordinates of any vector v in the span are just v · eᵢ, with no equations to solve",
+          "parentId": "linear-algebra",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "linear-algebra-lesson-eigenvalues-and-eigenvectors",
+          "kind": "lesson",
+          "title": "Lesson 6. Eigenvalues and eigenvectors",
+          "description": "Most vectors change direction when a matrix acts on them. Some do not: they are only stretched or flipped. A non-zero vector v with Av = λv is an eigenvector of A, and λ is its eigenvalue. Eigenvectors are the directions in which the matrix acts like simple mu",
+          "parentId": "linear-algebra",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "linear-algebra-lesson-symmetric-matrices-positive-definiteness-and-covariance",
+          "kind": "lesson",
+          "title": "Lesson 7. Symmetric matrices, positive definiteness and covariance",
+          "description": "A matrix is symmetric if A = Aᵀ. Covariance matrices are symmetric. The spectral theorem says that a real symmetric matrix has real eigenvalues and an orthonormal set of eigenvectors, so A = QΛQᵀ with Q orthogonal (QᵀQ = I). Diagonalising is then particularly ",
+          "parentId": "linear-algebra",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "linear-algebra-lesson-singular-values-and-principal-component-analysis",
+          "kind": "lesson",
+          "title": "Lesson 8. Singular values and principal component analysis",
+          "description": "Eigenvalues need a square matrix and often fail to exist as real numbers. The singular value decomposition (SVD) works for any matrix: A = UΣVᵀ, where U and V have orthonormal columns and Σ is diagonal with non-negative entries σ₁ ≥ σ₂ ≥ ... called singular va",
+          "parentId": "linear-algebra",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "real-analysis-lesson-the-real-numbers-and-how-to-prove-things",
+          "kind": "lesson",
+          "title": "Lesson 1. The real numbers and how to prove things",
+          "description": "Analysis is calculus with the reasons included, so we begin with how a proof works. A direct proof starts from what is assumed and moves by valid steps to the claim. A proof by contradiction assumes the claim is false and reaches an impossibility. A proof by i",
+          "parentId": "real-analysis",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "real-analysis-lesson-sequences-and-limits",
+          "kind": "lesson",
+          "title": "Lesson 2. Sequences and limits",
+          "description": "A sequence (aₙ) converges to L if for every ε > 0 there is a whole number N such that |aₙ − L| < ε for all n > N. In words: beyond some point the terms stay within any chosen tolerance of L. To prove convergence you are given ε and must find N, usually by solv",
+          "parentId": "real-analysis",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "real-analysis-lesson-series-and-convergence-tests",
+          "kind": "lesson",
+          "title": "Lesson 3. Series and convergence tests",
+          "description": "A series Σ aₙ converges if its partial sums Sₙ = a₁ + ... + aₙ converge as a sequence. So everything in Lesson 2 applies. A first necessary condition is that aₙ → 0; the harmonic series Σ 1/n shows that this is not sufficient. The Cauchy criterion says a serie",
+          "parentId": "real-analysis",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "real-analysis-lesson-continuity",
+          "kind": "lesson",
+          "title": "Lesson 4. Continuity",
+          "description": "A function f is continuous at a if for every ε > 0 there is a δ > 0 such that |x − a| < δ implies |f(x) − f(a)| < ε. In words: you can keep f(x) within any tolerance of f(a) by keeping x close enough to a. Equivalently, if xₙ → a then f(xₙ) → f(a). A function ",
+          "parentId": "real-analysis",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "real-analysis-lesson-differentiation-the-mean-value-theorem-and-taylor-s-theorem",
+          "kind": "lesson",
+          "title": "Lesson 5. Differentiation, the mean value theorem and Taylor's theorem",
+          "description": "The derivative f'(a) = lim (f(x) − f(a))/(x − a) as x → a, when this limit exists. A differentiable function is continuous, because f(x) − f(a) = [(f(x) − f(a))/(x − a)] · (x − a) → f'(a) · 0 = 0. The reverse fails: |x| is continuous at 0 with no derivative, a",
+          "parentId": "real-analysis",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "real-analysis-lesson-the-riemann-integral-and-why-we-need-more",
+          "kind": "lesson",
+          "title": "Lesson 6. The Riemann integral and why we need more",
+          "description": "To define the area under f on [a, b], cut the interval into pieces by a partition. On each piece, take the lowest value of f for the lower sum L and the highest for the upper sum U. The lower sum underestimates and the upper sum overestimates. f is Riemann int",
+          "parentId": "real-analysis",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "real-analysis-lesson-sequences-of-functions-uniform-convergence-and-swapping-limits",
+          "kind": "lesson",
+          "title": "Lesson 7. Sequences of functions, uniform convergence and swapping limits",
+          "description": "A sequence of functions fₙ converges pointwise to f if fₙ(x) → f(x) for each x separately. It converges uniformly if the worst error over all x tends to zero: sup |fₙ(x) − f(x)| → 0. Uniform convergence is the stronger notion and it is the one that preserves g",
+          "parentId": "real-analysis",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "statistics-lesson-returns-samples-and-the-research-question",
+          "kind": "lesson",
+          "title": "Lesson 1. Returns, samples and the research question",
+          "description": "A statistical analysis begins by defining the observation. It might be a one-minute return, a trade, a day, an instrument or a strategy run. Mixing units changes the question. Decide what one row represents, which population it is intended to represent and how",
+          "parentId": "statistics",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "statistics-lesson-estimation-and-sampling-uncertainty",
+          "kind": "lesson",
+          "title": "Lesson 2. Estimation and sampling uncertainty",
+          "description": "An estimator is a rule that turns a sample into an estimate. The sample mean estimates a population mean. Different samples produce different estimates, even when drawn from the same population. That variability is sampling uncertainty, not a coding error.",
+          "parentId": "statistics",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "statistics-lesson-hypothesis-tests-p-values-and-effect-sizes",
+          "kind": "lesson",
+          "title": "Lesson 3. Hypothesis tests, p-values and effect sizes",
+          "description": "A hypothesis test begins with a null model H0 and an alternative H1. The test statistic measures how unusual the observed sample would be if H0 were true. The p-value is the probability, under H0 and the test assumptions, of a result at least as extreme as the",
+          "parentId": "statistics",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "statistics-lesson-multiple-testing-and-selection-bias",
+          "kind": "lesson",
+          "title": "Lesson 4. Multiple testing and selection bias",
+          "description": "If you test many strategies, some will look successful by chance. With m independent tests each at a 5% false-positive rate, the probability of at least one false positive is 1 - 0.95^m. For 100 tests this is about 99.4%. Independence is a simplifying assumpti",
+          "parentId": "statistics",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "statistics-lesson-regression-and-time-series-diagnostics",
+          "kind": "lesson",
+          "title": "Lesson 5. Regression and time-series diagnostics",
+          "description": "A linear regression models a response y as a linear combination of predictors plus an error term. The fitted coefficients describe the conditional relationship under the model. They are not automatically causal effects or stable trading signals.",
+          "parentId": "statistics",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "statistics-lesson-time-series-validation-and-backtest-integrity",
+          "kind": "lesson",
+          "title": "Lesson 6. Time-series validation and backtest integrity",
+          "description": "A backtest evaluates a decision rule on historical data. It is a model of both the signal and the execution process. The data split, timestamp convention, costs, fill assumptions and instrument universe must be stated before interpreting performance.",
+          "parentId": "statistics",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "python-lesson-python-as-a-research-tool",
+          "kind": "lesson",
+          "title": "Lesson 1. Python as a research tool",
+          "description": "A research script should be a sequence of small transformations whose meaning can be checked. A function takes explicit inputs and returns an explicit result. Prefer a pure function when possible: the same input gives the same output, and the function does not",
+          "parentId": "python",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "python-lesson-numpy-arrays-vectorisation-and-numerical-checks",
+          "kind": "lesson",
+          "title": "Lesson 2. NumPy arrays, vectorisation and numerical checks",
+          "description": "A NumPy array is a typed block of numerical data. Its shape describes its dimensions: a vector of 100 prices has shape (100,), while a table of 100 observations and 4 fields has shape (100, 4). Shape is part of the meaning of the data, not just a storage detai",
+          "parentId": "python",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "python-lesson-pandas-and-time-indexed-market-data",
+          "kind": "lesson",
+          "title": "Lesson 3. Pandas and time-indexed market data",
+          "description": "A DataFrame is a labelled table. The index identifies rows and columns identify fields. For market data, a DatetimeIndex makes time operations explicit. Parse timestamps with a declared timezone, sort them, and check duplicates before calculating returns or jo",
+          "parentId": "python",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "python-lesson-data-integrity-and-leakage-prevention",
+          "kind": "lesson",
+          "title": "Lesson 4. Data integrity and leakage prevention",
+          "description": "A research dataset needs a contract: required columns, units, timezone, permitted values, key uniqueness and ordering. Validate the contract immediately after loading. Do not let an invalid row quietly flow into a model and contaminate later results.",
+          "parentId": "python",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "python-lesson-tests-reproducibility-and-debugging",
+          "kind": "lesson",
+          "title": "Lesson 5. Tests, reproducibility and debugging",
+          "description": "A research result should be reproducible from code, data version, configuration and random seed. A notebook cell executed out of order is not a reproducible pipeline. Move important calculations into functions and make the run order explicit.",
+          "parentId": "python",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "python-lesson-from-data-pipeline-to-an-event-driven-experiment",
+          "kind": "lesson",
+          "title": "Lesson 6. From data pipeline to an event-driven experiment",
+          "description": "A vectorised calculation is suitable for independent observations. A limit order book is stateful: each order changes the book that the next order encounters. Process events in timestamp and sequence order, update the book, and record the resulting state. This",
+          "parentId": "python",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "stochastic-processes-lesson-random-walks-and-gambler-s-ruin",
+          "kind": "lesson",
+          "title": "Lesson 1. Random walks and gambler's ruin",
+          "description": "A random walk adds up independent steps. Let X₁, X₂, ... each be +1 with probability p and −1 with probability q = 1 − p, and let Sₙ = X₁ + ... + Xₙ. The mean is n(p − q) and the variance is 4npq, which is n when the walk is fair (p = ½). The spread therefore ",
+          "parentId": "stochastic-processes",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "stochastic-processes-lesson-markov-chains",
+          "kind": "lesson",
+          "title": "Lesson 2. Markov chains",
+          "description": "A Markov chain is a process whose next state depends only on the present state, not on how it got there. List the states and write the one-step probabilities in a matrix P, where Pᵢⱼ is the probability of moving from i to j; each row sums to 1. The n-step prob",
+          "parentId": "stochastic-processes",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "stochastic-processes-lesson-martingales-and-stopping-times",
+          "kind": "lesson",
+          "title": "Lesson 3. Martingales and stopping times",
+          "description": "A martingale is a process that is a fair game: given everything known up to time n, the expected value at time n + 1 is the value at time n. A fair walk Sₙ is a martingale. So is Sₙ² − n, because E[(S + X)² − (n + 1)] = S² + 2S·E[X] + 1 − n − 1 = S² − n. For a",
+          "parentId": "stochastic-processes",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "stochastic-processes-lesson-poisson-processes-and-arrivals",
+          "kind": "lesson",
+          "title": "Lesson 4. Poisson processes and arrivals",
+          "description": "A Poisson process counts events, such as orders arriving at an exchange, that occur at random times at a constant average rate λ. Its defining properties are that the counts in disjoint time intervals are independent and that the number of events in an interva",
+          "parentId": "stochastic-processes",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "stochastic-processes-lesson-brownian-motion-and-diffusion",
+          "kind": "lesson",
+          "title": "Lesson 5. Brownian motion and diffusion",
+          "description": "Brownian motion is what a random walk becomes when the steps become tiny and frequent: take steps of size ±√Δt every Δt, and let Δt shrink. The limit W has W₀ = 0, independent increments, Wₜ − Wₛ ~ N(0, t − s) and continuous paths. Its covariance is Cov(Wₛ, Wₜ",
+          "parentId": "stochastic-processes",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "stochastic-processes-lesson-stationarity-autocorrelation-and-ergodicity",
+          "kind": "lesson",
+          "title": "Lesson 6. Stationarity, autocorrelation and ergodicity",
+          "description": "A series is weakly stationary if its mean and variance are constant and the covariance between Xₜ and Xₜ₊ₖ depends only on the lag k. The autocorrelation at lag k, ρₖ, is that covariance divided by the variance. A random walk is not stationary: its variance gr",
+          "parentId": "stochastic-processes",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "market-microstructure-lesson-the-limit-order-book-and-the-quoted-market",
+          "kind": "lesson",
+          "title": "Lesson 1. The limit order book and the quoted market",
+          "description": "A limit order states a side, price and quantity. A bid is an instruction to buy at no more than a limit price; an ask is an instruction to sell at no less than a limit price. Resting orders are displayed in a limit order book, usually ranked by price and then ",
+          "parentId": "market-microstructure",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "market-microstructure-lesson-matching-priority-and-partial-fills",
+          "kind": "lesson",
+          "title": "Lesson 2. Matching, priority and partial fills",
+          "description": "A market order asks to trade immediately against available opposite-side liquidity. It does not set a maximum buy price or minimum sell price, so its execution price may move through several levels. A marketable limit order has a price constraint and can execu",
+          "parentId": "market-microstructure",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "market-microstructure-lesson-order-flow-imbalance-and-the-micro-price",
+          "kind": "lesson",
+          "title": "Lesson 3. Order flow, imbalance and the micro-price",
+          "description": "Displayed depth describes the quantity available at quoted prices. It is a snapshot, not a promise that the quantity will remain there: orders can cancel, new orders can arrive and hidden liquidity may exist. Compare depth with the trade and cancellation flow ",
+          "parentId": "market-microstructure",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "market-microstructure-lesson-queue-position-fills-and-adverse-selection",
+          "kind": "lesson",
+          "title": "Lesson 4. Queue position, fills and adverse selection",
+          "description": "A fill model asks whether an order would execute, when it would execute and how much would execute. A naive rule that fills every order whenever the market touches its price ignores orders ahead, cancellations, competing flow and the order's arrival time.",
+          "parentId": "market-microstructure",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "market-microstructure-lesson-inventory-risk-and-quote-skew",
+          "kind": "lesson",
+          "title": "Lesson 5. Inventory risk and quote skew",
+          "description": "A market maker's inventory is the net quantity held: buys increase it and sells reduce it. A long inventory exposes the maker to a falling price; a short inventory exposes it to a rising price. Inventory risk grows with position size, volatility and the time b",
+          "parentId": "market-microstructure",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "market-microstructure-lesson-execution-costs-and-honest-performance-measurement",
+          "kind": "lesson",
+          "title": "Lesson 6. Execution costs and honest performance measurement",
+          "description": "An execution benchmark needs a reference price and a time convention. Implementation shortfall compares the executed result with a decision price and can include explicit fees, spread crossing, market impact and delay. State whether each cost is included and a",
+          "parentId": "market-microstructure",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "options-derivatives-lesson-forwards-options-and-payoffs",
+          "kind": "lesson",
+          "title": "Lesson 1. Forwards, options and payoffs",
+          "description": "A forward contract is an agreement to buy an asset at a fixed price K on a fixed future date. At that date the buyer (the long) receives S_T − K, where S_T is the asset price then, and the seller (the short) receives K − S_T. No money changes hands at the star",
+          "parentId": "options-derivatives",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "options-derivatives-lesson-no-arbitrage-and-put-call-parity",
+          "kind": "lesson",
+          "title": "Lesson 2. No-arbitrage and put-call parity",
+          "description": "An arbitrage is a trade that costs nothing, can never lose and has some chance of making money. Markets that allow arbitrage do not last, because traders pile in, so prices should obey the rules that rule arbitrage out. These rules do not need a model of the s",
+          "parentId": "options-derivatives",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "options-derivatives-lesson-binomial-trees-and-replication",
+          "kind": "lesson",
+          "title": "Lesson 3. Binomial trees and replication",
+          "description": "The simplest model of a stock lets it move to one of two values after one step: up to S·u or down to S·d. Take a call with strike K and let V_u and V_d be its payoffs in the two cases. You can copy it exactly with Δ shares and an amount B in cash, by solving Δ",
+          "parentId": "options-derivatives",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "options-derivatives-lesson-the-black-scholes-formula",
+          "kind": "lesson",
+          "title": "Lesson 4. The Black–Scholes formula",
+          "description": "Black–Scholes is the limit of the binomial tree as the steps get smaller. It assumes the stock price follows geometric Brownian motion with a constant volatility σ, that you can trade continuously without cost and that the interest rate r is constant. Then the",
+          "parentId": "options-derivatives",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "options-derivatives-lesson-the-greeks-and-hedging",
+          "kind": "lesson",
+          "title": "Lesson 5. The Greeks and hedging",
+          "description": "The Greeks are the sensitivities of an option's price V to its inputs. Delta is ∂V/∂S, gamma is ∂²V/∂S², vega is ∂V/∂σ, theta is ∂V/∂t (time passing) and rho is ∂V/∂r. In Black–Scholes, a call has Δ = N(d1), a put Δ = N(d1) − 1, and both have the same Γ = φ(d1",
+          "parentId": "options-derivatives",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "options-derivatives-lesson-volatility-implied-realised-and-the-p-l-of-hedging",
+          "kind": "lesson",
+          "title": "Lesson 6. Volatility: implied, realised and the P&L of hedging",
+          "description": "Of the inputs to Black–Scholes, volatility is the only one you cannot observe. Implied volatility is the σ that makes the model price equal the market price. Because the price rises with σ (vega is positive), there is exactly one such σ, and it can be found by",
+          "parentId": "options-derivatives",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "market-making-lesson-quotes-spread-and-edge",
+          "kind": "lesson",
+          "title": "Lesson 1. Quotes, spread and edge",
+          "description": "A two-sided quote has a bid, the price at which you will buy, and an ask (or offer), the price at which you will sell. The ask is always above the bid. The gap, ask − bid, is the spread. The midpoint, (bid + ask)/2, is the mid, and half the spread is the half-",
+          "parentId": "market-making",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "market-making-lesson-fair-value-of-random-payoffs",
+          "kind": "lesson",
+          "title": "Lesson 2. Fair value of random payoffs",
+          "description": "Fair value is an expected value: the sum of each outcome times its probability. The tool that makes this fast is linearity of expectation: E[X + Y] = E[X] + E[Y] always, even when X and Y depend on each other. The sum of two dice has fair value 3.5 + 3.5 = 7 w",
+          "parentId": "market-making",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "market-making-lesson-adverse-selection-a-trade-is-information",
+          "kind": "lesson",
+          "title": "Lesson 3. Adverse selection: a trade is information",
+          "description": "So far nobody knew more than you. In real markets some takers do. Suppose an asset is worth either 90 or 110 with equal chance, so your prior fair value is 100. A fraction μ of the traders who show up are informed: they know the true value and buy if it is 110",
+          "parentId": "market-making",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "market-making-lesson-learning-from-the-order-flow",
+          "kind": "lesson",
+          "title": "Lesson 4. Learning from the order flow",
+          "description": "A market maker sees a stream of trades, not just one. Each buy is evidence that the value is high, each sell is evidence that it is low, and your belief about V should move after every one. Let π be your current probability that V is high. After a buy, π becom",
+          "parentId": "market-making",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "market-making-lesson-inventory-risk-and-the-reservation-price",
+          "kind": "lesson",
+          "title": "Lesson 5. Inventory risk and the reservation price",
+          "description": "Fills leave you with a position. Being long 5 units means a fall in the price hurts you, and the bigger the position and the more volatile the price, the more it can hurt. A risk-neutral maker would ignore this and quote around the mid. A maker who dislikes ri",
+          "parentId": "market-making",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "market-making-lesson-choosing-the-spread-and-measuring-performance",
+          "kind": "lesson",
+          "title": "Lesson 6. Choosing the spread and measuring performance",
+          "description": "A wider spread earns more per fill but gets fewer fills. A common model says that orders reach you at rate λ(δ) = A·e^(−kδ) per unit of time when your quote is δ away from the mid. The profit rate on one side is then δ × A·e^(−kδ). Differentiate: d/dδ of δ·e^(",
+          "parentId": "market-making",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "position-sizing-kelly-lesson-the-kelly-criterion-for-a-discrete-bet",
+          "kind": "lesson",
+          "title": "Lesson 1. The Kelly criterion for a discrete bet",
+          "description": "Suppose you can bet repeatedly on an opportunity that pays b for each unit staked with probability p, and loses the stake with probability q = 1 − p. You choose to stake a fixed fraction f of your current wealth each time. After a win your wealth is multiplied",
+          "parentId": "position-sizing-kelly",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "position-sizing-kelly-lesson-kelly-for-returns-and-trading-assets",
+          "kind": "lesson",
+          "title": "Lesson 2. Kelly for returns and trading assets",
+          "description": "The same idea works when a bet has several outcomes. If the return on the risked amount is a random variable R, the growth rate of a fraction f is G(f) = E[ln(1 + fR)], and you maximise it numerically or by setting the derivative to zero. Take a game that retu",
+          "parentId": "position-sizing-kelly",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "position-sizing-kelly-lesson-fractional-kelly-and-estimation-error",
+          "kind": "lesson",
+          "title": "Lesson 3. Fractional Kelly and estimation error",
+          "description": "Kelly's formula assumes that the edge is known. In practice it is estimated from a limited history, and a backtest picked from many candidates overstates it. The cost of a mistake can be measured. Write x for the ratio of the bet you place to the true Kelly be",
+          "parentId": "position-sizing-kelly",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "position-sizing-kelly-lesson-volatility-targeting-and-risk-budgeting",
+          "kind": "lesson",
+          "title": "Lesson 4. Volatility targeting and risk budgeting",
+          "description": "A simple and robust rule is to size each position so that it contributes a chosen amount of risk: position = target risk ÷ forecast risk. With a target of 10% annual volatility, which is 10%/√252 = 0.63% a day, an asset with 20% volatility gets leverage 0.5 an",
+          "parentId": "position-sizing-kelly",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "position-sizing-kelly-lesson-measuring-performance-sharpe-drawdown-and-their-errors",
+          "kind": "lesson",
+          "title": "Lesson 5. Measuring performance: Sharpe, drawdown and their errors",
+          "description": "The Sharpe ratio is the mean excess return divided by the standard deviation of returns, and is annualised by multiplying a daily figure by √252. A strategy with a daily mean excess return of 0.05% and a daily standard deviation of 1% has a daily Sharpe of 0.0",
+          "parentId": "position-sizing-kelly",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "position-sizing-kelly-lesson-allocating-capital-across-strategies",
+          "kind": "lesson",
+          "title": "Lesson 6. Allocating capital across strategies",
+          "description": "With several strategies the Kelly rule generalises to f* = Σ⁻¹μ, where μ is the vector of excess returns and Σ is the covariance matrix, and the maximum growth rate is ½μᵀΣ⁻¹μ = S_p²/2, where S_p is the Sharpe ratio of the best combination. Take two strategies",
+          "parentId": "position-sizing-kelly",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "quant-interview-prep-lesson-a-repeatable-method-for-quantitative-questions",
+          "kind": "lesson",
+          "title": "Lesson 1. A repeatable method for quantitative questions",
+          "description": "An interview answer should expose the reasoning, not only the number. Start by restating the problem, defining the quantity being asked for and listing assumptions. If the problem is ambiguous, say what you need to assume and how the answer changes under anoth",
+          "parentId": "quant-interview-prep",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "quant-interview-prep-lesson-counting-and-conditional-probability",
+          "kind": "lesson",
+          "title": "Lesson 2. Counting and conditional probability",
+          "description": "Counting starts by deciding whether order matters and whether replacement is allowed. A permutation counts ordered arrangements; a combination counts selections where order does not matter. The sample space must match the experiment, not the calculation you wi",
+          "parentId": "quant-interview-prep",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "quant-interview-prep-lesson-expected-value-risk-and-repeated-decisions",
+          "kind": "lesson",
+          "title": "Lesson 3. Expected value, risk and repeated decisions",
+          "description": "Expected value is a probability-weighted average of outcomes. It is the long-run average per repetition under the model, not a promise about the next outcome. List every outcome, its probability and its payoff before multiplying.",
+          "parentId": "quant-interview-prep",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "quant-interview-prep-lesson-market-making-games-and-dynamic-quoting",
+          "kind": "lesson",
+          "title": "Lesson 4. Market-making games and dynamic quoting",
+          "description": "A market-making question usually asks for a bid and offer on an uncertain value. First calculate the fair value, often an expected value. Then assess uncertainty, choose a spread and size, and decide how you will update after receiving information or inventory",
+          "parentId": "quant-interview-prep",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "quant-interview-prep-lesson-coding-rounds-and-algorithmic-explanation",
+          "kind": "lesson",
+          "title": "Lesson 5. Coding rounds and algorithmic explanation",
+          "description": "Before coding, restate the input, output and constraints. Ask whether values can be negative, duplicated, empty or very large. These details determine the correct data structure and the edge cases the solution must handle.",
+          "parentId": "quant-interview-prep",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "quant-interview-prep-lesson-research-walkthroughs-and-mock-interviews",
+          "kind": "lesson",
+          "title": "Lesson 6. Research walkthroughs and mock interviews",
+          "description": "A project walkthrough should state the question, hypothesis, data, decision timestamp, baseline, method and result. Then explain the limitations. A reviewer should be able to reproduce the experiment and understand what information was available at each decisi",
+          "parentId": "quant-interview-prep",
+          "route": null,
+          "capabilities": []
         }
       ]
     },
@@ -3195,6 +3825,159 @@
           "capabilities": [
             "theory"
           ]
+        },
+        {
+          "id": "decisions-and-utility-lesson-expected-value-and-its-limits",
+          "kind": "lesson",
+          "title": "Lesson 1. Expected value and its limits",
+          "description": "A decision under uncertainty is a choice among lotteries. A lottery lists the possible outcomes and the probability of each. Its expected value (EV) is the probability-weighted average, the sum of probability times outcome. A bet paying 100 with probability 0.",
+          "parentId": "decisions-and-utility",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "decisions-and-utility-lesson-utility-risk-aversion-and-certainty-equivalents",
+          "kind": "lesson",
+          "title": "Lesson 2. Utility, risk aversion and certainty equivalents",
+          "description": "A utility function u(w) converts wealth into a measure of satisfaction, and the standard model says a rational person chooses the option with the highest expected utility, E[u(W)]. If u is concave (bends downward, like a square root or a logarithm), the person",
+          "parentId": "decisions-and-utility",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "normal-form-and-nash-lesson-games-in-normal-form-and-dominance",
+          "kind": "lesson",
+          "title": "Lesson 1. Games in normal form and dominance",
+          "description": "A game has three ingredients: the players, the strategies each player can choose, and the payoff each player receives for every combination of choices. In a normal-form game the players choose simultaneously, without seeing each other's move, and the game is w",
+          "parentId": "normal-form-and-nash",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "normal-form-and-nash-lesson-best-responses-and-nash-equilibrium",
+          "kind": "lesson",
+          "title": "Lesson 2. Best responses and Nash equilibrium",
+          "description": "Dominance often does not settle a game. A more general idea is the best response: given what the other players do, your best response is the strategy that maximises your payoff. A Nash equilibrium is a profile of strategies in which every player is playing a b",
+          "parentId": "normal-form-and-nash",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "mixed-strategies-and-minimax-lesson-mixed-strategies-and-the-indifference-principle",
+          "kind": "lesson",
+          "title": "Lesson 1. Mixed strategies and the indifference principle",
+          "description": "A mixed strategy is a probability distribution over a player's pure strategies. Randomising matters when being predictable is costly: in matching pennies, any fixed choice can be exploited by the opponent. Nash proved that every finite game has an equilibrium ",
+          "parentId": "mixed-strategies-and-minimax",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "mixed-strategies-and-minimax-lesson-zero-sum-games-maximin-and-the-minimax-theorem",
+          "kind": "lesson",
+          "title": "Lesson 2. Zero-sum games, maximin and the minimax theorem",
+          "description": "In a zero-sum game, the two players' payoffs always add to zero, so one player's gain is exactly the other's loss. It is enough to give the row player's payoff matrix A; the column player wants to minimise it. The security level of a pure row strategy is its w",
+          "parentId": "mixed-strategies-and-minimax",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "extensive-form-and-bargaining-lesson-game-trees-backward-induction-and-credible-threats",
+          "kind": "lesson",
+          "title": "Lesson 1. Game trees, backward induction and credible threats",
+          "description": "When players move in turn, and later movers see earlier moves, the game is drawn as a tree. Each node is a decision point labelled with the player who moves, each branch is an action, and each end point (leaf) carries payoffs. A strategy for a player is a comp",
+          "parentId": "extensive-form-and-bargaining",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "extensive-form-and-bargaining-lesson-commitment-and-first-mover-advantage-stackelberg",
+          "kind": "lesson",
+          "title": "Lesson 2. Commitment and first-mover advantage (Stackelberg)",
+          "description": "Moving first can help when you can commit to your move and the other player must react. Stackelberg competition changes Cournot competition by letting one firm, the leader, choose its quantity first. The follower observes it and then chooses its best reply. Th",
+          "parentId": "extensive-form-and-bargaining",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "extensive-form-and-bargaining-lesson-bargaining-ultimatum-and-alternating-offers",
+          "kind": "lesson",
+          "title": "Lesson 3. Bargaining: ultimatum and alternating offers",
+          "description": "Bargaining is a sequential game: players take turns proposing how to split a total of 1, and the other accepts or rejects. In the ultimatum game, Player 1 makes one offer and Player 2 accepts or rejects; rejection gives both nothing. By backward induction, if ",
+          "parentId": "extensive-form-and-bargaining",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "repeated-games-lesson-repeating-the-prisoner-s-dilemma",
+          "kind": "lesson",
+          "title": "Lesson 1. Repeating the Prisoner's Dilemma",
+          "description": "A repeated game plays the same stage game many times, and players can condition today's move on past play. That opens the door to rewards and punishments that a one-shot game lacks. The payoffs are labelled as follows. In a Prisoner's Dilemma, T (temptation) i",
+          "parentId": "repeated-games",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "repeated-games-lesson-the-folk-theorem-and-tacit-collusion",
+          "kind": "lesson",
+          "title": "Lesson 2. The folk theorem and tacit collusion",
+          "description": "The folk theorem says that in an infinitely repeated game, almost any outcome in which every player gets more than their minmax payoff can be sustained as a subgame-perfect equilibrium if players are patient enough. A player's minmax payoff is the lowest payof",
+          "parentId": "repeated-games",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "incomplete-information-and-adverse-selection-lesson-bayesian-games-and-private-information",
+          "kind": "lesson",
+          "title": "Lesson 1. Bayesian games and private information",
+          "description": "In many games a player knows something the others do not, such as their own cost, their valuation or whether they hold inside information. We model this by giving each player a type, a piece of private information, and by letting everyone hold beliefs about th",
+          "parentId": "incomplete-information-and-adverse-selection",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "incomplete-information-and-adverse-selection-lesson-adverse-selection-and-the-market-for-lemons",
+          "kind": "lesson",
+          "title": "Lesson 2. Adverse selection and the market for lemons",
+          "description": "Adverse selection arises when one side of a trade knows more about quality than the other, and the people who are most willing to trade at a given price are those for whom trading is least good for the uninformed side. Akerlof's market for lemons is the classi",
+          "parentId": "incomplete-information-and-adverse-selection",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "incomplete-information-and-adverse-selection-lesson-glosten-milgrom-where-the-bid-ask-spread-comes-from",
+          "kind": "lesson",
+          "title": "Lesson 3. Glosten–Milgrom: where the bid-ask spread comes from",
+          "description": "The Glosten–Milgrom model turns adverse selection into a precise formula for the spread. An asset is worth V = 1 or V = 0, each with probability 1/2. A competitive market maker posts a bid and an ask, and then one trader arrives. With probability μ the trader ",
+          "parentId": "incomplete-information-and-adverse-selection",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "auctions-and-winners-curse-lesson-auction-formats-and-the-second-price-auction",
+          "kind": "lesson",
+          "title": "Lesson 1. Auction formats and the second-price auction",
+          "description": "An auction sells an item to the highest bidder by a stated rule. In a first-price sealed-bid auction each bidder submits one bid, the highest wins and pays their own bid. In a second-price (Vickrey) auction the highest bidder wins but pays the second-highest b",
+          "parentId": "auctions-and-winners-curse",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "auctions-and-winners-curse-lesson-first-price-auctions-and-revenue-equivalence",
+          "kind": "lesson",
+          "title": "Lesson 2. First-price auctions and revenue equivalence",
+          "description": "In a first-price auction you pay what you bid, so bidding your value guarantees zero surplus. You trade off two effects: a lower bid raises your surplus when you win but lowers the chance of winning. Take two bidders whose values are independent and uniform on",
+          "parentId": "auctions-and-winners-curse",
+          "route": null,
+          "capabilities": []
+        },
+        {
+          "id": "auctions-and-winners-curse-lesson-common-values-and-the-winner-s-curse",
+          "kind": "lesson",
+          "title": "Lesson 3. Common values and the winner's curse",
+          "description": "In a common-value auction the item is worth the same to everyone, but nobody knows the value exactly: each bidder has a noisy estimate. A jar of coins, an oil lease and a block of shares are examples. Here, winning carries bad news. The winner is the bidder wi",
+          "parentId": "auctions-and-winners-curse",
+          "route": null,
+          "capabilities": []
         }
       ]
     },
