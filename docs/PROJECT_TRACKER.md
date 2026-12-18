@@ -687,3 +687,10 @@ The owner reports both Cloudflare Production secrets are configured. Live produc
 - **Hold production migration.** Before changing publishers/deployments, test a strategy that handles both old HTML → new assets and new HTML → rollback assets. Candidate designs to evaluate: compatibility-union asset releases, stable external asset origin, or a deliberate custom-domain/version-override architecture. None is approved or implemented.
 
 - **PR #777 rebase checkpoint (18 December):** rebased onto current main `5229744421eec24f1ebd6118f4b5692bb5948c8f`; exact head `8551483b98796dd7081e6c25192a14220f162154` before the validation-note commit. The previous head's green checks are not transferable; rerun the full exact-head matrix before merge. The workflow/high-risk review gate remains in force.
+
+
+### Five-module deterministic rebuild validation — 18 December 2026
+
+The isolated prototype build-and-stage workflow completed successfully on implementation head `e5887ac` (run [#50312135259](https://github.com/guiltythreee/Limitless/actions/runs/50312135259)). All five modules — Probability, Logical Reasoning, Statistics, Linear Algebra and Metallurgy — completed two clean builds with byte-for-byte identical outputs. The staging artifact contained 1,041 files / 69,343,371 bytes; ten required routes and 24 root assets were verified, seven source workspaces were excluded, and Wrangler dry-run read 1,201 files. No deployment occurred.
+
+The temporary push trigger for `fix/deterministic-static-export-build-ids` was removed after this run; the permanent prototype branch trigger and manual dispatch remain. Current PR #777 head after trigger cleanup is `f222d78646b1fc8501f29889140c2e31fb75443a`. Final-head general CI is rerunning; no failures are currently reported. The PR remains open for the explicit high-risk workflow review and must not be merged by bypassing that gate.
