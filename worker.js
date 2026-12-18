@@ -171,7 +171,7 @@ function flattenTaxonomy(taxonomy) {
   for (const tool of taxonomy?.tools || []) nodes.push({ ...tool, kind: "learning-tool" });
   return nodes;
 }
-function buildCourseOverview(catalogue, taxonomy) {
+function buildCourseOverview(catalogue, taxonomy, progressTrackers = {}) {
   if (!Array.isArray(catalogue) || !Array.isArray(taxonomy?.directories)) throw new Error("Studies catalogue or academic taxonomy has an invalid shape.");
   const nodes = flattenTaxonomy(taxonomy);
   const byRegistration = new Map(nodes.filter((node) => node.registrationId).map((node) => [node.registrationId, node]));
@@ -200,12 +200,19 @@ function buildCourseOverview(catalogue, taxonomy) {
   const plannedSubjects = nodes
     .filter((node) => node.kind === "subject" && node.curriculumReadiness === "planned" && !node.registrationId && !registered.has(node.id))
     .map((node) => ({ id: node.id, title: node.title, description: node.description || "", parentId: node.parentId || null }));
+  const additionalPrograms = Object.entries(progressTrackers || {}).map(([id, item]) => ({
+    id, title: item.title || id, href: item.href ? (item.href.startsWith("/") ? item.href : "/" + item.href) : null,
+    moduleCount: Array.isArray(item.moduleIds) ? item.moduleIds.length : null,
+    checkpoints: Array.isArray(item.checkpoints) ? item.checkpoints : [],
+    kind: "learning-track",
+  }));
   return {
     disciplines, registeredCount: disciplines.length,
     trackedLessonDenominators: disciplines.filter((item) => item.lessonDenominator !== null).length,
     plannedSubjects, plannedSubjectCount: plannedSubjects.length,
+    additionalPrograms, additionalProgramCount: additionalPrograms.length,
     source: "shared/studies/registrations.ts + studies-catalog.js + shared/studies/academic-taxonomy.json",
-    semantics: "Lesson denominators are shown only where the canonical registration exposes a lesson completion source. Taxonomy readiness is not a percentage or academic certification. Learner progress is not read.",
+    semantics: "Lesson denominators are shown only where the canonical registration exposes a lesson completion source. Taxonomy readiness is not a percentage or academic certification. Separate learning tracks are listed from the generated progress tracker. Learner progress is not read.",
   };
 }
 const INTEGRATION_JOB_GROUPS = {
@@ -370,6 +377,7 @@ async function summary(env, origin) {
       courses = buildCourseOverview(
         parseGeneratedAssignment(results[4].value, "LIMITLESS_STUDIES_CATALOG"),
         JSON.parse(results[5].value),
+        parseGeneratedAssignment(results[4].value, "LIMITLESS_STUDY_PROGRESS_TRACKERS"),
       );
     } catch (error) { warnings.push("Course content overview: " + sourceError(error)); }
   } else warnings.push("Course content overview: " + sourceError(results[4].reason || results[5].reason));
@@ -387,10 +395,40 @@ async function summary(env, origin) {
     } catch (error) { warnings.push("Integration health: " + sourceError(error)); }
   } else warnings.push("Integration registry/health: " + sourceError(results[6].reason || results[7].reason));
 
+  let platformSystems = null;
+  if (latest) {
+    try {
+      const deploymentJobsResult = await githubJson(GITHUB_API + "/repos/" + REPOSITORY + "/actions/runs/" + latest.id + "/jobs?per_page=100", token, origin);
+      const deployJob = (deploymentJobsResult.data.jobs || []).find((job) => job.name === "deploy") || null;
+      const steps = deployJob?.steps || [];
+      const stepState = (name) => {
+        const step = steps.find((candidate) => candidate.name === name);
+        if (!step) return { status: "unavailable", conclusion: null };
+        return { status: step.status || "unknown", conclusion: step.conclusion || null };
+      };
+      const system = (id, name, stepNames) => {
+        const evidence = stepNames.map((stepName) => ({ name: stepName, ...stepState(stepName) }));
+        const failed = evidence.some((entry) => ["failure", "cancelled", "timed_out", "action_required"].includes(entry.conclusion));
+        const complete = evidence.length > 0 && evidence.every((entry) => entry.conclusion === "success");
+        return {
+          id, name, status: failed ? "Degraded" : complete ? "Verified" : "Not verified",
+          evidence, runUrl: latest.html_url || null, updatedAt: latest.updated_at || null,
+        };
+      };
+      platformSystems = [
+        system("cloudflare", "Cloudflare Worker and static assets", ["Deploy Worker and static assets", "Capture deployed Worker version ID"]),
+        system("bookkeys", "Bookkeys production experience", ["Verify deployed Bookkeys routes and static assets", "Verify Bookkeys renders inside the production iframe"]),
+        system("maths-trainer", "Maths Trainer production experience", ["Verify Maths Trainer production experience and progress backup round-trip"]),
+        system("studies-content", "Studies and content registry", ["Validate content registry and published routes", "Validate Studies and navigation interoperability"]),
+        system("site-search", "Production site search", ["Verify production search index is published"]),
+        system("open-source-tools", "Open-source tool routes", ["Verify deployed Open Source tooling lab assets"]),
+      ];
+    } catch (error) { warnings.push("Production subsystem checks: " + sourceError(error)); }
+  }
   return {
     generatedAt: new Date().toISOString(), sourceCacheTtlSeconds: CACHE_SECONDS, repository: REPOSITORY,
     partial: warnings.length > 0 || results.some((result) => result.status === "rejected"),
-    courses, integrations, issues, pullRequests, recentMerges: merges, deployment, warnings,
+    courses, integrations, platformSystems, issues, pullRequests, recentMerges: merges, deployment, warnings,
   };
 }
 
