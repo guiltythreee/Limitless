@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { parseCoverageLedger, validateCoverageLedger } from "./curriculum-evidence.mjs";
 
 const base = {
+  id: "foundations",
   area: "Foundations",
   status: "expanded",
   scope: "core",
@@ -15,7 +16,7 @@ const source = "  { id: \"intro\", rank: 9, objective: \"Model events.\", body: 
 
 const parsed = parseCoverageLedger([
   'export const coverageAreas = [',
-  '  { area: "Foundations",',
+  '  { area: "Foundations", id: "foundations",',
   '    status: "expanded",',
   '    scope: "core",',
   '    pathways: ["Foundations"],',
@@ -27,12 +28,28 @@ const parsed = parseCoverageLedger([
   '];',
 ].join("\n"));
 assert.equal(parsed.length, 1);
+assert.equal(parsed[0].id, "foundations");
+const idFirstParsed = parseCoverageLedger([
+  'export const coverageAreas = [',
+  '  { id: "foundation-first", area: "Foundation first",',
+  '    status: "expanded",',
+  '  },',
+  '];',
+].join("\n"));
+assert.equal(idFirstParsed[0].id, "foundation-first");
 assert.deepEqual(parsed[0].lessonIds, ["intro"]);
 assert.deepEqual(parsed[0].assessmentLessonIds, ["intro"]);
 
 // Keep the source-backed teaching/assessment happy path explicit beside the failure fixtures.
 const valid = validateCoverageLedger([base], new Set(["intro"]), [source]);
 assert.equal(valid.valid, true, JSON.stringify(valid.errors));
+
+const duplicateTopicId = validateCoverageLedger(
+  [base, { ...base, area: "Second", lessonIds: ["second"], assessmentLessonIds: ["second"] }],
+  new Set(["intro", "second"]),
+  [source, source.replace('id: "intro"', 'id: "second"')],
+);
+assert.ok(duplicateTopicId.errors.some((item) => item.code === "duplicate-topic-id"));
 
 const missingLesson = validateCoverageLedger(
   [{ ...base, lessonIds: ["missing"], assessmentLessonIds: ["missing"] }],
@@ -68,7 +85,7 @@ assert.ok(invalidPrerequisite.errors.some((item) => item.code === "prerequisite-
 const cycle = validateCoverageLedger(
   [
     { ...base, lessonIds: ["intro"], prerequisiteLessonIds: ["second"], assessmentLessonIds: ["intro"] },
-    { ...base, area: "Second", lessonIds: ["second"], prerequisiteLessonIds: ["intro"], assessmentLessonIds: ["second"] },
+    { ...base, id: "second-topic", area: "Second", lessonIds: ["second"], prerequisiteLessonIds: ["intro"], assessmentLessonIds: ["second"] },
   ],
   new Set(["intro", "second"]),
   [

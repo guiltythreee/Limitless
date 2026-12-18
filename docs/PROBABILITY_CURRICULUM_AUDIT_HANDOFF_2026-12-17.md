@@ -161,3 +161,15 @@ The Probability evidence implementation was replayed onto current main after PR 
 - Issue #535 remains open; do not claim cross-discipline completion or close it until all 12 issue gates have evidence.
 
 Validation boundary: the passing PR #580 workflow is historical implementation evidence tied to its exact source head; this handoff correction does not rerun that application build or substitute for the independent academic and accessibility reviews listed above.
+
+
+## Dashboard topic hierarchy integration — 2026-12-18
+
+- [PR #825](https://github.com/guiltythreee/Limitless/pull/825) connects Probability's existing 35 source-owned coverage areas to the internal expandable curriculum dashboard.
+- The 35 stable topic IDs were recovered from the additive ledger change in stale PR #611. After stripping only those ID fields, the PR #611 coverage ledger exactly matches current-main coverage content; the stale draft quality profile was not ported.
+- The existing Probability Studies registration now projects 35 topic nodes beneath `probability-course` and all 63 existing lesson IDs beneath their unique owning topic. Registration-time checks reject missing topic IDs, duplicate lesson ownership and lessons without coverage mappings.
+- `studies-catalog.js` was regenerated from the existing registration projection. It contains structural metadata only; lesson bodies, question/answer payloads and learner progress remain excluded.
+- The shared Studies reference-registration test now asserts topic count, lesson count, parent integrity, unique lesson identities and full source-ledger mapping.
+- Reuse decision: **Borrow** the existing `StudyContentRef.kind` / `parentId` contract, shared registry validation, Worker nested-tree builder and dashboard recursive renderer. No new registry or dashboard UI was created.
+- Validation boundary: PR #825 exact-head CI and generated-catalogue freshness are pending. This integration exposes source-backed navigation structure only; it does not certify Probability curriculum quality or close any of issue #535's academic review gates.
+- Preservation: lesson/question IDs, routes, pathways, grading and progress storage contracts are unchanged.
