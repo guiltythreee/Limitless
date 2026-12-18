@@ -6,6 +6,18 @@ const env = { SUPABASE_URL: "https://supabase.example", SUPABASE_PUBLISHABLE_KEY
 const originalFetch = globalThis.fetch;
 const response = (data, status = 200, headers = {}) => new Response(typeof data === "string" ? data : JSON.stringify(data), { status, headers: { "Content-Type": "application/json", ...headers } });
 const request = (path = "/api/internal/dev-dashboard/summary", options = {}) => new Request("https://limitless.example" + path, options);
+const sampleCatalogSource = "globalThis.LIMITLESS_STUDIES_CATALOG = " + JSON.stringify([
+  { id: "probability", title: "Probability", description: "Probability curriculum", href: "probability/studies/", courses: [{ id: "probability-course", title: "Probability Archive", route: "/" }], capabilities: ["theory", "practice"], completion: { contentKind: "lesson", totalContent: 63 } },
+]) + ";\\n";
+const sampleTaxonomy = { directories: [{ id: "studies", items: [{ id: "probability", title: "Probability", kind: "academic-discipline", route: "probability/studies/", status: "available", registrationId: "probability", curriculumReadiness: "published" }] }], tools: [] };
+const sampleIntegrationRegistry = { integrations: [
+  { id: "workflow-security", name: "Workflow security", lifecycle_status: "active", category: "ci_security", components: [{ name: "actionlint", version: "1.7.12" }], execution_modes: ["github_actions"], contract_tests: ["actionlint"], owner_paths: [".github/workflows/"], integration_points: ["Workflow checks"], security_boundary: "Read-only CI", human_acceptance: ["Review new findings"] },
+  { id: "web-quality", name: "Browser quality", lifecycle_status: "active", category: "ci_quality", components: [{ name: "Playwright", version: "1.66.0" }], execution_modes: ["github_actions"], contract_tests: ["browser tests"], owner_paths: ["tooling/web-quality/"], integration_points: ["Browser checks"], security_boundary: "Local preview", human_acceptance: [] },
+] };
+const githubFile = (content) => ({ encoding: "base64", content: Buffer.from(content, "utf8").toString("base64") });
+const sampleHealthRun = { id: 999, event: "push", status: "completed", conclusion: "success", head_sha: "healthsha", html_url: "https://github.com/guiltythreee/Limitless/actions/runs/999", updated_at: "2026-12-18T12:00:00Z" };
+const sampleHealthJobs = { jobs: ["workflow-security", "dependency-vulnerability-scan", "upstream-release-drift", "browser-quality"].map((name) => ({ name, status: "completed", conclusion: "success" })) };
+
 async function test(name, fn) {
   try { await fn(); process.stdout.write("PASS " + name + "\n"); }
   catch (error) { process.stderr.write("FAIL " + name + "\n" + (error.stack || error) + "\n"); process.exitCode = 1; }
@@ -46,6 +58,11 @@ await test("owner receives read-only exact-head summary and private no-store res
     if (url.includes("/pulls?state=open")) return response([{ number: 711, title: "Retry", html_url: "https://github.com/guiltythreee/Limitless/pull/711", state: "open", draft: false, updated_at: "2026-12-17T12:00:00Z", head: { sha: "abcdef123456", ref: "fix/retry" }, base: { ref: "main" }, mergeable_state: "behind", requested_reviewers: [], labels: [] }]);
     if (url.includes("/pulls?state=closed")) return response([{ number: 700, title: "Merged", html_url: "https://github.com/guiltythreee/Limitless/pull/700", state: "closed", merged_at: "2026-12-16T12:00:00Z", updated_at: "2026-12-16T12:00:00Z", head: { sha: "mergedsha" }, base: { ref: "main" }, labels: [], requested_reviewers: [] }]);
     if (url.includes("deploy-cloudflare.yml/runs")) return response({ workflow_runs: [{ name: "Cloudflare deploy", status: "completed", conclusion: "success", head_branch: "main", head_sha: "deploysha", html_url: "https://github.com/guiltythreee/Limitless/actions/runs/123", updated_at: "2026-12-17T12:00:00Z" }] });
+    if (url.includes("/contents/studies-catalog.js")) return response(githubFile(sampleCatalogSource));
+    if (url.includes("/contents/shared/studies/academic-taxonomy.json")) return response(githubFile(JSON.stringify(sampleTaxonomy)));
+    if (url.includes("/contents/tooling/integrations/registry.json")) return response(githubFile(JSON.stringify(sampleIntegrationRegistry)));
+    if (url.includes("open-source-tooling.yml/runs")) return response({ workflow_runs: [sampleHealthRun] });
+    if (url.includes("/actions/runs/999/jobs")) return response(sampleHealthJobs);
     if (url.includes("/check-runs?")) return response({ check_runs: [{ name: "Build", status: "completed", conclusion: "success", html_url: "https://github.com/guiltythreee/Limitless/actions/runs/124" }, { name: "Browser", status: "in_progress" }] });
     if (url.endsWith("/status")) return response({ state: "success", statuses: [{ context: "Legacy status", state: "success", target_url: "https://github.com/guiltythreee/Limitless/actions/runs/125" }] });
     throw new Error("Unexpected upstream URL: " + url);
@@ -55,6 +72,12 @@ await test("owner receives read-only exact-head summary and private no-store res
   const data = await result.json();
   assert.equal(data.issues[0].number, 721); assert.equal(data.pullRequests[0].checks.state, "pending"); assert.equal(data.pullRequests[0].checks.total, 3); assert.equal(data.pullRequests[0].checks.success, 2);
   assert.equal(data.deployment.conclusion, "success"); assert.equal(data.recentMerges[0].number, 700);
+  assert.equal(data.courses.registeredCount, 1);
+  assert.equal(data.courses.disciplines[0].lessonDenominator, 63);
+  assert.equal(data.courses.disciplines[0].readiness, "published");
+  assert.equal(data.courses.trackedLessonDenominators, 1);
+  assert.equal(data.integrations.counts.healthy, 2);
+  assert.equal(data.integrations.integrations[0].health.status, "Healthy");
   assert.ok(calls.some((call) => call.url.includes("/commits/abcdef123456/check-runs")));
   assert.ok(calls.every((call) => !call.init.method || call.init.method === "GET"));
   const githubCalls = calls.filter((call) => call.url.startsWith("https://api.github.com/"));
@@ -96,6 +119,11 @@ await test("public GitHub responses cache on same-origin keys, not owner respons
     if (url.startsWith("https://api.github.com/")) {
       githubCalls += 1;
       if (url.includes("/issues?")) return response([], 200, { Link: '<https://api.github.com/repos/guiltythreee/Limitless/issues?state=open&per_page=100&page=2>; rel="next"' });
+      if (url.includes("/contents/studies-catalog.js")) return response(githubFile(sampleCatalogSource));
+      if (url.includes("/contents/shared/studies/academic-taxonomy.json")) return response(githubFile(JSON.stringify(sampleTaxonomy)));
+      if (url.includes("/contents/tooling/integrations/registry.json")) return response(githubFile(JSON.stringify(sampleIntegrationRegistry)));
+      if (url.includes("open-source-tooling.yml/runs")) return response({ workflow_runs: [sampleHealthRun] });
+      if (url.includes("/actions/runs/999/jobs")) return response(sampleHealthJobs);
       if (url.includes("/pulls?") || url.includes("deploy-cloudflare.yml/runs")) return response(url.includes("deploy-cloudflare") ? { workflow_runs: [] } : []);
       if (url.endsWith("/status")) return response({ state: "success", statuses: [] });
     }
