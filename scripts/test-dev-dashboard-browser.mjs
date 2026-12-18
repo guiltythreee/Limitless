@@ -28,7 +28,7 @@ const sample = {
   pullRequests: [{ number: 734, title: "Read-only dashboard", url: "https://github.com/guiltythreee/Limitless/pull/734", draft: true, updatedAt: "2026-12-17T11:00:00Z", headRef: "feature/dashboard", baseRef: "main", headSha: "0123456789abcdef", mergeableState: "unknown", requestedReviewers: [], checks: { state: "success", total: 3, success: 3, failure: 0, pending: 0, items: [] }, checksNotLoaded: false }],
   courses: {
     registeredCount: 1, trackedLessonDenominators: 1, plannedSubjectCount: 1,
-    semantics: "Taxonomy readiness is not certification.",
+    semantics: "Taxonomy readiness is not certification.",\n    curriculumTree: { directories: [{ id: "studies", title: "Studies & Disciplines", kind: "directory", children: [{ id: "mathematics", title: "Mathematics", kind: "academic-discipline", children: [{ id: "analysis", title: "Analysis", kind: "branch", children: [{ id: "calculus", title: "Calculus", kind: "subject", readiness: "partial", registered: true, description: "Limits, derivatives and integrals.", courseUnits: [{ id: "calculus-course", title: "Calculus", route: "/", capabilities: ["theory"] }], lessonDenominator: null, capabilities: ["theory"], children: [] }] }] }] }], tools: [] },
     disciplines: [{ id: "probability", title: "Probability", description: "Probability curriculum", href: "/probability/studies/", readiness: "published", courseCount: 1, courseUnits: [{ id: "probability-course", title: "Probability Archive", route: "/", capabilities: ["theory", "practice"] }], lessonDenominator: 63, capabilities: ["theory", "practice"] }],
     plannedSubjects: [{ id: "stochastic-processes", title: "Stochastic Processes", description: "Planned mathematics subject." }],
     additionalPrograms: [{ id: "cpLearningCentre", title: "Competitive Programming Learning Centre", href: "/codeforces-red/#learning", moduleCount: 30, checkpoints: ["concept", "cpp", "practice"], kind: "learning-track" }],
@@ -76,7 +76,7 @@ try {
     assert.equal(await page.locator("#metric-lessons").textContent(), "1/1");
     assert.equal(await page.locator("#metric-planned").textContent(), "1");
     assert.equal(await page.locator("#metric-integrations").textContent(), "1/1");
-    assert.match(await page.locator("#course-list").textContent(), /Probability/);
+    assert.match(await page.locator("#course-list").textContent(), /Mathematics/);\n    assert.match(await page.locator("#course-list").textContent(), /Calculus/);\n    assert.equal(await page.locator("#course-list details").count(), 4);\n    await page.locator("#expand-curriculum").click();\n    assert.equal(await page.locator("#course-list details[open]").count(), 4);\n    await page.locator("#collapse-curriculum").click();\n    assert.equal(await page.locator("#course-list details[open]").count(), 0);
     assert.match(await page.locator("#course-list").textContent(), /63 registered lessons/);
     assert.match(await page.locator("#planned-subject-list").textContent(), /Stochastic Processes/);
     assert.match(await page.locator("#integration-list").textContent(), /Browser quality/);
