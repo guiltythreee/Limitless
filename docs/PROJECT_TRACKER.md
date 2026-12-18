@@ -1,4 +1,4 @@
-**Last updated:** 2026-12-17 (IST; current main `4605de4d359b6a78956ac14ae0efb1033ae254fa`; PR #713 local-only Bookkeys/Lectern sync, PR #740 Math Trainer storage recovery, PR #747 CP local checklist backup and PR #749 deterministic Statistics build all merged. The next Cloudflare deployment awaits the fresh Statistics export publisher run; no production deployment is claimed yet.)
+**Last updated:** 2026-12-18 (IST; current main `5229744421eec24f1ebd6118f4b5692bb5948c8f`; PR #777 deterministic build IDs remains open for exact-head checks and high-risk review; static-export full-route asset-closure and version-skew verification is being added in a separate non-production change. No production deployment or asset migration is claimed.)
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
@@ -670,3 +670,17 @@ The owner reports both Cloudflare Production secrets are configured. Live produc
 **Merge/deployment state:** PR #767 remains open. No merge or Cloudflare production deployment has occurred. The repository's issue/PR acceptance policy requires manual review of Worker, UI and authentication paths; do not bypass this security gate.
 
 **Next action:** complete the required security review, then proceed with the approved merge/deployment and live anonymous 401 / owner 200 / non-owner 403 production smoke tests. Do not expose or request secret values.
+
+
+## Static-export asset closure and version-skew verification — 18 December 2026
+
+**Current branch:** `rebase/static-export-asset-closure`, based on main `5229744421eec24f1ebd6118f4b5692bb5948c8f`. **Status:** implementation prepared; exact-head CI and prototype staging validation pending. This is a non-production verification change.
+
+- `scripts/static-export-asset-closure.mjs` inventories every HTML route in a staged asset tree and follows local HTML attributes, `srcset`, inline styles, CSS `url()` / `@import`, and local JavaScript imports / asset-path literals.
+- It conservatively includes every `_next/static/chunks/` file in each of the five module exports because Next.js can request route-level chunks after initial hydration.
+- `compareStaticAssetCompatibility(previous, next)` checks both directions: assets referenced by previous pages must exist in the next release, and assets referenced by next pages must exist in the previous release. It also rejects changed bytes under a shared referenced path.
+- `scripts/compare-static-export-releases.mjs` exposes the comparison for two extracted immutable release directories.
+- `scripts/verify-static-export-stage.mjs` now checks closure across every staged HTML page, not only the ten required module route roots. The prototype staging workflow runs five synthetic tests covering complete closure, a missing route asset, old/new-only assets, compatibility-union retention, and same-path content changes.
+- The synthetic checks are also wired into the existing site-navigation contract workflow so regression tests run on relevant PRs without invoking a production deployment.
+- This is a detector, not a production compatibility strategy. It does not create an asset union, add version affinity, change the Worker, or prove Cloudflare propagation/rollback behavior. JavaScript parsing is intentionally conservative and does not claim to discover every runtime-computed URL. A real Cloudflare deployment/rollback experiment remains a separate approval gate.
+- No generated exports, source markers, routes, learner data, Supabase state, Cloudflare configuration, or production deployment path are changed.
