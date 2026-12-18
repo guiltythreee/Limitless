@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - prototype/static-export-build-stage
+      - test/static-export-asset-closure
   workflow_dispatch:
 
 permissions:
