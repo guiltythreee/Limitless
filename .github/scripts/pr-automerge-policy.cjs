@@ -33,6 +33,13 @@ const VALIDATION_RULES = Object.freeze([
     'linear-algebra-source/app/studies/registration.ts',
     'linear-algebra-source/scripts/validate-curriculum.mjs',
   ]), workflow: 'Content Processing Engine' },
+  // Combinatorics published-topic metadata and its source-list consumer are validated by the Content Engine.
+  { paths: new Set([
+    'combinatorics/index.html',
+    'combinatorics/published-topics.mjs',
+    'combinatorics/registration.ts',
+    'scripts/test-learner-facing-curriculum-boundary.mjs',
+  ]), workflow: 'Content Processing Engine' },
   { prefix: 'probability-source/', workflow: 'Build Probability' },
   { prefix: 'statistics-source/', workflow: 'Build Statistics' },
   { prefix: 'linear-algebra-source/', workflow: 'Build Linear Algebra' },
@@ -168,7 +175,9 @@ function isUiPath(value) {
     || path === 'probability-source/scripts/curriculum-evidence.mjs'
     || path === 'probability-source/scripts/validate-curriculum.mjs'
     || path === 'logical-reasoning-source/scripts/validate-curriculum.mjs'
-    || path === 'linear-algebra-source/scripts/validate-curriculum.mjs') return false;
+    || path === 'linear-algebra-source/scripts/validate-curriculum.mjs'
+    || path === 'combinatorics/index.html'
+    || path === 'combinatorics/published-topics.mjs') return false;
   if (path.startsWith('scripts/') || isTestPath(path)) return false;
   return /\.(css|scss|sass|less|html?|js|mjs|tsx|jsx|svg|png|jpe?g|gif|webp|avif|woff2?|ttf|otf)$/i.test(path);
 }
