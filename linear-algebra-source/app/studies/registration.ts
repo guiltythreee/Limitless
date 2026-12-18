@@ -79,7 +79,7 @@ export const LINEAR_ALGEBRA_STUDIES_REGISTRATION = {
       kind: "topic" as const,
       title: area.area,
       description: `${area.status} · ${area.scope}`,
-      parentId: linearAlgebraTopicByLessonId.get(lesson.id)!,
+      parentId: "algebra-course",
     })),
     ...lessons.map((lesson) => ({
       id: lesson.id,
@@ -87,7 +87,7 @@ export const LINEAR_ALGEBRA_STUDIES_REGISTRATION = {
       kind: "lesson" as const,
       title: lesson.title,
       description: lesson.description,
-      parentId: "algebra-course",
+      parentId: linearAlgebraTopicByLessonId.get(lesson.id)!,
       route: `/linear-algebra/?lesson=${lesson.id}`,
     })),
   ],
