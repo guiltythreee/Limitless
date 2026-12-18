@@ -239,8 +239,10 @@ function buildCurriculumTree(taxonomy, disciplines) {
     tools: (taxonomy.tools || []).map((tool) => view(tool, "learning-tool")),
   };
 }
-function buildCourseOverview(catalogue, taxonomy, progressTrackers = {}) {
+function buildCourseOverview(catalogue, taxonomy, progressTrackers = {}, contentIndex = {}) {
   if (!Array.isArray(catalogue) || !Array.isArray(taxonomy?.directories)) throw new Error("Studies catalogue or academic taxonomy has an invalid shape.");
+  if (contentIndex?.schemaVersion !== 1 || !Array.isArray(contentIndex.disciplines)) throw new Error("Generated Studies curriculum index has an invalid shape.");
+  const contentByDiscipline = new Map(contentIndex.disciplines.map((item) => [item.id, item]));
   const nodes = flattenTaxonomy(taxonomy);
   const byRegistration = new Map(nodes.filter((node) => node.registrationId).map((node) => [node.registrationId, node]));
   const disciplines = catalogue.map((item) => {
@@ -249,7 +251,8 @@ function buildCourseOverview(catalogue, taxonomy, progressTrackers = {}) {
       contentKind: "lesson", totalContent: Number.isInteger(item.completion.totalContent) ? item.completion.totalContent : null,
     } : null;
     const courses = Array.isArray(item.courses) ? item.courses : [];
-    const contentItems = Array.isArray(item.contentItems) ? item.contentItems : [];
+    const sourceContent = contentByDiscipline.get(item.id);
+    const contentItems = Array.isArray(sourceContent?.contentItems) ? sourceContent.contentItems : [];
     const contentCounts = {};
     for (const contentItem of contentItems) {
       if (!contentItem || typeof contentItem.kind !== "string") continue;
@@ -288,7 +291,7 @@ function buildCourseOverview(catalogue, taxonomy, progressTrackers = {}) {
     trackedLessonDenominators: disciplines.filter((item) => item.lessonDenominator !== null).length,
     plannedSubjects, plannedSubjectCount: plannedSubjects.length,
     additionalPrograms, additionalProgramCount: additionalPrograms.length,
-    source: "discipline-owned Studies registrations via studies-catalog.js + shared/studies/academic-taxonomy.json",
+    source: "discipline-owned Studies registrations via generated curriculum index + studies-catalog.js + academic taxonomy",
     semantics: "Every registered content reference is projected from its discipline-owned Studies registration and nested by its existing parentId. These are registered source items, not a claim of curriculum completeness or publication certification. Lesson denominators appear only where a canonical completion source exists. Taxonomy readiness is not a percentage. Learner progress is not read.",
   };
 }
@@ -419,6 +422,7 @@ async function summary(env, origin) {
     githubJson(GITHUB_API + "/repos/" + REPOSITORY + "/actions/workflows/deploy-cloudflare.yml/runs?branch=main&per_page=5", token, origin),
     githubFileText("studies-catalog.js", token, origin),
     githubFileText("shared/studies/academic-taxonomy.json", token, origin),
+    githubFileText("tooling/generated/studies-curriculum-index.json", token, origin),
     githubFileText("tooling/integrations/registry.json", token, origin),
     githubJson(GITHUB_API + "/repos/" + REPOSITORY + "/actions/workflows/open-source-tooling.yml/runs?branch=main&per_page=1", token, origin),
   ]);
@@ -454,28 +458,29 @@ async function summary(env, origin) {
   } : null;
 
   let courses = null;
-  if (results[4].status === "fulfilled" && results[5].status === "fulfilled") {
+  if (results[4].status === "fulfilled" && results[5].status === "fulfilled" && results[6].status === "fulfilled") {
     try {
       courses = buildCourseOverview(
         parseGeneratedAssignment(results[4].value, "LIMITLESS_STUDIES_CATALOG"),
         JSON.parse(results[5].value),
         parseGeneratedAssignment(results[4].value, "LIMITLESS_STUDY_PROGRESS_TRACKERS"),
+        JSON.parse(results[6].value),
       );
     } catch (error) { warnings.push("Course content overview: " + sourceError(error)); }
-  } else warnings.push("Course content overview: " + sourceError(results[4].reason || results[5].reason));
+  } else warnings.push("Course content overview: " + sourceError(results[4].reason || results[5].reason || results[6].reason));
 
   let integrations = null;
-  if (results[6].status === "fulfilled" && results[7].status === "fulfilled") {
+  if (results[7].status === "fulfilled" && results[8].status === "fulfilled") {
     try {
-      const integrationRun = Array.isArray(results[7].value.data.workflow_runs) ? results[7].value.data.workflow_runs[0] || null : null;
+      const integrationRun = Array.isArray(results[8].value.data.workflow_runs) ? results[8].value.data.workflow_runs[0] || null : null;
       let integrationJobs = [];
       if (integrationRun) {
         const jobsResult = await githubJson(GITHUB_API + "/repos/" + REPOSITORY + "/actions/runs/" + integrationRun.id + "/jobs?per_page=100", token, origin);
         integrationJobs = Array.isArray(jobsResult.data.jobs) ? jobsResult.data.jobs : [];
       }
-      integrations = integrationHealth(JSON.parse(results[6].value), integrationRun, integrationJobs);
+      integrations = integrationHealth(JSON.parse(results[7].value), integrationRun, integrationJobs);
     } catch (error) { warnings.push("Integration health: " + sourceError(error)); }
-  } else warnings.push("Integration registry/health: " + sourceError(results[6].reason || results[7].reason));
+  } else warnings.push("Integration registry/health: " + sourceError(results[7].reason || results[8].reason));
 
   let platformSystems = null;
   if (latest) {
