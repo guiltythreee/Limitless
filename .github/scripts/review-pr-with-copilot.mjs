@@ -1,4 +1,4 @@
-import { appendFile, mkdir, readFile } from "node:fs/promises";
+import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { extractReuseSection, parseExternalCandidateReceipts, verifyExternalReuseEvidence } from "./verify-reuse-evidence.mjs";
@@ -280,7 +280,8 @@ async function main() {
   const { prompt, headSha, complete } = await buildContext(payload, token);
   if (!complete) throw new Error("Review context is incomplete or truncated; Copilot inference was not run. The check is blocked rather than paying for a partial review.");
   await mkdir(tempDir + "/copilot-home", { recursive: true });
-  const output = runCopilot(prompt, token, tempDir);
+  await writeFile(tempDir + "/review-prompt.md", prompt, { encoding: "utf8", mode: 0o600 });
+  const output = runCopilot(buildCopilotCommandPrompt(), token, tempDir);
   const parsed = parseReviewOutput(output);
   if (!parsed.valid) throw new Error("Independent reviewer returned an invalid result: " + parsed.errors.join(" "));
   const completeness = enforceReviewCompleteness(parsed.value, complete);
