@@ -31,12 +31,17 @@ const sample = {
     semantics: "Taxonomy readiness is not certification.",
     disciplines: [{ id: "probability", title: "Probability", description: "Probability curriculum", href: "/probability/studies/", readiness: "published", courseCount: 1, courseUnits: [{ id: "probability-course", title: "Probability Archive", route: "/", capabilities: ["theory", "practice"] }], lessonDenominator: 63, capabilities: ["theory", "practice"] }],
     plannedSubjects: [{ id: "stochastic-processes", title: "Stochastic Processes", description: "Planned mathematics subject." }],
+    additionalPrograms: [{ id: "cpLearningCentre", title: "Competitive Programming Learning Centre", href: "/codeforces-red/#learning", moduleCount: 30, checkpoints: ["concept", "cpp", "practice"], kind: "learning-track" }],
   },
   integrations: {
     run: { id: 999, event: "push", status: "completed", conclusion: "success", headSha: "healthsha", url: "https://github.com/guiltythreee/Limitless/actions/runs/999", updatedAt: "2026-12-17T10:00:00Z" },
     counts: { total: 1, healthy: 1, needsAttention: 0, degraded: 0, notRun: 0 },
     integrations: [{ id: "web-quality", name: "Browser quality", lifecycleStatus: "active", category: "ci_quality", components: [{ name: "Playwright", version: "1.66.0" }], executionModes: ["github_actions"], ownerPaths: ["tooling/web-quality/"], integrationPoints: ["Browser checks"], contractTests: ["browser tests"], securityBoundary: "Local preview", humanAcceptance: [], health: { status: "Healthy", rationale: "All mapped checks passed.", jobs: [{ name: "browser-quality", status: "completed", conclusion: "success" }] } }],
   },
+  platformSystems: [
+    { id: "cloudflare", name: "Cloudflare Worker and static assets", status: "Verified", evidence: [{ name: "Deploy Worker and static assets", status: "completed", conclusion: "success" }], runUrl: "https://github.com/guiltythreee/Limitless/actions/runs/123" },
+    { id: "maths-trainer", name: "Maths Trainer production experience", status: "Verified", evidence: [{ name: "Verify Maths Trainer production experience and progress backup round-trip", status: "completed", conclusion: "success" }], runUrl: "https://github.com/guiltythreee/Limitless/actions/runs/123" },
+  ],
   recentMerges: [],
   deployment: { name: "Cloudflare production deployment", status: "completed", conclusion: "success", branch: "main", headSha: "abcdef0123456789", url: "https://github.com/guiltythreee/Limitless/actions/runs/123", updatedAt: "2026-12-17T10:00:00Z" },
 };
@@ -76,6 +81,11 @@ try {
     assert.match(await page.locator("#planned-subject-list").textContent(), /Stochastic Processes/);
     assert.match(await page.locator("#integration-list").textContent(), /Browser quality/);
     assert.match(await page.locator("#integration-list").textContent(), /Healthy/);
+    assert.match(await page.locator("#learning-track-list").textContent(), /Competitive Programming Learning Centre/);
+    assert.match(await page.locator("#learning-track-list").textContent(), /30 modules/);
+    assert.match(await page.locator("#platform-system-list").textContent(), /Cloudflare Worker and static assets/);
+    assert.match(await page.locator("#platform-system-list").textContent(), /Maths Trainer production experience/);
+    assert.match(await page.locator("#platform-system-list").textContent(), /Verified/);
     assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"), "noindex,nofollow,noarchive");
     assert.equal(await page.getByRole("status").count(), 1);
     await context.close();
