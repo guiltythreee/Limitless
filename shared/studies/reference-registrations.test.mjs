@@ -10,6 +10,7 @@ import { PROBABILITY_STUDIES_REGISTRATION } from "../../probability-source/app/s
 import { METALLURGY_STUDIES_REGISTRATION } from "../../metallurgy-source/app/studies/registration.ts";
 import { QUANT_TRADING_STUDIES_REGISTRATION } from "../../quant-trading/registration.ts";
 import { QUANT_TRADING_TOPICS } from "../../quant-trading/topics.mjs";
+import { QUANT_CURRICULUM } from "../../quant-trading/curriculum.mjs";
 import { GAME_THEORY_STAGES, GAME_THEORY_TOPICS } from "../../game-theory/curriculum-data.mjs";
 import { buildStudyCurriculumStateIndex } from "./academic-taxonomy.mjs";
 import { STUDY_REGISTRATIONS } from "./registrations.ts";
@@ -58,6 +59,18 @@ assert.ok(!metallurgy.descriptor.capabilities.includes("theory"), "discipline-le
 const quantTrading = QUANT_TRADING_STUDIES_REGISTRATION;
 assert.equal(QUANT_TRADING_TOPICS.length, 48);
 assert.equal(quantTrading.content.filter((item) => item.kind === "topic").length, QUANT_TRADING_TOPICS.length);
+const quantLessonModuleIds = new Set([
+  "python", "market-microstructure", "market-making", "options-derivatives",
+  "position-sizing-kelly", "quant-interview-prep",
+]);
+assert.equal(quantTrading.content.filter((item) => item.kind === "lesson").length,
+  QUANT_TRADING_TOPICS.reduce((sum, topic) =>
+    sum + (quantLessonModuleIds.has(topic.id) ? (QUANT_CURRICULUM[topic.id]?.lessons?.length ?? 0) : 0), 0),
+  "Quant Trading registration must expose its applied/computational lesson titles without copying lesson bodies");
+const gameTheoryRegistration = registrations.find((registration) => registration.descriptor.id === "game-theory");
+assert.equal(gameTheoryRegistration.content.filter((item) => item.kind === "lesson").length,
+  GAME_THEORY_TOPICS.reduce((sum, topic) => sum + topic.lessons.length, 0),
+  "Game Theory registration must expose existing lesson titles without copying lesson bodies");
 assert.equal(quantTrading.pathways[0].contentIds.length, QUANT_TRADING_TOPICS.length);
 assert.deepEqual(quantTrading.descriptor.capabilities, ["theory"], "Quant Trading must not advertise unimplemented assessment or progress features");
 
