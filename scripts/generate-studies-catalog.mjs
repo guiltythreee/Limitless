@@ -120,6 +120,9 @@ function qualityProfileSummary(profile, content) {
     }
     return false;
   };
+  const topicEvidenceByNode = buildTopicEvidenceById(profile, new Map(content.map((item) => [item.id, item])));
+  const topicCount = content.filter((item) => item.kind === "topic" && isInProfileUnit(item)).length;
+  const topicsWithConceptsCount = Object.values(topicEvidenceByNode).filter((topic) => topic.conceptCount > 0).length;
   return {
     unitId: profile.unitId,
     profileId: profile.profileId,
@@ -137,8 +140,9 @@ function qualityProfileSummary(profile, content) {
     outcomeEvidence,
     lessonCount: content.filter((item) => item.kind === "lesson" && isInProfileUnit(item)).length,
     lessonEvidence,
-    topicCount: topics.length,
-    topicsWithConceptsCount: topics.filter((topic) => Array.isArray(topic.concepts) && topic.concepts.length > 0).length,
+    topicCount,
+    topicEvidenceRecordCount: topics.length,
+    topicsWithConceptsCount,
     conceptCount: concepts.length,
     canonicalElementCount: concepts.reduce((sum, concept) => sum + (Array.isArray(concept.canonicalElements) ? concept.canonicalElements.length : 0), 0),
     illustrationAssetCount: concepts.reduce((sum, concept) => sum + (Array.isArray(concept.illustration?.assets) ? concept.illustration.assets.length : 0), 0),
