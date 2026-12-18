@@ -920,214 +920,312 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         ]
       },
       {
+        "id": "reasoning-topic-statements-connectives-truth-tables",
+        "kind": "topic",
+        "title": "Statements, connectives and truth tables",
+        "description": "Propositions, ¬ ∧ ∨ ⊕, translation from English, tautology and contradiction",
+        "parentId": "reasoning-course"
+      },
+      {
+        "id": "reasoning-topic-logical-equivalence-de-morgan",
+        "kind": "topic",
+        "title": "Logical equivalence and De Morgan",
+        "description": "Equivalence laws, negation of compound statements, simplification",
+        "parentId": "reasoning-course"
+      },
+      {
+        "id": "reasoning-topic-conditionals-contrapositive",
+        "kind": "topic",
+        "title": "Conditionals and contrapositive",
+        "description": "Implication, vacuous truth, converse, inverse, contrapositive, biconditional",
+        "parentId": "reasoning-course"
+      },
+      {
+        "id": "reasoning-topic-valid-arguments-inference",
+        "kind": "topic",
+        "title": "Valid arguments and rules of inference",
+        "description": "Validity versus truth, standard inference rules, common fallacies",
+        "parentId": "reasoning-course"
+      },
+      {
+        "id": "reasoning-topic-quantifiers",
+        "kind": "topic",
+        "title": "Quantifiers",
+        "description": "∀ and ∃, negation, nested quantifiers, translation of All and Some",
+        "parentId": "reasoning-course"
+      },
+      {
+        "id": "reasoning-topic-categorical-syllogisms-set-diagrams",
+        "kind": "topic",
+        "title": "Categorical syllogisms and set diagrams",
+        "description": "All, No, Some statements as set relations and Venn-diagram testing",
+        "parentId": "reasoning-course"
+      },
+      {
+        "id": "reasoning-topic-truth-teller-liar-puzzles",
+        "kind": "topic",
+        "title": "Truth-teller and liar puzzles",
+        "description": "Knights-and-knaves puzzles solved by variables and case analysis",
+        "parentId": "reasoning-course"
+      },
+      {
+        "id": "reasoning-topic-case-analysis-contradiction",
+        "kind": "topic",
+        "title": "Case analysis and proof by contradiction",
+        "description": "Exhaustive cases, contradiction, contrapositive proofs, counterexamples",
+        "parentId": "reasoning-course"
+      },
+      {
+        "id": "reasoning-topic-ordering-seating-grid-puzzles",
+        "kind": "topic",
+        "title": "Ordering, seating and grid puzzles",
+        "description": "Comparison clues, chained inequalities, matching grids and elimination",
+        "parentId": "reasoning-course"
+      },
+      {
+        "id": "reasoning-topic-sequences-patterns-modular-reasoning",
+        "kind": "topic",
+        "title": "Sequences, patterns and modular reasoning",
+        "description": "Number patterns, parity, remainders and invariants in sequences",
+        "parentId": "reasoning-course"
+      },
+      {
+        "id": "reasoning-topic-induction-invariants-extremal",
+        "kind": "topic",
+        "title": "Induction, invariants and extremal arguments",
+        "description": "Induction proofs, quantities that never change, smallest and largest cases",
+        "parentId": "reasoning-course"
+      },
+      {
+        "id": "reasoning-topic-games-strategy-backward-induction",
+        "kind": "topic",
+        "title": "Games, strategy and backward induction",
+        "description": "Winning and losing positions, symmetry strategies, backward reasoning",
+        "parentId": "reasoning-course"
+      },
+      {
+        "id": "reasoning-topic-estimation-fermi-reasoning",
+        "kind": "topic",
+        "title": "Estimation and Fermi reasoning",
+        "description": "Order-of-magnitude estimates and sanity checks",
+        "parentId": "reasoning-course"
+      },
+      {
+        "id": "reasoning-topic-interview-brain-teasers",
+        "kind": "topic",
+        "title": "Interview-style brain teasers",
+        "description": "Mixed puzzles under time pressure that combine the earlier techniques",
+        "parentId": "reasoning-course"
+      },
+      {
         "id": "statements-connectives",
         "kind": "lesson",
         "title": "Statements, Connectives & Truth Tables",
         "description": "Turn sentences into propositions and compute their truth values.",
-        "parentId": "reasoning-course"
+        "parentId": "reasoning-topic-statements-connectives-truth-tables"
       },
       {
         "id": "logical-equivalence",
         "kind": "lesson",
         "title": "Logical Equivalence, De Morgan & Negation",
         "description": "Rewrite statements in equivalent forms and negate them correctly.",
-        "parentId": "reasoning-course"
+        "parentId": "reasoning-topic-logical-equivalence-de-morgan"
       },
       {
         "id": "tautologies-simplification",
         "kind": "lesson",
         "title": "Tautologies, Contradictions & Simplifying Formulas",
         "description": "Classify formulas and decide them without a full truth table.",
-        "parentId": "reasoning-course"
+        "parentId": "reasoning-topic-logical-equivalence-de-morgan"
       },
       {
         "id": "conditionals",
         "kind": "lesson",
         "title": "Conditionals, Converse & Contrapositive",
         "description": "Read “if … then” statements correctly and rewrite them in equivalent forms.",
-        "parentId": "reasoning-course"
+        "parentId": "reasoning-topic-conditionals-contrapositive"
       },
       {
         "id": "valid-arguments",
         "kind": "lesson",
         "title": "Valid Arguments & Rules of Inference",
         "description": "Decide whether a conclusion truly follows from its premises.",
-        "parentId": "reasoning-course"
+        "parentId": "reasoning-topic-valid-arguments-inference"
       },
       {
         "id": "necessary-sufficient",
         "kind": "lesson",
         "title": "Necessary, Sufficient & “Unless”",
         "description": "Translate conditional wording correctly.",
-        "parentId": "reasoning-course"
+        "parentId": "reasoning-topic-conditionals-contrapositive"
       },
       {
         "id": "quantifiers",
         "kind": "lesson",
         "title": "Quantifiers & Their Negations",
         "description": "Say “for all” and “there exists” precisely, and negate them without error.",
-        "parentId": "reasoning-course"
+        "parentId": "reasoning-topic-quantifiers"
       },
       {
         "id": "syllogisms-sets",
         "kind": "lesson",
         "title": "Syllogisms & Set Diagrams",
         "description": "Test categorical arguments with Venn diagrams.",
-        "parentId": "reasoning-course"
+        "parentId": "reasoning-topic-categorical-syllogisms-set-diagrams"
       },
       {
         "id": "quantified-proofs",
         "kind": "lesson",
         "title": "Proving Quantified Statements: Witnesses & Arbitrary Elements",
         "description": "Prove and disprove statements with ∀ and ∃.",
-        "parentId": "reasoning-course"
+        "parentId": "reasoning-topic-quantifiers"
       },
       {
         "id": "knights-knaves",
         "kind": "lesson",
         "title": "Knights, Knaves & Truth-Teller Puzzles",
         "description": "Solve puzzles in which some speakers always lie.",
-        "parentId": "reasoning-course"
+        "parentId": "reasoning-topic-truth-teller-liar-puzzles"
       },
       {
         "id": "case-analysis",
         "kind": "lesson",
         "title": "Case Analysis & Proof by Contradiction",
         "description": "Split a problem into exhaustive cases, or assume the opposite and reach an absurdity.",
-        "parentId": "reasoning-course"
+        "parentId": "reasoning-topic-case-analysis-contradiction"
       },
       {
         "id": "self-reference-consistency",
         "kind": "lesson",
         "title": "Self-Reference, Paradoxes & Consistency",
         "description": "See why some statements cannot be given a truth value, and test sets of statements for consistency.",
-        "parentId": "reasoning-course"
+        "parentId": "reasoning-topic-truth-teller-liar-puzzles"
       },
       {
         "id": "linear-ordering",
         "kind": "lesson",
         "title": "Linear Ordering & Chained Inequalities",
         "description": "Place items in a line from comparison clues.",
-        "parentId": "reasoning-course"
+        "parentId": "reasoning-topic-ordering-seating-grid-puzzles"
       },
       {
         "id": "grid-matching",
         "kind": "lesson",
         "title": "Grid Puzzles & Elimination",
         "description": "Solve matching puzzles with a grid and systematic elimination.",
-        "parentId": "reasoning-course"
+        "parentId": "reasoning-topic-ordering-seating-grid-puzzles"
       },
       {
         "id": "arrangements-adjacency",
         "kind": "lesson",
         "title": "Arrangements, Adjacency & Circular Seating",
         "description": "Count seatings under adjacency and position constraints.",
-        "parentId": "reasoning-course"
+        "parentId": "reasoning-topic-ordering-seating-grid-puzzles"
       },
       {
         "id": "sequences-patterns",
         "kind": "lesson",
         "title": "Number Sequences & Patterns",
         "description": "Find the rule behind a sequence and justify it.",
-        "parentId": "reasoning-course"
+        "parentId": "reasoning-topic-sequences-patterns-modular-reasoning"
       },
       {
         "id": "modular-reasoning",
         "kind": "lesson",
         "title": "Parity, Remainders & Modular Arithmetic",
         "description": "Use remainders to prove impossibility and to compute large powers.",
-        "parentId": "reasoning-course"
+        "parentId": "reasoning-topic-sequences-patterns-modular-reasoning"
       },
       {
         "id": "divisibility-digits",
         "kind": "lesson",
         "title": "Divisibility Rules & Digit Puzzles",
         "description": "Use divisibility tests to solve digit puzzles.",
-        "parentId": "reasoning-course"
+        "parentId": "reasoning-topic-sequences-patterns-modular-reasoning"
       },
       {
         "id": "induction",
         "kind": "lesson",
         "title": "Mathematical Induction",
         "description": "Prove a statement for every positive integer in two steps.",
-        "parentId": "reasoning-course"
+        "parentId": "reasoning-topic-induction-invariants-extremal"
       },
       {
         "id": "invariants-extremal",
         "kind": "lesson",
         "title": "Invariants, Pigeonhole & Extremal Arguments",
         "description": "Find quantities that never change, and use the pigeonhole and extremal principles.",
-        "parentId": "reasoning-course"
+        "parentId": "reasoning-topic-induction-invariants-extremal"
       },
       {
         "id": "strong-induction",
         "kind": "lesson",
         "title": "Strong Induction & Recursive Reasoning",
         "description": "Prove statements where each case depends on several earlier cases.",
-        "parentId": "reasoning-course"
+        "parentId": "reasoning-topic-induction-invariants-extremal"
       },
       {
         "id": "winning-positions",
         "kind": "lesson",
         "title": "Winning & Losing Positions",
         "description": "Classify game positions by working backwards from the end.",
-        "parentId": "reasoning-course"
+        "parentId": "reasoning-topic-games-strategy-backward-induction"
       },
       {
         "id": "strategy-symmetry",
         "kind": "lesson",
         "title": "Symmetry Strategies & Backward Induction",
         "description": "Win games by mirroring, and solve sequential decisions from the end.",
-        "parentId": "reasoning-course"
+        "parentId": "reasoning-topic-games-strategy-backward-induction"
       },
       {
         "id": "nim-xor",
         "kind": "lesson",
         "title": "Nim & the XOR Rule",
         "description": "Solve Nim with the XOR (binary) rule.",
-        "parentId": "reasoning-course"
+        "parentId": "reasoning-topic-games-strategy-backward-induction"
       },
       {
         "id": "fermi-estimation",
         "kind": "lesson",
         "title": "Fermi Estimation",
         "description": "Break an unknown quantity into factors you can estimate.",
-        "parentId": "reasoning-course"
+        "parentId": "reasoning-topic-estimation-fermi-reasoning"
       },
       {
         "id": "bounds-sanity",
         "kind": "lesson",
         "title": "Bounds, Units & Sanity Checks",
         "description": "Bracket an answer between two bounds and test it against common sense.",
-        "parentId": "reasoning-course"
+        "parentId": "reasoning-topic-estimation-fermi-reasoning"
       },
       {
         "id": "scaling-rates",
         "kind": "lesson",
         "title": "Scaling Laws, Rates & Doubling",
         "description": "Estimate how quantities change with size, rate and time.",
-        "parentId": "reasoning-course"
+        "parentId": "reasoning-topic-estimation-fermi-reasoning"
       },
       {
         "id": "information-counting",
         "kind": "lesson",
         "title": "Information Counting & Weighing Puzzles",
         "description": "Use the number of possible outcomes to bound how many tests a puzzle needs.",
-        "parentId": "reasoning-course"
+        "parentId": "reasoning-topic-interview-brain-teasers"
       },
       {
         "id": "mixed-problem-sets",
         "kind": "lesson",
         "title": "Mixed Interview Problems: Putting the Tools Together",
         "description": "Solve problems that do not name their technique, and check the answer.",
-        "parentId": "reasoning-course"
+        "parentId": "reasoning-topic-interview-brain-teasers"
       },
       {
         "id": "hats-parity",
         "kind": "lesson",
         "title": "Hats, Cards & Parity Strategies",
         "description": "Use parity to pass information with a single announcement.",
-        "parentId": "reasoning-course"
+        "parentId": "reasoning-topic-interview-brain-teasers"
       }
     ],
     "capabilities": [
@@ -1210,12 +1308,110 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         ]
       },
       {
+        "id": "algebra-topic-vectors-linear-combinations",
+        "kind": "topic",
+        "title": "Vectors, linear combinations and span",
+        "description": "Vectors in ℝⁿ, linear combinations, span, dot product and length",
+        "parentId": "algebra-course"
+      },
+      {
+        "id": "algebra-topic-linear-systems",
+        "kind": "topic",
+        "title": "Linear systems and elimination",
+        "description": "Ax = b, row and column pictures, row operations, solution outcomes",
+        "parentId": "algebra-course"
+      },
+      {
+        "id": "algebra-topic-row-reduction-solution-sets",
+        "kind": "topic",
+        "title": "Row reduction, rank and solution sets",
+        "description": "Echelon forms, RREF, pivots, free variables, parametric solutions",
+        "parentId": "algebra-course"
+      },
+      {
+        "id": "algebra-topic-matrix-algebra",
+        "kind": "topic",
+        "title": "Matrix algebra and composition",
+        "description": "Products, shapes, composition, transpose, non-commutativity",
+        "parentId": "algebra-course"
+      },
+      {
+        "id": "algebra-topic-inverses",
+        "kind": "topic",
+        "title": "Inverses and invertibility",
+        "description": "Inverse definition, Gauss–Jordan, 2 × 2 formula, product rule",
+        "parentId": "algebra-course"
+      },
+      {
+        "id": "algebra-topic-lu-elementary",
+        "kind": "topic",
+        "title": "Elementary matrices and LU factorization",
+        "description": "Row operations as matrices, A = LU, forward and back substitution, pivoting",
+        "parentId": "algebra-course"
+      },
+      {
+        "id": "algebra-topic-vector-spaces-basis-dimension",
+        "kind": "topic",
+        "title": "Vector spaces, independence, basis and dimension",
+        "description": "Subspaces, linear independence, spanning sets, basis and dimension",
+        "parentId": "algebra-course"
+      },
+      {
+        "id": "algebra-topic-four-fundamental-subspaces-linear-maps",
+        "kind": "topic",
+        "title": "Four fundamental subspaces and linear maps",
+        "description": "Column space, null space, row space, left null space, rank–nullity, change of basis",
+        "parentId": "algebra-course"
+      },
+      {
+        "id": "algebra-topic-orthogonality-projections-least-squares",
+        "kind": "topic",
+        "title": "Orthogonality, projections and least squares",
+        "description": "Orthogonal subspaces, projections, normal equations, regression",
+        "parentId": "algebra-course"
+      },
+      {
+        "id": "algebra-topic-determinants-qr-factorization",
+        "kind": "topic",
+        "title": "Determinants and QR factorization",
+        "description": "Determinant properties, cofactors, Gram–Schmidt, QR",
+        "parentId": "algebra-course"
+      },
+      {
+        "id": "algebra-topic-eigenvalues-diagonalization",
+        "kind": "topic",
+        "title": "Eigenvalues and diagonalization",
+        "description": "Characteristic polynomial, eigenvectors, diagonalization, matrix powers",
+        "parentId": "algebra-course"
+      },
+      {
+        "id": "algebra-topic-symmetric-positive-definite",
+        "kind": "topic",
+        "title": "Symmetric matrices and positive definiteness",
+        "description": "Planned coverage: Spectral theorem, quadratic forms, positive definite matrices, Cholesky",
+        "parentId": "algebra-course"
+      },
+      {
+        "id": "algebra-topic-svd-low-rank-approximation",
+        "kind": "topic",
+        "title": "SVD and low-rank approximation",
+        "description": "Planned coverage: Singular value decomposition, pseudoinverse, principal components",
+        "parentId": "algebra-course"
+      },
+      {
+        "id": "algebra-topic-quant-finance-data-applications",
+        "kind": "topic",
+        "title": "Applications to quant finance and data",
+        "description": "Planned coverage: Regression, covariance matrices, Markov chains, portfolio linear algebra",
+        "parentId": "algebra-course"
+      },
+      {
         "id": "vectors-linear-combinations",
         "kind": "lesson",
         "title": "Vectors, Linear Combinations & Span",
         "description": "Add and scale vectors, form linear combinations and describe everything they can reach.",
         "route": "/linear-algebra/?lesson=vectors-linear-combinations",
-        "parentId": "algebra-course"
+        "parentId": "algebra-topic-vectors-linear-combinations"
       },
       {
         "id": "linear-systems",
@@ -1223,7 +1419,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Linear Systems: Row & Column Pictures",
         "description": "Write systems as Ax = b, see them as intersecting lines or as combinations of columns, and solve them by elimination.",
         "route": "/linear-algebra/?lesson=linear-systems",
-        "parentId": "algebra-course"
+        "parentId": "algebra-topic-linear-systems"
       },
       {
         "id": "row-reduction-solution-sets",
@@ -1231,7 +1427,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Row Reduction, Pivots & Free Variables",
         "description": "Reduce to RREF, read off rank, and write the complete solution set of a linear system.",
         "route": "/linear-algebra/?lesson=row-reduction-solution-sets",
-        "parentId": "algebra-course"
+        "parentId": "algebra-topic-row-reduction-solution-sets"
       },
       {
         "id": "matrix-algebra",
@@ -1239,7 +1435,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Matrix Multiplication, Transpose & Composition",
         "description": "Multiply matrices, understand products as composition, and use transposes correctly.",
         "route": "/linear-algebra/?lesson=matrix-algebra",
-        "parentId": "algebra-course"
+        "parentId": "algebra-topic-matrix-algebra"
       },
       {
         "id": "inverses",
@@ -1247,7 +1443,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Inverses & Invertibility",
         "description": "Decide when a square matrix has an inverse and compute it by Gauss–Jordan elimination or the 2 × 2 formula.",
         "route": "/linear-algebra/?lesson=inverses",
-        "parentId": "algebra-course"
+        "parentId": "algebra-topic-inverses"
       },
       {
         "id": "lu-elementary",
@@ -1255,7 +1451,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Elementary Matrices & LU Factorization",
         "description": "Record elimination as matrix multiplication and use the LU factorization to solve systems efficiently.",
         "route": "/linear-algebra/?lesson=lu-elementary",
-        "parentId": "algebra-course"
+        "parentId": "algebra-topic-lu-elementary"
       },
       {
         "id": "subspaces",
@@ -1263,7 +1459,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Vector Spaces & Subspaces",
         "description": "Learn the subspace test and recognise null spaces, column spaces and spans as subspaces.",
         "route": "/linear-algebra/?lesson=subspaces",
-        "parentId": "algebra-course"
+        "parentId": "algebra-topic-vector-spaces-basis-dimension"
       },
       {
         "id": "linear-independence",
@@ -1271,7 +1467,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Linear Independence",
         "description": "Decide when a set of vectors has redundancy, using combinations and pivots.",
         "route": "/linear-algebra/?lesson=linear-independence",
-        "parentId": "algebra-course"
+        "parentId": "algebra-topic-vector-spaces-basis-dimension"
       },
       {
         "id": "basis-dimension",
@@ -1279,7 +1475,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Basis, Dimension & Coordinates",
         "description": "Describe a subspace with a basis, measure it with its dimension, and compute coordinates.",
         "route": "/linear-algebra/?lesson=basis-dimension",
-        "parentId": "algebra-course"
+        "parentId": "algebra-topic-vector-spaces-basis-dimension"
       },
       {
         "id": "four-subspaces",
@@ -1287,7 +1483,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "The Four Fundamental Subspaces",
         "description": "See every matrix as four subspaces, find a basis for each, and read their dimensions from the rank.",
         "route": "/linear-algebra/?lesson=four-subspaces",
-        "parentId": "algebra-course"
+        "parentId": "algebra-topic-four-fundamental-subspaces-linear-maps"
       },
       {
         "id": "rank-nullity",
@@ -1295,7 +1491,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Rank–Nullity & Solvability",
         "description": "Use rank to count solutions, test solvability, and classify matrices as full-rank or not.",
         "route": "/linear-algebra/?lesson=rank-nullity",
-        "parentId": "algebra-course"
+        "parentId": "algebra-topic-four-fundamental-subspaces-linear-maps"
       },
       {
         "id": "linear-maps",
@@ -1303,7 +1499,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Linear Transformations & Their Matrices",
         "description": "Treat matrices as functions, build the standard matrix of a map, and read kernel and image from it.",
         "route": "/linear-algebra/?lesson=linear-maps",
-        "parentId": "algebra-course"
+        "parentId": "algebra-topic-four-fundamental-subspaces-linear-maps"
       },
       {
         "id": "orthogonality",
@@ -1311,7 +1507,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Orthogonality & Orthonormal Bases",
         "description": "Use perpendicular vectors, orthonormal bases and orthogonal matrices to make coordinates easy.",
         "route": "/linear-algebra/?lesson=orthogonality",
-        "parentId": "algebra-course"
+        "parentId": "algebra-topic-orthogonality-projections-least-squares"
       },
       {
         "id": "projections",
@@ -1319,7 +1515,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Projections & Closest Points",
         "description": "Find the closest point in a subspace and build projection matrices.",
         "route": "/linear-algebra/?lesson=projections",
-        "parentId": "algebra-course"
+        "parentId": "algebra-topic-orthogonality-projections-least-squares"
       },
       {
         "id": "least-squares",
@@ -1327,7 +1523,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Least Squares & Regression",
         "description": "Fit the best line or model to inconsistent data using the normal equations.",
         "route": "/linear-algebra/?lesson=least-squares",
-        "parentId": "algebra-course"
+        "parentId": "algebra-topic-orthogonality-projections-least-squares"
       },
       {
         "id": "determinants",
@@ -1335,7 +1531,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Determinants & Their Properties",
         "description": "Compute determinants by elimination and use their rules to test invertibility and measure volume.",
         "route": "/linear-algebra/?lesson=determinants",
-        "parentId": "algebra-course"
+        "parentId": "algebra-topic-determinants-qr-factorization"
       },
       {
         "id": "cofactors-cramer",
@@ -1343,7 +1539,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Cofactors, Cramer's Rule & Volume",
         "description": "Expand determinants along rows or columns, build inverses from cofactors, and solve small systems with Cramer's rule.",
         "route": "/linear-algebra/?lesson=cofactors-cramer",
-        "parentId": "algebra-course"
+        "parentId": "algebra-topic-determinants-qr-factorization"
       },
       {
         "id": "gram-schmidt-qr",
@@ -1351,7 +1547,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Gram–Schmidt & the QR Factorization",
         "description": "Turn independent vectors into an orthonormal basis and factor A = QR for stable least squares.",
         "route": "/linear-algebra/?lesson=gram-schmidt-qr",
-        "parentId": "algebra-course"
+        "parentId": "algebra-topic-determinants-qr-factorization"
       },
       {
         "id": "eigenvalues-eigenvectors",
@@ -1359,7 +1555,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Eigenvalues & Eigenvectors",
         "description": "Find the special directions a matrix only stretches, using the characteristic polynomial.",
         "route": "/linear-algebra/?lesson=eigenvalues-eigenvectors",
-        "parentId": "algebra-course"
+        "parentId": "algebra-topic-eigenvalues-diagonalization"
       },
       {
         "id": "diagonalization",
@@ -1367,7 +1563,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Diagonalization & Matrix Powers",
         "description": "Write A = PDP⁻¹, decide when it is possible, and compute powers of A with it.",
         "route": "/linear-algebra/?lesson=diagonalization",
-        "parentId": "algebra-course"
+        "parentId": "algebra-topic-eigenvalues-diagonalization"
       },
       {
         "id": "powers-markov",
@@ -1375,7 +1571,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Powers, Difference Equations & Markov Chains",
         "description": "Use eigenvalues to predict long-run behaviour of repeated matrix multiplication and Markov chains.",
         "route": "/linear-algebra/?lesson=powers-markov",
-        "parentId": "algebra-course"
+        "parentId": "algebra-topic-eigenvalues-diagonalization"
       }
     ],
     "capabilities": [
@@ -4232,6 +4428,70 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory"
         ]
+      },
+      {
+        "id": "combinatorics-topic-counting",
+        "kind": "topic",
+        "title": "Counting principles",
+        "description": "Sum rule, product rule and complements",
+        "route": "/combinatorics/#topic-counting",
+        "parentId": "combinatorics-course"
+      },
+      {
+        "id": "combinatorics-topic-permutations",
+        "kind": "topic",
+        "title": "Permutations",
+        "description": "Arrangements where order matters",
+        "route": "/combinatorics/#topic-permutations",
+        "parentId": "combinatorics-course"
+      },
+      {
+        "id": "combinatorics-topic-combinations",
+        "kind": "topic",
+        "title": "Combinations",
+        "description": "Selections where order does not matter",
+        "route": "/combinatorics/#topic-combinations",
+        "parentId": "combinatorics-course"
+      },
+      {
+        "id": "combinatorics-topic-binomial",
+        "kind": "topic",
+        "title": "Binomial theorem and Pascal's triangle",
+        "description": "Counting inside an expansion",
+        "route": "/combinatorics/#topic-binomial",
+        "parentId": "combinatorics-course"
+      },
+      {
+        "id": "combinatorics-lesson-counting",
+        "kind": "lesson",
+        "title": "Counting principles",
+        "description": "Sum rule, product rule and complements",
+        "route": "/combinatorics/#topic-counting",
+        "parentId": "combinatorics-topic-counting"
+      },
+      {
+        "id": "combinatorics-lesson-permutations",
+        "kind": "lesson",
+        "title": "Permutations",
+        "description": "Arrangements where order matters",
+        "route": "/combinatorics/#topic-permutations",
+        "parentId": "combinatorics-topic-permutations"
+      },
+      {
+        "id": "combinatorics-lesson-combinations",
+        "kind": "lesson",
+        "title": "Combinations",
+        "description": "Selections where order does not matter",
+        "route": "/combinatorics/#topic-combinations",
+        "parentId": "combinatorics-topic-combinations"
+      },
+      {
+        "id": "combinatorics-lesson-binomial",
+        "kind": "lesson",
+        "title": "Binomial theorem and Pascal's triangle",
+        "description": "Counting inside an expansion",
+        "route": "/combinatorics/#topic-binomial",
+        "parentId": "combinatorics-topic-binomial"
       }
     ],
     "capabilities": [

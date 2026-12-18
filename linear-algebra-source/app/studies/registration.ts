@@ -1,4 +1,4 @@
-import { lessons, pathways } from "../content";
+import { lessons, pathways, coverageAreas } from "../content";
 import { allQuestions } from "../lib/questions";
 import {
   activitySnapshot,
@@ -10,6 +10,42 @@ import type { StudyDisciplineRegistration } from "../../../shared/studies/contra
 // Must stay aligned with the canonical key in app/lib/store.ts. Kept local to
 // this adapter so the framework-neutral registry tests do not import React.
 const LINEAR_ALGEBRA_STORAGE_KEY = "la-progress-v1";
+
+const topicIdForArea = (area: string) => {
+  const id = coverageAreas.find((entry) => entry.area === area)?.id;
+  if (!id) throw new Error(`Missing stable coverage ID for topic: ${area}`);
+  return `algebra-topic-${id}`;
+};
+
+/**
+ * Canonical parent for each published lesson. The coverage ledger owns topic
+ * names and scope; this small adapter maps stable lesson IDs to those areas.
+ * Planned coverage areas intentionally have no lesson IDs yet.
+ */
+export const LINEAR_ALGEBRA_TOPIC_LESSONS: Record<string, readonly string[]> = {
+  "Vectors, linear combinations and span": ["vectors-linear-combinations"],
+  "Linear systems and elimination": ["linear-systems"],
+  "Row reduction, rank and solution sets": ["row-reduction-solution-sets"],
+  "Matrix algebra and composition": ["matrix-algebra"],
+  "Inverses and invertibility": ["inverses"],
+  "Elementary matrices and LU factorization": ["lu-elementary"],
+  "Vector spaces, independence, basis and dimension": ["subspaces", "linear-independence", "basis-dimension"],
+  "Four fundamental subspaces and linear maps": ["four-subspaces", "rank-nullity", "linear-maps"],
+  "Orthogonality, projections and least squares": ["orthogonality", "projections", "least-squares"],
+  "Determinants and QR factorization": ["determinants", "cofactors-cramer", "gram-schmidt-qr"],
+  "Eigenvalues and diagonalization": ["eigenvalues-eigenvectors", "diagonalization", "powers-markov"],
+  "Symmetric matrices and positive definiteness": [],
+  "SVD and low-rank approximation": [],
+  "Applications to quant finance and data": [],
+};
+const lessonTopicById = new Map(
+  Object.entries(LINEAR_ALGEBRA_TOPIC_LESSONS).flatMap(([area, ids]) => ids.map((id) => [id, area] as const)),
+);
+const unmappedLessons = lessons.filter((lesson) => !lessonTopicById.has(lesson.id));
+if (unmappedLessons.length) {
+  throw new Error(`Linear Algebra Studies registration has lessons without a coverage topic: ${unmappedLessons.map((lesson) => lesson.id).join(", ")}`);
+}
+
 
 /**
  * Linear Algebra registration for the shared Studies directory.
@@ -57,13 +93,21 @@ export const LINEAR_ALGEBRA_STUDIES_REGISTRATION = {
         "revision", "bookmarks", "drafts", "timers", "attempt-history", "analytics", "goals", "mastery",
       ],
     },
+    ...coverageAreas.map((area) => ({
+      id: `algebra-topic-${area.id}`,
+      disciplineId: "linear-algebra",
+      kind: "topic" as const,
+      title: area.area,
+      description: area.status === "planned" ? `Planned coverage: ${area.scope}` : area.scope,
+      parentId: "algebra-course",
+    })),
     ...lessons.map((lesson) => ({
       id: lesson.id,
       disciplineId: "linear-algebra",
       kind: "lesson" as const,
       title: lesson.title,
       description: lesson.description,
-      parentId: "algebra-course",
+      parentId: topicIdForArea(lessonTopicById.get(lesson.id)!),
       route: `/linear-algebra/?lesson=${lesson.id}`,
     })),
   ],
