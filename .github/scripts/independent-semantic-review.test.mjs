@@ -71,7 +71,7 @@ test("redacts token-like values recursively before model submission", () => {
   assert.equal(serialized.includes(source), false);
   assert.equal(serialized.includes("private-material"), false);
   assert.equal(serialized.includes("abcdefghijklmnopqrstuvwxyz123456"), false);
-  assert.match(serialized, /REDACTED/);
+  assert.match(serialized, /token: \\[REDACTED\\]/);
 });
 
 test("collects exact PR head and changed-file content without sending token to raw URLs", async () => {
