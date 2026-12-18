@@ -111,7 +111,7 @@ function boot(seed, options = {}) {
     Math,
   });
   const api = module.exports;
-  api.useStore();
+  if (!options.skipInitialLoad) api.useStore();
   return {
     api, storage, events, storageIssues,
     setFailures(next) { storage.setFailures(next); },
@@ -336,6 +336,14 @@ const extension = { owner: "another-module", nested: { schema: 4, flags: ["keep"
   assert.equal(writeIssue.retry(), true, "the newest in-memory value must be retryable");
   assert.equal(JSON.parse(storage.peek("hc3-progress-v3")).goal, 23);
   assert.equal(storageIssues.some((issue) => issue.operation === "write"), false, "successful retry clears the warning");
+}
+
+{
+  const { api, storage } = boot({}, { skipInitialLoad: true });
+  api.markComplete("mutation-before-hydration");
+  const persisted = JSON.parse(storage.peek("hc3-progress-v3"));
+  assert.deepEqual(persisted.completed, ["mutation-before-hydration"],
+    "Probability public mutations must hydrate before committing their first write");
 }
 
 console.log("Probability LSR-1 store integration: all checks passed.");
