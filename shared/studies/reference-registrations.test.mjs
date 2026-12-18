@@ -7,11 +7,10 @@ import {
   resolveStudyContentReference,
 } from "./registry.ts";
 import { PROBABILITY_STUDIES_REGISTRATION } from "../../probability-source/app/studies/registration.ts";
-import { LINEAR_ALGEBRA_STUDIES_REGISTRATION, LINEAR_ALGEBRA_TOPIC_LESSONS } from "../../linear-algebra-source/app/studies/registration.ts";
+import { LINEAR_ALGEBRA_STUDIES_REGISTRATION } from "../../linear-algebra-source/app/studies/registration.ts";
 import { coverageAreas as linearAlgebraCoverageAreas } from "../../linear-algebra-source/app/content/index.ts";
 import { LOGICAL_REASONING_STUDIES_REGISTRATION } from "../../logical-reasoning-source/app/studies/registration.ts";
 import { coverageAreas as logicalReasoningCoverageAreas } from "../../logical-reasoning-source/app/content/index.ts";
-import { LOGICAL_REASONING_TOPIC_LESSONS } from "../../logical-reasoning-source/app/studies/curriculum-quality-profile.ts";
 import { COMBINATORICS_STUDIES_REGISTRATION } from "../../combinatorics/registration.ts";
 import { COMBINATORICS_PUBLISHED_TOPICS } from "../../combinatorics/published-topics.mjs";
 import { LESSONS as COMBINATORICS_LESSONS } from "../../combinatorics/lessons.mjs";
@@ -76,7 +75,7 @@ assert.equal(linearAlgebraTopics.length, linearAlgebraCoverageAreas.length,
   "Linear Algebra must expose every declared coverage area, including planned areas");
 assert.equal(new Set(linearAlgebraCoverageAreas.map((area) => area.id)).size, linearAlgebraCoverageAreas.length,
   "Linear Algebra coverage IDs must be stable and unique");
-assert.equal(new Set(Object.values(LINEAR_ALGEBRA_TOPIC_LESSONS).flat()).size, 21,
+assert.equal(new Set(linearAlgebraCoverageAreas.flatMap((area) => area.lessonIds)).size, 21,
   "Linear Algebra lesson-to-topic evidence must cover each lesson once");
 assert.equal(linearAlgebraLessons.length, 21, "Linear Algebra must expose its 21 existing lessons exactly once");
 assert.equal(new Set(linearAlgebraLessons.map((item) => item.id)).size, linearAlgebraLessons.length);
@@ -87,7 +86,8 @@ for (const area of linearAlgebraCoverageAreas) {
   assert.ok(area.id, `Linear Algebra coverage topic ${area.area} must have a stable ID`);
   const topicId = `algebra-topic-${area.id}`;
   assert.ok(linearAlgebraTopicIds.has(topicId), `Linear Algebra topic missing: ${area.area}`);
-  for (const lessonId of LINEAR_ALGEBRA_TOPIC_LESSONS[area.area] ?? []) {
+  assert.ok(Array.isArray(area.lessonIds), `Linear Algebra coverage topic ${area.area} must declare lesson IDs`);
+  for (const lessonId of area.lessonIds) {
     assert.equal(linearAlgebraLessons.find((item) => item.id === lessonId)?.parentId, topicId,
       `Linear Algebra lesson ${lessonId} must stay under its source-owned topic`);
   }
@@ -106,13 +106,13 @@ assert.equal(logicalReasoningLessons.length, 30, "Logical Reasoning must expose 
 assert.equal(new Set(logicalReasoningLessons.map((item) => item.id)).size, logicalReasoningLessons.length);
 assert.ok(logicalReasoningTopics.every((item) => item.parentId === "reasoning-course"));
 const canonicalLogicalTopicByLesson = new Map(
-  Object.entries(LOGICAL_REASONING_TOPIC_LESSONS).flatMap(([area, ids]) => ids.map((id) => [id, area])),
+  logicalReasoningCoverageAreas.flatMap((area) => area.lessonIds.map((id) => [id, area.area])),
 );
-canonicalLogicalTopicByLesson.set("tautologies-simplification", "Logical equivalence and De Morgan");
 assert.equal(canonicalLogicalTopicByLesson.size, 30,
-  "Logical Reasoning topic evidence must map every existing lesson to one canonical parent");
+  "Logical Reasoning coverage must assign each lesson to exactly one topic");
 for (const area of logicalReasoningCoverageAreas) {
   assert.ok(area.id, `Logical Reasoning coverage topic ${area.area} must have a stable ID`);
+  assert.ok(Array.isArray(area.lessonIds), `Logical Reasoning coverage topic ${area.area} must declare lesson IDs`);
   const topicId = `reasoning-topic-${area.id}`;
   assert.ok(logicalReasoningTopicIds.has(topicId), `Logical Reasoning topic missing: ${area.area}`);
 }
@@ -124,7 +124,7 @@ for (const lesson of logicalReasoningLessons) {
 }
 assert.equal(logicalReasoningLessons.find((item) => item.id === "tautologies-simplification")?.parentId,
   `reasoning-topic-${logicalAreaIdByName.get("Logical equivalence and De Morgan")}`,
-  "a lesson mapped to multiple evidence outcomes must have one canonical dashboard parent");
+  "a lesson that supports multiple outcomes must have one canonical dashboard parent");
 
 const combinatorics = COMBINATORICS_STUDIES_REGISTRATION;
 const combinatoricsTopics = combinatorics.content.filter((item) => item.kind === "topic");
