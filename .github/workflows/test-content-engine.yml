@@ -182,6 +182,43 @@ jobs:
           name: generated-studies-catalog-${{ github.event.pull_request.head.sha || github.sha }}
           path: studies-catalog.js
           if-no-files-found: ignore
+      - name: Commit regenerated Studies catalogue to trusted same-repository PR
+        if: failure() && steps['generated-studies-catalog'].outcome == 'failure' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == 'guiltythreee'
+        env:
+          GH_TOKEN: ${{ secrets.LIMITLESS_AUTOMERGE_TOKEN }}
+          PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${GH_TOKEN:-}" ]]; then
+            echo "::warning::LIMITLESS_AUTOMERGE_TOKEN is unavailable; the generated catalogue artifact was uploaded for manual recovery."
+            exit 0
+          fi
+          if [[ ! "$PR_HEAD_REF" =~ ^[A-Za-z0-9._/-]+$ ]]; then
+            echo "::error::Unexpected PR head ref; refusing to write generated output."
+            exit 1
+          fi
+          cp studies-catalog.js "$RUNNER_TEMP/studies-catalog.js"
+          git fetch origin "refs/heads/$PR_HEAD_REF"
+          current_head="$(git rev-parse FETCH_HEAD)"
+          if [[ "$current_head" != "$PR_HEAD_SHA" ]]; then
+            echo "::notice::PR head changed during catalogue generation; refusing to update a stale head."
+            exit 0
+          fi
+          git checkout -B "$PR_HEAD_REF" FETCH_HEAD
+          cp "$RUNNER_TEMP/studies-catalog.js" studies-catalog.js
+          git add studies-catalog.js
+          if git diff --cached --quiet; then
+            echo "Generated Studies catalogue already matches the PR head."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "build(studies): refresh generated curriculum catalogue"
+          git_auth_header="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 --wrap=0)"
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $git_auth_header" push origin "HEAD:refs/heads/$PR_HEAD_REF"
+          echo "Pushed the source-generated Studies catalogue to the trusted PR branch; exact-head checks will rerun."
       - name: Validate Studies and navigation interoperability
         env:
           CURRICULUM_AUDIT_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
