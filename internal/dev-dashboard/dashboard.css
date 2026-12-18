@@ -15,3 +15,31 @@
 .dev-check-list{display:grid;gap:.3rem;margin:.25rem 0 0 .35rem;padding-left:.7rem;border-left:1px solid rgba(211,178,103,.18)}.dev-check-row{display:flex;align-items:center;gap:.45rem;min-width:0;font-size:.66rem}.dev-check-dot{font-size:.9rem;line-height:1}.dev-check-success{color:#8dd6ae}.dev-check-failure{color:#ef9a9a}.dev-check-pending{color:#e7c987}.dev-check-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted,#a7a0a0);text-decoration:none}.dev-check-state{margin-left:auto;flex:0 0 auto;color:var(--muted,#a7a0a0);font-size:.6rem}
 [hidden]{display:none!important}html[data-theme="light"] .dev-dashboard-page{color:#30283a;background:#f4efe5}html[data-theme="light"] .dev-topbar{background:rgba(255,250,240,.9)}html[data-theme="light"] .dev-panel,html[data-theme="light"] .dev-metric{background:rgba(255,252,246,.94);border-color:rgba(122,88,32,.24);box-shadow:0 10px 28px rgba(65,48,28,.07)}html[data-theme="light"] .dev-subtitle,html[data-theme="light"] .dev-muted,html[data-theme="light"] .dev-freshness small,html[data-theme="light"] .dev-metric span,html[data-theme="light"] .dev-metric small,html[data-theme="light"] .dev-item-meta,html[data-theme="light"] .dev-footer,html[data-theme="light"] .dev-check-name,html[data-theme="light"] .dev-check-state{color:#62586a}html[data-theme="light"] .dev-list-item{border-color:rgba(122,88,32,.14)}html[data-theme="light"] .dev-state-success{color:#176b43}html[data-theme="light"] .dev-state-failure{color:#a32f35}html[data-theme="light"] .dev-state-pending,html[data-theme="light"] .dev-flag,html[data-theme="light"] .dev-attention-reason{color:#78530e}
 @media(max-width:900px){.dev-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:680px){.dev-heading{align-items:flex-start;flex-direction:column;gap:1rem}.dev-freshness{text-align:left}.dev-columns{grid-template-columns:1fr}.dev-topbar{align-items:flex-start}}@media(max-width:420px){.dev-metrics{grid-template-columns:1fr 1fr;gap:.45rem}.dev-metric{padding:.7rem}.dev-list-top{align-items:flex-start;flex-direction:column}}
+
+.dev-product-metrics{margin-bottom:1rem}.dev-engineering-metrics{margin-top:1.5rem}
+.dev-course-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+.dev-course-card,.dev-integration-card{min-width:0;padding:.9rem;border:1px solid rgba(211,178,103,.16);background:rgba(8,13,24,.35)}
+.dev-course-top{display:flex;justify-content:space-between;align-items:flex-start;gap:.7rem}
+.dev-course-title{min-width:0;color:inherit;font-size:.9rem;line-height:1.4;text-decoration:none;font-weight:750;overflow-wrap:anywhere}
+.dev-course-title:hover{text-decoration:underline}.dev-course-description{margin:.5rem 0}
+.dev-course-facts{display:flex;flex-wrap:wrap;gap:.45rem .8rem;margin:.65rem 0;color:var(--muted,#a7a0a0);font-size:.68rem}
+.dev-course-units{display:grid;gap:.35rem;margin:.55rem 0;padding-left:1.1rem;color:var(--text,#f3eee6);font-size:.72rem}
+.dev-course-units li small{display:block;color:var(--muted,#a7a0a0);font-size:.62rem;margin-top:.12rem}
+.dev-tag-list{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.55rem}
+.dev-tag{padding:.2rem .38rem;border:1px solid rgba(211,178,103,.17);color:var(--muted,#a7a0a0);font-size:.59rem}
+.dev-planned-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.dev-planned-item{display:grid;gap:.2rem;padding:.5rem;border-bottom:1px solid rgba(211,178,103,.12)}
+.dev-planned-item strong{font-size:.73rem}.dev-planned-item small{color:var(--muted,#a7a0a0);font-size:.64rem;line-height:1.4}
+.dev-integration-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+.dev-integration-components{margin:.35rem 0;color:var(--gold,#d3b267)}
+.dev-integration-rationale{margin:.35rem 0}
+.dev-integration-details{margin-top:.45rem;color:var(--muted,#a7a0a0);font-size:.68rem;line-height:1.5}
+.dev-integration-details summary{cursor:pointer;color:var(--gold,#d3b267)}
+.dev-integration-details p{margin:.45rem 0;overflow-wrap:anywhere}
+.dev-integration-jobs{margin:.4rem 0;padding-left:1rem}
+.dev-integration-jobs li{margin:.15rem 0}
+.dev-engineering-heading{margin-top:1.7rem}
+html[data-theme="light"] .dev-course-card,html[data-theme="light"] .dev-integration-card{background:rgba(255,252,246,.75);border-color:rgba(122,88,32,.16)}
+html[data-theme="light"] .dev-course-facts,html[data-theme="light"] .dev-course-units,html[data-theme="light"] .dev-course-units li small,html[data-theme="light"] .dev-planned-item small,html[data-theme="light"] .dev-integration-details{color:#62586a}
+@media(max-width:900px){.dev-course-grid,.dev-integration-grid{grid-template-columns:1fr}}
+@media(max-width:680px){.dev-planned-list{grid-template-columns:1fr}}
