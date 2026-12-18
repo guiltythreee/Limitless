@@ -21,7 +21,7 @@ assert.match(worker, /user\.id !== env\.DASHBOARD_OWNER_USER_ID/);
 assert.match(worker, /Cache-Control": "private, no-store"/);
 assert.match(css, /@media\(max-width:680px\)/);
 assert.match(html, /aria-live="polite"/);
-assert.match(html, /All disciplines, branches and topics/);
+assert.match(html, /All disciplines, topics and teaching sections/);
 assert.match(html, /expand-curriculum/);
 assert.match(html, /collapse-curriculum/);
 assert.match(html, /Integration health/);
@@ -35,7 +35,7 @@ assert.match(script, /renderCourses\(data\.courses\)/);
 assert.match(script, /renderIntegrations\(data\)/);
 assert.match(worker, /studies-catalog\.js/);
 assert.match(worker, /tooling\/integrations\/registry\.json/);
-assert.match(worker, /trackedLessonDenominators/);
+assert.match(worker, /trackedLessonDenominators/);\nassert.match(worker, /buildRegisteredContentTree/);\nassert.match(worker, /contentItems/);
 assert.doesNotMatch(worker, /user_progress|SUPABASE_SERVICE_ROLE_KEY/);
 const pythonHealthMap = [...integrationHealth.matchAll(/\("([^"]+)",\s*"[^"]+",\s*\[([^\]]*)\]\)/g)]
   .map((match) => [match[1], [...match[2].matchAll(/"([^"]+)"/g)].map((item) => item[1])]);
