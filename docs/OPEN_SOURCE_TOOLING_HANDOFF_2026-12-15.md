@@ -243,3 +243,21 @@ Human visual/accessibility acceptance is still open: inspect the current preview
 - Cloudflare created an integrated-head preview at https://b5af4c98-limitless.beyondthelimits.workers.dev. The earlier visual sign-off was for prior preview commit `6cd6888`; it is not recorded as visual acceptance of this new integrated preview. Keyboard-only use, 200% zoom, contrast and screen-reader acceptance remain open.
 - The seven-asset **production** smoke is wired but has not run against production: this PR is still Draft and no production deployment has been performed. Its local-export contract was exercised in the exact-head tooling run. Keep this PR Draft until manual accessibility acceptance and owner review of the integrated preview are recorded.
 - No production deployment, learner progress, Supabase row, Bookkeys IndexedDB content, account data or database migration was changed.
+
+
+---
+
+## Continuation checkpoint — 18 December 2026
+
+**Current main at checkpoint start:** `465deb74051d39041a0c3f6c0a43b6c48ceca556` (includes merged PR #786).  
+**Math verification:** [PR #786](https://github.com/guiltythreee/Limitless/pull/786) is merged. It adds a strict batch manifest adapter around the existing Math-Verify/SymPy comparator, stable per-case IDs, machine-readable results and negative tests. Exact-head Open-source Tooling Validation #739 and Agent PR evidence #2147 passed. This is an authoring/CI adapter; no discipline question bank has yet been connected. Issue #535 was updated with that limitation and the next source-schema discovery step.
+
+**Document ingestion continuation:** [PR #789](https://github.com/guiltythreee/Limitless/pull/789) is open on branch `fix/document-ingestion-provenance-20261218`, based on the main SHA above. A backup branch, `backup/document-ingestion-provenance-before-20261218`, preserves the exact base. The PR extends the existing local converter to snapshot the selected file, hash the exact bytes supplied to Docling/MarkItDown, reject source mutation, prevent source/output collisions and symlink output targets, and stage both outputs before replacement. It adds unit tests, a real local-PDF Docling smoke path and author-facing usage/privacy/review documentation. The local-only boundary remains unchanged; no uploads, Bookkeys access, Supabase, learner data or production changes are involved.
+
+**Validation state at handoff:** exact-head Open-source Tooling Validation run #784 and Agent PR evidence are queued/in progress for the current PR head. The heavy-tools opt-in marker is present so the Docling local-PDF smoke test is exercised, not skipped. Do not merge or report the PDF path verified until that exact-head heavy-tools job passes. No Cloudflare deployment is required.
+
+**Math adapter discovery result:** current Calculus quiz records are positional arrays without stable IDs. Linear Algebra and Probability use stable `lessonId:index` question keys but their current quiz contract is primarily option-index answers or a numeric target, not an independently authored symbolic candidate/solution expression. Do not manufacture expression pairs or claim Math-Verify validates those banks. Revisit when a discipline-owned source exposes reviewed answer expressions and explicit units/tolerances.
+
+**Engineering workflow boundary:** PR #788 adds a Copilot semantic review gate and is a high-risk `pull_request_target`/CI-security change. Its own evidence requires a manual hold until exact-head validation and first eligible post-merge runtime smoke; do not auto-merge it as routine work.
+
+**Next action:** finish exact-head validation and merge PR #789 only if the full required checks, including the opted-in Docling PDF smoke, pass. Then choose a real source-owned mathematical answer format before implementing any discipline adapter.
