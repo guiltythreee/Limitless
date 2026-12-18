@@ -10,16 +10,34 @@ if (errors.length) {
   throw new Error("Invalid Studies registry:\n" + errors.map((error) => "- " + error).join("\n"));
 }
 
-function qualityProfileSummary(profile) {
+function qualityProfileSummary(profile, content) {
   const topics = Array.isArray(profile.topicEvidence) ? profile.topicEvidence : [];
   const concepts = topics.flatMap((topic) => Array.isArray(topic.concepts) ? topic.concepts : []);
   const outcomes = Array.isArray(profile.outcomes) ? profile.outcomes : [];
   const references = Array.isArray(profile.references) ? profile.references : [];
   const evidenceKinds = ["teaching", "demonstration", "practice", "assessment"];
+  const lessonIds = new Set(content.filter((item) => item.kind === "lesson").map((item) => item.id));
   const outcomeEvidence = Object.fromEntries(evidenceKinds.map((kind) => [
     kind,
     outcomes.filter((outcome) => Array.isArray(outcome.evidence?.[kind]) && outcome.evidence[kind].length > 0).length,
   ]));
+  const lessonEvidence = Object.fromEntries(evidenceKinds.map((kind) => [
+    kind,
+    new Set(outcomes.flatMap((outcome) => Array.isArray(outcome.evidence?.[kind]) ? outcome.evidence[kind] : [])
+      .filter((contentId) => lessonIds.has(contentId))).size,
+  ]));
+  const parentById = new Map(content.map((item) => [item.id, item.parentId]));
+  const isInProfileUnit = (item) => {
+    let parentId = item.parentId;
+    const seen = new Set([item.id]);
+    while (parentId && !seen.has(parentId)) {
+      if (parentId === profile.unitId) return true;
+      seen.add(parentId);
+      parentId = parentById.get(parentId);
+    }
+    return false;
+  };
+  const lessonCount = content.filter((item) => item.kind === "lesson" && isInProfileUnit(item)).length;
   return {
     unitId: profile.unitId,
     profileId: profile.profileId,
@@ -35,6 +53,8 @@ function qualityProfileSummary(profile) {
     pendingReferenceCount: references.filter((reference) => reference.verificationStatus !== "verified").length,
     outcomeCount: outcomes.length,
     outcomeEvidence,
+    lessonCount,
+    lessonEvidence,
     topicCount: topics.length,
     topicsWithConceptsCount: topics.filter((topic) => Array.isArray(topic.concepts) && topic.concepts.length > 0).length,
     conceptCount: concepts.length,
@@ -47,16 +67,23 @@ function qualityProfileSummary(profile) {
   };
 }
 
-function qualityEvidenceForOutcome(profile, outcome) {
-  const evidence = outcome.evidence || {};
-  return {
-    profileId: profile.profileId,
-    mapped: true,
-    teaching: Array.isArray(evidence.teaching) && evidence.teaching.length > 0,
-    demonstration: Array.isArray(evidence.demonstration) && evidence.demonstration.length > 0,
-    practice: Array.isArray(evidence.practice) && evidence.practice.length > 0,
-    assessment: Array.isArray(evidence.assessment) && evidence.assessment.length > 0,
-  };
+function buildLessonEvidenceById(profile, contentById) {
+  const evidenceKinds = ["teaching", "demonstration", "practice", "assessment"];
+  const byId = new Map();
+  for (const outcome of Array.isArray(profile.outcomes) ? profile.outcomes : []) {
+    for (const kind of evidenceKinds) {
+      for (const contentId of Array.isArray(outcome.evidence?.[kind]) ? outcome.evidence[kind] : []) {
+        if (contentById.get(contentId)?.kind !== "lesson") continue;
+        const entry = byId.get(contentId) || {
+          profileId: profile.profileId, mapped: true,
+          teaching: false, demonstration: false, practice: false, assessment: false,
+        };
+        entry[kind] = true;
+        byId.set(contentId, entry);
+      }
+    }
+  }
+  return byId;
 }
 
 function qualityEvidenceForTopic(profile, topic) {
@@ -75,10 +102,11 @@ function qualityEvidenceForTopic(profile, topic) {
 const catalogue = registrations.map((registration) => {
   const { descriptor, content, completionSource } = registration;
   const profiles = Array.isArray(registration.curriculumQualityProfiles) ? registration.curriculumQualityProfiles : [];
-  const summaries = profiles.map(qualityProfileSummary);
+  const summaries = profiles.map((profile) => qualityProfileSummary(profile, content));
   const profileByUnitId = new Map(profiles.map((profile) => [profile.unitId, profile]));
   const profileSummaries = new Map(summaries.map((profile) => [profile.profileId, profile]));
   const contentById = new Map(content.map((item) => [item.id, item]));
+  const lessonEvidenceByProfileId = new Map(profiles.map((profile) => [profile.profileId, buildLessonEvidenceById(profile, contentById)]));
   const topicEvidenceById = new Map();
 
   for (const profile of profiles) {
@@ -109,17 +137,15 @@ const catalogue = registrations.map((registration) => {
   const projectedContent = content.map((item) => {
     const profile = profileByUnitId.get(item.id);
     const owningProfile = owningProfileFor(item);
-    const outcome = owningProfile?.outcomes?.find((candidate) => candidate.id === item.id);
     const qualityProfile = profile ? profileSummaries.get(profile.profileId) : null;
+    const lessonEvidence = owningProfile ? lessonEvidenceByProfileId.get(owningProfile.profileId)?.get(item.id) : null;
     const qualityEvidence = item.kind === "topic" && owningProfile
       ? topicEvidenceById.get(item.id) || {
           profileId: owningProfile.profileId, mapped: false, conceptCount: 0,
           canonicalElementCount: 0, illustrationAssetCount: 0, workedExampleCount: 0, practiceFamilyCount: 0,
         }
       : item.kind === "lesson" && owningProfile
-        ? outcome
-          ? qualityEvidenceForOutcome(owningProfile, outcome)
-          : { profileId: owningProfile.profileId, mapped: false, teaching: false, demonstration: false, practice: false, assessment: false }
+        ? lessonEvidence || { profileId: owningProfile.profileId, mapped: false, teaching: false, demonstration: false, practice: false, assessment: false }
         : null;
     return {
       id: item.id,
