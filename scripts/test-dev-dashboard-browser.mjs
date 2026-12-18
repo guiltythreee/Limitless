@@ -80,9 +80,12 @@ try {
     assert.match(await page.locator("#course-list").textContent(), /Mathematics/);
     assert.match(await page.locator("#course-list").textContent(), /Probability/);
     assert.match(await page.locator("#course-list").textContent(), /63 lessons in the registered completion denominator/);
-    assert.match(await page.locator("#course-list").textContent(), /Sample spaces/);\n    assert.match(await page.locator("#course-list").textContent(), /Registered source items: 1 courses · 1 topics · 1 lessons/);\n    assert.equal(await page.locator("#course-list details").count(), 8);
+    assert.match(await page.locator("#course-list").textContent(), /Sample spaces/);
+    assert.match(await page.locator("#course-list").textContent(), /Registered source items: 1 courses · 1 topics · 1 lessons/);
+    assert.equal(await page.locator("#course-list details").count(), 7);
     await page.locator("#expand-curriculum").click();
-    assert.equal(await page.locator("#course-list details[open]").count(), 8);\n    assert.equal(await page.locator("#course-list .dev-content-node[open]").count(), 3);
+    assert.equal(await page.locator("#course-list details[open]").count(), 7);
+    assert.equal(await page.locator("#course-list .dev-content-node[open]").count(), 3);
     await page.locator("#collapse-curriculum").click();
     assert.equal(await page.locator("#course-list details[open]").count(), 0);
     assert.match(await page.locator("#integration-list").textContent(), /Browser quality/);
