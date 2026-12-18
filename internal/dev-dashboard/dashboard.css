@@ -43,3 +43,12 @@ html[data-theme="light"] .dev-course-card,html[data-theme="light"] .dev-integrat
 html[data-theme="light"] .dev-course-facts,html[data-theme="light"] .dev-course-units,html[data-theme="light"] .dev-course-units li small,html[data-theme="light"] .dev-planned-item small,html[data-theme="light"] .dev-integration-details{color:#62586a}
 @media(max-width:900px){.dev-course-grid,.dev-integration-grid{grid-template-columns:1fr}}
 @media(max-width:680px){.dev-planned-list{grid-template-columns:1fr}}
+
+
+.dev-subsection-heading{margin:.9rem 0 .5rem}.dev-subsection-heading h3{margin:0;font-size:.85rem}
+.dev-platform-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+.dev-platform-card{min-width:0;padding:.8rem;border:1px solid rgba(211,178,103,.16);background:rgba(8,13,24,.35)}
+.dev-platform-evidence{display:grid;gap:.25rem;margin:.5rem 0;padding-left:1rem;color:var(--muted,#a7a0a0);font-size:.66rem;line-height:1.45}
+html[data-theme="light"] .dev-platform-card{background:rgba(255,252,246,.75);border-color:rgba(122,88,32,.16)}
+html[data-theme="light"] .dev-platform-evidence{color:#62586a}
+@media(max-width:900px){.dev-platform-grid{grid-template-columns:1fr}}
