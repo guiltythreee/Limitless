@@ -8,15 +8,33 @@ const env = { SUPABASE_URL: "https://supabase.example", SUPABASE_PUBLISHABLE_KEY
 const originalFetch = globalThis.fetch;
 const response = (data, status = 200, headers = {}) => new Response(typeof data === "string" ? data : JSON.stringify(data), { status, headers: { "Content-Type": "application/json", ...headers } });
 const request = (path = "/api/internal/dev-dashboard/summary", options = {}) => new Request("https://limitless.example" + path, options);
+const sampleQualityProfile = {
+  unitId: "probability-course", profileId: "probability.course.quality.v1", title: "Probability quality profile",
+  revision: 1, profileStatus: "draft", scopeReviewStatus: "pending", prerequisiteReviewStatus: "pending",
+  accessibilityReviewStatus: "pending", independentSampleStatus: "pending",
+  referenceCount: 2, verifiedReferenceCount: 0, pendingReferenceCount: 2,
+  outcomeCount: 1, outcomeEvidence: { teaching: 1, demonstration: 1, practice: 1, assessment: 0 },
+  topicCount: 1, topicsWithConceptsCount: 1, conceptCount: 2, canonicalElementCount: 3,
+  illustrationAssetCount: 0, workedExampleCount: 1, practiceFamilyCount: 1,
+  sourceRevision: null, lastVerifiedAt: null,
+};
 const sampleCatalogSource = "globalThis.LIMITLESS_STUDIES_CATALOG = " + JSON.stringify([
-  { id: "probability", title: "Probability", description: "Probability curriculum", href: "probability/studies/", courses: [{ id: "probability-course", title: "Probability Archive", route: "/" }], content: [
-    { id: "probability-course", kind: "course", title: "Probability Archive", route: "/" },
-    { id: "probability-topic", kind: "topic", title: "Events", parentId: "probability-course" },
-    { id: "probability-lesson", kind: "lesson", title: "Sample spaces", parentId: "probability-topic", route: "/probability/?lesson=sample-space" },
-  ], capabilities: ["theory", "practice"], completion: { contentKind: "lesson", totalContent: 63 } },
-]) + ";\n" + "globalThis.LIMITLESS_STUDY_PROGRESS_TRACKERS = " + JSON.stringify({
+  {
+    id: "probability", title: "Probability", description: "Probability curriculum", href: "probability/studies/",
+    courses: [{ id: "probability-course", title: "Probability Archive", route: "/" }],
+    content: [
+      { id: "probability-course", kind: "course", title: "Probability Archive", route: "/", qualityProfile: sampleQualityProfile },
+      { id: "probability-topic", kind: "topic", title: "Events", parentId: "probability-course",
+        qualityEvidence: { profileId: sampleQualityProfile.profileId, mapped: true, conceptCount: 2, canonicalElementCount: 3, illustrationAssetCount: 0, workedExampleCount: 1, practiceFamilyCount: 1 } },
+      { id: "probability-lesson", kind: "lesson", title: "Sample spaces", parentId: "probability-topic", route: "/probability/?lesson=sample-space",
+        qualityEvidence: { profileId: sampleQualityProfile.profileId, mapped: true, teaching: true, demonstration: true, practice: true, assessment: false } },
+    ],
+    qualityProfiles: [sampleQualityProfile],
+    capabilities: ["theory", "practice"], completion: { contentKind: "lesson", totalContent: 63 },
+  },
+]) + ";\\n" + "globalThis.LIMITLESS_STUDY_PROGRESS_TRACKERS = " + JSON.stringify({
   cpLearningCentre: { title: "Competitive Programming Learning Centre", href: "codeforces-red/#learning", moduleIds: Array.from({ length: 30 }, (_, index) => "module-" + index), checkpoints: ["concept", "cpp", "practice"] },
-}) + ";\n";
+}) + ";\\n";
 const sampleTaxonomy = { directories: [{ id: "studies", items: [{ id: "probability", title: "Probability", kind: "academic-discipline", route: "probability/studies/", status: "available", registrationId: "probability", curriculumReadiness: "published" }] }], tools: [] };
 const sampleIntegrationRegistry = { integrations: [
   { id: "workflow-security", name: "Workflow security", lifecycle_status: "active", category: "ci_security", components: [{ name: "actionlint", version: "1.7.12" }], execution_modes: ["github_actions"], contract_tests: ["actionlint"], owner_paths: [".github/workflows/"], integration_points: ["Workflow checks"], security_boundary: "Read-only CI", human_acceptance: ["Review new findings"] },
