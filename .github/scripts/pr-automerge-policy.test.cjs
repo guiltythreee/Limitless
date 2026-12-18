@@ -277,6 +277,27 @@ test('Logical Reasoning and Linear Algebra curriculum metadata require source an
   assert.equal(classify(['linear-algebra-unregistered-source/new-adapter.ts']).autoMerge, false);
 });
 
+test('Combinatorics published lesson metadata requires its exact Content Processing Engine validator', () => {
+  const result = classify([
+    'combinatorics/index.html',
+    'combinatorics/published-topics.mjs',
+    'combinatorics/registration.ts',
+    'scripts/test-learner-facing-curriculum-boundary.mjs',
+    'studies-catalog.js',
+  ]);
+  assert.equal(result.autoMerge, true);
+  assert.deepEqual(result.requiredValidationWorkflows, [
+    'Content Processing Engine',
+    'Development dashboard security and contract tests',
+  ]);
+
+  assert.equal(classify(['combinatorics/published-topics.mjs']).autoMerge, true);
+  assert.equal(classify(['scripts/test-learner-facing-curriculum-boundary.mjs']).autoMerge, true);
+  assert.equal(classify(['combinatorics/styles.css']).autoMerge, false);
+  assert.equal(classify(['combinatorics/another-page.html']).autoMerge, false);
+  assert.equal(classify(['combinatorics/unmapped-module.mjs']).autoMerge, false);
+});
+
 test('unmapped tooling paths remain fail-closed', () => {
   const result = classify(['tooling/new-unregistered-module/adapter.py']);
   assert.equal(result.autoMerge, false);
