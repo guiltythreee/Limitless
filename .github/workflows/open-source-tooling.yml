@@ -4,7 +4,7 @@ on:
   pull_request:
     paths:
       - "tooling/**"
-      - "probability-source/app/content/types.ts"
+      - "probability-source/verification/math-answer-expressions.json"
       - "probability-source/app/content/probability-final-bank.ts"
       - ".openhands/microagents/**"
       - "tools/typing-next-source/scripts/validate-epub.mjs"
@@ -24,7 +24,7 @@ on:
     branches: [main]
     paths:
       - "tooling/**"
-      - "probability-source/app/content/types.ts"
+      - "probability-source/verification/math-answer-expressions.json"
       - "probability-source/app/content/probability-final-bank.ts"
       - ".openhands/microagents/**"
       - "tools/typing-next-source/scripts/validate-epub.mjs"
