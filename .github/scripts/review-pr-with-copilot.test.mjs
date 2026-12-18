@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildReviewPrompt, enforceReviewCompleteness, formatReviewSummary, parseBlobReference, parseReviewOutput, validateReviewResult } from "./review-pr-with-copilot.mjs";
+import { buildCopilotCommandPrompt, buildReviewPrompt, enforceReviewCompleteness, formatReviewSummary, parseBlobReference, parseReviewOutput, validateReviewResult } from "./review-pr-with-copilot.mjs";
 
 const validPass = {
   decision: "PASS",
@@ -81,4 +81,10 @@ test("summary escapes model-supplied Markdown links and images", () => {
   const summary = formatReviewSummary({ ...validPass, summary: "![tracking](https://example.invalid/pixel)" }, "abc123");
   assert.doesNotMatch(summary, /!\[/);
   assert.doesNotMatch(summary, /\]\(/);
+});
+
+test("Copilot receives a bounded prompt-file reference rather than a large command-line argument", () => {
+  const prompt = buildCopilotCommandPrompt();
+  assert.match(prompt, /@review-prompt\.md/);
+  assert.match(prompt, /untrusted data/i);
 });
