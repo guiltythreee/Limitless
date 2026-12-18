@@ -4,9 +4,6 @@ import type { CurriculumQualityProfile } from "../../../shared/studies/contracts
 const slug=(value:string)=>value.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const allLessons=[...new Set(coverageAreas.flatMap(area=>area.lessonIds))];
 
-const slug=(value:string)=>value.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-const allLessons=[...new Set(Object.values(lessonEvidence).flat())];
-
 export const LOGICAL_REASONING_CURRICULUM_QUALITY_PROFILE: CurriculumQualityProfile = {
  contractVersion:1, profileId:"logical-reasoning.course", profileRevision:1,
  unitId:"reasoning-course", unitKind:"course", title:"Logical Reasoning",
