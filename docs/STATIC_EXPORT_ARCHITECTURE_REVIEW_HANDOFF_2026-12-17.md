@@ -304,3 +304,12 @@ The verifier fails on every unapproved missing path and on stale allowlist entri
 
 - **Bookkeys:** six stale preview-background URLs are recorded against existing issue [#394](https://github.com/guiltythreee/Limitless/issues/394); no Bookkeys UI/storage fix is included here.
 - **Lectern:** 16 missing vendored PDF.js viewer icons are tracked in [issue #787](https://github.com/guiltythreee/Limitless/issues/787), with exact-version upstream asset reuse required.
+
+
+### GitHub HTML language-share root cause — 18 December 2026
+
+The tracked tree contains 63 HTML files totalling 6,433,752 bytes. `tools/typing/bookkeys-legacy.html` alone is 5,472,293 bytes (85.1% of all tracked HTML bytes). It is a self-contained legacy/offline Bookkeys application with embedded font data and bundled PDF.js, JSZip and epub.js code; it is retained as a preservation and test baseline.
+
+The active Bookkeys shell at `tools/typing/index.html` loads the exported React app under `bookkeys-app/`, and `tools/typing/bookkeys.html` redirects to that app. The legacy file is excluded from content indexing, but `.assetsignore` does not exclude it, so the direct legacy URL remains part of the published static tree. Do not delete it, mark it as generated, or remove it from deployment without a separate compatibility decision: old direct links and migration tests may depend on it.
+
+This explains the unusually large HTML language share much better than the number of hand-authored HTML pages. It does not indicate that the application is primarily implemented in HTML.
