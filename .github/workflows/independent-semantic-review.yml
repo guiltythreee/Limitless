@@ -1,0 +1,139 @@
+name: Independent semantic review
+
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Pull request number to review using trusted main-branch code
+        required: true
+        type: number
+
+permissions:
+  contents: read
+  pull-requests: read
+  checks: write
+  copilot-requests: write
+
+concurrency:
+  group: independent-semantic-review-${{ github.event.pull_request.number || inputs.pr_number }}
+  cancel-in-progress: false
+
+jobs:
+  review:
+    if: >-
+      github.repository == 'guiltythreee/Limitless' &&
+      github.actor == 'guiltythreee' &&
+      (
+        github.event_name == 'workflow_dispatch' ||
+        (
+          github.event_name == 'pull_request_target' &&
+          github.event.pull_request.user.login == 'guiltythreee' &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          github.event.pull_request.draft == false
+        )
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Check out trusted main-branch reviewer code only
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Create in-progress check on the exact PR head
+        id: prepare
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const prNumber = context.eventName === "workflow_dispatch"
+              ? Number(context.payload.inputs?.pr_number)
+              : Number(context.payload.pull_request?.number);
+            if (!Number.isInteger(prNumber) || prNumber < 1) {
+              core.setFailed("A valid PR number is required.");
+              return;
+            }
+            const { data: pr } = await github.rest.pulls.get({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: prNumber
+            });
+            if (pr.base.ref !== "main") throw new Error("Only pull requests targeting main are eligible.");
+            if (pr.user.login !== "guiltythreee") throw new Error("Only repository-owner-authored agent PRs are eligible.");
+            if (pr.head.repo?.full_name !== context.repo.owner + "/" + context.repo.repo) {
+              throw new Error("Fork PRs are excluded from privileged model review.");
+            }
+            if (pr.draft) throw new Error("Draft PRs are not eligible.");
+            const eventHead = context.eventName === "pull_request_target"
+              ? context.payload.pull_request?.head?.sha
+              : null;
+            if (eventHead && eventHead !== pr.head.sha) throw new Error("PR head changed while preparing the review.");
+            const { data: check } = await github.rest.checks.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              name: "Independent semantic review",
+              head_sha: pr.head.sha,
+              status: "in_progress",
+              started_at: new Date().toISOString(),
+              external_id: "independent-semantic-review:" + pr.number + ":" + pr.head.sha,
+              details_url: context.serverUrl + "/" + context.repo.owner + "/" + context.repo.repo + "/actions/runs/" + context.runId,
+              output: {
+                title: "Copilot semantic review in progress",
+                summary: "Reviewing the exact PR head using trusted main-branch code. No PR code is checked out or executed."
+              }
+            });
+            core.setOutput("pr_number", String(pr.number));
+            core.setOutput("head_sha", pr.head.sha);
+            core.setOutput("check_run_id", String(check.id));
+
+      - name: Set up Node.js 22 for Copilot CLI
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+
+      - name: Install pinned GitHub Copilot CLI
+        run: |
+          npm_config_ignore_scripts=false npm install --global @github/copilot@1.0.128
+          copilot --version
+
+      - name: Independently review PR diff and primary evidence
+        id: semantic_review
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ steps.prepare.outputs.pr_number }}
+          EXPECTED_HEAD_SHA: ${{ steps.prepare.outputs.head_sha }}
+        run: node .github/scripts/independent-semantic-review.mjs
+
+      - name: Finalize exact-head semantic review check
+        if: always()
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          CHECK_RUN_ID: ${{ steps.prepare.outputs.check_run_id }}
+          REVIEW_OUTCOME: ${{ steps.semantic_review.outcome }}
+          REVIEW_STEP_SUMMARY: ${{ steps.semantic_review.outputs.summary }}
+        with:
+          script: |
+            const checkRunId = Number(process.env.CHECK_RUN_ID);
+            if (!Number.isInteger(checkRunId) || checkRunId < 1) {
+              core.warning("No in-progress review check was created; the auto-merge controller will hold PRs without this check.");
+              return;
+            }
+            const succeeded = process.env.REVIEW_OUTCOME === "success";
+            await github.rest.checks.update({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              check_run_id: checkRunId,
+              status: "completed",
+              conclusion: succeeded ? "success" : "failure",
+              completed_at: new Date().toISOString(),
+              output: {
+                title: succeeded ? "Independent semantic review passed" : "Independent semantic review failed",
+                summary: succeeded
+                  ? "Copilot returned a schema-valid PASS for the exact PR head. See the workflow run summary for the dimension-by-dimension report."
+                  : "The review did not complete with a valid PASS. Inspect the workflow run summary/logs; missing, unknown, failed, or unavailable review results block merging."
+              }
+            });
