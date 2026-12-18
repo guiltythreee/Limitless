@@ -25,7 +25,7 @@ test('mapped curriculum data changes require their owner validator', () => {
   const result = classify(['probability-source/content/conditional-probability.md']);
   assert.equal(result.autoMerge, true);
   assert.equal(result.kind, 'routine');
-  assert.deepEqual(result.requiredValidationWorkflows, ['Build Probability']);
+  assert.deepEqual(result.requiredValidationWorkflows, ['Build Probability', 'Content Processing Engine']);
   assert.deepEqual(policy.requiredValidationWorkflows([
     'probability-source/content/a.md',
     'statistics-source/content/b.json',
@@ -183,6 +183,80 @@ test('Dependabot GitHub Actions pin updates require the workflow security valida
 });
 
 
+test('math-verification authoring code and integration-registry changes require the exact-head tooling validator', () => {
+  const math = classify([
+    'tooling/math_verification/verify_answer.py',
+    'tooling/math_verification/test_verify_answer.py',
+    'tooling/math_verification/README.md',
+  ]);
+  assert.equal(math.autoMerge, true);
+  assert.deepEqual(math.requiredValidationWorkflows, ['Open-source tooling validation']);
+
+  const registry = classify(['tooling/integrations/registry.json']);
+  assert.equal(registry.autoMerge, true);
+  assert.deepEqual(registry.requiredValidationWorkflows, ['Open-source tooling validation']);
+
+  const combined = classify([
+    'tooling/math_verification/verify_answer.py',
+    'tooling/integrations/registry.json',
+  ]);
+  assert.equal(combined.autoMerge, true);
+  assert.deepEqual(combined.requiredValidationWorkflows, ['Open-source tooling validation']);
+});
+
+test('Quant Trading registration and its exact test require Content Processing Engine', () => {
+  const registration = classify(['quant-trading/registration.ts']);
+  assert.equal(registration.autoMerge, true);
+  assert.deepEqual(registration.requiredValidationWorkflows, ['Content Processing Engine']);
+
+  const testFile = classify(['quant-trading/quant-trading.test.mjs']);
+  assert.equal(testFile.autoMerge, true);
+  assert.deepEqual(testFile.requiredValidationWorkflows, ['Content Processing Engine']);
+
+  const combined = classify([
+    'quant-trading/registration.ts',
+    'quant-trading/quant-trading.test.mjs',
+  ]);
+  assert.equal(combined.autoMerge, true);
+  assert.deepEqual(combined.requiredValidationWorkflows, ['Content Processing Engine']);
+
+  assert.equal(classify(['quant-trading/index.html']).autoMerge, false);
+  assert.equal(classify(['quant-trading/styles.css']).autoMerge, false);
+  assert.equal(classify(['quant-trading/new-unmapped-module.mjs']).autoMerge, false);
+});
+
+test('Probability curriculum metadata and generated Studies catalogue require every exact validator', () => {
+  const result = classify([
+    'docs/PROBABILITY_CURRICULUM_AUDIT_HANDOFF_2026-12-17.md',
+    'probability-source/app/content/coverage.ts',
+    'probability-source/app/studies/registration.ts',
+    'probability-source/scripts/curriculum-evidence.mjs',
+    'probability-source/scripts/test-curriculum-evidence.mjs',
+    'probability-source/scripts/validate-curriculum.mjs',
+    'shared/studies/reference-registrations.test.mjs',
+    'studies-catalog.js',
+  ]);
+  assert.equal(result.autoMerge, true);
+  assert.deepEqual(result.requiredValidationWorkflows, [
+    'Build Probability',
+    'Content Processing Engine',
+    'Development dashboard security and contract tests',
+    'Test shared study engine',
+  ]);
+
+  assert.equal(classify(['shared/studies/contracts.ts']).autoMerge, false);
+  assert.equal(classify(['shared/studies/progress.test.mjs']).autoMerge, false);
+  assert.equal(classify(['studies-catalog-copy.js']).autoMerge, false);
+  assert.equal(classify(['probability-source/app/components/card.tsx']).autoMerge, false);
+  assert.equal(classify(['docs/PROJECT_TRACKER.md']).autoMerge, false);
+});
+
+test('unmapped tooling paths remain fail-closed', () => {
+  const result = classify(['tooling/new-unregistered-module/adapter.py']);
+  assert.equal(result.autoMerge, false);
+  assert.match(result.reason, /No explicit exact-head validator/);
+});
+
 test('Dependabot updates with an invalid title remain blocked even when files look like dependencies', () => {
   const result = policy.classifyPullRequest({
     files: ['probability-source/package.json'],
@@ -212,7 +286,7 @@ test('typed curriculum metadata uses its module validator rather than the browse
     'probability-source/app/studies/registration.ts',
   ]);
   assert.equal(result.autoMerge, true);
-  assert.deepEqual(result.requiredValidationWorkflows, ['Build Probability']);
+  assert.deepEqual(result.requiredValidationWorkflows, ['Build Probability', 'Content Processing Engine']);
   assert.equal(classify(['probability-source/app/components/card.tsx']).autoMerge, false);
   assert.equal(classify(['src/unmapped-model.ts']).autoMerge, false);
 });
