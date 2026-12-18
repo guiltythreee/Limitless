@@ -20,6 +20,17 @@ const catalogue = registrations.map(({ descriptor, content, completionSource }) 
   courses: content.filter((item) => item.kind === "course").map(({ id, title, route, capabilities, symbol }) => ({
     id, title, route, capabilities: capabilities ?? [], symbol,
   })),
+  // Read-only projection of every existing discipline-owned content reference.
+  // This is generated from the canonical registration; it is not a second content registry.
+  contentItems: content.map((item) => ({
+    id: item.id,
+    kind: item.kind,
+    title: item.title ?? item.id,
+    description: item.description ?? "",
+    parentId: item.parentId ?? null,
+    route: item.route ?? null,
+    capabilities: item.capabilities ?? [],
+  })),
   capabilities: [...descriptor.capabilities],
   ...(completionSource ? {
     completion: {
