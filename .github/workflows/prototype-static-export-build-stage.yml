@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - prototype/static-export-build-stage
+      - fix/deterministic-static-export-build-ids
   workflow_dispatch:
 
 permissions:
