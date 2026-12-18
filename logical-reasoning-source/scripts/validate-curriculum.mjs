@@ -114,6 +114,24 @@ for (const area of coverageAreas) {
   for (const tag of area.pathways) if (!tags.has(tag)) fail("Coverage area " + area.area + " uses unknown pathway tag " + tag);
 }
 
+const topicIds = new Set();
+const mappedLessonIds = new Set();
+for (const area of coverageAreas) {
+  if (typeof area.id !== "string" || !area.id.trim()) fail("Coverage area " + area.area + " needs a stable topic ID.");
+  if (topicIds.has(area.id)) fail("Duplicate coverage topic ID " + area.id + ".");
+  topicIds.add(area.id);
+  if (!Array.isArray(area.lessonIds)) fail("Coverage area " + area.area + " needs an explicit lessonIds array.");
+  for (const lessonId of area.lessonIds) {
+    if (!seenIds.has(lessonId)) fail("Coverage area " + area.area + " references unknown lesson " + lessonId + ".");
+    if (mappedLessonIds.has(lessonId)) fail("Lesson " + lessonId + " is assigned to multiple coverage topics.");
+    mappedLessonIds.add(lessonId);
+  }
+}
+for (const lessonId of seenIds.keys()) {
+  if (!mappedLessonIds.has(lessonId)) fail("Lesson " + lessonId + " is missing a coverage topic.");
+}
+
+
 // Sequences with lessons must be continuous from 09 downward so no sealed gap opens in the middle.
 const populated = [...new Set(lessons.map((lesson) => lesson.rank))].sort((a, b) => b - a);
 populated.forEach((rank, i) => { if (rank !== 9 - i) fail("Sequences with lessons must run continuously from 09; found a gap before " + rank + "."); });
