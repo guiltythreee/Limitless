@@ -97,7 +97,10 @@ export async function inspectStaticAssetClosure(rootPath) {
   // chunk in the conservative closure, not only the chunks listed in HTML.
   for (const moduleName of MODULE_ROOTS) {
     for (const path of files) {
-      if (path.startsWith(moduleName + "/_next/static/chunks/")) referencedAssets.add(path);
+      if (path.startsWith(moduleName + "/_next/static/chunks/")) {
+        referencedAssets.add(path);
+        queue.push({ path, kind: "js" });
+      }
     }
   }
 
