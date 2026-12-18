@@ -1,4 +1,4 @@
-name: One-off Studies catalogue generation
+name: One-off Studies catalogue generation refresh
 
 on:
   push:
