@@ -1,4 +1,22 @@
 import { QUANT_TRADING_TOPICS } from "./topics.mjs";
+import { QUANT_CURRICULUM } from "./curriculum.mjs";
+
+// Only expose modules whose existing lesson content is a Quant Trading application or workflow.
+ // General mathematical foundations remain canonical in their academic discipline and are linked by references.
+const QUANT_TRADING_LESSON_MODULE_IDS = new Set([
+  "python",
+  "market-microstructure",
+  "market-making",
+  "options-derivatives",
+  "position-sizing-kelly",
+  "quant-interview-prep",
+]);
+
+function lessonContentId(topicId: string, title: string): string {
+  const slug = title.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return `${topicId}:lesson:${slug || "untitled"}`;
+}
 import { QUANT_TRADING_CURRICULUM_QUALITY_PROFILE } from "./curriculum-quality-profile";
 import { referencesForQuantTopic } from "./math-links.mjs";
 import type { StudyDisciplineRegistration } from "../shared/studies/contracts";
@@ -28,16 +46,26 @@ export const QUANT_TRADING_STUDIES_REGISTRATION = {
       symbol: "⌁",
       capabilities: ["theory"],
     },
-    ...QUANT_TRADING_TOPICS.map((topic) => ({
-      id: topic.id,
-      disciplineId: "quant-trading",
-      kind: "topic" as const,
-      title: topic.title,
-      description: topic.summary,
-      parentId: "quant-trading-course",
-      capabilities: ["theory"] as const,
-      references: referencesForQuantTopic(topic.id),
-    })),
+    ...QUANT_TRADING_TOPICS.flatMap((topic) => [
+      {
+        id: topic.id,
+        disciplineId: "quant-trading",
+        kind: "topic" as const,
+        title: topic.title,
+        description: topic.summary,
+        parentId: "quant-trading-course",
+        capabilities: ["theory"] as const,
+        references: referencesForQuantTopic(topic.id),
+      },
+      ...(QUANT_TRADING_LESSON_MODULE_IDS.has(topic.id) ? (QUANT_CURRICULUM[topic.id]?.lessons ?? []) : []).map((lesson) => ({
+        id: lessonContentId(topic.id, lesson.title),
+        disciplineId: "quant-trading",
+        kind: "lesson" as const,
+        title: lesson.title,
+        parentId: topic.id,
+        capabilities: ["theory"] as const,
+      })),
+    ]),
   ],
   curriculumQualityProfiles: [QUANT_TRADING_CURRICULUM_QUALITY_PROFILE],
   pathways: [{
