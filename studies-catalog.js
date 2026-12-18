@@ -1,5 +1,4 @@
 /* Generated from app-owned Studies registrations. Do not edit by hand. */
-/* Structural metadata only; no lesson bodies, question payloads or learner progress. */
 globalThis.LIMITLESS_STUDIES_CATALOG = [
   {
     "id": "probability",
@@ -998,8 +997,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
       },
       {
         "id": "inverses",
-        "kind": "lesson",
-        "title": "Inverses & Invertibility",
+        "kind": "lesson",        "title": "Inverses & Invertibility",
         "description": "Decide when a square matrix has an inverse and compute it by Gauss–Jordan elimination or the 2 × 2 formula.",
         "route": "/linear-algebra/?lesson=inverses",
         "parentId": "algebra-course"
@@ -1998,8 +1996,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "id": "mt202:ch04",
         "kind": "topic",
         "title": "Constitution of Alloys and Alloy Solidification",
-        "parentId": "mt202",
-        "capabilities": [
+        "parentId": "mt202",        "capabilities": [
           "theory",
           "formulas",
           "practice",
@@ -2998,8 +2995,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
           "theory"
         ]
       },
-      {
-        "id": "market-microstructure:lesson:lesson-1-the-limit-order-book-and-the-quoted-market",
+      {        "id": "market-microstructure:lesson:lesson-1-the-limit-order-book-and-the-quoted-market",
         "kind": "lesson",
         "title": "Lesson 1. The limit order book and the quoted market",
         "parentId": "market-microstructure",
@@ -3998,8 +3994,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     "title": "Computer Science",
     "description": "A curated academic directory spanning theory, algorithms, programming languages, systems and software engineering.",
     "href": "computer-science/",
-    "status": "beta",
-    "symbol": "⌘",
+    "status": "beta",    "symbol": "⌘",
     "courses": [],
     "content": [
       {
@@ -4998,8 +4993,7 @@ globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES = {
         "label": "Statistics · Mean module",
         "purpose": "canonical",
         "usageNote": "Estimation error in the inputs.",
-        "route": null,
-        "curriculumReadiness": "empty",
+        "route": null,        "curriculumReadiness": "empty",
         "resolvedViaAlias": false
       }
     ],
