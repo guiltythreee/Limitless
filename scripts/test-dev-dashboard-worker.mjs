@@ -90,6 +90,23 @@ await test("generated Studies catalogue exposes source-backed Quant Trading and 
   const quantLessons = quant.content.filter((item) => item.kind === "lesson");
   assert.equal(quantLessons.some((lesson) => lesson.parentId === "calculus"), false,
     "canonical mathematics lesson bodies remain owned by Mathematics, not Quant Trading");
+  const profiledDisciplines = catalogue.filter((discipline) => Array.isArray(discipline.qualityProfiles) && discipline.qualityProfiles.length);
+  assert.ok(profiledDisciplines.length > 0, "generated catalogue must expose source-owned quality profile summaries");
+  for (const discipline of profiledDisciplines) {
+    for (const profile of discipline.qualityProfiles) {
+      assert.equal(typeof profile.profileId, "string");
+      assert.ok(Number.isInteger(profile.topicCount));
+      assert.ok(Number.isInteger(profile.outcomeCount));
+      assert.ok(profile.outcomeEvidence && profile.lessonEvidence,
+        "profile summary must distinguish outcome evidence from lesson-level evidence");
+    }
+  }
+  assert.ok(profiledDisciplines.some((discipline) =>
+    discipline.content.some((item) => item.kind === "lesson" && item.qualityEvidence)),
+  "at least one profile must project outcome references onto canonical lesson IDs");
+  assert.ok(catalogue.every((discipline) =>
+    discipline.content.every((item) => !Object.hasOwn(item, "body") && !Object.hasOwn(item, "questions"))),
+  "the dashboard catalogue must never copy lesson bodies or question payloads");
 });
 
 await test("missing bearer is rejected before contacting Supabase", async () => {
@@ -148,6 +165,11 @@ await test("owner receives read-only exact-head summary and private no-store res
   assert.equal(registeredCourse.children[0].id, "probability-topic");
   assert.equal(registeredCourse.children[0].children[0].id, "probability-lesson");
   assert.equal(registeredCourse.children[0].children[0].route, "/probability/?lesson=sample-space");
+  assert.equal(registeredCourse.qualityProfile.profileStatus, "draft");
+  assert.equal(registeredCourse.children[0].qualityEvidence.conceptCount, 2);
+  assert.equal(registeredCourse.children[0].children[0].qualityEvidence.assessment, false);
+  assert.equal(data.courses.disciplines[0].qualityProfileCount, 1);
+  assert.deepEqual(data.courses.disciplines[0].qualityProfiles, []);
   assert.equal(data.courses.disciplines[0].lessonDenominator, 63);
   assert.equal(data.courses.disciplines[0].readiness, "published");
   assert.equal(data.courses.trackedLessonDenominators, 1);
