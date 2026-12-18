@@ -323,3 +323,16 @@ An independent code inspection found one concrete parser gap in the JavaScript r
 - The five module source-build jobs and isolated staging/Wrangler dry-run passed on current-main staging run [#50324860108](https://github.com/guiltythreee/Limitless/actions/runs/50324860108). It checked 67 HTML pages, 362 resource references and 23 documented existing exceptions; the staged tree contained 1,028 files / 69,468,902 bytes and Wrangler 4.175.0 dry-run succeeded. The artifact was uploaded for inspection; no deployment occurred.
 - The PR has been reconstructed on top of current main `30a497a524dbcb5947b22799506ee0164b63a5df` to preserve intervening dashboard, Probability export and tooling changes. Re-run exact-head checks and complete staging against that current-main tree before merge.
 - No production deployment, rollback, asset migration, Worker configuration change, or learner-data change occurred.
+
+
+### Consolidated static-export release-safety checkpoint — 18 December 2026
+
+PR #784 now integrates the deterministic build-ID implementation previously carried by PR #777 with the full static-asset closure and release-comparison verifier. The two changes share the static export staging workflow and were consolidated to avoid conflicting edits to the same workflow, tracker and architecture handoff.
+
+- **Current-main prototype run:** [#50326265070](https://github.com/guiltythreee/Limitless/actions/runs/50326265070) passed all five module builds and clean byte-for-byte rebuild comparisons (Probability, Logical Reasoning, Statistics, Linear Algebra and Metallurgy).
+- **Staging:** the same run passed Bookkeys build/staging, Studies/navigation generation, content registry/search-index validation, all 10 required module routes, root assets, and the complete closure verifier. It checked 67 HTML pages, 362 resource references and 23 documented pre-existing exceptions; the assembled tree contained 1,052 files / 69,478,018 bytes.
+- **Wrangler:** version 4.175.0 dry-run passed against the isolated staged directory. Artifact size was 47,452,015 bytes. No deployment.
+- **Regression tests:** the asset-closure suite is 10/10, including side-effect JavaScript imports. The build-ID contract suite runs in each module build and passed.
+- The temporary branch trigger was removed before the final branch update. Exact-head PR CI remains the final validation gate.
+- PR #777's code is preserved in backup branch `backup/deterministic-build-id-before-integration-20261218`; it is being superseded by the consolidated PR #784. PR #784's pre-integration version is preserved in `backup/asset-closure-before-deterministic-build-id-integration-20261218`.
+- No production deployment, rollback, hosting migration, Worker configuration change, generated-export publication, learner-data migration, or Bookkeys/Lectern data change occurred.
