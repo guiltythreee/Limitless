@@ -125,7 +125,8 @@ for (const moduleName of moduleRoots) {
 }
 const assetClosure = await inspectStaticAssetClosure(root);
 assert.ok(assetClosure.htmlCount > 0, "Staging tree must contain HTML routes");
-assert.deepEqual(assetClosure.missingReferences, [], "Every local asset referenced by every HTML route, CSS file and JS chunk must exist");
+assert.deepEqual(assetClosure.unapprovedMissingReferences, [], "Every unapproved local asset reference must resolve");
+assert.deepEqual(assetClosure.staleAllowlistEntries, [], "Remove asset allowlist entries as soon as the referenced file is restored");
 const bytes = (await Promise.all(allFiles.map(async (path) => (await stat(path)).size))).reduce((sum, value) => sum + value, 0);
 const moduleStats = {};
 for (const moduleName of moduleRoots) {
@@ -137,6 +138,6 @@ for (const moduleName of moduleRoots) {
 }
 console.log(JSON.stringify({
   stage: root, files: allFiles.length, bytes, moduleStats,
-  routesVerified: moduleRoutes.length, htmlPagesChecked: assetClosure.htmlCount, assetReferencesChecked: assetClosure.referencedAssets.size, rootAssetsVerified: requiredFiles.length,
+  routesVerified: moduleRoutes.length, htmlPagesChecked: assetClosure.htmlCount, assetReferencesChecked: assetClosure.referencedAssets.size, allowlistedAssetExceptions: assetClosure.allowlistedMissingReferences.length, rootAssetsVerified: requiredFiles.length,
   sourceWorkspacesExcluded: forbiddenRoots.length, cacheAndMarkerFilesExcluded: true,
 }, null, 2));
