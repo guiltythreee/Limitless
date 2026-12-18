@@ -8,6 +8,8 @@ import {
 } from "./registry.ts";
 import { PROBABILITY_STUDIES_REGISTRATION } from "../../probability-source/app/studies/registration.ts";
 import { coverageAreas } from "../../probability-source/app/content/index.ts";
+import { lessons as linearAlgebraLessons, ranks as linearAlgebraRanks } from "../../linear-algebra-source/app/content/index.ts";
+import { lessons as logicalReasoningLessons, ranks as logicalReasoningRanks } from "../../logical-reasoning-source/app/content/index.ts";
 import { METALLURGY_STUDIES_REGISTRATION } from "../../metallurgy-source/app/studies/registration.ts";
 import { QUANT_TRADING_STUDIES_REGISTRATION } from "../../quant-trading/registration.ts";
 import { QUANT_TRADING_TOPICS } from "../../quant-trading/topics.mjs";
@@ -57,6 +59,34 @@ for (const area of coverageAreas) {
       `probability-topic-${area.id}`, `lesson ${lessonId} must stay under its owning topic`);
   }
 }
+
+
+function assertSequenceTree(registration, courseId, idPrefix, lessons, ranks, disciplineId) {
+  const sequences = registration.content.filter((item) => item.kind === "topic");
+  const lessonNodes = registration.content.filter((item) => item.kind === "lesson");
+  assert.equal(sequences.length, ranks.length, disciplineId + " must expose every source-defined sequence");
+  assert.equal(lessonNodes.length, lessons.length, disciplineId + " must retain every canonical lesson");
+  const sequenceIds = new Set(sequences.map((item) => item.id));
+  assert.equal(sequenceIds.size, ranks.length, disciplineId + " sequence IDs must be unique");
+  assert.ok(sequences.every((item) => item.parentId === courseId), disciplineId + " sequences must sit under the course");
+  for (const rank of ranks) {
+    const suffix = String(rank.num).padStart(2, "0");
+    const sequenceId = idPrefix + "-sequence-" + suffix;
+    const sequence = sequences.find((item) => item.id === sequenceId);
+    assert.ok(sequence, disciplineId + " must expose Sequence " + suffix);
+    assert.equal(sequence.title, "Sequence " + suffix + " · " + rank.name);
+    const expected = lessons.filter((lesson) => lesson.rank === rank.num).map((lesson) => lesson.id);
+    const actual = lessonNodes.filter((lesson) => lesson.parentId === sequenceId).map((lesson) => lesson.id);
+    assert.deepEqual(actual, expected, disciplineId + " Sequence " + suffix + " must contain exactly its source-ranked lessons");
+    if (expected.length === 0) assert.match(sequence.description, /No lessons are registered/);
+    else assert.equal(sequence.description, rank.detail);
+  }
+  assert.ok(lessonNodes.every((lesson) => sequenceIds.has(lesson.parentId)), disciplineId + " lessons must not remain flat or orphaned");
+}
+const linearAlgebra = registrations.find((registration) => registration.descriptor.id === "linear-algebra");
+const logicalReasoning = registrations.find((registration) => registration.descriptor.id === "logical-reasoning");
+assertSequenceTree(linearAlgebra, "algebra-course", "algebra", linearAlgebraLessons, linearAlgebraRanks, "Linear Algebra");
+assertSequenceTree(logicalReasoning, "reasoning-course", "reasoning", logicalReasoningLessons, logicalReasoningRanks, "Logical Reasoning");
 
 const probabilityAppearances = probability.pathways.reduce((sum, pathway) => sum + pathway.contentIds.length, 0);
 const probabilityUnique = uniquePathwayContentRefs([probability])
