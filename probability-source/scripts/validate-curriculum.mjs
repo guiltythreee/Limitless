@@ -414,7 +414,7 @@ if (geometricExamples < 3 || geometricQuestions < 3) {
 }
 
 const coverage = read("app/content/coverage.ts");
-const coverageAreas = [...coverage.matchAll(/\{\s*area:\s*"([^"]+)"/g)].map((match) => match[1]);
+const coverageAreas = [...coverage.matchAll(/\{\s*(?:id:\s*"[^"]+",\s*)?area:\s*"([^"]+)"/g)].map((match) => match[1]);
 if (new Set(coverageAreas).size !== coverageAreas.length) {
   throw new Error("Coverage ledger contains duplicate topic areas.");
 }

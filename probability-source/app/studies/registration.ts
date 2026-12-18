@@ -1,4 +1,4 @@
-import { lessons, pathways } from "../content";
+import { lessons, pathways, coverageAreas } from "../content";
 import { allQuestions } from "../lib/questions";
 import {
   activitySnapshot,
@@ -6,6 +6,24 @@ import {
   readStoredProgress,
 } from "../../../shared/studies/progress";
 import type { StudyDisciplineRegistration } from "../../../shared/studies/contracts";
+
+// Coverage areas are the source-owned topic catalogue. Each published lesson must
+// belong to exactly one area so the dashboard can show a truthful, non-duplicated tree.
+const probabilityTopicId = (areaId: string) => `probability-topic-${areaId}`;
+const probabilityTopicByLessonId = new Map<string, string>();
+for (const area of coverageAreas) {
+  if (!area.id) throw new Error("Probability coverage area is missing its stable topic ID.");
+  for (const lessonId of area.lessonIds) {
+    if (probabilityTopicByLessonId.has(lessonId)) {
+      throw new Error(`Probability lesson ${lessonId} is assigned to multiple dashboard topics.`);
+    }
+    probabilityTopicByLessonId.set(lessonId, probabilityTopicId(area.id));
+  }
+}
+const unmappedProbabilityLessons = lessons.filter((lesson) => !probabilityTopicByLessonId.has(lesson.id));
+if (unmappedProbabilityLessons.length) {
+  throw new Error("Probability lessons missing coverage topics: " + unmappedProbabilityLessons.map((lesson) => lesson.id).join(", "));
+}
 
 // Must stay aligned with the canonical key in app/lib/store.ts. Kept local to
 // this adapter so the framework-neutral registry tests do not import React.
@@ -57,13 +75,21 @@ export const PROBABILITY_STUDIES_REGISTRATION = {
         "revision", "bookmarks", "drafts", "timers", "attempt-history", "analytics", "goals", "mastery",
       ],
     },
+    ...coverageAreas.map((area) => ({
+      id: probabilityTopicId(area.id),
+      disciplineId: "probability",
+      kind: "topic" as const,
+      title: area.area,
+      description: `${area.status} · ${area.scope}`,
+      parentId: "probability-course",
+    })),
     ...lessons.map((lesson) => ({
       id: lesson.id,
       disciplineId: "probability",
       kind: "lesson" as const,
       title: lesson.title,
       description: lesson.description,
-      parentId: "probability-course",
+      parentId: probabilityTopicByLessonId.get(lesson.id)!,
       route: `/probability/?lesson=${lesson.id}`,
     })),
   ],
