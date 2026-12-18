@@ -45,7 +45,7 @@ Ask the owner only for genuine preference-dependent choices, material trade-offs
 
 ## Independent PR verification and billing
 
-For substantial PRs, require the repository's `Independent semantic review` check in addition to `Agent PR evidence` and exact-head validators. The reviewer uses the pinned GitHub Copilot CLI with the Actions `GITHUB_TOKEN`; it has read-only repository/PR/check access plus `copilot-requests: write`, no PAT, no PR write access, and no shell/read/write/URL/MCP tools. It receives the PR diff, base-file context and pinned upstream evidence. Treat PASS as a probabilistic signal, not proof; incomplete evidence, unknowns, malformed output or medium-or-higher findings fail closed. High-risk architecture, security, privacy, licensing, user-data and irreversible changes still require human review. In this personally-owned repository, Copilot usage is billed to the owner's Copilot seat.
+For substantial owner-authored PRs, require the repository's `Independent semantic review` check in addition to `Agent PR evidence` and exact-head validators. The reviewer uses the pinned GitHub Copilot CLI with the Actions `GITHUB_TOKEN`; it has read-only repository/PR/check access plus `copilot-requests: write`, no PAT, no PR write access, and no shell/read/write/URL/MCP tools. It receives the PR diff, base-file context and pinned upstream evidence. Treat PASS as a probabilistic signal, not proof; incomplete evidence, unknowns, malformed output or medium-or-higher findings fail closed. High-risk architecture, security, privacy, licensing, user-data and irreversible changes still require human review. In this personally-owned repository, Copilot usage is billed to the owner's Copilot seat.
 
 ## Project-instructions block
 
