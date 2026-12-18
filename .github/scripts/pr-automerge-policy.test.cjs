@@ -204,6 +204,27 @@ test('math-verification authoring code and integration-registry changes require 
   assert.deepEqual(combined.requiredValidationWorkflows, ['Open-source tooling validation']);
 });
 
+test('Quant Trading registration and its exact test require Content Processing Engine', () => {
+  const registration = classify(['quant-trading/registration.ts']);
+  assert.equal(registration.autoMerge, true);
+  assert.deepEqual(registration.requiredValidationWorkflows, ['Content Processing Engine']);
+
+  const testFile = classify(['quant-trading/quant-trading.test.mjs']);
+  assert.equal(testFile.autoMerge, true);
+  assert.deepEqual(testFile.requiredValidationWorkflows, ['Content Processing Engine']);
+
+  const combined = classify([
+    'quant-trading/registration.ts',
+    'quant-trading/quant-trading.test.mjs',
+  ]);
+  assert.equal(combined.autoMerge, true);
+  assert.deepEqual(combined.requiredValidationWorkflows, ['Content Processing Engine']);
+
+  assert.equal(classify(['quant-trading/index.html']).autoMerge, false);
+  assert.equal(classify(['quant-trading/styles.css']).autoMerge, false);
+  assert.equal(classify(['quant-trading/new-unmapped-module.mjs']).autoMerge, false);
+});
+
 test('unmapped tooling paths remain fail-closed', () => {
   const result = classify(['tooling/new-unregistered-module/adapter.py']);
   assert.equal(result.autoMerge, false);
