@@ -270,6 +270,23 @@ test("Math Trainer offline pack reloads and supports first-use practice without 
   await expect(page.getByRole("heading", { name: "Math Trainer" })).toBeVisible();
   expect(await page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
 
+  const offlineAssetFailures = await page.evaluate(async () => {
+    const manifest = await (await fetch("./offline-manifest.json")).json();
+    if (!manifest.assets.every((asset: string) => asset.startsWith("/tools/math/"))) {
+      return [{ asset: "manifest contains an asset outside the worker scope", status: 0 }];
+    }
+    const results = await Promise.all(manifest.assets.map(async (asset: string) => {
+      try {
+        const response = await fetch(asset, { cache: "reload" });
+        return { asset, status: response.status, ok: response.ok };
+      } catch {
+        return { asset, status: 0, ok: false };
+      }
+    }));
+    return results.filter((result: { ok: boolean }) => !result.ok);
+  });
+  expect(offlineAssetFailures).toEqual([]);
+
   // The first-use assessment exercises the question engine and local progress
   // persistence, not merely the cached HTML shell.
   await page.getByRole("button", { name: "Check my starting point" }).click();
