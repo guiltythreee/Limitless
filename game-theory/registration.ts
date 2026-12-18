@@ -1,8 +1,11 @@
 import { GAME_THEORY_TOPICS } from "./curriculum-data.mjs";
 
-const sectionContentId = (topicId: string, title: string) => `${topicId}-lesson-${title
-  .toLowerCase().replace(/^lesson\\s+\\d+\\s*[.: -]*/, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
 import type { StudyDisciplineRegistration } from "../shared/studies/contracts";
+
+function sectionContentId(topicId: string, title: string) {
+  const slug = title.toLowerCase().replace(/^lesson\s+\d+\s*[.: -]*/, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return `${topicId}-lesson-${slug}`;
+}
 
 /**
  * Game Theory is registered as a theory-only Studies discipline.
