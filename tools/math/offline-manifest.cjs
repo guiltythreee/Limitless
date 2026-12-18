@@ -23,7 +23,7 @@ function isExcluded(relativePath) {
 
 function addFile(file, assets) {
   const absolute = path.resolve(file);
-  if (!absolute.startsWith(ROOT + path.sep)) throw new Error('Offline asset escaped the repository: ' + file);
+  if (!absolute.startsWith(APP + path.sep)) throw new Error('Offline asset escaped the Math Trainer service-worker scope: ' + file);
   if (!fs.existsSync(absolute) || !fs.statSync(absolute).isFile()) {
     throw new Error('Offline asset is missing: ' + path.relative(ROOT, absolute));
   }
@@ -44,7 +44,11 @@ function addLocalUrl(value, baseFile, assets) {
   const file = resolveLocalUrl(value, baseFile);
   if (!file) return;
   const relative = path.relative(ROOT, file).split(path.sep).join('/');
-  if (relative.startsWith('..') || isExcluded(relative)) return;
+  if (isExcluded(relative)) return;
+  const appRelative = path.relative(APP, file);
+  if (appRelative.startsWith('..') || path.isAbsolute(appRelative)) {
+    throw new Error('Offline dependency is outside the Math Trainer service-worker scope: ' + relative);
+  }
   addFile(file, assets);
 }
 
@@ -91,9 +95,6 @@ function collectAssets() {
   assets.add('/tools/math/');
   addFile(path.join(APP, 'index.html'), assets);
   addFile(MANIFEST_FILE, assets);
-  addFile(path.join(ROOT, 'site-theme.js'), assets);
-  addFile(path.join(ROOT, 'theme-backgrounds.css'), assets);
-  addFile(path.join(ROOT, 'favicon.svg'), assets);
   walk(APP, assets);
   scanHtml(path.join(APP, 'index.html'), assets);
 
