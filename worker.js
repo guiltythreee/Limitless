@@ -215,6 +215,7 @@ function buildCourseOverview(catalogue, taxonomy, progressTrackers = {}) {
   };
 }
 const INTEGRATION_JOB_GROUPS = {
+  "workflow-security": ["workflow-security"],
   "web-quality": ["browser-quality"],
   "math-answer-verification": ["python-verifiers"],
   "document-ingestion": ["python-verifiers", "manual-heavy-tools"],
