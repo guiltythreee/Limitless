@@ -25,7 +25,7 @@ test('mapped curriculum data changes require their owner validator', () => {
   const result = classify(['probability-source/content/conditional-probability.md']);
   assert.equal(result.autoMerge, true);
   assert.equal(result.kind, 'routine');
-  assert.deepEqual(result.requiredValidationWorkflows, ['Build Probability']);
+  assert.deepEqual(result.requiredValidationWorkflows, ['Build Probability', 'Content Processing Engine']);
   assert.deepEqual(policy.requiredValidationWorkflows([
     'probability-source/content/a.md',
     'statistics-source/content/b.json',
