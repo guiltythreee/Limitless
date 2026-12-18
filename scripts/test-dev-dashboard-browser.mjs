@@ -78,7 +78,12 @@ try {
     assert.equal(await page.locator("#metric-integrations").textContent(), "1/1");
     assert.match(await page.locator("#course-list").textContent(), /Mathematics/);
     assert.match(await page.locator("#course-list").textContent(), /Probability/);
-    assert.match(await page.locator("#course-list").textContent(), /63 lessons in the registered completion denominator/);\n    assert.equal(await page.locator("#course-list details").count(), 4);\n    await page.locator("#expand-curriculum").click();\n    assert.equal(await page.locator("#course-list details[open]").count(), 4);\n    await page.locator("#collapse-curriculum").click();\n    assert.equal(await page.locator("#course-list details[open]").count(), 0);
+    assert.match(await page.locator("#course-list").textContent(), /63 lessons in the registered completion denominator/);
+    assert.equal(await page.locator("#course-list details").count(), 4);
+    await page.locator("#expand-curriculum").click();
+    assert.equal(await page.locator("#course-list details[open]").count(), 4);
+    await page.locator("#collapse-curriculum").click();
+    assert.equal(await page.locator("#course-list details[open]").count(), 0);
     assert.match(await page.locator("#integration-list").textContent(), /Browser quality/);
     assert.match(await page.locator("#integration-list").textContent(), /Healthy/);
     assert.match(await page.locator("#learning-track-list").textContent(), /Competitive Programming Learning Centre/);
