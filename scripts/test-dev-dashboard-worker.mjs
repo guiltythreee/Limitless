@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
 import worker from "../worker.js";
 
 const owner = "owner-user-uuid";
@@ -7,7 +9,11 @@ const originalFetch = globalThis.fetch;
 const response = (data, status = 200, headers = {}) => new Response(typeof data === "string" ? data : JSON.stringify(data), { status, headers: { "Content-Type": "application/json", ...headers } });
 const request = (path = "/api/internal/dev-dashboard/summary", options = {}) => new Request("https://limitless.example" + path, options);
 const sampleCatalogSource = "globalThis.LIMITLESS_STUDIES_CATALOG = " + JSON.stringify([
-  { id: "probability", title: "Probability", description: "Probability curriculum", href: "probability/studies/", courses: [{ id: "probability-course", title: "Probability Archive", route: "/" }], capabilities: ["theory", "practice"], completion: { contentKind: "lesson", totalContent: 63 } },
+  { id: "probability", title: "Probability", description: "Probability curriculum", href: "probability/studies/", courses: [{ id: "probability-course", title: "Probability Archive", route: "/" }], content: [
+    { id: "probability-course", kind: "course", title: "Probability Archive", route: "/" },
+    { id: "probability-topic", kind: "topic", title: "Events", parentId: "probability-course" },
+    { id: "probability-lesson", kind: "lesson", title: "Sample spaces", parentId: "probability-topic", route: "/probability/?lesson=sample-space" },
+  ], capabilities: ["theory", "practice"], completion: { contentKind: "lesson", totalContent: 63 } },
 ]) + ";\n" + "globalThis.LIMITLESS_STUDY_PROGRESS_TRACKERS = " + JSON.stringify({
   cpLearningCentre: { title: "Competitive Programming Learning Centre", href: "codeforces-red/#learning", moduleIds: Array.from({ length: 30 }, (_, index) => "module-" + index), checkpoints: ["concept", "cpp", "practice"] },
 }) + ";\n";
@@ -38,6 +44,35 @@ async function test(name, fn) {
   catch (error) { process.stderr.write("FAIL " + name + "\n" + (error.stack || error) + "\n"); process.exitCode = 1; }
   finally { globalThis.fetch = originalFetch; }
 }
+
+
+await test("generated Studies catalogue exposes source-backed Quant Trading and Game Theory lessons", async () => {
+  const sandbox = {};
+  const source = readFileSync(new URL("../studies-catalog.js", import.meta.url), "utf8");
+  runInNewContext(source, sandbox);
+  const catalogue = sandbox.LIMITLESS_STUDIES_CATALOG;
+  assert.ok(Array.isArray(catalogue), "generated Studies catalogue must be available");
+
+  for (const disciplineId of ["quant-trading", "game-theory"]) {
+    const discipline = catalogue.find((item) => item.id === disciplineId);
+    assert.ok(discipline, disciplineId + " registration must be present");
+    const courseIds = new Set(discipline.content.filter((item) => item.kind === "course").map((item) => item.id));
+    const topics = discipline.content.filter((item) => item.kind === "topic");
+    const lessons = discipline.content.filter((item) => item.kind === "lesson");
+    assert.ok(courseIds.size > 0, disciplineId + " must expose its course");
+    assert.ok(topics.length > 0, disciplineId + " must expose source topics");
+    assert.ok(lessons.length > 0, disciplineId + " must expose registered lessons");
+    const topicIds = new Set(topics.map((item) => item.id));
+    for (const lesson of lessons) {
+      assert.ok(topicIds.has(lesson.parentId), disciplineId + " lesson must point to its owning topic: " + lesson.id);
+    }
+  }
+
+  const quant = catalogue.find((item) => item.id === "quant-trading");
+  const quantLessons = quant.content.filter((item) => item.kind === "lesson");
+  assert.equal(quantLessons.some((lesson) => lesson.parentId === "calculus"), false,
+    "canonical mathematics lesson bodies remain owned by Mathematics, not Quant Trading");
+});
 
 await test("missing bearer is rejected before contacting Supabase", async () => {
   let calls = 0; globalThis.fetch = async () => { calls += 1; return response({ id: owner }); };
@@ -89,8 +124,12 @@ await test("owner receives read-only exact-head summary and private no-store res
   assert.equal(data.issues[0].number, 721); assert.equal(data.pullRequests[0].checks.state, "pending"); assert.equal(data.pullRequests[0].checks.total, 3); assert.equal(data.pullRequests[0].checks.success, 2);
   assert.equal(data.deployment.conclusion, "success"); assert.equal(data.recentMerges[0].number, 700);
   assert.equal(data.courses.registeredCount, 1);
-  assert.equal(data.courses.curriculumTree.directories[0].items[0].id, "probability");
-  assert.equal(data.courses.curriculumTree.directories[0].items[0].courseUnits[0].title, "Probability Archive");
+  assert.equal(data.courses.curriculumTree.directories[0].children[0].id, "probability");
+  assert.equal(data.courses.curriculumTree.directories[0].children[0].courseUnits[0].title, "Probability Archive");
+  const registeredCourse = data.courses.curriculumTree.directories[0].children[0].courseUnits[0];
+  assert.equal(registeredCourse.children[0].id, "probability-topic");
+  assert.equal(registeredCourse.children[0].children[0].id, "probability-lesson");
+  assert.equal(registeredCourse.children[0].children[0].route, "/probability/?lesson=sample-space");
   assert.equal(data.courses.disciplines[0].lessonDenominator, 63);
   assert.equal(data.courses.disciplines[0].readiness, "published");
   assert.equal(data.courses.trackedLessonDenominators, 1);
