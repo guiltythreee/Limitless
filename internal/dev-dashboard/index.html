@@ -37,15 +37,16 @@
         <article class="dev-metric"><span>Healthy integrations</span><strong id="metric-integrations">—</strong><small>Latest main-branch integration run</small></article>
       </section>
       <section class="dev-panel">
-        <div class="dev-section-heading"><div><p class="dev-eyebrow">CURRICULUM</p><h2>Course and content progress</h2></div><span class="dev-source-tag">Source-owned inventory</span></div>
-        <p id="course-progress-note" class="dev-muted">Loading the canonical Studies registry and academic taxonomy…</p>
-        <div id="course-list" class="dev-course-grid"><p class="dev-muted">Loading course inventory…</p></div>
+        <div class="dev-section-heading"><div><p class="dev-eyebrow">CURRICULUM EXPLORER</p><h2>All disciplines, branches and topics</h2></div><span class="dev-source-tag">Canonical academic taxonomy</span></div>
+        <p id="course-progress-note" class="dev-muted">Expand any discipline, branch, subject or registered course to inspect its structure. Readiness labels describe source metadata, not mastery.</p>
+        <div class="dev-tree-controls" role="group" aria-label="Curriculum tree controls">
+          <button id="expand-curriculum" class="dev-tree-control" type="button">Expand all</button>
+          <button id="collapse-curriculum" class="dev-tree-control" type="button">Collapse all</button>
+          <span>Every available node remains independently expandable.</span>
+        </div>
+        <div id="course-list" class="dev-curriculum-tree"><p class="dev-muted">Loading curriculum structure…</p></div>
         <div class="dev-subsection-heading"><h3>Other learning tracks</h3></div>
         <div id="learning-track-list" class="dev-course-grid"><p class="dev-muted">Loading learning tracks…</p></div>
-      </section>
-      <section class="dev-panel">
-        <div class="dev-section-heading"><div><p class="dev-eyebrow">ROADMAP</p><h2>Planned subjects</h2></div></div>
-        <div id="planned-subject-list" class="dev-planned-list"><p class="dev-muted">Loading taxonomy…</p></div>
       </section>
       <section class="dev-panel">
         <div class="dev-section-heading"><div><p class="dev-eyebrow">INTEGRATIONS</p><h2>Integration health</h2></div><span class="dev-source-tag">Latest workflow evidence</span></div>
