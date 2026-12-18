@@ -3,6 +3,7 @@ import { COMBINATORICS_TOPICS } from "./curriculum-data.mjs";
 /**
  * Learner-visible Combinatorics topics. Keep this list aligned with the lesson
  * modules actually published in lessons.mjs; internal outline topics stay out.
+ * stageId is dashboard-only grouping metadata derived from the existing outline.
  */
 const stageByTopicId = new Map(COMBINATORICS_TOPICS.map((topic) => [topic.id, topic.stage]));
 
