@@ -225,6 +225,32 @@ test('Quant Trading registration and its exact test require Content Processing E
   assert.equal(classify(['quant-trading/new-unmapped-module.mjs']).autoMerge, false);
 });
 
+test('Probability curriculum metadata and generated Studies catalogue require every exact validator', () => {
+  const result = classify([
+    'docs/PROBABILITY_CURRICULUM_AUDIT_HANDOFF_2026-12-17.md',
+    'probability-source/app/content/coverage.ts',
+    'probability-source/app/studies/registration.ts',
+    'probability-source/scripts/curriculum-evidence.mjs',
+    'probability-source/scripts/test-curriculum-evidence.mjs',
+    'probability-source/scripts/validate-curriculum.mjs',
+    'shared/studies/reference-registrations.test.mjs',
+    'studies-catalog.js',
+  ]);
+  assert.equal(result.autoMerge, true);
+  assert.deepEqual(result.requiredValidationWorkflows, [
+    'Build Probability',
+    'Content Processing Engine',
+    'Development dashboard security and contract tests',
+    'Test shared study engine',
+  ]);
+
+  assert.equal(classify(['shared/studies/contracts.ts']).autoMerge, false);
+  assert.equal(classify(['shared/studies/progress.test.mjs']).autoMerge, false);
+  assert.equal(classify(['studies-catalog-copy.js']).autoMerge, false);
+  assert.equal(classify(['probability-source/app/components/card.tsx']).autoMerge, false);
+  assert.equal(classify(['docs/PROJECT_TRACKER.md']).autoMerge, false);
+});
+
 test('unmapped tooling paths remain fail-closed', () => {
   const result = classify(['tooling/new-unregistered-module/adapter.py']);
   assert.equal(result.autoMerge, false);
