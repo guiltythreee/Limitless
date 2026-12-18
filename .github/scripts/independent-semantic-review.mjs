@@ -75,12 +75,20 @@ export async function collectReviewContext(payload, token, fetchImpl = fetch) {
       head_content: content || "[Full text unavailable; mark decisive claims unknown if the patch is insufficient.]",
     };
   }));
-  const external = await collectExternalSources(extractReuseSection(pr.body), fetchImpl);
+  const body = String(pr.body ?? "");
+  const localPaths = [...new Set([...body.matchAll(/(?:^|[\s"'(\x60])((?:\.github|docs|src|scripts|tests|test|components|lib|app|data)\/[A-Za-z0-9_./-]+\.(?:mjs|cjs|js|ts|tsx|jsx|json|yml|yaml|md))/g)].map((match) => match[1]))].slice(0, 8);
+  const localSources = await Promise.all(localPaths.map(async (path) => {
+    const rawPath = path.split("/").map(encodeURIComponent).join("/");
+    const rawUrl = "https://raw.githubusercontent.com/" + repository + "/" + pr.head.sha + "/" + rawPath;
+    try { return { path, content: truncate(await fetchText(rawUrl, fetchImpl), 2_000) }; }
+    catch (error) { return { path, unavailable: error.message }; }
+  }));
+  const external = await collectExternalSources(extractReuseSection(body), fetchImpl);
   return {
-    repository, number: pr.number, title: pr.title, body: truncate(pr.body, 10_000),
+    repository, number: pr.number, title: pr.title, body: truncate(body, 10_000),
     head_sha: pr.head.sha, base_sha: pr.base.sha,
     changed_file_count: files.length, omitted_changed_files: Math.max(0, files.length - changedFiles.length),
-    changed_files: changedFiles, external_sources: external.sources,
+    changed_files: changedFiles, local_sources: localSources, external_sources: external.sources,
     evidence_collection_errors: external.errors, reuse_receipts: external.parsed,
   };
 }
@@ -125,7 +133,7 @@ export async function runIndependentReview({ context, token, copilotPath = "copi
   const isolatedHome = await mkdtemp(join(tempRoot, "limitless-copilot-review-"));
   try {
     const result = spawn(copilotPath, [
-      "-p", prompt, "--no-ask-user", "--silent", "--no-auto-update", "--effort=high",
+      "-p", prompt, "--no-ask-user", "-s", "--no-auto-update", "--effort=high",
       "--disable-builtin-mcps", "--deny-tool=shell", "--deny-tool=write", "--deny-tool=url",
       "--deny-tool=memory", "--deny-tool=read",
     ], {
