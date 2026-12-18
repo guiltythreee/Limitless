@@ -5,7 +5,7 @@ This is an isolated toolbelt around Limitless's existing systems. It does not re
 ## Quick starts
 
 - Mathematical answer check: install `tooling/math_verification/requirements.txt`, then run `python tooling/math_verification/verify_answer.py --gold '\\frac{1}{3}' --candidate '0.333333' --tolerance 0.000001`. For a batch of stable question IDs, use `python tooling/math_verification/validate_manifest.py --manifest ./math-answer-checks.json --output ./math-answer-check-report.json`; see `tooling/math_verification/README.md` for the manifest contract.
-- Document conversion: install `tooling/document_ingestion/requirements.txt`, then run `python tooling/document_ingestion/convert_document.py --input ./notes.pdf --output-dir ./converted`. The default engine selects Docling for PDF/DOCX/PPTX/XLSX, MarkItDown for other supported documents.
+- Document conversion: install `tooling/document_ingestion/requirements.txt`, then run `python tooling/document_ingestion/convert_document.py --input ./notes.pdf --output-dir ./converted`. The default engine selects Docling for PDF/DOCX/PPTX/XLSX, MarkItDown for other supported documents. See `tooling/document_ingestion/README.md` for the provenance, local-only and review contract.
 - OpenRefine: start OpenRefine 3.10.0 locally, import a **copy** of the CSV/TSV, review the recipe and run `python tooling/openrefine/apply_operations.py --project-id PROJECT_ID`.
 - Browser Python lab: serve the repository root locally with `python -m http.server 4173` and open `/tooling/labs/pyodide/index.html`.
 - JupyterLite: install `tooling/labs/jupyterlite/requirements.txt`, then build the notebook bundle using the command in the adoption guide.
