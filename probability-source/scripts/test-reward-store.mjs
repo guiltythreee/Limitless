@@ -346,6 +346,20 @@ const extension = { owner: "another-module", nested: { schema: 4, flags: ["keep"
     "Probability public mutations must hydrate before committing their first write");
 }
 
+
+{
+  const emptyRecord = "";
+  const { api, storage, storageIssues } = boot({ "hc3-progress-v3": emptyRecord });
+  assert.equal(storage.peek("hc3-progress-v3"), emptyRecord,
+    "startup must preserve an existing empty progress record instead of treating it as absent");
+  api.setGoal(19);
+  assert.equal(storage.peek("hc3-progress-v3"), emptyRecord,
+    "mutations must not overwrite an existing empty record with defaults");
+  const readIssue = storageIssues.find((issue) => issue.operation === "read");
+  assert.ok(readIssue, "an empty existing record must be surfaced as unreadable");
+  assert.equal(readIssue.retry(), false, "retry remains blocked until the record is repaired");
+}
+
 console.log("Probability LSR-1 store integration: all checks passed.");
 console.log("- Atomic test submission, idempotency, one-time pass record, topic/pathway mastery, and meaningful assessment gate verified.");
 console.log("- Legacy and unknown progress-root fields survive writes and reset.");
