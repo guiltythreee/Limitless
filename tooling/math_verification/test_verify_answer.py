@@ -1,7 +1,7 @@
 import unittest
 import tempfile
 from pathlib import Path
-from verify_answer import compare, parse_answer
+from verify_answer import compare, parse_answer, reject_unit_bearing_answers
 
 
 class MathVerificationTests(unittest.TestCase):
@@ -76,6 +76,10 @@ class MathVerificationTests(unittest.TestCase):
 
     def test_equivalent_finite_sets_are_accepted(self):
         self.assertTrue(compare(r"${1,3} \cup {2,4}$", r"${1,2,3,4}$")["match"])
+
+
+    def test_latex_math_operator_names_are_not_mistaken_for_units(self):
+        reject_unit_bearing_answers(r"$\mathrm{max}(1,2)$", r"$\mathrm{min}(1,2)$")
 
 
 if __name__ == "__main__":
