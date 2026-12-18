@@ -183,6 +183,33 @@ test('Dependabot GitHub Actions pin updates require the workflow security valida
 });
 
 
+test('math-verification authoring code and integration-registry changes require the exact-head tooling validator', () => {
+  const math = classify([
+    'tooling/math_verification/verify_answer.py',
+    'tooling/math_verification/test_verify_answer.py',
+    'tooling/math_verification/README.md',
+  ]);
+  assert.equal(math.autoMerge, true);
+  assert.deepEqual(math.requiredValidationWorkflows, ['Open-source tooling validation']);
+
+  const registry = classify(['tooling/integrations/registry.json']);
+  assert.equal(registry.autoMerge, true);
+  assert.deepEqual(registry.requiredValidationWorkflows, ['Open-source tooling validation']);
+
+  const combined = classify([
+    'tooling/math_verification/verify_answer.py',
+    'tooling/integrations/registry.json',
+  ]);
+  assert.equal(combined.autoMerge, true);
+  assert.deepEqual(combined.requiredValidationWorkflows, ['Open-source tooling validation']);
+});
+
+test('unmapped tooling paths remain fail-closed', () => {
+  const result = classify(['tooling/new-unregistered-module/adapter.py']);
+  assert.equal(result.autoMerge, false);
+  assert.match(result.reason, /No explicit exact-head validator/);
+});
+
 test('Dependabot updates with an invalid title remain blocked even when files look like dependencies', () => {
   const result = policy.classifyPullRequest({
     files: ['probability-source/package.json'],
