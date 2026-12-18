@@ -308,7 +308,7 @@ function buildCourseOverview(catalogue, taxonomy, progressTrackers = {}) {
     plannedSubjects, plannedSubjectCount: plannedSubjects.length,
     additionalPrograms, additionalProgramCount: additionalPrograms.length,
     source: "shared/studies/registrations.ts + studies-catalog.js + shared/studies/academic-taxonomy.json",
-    semantics: "Lesson denominators are shown only where the canonical registration exposes a lesson completion source. Taxonomy readiness is not a percentage or academic certification. Separate learning tracks are listed from the generated progress tracker. Learner progress is not read.",
+    semantics: "Lesson denominators are shown only where the canonical registration exposes a lesson completion source. Curriculum evidence profiles are structural source links, not proof of correctness, teaching depth, learner mastery or academic certification. Taxonomy readiness is not a percentage. Separate learning tracks are listed from the generated progress tracker. Learner progress is not read.",
   };
 }
 const INTEGRATION_JOB_GROUPS = {
