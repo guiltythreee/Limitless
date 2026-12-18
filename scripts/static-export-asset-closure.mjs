@@ -69,7 +69,9 @@ function extractCssReferences(source) {
   for (const match of source.matchAll(/url\(\s*(?:(["'])(.*?)\1|([^)]*?))\s*\)/gi)) {
     refs.push((match[2] ?? match[3] ?? "").trim());
   }
-  for (const match of source.matchAll(/@import\s+(?:url\()?["']([^"']+)["']\)?/gi)) refs.push(match[1]);
+  // Side-effect imports have no `from` clause; scan them separately.
+  for (const match of source.matchAll(/\bimport\s*["']([^"']+)["']/g)) addLocal(match[1]);
+  for (const match of source.matchAll(/\bimport\s*\(\s*["']([^"']+)["']\s*\)/g)) addLocal(match[1]);
   return refs;
 }
 
