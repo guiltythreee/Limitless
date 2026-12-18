@@ -1,5 +1,5 @@
+import json
 import unittest
-from pathlib import Path
 
 from validate_manifest import validate_manifest
 from validate_probability_bank import DEFAULT_SOURCE, build_manifest, load_final_bank
@@ -81,6 +81,10 @@ class ProbabilityMathVerificationTests(unittest.TestCase):
         self.assertTrue(report["passed"], report)
         self.assertEqual(report["case_count"], 22)
         self.assertEqual(report["failure_count"], 0)
+        rendered = json.dumps(report)
+        self.assertNotIn('"gold"', rendered)
+        self.assertNotIn('"candidate"', rendered)
+        self.assertNotIn("1 - 0.3", rendered)
 
 
 if __name__ == "__main__":
