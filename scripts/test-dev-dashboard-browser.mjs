@@ -26,6 +26,17 @@ const sample = {
   partial: false, warnings: [],
   issues: [{ number: 721, title: "Owner-only dashboard", url: "https://github.com/guiltythreee/Limitless/issues/721", updatedAt: "2026-12-17T11:00:00Z", labels: ["internal"] }],
   pullRequests: [{ number: 734, title: "Read-only dashboard", url: "https://github.com/guiltythreee/Limitless/pull/734", draft: true, updatedAt: "2026-12-17T11:00:00Z", headRef: "feature/dashboard", baseRef: "main", headSha: "0123456789abcdef", mergeableState: "unknown", requestedReviewers: [], checks: { state: "success", total: 3, success: 3, failure: 0, pending: 0, items: [] }, checksNotLoaded: false }],
+  courses: {
+    registeredCount: 1, trackedLessonDenominators: 1, plannedSubjectCount: 1,
+    semantics: "Taxonomy readiness is not certification.",
+    disciplines: [{ id: "probability", title: "Probability", description: "Probability curriculum", href: "/probability/studies/", readiness: "published", courseCount: 1, courseUnits: [{ id: "probability-course", title: "Probability Archive", route: "/", capabilities: ["theory", "practice"] }], lessonDenominator: 63, capabilities: ["theory", "practice"] }],
+    plannedSubjects: [{ id: "stochastic-processes", title: "Stochastic Processes", description: "Planned mathematics subject." }],
+  },
+  integrations: {
+    run: { id: 999, event: "push", status: "completed", conclusion: "success", headSha: "healthsha", url: "https://github.com/guiltythreee/Limitless/actions/runs/999", updatedAt: "2026-12-17T10:00:00Z" },
+    counts: { total: 1, healthy: 1, needsAttention: 0, degraded: 0, notRun: 0 },
+    integrations: [{ id: "web-quality", name: "Browser quality", lifecycleStatus: "active", category: "ci_quality", components: [{ name: "Playwright", version: "1.66.0" }], executionModes: ["github_actions"], ownerPaths: ["tooling/web-quality/"], integrationPoints: ["Browser checks"], contractTests: ["browser tests"], securityBoundary: "Local preview", humanAcceptance: [], health: { status: "Healthy", rationale: "All mapped checks passed.", jobs: [{ name: "browser-quality", status: "completed", conclusion: "success" }] } }],
+  },
   recentMerges: [],
   deployment: { name: "Cloudflare production deployment", status: "completed", conclusion: "success", branch: "main", headSha: "abcdef0123456789", url: "https://github.com/guiltythreee/Limitless/actions/runs/123", updatedAt: "2026-12-17T10:00:00Z" },
 };
@@ -56,6 +67,15 @@ try {
     assert.equal(await page.locator("#metric-issues").textContent(), "1");
     assert.match(await page.locator("#pull-request-list").textContent(), /#734 · Read-only dashboard/);
     assert.match(await page.locator("#deployment-card").textContent(), /success/i);
+    assert.equal(await page.locator("#metric-courses").textContent(), "1");
+    assert.equal(await page.locator("#metric-lessons").textContent(), "1/1");
+    assert.equal(await page.locator("#metric-planned").textContent(), "1");
+    assert.equal(await page.locator("#metric-integrations").textContent(), "1/1");
+    assert.match(await page.locator("#course-list").textContent(), /Probability/);
+    assert.match(await page.locator("#course-list").textContent(), /63 registered lessons/);
+    assert.match(await page.locator("#planned-subject-list").textContent(), /Stochastic Processes/);
+    assert.match(await page.locator("#integration-list").textContent(), /Browser quality/);
+    assert.match(await page.locator("#integration-list").textContent(), /Healthy/);
     assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"), "noindex,nofollow,noarchive");
     assert.equal(await page.getByRole("status").count(), 1);
     await context.close();
