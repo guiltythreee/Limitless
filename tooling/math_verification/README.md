@@ -38,3 +38,25 @@ This is an authoring/CI adapter, not a new question schema or content registry. 
 Math-Verify performs expression extraction/equivalence checks and SymPy provides symbolic/numeric comparison. A passing result checks only the supplied answer pair. It does not establish that the question is well-posed, that assumptions and units are correct, that the derivation is valid, or that the canonical answer itself is true. High-risk theorem statements and scientific claims still require appropriate subject review.
 
 The manifest and report are local files. This tool does not read learner submissions, browser storage, Bookkeys files, account data or Supabase.
+
+
+## Probability source adapter
+
+The active Probability question bank can opt selected records into the shared verifier by adding author-owned metadata to the existing `QuizItem`:
+
+```ts
+answerVerification: {
+  expression: "1 - 0.3",
+  tolerance: 1e-12
+}
+```
+
+The optional field is not used by learner grading or rendering. The adapter `tooling/math_verification/validate_probability_bank.py` reads the active `probability-source/app/content/probability-final-bank.ts`, uses the existing `source` ID plus lesson ID, takes the canonical gold value from the currently keyed option, and compares it with the explicitly authored expression. It does not scrape explanations, infer expressions, or rewrite question records.
+
+Run it after installing the existing Math-Verify requirements:
+
+```sh
+python tooling/math_verification/validate_probability_bank.py
+```
+
+Only explicitly annotated records are checked. Absolute tolerance is optional and must be justified per record; the initial decimal cases use a very small tolerance for floating-point representation, while exact integer/fraction cases use exact comparison. The report contains stable IDs and statuses, not answer text. This validates expression-to-key arithmetic only; it does not certify wording, assumptions, units, derivations or academic correctness.
