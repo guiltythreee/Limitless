@@ -125,6 +125,16 @@ async function fetchChangedFiles(repo, number, token) {
   throw new Error("Pull request changes exceed the 500-file review limit; refusing a partial review.");
 }
 
+function isReviewableTextPath(value) {
+  const path = String(value ?? "");
+  if (/\.(?:mjs|cjs|js|ts|tsx|jsx|json|jsonc|ya?ml|md|mdx|toml|py|sh|css|scss|html?|sql|txt|xml|graphql|gql|go|rs|java|kt|c|h|cpp|cs|rb|php)$/i.test(path)) return true;
+  return /(^|\/)(?:LICENSE(?:\.[^/]*)?|COPYING(?:\.[^/]*)?|NOTICE(?:\.[^/]*)?|Makefile|Dockerfile|README|CODEOWNERS|\.gitignore|\.editorconfig|\.nvmrc)$/i.test(path);
+}
+
+function isLockfile(value) {
+  return /(?:^|\/)(?:package-lock\.json|npm-shrinkwrap\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb|[^/]+\.lock)$/i.test(String(value ?? ""));
+}
+
 function extractLocalEvidencePaths(section) {
   const tick = String.fromCharCode(96);
   const expression = new RegExp(tick + "([^" + tick + "]+)" + tick, "g");
@@ -196,7 +206,12 @@ async function buildContext(payload, token) {
     }
   }
 
-  const changedBasePaths = files.filter((file) => file.status !== "added").map((file) => file.previous_filename || file.filename);
+  const unsupportedChangedFiles = files.filter((file) => !isReviewableTextPath(file.filename));
+  if (unsupportedChangedFiles.length) complete = false;
+  const changedBasePaths = files
+    .filter((file) => file.status !== "added")
+    .map((file) => file.previous_filename || file.filename)
+    .filter((path) => isReviewableTextPath(path) && !isLockfile(path));
   const evidencePaths = extractLocalEvidencePaths(reuseSection);
   const localPaths = [...changedBasePaths, ...evidencePaths];
   const uniqueLocalPaths = [...new Set(localPaths)].filter((path) => typeof path === "string" && path && !path.startsWith("/") && !path.split("/").includes(".."));
