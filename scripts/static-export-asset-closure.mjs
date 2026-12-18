@@ -69,9 +69,7 @@ function extractCssReferences(source) {
   for (const match of source.matchAll(/url\(\s*(?:(["'])(.*?)\1|([^)]*?))\s*\)/gi)) {
     refs.push((match[2] ?? match[3] ?? "").trim());
   }
-  // Side-effect imports have no `from` clause; scan them separately.
-  for (const match of source.matchAll(/\bimport\s*["']([^"']+)["']/g)) addLocal(match[1]);
-  for (const match of source.matchAll(/\bimport\s*\(\s*["']([^"']+)["']\s*\)/g)) addLocal(match[1]);
+  for (const match of source.matchAll(/@import\s+(?:url\()?["']([^"']+)["']\)?/gi)) refs.push(match[1]);
   return refs;
 }
 
@@ -110,6 +108,8 @@ function extractJsReferences(source) {
   };
   // Only literal local imports/fetches are resolvable here. Do not mistake
   // Next.js runtime path suffixes (base + "/index.txt") for root-level URLs.
+  // Side-effect imports have no `from` clause; scan them separately.
+  for (const match of source.matchAll(/\bimport\s*["']([^"']+)["']/g)) addLocal(match[1]);
   for (const match of source.matchAll(/\bimport\s*\(\s*["']([^"']+)["']\s*\)/g)) addLocal(match[1]);
   for (const match of source.matchAll(/\bfrom\s*["']([^"']+)["']/g)) addLocal(match[1]);
   for (const match of source.matchAll(/new\s+URL\(\s*["']([^"']+)["']\s*,\s*import\.meta\.url\s*\)/g)) addLocal(match[1]);
