@@ -171,6 +171,42 @@ function flattenTaxonomy(taxonomy) {
   return nodes;
 }
 
+function buildRegisteredContentTree(items) {
+  const allowedKinds = new Set(["course", "lesson", "topic", "practice-set", "assessment", "resource"]);
+  const byId = new Map();
+  const nodes = [];
+  for (const item of Array.isArray(items) ? items : []) {
+    if (!item || typeof item.id !== "string" || !item.id.trim() || byId.has(item.id)) continue;
+    const node = {
+      id: item.id,
+      title: typeof item.title === "string" && item.title.trim() ? item.title : item.id,
+      kind: allowedKinds.has(item.kind) ? item.kind : "content",
+      description: typeof item.description === "string" ? item.description : "",
+      route: typeof item.route === "string" ? item.route : null,
+      capabilities: Array.isArray(item.capabilities) ? item.capabilities.filter((value) => typeof value === "string") : [],
+      parentId: typeof item.parentId === "string" ? item.parentId : null,
+      children: [],
+    };
+    byId.set(node.id, node);
+    nodes.push(node);
+  }
+  const roots = [];
+  for (const node of nodes) {
+    const parent = node.parentId ? byId.get(node.parentId) : null;
+    let cursor = parent;
+    let cyclic = false;
+    let traversed = 0;
+    while (cursor && traversed <= nodes.length) {
+      if (cursor.id === node.id) { cyclic = true; break; }
+      cursor = cursor.parentId ? byId.get(cursor.parentId) : null;
+      traversed += 1;
+    }
+    if (parent && !cyclic) parent.children.push(node);
+    else roots.push(node);
+  }
+  return roots;
+}
+
 function buildCurriculumTree(taxonomy, disciplines) {
   const registered = new Map(disciplines.map((discipline) => [discipline.id, discipline]));
   const view = (node, fallbackKind) => {
@@ -191,6 +227,8 @@ function buildCurriculumTree(taxonomy, disciplines) {
       registrationId: discipline ? discipline.id : null,
       registered: Boolean(discipline),
       courseUnits: discipline ? discipline.courseUnits : [],
+      contentTree: discipline ? buildRegisteredContentTree(discipline.contentItems) : [],
+      contentCounts: discipline ? discipline.contentCounts : null,
       lessonDenominator: discipline ? discipline.lessonDenominator : null,
       capabilities: discipline ? discipline.capabilities : (node.capabilities || []),
       children,
@@ -211,6 +249,13 @@ function buildCourseOverview(catalogue, taxonomy, progressTrackers = {}) {
       contentKind: "lesson", totalContent: Number.isInteger(item.completion.totalContent) ? item.completion.totalContent : null,
     } : null;
     const courses = Array.isArray(item.courses) ? item.courses : [];
+    const contentItems = Array.isArray(item.contentItems) ? item.contentItems : [];
+    const contentCounts = {};
+    for (const contentItem of contentItems) {
+      if (!contentItem || typeof contentItem.kind !== "string") continue;
+      contentCounts[contentItem.kind] = (contentCounts[contentItem.kind] || 0) + 1;
+    }
+    contentCounts.total = contentItems.length;
     return {
       id: item.id, title: item.title, description: item.description || "",
       href: item.href ? (item.href.startsWith("/") ? item.href : "/" + item.href) : null,
@@ -221,6 +266,8 @@ function buildCourseOverview(catalogue, taxonomy, progressTrackers = {}) {
         id: course.id, title: course.title, route: course.route || null,
         capabilities: Array.isArray(course.capabilities) ? course.capabilities : [],
       })),
+      contentItems,
+      contentCounts,
       lessonDenominator: completion?.totalContent ?? null,
       completionSource: completion ? "canonical-registration" : null,
       capabilities: Array.isArray(item.capabilities) ? item.capabilities : [],
@@ -241,8 +288,8 @@ function buildCourseOverview(catalogue, taxonomy, progressTrackers = {}) {
     trackedLessonDenominators: disciplines.filter((item) => item.lessonDenominator !== null).length,
     plannedSubjects, plannedSubjectCount: plannedSubjects.length,
     additionalPrograms, additionalProgramCount: additionalPrograms.length,
-    source: "shared/studies/registrations.ts + studies-catalog.js + shared/studies/academic-taxonomy.json",
-    semantics: "Lesson denominators are shown only where the canonical registration exposes a lesson completion source. Taxonomy readiness is not a percentage or academic certification. Separate learning tracks are listed from the generated progress tracker. Learner progress is not read.",
+    source: "discipline-owned Studies registrations via studies-catalog.js + shared/studies/academic-taxonomy.json",
+    semantics: "Every registered content reference is projected from its discipline-owned Studies registration and nested by its existing parentId. These are registered source items, not a claim of curriculum completeness or publication certification. Lesson denominators appear only where a canonical completion source exists. Taxonomy readiness is not a percentage. Learner progress is not read.",
   };
 }
 const INTEGRATION_JOB_GROUPS = {
