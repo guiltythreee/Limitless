@@ -92,7 +92,7 @@ const progressTrackers = {
   },
 };
 
-const output = "/* Generated from app-owned Studies registrations. Do not edit by hand. */\n"
+const output = "/* Generated from app-owned Studies registrations. Do not edit by hand. */\n/* Structural metadata only; no lesson bodies, question payloads or learner progress. */\n"
   + "globalThis.LIMITLESS_STUDIES_CATALOG = "
   + JSON.stringify(catalogue, null, 2)
   + ";\n"
