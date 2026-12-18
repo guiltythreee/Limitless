@@ -132,6 +132,56 @@
   function readinessClass(value) {
     return value === "published" ? "success" : value === "partial" ? "pending" : value === "empty" ? "failure" : "unknown";
   }
+  function curriculumContentLink(route, label) {
+    if (!route || route === "/") return null;
+    let parsed;
+    try { parsed = new URL(route, window.location.origin); } catch { return null; }
+    if (parsed.origin === window.location.origin) return internalLink(parsed.toString(), label, "dev-tree-link");
+    if (parsed.protocol !== "https:") return null;
+    const item = el("a", "dev-tree-link", label);
+    item.href = parsed.toString();
+    item.target = "_blank";
+    item.rel = "noopener noreferrer";
+    return item;
+  }
+
+  function renderCurriculumContentNode(item, depth = 0) {
+    const details = el("details", "dev-tree-unit");
+    details.dataset.depth = String(depth);
+    details.dataset.contentId = item.id || "";
+    details.dataset.contentKind = item.kind || "content";
+    const summary = el("summary", "dev-tree-unit-summary");
+    summary.append(el("span", "dev-tree-unit-title", item.title || item.id));
+    const kindLabel = ({
+      course: "Course", topic: "Topic", lesson: "Lesson",
+      "practice-set": "Practice", assessment: "Assessment", resource: "Resource",
+    })[item.kind] || "Content";
+    summary.append(el("span", "dev-tree-kind", kindLabel));
+    if (item.children && item.children.length) {
+      summary.append(el("span", "dev-tree-kind", item.children.length + " child entries"));
+    }
+    details.append(summary);
+
+    const body = el("div", "dev-tree-unit-body");
+    if (item.description) body.append(el("p", "dev-tree-description", item.description));
+    const routeLabel = item.kind === "resource" ? "Open resource ↗" : item.kind === "lesson" ? "Open lesson ↗" : "Open source ↗";
+    const route = curriculumContentLink(item.route, routeLabel);
+    if (route) body.append(route);
+    if (item.structureWarning) body.append(el("p", "dev-tree-empty", item.structureWarning));
+    if (item.capabilities && item.capabilities.length) {
+      body.append(el("p", "dev-tree-facts", "Available capabilities: " + item.capabilities.join(" · ")));
+    }
+    if (item.children && item.children.length) {
+      const children = el("div", "dev-tree-content-children");
+      for (const child of item.children) children.append(renderCurriculumContentNode(child, depth + 1));
+      body.append(children);
+    } else if (item.kind === "course" || item.kind === "topic") {
+      body.append(el("p", "dev-tree-empty", "No child topic or lesson entries are currently declared in this source registration."));
+    }
+    details.append(body);
+    return details;
+  }
+
   function renderCurriculumNode(node, depth = 0) {
     const details = el("details", "dev-tree-node");
     details.dataset.depth = String(depth);
@@ -150,21 +200,10 @@
     if (node.description) body.append(el("p", "dev-tree-description", node.description));
     if (node.route) body.append(internalLink(node.route, "Open section ↗", "dev-tree-link"));
     if (node.courseUnits && node.courseUnits.length) {
-      const heading = el("h4", "dev-tree-subheading", "Registered course units");
+      const heading = el("h4", "dev-tree-subheading", "Registered course content");
       body.append(heading);
       const units = el("div", "dev-tree-units");
-      for (const unit of node.courseUnits) {
-        const unitDetails = el("details", "dev-tree-unit");
-        const unitSummary = el("summary", "dev-tree-unit-summary");
-        unitSummary.append(el("span", "dev-tree-unit-title", unit.title));
-        unitSummary.append(el("span", "dev-tree-kind", "Course"));
-        unitDetails.append(unitSummary);
-        const unitBody = el("div", "dev-tree-unit-body");
-        if (unit.route && unit.route !== "/") unitBody.append(internalLink(unit.route, "Open course ↗", "dev-tree-link"));
-        if (unit.capabilities && unit.capabilities.length) unitBody.append(el("p", "dev-tree-description", "Capabilities: " + unit.capabilities.join(" · ")));
-        units.append(unitDetails);
-        unitDetails.append(unitBody);
-      }
+      for (const item of node.courseUnits) units.append(renderCurriculumContentNode(item, depth + 1));
       body.append(units);
     }
     if (node.lessonDenominator !== null && node.lessonDenominator !== undefined) {

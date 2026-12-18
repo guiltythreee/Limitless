@@ -171,6 +171,54 @@ function flattenTaxonomy(taxonomy) {
   return nodes;
 }
 
+const DASHBOARD_CONTENT_KINDS = new Set(["course", "topic", "lesson", "practice-set", "assessment", "resource"]);
+
+function buildRegisteredContentTree(content = []) {
+  const nodes = (Array.isArray(content) ? content : [])
+    .filter((item) => item && typeof item.id === "string" && DASHBOARD_CONTENT_KINDS.has(item.kind))
+    .map((item) => ({
+      id: item.id,
+      kind: item.kind,
+      title: item.title || item.id,
+      description: item.description || "",
+      route: typeof item.route === "string" ? item.route : null,
+      parentId: typeof item.parentId === "string" ? item.parentId : null,
+      capabilities: Array.isArray(item.capabilities) ? item.capabilities : [],
+      children: [],
+      structureWarning: null,
+    }));
+  const byId = new Map(nodes.map((node) => [node.id, node]));
+  const roots = [];
+
+  for (const node of nodes) {
+    const parent = node.parentId ? byId.get(node.parentId) : null;
+    if (!parent) {
+      if (node.parentId) node.structureWarning = `Parent ${node.parentId} is not present in the registered source content.`;
+      roots.push(node);
+      continue;
+    }
+
+    let cursor = parent;
+    let circular = false;
+    const seen = new Set([node.id]);
+    while (cursor) {
+      if (seen.has(cursor.id)) {
+        circular = true;
+        break;
+      }
+      seen.add(cursor.id);
+      cursor = cursor.parentId ? byId.get(cursor.parentId) : null;
+    }
+    if (circular) {
+      node.structureWarning = "Circular parent reference was detached from the curriculum tree.";
+      roots.push(node);
+    } else {
+      parent.children.push(node);
+    }
+  }
+  return roots;
+}
+
 function buildCurriculumTree(taxonomy, disciplines) {
   const registered = new Map(disciplines.map((discipline) => [discipline.id, discipline]));
   const view = (node, fallbackKind) => {
@@ -211,16 +259,21 @@ function buildCourseOverview(catalogue, taxonomy, progressTrackers = {}) {
       contentKind: "lesson", totalContent: Number.isInteger(item.completion.totalContent) ? item.completion.totalContent : null,
     } : null;
     const courses = Array.isArray(item.courses) ? item.courses : [];
+    const registeredContent = Array.isArray(item.content) ? item.content : [];
+    const courseUnits = registeredContent.length
+      ? buildRegisteredContentTree(registeredContent)
+      : courses.map((course) => ({
+        id: course.id, title: course.title, kind: "course", route: course.route || null,
+        capabilities: Array.isArray(course.capabilities) ? course.capabilities : [], children: [],
+      }));
     return {
       id: item.id, title: item.title, description: item.description || "",
       href: item.href ? (item.href.startsWith("/") ? item.href : "/" + item.href) : null,
       readiness: node?.curriculumReadiness || null,
       routeAvailability: node?.status === "planned" ? "planned" : node?.route ? "available" : "not-declared",
       courseCount: courses.length,
-      courseUnits: courses.map((course) => ({
-        id: course.id, title: course.title, route: course.route || null,
-        capabilities: Array.isArray(course.capabilities) ? course.capabilities : [],
-      })),
+      courseUnits,
+      registeredContentCount: registeredContent.length,
       lessonDenominator: completion?.totalContent ?? null,
       completionSource: completion ? "canonical-registration" : null,
       capabilities: Array.isArray(item.capabilities) ? item.capabilities : [],
