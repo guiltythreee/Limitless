@@ -4434,64 +4434,64 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "kind": "topic",
         "title": "Counting principles",
         "description": "Sum rule, product rule and complements",
-        "parentId": "combinatorics-course",
-        "route": "/combinatorics/#topic-counting"
+        "route": "/combinatorics/#topic-counting",
+        "parentId": "combinatorics-course"
       },
       {
         "id": "combinatorics-topic-permutations",
         "kind": "topic",
         "title": "Permutations",
         "description": "Arrangements where order matters",
-        "parentId": "combinatorics-course",
-        "route": "/combinatorics/#topic-permutations"
+        "route": "/combinatorics/#topic-permutations",
+        "parentId": "combinatorics-course"
       },
       {
         "id": "combinatorics-topic-combinations",
         "kind": "topic",
         "title": "Combinations",
         "description": "Selections where order does not matter",
-        "parentId": "combinatorics-course",
-        "route": "/combinatorics/#topic-combinations"
+        "route": "/combinatorics/#topic-combinations",
+        "parentId": "combinatorics-course"
       },
       {
         "id": "combinatorics-topic-binomial",
         "kind": "topic",
         "title": "Binomial theorem and Pascal's triangle",
         "description": "Counting inside an expansion",
-        "parentId": "combinatorics-course",
-        "route": "/combinatorics/#topic-binomial"
+        "route": "/combinatorics/#topic-binomial",
+        "parentId": "combinatorics-course"
       },
       {
         "id": "combinatorics-lesson-counting",
         "kind": "lesson",
         "title": "Counting principles",
         "description": "Sum rule, product rule and complements",
-        "parentId": "combinatorics-topic-counting",
-        "route": "/combinatorics/#topic-counting"
+        "route": "/combinatorics/#topic-counting",
+        "parentId": "combinatorics-topic-counting"
       },
       {
         "id": "combinatorics-lesson-permutations",
         "kind": "lesson",
         "title": "Permutations",
         "description": "Arrangements where order matters",
-        "parentId": "combinatorics-topic-permutations",
-        "route": "/combinatorics/#topic-permutations"
+        "route": "/combinatorics/#topic-permutations",
+        "parentId": "combinatorics-topic-permutations"
       },
       {
         "id": "combinatorics-lesson-combinations",
         "kind": "lesson",
         "title": "Combinations",
         "description": "Selections where order does not matter",
-        "parentId": "combinatorics-topic-combinations",
-        "route": "/combinatorics/#topic-combinations"
+        "route": "/combinatorics/#topic-combinations",
+        "parentId": "combinatorics-topic-combinations"
       },
       {
         "id": "combinatorics-lesson-binomial",
         "kind": "lesson",
         "title": "Binomial theorem and Pascal's triangle",
         "description": "Counting inside an expansion",
-        "parentId": "combinatorics-topic-binomial",
-        "route": "/combinatorics/#topic-binomial"
+        "route": "/combinatorics/#topic-binomial",
+        "parentId": "combinatorics-topic-binomial"
       }
     ],
     "capabilities": [
