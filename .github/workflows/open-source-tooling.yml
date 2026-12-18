@@ -70,7 +70,8 @@ jobs:
           sudo install /tmp/actionlint /usr/local/bin/actionlint
           actionlint -version
       - name: Lint repository workflows
-        run: actionlint -color .github/workflows/*.yml
+        # actionlint v1.7.12 predates GitHub's documented copilot-requests permission; ignore only that exact unknown-scope diagnostic.
+        run: actionlint -color -ignore 'unknown permission scope "copilot-requests"' .github/workflows/*.yml
       - name: Enforce trusted refs for Cloudflare deployment jobs
         shell: bash
         run: |
