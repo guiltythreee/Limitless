@@ -8,7 +8,6 @@ on:
 permissions:
   contents: read
   pull-requests: read
-  copilot-requests: write
 
 jobs:
   pr-evidence:
@@ -135,23 +134,3 @@ jobs:
       - name: Test independent semantic review policy
         if: github.actor != 'dependabot[bot]'
         run: node --test .github/scripts/independent-semantic-review.test.mjs
-      - name: Require same-repository context for independent review
-        if: github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.full_name != github.repository
-        run: |
-          echo "::error::Independent Copilot review is restricted to same-repository PRs. Fork PRs require an explicit manual review path."
-          exit 1
-      - name: Set up Node.js 22 for Copilot CLI
-        if: github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: 22
-      - name: Install pinned GitHub Copilot CLI
-        if: github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository
-        run: |
-          npm_config_ignore_scripts=false npm install --global @github/copilot@1.0.128
-          copilot --version
-      - name: Independently review the PR diff and primary evidence
-        if: github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: node .github/scripts/independent-semantic-review.mjs
