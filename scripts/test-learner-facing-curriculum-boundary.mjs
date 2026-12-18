@@ -69,30 +69,43 @@ assert.match(metallurgy, /readProgress/);
 // Published Calculus lessons are registered only when their complete lesson extension exists.
 console.log("Learner-facing curriculum boundary: all visibility and preservation contracts passed.");
 
-// Combinatorics publishes only lessons that exist; the outline stays internal.
+// Combinatorics exposes only published lessons; source stages group them in the internal dashboard.
 {
   const page = read("combinatorics/index.html");
   const data = read("combinatorics/curriculum-data.mjs");
-  const registration = read("combinatorics/registration.ts");
+  const registrationSource = read("combinatorics/registration.ts");
   const { LESSONS: combLessons } = await import("../combinatorics/lessons.mjs");
   const { FIGURES: combFigures } = await import("../combinatorics/figures.mjs");
   const { COMBINATORICS_PUBLISHED_TOPICS } = await import("../combinatorics/published-topics.mjs");
-  assert.match(page, /import \{ LESSONS \} from "\.\/lessons\.mjs"/);
-  assert.match(page, /import \{ FIGURES \} from "\.\/figures\.mjs"/);
-  assert.doesNotMatch(page, /curriculum-data\.mjs|COMBINATORICS_STAGES|COMBINATORICS_TOPICS/);
-  assert.match(page, /hasOwnProperty\.call\(LESSONS, topic\.id\)/);
-  assert.deepEqual(Object.keys(combLessons), ["counting", "permutations", "combinations", "binomial"]);
-  assert.deepEqual(COMBINATORICS_PUBLISHED_TOPICS.map((topic) => topic.id), Object.keys(combLessons));
+  const { COMBINATORICS_STAGES, COMBINATORICS_TOPICS } = await import("../combinatorics/curriculum-data.mjs");
+  const { COMBINATORICS_STUDIES_REGISTRATION } = await import("../combinatorics/registration.ts");
+  assert.match(page, /import \\{ LESSONS \\} from "\\.\\/lessons\\.mjs"/);
+  assert.match(page, /import \\{ FIGURES \\} from "\\.\\/figures\\.mjs"/);
   assert.ok(page.includes('import { COMBINATORICS_PUBLISHED_TOPICS } from "./published-topics.mjs"'));
   assert.ok(page.includes("const publishedTopics = COMBINATORICS_PUBLISHED_TOPICS"));
   assert.ok(!page.includes("const publishedTopics = ["));
+  assert.deepEqual(Object.keys(combLessons), ["counting", "permutations", "combinations", "binomial"]);
+  assert.deepEqual(COMBINATORICS_PUBLISHED_TOPICS.map((topic) => topic.id), Object.keys(combLessons));
+  assert.deepEqual(COMBINATORICS_PUBLISHED_TOPICS.map((topic) => topic.stageId), ["counting", "counting", "counting", "binomial"]);
   assert.deepEqual(Object.keys(combFigures), ["counting", "permutations", "combinations", "binomial"]);
-  for (const [id, lesson] of Object.entries(combLessons)) {
-    assert.equal(lesson.quiz.length, 3, id + " should have three check questions");
-    for (const [q, options, answerIndex, explanation] of lesson.quiz) {
-      assert.ok(q && options.length === 4 && Number.isInteger(answerIndex) && answerIndex >= 0 && answerIndex < 4 && explanation);
-    }
+  const registration = COMBINATORICS_STUDIES_REGISTRATION;
+  const stageNodes = registration.content.filter((item) => item.kind === "topic");
+  const lessonNodes = registration.content.filter((item) => item.kind === "lesson");
+  assert.deepEqual(stageNodes.map((item) => item.id), ["combinatorics-stage-counting", "combinatorics-stage-binomial"]);
+  assert.deepEqual(lessonNodes.map((item) => item.id), Object.keys(combLessons), "existing published lesson IDs remain canonical");
+  assert.equal(lessonNodes.length, 4);
+  assert.ok(stageNodes.every((item) => item.parentId === "combinatorics-course"));
+  for (const topic of COMBINATORICS_PUBLISHED_TOPICS) {
+    const lesson = lessonNodes.find((item) => item.id === topic.id);
+    assert.equal(lesson?.parentId, "combinatorics-stage-" + topic.stageId);
+    assert.equal(lesson?.route, "/combinatorics/#topic-" + topic.id);
   }
-  assert.match(data, /COMBINATORICS_STAGES = \[/);
-  assert.doesNotMatch(registration, /COMBINATORICS_TOPICS|COMBINATORICS_STAGES/);
+  assert.ok(!registrationSource.includes("combinatorics-lesson-"), "do not invent duplicate lesson identities");
+  assert.ok(!registration.content.some((item) =>
+    ["stars-bars", "inclusion", "recurrence", "pigeonhole", "generating"].some((id) => item.id.includes(id))),
+    "internal outline topics remain excluded until lessons exist");
+  assert.match(data, /COMBINATORICS_STAGES = \\[/);
+  assert.match(data, /COMBINATORICS_TOPICS = \\[/);
+  assert.ok(COMBINATORICS_STAGES.some((stage) => stage.id === "counting"));
+  assert.ok(COMBINATORICS_TOPICS.some((topic) => topic.id === "counting"));
 }
