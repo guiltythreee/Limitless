@@ -5,7 +5,8 @@ Repository: guiltythreee/Limitless
 Issue: https://github.com/guiltythreee/Limitless/issues/721
 Implementation PR: https://github.com/guiltythreee/Limitless/pull/767
 Branch: feature/internal-dev-dashboard-mainline-20261217
-Reconciled base: 9850e35e308b34f90841432c988119f81d48a059
+Integration base: 9850e35e308b34f90841432c988119f81d48a059
+Validated implementation head: b8af00399793862aa2fcf1797b63369edf9f1d14
 Preserved pre-reconciliation head: b38f6af0f20194910c6351c8754e2e7767968bc5 at backup/dev-dashboard-pr767-before-reconcile-20261218
 
 ## User outcome
@@ -36,25 +37,29 @@ The owner reports both Cloudflare Production secrets are configured. Do not requ
 
 ## Reconciliation and preservation
 
-The prior PR head b38f6af0f20194910c6351c8754e2e7767968bc5 was 18 commits behind current main 9850e35e308b34f90841432c988119f81d48a059 and had diverged. Before rewriting the feature branch, its full prior head was preserved as backup/dev-dashboard-pr767-before-reconcile-20261218.
+The prior PR head b38f6af0f20194910c6351c8754e2e7767968bc5 was 18 commits behind current main 9850e35e308b34f90841432c988119f81d48a059 and had diverged. Its full prior head was preserved as backup/dev-dashboard-pr767-before-reconcile-20261218.
 
-The implementation files were transplanted onto current main without replacing unrelated main changes. docs/PROJECT_TRACKER.md was updated from the current-main version, preserving newer entries and adding the current dashboard status. This reconciled commit must receive fresh exact-head CI.
+The implementation files were transplanted onto current main without replacing unrelated main changes. docs/PROJECT_TRACKER.md was updated from the current-main version, preserving newer entries and adding the dashboard status. The branch is now one commit ahead of main and zero behind.
 
-## Validation
+## Exact-head validation — passed
 
-Historical only (not validation of the reconciled head): on prior head b38f6af0f20194910c6351c8754e2e7767968bc5, worker/UI contracts, site navigation, Content Processing Engine, workflow security and browser-quality passed in run #50126516622. Agent PR evidence failed because the PR description did not use the required exact headings: User outcome and experience; Product experience acceptance; Ecosystem and reuse review; Reuse Decision; Validation. The PR body must be corrected to satisfy those contracts.
+- Development dashboard security/contract workflow #50307194609: passed.
+- Dashboard push suite #50307183837: Playwright browser regression, Worker security tests and UI contract passed.
+- Content Processing Engine #50307194714: passed.
+- Site Navigation Contract #50307194635: passed.
+- Open-source Tooling Validation #50307195079: passed, including browser-quality, workflow-security, OSV differential, EPUB and Python verification.
+- Agent PR evidence #50307216147: passed after correcting the PR body to use canonical headings and evidence fields.
+- Static-asset policy validation #50307194616: passed; production deploy job skipped as expected for PR validation.
 
-Not yet verified on the reconciled head:
-- Focused dashboard Worker/UI contract tests.
-- Playwright browser tests.
-- Site Navigation Contract and Content Processing Engine.
-- Agent PR evidence gate.
-- All other required exact-head workflows.
-- Production deployment and live owner/non-owner authorization.
+The earlier Agent PR evidence run #50307194749 failed because the run received the pre-correction PR body. The corrected-body run passed. This is not an outstanding failure.
+
+## Merge and deployment state
+
+PR #767 remains open and GitHub reports mergeable/clean. No merge or production deployment has occurred. The repository's acceptance policy requires manual review of Worker, UI and authentication paths; do not bypass this security gate.
 
 ## Production acceptance gate
 
-No production deployment is authorized by this handoff. After exact-head validation and merge, verify the exact deployed Worker version and prove:
+After approved merge/deployment, verify the exact deployed Worker version and prove:
 - anonymous/invalid session: 401;
 - signed-in non-owner: 403;
 - owner: 200;
@@ -64,4 +69,4 @@ No production deployment is authorized by this handoff. After exact-head validat
 
 ## Next action
 
-Run every required workflow against the reconciled PR head. Fix actual failures without weakening security or acceptance checks. Do not merge or deploy while required checks are failing or stale.
+Complete the required security review, then proceed with approved merge/deployment and live owner/non-owner smoke tests. Never request or expose secret values.
