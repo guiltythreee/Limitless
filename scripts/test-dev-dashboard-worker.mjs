@@ -8,7 +8,7 @@ const response = (data, status = 200, headers = {}) => new Response(typeof data 
 const request = (path = "/api/internal/dev-dashboard/summary", options = {}) => new Request("https://limitless.example" + path, options);
 const sampleCatalogSource = "globalThis.LIMITLESS_STUDIES_CATALOG = " + JSON.stringify([
   { id: "probability", title: "Probability", description: "Probability curriculum", href: "probability/studies/", courses: [{ id: "probability-course", title: "Probability Archive", route: "/" }], capabilities: ["theory", "practice"], completion: { contentKind: "lesson", totalContent: 63 } },
-]) + ";\\n";
+]) + ";\n";
 const sampleTaxonomy = { directories: [{ id: "studies", items: [{ id: "probability", title: "Probability", kind: "academic-discipline", route: "probability/studies/", status: "available", registrationId: "probability", curriculumReadiness: "published" }] }], tools: [] };
 const sampleIntegrationRegistry = { integrations: [
   { id: "workflow-security", name: "Workflow security", lifecycle_status: "active", category: "ci_security", components: [{ name: "actionlint", version: "1.7.12" }], execution_modes: ["github_actions"], contract_tests: ["actionlint"], owner_paths: [".github/workflows/"], integration_points: ["Workflow checks"], security_boundary: "Read-only CI", human_acceptance: ["Review new findings"] },
