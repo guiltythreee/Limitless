@@ -41,8 +41,7 @@ jobs:
       github.repository == 'guiltythreee/Limitless' &&
       github.event.pull_request.draft == false &&
       github.event.pull_request.head.repo.full_name == github.repository &&
-      (github.event.pull_request.user.login == 'guiltythreee' ||
-       github.event.pull_request.user.login == 'dependabot[bot]')
+      github.event.pull_request.user.login == 'guiltythreee'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
