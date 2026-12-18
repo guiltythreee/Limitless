@@ -12,8 +12,12 @@ import type { StudyDisciplineRegistration } from "../../../shared/studies/contra
 // this adapter so the framework-neutral registry tests do not import React.
 const LOGICAL_REASONING_STORAGE_KEY = "lr-progress-v1";
 
-const topicSlug = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const topicIdForArea = (area: string) => `reasoning-topic-${topicSlug(area)}`;
+|-$/g, "");
+const topicIdForArea = (area: string) => {
+  const id = coverageAreas.find((entry) => entry.area === area)?.id;
+  if (!id) throw new Error(`Missing stable coverage ID for topic: ${area}`);
+  return `reasoning-topic-${id}`;
+};
 const lessonTopicById = new Map(
   Object.entries(LOGICAL_REASONING_TOPIC_LESSONS).flatMap(([area, ids]) => ids.map((id) => [id, area] as const)),
 );
@@ -73,7 +77,7 @@ export const LOGICAL_REASONING_STUDIES_REGISTRATION = {
       ],
     },
     ...coverageAreas.map((area) => ({
-      id: topicIdForArea(area.area),
+      id: `reasoning-topic-${area.id}`,
       disciplineId: "logical-reasoning",
       kind: "topic" as const,
       title: area.area,
