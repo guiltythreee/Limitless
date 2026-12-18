@@ -1,4 +1,4 @@
-import { readFile, mkdtemp, rm, appendFile } from "node:fs/promises";
+import { mkdtemp, rm, appendFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -173,11 +173,31 @@ export function formatReviewSummary(review, context) {
   return lines.join("\n");
 }
 
+export async function loadPullRequestPayload({ repository, number, token, expectedHeadSha = "", fetchImpl = fetch }) {
+  if (!repository || !Number.isInteger(Number(number)) || Number(number) < 1 || !token) {
+    throw new Error("Repository, positive PR number, and GITHUB_TOKEN are required.");
+  }
+  const url = "https://api.github.com/repos/" + repository + "/pulls/" + Number(number);
+  const response = await fetchImpl(url, {
+    headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
+    signal: AbortSignal.timeout(20_000),
+  });
+  if (!response.ok) throw new Error("Could not fetch PR metadata (" + response.status + ").");
+  const pr = await response.json();
+  if (pr.base?.ref !== "main") throw new Error("Independent semantic review only accepts PRs targeting main.");
+  if (pr.user?.login !== "guiltythreee") throw new Error("Independent semantic review is reserved for repository-owner-authored agent PRs.");
+  if (pr.head?.repo?.full_name !== repository) throw new Error("Fork PRs require a separate manual review path.");
+  if (pr.draft) throw new Error("Draft PRs are not eligible for independent semantic review.");
+  if (expectedHeadSha && pr.head.sha !== expectedHeadSha) throw new Error("PR head changed after the review event; a fresh run must review the new head.");
+  return { repository: { full_name: repository }, pull_request: pr };
+}
+
 async function main() {
-  const eventPath = process.env.GITHUB_EVENT_PATH;
   const token = process.env.GITHUB_TOKEN;
-  if (!eventPath) throw new Error("GITHUB_EVENT_PATH is required.");
-  const payload = JSON.parse(await readFile(eventPath, "utf8"));
+  const repository = process.env.GITHUB_REPOSITORY;
+  const number = Number(process.env.PR_NUMBER);
+  const expectedHeadSha = process.env.EXPECTED_HEAD_SHA ?? "";
+  const payload = await loadPullRequestPayload({ repository, number, token, expectedHeadSha });
   const context = await collectReviewContext(payload, token);
   if (context.changed_file_count >= 100) throw new Error("GitHub returned a full 100-file page; refusing a potentially paginated partial diff.");
   if (context.omitted_changed_files > 0) throw new Error("The PR changes " + context.changed_file_count + " files; only " + context.changed_files.length + " can be supplied. Refusing to spend inference on a partial diff.");
