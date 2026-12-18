@@ -17,12 +17,12 @@ class BatchManifestTests(unittest.TestCase):
             "schema_version": 1,
             "cases": [
                 {"id": "fraction-equivalence", "gold": r"\frac{2}{6}", "candidate": r"\frac{1}{3}"},
-                {"id": "symbolic-equivalence", "gold": "2x+2x", "candidate": "4x"},
+                {"id": "symbolic-equivalence", "gold": "$2x+2x$", "candidate": "$4x$"},
                 {"id": "numeric-tolerance", "gold": "1/7", "candidate": "0.1428", "tolerance": 0.0001},
             ],
         }
         report = validate_manifest(payload)
-        self.assertTrue(report["passed"])
+        self.assertTrue(report["passed"], report)
         self.assertEqual(report["case_count"], 3)
         self.assertEqual([item["id"] for item in report["results"]], [
             "fraction-equivalence", "symbolic-equivalence", "numeric-tolerance"
