@@ -332,8 +332,11 @@ jobs:
           cd "$LIMITLESS_STAGE_DIR"
           node scripts/content-engine.mjs validate
           node scripts/test-search-index.mjs
+      - name: Test static export asset closure and synthetic version skew
+        run: node --test scripts/test-static-export-asset-closure.mjs
       - name: Verify root site, shared assets, module routes and exclusions
         run: |
+          set -euo pipefail
           node "$LIMITLESS_STAGE_DIR/scripts/verify-static-assets-production.mjs" --check-config
           node scripts/verify-static-export-stage.mjs "$LIMITLESS_STAGE_DIR" | tee "$RUNNER_TEMP/stage-metrics.json"
       - name: Build a Wrangler dry-run bundle from the staged directory (never deploy)
