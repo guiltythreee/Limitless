@@ -40,11 +40,12 @@ function boot(seed, options = {}) {
   let writes = 0;
   let failRead = Boolean(options.failRead);
   let failWrite = Boolean(options.failWrite);
+  let ignoreWrite = Boolean(options.ignoreWrite);
   const storage = {
     getItem(key) { if (failRead) throw new Error("storage read blocked"); return values.get(key) ?? null; },
-    setItem(key, value) { writes++; if (failWrite) throw new Error("quota exceeded"); values.set(key, String(value)); },
+    setItem(key, value) { writes++; if (failWrite) throw new Error("quota exceeded"); if (!ignoreWrite) values.set(key, String(value)); },
     peek(key) { return values.get(key) ?? null; },
-    setFailures(next = {}) { if (Object.hasOwn(next, "read")) failRead = next.read; if (Object.hasOwn(next, "write")) failWrite = next.write; },
+    setFailures(next = {}) { if (Object.hasOwn(next, "read")) failRead = next.read; if (Object.hasOwn(next, "write")) failWrite = next.write; if (Object.hasOwn(next, "ignoreWrite")) ignoreWrite = next.ignoreWrite; },
     removeItem(key) { values.delete(key); },
     writeCount() { return writes; },
   };
@@ -329,6 +330,27 @@ const extension = { owner: "another-module", nested: { schema: 4, flags: ["keep"
   const readIssue = storageIssues.find((issue) => issue.operation === "read");
   assert.ok(readIssue, "an empty existing record must be surfaced as unreadable");
   assert.equal(readIssue.retry(), false, "retry remains blocked until the record is repaired");
+}
+
+
+{
+  const initial = JSON.stringify({
+    completed: [], tests: [], attempts: [], rewardLedger: [], bookmarks: [],
+    drafts: {}, goal: 10, goalByDay: {},
+  });
+  const { api, storage, storageIssues, setFailures } = boot(
+    { "lr-progress-v1": initial },
+    { ignoreWrite: true, skipInitialLoad: true },
+  );
+  api.setGoal(23);
+  const writeIssue = storageIssues.find((issue) => issue.operation === "write");
+  assert.ok(writeIssue, "a storage write that silently fails read-back verification must be surfaced");
+  assert.equal(JSON.parse(storage.peek("lr-progress-v1")).goal, 10,
+    "an unverified write must not be reported as durable");
+  setFailures({ ignoreWrite: false });
+  assert.equal(writeIssue.retry(), true, "the unverified latest state must remain retryable");
+  assert.equal(JSON.parse(storage.peek("lr-progress-v1")).goal, 23,
+    "retry must persist and verify the latest in-memory state");
 }
 
 console.log("Logical Reasoning LSR-1 store integration: all checks passed.");
