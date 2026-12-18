@@ -4,18 +4,40 @@ on:
   pull_request:
     branches: [main]
     types: [opened, edited, synchronize, reopened, ready_for_review]
+  push:
+    branches: [feat/independent-copilot-review-20261218]
 
 permissions:
   contents: read
 
 concurrency:
-  group: independent-ai-review-\${{ github.event.pull_request.number || github.run_id }}
+  group: independent-ai-review-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
 jobs:
+  unit-tests:
+    name: Independent reviewer unit tests
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out feature branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js 24
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Run independent-review unit tests
+        run: node --test .github/scripts/review-pr-with-copilot.test.mjs
+
   review:
     name: Independent semantic review
     if: >-
+      github.event_name == 'pull_request' &&
       github.repository == 'guiltythreee/Limitless' &&
       github.event.pull_request.draft == false &&
       github.event.pull_request.head.repo.full_name == github.repository &&
@@ -48,10 +70,10 @@ jobs:
         run: npm install --global @github/copilot@1.0.128
 
       - name: Run read-only independent semantic review
-        working-directory: \${{ runner.temp }}
+        working-directory: ${{ runner.temp }}
         env:
-          GITHUB_TOKEN: \${{ github.token }}
-          GITHUB_EVENT_PATH: \${{ github.event_path }}
-          GITHUB_STEP_SUMMARY: \${{ github.step_summary }}
-          RUNNER_TEMP: \${{ runner.temp }}
-        run: node "\${{ github.workspace }}/.github/scripts/review-pr-with-copilot.mjs"
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_EVENT_PATH: ${{ github.event_path }}
+          GITHUB_STEP_SUMMARY: ${{ github.step_summary }}
+          RUNNER_TEMP: ${{ runner.temp }}
+        run: node "${{ github.workspace }}/.github/scripts/review-pr-with-copilot.mjs"
