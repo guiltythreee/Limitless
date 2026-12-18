@@ -251,6 +251,32 @@ test('Probability curriculum metadata and generated Studies catalogue require ev
   assert.equal(classify(['docs/PROJECT_TRACKER.md']).autoMerge, false);
 });
 
+test('Logical Reasoning and Linear Algebra curriculum metadata require source and Content Engine validators', () => {
+  const result = classify([
+    'logical-reasoning-source/app/content/coverage.ts',
+    'logical-reasoning-source/app/studies/registration.ts',
+    'logical-reasoning-source/app/studies/curriculum-quality-profile.ts',
+    'logical-reasoning-source/scripts/validate-curriculum.mjs',
+    'linear-algebra-source/app/content/coverage.ts',
+    'linear-algebra-source/app/studies/registration.ts',
+    'linear-algebra-source/scripts/validate-curriculum.mjs',
+    'studies-catalog.js',
+  ]);
+  assert.equal(result.autoMerge, true);
+  assert.deepEqual(result.requiredValidationWorkflows, [
+    'Build Linear Algebra',
+    'Build Logical Reasoning',
+    'Content Processing Engine',
+    'Development dashboard security and contract tests',
+  ]);
+
+  assert.equal(classify(['logical-reasoning-source/scripts/validate-curriculum.mjs']).autoMerge, true);
+  assert.equal(classify(['linear-algebra-source/scripts/validate-curriculum.mjs']).autoMerge, true);
+  assert.equal(classify(['logical-reasoning-source/app/components/lesson-card.tsx']).autoMerge, false);
+  assert.equal(classify(['linear-algebra-source/app/components/lesson-card.tsx']).autoMerge, false);
+  assert.equal(classify(['linear-algebra-source/app/studies/unmapped-adapter.ts']).autoMerge, false);
+});
+
 test('unmapped tooling paths remain fail-closed', () => {
   const result = classify(['tooling/new-unregistered-module/adapter.py']);
   assert.equal(result.autoMerge, false);
