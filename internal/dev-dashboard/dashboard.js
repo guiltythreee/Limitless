@@ -132,10 +132,66 @@
   function readinessClass(value) {
     return value === "published" ? "success" : value === "partial" ? "pending" : value === "empty" ? "failure" : "unknown";
   }
+  function renderCurriculumNode(node, depth = 0) {
+    const details = el("details", "dev-tree-node");
+    details.dataset.depth = String(depth);
+    const summary = el("summary", "dev-tree-summary");
+    const title = el("span", "dev-tree-title", node.title || node.id);
+    const meta = el("span", "dev-tree-meta");
+    const kindLabel = ({ directory: "Directory", "academic-discipline": "Discipline", branch: "Branch", subject: "Subject", "learning-tool": "Tool" })[node.kind] || node.kind || "Topic";
+    meta.append(el("span", "dev-tree-kind", kindLabel));
+    if (node.readiness) meta.append(el("span", "dev-tree-readiness dev-readiness-" + readinessClass(node.readiness), readinessLabel(node.readiness)));
+    else if (node.status === "planned") meta.append(el("span", "dev-tree-readiness dev-readiness-planned", "Planned"));
+    else if (node.registered) meta.append(el("span", "dev-tree-readiness dev-readiness-registered", "Registered"));
+    summary.append(title, meta);
+    details.append(summary);
+
+    const body = el("div", "dev-tree-body");
+    if (node.description) body.append(el("p", "dev-tree-description", node.description));
+    if (node.route) body.append(internalLink(node.route, "Open section ↗", "dev-tree-link"));
+    if (node.courseUnits && node.courseUnits.length) {
+      const heading = el("h4", "dev-tree-subheading", "Registered course units");
+      body.append(heading);
+      const units = el("div", "dev-tree-units");
+      for (const unit of node.courseUnits) {
+        const unitDetails = el("details", "dev-tree-unit");
+        const unitSummary = el("summary", "dev-tree-unit-summary");
+        unitSummary.append(el("span", "dev-tree-unit-title", unit.title));
+        unitSummary.append(el("span", "dev-tree-kind", "Course"));
+        unitDetails.append(unitSummary);
+        const unitBody = el("div", "dev-tree-unit-body");
+        if (unit.route && unit.route !== "/") unitBody.append(internalLink(unit.route, "Open course ↗", "dev-tree-link"));
+        if (unit.capabilities && unit.capabilities.length) unitBody.append(el("p", "dev-tree-description", "Capabilities: " + unit.capabilities.join(" · ")));
+        units.append(unitDetails);
+        unitDetails.append(unitBody);
+      }
+      body.append(units);
+    }
+    if (node.lessonDenominator !== null && node.lessonDenominator !== undefined) {
+      body.append(el("p", "dev-tree-facts", node.lessonDenominator + " lessons in the registered completion denominator. Learner progress is not read here."));
+    } else if (node.registered) {
+      body.append(el("p", "dev-tree-facts", "Registered source; no shared lesson-completion denominator is declared."));
+    }
+    if (node.capabilities && node.capabilities.length) {
+      body.append(el("p", "dev-tree-facts", "Available capabilities: " + node.capabilities.join(" · ")));
+    }
+    if (node.children && node.children.length) {
+      const children = el("div", "dev-tree-children");
+      for (const child of node.children) children.append(renderCurriculumNode(child, depth + 1));
+      body.append(children);
+    } else if (!(node.courseUnits && node.courseUnits.length)) {
+      body.append(el("p", "dev-tree-empty", node.registered
+        ? "No child topic or lesson nodes are currently exposed by this discipline's shared registration."
+        : "No child sections are currently declared in the academic taxonomy."));
+    }
+    details.append(body);
+    return details;
+  }
+
   function renderCourses(overview) {
     const host = $("course-list"); host.replaceChildren();
-    if (!overview || !Array.isArray(overview.disciplines)) {
-      host.append(el("p", "dev-muted", "Course source data is unavailable. No progress estimate is being inferred."));
+    if (!overview || !overview.curriculumTree) {
+      host.append(el("p", "dev-muted", "The canonical academic taxonomy is unavailable. No topic structure is being inferred."));
       $("metric-courses").textContent = "—";
       $("metric-lessons").textContent = "—";
       $("metric-planned").textContent = "—";
@@ -145,35 +201,18 @@
     $("metric-courses").textContent = String(overview.registeredCount);
     $("metric-lessons").textContent = overview.trackedLessonDenominators + "/" + overview.registeredCount;
     $("metric-planned").textContent = String(overview.plannedSubjectCount);
-    for (const course of overview.disciplines) {
-      const card = el("article", "dev-course-card");
-      const top = el("div", "dev-course-top");
-      top.append(internalLink(course.href || "/", course.title, "dev-course-title"));
-      top.append(el("span", "dev-state dev-state-" + readinessClass(course.readiness), readinessLabel(course.readiness)));
-      card.append(top);
-      if (course.description) card.append(el("p", "dev-item-meta dev-course-description", course.description));
-      const facts = el("div", "dev-course-facts");
-      facts.append(el("span", "", course.courseCount + (course.courseCount === 1 ? " registered course unit" : " registered course units")));
-      facts.append(el("span", "", course.lessonDenominator === null ? "Lesson denominator not exposed" : course.lessonDenominator + " registered lessons"));
-      card.append(facts);
-      if (course.courseUnits && course.courseUnits.length) {
-        const units = el("ul", "dev-course-units");
-        for (const unit of course.courseUnits) {
-          const item = el("li", "");
-          item.append(el("span", "", unit.title));
-          if (unit.capabilities && unit.capabilities.length) item.append(el("small", "", unit.capabilities.slice(0, 5).join(" · ")));
-          units.append(item);
-        }
-        card.append(units);
-      }
-      if (course.capabilities && course.capabilities.length) {
-        const capabilities = el("div", "dev-tag-list");
-        for (const capability of course.capabilities) capabilities.append(el("span", "dev-tag", capability));
-        card.append(capabilities);
-      }
-      host.append(card);
+    for (const directory of overview.curriculumTree.directories || []) host.append(renderCurriculumNode(directory));
+    if (overview.curriculumTree.tools && overview.curriculumTree.tools.length) {
+      const tools = el("details", "dev-tree-node dev-tree-tools");
+      const summary = el("summary", "dev-tree-summary");
+      summary.append(el("span", "dev-tree-title", "Learning tools"));
+      summary.append(el("span", "dev-tree-kind", "Tools"));
+      tools.append(summary);
+      const body = el("div", "dev-tree-body");
+      for (const tool of overview.curriculumTree.tools) body.append(renderCurriculumNode(tool, 1));
+      tools.append(body); host.append(tools);
     }
-    $("course-progress-note").textContent = overview.semantics || "Readiness and content counts are source metadata, not learner mastery.";
+    $("course-progress-note").textContent = overview.semantics || "The tree is assembled from the academic taxonomy and registered course metadata. It does not read learner progress.";
     const trackHost = $("learning-track-list"); trackHost.replaceChildren();
     if (!overview.additionalPrograms || !overview.additionalPrograms.length) {
       trackHost.append(el("p", "dev-muted", "No separate learning tracks were returned."));
@@ -190,17 +229,6 @@
         card.append(facts);
         if (program.checkpoints && program.checkpoints.length) card.append(el("p", "dev-item-meta", "Checkpoints: " + program.checkpoints.join(" · ")));
         trackHost.append(card);
-      }
-    }
-    const planned = $("planned-subject-list"); planned.replaceChildren();
-    if (!overview.plannedSubjects || !overview.plannedSubjects.length) {
-      planned.append(el("p", "dev-muted", "No additional planned subject nodes were returned."));
-    } else {
-      for (const subject of overview.plannedSubjects) {
-        const item = el("div", "dev-planned-item");
-        item.append(el("strong", "", subject.title));
-        if (subject.description) item.append(el("small", "", subject.description));
-        planned.append(item);
       }
     }
   }
@@ -324,6 +352,12 @@
       accessState("Could not load dashboard", error && error.message ? error.message : "A temporary error occurred. Retry shortly.", "error");
     } finally { loading = false; refreshButton.disabled = false; }
   }
+  $("expand-curriculum").addEventListener("click", () => {
+    $("course-list").querySelectorAll("details").forEach((node) => { node.open = true; });
+  });
+  $("collapse-curriculum").addEventListener("click", () => {
+    $("course-list").querySelectorAll("details").forEach((node) => { node.open = false; });
+  });
   refreshButton.addEventListener("click", refresh);
   if (client && client.auth && client.auth.onAuthStateChange) client.auth.onAuthStateChange(() => refresh());
   refresh();
