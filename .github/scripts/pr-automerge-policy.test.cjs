@@ -198,6 +198,33 @@ test('Dependabot updates with an invalid title remain blocked even when files lo
   assert.match(result.reason, /title must use the chore\(deps\): prefix/);
 });
 
+test('math-verification authoring code and integration-registry changes require the exact-head tooling validator', () => {
+  const math = classify([
+    'tooling/math_verification/verify_answer.py',
+    'tooling/math_verification/test_verify_answer.py',
+    'tooling/math_verification/README.md',
+  ]);
+  assert.equal(math.autoMerge, true);
+  assert.deepEqual(math.requiredValidationWorkflows, ['Open-source tooling validation']);
+
+  const registry = classify(['tooling/integrations/registry.json']);
+  assert.equal(registry.autoMerge, true);
+  assert.deepEqual(registry.requiredValidationWorkflows, ['Open-source tooling validation']);
+
+  const combined = classify([
+    'tooling/math_verification/verify_answer.py',
+    'tooling/integrations/registry.json',
+  ]);
+  assert.equal(combined.autoMerge, true);
+  assert.deepEqual(combined.requiredValidationWorkflows, ['Open-source tooling validation']);
+});
+
+test('unmapped tooling paths remain fail-closed', () => {
+  const result = classify(['tooling/new-unregistered-module/adapter.py']);
+  assert.equal(result.autoMerge, false);
+  assert.match(result.reason, /No explicit exact-head validator/);
+});
+
 const { readFileSync } = require('node:fs');
 const controllerWorkflow = readFileSync('.github/workflows/verified-pr-auto-merge.yml', 'utf8');
 
