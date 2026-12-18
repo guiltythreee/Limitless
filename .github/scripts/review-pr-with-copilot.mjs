@@ -141,7 +141,7 @@ function extractLocalEvidencePaths(section) {
   const paths = [];
   for (const match of String(section ?? "").matchAll(expression)) {
     const candidate = match[1].trim();
-    if (candidate.length <= 240 && !candidate.includes("://") && !candidate.startsWith("/") && !candidate.split("/").includes("..") && /\.(?:mjs|cjs|js|ts|tsx|jsx|json|ya?ml|md|toml|py|sh)$/i.test(candidate)) paths.push(candidate);
+    if (candidate.length <= 240 && !candidate.includes("://") && !candidate.startsWith("/") && !candidate.split("/").includes("..") && isReviewableTextPath(candidate)) paths.push(candidate);
   }
   return [...new Set(paths)];
 }
