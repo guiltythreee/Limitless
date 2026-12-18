@@ -187,4 +187,17 @@ assert.equal(other.activityLog.load().length, 1);
   assert.ok(!getStorageHealthIssues().some((item) => item.key === key && item.operation === "write"));
 }
 
+
+{
+  const key = "mm-x1-v1";
+  store.set(key, "");
+  const loaded = other.load();
+  other.save({ ...loaded, answered: { "t-1": { choice: "A", correct: true, at: 1 } } });
+  assert.equal(store.get(key), "", "an existing empty course-progress record must not be treated as absent or overwritten");
+  assert.ok(getStorageHealthIssues().some((issue) => issue.key === key && issue.operation === "read"),
+    "empty course-progress records must raise a read warning");
+  store.set(key, "{}");
+  other.load();
+}
+
 console.log("course-progress: all checks passed");
