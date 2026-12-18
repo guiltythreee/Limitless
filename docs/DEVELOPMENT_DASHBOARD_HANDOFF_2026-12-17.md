@@ -3,11 +3,13 @@
 Date: 18 December 2026
 Repository: guiltythreee/Limitless
 Issue: https://github.com/guiltythreee/Limitless/issues/721
-Implementation PR: https://github.com/guiltythreee/Limitless/pull/767
-Branch: feature/internal-dev-dashboard-mainline-20261217
+Merged PR: https://github.com/guiltythreee/Limitless/pull/767
+Merge commit: 5229744421eec24f1ebd6118f4b5692bb5948c8f
+Implementation branch: feature/internal-dev-dashboard-mainline-20261217
 Integration base: 9850e35e308b34f90841432c988119f81d48a059
-Validated exact PR head: aea1cb9a95a3f8fa8be8963fc7a412b224811f3e
+Validated implementation commit: b8af00399793862aa2fcf1797b63369edf9f1d14
 Preserved pre-reconciliation head: b38f6af0f20194910c6351c8754e2e7767968bc5 at backup/dev-dashboard-pr767-before-reconcile-20261218
+Production Worker version: cfbf10af-eac9-4b61-ac4c-47a70810f8e4
 
 ## User outcome
 
@@ -23,7 +25,7 @@ The owner reports both Cloudflare Production secrets are configured. Do not requ
 
 ## Reuse decision
 
-**Borrow.** Extend the existing Cloudflare Worker and Supabase session; reuse GitHub REST as source of truth, the existing Playwright dependency, site-navigation registry and static-asset verifier. No new server, auth provider, datastore, project database, framework or runtime dependency. Local platform/repository fit is sufficient; no external candidate was needed.
+**Borrow.** Extend the existing Cloudflare Worker and Supabase session; reuse GitHub REST as source of truth, the existing Playwright dependency, site-navigation registry and static-asset verifier. No new server, auth provider, datastore, project database, framework or runtime dependency. Local platform/repository fit was sufficient; no external candidate was needed.
 
 ## Implementation
 
@@ -39,34 +41,33 @@ The owner reports both Cloudflare Production secrets are configured. Do not requ
 
 The prior PR head b38f6af0f20194910c6351c8754e2e7767968bc5 was 18 commits behind current main 9850e35e308b34f90841432c988119f81d48a059 and had diverged. Its full prior head was preserved as backup/dev-dashboard-pr767-before-reconcile-20261218.
 
-The implementation files were transplanted onto current main without replacing unrelated main changes. docs/PROJECT_TRACKER.md was updated from the current-main version, preserving newer entries and adding the dashboard status. The branch is based on current main with zero commits behind; GitHub reports the PR mergeable and clean.
+The implementation files were transplanted onto current main without replacing unrelated main changes. docs/PROJECT_TRACKER.md was updated from the current-main version, preserving newer entries and adding the dashboard status. PR #767 merged at 5229744421eec24f1ebd6118f4b5692bb5948c8f.
 
-## Exact-head validation — passed on aea1cb9a95a3f8fa8be8963fc7a412b224811f3e
+## Exact-head validation
 
-- Development dashboard security/contract PR workflow #50307609956: passed.
-- Dashboard push suite #50307602560: Playwright browser regression, Worker security tests and UI contract passed.
-- Content Processing Engine #50307610013: passed, including Studies/navigation interoperability.
-- Site Navigation Contract #50307609898: passed.
-- Open-source Tooling Validation #50307610730: passed, including browser-quality, workflow-security, OSV differential, EPUB, JupyterLite and Python verification.
-- Agent PR evidence #50307609923: passed.
-- Static-asset policy validation #50307610060: passed; production deploy job skipped as expected for PR validation.
+PR-head checks passed: dashboard security/contract, Content Processing Engine, Site Navigation Contract, Agent PR evidence, Engineering Backlog sync and static-asset policy validation. Open-source Tooling Validation was still running its Lighthouse step at merge and was not a required merge gate.
 
-All 24 reported check runs are completed successfully or intentionally skipped. The earlier Agent PR evidence failure belonged to the pre-correction PR body and is superseded by the passing run.
+Post-merge dashboard security/contract workflow #50308102966 passed. Post-merge Site Navigation Contract #50308102693 passed.
 
-## Merge and deployment state
+## Production deployment and smoke tests
 
-PR #767 remains open and GitHub reports mergeable/clean. No merge or production deployment has occurred. The repository's acceptance policy requires manual review of Worker, UI and authentication paths; do not bypass this security gate.
+Cloudflare deployment workflow #50308102762 succeeded. Deployed Worker version: cfbf10af-eac9-4b61-ac4c-47a70810f8e4.
 
-## Production acceptance gate
+The exact-version production smoke test passed for:
+- dashboard static route published;
+- anonymous dashboard API request returns 401;
+- response uses private/no-store cache headers;
+- no permissive Access-Control-Allow-Origin header is present;
+- POST request is rejected with 405.
 
-After approved merge/deployment, verify the exact deployed Worker version and prove:
-- anonymous/invalid session: 401;
-- signed-in non-owner: 403;
-- owner: 200;
-- POST and cross-origin requests rejected;
-- private/no-store response headers;
-- GitHub token and owner UUID never returned to the browser.
+Existing deployment smoke checks for study routes, excluded assets, Bookkeys, Maths Trainer persistence and production search also passed.
 
-## Next action
+Not yet verified live:
+- owner Supabase session receives HTTP 200 and dashboard data;
+- a different signed-in Supabase user receives HTTP 403 in Production.
 
-Complete the required security review, then proceed with approved merge/deployment and live owner/non-owner smoke tests. Never request or expose secret values.
+The Worker tests cover authenticated non-owner rejection before any GitHub request. The owner must now open https://limitless.beyondthelimits.workers.dev/internal/dev-dashboard/ while signed in to the intended Limitless account. If access fails, verify that DASHBOARD_OWNER_USER_ID matches that account's Supabase Auth UUID; never paste secret values into chat.
+
+## Current status and next action
+
+Implementation, merge, deployment and anonymous/read-only production checks are complete. The only owner-dependent acceptance step is confirming the signed-in owner view loads successfully. The post-merge Open-source Tooling Validation run #50308103245 was still executing Lighthouse at this checkpoint and does not block the completed dashboard deployment.
