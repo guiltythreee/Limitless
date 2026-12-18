@@ -1,7 +1,7 @@
 name: Independent semantic review
 
+# zizmor: ignore[dangerous-triggers] -- this privileged workflow checks out trusted main only, reads PR data through the API, and never executes PR code or artifacts.
 on:
-  # zizmor: ignore[dangerous-triggers] -- this privileged workflow checks out trusted main only, reads PR data through the API, and never executes PR code or artifacts.
   pull_request_target:
     branches: [main]
     types: [opened, edited, synchronize, reopened, ready_for_review]
