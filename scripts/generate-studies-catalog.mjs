@@ -1,4 +1,4 @@
-import { writeFile, readFile } from "node:fs/promises";
+import { mkdir, writeFile, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { STUDY_REGISTRATIONS } from "../shared/studies/registrations.ts";
 import { validateStudyRegistry, resolveStudyContentReference } from "../shared/studies/registry.ts";
@@ -19,17 +19,6 @@ const catalogue = registrations.map(({ descriptor, content, completionSource }) 
   symbol: descriptor.id === "probability" ? "◇" : descriptor.id === "statistics" ? "σ" : descriptor.id === "logical-reasoning" ? "⊢" : descriptor.id === "linear-algebra" ? "⊞" : descriptor.id === "metallurgy" ? "⚗" : descriptor.id === "quant-trading" ? "⌁" : descriptor.id === "game-theory" ? "♟" : descriptor.id === "humanities" ? "◎" : descriptor.id === "calculus" ? "∫" : descriptor.id === "combinatorics" ? "C" : descriptor.id === "computer-science" ? "⌘" : "✧",
   courses: content.filter((item) => item.kind === "course").map(({ id, title, route, capabilities, symbol }) => ({
     id, title, route, capabilities: capabilities ?? [], symbol,
-  })),
-  // Read-only projection of every existing discipline-owned content reference.
-  // This is generated from the canonical registration; it is not a second content registry.
-  contentItems: content.map((item) => ({
-    id: item.id,
-    kind: item.kind,
-    title: item.title ?? item.id,
-    description: item.description ?? "",
-    parentId: item.parentId ?? null,
-    route: item.route ?? null,
-    capabilities: item.capabilities ?? [],
   })),
   capabilities: [...descriptor.capabilities],
   ...(completionSource ? {
@@ -103,17 +92,39 @@ const output = "/* Generated from app-owned Studies registrations. Do not edit b
   + JSON.stringify({ quantTrading: quantTradingReferences }, null, 2)
   + ";\n";
 const outputPath = resolve("studies-catalog.js");
+const contentIndexPath = resolve("tooling/generated/studies-curriculum-index.json");
+const contentIndex = {
+  schemaVersion: 1,
+  source: "shared/studies/registrations.ts",
+  disciplines: registrations.map(({ descriptor, content }) => ({
+    id: descriptor.id,
+    contentItems: content.map((item) => ({
+      id: item.id,
+      kind: item.kind,
+      title: item.title ?? item.id,
+      description: item.description ?? "",
+      parentId: item.parentId ?? null,
+      route: item.route ?? null,
+      capabilities: item.capabilities ?? [],
+    })),
+  })),
+};
+const contentIndexOutput = JSON.stringify(contentIndex, null, 2) + "\\n";
 
 if (process.argv.includes("--write")) {
+  await mkdir(resolve("tooling/generated"), { recursive: true });
   await writeFile(outputPath, output, "utf8");
-  process.stdout.write("Wrote studies-catalog.js\n");
+  await writeFile(contentIndexPath, contentIndexOutput, "utf8");
+  process.stdout.write("Wrote studies-catalog.js and tooling/generated/studies-curriculum-index.json\\n");
 } else {
   let existing = "";
+  let existingContentIndex = "";
   try { existing = await readFile(outputPath, "utf8"); } catch {}
-  if (existing !== output) {
-    process.stderr.write("studies-catalog.js is stale. Run the generator with --write and commit the result.\n");
+  try { existingContentIndex = await readFile(contentIndexPath, "utf8"); } catch {}
+  if (existing !== output || existingContentIndex !== contentIndexOutput) {
+    process.stderr.write("Studies catalogue or curriculum index is stale. Run the generator with --write and commit both generated outputs.\\n");
     process.exitCode = 1;
   } else {
-    process.stdout.write("Studies catalogue is current and registrations are valid.\n");
+    process.stdout.write("Studies catalogue and curriculum index are current and registrations are valid.\\n");
   }
 }
