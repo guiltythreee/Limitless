@@ -246,10 +246,13 @@ export async function compareStaticAssetCompatibility(previousRoot, nextRoot, op
   const missingNextInPrevious = [...next.referencedAssets]
     .filter((path) => !previous.fileSet.has(path) && !allowlistedPaths.has(path)).sort();
   const changedSharedAssets = [];
-  const sharedImmutableAssets = [...new Set([...previous.referencedAssets, ...next.referencedAssets])].filter(
-    (path) => previous.fileSet.has(path) && next.fileSet.has(path) && path.includes("/_next/static/") && !/\.html?$/i.test(path),
+  // Any shared referenced non-HTML asset can be requested by an old or new page
+  // while Worker versions propagate. Compare root JS/CSS/media as well as Next.js
+  // immutable chunks; a stable URL with changed bytes is not version-skew safe.
+  const sharedReferencedAssets = [...new Set([...previous.referencedAssets, ...next.referencedAssets])].filter(
+    (path) => previous.fileSet.has(path) && next.fileSet.has(path) && !/\.html?$/i.test(path),
   );
-  for (const path of sharedImmutableAssets) {
+  for (const path of sharedReferencedAssets) {
     const hashes = await Promise.all([
       sha256(resolve(previous.root, path)),
       sha256(resolve(next.root, path)),
