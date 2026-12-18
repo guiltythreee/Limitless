@@ -186,7 +186,7 @@ export async function runIndependentReview({ context, token, copilotPath = "copi
   try {
     const result = spawn(copilotPath, [
       "-p", prompt, "--no-ask-user", "--silent", "--no-auto-update", "--no-custom-instructions", "--effort=high",
-      "--disable-builtin-mcps", "--deny-tool=read,write,shell,url,memory", "--disable-client-telemetry",
+      "--disable-builtin-mcps", "--available-tools=", "--deny-tool=read,write,shell,url,memory", "--disable-client-telemetry",
     ], {
       cwd: isolatedHome, encoding: "utf8", timeout: 240_000, maxBuffer: 2 * 1024 * 1024,
       env: {
