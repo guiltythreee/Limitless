@@ -16,6 +16,14 @@ The `zizmor/dangerous-triggers` suppression is intentionally narrow and document
 
 All merge decisions remain in the trusted-main controller. It independently re-reads the open PR, author, title, changed paths, labels, base/head SHAs, reviews, exact-head checks and commit statuses; it updates stale branches non-force and waits for their new checks. The ten-minute schedule remains a fallback for external status changes or missed workflow events.
 
+## Independent semantic review
+
+Owner-authored PRs targeting main also require the exact-head check-run named **Independent semantic review**. The separate .github/workflows/independent-semantic-review.yml workflow runs on pull_request_target, checks out trusted main only, and retrieves PR metadata, diffs and cited source files through the GitHub API. It never checks out or executes pull-request code. The Copilot CLI runs with shell/read/write/URL/memory tools and built-in MCPs disabled.
+
+The trusted workflow uses contents/read, pull-requests/read, checks/write and copilot-requests/write permissions. The explicit check-run is attached to the PR head SHA; the auto-merge controller refuses owner-authored PRs when this check is missing, pending, skipped or failed. The dispatcher reevaluates the queue after this workflow completes. Dependabot remains on its scoped dependency-only validator; fork and third-party PRs remain outside automatic merge and privileged model inference.
+
+Copilot usage is billed to the repository owner's Copilot entitlement. No PAT or new repository secret is used. If the entitlement, quota, inference service or review output is unavailable, the check fails closed. A one-time bootstrap is necessary when first adding this workflow: because pull_request_target executes only the version already on main, the initial implementation PR cannot run the new trusted workflow before merge. After it is merged through the existing protected/manual path, run the workflow_dispatch input with the initial PR number to validate the first hosted review. Subsequent owner PRs are reviewed automatically.
+
 ## Automatic merge policy
 
 A PR is merged with **squash** only when all of the following are true:
@@ -26,7 +34,7 @@ A PR is merged with **squash** only when all of the following are true:
 - The owner-authored change is documentation-only (excluding protected operating documents) or every non-documentation source path has an explicit mapped validator. A Dependabot change must pass `.github/scripts/validate-dependabot-pr.cjs` and require `Open-source tooling validation` plus any owning module build validator.
 - Unmapped UI assets and generated HTML exports, `.github/**`, `shared/**`, infrastructure, package/lock files, security/authentication, database/migrations, learner-state/storage/progress, protected policy documents and unmapped source paths remain held. UI/visual files remain held with `VALIDATION_MISSING` until a verified exact-head browser regression validator is mapped; a build or unit-test pass alone is not treated as browser acceptance.
 - For routine source changes, every mapped module validator is present and successful on the exact PR head. All other latest check runs must also be successful (a deliberately skipped job is allowed).
-- The `Agent PR evidence` check specifically passed, all legacy commit statuses are successful, and no latest reviewer decision requests changes.
+- The `Agent PR evidence` check and the `Independent semantic review` check both passed on the exact PR head for owner-authored PRs; Dependabot retains its scoped exception. All legacy commit statuses are successful, and no latest reviewer decision requests changes.
 - Its base SHA is current `main`; a safe stale branch update uses GitHub's non-force update and waits for checks to rerun.
 - GitHub reports the PR as mergeable with no conflicts, and the merge API accepts the exact checked head SHA.
 
