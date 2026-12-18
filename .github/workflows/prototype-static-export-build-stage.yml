@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - prototype/static-export-build-stage
+      - rebase/static-asset-closure-current-main-20261218
   workflow_dispatch:
 
 permissions:
