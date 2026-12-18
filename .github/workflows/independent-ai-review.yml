@@ -1,7 +1,7 @@
 name: Independent AI PR review
 
 on:
-  pull_request_target:
+  pull_request_target: # zizmor: ignore[dangerous-triggers] -- trusted-base workflow; no PR code is checked out or executed, and all reviewer tools are disabled.
     branches: [main]
     types: [opened, edited, synchronize, reopened, ready_for_review]
   push:
@@ -66,7 +66,7 @@ jobs:
         run: node --test .github/scripts/review-pr-with-copilot.test.mjs
 
       - name: Install pinned GitHub Copilot CLI
-        run: npm install --global @github/copilot@1.0.128
+        run: npm install --global @github/copilot@1.0.128 # zizmor: ignore[adhoc-packages] -- exact-version GitHub first-party CLI installed only in the ephemeral runner.
 
       - name: Run read-only independent semantic review
         working-directory: ${{ runner.temp }}
