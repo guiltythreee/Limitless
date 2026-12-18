@@ -71,3 +71,14 @@ test("malformed findings and unknowns containers fail validation without throwin
   assert.equal(validateReviewResult({ ...validPass, findings: "not-an-array" }).valid, false);
   assert.equal(validateReviewResult({ ...validPass, unknowns: "not-an-array" }).valid, false);
 });
+
+test("review findings require a non-empty file path", () => {
+  const invalid = { ...validPass, findings: [{ severity: "low", file: " ", line: null, evidence: "A finding.", recommendation: "Fix it." }] };
+  assert.equal(validateReviewResult(invalid).valid, false);
+});
+
+test("summary escapes model-supplied Markdown links and images", () => {
+  const summary = formatReviewSummary({ ...validPass, summary: "![tracking](https://example.invalid/pixel)" }, "abc123");
+  assert.doesNotMatch(summary, /!\[/);
+  assert.doesNotMatch(summary, /\]\(/);
+});
