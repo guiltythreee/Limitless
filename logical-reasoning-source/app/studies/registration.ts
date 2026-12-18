@@ -80,7 +80,7 @@ export const LOGICAL_REASONING_STUDIES_REGISTRATION = {
       kind: "topic" as const,
       title: area.area,
       description: `${area.status} · ${area.scope}`,
-      parentId: logicalReasoningTopicByLessonId.get(lesson.id)!,
+      parentId: "reasoning-course",
     })),
     ...lessons.map((lesson) => ({
       id: lesson.id,
@@ -88,7 +88,7 @@ export const LOGICAL_REASONING_STUDIES_REGISTRATION = {
       kind: "lesson" as const,
       title: lesson.title,
       description: lesson.description,
-      parentId: "reasoning-course",
+      parentId: logicalReasoningTopicByLessonId.get(lesson.id)!,
     })),
   ],
   pathways: pathways.map((pathway) => ({
