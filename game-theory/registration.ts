@@ -1,4 +1,10 @@
 import { GAME_THEORY_TOPICS } from "./curriculum-data.mjs";
+
+function lessonContentId(topicId: string, title: string): string {
+  const slug = title.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return `${topicId}:lesson:${slug || "untitled"}`;
+}
 import type { StudyDisciplineRegistration } from "../shared/studies/contracts";
 
 /**
@@ -24,15 +30,26 @@ export const GAME_THEORY_STUDIES_REGISTRATION = {
     route: "/game-theory/",
     symbol: "♟",
     capabilities: ["theory"],
-  }, ...GAME_THEORY_TOPICS.map((topic) => ({
-    id: topic.id,
-    disciplineId: "game-theory",
-    kind: "topic" as const,
-    title: topic.title,
-    description: topic.summary,
-    parentId: "game-theory-course",
-    capabilities: ["theory"] as const,
-  }))],
+  }, ...GAME_THEORY_TOPICS.flatMap((topic) => [
+    {
+      id: topic.id,
+      disciplineId: "game-theory",
+      kind: "topic" as const,
+      title: topic.title,
+      description: topic.summary,
+      parentId: "game-theory-course",
+      capabilities: ["theory"] as const,
+    },
+    ...(topic.lessons ?? []).map((lesson) => ({
+      id: lessonContentId(topic.id, lesson.title),
+      disciplineId: "game-theory",
+      kind: "lesson" as const,
+      title: lesson.title,
+      description: lesson.time ? `Estimated study time: ${lesson.time}` : undefined,
+      parentId: topic.id,
+      capabilities: ["theory"] as const,
+    })),
+  ])],
   pathways: [{
     id: "game-theory-roadmap",
     disciplineId: "game-theory",
