@@ -1,4 +1,4 @@
-import { lessons, pathways, ranks, pad2 } from "../content";
+import { lessons, pathways } from "../content";
 import { allQuestions } from "../lib/questions";
 import { LOGICAL_REASONING_CURRICULUM_QUALITY_PROFILE } from "./curriculum-quality-profile";
 import {
@@ -11,7 +11,6 @@ import type { StudyDisciplineRegistration } from "../../../shared/studies/contra
 // Must stay aligned with the canonical key in app/lib/store.ts. Kept local to
 // this adapter so the framework-neutral registry tests do not import React.
 const LOGICAL_REASONING_STORAGE_KEY = "lr-progress-v1";
-const sequenceContentId = (rank: number) => `reasoning-sequence-${pad2(rank)}`;
 
 /**
  * Logical Reasoning registration for the shared Studies directory.
@@ -59,24 +58,13 @@ export const LOGICAL_REASONING_STUDIES_REGISTRATION = {
         "revision", "bookmarks", "drafts", "timers", "attempt-history", "analytics", "goals", "mastery",
       ],
     },
-    ...ranks.map((rank) => {
-      const hasLessons = lessons.some((lesson) => lesson.rank === rank.num);
-      return {
-        id: sequenceContentId(rank.num),
-        disciplineId: "logical-reasoning",
-        kind: "topic" as const,
-        title: `Sequence ${pad2(rank.num)} · ${rank.name}`,
-        description: hasLessons ? rank.detail : `${rank.detail}. No lessons are registered in this sequence yet.`,
-        parentId: "reasoning-course",
-      };
-    }),
     ...lessons.map((lesson) => ({
       id: lesson.id,
       disciplineId: "logical-reasoning",
       kind: "lesson" as const,
       title: lesson.title,
       description: lesson.description,
-      parentId: sequenceContentId(lesson.rank),
+      parentId: "reasoning-course",
     })),
   ],
   pathways: pathways.map((pathway) => ({

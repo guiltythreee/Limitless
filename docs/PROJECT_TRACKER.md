@@ -1,4 +1,4 @@
-**Last updated:** 2026-12-18 (IST; current main baseline at PR #825 creation: `91082b56aab18ce3a9f185895f86a920783b0f30`; Probability topic hierarchy integration is under exact-head validation in PR #825.)
+**Last updated:** 2026-12-17 (IST; current main `4605de4d359b6a78956ac14ae0efb1033ae254fa`; PR #713 local-only Bookkeys/Lectern sync, PR #740 Math Trainer storage recovery, PR #747 CP local checklist backup and PR #749 deterministic Statistics build all merged. The next Cloudflare deployment awaits the fresh Statistics export publisher run; no production deployment is claimed yet.)
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
@@ -697,24 +697,3 @@ Use issue [#535](https://github.com/guiltythreee/Limitless/issues/535) for the r
 **Remaining owner acceptance:** the owner previously opened the original dashboard successfully. Refresh the existing bookmark while signed into the intended Limitless account and confirm the new course/integration overview is visible. Do not share secret values.
 
 **Reuse decision: Borrow.** Reuse the canonical Studies catalogue/taxonomy, generated CP progress tracker, integration registry and existing health-report job contract, Cloudflare deployment smoke checks, Supabase session and current Worker. No new framework, database, auth provider, external dependency or learner-data path was added.
-
-
-## Source-backed curriculum hierarchy in the internal dashboard — 18 December 2026
-
-**PR:** [#825 — Probability topic and lesson hierarchy](https://github.com/guiltythreee/Limitless/pull/825).  
-**Base:** `91082b56aab18ce3a9f185895f86a920783b0f30`. **Current PR head at handoff update:** see PR #825.
-
-The dashboard's nested renderer and Worker tree builder were already present. Probability appeared flat because its Studies registration declared all 63 lessons directly under the course. PR #825 connects the existing Probability coverage ledger to that hierarchy:
-
-- 35 stable topic IDs are now source-owned in `probability-source/app/content/coverage.ts`.
-- All 63 existing lessons are assigned to exactly one topic using the coverage ledger's existing lesson IDs.
-- The registration fails fast on missing topic IDs, duplicate lesson ownership or unmapped lessons.
-- The generated `studies-catalog.js` projection contains only structural metadata. No lesson/question payloads or learner progress are published.
-- Existing shared Studies registration tests assert the complete 35-topic/63-lesson tree and preserve unique lesson identities.
-- The stale PR #611 was used only to recover additive stable IDs; its quality profile and other stale changes were not merged.
-
-**Reuse decision: Borrow.** Reuse `StudyContentRef`, `parentId`, shared registry DAG validation, the Worker nested content tree and the dashboard recursive renderer. No parallel curriculum registry, UI, datastore or dependency.
-
-**Validation status:** Exact-head CI is pending. No merge or deployment is claimed. The dashboard hierarchy is structural visibility, not an academic quality certification. Issue #535 remains open for the wider cross-discipline scope, teaching, example, practice, assessment and independent-review evidence.
-
-**Next action:** validate PR #825's exact head, preserve a backup branch after a green compile/test checkpoint, then repeat source-ledger mapping for the next disciplines only where native coverage evidence supports it.
