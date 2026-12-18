@@ -86,7 +86,7 @@ export function createCourseProgress(cfg: CourseProgressConfig) {
     if (typeof window === "undefined") return empty();
     try {
       const raw = window.localStorage.getItem(storageKey);
-      if (!raw) {
+      if (raw === null) {
         readBlocked = false;
         reportStorageRecovered(owner, storageKey, "read");
         return empty();
