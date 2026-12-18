@@ -8,8 +8,8 @@
     },
     {
       "id": "symbolic-equivalence",
-      "gold": "2x+2x",
-      "candidate": "4x"
+      "gold": "$2x+2x$",
+      "candidate": "$4x$"
     },
     {
       "id": "numeric-rounding-with-explicit-tolerance",
