@@ -48,7 +48,7 @@ export function createDraftStore(storageKey: string) {
     if (typeof window === "undefined") return {};
     try {
       const raw = window.localStorage.getItem(storageKey);
-      if (!raw) {
+      if (raw === null) {
         readBlocked = false;
         reportStorageRecovered(owner, storageKey, "read");
         return {};
