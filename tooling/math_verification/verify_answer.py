@@ -74,16 +74,18 @@ _NUMERIC_UNIT_SUFFIX = re.compile(
     + _UNIT_PATTERN
     + r"(?![A-Za-z])"
 )
-_LATEX_UNIT_GROUP = re.compile(
+_NUMERIC_LATEX_UNIT_GROUP = re.compile(
+    r"(?<![A-Za-z])(?:[-+]?\d+(?:[.,]\d+)?|\})\s*(?:\\[,;!]\s*)?"
     r"\\(?:mathrm|text|operatorname)\s*\{[^}]*"
+    r"(?<![A-Za-z])"
     + _UNIT_PATTERN
-    + r"[^}]*\}"
+    + r"(?![A-Za-z])[^}]*\}"
 )
 
 
 def reject_unit_bearing_answers(*answers: str) -> None:
     for answer in answers:
-        if _NUMERIC_UNIT_SUFFIX.search(answer) or _LATEX_UNIT_GROUP.search(answer):
+        if _NUMERIC_UNIT_SUFFIX.search(answer) or _NUMERIC_LATEX_UNIT_GROUP.search(answer):
             raise ValueError(
                 "Unit-bearing answers are not auto-compared because this verifier "
                 "does not perform dimensional analysis; send this pair for subject review."
