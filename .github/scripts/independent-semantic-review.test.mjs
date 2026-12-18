@@ -65,7 +65,7 @@ test("collects exact PR head and changed-file content without sending token to r
   const payload = {
     repository: { full_name: "owner/repo" },
     pull_request: {
-      number: 7, title: "Change", body: "## Reuse Decision\nDecision: Take\n**External candidates:** None — local code.",
+      number: 7, title: "Change", body: "## Reuse Decision\nEvidence: docs/local.md\nDecision: Take\n**External candidates:** None — local code.",
       head: { sha: "a".repeat(40), repo: { full_name: "owner/repo" } },
       base: { sha: "b".repeat(40) },
     },
@@ -73,6 +73,7 @@ test("collects exact PR head and changed-file content without sending token to r
   const context = await collectReviewContext(payload, "secret-token", fetchImpl);
   assert.equal(context.head_sha, "a".repeat(40));
   assert.equal(context.changed_files[0].head_content, "export const changed = true;");
+  assert.equal(context.local_sources[0].path, "docs/local.md");
   assert.equal(calls[0].headers.Authorization, "Bearer secret-token");
   assert.ok(calls.slice(1).every((call) => !("Authorization" in call.headers)));
 });
