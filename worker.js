@@ -243,10 +243,14 @@ function integrationHealth(registry, run, jobs) {
     let required = INTEGRATION_JOB_GROUPS[item.id] ? [...INTEGRATION_JOB_GROUPS[item.id]] : [];
     if (item.id === "workflow-security") {
       required = ["workflow-security", run?.event === "pull_request" ? "dependency-vulnerability-pr" : "dependency-vulnerability-scan"];
-      const monthly = Boolean(integrationJob(jobMap, "openhands-image-vulnerability-scan"));
+      const imageScan = integrationJob(jobMap, "openhands-image-vulnerability-scan");
+      const monthly = Boolean(imageScan && imageScan.conclusion !== "skipped");
       if (run?.event !== "schedule" || !monthly) required.push("upstream-release-drift");
     }
-    if (item.id === "isolated-coding-agent" && integrationJob(jobMap, "openhands-image-vulnerability-scan")) required.push("openhands-image-vulnerability-scan");
+    if (item.id === "isolated-coding-agent") {
+      const imageScan = integrationJob(jobMap, "openhands-image-vulnerability-scan");
+      if (imageScan && imageScan.conclusion !== "skipped") required.push("openhands-image-vulnerability-scan");
+    }
     const states = required.map((name) => {
       const job = integrationJob(jobMap, name);
       return { name, status: job?.status || "unavailable", conclusion: job?.conclusion || null };
