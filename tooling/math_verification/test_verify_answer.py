@@ -56,7 +56,7 @@ class MathVerificationTests(unittest.TestCase):
     def test_unit_bearing_pairs_fail_closed_for_subject_review(self):
         pairs = [
             ("10 cm", "10 m"),
-            (r"$10\\,\\mathrm{cm}$", r"$10\\,\\mathrm{m}$"),
+            (r"$10\,\mathrm{cm}$", r"$10\,\mathrm{m}$"),
             ("5 kilograms", "5 grams"),
             ("10 m/s", "10 km/h"),
         ]
@@ -75,7 +75,7 @@ class MathVerificationTests(unittest.TestCase):
         self.assertFalse(result["match"])
 
     def test_equivalent_finite_sets_are_accepted(self):
-        self.assertTrue(compare(r"3 \\cup {2,4}$", r"4$")["match"])
+        self.assertTrue(compare(r"3 \cup {2,4}$", r"4$")["match"])
 
 
 if __name__ == "__main__":
