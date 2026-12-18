@@ -165,6 +165,7 @@ await test("owner receives read-only exact-head summary and private no-store res
     if (url.includes("/pulls?state=closed")) return response([{ number: 700, title: "Merged", html_url: "https://github.com/guiltythreee/Limitless/pull/700", state: "closed", merged_at: "2026-12-16T12:00:00Z", updated_at: "2026-12-16T12:00:00Z", head: { sha: "mergedsha" }, base: { ref: "main" }, labels: [], requested_reviewers: [] }]);
     if (url.includes("deploy-cloudflare.yml/runs")) return response({ workflow_runs: [{ id: 123, name: "Cloudflare deploy", status: "completed", conclusion: "success", head_branch: "main", head_sha: "deploysha", html_url: "https://github.com/guiltythreee/Limitless/actions/runs/123", updated_at: "2026-12-17T12:00:00Z" }] });
     if (url.includes("/contents/studies-catalog.js")) return response(githubFile(sampleCatalogSource));
+    if (url.includes("/contents/internal/dev-dashboard/curriculum-evidence-catalog.js")) return response(githubFile(sampleEvidenceCatalogSource));
     if (url.includes("/contents/shared/studies/academic-taxonomy.json")) return response(githubFile(JSON.stringify(sampleTaxonomy)));
     if (url.includes("/contents/tooling/integrations/registry.json")) return response(githubFile(JSON.stringify(sampleIntegrationRegistry)));
     if (url.includes("open-source-tooling.yml/runs")) return response({ workflow_runs: [sampleHealthRun] });
@@ -245,6 +246,7 @@ await test("public GitHub responses cache on same-origin keys, not owner respons
       githubCalls += 1;
       if (url.includes("/issues?")) return response([], 200, { Link: '<https://api.github.com/repos/guiltythreee/Limitless/issues?state=open&per_page=100&page=2>; rel="next"' });
       if (url.includes("/contents/studies-catalog.js")) return response(githubFile(sampleCatalogSource));
+    if (url.includes("/contents/internal/dev-dashboard/curriculum-evidence-catalog.js")) return response(githubFile(sampleEvidenceCatalogSource));
       if (url.includes("/contents/shared/studies/academic-taxonomy.json")) return response(githubFile(JSON.stringify(sampleTaxonomy)));
       if (url.includes("/contents/tooling/integrations/registry.json")) return response(githubFile(JSON.stringify(sampleIntegrationRegistry)));
       if (url.includes("open-source-tooling.yml/runs")) return response({ workflow_runs: [sampleHealthRun] });
