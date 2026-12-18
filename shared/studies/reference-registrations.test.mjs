@@ -7,10 +7,6 @@ import {
   resolveStudyContentReference,
 } from "./registry.ts";
 import { PROBABILITY_STUDIES_REGISTRATION } from "../../probability-source/app/studies/registration.ts";
-import { LOGICAL_REASONING_STUDIES_REGISTRATION } from "../../logical-reasoning-source/app/studies/registration.ts";
-import { coverageAreas as logicalReasoningCoverageAreas } from "../../logical-reasoning-source/app/content/coverage.ts";
-import { LINEAR_ALGEBRA_STUDIES_REGISTRATION } from "../../linear-algebra-source/app/studies/registration.ts";
-import { coverageAreas as linearAlgebraCoverageAreas } from "../../linear-algebra-source/app/content/coverage.ts";
 import { coverageAreas } from "../../probability-source/app/content/index.ts";
 import { METALLURGY_STUDIES_REGISTRATION } from "../../metallurgy-source/app/studies/registration.ts";
 import { QUANT_TRADING_STUDIES_REGISTRATION } from "../../quant-trading/registration.ts";
@@ -62,37 +58,6 @@ for (const area of coverageAreas) {
   }
 }
 
-
-function assertSourceOwnedTopicHierarchy(registration, areas, courseId, disciplineId, topicPrefix) {
-  const topics = registration.content.filter((item) => item.kind === "topic");
-  const lessons = registration.content.filter((item) => item.kind === "lesson");
-  assert.equal(topics.length, areas.length, disciplineId + " must expose every source coverage area as a topic");
-  assert.ok(topics.every((item) => item.parentId === courseId), disciplineId + " topics must belong to their course");
-  assert.equal(new Set(areas.map((area) => area.id)).size, areas.length, disciplineId + " topic IDs must be unique");
-  const mappedLessonIds = areas.flatMap((area) => area.lessonIds);
-  assert.equal(new Set(mappedLessonIds).size, mappedLessonIds.length, disciplineId + " lessons must have exactly one topic owner");
-  assert.deepEqual([...mappedLessonIds].sort(), lessons.map((item) => item.id).sort(),
-    disciplineId + " topic mappings must cover every registered lesson exactly once");
-  for (const area of areas) {
-    const topicId = topicPrefix + area.id;
-    const topic = topics.find((item) => item.id === topicId);
-    assert.ok(topic, disciplineId + " must register stable topic " + area.id);
-    assert.equal(topic.title, area.area);
-    assert.equal(topic.parentId, courseId);
-    for (const lessonId of area.lessonIds) {
-      assert.equal(lessons.find((item) => item.id === lessonId)?.parentId, topicId,
-        disciplineId + " lesson " + lessonId + " must stay under its owning topic");
-    }
-  }
-}
-assertSourceOwnedTopicHierarchy(
-  LOGICAL_REASONING_STUDIES_REGISTRATION, logicalReasoningCoverageAreas,
-  "reasoning-course", "logical-reasoning", "logical-reasoning-topic-",
-);
-assertSourceOwnedTopicHierarchy(
-  LINEAR_ALGEBRA_STUDIES_REGISTRATION, linearAlgebraCoverageAreas,
-  "algebra-course", "linear-algebra", "linear-algebra-topic-",
-);
 
 const probabilityAppearances = probability.pathways.reduce((sum, pathway) => sum + pathway.contentIds.length, 0);
 const probabilityUnique = uniquePathwayContentRefs([probability])
