@@ -9,7 +9,6 @@ on:
       - "scripts/test-dev-dashboard-worker.mjs"
       - "scripts/test-dev-dashboard-ui-contract.mjs"
       - "scripts/test-dev-dashboard-browser.mjs"
-      - "studies-catalog.js"
       - ".github/workflows/test-dev-dashboard.yml"
   push:
     paths:
@@ -19,7 +18,6 @@ on:
       - "internal/dev-dashboard/**"
       - "scripts/test-dev-dashboard-worker.mjs"
       - "scripts/test-dev-dashboard-ui-contract.mjs"
-      - "studies-catalog.js"
       - ".github/workflows/test-dev-dashboard.yml"
 permissions:
   contents: read
