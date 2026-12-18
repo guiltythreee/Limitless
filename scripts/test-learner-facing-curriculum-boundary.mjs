@@ -84,7 +84,7 @@ console.log("Learner-facing curriculum boundary: all visibility and preservation
   assert.ok(page.includes('import { COMBINATORICS_PUBLISHED_TOPICS } from "./published-topics.mjs"'));
   assert.ok(page.includes("const publishedTopics = COMBINATORICS_PUBLISHED_TOPICS"));
   assert.ok(!page.includes("const publishedTopics = ["));
-  assert.doesNotMatch(page, /curriculum-data\\.mjs|COMBINATORICS_STAGES|COMBINATORICS_TOPICS/);
+  assert.ok(!page.includes("curriculum-data.mjs") && !page.includes("COMBINATORICS_STAGES") && !page.includes("COMBINATORICS_TOPICS"));
   assert.deepEqual(Object.keys(combLessons), ["counting", "permutations", "combinations", "binomial"]);
   assert.deepEqual(COMBINATORICS_PUBLISHED_TOPICS.map((topic) => topic.id), Object.keys(combLessons));
   assert.deepEqual(COMBINATORICS_PUBLISHED_TOPICS.map((topic) => topic.stageId), ["counting", "counting", "counting", "binomial"]);
@@ -105,8 +105,8 @@ console.log("Learner-facing curriculum boundary: all visibility and preservation
   assert.ok(!registration.content.some((item) =>
     ["stars-bars", "inclusion", "recurrence", "pigeonhole", "generating"].some((id) => item.id.includes(id))),
     "internal outline topics remain excluded until lessons exist");
-  assert.match(data, /COMBINATORICS_STAGES = \\[/);
-  assert.match(data, /COMBINATORICS_TOPICS = \\[/);
+  assert.ok(data.includes("COMBINATORICS_STAGES = ["));
+  assert.ok(data.includes("COMBINATORICS_TOPICS = ["));
   assert.ok(COMBINATORICS_STAGES.some((stage) => stage.id === "counting"));
   assert.ok(COMBINATORICS_TOPICS.some((topic) => topic.id === "counting"));
 }
