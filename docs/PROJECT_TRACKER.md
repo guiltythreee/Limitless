@@ -655,7 +655,7 @@ The deploy workflow previously ignored changes to its own workflow file. PR #707
 
 ## Internal Development Dashboard — issue #721 (18 December 2026)
 
-**Status:** implementation reconciled onto current main in PR [#767](https://github.com/guiltythreee/Limitless/pull/767). Integration base: 9850e35e308b34f90841432c988119f81d48a059. Validated implementation head: b8af00399793862aa2fcf1797b63369edf9f1d14. The branch is one commit ahead of main and zero commits behind; GitHub reports the PR mergeable and clean.
+**Status:** implementation reconciled onto current main in PR [#767](https://github.com/guiltythreee/Limitless/pull/767). Integration base: 9850e35e308b34f90841432c988119f81d48a059. Validated exact PR head: aea1cb9a95a3f8fa8be8963fc7a412b224811f3e. The branch is based on current main with zero commits behind; GitHub reports the PR mergeable and clean.
 
 The owner-only, read-only dashboard at /internal/dev-dashboard/ projects open issues and PRs, exact-head check summaries, recent merges and the latest main-branch Cloudflare deployment. GitHub remains the source of truth. The interface has no write, merge, branch, issue-mutation or deployment controls and does not read learner progress, account records or Bookkeys uploads.
 
@@ -665,7 +665,7 @@ The owner reports both Cloudflare Production secrets are configured. Live produc
 
 **Reuse decision: Borrow.** Existing Supabase browser session, worker.js, GitHub REST API, Playwright dependency in tools/typing-next-source, site-navigation registry and static-asset production verifier are reused. No new auth provider, datastore, framework, runtime dependency or project database. External research was unnecessary because local platform and repository components satisfy the required boundary.
 
-**Exact-head validation passed:** dashboard security/contract workflow #50307194609; dashboard push suite #50307183837; Content Processing Engine #50307194714; Site Navigation Contract #50307194635; Open-source Tooling Validation #50307195079 (including browser-quality, workflow-security, OSV differential, EPUB and Python verifiers); Agent PR evidence #50307216147; static-asset validation #50307194616. The deploy job in #50307194616 was skipped as expected for a pull request. The first evidence run failed because it received the pre-correction PR body; the corrected-body run passed. No failing required check remains on the validated head.
+**Exact-head validation passed on aea1cb9a95a3f8fa8be8963fc7a412b224811f3e:** dashboard security/contract PR workflow #50307609956 and push suite #50307602560; Content Processing Engine #50307610013; Site Navigation Contract #50307609898; Open-source Tooling Validation #50307610730 (including browser-quality, workflow-security, OSV differential, EPUB and Python verifiers); Agent PR evidence #50307609923; static-asset validation #50307610060. All 24 reported check runs are completed successfully or intentionally skipped. The deploy job was skipped as expected for PR validation. The deploy job in #50307194616 was skipped as expected for a pull request. The first evidence run failed because it received the pre-correction PR body; the corrected-body run passed. No failing required check remains on the validated head.
 
 **Merge/deployment state:** PR #767 remains open. No merge or Cloudflare production deployment has occurred. The repository's issue/PR acceptance policy requires manual review of Worker, UI and authentication paths; do not bypass this security gate.
 
