@@ -176,7 +176,7 @@ jobs:
           node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs scripts/generate-studies-catalog.mjs --write
           git diff --exit-code -- studies-catalog.js
       - name: Upload regenerated Studies catalogue when stale
-        if: always() && steps.generated-studies-catalog.outcome == 'failure'
+        if: steps.generated-studies-catalog.outcome == 'failure'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: generated-studies-catalog-${{ github.event.pull_request.head.sha || github.sha }}
