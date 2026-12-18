@@ -1,3 +1,4 @@
+import { reportStorageFailure, reportStorageRecovered } from "../../../shared/storage/health";
 import { useSyncExternalStore } from "react";
 import type { MistakeCategory } from "../../../shared/studies/mistakes";
 import { isMistakeCategory } from "../../../shared/studies/mistakes";
@@ -79,12 +80,32 @@ function migrate(): State {
   return { ...EMPTY, drafts: {}, goalByDay: {} };
 }
 
+let state: State = EMPTY;
+let loaded = false;
+const listeners = new Set<() => void>();
+let readBlocked = false;
+let pendingWrite: State | null = null;
+
+function retryRead(): boolean {
+  const next = read();
+  if (readBlocked) return false;
+  state = next;
+  listeners.forEach((listener) => listener());
+  return true;
+}
+
+function reportReadFailure(error: unknown) {
+  readBlocked = true;
+  reportStorageFailure({ owner: "Linear Algebra", key: STORAGE_KEY, operation: "read", error, retry: retryRead });
+}
+
 function read(): State {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const p = JSON.parse(raw);
-      return {
+      if (!p || typeof p !== "object" || Array.isArray(p)) throw new Error("Saved progress has an invalid root value.");
+      const value: State = {
         ...unknownRootFields(p),
         completed: Array.isArray(p.completed) ? p.completed : [],
         tests: Array.isArray(p.tests) ? p.tests : [],
@@ -95,19 +116,38 @@ function read(): State {
         goal: typeof p.goal === "number" && p.goal > 0 ? p.goal : DEFAULT_GOAL,
         goalByDay: p.goalByDay && typeof p.goalByDay === "object" ? p.goalByDay : {},
       };
+      readBlocked = false;
+      reportStorageRecovered("Linear Algebra", STORAGE_KEY, "read");
+      return value;
     }
-  } catch { /* fall through to migration */ }
-  return migrate();
+    readBlocked = false;
+    reportStorageRecovered("Linear Algebra", STORAGE_KEY, "read");
+    return migrate();
+  } catch (error) {
+    reportReadFailure(error);
+    return EMPTY;
+  }
 }
 
-let state: State = EMPTY;
-let loaded = false;
-const listeners = new Set<() => void>();
+function retryPendingWrite(): boolean {
+  if (readBlocked || pendingWrite === null) return false;
+  return persist(pendingWrite);
+}
 
 function persist(value: State = state): boolean {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(value)); return true; }
-  catch { /* storage full or blocked */ return false; }
+  if (readBlocked) return false;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
+    pendingWrite = null;
+    reportStorageRecovered("Linear Algebra", STORAGE_KEY, "write");
+    return true;
+  } catch (error) {
+    pendingWrite = value;
+    reportStorageFailure({ owner: "Linear Algebra", key: STORAGE_KEY, operation: "write", error, retry: retryPendingWrite });
+    return false;
+  }
 }
+
 function commit(next: State): boolean {
   // Keep the live UI responsive even when storage is unavailable, but report
   // whether the canonical record was actually persisted before issuing rewards.
@@ -125,7 +165,7 @@ function ensureLoaded() {
     // being hydrated. The cloud adapter treats localStorage writes during
     // that window as edits, which could otherwise replace newer remote data.
     const cloudSync = (window as Window & { LimitlessCloudSync?: { isReady?: () => boolean } }).LimitlessCloudSync;
-    if (!cloudSync || cloudSync.isReady?.() !== false) persist();
+    if (!readBlocked && (!cloudSync || cloudSync.isReady?.() !== false)) persist();
     window.addEventListener("storage", (e) => {
       if (e.key === STORAGE_KEY) { state = read(); listeners.forEach((l) => l()); }
     });
@@ -147,9 +187,14 @@ function ensureLoaded() {
         rewardActivatedAt = Date.now();
       }
       state = read();
-      // If this account has no canonical Linear Algebra record yet, finish any
-      // deferred legacy migration now that cloud hydration has completed.
-      if (localStorage.getItem(STORAGE_KEY) === null) persist();
+      // A failed read must never be replaced with defaults.
+      if (!readBlocked) {
+        try {
+          if (localStorage.getItem(STORAGE_KEY) === null) persist();
+        } catch (error) {
+          reportReadFailure(error);
+        }
+      }
       listeners.forEach((listener) => listener());
     });
   }
@@ -456,26 +501,32 @@ export function recordTest(t: TestRecord) {
 }
 /** Saves a half-finished question. Does not re-render anything; it only protects against refreshes. */
 export function saveDraft(q: string, draft: Draft) {
+  ensureLoaded();
   state = { ...state, drafts: { ...state.drafts, [q]: draft } };
   persist();
 }
 export function clearDraft(q: string) {
+  ensureLoaded();
   if (!state.drafts[q]) return;
   const drafts = { ...state.drafts };
   delete drafts[q];
   commit({ ...state, drafts });
 }
 export function toggleBookmark(q: string) {
+  ensureLoaded();
   commit({ ...state, bookmarks: state.bookmarks.includes(q) ? state.bookmarks.filter((k) => k !== q) : [...state.bookmarks, q] });
 }
 export function markComplete(id: string) {
+  ensureLoaded();
   if (!state.completed.includes(id)) commit({ ...state, completed: [...state.completed, id] });
 }
 export function setGoal(n: number) {
+  ensureLoaded();
   const goal = Math.max(1, Math.min(500, Math.round(n) || DEFAULT_GOAL));
   commit({ ...state, goal, goalByDay: { ...state.goalByDay, [dayKey(Date.now())]: goal } });
 }
 export function resetAll() {
+  ensureLoaded();
   // Lifetime LSR-1 awards and unknown extension fields are not ordinary study
   // data; preserve them while clearing Linear Algebra-owned study progress.
   commit({ ...unknownRootFields(state), ...EMPTY, rewardLedger: state.rewardLedger, drafts: {}, goalByDay: {} });
