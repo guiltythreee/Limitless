@@ -249,7 +249,7 @@ Human visual/accessibility acceptance is still open: inspect the current preview
 
 ## Continuation checkpoint — 18 December 2026
 
-**Current main:** `fc4765b015c7398638a7bed0bcdc00ab9418a040`.
+**Current main:** `30b2fae5fe4d714e14b86f3ab118573afe545b37`.
 
 **Document ingestion — merged:** PR #789 merged at `0f56bd7deb1d6cf9f44d7237248021826bb2db23`. Exact-head Open-source Tooling Validation #784 passed all standard jobs and the opted-in heavy-tools job, including the Docling HTML/PDF conversion step, local-PDF provenance verification and Manim render. Agent PR evidence passed. The converter snapshots local sources, hashes the exact bytes passed to the converter, rejects source mutation and output symlinks/collisions, and stages the Markdown plus metadata. No uploads, Bookkeys access, Supabase, learner data or production changes were involved. The registry records the exact-head CI evidence while keeping scheduled health marked pending until a recurring report exists.
 
@@ -260,3 +260,9 @@ Human visual/accessibility acceptance is still open: inspect the current preview
 **Engineering workflow boundary:** PR #788 adds a Copilot semantic review gate and is a high-risk `pull_request_target`/CI-security change. Its own evidence requires a manual hold until exact-head validation and first eligible post-merge runtime smoke; do not auto-merge it as routine work.
 
 **Next action:** calibrate Math-Verify's false-accept/false-reject behaviour with reviewed adversarial cases before expanding beyond the 22-case Probability sample. Keep Bookkeys local-only, avoid learner-facing labs, and keep all course-source changes behind the existing discipline-owned review process.
+
+---
+
+## Docling patch update — 18 December 2026
+
+The current pin is being advanced from Docling 2.159.0 to 2.159.1 in PR #795. PyPI lists 2.159.1 as the latest release, uploaded on 16 December 2026 with provenance attestations for both the source distribution and wheel, published through the Docling project's GitHub Actions workflow. The PR updates both in-repository direct pins and the integration registry in the same change. It will run the existing local PDF extraction/provenance smoke against the new version before merge. The earlier 2.159.0 PDF smoke is already recorded above; do not treat it as evidence for 2.159.1.
