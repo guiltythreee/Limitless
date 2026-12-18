@@ -95,6 +95,46 @@ export async function collectReviewContext(payload, token, fetchImpl = fetch) {
   };
 }
 
+
+export function redactReviewContext(context) {
+  let redactions = 0;
+  const redact = (value) => {
+    let text = String(value ?? "");
+    const patterns = [
+      [/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g, "[REDACTED PRIVATE KEY BLOCK]"],
+      [/\bgithub_pat_[A-Za-z0-9_]{20,}\b/g, "[REDACTED GITHUB TOKEN]"],
+      [/\bgh[pousr]_[A-Za-z0-9_]{20,}\b/g, "[REDACTED GITHUB TOKEN]"],
+      [/\bAKIA[0-9A-Z]{16}\b/g, "[REDACTED AWS ACCESS KEY]"],
+      [/\bsk_(?:live|test)_[A-Za-z0-9]{16,}\b/g, "[REDACTED SECRET KEY]"],
+      [/\bsk-[A-Za-z0-9_-]{24,}\b/g, "[REDACTED SECRET KEY]"],
+      [/\bBearer\s+[A-Za-z0-9._~+/-]{20,}/gi, "Bearer [REDACTED TOKEN]"],
+      [/\b((?:api[_-]?key|client[_-]?secret|access[_-]?token|refresh[_-]?token|password|secret|token)\b\s*[:=]\s*["']?)([A-Za-z0-9._~+/-]{16,})/gi, "$1[REDACTED]"],
+    ];
+    for (const [pattern, replacement] of patterns) {
+      text = text.replace(pattern, () => {
+        redactions += 1;
+        return replacement;
+      });
+    }
+    return text;
+  };
+  const safe = {
+    ...context,
+    body: redact(context.body),
+    changed_files: (context.changed_files ?? []).map((file) => ({
+      ...file, patch: redact(file.patch), head_content: redact(file.head_content),
+    })),
+    local_sources: (context.local_sources ?? []).map((source) => ({
+      ...source, content: source.content === undefined ? undefined : redact(source.content),
+    })),
+    external_sources: (context.external_sources ?? []).map((source) => ({
+      ...source, content: redact(source.content),
+    })),
+  };
+  safe.redactions = redactions;
+  return safe;
+}
+
 export function buildReviewPrompt(context) {
   return [
     "You are an independent senior engineering reviewer for Limitless. You did not author this pull request. Review supplied evidence critically; author statements are claims, not facts.",
@@ -142,7 +182,8 @@ export function parseReviewResponse(output) {
 }
 
 export async function runIndependentReview({ context, token, copilotPath = "copilot", spawn = spawnSync, tempRoot = tmpdir() }) {
-  const prompt = buildReviewPrompt(context);
+  const safeContext = redactReviewContext(context);
+  const prompt = buildReviewPrompt(safeContext);
   const isolatedHome = await mkdtemp(join(tempRoot, "limitless-copilot-review-"));
   try {
     const result = spawn(copilotPath, [
@@ -163,7 +204,7 @@ export async function runIndependentReview({ context, token, copilotPath = "copi
         (review.checks.primary_source_claims === "not_applicable" || review.checks.license_and_compatibility === "not_applicable")) {
       throw new Error("Selected external adoption cannot be marked not_applicable for source or license review.");
     }
-    return { review, promptCharacters: prompt.length };
+    return { review, promptCharacters: prompt.length, redactions: safeContext.redactions };
   } finally { await rm(isolatedHome, { recursive: true, force: true }); }
 }
 
@@ -213,10 +254,16 @@ async function main() {
   if (context.omitted_changed_files > 0) throw new Error("The PR changes " + context.changed_file_count + " files; only " + context.changed_files.length + " can be supplied. Refusing to spend inference on a partial diff.");
   if (context.omitted_local_sources > 0) throw new Error("The PR cites " + context.local_source_count + " local source files; only " + context.local_sources.length + " can be supplied. Refusing partial evidence.");
   if (context.evidence_collection_errors.length) throw new Error("Primary-source evidence could not be collected: " + context.evidence_collection_errors.join("; "));
-  const result = await runIndependentReview({ context, token });
-  const summary = formatReviewSummary(result.review, context);
+  const safeContext = redactReviewContext(context);
+  if (safeContext.redactions > 0) {
+    const message = "Potential secret-like material was redacted from " + safeContext.redactions + " location(s); the PR is blocked before inference. Remove the exposed value and rotate it if it was real.";
+    if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, "## Independent semantic review\n\n" + message + "\n", "utf8");
+    throw new Error(message);
+  }
+  const result = await runIndependentReview({ context: safeContext, token });
+  const summary = formatReviewSummary(result.review, safeContext);
   console.log(summary);
-  console.log("\nReviewer prompt size: " + result.promptCharacters + " characters; changed files supplied: " + context.changed_files.length + "/" + context.changed_file_count + "; pinned source files supplied: " + context.external_sources.length + ".");
+  console.log("\nReviewer prompt size: " + result.promptCharacters + " characters; changed files supplied: " + context.changed_files.length + "/" + context.changed_file_count + "; pinned source files supplied: " + safeContext.external_sources.length + "; secret-like patterns redacted: " + result.redactions + ".");
   if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, summary + "\n", "utf8");
   if (result.review.verdict !== "pass") throw new Error("Independent semantic review " + result.review.verdict + ": " + result.review.summary);
 }
