@@ -241,7 +241,8 @@
     $("metric-issues").textContent = String(data.issues.length);
     $("metric-review").textContent = String(renderReview(data.pullRequests));
     $("metric-prs-note").textContent = "Exact-head checks loaded for up to 15 PRs";
-    renderCourses(data.courses); renderIntegrations(data);\n    renderPulls(data.pullRequests); renderIssues(data.issues); renderMerges(data.recentMerges);
+    renderCourses(data.courses); renderIntegrations(data);
+    renderPulls(data.pullRequests); renderIssues(data.issues); renderMerges(data.recentMerges);
     const deployment = renderDeployment(data.deployment);
     $("metric-deploy").textContent = deployment;
     $("metric-deploy-note").textContent = data.deployment ? date(data.deployment.updatedAt) : "No run returned";
