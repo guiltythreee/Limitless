@@ -16,7 +16,7 @@ class BatchManifestTests(unittest.TestCase):
         payload = {
             "schema_version": 1,
             "cases": [
-                {"id": "fraction-equivalence", "gold": r"\\frac{2}{6}", "candidate": r"\\frac{1}{3}"},
+                {"id": "fraction-equivalence", "gold": r"\frac{2}{6}", "candidate": r"\frac{1}{3}"},
                 {"id": "symbolic-equivalence", "gold": "2x+2x", "candidate": "4x"},
                 {"id": "numeric-tolerance", "gold": "1/7", "candidate": "0.1428", "tolerance": 0.0001},
             ],
