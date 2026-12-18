@@ -6,6 +6,7 @@ on:
   workflow_run:
     workflows:
       - Agent PR evidence gate
+      - Independent semantic review
       - Add issues and pull requests to Engineering Backlog
       - Content Processing Engine
       - Site-wide Search Validation
@@ -37,7 +38,7 @@ jobs:
   dispatch:
     if: >-
       github.repository == 'guiltythreee/Limitless' &&
-      github.event.workflow_run.event == 'pull_request' &&
+      (github.event.workflow_run.event == 'pull_request' || github.event.workflow_run.event == 'pull_request_target') &&
       github.event.workflow_run.actor.login == 'guiltythreee' &&
       github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
