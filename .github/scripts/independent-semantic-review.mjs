@@ -38,7 +38,7 @@ async function collectExternalSources(section, fetchImpl = fetch) {
       const url = "https://raw.githubusercontent.com/" + blob.owner + "/" + blob.repo + "/" + blob.sha + "/" + blob.path;
       try {
         const content = await fetchText(url, fetchImpl);
-        const bounded = truncate(content, Math.min(6_000, remaining));
+        const bounded = truncate(content, Math.min(2_000, remaining));
         sources.push({ candidate: candidate.identity, field, revision: blob.sha, path: blob.path, content: bounded });
         remaining -= bounded.length;
       } catch (error) { errors.push(candidate.identity + " " + field + ": " + error.message); }
@@ -66,7 +66,7 @@ export async function collectReviewContext(payload, token, fetchImpl = fetch) {
       const rawUrl = "https://raw.githubusercontent.com/" + repository + "/" + pr.head.sha + "/" + rawPath;
       try {
         const candidate = await fetchText(rawUrl, fetchImpl);
-        if (!candidate.includes("\u0000")) content = truncate(candidate, 2_500);
+        if (!candidate.includes("\u0000")) content = truncate(candidate, 1_500);
       } catch { /* Patch remains fallback evidence. */ }
     }
     return {
@@ -171,6 +171,9 @@ async function main() {
   const context = await collectReviewContext(payload, token);
   if (context.evidence_collection_errors.length) throw new Error("Primary-source evidence could not be collected: " + context.evidence_collection_errors.join("; "));
   const result = await runIndependentReview({ context, token });
+  if (context.omitted_changed_files > 0 && result.review.verdict === "pass") {
+    throw new Error("The PR changes " + context.changed_file_count + " files; only " + context.changed_files.length + " were supplied to the reviewer. A partial diff cannot pass.");
+  }
   const summary = formatReviewSummary(result.review, context);
   console.log(summary);
   console.log("\nReviewer prompt size: " + result.promptCharacters + " characters; changed files supplied: " + context.changed_files.length + "/" + context.changed_file_count + "; pinned source files supplied: " + context.external_sources.length + ".");
