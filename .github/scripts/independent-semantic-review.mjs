@@ -107,8 +107,9 @@ export function redactReviewContext(context) {
       [/\bAKIA[0-9A-Z]{16}\b/g, "[REDACTED AWS ACCESS KEY]"],
       [/\bsk_(?:live|test)_[A-Za-z0-9]{16,}\b/g, "[REDACTED SECRET KEY]"],
       [/\bsk-[A-Za-z0-9_-]{24,}\b/g, "[REDACTED SECRET KEY]"],
+      [/\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/g, "[REDACTED JWT]"],
       [/\bBearer\s+[A-Za-z0-9._~+/-]{20,}/gi, "Bearer [REDACTED TOKEN]"],
-      [/\b((?:api[_-]?key|client[_-]?secret|access[_-]?token|refresh[_-]?token|password|secret|token)\b\s*[:=]\s*["']?)([A-Za-z0-9._~+/-]{16,})/gi, "$1[REDACTED]"],
+      [/\b((?:api[_-]?key|client[_-]?secret|access[_-]?token|refresh[_-]?token|password|secret|token|service[_-]?role[_-]?key|private[_-]?key|signing[_-]?key|database[_-]?url|connection[_-]?string)\b\s*[:=]\s*["']?)([A-Za-z0-9._~+/-]{16,})/gi, "$1[REDACTED]"],
     ];
     for (const [pattern, replacement] of patterns) {
       text = text.replace(pattern, () => {
@@ -118,19 +119,15 @@ export function redactReviewContext(context) {
     }
     return text;
   };
-  const safe = {
-    ...context,
-    body: redact(context.body),
-    changed_files: (context.changed_files ?? []).map((file) => ({
-      ...file, patch: redact(file.patch), head_content: redact(file.head_content),
-    })),
-    local_sources: (context.local_sources ?? []).map((source) => ({
-      ...source, content: source.content === undefined ? undefined : redact(source.content),
-    })),
-    external_sources: (context.external_sources ?? []).map((source) => ({
-      ...source, content: redact(source.content),
-    })),
+  const sanitize = (value) => {
+    if (typeof value === "string") return redact(value);
+    if (Array.isArray(value)) return value.map(sanitize);
+    if (value && typeof value === "object") {
+      return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, sanitize(item)]));
+    }
+    return value;
   };
+  const safe = sanitize(context);
   safe.redactions = redactions;
   return safe;
 }
