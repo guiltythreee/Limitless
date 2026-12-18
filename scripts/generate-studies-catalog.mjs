@@ -109,22 +109,22 @@ const contentIndex = {
     })),
   })),
 };
-const contentIndexOutput = JSON.stringify(contentIndex, null, 2) + "\\n";
+const contentIndexOutput = JSON.stringify(contentIndex, null, 2) + "\n";
 
 if (process.argv.includes("--write")) {
   await mkdir(resolve("tooling/generated"), { recursive: true });
   await writeFile(outputPath, output, "utf8");
   await writeFile(contentIndexPath, contentIndexOutput, "utf8");
-  process.stdout.write("Wrote studies-catalog.js and tooling/generated/studies-curriculum-index.json\\n");
+  process.stdout.write("Wrote studies-catalog.js and tooling/generated/studies-curriculum-index.json\n");
 } else {
   let existing = "";
   let existingContentIndex = "";
   try { existing = await readFile(outputPath, "utf8"); } catch {}
   try { existingContentIndex = await readFile(contentIndexPath, "utf8"); } catch {}
   if (existing !== output || existingContentIndex !== contentIndexOutput) {
-    process.stderr.write("Studies catalogue or curriculum index is stale. Run the generator with --write and commit both generated outputs.\\n");
+    process.stderr.write("Studies catalogue or curriculum index is stale. Run the generator with --write and commit both generated outputs.\n");
     process.exitCode = 1;
   } else {
-    process.stdout.write("Studies catalogue and curriculum index are current and registrations are valid.\\n");
+    process.stdout.write("Studies catalogue and curriculum index are current and registrations are valid.\n");
   }
 }
