@@ -22,22 +22,9 @@ const topicIdForArea = (area: string) => {
  * names and scope; this small adapter maps stable lesson IDs to those areas.
  * Planned coverage areas intentionally have no lesson IDs yet.
  */
-export const LINEAR_ALGEBRA_TOPIC_LESSONS: Record<string, readonly string[]> = {
-  "Vectors, linear combinations and span": ["vectors-linear-combinations"],
-  "Linear systems and elimination": ["linear-systems"],
-  "Row reduction, rank and solution sets": ["row-reduction-solution-sets"],
-  "Matrix algebra and composition": ["matrix-algebra"],
-  "Inverses and invertibility": ["inverses"],
-  "Elementary matrices and LU factorization": ["lu-elementary"],
-  "Vector spaces, independence, basis and dimension": ["subspaces", "linear-independence", "basis-dimension"],
-  "Four fundamental subspaces and linear maps": ["four-subspaces", "rank-nullity", "linear-maps"],
-  "Orthogonality, projections and least squares": ["orthogonality", "projections", "least-squares"],
-  "Determinants and QR factorization": ["determinants", "cofactors-cramer", "gram-schmidt-qr"],
-  "Eigenvalues and diagonalization": ["eigenvalues-eigenvectors", "diagonalization", "powers-markov"],
-  "Symmetric matrices and positive definiteness": [],
-  "SVD and low-rank approximation": [],
-  "Applications to quant finance and data": [],
-};
+export const LINEAR_ALGEBRA_TOPIC_LESSONS: Record<string, readonly string[]> = Object.fromEntries(
+  coverageAreas.map((area) => [area.area, area.lessonIds]),
+);
 const lessonTopicById = new Map(
   Object.entries(LINEAR_ALGEBRA_TOPIC_LESSONS).flatMap(([area, ids]) => ids.map((id) => [id, area] as const)),
 );
