@@ -75,7 +75,7 @@ class MathVerificationTests(unittest.TestCase):
         self.assertFalse(result["match"])
 
     def test_equivalent_finite_sets_are_accepted(self):
-        self.assertTrue(compare(r"3 \cup {2,4}$", r"4$")["match"])
+        self.assertTrue(compare(r"${1,3} \cup {2,4}$", r"${1,2,3,4}$")["match"])
 
 
 if __name__ == "__main__":
