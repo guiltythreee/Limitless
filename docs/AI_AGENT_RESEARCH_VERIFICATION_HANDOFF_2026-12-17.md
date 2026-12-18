@@ -59,3 +59,15 @@ No application runtime, learner data, Bookkeys local-first storage, Supabase rec
 - Existing OpenHands Agent Canvas was inspected as the closest local agent runtime. Its README confirms it is optional local Docker tooling; a model provider must be configured in its local UI. The isolated workspace has no Git remote or GitHub/Cloudflare/Supabase credentials, and CI only smoke-tests the container rather than running a model-backed agent task.
 - No hosted model-review endpoint or credential is configured for GitHub Actions. Therefore no second-model reviewer can currently run unattended in CI. Do not weaken the isolation boundary or claim semantic verification from deterministic source-fetch tests.
 - Full autonomy remains blocked on an approved hosted model-review runtime and scoped credential, or a deliberately retained coordinator review step. Issue #715 records this limitation.
+
+
+## Hosted semantic reviewer implementation — 18 December 2026
+
+- Owner authorized the Copilot CLI billing path. Official GitHub documentation confirms GITHUB_TOKEN with copilot-requests: write is supported; in this personally owned repository usage is billed to the owner's Copilot seat. No PAT or repository secret is required.
+- PR #797 extends the existing .github/workflows/agent-pr-evidence.yml rather than creating a parallel status check. Existing Agent PR evidence remains the status-check name consumed by the trusted-main auto-merge dispatcher.
+- New .github/scripts/independent-semantic-review.mjs assembles PR head metadata, changed-file patches/content, local paths cited in the PR body, and pinned external candidate primary files. It invokes the official Copilot CLI with shell/read/write/URL/memory tools denied, built-in MCPs disabled, a temporary isolated home directory, and only the short-lived Actions token.
+- New tests cover strict response parsing, fail-closed unknown/failing/high-severity results, prompt-injection treatment, same-repository boundary, exact-head context, local/pinned-source retrieval, token separation, denied tools, and summary output.
+- The older actions/ai-inference@v1 action was rejected after inspecting its pinned implementation: it defaults to the retired GitHub Models endpoint and uses an OpenAI-compatible inference client, not Copilot CLI.
+- The official CLI package is pinned to @github/copilot@1.0.128; Node 22 is selected. The public CLI repository does not expose the package manifest, so no claim is made about its internal package implementation.
+- Exact-head CI and the first hosted Copilot request are pending. A failure or missing entitlement must block the existing evidence gate; do not silently skip or merge. The model's result is a semantic signal, not proof. Keep high-impact changes escalated.
+- Current implementation branch: feat/independent-copilot-semantic-review-20261218; PR #797 head at creation a90ca29a8c4d2d6c78cc289c5120727e806c3e6e; base main 30b2fae5fe4d714e14b86f3ab118573afe545b37.
