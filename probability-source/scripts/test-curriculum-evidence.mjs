@@ -16,7 +16,7 @@ const source = "  { id: \"intro\", rank: 9, objective: \"Model events.\", body: 
 
 const parsed = parseCoverageLedger([
   'export const coverageAreas = [',
-  '  { id: "foundations", area: "Foundations",',
+  '  { area: "Foundations", id: "foundations",',
   '    status: "expanded",',
   '    scope: "core",',
   '    pathways: ["Foundations"],',
@@ -29,6 +29,14 @@ const parsed = parseCoverageLedger([
 ].join("\n"));
 assert.equal(parsed.length, 1);
 assert.equal(parsed[0].id, "foundations");
+const idFirstParsed = parseCoverageLedger([
+  'export const coverageAreas = [',
+  '  { id: "foundation-first", area: "Foundation first",',
+  '    status: "expanded",',
+  '  },',
+  '];',
+].join("\n"));
+assert.equal(idFirstParsed[0].id, "foundation-first");
 assert.deepEqual(parsed[0].lessonIds, ["intro"]);
 assert.deepEqual(parsed[0].assessmentLessonIds, ["intro"]);
 
