@@ -2,7 +2,7 @@
   "schema_version": 1,
   "registry_name": "Limitless Open-source Integration Registry",
   "purpose": "Internal maintenance inventory for adopted open-source tools and the separate Lean verification pilot. This is not a learner-data, curriculum, or runtime service registry.",
-  "audited_main_commit": "0f56bd7deb1d6cf9f44d7237248021826bb2db23",
+  "audited_main_commit": "fc4765b015c7398638a7bed0bcdc00ab9418a040",
   "registry_policy": {
     "version_source_of_truth": "Each component records its authoritative in-repository version pin or, for the Lean pilot, its open PR source. Update this registry in the same change as any version/pin change.",
     "transitive_dependencies": "Record exact transitive revisions only where a committed lockfile or manifest provides them. Do not infer transitive versions from a direct requirement pin.",
@@ -277,10 +277,10 @@
       "health": {
         "status": "scheduled_pending_first_run",
         "last_evidence": {
-          "kind": "historical_ci",
-          "commit": "4556736383817d8738e14c28aab7c5eeb81dde54",
-          "run_url": "https://github.com/guiltythreee/Limitless/actions/runs/49533383211",
-          "note": "Historical adoption test evidence; no calibrated false-accept/false-reject benchmark exists yet."
+          "kind": "historical_exact_head_ci",
+          "commit": "d5dc50124fb1ea27fb84b44f056cf087ee177f73",
+          "run_url": "https://github.com/guiltythreee/Limitless/actions/runs/50315642152",
+          "note": "Exact-head PR validation passed the Python verifier, including 22/22 active Probability expression-to-key cases, registry validation, workflow security and the standard browser/EPUB/JupyterLite/OSV checks. Scheduled recurring health remains pending; no calibrated false-accept/false-reject benchmark exists."
         }
       },
       "dependency_locking": "Direct Python requirements are pinned; no complete transitive Python lockfile is committed. Reproducible transitive resolution is a follow-up gap.",
@@ -356,9 +356,10 @@
       "health": {
         "status": "scheduled_pending_first_run",
         "last_evidence": {
-          "kind": "historical_ci",
-          "commit": "4556736383817d8738e14c28aab7c5eeb81dde54",
-          "note": "Synthetic/HTML extraction tests are recorded; real PDF/OCR review remains outstanding."
+          "kind": "historical_exact_head_ci",
+          "commit": "350b8e6f0802ba0a0886082826a789e4757dd632",
+          "run_url": "https://github.com/guiltythreee/Limitless/actions/runs/50314008853",
+          "note": "Exact-head PR validation passed converter unit tests and the opted-in Docling HTML/PDF file-conversion smoke, including exact-source SHA-256 provenance. Browser, EPUB, JupyterLite, workflow security, OSV differential, OpenHands runtime and Manim heavy-tool checks passed. Scheduled recurring health remains pending; complex OCR/equation/layout fidelity still requires source-specific human review."
         }
       },
       "dependency_locking": "Direct Docling/MarkItDown requirements are pinned in separate files; no complete transitive Python lockfile is committed. Docling model weights are separately governed.",
