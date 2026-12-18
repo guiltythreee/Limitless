@@ -53,6 +53,11 @@ export function validateReviewResult(value) {
   return { valid: errors.length === 0, errors };
 }
 
+export function enforceReviewCompleteness(value, complete) {
+  if (!complete && value?.decision === "PASS") return { valid: false, errors: ["PASS is forbidden because the supplied review context is incomplete."] };
+  return { valid: true, errors: [] };
+}
+
 export function parseReviewOutput(output) {
   let value;
   try { value = JSON.parse(String(output ?? "").trim()); }
@@ -180,7 +185,9 @@ async function buildContext(payload, token) {
       for (const field of ["Compatibility", "Behavior", "Corroboration", "Rights"]) {
         const reference = parseBlobReference(candidate.fields[field], identity);
         if (!reference) { complete = false; continue; }
-        externalSources.push({ field, candidate: candidate.identity, ...(await fetchExternalSource(reference)) });
+        const source = await fetchExternalSource(reference);
+        if (source.truncated) complete = false;
+        externalSources.push({ field, candidate: candidate.identity, ...source });
       }
     }
   }
@@ -221,7 +228,7 @@ async function buildContext(payload, token) {
   };
   const prompt = buildReviewPrompt(context);
   if (prompt.length > MAX_PROMPT_CHARS) throw new Error("Review context exceeds the safe prompt limit; refusing to send a partial review.");
-  return { prompt, headSha: pr.head.sha };
+  return { prompt, headSha: pr.head.sha, complete };
 }
 
 function runCopilot(prompt, token, cwd) {
@@ -242,10 +249,12 @@ async function main() {
   const tempDir = process.env.RUNNER_TEMP;
   if (!eventPath || !token || !summaryPath || !tempDir) throw new Error("Required GitHub Actions environment is missing.");
   const payload = JSON.parse(await readFile(eventPath, "utf8"));
-  const { prompt, headSha } = await buildContext(payload, token);
+  const { prompt, headSha, complete } = await buildContext(payload, token);
   const output = runCopilot(prompt, token, tempDir);
   const parsed = parseReviewOutput(output);
   if (!parsed.valid) throw new Error("Independent reviewer returned an invalid result: " + parsed.errors.join(" "));
+  const completeness = enforceReviewCompleteness(parsed.value, complete);
+  if (!completeness.valid) throw new Error(completeness.errors.join(" "));
   await appendFile(summaryPath, formatReviewSummary(parsed.value, headSha) + "\n");
   if (parsed.value.decision !== "PASS") throw new Error("Independent semantic review did not pass: " + parsed.value.decision + ". See the job summary for findings and unknowns.");
   console.log("Independent semantic review passed for exact PR head " + headSha + ".");
