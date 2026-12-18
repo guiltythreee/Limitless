@@ -96,10 +96,10 @@ console.log("Learner-facing curriculum boundary: all visibility and preservation
   assert.match(registrationSource, /COMBINATORICS_STAGES/);
   assert.match(registrationSource, /kind: "topic" as const/);
   assert.match(registrationSource, /kind: "lesson" as const/);
-  assert.match(registrationSource, /combinatorics-stage-\\$\\{topic.stageId\\}/);
+  assert.ok(registrationSource.includes('parentId: `combinatorics-stage-${topic.stageId}`'));
   assert.ok(!registrationSource.includes("combinatorics-lesson-"), "do not invent duplicate lesson identities");
-  assert.ok(!registration.content.some((item) =>
-    ["stars-bars", "inclusion", "recurrence", "pigeonhole", "generating"].some((id) => item.id.includes(id))),
+  assert.ok(!COMBINATORICS_PUBLISHED_TOPICS.some((topic) =>
+    ["stars-bars", "inclusion", "recurrence", "pigeonhole", "generating"].includes(topic.id)),
     "internal outline topics remain excluded until lessons exist");
   assert.ok(data.includes("COMBINATORICS_STAGES = ["));
   assert.ok(data.includes("COMBINATORICS_TOPICS = ["));
