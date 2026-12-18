@@ -71,7 +71,7 @@ export async function collectReviewContext(payload, token, fetchImpl = fetch) {
     }
     return {
       filename: file.filename, status: file.status, additions: file.additions, deletions: file.deletions,
-      patch: truncate(file.patch ?? "[Patch unavailable; full file content follows when retrievable.]", 2_500),
+      patch: truncate(file.patch ?? "[Patch unavailable; full file content follows when retrievable.]", 1_200),
       head_content: content || "[Full text unavailable; mark decisive claims unknown if the patch is insufficient.]",
     };
   }));
@@ -109,8 +109,19 @@ export function buildReviewPrompt(context) {
 
 export function parseReviewResponse(output) {
   const text = String(output ?? "").trim();
+  const fence = String.fromCharCode(96).repeat(3);
+  const start = text.indexOf(fence);
+  const end = text.lastIndexOf(fence);
+  const fenced = start >= 0 && end > start
+    ? text.slice(start + fence.length, end).replace(/^\s*json\s*/i, "").trim()
+    : "";
   let parsed;
-  try { parsed = JSON.parse(text); } catch { throw new Error("Copilot reviewer did not return a valid JSON object."); }
+  try { parsed = JSON.parse(text); }
+  catch {
+    if (!fenced) throw new Error("Copilot reviewer did not return a valid JSON object.");
+    try { parsed = JSON.parse(fenced); }
+    catch { throw new Error("Copilot reviewer did not return a valid JSON object."); }
+  }
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Copilot reviewer did not return a JSON object.");
   const allowed = ["schema_version", "verdict", "summary", "checks", "findings"];
   if (Object.keys(parsed).some((key) => !allowed.includes(key)) || allowed.some((key) => !(key in parsed))) throw new Error("Copilot review JSON does not match the required top-level schema.");
@@ -136,13 +147,12 @@ export async function runIndependentReview({ context, token, copilotPath = "copi
   try {
     const result = spawn(copilotPath, [
       "-p", prompt, "--no-ask-user", "-s", "--no-auto-update", "--effort=high",
-      "--disable-builtin-mcps", "--deny-tool=shell", "--deny-tool=write", "--deny-tool=url",
-      "--deny-tool=memory", "--deny-tool=read",
+      "--disable-builtin-mcps", "--deny-tool=read,write,shell,url,memory", "--disable-client-telemetry",
     ], {
       cwd: isolatedHome, encoding: "utf8", timeout: 240_000, maxBuffer: 2 * 1024 * 1024,
       env: {
         PATH: process.env.PATH, HOME: isolatedHome, TMPDIR: tempRoot, XDG_CONFIG_HOME: isolatedHome,
-        COPILOT_HOME: isolatedHome, GITHUB_TOKEN: token, GH_TOKEN: "", COPILOT_GITHUB_TOKEN: "",
+        COPILOT_HOME: isolatedHome, GITHUB_TOKEN: token,
         COPILOT_AUTO_UPDATE: "false", CI: "true",
       },
     });
