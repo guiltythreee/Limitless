@@ -1311,77 +1311,77 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "id": "algebra-topic-vectors-linear-combinations-and-span",
         "kind": "topic",
         "title": "Vectors, linear combinations and span",
-        "description": "Planned coverage: Vectors in ℝⁿ, linear combinations, span, dot product and length",
+        "description": "Vectors in ℝⁿ, linear combinations, span, dot product and length",
         "parentId": "algebra-course"
       },
       {
         "id": "algebra-topic-linear-systems-and-elimination",
         "kind": "topic",
         "title": "Linear systems and elimination",
-        "description": "Planned coverage: Ax = b, row and column pictures, row operations, solution outcomes",
+        "description": "Ax = b, row and column pictures, row operations, solution outcomes",
         "parentId": "algebra-course"
       },
       {
         "id": "algebra-topic-row-reduction-rank-and-solution-sets",
         "kind": "topic",
         "title": "Row reduction, rank and solution sets",
-        "description": "Planned coverage: Echelon forms, RREF, pivots, free variables, parametric solutions",
+        "description": "Echelon forms, RREF, pivots, free variables, parametric solutions",
         "parentId": "algebra-course"
       },
       {
         "id": "algebra-topic-matrix-algebra-and-composition",
         "kind": "topic",
         "title": "Matrix algebra and composition",
-        "description": "Planned coverage: Products, shapes, composition, transpose, non-commutativity",
+        "description": "Products, shapes, composition, transpose, non-commutativity",
         "parentId": "algebra-course"
       },
       {
         "id": "algebra-topic-inverses-and-invertibility",
         "kind": "topic",
         "title": "Inverses and invertibility",
-        "description": "Planned coverage: Inverse definition, Gauss–Jordan, 2 × 2 formula, product rule",
+        "description": "Inverse definition, Gauss–Jordan, 2 × 2 formula, product rule",
         "parentId": "algebra-course"
       },
       {
         "id": "algebra-topic-elementary-matrices-and-lu-factorization",
         "kind": "topic",
         "title": "Elementary matrices and LU factorization",
-        "description": "Planned coverage: Row operations as matrices, A = LU, forward and back substitution, pivoting",
+        "description": "Row operations as matrices, A = LU, forward and back substitution, pivoting",
         "parentId": "algebra-course"
       },
       {
         "id": "algebra-topic-vector-spaces-independence-basis-and-dimension",
         "kind": "topic",
         "title": "Vector spaces, independence, basis and dimension",
-        "description": "Planned coverage: Subspaces, linear independence, spanning sets, basis and dimension",
+        "description": "Subspaces, linear independence, spanning sets, basis and dimension",
         "parentId": "algebra-course"
       },
       {
         "id": "algebra-topic-four-fundamental-subspaces-and-linear-maps",
         "kind": "topic",
         "title": "Four fundamental subspaces and linear maps",
-        "description": "Planned coverage: Column space, null space, row space, left null space, rank–nullity, change of basis",
+        "description": "Column space, null space, row space, left null space, rank–nullity, change of basis",
         "parentId": "algebra-course"
       },
       {
         "id": "algebra-topic-orthogonality-projections-and-least-squares",
         "kind": "topic",
         "title": "Orthogonality, projections and least squares",
-        "description": "Planned coverage: Orthogonal subspaces, projections, normal equations, regression",
+        "description": "Orthogonal subspaces, projections, normal equations, regression",
         "parentId": "algebra-course"
       },
       {
         "id": "algebra-topic-determinants-and-qr-factorization",
         "kind": "topic",
         "title": "Determinants and QR factorization",
-        "description": "Planned coverage: Determinant properties, cofactors, Gram–Schmidt, QR",
+        "description": "Determinant properties, cofactors, Gram–Schmidt, QR",
         "parentId": "algebra-course"
       },
       {
         "id": "algebra-topic-eigenvalues-and-diagonalization",
         "kind": "topic",
         "title": "Eigenvalues and diagonalization",
-        "description": "Planned coverage: Characteristic polynomial, eigenvectors, diagonalization, matrix powers",
+        "description": "Characteristic polynomial, eigenvectors, diagonalization, matrix powers",
         "parentId": "algebra-course"
       },
       {
