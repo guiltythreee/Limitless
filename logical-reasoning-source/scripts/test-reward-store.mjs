@@ -38,13 +38,18 @@ const pathways = [
 function boot(seed, options = {}) {
   const values = new Map(Object.entries(seed));
   let writes = 0;
+  let failRead = Boolean(options.failRead);
+  let failWrite = Boolean(options.failWrite);
   const storage = {
-    getItem(key) { return values.get(key) ?? null; },
-    setItem(key, value) { writes++; values.set(key, String(value)); },
+    getItem(key) { if (failRead) throw new Error("storage read blocked"); return values.get(key) ?? null; },
+    setItem(key, value) { writes++; if (failWrite) throw new Error("quota exceeded"); values.set(key, String(value)); },
+    peek(key) { return values.get(key) ?? null; },
+    setFailures(next = {}) { if (Object.hasOwn(next, "read")) failRead = next.read; if (Object.hasOwn(next, "write")) failWrite = next.write; },
     removeItem(key) { values.delete(key); },
     writeCount() { return writes; },
   };
   const events = [];
+  const storageIssues = [];
   const listeners = [];
   let cloudReady = options.cloudSyncReady ?? true;
   const fakeWindow = {
@@ -66,6 +71,17 @@ function boot(seed, options = {}) {
   const module = { exports: {} };
   const require = (name) => {
     if (name === "react") return { useSyncExternalStore: (_subscribe, getSnapshot) => getSnapshot() };
+    if (name === "../../../shared/storage/health") return {
+      reportStorageFailure(issue) {
+        const index = storageIssues.findIndex((item) => item.owner === issue.owner && item.key === issue.key && item.operation === issue.operation);
+        if (index >= 0) storageIssues[index] = issue; else storageIssues.push(issue);
+      },
+      reportStorageRecovered(owner, key, operation) {
+        for (let i = storageIssues.length - 1; i >= 0; i--) {
+          if (storageIssues[i].owner === owner && storageIssues[i].key === key && storageIssues[i].operation === operation) storageIssues.splice(i, 1);
+        }
+      },
+    };
     if (name === "./questions") return fakeQuestions;
     if (name === "../content") return { pathways };
     if (name === "../../../shared/studies/mistakes") return {
@@ -94,7 +110,8 @@ function boot(seed, options = {}) {
   const api = module.exports;
   api.useStore();
   return {
-    api, storage, events,
+    api, storage, events, storageIssues,
+    setFailures(next) { storage.setFailures(next); },
     emit(name, event = {}) { for (const listener of listeners) if (listener.name === name) listener.callback(event); },
     setCloudReady(value) { fakeWindow.setCloudReady(value); },
     get writes() { return storage.writeCount(); }
@@ -262,6 +279,34 @@ const extension = { owner: "another-module", nested: { schema: 4, flags: ["keep"
   const persisted = JSON.parse(storage.getItem("lr-progress-v1"));
   assert.equal(persisted.rewardLedger.filter((reward) => reward.activityClass === "assessment" && reward.totalExp > 0).length, 0,
     "a two-question test is not a meaningful assessment reward");
+}
+
+{
+  const malformed = "{broken-progress-json";
+  const { api, storage, storageIssues } = boot({ "lr-progress-v1": malformed });
+  assert.equal(storage.peek("lr-progress-v1"), malformed, "startup must preserve an unreadable saved record");
+  api.setGoal(19);
+  assert.equal(storage.peek("lr-progress-v1"), malformed, "mutations must not replace unreadable progress with defaults");
+  const readIssue = storageIssues.find((issue) => issue.operation === "read");
+  assert.ok(readIssue, "the unreadable record must create a visible storage-health issue");
+  assert.equal(readIssue.retry(), false, "retry must remain blocked while the record is still malformed");
+  assert.equal(storage.peek("lr-progress-v1"), malformed);
+}
+
+{
+  const initial = JSON.stringify({
+    completed: [], tests: [], attempts: [], rewardLedger: [], bookmarks: [],
+    drafts: {}, goal: 10, goalByDay: {},
+  });
+  const { api, storage, storageIssues, setFailures } = boot({ "lr-progress-v1": initial }, { failWrite: true });
+  api.setGoal(23);
+  const writeIssue = storageIssues.find((issue) => issue.operation === "write");
+  assert.ok(writeIssue, "a quota/write failure must be surfaced");
+  assert.equal(JSON.parse(storage.peek("lr-progress-v1")).goal, 10, "failed writes must leave the last durable value intact");
+  setFailures({ write: false });
+  assert.equal(writeIssue.retry(), true, "the newest in-memory value must be retryable");
+  assert.equal(JSON.parse(storage.peek("lr-progress-v1")).goal, 23);
+  assert.equal(storageIssues.some((issue) => issue.operation === "write"), false, "successful retry clears the warning");
 }
 
 console.log("Logical Reasoning LSR-1 store integration: all checks passed.");
