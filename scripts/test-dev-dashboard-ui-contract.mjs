@@ -37,7 +37,7 @@ assert.match(script, /renderCurriculumContentNode\(child, depth \+ 1\)/);
 assert.match(script, /function renderQualityProfile/);
 assert.match(script, /function renderQualityEvidence/);
 assert.match(script, /Structural source links only/);
-assert.match(script, /details\\.dev-tree-node, details\\.dev-tree-unit/);
+assert.match(script, /details\.dev-tree-node, details\.dev-tree-unit/);
 assert.match(worker, /qualityProfileCount/);
 assert.match(worker, /qualityEvidence/);
 assert.match(script, /Registered course content/);
