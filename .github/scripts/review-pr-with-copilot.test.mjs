@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildReviewPrompt, formatReviewSummary, parseBlobReference, parseReviewOutput, validateReviewResult } from "./review-pr-with-copilot.mjs";
+import { buildReviewPrompt, enforceReviewCompleteness, formatReviewSummary, parseBlobReference, parseReviewOutput, validateReviewResult } from "./review-pr-with-copilot.mjs";
 
 const validPass = {
   decision: "PASS",
@@ -59,4 +59,10 @@ test("summary escapes HTML and does not imply the model replaced human review", 
   const summary = formatReviewSummary({ ...validPass, summary: "<script>alert(1)</script>" }, "abc123");
   assert.doesNotMatch(summary, /<script>/);
   assert.match(summary, /not a substitute for deterministic CI or mandatory human review/i);
+});
+
+test("incomplete review context can never produce a passing result", () => {
+  assert.equal(enforceReviewCompleteness(validPass, false).valid, false);
+  assert.equal(enforceReviewCompleteness({ ...validPass, decision: "ESCALATE" }, false).valid, true);
+  assert.equal(enforceReviewCompleteness(validPass, true).valid, true);
 });
