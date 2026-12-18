@@ -72,7 +72,4 @@ jobs:
         working-directory: ${{ runner.temp }}
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          GITHUB_EVENT_PATH: ${{ github.event_path }}
-          GITHUB_STEP_SUMMARY: ${{ github.step_summary }}
-          RUNNER_TEMP: ${{ runner.temp }}
         run: node "${{ github.workspace }}/.github/scripts/review-pr-with-copilot.mjs"
