@@ -115,12 +115,32 @@ await test("generated Studies catalogue exposes source-backed Quant Trading and 
   assert.ok(profiledDisciplines.length > 0, "generated evidence catalogue must expose source-owned quality profiles");
   for (const discipline of profiledDisciplines) {
     assert.ok(Array.isArray(discipline.profiles));
+    const study = catalogue.find((item) => item.id === discipline.disciplineId);
+    const contentById = new Map((study?.content || []).map((item) => [item.id, item]));
+    const countDescendants = (kind, unitId) => (study?.content || []).filter((item) => {
+      if (item.kind !== kind) return false;
+      let parentId = item.parentId;
+      const seen = new Set([item.id]);
+      while (parentId && !seen.has(parentId)) {
+        if (parentId === unitId) return true;
+        seen.add(parentId);
+        parentId = contentById.get(parentId)?.parentId;
+      }
+      return false;
+    }).length;
     for (const profile of discipline.profiles) {
       assert.equal(typeof profile.profileId, "string");
-      assert.ok(Number.isInteger(profile.topicCount));
+      assert.equal(profile.topicCount, countDescendants("topic", profile.unitId),
+        "topic denominator must use the registered topic tree, not only profile evidence rows");
+      assert.equal(profile.lessonCount, countDescendants("lesson", profile.unitId));
       assert.ok(Number.isInteger(profile.outcomeCount));
       assert.ok(profile.outcomeEvidence && profile.lessonEvidence,
         "profile summary must distinguish outcome evidence from lesson-level evidence");
+      for (const kind of ["teaching", "demonstration", "practice", "assessment"]) {
+        const mapped = Object.values(discipline.lessons || {}).filter((item) => item.profileId === profile.profileId && item[kind]).length;
+        assert.equal(profile.lessonEvidence[kind], mapped,
+          "lesson evidence totals must match the canonical lesson-ID map");
+      }
     }
   }
   assert.ok(profiledDisciplines.some((discipline) => Object.keys(discipline.lessons || {}).length > 0),
