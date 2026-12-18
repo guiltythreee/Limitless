@@ -2,7 +2,7 @@
   "schema_version": 1,
   "registry_name": "Limitless Open-source Integration Registry",
   "purpose": "Internal maintenance inventory for adopted open-source tools and the separate Lean verification pilot. This is not a learner-data, curriculum, or runtime service registry.",
-  "audited_main_commit": "30b2fae5fe4d714e14b86f3ab118573afe545b37",
+  "audited_main_commit": "30a497a524dbcb5947b22799506ee0164b63a5df",
   "registry_policy": {
     "version_source_of_truth": "Each component records its authoritative in-repository version pin or, for the Lean pilot, its open PR source. Update this registry in the same change as any version/pin change.",
     "transitive_dependencies": "Record exact transitive revisions only where a committed lockfile or manifest provides them. Do not infer transitive versions from a direct requirement pin.",
@@ -361,9 +361,9 @@
         "status": "scheduled_pending_first_run",
         "last_evidence": {
           "kind": "historical_exact_head_ci",
-          "commit": "350b8e6f0802ba0a0886082826a789e4757dd632",
-          "run_url": "https://github.com/guiltythreee/Limitless/actions/runs/50314008853",
-          "note": "Exact-head PR validation passed converter unit tests and the opted-in Docling HTML/PDF file-conversion smoke, including exact-source SHA-256 provenance. Browser, EPUB, JupyterLite, workflow security, OSV differential, OpenHands runtime and Manim heavy-tool checks passed. Scheduled recurring health remains pending; complex OCR/equation/layout fidelity still requires source-specific human review."
+          "commit": "3ce2f5b9568eed8350a0f4181e38c7c7fd108d33",
+          "run_url": "https://github.com/guiltythreee/Limitless/actions/runs/50317003366",
+          "note": "Exact-head validation passed Docling 2.159.1 structured HTML conversion in the opted-in manual-heavy-tools job, together with the local PDF/provenance contract, Manim render, browser-quality, Python verifier, workflow-security, JupyterLite, EPUB, OSV differential, OpenHands runtime and upstream release-drift checks. This is historical per-PR evidence; scheduled recurring health remains pending until the first scheduled report."
         }
       },
       "dependency_locking": "Direct Docling/MarkItDown requirements are pinned in separate files; no complete transitive Python lockfile is committed. Docling model weights are separately governed.",
