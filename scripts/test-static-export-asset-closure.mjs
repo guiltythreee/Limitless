@@ -90,6 +90,24 @@ test("a compatibility-union release passes when both versions retain both releas
   assert.equal(result.compatible, true);
 });
 
+test("detects changed bytes under a shared root JavaScript asset path", async (t) => {
+  const previous = await fixture({
+    "index.html": '<script src="/site-theme.js"></script>',
+    "site-theme.js": "window.siteThemeVersion = 1;",
+  });
+  const next = await fixture({
+    "index.html": '<script src="/site-theme.js"></script>',
+    "site-theme.js": "window.siteThemeVersion = 2;",
+  });
+  t.after(() => Promise.all([
+    rm(previous, { recursive: true, force: true }),
+    rm(next, { recursive: true, force: true }),
+  ]));
+  const result = await compareStaticAssetCompatibility(previous, next, { allowlist: [] });
+  assert.equal(result.compatible, false);
+  assert.deepEqual(result.changedSharedAssets.map((asset) => asset.path), ["site-theme.js"]);
+});
+
 test("rejects changed bytes under a shared immutable asset path", async (t) => {
   const previous = await fixture({
     "index.html": '<script src="/probability/_next/static/chunks/app.js"></script>',
