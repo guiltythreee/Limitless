@@ -30,9 +30,9 @@ const sampleCatalogSource = "globalThis.LIMITLESS_STUDIES_CATALOG = " + JSON.str
     ],
     capabilities: ["theory", "practice"], completion: { contentKind: "lesson", totalContent: 63 },
   },
-]) + ";\\n" + "globalThis.LIMITLESS_STUDY_PROGRESS_TRACKERS = " + JSON.stringify({
+]) + ";\n" + "globalThis.LIMITLESS_STUDY_PROGRESS_TRACKERS = " + JSON.stringify({
   cpLearningCentre: { title: "Competitive Programming Learning Centre", href: "codeforces-red/#learning", moduleIds: Array.from({ length: 30 }, (_, index) => "module-" + index), checkpoints: ["concept", "cpp", "practice"] },
-}) + ";\\n";
+}) + ";\n";
 const sampleEvidenceCatalogSource = "globalThis.LIMITLESS_CURRICULUM_EVIDENCE = " + JSON.stringify({
   source: "shared/studies/registrations.ts",
   semantics: "Mapped evidence means a source reference exists; it is not a quality, mastery or certification claim.",
@@ -46,7 +46,7 @@ const sampleEvidenceCatalogSource = "globalThis.LIMITLESS_CURRICULUM_EVIDENCE = 
       "probability-lesson": { profileId: sampleQualityProfile.profileId, mapped: true, teaching: true, demonstration: true, practice: true, assessment: false },
     },
   }],
-}) + ";\\n";
+}) + ";\n";
 const sampleTaxonomy = { directories: [{ id: "studies", items: [{ id: "probability", title: "Probability", kind: "academic-discipline", route: "probability/studies/", status: "available", registrationId: "probability", curriculumReadiness: "published" }] }], tools: [] };
 const sampleIntegrationRegistry = { integrations: [
   { id: "workflow-security", name: "Workflow security", lifecycle_status: "active", category: "ci_security", components: [{ name: "actionlint", version: "1.7.12" }], execution_modes: ["github_actions"], contract_tests: ["actionlint"], owner_paths: [".github/workflows/"], integration_points: ["Workflow checks"], security_boundary: "Read-only CI", human_acceptance: ["Review new findings"] },
