@@ -127,3 +127,16 @@ test("ignores bare package imports and allows HTML page content to differ", asyn
   assert.deepEqual(result.previousMissingReferences, []);
   assert.deepEqual(result.nextMissingReferences, []);
 });
+
+
+test("includes and follows lazy-loaded Next.js module chunks", async (t) => {
+  const root = await fixture({
+    "probability/index.html": '<script src="/probability/_next/static/chunks/main.js"></script>',
+    "probability/_next/static/chunks/main.js": 'const load = () => import("./route-chunk.js");',
+    "probability/_next/static/chunks/route-chunk.js": "export const route = true;",
+  });
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const result = await inspectStaticAssetClosure(root);
+  assert.deepEqual(result.missingReferences, []);
+  assert.ok(result.referencedAssets.has("probability/_next/static/chunks/route-chunk.js"));
+});
