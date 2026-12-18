@@ -7,6 +7,9 @@ const VALIDATION_RULES = Object.freeze([
   // authoring/maintenance modules and their exact-head contract tests.
   { prefix: 'tooling/math_verification/', workflow: 'Open-source tooling validation' },
   { prefix: 'tooling/integrations/', workflow: 'Open-source tooling validation' },
+  // Quant Trading's registration adapter and its exact test are validated by the Content Processing Engine.
+  // Keep this exact-path scoped: UI assets in quant-trading/ remain manual until browser coverage is mapped.
+  { paths: new Set(['quant-trading/registration.ts', 'quant-trading/quant-trading.test.mjs']), workflow: 'Content Processing Engine' },
   { prefix: 'probability-source/', workflow: 'Build Probability' },
   { prefix: 'statistics-source/', workflow: 'Build Statistics' },
   { prefix: 'linear-algebra-source/', workflow: 'Build Linear Algebra' },
