@@ -15,10 +15,16 @@ const sampleTaxonomy = { directories: [{ id: "studies", items: [{ id: "probabili
 const sampleIntegrationRegistry = { integrations: [
   { id: "workflow-security", name: "Workflow security", lifecycle_status: "active", category: "ci_security", components: [{ name: "actionlint", version: "1.7.12" }], execution_modes: ["github_actions"], contract_tests: ["actionlint"], owner_paths: [".github/workflows/"], integration_points: ["Workflow checks"], security_boundary: "Read-only CI", human_acceptance: ["Review new findings"] },
   { id: "web-quality", name: "Browser quality", lifecycle_status: "active", category: "ci_quality", components: [{ name: "Playwright", version: "1.66.0" }], execution_modes: ["github_actions"], contract_tests: ["browser tests"], owner_paths: ["tooling/web-quality/"], integration_points: ["Browser checks"], security_boundary: "Local preview", human_acceptance: [] },
+  { id: "isolated-coding-agent", name: "OpenHands Agent Canvas", lifecycle_status: "experimental", category: "agent_runtime", components: [], execution_modes: ["github_actions"], contract_tests: ["agent smoke"], owner_paths: ["tooling/openhands/"], integration_points: ["Isolated agent runtime"], security_boundary: "Ephemeral workspace", human_acceptance: ["Review agent patch"] },
 ] };
 const githubFile = (content) => ({ encoding: "base64", content: Buffer.from(content, "utf8").toString("base64") });
-const sampleHealthRun = { id: 999, event: "push", status: "completed", conclusion: "success", head_sha: "healthsha", html_url: "https://github.com/guiltythreee/Limitless/actions/runs/999", updated_at: "2026-12-18T12:00:00Z" };
-const sampleHealthJobs = { jobs: ["workflow-security", "dependency-vulnerability-scan", "upstream-release-drift", "browser-quality"].map((name) => ({ name, status: "completed", conclusion: "success" })) };
+const sampleHealthRun = { id: 999, event: "schedule", status: "completed", conclusion: "success", head_sha: "healthsha", html_url: "https://github.com/guiltythreee/Limitless/actions/runs/999", updated_at: "2026-12-18T12:00:00Z" };
+const sampleHealthJobs = { jobs: [
+  ...["workflow-security", "dependency-vulnerability-scan", "browser-quality"].map((name) => ({ name, status: "completed", conclusion: "success" })),
+  { name: "upstream-release-drift", status: "completed", conclusion: "failure" },
+  { name: "openhands-runtime", status: "completed", conclusion: "skipped" },
+  { name: "Monthly OpenHands Agent Canvas image scan", status: "completed", conclusion: "skipped" },
+] };
 const sampleDeploymentJobs = { jobs: [{ name: "deploy", status: "completed", conclusion: "success", steps: [
   "Deploy Worker and static assets", "Capture deployed Worker version ID",
   "Verify deployed Bookkeys routes and static assets", "Verify Bookkeys renders inside the production iframe",
