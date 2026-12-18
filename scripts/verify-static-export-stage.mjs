@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { inspectStaticAssetClosure } from "./static-export-asset-closure.mjs";
 import { readdir, readFile, stat } from "node:fs/promises";
 import { join, relative, resolve, sep } from "node:path";
 
@@ -122,6 +123,9 @@ for (const required of [
 for (const moduleName of moduleRoots) {
   assert.ok(!ignoreEntries.includes(moduleName + "/"), ".assetsignore must retain generated output: " + moduleName);
 }
+const assetClosure = await inspectStaticAssetClosure(root);
+assert.ok(assetClosure.htmlCount > 0, "Staging tree must contain HTML routes");
+assert.deepEqual(assetClosure.missingReferences, [], "Every local asset referenced by every HTML route, CSS file and JS chunk must exist");
 const bytes = (await Promise.all(allFiles.map(async (path) => (await stat(path)).size))).reduce((sum, value) => sum + value, 0);
 const moduleStats = {};
 for (const moduleName of moduleRoots) {
@@ -133,6 +137,6 @@ for (const moduleName of moduleRoots) {
 }
 console.log(JSON.stringify({
   stage: root, files: allFiles.length, bytes, moduleStats,
-  routesVerified: moduleRoutes.length, rootAssetsVerified: requiredFiles.length,
+  routesVerified: moduleRoutes.length, htmlPagesChecked: assetClosure.htmlCount, assetReferencesChecked: assetClosure.referencedAssets.size, rootAssetsVerified: requiredFiles.length,
   sourceWorkspacesExcluded: forbiddenRoots.length, cacheAndMarkerFilesExcluded: true,
 }, null, 2));
