@@ -674,7 +674,7 @@ The owner reports both Cloudflare Production secrets are configured. Live produc
 
 ## Independent Copilot semantic review — issue #715 (18 December 2026)
 
-**Implementation PR:** [#788](https://github.com/guiltythreee/Limitless/pull/788), branch `feat/independent-copilot-review-20261218`, base `5229744421eec24f1ebd6118f4b5692bb5948c8f`, current head `b2424419083a5a7ac4f29102ea0508d776bcb26f`.
+**Implementation PR:** [#788](https://github.com/guiltythreee/Limitless/pull/788), branch `feat/independent-copilot-review-20261218`, base `5229744421eec24f1ebd6118f4b5692bb5948c8f`, current head `beb0b6c970c2449f354d91fc75b8b6a994051af0`.
 
 **Reused architecture:** the existing Agent PR evidence workflow and `.github/scripts/verify-reuse-evidence.mjs` remain responsible for evidence structure and deterministic pinned-source provenance. The new read-only reviewer supplies semantic assessment; `.github/workflows/verified-pr-auto-merge.yml` remains the only merge authority. The dispatcher now re-evaluates the queue after the review workflow completes.
 
@@ -682,7 +682,7 @@ The owner reports both Cloudflare Production secrets are configured. Live produc
 
 **Evidence assembly:** the reviewer fetches the exact PR diff, base versions of changed/cited local files, pinned upstream manifest/implementation/test/license files, and exact-head check metadata. It rejects malformed model output and refuses PASS when evidence is missing, truncated, or unknown, or when medium/high/critical findings remain. The reviewer is probabilistic and does not replace deterministic CI or human review of protected/high-risk changes.
 
-**Tests:** Node built-in unit tests passed on the exact branch head `b2424419083a5a7ac4f29102ea0508d776bcb26f` in [run 50311294382](https://github.com/guiltythreee/Limitless/actions/runs/50311294382). This push run validates the output/evidence guards only; it does not call Copilot. Exact PR-head checks are pending.
+**Tests:** Node built-in unit tests passed on the exact branch head `beb0b6c970c2449f354d91fc75b8b6a994051af0` in [run 50313471581](https://github.com/guiltythreee/Limitless/actions/runs/50313471581). Repository-wide actionlint/zizmor, EPUB, browser, JupyterLite, Python verifier, OSV differential and integration-health checks passed in [run 50313485965](https://github.com/guiltythreee/Limitless/actions/runs/50313485965). These runs validate deterministic guards only; they do not call Copilot. The remaining exact-head checks are recorded on PR #788.
 
 **Bootstrap limitation:** GitHub loads the pull_request workflow from the base branch, so PR #788 cannot execute the workflow it introduces. The first eligible owner-authored PR after merge must be used as the Copilot authentication/runtime smoke test. Do not mark issue #715 complete until that run succeeds and the report is inspected.
 
