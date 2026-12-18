@@ -147,4 +147,30 @@ for (const [drafts, reset, others] of [
   for (const o of others) assert.equal(o.count(), 1, `${o.storageKey} untouched by another course's reset`);
 }
 
+
+{
+  store.set("mm-test-drafts-v1", "");
+  assert.equal(d.get("q"), undefined);
+  d.save("must-not-overwrite-empty", { answer: "A", ms: 9000 });
+  assert.equal(store.get("mm-test-drafts-v1"), "", "an existing empty draft record must not be treated as absent or overwritten");
+  assert.ok(getStorageHealthIssues().some((issue) => issue.key === "mm-test-drafts-v1" && issue.operation === "read"),
+    "empty draft records must raise a read warning");
+  store.set("mm-test-drafts-v1", "{}");
+  d.get("q");
+}
+
+for (const [key, api] of [
+  ["mm-mt201-v1", mt201ProgressApi],
+  ["mm-mt202-v1", mt202ProgressApi],
+  ["mm-mt203-v1", mt203ProgressApi],
+]) {
+  store.set(key, "");
+  const loaded = api.loadProgress();
+  api.saveProgress(loaded);
+  assert.equal(store.get(key), "", key + " empty records must not be treated as missing or overwritten");
+  assert.ok(getStorageHealthIssues().some((issue) => issue.key === key && issue.operation === "read"));
+  store.set(key, "{}");
+  api.loadProgress();
+}
+
 console.log("course-drafts: all checks passed");
