@@ -1,7 +1,8 @@
 import { coverageAreas } from "../content/coverage";
 import type { CurriculumQualityProfile } from "../../../shared/studies/contracts";
 
-export const LOGICAL_REASONING_TOPIC_LESSONS: Record<string, readonly string[]> = {
+// Outcome evidence can legitimately reuse a lesson across outcomes; coverageAreas.lessonIds separately defines its single dashboard parent.
+const LOGICAL_REASONING_OUTCOME_EVIDENCE: Record<string, readonly string[]> = {
   "Statements, connectives and truth tables": ["statements-connectives","tautologies-simplification"],
   "Logical equivalence and De Morgan": ["logical-equivalence","tautologies-simplification"],
   "Conditionals and contrapositive": ["conditionals","necessary-sufficient"],
@@ -18,7 +19,7 @@ export const LOGICAL_REASONING_TOPIC_LESSONS: Record<string, readonly string[]> 
   "Interview-style brain teasers": ["information-counting","mixed-problem-sets","hats-parity"]
 };
 const slug=(value:string)=>value.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-const allLessons=[...new Set(Object.values(LOGICAL_REASONING_TOPIC_LESSONS).flat())];
+const allLessons=[...new Set(Object.values(LOGICAL_REASONING_OUTCOME_EVIDENCE).flat())];
 
 export const LOGICAL_REASONING_CURRICULUM_QUALITY_PROFILE: CurriculumQualityProfile = {
  contractVersion:1, profileId:"logical-reasoning.course", profileRevision:1,
@@ -37,7 +38,7 @@ export const LOGICAL_REASONING_CURRICULUM_QUALITY_PROFILE: CurriculumQualityProf
   title:area.references,edition:null,publicationYear:null,sections:[],verificationStatus:"pending"
  })),
  outcomes:coverageAreas.map(area=>{
-  const ids=LOGICAL_REASONING_TOPIC_LESSONS[area.area] ?? [];
+  const ids=LOGICAL_REASONING_OUTCOME_EVIDENCE[area.area] ?? [];
   return {id:slug(area.area),statement:area.acceptance,evidence:{teaching:ids,demonstration:ids,practice:ids,assessment:ids}};
  }),
  parameters:{
