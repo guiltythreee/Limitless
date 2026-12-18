@@ -139,6 +139,7 @@
       $("metric-courses").textContent = "—";
       $("metric-lessons").textContent = "—";
       $("metric-planned").textContent = "—";
+      $("learning-track-list").replaceChildren(el("p", "dev-muted", "No separate learning tracks returned."));
       return;
     }
     $("metric-courses").textContent = String(overview.registeredCount);
@@ -173,6 +174,24 @@
       host.append(card);
     }
     $("course-progress-note").textContent = overview.semantics || "Readiness and content counts are source metadata, not learner mastery.";
+    const trackHost = $("learning-track-list"); trackHost.replaceChildren();
+    if (!overview.additionalPrograms || !overview.additionalPrograms.length) {
+      trackHost.append(el("p", "dev-muted", "No separate learning tracks were returned."));
+    } else {
+      for (const program of overview.additionalPrograms) {
+        const card = el("article", "dev-course-card dev-learning-track-card");
+        const top = el("div", "dev-course-top");
+        top.append(internalLink(program.href || "/", program.title, "dev-course-title"));
+        top.append(el("span", "dev-state dev-state-unknown", "Learning track"));
+        card.append(top);
+        const facts = el("div", "dev-course-facts");
+        facts.append(el("span", "", program.moduleCount === null ? "Module count unavailable" : program.moduleCount + " modules"));
+        facts.append(el("span", "", (program.checkpoints || []).length + " checkpoints per module"));
+        card.append(facts);
+        if (program.checkpoints && program.checkpoints.length) card.append(el("p", "dev-item-meta", "Checkpoints: " + program.checkpoints.join(" · ")));
+        trackHost.append(card);
+      }
+    }
     const planned = $("planned-subject-list"); planned.replaceChildren();
     if (!overview.plannedSubjects || !overview.plannedSubjects.length) {
       planned.append(el("p", "dev-muted", "No additional planned subject nodes were returned."));
@@ -236,12 +255,36 @@
     }
   }
 
+
+  function renderPlatformSystems(items) {
+    const host = $("platform-system-list"); host.replaceChildren();
+    if (!Array.isArray(items) || !items.length) {
+      host.append(el("p", "dev-muted", "No production subsystem checks were returned."));
+      return;
+    }
+    for (const system of items) {
+      const card = el("article", "dev-platform-card");
+      const top = el("div", "dev-course-top");
+      top.append(el("strong", "dev-course-title", system.name));
+      const kind = system.status === "Verified" ? "success" : system.status === "Degraded" ? "failure" : "unknown";
+      top.append(el("span", "dev-state dev-state-" + kind, system.status));
+      card.append(top);
+      const evidence = el("ul", "dev-platform-evidence");
+      for (const step of system.evidence || []) {
+        evidence.append(el("li", "", step.name + " · " + (step.conclusion || step.status)));
+      }
+      card.append(evidence);
+      if (system.runUrl) card.append(link(system.runUrl, "Production run ↗", "dev-inline-link"));
+      host.append(card);
+    }
+  }
+
   function render(data) {
     $("metric-prs").textContent = String(data.pullRequests.length);
     $("metric-issues").textContent = String(data.issues.length);
     $("metric-review").textContent = String(renderReview(data.pullRequests));
     $("metric-prs-note").textContent = "Exact-head checks loaded for up to 15 PRs";
-    renderCourses(data.courses); renderIntegrations(data);
+    renderCourses(data.courses); renderIntegrations(data); renderPlatformSystems(data.platformSystems);
     renderPulls(data.pullRequests); renderIssues(data.issues); renderMerges(data.recentMerges);
     const deployment = renderDeployment(data.deployment);
     $("metric-deploy").textContent = deployment;
