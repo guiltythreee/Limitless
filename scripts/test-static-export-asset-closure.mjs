@@ -1,0 +1,107 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { compareStaticAssetCompatibility, inspectStaticAssetClosure } from "./static-export-asset-closure.mjs";
+
+async function fixture(files) {
+  const root = await mkdtemp(join(tmpdir(), "limitless-static-assets-"));
+  for (const [path, value] of Object.entries(files)) {
+    const target = join(root, path);
+    await mkdir(join(target, ".."), { recursive: true });
+    await writeFile(target, value);
+  }
+  return root;
+}
+
+test("walks every HTML page and follows local HTML, CSS, JS and srcset references", async (t) => {
+  const root = await fixture({
+    "index.html": '<link rel="stylesheet" href="/assets/site.css"><script src="/assets/app.js"></script><img srcset="/images/a.webp 1x, /images/b.webp 2x">',
+    "studies/index.html": '<a href="/index.html">Home</a><img src="/images/a.webp">',
+    "assets/site.css": 'body{background:url("../images/bg.webp")}@import "./nested.css";',
+    "assets/nested.css": '@font-face{src:url("/fonts/site.woff2")}',
+    "assets/app.js": 'const load = () => import("./lazy.js");',
+    "assets/lazy.js": 'export const ready = true;',
+    "images/a.webp": "a",
+    "images/b.webp": "b",
+    "images/bg.webp": "background",
+    "fonts/site.woff2": "font",
+  });
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const result = await inspectStaticAssetClosure(root);
+  assert.equal(result.htmlCount, 2);
+  assert.deepEqual(result.missingReferences, []);
+  for (const path of ["assets/site.css", "assets/nested.css", "assets/app.js", "assets/lazy.js", "images/a.webp", "images/b.webp", "images/bg.webp", "fonts/site.woff2"]) {
+    assert.ok(result.referencedAssets.has(path), "expected closure to include " + path);
+  }
+});
+
+test("reports a missing asset referenced by any route", async (t) => {
+  const root = await fixture({
+    "index.html": '<script src="/assets/app.js"></script>',
+    "course/lesson/index.html": '<img src="/images/missing.webp">',
+    "assets/app.js": "export {};",
+  });
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const result = await inspectStaticAssetClosure(root);
+  assert.equal(result.htmlCount, 2);
+  assert.equal(result.missingReferences.length, 1);
+  assert.equal(result.missingReferences[0].resolved, "images/missing.webp");
+});
+
+test("detects version-skew incompatibility in both directions", async (t) => {
+  const previous = await fixture({
+    "index.html": '<script src="/assets/old.js"></script>',
+    "assets/old.js": "export const oldRelease = true;",
+  });
+  const next = await fixture({
+    "index.html": '<script src="/assets/new.js"></script>',
+    "assets/new.js": "export const newRelease = true;",
+  });
+  t.after(() => Promise.all([
+    rm(previous, { recursive: true, force: true }),
+    rm(next, { recursive: true, force: true }),
+  ]));
+  const result = await compareStaticAssetCompatibility(previous, next);
+  assert.equal(result.compatible, false);
+  assert.deepEqual(result.missingPreviousAssetsInNext, ["assets/old.js"]);
+  assert.deepEqual(result.missingNextAssetsInPrevious, ["assets/new.js"]);
+});
+
+test("a compatibility-union release passes when both versions retain both releases' assets", async (t) => {
+  const previous = await fixture({
+    "index.html": '<script src="/assets/old.js"></script>',
+    "assets/old.js": "export const oldRelease = true;",
+    "assets/new.js": "export const newRelease = true;",
+  });
+  const next = await fixture({
+    "index.html": '<script src="/assets/new.js"></script>',
+    "assets/old.js": "export const oldRelease = true;",
+    "assets/new.js": "export const newRelease = true;",
+  });
+  t.after(() => Promise.all([
+    rm(previous, { recursive: true, force: true }),
+    rm(next, { recursive: true, force: true }),
+  ]));
+  const result = await compareStaticAssetCompatibility(previous, next);
+  assert.equal(result.compatible, true);
+});
+
+test("rejects changed bytes under a shared immutable asset path", async (t) => {
+  const previous = await fixture({
+    "index.html": '<script src="/assets/app.js"></script>',
+    "assets/app.js": "export const version = 1;",
+  });
+  const next = await fixture({
+    "index.html": '<script src="/assets/app.js"></script>',
+    "assets/app.js": "export const version = 2;",
+  });
+  t.after(() => Promise.all([
+    rm(previous, { recursive: true, force: true }),
+    rm(next, { recursive: true, force: true }),
+  ]));
+  const result = await compareStaticAssetCompatibility(previous, next);
+  assert.equal(result.compatible, false);
+  assert.deepEqual(result.changedSharedAssets.map((asset) => asset.path), ["assets/app.js"]);
+});
