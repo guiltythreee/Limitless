@@ -261,3 +261,17 @@ Human visual/accessibility acceptance is still open: inspect the current preview
 **Engineering workflow boundary:** PR #788 adds a Copilot semantic review gate and is a high-risk `pull_request_target`/CI-security change. Its own evidence requires a manual hold until exact-head validation and first eligible post-merge runtime smoke; do not auto-merge it as routine work.
 
 **Next action:** finish exact-head validation and merge PR #789 only if the full required checks, including the opted-in Docling PDF smoke, pass. Then choose a real source-owned mathematical answer format before implementing any discipline adapter.
+
+---
+
+## Continuation checkpoint — 18 December 2026 (after PR #789)
+
+**Document ingestion:** PR #789 merged as `0f56bd7deb1d6cf9f44d7237248021826bb2db23`. Exact-head Open-source Tooling Validation #784 passed Python verifiers, browser quality, EPUB quality, JupyterLite, workflow security, OSV differential scan, upstream drift and OpenHands runtime. The opted-in heavy-tools job completed the Docling HTML/PDF conversion step successfully, including the local-PDF provenance check. The separate Manim render step was still running at this checkpoint; it is not part of document ingestion. Agent PR evidence passed. Backup branches preserve the pre-change main and verified merged main. No production deployment, learner data, Bookkeys, Supabase or cloud document upload was involved.
+
+**Probability Math-Verify adapter:** the active source is `probability-source/app/content/probability-final-bank.ts`, containing 567 questions across 57 lessons. A source audit found 416 questions with numeric/fractional keyed options and stable `source` IDs. The old supplemental banks are superseded and are not used. The new branch `feat/probability-mathverify-source-adapter-20261218-main` adds an optional authoring-only `answerVerification.expression` field to 22 selected active records. Its adapter reads the active bank, uses `lessonId:sourceId` as the stable case ID, takes the gold value from the actual keyed option, and compares it with the independently recorded expression. Explicit absolute tolerance is used only for four decimal calculations; exact integer/fraction cases remain exact. No grading, UI, progress, question wording or keyed answer is changed.
+
+**CI integration:** the existing `python-verifiers` job installs the already-pinned Math-Verify/SymPy packages, runs adapter unit tests and validates the active Probability bank. The existing open-source tooling workflow now triggers when the Probability question type or active final bank changes. No new dependency, separate question schema, runtime service or learner-facing feature is added.
+
+**Academic boundary:** a passing case checks only that the explicitly authored expression matches the current keyed option. It does not certify the question, assumptions, derivation, units or answer key itself. The existing subject-review requirement remains in force; unsupported expressions fail visibly and are not silently accepted.
+
+**Next action:** validate the exact head of the Probability adapter PR, merge only after the Python verifier and full required checks pass, then update the issue and registry evidence. Do not change any course content beyond these verification annotations without a separate academic review.
