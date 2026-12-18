@@ -19,7 +19,7 @@ const topicIdForArea = (area: string) => `algebra-topic-${topicSlug(area)}`;
  * names and scope; this small adapter maps stable lesson IDs to those areas.
  * Planned coverage areas intentionally have no lesson IDs yet.
  */
-const lessonTopicEvidence: Record<string, readonly string[]> = {
+export const LINEAR_ALGEBRA_TOPIC_LESSONS: Record<string, readonly string[]> = {
   "Vectors, linear combinations and span": ["vectors-linear-combinations"],
   "Linear systems and elimination": ["linear-systems"],
   "Row reduction, rank and solution sets": ["row-reduction-solution-sets"],
@@ -36,7 +36,7 @@ const lessonTopicEvidence: Record<string, readonly string[]> = {
   "Applications to quant finance and data": [],
 };
 const lessonTopicById = new Map(
-  Object.entries(lessonTopicEvidence).flatMap(([area, ids]) => ids.map((id) => [id, area] as const)),
+  Object.entries(LINEAR_ALGEBRA_TOPIC_LESSONS).flatMap(([area, ids]) => ids.map((id) => [id, area] as const)),
 );
 const unmappedLessons = lessons.filter((lesson) => !lessonTopicById.has(lesson.id));
 if (unmappedLessons.length) {
