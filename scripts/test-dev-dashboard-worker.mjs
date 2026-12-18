@@ -7,10 +7,18 @@ const originalFetch = globalThis.fetch;
 const response = (data, status = 200, headers = {}) => new Response(typeof data === "string" ? data : JSON.stringify(data), { status, headers: { "Content-Type": "application/json", ...headers } });
 const request = (path = "/api/internal/dev-dashboard/summary", options = {}) => new Request("https://limitless.example" + path, options);
 const sampleCatalogSource = "globalThis.LIMITLESS_STUDIES_CATALOG = " + JSON.stringify([
-  { id: "probability", title: "Probability", description: "Probability curriculum", href: "probability/studies/", courses: [{ id: "probability-course", title: "Probability Archive", route: "/" }], contentItems: [{ id: "probability-course", kind: "course", title: "Probability Archive" }, { id: "foundations", kind: "topic", title: "Foundations", parentId: "probability-course" }, { id: "sample-space", kind: "lesson", title: "Sample spaces", parentId: "foundations", description: "Define a sample space." }], capabilities: ["theory", "practice"], completion: { contentKind: "lesson", totalContent: 63 } },
+  { id: "probability", title: "Probability", description: "Probability curriculum", href: "probability/studies/", courses: [{ id: "probability-course", title: "Probability Archive", route: "/" }], capabilities: ["theory", "practice"], completion: { contentKind: "lesson", totalContent: 63 } },
 ]) + ";\n" + "globalThis.LIMITLESS_STUDY_PROGRESS_TRACKERS = " + JSON.stringify({
   cpLearningCentre: { title: "Competitive Programming Learning Centre", href: "codeforces-red/#learning", moduleIds: Array.from({ length: 30 }, (_, index) => "module-" + index), checkpoints: ["concept", "cpp", "practice"] },
 }) + ";\n";
+const sampleCurriculumIndex = {
+  schemaVersion: 1,
+  disciplines: [{ id: "probability", contentItems: [
+    { id: "probability-course", kind: "course", title: "Probability Archive" },
+    { id: "foundations", kind: "topic", title: "Foundations", parentId: "probability-course" },
+    { id: "sample-space", kind: "lesson", title: "Sample spaces", parentId: "foundations", description: "Define a sample space." },
+  ] }],
+};
 const sampleTaxonomy = { directories: [{ id: "studies", items: [{ id: "probability", title: "Probability", kind: "academic-discipline", route: "probability/studies/", status: "available", registrationId: "probability", curriculumReadiness: "published" }] }], tools: [] };
 const sampleIntegrationRegistry = { integrations: [
   { id: "workflow-security", name: "Workflow security", lifecycle_status: "active", category: "ci_security", components: [{ name: "actionlint", version: "1.7.12" }], execution_modes: ["github_actions"], contract_tests: ["actionlint"], owner_paths: [".github/workflows/"], integration_points: ["Workflow checks"], security_boundary: "Read-only CI", human_acceptance: ["Review new findings"] },
@@ -75,6 +83,7 @@ await test("owner receives read-only exact-head summary and private no-store res
     if (url.includes("deploy-cloudflare.yml/runs")) return response({ workflow_runs: [{ id: 123, name: "Cloudflare deploy", status: "completed", conclusion: "success", head_branch: "main", head_sha: "deploysha", html_url: "https://github.com/guiltythreee/Limitless/actions/runs/123", updated_at: "2026-12-17T12:00:00Z" }] });
     if (url.includes("/contents/studies-catalog.js")) return response(githubFile(sampleCatalogSource));
     if (url.includes("/contents/shared/studies/academic-taxonomy.json")) return response(githubFile(JSON.stringify(sampleTaxonomy)));
+    if (url.includes("/contents/tooling/generated/studies-curriculum-index.json")) return response(githubFile(JSON.stringify(sampleCurriculumIndex)));
     if (url.includes("/contents/tooling/integrations/registry.json")) return response(githubFile(JSON.stringify(sampleIntegrationRegistry)));
     if (url.includes("open-source-tooling.yml/runs")) return response({ workflow_runs: [sampleHealthRun] });
     if (url.includes("/actions/runs/999/jobs")) return response(sampleHealthJobs);
@@ -150,6 +159,7 @@ await test("public GitHub responses cache on same-origin keys, not owner respons
       if (url.includes("/issues?")) return response([], 200, { Link: '<https://api.github.com/repos/guiltythreee/Limitless/issues?state=open&per_page=100&page=2>; rel="next"' });
       if (url.includes("/contents/studies-catalog.js")) return response(githubFile(sampleCatalogSource));
       if (url.includes("/contents/shared/studies/academic-taxonomy.json")) return response(githubFile(JSON.stringify(sampleTaxonomy)));
+      if (url.includes("/contents/tooling/generated/studies-curriculum-index.json")) return response(githubFile(JSON.stringify(sampleCurriculumIndex)));
       if (url.includes("/contents/tooling/integrations/registry.json")) return response(githubFile(JSON.stringify(sampleIntegrationRegistry)));
       if (url.includes("open-source-tooling.yml/runs")) return response({ workflow_runs: [sampleHealthRun] });
       if (url.includes("/actions/runs/999/jobs")) return response(sampleHealthJobs);
