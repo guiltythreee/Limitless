@@ -52,3 +52,62 @@ html[data-theme="light"] .dev-course-facts,html[data-theme="light"] .dev-course-
 html[data-theme="light"] .dev-platform-card{background:rgba(255,252,246,.75);border-color:rgba(122,88,32,.16)}
 html[data-theme="light"] .dev-platform-evidence{color:#62586a}
 @media(max-width:900px){.dev-platform-grid{grid-template-columns:1fr}}
+
+/* Readability and progressive disclosure for the owner dashboard. */
+.dev-dashboard-page{font-size:16px;line-height:1.55}
+.dev-main{width:min(1600px,100%)}
+.dev-heading h1{line-height:1.12;letter-spacing:-.025em}
+.dev-eyebrow{font-size:.72rem;letter-spacing:.14em}
+.dev-section-heading h2{font-size:1.28rem;line-height:1.3}
+.dev-muted{font-size:.94rem;line-height:1.65;color:#c4cad5}
+.dev-subtitle{font-size:1rem;line-height:1.65;color:#c4cad5}
+.dev-metric span,.dev-metric small{font-size:.82rem;line-height:1.45}
+.dev-metric strong{font-size:clamp(1.7rem,3vw,2.25rem)}
+.dev-item-title{font-size:.96rem;line-height:1.5}
+.dev-item-meta{font-size:.82rem;line-height:1.6;color:#c0c7d3}
+.dev-course-title{font-size:1rem;line-height:1.5}
+.dev-course-facts{font-size:.82rem;line-height:1.5;color:#c0c7d3}
+.dev-source-tag{font-size:.74rem}
+.dev-state{font-size:.72rem}
+.dev-footer{font-size:.8rem;line-height:1.65;color:#b9c1cf}
+.dev-tree-controls{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem;margin:.9rem 0 1rem}
+.dev-tree-controls>span{font-size:.84rem;color:#c4cad5}
+.dev-tree-control{padding:.55rem .85rem;border:1px solid rgba(211,178,103,.5);border-radius:6px;background:rgba(211,178,103,.1);color:inherit;font:inherit;font-size:.86rem;font-weight:650;cursor:pointer}
+.dev-tree-control:hover{background:rgba(211,178,103,.2)}
+.dev-curriculum-tree{display:grid;gap:.7rem}
+.dev-tree-node{min-width:0;border:1px solid rgba(211,178,103,.22);border-radius:8px;background:rgba(8,13,24,.38);overflow:hidden}
+.dev-tree-summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.85rem 1rem;cursor:pointer;list-style:none;min-height:3.1rem}
+.dev-tree-summary::-webkit-details-marker,.dev-tree-unit-summary::-webkit-details-marker{display:none}
+.dev-tree-summary:before{content:"+";display:inline-grid;place-items:center;flex:0 0 1.35rem;width:1.35rem;height:1.35rem;border:1px solid rgba(211,178,103,.45);border-radius:4px;color:#f0d18e;font-weight:700}
+.dev-tree-node[open]>.dev-tree-summary:before{content:"−"}
+.dev-tree-title{flex:1;min-width:0;font-size:1rem;font-weight:750;line-height:1.45;color:#f4f6fb;overflow-wrap:anywhere}
+.dev-tree-meta{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:.4rem}
+.dev-tree-kind,.dev-tree-readiness{display:inline-flex;align-items:center;padding:.22rem .45rem;border:1px solid rgba(190,200,215,.28);border-radius:4px;color:#d2d9e5;font-size:.72rem;line-height:1.35;white-space:nowrap}
+.dev-readiness-published,.dev-readiness-registered{color:#9fe0b9;border-color:rgba(111,199,145,.45)}
+.dev-readiness-partial{color:#f1d28d;border-color:rgba(211,178,103,.5)}
+.dev-readiness-empty,.dev-readiness-planned{color:#d1d7e2;border-color:rgba(160,170,190,.35)}
+.dev-tree-body{padding:.1rem 1rem 1rem 2.35rem;border-top:1px solid rgba(211,178,103,.13)}
+.dev-tree-description{margin:.75rem 0;color:#d0d6e0;font-size:.9rem;line-height:1.65}
+.dev-tree-link{display:inline-block;margin:.2rem 0 .6rem;color:#f0cc7d;font-size:.88rem;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+.dev-tree-subheading{margin:.65rem 0 .45rem;color:#e6d3a6;font-size:.84rem;text-transform:uppercase;letter-spacing:.08em}
+.dev-tree-units{display:grid;gap:.4rem}
+.dev-tree-unit{border:1px solid rgba(211,178,103,.16);border-radius:6px;background:rgba(255,255,255,.025)}
+.dev-tree-unit-summary{display:flex;justify-content:space-between;gap:.7rem;align-items:center;padding:.65rem .75rem;cursor:pointer;list-style:none}
+.dev-tree-unit-summary:before{content:"›";color:#f0cc7d;font-size:1.1rem}
+.dev-tree-unit[open]>.dev-tree-unit-summary:before{content:"⌄"}
+.dev-tree-unit-title{flex:1;color:#f0f2f7;font-size:.9rem;font-weight:650}
+.dev-tree-unit-body{padding:0 .8rem .55rem 1.55rem}
+.dev-tree-facts,.dev-tree-empty{margin:.55rem 0;color:#c0c8d5;font-size:.82rem;line-height:1.6}
+.dev-tree-children{display:grid;gap:.5rem;margin:.7rem 0 0 .15rem;padding-left:.85rem;border-left:2px solid rgba(211,178,103,.24)}
+.dev-tree-children>.dev-tree-node{background:rgba(255,255,255,.018)}
+.dev-tree-node:focus-within,.dev-tree-unit:focus-within{outline:2px solid rgba(240,204,125,.65);outline-offset:2px}
+html[data-theme="light"] .dev-muted,html[data-theme="light"] .dev-subtitle{color:#4d5361}
+html[data-theme="light"] .dev-item-meta,html[data-theme="light"] .dev-course-facts,html[data-theme="light"] .dev-tree-controls>span,html[data-theme="light"] .dev-footer{color:#4d5361}
+html[data-theme="light"] .dev-tree-node{background:#fffdf8;border-color:rgba(122,88,32,.25)}
+html[data-theme="light"] .dev-tree-title,html[data-theme="light"] .dev-tree-unit-title{color:#242938}
+html[data-theme="light"] .dev-tree-description,html[data-theme="light"] .dev-tree-facts,html[data-theme="light"] .dev-tree-empty{color:#4d5361}
+html[data-theme="light"] .dev-tree-kind,html[data-theme="light"] .dev-tree-readiness{color:#424958;border-color:rgba(75,85,105,.3)}
+html[data-theme="light"] .dev-readiness-published,html[data-theme="light"] .dev-readiness-registered{color:#176b43}
+html[data-theme="light"] .dev-readiness-partial{color:#79540c}
+html[data-theme="light"] .dev-tree-unit{background:#fff;border-color:rgba(122,88,32,.2)}
+@media(max-width:680px){.dev-tree-summary{align-items:flex-start;padding:.75rem;gap:.55rem}.dev-tree-meta{justify-content:flex-start}.dev-tree-body{padding:.1rem .75rem .8rem 1.1rem}.dev-tree-children{padding-left:.5rem}.dev-tree-controls>span{flex-basis:100%}}
