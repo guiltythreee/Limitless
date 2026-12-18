@@ -655,18 +655,41 @@ The deploy workflow previously ignored changes to its own workflow file. PR #707
 
 ## Internal Development Dashboard — issue #721 (18 December 2026)
 
-**Status:** implementation reconciled onto current main in PR [#767](https://github.com/guiltythreee/Limitless/pull/767). Integration base: 9850e35e308b34f90841432c988119f81d48a059. Validated exact PR head: aea1cb9a95a3f8fa8be8963fc7a412b224811f3e. The branch is based on current main with zero commits behind; GitHub reports the PR mergeable and clean.
+**Status:** product-first dashboard merged and deployed. The original owner-only engineering dashboard shipped in PR [#767](https://github.com/guiltythreee/Limitless/pull/767). The corrected product-progress experience shipped in PR [#791](https://github.com/guiltythreee/Limitless/pull/791). The Probability export freshness blocker was resolved through [PR #793](https://github.com/guiltythreee/Limitless/pull/793).
 
-The owner-only, read-only dashboard at /internal/dev-dashboard/ projects open issues and PRs, exact-head check summaries, recent merges and the latest main-branch Cloudflare deployment. GitHub remains the source of truth. The interface has no write, merge, branch, issue-mutation or deployment controls and does not read learner progress, account records or Bookkeys uploads.
+**Dashboard entry:** `/internal/dev-dashboard/` on the production Limitless origin. The route remains unlisted from learner navigation; bookmark it for direct access. API authorization, not route secrecy, is the security boundary.
 
-**Access boundary:** each summary request is authenticated by the existing Supabase session at the Cloudflare Worker. The immutable Supabase Auth user UUID must match DASHBOARD_OWNER_USER_ID; missing/invalid sessions return 401 and other signed-in users return 403. The browser receives neither the GitHub token nor Worker secrets. Server-side GitHub reads use GITHUB_READ_TOKEN with repository-scoped Actions: read, Commit statuses: read, Issues: read and Pull requests: read. Public check-runs are fetched anonymously; Checks permission is not required. The API is same-origin, GET-only and private/no-store.
+### Product overview
 
-The owner reports both Cloudflare Production secrets are configured. Live production acceptance remains pending: anonymous 401, owner 200, non-owner 403, response/cache headers and deployed Worker version. No production deployment has occurred.
+- **Courses:** all 11 registered Studies disciplines from `shared/studies/registrations.ts` and `studies-catalog.js`, with taxonomy readiness, course units, capabilities and canonical lesson denominators where available.
+- **Separate learning tracks:** Competitive Programming Learning Centre from `LIMITLESS_STUDY_PROGRESS_TRACKERS` (30 modules, three checkpoints).
+- **Roadmap:** planned academic subjects from `shared/studies/academic-taxonomy.json` that do not yet have registered course owners.
+- **Integrations:** the existing `tooling/integrations/registry.json`, component/version metadata, contract-test references, owner paths, security boundaries and human acceptance gates. Health is projected from the latest main-branch Open-source Tooling Validation jobs. A contract test keeps the dashboard's job mapping aligned with `tooling/integrations/write_health_report.py`, including weekly/monthly conditional scans.
+- **Platform systems:** latest production deployment evidence for Cloudflare Worker/static assets, Bookkeys, Maths Trainer, Studies/content registry, site search and open-source tool routes.
+- **Engineering activity:** issues, PRs, exact-head checks, recent merges and deployment history remain available below the product overview.
 
-**Reuse decision: Borrow.** Existing Supabase browser session, worker.js, GitHub REST API, Playwright dependency in tools/typing-next-source, site-navigation registry and static-asset production verifier are reused. No new auth provider, datastore, framework, runtime dependency or project database. External research was unnecessary because local platform and repository components satisfy the required boundary.
+### Progress semantics and known gaps
 
-**Exact-head validation passed on aea1cb9a95a3f8fa8be8963fc7a412b224811f3e:** dashboard security/contract PR workflow #50307609956 and push suite #50307602560; Content Processing Engine #50307610013; Site Navigation Contract #50307609898; Open-source Tooling Validation #50307610730 (including browser-quality, workflow-security, OSV differential, EPUB and Python verifiers); Agent PR evidence #50307609923; static-asset validation #50307610060. All 24 reported check runs are completed successfully or intentionally skipped. The deploy job was skipped as expected for PR validation. The deploy job in #50307194616 was skipped as expected for a pull request. The first evidence run failed because it received the pre-correction PR body; the corrected-body run passed. No failing required check remains on the validated head.
+The dashboard does not invent completion percentages. Only **3 of 11** registered Studies disciplines currently expose a shared lesson completion denominator in the generated catalogue. The other courses show their taxonomy readiness and registered structure, with the missing denominator explicitly labelled. Some programmes are multi-course or non-lesson directories and need their own source-owned coverage ledger. Taxonomy values such as `published` or `partial` are readiness labels, not academic certification or learner mastery.
 
-**Merge/deployment state:** PR #767 remains open. No merge or Cloudflare production deployment has occurred. The repository's issue/PR acceptance policy requires manual review of Worker, UI and authentication paths; do not bypass this security gate.
+Use issue [#535](https://github.com/guiltythreee/Limitless/issues/535) for the repository-wide curriculum scope/coverage audit and future discipline-owned evidence ledgers. Do not create a second curriculum registry or manually maintained dashboard database.
 
-**Next action:** complete the required security review, then proceed with the approved merge/deployment and live anonymous 401 / owner 200 / non-owner 403 production smoke tests. Do not expose or request secret values.
+### Access, security and privacy
+
+- Existing Supabase browser session is validated server-side through Supabase Auth; the returned immutable user UUID must match `DASHBOARD_OWNER_USER_ID`. Missing/invalid sessions return 401; authenticated non-owners return 403.
+- GitHub reads remain server-side with the existing repository-scoped `GITHUB_READ_TOKEN` (Actions, Commit statuses, Issues and Pull requests: read). Public repository contents and public check-runs are fetched anonymously; no Contents permission was added.
+- The browser receives no GitHub token, owner UUID, service-role key or Worker secret. API is same-origin, GET-only and `private, no-store`.
+- No learner progress, Supabase user-progress rows, Bookkeys uploads/local files, private account data or write operations are accessed.
+
+### Validation and production deployment
+
+- Product dashboard PR [#791](https://github.com/guiltythreee/Limitless/pull/791) merged as `fc4765b015c7398638a7bed0bcdc00ab9418a040`.
+- Probability export refresh PR [#793](https://github.com/guiltythreee/Limitless/pull/793) merged as `d6bf928163b8209254673e14372fc5625d0cac38`. It updated the stale Probability export marker to source commit `c358e09d1a9ae9a7bf010227e367c66442cb1c86`.
+- Exact-head dashboard Worker/UI/Playwright suite [#50315670543](https://github.com/guiltythreee/Limitless/actions/runs/50315670543) passed; Content Processing Engine [#50315670512](https://github.com/guiltythreee/Limitless/actions/runs/50315670512) passed; corrected Agent PR evidence [#50315913862](https://github.com/guiltythreee/Limitless/actions/runs/50315913862) passed.
+- Probability export source build [#50315825805](https://github.com/guiltythreee/Limitless/actions/runs/50315825805) passed; export PR checks and Agent evidence passed.
+- Production deployment [#50316715961](https://github.com/guiltythreee/Limitless/actions/runs/50316715961) succeeded. Deployed Worker version: `81b76151-d21a-4374-b968-ed021ffa6004`.
+- All five academic export freshness checks passed. Production verification passed for 11 module/dashboard routes, anonymous dashboard denial, private/no-store headers, POST rejection, excluded source/build paths, Bookkeys routes and iframe, Maths Trainer persistence/mobile flow, open-source tool routes and the 301-document production search index.
+
+**Remaining owner acceptance:** the owner previously opened the original dashboard successfully. Refresh the existing bookmark while signed into the intended Limitless account and confirm the new course/integration overview is visible. Do not share secret values.
+
+**Reuse decision: Borrow.** Reuse the canonical Studies catalogue/taxonomy, generated CP progress tracker, integration registry and existing health-report job contract, Cloudflare deployment smoke checks, Supabase session and current Worker. No new framework, database, auth provider, external dependency or learner-data path was added.
