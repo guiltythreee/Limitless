@@ -45,7 +45,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "explanation": "Answer (A). Complement rule: 1 − 0.3 = 0.7. Why the others are wrong: (B) Confuses A with Aᶜ; they have different probabilities unless P(A) = 1/2. (C) Adds instead of subtracting; probabilities cannot exceed 1. (D) Probabilities are never negative.",
       "difficulty": "easy",
       "source": "E12",
-      "answerVerification": { "expression": "1 - 0.3" }
+      "answerVerification": { "expression": "1 - 0.3", "tolerance": 1e-12 }
     },
     {
       "question": "A sample space has three outcomes a, b, c. Which assignment is a valid probability distribution?",
@@ -560,7 +560,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "explanation": "Answer (D). “Neither” is (A ∪ B)ᶜ, so its probability is 1 − P(A ∪ B) = 1 − (0.4 + 0.5 − 0.2) = 0.3. Why the others are wrong: (A) Computes 1 − 0.4 − 0.5 and forgets to add back P(A ∩ B) = 0.2. (B) This is P(A ∪ B), the probability that at least one occurs. (C) This is P(A ∩ B), the probability that both occur.",
       "difficulty": "easy",
       "source": "new-D01",
-      "answerVerification": { "expression": "1 - (0.4 + 0.5 - 0.2)" }
+      "answerVerification": { "expression": "1 - (0.4 + 0.5 - 0.2)", "tolerance": 1e-12 }
     },
     {
       "question": "How many of the integers 1, 2, …, 100 are divisible by neither 2 nor 5?",
@@ -588,7 +588,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "explanation": "Answer (C). “Not both” is the complement of “both”. P(A ∩ B) = 0.5 × 0.3 = 0.15 by independence, so the answer is 1 − 0.15 = 0.85. Why the others are wrong: (A) This is P(A ∩ B) = 0.5 × 0.3, the probability that both occur. (B) This is P(neither) = 0.5 × 0.7. “Not both” also includes the cases where exactly one occurs. (D) This is P(A ∪ B) = 0.65, the probability that at least one occurs. “Not both” includes the case where neither occurs.",
       "difficulty": "easy",
       "source": "new-D03",
-      "answerVerification": { "expression": "1 - 0.5*0.3" }
+      "answerVerification": { "expression": "1 - 0.5*0.3", "tolerance": 1e-12 }
     },
     {
       "question": "A fair die is rolled. A is the event {1, 2, 3} and B is the event {3, 4}. What is the probability that neither A nor B occurs?",
@@ -629,7 +629,7 @@ export const finalQuizBank: Record<string, QuizItem[]> = {
       "explanation": "Answer (A). “At least one fails” is the complement of “all work”: 1 − 0.9³ = 1 − 0.729 = 0.271. Why the others are wrong: (B) Adds 0.1 + 0.1 + 0.1. That overcounts the cases where more than one component fails. (C) This is the probability that ALL components work. (D) This is the failure probability of a single component.",
       "difficulty": "easy",
       "source": "new-W16",
-      "answerVerification": { "expression": "1 - 0.9^3" }
+      "answerVerification": { "expression": "1 - 0.9^3", "tolerance": 1e-12 }
     },
     {
       "question": "How many of the integers from 1 to 1,000 are divisible by none of 2, 3 and 5?",
