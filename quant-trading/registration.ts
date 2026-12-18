@@ -4,8 +4,10 @@ import { QUANT_TRADING_CURRICULUM_QUALITY_PROFILE } from "./curriculum-quality-p
 import { referencesForQuantTopic } from "./math-links.mjs";
 import type { StudyDisciplineRegistration } from "../shared/studies/contracts";
 
-const sectionContentId = (topicId: string, title: string) => `${topicId}-lesson-${title
-  .toLowerCase().replace(/^lesson\\s+\\d+\\s*[.: -]*/, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+function sectionContentId(topicId: string, title: string) {
+  const slug = title.toLowerCase().replace(/^lesson\s+\d+\s*[.: -]*/, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return `${topicId}-lesson-${slug}`;
+}
 
 /**
  * Quant Trading registration. The workspace provides topic outlines, learning
