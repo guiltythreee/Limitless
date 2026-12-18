@@ -7,7 +7,7 @@ const originalFetch = globalThis.fetch;
 const response = (data, status = 200, headers = {}) => new Response(typeof data === "string" ? data : JSON.stringify(data), { status, headers: { "Content-Type": "application/json", ...headers } });
 const request = (path = "/api/internal/dev-dashboard/summary", options = {}) => new Request("https://limitless.example" + path, options);
 const sampleCatalogSource = "globalThis.LIMITLESS_STUDIES_CATALOG = " + JSON.stringify([
-  { id: "probability", title: "Probability", description: "Probability curriculum", href: "probability/studies/", courses: [{ id: "probability-course", title: "Probability Archive", route: "/" }], capabilities: ["theory", "practice"], completion: { contentKind: "lesson", totalContent: 63 } },
+  { id: "probability", title: "Probability", description: "Probability curriculum", href: "probability/studies/", courses: [{ id: "probability-course", title: "Probability Archive", route: "/" }], contentItems: [{ id: "probability-course", kind: "course", title: "Probability Archive" }, { id: "foundations", kind: "topic", title: "Foundations", parentId: "probability-course" }, { id: "sample-space", kind: "lesson", title: "Sample spaces", parentId: "foundations", description: "Define a sample space." }], capabilities: ["theory", "practice"], completion: { contentKind: "lesson", totalContent: 63 } },
 ]) + ";\n" + "globalThis.LIMITLESS_STUDY_PROGRESS_TRACKERS = " + JSON.stringify({
   cpLearningCentre: { title: "Competitive Programming Learning Centre", href: "codeforces-red/#learning", moduleIds: Array.from({ length: 30 }, (_, index) => "module-" + index), checkpoints: ["concept", "cpp", "practice"] },
 }) + ";\n";
@@ -90,7 +90,12 @@ await test("owner receives read-only exact-head summary and private no-store res
   assert.equal(data.deployment.conclusion, "success"); assert.equal(data.recentMerges[0].number, 700);
   assert.equal(data.courses.registeredCount, 1);
   assert.equal(data.courses.curriculumTree.directories[0].children[0].id, "probability");
-  assert.equal(data.courses.curriculumTree.directories[0].children[0].courseUnits[0].title, "Probability Archive");
+  const probabilityNode = data.courses.curriculumTree.directories[0].children[0];
+  assert.equal(probabilityNode.courseUnits[0].title, "Probability Archive");
+  assert.equal(probabilityNode.contentTree[0].id, "probability-course");
+  assert.equal(probabilityNode.contentTree[0].children[0].id, "foundations");
+  assert.equal(probabilityNode.contentTree[0].children[0].children[0].id, "sample-space");
+  assert.deepEqual(probabilityNode.contentCounts, { course: 1, topic: 1, lesson: 1, total: 3 });
   assert.equal(data.courses.disciplines[0].lessonDenominator, 63);
   assert.equal(data.courses.disciplines[0].readiness, "published");
   assert.equal(data.courses.trackedLessonDenominators, 1);
