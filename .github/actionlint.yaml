@@ -1,0 +1,7 @@
+# actionlint 1.7.12 predates GitHub's documented copilot-requests token permission.
+# Ignore only that exact unknown-scope diagnostic in this one workflow; all other
+# permission and workflow diagnostics remain enabled.
+paths:
+  .github/workflows/independent-ai-review.yml:
+    ignore:
+      - '^unknown permission scope "copilot-requests"'
