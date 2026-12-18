@@ -69,6 +69,29 @@ for (const area of coverageAreas) {
 
 
 
+const probabilityProfiles = probability.curriculumQualityProfiles ?? [];
+assert.equal(probabilityProfiles.length, 1, "Probability must publish one source-owned quality profile");
+const probabilityProfile = probabilityProfiles[0];
+assert.equal(probabilityProfile.profileId, "probability.course.quality.v1");
+assert.equal(probabilityProfile.unitId, "probability-course");
+assert.equal(probabilityProfile.review?.profileStatus, "draft",
+  "structural evidence must not be presented as academic certification");
+assert.equal(probabilityProfile.review?.independentSampleStatus, "pending");
+assert.equal(probabilityProfile.scope.scopeReviewStatus, "pending");
+assert.equal(probabilityProfile.prerequisiteReviewStatus, "pending");
+assert.ok(probabilityProfile.references.every((reference) => reference.verificationStatus === "pending"),
+  "reference provenance remains pending independent verification");
+assert.equal(probabilityProfile.sourceEvidence?.sourceRevision, null,
+  "a stale source revision must not be carried forward as if current");
+assert.equal(probabilityProfile.sourceEvidence?.lastVerifiedAt, null);
+assert.equal(probabilityProfile.outcomes.length, 63,
+  "lesson outcomes are projected from the existing 63 lesson objectives");
+assert.equal(probabilityProfile.topicEvidence?.length, coverageAreas.length,
+  "topic evidence must align with the existing 35-row Probability coverage ledger");
+assert.ok(probabilityProfile.topicEvidence.every((topic) =>
+  topic.concepts.length === 0 && topic.sourcePath === "probability-source/app/content/coverage.ts"),
+  "concept-level evidence stays explicitly incomplete until inspected and reviewed");
+
 const linearAlgebra = LINEAR_ALGEBRA_STUDIES_REGISTRATION;
 const linearAlgebraTopics = linearAlgebra.content.filter((item) => item.kind === "topic");
 const linearAlgebraLessons = linearAlgebra.content.filter((item) => item.kind === "lesson");
