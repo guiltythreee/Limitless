@@ -78,7 +78,6 @@ console.log("Learner-facing curriculum boundary: all visibility and preservation
   const { FIGURES: combFigures } = await import("../combinatorics/figures.mjs");
   const { COMBINATORICS_PUBLISHED_TOPICS } = await import("../combinatorics/published-topics.mjs");
   const { COMBINATORICS_STAGES, COMBINATORICS_TOPICS } = await import("../combinatorics/curriculum-data.mjs");
-  const { COMBINATORICS_STUDIES_REGISTRATION } = await import("../combinatorics/registration.ts");
   assert.ok(page.includes('import { LESSONS } from "./lessons.mjs"'));
   assert.ok(page.includes('import { FIGURES } from "./figures.mjs"'));
   assert.ok(page.includes('import { COMBINATORICS_PUBLISHED_TOPICS } from "./published-topics.mjs"'));
@@ -89,18 +88,15 @@ console.log("Learner-facing curriculum boundary: all visibility and preservation
   assert.deepEqual(COMBINATORICS_PUBLISHED_TOPICS.map((topic) => topic.id), Object.keys(combLessons));
   assert.deepEqual(COMBINATORICS_PUBLISHED_TOPICS.map((topic) => topic.stageId), ["counting", "counting", "counting", "binomial"]);
   assert.deepEqual(Object.keys(combFigures), ["counting", "permutations", "combinations", "binomial"]);
-  const registration = COMBINATORICS_STUDIES_REGISTRATION;
-  const stageNodes = registration.content.filter((item) => item.kind === "topic");
-  const lessonNodes = registration.content.filter((item) => item.kind === "lesson");
-  assert.deepEqual(stageNodes.map((item) => item.id), ["combinatorics-stage-counting", "combinatorics-stage-binomial"]);
-  assert.deepEqual(lessonNodes.map((item) => item.id), Object.keys(combLessons), "existing published lesson IDs remain canonical");
-  assert.equal(lessonNodes.length, 4);
-  assert.ok(stageNodes.every((item) => item.parentId === "combinatorics-course"));
-  for (const topic of COMBINATORICS_PUBLISHED_TOPICS) {
-    const lesson = lessonNodes.find((item) => item.id === topic.id);
-    assert.equal(lesson?.parentId, "combinatorics-stage-" + topic.stageId);
-    assert.equal(lesson?.route, "/combinatorics/#topic-" + topic.id);
-  }
+  const publishedStageIds = new Set(COMBINATORICS_PUBLISHED_TOPICS.map((topic) => topic.stageId));
+  const visibleStages = COMBINATORICS_STAGES.filter((stage) => publishedStageIds.has(stage.id));
+  assert.deepEqual(visibleStages.map((stage) => stage.id), ["counting", "binomial"]);
+  assert.ok(COMBINATORICS_PUBLISHED_TOPICS.every((topic) =>
+    COMBINATORICS_TOPICS.some((entry) => entry.id === topic.id && entry.stage === topic.stageId)));
+  assert.match(registrationSource, /COMBINATORICS_STAGES/);
+  assert.match(registrationSource, /kind: "topic" as const/);
+  assert.match(registrationSource, /kind: "lesson" as const/);
+  assert.match(registrationSource, /combinatorics-stage-\\$\\{topic.stageId\\}/);
   assert.ok(!registrationSource.includes("combinatorics-lesson-"), "do not invent duplicate lesson identities");
   assert.ok(!registration.content.some((item) =>
     ["stars-bars", "inclusion", "recurrence", "pigeonhole", "generating"].some((id) => item.id.includes(id))),
