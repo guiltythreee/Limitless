@@ -175,6 +175,7 @@ jobs:
         id: generated-studies-catalog
         run: |
           node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs scripts/generate-studies-catalog.mjs --write
+          git add -N internal/dev-dashboard/curriculum-evidence-catalog.js
           git diff --exit-code -- studies-catalog.js internal/dev-dashboard/curriculum-evidence-catalog.js
       - name: Upload regenerated Studies catalogue when stale
         # failure() is required here; the default success() guard would skip this recovery step.
