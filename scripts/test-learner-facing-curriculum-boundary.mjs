@@ -79,11 +79,12 @@ console.log("Learner-facing curriculum boundary: all visibility and preservation
   const { COMBINATORICS_PUBLISHED_TOPICS } = await import("../combinatorics/published-topics.mjs");
   const { COMBINATORICS_STAGES, COMBINATORICS_TOPICS } = await import("../combinatorics/curriculum-data.mjs");
   const { COMBINATORICS_STUDIES_REGISTRATION } = await import("../combinatorics/registration.ts");
-  assert.match(page, /import \\{ LESSONS \\} from "\\.\\/lessons\\.mjs"/);
-  assert.match(page, /import \\{ FIGURES \\} from "\\.\\/figures\\.mjs"/);
+  assert.ok(page.includes('import { LESSONS } from "./lessons.mjs"'));
+  assert.ok(page.includes('import { FIGURES } from "./figures.mjs"'));
   assert.ok(page.includes('import { COMBINATORICS_PUBLISHED_TOPICS } from "./published-topics.mjs"'));
   assert.ok(page.includes("const publishedTopics = COMBINATORICS_PUBLISHED_TOPICS"));
   assert.ok(!page.includes("const publishedTopics = ["));
+  assert.doesNotMatch(page, /curriculum-data\\.mjs|COMBINATORICS_STAGES|COMBINATORICS_TOPICS/);
   assert.deepEqual(Object.keys(combLessons), ["counting", "permutations", "combinations", "binomial"]);
   assert.deepEqual(COMBINATORICS_PUBLISHED_TOPICS.map((topic) => topic.id), Object.keys(combLessons));
   assert.deepEqual(COMBINATORICS_PUBLISHED_TOPICS.map((topic) => topic.stageId), ["counting", "counting", "counting", "binomial"]);
