@@ -259,7 +259,9 @@
       "integration_points": [
         "Parsed answer-expression comparison for symbolic equivalence and numeric tolerance; no learner-runtime or general Python execution.",
         "Batch authoring manifest validates selected discipline-owned answer pairs by stable question ID and emits a per-case JSON report; it does not auto-discover or rewrite course content.",
-        "Probability's active final bank is read-only; a discipline-owned verification sidecar records selected expressions by lesson/source ID, and the adapter derives each gold value from the current keyed option without adding metadata to learner app records."
+        "Probability's active final bank is read-only; a discipline-owned verification sidecar records selected expressions by lesson/source ID, and the adapter derives each gold value from the current keyed option without adding metadata to learner app records.",
+        "Unit-bearing answer pairs fail closed for subject review because the parser normalizes units but this adapter has no dimensional-analysis layer.",
+        "Multi-equality chains and systems fail closed because combined extraction can otherwise accept a matching scalar fragment without validating the full relation."
       ],
       "contract_tests": [
         "tooling/math_verification/test_verify_answer.py",
@@ -270,7 +272,7 @@
       ],
       "security_boundary": "Raw answer text is parsed through Math-Verify; only parser-produced SymPy objects reach symbolic/numeric comparison. Never use eval/exec or treat the verifier as a code sandbox.",
       "upgrade_policy": "Pin both packages together; run adversarial parser and answer-comparison tests. Review assumptions, tolerance and parser behaviour before any acceptance-policy change. For the 0.9.0 Math-Verify candidate, require the current Python verifier and answer-comparison tests before merge; parser changes must not weaken needs-review fallbacks.",
-      "fallback": "Human-reviewed answer keys remain authoritative; if parsing is uncertain or unsupported, return needs-review rather than accepting an answer.",
+      "fallback": "Human-reviewed answer keys remain authoritative; if parsing is uncertain or unsupported, return needs-review rather than accepting an answer. Unit-bearing answer pairs and multi-equality chains/systems are rejected for subject review until dimension-aware and relation-aware comparison contracts exist.",
       "human_acceptance": [
         "A subject reviewer must approve expected answers, domain assumptions, units and tolerance for any benchmark expansion."
       ],
