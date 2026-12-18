@@ -26,9 +26,8 @@ jobs:
   review:
     if: >-
       github.repository == 'guiltythreee/Limitless' &&
-      github.actor == 'guiltythreee' &&
       (
-        github.event_name == 'workflow_dispatch' ||
+        (github.event_name == 'workflow_dispatch' && github.actor == 'guiltythreee') ||
         (
           github.event_name == 'pull_request_target' &&
           github.event.pull_request.user.login == 'guiltythreee' &&
