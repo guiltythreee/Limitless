@@ -697,3 +697,11 @@ Use issue [#535](https://github.com/guiltythreee/Limitless/issues/535) for the r
 **Remaining owner acceptance:** the owner previously opened the original dashboard successfully. Refresh the existing bookmark while signed into the intended Limitless account and confirm the new course/integration overview is visible. Do not share secret values.
 
 **Reuse decision: Borrow.** Reuse the canonical Studies catalogue/taxonomy, generated CP progress tracker, integration registry and existing health-report job contract, Cloudflare deployment smoke checks, Supabase session and current Worker. No new framework, database, auth provider, external dependency or learner-data path was added.
+
+
+## Static export release verification — 18 December 2026
+
+- **PR #777 — deterministic build IDs:** five-module source-derived build IDs and clean rebuild comparisons passed on head `80dd0d6`; isolated staging and Wrangler dry-run passed. The PR remains open pending independent infrastructure review; no production deployment occurred.
+- **PR #784 — asset closure and version-skew detection:** the non-production staging prototype checked all staged HTML routes and resource references; its synthetic regression suite now has 10 cases, including literal JavaScript side-effect imports. Exact-head site-navigation CI passed 10/10 on `fa90ea2`; the current-main rebase must rerun exact-head checks and complete staging before merge.
+- The verifier tracks 23 exact pre-existing missing references: six retired Bookkeys background paths (issue #394), 16 vendored PDF.js viewer images (issue #787), and one optional Codeforces data file. No exceptions are silently ignored; stale allowlist entries fail validation.
+- **Preservation:** no production deployment, Worker configuration, learner data, local book storage, IndexedDB, Supabase state, generated export, or hosting target was changed. Keep the existing static-export publisher and freshness checks fail-closed.
