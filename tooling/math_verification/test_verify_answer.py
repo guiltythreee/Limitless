@@ -35,5 +35,48 @@ class MathVerificationTests(unittest.TestCase):
             self.assertFalse(marker.exists(), "raw answer text must never execute as Python")
 
 
+    def test_percentages_are_compared_as_the_same_dimensionless_value(self):
+        self.assertTrue(compare("50%", "0.5")["match"])
+
+    def test_sign_error_is_rejected(self):
+        self.assertFalse(compare("1/3", "-1/3")["match"])
+
+    def test_near_miss_outside_explicit_tolerance_is_rejected(self):
+        result = compare("1/3", "0.3335", tolerance=0.0001)
+        self.assertFalse(result["match"])
+
+    def test_tolerance_is_absolute_not_relative(self):
+        result = compare("1000000", "1000000.5", tolerance=0.1)
+        self.assertFalse(result["match"])
+
+    def test_multiple_alternative_answers_are_not_accepted_as_a_single_answer(self):
+        result = compare("2", "2 or 3")
+        self.assertFalse(result["match"])
+
+    def test_unit_bearing_pairs_fail_closed_for_subject_review(self):
+        pairs = [
+            ("10 cm", "10 m"),
+            (r"$10\\,\\mathrm{cm}$", r"$10\\,\\mathrm{m}$"),
+            ("5 kilograms", "5 grams"),
+            ("10 m/s", "10 km/h"),
+        ]
+        for gold, candidate in pairs:
+            with self.subTest(gold=gold, candidate=candidate):
+                with self.assertRaisesRegex(ValueError, "does not perform dimensional analysis"):
+                    compare(gold, candidate)
+
+    def test_solution_chain_vs_final_scalar_is_not_auto_accepted(self):
+        # Math-Verify documents this shape as a known false-negative: a chain
+        # gold is not equivalent under its grader to only the final scalar.
+        try:
+            result = compare("a+2z = 2z + a = 101", "101")
+        except ValueError:
+            return  # Unsupported extraction remains fail-closed.
+        self.assertFalse(result["match"])
+
+    def test_equivalent_finite_sets_are_accepted(self):
+        self.assertTrue(compare(r"3 \\cup {2,4}$", r"4$")["match"])
+
+
 if __name__ == "__main__":
     unittest.main()
