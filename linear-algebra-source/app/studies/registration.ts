@@ -11,7 +11,6 @@ import type { StudyDisciplineRegistration } from "../../../shared/studies/contra
 // this adapter so the framework-neutral registry tests do not import React.
 const LINEAR_ALGEBRA_STORAGE_KEY = "la-progress-v1";
 
-|-$/g, "");
 const topicIdForArea = (area: string) => {
   const id = coverageAreas.find((entry) => entry.area === area)?.id;
   if (!id) throw new Error(`Missing stable coverage ID for topic: ${area}`);
