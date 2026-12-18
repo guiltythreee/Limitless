@@ -474,7 +474,7 @@
     } finally { loading = false; refreshButton.disabled = false; }
   }
   $("expand-curriculum").addEventListener("click", () => {
-    $("course-list").querySelectorAll("details").forEach((node) => { node.open = true; });
+    $("course-list").querySelectorAll("details.dev-tree-node, details.dev-tree-unit").forEach((node) => { node.open = true; });
   });
   $("collapse-curriculum").addEventListener("click", () => {
     $("course-list").querySelectorAll("details").forEach((node) => { node.open = false; });
