@@ -48,7 +48,7 @@ export function validateReviewResult(value) {
     if (typeof finding?.recommendation !== "string" || !finding.recommendation.trim() || finding.recommendation.length > 1000) errors.push("finding " + index + " needs a recommendation.");
   }
   if ((Array.isArray(value.unknowns) ? value.unknowns : []).some((item) => typeof item !== "string" || !item.trim() || item.length > 1000)) errors.push("unknowns must contain non-empty strings of at most 1000 characters.");
-  const blockingFinding = (value.findings ?? []).some((item) => ["critical", "high", "medium"].includes(item?.severity));
+  const blockingFinding = Array.isArray(value.findings) && value.findings.some((item) => ["critical", "high", "medium"].includes(item?.severity));
   if (value.decision === "PASS" && (blockingFinding || (value.unknowns ?? []).length > 0)) errors.push("PASS is invalid when medium-or-higher findings or unknowns remain.");
   return { valid: errors.length === 0, errors };
 }
