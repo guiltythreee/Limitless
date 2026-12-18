@@ -2,7 +2,7 @@
   "schema_version": 1,
   "registry_name": "Limitless Open-source Integration Registry",
   "purpose": "Internal maintenance inventory for adopted open-source tools and the separate Lean verification pilot. This is not a learner-data, curriculum, or runtime service registry.",
-  "audited_main_commit": "91082b56aab18ce3a9f185895f86a920783b0f30",
+  "audited_main_commit": "b9aa3033b353181a56389ca055d2058f0ea154bd",
   "registry_policy": {
     "version_source_of_truth": "Each component records its authoritative in-repository version pin or, for the Lean pilot, its open PR source. Update this registry in the same change as any version/pin change.",
     "transitive_dependencies": "Record exact transitive revisions only where a committed lockfile or manifest provides them. Do not infer transitive versions from a direct requirement pin.",
