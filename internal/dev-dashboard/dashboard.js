@@ -19,6 +19,15 @@
     item.href = parsed.toString(); item.target = "_blank"; item.rel = "noopener noreferrer";
     return item;
   }
+
+  function internalLink(path, label, className) {
+    let parsed;
+    try { parsed = new URL(path, window.location.origin); } catch { return el("span", className, label); }
+    if (parsed.origin !== window.location.origin) return el("span", className, label);
+    const item = el("a", className, label);
+    item.href = parsed.toString();
+    return item;
+  }
   function date(value) {
     const parsed = new Date(value || "");
     return Number.isNaN(parsed.getTime()) ? "Date unavailable" : new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(parsed);
@@ -116,11 +125,166 @@
     if (deployment.url) host.append(link(deployment.url, "Open workflow run ↗", "dev-inline-link"));
     return conclusion;
   }
+
+  function readinessLabel(value) {
+    return value === "published" ? "Published" : value === "partial" ? "Partial" : value === "empty" ? "Empty" : value === "planned" ? "Planned" : "Not declared";
+  }
+  function readinessClass(value) {
+    return value === "published" ? "success" : value === "partial" ? "pending" : value === "empty" ? "failure" : "unknown";
+  }
+  function renderCourses(overview) {
+    const host = $("course-list"); host.replaceChildren();
+    if (!overview || !Array.isArray(overview.disciplines)) {
+      host.append(el("p", "dev-muted", "Course source data is unavailable. No progress estimate is being inferred."));
+      $("metric-courses").textContent = "—";
+      $("metric-lessons").textContent = "—";
+      $("metric-planned").textContent = "—";
+      $("learning-track-list").replaceChildren(el("p", "dev-muted", "No separate learning tracks returned."));
+      return;
+    }
+    $("metric-courses").textContent = String(overview.registeredCount);
+    $("metric-lessons").textContent = overview.trackedLessonDenominators + "/" + overview.registeredCount;
+    $("metric-planned").textContent = String(overview.plannedSubjectCount);
+    for (const course of overview.disciplines) {
+      const card = el("article", "dev-course-card");
+      const top = el("div", "dev-course-top");
+      top.append(internalLink(course.href || "/", course.title, "dev-course-title"));
+      top.append(el("span", "dev-state dev-state-" + readinessClass(course.readiness), readinessLabel(course.readiness)));
+      card.append(top);
+      if (course.description) card.append(el("p", "dev-item-meta dev-course-description", course.description));
+      const facts = el("div", "dev-course-facts");
+      facts.append(el("span", "", course.courseCount + (course.courseCount === 1 ? " registered course unit" : " registered course units")));
+      facts.append(el("span", "", course.lessonDenominator === null ? "Lesson denominator not exposed" : course.lessonDenominator + " registered lessons"));
+      card.append(facts);
+      if (course.courseUnits && course.courseUnits.length) {
+        const units = el("ul", "dev-course-units");
+        for (const unit of course.courseUnits) {
+          const item = el("li", "");
+          item.append(el("span", "", unit.title));
+          if (unit.capabilities && unit.capabilities.length) item.append(el("small", "", unit.capabilities.slice(0, 5).join(" · ")));
+          units.append(item);
+        }
+        card.append(units);
+      }
+      if (course.capabilities && course.capabilities.length) {
+        const capabilities = el("div", "dev-tag-list");
+        for (const capability of course.capabilities) capabilities.append(el("span", "dev-tag", capability));
+        card.append(capabilities);
+      }
+      host.append(card);
+    }
+    $("course-progress-note").textContent = overview.semantics || "Readiness and content counts are source metadata, not learner mastery.";
+    const trackHost = $("learning-track-list"); trackHost.replaceChildren();
+    if (!overview.additionalPrograms || !overview.additionalPrograms.length) {
+      trackHost.append(el("p", "dev-muted", "No separate learning tracks were returned."));
+    } else {
+      for (const program of overview.additionalPrograms) {
+        const card = el("article", "dev-course-card dev-learning-track-card");
+        const top = el("div", "dev-course-top");
+        top.append(internalLink(program.href || "/", program.title, "dev-course-title"));
+        top.append(el("span", "dev-state dev-state-unknown", "Learning track"));
+        card.append(top);
+        const facts = el("div", "dev-course-facts");
+        facts.append(el("span", "", program.moduleCount === null ? "Module count unavailable" : program.moduleCount + " modules"));
+        facts.append(el("span", "", (program.checkpoints || []).length + " checkpoints per module"));
+        card.append(facts);
+        if (program.checkpoints && program.checkpoints.length) card.append(el("p", "dev-item-meta", "Checkpoints: " + program.checkpoints.join(" · ")));
+        trackHost.append(card);
+      }
+    }
+    const planned = $("planned-subject-list"); planned.replaceChildren();
+    if (!overview.plannedSubjects || !overview.plannedSubjects.length) {
+      planned.append(el("p", "dev-muted", "No additional planned subject nodes were returned."));
+    } else {
+      for (const subject of overview.plannedSubjects) {
+        const item = el("div", "dev-planned-item");
+        item.append(el("strong", "", subject.title));
+        if (subject.description) item.append(el("small", "", subject.description));
+        planned.append(item);
+      }
+    }
+  }
+  function integrationStatusClass(statusValue) {
+    return statusValue === "Healthy" ? "success" : statusValue === "Degraded" ? "failure" : statusValue === "Needs attention" ? "pending" : "unknown";
+  }
+  function renderIntegrations(data) {
+    const host = $("integration-list"); host.replaceChildren();
+    const overview = data && data.integrations;
+    if (!overview || !Array.isArray(overview.integrations)) {
+      host.append(el("p", "dev-muted", "Integration registry or latest health evidence is unavailable."));
+      $("metric-integrations").textContent = "—";
+      $("integration-run-meta").textContent = "No current health run available.";
+      return;
+    }
+    $("metric-integrations").textContent = overview.counts.healthy + "/" + overview.counts.total;
+    const run = overview.run;
+    $("integration-run-meta").textContent = run
+      ? "Latest main-branch run · " + run.event + " · " + date(run.updatedAt) + " · " + (run.headSha || "").slice(0, 12)
+      : "No main-branch integration health run was returned.";
+    if (run && run.url) $("integration-run-meta").append(link(run.url, "Open run ↗", "dev-inline-link"));
+    for (const integration of overview.integrations) {
+      const card = el("article", "dev-integration-card");
+      const top = el("div", "dev-course-top");
+      top.append(el("strong", "dev-course-title", integration.name));
+      top.append(el("span", "dev-state dev-state-" + integrationStatusClass(integration.health.status), integration.health.status));
+      card.append(top);
+      const components = el("p", "dev-item-meta dev-integration-components");
+      components.textContent = integration.components.map((component) => component.name + (component.version ? " " + component.version : "")).join(" · ") || integration.category;
+      card.append(components);
+      const detail = el("p", "dev-muted dev-integration-rationale", integration.health.rationale);
+      card.append(detail);
+      const points = el("p", "dev-item-meta", (integration.executionModes || []).join(" · ") + " · " + integration.contractTests.length + " contract test references");
+      card.append(points);
+      const disclosure = el("details", "dev-integration-details");
+      const summaryLine = el("summary", "", "Integration details");
+      disclosure.append(summaryLine);
+      if (integration.integrationPoints.length) {
+        disclosure.append(el("p", "dev-item-meta", integration.integrationPoints.join(" ")));
+      }
+      if (integration.ownerPaths.length) disclosure.append(el("p", "dev-item-meta", "Owner paths: " + integration.ownerPaths.join(", ")));
+      if (integration.contractTests.length) disclosure.append(el("p", "dev-item-meta", "Contract tests: " + integration.contractTests.join(" · ")));
+      if (integration.humanAcceptance.length) disclosure.append(el("p", "dev-item-meta", "Human gate: " + integration.humanAcceptance.join(" ")));
+      if (integration.securityBoundary) disclosure.append(el("p", "dev-item-meta", "Boundary: " + integration.securityBoundary));
+      if (integration.health.jobs.length) {
+        const jobs = el("ul", "dev-integration-jobs");
+        for (const job of integration.health.jobs) jobs.append(el("li", "", job.name + ": " + (job.conclusion || job.status)));
+        disclosure.append(jobs);
+      }
+      card.append(disclosure);
+      host.append(card);
+    }
+  }
+
+
+  function renderPlatformSystems(items) {
+    const host = $("platform-system-list"); host.replaceChildren();
+    if (!Array.isArray(items) || !items.length) {
+      host.append(el("p", "dev-muted", "No production subsystem checks were returned."));
+      return;
+    }
+    for (const system of items) {
+      const card = el("article", "dev-platform-card");
+      const top = el("div", "dev-course-top");
+      top.append(el("strong", "dev-course-title", system.name));
+      const kind = system.status === "Verified" ? "success" : system.status === "Degraded" ? "failure" : "unknown";
+      top.append(el("span", "dev-state dev-state-" + kind, system.status));
+      card.append(top);
+      const evidence = el("ul", "dev-platform-evidence");
+      for (const step of system.evidence || []) {
+        evidence.append(el("li", "", step.name + " · " + (step.conclusion || step.status)));
+      }
+      card.append(evidence);
+      if (system.runUrl) card.append(link(system.runUrl, "Production run ↗", "dev-inline-link"));
+      host.append(card);
+    }
+  }
+
   function render(data) {
     $("metric-prs").textContent = String(data.pullRequests.length);
     $("metric-issues").textContent = String(data.issues.length);
     $("metric-review").textContent = String(renderReview(data.pullRequests));
     $("metric-prs-note").textContent = "Exact-head checks loaded for up to 15 PRs";
+    renderCourses(data.courses); renderIntegrations(data); renderPlatformSystems(data.platformSystems);
     renderPulls(data.pullRequests); renderIssues(data.issues); renderMerges(data.recentMerges);
     const deployment = renderDeployment(data.deployment);
     $("metric-deploy").textContent = deployment;
