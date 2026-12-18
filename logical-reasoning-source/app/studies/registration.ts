@@ -1,4 +1,4 @@
-import { lessons, pathways } from "../content";
+import { lessons, pathways, coverageAreas } from "../content";
 import { allQuestions } from "../lib/questions";
 import { LOGICAL_REASONING_CURRICULUM_QUALITY_PROFILE } from "./curriculum-quality-profile";
 import {
@@ -10,6 +10,22 @@ import type { StudyDisciplineRegistration } from "../../../shared/studies/contra
 
 // Must stay aligned with the canonical key in app/lib/store.ts. Kept local to
 // this adapter so the framework-neutral registry tests do not import React.
+const logicalReasoningTopicId = (areaId: string) => `logical-reasoning-topic-${areaId}`;
+const logicalReasoningTopicByLessonId = new Map<string, string>();
+for (const area of coverageAreas) {
+  if (!area.id) throw new Error("Logical Reasoning coverage area is missing its stable topic ID.");
+  for (const lessonId of area.lessonIds) {
+    if (logicalReasoningTopicByLessonId.has(lessonId)) {
+      throw new Error(`Logical Reasoning lesson ${lessonId} is assigned to multiple dashboard topics.`);
+    }
+    logicalReasoningTopicByLessonId.set(lessonId, logicalReasoningTopicId(area.id));
+  }
+}
+const unmappedLogicalReasoningLessons = lessons.filter((lesson) => !logicalReasoningTopicByLessonId.has(lesson.id));
+if (unmappedLogicalReasoningLessons.length) {
+  throw new Error("Logical Reasoning lessons missing coverage topics: " + unmappedLogicalReasoningLessons.map((lesson) => lesson.id).join(", "));
+}
+
 const LOGICAL_REASONING_STORAGE_KEY = "lr-progress-v1";
 
 /**
@@ -58,6 +74,14 @@ export const LOGICAL_REASONING_STUDIES_REGISTRATION = {
         "revision", "bookmarks", "drafts", "timers", "attempt-history", "analytics", "goals", "mastery",
       ],
     },
+    ...coverageAreas.map((area) => ({
+      id: logicalReasoningTopicId(area.id),
+      disciplineId: "logical-reasoning",
+      kind: "topic" as const,
+      title: area.area,
+      description: `${area.status} · ${area.scope}`,
+      parentId: logicalReasoningTopicByLessonId.get(lesson.id)!,
+    })),
     ...lessons.map((lesson) => ({
       id: lesson.id,
       disciplineId: "logical-reasoning",
