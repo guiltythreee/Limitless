@@ -274,7 +274,7 @@ test('Logical Reasoning and Linear Algebra curriculum metadata require source an
   assert.equal(classify(['linear-algebra-source/scripts/validate-curriculum.mjs']).autoMerge, true);
   assert.equal(classify(['logical-reasoning-source/app/components/lesson-card.tsx']).autoMerge, false);
   assert.equal(classify(['linear-algebra-source/app/components/lesson-card.tsx']).autoMerge, false);
-  assert.equal(classify(['linear-algebra-source/app/studies/unmapped-adapter.ts']).autoMerge, false);
+  assert.equal(classify(['linear-algebra-unregistered-source/new-adapter.ts']).autoMerge, false);
 });
 
 test('unmapped tooling paths remain fail-closed', () => {
