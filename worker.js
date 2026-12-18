@@ -184,6 +184,8 @@ function buildRegisteredContentTree(content = []) {
       route: typeof item.route === "string" ? item.route : null,
       parentId: typeof item.parentId === "string" ? item.parentId : null,
       capabilities: Array.isArray(item.capabilities) ? item.capabilities : [],
+      qualityProfile: item.qualityProfile && typeof item.qualityProfile === "object" ? item.qualityProfile : null,
+      qualityEvidence: item.qualityEvidence && typeof item.qualityEvidence === "object" ? item.qualityEvidence : null,
       children: [],
       structureWarning: null,
     }));
@@ -260,11 +262,18 @@ function buildCourseOverview(catalogue, taxonomy, progressTrackers = {}) {
     } : null;
     const courses = Array.isArray(item.courses) ? item.courses : [];
     const registeredContent = Array.isArray(item.content) ? item.content : [];
+    const qualityProfiles = Array.isArray(item.qualityProfiles)
+      ? item.qualityProfiles.filter((profile) => profile && typeof profile.profileId === "string")
+      : [];
+    const attachedProfileUnits = new Set(registeredContent.map((contentItem) => contentItem.id));
+    const unassignedQualityProfiles = qualityProfiles.filter((profile) => !attachedProfileUnits.has(profile.unitId));
     const courseUnits = registeredContent.length
       ? buildRegisteredContentTree(registeredContent)
       : courses.map((course) => ({
         id: course.id, title: course.title, kind: "course", route: course.route || null,
-        capabilities: Array.isArray(course.capabilities) ? course.capabilities : [], children: [],
+        capabilities: Array.isArray(course.capabilities) ? course.capabilities : [],
+        qualityProfile: qualityProfiles.find((profile) => profile.unitId === course.id) || null,
+        qualityEvidence: null, children: [],
       }));
     return {
       id: item.id, title: item.title, description: item.description || "",
@@ -274,6 +283,8 @@ function buildCourseOverview(catalogue, taxonomy, progressTrackers = {}) {
       courseCount: courses.length,
       courseUnits,
       registeredContentCount: registeredContent.length,
+      qualityProfiles: unassignedQualityProfiles,
+      qualityProfileCount: qualityProfiles.length,
       lessonDenominator: completion?.totalContent ?? null,
       completionSource: completion ? "canonical-registration" : null,
       capabilities: Array.isArray(item.capabilities) ? item.capabilities : [],
