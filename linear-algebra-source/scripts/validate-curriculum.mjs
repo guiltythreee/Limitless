@@ -121,7 +121,10 @@ for (const area of coverageAreas) {
   if (typeof area.id !== "string" || !area.id.trim()) fail("Coverage area " + area.area + " needs a stable topic ID.");
   if (topicIds.has(area.id)) fail("Duplicate coverage topic ID " + area.id + ".");
   topicIds.add(area.id);
-  if (!Array.isArray(area.lessonIds)) fail("Coverage area " + area.area + " needs an explicit lessonIds array.");
+  if (!Array.isArray(area.lessonIds)) {
+    fail("Coverage area " + area.area + " needs an explicit lessonIds array.");
+    continue;
+  }
   for (const lessonId of area.lessonIds) {
     if (!seenIds.has(lessonId)) fail("Coverage area " + area.area + " references unknown lesson " + lessonId + ".");
     if (mappedLessonIds.has(lessonId)) fail("Lesson " + lessonId + " is assigned to multiple coverage topics.");
