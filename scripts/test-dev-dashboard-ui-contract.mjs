@@ -5,6 +5,7 @@ const html = readFileSync(new URL("../internal/dev-dashboard/index.html", import
 const script = readFileSync(new URL("../internal/dev-dashboard/dashboard.js", import.meta.url), "utf8");
 const css = readFileSync(new URL("../internal/dev-dashboard/dashboard.css", import.meta.url), "utf8");
 const worker = readFileSync(new URL("../worker.js", import.meta.url), "utf8");
+const integrationHealth = readFileSync(new URL("../tooling/integrations/write_health_report.py", import.meta.url), "utf8");
 
 assert.match(html, /name="robots" content="noindex,nofollow,noarchive"/);
 assert.match(script, /\/api\/internal\/dev-dashboard\/summary/);
@@ -20,4 +21,26 @@ assert.match(worker, /user\.id !== env\.DASHBOARD_OWNER_USER_ID/);
 assert.match(worker, /Cache-Control": "private, no-store"/);
 assert.match(css, /@media\(max-width:680px\)/);
 assert.match(html, /aria-live="polite"/);
+assert.match(html, /Course and content progress/);
+assert.match(html, /Integration health/);
+assert.match(html, /planned-subject-list/);
+assert.match(html, /Other learning tracks/);
+assert.match(html, /Platform systems/);
+assert.match(script, /renderPlatformSystems\(data\.platformSystems\)/);
+assert.match(worker, /LIMITLESS_STUDY_PROGRESS_TRACKERS/);
+assert.match(worker, /Verify Maths Trainer production experience/);
+assert.match(script, /renderCourses\(data\.courses\)/);
+assert.match(script, /renderIntegrations\(data\)/);
+assert.match(worker, /studies-catalog\.js/);
+assert.match(worker, /tooling\/integrations\/registry\.json/);
+assert.match(worker, /trackedLessonDenominators/);
+assert.doesNotMatch(worker, /user_progress|SUPABASE_SERVICE_ROLE_KEY/);
+const pythonHealthMap = [...integrationHealth.matchAll(/\("([^"]+)",\s*"[^"]+",\s*\[([^\]]*)\]\)/g)]
+  .map((match) => [match[1], [...match[2].matchAll(/"([^"]+)"/g)].map((item) => item[1])]);
+const workerMapBlock = /const INTEGRATION_JOB_GROUPS = \{([\s\S]*?)\n\};/.exec(worker)?.[1] || "";
+const workerHealthMap = [...workerMapBlock.matchAll(/"([^"]+)":\s*\[([^\]]*)\]/g)]
+  .map((match) => [match[1], [...match[2].matchAll(/"([^"]+)"/g)].map((item) => item[1])]);
+assert.deepEqual(Object.fromEntries(workerHealthMap), Object.fromEntries(pythonHealthMap),
+  "Dashboard integration job mapping must stay aligned with the existing integration health report.");
+
 console.log("Development dashboard UI/security contract passed.");
