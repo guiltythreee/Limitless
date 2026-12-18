@@ -80,6 +80,7 @@ try {
     assert.match(await page.locator("#course-list").textContent(), /Mathematics/);
     assert.match(await page.locator("#course-list").textContent(), /Probability/);
     assert.match(await page.locator("#course-list").textContent(), /63 lessons in the registered completion denominator/);
+    // Four taxonomy nodes plus the nested registered course disclosure.
     assert.equal(await page.locator("#course-list details").count(), 5);
     await page.locator("#expand-curriculum").click();
     assert.equal(await page.locator("#course-list details[open]").count(), 5);
