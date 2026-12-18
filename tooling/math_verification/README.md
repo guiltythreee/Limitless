@@ -38,3 +38,32 @@ This is an authoring/CI adapter, not a new question schema or content registry. 
 Math-Verify performs expression extraction/equivalence checks and SymPy provides symbolic/numeric comparison. A passing result checks only the supplied answer pair. It does not establish that the question is well-posed, that assumptions and units are correct, that the derivation is valid, or that the canonical answer itself is true. High-risk theorem statements and scientific claims still require appropriate subject review.
 
 The manifest and report are local files. This tool does not read learner submissions, browser storage, Bookkeys files, account data or Supabase.
+
+
+## Probability source adapter
+
+The active Probability question bank remains untouched. A discipline-owned sidecar at `probability-source/verification/math-answer-expressions.json` records selected answer expressions by lesson ID and the question's existing `source` ID:
+
+```json
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "lesson_id": "axioms",
+      "source_id": "E12",
+      "expression": "1 - 0.3",
+      "tolerance": 1e-12
+    }
+  ]
+}
+```
+
+The adapter `tooling/math_verification/validate_probability_bank.py` reads the active `probability-source/app/content/probability-final-bank.ts`, resolves each sidecar record to exactly one question, and derives the gold value from that question's current `options[answer]`. The sidecar stores no copied gold answer and is not imported by the learner app. It does not scrape explanations, infer expressions, or rewrite course content.
+
+Run it after installing the existing Math-Verify requirements:
+
+```sh
+python tooling/math_verification/validate_probability_bank.py
+```
+
+Only explicitly listed records are checked. Absolute tolerance is optional and must be justified per record; the initial decimal cases use a very small tolerance for floating-point representation, while exact integer/fraction cases use exact comparison. The report contains stable IDs and statuses, not answer text. This validates expression-to-key arithmetic only; it does not certify wording, assumptions, units, derivations or academic correctness.
