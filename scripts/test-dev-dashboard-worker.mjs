@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
 import worker from "../worker.js";
 
 const owner = "owner-user-uuid";
@@ -42,6 +44,35 @@ async function test(name, fn) {
   catch (error) { process.stderr.write("FAIL " + name + "\n" + (error.stack || error) + "\n"); process.exitCode = 1; }
   finally { globalThis.fetch = originalFetch; }
 }
+
+
+await test("generated Studies catalogue exposes source-backed Quant Trading and Game Theory lessons", async () => {
+  const sandbox = {};
+  const source = readFileSync(new URL("../studies-catalog.js", import.meta.url), "utf8");
+  runInNewContext(source, sandbox);
+  const catalogue = sandbox.LIMITLESS_STUDIES_CATALOG;
+  assert.ok(Array.isArray(catalogue), "generated Studies catalogue must be available");
+
+  for (const disciplineId of ["quant-trading", "game-theory"]) {
+    const discipline = catalogue.find((item) => item.id === disciplineId);
+    assert.ok(discipline, disciplineId + " registration must be present");
+    const courseIds = new Set(discipline.content.filter((item) => item.kind === "course").map((item) => item.id));
+    const topics = discipline.content.filter((item) => item.kind === "topic");
+    const lessons = discipline.content.filter((item) => item.kind === "lesson");
+    assert.ok(courseIds.size > 0, disciplineId + " must expose its course");
+    assert.ok(topics.length > 0, disciplineId + " must expose source topics");
+    assert.ok(lessons.length > 0, disciplineId + " must expose registered lessons");
+    const topicIds = new Set(topics.map((item) => item.id));
+    for (const lesson of lessons) {
+      assert.ok(topicIds.has(lesson.parentId), disciplineId + " lesson must point to its owning topic: " + lesson.id);
+    }
+  }
+
+  const quant = catalogue.find((item) => item.id === "quant-trading");
+  const quantLessons = quant.content.filter((item) => item.kind === "lesson");
+  assert.equal(quantLessons.some((lesson) => lesson.parentId === "calculus"), false,
+    "canonical mathematics lesson bodies remain owned by Mathematics, not Quant Trading");
+});
 
 await test("missing bearer is rejected before contacting Supabase", async () => {
   let calls = 0; globalThis.fetch = async () => { calls += 1; return response({ id: owner }); };
