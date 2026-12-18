@@ -14,6 +14,7 @@ import { coverageAreas as logicalReasoningCoverageAreas } from "../../logical-re
 import { LOGICAL_REASONING_TOPIC_LESSONS } from "../../logical-reasoning-source/app/studies/curriculum-quality-profile.ts";
 import { COMBINATORICS_STUDIES_REGISTRATION } from "../../combinatorics/registration.ts";
 import { COMBINATORICS_PUBLISHED_TOPICS } from "../../combinatorics/published-topics.mjs";
+import { COMBINATORICS_STAGES } from "../../combinatorics/curriculum-data.mjs";
 import { LESSONS as COMBINATORICS_LESSONS } from "../../combinatorics/lessons.mjs";
 import { coverageAreas } from "../../probability-source/app/content/index.ts";
 import { METALLURGY_STUDIES_REGISTRATION } from "../../metallurgy-source/app/studies/registration.ts";
@@ -131,11 +132,17 @@ const combinatoricsTopics = combinatorics.content.filter((item) => item.kind ===
 const combinatoricsLessons = combinatorics.content.filter((item) => item.kind === "lesson");
 assert.equal(Object.keys(COMBINATORICS_LESSONS).length, 4);
 assert.equal(COMBINATORICS_PUBLISHED_TOPICS.length, 4);
-assert.equal(combinatoricsTopics.length, 4, "only published Combinatorics topics belong in Studies");
-assert.equal(combinatoricsLessons.length, 4, "each published Combinatorics topic must expose its existing lesson");
+assert.equal(combinatoricsTopics.length, 2, "only curriculum stages with published lessons appear as topic groups");
+assert.equal(combinatoricsLessons.length, 4, "all four published Combinatorics lessons appear exactly once");
+assert.deepEqual(combinatoricsTopics.map((item) => item.id), ["combinatorics-stage-counting", "combinatorics-stage-binomial"]);
+assert.deepEqual(combinatoricsLessons.map((item) => item.id), COMBINATORICS_PUBLISHED_TOPICS.map((topic) => topic.id),
+  "published lesson identities remain the existing page topic IDs");
+assert.ok(combinatoricsTopics.every((topic) => topic.parentId === "combinatorics-course"));
 assert.ok(combinatoricsLessons.every((item) =>
   combinatoricsTopics.some((topic) => topic.id === item.parentId)));
-assert.ok(combinatoricsTopics.every((topic) => topic.route?.startsWith("/combinatorics/#topic-")));
+assert.ok(combinatoricsLessons.every((item) => item.route?.startsWith("/combinatorics/#topic-")));
+assert.deepEqual(COMBINATORICS_PUBLISHED_TOPICS.map((topic) => topic.stageId), ["counting", "counting", "counting", "binomial"]);
+assert.ok(COMBINATORICS_STAGES.some((stage) => stage.id === "counting"));
 assert.ok(!combinatorics.content.some((item) =>
   ["stars-bars", "inclusion", "recurrence", "pigeonhole", "generating"].some((id) => item.id.includes(id))),
   "internal Combinatorics outlines must not be presented as published topics or lessons");
