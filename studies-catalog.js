@@ -1,4 +1,5 @@
 /* Generated from app-owned Studies registrations. Do not edit by hand. */
+/* Structural metadata only; no lesson bodies, question payloads or learner progress. */
 globalThis.LIMITLESS_STUDIES_CATALOG = [
   {
     "id": "probability",
@@ -29,6 +30,535 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
           "mastery"
         ],
         "symbol": "◇"
+      }
+    ],
+    "content": [
+      {
+        "id": "probability-course",
+        "kind": "course",
+        "title": "Probability Archive",
+        "description": "Probability theory, inference, stochastic processes and simulation.",
+        "route": "/",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery"
+        ]
+      },
+      {
+        "id": "sample-space",
+        "kind": "lesson",
+        "title": "Sample Spaces & Events",
+        "description": "List what can happen before asking how likely it is.",
+        "route": "/probability/?lesson=sample-space",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "events-operations",
+        "kind": "lesson",
+        "title": "Events & Event Operations",
+        "description": "Combine events with “or”, “and” and “not”.",
+        "route": "/probability/?lesson=events-operations",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "set-theory",
+        "kind": "lesson",
+        "title": "Set Theory & Event Algebra",
+        "description": "The rules that let events be combined like algebra.",
+        "route": "/probability/?lesson=set-theory",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "mutually-exclusive",
+        "kind": "lesson",
+        "title": "Mutually Exclusive Events",
+        "description": "Events that can never happen together.",
+        "route": "/probability/?lesson=mutually-exclusive",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "exhaustive-partitions",
+        "kind": "lesson",
+        "title": "Exhaustive Events & Partitions",
+        "description": "Events that together cover every possibility.",
+        "route": "/probability/?lesson=exhaustive-partitions",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "counting",
+        "kind": "lesson",
+        "title": "The Multiplication Rule & Permutations",
+        "description": "Count outcomes by building them one stage at a time.",
+        "route": "/probability/?lesson=counting",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "combinations",
+        "kind": "lesson",
+        "title": "Combinations & Binomial Coefficients",
+        "description": "Count selections when the order does not matter.",
+        "route": "/probability/?lesson=combinations",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "multinomials",
+        "kind": "lesson",
+        "title": "Repeated Items & Multinomials",
+        "description": "Count arrangements when some objects look identical, and splits into groups.",
+        "route": "/probability/?lesson=multinomials",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "axioms",
+        "kind": "lesson",
+        "title": "The Axioms of Probability",
+        "description": "Build probability from three simple rules.",
+        "route": "/probability/?lesson=axioms",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "properties",
+        "kind": "lesson",
+        "title": "Properties of Probability",
+        "description": "Useful facts that follow from the three axioms.",
+        "route": "/probability/?lesson=properties",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "equally-likely",
+        "kind": "lesson",
+        "title": "Equally Likely Outcomes",
+        "description": "When every outcome has the same chance.",
+        "route": "/probability/?lesson=equally-likely",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "probability-counting",
+        "kind": "lesson",
+        "title": "Probability Using Counting",
+        "description": "Combine counting rules with equally likely outcomes.",
+        "route": "/probability/?lesson=probability-counting",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "geometric-probability",
+        "kind": "lesson",
+        "title": "Geometric Probability",
+        "description": "Choose a point at random and measure length, area or volume.",
+        "route": "/probability/?lesson=geometric-probability",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "de-morgan",
+        "kind": "lesson",
+        "title": "De Morgan’s Laws",
+        "description": "How complements turn “or” into “and”.",
+        "route": "/probability/?lesson=de-morgan",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "continuity",
+        "kind": "lesson",
+        "title": "Continuity of Probability",
+        "description": "Probabilities of growing or shrinking sequences of events.",
+        "route": "/probability/?lesson=continuity",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "advanced-counting",
+        "kind": "lesson",
+        "title": "Inclusion–Exclusion & Counting by Cases",
+        "description": "Count complicated events without double-counting outcomes.",
+        "route": "/probability/?lesson=advanced-counting",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "occupancy-coupon",
+        "kind": "lesson",
+        "title": "Occupancy, Matching & Coupon Collection",
+        "description": "Model repeated choices, collisions, and waiting until every type appears.",
+        "route": "/probability/?lesson=occupancy-coupon",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "random-permutations",
+        "kind": "lesson",
+        "title": "Random Permutations, Fixed Points & Derangements",
+        "description": "Analyse random arrangements without treating position events as independent.",
+        "route": "/probability/?lesson=random-permutations",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "conditional",
+        "kind": "lesson",
+        "title": "Conditional Probability",
+        "description": "Update probabilities when new information arrives.",
+        "route": "/probability/?lesson=conditional",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "conditional-independence",
+        "kind": "lesson",
+        "title": "Conditional Probability & Independence",
+        "description": "Separate independence, mutual exclusion, and independence after observing evidence.",
+        "route": "/probability/?lesson=conditional-independence",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "total-probability",
+        "kind": "lesson",
+        "title": "Partitions, Total Probability & Bayes",
+        "description": "Combine multiple possible causes and update beliefs from evidence.",
+        "route": "/probability/?lesson=total-probability",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "gamblers-ruin",
+        "kind": "lesson",
+        "title": "First-Step Analysis & Gambler's Ruin",
+        "description": "Use first-step analysis to solve a classic random-walk problem.",
+        "route": "/probability/?lesson=gamblers-ruin",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "simpson-prosecutor",
+        "kind": "lesson",
+        "title": "Simpson's Paradox & the Prosecutor's Fallacy",
+        "description": "Two classic traps involving conditional probabilities and base rates.",
+        "route": "/probability/?lesson=simpson-prosecutor",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "bayes",
+        "kind": "lesson",
+        "title": "Bayes' Theorem",
+        "description": "Reverse a conditional probability carefully.",
+        "route": "/probability/?lesson=bayes",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "bayesian-inference",
+        "kind": "lesson",
+        "title": "Bayesian Updating & Posterior Prediction",
+        "description": "Update an uncertain probability and predict future observations.",
+        "route": "/probability/?lesson=bayesian-inference",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "random-variables",
+        "kind": "lesson",
+        "title": "Random Variables & Expectation",
+        "description": "Turn outcomes into numbers and summarize them.",
+        "route": "/probability/?lesson=random-variables",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "distributions",
+        "kind": "lesson",
+        "title": "Core Distributions",
+        "description": "Recognize common models and when to use them.",
+        "route": "/probability/?lesson=distributions",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "discrete-distributions",
+        "kind": "lesson",
+        "title": "Discrete Distributions & Model Choice",
+        "description": "Choose a distribution from the experiment, not from a memorised list.",
+        "route": "/probability/?lesson=discrete-distributions",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "negative-binomial",
+        "kind": "lesson",
+        "title": "Negative Binomial & Repeated Successes",
+        "description": "Model the number of trials needed to collect a fixed number of successes.",
+        "route": "/probability/?lesson=negative-binomial",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "expectation-variance",
+        "kind": "lesson",
+        "title": "Expectation, Indicators & Variance",
+        "description": "Use weighted averages and indicators to simplify random quantities.",
+        "route": "/probability/?lesson=expectation-variance",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "continuous-rv",
+        "kind": "lesson",
+        "title": "Continuous Random Variables & Transformations",
+        "description": "Work with densities, distribution functions, and transformed random quantities.",
+        "route": "/probability/?lesson=continuous-rv",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "normal-distribution",
+        "kind": "lesson",
+        "title": "Normal Distribution & Standardization",
+        "description": "Standardize normal variables and combine independent normal measurements.",
+        "route": "/probability/?lesson=normal-distribution",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "gamma-beta-distributions",
+        "kind": "lesson",
+        "title": "Gamma, Exponential & Beta Distributions",
+        "description": "Connect waiting-time distributions and models on a bounded interval.",
+        "route": "/probability/?lesson=gamma-beta-distributions",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "joint-distributions",
+        "kind": "lesson",
+        "title": "Joint Distributions, Covariance & Dependence",
+        "description": "Move from one random variable to vectors of random variables.",
+        "route": "/probability/?lesson=joint-distributions",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "conditional-expectation",
+        "kind": "lesson",
+        "title": "Conditional Expectation & Variance Decomposition",
+        "description": "Average within each information set, then average across information sets.",
+        "route": "/probability/?lesson=conditional-expectation",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "joint-transformations",
+        "kind": "lesson",
+        "title": "Joint Transformations & the Jacobian",
+        "description": "Transform two random variables without losing probability mass.",
+        "route": "/probability/?lesson=joint-transformations",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "multivariate-normal",
+        "kind": "lesson",
+        "title": "The Multivariate Normal & Gaussian Vectors",
+        "description": "Describe jointly normal variables through a mean vector and covariance matrix, and use them for portfolios and conditioning.",
+        "route": "/probability/?lesson=multivariate-normal",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "sums-convolution",
+        "kind": "lesson",
+        "title": "Sums of Random Variables & Convolution",
+        "description": "Find distributions of sums by combining the ways variables can add to a target.",
+        "route": "/probability/?lesson=sums-convolution",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "generating-functions",
+        "kind": "lesson",
+        "title": "Probability Generating Functions & MGFs",
+        "description": "Encode a distribution in a function so sums and moments become easier.",
+        "route": "/probability/?lesson=generating-functions",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "order-statistics",
+        "kind": "lesson",
+        "title": "Order Statistics, Minima & Maxima",
+        "description": "Find the distributions of the smallest and largest sample observations.",
+        "route": "/probability/?lesson=order-statistics",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "copulas-dependence",
+        "kind": "lesson",
+        "title": "Dependence Beyond Correlation: Copulas & Tail Dependence",
+        "description": "Separate marginal distributions from dependence, and measure dependence with rank correlations and tail dependence.",
+        "route": "/probability/?lesson=copulas-dependence",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "limit-theorems",
+        "kind": "lesson",
+        "title": "Law of Large Numbers",
+        "description": "Understand why empirical averages stabilize.",
+        "route": "/probability/?lesson=limit-theorems",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "limit-theorems-deep",
+        "kind": "lesson",
+        "title": "Convergence, LLN & the Central Limit Theorem",
+        "description": "Understand what becomes stable with many observations—and what remains random.",
+        "route": "/probability/?lesson=limit-theorems-deep",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "concentration-inequalities",
+        "kind": "lesson",
+        "title": "Markov, Chebyshev & Concentration Bounds",
+        "description": "Prove conservative bounds when the full distribution is unknown.",
+        "route": "/probability/?lesson=concentration-inequalities",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "chernoff-hoeffding",
+        "kind": "lesson",
+        "title": "Chernoff & Hoeffding Tail Bounds",
+        "description": "Use exponential moments to bound rare deviations of sums.",
+        "route": "/probability/?lesson=chernoff-hoeffding",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "heavy-tails-extremes",
+        "kind": "lesson",
+        "title": "Heavy Tails, Extremes & Rare Events",
+        "description": "Compare light and heavy tails, see when moments and the CLT fail, and size the largest of many observations.",
+        "route": "/probability/?lesson=heavy-tails-extremes",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "borel-cantelli",
+        "kind": "lesson",
+        "title": "Limsup, Liminf & Borel–Cantelli",
+        "description": "Events that happen infinitely often, and when that has probability 0.",
+        "route": "/probability/?lesson=borel-cantelli",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "likelihood-estimation",
+        "kind": "lesson",
+        "title": "Likelihood, Estimation & Maximum Likelihood",
+        "description": "Turn a probability model into an estimator and assess its sampling behaviour.",
+        "route": "/probability/?lesson=likelihood-estimation",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "confidence-hypothesis-tests",
+        "kind": "lesson",
+        "title": "Confidence Intervals & Hypothesis Testing",
+        "description": "Quantify estimation uncertainty and make decisions with controlled error rates.",
+        "route": "/probability/?lesson=confidence-hypothesis-tests",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "markov",
+        "kind": "lesson",
+        "title": "Markov Chains",
+        "description": "Model systems that move between states.",
+        "route": "/probability/?lesson=markov",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "markov-chain-analysis",
+        "kind": "lesson",
+        "title": "Markov Chains: Stationarity & Hitting",
+        "description": "Study long-run behaviour, absorbing states, and expected times to reach a target.",
+        "route": "/probability/?lesson=markov-chain-analysis",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "random-walks",
+        "kind": "lesson",
+        "title": "Random Walks & Gambler's Ruin",
+        "description": "Analyse hitting probabilities and absorption times in discrete random walks.",
+        "route": "/probability/?lesson=random-walks",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "brownian-motion",
+        "kind": "lesson",
+        "title": "Brownian Motion & Geometric Brownian Motion",
+        "description": "Define Brownian motion as the continuous-time limit of a random walk and use its covariance, reflection principle and exponential form.",
+        "route": "/probability/?lesson=brownian-motion",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "branching-processes",
+        "kind": "lesson",
+        "title": "Branching Processes & Extinction",
+        "description": "Model populations that reproduce independently each generation.",
+        "route": "/probability/?lesson=branching-processes",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "poisson-processes",
+        "kind": "lesson",
+        "title": "Poisson Processes & Waiting Times",
+        "description": "Connect event counts, exponential waiting times, and independent increments.",
+        "route": "/probability/?lesson=poisson-processes",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "reliability-hazards",
+        "kind": "lesson",
+        "title": "Reliability, Survival & Hazard Rates",
+        "description": "Model component lifetimes and combine component reliability.",
+        "route": "/probability/?lesson=reliability-hazards",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "measure-theoretic-foundations",
+        "kind": "lesson",
+        "title": "Measure-Theoretic Foundations: σ-Algebras, Integrals & Convergence",
+        "description": "Make the foundations precise: events as a σ-algebra, expectation as an integral, and the convergence theorems that justify exchanging limits.",
+        "route": "/probability/?lesson=measure-theoretic-foundations",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "martingales",
+        "kind": "lesson",
+        "title": "Martingales, Stopping Times & Fair Games",
+        "description": "Formalize fair-game reasoning using conditional expectation.",
+        "route": "/probability/?lesson=martingales",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "change-of-measure",
+        "kind": "lesson",
+        "title": "Change of Measure, Likelihood Ratios & Risk-Neutral Pricing",
+        "description": "Reweight a probability model with a likelihood ratio, use it for importance sampling, and see how risk-neutral pricing arises.",
+        "route": "/probability/?lesson=change-of-measure",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "renewal-queueing",
+        "kind": "lesson",
+        "title": "Renewal Processes & the M/M/1 Queue",
+        "description": "Connect renewal rates with a basic queueing model.",
+        "route": "/probability/?lesson=renewal-queueing",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "monte-carlo",
+        "kind": "lesson",
+        "title": "Monte Carlo Estimation & Variance Reduction",
+        "description": "Turn random sampling into a numerical method with measurable error.",
+        "route": "/probability/?lesson=monte-carlo",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "mcmc",
+        "kind": "lesson",
+        "title": "MCMC & Metropolis–Hastings",
+        "description": "Sample from distributions that are difficult to normalize or sample from directly.",
+        "route": "/probability/?lesson=mcmc",
+        "parentId": "probability-course"
+      },
+      {
+        "id": "bayesian-computation",
+        "kind": "lesson",
+        "title": "Bayesian Computation & Posterior Diagnostics",
+        "description": "Approximate posterior expectations with simulation and judge whether an MCMC run is trustworthy.",
+        "route": "/probability/?lesson=bayesian-computation",
+        "parentId": "probability-course"
       }
     ],
     "capabilities": [
@@ -71,6 +601,22 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "symbol": "σ"
       }
     ],
+    "content": [
+      {
+        "id": "statistics-course",
+        "kind": "course",
+        "title": "Statistics Workspace",
+        "route": "/",
+        "capabilities": []
+      },
+      {
+        "id": "statistics-mean",
+        "kind": "topic",
+        "title": "Mean",
+        "description": "The mean is the sum of the values divided by the number of values.",
+        "parentId": "statistics-course"
+      }
+    ],
     "capabilities": []
   },
   {
@@ -102,6 +648,241 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
           "mastery"
         ],
         "symbol": "⊢"
+      }
+    ],
+    "content": [
+      {
+        "id": "reasoning-course",
+        "kind": "course",
+        "title": "Reasoning Archive",
+        "description": "Formal logic, deduction, puzzle strategy and interview-style reasoning.",
+        "route": "/logical-reasoning/studies",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery"
+        ]
+      },
+      {
+        "id": "statements-connectives",
+        "kind": "lesson",
+        "title": "Statements, Connectives & Truth Tables",
+        "description": "Turn sentences into propositions and compute their truth values.",
+        "parentId": "reasoning-course"
+      },
+      {
+        "id": "logical-equivalence",
+        "kind": "lesson",
+        "title": "Logical Equivalence, De Morgan & Negation",
+        "description": "Rewrite statements in equivalent forms and negate them correctly.",
+        "parentId": "reasoning-course"
+      },
+      {
+        "id": "tautologies-simplification",
+        "kind": "lesson",
+        "title": "Tautologies, Contradictions & Simplifying Formulas",
+        "description": "Classify formulas and decide them without a full truth table.",
+        "parentId": "reasoning-course"
+      },
+      {
+        "id": "conditionals",
+        "kind": "lesson",
+        "title": "Conditionals, Converse & Contrapositive",
+        "description": "Read “if … then” statements correctly and rewrite them in equivalent forms.",
+        "parentId": "reasoning-course"
+      },
+      {
+        "id": "valid-arguments",
+        "kind": "lesson",
+        "title": "Valid Arguments & Rules of Inference",
+        "description": "Decide whether a conclusion truly follows from its premises.",
+        "parentId": "reasoning-course"
+      },
+      {
+        "id": "necessary-sufficient",
+        "kind": "lesson",
+        "title": "Necessary, Sufficient & “Unless”",
+        "description": "Translate conditional wording correctly.",
+        "parentId": "reasoning-course"
+      },
+      {
+        "id": "quantifiers",
+        "kind": "lesson",
+        "title": "Quantifiers & Their Negations",
+        "description": "Say “for all” and “there exists” precisely, and negate them without error.",
+        "parentId": "reasoning-course"
+      },
+      {
+        "id": "syllogisms-sets",
+        "kind": "lesson",
+        "title": "Syllogisms & Set Diagrams",
+        "description": "Test categorical arguments with Venn diagrams.",
+        "parentId": "reasoning-course"
+      },
+      {
+        "id": "quantified-proofs",
+        "kind": "lesson",
+        "title": "Proving Quantified Statements: Witnesses & Arbitrary Elements",
+        "description": "Prove and disprove statements with ∀ and ∃.",
+        "parentId": "reasoning-course"
+      },
+      {
+        "id": "knights-knaves",
+        "kind": "lesson",
+        "title": "Knights, Knaves & Truth-Teller Puzzles",
+        "description": "Solve puzzles in which some speakers always lie.",
+        "parentId": "reasoning-course"
+      },
+      {
+        "id": "case-analysis",
+        "kind": "lesson",
+        "title": "Case Analysis & Proof by Contradiction",
+        "description": "Split a problem into exhaustive cases, or assume the opposite and reach an absurdity.",
+        "parentId": "reasoning-course"
+      },
+      {
+        "id": "self-reference-consistency",
+        "kind": "lesson",
+        "title": "Self-Reference, Paradoxes & Consistency",
+        "description": "See why some statements cannot be given a truth value, and test sets of statements for consistency.",
+        "parentId": "reasoning-course"
+      },
+      {
+        "id": "linear-ordering",
+        "kind": "lesson",
+        "title": "Linear Ordering & Chained Inequalities",
+        "description": "Place items in a line from comparison clues.",
+        "parentId": "reasoning-course"
+      },
+      {
+        "id": "grid-matching",
+        "kind": "lesson",
+        "title": "Grid Puzzles & Elimination",
+        "description": "Solve matching puzzles with a grid and systematic elimination.",
+        "parentId": "reasoning-course"
+      },
+      {
+        "id": "arrangements-adjacency",
+        "kind": "lesson",
+        "title": "Arrangements, Adjacency & Circular Seating",
+        "description": "Count seatings under adjacency and position constraints.",
+        "parentId": "reasoning-course"
+      },
+      {
+        "id": "sequences-patterns",
+        "kind": "lesson",
+        "title": "Number Sequences & Patterns",
+        "description": "Find the rule behind a sequence and justify it.",
+        "parentId": "reasoning-course"
+      },
+      {
+        "id": "modular-reasoning",
+        "kind": "lesson",
+        "title": "Parity, Remainders & Modular Arithmetic",
+        "description": "Use remainders to prove impossibility and to compute large powers.",
+        "parentId": "reasoning-course"
+      },
+      {
+        "id": "divisibility-digits",
+        "kind": "lesson",
+        "title": "Divisibility Rules & Digit Puzzles",
+        "description": "Use divisibility tests to solve digit puzzles.",
+        "parentId": "reasoning-course"
+      },
+      {
+        "id": "induction",
+        "kind": "lesson",
+        "title": "Mathematical Induction",
+        "description": "Prove a statement for every positive integer in two steps.",
+        "parentId": "reasoning-course"
+      },
+      {
+        "id": "invariants-extremal",
+        "kind": "lesson",
+        "title": "Invariants, Pigeonhole & Extremal Arguments",
+        "description": "Find quantities that never change, and use the pigeonhole and extremal principles.",
+        "parentId": "reasoning-course"
+      },
+      {
+        "id": "strong-induction",
+        "kind": "lesson",
+        "title": "Strong Induction & Recursive Reasoning",
+        "description": "Prove statements where each case depends on several earlier cases.",
+        "parentId": "reasoning-course"
+      },
+      {
+        "id": "winning-positions",
+        "kind": "lesson",
+        "title": "Winning & Losing Positions",
+        "description": "Classify game positions by working backwards from the end.",
+        "parentId": "reasoning-course"
+      },
+      {
+        "id": "strategy-symmetry",
+        "kind": "lesson",
+        "title": "Symmetry Strategies & Backward Induction",
+        "description": "Win games by mirroring, and solve sequential decisions from the end.",
+        "parentId": "reasoning-course"
+      },
+      {
+        "id": "nim-xor",
+        "kind": "lesson",
+        "title": "Nim & the XOR Rule",
+        "description": "Solve Nim with the XOR (binary) rule.",
+        "parentId": "reasoning-course"
+      },
+      {
+        "id": "fermi-estimation",
+        "kind": "lesson",
+        "title": "Fermi Estimation",
+        "description": "Break an unknown quantity into factors you can estimate.",
+        "parentId": "reasoning-course"
+      },
+      {
+        "id": "bounds-sanity",
+        "kind": "lesson",
+        "title": "Bounds, Units & Sanity Checks",
+        "description": "Bracket an answer between two bounds and test it against common sense.",
+        "parentId": "reasoning-course"
+      },
+      {
+        "id": "scaling-rates",
+        "kind": "lesson",
+        "title": "Scaling Laws, Rates & Doubling",
+        "description": "Estimate how quantities change with size, rate and time.",
+        "parentId": "reasoning-course"
+      },
+      {
+        "id": "information-counting",
+        "kind": "lesson",
+        "title": "Information Counting & Weighing Puzzles",
+        "description": "Use the number of possible outcomes to bound how many tests a puzzle needs.",
+        "parentId": "reasoning-course"
+      },
+      {
+        "id": "mixed-problem-sets",
+        "kind": "lesson",
+        "title": "Mixed Interview Problems: Putting the Tools Together",
+        "description": "Solve problems that do not name their technique, and check the answer.",
+        "parentId": "reasoning-course"
+      },
+      {
+        "id": "hats-parity",
+        "kind": "lesson",
+        "title": "Hats, Cards & Parity Strategies",
+        "description": "Use parity to pass information with a single announcement.",
+        "parentId": "reasoning-course"
       }
     ],
     "capabilities": [
@@ -157,6 +938,199 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
           "mastery"
         ],
         "symbol": "⊞"
+      }
+    ],
+    "content": [
+      {
+        "id": "algebra-course",
+        "kind": "course",
+        "title": "Algebra Archive",
+        "description": "Vectors, linear systems, matrix algebra and factorisations, building toward eigenvalues and the SVD.",
+        "route": "/",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery"
+        ]
+      },
+      {
+        "id": "vectors-linear-combinations",
+        "kind": "lesson",
+        "title": "Vectors, Linear Combinations & Span",
+        "description": "Add and scale vectors, form linear combinations and describe everything they can reach.",
+        "route": "/linear-algebra/?lesson=vectors-linear-combinations",
+        "parentId": "algebra-course"
+      },
+      {
+        "id": "linear-systems",
+        "kind": "lesson",
+        "title": "Linear Systems: Row & Column Pictures",
+        "description": "Write systems as Ax = b, see them as intersecting lines or as combinations of columns, and solve them by elimination.",
+        "route": "/linear-algebra/?lesson=linear-systems",
+        "parentId": "algebra-course"
+      },
+      {
+        "id": "row-reduction-solution-sets",
+        "kind": "lesson",
+        "title": "Row Reduction, Pivots & Free Variables",
+        "description": "Reduce to RREF, read off rank, and write the complete solution set of a linear system.",
+        "route": "/linear-algebra/?lesson=row-reduction-solution-sets",
+        "parentId": "algebra-course"
+      },
+      {
+        "id": "matrix-algebra",
+        "kind": "lesson",
+        "title": "Matrix Multiplication, Transpose & Composition",
+        "description": "Multiply matrices, understand products as composition, and use transposes correctly.",
+        "route": "/linear-algebra/?lesson=matrix-algebra",
+        "parentId": "algebra-course"
+      },
+      {
+        "id": "inverses",
+        "kind": "lesson",
+        "title": "Inverses & Invertibility",
+        "description": "Decide when a square matrix has an inverse and compute it by Gauss–Jordan elimination or the 2 × 2 formula.",
+        "route": "/linear-algebra/?lesson=inverses",
+        "parentId": "algebra-course"
+      },
+      {
+        "id": "lu-elementary",
+        "kind": "lesson",
+        "title": "Elementary Matrices & LU Factorization",
+        "description": "Record elimination as matrix multiplication and use the LU factorization to solve systems efficiently.",
+        "route": "/linear-algebra/?lesson=lu-elementary",
+        "parentId": "algebra-course"
+      },
+      {
+        "id": "subspaces",
+        "kind": "lesson",
+        "title": "Vector Spaces & Subspaces",
+        "description": "Learn the subspace test and recognise null spaces, column spaces and spans as subspaces.",
+        "route": "/linear-algebra/?lesson=subspaces",
+        "parentId": "algebra-course"
+      },
+      {
+        "id": "linear-independence",
+        "kind": "lesson",
+        "title": "Linear Independence",
+        "description": "Decide when a set of vectors has redundancy, using combinations and pivots.",
+        "route": "/linear-algebra/?lesson=linear-independence",
+        "parentId": "algebra-course"
+      },
+      {
+        "id": "basis-dimension",
+        "kind": "lesson",
+        "title": "Basis, Dimension & Coordinates",
+        "description": "Describe a subspace with a basis, measure it with its dimension, and compute coordinates.",
+        "route": "/linear-algebra/?lesson=basis-dimension",
+        "parentId": "algebra-course"
+      },
+      {
+        "id": "four-subspaces",
+        "kind": "lesson",
+        "title": "The Four Fundamental Subspaces",
+        "description": "See every matrix as four subspaces, find a basis for each, and read their dimensions from the rank.",
+        "route": "/linear-algebra/?lesson=four-subspaces",
+        "parentId": "algebra-course"
+      },
+      {
+        "id": "rank-nullity",
+        "kind": "lesson",
+        "title": "Rank–Nullity & Solvability",
+        "description": "Use rank to count solutions, test solvability, and classify matrices as full-rank or not.",
+        "route": "/linear-algebra/?lesson=rank-nullity",
+        "parentId": "algebra-course"
+      },
+      {
+        "id": "linear-maps",
+        "kind": "lesson",
+        "title": "Linear Transformations & Their Matrices",
+        "description": "Treat matrices as functions, build the standard matrix of a map, and read kernel and image from it.",
+        "route": "/linear-algebra/?lesson=linear-maps",
+        "parentId": "algebra-course"
+      },
+      {
+        "id": "orthogonality",
+        "kind": "lesson",
+        "title": "Orthogonality & Orthonormal Bases",
+        "description": "Use perpendicular vectors, orthonormal bases and orthogonal matrices to make coordinates easy.",
+        "route": "/linear-algebra/?lesson=orthogonality",
+        "parentId": "algebra-course"
+      },
+      {
+        "id": "projections",
+        "kind": "lesson",
+        "title": "Projections & Closest Points",
+        "description": "Find the closest point in a subspace and build projection matrices.",
+        "route": "/linear-algebra/?lesson=projections",
+        "parentId": "algebra-course"
+      },
+      {
+        "id": "least-squares",
+        "kind": "lesson",
+        "title": "Least Squares & Regression",
+        "description": "Fit the best line or model to inconsistent data using the normal equations.",
+        "route": "/linear-algebra/?lesson=least-squares",
+        "parentId": "algebra-course"
+      },
+      {
+        "id": "determinants",
+        "kind": "lesson",
+        "title": "Determinants & Their Properties",
+        "description": "Compute determinants by elimination and use their rules to test invertibility and measure volume.",
+        "route": "/linear-algebra/?lesson=determinants",
+        "parentId": "algebra-course"
+      },
+      {
+        "id": "cofactors-cramer",
+        "kind": "lesson",
+        "title": "Cofactors, Cramer's Rule & Volume",
+        "description": "Expand determinants along rows or columns, build inverses from cofactors, and solve small systems with Cramer's rule.",
+        "route": "/linear-algebra/?lesson=cofactors-cramer",
+        "parentId": "algebra-course"
+      },
+      {
+        "id": "gram-schmidt-qr",
+        "kind": "lesson",
+        "title": "Gram–Schmidt & the QR Factorization",
+        "description": "Turn independent vectors into an orthonormal basis and factor A = QR for stable least squares.",
+        "route": "/linear-algebra/?lesson=gram-schmidt-qr",
+        "parentId": "algebra-course"
+      },
+      {
+        "id": "eigenvalues-eigenvectors",
+        "kind": "lesson",
+        "title": "Eigenvalues & Eigenvectors",
+        "description": "Find the special directions a matrix only stretches, using the characteristic polynomial.",
+        "route": "/linear-algebra/?lesson=eigenvalues-eigenvectors",
+        "parentId": "algebra-course"
+      },
+      {
+        "id": "diagonalization",
+        "kind": "lesson",
+        "title": "Diagonalization & Matrix Powers",
+        "description": "Write A = PDP⁻¹, decide when it is possible, and compute powers of A with it.",
+        "route": "/linear-algebra/?lesson=diagonalization",
+        "parentId": "algebra-course"
+      },
+      {
+        "id": "powers-markov",
+        "kind": "lesson",
+        "title": "Powers, Difference Equations & Markov Chains",
+        "description": "Use eigenvalues to predict long-run behaviour of repeated matrix multiplication and Markov chains.",
+        "route": "/linear-algebra/?lesson=powers-markov",
+        "parentId": "algebra-course"
       }
     ],
     "capabilities": [
@@ -285,6 +1259,1271 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "symbol": "⛓"
       }
     ],
+    "content": [
+      {
+        "id": "mt200",
+        "kind": "course",
+        "title": "MT200 — Testing of Materials",
+        "description": "The five-module MT200 course plan, with four practice papers and their model solutions/marking schemes. Includes materials classification, tension and compression, hardness, torsion, impact, fatigue and creep.",
+        "route": "/mt200",
+        "capabilities": [
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery"
+        ]
+      },
+      {
+        "id": "mt200:m1",
+        "kind": "topic",
+        "title": "Introduction to Materials",
+        "parentId": "mt200",
+        "capabilities": [
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery"
+        ]
+      },
+      {
+        "id": "mt200:m2",
+        "kind": "topic",
+        "title": "Tension and Compression Testing",
+        "parentId": "mt200",
+        "capabilities": [
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery"
+        ]
+      },
+      {
+        "id": "mt200:m3",
+        "kind": "topic",
+        "title": "Hardness Testing",
+        "parentId": "mt200",
+        "capabilities": [
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery"
+        ]
+      },
+      {
+        "id": "mt200:m4",
+        "kind": "topic",
+        "title": "Miscellaneous Testing Methods",
+        "parentId": "mt200",
+        "capabilities": [
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery"
+        ]
+      },
+      {
+        "id": "mt200:m5",
+        "kind": "topic",
+        "title": "Practical Exposure",
+        "parentId": "mt200",
+        "capabilities": [
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery"
+        ]
+      },
+      {
+        "id": "wo200",
+        "kind": "course",
+        "title": "WO200 — Mechanics of Materials",
+        "description": "Seven modules of lessons and 126 explained questions covering beam statics, flexure, beam shear, deflection, torsion, stress transformation and constant-strength beams.",
+        "route": "/wo200",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "practice",
+          "answer-review"
+        ]
+      },
+      {
+        "id": "wo200:m1",
+        "kind": "topic",
+        "title": "Beam Statics and Diagrams",
+        "parentId": "wo200",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "practice",
+          "answer-review"
+        ]
+      },
+      {
+        "id": "wo200:m1:lesson",
+        "kind": "lesson",
+        "title": "Beam Statics and Diagrams",
+        "parentId": "wo200:m1",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "wo200:m2",
+        "kind": "topic",
+        "title": "Bending Stress and Section Properties",
+        "parentId": "wo200",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "practice",
+          "answer-review"
+        ]
+      },
+      {
+        "id": "wo200:m2:lesson",
+        "kind": "lesson",
+        "title": "Bending Stress and Section Properties",
+        "parentId": "wo200:m2",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "wo200:m3",
+        "kind": "topic",
+        "title": "Shear Stress in Beams",
+        "parentId": "wo200",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "practice",
+          "answer-review"
+        ]
+      },
+      {
+        "id": "wo200:m3:lesson",
+        "kind": "lesson",
+        "title": "Shear Stress in Beams",
+        "parentId": "wo200:m3",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "wo200:m4",
+        "kind": "topic",
+        "title": "Curvature and Deflection of Beams",
+        "parentId": "wo200",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "practice",
+          "answer-review"
+        ]
+      },
+      {
+        "id": "wo200:m4:lesson",
+        "kind": "lesson",
+        "title": "Curvature and Deflection of Beams",
+        "parentId": "wo200:m4",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "wo200:m5",
+        "kind": "topic",
+        "title": "Torsion of Circular Shafts",
+        "parentId": "wo200",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "practice",
+          "answer-review"
+        ]
+      },
+      {
+        "id": "wo200:m5:lesson",
+        "kind": "lesson",
+        "title": "Torsion of Circular Shafts",
+        "parentId": "wo200:m5",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "wo200:m6",
+        "kind": "topic",
+        "title": "Stress Transformation and Principal Stresses",
+        "parentId": "wo200",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "practice",
+          "answer-review"
+        ]
+      },
+      {
+        "id": "wo200:m6:lesson",
+        "kind": "lesson",
+        "title": "Stress Transformation and Principal Stresses",
+        "parentId": "wo200:m6",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "wo200:m7",
+        "kind": "topic",
+        "title": "Constant-Strength Beams",
+        "parentId": "wo200",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "practice",
+          "answer-review"
+        ]
+      },
+      {
+        "id": "wo200:m7:lesson",
+        "kind": "lesson",
+        "title": "Constant-Strength Beams",
+        "parentId": "wo200:m7",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "mt201",
+        "kind": "course",
+        "title": "MT201 — Metallurgical Thermodynamics",
+        "description": "379 chapter-wise MCQs across seventeen chapters — the thermodynamic laws, solution models, phase stability, metallurgical reactions, electrochemical thermodynamics, kinetics and high-entropy alloys — with worked solutions and a timed exam simulator.",
+        "route": "/mt201",
+        "capabilities": [
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery"
+        ]
+      },
+      {
+        "id": "mt201:ch01",
+        "kind": "topic",
+        "title": "Foundations & System Concepts",
+        "parentId": "mt201",
+        "capabilities": [
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery"
+        ]
+      },
+      {
+        "id": "mt201:ch02",
+        "kind": "topic",
+        "title": "Zeroth Law & Temperature",
+        "parentId": "mt201",
+        "capabilities": [
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery"
+        ]
+      },
+      {
+        "id": "mt201:ch03",
+        "kind": "topic",
+        "title": "First Law, Work & Internal Energy",
+        "parentId": "mt201",
+        "capabilities": [
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery"
+        ]
+      },
+      {
+        "id": "mt201:ch04",
+        "kind": "topic",
+        "title": "Enthalpy & Heat Capacity",
+        "parentId": "mt201",
+        "capabilities": [
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery"
+        ]
+      },
+      {
+        "id": "mt201:ch05",
+        "kind": "topic",
+        "title": "Thermochemistry & Hess's Law",
+        "parentId": "mt201",
+        "capabilities": [
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery"
+        ]
+      },
+      {
+        "id": "mt201:ch06",
+        "kind": "topic",
+        "title": "Second Law & Entropy",
+        "parentId": "mt201",
+        "capabilities": [
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery"
+        ]
+      },
+      {
+        "id": "mt201:ch07",
+        "kind": "topic",
+        "title": "Third Law & Absolute Entropy",
+        "parentId": "mt201",
+        "capabilities": [
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery"
+        ]
+      },
+      {
+        "id": "mt201:ch08",
+        "kind": "topic",
+        "title": "Free Energy, Maxwell & Gibbs-Helmholtz",
+        "parentId": "mt201",
+        "capabilities": [
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery"
+        ]
+      },
+      {
+        "id": "mt201:ch09",
+        "kind": "topic",
+        "title": "Chemical Potential, Gibbs-Duhem, Activity & Fugacity",
+        "parentId": "mt201",
+        "capabilities": [
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery"
+        ]
+      },
+      {
+        "id": "mt201:ch10",
+        "kind": "topic",
+        "title": "Solutions, Regular/Sub-regular & Spinodal",
+        "parentId": "mt201",
+        "capabilities": [
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery"
+        ]
+      },
+      {
+        "id": "mt201:ch11",
+        "kind": "topic",
+        "title": "Ellingham Diagrams & Reduction",
+        "parentId": "mt201",
+        "capabilities": [
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery"
+        ]
+      },
+      {
+        "id": "mt201:ch12",
+        "kind": "topic",
+        "title": "Phase Equilibria & Clausius-Clapeyron",
+        "parentId": "mt201",
+        "capabilities": [
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery"
+        ]
+      },
+      {
+        "id": "mt201:ch13",
+        "kind": "topic",
+        "title": "Gases in Metals (Sieverts) & Equilibrium",
+        "parentId": "mt201",
+        "capabilities": [
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery"
+        ]
+      },
+      {
+        "id": "mt201:ch14",
+        "kind": "topic",
+        "title": "Entropy, Information & Landauer",
+        "parentId": "mt201",
+        "capabilities": [
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery"
+        ]
+      },
+      {
+        "id": "mt201:ch15",
+        "kind": "topic",
+        "title": "Electrochemical Thermodynamics",
+        "parentId": "mt201",
+        "capabilities": [
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery"
+        ]
+      },
+      {
+        "id": "mt201:ch16",
+        "kind": "topic",
+        "title": "Metallurgical Kinetics",
+        "parentId": "mt201",
+        "capabilities": [
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery"
+        ]
+      },
+      {
+        "id": "mt201:ch17",
+        "kind": "topic",
+        "title": "High-Entropy Alloys",
+        "parentId": "mt201",
+        "capabilities": [
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery"
+        ]
+      },
+      {
+        "id": "mt202",
+        "kind": "course",
+        "title": "MT202 — Physical Metallurgy",
+        "description": "522 chapter-wise MCQs with concise and detailed solutions, condensed lessons for chapters 1–8, an exam simulator and four metallurgy calculators.",
+        "route": "/mt202",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery",
+          "subject-tools"
+        ]
+      },
+      {
+        "id": "mt202:ch01",
+        "kind": "topic",
+        "title": "Atomic Structure and Interatomic Bonding",
+        "parentId": "mt202",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery",
+          "subject-tools"
+        ]
+      },
+      {
+        "id": "mt202:ch01:lesson",
+        "kind": "lesson",
+        "title": "Atomic Structure and Interatomic Bonding",
+        "parentId": "mt202:ch01",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "mt202:ch02",
+        "kind": "topic",
+        "title": "Structure of Metals",
+        "parentId": "mt202",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery",
+          "subject-tools"
+        ]
+      },
+      {
+        "id": "mt202:ch02:lesson",
+        "kind": "lesson",
+        "title": "Structure of Metals",
+        "parentId": "mt202:ch02",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "mt202:ch03",
+        "kind": "topic",
+        "title": "Solidification of Metals",
+        "parentId": "mt202",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery",
+          "subject-tools"
+        ]
+      },
+      {
+        "id": "mt202:ch03:lesson",
+        "kind": "lesson",
+        "title": "Solidification of Metals",
+        "parentId": "mt202:ch03",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "mt202:ch04",
+        "kind": "topic",
+        "title": "Constitution of Alloys and Alloy Solidification",
+        "parentId": "mt202",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery",
+          "subject-tools"
+        ]
+      },
+      {
+        "id": "mt202:ch04:lesson",
+        "kind": "lesson",
+        "title": "Constitution of Alloys and Alloy Solidification",
+        "parentId": "mt202:ch04",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "mt202:ch05",
+        "kind": "topic",
+        "title": "Crystal Defects",
+        "parentId": "mt202",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery",
+          "subject-tools"
+        ]
+      },
+      {
+        "id": "mt202:ch05:lesson",
+        "kind": "lesson",
+        "title": "Crystal Defects",
+        "parentId": "mt202:ch05",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "mt202:ch06",
+        "kind": "topic",
+        "title": "Plastic Deformation",
+        "parentId": "mt202",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery",
+          "subject-tools"
+        ]
+      },
+      {
+        "id": "mt202:ch06:lesson",
+        "kind": "lesson",
+        "title": "Plastic Deformation",
+        "parentId": "mt202:ch06",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "mt202:ch07",
+        "kind": "topic",
+        "title": "Strengthening Mechanisms",
+        "parentId": "mt202",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery",
+          "subject-tools"
+        ]
+      },
+      {
+        "id": "mt202:ch07:lesson",
+        "kind": "lesson",
+        "title": "Strengthening Mechanisms",
+        "parentId": "mt202:ch07",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "mt202:ch08",
+        "kind": "topic",
+        "title": "Diffusion",
+        "parentId": "mt202",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery",
+          "subject-tools"
+        ]
+      },
+      {
+        "id": "mt202:ch08:lesson",
+        "kind": "lesson",
+        "title": "Diffusion",
+        "parentId": "mt202:ch08",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "mt202:ch09",
+        "kind": "topic",
+        "title": "Revision Mix (HARD)",
+        "parentId": "mt202",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery",
+          "subject-tools"
+        ]
+      },
+      {
+        "id": "mt203",
+        "kind": "course",
+        "title": "MT203 — Polymer Science and Technology",
+        "description": "344 questions across 11 topics in 4 modules — fundamentals, polymerization, molecular weight, crystallinity, Tg/Tm, industrial polymers, blends, properties and processing — with spaced revision, weak-area training, mastery tracking and a timed exam.",
+        "route": "/mt203",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery"
+        ]
+      },
+      {
+        "id": "mt203:t1",
+        "kind": "topic",
+        "title": "Fundamentals, Classification & Architecture",
+        "parentId": "mt203",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery"
+        ]
+      },
+      {
+        "id": "mt203:t1:lesson",
+        "kind": "lesson",
+        "title": "Fundamentals, Classification & Architecture",
+        "parentId": "mt203:t1",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "mt203:t2",
+        "kind": "topic",
+        "title": "Polymerization Mechanisms",
+        "parentId": "mt203",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery"
+        ]
+      },
+      {
+        "id": "mt203:t2:lesson",
+        "kind": "lesson",
+        "title": "Polymerization Mechanisms",
+        "parentId": "mt203:t2",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "mt203:t3",
+        "kind": "topic",
+        "title": "Polymerization Techniques",
+        "parentId": "mt203",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery"
+        ]
+      },
+      {
+        "id": "mt203:t3:lesson",
+        "kind": "lesson",
+        "title": "Polymerization Techniques",
+        "parentId": "mt203:t3",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "mt203:t4",
+        "kind": "topic",
+        "title": "Molecular Weight & Distribution",
+        "parentId": "mt203",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery"
+        ]
+      },
+      {
+        "id": "mt203:t4:lesson",
+        "kind": "lesson",
+        "title": "Molecular Weight & Distribution",
+        "parentId": "mt203:t4",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "mt203:t5",
+        "kind": "topic",
+        "title": "Polymer Crystallinity",
+        "parentId": "mt203",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery"
+        ]
+      },
+      {
+        "id": "mt203:t5:lesson",
+        "kind": "lesson",
+        "title": "Polymer Crystallinity",
+        "parentId": "mt203:t5",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "mt203:t6",
+        "kind": "topic",
+        "title": "Thermal Transitions: Tg, Tm & HDT",
+        "parentId": "mt203",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery"
+        ]
+      },
+      {
+        "id": "mt203:t6:lesson",
+        "kind": "lesson",
+        "title": "Thermal Transitions: Tg, Tm & HDT",
+        "parentId": "mt203:t6",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "mt203:t7",
+        "kind": "topic",
+        "title": "Polymer Chemistry of Proteins",
+        "parentId": "mt203",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery"
+        ]
+      },
+      {
+        "id": "mt203:t7:lesson",
+        "kind": "lesson",
+        "title": "Polymer Chemistry of Proteins",
+        "parentId": "mt203:t7",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "mt203:t8",
+        "kind": "topic",
+        "title": "Industrial Polymers",
+        "parentId": "mt203",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery"
+        ]
+      },
+      {
+        "id": "mt203:t8:lesson",
+        "kind": "lesson",
+        "title": "Industrial Polymers",
+        "parentId": "mt203:t8",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "mt203:t9",
+        "kind": "topic",
+        "title": "Blends, Composites, Modification & Degradation",
+        "parentId": "mt203",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery"
+        ]
+      },
+      {
+        "id": "mt203:t9:lesson",
+        "kind": "lesson",
+        "title": "Blends, Composites, Modification & Degradation",
+        "parentId": "mt203:t9",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "mt203:t10",
+        "kind": "topic",
+        "title": "Mechanical, Viscoelastic & Physical Properties",
+        "parentId": "mt203",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery"
+        ]
+      },
+      {
+        "id": "mt203:t10:lesson",
+        "kind": "lesson",
+        "title": "Mechanical, Viscoelastic & Physical Properties",
+        "parentId": "mt203:t10",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "mt203:t11",
+        "kind": "topic",
+        "title": "Compounding & Processing",
+        "parentId": "mt203",
+        "capabilities": [
+          "theory",
+          "formulas",
+          "practice",
+          "assessment",
+          "answer-review",
+          "revision",
+          "bookmarks",
+          "drafts",
+          "timers",
+          "attempt-history",
+          "analytics",
+          "goals",
+          "mastery"
+        ]
+      },
+      {
+        "id": "mt203:t11:lesson",
+        "kind": "lesson",
+        "title": "Compounding & Processing",
+        "parentId": "mt203:t11",
+        "capabilities": [
+          "theory"
+        ]
+      }
+    ],
     "capabilities": [
       "practice",
       "assessment",
@@ -314,6 +2553,822 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "symbol": "⌁"
       }
     ],
+    "content": [
+      {
+        "id": "quant-trading-course",
+        "kind": "course",
+        "title": "Quant Trading Curriculum",
+        "description": "48 topic areas from mathematical foundations to trading, risk and career readiness.",
+        "route": "/",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "calculus",
+        "kind": "topic",
+        "title": "Single-variable Calculus",
+        "description": "Analyse continuous change, accumulation and the behaviour of single-variable functions.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "linear-algebra",
+        "kind": "topic",
+        "title": "Linear Algebra",
+        "description": "Work with vectors, matrices, transformations and high-dimensional data.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "real-analysis",
+        "kind": "topic",
+        "title": "Real Analysis",
+        "description": "Build rigorous foundations for limits, continuity, convergence and integration.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "probability",
+        "kind": "topic",
+        "title": "Probability",
+        "description": "Model uncertainty and reason quantitatively about random outcomes.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "combinatorics",
+        "kind": "topic",
+        "title": "Combinatorics",
+        "description": "Count configurations and derive exact probabilities in finite spaces.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "game-theory",
+        "kind": "topic",
+        "title": "Game Theory & Decision-Making",
+        "description": "Reason about strategic interaction, incentives and decisions under uncertainty.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "statistics",
+        "kind": "topic",
+        "title": "Statistics",
+        "description": "Summarise data, quantify variability and understand estimators.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "mathematical-statistics",
+        "kind": "topic",
+        "title": "Mathematical Statistics",
+        "description": "Develop the theory of estimators, sampling distributions and statistical decision-making.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "statistical-inference",
+        "kind": "topic",
+        "title": "Statistical Inference",
+        "description": "Draw defensible conclusions about populations from finite samples.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "multivariate-statistics",
+        "kind": "topic",
+        "title": "Multivariate Statistics",
+        "description": "Analyse joint variation and dependence across many variables.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "multivariable-calculus",
+        "kind": "topic",
+        "title": "Multivariable Calculus",
+        "description": "Study functions of several variables and the geometry of high-dimensional change.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "differential-equations",
+        "kind": "topic",
+        "title": "Differential Equations",
+        "description": "Model the evolution of deterministic systems in continuous time.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "number-theory",
+        "kind": "topic",
+        "title": "Number Theory",
+        "description": "Build discrete mathematical fluency for algorithmic and interview problems.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "optimization",
+        "kind": "topic",
+        "title": "Optimization",
+        "description": "Find the best feasible decision under objectives and constraints.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "mathematical-modelling",
+        "kind": "topic",
+        "title": "Mathematical Modelling",
+        "description": "Turn a real-world question into explicit assumptions, equations and testable predictions.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "python",
+        "kind": "topic",
+        "title": "Python",
+        "description": "Use Python for research workflows, simulation and data analysis.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "python:lesson:lesson-1-python-as-a-research-tool",
+        "kind": "lesson",
+        "title": "Lesson 1. Python as a research tool",
+        "parentId": "python",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "python:lesson:lesson-2-numpy-arrays-vectorisation-and-numerical-checks",
+        "kind": "lesson",
+        "title": "Lesson 2. NumPy arrays, vectorisation and numerical checks",
+        "parentId": "python",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "python:lesson:lesson-3-pandas-and-time-indexed-market-data",
+        "kind": "lesson",
+        "title": "Lesson 3. Pandas and time-indexed market data",
+        "parentId": "python",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "python:lesson:lesson-4-data-integrity-and-leakage-prevention",
+        "kind": "lesson",
+        "title": "Lesson 4. Data integrity and leakage prevention",
+        "parentId": "python",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "python:lesson:lesson-5-tests-reproducibility-and-debugging",
+        "kind": "lesson",
+        "title": "Lesson 5. Tests, reproducibility and debugging",
+        "parentId": "python",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "python:lesson:lesson-6-from-data-pipeline-to-an-event-driven-experiment",
+        "kind": "lesson",
+        "title": "Lesson 6. From data pipeline to an event-driven experiment",
+        "parentId": "python",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "scientific-python",
+        "kind": "topic",
+        "title": "NumPy, Pandas & SciPy",
+        "description": "Build practical numerical and data-analysis workflows in Python.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "cpp",
+        "kind": "topic",
+        "title": "C++",
+        "description": "Write efficient, correct code for performance-sensitive quantitative systems.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "data-structures-algorithms",
+        "kind": "topic",
+        "title": "Data Structures & Algorithms",
+        "description": "Choose computational structures and algorithms with predictable complexity.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "competitive-programming",
+        "kind": "topic",
+        "title": "Competitive Programming",
+        "description": "Develop speed and precision on unfamiliar algorithmic problems.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "trading-systems-engineering",
+        "kind": "topic",
+        "title": "Trading Systems & Engineering",
+        "description": "Learn the engineering tools and architecture behind research and trading infrastructure.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "numerical-methods",
+        "kind": "topic",
+        "title": "Numerical Methods",
+        "description": "Approximate mathematical solutions while controlling numerical error.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "stochastic-processes",
+        "kind": "topic",
+        "title": "Stochastic Processes",
+        "description": "Model random systems evolving through time.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "regression",
+        "kind": "topic",
+        "title": "Regression",
+        "description": "Estimate relationships and build interpretable predictive models.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "hypothesis-testing",
+        "kind": "topic",
+        "title": "Hypothesis Testing",
+        "description": "Evaluate evidence without confusing noise for a real effect.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "time-series",
+        "kind": "topic",
+        "title": "Time-Series Analysis",
+        "description": "Analyse sequential data with dependence, trends and changing regimes.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "econometrics",
+        "kind": "topic",
+        "title": "Econometrics",
+        "description": "Estimate economic and financial relationships from observational and time-dependent data.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "stochastic-modelling",
+        "kind": "topic",
+        "title": "Stochastic Modelling",
+        "description": "Construct, calibrate and validate probabilistic models of evolving market phenomena.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "monte-carlo-methods",
+        "kind": "topic",
+        "title": "Monte Carlo Methods & Simulation",
+        "description": "Use controlled random simulation to estimate quantities that are difficult to calculate analytically.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "bayesian-statistics",
+        "kind": "topic",
+        "title": "Bayesian Statistics",
+        "description": "Update uncertain beliefs as new data arrive and quantify posterior uncertainty.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "statistical-learning",
+        "kind": "topic",
+        "title": "Statistical Learning & Machine Learning",
+        "description": "Learn predictive structure while controlling generalisation error.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "stochastic-calculus",
+        "kind": "topic",
+        "title": "Stochastic Calculus",
+        "description": "Develop the continuous-time mathematics used in diffusion models and derivative pricing.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "volatility-modelling",
+        "kind": "topic",
+        "title": "Volatility Modelling",
+        "description": "Measure, model and forecast volatility from price data and option markets.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "factor-models-alpha",
+        "kind": "topic",
+        "title": "Factor Models & Alpha Research",
+        "description": "Build, test and combine return signals while separating alpha from factor exposure.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "financial-machine-learning",
+        "kind": "topic",
+        "title": "Financial Machine Learning",
+        "description": "Apply machine learning to financial data without leaking the future into the past.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "financial-markets",
+        "kind": "topic",
+        "title": "Financial Markets & Instruments",
+        "description": "Understand what is traded, who trades it, and how trades are cleared and settled.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "indian-markets-regulation",
+        "kind": "topic",
+        "title": "Indian Markets & Regulation",
+        "description": "Learn how NSE and BSE markets are structured and regulated by SEBI.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "market-microstructure",
+        "kind": "topic",
+        "title": "Market Microstructure",
+        "description": "Understand how exchanges, orders, liquidity and transaction costs shape prices.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "market-microstructure:lesson:lesson-1-the-limit-order-book-and-the-quoted-market",
+        "kind": "lesson",
+        "title": "Lesson 1. The limit order book and the quoted market",
+        "parentId": "market-microstructure",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "market-microstructure:lesson:lesson-2-matching-priority-and-partial-fills",
+        "kind": "lesson",
+        "title": "Lesson 2. Matching, priority and partial fills",
+        "parentId": "market-microstructure",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "market-microstructure:lesson:lesson-3-order-flow-imbalance-and-the-micro-price",
+        "kind": "lesson",
+        "title": "Lesson 3. Order flow, imbalance and the micro-price",
+        "parentId": "market-microstructure",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "market-microstructure:lesson:lesson-4-queue-position-fills-and-adverse-selection",
+        "kind": "lesson",
+        "title": "Lesson 4. Queue position, fills and adverse selection",
+        "parentId": "market-microstructure",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "market-microstructure:lesson:lesson-5-inventory-risk-and-quote-skew",
+        "kind": "lesson",
+        "title": "Lesson 5. Inventory risk and quote skew",
+        "parentId": "market-microstructure",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "market-microstructure:lesson:lesson-6-execution-costs-and-honest-performance-measurement",
+        "kind": "lesson",
+        "title": "Lesson 6. Execution costs and honest performance measurement",
+        "parentId": "market-microstructure",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "options-derivatives",
+        "kind": "topic",
+        "title": "Options & Derivatives",
+        "description": "Understand contingent claims, payoff structures and hedging.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "options-derivatives:lesson:lesson-1-forwards-options-and-payoffs",
+        "kind": "lesson",
+        "title": "Lesson 1. Forwards, options and payoffs",
+        "parentId": "options-derivatives",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "options-derivatives:lesson:lesson-2-no-arbitrage-and-put-call-parity",
+        "kind": "lesson",
+        "title": "Lesson 2. No-arbitrage and put-call parity",
+        "parentId": "options-derivatives",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "options-derivatives:lesson:lesson-3-binomial-trees-and-replication",
+        "kind": "lesson",
+        "title": "Lesson 3. Binomial trees and replication",
+        "parentId": "options-derivatives",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "options-derivatives:lesson:lesson-4-the-black-scholes-formula",
+        "kind": "lesson",
+        "title": "Lesson 4. The Black–Scholes formula",
+        "parentId": "options-derivatives",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "options-derivatives:lesson:lesson-5-the-greeks-and-hedging",
+        "kind": "lesson",
+        "title": "Lesson 5. The Greeks and hedging",
+        "parentId": "options-derivatives",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "options-derivatives:lesson:lesson-6-volatility-implied-realised-and-the-p-l-of-hedging",
+        "kind": "lesson",
+        "title": "Lesson 6. Volatility: implied, realised and the P&L of hedging",
+        "parentId": "options-derivatives",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "fixed-income",
+        "kind": "topic",
+        "title": "Fixed Income & Interest Rates",
+        "description": "Price bonds and rate products and measure their sensitivity to interest rates.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "market-making",
+        "kind": "topic",
+        "title": "Market Making",
+        "description": "Quote prices while balancing spread capture, inventory and adverse selection.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "market-making:lesson:lesson-1-quotes-spread-and-edge",
+        "kind": "lesson",
+        "title": "Lesson 1. Quotes, spread and edge",
+        "parentId": "market-making",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "market-making:lesson:lesson-2-fair-value-of-random-payoffs",
+        "kind": "lesson",
+        "title": "Lesson 2. Fair value of random payoffs",
+        "parentId": "market-making",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "market-making:lesson:lesson-3-adverse-selection-a-trade-is-information",
+        "kind": "lesson",
+        "title": "Lesson 3. Adverse selection: a trade is information",
+        "parentId": "market-making",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "market-making:lesson:lesson-4-learning-from-the-order-flow",
+        "kind": "lesson",
+        "title": "Lesson 4. Learning from the order flow",
+        "parentId": "market-making",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "market-making:lesson:lesson-5-inventory-risk-and-the-reservation-price",
+        "kind": "lesson",
+        "title": "Lesson 5. Inventory risk and the reservation price",
+        "parentId": "market-making",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "market-making:lesson:lesson-6-choosing-the-spread-and-measuring-performance",
+        "kind": "lesson",
+        "title": "Lesson 6. Choosing the spread and measuring performance",
+        "parentId": "market-making",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "execution-transaction-costs",
+        "kind": "topic",
+        "title": "Execution & Transaction Costs",
+        "description": "Estimate what it costs to trade and schedule orders to reduce that cost.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "portfolio-optimization",
+        "kind": "topic",
+        "title": "Portfolio Optimization",
+        "description": "Allocate capital across assets under risk and practical constraints.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "position-sizing-kelly",
+        "kind": "topic",
+        "title": "Position Sizing & Kelly Criterion",
+        "description": "Decide how much to bet or hold given an edge, uncertainty and a survival constraint.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "position-sizing-kelly:lesson:lesson-1-the-kelly-criterion-for-a-discrete-bet",
+        "kind": "lesson",
+        "title": "Lesson 1. The Kelly criterion for a discrete bet",
+        "parentId": "position-sizing-kelly",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "position-sizing-kelly:lesson:lesson-2-kelly-for-returns-and-trading-assets",
+        "kind": "lesson",
+        "title": "Lesson 2. Kelly for returns and trading assets",
+        "parentId": "position-sizing-kelly",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "position-sizing-kelly:lesson:lesson-3-fractional-kelly-and-estimation-error",
+        "kind": "lesson",
+        "title": "Lesson 3. Fractional Kelly and estimation error",
+        "parentId": "position-sizing-kelly",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "position-sizing-kelly:lesson:lesson-4-volatility-targeting-and-risk-budgeting",
+        "kind": "lesson",
+        "title": "Lesson 4. Volatility targeting and risk budgeting",
+        "parentId": "position-sizing-kelly",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "position-sizing-kelly:lesson:lesson-5-measuring-performance-sharpe-drawdown-and-their-errors",
+        "kind": "lesson",
+        "title": "Lesson 5. Measuring performance: Sharpe, drawdown and their errors",
+        "parentId": "position-sizing-kelly",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "position-sizing-kelly:lesson:lesson-6-allocating-capital-across-strategies",
+        "kind": "lesson",
+        "title": "Lesson 6. Allocating capital across strategies",
+        "parentId": "position-sizing-kelly",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "backtesting",
+        "kind": "topic",
+        "title": "Backtesting",
+        "description": "Evaluate trading hypotheses without overstating historical performance.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "risk-management",
+        "kind": "topic",
+        "title": "Risk Management",
+        "description": "Measure, constrain and communicate financial and model risk.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "quant-interview-prep",
+        "kind": "topic",
+        "title": "Quant Interview Preparation",
+        "description": "Practise the problem types used in quant trading and research interviews.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "quant-interview-prep:lesson:lesson-1-a-repeatable-method-for-quantitative-questions",
+        "kind": "lesson",
+        "title": "Lesson 1. A repeatable method for quantitative questions",
+        "parentId": "quant-interview-prep",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "quant-interview-prep:lesson:lesson-2-counting-and-conditional-probability",
+        "kind": "lesson",
+        "title": "Lesson 2. Counting and conditional probability",
+        "parentId": "quant-interview-prep",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "quant-interview-prep:lesson:lesson-3-expected-value-risk-and-repeated-decisions",
+        "kind": "lesson",
+        "title": "Lesson 3. Expected value, risk and repeated decisions",
+        "parentId": "quant-interview-prep",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "quant-interview-prep:lesson:lesson-4-market-making-games-and-dynamic-quoting",
+        "kind": "lesson",
+        "title": "Lesson 4. Market-making games and dynamic quoting",
+        "parentId": "quant-interview-prep",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "quant-interview-prep:lesson:lesson-5-coding-rounds-and-algorithmic-explanation",
+        "kind": "lesson",
+        "title": "Lesson 5. Coding rounds and algorithmic explanation",
+        "parentId": "quant-interview-prep",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "quant-interview-prep:lesson:lesson-6-research-walkthroughs-and-mock-interviews",
+        "kind": "lesson",
+        "title": "Lesson 6. Research walkthroughs and mock interviews",
+        "parentId": "quant-interview-prep",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "quant-careers-applications",
+        "kind": "topic",
+        "title": "Quant Careers & Applications",
+        "description": "Understand quant roles, firm types and how to build a credible application.",
+        "parentId": "quant-trading-course",
+        "capabilities": [
+          "theory"
+        ]
+      }
+    ],
     "capabilities": [
       "theory"
     ]
@@ -334,6 +3389,258 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
           "theory"
         ],
         "symbol": "♟"
+      }
+    ],
+    "content": [
+      {
+        "id": "game-theory-course",
+        "kind": "course",
+        "title": "Game Theory",
+        "description": "A dedicated space for the Game Theory curriculum and its learning resources.",
+        "route": "/game-theory/",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "decisions-and-utility",
+        "kind": "topic",
+        "title": "Decisions, expected value and utility",
+        "description": "Choose among risky options, and see why expected value alone is not always the right guide.",
+        "parentId": "game-theory-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "decisions-and-utility:lesson:lesson-1-expected-value-and-its-limits",
+        "kind": "lesson",
+        "title": "Lesson 1. Expected value and its limits",
+        "description": "Estimated study time: 3 hours",
+        "parentId": "decisions-and-utility",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "decisions-and-utility:lesson:lesson-2-utility-risk-aversion-and-certainty-equivalents",
+        "kind": "lesson",
+        "title": "Lesson 2. Utility, risk aversion and certainty equivalents",
+        "description": "Estimated study time: 4 hours",
+        "parentId": "decisions-and-utility",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "normal-form-and-nash",
+        "kind": "topic",
+        "title": "Normal-form games, dominance and Nash equilibrium",
+        "description": "Model simultaneous choices in a payoff table and find the outcomes where nobody wants to deviate.",
+        "parentId": "game-theory-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "normal-form-and-nash:lesson:lesson-1-games-in-normal-form-and-dominance",
+        "kind": "lesson",
+        "title": "Lesson 1. Games in normal form and dominance",
+        "description": "Estimated study time: 4 hours",
+        "parentId": "normal-form-and-nash",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "normal-form-and-nash:lesson:lesson-2-best-responses-and-nash-equilibrium",
+        "kind": "lesson",
+        "title": "Lesson 2. Best responses and Nash equilibrium",
+        "description": "Estimated study time: 5 hours",
+        "parentId": "normal-form-and-nash",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "mixed-strategies-and-minimax",
+        "kind": "topic",
+        "title": "Mixed strategies and zero-sum games",
+        "description": "Randomise to avoid being exploited, and solve games where one player's gain is the other's loss.",
+        "parentId": "game-theory-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "mixed-strategies-and-minimax:lesson:lesson-1-mixed-strategies-and-the-indifference-principle",
+        "kind": "lesson",
+        "title": "Lesson 1. Mixed strategies and the indifference principle",
+        "description": "Estimated study time: 4 hours",
+        "parentId": "mixed-strategies-and-minimax",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "mixed-strategies-and-minimax:lesson:lesson-2-zero-sum-games-maximin-and-the-minimax-theorem",
+        "kind": "lesson",
+        "title": "Lesson 2. Zero-sum games, maximin and the minimax theorem",
+        "description": "Estimated study time: 5 hours",
+        "parentId": "mixed-strategies-and-minimax",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "extensive-form-and-bargaining",
+        "kind": "topic",
+        "title": "Sequential games, commitment and bargaining",
+        "description": "Analyse games where players move in turn, and see why credible commitment and patience decide outcomes.",
+        "parentId": "game-theory-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "extensive-form-and-bargaining:lesson:lesson-1-game-trees-backward-induction-and-credible-threats",
+        "kind": "lesson",
+        "title": "Lesson 1. Game trees, backward induction and credible threats",
+        "description": "Estimated study time: 5 hours",
+        "parentId": "extensive-form-and-bargaining",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "extensive-form-and-bargaining:lesson:lesson-2-commitment-and-first-mover-advantage-stackelberg",
+        "kind": "lesson",
+        "title": "Lesson 2. Commitment and first-mover advantage (Stackelberg)",
+        "description": "Estimated study time: 4 hours",
+        "parentId": "extensive-form-and-bargaining",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "extensive-form-and-bargaining:lesson:lesson-3-bargaining-ultimatum-and-alternating-offers",
+        "kind": "lesson",
+        "title": "Lesson 3. Bargaining: ultimatum and alternating offers",
+        "description": "Estimated study time: 5 hours",
+        "parentId": "extensive-form-and-bargaining",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "repeated-games",
+        "kind": "topic",
+        "title": "Repeated games and cooperation",
+        "description": "See when threats of future punishment can sustain cooperation that a single round cannot.",
+        "parentId": "game-theory-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "repeated-games:lesson:lesson-1-repeating-the-prisoner-s-dilemma",
+        "kind": "lesson",
+        "title": "Lesson 1. Repeating the Prisoner's Dilemma",
+        "description": "Estimated study time: 4 hours",
+        "parentId": "repeated-games",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "repeated-games:lesson:lesson-2-the-folk-theorem-and-tacit-collusion",
+        "kind": "lesson",
+        "title": "Lesson 2. The folk theorem and tacit collusion",
+        "description": "Estimated study time: 4 hours",
+        "parentId": "repeated-games",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "incomplete-information-and-adverse-selection",
+        "kind": "topic",
+        "title": "Incomplete information and adverse selection",
+        "description": "Model what happens when one side knows more, and see how that creates lemons markets and bid-ask spreads.",
+        "parentId": "game-theory-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "incomplete-information-and-adverse-selection:lesson:lesson-1-bayesian-games-and-private-information",
+        "kind": "lesson",
+        "title": "Lesson 1. Bayesian games and private information",
+        "description": "Estimated study time: 4 hours",
+        "parentId": "incomplete-information-and-adverse-selection",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "incomplete-information-and-adverse-selection:lesson:lesson-2-adverse-selection-and-the-market-for-lemons",
+        "kind": "lesson",
+        "title": "Lesson 2. Adverse selection and the market for lemons",
+        "description": "Estimated study time: 4 hours",
+        "parentId": "incomplete-information-and-adverse-selection",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "incomplete-information-and-adverse-selection:lesson:lesson-3-glosten-milgrom-where-the-bid-ask-spread-comes-from",
+        "kind": "lesson",
+        "title": "Lesson 3. Glosten–Milgrom: where the bid-ask spread comes from",
+        "description": "Estimated study time: 5 hours",
+        "parentId": "incomplete-information-and-adverse-selection",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "auctions-and-winners-curse",
+        "kind": "topic",
+        "title": "Auctions and the winner's curse",
+        "description": "Work out how to bid in standard auctions and why winning can mean you overpaid.",
+        "parentId": "game-theory-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "auctions-and-winners-curse:lesson:lesson-1-auction-formats-and-the-second-price-auction",
+        "kind": "lesson",
+        "title": "Lesson 1. Auction formats and the second-price auction",
+        "description": "Estimated study time: 4 hours",
+        "parentId": "auctions-and-winners-curse",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "auctions-and-winners-curse:lesson:lesson-2-first-price-auctions-and-revenue-equivalence",
+        "kind": "lesson",
+        "title": "Lesson 2. First-price auctions and revenue equivalence",
+        "description": "Estimated study time: 5 hours",
+        "parentId": "auctions-and-winners-curse",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "auctions-and-winners-curse:lesson:lesson-3-common-values-and-the-winner-s-curse",
+        "kind": "lesson",
+        "title": "Lesson 3. Common values and the winner's curse",
+        "description": "Estimated study time: 4 hours",
+        "parentId": "auctions-and-winners-curse",
+        "capabilities": [
+          "theory"
+        ]
       }
     ],
     "capabilities": [
@@ -358,6 +3665,158 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "symbol": "◎"
       }
     ],
+    "content": [
+      {
+        "id": "humanities-course",
+        "kind": "course",
+        "title": "Humanities Knowledge Explorer",
+        "description": "Explore concepts and candidate connections across history, geography, economics, political science and related disciplines.",
+        "route": "/",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "question:forests-and-people",
+        "kind": "topic",
+        "title": "How do forests shape human life?",
+        "description": "A question-led entry point into ecology, livelihoods, economies, governance and history.",
+        "parentId": "humanities-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "entity:mountain-forest-tree",
+        "kind": "topic",
+        "title": "A tree in a mountain forest",
+        "description": "Illustrative natural-entity starting point. Select and research a specific species before publishing factual claims.",
+        "parentId": "humanities-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "concept:forest-ecosystem",
+        "kind": "topic",
+        "title": "Forest ecosystems",
+        "description": "Forests can be studied as interacting ecological systems; detailed lessons and evidence are pending.",
+        "parentId": "humanities-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "place:mountain-region",
+        "kind": "topic",
+        "title": "Mountain regions",
+        "description": "A geographic entry point for studying terrain, climate, settlements and resource use.",
+        "parentId": "humanities-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "concept:local-livelihoods",
+        "kind": "topic",
+        "title": "Local livelihoods",
+        "description": "An entry point for examining how people make a living within environmental and institutional settings.",
+        "parentId": "humanities-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "concept:timber-economy",
+        "kind": "topic",
+        "title": "Timber, markets and work",
+        "description": "A candidate topic connecting forest resources with labour, markets, transport and material demand.",
+        "parentId": "humanities-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "concept:resource-governance",
+        "kind": "topic",
+        "title": "Resource governance",
+        "description": "An entry point for studying ownership, access, regulation, institutions and conservation.",
+        "parentId": "humanities-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "event:forest-policy-history",
+        "kind": "topic",
+        "title": "Historical forest policy",
+        "description": "A historical entry point. Specific laws, dates, institutions and effects require sources.",
+        "parentId": "humanities-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "concept:mountain-architecture",
+        "kind": "topic",
+        "title": "Mountain architecture and materials",
+        "description": "Investigate how climate, terrain, materials, technology and local practice shape buildings.",
+        "parentId": "humanities-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "discipline:ecology",
+        "kind": "topic",
+        "title": "Ecology",
+        "description": "A field for studying relationships among organisms and their environments.",
+        "parentId": "humanities-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "discipline:history",
+        "kind": "topic",
+        "title": "History",
+        "description": "A subject entry point for studying change over time, events, institutions and historical evidence.",
+        "parentId": "humanities-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "discipline:geography",
+        "kind": "topic",
+        "title": "Geography",
+        "description": "A subject entry point for studying places, environments, spatial patterns and human-land relationships.",
+        "parentId": "humanities-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "discipline:economics",
+        "kind": "topic",
+        "title": "Economics",
+        "description": "A subject entry point for studying livelihoods, production, exchange, markets and resource allocation.",
+        "parentId": "humanities-course",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "discipline:political-science",
+        "kind": "topic",
+        "title": "Political Science",
+        "description": "A subject entry point for studying power, institutions, governance, rights and public policy.",
+        "parentId": "humanities-course",
+        "capabilities": [
+          "theory"
+        ]
+      }
+    ],
     "capabilities": [
       "theory"
     ]
@@ -378,6 +3837,122 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
           "theory"
         ],
         "symbol": "∫"
+      }
+    ],
+    "content": [
+      {
+        "id": "calculus-course",
+        "kind": "course",
+        "title": "Calculus",
+        "description": "Published Calculus learning materials.",
+        "route": "/",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "limits",
+        "kind": "lesson",
+        "title": "Functions and limits",
+        "description": "How a function behaves near a point",
+        "route": "/calculus/#topic-limits",
+        "parentId": "calculus-course"
+      },
+      {
+        "id": "continuity",
+        "kind": "lesson",
+        "title": "Continuity",
+        "description": "Functions with no breaks",
+        "route": "/calculus/#topic-continuity",
+        "parentId": "calculus-course"
+      },
+      {
+        "id": "derivatives",
+        "kind": "lesson",
+        "title": "Derivatives",
+        "description": "Instantaneous rate of change",
+        "route": "/calculus/#topic-derivatives",
+        "parentId": "calculus-course"
+      },
+      {
+        "id": "applications",
+        "kind": "lesson",
+        "title": "Applications of derivatives",
+        "description": "What the derivative says about a graph",
+        "route": "/calculus/#topic-applications",
+        "parentId": "calculus-course"
+      },
+      {
+        "id": "integrals",
+        "kind": "lesson",
+        "title": "Definite and indefinite integrals",
+        "description": "Area as a limit of sums",
+        "route": "/calculus/#topic-integrals",
+        "parentId": "calculus-course"
+      },
+      {
+        "id": "techniques",
+        "kind": "lesson",
+        "title": "Techniques of integration",
+        "description": "Turning hard integrals into known ones",
+        "route": "/calculus/#topic-techniques",
+        "parentId": "calculus-course"
+      },
+      {
+        "id": "int-apps",
+        "kind": "lesson",
+        "title": "Applications and improper integrals",
+        "description": "Using integrals to measure",
+        "route": "/calculus/#topic-int-apps",
+        "parentId": "calculus-course"
+      },
+      {
+        "id": "sequences",
+        "kind": "lesson",
+        "title": "Sequences and series",
+        "description": "Adding infinitely many terms",
+        "route": "/calculus/#topic-sequences",
+        "parentId": "calculus-course"
+      },
+      {
+        "id": "taylor",
+        "kind": "lesson",
+        "title": "Power and Taylor series",
+        "description": "Polynomials that approximate functions",
+        "route": "/calculus/#topic-taylor",
+        "parentId": "calculus-course"
+      },
+      {
+        "id": "partials",
+        "kind": "lesson",
+        "title": "Partial derivatives",
+        "description": "Change in one direction at a time",
+        "route": "/calculus/#topic-partials",
+        "parentId": "calculus-course"
+      },
+      {
+        "id": "multiple",
+        "kind": "lesson",
+        "title": "Multiple integrals",
+        "description": "Accumulation over regions",
+        "route": "/calculus/#topic-multiple",
+        "parentId": "calculus-course"
+      },
+      {
+        "id": "vector",
+        "kind": "lesson",
+        "title": "Vector calculus",
+        "description": "Fields, flux and circulation",
+        "route": "/calculus/#topic-vector",
+        "parentId": "calculus-course"
+      },
+      {
+        "id": "odes",
+        "kind": "lesson",
+        "title": "Differential equations",
+        "description": "Equations involving derivatives",
+        "route": "/calculus/#topic-odes",
+        "parentId": "calculus-course"
       }
     ],
     "capabilities": [
@@ -402,6 +3977,18 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "symbol": "C"
       }
     ],
+    "content": [
+      {
+        "id": "combinatorics-course",
+        "kind": "course",
+        "title": "Combinatorics",
+        "description": "Published Combinatorics learning materials.",
+        "route": "/",
+        "capabilities": [
+          "theory"
+        ]
+      }
+    ],
     "capabilities": [
       "theory"
     ]
@@ -414,6 +4001,43 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     "status": "beta",
     "symbol": "⌘",
     "courses": [],
+    "content": [
+      {
+        "id": "cs-algorithms-resource",
+        "kind": "resource",
+        "title": "Algorithms and data structures",
+        "description": "Structured algorithms study and problem practice.",
+        "route": "https://usaco.guide/"
+      },
+      {
+        "id": "cs-systems-resource",
+        "kind": "resource",
+        "title": "Operating systems",
+        "description": "A free, comprehensive operating-systems text.",
+        "route": "https://pages.cs.wisc.edu/~remzi/OSTEP/"
+      },
+      {
+        "id": "cs-languages-resource",
+        "kind": "resource",
+        "title": "Programming languages and interpreters",
+        "description": "Build a programming language and interpreter from first principles.",
+        "route": "https://craftinginterpreters.com/"
+      },
+      {
+        "id": "cs-cpp-resource",
+        "kind": "resource",
+        "title": "C++ language",
+        "description": "A structured C++ learning reference.",
+        "route": "https://www.learncpp.com/"
+      },
+      {
+        "id": "cs-reference-resource",
+        "kind": "resource",
+        "title": "C++ standard library reference",
+        "description": "Language and standard-library reference.",
+        "route": "https://en.cppreference.com/w/"
+      }
+    ],
     "capabilities": [
       "theory"
     ]
