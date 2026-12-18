@@ -336,3 +336,11 @@ PR #784 now integrates the deterministic build-ID implementation previously carr
 - The temporary branch trigger was removed before the final branch update. Exact-head PR CI remains the final validation gate.
 - PR #777's code is preserved in backup branch `backup/deterministic-build-id-before-integration-20261218`; it is being superseded by the consolidated PR #784. PR #784's pre-integration version is preserved in `backup/asset-closure-before-deterministic-build-id-integration-20261218`.
 - No production deployment, rollback, hosting migration, Worker configuration change, generated-export publication, learner-data migration, or Bookkeys/Lectern data change occurred.
+
+### Final exact-head and merge-policy status — 18 December 2026
+
+- Consolidated PR [#784](https://github.com/guiltythreee/Limitless/pull/784) is based on current main `30a497a524dbcb5947b22799506ee0164b63a5df`, final head `54f89d00873b4e485b385935f44c44f1a5fe254b`, and is mergeable without conflicts.
+- Exact-head validation passed: Agent PR evidence run #50327062860; site-nav #50326802197; open-source tooling validation #50326802728; P6 contracts #50326802484; Probability #50326802221; Logical Reasoning #50326802338; Statistics #50326802501; Linear Algebra #50326802213; Metallurgy #50326802223; shared study engine #50326802201; dashboard contracts #50326802254; project status sync #50327062849.
+- The earlier Agent PR evidence failure #50326847479 was caused by the validation section not explicitly labeling the test evidence; the PR description was corrected and the latest exact-head gate passed. The old failed run is superseded by #50327062860.
+- **Merge status:** no tests remain failed or pending. The auto-merge controller intentionally holds the PR because `.github/**` and protected `docs/PROJECT_TRACKER.md` are changed; policy reason is high-risk infrastructure/protected documents require manual review. Do not bypass this.
+- PR #777 was closed unmerged as superseded by #784. Its original implementation is preserved on `backup/deterministic-build-id-before-integration-20261218`.
