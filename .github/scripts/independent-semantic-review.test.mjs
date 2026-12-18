@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  buildReviewPrompt, collectReviewContext, formatReviewSummary,
+  buildReviewPrompt, collectReviewContext, formatReviewSummary, loadPullRequestPayload,
   parseReviewResponse, runIndependentReview,
 } from "./independent-semantic-review.mjs";
 
@@ -124,6 +124,44 @@ test("rejects fork PRs before any network request", async () => {
   };
   await assert.rejects(() => collectReviewContext(payload, "token", async () => { called = true; }), /fork PRs require manual review/);
   assert.equal(called, false);
+});
+
+
+test("loads trusted PR metadata by number and rejects stale heads, forks, and non-owner authors", async () => {
+  const pr = {
+    base: { ref: "main" },
+    user: { login: "guiltythreee" },
+    head: { sha: "a".repeat(40), repo: { full_name: "owner/repo" } },
+    draft: false,
+  };
+  const fetchImpl = async (url, options) => {
+    assert.match(url, /pulls\/12$/);
+    assert.equal(options.headers.Authorization, "Bearer token");
+    return { ok: true, json: async () => pr };
+  };
+  const payload = await loadPullRequestPayload({
+    repository: "owner/repo", number: 12, token: "token",
+    expectedHeadSha: "a".repeat(40), fetchImpl,
+  });
+  assert.equal(payload.pull_request.head.sha, "a".repeat(40));
+  await assert.rejects(
+    () => loadPullRequestPayload({ repository: "owner/repo", number: 12, token: "token", expectedHeadSha: "b".repeat(40), fetchImpl }),
+    /head changed/,
+  );
+  await assert.rejects(
+    () => loadPullRequestPayload({
+      repository: "owner/repo", number: 12, token: "token",
+      fetchImpl: async () => ({ ok: true, json: async () => ({ ...pr, head: { ...pr.head, repo: { full_name: "fork/repo" } } }) }),
+    }),
+    /Fork PRs/,
+  );
+  await assert.rejects(
+    () => loadPullRequestPayload({
+      repository: "owner/repo", number: 12, token: "token",
+      fetchImpl: async () => ({ ok: true, json: async () => ({ ...pr, user: { login: "external-contributor" } }) }),
+    }),
+    /repository-owner-authored/,
+  );
 });
 
 test("runs Copilot with all agent tools denied and an isolated home directory", async () => {
