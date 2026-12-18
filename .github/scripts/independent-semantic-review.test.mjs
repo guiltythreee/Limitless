@@ -180,8 +180,8 @@ test("runs Copilot with all agent tools denied and an isolated home directory", 
     assert.ok(captured.args.includes(flag), "missing " + flag);
   }
   assert.equal(captured.options.env.GITHUB_TOKEN, "short-lived-token");
-  assert.equal(captured.options.env.GH_TOKEN, "");
-  assert.equal(captured.options.env.COPILOT_GITHUB_TOKEN, "");
+  assert.equal("GH_TOKEN" in captured.options.env, false);
+  assert.equal("COPILOT_GITHUB_TOKEN" in captured.options.env, false);
   assert.equal(captured.options.cwd, captured.options.env.COPILOT_HOME);
 });
 
