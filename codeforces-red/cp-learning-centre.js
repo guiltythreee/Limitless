@@ -128,9 +128,18 @@
     {stage:'Mastery',id:'advanced-ds',title:'Advanced data structures',tags:'persistent trees, rollback DSU, sqrt decomposition',concept:'Choose specialised structures based on offline/online constraints, versioning, rollback and update/query trade-offs.',cpp:'Structs, vectors of nodes, index-based memory pools, stack snapshots and careful reference invalidation.',cf:'data structures',gfg:'persistent segment tree DSU rollback quiz',learn:'struct vector references C++'}
   ];
   let state={checks:{}},track='all',stage='all',query='';
+  const checklistStore=window.LimitlessStorageHealth.createJsonStore({
+    owner:'CP Learning Centre',
+    key:KEY,
+    fallback:()=>({checks:{}}),
+    normalize:(saved)=>{
+      if(saved.checks!=null&&(typeof saved.checks!=='object'||Array.isArray(saved.checks))) throw new Error('Saved checklist has an invalid checks field.');
+      return {checks:saved.checks||{}};
+    }
+  });
   function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-  function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||'{}');state={checks:x.checks&&typeof x.checks==='object'?x.checks:{}};}catch(_){state={checks:{}};}}
-  function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(_){}}
+  function load(){state=checklistStore.load();}
+  function save(){return checklistStore.save(state);}
   function renderLesson(lesson) {
     const sections = (lesson.sections || []).map((section) => {
       const points = section.points?.length
