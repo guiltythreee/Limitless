@@ -37,7 +37,7 @@ jobs:
   review:
     name: Independent semantic review
     if: >-
-      github.event_name == 'pull_request' &&
+      github.event_name == 'pull_request_target' &&
       github.repository == 'guiltythreee/Limitless' &&
       github.event.pull_request.draft == false &&
       github.event.pull_request.head.repo.full_name == github.repository &&
