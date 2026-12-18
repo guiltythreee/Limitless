@@ -3,6 +3,10 @@
 const { validateDependabotUpdate } = require('./validate-dependabot-pr.cjs');
 
 const VALIDATION_RULES = Object.freeze([
+  // The consolidated Open-source tooling validation workflow owns these
+  // authoring/maintenance modules and their exact-head contract tests.
+  { prefix: 'tooling/math_verification/', workflow: 'Open-source tooling validation' },
+  { prefix: 'tooling/integrations/', workflow: 'Open-source tooling validation' },
   { prefix: 'probability-source/', workflow: 'Build Probability' },
   { prefix: 'statistics-source/', workflow: 'Build Statistics' },
   { prefix: 'linear-algebra-source/', workflow: 'Build Linear Algebra' },
