@@ -480,6 +480,7 @@ async function summary(env, origin) {
     githubFileText("shared/studies/academic-taxonomy.json", token, origin),
     githubFileText("tooling/integrations/registry.json", token, origin),
     githubJson(GITHUB_API + "/repos/" + REPOSITORY + "/actions/workflows/open-source-tooling.yml/runs?branch=main&per_page=1", token, origin),
+    githubFileText("internal/dev-dashboard/curriculum-evidence-catalog.js", token, origin),
   ]);
   const issues = results[0].status === "fulfilled" ? results[0].value.items.filter((item) => !item.pull_request).map(issueView) : (warnings.push("Issues: " + sourceError(results[0].reason)), []);
   const pulls = results[1].status === "fulfilled" ? results[1].value.items.map(pullView) : (warnings.push("Pull requests: " + sourceError(results[1].reason)), []);
@@ -515,10 +516,17 @@ async function summary(env, origin) {
   let courses = null;
   if (results[4].status === "fulfilled" && results[5].status === "fulfilled") {
     try {
+      let curriculumEvidence = null;
+      if (results[8].status === "fulfilled") {
+        curriculumEvidence = parseGeneratedAssignment(results[8].value, "LIMITLESS_CURRICULUM_EVIDENCE");
+      } else {
+        warnings.push("Curriculum evidence inventory: " + sourceError(results[8].reason));
+      }
       courses = buildCourseOverview(
         parseGeneratedAssignment(results[4].value, "LIMITLESS_STUDIES_CATALOG"),
         JSON.parse(results[5].value),
         parseGeneratedAssignment(results[4].value, "LIMITLESS_STUDY_PROGRESS_TRACKERS"),
+        curriculumEvidence,
       );
     } catch (error) { warnings.push("Course content overview: " + sourceError(error)); }
   } else warnings.push("Course content overview: " + sourceError(results[4].reason || results[5].reason));
