@@ -1,22 +1,9 @@
 import { coverageAreas } from "../content/coverage";
 import type { CurriculumQualityProfile } from "../../../shared/studies/contracts";
 
-export const LOGICAL_REASONING_TOPIC_LESSONS: Record<string, readonly string[]> = {
-  "Statements, connectives and truth tables": ["statements-connectives","tautologies-simplification"],
-  "Logical equivalence and De Morgan": ["logical-equivalence","tautologies-simplification"],
-  "Conditionals and contrapositive": ["conditionals","necessary-sufficient"],
-  "Valid arguments and rules of inference": ["valid-arguments"],
-  "Quantifiers": ["quantifiers","quantified-proofs"],
-  "Categorical syllogisms and set diagrams": ["syllogisms-sets"],
-  "Truth-teller and liar puzzles": ["knights-knaves","self-reference-consistency"],
-  "Case analysis and proof by contradiction": ["case-analysis"],
-  "Ordering, seating and grid puzzles": ["linear-ordering","grid-matching","arrangements-adjacency"],
-  "Sequences, patterns and modular reasoning": ["sequences-patterns","modular-reasoning","divisibility-digits"],
-  "Induction, invariants and extremal arguments": ["induction","strong-induction","invariants-extremal"],
-  "Games, strategy and backward induction": ["winning-positions","strategy-symmetry","nim-xor"],
-  "Estimation and Fermi reasoning": ["fermi-estimation","bounds-sanity","scaling-rates"],
-  "Interview-style brain teasers": ["information-counting","mixed-problem-sets","hats-parity"]
-};
+export const LOGICAL_REASONING_TOPIC_LESSONS: Record<string, readonly string[]> = Object.fromEntries(
+  coverageAreas.map((area) => [area.area, area.lessonIds]),
+);
 const slug=(value:string)=>value.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const allLessons=[...new Set(Object.values(LOGICAL_REASONING_TOPIC_LESSONS).flat())];
 
