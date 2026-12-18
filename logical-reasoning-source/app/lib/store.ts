@@ -480,26 +480,32 @@ export function recordTest(t: TestRecord) {
 }
 /** Saves a half-finished question. Does not re-render anything; it only protects against refreshes. */
 export function saveDraft(q: string, draft: Draft) {
+  ensureLoaded();
   state = { ...state, drafts: { ...state.drafts, [q]: draft } };
   persist();
 }
 export function clearDraft(q: string) {
+  ensureLoaded();
   if (!state.drafts[q]) return;
   const drafts = { ...state.drafts };
   delete drafts[q];
   commit({ ...state, drafts });
 }
 export function toggleBookmark(q: string) {
+  ensureLoaded();
   commit({ ...state, bookmarks: state.bookmarks.includes(q) ? state.bookmarks.filter((k) => k !== q) : [...state.bookmarks, q] });
 }
 export function markComplete(id: string) {
+  ensureLoaded();
   if (!state.completed.includes(id)) commit({ ...state, completed: [...state.completed, id] });
 }
 export function setGoal(n: number) {
+  ensureLoaded();
   const goal = Math.max(1, Math.min(500, Math.round(n) || DEFAULT_GOAL));
   commit({ ...state, goal, goalByDay: { ...state.goalByDay, [dayKey(Date.now())]: goal } });
 }
 export function resetAll() {
+  ensureLoaded();
   // Lifetime LSR-1 awards and unknown extension fields are not ordinary study
   // data; preserve them while clearing Logical Reasoning-owned study progress.
   commit({ ...unknownRootFields(state), ...EMPTY, rewardLedger: state.rewardLedger, drafts: {}, goalByDay: {} });
