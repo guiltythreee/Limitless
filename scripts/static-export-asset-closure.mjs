@@ -46,9 +46,10 @@ function extractHtmlReferences(source) {
 
 function extractJsReferences(source) {
   const refs = [];
-  for (const match of source.matchAll(/\bimport\s*\(\s*["']([^"']+)["']\s*\)/g)) refs.push(match[1]);
-  for (const match of source.matchAll(/\bfrom\s*["']([^"']+)["']/g)) refs.push(match[1]);
-  for (const match of source.matchAll(/new\s+URL\(\s*["']([^"']+)["']\s*,\s*import\.meta\.url\s*\)/g)) refs.push(match[1]);
+  const addLocal = (value) => { if (value.startsWith("/") || value.startsWith("./") || value.startsWith("../")) refs.push(value); };
+  for (const match of source.matchAll(/\bimport\s*\(\s*["']([^"']+)["']\s*\)/g)) addLocal(match[1]);
+  for (const match of source.matchAll(/\bfrom\s*["']([^"']+)["']/g)) addLocal(match[1]);
+  for (const match of source.matchAll(/new\s+URL\(\s*["']([^"']+)["']\s*,\s*import\.meta\.url\s*\)/g)) addLocal(match[1]);
   const pathStrings = /(["'])((?:\/|\.{1,2}\/)[^"']+\.(?:js|mjs|css|json|wasm|woff2?|ttf|otf|png|jpe?g|gif|webp|avif|svg|ico|pdf|mp4|webm|txt|xml|map))\1/gi;
   for (const match of source.matchAll(pathStrings)) refs.push(match[2]);
   return refs;
@@ -151,7 +152,7 @@ export async function compareStaticAssetCompatibility(previousRoot, nextRoot) {
   const missingNextInPrevious = [...next.referencedAssets].filter((path) => !previous.fileSet.has(path)).sort();
   const changedSharedAssets = [];
   const sharedReferenced = [...new Set([...previous.referencedAssets, ...next.referencedAssets])].filter(
-    (path) => previous.fileSet.has(path) && next.fileSet.has(path),
+    (path) => previous.fileSet.has(path) && next.fileSet.has(path) && !/\.html?$/i.test(path),
   );
   for (const path of sharedReferenced) {
     const hashes = await Promise.all([
