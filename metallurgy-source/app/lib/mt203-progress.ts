@@ -158,7 +158,7 @@ export function loadProgress(): Progress {
   if (typeof window === "undefined") return { ...EMPTY, awarded: {}, days: {} };
   try {
     const raw = window.localStorage.getItem(KEY);
-    if (!raw) {
+    if (raw === null) {
       progressReadBlocked = false;
       reportStorageRecovered("Metallurgy MT203", KEY, "read");
       return { ...EMPTY, awarded: {}, days: {} };
