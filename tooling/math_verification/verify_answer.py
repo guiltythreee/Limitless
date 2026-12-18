@@ -83,6 +83,21 @@ _NUMERIC_LATEX_UNIT_GROUP = re.compile(
 )
 
 
+
+def reject_multi_equality_answers(*answers: str) -> None:
+    # The parser can extract a matching final scalar from a longer chain such
+    # as a=b=c=101. A cross-product comparison may then accept the fragment
+    # instead of validating the complete relation. Multi-equality systems and
+    # chains need a domain-aware solver/reviewer, so fail closed.
+    for answer in answers:
+        equalities = re.findall(r"(?<![<>=!])=(?!=)", answer)
+        if len(equalities) > 1:
+            raise ValueError(
+                "Multi-equality chains or systems are not auto-compared because "
+                "answer extraction can accept a matching scalar fragment; send "
+                "this pair for subject review."
+            )
+
 def reject_unit_bearing_answers(*answers: str) -> None:
     for answer in answers:
         if _NUMERIC_UNIT_SUFFIX.search(answer) or _NUMERIC_LATEX_UNIT_GROUP.search(answer):
@@ -94,6 +109,7 @@ def reject_unit_bearing_answers(*answers: str) -> None:
 def compare(gold_text: str, candidate_text: str, tolerance: float | None = None) -> dict[str, Any]:
     if tolerance is not None and (not math.isfinite(tolerance) or tolerance < 0):
         raise ValueError("Tolerance must be finite and non-negative.")
+    reject_multi_equality_answers(gold_text, candidate_text)
     reject_unit_bearing_answers(gold_text, candidate_text)
     gold = parse_answer(gold_text)
     candidate = parse_answer(candidate_text)
