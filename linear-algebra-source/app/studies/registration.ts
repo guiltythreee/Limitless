@@ -11,8 +11,12 @@ import type { StudyDisciplineRegistration } from "../../../shared/studies/contra
 // this adapter so the framework-neutral registry tests do not import React.
 const LINEAR_ALGEBRA_STORAGE_KEY = "la-progress-v1";
 
-const topicSlug = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const topicIdForArea = (area: string) => `algebra-topic-${topicSlug(area)}`;
+|-$/g, "");
+const topicIdForArea = (area: string) => {
+  const id = coverageAreas.find((entry) => entry.area === area)?.id;
+  if (!id) throw new Error(`Missing stable coverage ID for topic: ${area}`);
+  return `algebra-topic-${id}`;
+};
 
 /**
  * Canonical parent for each published lesson. The coverage ledger owns topic
@@ -91,7 +95,7 @@ export const LINEAR_ALGEBRA_STUDIES_REGISTRATION = {
       ],
     },
     ...coverageAreas.map((area) => ({
-      id: topicIdForArea(area.area),
+      id: `algebra-topic-${area.id}`,
       disciplineId: "linear-algebra",
       kind: "topic" as const,
       title: area.area,
