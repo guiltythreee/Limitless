@@ -304,3 +304,10 @@ Cloudflare references: [Version skew and static assets](https://developers.cloud
 ### PR #777 current-main rebase — 18 December 2026
 
 PR #777 was rebased onto current main `5229744421eec24f1ebd6118f4b5692bb5948c8f` after the owner-only dashboard merge advanced main. The preserved pre-rebase head is `edc696f5e8bdce31ae07eeb457124e749bfa6c41` under archive branch `archive/deterministic-static-export-build-ids-pre-main-rebase-20261218`. The rebased code changes are unchanged; tracker/handoff additions were reconciled with the dashboard's current-main documentation. Exact-head workflows must rerun on the rebased branch. Earlier green checks belong to the prior head and do not satisfy this gate. No production deployment occurred.
+
+
+### Five-module deterministic rebuild validation — 18 December 2026
+
+The isolated prototype build-and-stage workflow completed successfully on implementation head `e5887ac` (run [#50312135259](https://github.com/guiltythreee/Limitless/actions/runs/50312135259)). All five modules — Probability, Logical Reasoning, Statistics, Linear Algebra and Metallurgy — completed two clean builds with byte-for-byte identical outputs. The staging artifact contained 1,041 files / 69,343,371 bytes; ten required routes and 24 root assets were verified, seven source workspaces were excluded, and Wrangler dry-run read 1,201 files. No deployment occurred.
+
+The temporary push trigger for `fix/deterministic-static-export-build-ids` was removed after this run; the permanent prototype branch trigger and manual dispatch remain. Current PR #777 head after trigger cleanup is `f222d78646b1fc8501f29889140c2e31fb75443a`. Final-head general CI is rerunning; no failures are currently reported. The PR remains open for the explicit high-risk workflow review and must not be merged by bypassing that gate.
