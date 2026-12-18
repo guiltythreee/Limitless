@@ -65,14 +65,21 @@ class MathVerificationTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "does not perform dimensional analysis"):
                     compare(gold, candidate)
 
-    def test_solution_chain_vs_final_scalar_is_not_auto_accepted(self):
-        # Math-Verify documents this shape as a known false-negative: a chain
-        # gold is not equivalent under its grader to only the final scalar.
-        try:
-            result = compare("a+2z = 2z + a = 101", "101")
-        except ValueError:
-            return  # Unsupported extraction remains fail-closed.
-        self.assertFalse(result["match"])
+    def test_solution_chain_vs_final_scalar_fails_closed(self):
+        # The combined extraction configuration can extract the final scalar
+        # from a chain and accept that fragment. Reject the ambiguous shape.
+        with self.assertRaisesRegex(ValueError, "matching scalar fragment"):
+            compare("a+2z = 2z + a = 101", "101")
+
+    def test_multi_equality_systems_fail_closed_in_either_position(self):
+        pairs = [
+            ("x=1, y=2", "x=1, y=2"),
+            ("3x+4y=14", "3x+4y=14, x=1"),
+        ]
+        for gold, candidate in pairs:
+            with self.subTest(gold=gold, candidate=candidate):
+                with self.assertRaisesRegex(ValueError, "Multi-equality chains or systems"):
+                    compare(gold, candidate)
 
     def test_equivalent_finite_sets_are_accepted(self):
         self.assertTrue(compare(r"${1,3} \cup {2,4}$", r"${1,2,3,4}$")["match"])
