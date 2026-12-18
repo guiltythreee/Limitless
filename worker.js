@@ -170,6 +170,37 @@ function flattenTaxonomy(taxonomy) {
   for (const tool of taxonomy?.tools || []) nodes.push({ ...tool, kind: "learning-tool" });
   return nodes;
 }
+
+function buildCurriculumTree(taxonomy, disciplines) {
+  const registered = new Map(disciplines.map((discipline) => [discipline.id, discipline]));
+  const view = (node, fallbackKind) => {
+    const registrationId = node.registrationId || node.id;
+    const discipline = registered.get(registrationId) || null;
+    const children = [
+      ...(node.items || []).map((child) => view(child, child.kind || "academic-discipline")),
+      ...(node.branches || []).map((child) => view(child, "branch")),
+      ...(node.subjects || []).map((child) => view(child, "subject")),
+    ];
+    return {
+      id: node.id, title: node.title || node.name || node.id,
+      kind: node.kind || fallbackKind || "subject",
+      description: node.description || "",
+      route: node.route ? (node.route.startsWith("/") ? node.route : "/" + node.route) : null,
+      status: node.status || null,
+      readiness: node.curriculumReadiness || null,
+      registrationId: discipline ? discipline.id : null,
+      registered: Boolean(discipline),
+      courseUnits: discipline ? discipline.courseUnits : [],
+      lessonDenominator: discipline ? discipline.lessonDenominator : null,
+      capabilities: discipline ? discipline.capabilities : (node.capabilities || []),
+      children,
+    };
+  };
+  return {
+    directories: (taxonomy.directories || []).map((directory) => view(directory, "directory")),
+    tools: (taxonomy.tools || []).map((tool) => view(tool, "learning-tool")),
+  };
+}
 function buildCourseOverview(catalogue, taxonomy, progressTrackers = {}) {
   if (!Array.isArray(catalogue) || !Array.isArray(taxonomy?.directories)) throw new Error("Studies catalogue or academic taxonomy has an invalid shape.");
   const nodes = flattenTaxonomy(taxonomy);
@@ -206,7 +237,7 @@ function buildCourseOverview(catalogue, taxonomy, progressTrackers = {}) {
     kind: "learning-track",
   }));
   return {
-    disciplines, registeredCount: disciplines.length,
+    disciplines, curriculumTree: buildCurriculumTree(taxonomy, disciplines), registeredCount: disciplines.length,
     trackedLessonDenominators: disciplines.filter((item) => item.lessonDenominator !== null).length,
     plannedSubjects, plannedSubjectCount: plannedSubjects.length,
     additionalPrograms, additionalProgramCount: additionalPrograms.length,
