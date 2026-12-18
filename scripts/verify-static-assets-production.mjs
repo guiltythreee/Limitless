@@ -56,6 +56,7 @@ const routes = [
   "/linear-algebra/studies/",
   "/metallurgy/",
   "/metallurgy/mt200/",
+  "/internal/dev-dashboard/",
 ];
 const forbidden = [
   "/probability-source/package.json",
@@ -78,11 +79,7 @@ async function fetchUntil(path, predicate, expected) {
   let last;
   for (let attempt = 1; attempt <= 20; attempt += 1) {
     try {
-      const response = await fetch(url, {
-        cache: "no-store",
-        redirect: "follow",
-        headers: versionHeaders,
-      });
+      const response = await fetch(url, { cache: "no-store", redirect: "follow", headers: versionHeaders });
       if (predicate(response)) return response;
       last = new Error(`${url.pathname}: expected ${expected}, received HTTP ${response.status}`);
     } catch (error) {
@@ -102,9 +99,22 @@ for (const path of routes) {
   console.log(`Published module route verified: ${path}`);
 }
 
+const anonymousDashboard = await fetchUntil("/api/internal/dev-dashboard/summary", (value) => value.status === 401, "HTTP 401 (authentication required)");
+assert.match(anonymousDashboard.headers.get("cache-control") || "", /private, no-store/i, "Dashboard API responses must not be publicly cached.");
+assert.equal(anonymousDashboard.headers.get("access-control-allow-origin"), null, "Dashboard API must not enable cross-origin access.");
+console.log("Dashboard API rejects anonymous access and returns private no-store headers.");
+
+const dashboardPost = await fetch(new URL("/api/internal/dev-dashboard/summary", origin), {
+  method: "POST",
+  cache: "no-store",
+  headers: versionHeaders,
+});
+assert.equal(dashboardPost.status, 405, "Dashboard API must remain read-only.");
+console.log("Dashboard API rejects non-GET methods.");
+
 for (const path of forbidden) {
   await fetchUntil(path, (value) => value.status === 404 || value.status === 403, "HTTP 404/403 (not published)");
   console.log(`Build-only asset is not publicly served: ${path}`);
 }
 
-console.log(`Production static-asset verification passed: ${routes.length} routes and ${forbidden.length} excluded paths.`);
+console.log(`Production static-asset verification passed: ${routes.length} routes, anonymous dashboard denial, and ${forbidden.length} excluded paths.`);
