@@ -11,8 +11,6 @@ export type QuizItem = {
   // Multi-select questions list every correct option here; they are graded with partial credit.
   answers?: number[];
   source?: string; // id in the question bank, e.g. "E12"
-  /** Optional authoring-only expression checked against the keyed option by Math-Verify. */
-  answerVerification?: { expression: string; tolerance?: number };
 };
 
 export type Example = {
