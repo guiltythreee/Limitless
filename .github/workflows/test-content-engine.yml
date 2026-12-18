@@ -170,8 +170,18 @@ jobs:
         run: node scripts/content-engine.mjs scan
       - name: Validate registry and all routes
         run: node scripts/content-engine.mjs validate
-      - name: Validate generated Studies catalogue
-        run: node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs scripts/generate-studies-catalog.mjs
+      - name: Regenerate and validate generated Studies catalogue
+        id: generated-studies-catalog
+        run: |
+          node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs scripts/generate-studies-catalog.mjs --write
+          git diff --exit-code -- studies-catalog.js
+      - name: Upload regenerated Studies catalogue when stale
+        if: steps.generated-studies-catalog.outcome == 'failure'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: generated-studies-catalog-${{ github.event.pull_request.head.sha || github.sha }}
+          path: studies-catalog.js
+          if-no-files-found: ignore
       - name: Validate Studies and navigation interoperability
         env:
           CURRICULUM_AUDIT_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
