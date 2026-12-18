@@ -29,6 +29,11 @@ test("rejects malformed or incomplete reviewer output", () => {
   assert.throws(() => parseReviewResponse(JSON.stringify({ ...valid, checks: { reuse_decision: "pass" } })), /missing/);
 });
 
+test("accepts a fenced JSON response while preserving strict schema validation", () => {
+  const fence = String.fromCharCode(96).repeat(3);
+  assert.deepEqual(parseReviewResponse(fence + "json\n" + JSON.stringify(valid) + "\n" + fence), valid);
+});
+
 test("fails closed when the model tries to pass with an unknown check", () => {
   const response = { ...valid, checks: { ...valid.checks, test_relevance: "unknown" } };
   assert.throws(() => parseReviewResponse(JSON.stringify(response)), /failed\/unknown/);
@@ -183,6 +188,18 @@ test("runs Copilot with all agent tools denied and an isolated home directory", 
   assert.equal("GH_TOKEN" in captured.options.env, false);
   assert.equal("COPILOT_GITHUB_TOKEN" in captured.options.env, false);
   assert.equal(captured.options.cwd, captured.options.env.COPILOT_HOME);
+});
+
+test("fails closed when the Copilot CLI exits unsuccessfully", async () => {
+  await assert.rejects(
+    () => runIndependentReview({
+      context: { head_sha: "a".repeat(40), reuse_receipts: { candidates: [] } },
+      token: "short-lived-token",
+      tempRoot: "/tmp",
+      spawn: () => ({ status: 1, stdout: "", stderr: "quota unavailable" }),
+    }),
+    /exited with status 1: quota unavailable/,
+  );
 });
 
 test("formats a durable summary with the exact reviewed head", () => {
