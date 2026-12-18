@@ -7,6 +7,14 @@ import {
   resolveStudyContentReference,
 } from "./registry.ts";
 import { PROBABILITY_STUDIES_REGISTRATION } from "../../probability-source/app/studies/registration.ts";
+import { LINEAR_ALGEBRA_STUDIES_REGISTRATION, LINEAR_ALGEBRA_TOPIC_LESSONS } from "../../linear-algebra-source/app/studies/registration.ts";
+import { coverageAreas as linearAlgebraCoverageAreas } from "../../linear-algebra-source/app/content/index.ts";
+import { LOGICAL_REASONING_STUDIES_REGISTRATION } from "../../logical-reasoning-source/app/studies/registration.ts";
+import { coverageAreas as logicalReasoningCoverageAreas } from "../../logical-reasoning-source/app/content/index.ts";
+import { LOGICAL_REASONING_TOPIC_LESSONS } from "../../logical-reasoning-source/app/studies/curriculum-quality-profile.ts";
+import { COMBINATORICS_STUDIES_REGISTRATION } from "../../combinatorics/registration.ts";
+import { COMBINATORICS_PUBLISHED_TOPICS } from "../../combinatorics/published-topics.mjs";
+import { LESSONS as COMBINATORICS_LESSONS } from "../../combinatorics/lessons.mjs";
 import { coverageAreas } from "../../probability-source/app/content/index.ts";
 import { METALLURGY_STUDIES_REGISTRATION } from "../../metallurgy-source/app/studies/registration.ts";
 import { QUANT_TRADING_STUDIES_REGISTRATION } from "../../quant-trading/registration.ts";
@@ -58,6 +66,79 @@ for (const area of coverageAreas) {
   }
 }
 
+
+
+const linearAlgebra = LINEAR_ALGEBRA_STUDIES_REGISTRATION;
+const linearAlgebraTopics = linearAlgebra.content.filter((item) => item.kind === "topic");
+const linearAlgebraLessons = linearAlgebra.content.filter((item) => item.kind === "lesson");
+const linearAlgebraTopicIds = new Set(linearAlgebraTopics.map((item) => item.id));
+assert.equal(linearAlgebraTopics.length, linearAlgebraCoverageAreas.length,
+  "Linear Algebra must expose every declared coverage area, including planned areas");
+assert.equal(new Set(linearAlgebraCoverageAreas.map((area) => area.id)).size, linearAlgebraCoverageAreas.length,
+  "Linear Algebra coverage IDs must be stable and unique");
+assert.equal(new Set(Object.values(LINEAR_ALGEBRA_TOPIC_LESSONS).flat()).size, 21,
+  "Linear Algebra lesson-to-topic evidence must cover each lesson once");
+assert.equal(linearAlgebraLessons.length, 21, "Linear Algebra must expose its 21 existing lessons exactly once");
+assert.equal(new Set(linearAlgebraLessons.map((item) => item.id)).size, linearAlgebraLessons.length);
+assert.equal(linearAlgebraTopics.filter((item) => item.description.startsWith("Planned coverage:")).length, 3,
+  "unpublished Linear Algebra areas remain visible as planned topics without fabricated lessons");
+assert.ok(linearAlgebraTopics.every((item) => item.parentId === "algebra-course"));
+for (const area of linearAlgebraCoverageAreas) {
+  assert.ok(area.id, `Linear Algebra coverage topic ${area.area} must have a stable ID`);
+  const topicId = `algebra-topic-${area.id}`;
+  assert.ok(linearAlgebraTopicIds.has(topicId), `Linear Algebra topic missing: ${area.area}`);
+  for (const lessonId of LINEAR_ALGEBRA_TOPIC_LESSONS[area.area] ?? []) {
+    assert.equal(linearAlgebraLessons.find((item) => item.id === lessonId)?.parentId, topicId,
+      `Linear Algebra lesson ${lessonId} must stay under its source-owned topic`);
+  }
+}
+assert.ok(linearAlgebraLessons.every((item) => item.parentId && linearAlgebraTopicIds.has(item.parentId)),
+  "every Linear Algebra lesson must have one valid topic parent");
+
+const logicalReasoning = LOGICAL_REASONING_STUDIES_REGISTRATION;
+const logicalReasoningTopics = logicalReasoning.content.filter((item) => item.kind === "topic");
+const logicalReasoningLessons = logicalReasoning.content.filter((item) => item.kind === "lesson");
+const logicalReasoningTopicIds = new Set(logicalReasoningTopics.map((item) => item.id));
+assert.equal(logicalReasoningTopics.length, logicalReasoningCoverageAreas.length);
+assert.equal(new Set(logicalReasoningCoverageAreas.map((area) => area.id)).size, logicalReasoningCoverageAreas.length,
+  "Logical Reasoning coverage IDs must be stable and unique");
+assert.equal(logicalReasoningLessons.length, 30, "Logical Reasoning must expose all 30 existing lessons exactly once");
+assert.equal(new Set(logicalReasoningLessons.map((item) => item.id)).size, logicalReasoningLessons.length);
+assert.ok(logicalReasoningTopics.every((item) => item.parentId === "reasoning-course"));
+const canonicalLogicalTopicByLesson = new Map(
+  Object.entries(LOGICAL_REASONING_TOPIC_LESSONS).flatMap(([area, ids]) => ids.map((id) => [id, area])),
+);
+canonicalLogicalTopicByLesson.set("tautologies-simplification", "Logical equivalence and De Morgan");
+assert.equal(canonicalLogicalTopicByLesson.size, 30,
+  "Logical Reasoning topic evidence must map every existing lesson to one canonical parent");
+for (const area of logicalReasoningCoverageAreas) {
+  assert.ok(area.id, `Logical Reasoning coverage topic ${area.area} must have a stable ID`);
+  const topicId = `reasoning-topic-${area.id}`;
+  assert.ok(logicalReasoningTopicIds.has(topicId), `Logical Reasoning topic missing: ${area.area}`);
+}
+const logicalAreaIdByName = new Map(logicalReasoningCoverageAreas.map((area) => [area.area, area.id]));
+for (const lesson of logicalReasoningLessons) {
+  const canonicalArea = canonicalLogicalTopicByLesson.get(lesson.id);
+  assert.ok(canonicalArea, `Logical Reasoning lesson has no canonical topic: ${lesson.id}`);
+  assert.equal(lesson.parentId, `reasoning-topic-${logicalAreaIdByName.get(canonicalArea)}`);
+}
+assert.equal(logicalReasoningLessons.find((item) => item.id === "tautologies-simplification")?.parentId,
+  `reasoning-topic-${logicalAreaIdByName.get("Logical equivalence and De Morgan")}`,
+  "a lesson mapped to multiple evidence outcomes must have one canonical dashboard parent");
+
+const combinatorics = COMBINATORICS_STUDIES_REGISTRATION;
+const combinatoricsTopics = combinatorics.content.filter((item) => item.kind === "topic");
+const combinatoricsLessons = combinatorics.content.filter((item) => item.kind === "lesson");
+assert.equal(Object.keys(COMBINATORICS_LESSONS).length, 4);
+assert.equal(COMBINATORICS_PUBLISHED_TOPICS.length, 4);
+assert.equal(combinatoricsTopics.length, 4, "only published Combinatorics topics belong in Studies");
+assert.equal(combinatoricsLessons.length, 4, "each published Combinatorics topic must expose its existing lesson");
+assert.ok(combinatoricsLessons.every((item) =>
+  combinatoricsTopics.some((topic) => topic.id === item.parentId)));
+assert.ok(combinatoricsTopics.every((topic) => topic.route?.startsWith("/combinatorics/#topic-")));
+assert.ok(!combinatorics.content.some((item) =>
+  ["stars-bars", "inclusion", "recurrence", "pigeonhole", "generating"].some((id) => item.id.includes(id))),
+  "internal Combinatorics outlines must not be presented as published topics or lessons");
 
 const probabilityAppearances = probability.pathways.reduce((sum, pathway) => sum + pathway.contentIds.length, 0);
 const probabilityUnique = uniquePathwayContentRefs([probability])
