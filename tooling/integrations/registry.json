@@ -254,12 +254,12 @@
       ],
       "owner_paths": [
         "tooling/math_verification/",
-        "probability-source/app/content/"
+        "probability-source/verification/"
       ],
       "integration_points": [
         "Parsed answer-expression comparison for symbolic equivalence and numeric tolerance; no learner-runtime or general Python execution.",
         "Batch authoring manifest validates selected discipline-owned answer pairs by stable question ID and emits a per-case JSON report; it does not auto-discover or rewrite course content.",
-        "Probability's active final question bank may attach optional answerVerification expressions to selected source-ID records; the adapter compares each expression with the existing keyed option without changing learner grading or rendering."
+        "Probability's active final bank is read-only; a discipline-owned verification sidecar records selected expressions by lesson/source ID, and the adapter derives each gold value from the current keyed option without adding metadata to learner app records."
       ],
       "contract_tests": [
         "tooling/math_verification/test_verify_answer.py",
@@ -291,8 +291,8 @@
         "tooling/math_verification/fixtures/authoring-regression-cases.json",
         "tooling/math_verification/test_validate_probability_bank.py",
         "tooling/math_verification/validate_probability_bank.py",
-        "probability-source/app/content/types.ts",
-        "probability-source/app/content/probability-final-bank.ts"
+        "probability-source/app/content/probability-final-bank.ts",
+        "probability-source/verification/math-answer-expressions.json"
       ]
     },
     {
