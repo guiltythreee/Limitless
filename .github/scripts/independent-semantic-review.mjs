@@ -112,9 +112,9 @@ export function redactReviewContext(context) {
       [/\b((?:api[_-]?key|client[_-]?secret|access[_-]?token|refresh[_-]?token|password|secret|token|service[_-]?role[_-]?key|private[_-]?key|signing[_-]?key|database[_-]?url|connection[_-]?string)\b\s*[:=]\s*["']?)([A-Za-z0-9._~+/-]{16,})/gi, "$1[REDACTED]"],
     ];
     for (const [pattern, replacement] of patterns) {
-      text = text.replace(pattern, () => {
+      text = text.replace(pattern, (...matches) => {
         redactions += 1;
-        return replacement;
+        return replacement.includes("$1") ? matches[1] + "[REDACTED]" : replacement;
       });
     }
     return text;
