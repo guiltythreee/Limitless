@@ -61,7 +61,7 @@ test("redacts token-like values recursively before model submission", () => {
   const context = {
     body: "token: abcdefghijklmnopqrstuvwxyz123456",
     changed_files: [{ patch: 'const apiKey = "sk_live_abcdefghijklmnopqrstuv";', head_content: privateKey }],
-    reuse_receipts: { fields: { authorization: "Bearer abcdefghijklmnopqrstuvwxyz123456" } },
+    reuse_receipts: { fields: { authorization: "Bearer abcdefghijklmnopqrstuvwxyz123456", githubToken: source } },
   };
   const safe = redactReviewContext(context);
   assert.ok(safe.redactions >= 4);
