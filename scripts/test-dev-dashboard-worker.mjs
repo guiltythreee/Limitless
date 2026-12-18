@@ -14,6 +14,7 @@ const sampleQualityProfile = {
   accessibilityReviewStatus: "pending", independentSampleStatus: "pending",
   referenceCount: 2, verifiedReferenceCount: 0, pendingReferenceCount: 2,
   outcomeCount: 1, outcomeEvidence: { teaching: 1, demonstration: 1, practice: 1, assessment: 0 },
+  lessonCount: 1, lessonEvidence: { teaching: 1, demonstration: 1, practice: 1, assessment: 0 },
   topicCount: 1, topicsWithConceptsCount: 1, conceptCount: 2, canonicalElementCount: 3,
   illustrationAssetCount: 0, workedExampleCount: 1, practiceFamilyCount: 1,
   sourceRevision: null, lastVerifiedAt: null,
@@ -23,17 +24,28 @@ const sampleCatalogSource = "globalThis.LIMITLESS_STUDIES_CATALOG = " + JSON.str
     id: "probability", title: "Probability", description: "Probability curriculum", href: "probability/studies/",
     courses: [{ id: "probability-course", title: "Probability Archive", route: "/" }],
     content: [
-      { id: "probability-course", kind: "course", title: "Probability Archive", route: "/", qualityProfile: sampleQualityProfile },
-      { id: "probability-topic", kind: "topic", title: "Events", parentId: "probability-course",
-        qualityEvidence: { profileId: sampleQualityProfile.profileId, mapped: true, conceptCount: 2, canonicalElementCount: 3, illustrationAssetCount: 0, workedExampleCount: 1, practiceFamilyCount: 1 } },
-      { id: "probability-lesson", kind: "lesson", title: "Sample spaces", parentId: "probability-topic", route: "/probability/?lesson=sample-space",
-        qualityEvidence: { profileId: sampleQualityProfile.profileId, mapped: true, teaching: true, demonstration: true, practice: true, assessment: false } },
+      { id: "probability-course", kind: "course", title: "Probability Archive", route: "/" },
+      { id: "probability-topic", kind: "topic", title: "Events", parentId: "probability-course" },
+      { id: "probability-lesson", kind: "lesson", title: "Sample spaces", parentId: "probability-topic", route: "/probability/?lesson=sample-space" },
     ],
-    qualityProfiles: [sampleQualityProfile],
     capabilities: ["theory", "practice"], completion: { contentKind: "lesson", totalContent: 63 },
   },
 ]) + ";\\n" + "globalThis.LIMITLESS_STUDY_PROGRESS_TRACKERS = " + JSON.stringify({
   cpLearningCentre: { title: "Competitive Programming Learning Centre", href: "codeforces-red/#learning", moduleIds: Array.from({ length: 30 }, (_, index) => "module-" + index), checkpoints: ["concept", "cpp", "practice"] },
+}) + ";\\n";
+const sampleEvidenceCatalogSource = "globalThis.LIMITLESS_CURRICULUM_EVIDENCE = " + JSON.stringify({
+  source: "shared/studies/registrations.ts",
+  semantics: "Mapped evidence means a source reference exists; it is not a quality, mastery or certification claim.",
+  disciplines: [{
+    disciplineId: "probability",
+    profiles: [sampleQualityProfile],
+    topics: {
+      "probability-topic": { profileId: sampleQualityProfile.profileId, mapped: true, conceptCount: 2, canonicalElementCount: 3, illustrationAssetCount: 0, workedExampleCount: 1, practiceFamilyCount: 1 },
+    },
+    lessons: {
+      "probability-lesson": { profileId: sampleQualityProfile.profileId, mapped: true, teaching: true, demonstration: true, practice: true, assessment: false },
+    },
+  }],
 }) + ";\\n";
 const sampleTaxonomy = { directories: [{ id: "studies", items: [{ id: "probability", title: "Probability", kind: "academic-discipline", route: "probability/studies/", status: "available", registrationId: "probability", curriculumReadiness: "published" }] }], tools: [] };
 const sampleIntegrationRegistry = { integrations: [
