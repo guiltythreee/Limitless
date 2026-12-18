@@ -34,7 +34,8 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE = {
             "practice": 0,
             "assessment": 0
           },
-          "topicCount": 0,
+          "topicCount": 1,
+          "topicEvidenceRecordCount": 0,
           "topicsWithConceptsCount": 0,
           "conceptCount": 0,
           "canonicalElementCount": 0,
@@ -78,7 +79,8 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE = {
             "practice": 30,
             "assessment": 30
           },
-          "topicCount": 0,
+          "topicCount": 14,
+          "topicEvidenceRecordCount": 0,
           "topicsWithConceptsCount": 0,
           "conceptCount": 0,
           "canonicalElementCount": 0,
@@ -363,7 +365,8 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE = {
             "practice": 0,
             "assessment": 0
           },
-          "topicCount": 0,
+          "topicCount": 9,
+          "topicEvidenceRecordCount": 0,
           "topicsWithConceptsCount": 0,
           "conceptCount": 0,
           "canonicalElementCount": 0,
@@ -472,7 +475,8 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE = {
             "practice": 0,
             "assessment": 0
           },
-          "topicCount": 0,
+          "topicCount": 48,
+          "topicEvidenceRecordCount": 0,
           "topicsWithConceptsCount": 0,
           "conceptCount": 0,
           "canonicalElementCount": 0,
@@ -517,6 +521,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE = {
             "assessment": 0
           },
           "topicCount": 0,
+          "topicEvidenceRecordCount": 0,
           "topicsWithConceptsCount": 0,
           "conceptCount": 0,
           "canonicalElementCount": 0,
