@@ -92,8 +92,10 @@ await test("owner receives read-only exact-head summary and private no-store res
   assert.equal(data.courses.disciplines[0].lessonDenominator, 63);
   assert.equal(data.courses.disciplines[0].readiness, "published");
   assert.equal(data.courses.trackedLessonDenominators, 1);
-  assert.equal(data.integrations.counts.healthy, 2);
-  assert.equal(data.integrations.integrations[0].health.status, "Healthy");
+  assert.equal(data.integrations.counts.healthy, 1);
+  assert.equal(data.integrations.counts.degraded, 1);
+  assert.equal(data.integrations.integrations[0].health.status, "Degraded");
+  assert.equal(data.integrations.integrations.find((item) => item.id === "isolated-coding-agent").health.status, "Not run");
   assert.equal(data.courses.additionalPrograms[0].moduleCount, 30);
   assert.equal(data.platformSystems[0].status, "Verified");
   assert.equal(data.platformSystems.find((item) => item.id === "maths-trainer").status, "Verified");
