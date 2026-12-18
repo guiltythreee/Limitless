@@ -674,7 +674,7 @@ The owner reports both Cloudflare Production secrets are configured. Live produc
 
 ## Independent Copilot semantic review — issue #715 (18 December 2026)
 
-**Implementation PR:** [#788](https://github.com/guiltythreee/Limitless/pull/788), branch `feat/independent-copilot-review-20261218`, based on main commit `5229744421eec24f1ebd6118f4b5692bb5948c8f`. The PR page is the authoritative source for its current head SHA and exact-head checks.
+**Implementation PR:** [#788](https://github.com/guiltythreee/Limitless/pull/788), branch `feat/independent-copilot-review-20261218`, started from main commit `5229744421eec24f1ebd6118f4b5692bb5948c8f` and was synchronized with latest main `465deb74051d39041a0c3f6c0a43b6c48ceca556` using non-force merge commit `82490a8ba5bdf1ed0f5a529df36adb83b3c9d0c3`; the PR diff was rechecked for path overlap. The PR page is the authoritative source for its current head SHA and exact-head checks.
 
 **Reused architecture:** the existing Agent PR evidence workflow and `.github/scripts/verify-reuse-evidence.mjs` remain responsible for evidence structure and deterministic pinned-source provenance. The new read-only reviewer supplies semantic assessment; `.github/workflows/verified-pr-auto-merge.yml` remains the only merge authority. The dispatcher re-evaluates the queue after the review workflow completes.
 
