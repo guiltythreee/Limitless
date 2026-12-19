@@ -57,6 +57,11 @@
     }, delay);
   }
 
+  function isRetryableRemoteError(error) {
+    const status = Number(error?.status ?? error?.statusCode);
+    return !Number.isFinite(status) || status === 0 || status === 408 || status === 425 || status === 429 || status >= 500;
+  }
+
   function pendingStorageKey(userId) {
     return PENDING_PREFIX + userId;
   }
@@ -330,7 +335,7 @@
       if (activeUserId !== userId) return;
       if (error) {
         setState("error", error.message || "Cloud progress could not be uploaded.");
-        scheduleNetworkRetry(userId);
+        if (isRetryableRemoteError(error)) scheduleNetworkRetry(userId);
         throw error;
       }
       // Remove only the exact versions sent. A newer write to the same key
@@ -367,6 +372,7 @@
     ready = false;
     restorePending(userId);
     setState("syncing");
+    let remoteReadFailed = false;
 
     try {
       // Rewrite the old outbox through the new allowlist, removing any
@@ -402,11 +408,21 @@
       // Legacy Bookkeys/Lectern cloud rows are left untouched. The explicit
       // sync allowlist below ignores them; the database trigger blocks new
       // writes from both current and outdated clients.
-      const { data: rows, error } = await client
-        .from(TABLE)
-        .select("storage_key,value_text,is_deleted")
-        .eq("user_id", userId);
-      if (error) throw error;
+      let readResult;
+      try {
+        readResult = await client
+          .from(TABLE)
+          .select("storage_key,value_text,is_deleted")
+          .eq("user_id", userId);
+      } catch (error) {
+        remoteReadFailed = true;
+        throw error;
+      }
+      const { data: rows, error } = readResult;
+      if (error) {
+        remoteReadFailed = true;
+        throw error;
+      }
       if (activeUserId !== userId) { suppress = false; return; }
 
       const remote = new Map((rows || []).map(row => [row.storage_key, row]));
@@ -470,6 +486,7 @@
     } catch (error) {
       suppress = false;
       ready = false;
+      if (remoteReadFailed && isRetryableRemoteError(error)) scheduleNetworkRetry(userId);
       setState("error", error.message || "Cloud sync failed");
       console.error("Limitless cloud sync failed:", error);
     } finally {
