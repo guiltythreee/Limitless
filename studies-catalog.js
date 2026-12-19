@@ -3,6 +3,8 @@
 globalThis.LIMITLESS_STUDIES_CATALOG = [
   {
     "id": "probability",
+    "directoryId": "studies-disciplines",
+    "directoryTitle": "Studies & Disciplines",
     "title": "Probability",
     "description": "A structured probability curriculum from foundations and counting through distributions, inference, stochastic processes and simulation.",
     "href": "probability/studies/",
@@ -832,6 +834,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
   },
   {
     "id": "statistics",
+    "directoryId": "studies-disciplines",
+    "directoryTitle": "Studies & Disciplines",
     "title": "Statistics",
     "description": "A dedicated workspace for statistical methods and data analysis.",
     "href": "statistics/studies/",
@@ -866,6 +870,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
   },
   {
     "id": "logical-reasoning",
+    "directoryId": "studies-disciplines",
+    "directoryTitle": "Studies & Disciplines",
     "title": "Logical Reasoning",
     "description": "A structured logical reasoning curriculum from truth tables and deduction through puzzles, constraint reasoning and quant-interview problem solving.",
     "href": "logical-reasoning/studies/",
@@ -1254,6 +1260,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
   },
   {
     "id": "linear-algebra",
+    "directoryId": "studies-disciplines",
+    "directoryTitle": "Studies & Disciplines",
     "title": "Linear Algebra",
     "description": "A structured linear algebra curriculum from vectors and linear systems through matrix factorisations, vector spaces, eigenvalues and the singular value decomposition, with an eye to quant finance and data science.",
     "href": "linear-algebra/studies/",
@@ -1600,6 +1608,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
   },
   {
     "id": "metallurgy",
+    "directoryId": "studies-disciplines",
+    "directoryTitle": "Studies & Disciplines",
     "title": "Metallurgy",
     "description": "Testing of Materials, Mechanics of Materials, Metallurgical Thermodynamics, Physical Metallurgy, and Polymer Science and Technology.",
     "href": "metallurgy/",
@@ -2978,6 +2988,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
   },
   {
     "id": "quant-trading",
+    "directoryId": "interdisciplinary-paths",
+    "directoryTitle": "Interdisciplinary Paths",
     "title": "Quant Trading",
     "description": "A structured path through mathematical foundations, computational methods, quantitative research, financial applications and career readiness for quantitative trading.",
     "href": "quant-trading/",
@@ -3816,6 +3828,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
   },
   {
     "id": "game-theory",
+    "directoryId": "games-strategy",
+    "directoryTitle": "Games & Strategy",
     "title": "Game Theory",
     "description": "A structured study of strategic interaction, equilibrium, sequential decisions, information and applications.",
     "href": "game-theory/",
@@ -4090,6 +4104,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
   },
   {
     "id": "humanities",
+    "directoryId": "studies-disciplines",
+    "directoryTitle": "Studies & Disciplines",
     "title": "Humanities",
     "description": "An interconnected study of societies, environments, places, institutions and ideas, navigable from multiple starting points.",
     "href": "humanities/",
@@ -4264,6 +4280,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
   },
   {
     "id": "calculus",
+    "directoryId": "studies-disciplines",
+    "directoryTitle": "Studies & Disciplines",
     "title": "Calculus",
     "description": "A dedicated study space for change, accumulation and mathematical modelling.",
     "href": "calculus/",
@@ -4506,6 +4524,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
   },
   {
     "id": "combinatorics",
+    "directoryId": "studies-disciplines",
+    "directoryTitle": "Studies & Disciplines",
     "title": "Combinatorics",
     "description": "A dedicated study space for counting, arrangements and discrete structure.",
     "href": "combinatorics/",
@@ -4604,6 +4624,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
   },
   {
     "id": "computer-science",
+    "directoryId": "studies-disciplines",
+    "directoryTitle": "Studies & Disciplines",
     "title": "Computer Science",
     "description": "A curated academic directory spanning theory, algorithms, programming languages, systems and software engineering.",
     "href": "computer-science/",
