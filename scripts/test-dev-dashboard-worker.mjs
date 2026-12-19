@@ -247,3 +247,136 @@ await test("missing owner or GitHub configuration fails closed", async () => {
   const noToken = await worker.fetch(request("/api/internal/dev-dashboard/summary", { headers: { Authorization: "Bearer valid" } }), { ...env, GITHUB_READ_TOKEN: undefined });
   assert.equal(noOwner.status, 503); assert.equal(noToken.status, 503);
 });
+
+await test("CSES profile requests have a bounded timeout and cache successful responses only", async () => {
+  const oldCaches = globalThis.caches;
+  const store = new Map();
+  globalThis.caches = { default: {
+    async match(key) { return store.get(key.url)?.clone() ?? null; },
+    async put(key, value) { store.set(key.url, value.clone()); },
+  } };
+  let calls = 0;
+  let optionsSeen;
+  try {
+    globalThis.fetch = async (input, options) => {
+      calls += 1;
+      optionsSeen = options;
+      assert.equal(String(input), "https://cses.fi/user/12345");
+      return new Response("<html><title>CSES profile</title></html>", { headers: { "Content-Type": "text/html" } });
+    };
+    const first = await worker.fetch(request("/api/cses-profile/12345"));
+    assert.equal(first.status, 200);
+    assert.match(await first.text(), /CSES profile/);
+    assert.ok(optionsSeen.signal instanceof AbortSignal, "upstream request carries a timeout signal");
+    assert.equal(optionsSeen.redirect, "follow");
+
+    const second = await worker.fetch(request("/api/cses-profile/12345"));
+    assert.equal(second.status, 200);
+    assert.match(await second.text(), /CSES profile/);
+    assert.equal(calls, 1, "a successful profile response is cached");
+  } finally {
+    if (oldCaches === undefined) delete globalThis.caches;
+    else globalThis.caches = oldCaches;
+  }
+});
+
+await test("CSES timeout returns 504 and does not cache a failed response", async () => {
+  const oldCaches = globalThis.caches;
+  const store = new Map();
+  globalThis.caches = { default: {
+    async match(key) { return store.get(key.url)?.clone() ?? null; },
+    async put(key, value) { store.set(key.url, value.clone()); },
+  } };
+  try {
+    globalThis.fetch = async (_input, options) => {
+      assert.ok(options.signal instanceof AbortSignal);
+      throw new DOMException("upstream timed out", "TimeoutError");
+    };
+    const result = await worker.fetch(request("/api/cses-profile/12346"));
+    assert.equal(result.status, 504);
+    assert.match((await result.json()).error, /timed out/i);
+    assert.equal(store.size, 0);
+  } finally {
+    if (oldCaches === undefined) delete globalThis.caches;
+    else globalThis.caches = oldCaches;
+  }
+});
+
+await test("CSES response bodies are capped while streaming and oversized streams are cancelled", async () => {
+  const oldCaches = globalThis.caches;
+  globalThis.caches = { default: { async match() { return null; }, async put() {} } };
+  let cancelled = false;
+  const stream = new ReadableStream({
+    start(controller) {
+      controller.enqueue(new Uint8Array(1500000));
+      controller.enqueue(new Uint8Array(600000));
+    },
+    cancel() { cancelled = true; },
+  });
+  try {
+    globalThis.fetch = async () => new Response(stream, { headers: { "Content-Type": "text/html" } });
+    const result = await worker.fetch(request("/api/cses-profile/12347"));
+    assert.equal(result.status, 502);
+    assert.match((await result.json()).error, /unexpected/i);
+    assert.equal(cancelled, true, "oversized upstream body is cancelled as soon as the byte cap is crossed");
+  } finally {
+    if (oldCaches === undefined) delete globalThis.caches;
+    else globalThis.caches = oldCaches;
+  }
+});
+
+await test("CSES declared oversized Content-Length is cancelled before body consumption", async () => {
+  const oldCaches = globalThis.caches;
+  globalThis.caches = { default: { async match() { return null; }, async put() {} } };
+  let cancelled = false;
+  const stream = new ReadableStream({
+    start(controller) { controller.enqueue(new Uint8Array([1, 2, 3])); },
+    cancel() { cancelled = true; },
+  });
+  try {
+    globalThis.fetch = async () => new Response(stream, {
+      headers: { "Content-Type": "text/html", "Content-Length": "2000001" },
+    });
+    const result = await worker.fetch(request("/api/cses-profile/12349"));
+    assert.equal(result.status, 502);
+    assert.match((await result.json()).error, /unexpected/i);
+    assert.equal(cancelled, true, "declared oversized upstream content must be cancelled before reading any chunk");
+  } finally {
+    if (oldCaches === undefined) delete globalThis.caches;
+    else globalThis.caches = oldCaches;
+  }
+});
+await test("CSES 404 responses are preserved and never cached", async () => {
+  const oldCaches = globalThis.caches;
+  const store = new Map();
+  globalThis.caches = { default: {
+    async match(key) { return store.get(key.url)?.clone() ?? null; },
+    async put(key, value) { store.set(key.url, value.clone()); },
+  } };
+  try {
+    globalThis.fetch = async () => new Response("not found", { status: 404 });
+    const result = await worker.fetch(request("/api/cses-profile/12350"));
+    assert.equal(result.status, 404);
+    assert.equal(store.size, 0, "not-found responses are not cached");
+  } finally {
+    if (oldCaches === undefined) delete globalThis.caches;
+    else globalThis.caches = oldCaches;
+  }
+});
+
+await test("CSES cache failures do not turn a successful upstream response into an error", async () => {
+  const oldCaches = globalThis.caches;
+  globalThis.caches = { default: {
+    async match() { throw new Error("cache unavailable"); },
+    async put() { throw new Error("cache unavailable"); },
+  } };
+  try {
+    globalThis.fetch = async () => new Response("<html>profile</html>", { headers: { "Content-Type": "text/html" } });
+    const result = await worker.fetch(request("/api/cses-profile/12348"));
+    assert.equal(result.status, 200);
+    assert.match(await result.text(), /profile/);
+  } finally {
+    if (oldCaches === undefined) delete globalThis.caches;
+    else globalThis.caches = oldCaches;
+  }
+});
