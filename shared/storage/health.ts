@@ -23,7 +23,7 @@ export function reportStorageFailure(input: StorageFailureInput): void {
   const message = input.operation === "read"
     ? "Saved progress could not be read safely. The existing record is protected from automatic replacement."
     : input.operation === "conflict"
-      ? "A newer progress record was found in another tab or session. This tab stopped its write to prevent overwriting that record; unsaved changes remain only in this tab. Keep it open and preserve those changes before reloading."
+      ? "The saved record changed after this tab's last verified read. This tab stopped its write to prevent overwriting it; the change may be from another tab/session or a write whose outcome could not be verified. Unsaved changes remain only in this tab. Keep it open and preserve those changes before reloading."
       : "The latest progress could not be saved to this browser. Keep this tab open and retry the save.";
   issues.set(id, { id, owner: input.owner, key: input.key, operation: input.operation, message, retry: input.retry });
   publish();
