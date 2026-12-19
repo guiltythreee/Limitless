@@ -41,7 +41,7 @@ function localReferences(css) {
 test("every local resource referenced by the vendored PDF.js viewer stylesheet exists", async () => {
   const references = localReferences(stylesheet);
   assert.ok(pdfjsMain.includes('apiVersion:"4.10.38"'), "the main PDF.js bundle must remain v4.10.38");
-  assert.ok(pdfjsWorker.includes('const c="4.10.38"'), "the PDF.js worker must match v4.10.38");
+  assert.ok(pdfjsWorker.includes('c="4.10.38"'), "the PDF.js worker must match v4.10.38");
   assert.deepEqual([...references].sort(), [...expectedViewerImages].sort(),
     "the v4.10.38 viewer stylesheet must retain its complete 16-image reference set");
   for (const reference of references) {
