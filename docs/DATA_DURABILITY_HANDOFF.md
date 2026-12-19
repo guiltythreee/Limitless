@@ -82,3 +82,18 @@ Use the existing Math Trainer storage adapter and regression suite. Reuse the de
 - PR #828 was opened before that workflow was merged. Its exact-head deterministic validation was green at `37ce5d4cb2e27cbc381c647e6a3eb3a81cac2ef2`, but independent semantic verification had not yet run.
 - This handoff update intentionally triggers a fresh `synchronize` event so the trusted-main workflow can review the updated exact head. The check must return schema-valid PASS; any failed, unavailable, incomplete or unknown result blocks merge.
 - The original PR head is preserved at `backup/storage-recovery-pr828-pre-independent-review-20261219`. No learner data, storage key, payload, migration, cloud-sync boundary or production deployment is changed by this documentation update.
+
+## Stale-tab protection recovered — 2026-12-19
+
+A final preservation audit against the superseded PR #771 found one behavior that had not survived the PR #828 consolidation: a stale tab could still overwrite a newer record written by another tab. Read-back verification alone proves that a write stuck; it does not prove the tab's starting snapshot is still current.
+
+- Recovered the raw-record baseline guard pattern from PR #771 into `shared/studies/storage-guard.ts`.
+- Integrated it into the Probability, Linear Algebra and Logical Reasoning stores without changing their localStorage keys, serialized schemas, reward logic or cloud-sync ownership.
+- Every write now compares the current raw record to the last successfully read baseline before calling `setItem`, then verifies the serialized value after the write.
+- A failed write remains retryable only while the original raw baseline is unchanged. If another tab/session has changed the record, the stale write is blocked, the in-memory state remains in the current tab, and a conflict warning tells the learner not to reload until they have preserved those changes.
+- Clean tabs refresh their baseline and in-memory state on the browser `storage` event; their next write is then safe.
+- The four workspace storage banners can display the conflict state. No conflict retry button is shown because blindly retrying would overwrite the newer record.
+
+**Exact-head validation:** head `af194c579e0746a9056aad575c456992502d99c5`. Probability build/reward-store tests, Linear Algebra build/reward-store tests, Logical Reasoning build/reward-store tests, Metallurgy regression/content/learning regressions, shared study engine, Content Processing Engine, Site Navigation, P6 contracts, Statistics build, Bookkeys regression and Agent PR evidence all passed. Key runs: Probability `50455828989`, Linear Algebra `50455828935`, Logical Reasoning `50455829002`, shared study engine `50455828941`, Content Processing Engine `50455828948`, Site Navigation `50455828952`, Metallurgy regressions `50455828940`/`50455828927`/`50455828954`, Agent PR evidence `50455829010`.
+
+**Independent review remains blocked:** the old main-branch reviewer still ends in `startup_failure` before creating a job because its personal-repository Copilot authentication is misconfigured. PR #848 corrects that workflow. No semantic PASS is claimed for PR #828 until the corrected reviewer is on main and `COPILOT_GITHUB_TOKEN` is configured.
