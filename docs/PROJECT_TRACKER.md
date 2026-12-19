@@ -748,3 +748,8 @@ Use issue [#535](https://github.com/guiltythreee/Limitless/issues/535) for the r
 ### Validation still required
 
 Run the new resilience test, existing lesson-content/content-panel tests, Metallurgy regression suite, TypeScript/build checks and exact-head CI. Browser throttling/offline and reconnect acceptance remain unverified until a real browser run. This milestone is route-owned recovery, not a global network layer.
+
+
+### Static-export homepage quality follow-up — 19 December 2026
+
+PR #869 merged the deterministic build-ID contract, recursive asset-closure/version-skew verifier, and retained-hashed-asset publisher integration into main. PR #784 is being narrowed to the remaining independent gap: a static homepage can return HTTP 200 and substantial HTML while visibly rendering a Next.js 404 document. The follow-up adds a visible-content guard to each module build, isolated staging, and exact-version production smoke. It does not replace or duplicate #869's release pipeline. The stage continues to use #869's Bookkeys placeholders rather than building the deferred Bookkeys application. Exact-head CI and fresh staging are required before considering the follow-up ready; production deployment remains skipped during PR validation.

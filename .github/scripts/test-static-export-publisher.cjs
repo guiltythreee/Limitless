@@ -9,6 +9,7 @@ const test = require("node:test");
 const publisher = readFileSync(".github/workflows/publish-static-export.yml", "utf8");
 const statistics = readFileSync(".github/workflows/build-statistics.yml", "utf8");
 const deploy = readFileSync(".github/workflows/deploy-cloudflare.yml", "utf8");
+const productionVerifier = readFileSync("scripts/verify-static-assets-production.mjs", "utf8");
 
 test("shared publisher is callable and declares typed module inputs", () => {
   assert.match(publisher, /^on:\n  workflow_call:/m);
@@ -219,5 +220,19 @@ test("all module build workflows trigger and run the asset-retention contract", 
     const testTriggers = workflow.split("\n").filter((line) => line.trim() === '- ".github/scripts/test-static-export-publisher.cjs"');
     assert.equal(testTriggers.length, 2, workflowPath + " must trigger the contract test on push and pull_request");
     assert.ok(workflow.includes("node --test .github/scripts/test-static-export-publisher.cjs"));
+  }
+});
+
+test("production smoke applies the homepage quality guard to all five module roots", () => {
+  assert.match(productionVerifier, /inspectStaticExportHomepage\(moduleKey, html\)/);
+  for (const module of ["probability", "logical-reasoning", "statistics", "linear-algebra", "metallurgy"]) {
+    assert.ok(productionVerifier.includes(`["/${module}/", "${module}"]`));
+  }
+});
+
+test("homepage quality validator changes do not trigger production deployment by themselves", () => {
+  const ignoreBlock = deploy.match(/paths-ignore:\n([\s\S]*?)\n  workflow_dispatch:/)?.[1] ?? "";
+  for (const path of ["scripts/verify-static-export-pages.mjs", "scripts/test-static-export-pages.mjs"]) {
+    assert.ok(ignoreBlock.includes(`"${path}"`), `${path} must remain validation-only`);
   }
 });

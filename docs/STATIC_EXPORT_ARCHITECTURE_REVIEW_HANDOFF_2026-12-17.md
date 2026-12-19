@@ -323,3 +323,8 @@ The old/new release compatibility comparator is a diagnostic utility with synthe
 
 
 **Post-#872 integration note:** PR #869's original validation passed on its previous base, including all five module builds and the isolated stage/Wrangler dry-run. Its branch was found to conflict with the merged asset-retention changes, so it must be reconciled onto the current main tree and rerun before merge. No production deployment is performed by its stage workflow. The non-production stage excludes the deferred Bookkeys app and uses explicit route placeholders; it does not feature-validate Bookkeys.
+
+
+### Homepage content-quality guard — PR #784 follow-up, 19 December 2026
+
+PR #869 is now merged and owns the release-level protections: deterministic module build IDs, recursive static asset closure/version-skew checks, and retention of prior content-hashed Next.js assets during publication. Do not replay the older #784 implementation over these current-main workflows. The remaining gap is page quality: HTTP 200 plus a large HTML body does not prove a static module homepage is real rather than a visible Next.js 404. The focused #784 follow-up reuses a small shared homepage inspector and applies it to each of the five module build outputs, all five staged module roots, and exact-Worker-version production smoke. It is a guard layered onto the current #869 architecture, not a competing export pipeline. Current-main staging's non-production Bookkeys placeholders are preserved; no Bookkeys feature work or production deployment is included.

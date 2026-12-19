@@ -4,21 +4,25 @@ on:
   pull_request:
     paths:
       - "metallurgy-source/**"
-      - "scripts/derive-static-export-build-id.mjs"
-      - "scripts/test-static-export-build-id.mjs"
       - "shared/**"
       - ".github/workflows/test-metallurgy.yml"
       - ".github/scripts/merge-static-export-assets.cjs"
+      - "scripts/derive-static-export-build-id.mjs"
+      - "scripts/test-static-export-build-id.mjs"
+      - "scripts/verify-static-export-pages.mjs"
+      - "scripts/test-static-export-pages.mjs"
       - ".github/scripts/test-static-export-publisher.cjs"
   push:
     branches: [main]
     paths:
       - "metallurgy-source/**"
-      - "scripts/derive-static-export-build-id.mjs"
-      - "scripts/test-static-export-build-id.mjs"
       - "shared/**"
       - ".github/workflows/test-metallurgy.yml"
       - ".github/scripts/merge-static-export-assets.cjs"
+      - "scripts/derive-static-export-build-id.mjs"
+      - "scripts/test-static-export-build-id.mjs"
+      - "scripts/verify-static-export-pages.mjs"
+      - "scripts/test-static-export-pages.mjs"
       - ".github/scripts/test-static-export-publisher.cjs"
   workflow_dispatch:
 
@@ -45,6 +49,10 @@ jobs:
           cache-dependency-path: metallurgy-source/package-lock.json
       - name: Verify static-export asset-retention contract
         run: node --test .github/scripts/test-static-export-publisher.cjs
+      - name: Test static-export build-ID contract
+        run: node --test scripts/test-static-export-build-id.mjs
+      - name: Derive deterministic metallurgy build ID
+        run: node scripts/derive-static-export-build-id.mjs metallurgy
       - name: Install dependencies
         working-directory: metallurgy-source
         run: npm ci
@@ -129,10 +137,6 @@ jobs:
       - name: Metallurgy study path curriculum and route validation
         working-directory: metallurgy-source
         run: npm run test:study-path
-      - name: Test static-export build-ID contract
-        run: node --test scripts/test-static-export-build-id.mjs
-      - name: Derive deterministic Metallurgy build ID
-        run: node scripts/derive-static-export-build-id.mjs metallurgy
       - name: Production static-export build
         working-directory: metallurgy-source
         run: npm run build
@@ -144,9 +148,6 @@ jobs:
         run: |
           test -f out/index.html
           test -d out/_next
-          test -f .next/BUILD_ID
-          test "$(cat .next/BUILD_ID)" = "$LIMITLESS_BUILD_ID"
-          test -d "out/_next/static/$LIMITLESS_BUILD_ID"
           test -f out/mt200/index.html
           test -f out/mt200/practice/index.html
           test -f out/degree-planner/index.html
@@ -159,6 +160,9 @@ jobs:
           test -f out/wo200/formulas/index.html
           test -f out/data/wo200/lessons-and-question-bank.md
           echo "Metallurgy static export, including MT200, WO200 and the guided study path, verified."
+      - name: Verify static-export homepage quality
+        working-directory: metallurgy-source
+        run: node ../scripts/verify-static-export-pages.mjs out --module metallurgy
       - name: Upload validated Metallurgy export
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
