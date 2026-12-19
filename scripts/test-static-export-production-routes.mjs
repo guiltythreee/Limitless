@@ -18,4 +18,7 @@ test("production smoke covers all five modules and the recovered Lectern route",
     assert.ok(routesBlock[1].includes(route), `production smoke is missing ${route}`);
   }
   assert.match(verifier, /Cloudflare-Workers-Version-Overrides/, "smoke requests must target the exact deployed Worker version");
+  const published = verifier.match(/const publishedDirectories = \[([\s\S]*?)\];/);
+  assert.ok(published, "asset policy must declare published directories");
+  assert.ok(published[1].includes('"tools/lectern/"'), "Lectern must remain a published static directory");
 });
