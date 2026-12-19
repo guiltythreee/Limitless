@@ -22,7 +22,10 @@ button:focus-visible,a:focus-visible{outline:2px solid #f1d889;outline-offset:3p
 .board-card{padding:1.1rem}
 .board-topline{display:flex;justify-content:space-between;align-items:center;padding:.2rem .2rem 1rem;color:#8da6bd;font-size:.62rem;font-weight:800;letter-spacing:.16em}
 .board-turn{color:#80d3ce}
-.board-frame{width:100%;max-width:650px;margin:0 auto;aspect-ratio:1;overflow:hidden;border-radius:5px}
+.board-frame{display:grid;grid-template-columns:1.15rem minmax(0,1fr);grid-template-rows:minmax(0,1fr) 1.15rem;width:100%;max-width:650px;margin:0 auto;aspect-ratio:1;overflow:visible}
+.board-rank-labels{grid-column:1;grid-row:1;display:grid;grid-template-rows:repeat(8,minmax(0,1fr));align-items:center;justify-items:center;color:#91a6ba;font-size:.65rem;font-weight:700}
+.board-surface{grid-column:2;grid-row:1;min-width:0;min-height:0;aspect-ratio:1;overflow:hidden;border-radius:5px}
+.board-file-labels{grid-column:2;grid-row:2;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));align-items:center;justify-items:center;color:#91a6ba;font-size:.65rem;font-weight:700}
 .limitless-chess-board{width:100%}
 .chess-piece{display:inline-block;line-height:.95;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans",serif;user-select:none}
 .chess-piece--white{color:#fff9e9;text-shadow:0 1px 1px #29384a,0 2px 3px rgba(4,13,24,.9)}
