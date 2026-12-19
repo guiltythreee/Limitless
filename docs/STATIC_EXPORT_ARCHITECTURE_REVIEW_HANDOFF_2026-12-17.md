@@ -289,13 +289,13 @@ Cloudflare also documents version skew: old HTML can request hashed chunks that 
 
 Deployment run #50458979475 correctly stopped before publishing when the Probability export marker was stale. The five generated export PRs #853–#857 were checked against their source markers and module-specific source pathspecs, then merged. The final deployment passed all five export-freshness checks. PR #871 later restored five legacy Probability assets and its production deployment passed. No generated output was edited manually.
 
-Current marker sources:
-- Probability: `7dc05129ff51d02abcafa8b5abec6135bcea3060` (**stale** after PR #865 changed `probability-source`).
-- Logical Reasoning: `7dc05129ff51d02abcafa8b5abec6135bcea3060` (still current).
-- Statistics and Linear Algebra: `3012f741bcc55e225a3749b69db9206dfd224f88` (still current).
-- Metallurgy: `f4f3272f5806234b11a3281d8cc88ba4fa8810b7` (still current).
+Current marker values at main `3918e94e3e813a0426f9701349d57800288d691f`:
+- Probability: `bbcd5996cd9781f22695779d11f8ac20925ebf36` (refreshed by export PR #870; legacy assets restored by #871).
+- Logical Reasoning: `7dc05129ff51d02abcafa8b5abec6135bcea3060`.
+- Statistics and Linear Algebra: `3012f741bcc55e225a3749b69db9206dfd224f88`.
+- Metallurgy: `f4f3272f5806234b11a3281d8cc88ba4fa8810b7`.
 
-All five markers passed at deployment run #50459449630. Since then PR #865 changed Probability source; its marker is now stale under the exact deployment pathspec and the production gate must block until a fresh export is published. The other four markers remain current.
+All five marker values passed the deployment freshness gate in run [#50464674219](https://github.com/guiltythreee/Limitless/actions/runs/50464674219). They are now pre-#872 markers: #872 changed the module publisher workflows and added the retention helper to publisher freshness inputs. PR #869 adds deterministic build-ID checks and aligns publisher/deployment contracts. The five exports must be regenerated and their validated export PRs merged before the next production deployment. The production freshness gate remains fail-closed.
 
 ### Safety hardening carried forward from PR #784
 
