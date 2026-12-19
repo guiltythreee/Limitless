@@ -338,7 +338,7 @@ The Bookkeys iframe smoke confirms that the route renders; it does not claim tha
 
 ## Latest checkpoint — 19 December 2026: publisher failure-path hardening
 
-**Current main:** `cfd7a10ef9d0f943fc7c0bc3e841dbcfbe702316`. **PR:** [#784](https://github.com/guiltythreee/Limitless/pull/784), branch `test/static-export-asset-closure`, head `7f268ca8325c78a33c9c09bbdada61629908813f`. The branch compares 29 commits ahead and 0 behind current main, with 14 net changed paths.
+**Current main:** `cfd7a10ef9d0f943fc7c0bc3e841dbcfbe702316`. **PR:** [#784](https://github.com/guiltythreee/Limitless/pull/784), branch `test/static-export-asset-closure`, head `7f268ca8325c78a33c9c09bbdada61629908813f`. At code-validation head `8f52b14d4ba035dfc0dda15f554ce7fb3d830c1a`, the branch compared 32 commits ahead and 0 behind current main, with 15 net changed paths.
 
 ### Independent finding and correction
 
@@ -360,4 +360,4 @@ The existing publisher contract test now asserts this terminal failure path acro
 
 ### Validation and merge boundary
 
-The previous head `b4a533a0ffdf57c5dca2ba929c757d9ab30a1e4b` passed the five module builds, isolated staging, five homepage checks, asset-closure validation and Wrangler dry-run. That result is historical for the new fail-closed code. The publisher implementation checkpoint is `7f268ca8325c78a33c9c09bbdada61629908813f`; the current branch head adds only this tracker/handoff checkpoint. Exact-head checks are pending, and the PR evidence gate must pass against the corrected PR description. Keep PR #784 open until exact-head checks pass and an independent human review is recorded. The production deploy job remains skipped on PR validation.
+The previous head `b4a533a0ffdf57c5dca2ba929c757d9ab30a1e4b` passed the five module builds, isolated staging, five homepage checks, asset-closure validation and Wrangler dry-run. That result is historical for the new fail-closed code. The publisher implementation checkpoint is `7f268ca8325c78a33c9c09bbdada61629908813f`. Exact code-validation head `8f52b14d4ba035dfc0dda15f554ce7fb3d830c1a` passed all 44 check runs (27 success, 17 intentionally skipped, 0 failures), including the five-module isolated stage and Wrangler dry-run in run [#50508544019](https://github.com/guiltythreee/Limitless/actions/runs/50508544019). The corrected PR evidence gate passed in run [#50508543983](https://github.com/guiltythreee/Limitless/actions/runs/50508543983). Keep PR #784 open until exact-head checks pass and an independent human review is recorded. The production deploy job remains skipped on PR validation.
