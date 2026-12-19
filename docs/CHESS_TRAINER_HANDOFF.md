@@ -1,11 +1,11 @@
 # Chess Trainer — implementation handoff
 
-**Updated:** 19 December 2026  
+**Updated:** 20 December 2026  
 **Tracking issue:** [#858 — Adaptive Chess Trainer](https://github.com/guiltythreee/Limitless/issues/858)  
 **Draft implementation:** [PR #894](https://github.com/guiltythreee/Limitless/pull/894)  
 **Branch:** `feat/chess-controlled-puzzle-spike`  
-**Current branch head when this handoff was written:** `a8c56127f161a7b7921a9e198bead0c4140a48e0`  
-**Preserved tested checkpoint:** [backup/chess-games-strategy-taxonomy-ci-passed-20261219](https://github.com/guiltythreee/Limitless/tree/backup/chess-games-strategy-taxonomy-ci-passed-20261219) at `95ff74b697ebc135a8504fa393f0acbc5a205f90`.
+**Current branch head when this handoff was written:** `e85e6ed76a87061f521871a9662ac9bd59d565d2`  
+**Preserved checkpoints:** [backup/chess-games-strategy-taxonomy-ci-passed-20261219](https://github.com/guiltythreee/Limitless/tree/backup/chess-games-strategy-taxonomy-ci-passed-20261219) at `95ff74b697ebc135a8504fa393f0acbc5a205f90`; and the latest code-tested [backup/chess-ci-passed-20261220](https://github.com/guiltythreee/Limitless/tree/backup/chess-ci-passed-20261220) at `e85e6ed76a87061f521871a9662ac9bd59d565d2`.
 
 ## Product target and placement
 
@@ -35,18 +35,23 @@ Accessibility semantics added:
 - Hint and solution controls expose `aria-expanded` and `aria-controls`; their panels remain in the document and use the native `hidden` state.
 - Browser coverage checks 64 uniquely named squares, keyboard operation, disclosure relationships and mobile touch operation.
 
-At code head `95ff74b697ebc135a8504fa393f0acbc5a205f90`, GitHub Actions reported:
-- Site Navigation contract [#50520973616](https://github.com/guiltythreee/Limitless/actions/runs/50520973616): passed, including canonical taxonomy validation and generated-directory checks.
-- Site-wide Search Validation [#50520973720](https://github.com/guiltythreee/Limitless/actions/runs/50520973720): passed.
-- Content Processing Engine [#50520973593](https://github.com/guiltythreee/Limitless/actions/runs/50520973593): passed, including catalogue generation/parity and registry/navigation interoperability.
-- Shared Study Engine [#50520973770](https://github.com/guiltythreee/Limitless/actions/runs/50520973770): passed.
-- Open-source tooling validation [#50520974097](https://github.com/guiltythreee/Limitless/actions/runs/50520974097): passed; its Chess job completed adapter tests, TypeScript check, Next static export and **four Chromium scenarios** (pointer solve, keyboard solve, mobile touch solve and reset).
-- Non-production five-module static-export stage [#50520973699](https://github.com/guiltythreee/Limitless/actions/runs/50520973699): all five exporters and isolated Cloudflare asset-tree assembly passed.
-- PR-only Cloudflare static-asset policy [#50520973625](https://github.com/guiltythreee/Limitless/actions/runs/50520973625): passed; production deployment job skipped.
+At exact PR head `e85e6ed76a87061f521871a9662ac9bd59d565d2`, GitHub Actions completed the following checks successfully:
 
-Documentation-only tracker and historical placement updates followed that validated code checkpoint. Re-run affected workflows on the latest PR head before changing readiness or merging.
+- [Site Navigation contract #50525301206](https://github.com/guiltythreee/Limitless/actions/runs/50525301206): passed; canonical taxonomy/navigation projection and rendered directory contracts are current.
+- [Content Processing Engine #50525301056](https://github.com/guiltythreee/Limitless/actions/runs/50525301056): passed; catalogue generation, parity and registration interoperability are current.
+- [Site-wide Search Validation #50525301008](https://github.com/guiltythreee/Limitless/actions/runs/50525301008): passed.
+- [Shared Study Engine #50525301007](https://github.com/guiltythreee/Limitless/actions/runs/50525301007): passed.
+- [Build Probability #50525301038](https://github.com/guiltythreee/Limitless/actions/runs/50525301038), [Build Logical Reasoning #50525301047](https://github.com/guiltythreee/Limitless/actions/runs/50525301047), [Build Statistics #50525301211](https://github.com/guiltythreee/Limitless/actions/runs/50525301211), [Build Linear Algebra #50525300991](https://github.com/guiltythreee/Limitless/actions/runs/50525300991), and [Metallurgy Regression Tests #50525301176](https://github.com/guiltythreee/Limitless/actions/runs/50525301176): passed.
+- [Bookkeys Regression Tests #50525301064](https://github.com/guiltythreee/Limitless/actions/runs/50525301064), [Bookkeys TypeScript Migration #50525301044](https://github.com/guiltythreee/Limitless/actions/runs/50525301044), [P6 Learning Player Contract Types #50525301053](https://github.com/guiltythreee/Limitless/actions/runs/50525301053), and [Development dashboard security/contract tests #50525301043](https://github.com/guiltythreee/Limitless/actions/runs/50525301043): passed.
+- [Non-production five-module export staging #50525301091](https://github.com/guiltythreee/Limitless/actions/runs/50525301091): passed. This continues to validate the existing five publishers only; it does not publish Chess.
+- [PR-only Cloudflare static-asset policy #50525301096](https://github.com/guiltythreee/Limitless/actions/runs/50525301096): validation passed and its production `deploy` job was skipped. No production deployment occurred.
+- The [Open-source tooling validation #50525301401](https://github.com/guiltythreee/Limitless/actions/runs/50525301401) Chess job completed successfully: locked dependency install and registry SRI check, eight adapter regression groups, TypeScript, Next static export, four Chromium scenarios, and the axe-core accessibility audit. The audit ran at desktop/mobile × light/dark, recorded 34 passing rules in each configuration, zero violations in all four and two incomplete checks per run. Its workflow-level integration-health report was still processing at the time of this handoff update.
+- The same Open-source tooling run's workflow-security, browser-quality, Python verifier, EPUB quality, OSV differential PR scan and Chess-specific jobs all completed successfully. The Agent PR evidence gate was skipped because PR #894 remains draft.
 
-Automated ARIA/browser tests do **not** substitute for a manual NVDA or VoiceOver review. That review is outstanding.
+Three integration regressions found during exact-head CI were corrected before this checkpoint: HTML escaping in the canonical academic-directory renderer and generated homepage, exact class-token matching in the Chess landing test, and regeneration of the Studies feature-parity and academic-navigation projections after Chess registration. The current homepage renderer, parity matrix and navigation manifest now match their canonical sources.
+
+The preserved code checkpoint at `e85e6ed76a87061f521871a9662ac9bd59d565d2` is on [backup/chess-ci-passed-20261220](https://github.com/guiltythreee/Limitless/tree/backup/chess-ci-passed-20261220).
+The automated axe-core audit reported **zero violations** in the four desktop/mobile and light/dark configurations, with two incomplete checks in each run. Automated axe/ARIA/browser checks do **not** substitute for a manual NVDA or VoiceOver review. That review is outstanding.
 
 ## External dependencies and reuse
 
