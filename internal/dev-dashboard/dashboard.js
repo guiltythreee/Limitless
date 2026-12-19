@@ -150,6 +150,7 @@
     const state = profile.profileStatus === "approved" ? "Profile approved" : "Draft profile";
     details.append(el("summary", "", "Curriculum evidence · " + state));
     const body = el("div", "dev-quality-body");
+    if (profile.title) body.append(el("p", "dev-quality-facts", "Source profile: " + profile.title));
     body.append(el("p", "dev-quality-facts",
       (profile.topicsWithConceptsCount ?? 0) + "/" + (profile.topicCount ?? 0) + " topics with concept records · "
       + (profile.conceptCount ?? 0) + " concepts · "
