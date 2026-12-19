@@ -134,10 +134,11 @@ async function refreshNotes() {
     notesFor = currentId;
     notesReadFailed = false;
   } catch {
-    // Keep the last in-memory notes; a read failure is not evidence that notes were deleted.
+    // Preserve cached notes only for the same book; never show another book's notes.
+    if (notesFor !== currentId) notes = [];
     notesFor = currentId;
     notesReadFailed = true;
-    message = 'Could not load saved notes from this browser. They have not been deleted; retry the read before continuing.';
+    message = 'Could not load saved notes from this browser. Previously loaded notes for this book remain visible; retry the read before continuing.';
   }
 }
 
