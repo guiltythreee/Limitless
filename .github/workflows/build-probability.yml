@@ -31,6 +31,8 @@ on:
       - ".github/workflows/build-probability.yml"
       - ".github/scripts/merge-static-export-assets.cjs"
       - ".github/scripts/test-static-export-publisher.cjs"
+      - "tooling/web-quality/package-lock.json"
+      - "tooling/web-quality/test-probability-loading.mjs"
   workflow_dispatch:
 
 permissions:
