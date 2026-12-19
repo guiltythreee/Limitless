@@ -254,6 +254,7 @@ export function buildCurriculumIntegrityReport({
     const route = normalizeRoute(descriptor.route);
     const catalogEntry = catalogById.get(id) ?? null;
     const categoryDocuments = registryDocuments.filter((document) => document.category === descriptor.title);
+    const searchCategoryDocuments = searchDocuments.filter((document) => document.category === descriptor.title);
     const routeDocument = categoryDocuments.find((document) => normalizeRoute(document.url) === route);
     const plannedRoute = descriptor.status === "planned" && taxonomyNode?.status === "planned";
     const contentIds = new Set(content.map((item) => item?.id).filter(Boolean));
@@ -304,11 +305,12 @@ export function buildCurriculumIntegrityReport({
     }
     if (plannedRoute) {
       missingItems.push("public route not yet published");
-      if (categoryDocuments.length) {
+      if (categoryDocuments.length || searchCategoryDocuments.length) {
         addFinding(findings, "error", "planned-learning-domain-indexed", id,
-          "A planned learning domain must not publish content-registry documents before its public route is released.", {
+          "A planned learning domain must not publish content-registry or search documents before its public route is released.", {
             reference: descriptor.title,
-            documentCount: categoryDocuments.length,
+            contentRegistryDocumentCount: categoryDocuments.length,
+            searchDocumentCount: searchCategoryDocuments.length,
           });
       }
     }
