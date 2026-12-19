@@ -244,6 +244,10 @@ test('trusted-main controller backfills missing exact-head semantic reviews for 
 });
 const dispatcherWorkflow = readFileSync('.github/workflows/dispatch-verified-pr-auto-merge.yml', 'utf8');
 
+test('dispatcher does not requeue the controller after a semantic-review startup failure', () => {
+  assert.match(dispatcherWorkflow, /workflow_run\.name == 'Independent semantic review'.*workflow_run\.conclusion == 'startup_failure'/);
+});
+
 test('trusted-main controller cannot recursively dispatch from its own check_suite', () => {
   assert.equal(controllerWorkflow.includes('check_suite:'), false);
   assert.ok(controllerWorkflow.includes('  schedule:'));
