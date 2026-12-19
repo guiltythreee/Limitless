@@ -77,7 +77,7 @@ export default function Mt202() {
 
   // Course-wide content screens load their lessons the first time one is opened.
   const contentView = view.kind === "theory" || view.kind === "formulas" || view.kind === "examples";
-  const { items: lessonItems, error: lessonError } = useCourseLessons(
+  const { items: lessonItems, error: lessonError, retry: retryLessons } = useCourseLessons(
     () => loadCourseLessons({ course: "mt202", topics: TOPICS, builtIn: (id: string) => MT202_LESSONS[id] }),
     contentView,
   );
@@ -286,9 +286,9 @@ export default function Mt202() {
             <MasteryPanel activities={activityLog.load()} topics={TOPICS} resolveTopic={topicOfBookmark} />
           )}
 
-          {view.kind === "theory" && <TheoryPanel items={lessonItems} error={lessonError} />}
-          {view.kind === "formulas" && <FormulaSheetPanel items={lessonItems} error={lessonError} />}
-          {view.kind === "examples" && <ExamplesPanel items={lessonItems} error={lessonError} />}
+          {view.kind === "theory" && <TheoryPanel items={lessonItems} error={lessonError} onRetry={retryLessons} />}
+          {view.kind === "formulas" && <FormulaSheetPanel items={lessonItems} error={lessonError} onRetry={retryLessons} />}
+          {view.kind === "examples" && <ExamplesPanel items={lessonItems} error={lessonError} onRetry={retryLessons} />}
           {view.kind === "tools" && <ToolsPanel tools={MANIFEST.tools} />}
 
           {view.kind === "exam" && progress && (
