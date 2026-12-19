@@ -138,7 +138,7 @@ jobs:
             git rev-parse HEAD:.github/workflows/build-statistics.yml
             git rev-parse HEAD:.github/workflows/publish-static-export.yml
             git rev-parse HEAD:.github/scripts/test-static-export-publisher.cjs
-git rev-parse HEAD:.github/scripts/merge-static-export-assets.cjs
+            git rev-parse HEAD:.github/scripts/merge-static-export-assets.cjs
           )"
           build_id="$(printf '%s\n' "$input_trees" | sha256sum | cut -c1-20)"
           echo "LIMITLESS_BUILD_ID=statistics-$build_id" >> "$GITHUB_ENV"
