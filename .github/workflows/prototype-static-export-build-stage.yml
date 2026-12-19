@@ -300,6 +300,25 @@ jobs:
             rsync -a --delete "$source/" "$GITHUB_WORKSPACE/$module/"
           done
           echo "LIMITLESS_STAGE_DIR=$stage" >> "$GITHUB_ENV"
+      - name: Add non-production Bookkeys route placeholder
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$LIMITLESS_STAGE_DIR/tools/typing"
+          cat > "$LIMITLESS_STAGE_DIR/tools/typing/bookkeys.html" <<'BOOKKEYS_PLACEHOLDER'
+          <!doctype html>
+          <html lang="en">
+          <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bookkeys temporarily unavailable</title></head>
+          <body>
+            <main>
+              <h1>Bookkeys is temporarily unavailable</h1>
+              <p>This non-production stage uses a route placeholder while the Bookkeys migration remains deferred.</p>
+              <a href="/">Return to Limitless</a>
+            </main>
+          </body>
+          </html>
+          BOOKKEYS_PLACEHOLDER
+          test -s "$LIMITLESS_STAGE_DIR/tools/typing/bookkeys.html"
       - name: Build root content registry and validate fresh module outputs
         shell: bash
         run: |
