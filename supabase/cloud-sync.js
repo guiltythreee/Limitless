@@ -393,18 +393,40 @@
       if (activeUserId !== userId) return false;
       if (readResult?.error) throw readResult.error;
       const latestRemote = (readResult?.data || []).find(item => item.storage_key === storageKey);
+      const previousLocalValue = original.getItem.call(localStorage, storageKey);
+      const previousRevision = revisionByKey.get(storageKey);
       suppress = true;
-      if (!latestRemote || latestRemote.is_deleted) original.removeItem.call(localStorage, storageKey);
-      else if (typeof latestRemote.value_text === "string") original.setItem.call(localStorage, storageKey, latestRemote.value_text);
-      suppress = false;
+      try {
+        if (!latestRemote || latestRemote.is_deleted) original.removeItem.call(localStorage, storageKey);
+        else if (typeof latestRemote.value_text === "string") original.setItem.call(localStorage, storageKey, latestRemote.value_text);
+      } finally {
+        suppress = false;
+      }
       if (Number.isInteger(latestRemote?.revision)) revisionByKey.set(storageKey, latestRemote.revision);
       else revisionByKey.delete(storageKey);
       pending.delete(storageKey);
-      if (!persistPending(userId)) return false;
+      if (!persistPending(userId)) {
+        pending.set(storageKey, row);
+        if (Number.isInteger(previousRevision)) revisionByKey.set(storageKey, previousRevision);
+        else revisionByKey.delete(storageKey);
+        suppress = true;
+        try {
+          if (previousLocalValue === null) original.removeItem.call(localStorage, storageKey);
+          else original.setItem.call(localStorage, storageKey, previousLocalValue);
+        } finally {
+          suppress = false;
+        }
+        return false;
+      }
     } else {
+      const previousBaseRevision = row.base_revision;
       row.base_revision = Number.isInteger(conflict.remote_revision) ? conflict.remote_revision : null;
       delete row.conflict;
-      if (!persistPending(activeUserId)) return false;
+      if (!persistPending(activeUserId)) {
+        row.base_revision = previousBaseRevision;
+        row.conflict = conflict;
+        return false;
+      }
       await flush();
     }
     if (choice === "cloud" && pending.size) await flush();
