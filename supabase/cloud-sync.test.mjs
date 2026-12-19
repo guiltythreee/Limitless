@@ -64,21 +64,22 @@ async function boot(seed, remoteRows, options = {}) {
   let rejectedUpserts = options.rejectedUpserts ?? 0;
   let selectFailures = options.selectFailures ?? 0;
   let authListener = null;
+  let currentUserId = options.signedOut ? null : (options.userId ?? USER_ID);
   let resolveUpsertStarted;
   const upsertStarted = new Promise((resolve) => { resolveUpsertStarted = resolve; });
   const client = {
     auth: {
-      onAuthStateChange(callback) { authListener = callback; },
+      onAuthStateChange(callback) { authListener = (event, session) => { currentUserId = session?.user?.id ?? null; callback(event, session); }; },
       async getSession() {
         return {
-          data: { session: options.signedOut ? null : { user: { id: options.userId ?? USER_ID } } },
+          data: { session: currentUserId ? { user: { id: currentUserId } } : null },
           error: null,
         };
       },
     },
     async rpc(functionName, args) {
       assert.equal(functionName, "compare_and_set_user_progress");
-      const userId = options.userId ?? USER_ID;
+      const userId = currentUserId ?? options.userId ?? USER_ID;
       const row = {
         storage_key: args.p_storage_key,
         value_text: args.p_value_text,
