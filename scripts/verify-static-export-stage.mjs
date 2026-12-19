@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { inspectStaticAssetClosure } from "./static-export-asset-closure.mjs";
 import { readdir, readFile, stat } from "node:fs/promises";
 import { join, relative, resolve, sep } from "node:path";
 
@@ -8,7 +9,6 @@ const requiredFiles = [
   "meta/index.html", "meta/meta.js", "shared/rewards.mjs",
   "supabase/config.js", "supabase/client.js", "supabase/cloud-sync.js", "supabase/auth.js",
   "content-registry.json", "search-index.json",
-  "tools/typing/index.html", "tools/typing/bookkeys-app/index.html", "tools/typing/bookkeys-app/_next",
   "tools/math/index.html", "tools/math/retention-review.js",
   "tooling/labs/pyodide/index.html", "tooling/labs/pyodide/app.js",
   "tooling/labs/pyodide/python-worker.js", "tooling/labs/jsxgraph/index.html",
@@ -24,7 +24,8 @@ const moduleRoutes = [
 const moduleRoots = ["probability", "logical-reasoning", "statistics", "linear-algebra", "metallurgy"];
 const forbiddenRoots = [
   "probability-source", "logical-reasoning-source", "statistics-source",
-  "linear-algebra-source", "metallurgy-source", "tools/typing-next-source", "node_modules",
+  "linear-algebra-source", "metallurgy-source", "tools/typing-next-source",
+  "tools/typing-next-preview", "node_modules",
 ];
 async function exists(path) {
   try { await stat(path); return true; }
@@ -72,21 +73,11 @@ for (const moduleName of moduleRoots) {
     assert.ok(await exists(target), "Module references missing staged asset: " + value);
   }
 }
-const bookkeysHtml = await readFile(join(root, "tools/typing/bookkeys-app/index.html"), "utf8");
-assert.match(bookkeysHtml, /Type your way through the books you love/i,
-  "Bookkeys static export must contain its server-rendered home interface");
-assert.match(bookkeysHtml, /_next\//, "Bookkeys export must reference Next.js assets");
-const bookkeysAssets = [...bookkeysHtml.matchAll(/<(?:script|link)\b[^>]*(?:src|href)=["']([^"']*\/_next\/[^"']+)["'][^>]*>/gi)]
-  .map((match) => match[1]);
-assert.ok(bookkeysAssets.length > 0, "Bookkeys HTML must reference static Next.js assets");
-for (const value of bookkeysAssets) {
-  const pathname = new URL(value, "https://staging.invalid/tools/typing/bookkeys-app/").pathname;
-  assert.ok(await exists(join(root, decodeURIComponent(pathname.slice(1)))),
-    "Bookkeys references missing staged asset: " + value);
-}
-const typingShell = await readFile(join(root, "tools/typing/index.html"), "utf8");
-assert.match(typingShell, /<iframe[^>]+src=["']bookkeys-app\//i,
-  "Bookkeys host shell must embed the static app directly");
+const bookkeysPlaceholder = await readFile(join(root, "tools/typing/bookkeys.html"), "utf8");
+assert.match(bookkeysPlaceholder, /Bookkeys is temporarily unavailable/i,
+  "the non-production stage must expose an explicit Bookkeys placeholder");
+assert.match(bookkeysPlaceholder, /migration remains deferred/i,
+  "the Bookkeys placeholder must not imply that its feature app was validated");
 const mathHtml = await readFile(join(root, "tools/math/index.html"), "utf8");
 assert.match(mathHtml, /<title>Math Trainer — Limitless<\/title>/,
   "Maths Trainer static shell is missing");
@@ -122,6 +113,10 @@ for (const required of [
 for (const moduleName of moduleRoots) {
   assert.ok(!ignoreEntries.includes(moduleName + "/"), ".assetsignore must retain generated output: " + moduleName);
 }
+const assetClosure = await inspectStaticAssetClosure(root);
+assert.ok(assetClosure.htmlCount > 0, "Staging tree must contain HTML routes");
+assert.deepEqual(assetClosure.unapprovedMissingReferences, [], "Every unapproved local asset reference must resolve");
+assert.deepEqual(assetClosure.staleAllowlistEntries, [], "Remove asset allowlist entries as soon as the referenced file is restored");
 const bytes = (await Promise.all(allFiles.map(async (path) => (await stat(path)).size))).reduce((sum, value) => sum + value, 0);
 const moduleStats = {};
 for (const moduleName of moduleRoots) {
@@ -133,6 +128,6 @@ for (const moduleName of moduleRoots) {
 }
 console.log(JSON.stringify({
   stage: root, files: allFiles.length, bytes, moduleStats,
-  routesVerified: moduleRoutes.length, rootAssetsVerified: requiredFiles.length,
-  sourceWorkspacesExcluded: forbiddenRoots.length, cacheAndMarkerFilesExcluded: true,
+  routesVerified: moduleRoutes.length, htmlPagesChecked: assetClosure.htmlCount, assetReferencesChecked: assetClosure.referencedAssets.size, allowlistedAssetExceptions: assetClosure.allowlistedMissingReferences.length, rootAssetsVerified: requiredFiles.length,
+  excludedRoots: forbiddenRoots.length, cacheAndMarkerFilesExcluded: true,
 }, null, 2));
