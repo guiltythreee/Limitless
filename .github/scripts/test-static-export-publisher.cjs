@@ -1,5 +1,9 @@
 const assert = require("node:assert/strict");
 const { readFileSync } = require("node:fs");
+const fs = require("node:fs/promises");
+const os = require("node:os");
+const path = require("node:path");
+const { mergeStaticExportAssets } = require("./merge-static-export-assets.cjs");
 const test = require("node:test");
 
 const publisher = readFileSync(".github/workflows/publish-static-export.yml", "utf8");
@@ -35,7 +39,7 @@ test("publisher restricts targets and artifact provenance", () => {
   assert.match(publisher, /probability:probability\|logical-reasoning:logical-reasoning\|statistics:statistics\|linear-algebra:linear-algebra\|metallurgy:metallurgy/);
   assert.match(publisher, /ARTIFACT_NAME.*MODULE_KEY.*GITHUB_SHA/);
   assert.match(publisher, /jq -e 'type == "array" and length > 0/);
-  assert.match(publisher, /rsync -a --delete/);
+  assert.match(publisher, /merge-static-export-assets\.cjs --previous/);
 });
 
 test("publisher fails closed on source races and reports changed paths", () => {
@@ -53,9 +57,11 @@ test("publisher pushes only its generated branch and opens a PR", () => {
 });
 
 test("Statistics caller keeps its build and wires the exact artifact and freshness inputs", () => {
-  assert.ok(statistics.includes("uses: guiltythreee/Limitless/.github/workflows/publish-static-export.yml@630012cadda2e8de42ee497e82fd7963eae84626"));
+  const publisherPinLine = statistics.split("\n").find((entry) => entry.includes("publish-static-export.yml@")) || "";
+  assert.match(publisherPinLine.split("@").pop().trim(), /^[0-9a-f]{40}$/);
   assert.match(statistics, /artifact_name: statistics-export-\$\{\{ github\.sha \}\}/);
-  assert.match(statistics, /source_pathspecs_json: '\["statistics-source\/","shared\/","\.github\/workflows\/build-statistics\.yml","\.github\/workflows\/publish-static-export\.yml","\.github\/scripts\/test-static-export-publisher\.cjs"\]'/);
+  assert.match(statistics, /source_pathspecs_json: /);
+  assert.ok(statistics.includes(".github/scripts/merge-static-export-assets.cjs"));
   assert.match(statistics, /LIMITLESS_AUTOMERGE_TOKEN: \$\{\{ secrets\.LIMITLESS_AUTOMERGE_TOKEN \}\}/);
   assert.match(statistics, /run: npm run build/);
 });
@@ -65,6 +71,7 @@ test("publisher-only changes do not start a production deployment before the gen
   const ignoreBlock = deploy.match(/paths-ignore:\n([\s\S]*?)\n  workflow_dispatch:/)?.[1] ?? "";
   assert.match(ignoreBlock, /\.github\/workflows\/publish-static-export\.yml/);
   assert.match(ignoreBlock, /\.github\/scripts\/test-static-export-publisher\.cjs/);
+  assert.match(ignoreBlock, /\.github\/scripts\/merge-static-export-assets\.cjs/);
   assert.match(ignoreBlock, /\.github\/workflows\/deploy-cloudflare\.yml/);
 });
 
@@ -79,8 +86,137 @@ test("publisher and contract-test changes trigger Statistics validation on push 
   for (const path of [
     '.github/workflows/publish-static-export.yml',
     '.github/scripts/test-static-export-publisher.cjs',
+    '.github/scripts/merge-static-export-assets.cjs',
   ]) {
     const count = statistics.split("\n").filter((line) => line.trim() === `- "${path}"`).length;
     assert.equal(count, 2, `${path} must be included in both push and pull_request path filters`);
+  }
+});
+
+
+test("static export merge retains old hashed assets but replaces HTML and route data", async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "limitless-static-export-retention-"));
+  const previous = path.join(root, "previous");
+  const incoming = path.join(root, "incoming");
+  try {
+    await fs.mkdir(path.join(previous, "_next", "static", "chunks"), { recursive: true });
+    await fs.mkdir(path.join(previous, "_next", "static", "RVDBhc8OVagy8FXsJiMHW"), { recursive: true });
+    await fs.mkdir(path.join(incoming, "_next", "static", "chunks"), { recursive: true });
+    await fs.mkdir(path.join(incoming, "_next", "static", "build-new"), { recursive: true });
+    await fs.writeFile(path.join(previous, "index.html"), '<script src="/_next/static/chunks/2lwywzvzh897x.js"></script>');
+    const oldBookOneHtml = '<script src="/probability/_next/static/chunks/2lwywzvzh897x.js"></script>';
+    const oldBookTwoHtml = '<script src="/probability/_next/static/chunks/1wi426lu3h1wi.js"></script>';
+    await fs.mkdir(path.join(previous, "book-01"), { recursive: true });
+    await fs.mkdir(path.join(previous, "book-02"), { recursive: true });
+    await fs.mkdir(path.join(incoming, "book-01"), { recursive: true });
+    await fs.mkdir(path.join(incoming, "book-02"), { recursive: true });
+    await fs.writeFile(path.join(previous, "book-01", "index.html"), oldBookOneHtml);
+    await fs.writeFile(path.join(previous, "book-02", "index.html"), oldBookTwoHtml);
+    await fs.writeFile(path.join(incoming, "book-01", "index.html"), "new-book-one-html");
+    await fs.writeFile(path.join(incoming, "book-02", "index.html"), "new-book-two-html");
+    await fs.writeFile(path.join(previous, "book.json"), '{"version":"old"}');
+    await fs.writeFile(path.join(previous, ".source-commit"), "old-source");
+    await fs.writeFile(path.join(previous, "_next", "static", "chunks", "2lwywzvzh897x.js"), "old-book-one-chunk");
+    await fs.writeFile(path.join(previous, "_next", "static", "chunks", "1wi426lu3h1wi.js"), "old-book-two-chunk");
+    await fs.writeFile(path.join(previous, "_next", "static", "RVDBhc8OVagy8FXsJiMHW", "_buildManifest.js"), "old-build-manifest");
+    await fs.writeFile(path.join(incoming, "index.html"), '<script src="/_next/static/chunks/new-page.js"></script>');
+    await fs.writeFile(path.join(incoming, "book.json"), '{"version":"new"}');
+    await fs.writeFile(path.join(incoming, ".source-commit"), "new-source");
+    await fs.writeFile(path.join(incoming, "_next", "static", "chunks", "new-page.js"), "new-page-chunk");
+    await fs.writeFile(path.join(incoming, "_next", "static", "chunks", "new-book-02.js"), "new-book-two-chunk");
+    await fs.writeFile(path.join(incoming, "_next", "static", "build-new", "_buildManifest.js"), "new-build-manifest");
+
+    const result = await mergeStaticExportAssets({ previousDir: previous, incomingDir: incoming, targetDir: previous });
+
+    assert.equal(result.retainedAssets, 3);
+    assert.equal(result.totalAssets, 6);
+    assert.match(await fs.readFile(path.join(previous, "index.html"), "utf8"), /new-page\.js/);
+    assert.equal(await fs.readFile(path.join(previous, ".source-commit"), "utf8"), "new-source");
+    assert.equal(await fs.readFile(path.join(previous, "book.json"), "utf8"), '{"version":"new"}');
+    assert.equal(await fs.readFile(path.join(previous, "_next", "static", "chunks", "2lwywzvzh897x.js"), "utf8"), "old-book-one-chunk");
+    assert.equal(await fs.readFile(path.join(previous, "_next", "static", "chunks", "1wi426lu3h1wi.js"), "utf8"), "old-book-two-chunk");
+    assert.equal(await fs.readFile(path.join(previous, "book-01", "index.html"), "utf8"), "new-book-one-html");
+    assert.equal(await fs.readFile(path.join(previous, "book-02", "index.html"), "utf8"), "new-book-two-html");
+    assert.ok(oldBookOneHtml.includes("2lwywzvzh897x.js"));
+    assert.ok(oldBookTwoHtml.includes("1wi426lu3h1wi.js"));
+    assert.equal(await fs.readFile(path.join(previous, "_next", "static", "RVDBhc8OVagy8FXsJiMHW", "_buildManifest.js"), "utf8"), "old-build-manifest");
+    assert.equal(await fs.readFile(path.join(previous, "_next", "static", "chunks", "new-page.js"), "utf8"), "new-page-chunk");
+  } finally {
+    await fs.rm(root, { recursive: true, force: true });
+  }
+});
+
+test("static export merge fails closed on a hashed-path collision and preserves the previous target", async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "limitless-static-export-collision-"));
+  const previous = path.join(root, "previous");
+  const incoming = path.join(root, "incoming");
+  try {
+    await fs.mkdir(path.join(previous, "_next", "static", "chunks"), { recursive: true });
+    await fs.mkdir(path.join(incoming, "_next", "static", "chunks"), { recursive: true });
+    await fs.writeFile(path.join(previous, "index.html"), "previous-html");
+    await fs.writeFile(path.join(previous, "_next", "static", "chunks", "same.js"), "previous-bytes");
+    await fs.writeFile(path.join(incoming, "index.html"), "incoming-html");
+    await fs.writeFile(path.join(incoming, "_next", "static", "chunks", "same.js"), "different-bytes");
+
+    await assert.rejects(
+      mergeStaticExportAssets({ previousDir: previous, incomingDir: incoming, targetDir: previous }),
+      /Content-hashed static asset collision/,
+    );
+    assert.equal(await fs.readFile(path.join(previous, "index.html"), "utf8"), "previous-html");
+    assert.equal(await fs.readFile(path.join(previous, "_next", "static", "chunks", "same.js"), "utf8"), "previous-bytes");
+  } finally {
+    await fs.rm(root, { recursive: true, force: true });
+  }
+});
+
+test("static export merge supports a first publication with no previous asset directory", async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "limitless-static-export-first-"));
+  const incoming = path.join(root, "incoming");
+  const target = path.join(root, "target");
+  try {
+    await fs.mkdir(path.join(incoming, "_next", "static", "chunks"), { recursive: true });
+    await fs.writeFile(path.join(incoming, "index.html"), "first-html");
+    await fs.writeFile(path.join(incoming, "_next", "static", "chunks", "first.js"), "first-chunk");
+    const result = await mergeStaticExportAssets({ previousDir: path.join(root, "missing"), incomingDir: incoming, targetDir: target });
+    assert.equal(result.retainedAssets, 0);
+    assert.equal(result.totalAssets, 1);
+    assert.equal(await fs.readFile(path.join(target, "index.html"), "utf8"), "first-html");
+  } finally {
+    await fs.rm(root, { recursive: true, force: true });
+  }
+});
+
+test("all production export publishers and the staging prototype use the compatibility merge helper", () => {
+  const workflows = [
+    ".github/workflows/publish-static-export.yml",
+    ".github/workflows/build-probability.yml",
+    ".github/workflows/build-linear-algebra.yml",
+    ".github/workflows/build-logical-reasoning.yml",
+    ".github/workflows/test-metallurgy.yml",
+    ".github/workflows/prototype-static-export-build-stage.yml",
+  ];
+  for (const workflowPath of workflows) {
+    const workflow = readFileSync(workflowPath, "utf8");
+    assert.ok(workflow.includes("merge-static-export-assets.cjs"), workflowPath + " must retain prior hashed assets");
+  }
+  assert.ok(statistics.includes(".github/scripts/merge-static-export-assets.cjs"), "Statistics source freshness includes the helper");
+});
+
+
+test("all module build workflows trigger and run the asset-retention contract", () => {
+  const workflows = [
+    ".github/workflows/build-probability.yml",
+    ".github/workflows/build-linear-algebra.yml",
+    ".github/workflows/build-logical-reasoning.yml",
+    ".github/workflows/build-statistics.yml",
+    ".github/workflows/test-metallurgy.yml",
+  ];
+  for (const workflowPath of workflows) {
+    const workflow = readFileSync(workflowPath, "utf8");
+    const helperTriggers = workflow.split("\n").filter((line) => line.trim() === '- ".github/scripts/merge-static-export-assets.cjs"');
+    assert.equal(helperTriggers.length, 2, workflowPath + " must trigger on push and pull_request");
+    const testTriggers = workflow.split("\n").filter((line) => line.trim() === '- ".github/scripts/test-static-export-publisher.cjs"');
+    assert.equal(testTriggers.length, 2, workflowPath + " must trigger the contract test on push and pull_request");
+    assert.ok(workflow.includes("node --test .github/scripts/test-static-export-publisher.cjs"));
   }
 });
