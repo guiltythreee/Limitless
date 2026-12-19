@@ -39,6 +39,8 @@ assert.match(script, /function renderQualityEvidence/);
 assert.match(script, /Structural source links only/);
 assert.match(script, /details\.dev-tree-node, details\.dev-tree-unit/);
 assert.match(worker, /qualityProfileCount/);
+assert.match(worker, /qualityEvidenceAvailable: discipline \? discipline\.qualityEvidenceAvailable : null/);
+assert.match(script, /node\.qualityEvidenceAvailable === false/);
 assert.match(worker, /qualityEvidence/);
 assert.match(worker, /curriculum-evidence-catalog\.js/);
 assert.match(script, /Registered course content/);

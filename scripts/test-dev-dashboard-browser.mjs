@@ -123,11 +123,18 @@ try {
   }
   {
     const unavailable = structuredClone(sample);
-    const course = unavailable.courses.curriculumTree.directories[0].children[0].children[0].children[0].courseUnits[0];
+    const discipline = unavailable.courses.curriculumTree.directories[0].children[0].children[0].children[0];
+    discipline.qualityProfiles = [];
+    discipline.qualityProfileCount = 0;
+    discipline.qualityEvidenceAvailable = false;
+    const course = discipline.courseUnits[0];
     course.qualityProfile = null;
     course.qualityEvidenceAvailable = false;
     const { context, page } = await openDashboard({ payload: unavailable });
     await page.waitForSelector("#dashboard-content:not([hidden])");
+    const disciplineNotice = page.locator('#course-list .dev-tree-node[data-depth="3"] > .dev-tree-body > .dev-quality-empty');
+    assert.equal(await disciplineNotice.textContent(), "Curriculum evidence catalogue unavailable; profile status not loaded.",
+      "the discipline-level curriculum tree must not report an unavailable catalogue as an unregistered profile");
     assert.match(await page.locator("#course-list").textContent(), /Curriculum evidence catalogue unavailable; profile status not loaded/);
     assert.doesNotMatch(await page.locator("#course-list").textContent(), /No curriculum quality profile is registered/);
     await context.close();

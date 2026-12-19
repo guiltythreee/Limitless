@@ -276,7 +276,9 @@
     const body = el("div", "dev-tree-body");
     if (node.description) body.append(el("p", "dev-tree-description", node.description));
     if (node.route) body.append(internalLink(node.route, "Open section ↗", "dev-tree-link"));
-    if (Array.isArray(node.qualityProfiles) && node.qualityProfiles.length) {
+    if (node.qualityEvidenceAvailable === false) {
+      body.append(el("p", "dev-quality-empty", "Curriculum evidence catalogue unavailable; profile status not loaded."));
+    } else if (Array.isArray(node.qualityProfiles) && node.qualityProfiles.length) {
       const heading = el("h4", "dev-tree-subheading", "Curriculum evidence profiles");
       body.append(heading);
       for (const profile of node.qualityProfiles) body.append(renderQualityProfile(profile));

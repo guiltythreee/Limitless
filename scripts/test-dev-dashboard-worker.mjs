@@ -252,7 +252,10 @@ await test("malformed curriculum evidence catalogue preserves the course tree an
   const data = await result.json();
   assert.equal(result.status, 200);
   assert.ok(data.courses, "malformed optional evidence must not hide the registered curriculum tree");
-  const course = data.courses.curriculumTree.directories[0].children[0].courseUnits[0];
+  const discipline = data.courses.curriculumTree.directories[0].children[0];
+  assert.equal(discipline.qualityEvidenceAvailable, false,
+    "the discipline tree must preserve evidence-catalogue availability status");
+  const course = discipline.courseUnits[0];
   assert.equal(course.qualityEvidenceAvailable, false);
   assert.match(data.warnings.join(" "), /Curriculum evidence inventory/);
 });
@@ -272,7 +275,9 @@ await test("missing curriculum evidence catalogue is labelled unavailable, not u
   const result = await worker.fetch(request("/api/internal/dev-dashboard/summary", { headers: { Authorization: "Bearer valid" } }), env);
   const data = await result.json();
   assert.equal(result.status, 200);
-  assert.equal(data.courses.curriculumTree.directories[0].children[0].courseUnits[0].qualityEvidenceAvailable, false);
+  const discipline = data.courses.curriculumTree.directories[0].children[0];
+  assert.equal(discipline.qualityEvidenceAvailable, false);
+  assert.equal(discipline.courseUnits[0].qualityEvidenceAvailable, false);
   assert.match(data.warnings.join(" "), /Curriculum evidence inventory/);
 });
 
