@@ -127,12 +127,23 @@ test("a Worker B document survives rollback to Worker A by reloading before deco
     if (isRscPayload(request.url()) && !firstRscRoutedToPrevious) {
       firstRscRoutedToPrevious = true;
       rollbackActive = true;
-      await route.continue({ url: previousOrigin + pathAndSearch });
+
+      // Keep the browser request on Worker B's origin while sourcing the
+      // response from the old Worker A manifest. Continuing the request to
+      // port 4173 changes its origin and makes Chromium apply CORS to this
+      // synthetic routing setup, hiding the Worker's 409 from the page.
+      const upstream = await route.fetch({ url: previousOrigin + pathAndSearch });
+      await route.fulfill({ response: upstream });
       return;
     }
 
     if (rollbackActive) {
-      await route.continue({ url: previousOrigin + pathAndSearch });
+      // Model the rolled-back deployment consistently for every later asset
+      // and document request, without turning the browser into a cross-origin
+      // client. Only the upstream asset source changes; the page origin stays
+      // on the current Worker URL.
+      const upstream = await route.fetch({ url: previousOrigin + pathAndSearch });
+      await route.fulfill({ response: upstream });
       return;
     }
 
