@@ -155,6 +155,7 @@ async function boot(seed, remoteRows, options = {}) {
                 selectFailures--;
                 return { data: null, error: { message: "simulated offline read", status: options.selectErrorStatus ?? 503 } };
               }
+              if (options.deferSelect) await options.deferSelect;
               return { data: (options.remoteRowsByUser?.[value] ?? remoteRows).map((row) => ({ ...row })), error: null };
             },
           };
@@ -862,6 +863,35 @@ assert.equal(legacyHydration.storage.getItem("hc3-progress-v1"), legacyV1,
 assert.equal(legacyHydration.storage.getItem("hc3-progress-v2"), legacyV2,
   "legacy v2 migration data hydrates without adapter-side transformation");
 
+
+/* A local edit made during hydration has no safe revision baseline. */
+let releaseHydrationRead;
+const hydrationReadGate = new Promise((resolve) => { releaseHydrationRead = resolve; });
+const hydrationCloud = [{
+  storage_key: PROGRESS_KEY,
+  value_text: JSON.stringify({ completed: ["hydration-cloud-value"] }),
+  is_deleted: false,
+  revision: 6,
+}];
+const hydrationRace = await boot({
+  "limitless.cloud-sync.owner": USER_ID,
+  [PROGRESS_KEY]: hydrationCloud[0].value_text,
+}, hydrationCloud, { deferSelect: hydrationReadGate, allowSyncError: true });
+assert.equal(hydrationRace.window.LimitlessCloudSync.isReady(), false,
+  "the first adapter is still hydrating when the local edit occurs");
+const hydrationLocalValue = JSON.stringify({ completed: ["hydration-local-edit"] });
+hydrationRace.storage.setItem(PROGRESS_KEY, hydrationLocalValue);
+const hydrationOutbox = JSON.parse(hydrationRace.storage.getItem(OUTBOX_KEY));
+assert.equal(Object.prototype.hasOwnProperty.call(hydrationOutbox[0], "base_revision"), false,
+  "the adapter does not persist a guessed revision for an edit made during hydration");
+const hydrationReload = await boot(hydrationRace.storage.dump(), hydrationCloud);
+assert.equal(hydrationReload.window.LimitlessCloudSync.getStatus(), "conflict",
+  "a reload cannot silently rebase a hydration-time edit onto the latest remote revision");
+assert.equal(hydrationReload.storage.getItem(PROGRESS_KEY), hydrationLocalValue,
+  "the local hydration-time edit remains available for explicit resolution");
+assert.equal(hydrationReload.window.LimitlessCloudSync.getConflicts()[0].remote_value_text, hydrationCloud[0].value_text,
+  "the corresponding cloud snapshot is preserved in conflict metadata");
+releaseHydrationRead();
 
 /* Outbox quota failure pauses upload; a reload recovers a local/cloud mismatch. */
 const quotaCloud = [{
