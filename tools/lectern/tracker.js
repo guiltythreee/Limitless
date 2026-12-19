@@ -11,6 +11,7 @@ import { buildChapterRanges, downloadBlob, safePdfFileName, splitPdfToZip } from
 import { fetchDoiChapterMetadata, mapChapterMetadataToMarkers } from '../../shared/pdf/chapter-metadata.mjs';
 import { buildBackup, readBackup } from './backup.mjs';
 import { mergeAnnotations } from './annotations.mjs';
+import { readJsonState, writeJsonState, deleteBookWithState } from './tracker-storage.mjs';
 
 const STORAGE_KEY = 'limitless.bookTracker.v1';
 const HINTS_KEY = 'limitless.lectern.fingerprints';   // PDF fingerprint -> book, from an imported backup
@@ -29,11 +30,15 @@ const EXAMPLE = `# Introduction to Probability - Ross
 1-30
 `;
 
+let storageReadBlocked = false;
+let notesReadFailed = false;
 let state = load();
 let currentId = state.books[0] ? state.books[0].id : null;
 let mode = state.books.length ? 'book' : 'add';   // 'book' | 'add' | 'edit' | 'read'
 let hideDone = false;
-let message = '';
+let message = storageReadBlocked
+  ? 'Saved Lectern progress could not be read. Existing data is protected; import a valid backup to replace it safely.'
+  : '';
 let pendingPdf = null;      // the PDF chosen in the add form, stored once the book is added
 let viewer = null;          // the open reading view, if any
 let notes = [];             // the notes of the open book, for the badges on the problem chips
@@ -60,14 +65,44 @@ function loadPdfjs() {
   return pdfjsPromise;
 }
 
-function load() {
-  try { return sanitizeState(JSON.parse(localStorage.getItem(STORAGE_KEY))); }
-  catch { return emptyState(); }
+function parseStoredState(raw) {
+  const parsed = JSON.parse(raw);
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || !Array.isArray(parsed.books)) {
+    throw new Error('The saved Lectern record has an invalid shape.');
+  }
+  if (parsed.books.some(book => !book || typeof book.id !== 'string' || typeof book.outline !== 'string')) {
+    throw new Error('The saved Lectern book list contains an invalid record.');
+  }
+  if (parsed.done != null && (typeof parsed.done !== 'object' || Array.isArray(parsed.done))) {
+    throw new Error('The saved Lectern progress map has an invalid shape.');
+  }
+  return sanitizeState(parsed);
 }
 
-function save() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-  catch { message = 'Could not save to this browser (storage is blocked or full).'; }
+function load() {
+  const result = readJsonState(
+    localStorage,
+    STORAGE_KEY,
+    parseStoredState,
+    emptyState,
+  );
+  storageReadBlocked = result.blocked;
+  return result.state;
+}
+
+function save(nextState = state, { allowUnreadableReplacement = false } = {}) {
+  const result = writeJsonState(localStorage, STORAGE_KEY, nextState, {
+    blocked: storageReadBlocked,
+    allowUnreadableReplacement,
+  });
+  if (!result.ok) {
+    message = result.reason === 'read-blocked'
+      ? 'Saved Lectern progress cannot be read. No changes were written; import a valid backup to replace it safely.'
+      : 'Could not save to this browser (storage is blocked or full). Your current work remains on screen.';
+    return false;
+  }
+  storageReadBlocked = false;
+  return true;
 }
 
 // Small element builder. Text always goes in as text, never as HTML.
@@ -93,9 +128,18 @@ function bar(done, total) {
 const count = (done, total) => `${done} / ${total}`;
 
 async function refreshNotes() {
-  notesFor = currentId;
-  try { notes = store && currentId ? (await store.listAnnotations(currentId)).filter(a => a.kind === 'note' && a.problemKey) : []; }
-  catch { notes = []; }
+  try {
+    const saved = store && currentId ? await store.listAnnotations(currentId) : [];
+    notes = saved.filter(a => a.kind === 'note' && a.problemKey);
+    notesFor = currentId;
+    notesReadFailed = false;
+  } catch {
+    // Preserve cached notes only for the same book; never show another book's notes.
+    if (notesFor !== currentId) notes = [];
+    notesFor = currentId;
+    notesReadFailed = true;
+    message = 'Could not load saved notes from this browser. Previously loaded notes for this book remain visible; retry the read before continuing.';
+  }
 }
 
 function render() {
@@ -126,7 +170,8 @@ function render() {
         h('label', { class: 'bt-button' }, 'Import backup',
           h('input', { type: 'file', accept: 'application/json', hidden: true, onchange: importData })))),
     state.books.length ? tabs() : '',
-    message ? h('p', { class: 'bt-message' }, message) : '',
+    message ? h('p', { class: 'bt-message', role: 'status', 'aria-live': 'polite' }, message) : '',
+    notesReadFailed ? h('button', { onclick: () => { notesReadFailed = false; notesFor = null; message = ''; render(); } }, 'Retry loading notes') : '',
     mode === 'add' ? addForm() : '',
     mode === 'edit' && currentId ? outlineForm(currentId) : '',
     mode === 'book' && currentId ? bookView() : ''
@@ -227,11 +272,11 @@ function outlineForm(editId) {
 async function submitOutline(editId, text) {
   const result = editId ? updateOutline(state, editId, text) : addBook(state, text);
   if (result.errors.length) { message = result.errors.join(' '); render(); return; }
+  if (!save(result.state)) { render(); return; }
   state = result.state;
   if (!editId) currentId = result.id;
   mode = 'book';
   message = '';
-  save();
   if (!editId && pendingPdf) {
     try {
       if (!store) throw new Error('no storage');
@@ -246,12 +291,40 @@ async function submitOutline(editId, text) {
 
 async function deleteBook(id) {
   if (!confirm('Delete this book and all its progress?')) return;
-  try { await store?.deleteBook(id); } catch { /* the book is removed from the list either way */ }
+  const previousState = state;
+  const nextState = removeBook(previousState, id);
+  const result = await deleteBookWithState({
+    store,
+    storage: localStorage,
+    key: STORAGE_KEY,
+    currentState: previousState,
+    nextState,
+    bookId: id,
+    readBlocked: storageReadBlocked,
+  });
+  if (!result.ok) {
+    if (result.reason === 'indexeddb-unavailable') {
+      message = storeProblem || 'Browser file storage is unavailable. The book and its progress were left unchanged.';
+    } else if (result.reason === 'indexeddb-delete-failed') {
+      message = result.rollbackSucceeded
+        ? 'Browser storage could not delete this book. The book and its progress were restored unchanged.'
+        : 'Browser storage could not delete this book or restore the saved list. Keep this tab open and export your library before closing it.';
+    } else if (result.reason === 'read-blocked') {
+      message = 'Saved Lectern progress cannot be read, so deletion is paused. Import a valid backup to recover it first.';
+    } else {
+      message = result.rollbackSucceeded === false
+        ? 'The save failed and the previous list could not be restored. Keep this tab open and export your library before closing it.'
+        : 'Could not save the book removal. No IndexedDB book data was deleted.';
+    }
+    render();
+    return;
+  }
   if (splitPlan?.bookId === id) splitPlan = null;
-  state = removeBook(state, id);
+  state = result.state;
   currentId = state.books[0] ? state.books[0].id : null;
   mode = state.books.length ? 'book' : 'add';
-  save();
+  notesFor = null;
+  message = '';
   render();
 }
 
@@ -541,8 +614,9 @@ function sectionView(chapter, section, sStats, done) {
 }
 
 function mark(keys, value) {
-  state = { ...state, done: { ...state.done, [currentId]: setMany(state.done[currentId] || {}, keys, value) } };
-  save();
+  const nextState = { ...state, done: { ...state.done, [currentId]: setMany(state.done[currentId] || {}, keys, value) } };
+  if (!save(nextState)) { render(); return; }
+  state = nextState;
   render();
 }
 
@@ -563,7 +637,13 @@ async function openReader(target) {
   if (!target || target instanceof Event) target = null;
   if (!store) { message = storeProblem || 'Reading needs browser storage, which is blocked here.'; render(); return; }
   let stored;
-  try { stored = await store.getFile(currentId); } catch { stored = null; }
+  try {
+    stored = await store.getFile(currentId);
+  } catch {
+    message = 'Could not read this book from browser storage. The file has not been changed; retry after storage is available.';
+    render();
+    return;
+  }
   if (stored) { showReader(target); return; }
   // A book added from a typed outline has no PDF yet: ask for it once.
   const input = h('input', { type: 'file', accept: 'application/pdf,.pdf', hidden: true });
@@ -621,28 +701,38 @@ function toBase64(blob) {
 const fromBase64 = (b64, type) => new Blob([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], { type });
 
 async function exportData() {
-  let annotations = [];
+  if (!store) {
+    message = storeProblem || 'Browser storage is unavailable. A complete library backup cannot be created yet.';
+    render();
+    return;
+  }
+  const annotations = [];
   const fingerprints = {};
   const attachments = [];
-  if (store) {
-    try {
-      for (const book of state.books) {
-        const list = await store.listAnnotations(book.id);
-        annotations.push(...list);
-        const file = await store.getFile(book.id);
-        if (file) fingerprints[book.id] = file.fingerprint;
-        if (includeAttachments) {
-          for (const note of list) {
-            for (const a of await store.listAttachments(note.id)) {
-              attachments.push({ id: a.id, annotationId: a.annotationId, name: a.name, type: a.type || '', dataBase64: await toBase64(a.blob) });
-            }
+  try {
+    for (const book of state.books) {
+      const list = await store.listAnnotations(book.id);
+      annotations.push(...list);
+      const file = await store.getFile(book.id);
+      if (file) fingerprints[book.id] = file.fingerprint;
+      if (includeAttachments) {
+        for (const note of list) {
+          for (const attachment of await store.listAttachments(note.id)) {
+            attachments.push({
+              id: attachment.id,
+              annotationId: attachment.annotationId,
+              name: attachment.name,
+              type: attachment.type || '',
+              dataBase64: await toBase64(attachment.blob),
+            });
           }
         }
       }
-    } catch {
-      message = 'Could not read your notes from this browser, so the backup has only the problem lists.';
-      annotations = [];
     }
+  } catch {
+    message = 'Could not read all saved books and notes. No partial backup was downloaded; retry when browser storage is available.';
+    render();
+    return;
   }
   const link = h('a', {
     href: URL.createObjectURL(new Blob([JSON.stringify(buildBackup(state, annotations, fingerprints, attachments), null, 2)], { type: 'application/json' })),
@@ -650,40 +740,76 @@ async function exportData() {
   });
   link.click();
   URL.revokeObjectURL(link.href);
-  if (message) render();
 }
 
 async function importData(event) {
   const file = event.target.files[0];
   event.target.value = '';
   if (!file) return;
+
+  let imported;
   try {
-    const imported = readBackup(JSON.parse(await file.text()));
+    imported = readBackup(JSON.parse(await file.text()));
     if (!imported.state.books.length) throw new Error('empty');
-    if (state.books.length && !window.confirm('Importing replaces the problem lists and ticks in this browser with the ones in the file. Continue?')) { render(); return; }
-    state = imported.state;
-    currentId = state.books[0].id;
-    mode = 'book';
-    message = '';
-    save();
-    notesFor = null;
-    try { localStorage.setItem(HINTS_KEY, JSON.stringify(Object.fromEntries(Object.entries(imported.fingerprints).map(([id, fp]) => [fp, id])))); } catch { /* hints are optional */ }
-    if (store && imported.annotations.length) {
-      // Notes are saved now, under their book; they show up when that book's PDF is added again.
-      const have = (await Promise.all(state.books.map(b => store.listAnnotations(b.id)))).flat();
-      const incoming = new Set(imported.annotations.map(a => a.id));
-      const merged = mergeAnnotations(have.filter(a => incoming.has(a.id)), imported.annotations);
-      const existing = new Map(have.map(a => [a.id, a]));
-      for (const a of merged) if (existing.get(a.id) !== a) await store.putAnnotation(a);
-      let skipped = 0;
-      for (const a of imported.attachments) {
-        try { await store.putAttachment({ id: a.id, annotationId: a.annotationId, name: a.name, type: a.type, blob: fromBase64(a.dataBase64, a.type) }); }
-        catch { skipped++; }
-      }
-      if (skipped) message = `${skipped} attached file(s) could not be restored.`;
-    }
   } catch {
-    message = 'That file is not a Lectern backup.';
+    message = 'That file is not a valid Lectern backup.';
+    render();
+    return;
+  }
+
+  if (imported.annotations.length && !store) {
+    message = storeProblem || 'Browser storage is unavailable. No part of this backup was imported; retry when storage is available.';
+    render();
+    return;
+  }
+  if (state.books.length && !window.confirm('Importing replaces the problem lists and ticks in this browser with the ones in the file. Continue?')) {
+    render();
+    return;
+  }
+  if (!save(imported.state, { allowUnreadableReplacement: true })) {
+    render();
+    return;
+  }
+
+  state = imported.state;
+  currentId = state.books[0].id;
+  mode = 'book';
+  message = '';
+  notesFor = null;
+  try {
+    localStorage.setItem(HINTS_KEY, JSON.stringify(Object.fromEntries(Object.entries(imported.fingerprints).map(([id, fp]) => [fp, id]))));
+  } catch {
+    // Fingerprint hints are optional; the original PDF can still be re-imported manually.
+  }
+
+  if (imported.annotations.length) {
+    try {
+      // Notes are saved under their book; they show up when that book's PDF is added again.
+      const have = (await Promise.all(state.books.map(book => store.listAnnotations(book.id)))).flat();
+      const incoming = new Set(imported.annotations.map(annotation => annotation.id));
+      const merged = mergeAnnotations(have.filter(annotation => incoming.has(annotation.id)), imported.annotations);
+      const existing = new Map(have.map(annotation => [annotation.id, annotation]));
+      for (const annotation of merged) {
+        if (existing.get(annotation.id) !== annotation) await store.putAnnotation(annotation);
+      }
+      let skipped = 0;
+      for (const attachment of imported.attachments) {
+        try {
+          await store.putAttachment({
+            id: attachment.id,
+            annotationId: attachment.annotationId,
+            name: attachment.name,
+            type: attachment.type,
+            blob: fromBase64(attachment.dataBase64, attachment.type),
+          });
+        } catch {
+          skipped++;
+        }
+      }
+      if (skipped) message = `${skipped} attached file(s) could not be restored. Keep the backup and retry after resolving browser storage limits.`;
+    } catch {
+      message = 'Problem lists were restored, but some notes or attachments could not be restored. Keep the backup and retry after browser storage is available.';
+    }
   }
   render();
 }
