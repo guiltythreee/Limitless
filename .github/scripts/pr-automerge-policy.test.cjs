@@ -239,6 +239,8 @@ test('trusted-main controller backfills missing exact-head semantic reviews for 
   assert.ok(controllerWorkflow.includes('gh workflow run independent-semantic-review.yml'));
   assert.ok(controllerWorkflow.includes('SEMANTIC_REVIEW_DISPATCHED'));
   assert.ok(controllerWorkflow.includes('The exact-head semantic review was missing'));
+  assert.ok(controllerWorkflow.includes('if [[ "$semantic_review_count" == "0" ]]'));
+  assert.ok(controllerWorkflow.indexOf('gh workflow run independent-semantic-review.yml') < controllerWorkflow.indexOf('policy_decision="$(printf'));
 });
 const dispatcherWorkflow = readFileSync('.github/workflows/dispatch-verified-pr-auto-merge.yml', 'utf8');
 
