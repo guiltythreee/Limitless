@@ -19,7 +19,10 @@ begin
 end;
 $$;
 
+drop function if exists public.compare_and_set_user_progress(uuid, text, text, boolean, bigint);
+
 create or replace function public.compare_and_set_user_progress(
+  p_user_id uuid,
   p_storage_key text,
   p_value_text text,
   p_is_deleted boolean,
@@ -43,6 +46,11 @@ begin
   if v_user_id is null then
     raise exception 'Authentication is required'
       using errcode = '28000';
+  end if;
+
+  if p_user_id is distinct from v_user_id then
+    raise exception 'The requested account does not match the authenticated user'
+      using errcode = '42501';
   end if;
 
   if p_storage_key is null or char_length(p_storage_key) < 1
@@ -118,6 +126,6 @@ $$;
 -- DEFINER RPC validates auth.uid() itself; direct PostgREST writes are denied.
 revoke all on table public.user_progress from anon, authenticated;
 grant select on public.user_progress to authenticated;
-revoke all on function public.compare_and_set_user_progress(text, text, boolean, bigint) from public;
-revoke all on function public.compare_and_set_user_progress(text, text, boolean, bigint) from anon;
-grant execute on function public.compare_and_set_user_progress(text, text, boolean, bigint) to authenticated;
+revoke all on function public.compare_and_set_user_progress(uuid, text, text, boolean, bigint) from public;
+revoke all on function public.compare_and_set_user_progress(uuid, text, text, boolean, bigint) from anon;
+grant execute on function public.compare_and_set_user_progress(uuid, text, text, boolean, bigint) to authenticated;
