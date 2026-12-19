@@ -1,4 +1,4 @@
-**Last updated:** 2026-12-19 (IST; current main `7dc05129ff51d02abcafa8b5abec6135bcea3060`; network resilience work is active alongside storage recovery.)
+**Last updated:** 2026-12-19 (IST; network resilience pilot #860 merged; homepage recovery PR #863 is in validation; current main `d4b065fcd8f4d6e7fcc7aec8afd88c16c80d8268`.)
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
@@ -717,21 +717,29 @@ Use issue [#535](https://github.com/guiltythreee/Limitless/issues/535) for the r
 - **Security boundary:** PR #823 changes trusted auto-merge policy mappings and remains manual-review-only. High-risk workflow, infrastructure, persistence and policy changes are not made auto-merge eligible to compensate for the removed reviewer.
 - **Current verification:** exact-head Agent PR evidence and deterministic validators remain active. No model-generated semantic PASS is claimed.
 
-## Network resilience — active implementation (19 December 2026)
+## Network resilience — active implementation
 
 **Tracking issue:** [#699 — Build a resilient loading and network-recovery experience across Limitless](https://github.com/guiltythreee/Limitless/issues/699).  
-**Implementation:** [PR #860 — Metallurgy partial-content recovery and retry](https://github.com/guiltythreee/Limitless/pull/860).  
-**Base:** `7dc05129ff51d02abcafa8b5abec6135bcea3060`. **Backup:** `backup/network-resilience-before-metallurgy-retry-20261219`.
+**Current source baseline:** `d4b065fcd8f4d6e7fcc7aec8afd88c16c80d8268`.  
+**Metallurgy pilot:** [PR #860](https://github.com/guiltythreee/Limitless/pull/860), merged as `f4f3272f5806234b11a3281d8cc88ba4fa8810b7`. Exact-head automated checks passed.  
+**Homepage pilot:** [PR #863](https://github.com/guiltythreee/Limitless/pull/863), branch `fix/network-resilience-home-pulse-retry-20261219`; exact-head checks pending.
 
-### Current milestone
+### Delivered — Metallurgy
+- Indexed lesson/example fetch failures and invalid content no longer silently become missing content. Successful and compiled-in fallback lessons remain usable; failed content is reported with retry.
+- The shared hook supports manual retry and reconnect-triggered retry, with cancellation protection.
+- MT200 weak-area/mastery counts no longer convert failed paper fetches into zero.
+- No learner data, storage keys, question IDs, Supabase records, Bookkeys/Lectern data, generated exports or production configuration changed.
 
-- Reuses Metallurgy's existing course content index, loader, shared React hook, content panels, React/jsdom test stack and CI workflow. No new dependency, global query cache, service worker, cache policy or storage contract.
-- Indexed lesson/example fetch failures and invalid content are no longer silently converted to `null`/`[]`. Successfully loaded and compiled-in topic content is retained; failed topics are reported with actionable retry.
-- The shared hook exposes manual retry and retries when the browser emits `online`; cancelled attempts cannot update the current view.
-- MT200 paper-count failures are no longer represented as zero. Weak-area/mastery views show an explicit unavailable state and retry rather than producing false totals.
-- Added loader partial-failure/recovery and hook retry tests; extended the existing content-panel retry test; wired the resilience test into Metallurgy CI.
-- No learner data, storage keys, question IDs, Supabase records, Bookkeys/Lectern data, generated exports or production configuration are changed.
+### In validation — homepage Learning Pulse
+- The old dynamic import catch swallowed failure and left the initial loading placeholder indefinitely.
+- PR #863 adds an accessible unavailable state, reassurance that saved progress is unchanged, and a reload-to-retry action that resets the browser module map.
+- Reuses the existing hub script, CSS and P6 learning-player contract workflow; no new dependency or shared network layer.
 
-### Validation still required
+### Next actions
+1. Complete exact-head validation and review for #863.
+2. Add direct same-selection retry to Probability Book 01/02 after checking source/export freshness coordination.
+3. Add real browser slow/offline/reconnect and stale-response scenarios using existing Playwright infrastructure.
+4. Add a timeout and streaming response-size cap to the CSES Worker upstream request.
+5. Reassess a thin shared resilience contract only after the route pilots establish common semantics.
 
-Run the new resilience test, existing lesson-content/content-panel tests, Metallurgy regression suite, TypeScript/build checks and exact-head CI. Browser throttling/offline and reconnect acceptance remain unverified until a real browser run. This milestone is route-owned recovery, not a global network layer.
+**Boundaries:** no global query cache, Workbox/service worker, broad public/private cache, storage migration, learner-data change or production deploy. Browser-level throttling/offline/reconnect acceptance remains outstanding.
