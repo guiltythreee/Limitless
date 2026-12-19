@@ -216,6 +216,7 @@ export default function BookOne() {
   const [solutionText, setSolutionText] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [retryCount, setRetryCount] = useState(0);
   const [activeId, setActiveId] = useState("");
   const [revealed, setRevealed] = useState<Record<string, boolean>>({});
   const [completed, setCompleted] = useState<string[]>([]);
@@ -250,16 +251,18 @@ export default function BookOne() {
 
   useEffect(() => {
     let cancelled = false;
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 15000);
     setLoading(true);
     setError("");
     setQuestionText("");
     setSolutionText("");
     Promise.all([
-      fetch(`${PUBLIC_BASE_PATH}/probability-books/chapter-${chapter}-questions.txt`).then((response) => {
+      fetch(`${PUBLIC_BASE_PATH}/probability-books/chapter-${chapter}-questions.txt`, { signal: controller.signal }).then((response) => {
         if (!response.ok) throw new Error("The chapter question source could not be loaded.");
         return response.text();
       }),
-      fetch(`${PUBLIC_BASE_PATH}/probability-books/chapter-${chapter}-solutions.txt`).then((response) => {
+      fetch(`${PUBLIC_BASE_PATH}/probability-books/chapter-${chapter}-solutions.txt`, { signal: controller.signal }).then((response) => {
         if (!response.ok) throw new Error("The chapter solution source could not be loaded.");
         return response.text();
       }),
@@ -268,12 +271,29 @@ export default function BookOne() {
       setQuestionText(questions);
       setSolutionText(solutions);
     }).catch((reason: unknown) => {
-      if (!cancelled) setError(reason instanceof Error ? reason.message : "The chapter sources could not be loaded.");
+      controller.abort();
+      if (!cancelled) {
+        setError(reason instanceof Error && reason.name === "AbortError"
+          ? "The chapter sources timed out. Check your connection and retry."
+          : reason instanceof Error ? reason.message : "The chapter sources could not be loaded.");
+      }
     }).finally(() => {
+      window.clearTimeout(timeoutId);
       if (!cancelled) setLoading(false);
     });
-    return () => { cancelled = true; };
-  }, [chapter]);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timeoutId);
+      controller.abort();
+    };
+  }, [chapter, retryCount]);
+
+  useEffect(() => {
+    if (!error) return;
+    const retryOnReconnect = () => setRetryCount((value) => value + 1);
+    window.addEventListener("online", retryOnReconnect);
+    return () => window.removeEventListener("online", retryOnReconnect);
+  }, [error]);
 
   const questionBySection = useMemo(() => questionSections(questionText, chapter), [questionText, chapter]);
   const solutionBySection = useMemo(() => solutionSections(solutionText, chapter), [solutionText, chapter]);
@@ -369,7 +389,12 @@ export default function BookOne() {
       {loading ? (
         <div className="panel p-8 text-sm text-dim">Loading the complete chapter question and solution sets…</div>
       ) : error ? (
-        <div className="panel p-8 text-sm text-red-400" role="alert">{error}</div>
+        <div className="panel p-8 text-sm text-red-400" role="alert">
+          <p>{error}</p>
+          <button type="button" onClick={() => setRetryCount((value) => value + 1)} className="mt-4 border border-gold/30 px-3 py-2 text-[10px] uppercase tracking-widest text-gold hover:bg-gold/10">
+            Retry chapter sources
+          </button>
+        </div>
       ) : items.length === 0 ? (
         <div className="panel p-8">
           <p className="text-sm text-dim">No individual items could be extracted from this source section. Open the complete source documents below to review the original material.</p>

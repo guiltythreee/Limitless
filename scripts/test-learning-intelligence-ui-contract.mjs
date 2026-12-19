@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import vm from "node:vm";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const cpHtml = read("../competition/index.html");
@@ -8,6 +9,7 @@ const cpLearning = read("../competition/learning-intelligence.mjs");
 const cpPractice = read("../competition/practice-recommendations.mjs");
 const homeHtml = read("../index.html");
 const homeModule = read("../home-learning-intelligence.mjs");
+const homeDashboard = read("../home-dashboard.js");
 const homeCss = read("../home-dashboard.css");
 const homeCompletion = read("../home-learning-completion.mjs");
 const studiesCatalog = read("../studies-catalog.js");
@@ -52,6 +54,12 @@ assert.ok(cpPractice.includes("https://codeforces.com/problemset?tags="));
 assert.ok(cpPractice.includes("https://cses.fi/problemset/task/"));
 
 assert.ok(homeHtml.includes('id="learning-intelligence-content"'));
+assert.ok(homeDashboard.includes("learning-pulse-error"), "a failed Learning Pulse module load must replace the loading placeholder with an error");
+assert.ok(homeDashboard.includes("Your saved progress is unchanged"), "the recovery state must reassure learners that saved progress is unaffected");
+assert.ok(homeDashboard.includes("learning-pulse-retry"), "the failed module state must expose a visible retry action");
+assert.ok(homeDashboard.includes("window.location.reload()"), "retry must reset the browser module map so failed transitive imports can be fetched again");
+assert.ok(homeDashboard.includes("learningIntelligenceLoading"), "the loader must prevent duplicate concurrent module imports");
+assert.ok(homeDashboard.includes("replaceChildren(message, retry)"), "the error state must replace the permanent loading placeholder");
 assert.ok(homeHtml.includes('class="lectern-home-feature"'), "homepage must retain the Lectern reading-room entry");
 assert.match(homeCss, /\.lectern-home-feature\s*\{[^}]*\bdisplay\s*:\s*flex/, "Lectern home entry must remain a contained feature panel");
 assert.match(homeCss, /\.lectern-feature-copy\s*\{[^}]*\bdisplay\s*:\s*grid/, "Lectern feature copy must stack its kicker, title, description and action");
@@ -121,5 +129,119 @@ assert.ok(overview.includes("../../tools/math/learning-intelligence.mjs"));
 assert.ok(!overview.includes("math-refactored"), "shared overview must not import the retired Math Trainer path");
 assert.ok(mathWorkflow.includes("tools/math/tests/learning-intelligence.test.mjs"));
 assert.ok(mathWorkflow.includes("node --check tools/math/game.js"));
+
+
+function makeLearningPulseHarness(importer) {
+  const host = {
+    children: [],
+    replaceChildren(...nodes) { this.children = nodes; },
+  };
+  const windowListeners = {};
+  const documentListeners = {};
+  let reloadCount = 0;
+  let importCount = 0;
+
+  const document = {
+    hidden: false,
+    getElementById(id) {
+      assert.equal(id, "learning-intelligence-content");
+      return host;
+    },
+    createElement(tagName) {
+      const listeners = {};
+      return {
+        tagName: String(tagName).toUpperCase(),
+        attributes: {},
+        className: "",
+        textContent: "",
+        type: "",
+        setAttribute(name, value) { this.attributes[name] = String(value); },
+        addEventListener(name, callback) { listeners[name] = callback; },
+        click() { listeners.click?.(); },
+      };
+    },
+    addEventListener(name, callback) { documentListeners[name] = callback; },
+  };
+  const window = {
+    location: { reload() { reloadCount += 1; } },
+    addEventListener(name, callback) { windowListeners[name] = callback; },
+    __loadLearningIntelligence() {
+      importCount += 1;
+      return importer();
+    },
+  };
+
+  const instrumented = homeDashboard.replace(
+    "import('./home-learning-intelligence.mjs')",
+    "window.__loadLearningIntelligence()",
+  );
+  assert.notEqual(instrumented, homeDashboard, "the test must replace the one real Learning Pulse dynamic-import site");
+  assert.equal(
+    homeDashboard.split("import('./home-learning-intelligence.mjs')").length - 1,
+    1,
+    "the bootstrap should have one owned dynamic-import site",
+  );
+  vm.runInNewContext(instrumented, { window, document, Promise });
+
+  return {
+    host,
+    windowListeners,
+    documentListeners,
+    get importCount() { return importCount; },
+    get reloadCount() { return reloadCount; },
+  };
+}
+
+async function flushLearningPulseImport() {
+  await new Promise((resolve) => setImmediate(resolve));
+}
+
+async function testLearningPulseFailedImportRecovery() {
+  const harness = makeLearningPulseHarness(() => Promise.reject(new Error("simulated offline module request")));
+  await flushLearningPulseImport();
+
+  assert.equal(harness.importCount, 1, "the initial page load should request the module graph once");
+  assert.equal(harness.host.children.length, 2, "a failed import must replace the loading placeholder with a message and retry button");
+
+  const [message, retry] = harness.host.children;
+  assert.equal(message.tagName, "P");
+  assert.equal(message.className, "learning-pulse-error");
+  assert.equal(message.attributes.role, "alert");
+  assert.match(message.textContent, /saved progress is unchanged/i);
+  assert.match(message.textContent, /other modules remain available/i);
+  assert.equal(retry.tagName, "BUTTON");
+  assert.equal(retry.type, "button");
+  assert.equal(retry.className, "learning-pulse-retry");
+  assert.equal(retry.attributes["aria-label"], "Reload the page to retry Learning Pulse");
+  assert.equal(retry.textContent, "Reload to retry");
+
+  retry.click();
+  assert.equal(harness.reloadCount, 1, "the recovery action must reload the document to reset failed transitive imports");
+
+  harness.windowListeners.focus();
+  harness.windowListeners.pageshow();
+  harness.documentListeners.visibilitychange();
+  assert.equal(harness.importCount, 1, "focus and visibility refreshes must not silently loop a failed import");
+}
+
+async function testLearningPulseSuccessfulLoadAndRefresh() {
+  let renderCount = 0;
+  const harness = makeLearningPulseHarness(() => Promise.resolve({
+    renderLearningIntelligence() { renderCount += 1; },
+  }));
+  await flushLearningPulseImport();
+
+  assert.equal(harness.importCount, 1, "a successful initial load must import only once");
+  assert.equal(renderCount, 1, "the initial load must render Learning Pulse");
+
+  harness.windowListeners.focus();
+  harness.windowListeners.pageshow();
+  harness.documentListeners.visibilitychange();
+  assert.equal(renderCount, 4, "focus, pageshow and visible-tab refreshes must reuse the loaded module");
+  assert.equal(harness.importCount, 1, "refresh must not create duplicate imports");
+}
+
+await testLearningPulseFailedImportRecovery();
+await testLearningPulseSuccessfulLoadAndRefresh();
 
 console.log("Learning-intelligence UI contracts: all assertions passed.");
