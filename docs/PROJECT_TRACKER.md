@@ -1,8 +1,21 @@
-**Last updated:** 2026-12-19 (IST; current main `7dc05129ff51d02abcafa8b5abec6135bcea3060`; network resilience work is active alongside storage recovery.)
+**Last updated:** 2026-12-19 (IST; current main `883f1c83c3904e32270182a0d1813dd05de73a46`; Lectern recovery, network resilience and all five static exports are merged and deployed.)
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
 > This is the cross-project entry point for every new development session. It is a live register, not a substitute for project-specific handoffs. Every status must be tied to a date, commit, PR or workflow. Revalidate it before acting.
+
+## Static export release safety — current checkpoint (19 December 2026)
+
+**Production baseline:** main `883f1c83c3904e32270182a0d1813dd05de73a46`. **Latest deployment:** Cloudflare run [#50459449630](https://github.com/guiltythreee/Limitless/actions/runs/50459449630) succeeded; Worker version `4140b6ff-0bcb-4b28-bb21-46665636de0b`.
+
+- A deployment after Lectern recovery initially failed closed at the Probability freshness check (run #50458979475). No stale output was published.
+- Generated export PRs #853 Statistics, #854 Logical Reasoning, #855 Linear Algebra, #856 Probability and #857 Metallurgy were individually validated and merged. The successful deployment then passed all five freshness checks and the production route/asset checks.
+- Current source markers: Probability and Logical Reasoning `7dc05129ff51d02abcafa8b5abec6135bcea3060`; Statistics and Linear Algebra `3012f741bcc55e225a3749b69db9206dfd224f88`; Metallurgy `f4f3272f5806234b11a3281d8cc88ba4fa8810b7`. Each marker was compared with current main using the exact module-specific deployment pathspec; no guarded source input changed after its marker.
+- **Reuse decision: Borrow.** Salvage only the static-export safety slice from stale, broad PR #784; do not merge its unrelated storage, curriculum or UI work. Reuse the existing Next.js module workspaces, per-module build/publish workflows, generated export directories, source markers and fail-closed Cloudflare gate. No new build framework, dependency or export registry.
+- The current safety PR adds a shared deterministic Next.js build-ID derivation contract for all five modules; checks the build ID and emitted `_next/static/<build-id>` directory; tests static HTML/CSS/JS asset closure with an explicit, reviewed exception list; and strengthens the non-production stage verifier with repeat-build and asset-closure evidence.
+- The 23 explicit asset exceptions are not silently accepted: one optional Codeforces contest-data file; 16 missing vendored PDF.js viewer images tracked by issue #787; and six legacy Bookkeys background URLs tracked by issue #394. Bookkeys UI/assets and Lectern vendor files are not changed in this work.
+- **Limitations:** the asset-compatibility comparator is a diagnostic utility with synthetic tests; it is not wired into the production deploy. The prototype build-and-stage workflow remains non-production. Production continues to use committed exports and the existing fail-closed source-freshness gate; no build-at-deploy migration is authorized.
+- **After the safety PR merges:** all five module build workflows will regenerate exports because the deterministic build-ID helper becomes a guarded input. Merge only their exact-head validated publisher PRs; the deploy workflow ignores the helper/test-only changes and remains blocked until every marker is current. Then verify the production deployment again.
 
 ## Data durability and offline sections — project to-do (17 December 2026)
 
