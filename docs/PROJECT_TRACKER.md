@@ -1,8 +1,21 @@
-**Last updated:** 2026-12-19 (IST; main `dfefa3e416eb1da1d630337d2a0c36f0cfbe0930`; #860 merged; #863, #865 and #866 active resilience pilots; #846 remains on manual review hold.)
+**Last updated:** 2026-12-19 (IST; current main `bbcd5996cd9781f22695779d11f8ac20925ebf36`; PR #865 added Probability reconnect recovery after the successful deployment at `883f1c83c3904e32270182a0d1813dd05de73a46`.)
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
 > This is the cross-project entry point for every new development session. It is a live register, not a substitute for project-specific handoffs. Every status must be tied to a date, commit, PR or workflow. Revalidate it before acting.
+
+## Static export release safety — current checkpoint (19 December 2026)
+
+**Current main:** `bbcd5996cd9781f22695779d11f8ac20925ebf36` (PR #865 added Probability book retry/reconnect recovery after deployment). **Deployed code baseline:** `883f1c83c3904e32270182a0d1813dd05de73a46`. **Latest deployment:** Cloudflare run [#50459449630](https://github.com/guiltythreee/Limitless/actions/runs/50459449630) succeeded; Worker version `4140b6ff-0bcb-4b28-bb21-46665636de0b`.
+
+- A deployment after Lectern recovery initially failed closed at the Probability freshness check (run #50458979475). No stale output was published.
+- Generated export PRs #853 Statistics, #854 Logical Reasoning, #855 Linear Algebra, #856 Probability and #857 Metallurgy were individually validated and merged. The successful deployment then passed all five freshness checks and the production route/asset checks.
+- Current source markers: Probability and Logical Reasoning `7dc05129ff51d02abcafa8b5abec6135bcea3060`; Statistics and Linear Algebra `3012f741bcc55e225a3749b69db9206dfd224f88`; Metallurgy `f4f3272f5806234b11a3281d8cc88ba4fa8810b7`. Probability is now stale because PR #865 changed `probability-source`; the exact production freshness guard must block until it is republished. Logical Reasoning, Statistics, Linear Algebra and Metallurgy remain current under their module-specific pathspecs.
+- **Reuse decision: Borrow.** Salvage only the static-export safety slice from stale, broad PR #784; do not merge its unrelated storage, curriculum or UI work. Reuse the existing Next.js module workspaces, per-module build/publish workflows, generated export directories, source markers and fail-closed Cloudflare gate. No new build framework, dependency or export registry.
+- The current safety PR adds a shared deterministic Next.js build-ID derivation contract for all five modules; checks the build ID and emitted `_next/static/<build-id>` directory; tests static HTML/CSS/JS/SVG asset closure with an explicit, reviewed exception list; strengthens the non-production stage verifier with repeat-build and asset-closure evidence, and adds `/tools/lectern/` to the exact-Worker-version production route smoke for the next deployment.
+- The 17 explicit asset exceptions are not silently accepted: one optional Codeforces contest-data file and 16 missing vendored PDF.js viewer images tracked by issue #787. Bookkeys app assets are excluded from this stage rather than allowlisted; a non-production placeholder preserves the registered route, while the deferred Node migration remains tracked separately by issue #394.
+- **Limitations:** the asset-compatibility comparator is a diagnostic utility with synthetic tests; it is not wired into the production deploy. The prototype build-and-stage workflow remains non-production. Production continues to use committed exports and the existing fail-closed source-freshness gate; no build-at-deploy migration is authorized.
+- **After the safety PR merges:** all five module build workflows will regenerate exports because the deterministic build-ID helper becomes a guarded input. Merge only their exact-head validated publisher PRs; the deploy workflow ignores the helper/test-only changes and remains blocked until every marker is current. Then verify the production deployment again.
 
 ## Data durability and offline sections — project to-do (17 December 2026)
 
@@ -717,40 +730,21 @@ Use issue [#535](https://github.com/guiltythreee/Limitless/issues/535) for the r
 - **Security boundary:** PR #823 changes trusted auto-merge policy mappings and remains manual-review-only. High-risk workflow, infrastructure, persistence and policy changes are not made auto-merge eligible to compensate for the removed reviewer.
 - **Current verification:** exact-head Agent PR evidence and deterministic validators remain active. No model-generated semantic PASS is claimed.
 
-## Network resilience — active implementation
+## Network resilience — active implementation (19 December 2026)
 
 **Tracking issue:** [#699 — Build a resilient loading and network-recovery experience across Limitless](https://github.com/guiltythreee/Limitless/issues/699).  
-**Current source baseline:** `dfefa3e416eb1da1d630337d2a0c36f0cfbe0930`.  
-**Metallurgy pilot:** [PR #860](https://github.com/guiltythreee/Limitless/pull/860), merged as `f4f3272f5806234b11a3281d8cc88ba4fa8810b7`. Exact-head automated checks passed.  
-**Homepage pilot:** [PR #863](https://github.com/guiltythreee/Limitless/pull/863), branch `fix/network-resilience-home-pulse-retry-20261219`; current Chromium failed-module/reload scenario passed, while current P6 and Agent checks are running.
-**Probability books pilot:** [PR #865](https://github.com/guiltythreee/Limitless/pull/865), branch `fix/network-resilience-probability-book-retry-20261219`; exact-head Probability regression/build, Node 22/26 loading-resilience contracts and shared-engine/navigation checks passed; Agent/Open-source tooling checks are finishing.
-**CSES Worker pilot:** [PR #866](https://github.com/guiltythreee/Limitless/pull/866), branch `fix/network-resilience-cses-worker-bounds-20261219`; exact-head Worker/browser contract and Agent evidence passed. It remains manual-review-only and must be reconciled with #846 because both modify `worker.js`.
+**Implementation:** [PR #860 — Metallurgy partial-content recovery and retry](https://github.com/guiltythreee/Limitless/pull/860).  
+**Base:** `7dc05129ff51d02abcafa8b5abec6135bcea3060`. **Backup:** `backup/network-resilience-before-metallurgy-retry-20261219`.
 
-### Delivered — Metallurgy
-- Indexed lesson/example fetch failures and invalid content no longer silently become missing content. Successful and compiled-in fallback lessons remain usable; failed content is reported with retry.
-- The shared hook supports manual retry and reconnect-triggered retry, with cancellation protection.
-- MT200 weak-area/mastery counts no longer convert failed paper fetches into zero.
-- No learner data, storage keys, question IDs, Supabase records, Bookkeys/Lectern data, generated exports or production configuration changed.
+### Current milestone
 
-### In validation — homepage Learning Pulse
-- The old dynamic import catch swallowed failure and left the initial loading placeholder indefinitely.
-- PR #863 adds an accessible unavailable state, reassurance that saved progress is unchanged, and a reload-to-retry action that resets the browser module map.
-- The VM contract covers rejected and successful imports; the Chromium browser regression aborts the first `.mjs` request, checks the accessible error state and reloads to a successful re-import. Exact-head P6 and Agent evidence still need to finish on the current PR head.
-- Reuses the existing hub script, CSS and P6 learning-player contract workflow; no new dependency or shared network layer.
+- Reuses Metallurgy's existing course content index, loader, shared React hook, content panels, React/jsdom test stack and CI workflow. No new dependency, global query cache, service worker, cache policy or storage contract.
+- Indexed lesson/example fetch failures and invalid content are no longer silently converted to `null`/`[]`. Successfully loaded and compiled-in topic content is retained; failed topics are reported with actionable retry.
+- The shared hook exposes manual retry and retries when the browser emits `online`; cancelled attempts cannot update the current view.
+- MT200 paper-count failures are no longer represented as zero. Weak-area/mastery views show an explicit unavailable state and retry rather than producing false totals.
+- Added loader partial-failure/recovery and hook retry tests; extended the existing content-panel retry test; wired the resilience test into Metallurgy CI.
+- No learner data, storage keys, question IDs, Supabase records, Bookkeys/Lectern data, generated exports or production configuration are changed.
 
-### In validation — Probability Book 01/02
-- PR #865 adds bounded request lifecycles, manual same-selection retry and retry on `online` for question/solution and section requests.
-- 15-second abort, cancellation on selection change and failed-then-successful source assertions are covered by the existing regression workflow on Node 22 and Node 26. Real-browser connectivity acceptance remains outstanding.
+### Validation still required
 
-### In validation — CSES profile Worker request
-- PR #866 adds a 10-second upstream timeout, streaming 2 MB body cap, declared `Content-Length` early cancellation and best-effort cache operations.
-- Exact-head Worker/browser tests and Agent evidence passed. It is a high-risk production Worker change and remains on human-review hold until #846's `worker.js` changes are resolved and the combined head is retested.
-
-### Next actions
-1. Finish current exact-head P6 and Agent validation for #863; keep physical offline/reconnect acceptance explicit.
-2. Finish remaining Agent/Open-source tooling checks for #865, then validate the generated Probability export after source merge; do not bypass the source-SHA freshness gate.
-3. Resolve #846's manual Worker review first; then synchronize #866 with the resulting main and rerun Worker/security tests before considering its production change.
-4. Add cross-route Playwright coverage for slow fetch, offline → online, stale response and retry semantics.
-5. Reassess a thin shared resilience contract only after the route pilots establish common semantics.
-
-**Boundaries:** no global query cache, Workbox/service worker, broad public/private cache, storage migration, learner-data change or production deploy. Browser-level throttling/offline/reconnect acceptance remains outstanding.
+Run the new resilience test, existing lesson-content/content-panel tests, Metallurgy regression suite, TypeScript/build checks and exact-head CI. Browser throttling/offline and reconnect acceptance remain unverified until a real browser run. This milestone is route-owned recovery, not a global network layer.
