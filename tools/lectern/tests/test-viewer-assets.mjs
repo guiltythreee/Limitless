@@ -7,6 +7,26 @@ import { isAbsolute, relative, resolve, sep } from "node:path";
 const stylesheetUrl = new URL("../vendor/pdf_viewer.css", import.meta.url);
 const vendorRoot = resolve(fileURLToPath(new URL("../vendor/", import.meta.url)));
 const stylesheet = await readFile(stylesheetUrl, "utf8");
+const pdfjsMain = await readFile(new URL("../vendor/pdf.min.mjs", import.meta.url), "utf8");
+const pdfjsWorker = await readFile(new URL("../vendor/pdf.worker.min.mjs", import.meta.url), "utf8");
+const expectedViewerImages = [
+  "images/altText_add.svg",
+  "images/altText_disclaimer.svg",
+  "images/altText_done.svg",
+  "images/altText_spinner.svg",
+  "images/altText_warning.svg",
+  "images/cursor-editorFreeHighlight.svg",
+  "images/cursor-editorFreeText.svg",
+  "images/cursor-editorInk.svg",
+  "images/cursor-editorTextHighlight.svg",
+  "images/editor-toolbar-delete.svg",
+  "images/loading-icon.gif",
+  "images/messageBar_closingButton.svg",
+  "images/messageBar_warning.svg",
+  "images/secondaryToolbarButton-documentProperties.svg",
+  "images/toolbarButton-editorHighlight.svg",
+  "images/toolbarButton-menuArrow.svg",
+];
 
 function localReferences(css) {
   const urls = [...css.matchAll(/url\(\s*(?:(["'])(.*?)\1|([^)]*?))\s*\)/gi)]
@@ -20,7 +40,10 @@ function localReferences(css) {
 
 test("every local resource referenced by the vendored PDF.js viewer stylesheet exists", async () => {
   const references = localReferences(stylesheet);
-  assert.ok(references.length > 0, "the viewer stylesheet should expose local resources to verify");
+  assert.ok(pdfjsMain.includes('apiVersion:"4.10.38"'), "the main PDF.js bundle must remain v4.10.38");
+  assert.ok(pdfjsWorker.includes('const c="4.10.38"'), "the PDF.js worker must match v4.10.38");
+  assert.deepEqual([...references].sort(), [...expectedViewerImages].sort(),
+    "the v4.10.38 viewer stylesheet must retain its complete 16-image reference set");
   for (const reference of references) {
     const target = new URL(reference, stylesheetUrl);
     assert.equal(target.protocol, "file:", reference + " must resolve locally");
