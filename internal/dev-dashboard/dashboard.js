@@ -145,6 +145,74 @@
     return item;
   }
 
+  function renderQualityProfile(profile) {
+    const details = el("details", "dev-quality-details");
+    const state = profile.profileStatus === "approved" ? "Profile approved" : "Draft profile";
+    details.append(el("summary", "", "Curriculum evidence · " + state));
+    const body = el("div", "dev-quality-body");
+    if (profile.title) body.append(el("p", "dev-quality-facts", "Source profile: " + profile.title));
+    body.append(el("p", "dev-quality-facts",
+      (profile.topicsWithConceptsCount ?? 0) + "/" + (profile.topicCount ?? 0) + " topics with concept records · "
+      + (profile.conceptCount ?? 0) + " concepts · "
+      + (profile.workedExampleCount ?? 0) + " worked-example links · "
+      + (profile.practiceFamilyCount ?? 0) + " practice families · "
+      + (profile.illustrationAssetCount ?? 0) + " visual assets"));
+    const evidence = profile.outcomeEvidence || {};
+    body.append(el("p", "dev-quality-facts",
+      "Outcomes with evidence links — theory: " + (evidence.teaching ?? 0) + "/" + (profile.outcomeCount ?? 0)
+      + " · examples: " + (evidence.demonstration ?? 0) + "/" + (profile.outcomeCount ?? 0)
+      + " · practice: " + (evidence.practice ?? 0) + "/" + (profile.outcomeCount ?? 0)
+      + " · assessment: " + (evidence.assessment ?? 0) + "/" + (profile.outcomeCount ?? 0)));
+    const lessonEvidence = profile.lessonEvidence || {};
+    body.append(el("p", "dev-quality-facts",
+      "Lesson records with mapped links — theory: " + (lessonEvidence.teaching ?? 0) + "/" + (profile.lessonCount ?? 0)
+      + " · examples: " + (lessonEvidence.demonstration ?? 0) + "/" + (profile.lessonCount ?? 0)
+      + " · practice: " + (lessonEvidence.practice ?? 0) + "/" + (profile.lessonCount ?? 0)
+      + " · assessment: " + (lessonEvidence.assessment ?? 0) + "/" + (profile.lessonCount ?? 0)));
+    body.append(el("p", "dev-quality-facts",
+      "References verified: " + (profile.verifiedReferenceCount ?? 0) + "/" + (profile.referenceCount ?? 0)
+      + " · pending: " + (profile.pendingReferenceCount ?? 0)
+      + " · source revision: " + (profile.sourceRevision || "not recorded")));
+    body.append(el("p", "dev-quality-facts",
+      "Review gates — scope: " + (profile.scopeReviewStatus || "pending")
+      + " · prerequisites: " + (profile.prerequisiteReviewStatus || "pending")
+      + " · accessibility: " + (profile.accessibilityReviewStatus || "pending")
+      + " · independent sample: " + (profile.independentSampleStatus || "pending")));
+    body.append(el("p", "dev-quality-disclaimer",
+      "Structural source links only. These counts do not establish correctness, teaching depth, learner mastery or academic certification."));
+    details.append(body);
+    return details;
+  }
+
+  function renderQualityEvidence(item) {
+    const evidence = item.qualityEvidence;
+    if (!evidence) return null;
+    if (item.kind === "topic") {
+      if (!evidence.mapped) return el("p", "dev-quality-empty", "No topic-level evidence mapping in the registered profile.");
+      return el("p", "dev-quality-facts",
+        "Mapped topic evidence: " + (evidence.conceptCount ?? 0) + " concepts · "
+        + (evidence.canonicalElementCount ?? 0) + " canonical elements · "
+        + (evidence.workedExampleCount ?? 0) + " worked examples · "
+        + (evidence.practiceFamilyCount ?? 0) + " practice families · "
+        + (evidence.illustrationAssetCount ?? 0) + " visual assets");
+    }
+    if (item.kind === "lesson") {
+      if (!evidence.mapped) return el("p", "dev-quality-empty", "No lesson-outcome evidence mapped in the registered profile.");
+      const labels = [
+        ["teaching", "theory"],
+        ["demonstration", "examples"],
+        ["practice", "practice"],
+        ["assessment", "assessment"],
+      ];
+      const linked = labels.filter(([key]) => evidence[key]).map(([, label]) => label);
+      const missing = labels.filter(([key]) => !evidence[key]).map(([, label]) => label);
+      return el("p", "dev-quality-facts",
+        "Mapped lesson evidence — " + (linked.length ? linked.join(" · ") : "no links")
+        + (missing.length ? " · not mapped: " + missing.join(", ") : ""));
+    }
+    return null;
+  }
+
   function renderCurriculumContentNode(item, depth = 0) {
     const details = el("details", "dev-tree-unit");
     details.dataset.depth = String(depth);
@@ -168,6 +236,15 @@
     const route = curriculumContentLink(item.route, routeLabel);
     if (route) body.append(route);
     if (item.structureWarning) body.append(el("p", "dev-tree-empty", item.structureWarning));
+    if (item.qualityProfile) body.append(renderQualityProfile(item.qualityProfile));
+    else if (item.kind === "course") {
+      const message = item.qualityEvidenceAvailable === false
+        ? "Curriculum evidence catalogue unavailable; profile status not loaded."
+        : "No curriculum quality profile is registered; content evidence is not assessed.";
+      body.append(el("p", "dev-quality-empty", message));
+    }
+    const qualityEvidence = renderQualityEvidence(item);
+    if (qualityEvidence) body.append(qualityEvidence);
     if (item.capabilities && item.capabilities.length) {
       body.append(el("p", "dev-tree-facts", "Available capabilities: " + item.capabilities.join(" · ")));
     }
@@ -199,6 +276,15 @@
     const body = el("div", "dev-tree-body");
     if (node.description) body.append(el("p", "dev-tree-description", node.description));
     if (node.route) body.append(internalLink(node.route, "Open section ↗", "dev-tree-link"));
+    if (Array.isArray(node.qualityProfiles) && node.qualityProfiles.length) {
+      const heading = el("h4", "dev-tree-subheading", "Curriculum evidence profiles");
+      body.append(heading);
+      for (const profile of node.qualityProfiles) body.append(renderQualityProfile(profile));
+    } else if (node.qualityProfileCount > 0) {
+      body.append(el("p", "dev-quality-empty", node.qualityProfileCount + " quality profile(s) are attached to registered course entries below."));
+    } else if (node.registered && node.qualityProfileCount === 0) {
+      body.append(el("p", "dev-quality-empty", "No curriculum quality profile is registered; content evidence is not assessed."));
+    }
     if (node.courseUnits && node.courseUnits.length) {
       const heading = el("h4", "dev-tree-subheading", "Registered course content");
       body.append(heading);
@@ -392,7 +478,7 @@
     } finally { loading = false; refreshButton.disabled = false; }
   }
   $("expand-curriculum").addEventListener("click", () => {
-    $("course-list").querySelectorAll("details").forEach((node) => { node.open = true; });
+    $("course-list").querySelectorAll("details.dev-tree-node, details.dev-tree-unit").forEach((node) => { node.open = true; });
   });
   $("collapse-curriculum").addEventListener("click", () => {
     $("course-list").querySelectorAll("details").forEach((node) => { node.open = false; });
