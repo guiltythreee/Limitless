@@ -496,6 +496,8 @@
     if (event.key === SIGNOUT_START_KEY) {
       // Another tab signed out. Persist this tab's pending writes before
       // isolating it, then ignore the storage-removal events from that cleanup.
+      retryAttempt = 0;
+      clearNetworkRetry();
       persistPending(activeUserId);
       activeUserId = null;
       ready = false;
@@ -584,6 +586,8 @@
       }
     } else {
       const signedOutUserId = activeUserId;
+      retryAttempt = 0;
+      clearNetworkRetry();
       if (!persistPending(signedOutUserId)) {
         pendingOwnerUserId = signedOutUserId;
         activeUserId = null;
