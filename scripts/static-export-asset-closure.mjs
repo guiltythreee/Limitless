@@ -178,8 +178,8 @@ export async function inspectStaticAssetClosure(rootPath, options = {}) {
       if (!path.startsWith(moduleName + "/_next/static/")) continue;
       referencedAssets.add(path);
       const extension = extname(path).toLowerCase();
-      if (extension === ".css" || extension === ".js" || extension === ".mjs") {
-        queue.push({ path, kind: extension === ".css" ? "css" : "js" });
+      if (extension === ".css" || extension === ".js" || extension === ".mjs" || extension === ".svg") {
+        queue.push({ path, kind: extension === ".css" ? "css" : extension === ".svg" ? "html" : "js" });
       }
     }
   }
@@ -209,8 +209,8 @@ export async function inspectStaticAssetClosure(rootPath, options = {}) {
         continue;
       }
       const extension = extname(resolved).toLowerCase();
-      if ((extension === ".css" || extension === ".js" || extension === ".mjs") && !visited.has(resolved)) {
-        queue.push({ path: resolved, kind: extension === ".css" ? "css" : "js" });
+      if ((extension === ".css" || extension === ".js" || extension === ".mjs" || extension === ".svg") && !visited.has(resolved)) {
+        queue.push({ path: resolved, kind: extension === ".css" ? "css" : extension === ".svg" ? "html" : "js" });
       }
     }
   }
