@@ -29,6 +29,14 @@ try {
         throw new Error("The labelled Chess board region is missing or duplicated.");
       }
       const board = page.getByRole("group", { name: "Chess board" });
+      const ranks = page.locator(".board-rank-labels");
+      const files = page.locator(".board-file-labels");
+      if (await ranks.getAttribute("aria-hidden") !== "true" ||
+          (await ranks.locator("span").allTextContents()).join("") !== "87654321" ||
+          await files.getAttribute("aria-hidden") !== "true" ||
+          (await files.locator("span").allTextContents()).join("") !== "abcdefgh") {
+        throw new Error("Visual rank/file coordinates must be present outside the interactive square controls.");
+      }
       const squares = board.getByRole("button", { name: /^[a-h][1-8](,|$)/ });
       const names = await squares.evaluateAll((elements) =>
         elements.map((element) => element.getAttribute("aria-label"))
