@@ -142,6 +142,9 @@ function reportReadFailure(error: unknown, kind: "unavailable" | "invalid" = "in
 function reportConflictFailure() {
   readBlocked = true;
   readBlockedKind = "conflict";
+  reportStorageRecovered("Probability", STORAGE_KEY, "read");
+  reportStorageRecovered("Probability", STORAGE_KEY, "write");
+  reportStorageRecovered("Probability", STORAGE_KEY, "serialize");
   reportStorageFailure({
     owner: "Probability", key: STORAGE_KEY, operation: "conflict",
     error: new Error("A newer progress record exists in another tab or session."),
@@ -234,15 +237,12 @@ function persist(value: State = state): boolean {
   pendingWrite = value;
   const failure = result.status === "blocked" ? result.failure : result.status;
   if (failure === "conflict") {
-    readBlocked = true;
-    readBlockedKind = "conflict";
-    reportStorageFailure({
-      owner: "Probability", key: STORAGE_KEY, operation: "conflict",
-      error: new Error("The saved record changed after this tab read it; the stale write was blocked."),
-    });
+    reportConflictFailure();
   } else if (failure === "read") {
     readBlocked = true;
     readBlockedKind = "unavailable";
+    reportStorageRecovered("Probability", STORAGE_KEY, "write");
+    reportStorageRecovered("Probability", STORAGE_KEY, "serialize");
     reportStorageFailure({
       owner: "Probability", key: STORAGE_KEY, operation: "read",
       error: new Error("The saved record could not be verified before writing."),
