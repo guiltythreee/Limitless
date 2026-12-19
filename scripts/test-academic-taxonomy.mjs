@@ -187,7 +187,7 @@ for (const entry of importEntries) {
   const source = readFileSync(registrationPath, "utf8");
   const descriptor = /descriptor\s*:\s*\{\s*id\s*:\s*["']([^"']+)["'][\s\S]*?route\s*:\s*["']([^"']+)["']/m.exec(source);
   assert.ok(descriptor, "Could not statically read descriptor id/route from " + entry.path);
-  const kind = /descriptor\s*:\s*\{[\s\S]*?kind\s*:\s*["']([^"']+)["']/m.exec(source)?.[1] ?? "discipline";
+  const kind = /descriptor\s*:\s*\{[^}]*?kind\s*:\s*["']([^"']+)["']/m.exec(source)?.[1] ?? "discipline";
   assert.ok(!registrations.has(descriptor[1]), "Duplicate Studies registration ID: " + descriptor[1]);
   registrations.set(descriptor[1], { descriptor: { id: descriptor[1], route: descriptor[2], kind } });
 }
