@@ -93,7 +93,25 @@ where n.nspname = 'public'
 
 Expected: exactly the five-argument UUID/text/text/boolean/bigint function exists; `security_definer` is true; its settings include an empty search path; authenticated execute is true; anon and public execute are false.
 
-### Direct table privileges
+### Effective table privileges and direct grants
+
+First verify the privileges each API role can actually exercise. `has_table_privilege` evaluates effective privileges, including privileges inherited through `PUBLIC` or role membership:
+
+```sql
+select
+  has_table_privilege('authenticated', 'public.user_progress', 'SELECT') as authenticated_select,
+  has_table_privilege('authenticated', 'public.user_progress', 'INSERT') as authenticated_insert,
+  has_table_privilege('authenticated', 'public.user_progress', 'UPDATE') as authenticated_update,
+  has_table_privilege('authenticated', 'public.user_progress', 'DELETE') as authenticated_delete,
+  has_table_privilege('anon', 'public.user_progress', 'SELECT') as anon_select,
+  has_table_privilege('anon', 'public.user_progress', 'INSERT') as anon_insert,
+  has_table_privilege('anon', 'public.user_progress', 'UPDATE') as anon_update,
+  has_table_privilege('anon', 'public.user_progress', 'DELETE') as anon_delete;
+```
+
+Expected: `authenticated_select = true`; all other columns are `false`. Stop rollout if any effective privilege differs.
+
+Then inspect the direct grants, including grants made to `PUBLIC`:
 
 ```sql
 select
@@ -106,7 +124,7 @@ where table_schema = 'public'
 order by grantee, privilege_type;
 ```
 
-Expected: authenticated has SELECT only; anon and PUBLIC have no table privileges. This uses `table_privileges` so grants to PUBLIC are included in the inspection. If the output differs, stop rollout and investigate before publishing the client.
+Expected: authenticated has SELECT only; anon and PUBLIC have no direct table privileges. `table_privileges` includes PUBLIC grants; the preceding `has_table_privilege` check verifies effective access as well. If either result differs, stop rollout and investigate before publishing the client.
 
 ### Existing rows remain intact
 
