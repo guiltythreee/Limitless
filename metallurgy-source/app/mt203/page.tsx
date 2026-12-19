@@ -450,7 +450,7 @@ export default function Mt203() {
                             aria-label="Filter questions by subtopic"
                             value={activeSubtopicId}
                             onChange={(event) => setSelectedSubtopicId(event.target.value)}
-                            style={{ width: "100%", maxWidth: "34rem", padding: "0.65rem", borderRadius: "0.5rem", border: "1px solid var(--panel-line)", background: "var(--panel)", color: "var(--text)" }}
+                            style={{ width: "100%", maxWidth: "34rem", padding: "0.65rem", borderRadius: "0.5rem", border: "1px solid var(--panel-line)", background: "var(--panel)", color: "var(--body)" }}
                           >
                             <option value="">All questions ({topic.questions.length})</option>
                             {mappedSubtopics.map((subtopic) => (
