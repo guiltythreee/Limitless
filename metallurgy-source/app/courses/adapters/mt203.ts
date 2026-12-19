@@ -29,6 +29,7 @@ function toQuestion(q: SourceQuestion): Question {
     id: q.id,
     n: q.n,
     topicId: q.topic,
+    subtopicId: q.sub,
     type: q.type,
     difficulty: q.diff,
     rawDifficulty: q.diff,
@@ -49,6 +50,15 @@ function toQuestion(q: SourceQuestion): Question {
   };
 }
 
+/** Return the original ordered question objects for one verified source subtopic. */
+export function filterQuestionsBySubtopic(
+  questions: Question[],
+  subtopicId?: string,
+): Question[] {
+  if (!subtopicId) return questions;
+  return questions.filter((question) => question.subtopicId === subtopicId);
+}
+
 export function createMt203Adapter(manifest: CourseManifest): CourseContentAdapter {
   return {
     courseId: manifest.id,
@@ -65,6 +75,7 @@ export function createMt203Adapter(manifest: CourseManifest): CourseContentAdapt
       return {
         topicId,
         lesson: mapLesson(LESSONS[topicId], topicId),
+        subtopics: data.subs.map(({ id, title }) => ({ id, title })),
         questions: data.questions.map(toQuestion),
       };
     },
