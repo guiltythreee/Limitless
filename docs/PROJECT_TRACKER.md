@@ -735,3 +735,18 @@ Use issue [#535](https://github.com/guiltythreee/Limitless/issues/535) for the r
 ### Validation still required
 
 Run the new resilience test, existing lesson-content/content-panel tests, Metallurgy regression suite, TypeScript/build checks and exact-head CI. Browser throttling/offline and reconnect acceptance remain unverified until a real browser run. This milestone is route-owned recovery, not a global network layer.
+
+
+## Static-export safety — synchronized validation completed, 19 December 2026
+
+**Previously validated implementation head:** 036d0afcf30828ee64582960e4929fa701182058. This evidence is historical; main has since advanced and a fresh validation is required after synchronization. The implementation checkpoint is preserved at backup/static-export-release-safety-validated-20261219.
+
+- **Exact-head PR checks:** all 37 applicable checks completed successfully; 17 conditional jobs were skipped by their workflow conditions; zero failures. The five module build/regression workflows, site navigation, shared study engine, P6 player contracts, dashboard contracts, Open-source Tooling Validation, Agent PR evidence and deployment asset-policy validation passed. The Cloudflare deploy job was skipped.
+- **Non-production staging:** run [#50458001165](https://github.com/guiltythreee/Limitless/actions/runs/50458001165) passed all five module clean rebuilds and the isolated assembly/verification job.
+- **Asset closure:** 11/11 synthetic regression tests passed. The staged tree contained 1,067 files / 69,869,117 bytes; 372 asset references were checked; 23 exact documented exceptions were retained; 24 root assets were verified; the static-asset exclusion policy passed.
+- **Cloudflare packaging:** Wrangler 4.175.0 dry-run succeeded, reading 1,229 files. The staged artifact (47,547,604 bytes) uploaded successfully. This was a dry-run only; no deployment was invoked.
+- **Current release boundary:** all five previously merged export refreshes (#830–#834) still require regeneration after #784 merges so their build IDs and source markers reflect the deterministic build-input contract. Do not deploy those pre-contract exports.
+- **Review:** PR #784 remains open and unmerged. No independent human review is recorded. Retain the genuine separate-human approval requirement for this high-risk .github/** and protected-tracker change. Copilot is not a dependency; PR #849 retired that workflow on main.
+- **Authorization:** no production deployment, Worker/config change, export publication, learner-data modification, hosting migration or review-policy bypass occurred or is authorized by this validation.
+
+**Next action:** obtain independent human approval of the exact PR head; only then merge and regenerate all five exports before any separately authorized production deployment.
