@@ -1,5 +1,6 @@
 
 import type { Metadata } from "next";
+import StorageHealthBanner from "./components/StorageHealthBanner";
 import "./globals.css";
 import "../../theme-backgrounds.css";
 import "../../shared/learning-player/player.css";
@@ -42,7 +43,7 @@ export default function RootLayout({
         <script src="/supabase/cloud-sync.js" />
         <script src="/supabase/auth.js" />
       </head>
-      <body>{children}</body>
+      <body><StorageHealthBanner />{children}</body>
     </html>
   );
 }
