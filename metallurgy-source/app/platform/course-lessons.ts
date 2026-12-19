@@ -1,8 +1,7 @@
 // app/platform/course-lessons.ts
 //
-// Loads a course's lessons for the course-wide screens (theory, formula sheet, worked examples).
-// For each topic: a lesson FILE wins over a built-in lesson; extra example files are always added.
-// Only files listed in the generated content index are fetched, so there are no blind 404s.
+// Loads course-wide lesson files. A failed indexed request is never treated as
+// empty content: successful topics remain usable and failures stay retryable.
 
 import type { Lesson } from "../courses/types";
 import { contentFor } from "../courses/content";
@@ -10,6 +9,18 @@ import type { CourseContentIndex } from "../courses/content-index";
 import { combineLesson, parseExamplesFile, parseLessonFile } from "./lesson-content";
 
 export type TopicLesson = { topicId: string; title: string; lesson: Lesson };
+
+export class CourseLessonsLoadError extends Error {
+  readonly items: TopicLesson[];
+  readonly failures: string[];
+
+  constructor(items: TopicLesson[], failures: string[]) {
+    super(`Some course content could not be loaded. ${failures.join("; ")}`);
+    this.name = "CourseLessonsLoadError";
+    this.items = items;
+    this.failures = failures;
+  }
+}
 
 type Options = {
   course: string;
@@ -29,29 +40,53 @@ const defaultFetchJson = async (url: string) => {
   return response.json();
 };
 
+const messageOf = (reason: unknown) => reason instanceof Error ? reason.message : String(reason);
+
 export async function loadCourseLessons(options: Options): Promise<TopicLesson[]> {
   const { course, basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "", topics, builtIn, fetchJson = defaultFetchJson } = options;
   const index = options.index ?? contentFor(course);
   const base = `${basePath}/data/${course}`;
 
-  const results = await Promise.all(
-    topics.map(async (topic): Promise<TopicLesson | null> => {
-      const [fromFile, extra, compiled] = await Promise.all([
-        index.lessons[topic.id]
-          ? fetchJson(`${base}/lessons/${topic.id}.json`)
-              .then((raw) => parseLessonFile(raw, topic.id).value)
-              .catch(() => null)
-          : null,
-        index.examples[topic.id]
-          ? fetchJson(`${base}/examples/${topic.id}.json`)
-              .then((raw) => parseExamplesFile(raw).value ?? [])
-              .catch(() => [])
-          : [],
-        Promise.resolve(builtIn?.(topic.id)).then((l) => l ?? null),
-      ]);
-      const lesson = combineLesson({ topicId: topic.id, topicTitle: topic.title, fromFile, builtIn: compiled, extraExamples: extra });
-      return lesson ? { topicId: topic.id, title: topic.title, lesson } : null;
-    }),
-  );
-  return results.filter((r): r is TopicLesson => r !== null);
+  const settled = await Promise.all(topics.map(async (topic) => {
+    const failures: string[] = [];
+    let fromFile: Lesson | null = null;
+    let extra: Lesson["examples"] = [];
+    let compiled: Lesson | null = null;
+
+    if (index.lessons[topic.id]) {
+      try {
+        const raw = await fetchJson(`${base}/lessons/${topic.id}.json`);
+        const parsed = parseLessonFile(raw, topic.id);
+        if (!parsed.value) throw new Error(parsed.problems.join("; ") || "Invalid lesson file");
+        fromFile = parsed.value;
+      } catch (reason) {
+        failures.push(`${topic.title} lesson: ${messageOf(reason)}`);
+      }
+    }
+
+    if (index.examples[topic.id]) {
+      try {
+        const raw = await fetchJson(`${base}/examples/${topic.id}.json`);
+        const parsed = parseExamplesFile(raw);
+        if (!parsed.value) throw new Error(parsed.problems.join("; ") || "Invalid examples file");
+        extra = parsed.value;
+      } catch (reason) {
+        failures.push(`${topic.title} examples: ${messageOf(reason)}`);
+      }
+    }
+
+    try {
+      compiled = (await builtIn?.(topic.id)) ?? null;
+    } catch (reason) {
+      failures.push(`${topic.title} built-in content: ${messageOf(reason)}`);
+    }
+
+    const lesson = combineLesson({ topicId: topic.id, topicTitle: topic.title, fromFile, builtIn: compiled, extraExamples: extra });
+    return { item: lesson ? { topicId: topic.id, title: topic.title, lesson } : null, failures };
+  }));
+
+  const items = settled.flatMap((result) => result.item ? [result.item] : []);
+  const failures = settled.flatMap((result) => result.failures);
+  if (failures.length) throw new CourseLessonsLoadError(items, failures);
+  return items;
 }

@@ -75,7 +75,9 @@ The next phase should add a user-initiated, versioned static-asset pack with:
 
 Use the existing Math Trainer storage adapter and regression suite. Reuse the dependency-closure audit and established browser platform APIs before adding a new dependency. Workbox remains a candidate only if the native service-worker implementation proves insufficient.
 
-## Independent semantic review activation — 2026-12-19
+## Historical: independent semantic review activation attempt — 2026-12-19 (superseded by PR #849)
+
+> The Copilot-based activation described below was retired on 19 December 2026 by PR #849. The workflow and reviewer implementation were removed; this is retained only as an audit trail. PR #828 and later work are validated through deterministic exact-head checks, while high-risk decisions remain subject to human review.
 
 - Trusted-main semantic review workflow PR #799 is now merged on main at `18794300450af576518e69540655ef3f9f7aa722`.
 - The workflow is `.github/workflows/independent-semantic-review.yml`; it reads PR contents through GitHub's API, checks out trusted `main` only, and attaches an `Independent semantic review` check-run to the exact PR head. It does not check out or execute PR code.
@@ -97,4 +99,4 @@ A final preservation audit against the superseded PR #771 found one behavior tha
 
 **Exact-head validation:** head `af194c579e0746a9056aad575c456992502d99c5`. Probability build/reward-store tests, Linear Algebra build/reward-store tests, Logical Reasoning build/reward-store tests, Metallurgy regression/content/learning regressions, shared study engine, Content Processing Engine, Site Navigation, P6 contracts, Statistics build, Bookkeys regression and Agent PR evidence all passed. Key runs: Probability `50455828989`, Linear Algebra `50455828935`, Logical Reasoning `50455829002`, shared study engine `50455828941`, Content Processing Engine `50455828948`, Site Navigation `50455828952`, Metallurgy regressions `50455828940`/`50455828927`/`50455828954`, Agent PR evidence `50455829010`.
 
-**Independent review remains blocked:** the old main-branch reviewer still ends in `startup_failure` before creating a job because its personal-repository Copilot authentication is misconfigured. PR #848 corrects that workflow. No semantic PASS is claimed for PR #828 until the corrected reviewer is on main and `COPILOT_GITHUB_TOKEN` is configured.
+**Historical review status at this checkpoint:** the Copilot-based reviewer was still blocked before job creation. That reviewer was subsequently retired by PR #849; it is no longer a prerequisite for PR #828 or current work. No Copilot token or entitlement was configured.
