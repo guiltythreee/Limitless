@@ -47,6 +47,9 @@ async function boot(seed, remoteRows, options = {}) {
   const windowListeners = new Map();
   const upserts = [];
   const deletes = [];
+  for (const rows of new Set([remoteRows, ...Object.values(options.remoteRowsByUser ?? {})])) {
+    for (const row of rows) if (!Number.isInteger(row.revision)) row.revision = 1;
+  }
   let failures = options.failures ?? 0;
   let rejectedUpserts = options.rejectedUpserts ?? 0;
   let selectFailures = options.selectFailures ?? 0;
@@ -63,6 +66,64 @@ async function boot(seed, remoteRows, options = {}) {
         };
       },
     },
+    async rpc(functionName, args) {
+      assert.equal(functionName, "compare_and_set_user_progress");
+      const userId = options.userId ?? USER_ID;
+      const row = {
+        storage_key: args.p_storage_key,
+        value_text: args.p_value_text,
+        is_deleted: args.p_is_deleted,
+        user_id: userId,
+        base_revision: args.p_expected_revision,
+      };
+      upserts.push(row);
+      resolveUpsertStarted([row]);
+      if (options.deferFirstUpsert && upserts.length === 1) await options.deferFirstUpsert;
+      if (rejectedUpserts > 0) {
+        rejectedUpserts--;
+        throw Object.assign(new Error("simulated network rejection"), { status: 0 });
+      }
+      if (failures > 0) {
+        failures--;
+        return { data: null, error: { message: "simulated offline state", status: 503 } };
+      }
+      const targetRows = options.remoteRowsByUser?.[userId] ?? remoteRows;
+      const index = targetRows.findIndex((existing) => existing.storage_key === args.p_storage_key);
+      const current = index >= 0 ? targetRows[index] : null;
+      let saved;
+      if (!current && args.p_expected_revision === null) {
+        saved = {
+          storage_key: args.p_storage_key, value_text: args.p_value_text,
+          is_deleted: args.p_is_deleted, revision: 1,
+        };
+        targetRows.push(saved);
+      } else if (current && current.revision === args.p_expected_revision) {
+        saved = {
+          storage_key: args.p_storage_key, value_text: args.p_value_text,
+          is_deleted: args.p_is_deleted, revision: current.revision + 1,
+        };
+        targetRows[index] = saved;
+      } else {
+        saved = current;
+        return {
+          data: [{
+            outcome: "conflict", revision: current?.revision ?? null,
+            value_text: current?.value_text ?? null,
+            is_deleted: current?.is_deleted ?? null,
+            updated_at: current?.updated_at ?? null,
+          }],
+          error: null,
+        };
+      }
+      return {
+        data: [{
+          outcome: "applied", revision: saved.revision,
+          value_text: saved.value_text, is_deleted: saved.is_deleted,
+          updated_at: saved.updated_at ?? null,
+        }],
+        error: null,
+      };
+    },
     from(table) {
       assert.equal(table, "user_progress");
       return {
@@ -74,7 +135,7 @@ async function boot(seed, remoteRows, options = {}) {
                 selectFailures--;
                 return { data: null, error: { message: "simulated offline read", status: options.selectErrorStatus ?? 503 } };
               }
-              return { data: options.remoteRowsByUser?.[value] ?? remoteRows, error: null };
+              return { data: (options.remoteRowsByUser?.[value] ?? remoteRows).map((row) => ({ ...row })), error: null };
             },
           };
         },
@@ -101,28 +162,7 @@ async function boot(seed, remoteRows, options = {}) {
           };
           return query;
         },
-        async upsert(rows, upsertOptions) {
-          assert.equal(upsertOptions.onConflict, "user_id,storage_key");
-          upserts.push(rows.map((row) => ({ ...row })));
-          resolveUpsertStarted(rows);
-          if (options.deferFirstUpsert && upserts.length === 1) await options.deferFirstUpsert;
-          if (rejectedUpserts > 0) {
-            rejectedUpserts--;
-            throw Object.assign(new Error("simulated network rejection"), { status: 0 });
-          }
-          if (failures > 0) {
-            failures--;
-            return { error: { message: "simulated offline state", status: 503 } };
-          }
-          for (const row of rows) {
-            const targetRows = options.remoteRowsByUser?.[row.user_id] ?? remoteRows;
-            const index = targetRows.findIndex((existing) => existing.storage_key === row.storage_key);
-            const saved = { storage_key: row.storage_key, value_text: row.value_text, is_deleted: row.is_deleted };
-            if (index >= 0) targetRows[index] = saved;
-            else targetRows.push(saved);
-          }
-          return { error: null };
-        },
+
       };
     },
   };
