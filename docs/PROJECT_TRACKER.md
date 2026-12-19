@@ -1,6 +1,15 @@
 **Last updated:** 2026-12-19 (IST; current main `1bf9c574782f48b4eb9f0731a8d1100702b43a63`; latest production deployment is run [#50510440846](https://github.com/guiltythreee/Limitless/actions/runs/50510440846) on deployed commit `3c58e3137c0bf26ed99c07bf33f9f775ec856f60`, Worker version `a901d121-f2ff-47ec-8d93-524926b506bd`).
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
+## Studies capability declaration parity — recovery checkpoint (19 December 2026)
+
+- **Recovery PR:** [#896](https://github.com/guiltythreee/Limitless/pull/896), branch `fix/declaration-only-capability-parity-20261219`, head `859dc423d80a4e50ad93947c58b74ea9fcb9ef06`, based on main `568fad057340d0eb5979f26fd39d48363133f047`.
+- Recovered the still-valid declaration-only correction from stale PR #867 without importing its divergent registry/test changes. The generator no longer infers runtime availability from a Metallurgy-only shared-engine allowlist; undeclared capabilities are marked unassessed.
+- The existing Content Processing Engine workflow now syntax-checks the generator and runs `node scripts/generate-parity-matrix.mjs --check`. The generated parity report is refreshed from the recovered generator.
+- **Reuse decision:** Borrow the existing canonical registration → generated catalogue → parity pipeline. No new registry, dependency, test runner or workflow.
+- **Important contract distinction:** current `descriptor.capabilities` is required and validated as an array. Per-content-item `capabilities` remains optional metadata; the stale #867 negative fixture removed that item-level property and therefore did not test the descriptor-level contract. No registry validator change was transplanted.
+- **Validation:** exact-head workflows are queued, not yet passed. No independent review is recorded. Do not merge until exact-head CI passes and independent verification is recorded. No production deployment is involved.
+
 > This is the cross-project entry point for every new development session. It is a live register, not a substitute for project-specific handoffs. Every status must be tied to a date, commit, PR or workflow. Revalidate it before acting.
 
 ## Static export release safety — current checkpoint (19 December 2026)
