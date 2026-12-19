@@ -261,7 +261,11 @@ function buildCourseOverview(catalogue, taxonomy, progressTrackers = {}, evidenc
   const byRegistration = new Map(nodes.filter((node) => node.registrationId).map((node) => [node.registrationId, node]));
   const evidenceCatalogueAvailable = Boolean(evidenceCatalogue && Array.isArray(evidenceCatalogue.disciplines));
   const evidenceByDiscipline = new Map((Array.isArray(evidenceCatalogue?.disciplines) ? evidenceCatalogue.disciplines : [])
-    .filter((item) => item && typeof item.disciplineId === "string")
+    .filter((item) => item && typeof item.disciplineId === "string"
+      && Array.isArray(item.profiles)
+      && item.profiles.every((profile) => profile && typeof profile.unitId === "string" && typeof profile.profileId === "string")
+      && item.topics && typeof item.topics === "object" && !Array.isArray(item.topics)
+      && item.lessons && typeof item.lessons === "object" && !Array.isArray(item.lessons))
     .map((item) => [item.disciplineId, item]));
   const disciplines = catalogue.map((item) => {
     const node = byRegistration.get(item.id) || nodes.find((candidate) => candidate.id === item.id) || null;
@@ -271,6 +275,9 @@ function buildCourseOverview(catalogue, taxonomy, progressTrackers = {}, evidenc
     const courses = Array.isArray(item.courses) ? item.courses : [];
     const registeredContent = Array.isArray(item.content) ? item.content : [];
     const evidence = evidenceByDiscipline.get(item.id) || {};
+    // A globally valid catalogue can still be incomplete for an individual
+    // discipline. Do not turn a missing/malformed entry into a false "unregistered" claim.
+    const disciplineEvidenceAvailable = evidenceCatalogueAvailable && evidenceByDiscipline.has(item.id);
     const qualityProfiles = Array.isArray(evidence.profiles)
       ? evidence.profiles.filter((profile) => profile && typeof profile.profileId === "string")
       : [];
@@ -306,7 +313,7 @@ function buildCourseOverview(catalogue, taxonomy, progressTrackers = {}, evidenc
       }
       return {
         ...contentItem,
-        qualityEvidenceAvailable: evidenceCatalogueAvailable,
+        qualityEvidenceAvailable: disciplineEvidenceAvailable,
         ...(profile ? { qualityProfile: profile } : {}),
         ...(qualityEvidence ? { qualityEvidence } : {}),
       };
@@ -319,7 +326,7 @@ function buildCourseOverview(catalogue, taxonomy, progressTrackers = {}, evidenc
         id: course.id, title: course.title, kind: "course", route: course.route || null,
         capabilities: Array.isArray(course.capabilities) ? course.capabilities : [],
         qualityProfile: profileByUnitId.get(course.id) || null,
-        qualityEvidenceAvailable: evidenceCatalogueAvailable,
+        qualityEvidenceAvailable: disciplineEvidenceAvailable,
         qualityEvidence: null, children: [],
       }));
     return {
@@ -332,7 +339,7 @@ function buildCourseOverview(catalogue, taxonomy, progressTrackers = {}, evidenc
       registeredContentCount: registeredContent.length,
       qualityProfiles: unassignedQualityProfiles,
       qualityProfileCount: qualityProfiles.length,
-      qualityEvidenceAvailable: evidenceCatalogueAvailable,
+      qualityEvidenceAvailable: disciplineEvidenceAvailable,
       lessonDenominator: completion?.totalContent ?? null,
       completionSource: completion ? "canonical-registration" : null,
       capabilities: Array.isArray(item.capabilities) ? item.capabilities : [],
