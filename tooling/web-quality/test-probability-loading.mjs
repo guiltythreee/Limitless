@@ -79,7 +79,7 @@ const openBookOne = async () => {
   const page = await context.newPage();
   const response = await page.goto(`${origin}/probability/book-01/`, { waitUntil: "domcontentloaded" });
   assert.equal(response?.status(), 200, "Book 01 route must load from the built static export.");
-  await page.getByText("Book Number 1", { exact: true }).waitFor({ state: "visible" });
+  await page.getByText("Book Number 1", { exact: true }).first().waitFor({ state: "visible" });
   return { context, page };
 };
 
