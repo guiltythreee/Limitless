@@ -392,6 +392,43 @@ const extension = { owner: "another-module", nested: { schema: 4, flags: ["keep"
   assert.equal(otherTab.storageIssues.some((issue) => issue.operation === "conflict"), false);
 }
 
+{
+  const sharedValues = new Map();
+  const tab = boot({}, { values: sharedValues, failRead: true });
+  tab.api.setGoal(23);
+  assert.equal(sharedValues.has("la-progress-v1"), false,
+    "mutations during a temporary storage-read outage must not write blindly");
+  const readIssue = tab.storageIssues.find((issue) => issue.operation === "read");
+  assert.ok(readIssue, "a temporary storage-read outage must be visible");
+  tab.setFailures({ read: false });
+  assert.equal(readIssue.retry(), true,
+    "a safe re-read of an unchanged missing record should retry the newest pending state");
+  assert.equal(JSON.parse(tab.storage.peek("la-progress-v1")).goal, 23,
+    "the newest in-memory state should survive a temporary read outage");
+}
+
+{
+  const remote = JSON.stringify({
+    completed: ["lesson-b"], tests: [], attempts: [], rewardLedger: [],
+    bookmarks: [], drafts: {}, goal: 12, goalByDay: {},
+  });
+  const sharedValues = new Map([["la-progress-v1", remote]]);
+  const staleTab = boot({}, { values: sharedValues, failRead: true });
+  staleTab.api.setGoal(23);
+  const readIssue = staleTab.storageIssues.find((issue) => issue.operation === "read");
+  assert.ok(readIssue);
+  staleTab.setFailures({ read: false });
+  assert.equal(readIssue.retry(), false,
+    "a record that appeared while storage was unreadable must not be overwritten by pending state");
+  assert.equal(staleTab.storage.peek("la-progress-v1"), remote,
+    "the remote record must remain byte-for-byte unchanged after the stale retry is blocked");
+  assert.equal(staleTab.storageIssues.some((issue) => issue.operation === "read"), false);
+  assert.equal(staleTab.storageIssues.some((issue) => issue.operation === "conflict"), true,
+    "the blocked retry must be surfaced as a stale-record conflict");
+  assert.equal(staleTab.api.useStore().goal, 23,
+    "the user's in-memory changes must remain available in the blocked tab");
+}
+
 console.log("Linear Algebra LSR-1 store integration: all checks passed.");
 console.log("- Atomic test submission, idempotency, one-time pass record, topic/pathway mastery, and meaningful assessment gate verified.");
 console.log("- Legacy and unknown progress-root fields survive writes and reset.");
