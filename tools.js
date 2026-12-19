@@ -15,6 +15,8 @@ const GROUPS = [
     note: "Dedicated preparation campaigns, performance tracking and qualification readiness." },
   { id: "studies", title: "Studies & Disciplines",
     note: "Explore the subjects you are studying and mastering." },
+  { id: "interdisciplinary", title: "Interdisciplinary Paths",
+    note: "Follow structured paths that combine multiple fields." },
   { id: "games-strategy", title: "Games & Strategy",
     note: "Train strategic reasoning and competitive game skills." },
   { id: "next", title: "Coming Next",
@@ -48,7 +50,9 @@ const TOOLS = [
 
   // ---- Canonically classified learning domains and academic routes ----
   ...(globalThis.LIMITLESS_STUDIES_CATALOG || []).map(study => ({
-    group: study.directoryId === "games-strategy" ? "games-strategy" : "studies",
+    group: study.directoryId === "games-strategy"
+      ? "games-strategy"
+      : study.directoryId === "interdisciplinary-paths" ? "interdisciplinary" : "studies",
     symbol: study.symbol,
     name: study.title,
     desc: study.courses.length > 1
