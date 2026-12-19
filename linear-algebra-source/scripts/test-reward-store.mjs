@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import vm from "node:vm";
 import ts from "typescript";
+import { createStorageGuard } from "../../shared/studies/storage-guard.ts";
 import {
   buildRewardRecords,
   sanitiseRewardRecords,
@@ -36,7 +37,7 @@ const pathways = [
 ];
 
 function boot(seed, options = {}) {
-  const values = new Map(Object.entries(seed));
+  const values = options.values ?? new Map(Object.entries(seed));
   let writes = 0;
   let failRead = Boolean(options.failRead);
   let failWrite = Boolean(options.failWrite);
@@ -72,6 +73,7 @@ function boot(seed, options = {}) {
   const module = { exports: {} };
   const require = (name) => {
     if (name === "react") return { useSyncExternalStore: (_subscribe, getSnapshot) => getSnapshot() };
+    if (name === "../../../shared/studies/storage-guard") return { createStorageGuard };
     if (name === "../../../shared/storage/health") return {
       reportStorageFailure(issue) {
         const index = storageIssues.findIndex((item) => item.owner === issue.owner && item.key === issue.key && item.operation === issue.operation);
@@ -351,6 +353,43 @@ const extension = { owner: "another-module", nested: { schema: 4, flags: ["keep"
   assert.equal(writeIssue.retry(), true, "the unverified latest state must remain retryable");
   assert.equal(JSON.parse(storage.peek("la-progress-v1")).goal, 23,
     "retry must persist and verify the latest in-memory state");
+}
+
+{
+  const initial = JSON.stringify({
+    completed: ["lesson-a"], tests: [], attempts: [], rewardLedger: [],
+    bookmarks: [], drafts: {}, goal: 10, goalByDay: {},
+  });
+  const sharedValues = new Map([["la-progress-v1", initial]]);
+  const currentTab = boot({}, { values: sharedValues });
+  const staleTab = boot({}, { values: sharedValues });
+  currentTab.api.setGoal(21);
+  assert.equal(JSON.parse(currentTab.storage.peek("la-progress-v1")).goal, 21);
+  staleTab.api.setGoal(29);
+  assert.equal(JSON.parse(staleTab.storage.peek("la-progress-v1")).goal, 21,
+    "a stale tab must not overwrite a newer saved progress record");
+  assert.equal(staleTab.storageIssues.find((issue) => issue.operation === "conflict")?.owner, "Linear Algebra",
+    "the stale tab must surface a conflict warning");
+  assert.equal(staleTab.api.useStore().goal, 29,
+    "the stale tab must retain its unsaved in-memory state while the newer durable record stays intact");
+}
+
+{
+  const initial = JSON.stringify({
+    completed: ["lesson-a"], tests: [], attempts: [], rewardLedger: [],
+    bookmarks: [], drafts: {}, goal: 10, goalByDay: {},
+  });
+  const sharedValues = new Map([["la-progress-v1", initial]]);
+  const currentTab = boot({}, { values: sharedValues });
+  const otherTab = boot({}, { values: sharedValues });
+  currentTab.api.setGoal(31);
+  otherTab.emit("storage", { key: "la-progress-v1" });
+  assert.equal(otherTab.api.useStore().goal, 31,
+    "a clean tab must refresh its baseline and state from another tab's storage event");
+  otherTab.api.setGoal(32);
+  assert.equal(JSON.parse(otherTab.storage.peek("la-progress-v1")).goal, 32,
+    "a tab refreshed by the storage event can safely write its next change");
+  assert.equal(otherTab.storageIssues.some((issue) => issue.operation === "conflict"), false);
 }
 
 console.log("Linear Algebra LSR-1 store integration: all checks passed.");
