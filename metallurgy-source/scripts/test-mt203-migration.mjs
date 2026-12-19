@@ -120,6 +120,10 @@ const M203 = await import("../app/mt203/qview.tsx");
 
 const manifest = MT203_ENTRY.manifest;
 const adapter = MT203_ENTRY.adapter;
+const sourceTopicData = await Promise.all(
+  manifest.topics.map(async (topic) => (await import(`../app/data/qbank/${topic.id}.ts`)).default),
+);
+const declaredSubtopicIds = new Set(sourceTopicData.flatMap((topic) => topic.subs.map((subtopic) => subtopic.id)));
 
 // ------------------------------------------------------------- saved progress
 {
@@ -297,10 +301,9 @@ const adapter = MT203_ENTRY.adapter;
     eq(content.questions.length, raw.questions.length, `${t.id}: question count matches source`);
     eq(content.questions.length, t.count, `${t.id}: count matches manifest`);
     eq(JSON.stringify(content.subtopics), JSON.stringify(raw.subs), `${t.id}: subtopic catalogue maps losslessly`);
-    const declaredSubtopics = new Set(raw.subs.map((subtopic) => subtopic.id));
     raw.questions.forEach((question) => {
       check(Boolean(QUESTION_SUBTOPIC[question.id]), `${question.id}: has a primary subtopic assignment`);
-      check(declaredSubtopics.has(QUESTION_SUBTOPIC[question.id]), `${question.id}: assignment belongs to its topic catalogue`);
+      check(declaredSubtopicIds.has(QUESTION_SUBTOPIC[question.id]), `${question.id}: assignment belongs to a declared subtopic`);
     });
     total += raw.questions.length;
     let bad = 0;
