@@ -15,7 +15,7 @@ Chess is a first-class **Games & Strategy** learning domain. It is not an academ
 
 - Game Theory is under Games & Strategy. Its existing `game-theory` route, `GAME_THEORY_STUDIES_REGISTRATION`, lesson IDs and partial readiness are retained.
 - Chess reserves `chess/` as a planned route with partial internal source readiness. The source workspace is `chess-source/`.
-- Chess does not yet have a Studies registration, learner progress contract or public homepage/search link. Do not invent a second registry to fill these gaps.
+- Chess has a planned `StudyLearningDomainRegistration` in the existing `STUDY_REGISTRATIONS` manifest. The registration provides read-only structural metadata for one course, one mate-in-one practice set and one pathway. It deliberately has no learner-progress adapter, mastery model, completion source or engine-analysis capability. The generated Tools catalogue shows it as `soon`; homepage and shared landing cards are non-interactive until the route is published.
 - The homepage, generated academic navigation, search categories, generated study catalogue and Tools grouping consume the canonical taxonomy. The generated `shared/studies/academic-navigation.json` and `studies-catalog.js` are projections, not source registries.
 
 ## Rules and UI ownership
