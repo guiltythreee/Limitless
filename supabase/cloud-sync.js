@@ -385,11 +385,15 @@
       // Refresh the remote snapshot at the moment of choice. A second device
       // may have advanced the row again since the conflict was first shown.
       const userId = activeUserId;
+      const beforeReadSession = await client.auth.getSession();
+      if (beforeReadSession?.error || beforeReadSession?.data?.session?.user?.id !== userId) return false;
       const readResult = await client.from(TABLE)
         .select("storage_key,value_text,is_deleted,revision,updated_at")
         .eq("user_id", userId);
       if (activeUserId !== userId) return false;
       if (readResult?.error) throw readResult.error;
+      const afterReadSession = await client.auth.getSession();
+      if (afterReadSession?.error || afterReadSession?.data?.session?.user?.id !== userId) return false;
       // Another tab may have changed the local row while this read was in
       // flight. Never let a stale button click discard that newer edit.
       if (pending.get(storageKey) !== row) return false;
