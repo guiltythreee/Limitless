@@ -15,6 +15,10 @@ const mathematics = readFileSync(resolve(root, "mathematics/index.html"), "utf8"
 const computerScience = readFileSync(resolve(root, "computer-science/index.html"), "utf8");
 const searchConfig = JSON.parse(readFileSync(resolve(root, "content-engine.config.json"), "utf8"));
 const generatedNavigation = JSON.parse(readFileSync(resolve(root, "shared/studies/academic-navigation.json"), "utf8"));
+const studiesCatalogueSource = readFileSync(resolve(root, "studies-catalog.js"), "utf8");
+const studiesCatalogueMatch = /globalThis\\.LIMITLESS_STUDIES_CATALOG = ([\\s\\S]*?);\\n/.exec(studiesCatalogueSource);
+assert.ok(studiesCatalogueMatch, "Generated Studies catalogue must contain its structural catalogue projection");
+const studiesCatalogue = JSON.parse(studiesCatalogueMatch[1]);
 const navigation = buildAcademicNavigation(taxonomy);
 const navigationNodes = flattenAcademicTaxonomy(taxonomy);
 const navigationById = new Map(navigationNodes.map((item) => [item.id, item]));
@@ -278,6 +282,13 @@ assert.equal(gamesStrategy.items.find((item) => item.id === "game-theory").regis
   "Game Theory must retain its existing content/progress registration");
 assert.equal(gamesStrategy.items.find((item) => item.id === "chess").sourceWorkspace, "chess-source",
   "Chess domain metadata must point to its existing source workspace");
+const gameTheoryCatalogueEntry = studiesCatalogue.find((item) => item.id === "game-theory");
+assert.equal(gameTheoryCatalogueEntry.directoryId, "games-strategy",
+  "Tools catalogue must classify Game Theory using the canonical directory");
+assert.equal(gameTheoryCatalogueEntry.directoryTitle, "Games & Strategy",
+  "Tools catalogue must display the canonical Games & Strategy grouping");
+assert.ok(!studiesCatalogue.some((item) => item.id === "chess"),
+  "Unpublished Chess must not leak into the published Studies catalogue");
 
 const csDiscipline = academic.items.find((item) => item.id === "computer-science");
 assert.equal(csDiscipline.branches.length, 5, "Computer Science must retain five academic branches");
