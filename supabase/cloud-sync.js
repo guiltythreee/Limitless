@@ -524,7 +524,7 @@
       try {
         readResult = await client
           .from(TABLE)
-          .select("storage_key,value_text,is_deleted")
+          .select("storage_key,value_text,is_deleted,revision,updated_at")
           .eq("user_id", userId);
       } catch (error) {
         remoteReadFailed = true;
