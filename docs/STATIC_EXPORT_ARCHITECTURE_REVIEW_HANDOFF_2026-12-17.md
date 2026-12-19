@@ -262,3 +262,43 @@ Cloudflare also documents version skew: old HTML can request hashed chunks that 
 **Current prototype run:** [#50121579559](https://github.com/guiltythreee/Limitless/actions/runs/50121579559). All five module builds and their module-specific regression suites passed; Statistics repeat-build passed. The final isolated staging job is queued. Its preceding attempt failed because Studies catalogue and registration validators import the source workspaces, which had already been excluded from the staged asset tree. The workflow now generates the catalogue and checks navigation before staging, builds content/search indexes from the staged exports, then copies those indexes back to the workspace for source-registration validation. Await the final stage and Wrangler dry-run results before calling the prototype complete.
 
 **Freshness:** Probability, Logical Reasoning, Linear Algebra and Metallurgy are current under the production freshness pathspecs. Statistics is the only pending export marker and will become current when PR #754 merges. No production deployment has been initiated by the prototype.
+
+
+## Current checkpoint — 19 December 2026
+
+**Main baseline:** `883f1c83c3904e32270182a0d1813dd05de73a46`. **Production:** Cloudflare deployment [#50459449630](https://github.com/guiltythreee/Limitless/actions/runs/50459449630) succeeded with Worker version `4140b6ff-0bcb-4b28-bb21-46665636de0b`.
+
+### Incident and recovery
+
+Deployment run #50458979475 correctly stopped before publishing when the Probability export marker was stale. The five generated export PRs #853–#857 were checked against their source markers and module-specific source pathspecs, then merged. The final deployment passed all five export-freshness checks. No generated output was edited manually.
+
+Current marker sources:
+- Probability and Logical Reasoning: `7dc05129ff51d02abcafa8b5abec6135bcea3060`.
+- Statistics and Linear Algebra: `3012f741bcc55e225a3749b69db9206dfd224f88`.
+- Metallurgy: `f4f3272f5806234b11a3281d8cc88ba4fa8810b7`.
+
+Each marker was compared with the deployed main commit using the exact source pathspecs enforced by `.github/workflows/deploy-cloudflare.yml`; no guarded input changed after its marker.
+
+### Safety hardening carried forward from PR #784
+
+PR #784 is a stale, broad branch with unrelated storage, curriculum and UI work. Only its static-export safety work is being adapted onto current main; the branch is not being merged wholesale.
+
+- A shared helper derives deterministic build IDs from the exact source/build-contract Git trees for Probability, Logical Reasoning, Statistics, Linear Algebra and Metallurgy. Each module build verifies `.next/BUILD_ID` and the emitted `out/_next/static/<build-id>` directory.
+- The build-ID helper is included in each module's publisher freshness path and the production deployment freshness guard. Statistics also includes its existing reusable-publisher workflow and publisher-contract test in the same input contract.
+- A local asset-closure scanner checks literal local references from HTML, CSS and JavaScript against the staged tree. The allowlist is explicit, owner-attributed and fails when an exception becomes stale.
+- The non-production stage verifier now checks asset closure; the prototype workflow performs clean repeat-build comparisons and records stage evidence. Synthetic tests cover missing references, explicit exceptions and old/new asset compatibility cases.
+- No new dependency, framework, hosting target, content registry or learner-data path is introduced.
+
+### Known exceptions and limitations
+
+The allowlist has 23 entries: one optional Codeforces contest-data file; 16 missing PDF.js viewer images tracked by issue #787; and six Bookkeys background URLs that still point to the retired preview path, tracked by issue #394. These are recorded exceptions, not repaired assets. Bookkeys remains intentionally bypassed for this task; Lectern vendor assets are not changed here.
+
+The old/new release compatibility comparator is a diagnostic utility with synthetic tests; it is **not** connected to the production deployment workflow. The stage workflow is still a non-production prototype. Production continues to serve committed static exports and uses the existing fail-closed source-freshness guard. This work does not approve a build-at-deploy migration or claim that production version-skew compatibility has been fully proven.
+
+### Next validation sequence
+
+1. Validate the static-export safety PR on its exact head, including workflow security, build-ID tests, asset-closure tests, all five module builds and the prototype stage contract.
+2. After merge, let the five existing module publishers regenerate their exports from the new build-ID contract. Do not edit generated output manually.
+3. Merge only the exact-head validated export PRs; wait for the fail-closed production gate to pass and verify the resulting Cloudflare deployment.
+4. Continue issue #787 separately by restoring the exact matching upstream PDF.js image set; keep Bookkeys issue #394 separate.
+
