@@ -16,6 +16,8 @@
   const SIGNOUT_START_KEY = "__limitless.cloud-sync.signout-start";
   const SIGNOUT_DONE_KEY = "__limitless.cloud-sync.signout-done";
   const DEBOUNCE_MS = 450;
+  const RETRY_BASE_MS = 1000;
+  const RETRY_MAX_MS = 30000;
   const original = {
     setItem: Storage.prototype.setItem,
     removeItem: Storage.prototype.removeItem,
@@ -35,6 +37,30 @@
     localStorage.getItem(SIGNOUT_START_KEY) !== localStorage.getItem(SIGNOUT_DONE_KEY);
   let state = "signed-out";
   let lastRefreshAt = 0;
+  let retryAttempt = 0;
+  let retryTimer = null;
+
+  function clearNetworkRetry() {
+    if (retryTimer) clearTimeout(retryTimer);
+    retryTimer = null;
+  }
+
+  function scheduleNetworkRetry(userId) {
+    if (!userId || retryTimer) return;
+    const delay = Math.min(RETRY_BASE_MS * (2 ** Math.min(retryAttempt, 5)), RETRY_MAX_MS);
+    retryAttempt += 1;
+    retryTimer = setTimeout(() => {
+      retryTimer = null;
+      if (activeUserId !== userId) return;
+      if (ready) void flush();
+      else void syncUser(userId, true);
+    }, delay);
+  }
+
+  function isRetryableRemoteError(error) {
+    const status = Number(error?.status ?? error?.statusCode);
+    return !Number.isFinite(status) || status === 0 || status === 408 || status === 425 || status === 429 || status >= 500;
+  }
 
   function pendingStorageKey(userId) {
     return PENDING_PREFIX + userId;
@@ -302,20 +328,33 @@
       const currentBatch = batch.filter(([key, row]) => pending.get(key) === row);
       if (!currentBatch.length) return;
       const payload = currentBatch.map(([, row]) => ({ ...row, user_id: userId }));
-      const { error } = await client.from(TABLE).upsert(payload, { onConflict: "user_id,storage_key" });
+      let uploadResult;
+      try {
+        uploadResult = await client.from(TABLE).upsert(payload, { onConflict: "user_id,storage_key" });
+      } catch (error) {
+        // Some transport failures reject the promise instead of returning
+        // Supabase's { error } result. They need the same bounded retry path.
+        if (activeUserId !== userId) return;
+        setState("error", error.message || "Cloud progress could not be uploaded.");
+        if (isRetryableRemoteError(error)) scheduleNetworkRetry(userId);
+        throw error;
+      }
+      const { error } = uploadResult;
       // The user may have signed out or switched accounts while the request
       // was in flight. Never write the new account's queue into the old
       // account's outbox or change the new account's sync status.
       if (activeUserId !== userId) return;
       if (error) {
-        setState("error", error.message);
-        if (!timer) timer = setTimeout(flush, 3000);
+        setState("error", error.message || "Cloud progress could not be uploaded.");
+        if (isRetryableRemoteError(error)) scheduleNetworkRetry(userId);
         throw error;
       }
       // Remove only the exact versions sent. A newer write to the same key
       // made during the request must remain queued for the next batch.
       for (const [key, row] of currentBatch) if (pending.get(key) === row) pending.delete(key);
       persistPending(userId);
+      retryAttempt = 0;
+      clearNetworkRetry();
       setState("synced");
     }).catch(error => {
       console.warn("Limitless cloud sync:", error.message || error);
@@ -334,12 +373,17 @@
       return;
     }
     pendingOwnerUserId = null;
+    if (activeUserId && activeUserId !== userId) {
+      retryAttempt = 0;
+      clearNetworkRetry();
+    }
     activeUserId = userId;
     externalSignoutCleanup = false;
     syncingUserId = userId;
     ready = false;
     restorePending(userId);
     setState("syncing");
+    let remoteReadFailed = false;
 
     try {
       // Rewrite the old outbox through the new allowlist, removing any
@@ -375,11 +419,21 @@
       // Legacy Bookkeys/Lectern cloud rows are left untouched. The explicit
       // sync allowlist below ignores them; the database trigger blocks new
       // writes from both current and outdated clients.
-      const { data: rows, error } = await client
-        .from(TABLE)
-        .select("storage_key,value_text,is_deleted")
-        .eq("user_id", userId);
-      if (error) throw error;
+      let readResult;
+      try {
+        readResult = await client
+          .from(TABLE)
+          .select("storage_key,value_text,is_deleted")
+          .eq("user_id", userId);
+      } catch (error) {
+        remoteReadFailed = true;
+        throw error;
+      }
+      const { data: rows, error } = readResult;
+      if (error) {
+        remoteReadFailed = true;
+        throw error;
+      }
       if (activeUserId !== userId) { suppress = false; return; }
 
       const remote = new Map((rows || []).map(row => [row.storage_key, row]));
@@ -409,6 +463,9 @@
       original.setItem.call(localStorage, OWNER_KEY, userId);
       suppress = false;
       ready = true;
+      // A successful hydration ends the previous retry streak.
+      retryAttempt = 0;
+      clearNetworkRetry();
       setState("synced");
       // Notify local-first module stores that cloud values have replaced or
       // merged their persisted records. Storage.prototype writes are bypassed
@@ -443,6 +500,7 @@
     } catch (error) {
       suppress = false;
       ready = false;
+      if (remoteReadFailed && isRetryableRemoteError(error)) scheduleNetworkRetry(userId);
       setState("error", error.message || "Cloud sync failed");
       console.error("Limitless cloud sync failed:", error);
     } finally {
@@ -469,6 +527,8 @@
     if (event.key === SIGNOUT_START_KEY) {
       // Another tab signed out. Persist this tab's pending writes before
       // isolating it, then ignore the storage-removal events from that cleanup.
+      retryAttempt = 0;
+      clearNetworkRetry();
       persistPending(activeUserId);
       activeUserId = null;
       ready = false;
@@ -529,6 +589,17 @@
   });
   window.addEventListener("focus", () => { void refresh(); });
 
+  // A browser "online" event is a recovery hint, not proof that Supabase is
+  // reachable. Retry the durable outbox or repeat account hydration; failures
+  // remain visible and the normal backoff is re-established.
+  window.addEventListener("online", () => {
+    if (!activeUserId) return;
+    retryAttempt = 0;
+    clearNetworkRetry();
+    if (ready) void flush();
+    else void syncUser(activeUserId, true);
+  });
+
   // Flush debounced progress when the page is backgrounded or closed. The
   // localStorage write remains durable even if the browser cancels the request;
   // this is a best-effort attempt to finish the cloud mirror before teardown.
@@ -546,6 +617,8 @@
       }
     } else {
       const signedOutUserId = activeUserId;
+      retryAttempt = 0;
+      clearNetworkRetry();
       if (!persistPending(signedOutUserId)) {
         pendingOwnerUserId = signedOutUserId;
         activeUserId = null;
