@@ -899,6 +899,18 @@ assert.equal(deviceA.window.LimitlessCloudSync.getConflicts()[0].remote_value_te
   "the conflict retains the remote version alongside the local outbox version");
 assert.ok(JSON.parse(deviceA.storage.getItem(OUTBOX_KEY))[0].conflict,
   "the conflict metadata is durable across reloads");
+deviceA.storage.failSetKeys.add(PROGRESS_KEY);
+await assert.rejects(deviceA.window.LimitlessCloudSync.resolveConflict(PROGRESS_KEY, "cloud"),
+  "a local storage failure must not silently discard the unresolved conflict");
+assert.equal(deviceA.window.LimitlessCloudSync.getConflicts().length, 1,
+  "failed cloud-choice persistence leaves the conflict available");
+deviceA.storage.failSetKeys.delete(PROGRESS_KEY);
+deviceA.storage.failSetKeys.add(OUTBOX_KEY);
+assert.equal(await deviceA.window.LimitlessCloudSync.resolveConflict(PROGRESS_KEY, "local"), false,
+  "a failed outbox update must reject the local resolution");
+assert.equal(deviceA.window.LimitlessCloudSync.getConflicts().length, 1,
+  "failed local-choice persistence restores the in-memory conflict");
+deviceA.storage.failSetKeys.delete(OUTBOX_KEY);
 assert.equal(await deviceA.window.LimitlessCloudSync.resolveConflict(PROGRESS_KEY, "local"), true,
   "the user can explicitly choose the local version");
 assert.equal(deviceCloud[0].value_text, deviceAValue,
