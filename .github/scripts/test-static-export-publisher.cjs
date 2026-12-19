@@ -1,5 +1,9 @@
 const assert = require("node:assert/strict");
 const { readFileSync } = require("node:fs");
+const fs = require("node:fs/promises");
+const os = require("node:os");
+const path = require("node:path");
+const { mergeStaticExportAssets } = require("./merge-static-export-assets.cjs");
 const test = require("node:test");
 
 const publisher = readFileSync(".github/workflows/publish-static-export.yml", "utf8");
@@ -82,5 +86,96 @@ test("publisher and contract-test changes trigger Statistics validation on push 
   ]) {
     const count = statistics.split("\n").filter((line) => line.trim() === `- "${path}"`).length;
     assert.equal(count, 2, `${path} must be included in both push and pull_request path filters`);
+  }
+});
+
+
+test("static export merge retains old hashed assets but replaces HTML and route data", async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "limitless-static-export-retention-"));
+  const previous = path.join(root, "previous");
+  const incoming = path.join(root, "incoming");
+  try {
+    await fs.mkdir(path.join(previous, "_next", "static", "chunks"), { recursive: true });
+    await fs.mkdir(path.join(previous, "_next", "static", "build-old"), { recursive: true });
+    await fs.mkdir(path.join(incoming, "_next", "static", "chunks"), { recursive: true });
+    await fs.mkdir(path.join(incoming, "_next", "static", "build-new"), { recursive: true });
+    await fs.writeFile(path.join(previous, "index.html"), '<script src="/_next/static/chunks/old-page.js"></script>');
+    await fs.writeFile(path.join(previous, "book.json"), '{"version":"old"}');
+    await fs.writeFile(path.join(previous, ".source-commit"), "old-source");
+    await fs.writeFile(path.join(previous, "_next", "static", "chunks", "old-page.js"), "old-page-chunk");
+    await fs.writeFile(path.join(previous, "_next", "static", "build-old", "_buildManifest.js"), "old-build-manifest");
+    await fs.writeFile(path.join(incoming, "index.html"), '<script src="/_next/static/chunks/new-page.js"></script>');
+    await fs.writeFile(path.join(incoming, "book.json"), '{"version":"new"}');
+    await fs.writeFile(path.join(incoming, ".source-commit"), "new-source");
+    await fs.writeFile(path.join(incoming, "_next", "static", "chunks", "new-page.js"), "new-page-chunk");
+    await fs.writeFile(path.join(incoming, "_next", "static", "build-new", "_buildManifest.js"), "new-build-manifest");
+
+    const result = await mergeStaticExportAssets({ previousDir: previous, incomingDir: incoming, targetDir: previous });
+
+    assert.equal(result.retainedAssets, 2);
+    assert.equal(result.totalAssets, 4);
+    assert.match(await fs.readFile(path.join(previous, "index.html"), "utf8"), /new-page\.js/);
+    assert.equal(await fs.readFile(path.join(previous, ".source-commit"), "utf8"), "new-source");
+    assert.equal(await fs.readFile(path.join(previous, "book.json"), "utf8"), '{"version":"new"}');
+    assert.equal(await fs.readFile(path.join(previous, "_next", "static", "chunks", "old-page.js"), "utf8"), "old-page-chunk");
+    assert.equal(await fs.readFile(path.join(previous, "_next", "static", "build-old", "_buildManifest.js"), "utf8"), "old-build-manifest");
+    assert.equal(await fs.readFile(path.join(previous, "_next", "static", "chunks", "new-page.js"), "utf8"), "new-page-chunk");
+  } finally {
+    await fs.rm(root, { recursive: true, force: true });
+  }
+});
+
+test("static export merge fails closed on a hashed-path collision and preserves the previous target", async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "limitless-static-export-collision-"));
+  const previous = path.join(root, "previous");
+  const incoming = path.join(root, "incoming");
+  try {
+    await fs.mkdir(path.join(previous, "_next", "static", "chunks"), { recursive: true });
+    await fs.mkdir(path.join(incoming, "_next", "static", "chunks"), { recursive: true });
+    await fs.writeFile(path.join(previous, "index.html"), "previous-html");
+    await fs.writeFile(path.join(previous, "_next", "static", "chunks", "same.js"), "previous-bytes");
+    await fs.writeFile(path.join(incoming, "index.html"), "incoming-html");
+    await fs.writeFile(path.join(incoming, "_next", "static", "chunks", "same.js"), "different-bytes");
+
+    await assert.rejects(
+      mergeStaticExportAssets({ previousDir: previous, incomingDir: incoming, targetDir: previous }),
+      /Content-hashed static asset collision/,
+    );
+    assert.equal(await fs.readFile(path.join(previous, "index.html"), "utf8"), "previous-html");
+    assert.equal(await fs.readFile(path.join(previous, "_next", "static", "chunks", "same.js"), "utf8"), "previous-bytes");
+  } finally {
+    await fs.rm(root, { recursive: true, force: true });
+  }
+});
+
+test("static export merge supports a first publication with no previous asset directory", async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "limitless-static-export-first-"));
+  const incoming = path.join(root, "incoming");
+  const target = path.join(root, "target");
+  try {
+    await fs.mkdir(path.join(incoming, "_next", "static", "chunks"), { recursive: true });
+    await fs.writeFile(path.join(incoming, "index.html"), "first-html");
+    await fs.writeFile(path.join(incoming, "_next", "static", "chunks", "first.js"), "first-chunk");
+    const result = await mergeStaticExportAssets({ previousDir: path.join(root, "missing"), incomingDir: incoming, targetDir: target });
+    assert.equal(result.retainedAssets, 0);
+    assert.equal(result.totalAssets, 1);
+    assert.equal(await fs.readFile(path.join(target, "index.html"), "utf8"), "first-html");
+  } finally {
+    await fs.rm(root, { recursive: true, force: true });
+  }
+});
+
+test("all production export publishers and the staging prototype use the compatibility merge helper", () => {
+  const workflows = [
+    ".github/workflows/publish-static-export.yml",
+    ".github/workflows/build-probability.yml",
+    ".github/workflows/build-linear-algebra.yml",
+    ".github/workflows/build-logical-reasoning.yml",
+    ".github/workflows/test-metallurgy.yml",
+    ".github/workflows/prototype-static-export-build-stage.yml",
+  ];
+  for (const workflowPath of workflows) {
+    const workflow = readFileSync(workflowPath, "utf8");
+    assert.match(workflow, /merge-static-export-assets\.cjs/, `${workflowPath} must retain prior hashed assets`);
   }
 });
