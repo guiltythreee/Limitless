@@ -398,6 +398,12 @@
       // flight. Never let a stale button click discard that newer edit.
       if (pending.get(storageKey) !== row) return false;
       const latestRemote = (readResult?.data || []).find(item => item.storage_key === storageKey);
+      if (!latestRemote && conflict.remote_revision !== null) {
+        throw new Error("The cloud record is no longer readable. Both saved versions remain preserved.");
+      }
+      if (latestRemote && (!Number.isInteger(latestRemote.revision) || latestRemote.revision < 1)) {
+        throw new Error("The cloud record has no valid revision. Both saved versions remain preserved.");
+      }
       const previousLocalValue = original.getItem.call(localStorage, storageKey);
       const previousRevision = revisionByKey.get(storageKey);
       suppress = true;
