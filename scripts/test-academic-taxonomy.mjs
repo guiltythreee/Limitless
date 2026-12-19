@@ -287,6 +287,9 @@ assert.equal(gameTheoryCatalogueEntry.directoryId, "games-strategy",
   "Tools catalogue must classify Game Theory using the canonical directory");
 assert.equal(gameTheoryCatalogueEntry.directoryTitle, "Games & Strategy",
   "Tools catalogue must display the canonical Games & Strategy grouping");
+const quantCatalogueEntry = studiesCatalogue.find((item) => item.id === "quant-trading");
+assert.equal(quantCatalogueEntry.directoryId, "interdisciplinary-paths",
+  "Interdisciplinary registrations must keep their canonical directory classification");
 assert.ok(!studiesCatalogue.some((item) => item.id === "chess"),
   "Unpublished Chess must not leak into the published Studies catalogue");
 
