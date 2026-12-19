@@ -1,5 +1,5 @@
-:HL["/linear-algebra/_next/static/chunks/410rbloqd-377.css","style"]
+:HL["/linear-algebra/_next/static/chunks/1oawty5deq22d.css","style"]
 :HL["/linear-algebra/_next/static/chunks/35bta2r7h2bcm.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"studies","h":96,"c":"$Q2"}]]
-0:{"b":"uH1aqzJVxsfBqtcxCSFAQ","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"D4aSFqbqy67NdTM7sA8GR","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
