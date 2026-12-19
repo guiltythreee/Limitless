@@ -1,4 +1,4 @@
-**Last updated:** 2026-12-19 (IST; current main `bbcd5996cd9781f22695779d11f8ac20925ebf36`; PR #865 added Probability reconnect recovery after the successful deployment at `883f1c83c3904e32270182a0d1813dd05de73a46`.)
+**Last updated:** 2026-12-19 (IST; current main `c664bd25089ea47fa0e0bf72fd5d51befbe6c340`; production release verified by Cloudflare run #50502105529).
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
@@ -6,16 +6,22 @@
 
 ## Static export release safety — current checkpoint (19 December 2026)
 
-**Current main:** `bbcd5996cd9781f22695779d11f8ac20925ebf36` (PR #865 added Probability book retry/reconnect recovery after deployment). **Deployed code baseline:** `883f1c83c3904e32270182a0d1813dd05de73a46`. **Latest deployment:** Cloudflare run [#50459449630](https://github.com/guiltythreee/Limitless/actions/runs/50459449630) succeeded; Worker version `4140b6ff-0bcb-4b28-bb21-46665636de0b`.
+**Current main and deployed commit:** `c664bd25089ea47fa0e0bf72fd5d51befbe6c340`. **Latest production deployment:** Cloudflare run [#50502105529](https://github.com/guiltythreee/Limitless/actions/runs/50502105529) succeeded; Worker version `beae231c-091b-42d3-8621-41fa3f2b65bc`.
 
-- A deployment after Lectern recovery initially failed closed at the Probability freshness check (run #50458979475). No stale output was published.
-- Generated export PRs #853 Statistics, #854 Logical Reasoning, #855 Linear Algebra, #856 Probability and #857 Metallurgy were individually validated and merged. The successful deployment then passed all five freshness checks and the production route/asset checks.
-- Current source markers: Probability and Logical Reasoning `7dc05129ff51d02abcafa8b5abec6135bcea3060`; Statistics and Linear Algebra `3012f741bcc55e225a3749b69db9206dfd224f88`; Metallurgy `f4f3272f5806234b11a3281d8cc88ba4fa8810b7`. Probability is now stale because PR #865 changed `probability-source`; the exact production freshness guard must block until it is republished. Logical Reasoning, Statistics, Linear Algebra and Metallurgy remain current under their module-specific pathspecs.
-- **Reuse decision: Borrow.** Salvage only the static-export safety slice from stale, broad PR #784; do not merge its unrelated storage, curriculum or UI work. Reuse the existing Next.js module workspaces, per-module build/publish workflows, generated export directories, source markers and fail-closed Cloudflare gate. No new build framework, dependency or export registry.
-- The current safety PR adds a shared deterministic Next.js build-ID derivation contract for all five modules; checks the build ID and emitted `_next/static/<build-id>` directory; tests static HTML/CSS/JS/SVG asset closure with an explicit, reviewed exception list; strengthens the non-production stage verifier with repeat-build and asset-closure evidence, and adds `/tools/lectern/` to the exact-Worker-version production route smoke for the next deployment.
-- The 17 explicit asset exceptions are not silently accepted: one optional Codeforces contest-data file and 16 missing vendored PDF.js viewer images tracked by issue #787. Bookkeys app assets are excluded from this stage rather than allowlisted; a non-production placeholder preserves the registered route, while the deferred Node migration remains tracked separately by issue #394.
-- **Limitations:** the asset-compatibility comparator is a diagnostic utility with synthetic tests; it is not wired into the production deploy. The prototype build-and-stage workflow remains non-production. Production continues to use committed exports and the existing fail-closed source-freshness gate; no build-at-deploy migration is authorized.
-- **After the safety PR merges:** all five module build workflows will regenerate exports because the deterministic build-ID helper becomes a guarded input. Merge only their exact-head validated publisher PRs; the deploy workflow ignores the helper/test-only changes and remains blocked until every marker is current. Then verify the production deployment again.
+- **Static-export safety merged:** PR [#869](https://github.com/guiltythreee/Limitless/pull/869) merged as `9b1b4a583b5a90d2c4d8e678e63315ec49fecb96`. It adds deterministic build IDs, exact module/publisher/deploy freshness contracts, asset-closure verification, symlink rejection, clean repeat-build checks and the isolated non-production stage/Wrangler dry-run. PR [#872](https://github.com/guiltythreee/Limitless/pull/872) merged the shared hashed-asset retention helper as `3918e94e3e813a0426f9701349d57800288d691f`.
+- **All five regenerated exports merged:** [#875 Statistics](https://github.com/guiltythreee/Limitless/pull/875), [#876 Probability](https://github.com/guiltythreee/Limitless/pull/876), [#877 Linear Algebra](https://github.com/guiltythreee/Limitless/pull/877), [#878 Logical Reasoning](https://github.com/guiltythreee/Limitless/pull/878) and [#879 Metallurgy](https://github.com/guiltythreee/Limitless/pull/879). All five `.source-commit` markers point to source commit `9b1b4a583b5a90d2c4d8e678e63315ec49fecb96`.
+- **Exact-head validation passed:** all five module builds, publisher/build-ID contract tests, asset-closure checks, repeat-build determinism, route/content/search validation, the full isolated stage and Wrangler dry-run, workflow-security, Agent PR evidence, OSV and open-source tooling validation. The stage is non-production and does not feature-validate Bookkeys.
+- **Production concurrency corrected:** PR [#881](https://github.com/guiltythreee/Limitless/pull/881) merged as `c664bd25089ea47fa0e0bf72fd5d51befbe6c340`. Pull-request static-asset validation now has a PR-specific concurrency group; main pushes and manual dispatch retain one serialized production group. The comment-only `.assetsignore` trigger caused a fresh release evaluation without changing the asset set.
+- **Production verification passed:** the five-export freshness gate and static-asset policy passed; Bookkeys dependencies/build/staging, content registry, published routes, Studies/navigation interoperability, search compatibility, Worker deployment and version capture all passed. Post-deploy study-route/asset checks, Bookkeys route and iframe smoke, Open Source tooling asset smoke, Maths Trainer browser backup/export/import round-trip and production search verification all passed. The search index contains 301 documents, including six searchable CP/ICPC lessons.
+- **Bookkeys boundary:** the existing production build and iframe-render smoke passed. This is route/render verification only; it does not establish that the deferred Bookkeys feature migration is complete. No new Bookkeys feature work was included.
+- **Known limitations:** the asset-closure allowlist retains 17 explicit exceptions (one optional Codeforces contest-data file and 16 missing PDF.js viewer images tracked by issue #787). Bookkeys migration remains a separate issue #394. The old/new release compatibility comparator is diagnostic only; a full two-phase production rollout for both directions of version skew and rollback remains a separate release-safety follow-up.
+- **Preservation:** stale broad PR #784 was not merged wholesale. Only its static-export safety slice was adapted to current main. The validated implementation checkpoint is preserved at `backup/static-export-safety-validated-19432-20261219`.
+
+### Next work
+
+1. Validate the two-phase old/new HTML asset-compatibility and rollback strategy before considering any build-at-deploy migration.
+2. Resolve the PDF.js viewer-image exceptions under issue #787 without broadening the asset allowlist.
+3. Audit the newly opened publisher PR-reconciliation work (#880) and Probability partial-content recovery (#873) separately; do not merge their stale generated-export snapshots or unrelated changes without current-main reconciliation and exact-head validation.
 
 ## Data durability and offline sections — project to-do (17 December 2026)
 
@@ -748,8 +754,3 @@ Use issue [#535](https://github.com/guiltythreee/Limitless/issues/535) for the r
 ### Validation still required
 
 Run the new resilience test, existing lesson-content/content-panel tests, Metallurgy regression suite, TypeScript/build checks and exact-head CI. Browser throttling/offline and reconnect acceptance remain unverified until a real browser run. This milestone is route-owned recovery, not a global network layer.
-
-
-### Static-export homepage quality follow-up — 19 December 2026
-
-PR #869 merged the deterministic build-ID contract, recursive asset-closure/version-skew verifier, and retained-hashed-asset publisher integration into main. PR #784 is being narrowed to the remaining independent gap: a static homepage can return HTTP 200 and substantial HTML while visibly rendering a Next.js 404 document. The follow-up adds a visible-content guard to each module build, isolated staging, and exact-version production smoke. It does not replace or duplicate #869's release pipeline. The stage continues to use #869's Bookkeys placeholders rather than building the deferred Bookkeys application. Exact-head CI and fresh staging are required before considering the follow-up ready; production deployment remains skipped during PR validation.
