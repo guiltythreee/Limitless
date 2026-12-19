@@ -3,6 +3,7 @@
 globalThis.LIMITLESS_STUDIES_CATALOG = [
   {
     "id": "probability",
+    "kind": "discipline",
     "directoryId": "studies-disciplines",
     "directoryTitle": "Studies & Disciplines",
     "title": "Probability",
@@ -830,11 +831,11 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
       "field": "completed",
       "contentKind": "lesson",
       "totalContent": 63
-    },
-    "kind": "discipline"
+    }
   },
   {
     "id": "statistics",
+    "kind": "discipline",
     "directoryId": "studies-disciplines",
     "directoryTitle": "Studies & Disciplines",
     "title": "Statistics",
@@ -867,11 +868,11 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "parentId": "statistics-course"
       }
     ],
-    "capabilities": [],
-    "kind": "discipline"
+    "capabilities": []
   },
   {
     "id": "logical-reasoning",
+    "kind": "discipline",
     "directoryId": "studies-disciplines",
     "directoryTitle": "Studies & Disciplines",
     "title": "Logical Reasoning",
@@ -1258,11 +1259,11 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
       "field": "completed",
       "contentKind": "lesson",
       "totalContent": 30
-    },
-    "kind": "discipline"
+    }
   },
   {
     "id": "linear-algebra",
+    "kind": "discipline",
     "directoryId": "studies-disciplines",
     "directoryTitle": "Studies & Disciplines",
     "title": "Linear Algebra",
@@ -1607,11 +1608,11 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
       "field": "completed",
       "contentKind": "lesson",
       "totalContent": 21
-    },
-    "kind": "discipline"
+    }
   },
   {
     "id": "metallurgy",
+    "kind": "discipline",
     "directoryId": "studies-disciplines",
     "directoryTitle": "Studies & Disciplines",
     "title": "Metallurgy",
@@ -2988,11 +2989,11 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
       "attempt-history",
       "analytics",
       "goals"
-    ],
-    "kind": "discipline"
+    ]
   },
   {
     "id": "quant-trading",
+    "kind": "discipline",
     "directoryId": "interdisciplinary-paths",
     "directoryTitle": "Interdisciplinary Paths",
     "title": "Quant Trading",
@@ -3829,11 +3830,11 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     ],
     "capabilities": [
       "theory"
-    ],
-    "kind": "discipline"
+    ]
   },
   {
     "id": "game-theory",
+    "kind": "learning-domain",
     "directoryId": "games-strategy",
     "directoryTitle": "Games & Strategy",
     "title": "Game Theory",
@@ -4106,11 +4107,11 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     ],
     "capabilities": [
       "theory"
-    ],
-    "kind": "learning-domain"
+    ]
   },
   {
     "id": "humanities",
+    "kind": "discipline",
     "directoryId": "studies-disciplines",
     "directoryTitle": "Studies & Disciplines",
     "title": "Humanities",
@@ -4283,11 +4284,11 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     ],
     "capabilities": [
       "theory"
-    ],
-    "kind": "discipline"
+    ]
   },
   {
     "id": "calculus",
+    "kind": "discipline",
     "directoryId": "studies-disciplines",
     "directoryTitle": "Studies & Disciplines",
     "title": "Calculus",
@@ -4528,11 +4529,11 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     ],
     "capabilities": [
       "theory"
-    ],
-    "kind": "discipline"
+    ]
   },
   {
     "id": "combinatorics",
+    "kind": "discipline",
     "directoryId": "studies-disciplines",
     "directoryTitle": "Studies & Disciplines",
     "title": "Combinatorics",
@@ -4629,11 +4630,11 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     ],
     "capabilities": [
       "theory"
-    ],
-    "kind": "discipline"
+    ]
   },
   {
     "id": "computer-science",
+    "kind": "discipline",
     "directoryId": "studies-disciplines",
     "directoryTitle": "Studies & Disciplines",
     "title": "Computer Science",
@@ -4681,8 +4682,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     ],
     "capabilities": [
       "theory"
-    ],
-    "kind": "discipline"
+    ]
   },
   {
     "id": "chess",
