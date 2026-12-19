@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
+const deployWorkflow = readFileSync(new URL("../.github/workflows/deploy-cloudflare.yml", import.meta.url), "utf8");
+
 const verifier = readFileSync(new URL("./verify-static-assets-production.mjs", import.meta.url), "utf8");
 const routesBlock = verifier.match(/const routes = \[([\s\S]*?)\];/);
 
@@ -21,4 +23,21 @@ test("production smoke covers all five modules and the recovered Lectern route",
   const published = verifier.match(/const publishedDirectories = \[([\s\S]*?)\];/);
   assert.ok(published, "asset policy must declare published directories");
   assert.ok(published[1].includes('"tools/lectern/"'), "Lectern must remain a published static directory");
+});
+
+
+test("pull-request static-asset validation is isolated from production deploy concurrency", () => {
+  assert.ok(
+    deployWorkflow.includes("limitless-cloudflare-validation-pr-"),
+    "pull-request validation must use a PR-specific concurrency group",
+  );
+  assert.ok(
+    deployWorkflow.includes("limitless-cloudflare-production"),
+    "push and workflow_dispatch deployments must retain one serialized production group",
+  );
+  assert.match(
+    deployWorkflow,
+    /github\.event_name\s*==\s*'pull_request'[\s\S]*github\.event\.pull_request\.number/,
+    "the PR group must be selected only for pull_request events",
+  );
 });
