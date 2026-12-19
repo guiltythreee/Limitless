@@ -217,9 +217,9 @@ jobs:
               continue
             fi
 
-            # Ignore only the retired Copilot check name. The old main-branch workflow
-            # may still emit this check while its removal PR is open; it is not a
-            # deterministic validation signal and must not strand the retirement PR.
+            # Ignore only the legacy check name. Some pre-retirement PR heads may still
+            # carry a completed or failed result from the removed workflow. It is not a
+            # deterministic validation signal and must not block current validation.
             latest_checks="$(jq -c '[.[] | select(.name != "Independent semantic review")] | group_by([.name, (.workflow // "")]) | map(max_by(.startedAt // .completedAt // ""))' <<< "$checks")"
             # Preserve the distinction between a validator that is still running
             # and one that has failed; both block merging, but require different actions.
