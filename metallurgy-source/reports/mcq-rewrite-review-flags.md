@@ -1,6 +1,6 @@
 # MCQ rewrite: items needing a subject-expert check
 
-The automated checker verifies format, answer-position and wording cues and arithmetic. It does not verify the science. These flags were raised by the writer while rewriting MT201/MT202 questions (batches 01-20).
+The automated checker verifies format, answer-position and wording cues and arithmetic. It does not verify the science. These flags were raised by the writer while rewriting MT201, MT202 and MT203 questions.
 
 - **mt201-ch10-q14**: Original asked only for x_c = 0.5 (key would be rank 2 of 0,0.25,0.5,1 but target rank was 1), so I converted to the critical-temperature calculation, which keeps the x = 0.5 fact in the working.
 - **mt201-ch10-q28**: Random placement (ideal entropy) is a standard regular-solution assumption but is not listed in the original's explanation; I included it in the key and as the reason distractor d fails. Please confirm it matches the course notes.
@@ -32,3 +32,15 @@ The automated checker verifies format, answer-position and wording cues and arit
 - **mt202-ch06-q8**: mt202-ch06-q8: only 2 of the 3 basal systems are independent; the course counts 3 systems so I kept 3. Prismatic is easy in Ti/Zr but not Zn, hence the stem names zinc.
 - **mt202-ch06-q10**: mt202-ch06-q10: the original treated 'the densest plane family also has the greatest interplanar spacing in every cubic crystal' as false, but for lattice planes density times spacing equals the volume per lattice point, so it is generally true; I did not use that claim.
 - **mt202-ch06-q56**: Original q56 statements 2-3 (FCC wire a <110> fibre, BCC wire a <111> fibre) and copper-type {112}<110> appear to conflict with standard texture literature (FCC wire <111>+<100> double fibre, BCC wire <110>, copper-type {112}<111>); the rewrite uses the standard FCC wire fibre, the brass-type texture and the cube recrystallisation texture, so the course notes may need checking.
+- **mt202-ch08-q8**: Activation energies quoted (C about 80, Ni about 250 kJ/mol in alpha-iron) are approximate literature values added to the table.
+- **mt202-ch09-q23**: q23 statement 4 relies on the course statement that CO leaves blowhole surfaces bright so they weld on rolling; confirm against notes.
+- **t10-20**: t10-20: Gough-Joule effect holds at moderate-to-high extension; at small extensions (<~10%) thermal expansion dominates, so the stem states stretch to about twice the length.
+- **t11-16**: Typical shrinkage values (about 1.8% and 0.5%) are indicative only and vary with grade and moulding conditions.
+- **t5-14**: t5-14: effect of nucleating agents on toughness depends on grade, nucleant and loading; kept hedged with typically/usually.
+- **t6-15**: t6-15: original described the Vicat needle as rounded; standard Vicat uses a flat-ended 1 mm² needle with 1 mm penetration, so the key uses flat-ended.
+- **t6-18**: t6-18: distractor 11% refers to the Simha-Boyer product (delta-alpha x Tg approx 0.113); this is a different quantity from fractional free volume.
+- **t9-15**: t9-15: original answer key (1 and 2) differed from the new target set (1, 2, 4); statements 3 and 4 were rewritten so that 3 is false and 4 is true.
+- **t9-21**: t9-21: model result of simple binary Flory-Huggins theory (chi_c = 2/N for equal N, no composition dependence of chi).
+- **mt203 t9-16**: Fibre fraction changed from 60 to 30 vol% so the numerical key could meet its target rank; check the question still matches the notes.
+- **mt203 t2-15 and t2-32**: Rewritten in the batch but removed upstream before this push, so not applied.
+- **mt203 qsScore**: Reviewer scores (qsScore) were removed from rewritten MT203 questions because they scored the old wording; qsLevel and misconceptions are set and `rev` was bumped.
