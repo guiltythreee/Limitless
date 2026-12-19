@@ -241,3 +241,15 @@ test('trusted-main controller cannot recursively dispatch from its own check_sui
   assert.ok(dispatcherWorkflow.includes('  workflow_run:'));
   assert.ok(dispatcherWorkflow.includes("github.event.workflow_run.event == 'pull_request'"));
 });
+
+test('owner-authored PRs require an independent approval on the exact head and never depend on Copilot', () => {
+  assert.ok(controllerWorkflow.includes('latest_reviews="$(jq'));
+  assert.ok(controllerWorkflow.includes('.user.login != $author and .state == "APPROVED" and .commit_id == $head'));
+  assert.ok(controllerWorkflow.includes('independent human approval on the exact PR head'));
+  assert.equal(controllerWorkflow.includes('Independent semantic review'), false);
+  assert.equal(controllerWorkflow.includes('gh workflow run independent-semantic-review.yml'), false);
+});
+
+test('the low-privilege dispatcher does not wait for or react to Copilot semantic-review runs', () => {
+  assert.equal(dispatcherWorkflow.includes('- Independent semantic review'), false);
+});
