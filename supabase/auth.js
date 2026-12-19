@@ -123,6 +123,7 @@
   window.addEventListener("limitless:cloud-sync-status", event => {
     if (event.detail?.state === "conflict") renderSyncConflicts();
   });
+  renderSyncConflicts();
 
   const form = backdrop.querySelector("form"), message = backdrop.querySelector(".ll-auth-message");
   function openAuth() { menu.removeAttribute("open"); trigger.setAttribute("aria-expanded","false"); backdrop.setAttribute("open",""); message.textContent = ""; }
