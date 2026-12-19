@@ -384,14 +384,23 @@
     if (!row?.conflict) return false;
     const conflict = row.conflict;
     if (choice === "cloud") {
+      // Refresh the remote snapshot at the moment of choice. A second device
+      // may have advanced the row again since the conflict was first shown.
+      const userId = activeUserId;
+      const readResult = await client.from(TABLE)
+        .select("storage_key,value_text,is_deleted,revision,updated_at")
+        .eq("user_id", userId);
+      if (activeUserId !== userId) return false;
+      if (readResult?.error) throw readResult.error;
+      const latestRemote = (readResult?.data || []).find(item => item.storage_key === storageKey);
       suppress = true;
-      if (conflict.remote_revision === null || conflict.remote_is_deleted) original.removeItem.call(localStorage, storageKey);
-      else if (typeof conflict.remote_value_text === "string") original.setItem.call(localStorage, storageKey, conflict.remote_value_text);
+      if (!latestRemote || latestRemote.is_deleted) original.removeItem.call(localStorage, storageKey);
+      else if (typeof latestRemote.value_text === "string") original.setItem.call(localStorage, storageKey, latestRemote.value_text);
       suppress = false;
-      if (Number.isInteger(conflict.remote_revision)) revisionByKey.set(storageKey, conflict.remote_revision);
+      if (Number.isInteger(latestRemote?.revision)) revisionByKey.set(storageKey, latestRemote.revision);
       else revisionByKey.delete(storageKey);
       pending.delete(storageKey);
-      if (!persistPending(activeUserId)) return false;
+      if (!persistPending(userId)) return false;
     } else {
       row.base_revision = Number.isInteger(conflict.remote_revision) ? conflict.remote_revision : null;
       delete row.conflict;
