@@ -17,7 +17,7 @@ assert.match(schema, /revision bigint not null default 1/i,
   "existing cloud rows receive a monotonic server revision");
 assert.match(schema, /create or replace function public\.compare_and_set_user_progress[\s\S]*?p_expected_revision bigint[\s\S]*?revision = p_expected_revision[\s\S]*?revision = up\.revision \+ 1/i,
   "the server accepts writes only against the exact expected revision");
-assert.match(schema, /revoke insert, update, delete on public\.user_progress from anon, authenticated/i,
+assert.match(schema, /revoke all on table public.user_progress from anon, authenticated/i,
   "browser clients cannot bypass the compare-and-set RPC with direct table writes");
 assert.match(source, /client\.rpc\("compare_and_set_user_progress"/,
   "the browser adapter uses only the server compare-and-set path");
@@ -27,7 +27,7 @@ assert.match(migration, /add column if not exists revision bigint not null defau
   "the existing production table receives an additive revision migration");
 assert.match(migration, /security definer[\s\S]*?auth\.uid\(\)[\s\S]*?up\.revision = p_expected_revision[\s\S]*?revision = up\.revision \+ 1/i,
   "the migration enforces an authenticated atomic revision compare-and-set");
-assert.match(migration, /revoke insert, update, delete on public\.user_progress from anon, authenticated/i,
+assert.match(migration, /revoke all on table public.user_progress from anon, authenticated/i,
   "the migration removes direct browser write privileges");
 
 const USER_ID = "user-1";
