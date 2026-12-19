@@ -266,7 +266,7 @@ Cloudflare also documents version skew: old HTML can request hashed chunks that 
 
 ## Current checkpoint — 19 December 2026
 
-**Main baseline:** `883f1c83c3904e32270182a0d1813dd05de73a46`. **Production:** Cloudflare deployment [#50459449630](https://github.com/guiltythreee/Limitless/actions/runs/50459449630) succeeded with Worker version `4140b6ff-0bcb-4b28-bb21-46665636de0b`.
+**Current main:** `dfefa3e416eb1da1d630337d2a0c36f0cfbe0930` (docs-only PR #772 after deployment). **Deployed code baseline:** `883f1c83c3904e32270182a0d1813dd05de73a46`. **Production:** Cloudflare deployment [#50459449630](https://github.com/guiltythreee/Limitless/actions/runs/50459449630) succeeded with Worker version `4140b6ff-0bcb-4b28-bb21-46665636de0b`.
 
 ### Incident and recovery
 
@@ -293,7 +293,7 @@ PR #784 is a stale, broad branch with unrelated storage, curriculum and UI work.
 
 The allowlist has 23 entries: one optional Codeforces contest-data file; 16 missing PDF.js viewer images tracked by issue #787; and six Bookkeys background URLs that still point to the retired preview path, tracked by issue #394. These are recorded exceptions, not repaired assets. Bookkeys remains intentionally bypassed for this task; Lectern vendor assets are not changed here.
 
-The old/new release compatibility comparator is a diagnostic utility with synthetic tests; it is **not** connected to the production deployment workflow. The stage workflow is still a non-production prototype. Production continues to serve committed static exports and uses the existing fail-closed source-freshness guard. This work does not approve a build-at-deploy migration or claim that production version-skew compatibility has been fully proven.
+The old/new release compatibility comparator is a diagnostic utility with synthetic tests; it is **not** connected to the production deployment workflow. PR #869 also adds a static contract test that keeps each module's build inputs, publisher freshness path and production freshness path aligned. The stage workflow is still a non-production prototype. Production continues to serve committed static exports and uses the existing fail-closed source-freshness guard. This work does not approve a build-at-deploy migration or claim that production version-skew compatibility has been fully proven.
 
 ### Next validation sequence
 
