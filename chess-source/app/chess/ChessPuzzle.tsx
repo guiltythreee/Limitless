@@ -88,7 +88,7 @@ export default function ChessPuzzle(){
         <p>{FIRST_PUZZLE.instruction}</p>
       </section>
       <div className="chess-workspace">
-        <section className="board-card" aria-label="Chess puzzle board">
+        <section className="board-card" aria-label="Chess puzzle board" aria-describedby="chess-board-instructions">
           <div className="board-topline">
             <span>WHITE TO MOVE</span>
             <span className="board-turn">{solved?"CHECKMATE":projection.turnColor==="white"?"YOUR MOVE":"POSITION LOCKED"}</span>
@@ -113,7 +113,7 @@ export default function ChessPuzzle(){
               className="limitless-chess-board"
             />
           </div>
-          <p className="board-instruction">Select a piece, then a destination. Dragging and keyboard navigation are supported.</p>
+          <p id="chess-board-instructions" className="board-instruction">Select a piece, then a destination. Dragging and keyboard navigation are supported.</p>
         </section>
         <aside className="puzzle-sidebar" aria-label="Puzzle controls and feedback">
           <section className="side-card puzzle-action-card">
@@ -121,14 +121,14 @@ export default function ChessPuzzle(){
             <h2>Find the forcing move</h2>
             <p>Look for a move that leaves the opposing king with no legal escape.</p>
             <div className="attempt-row"><span>Accepted moves</span><strong>{attempts}</strong></div>
-            <div className={solved?"puzzle-feedback puzzle-feedback--success":"puzzle-feedback"} role="status" aria-live="polite">{feedback}</div>
+            <div className={solved?"puzzle-feedback puzzle-feedback--success":"puzzle-feedback"} role="status" aria-live="polite" aria-atomic="true">{feedback}</div>
             <button className="primary-action" type="button" onClick={resetPuzzle}>Reset puzzle</button>
             <div className="secondary-actions">
-              <button type="button" onClick={()=>setHintVisible(value=>!value)} aria-expanded={hintVisible}>{hintVisible?"Hide hint":"Hint"}</button>
-              <button type="button" onClick={()=>setSolutionVisible(value=>!value)} aria-expanded={solutionVisible}>{solutionVisible?"Hide solution":"Show solution"}</button>
+              <button type="button" onClick={()=>setHintVisible(value=>!value)} aria-expanded={hintVisible} aria-controls="chess-hint-panel">{hintVisible?"Hide hint":"Hint"}</button>
+              <button type="button" onClick={()=>setSolutionVisible(value=>!value)} aria-expanded={solutionVisible} aria-controls="chess-solution-panel">{solutionVisible?"Hide solution":"Show solution"}</button>
             </div>
-            {hintVisible&&<p className="hint-panel">The white king on f6 protects g7. Check which queen move can use that protection.</p>}
-            {solutionVisible&&<p className="solution-panel">Qxg7# — the queen captures on g7, protected by the king on f6.</p>}
+            <p id="chess-hint-panel" className="hint-panel" hidden={!hintVisible}>The white king on f6 protects g7. Check which queen move can use that protection.</p>
+            <p id="chess-solution-panel" className="solution-panel" hidden={!solutionVisible}>Qxg7# — the queen captures on g7, protected by the king on f6.</p>
           </section>
           <section className="side-card history-card">
             <div className="side-card-eyebrow">MOVE HISTORY</div>
