@@ -118,6 +118,7 @@ let state: State = EMPTY;
 let loaded = false;
 const listeners = new Set<() => void>();
 let readBlocked = false;
+let readBlockedKind: "unavailable" | "invalid" | "conflict" | null = null;
 let pendingWrite: State | null = null;
 
 function retryRead(): boolean {
@@ -131,14 +132,16 @@ function retryRead(): boolean {
   return true;
 }
 
-function reportReadFailure(error: unknown) {
+function reportReadFailure(error: unknown, kind: "unavailable" | "invalid" = "invalid") {
   readBlocked = true;
+  readBlockedKind = kind;
   storageGuard.blockWrites("read");
   reportStorageFailure({ owner: "Probability", key: STORAGE_KEY, operation: "read", error, retry: retryRead });
 }
 
 function reportConflictFailure() {
   readBlocked = true;
+  readBlockedKind = "conflict";
   reportStorageFailure({
     owner: "Probability", key: STORAGE_KEY, operation: "conflict",
     error: new Error("A newer progress record exists in another tab or session."),
@@ -148,7 +151,10 @@ function reportConflictFailure() {
 function read(): State {
   try {
     const stored = storageGuard.read(localStorage);
-    if (stored.status === "unavailable") throw new Error("Browser storage is unavailable for this progress record.");
+    if (stored.status === "unavailable") {
+      reportReadFailure(new Error("Browser storage is unavailable for this progress record."), "unavailable");
+      return EMPTY;
+    }
     if (stored.status === "conflict") {
       reportConflictFailure();
       return state;
@@ -156,6 +162,7 @@ function read(): State {
     if (stored.preserve) {
       if (storageGuard.getFailure() === null) {
         readBlocked = false;
+        readBlockedKind = null;
         reportStorageRecovered("Probability", STORAGE_KEY, "read");
       }
       return state;
@@ -177,16 +184,18 @@ function read(): State {
         goalByDay: p.goalByDay && typeof p.goalByDay === "object" ? p.goalByDay : {},
       };
       readBlocked = false;
+      readBlockedKind = null;
       reportStorageRecovered("Probability", STORAGE_KEY, "read");
       reportStorageRecovered("Probability", STORAGE_KEY, "conflict");
       return value;
     }
     readBlocked = false;
+    readBlockedKind = null;
     reportStorageRecovered("Probability", STORAGE_KEY, "read");
     reportStorageRecovered("Probability", STORAGE_KEY, "conflict");
     return migrate();
   } catch (error) {
-    reportReadFailure(error);
+    reportReadFailure(error, "invalid");
     return EMPTY;
   }
 }
@@ -197,7 +206,13 @@ function retryPendingWrite(): boolean {
 }
 
 function persist(value: State = state): boolean {
-  if (readBlocked) return false;
+  if (readBlocked) {
+    if (readBlockedKind === "unavailable") {
+      pendingWrite = value;
+      storageGuard.markDirty();
+    }
+    return false;
+  }
   let serialized: string;
   try {
     serialized = JSON.stringify(value);
@@ -220,12 +235,14 @@ function persist(value: State = state): boolean {
   const failure = result.status === "blocked" ? result.failure : result.status;
   if (failure === "conflict") {
     readBlocked = true;
+    readBlockedKind = "conflict";
     reportStorageFailure({
       owner: "Probability", key: STORAGE_KEY, operation: "conflict",
       error: new Error("The saved record changed after this tab read it; the stale write was blocked."),
     });
   } else if (failure === "read") {
     readBlocked = true;
+    readBlockedKind = "unavailable";
     reportStorageFailure({
       owner: "Probability", key: STORAGE_KEY, operation: "read",
       error: new Error("The saved record could not be verified before writing."),
