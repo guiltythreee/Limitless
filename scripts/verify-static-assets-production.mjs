@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { inspectStaticExportHomepage } from "./verify-static-export-pages.mjs";
 
 const origin = process.env.LIMITLESS_PRODUCTION_ORIGIN || "https://limitless.beyondthelimits.workers.dev";
 const workerVersionId = process.env.LIMITLESS_WORKER_VERSION_ID;
@@ -44,6 +45,14 @@ const versionHeaders = {
   "Cloudflare-Workers-Version-Overrides": `limitless="${workerVersionId}"`,
 };
 console.log(`Pinning production smoke requests to Worker version ${workerVersionId}.`);
+
+const homepageModules = new Map([
+  ["/probability/", "probability"],
+  ["/logical-reasoning/", "logical-reasoning"],
+  ["/statistics/", "statistics"],
+  ["/linear-algebra/", "linear-algebra"],
+  ["/metallurgy/", "metallurgy"],
+]);
 
 const routes = [
   "/probability/",
@@ -96,6 +105,8 @@ for (const path of routes) {
   const html = await response.text();
   assert.match(html, /<html\b/i, `Expected an HTML document at ${path}`);
   assert.ok(html.length > 500, `Expected a non-empty page at ${path}`);
+  const moduleKey = homepageModules.get(path);
+  if (moduleKey) inspectStaticExportHomepage(moduleKey, html);
   console.log(`Published module route verified: ${path}`);
 }
 

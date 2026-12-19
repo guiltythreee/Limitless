@@ -14,6 +14,10 @@ on:
       - "tools.js"
       - ".github/workflows/build-probability.yml"
       - ".github/scripts/merge-static-export-assets.cjs"
+      - "scripts/derive-static-export-build-id.mjs"
+      - "scripts/test-static-export-build-id.mjs"
+      - "scripts/verify-static-export-pages.mjs"
+      - "scripts/test-static-export-pages.mjs"
       - ".github/scripts/test-static-export-publisher.cjs"
   pull_request:
     paths:
@@ -24,6 +28,10 @@ on:
       - "tools.js"
       - ".github/workflows/build-probability.yml"
       - ".github/scripts/merge-static-export-assets.cjs"
+      - "scripts/derive-static-export-build-id.mjs"
+      - "scripts/test-static-export-build-id.mjs"
+      - "scripts/verify-static-export-pages.mjs"
+      - "scripts/test-static-export-pages.mjs"
       - ".github/scripts/test-static-export-publisher.cjs"
   workflow_dispatch:
 
@@ -54,6 +62,10 @@ jobs:
       - name: Verify static-export asset-retention contract
         run: node --test .github/scripts/test-static-export-publisher.cjs
 
+      - name: Test static-export build-ID contract
+        run: node --test scripts/test-static-export-build-id.mjs
+      - name: Derive deterministic probability build ID
+        run: node scripts/derive-static-export-build-id.mjs probability
       - name: Materialize Book 02 Markdown source
         shell: bash
         run: |
@@ -121,6 +133,8 @@ jobs:
             test "$(find probability-source/out/probability-books/book-02/solutions -maxdepth 1 -type f -name 'chapter-*-solutions.md' | wc -l)" -eq 13
           fi
           echo "Probability export and shared Meta assets verified."
+      - name: Verify static-export homepage quality
+        run: node scripts/verify-static-export-pages.mjs probability-source/out --module probability
       - name: Upload validated Probability export
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -171,7 +185,7 @@ jobs:
 
           git_auth_header="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 --wrap=0)"
           git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $git_auth_header" fetch origin main
-          if ! git diff --quiet "$GITHUB_SHA" origin/main -- probability-source/ supabase/ shared/ meta/ tools.js .github/workflows/build-probability.yml .github/scripts/merge-static-export-assets.cjs .github/scripts/test-static-export-publisher.cjs; then
+          if ! git diff --quiet "$GITHUB_SHA" origin/main -- probability-source/ supabase/ shared/ meta/ tools.js .github/workflows/build-probability.yml .github/scripts/merge-static-export-assets.cjs .github/scripts/test-static-export-publisher.cjs scripts/derive-static-export-build-id.mjs; then
             echo "::error::Probability inputs changed while this export was building. The newer main-branch build must publish instead."
             exit 1
           fi

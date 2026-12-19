@@ -5,6 +5,8 @@ on:
     paths:
       - ".assetsignore"
       - "scripts/verify-static-assets-production.mjs"
+      - "scripts/verify-static-export-pages.mjs"
+      - "scripts/test-static-export-pages.mjs"
       - ".github/workflows/deploy-cloudflare.yml"
   # Deploy other main-branch changes immediately. Generated application source
   # changes must wait for their export workflow so stale checked-in assets are
@@ -40,6 +42,15 @@ on:
       - ".github/workflows/publish-static-export.yml"
       - ".github/scripts/test-static-export-publisher.cjs"
       - ".github/scripts/merge-static-export-assets.cjs"
+      - "scripts/verify-static-assets-production.mjs"
+      - "scripts/verify-static-export-pages.mjs"
+      - "scripts/test-static-export-pages.mjs"
+      - "scripts/derive-static-export-build-id.mjs"
+      - "scripts/test-static-export-build-id.mjs"
+      - "scripts/static-export-asset-closure-allowlist.json"
+      - "scripts/static-export-asset-closure.mjs"
+      - "scripts/test-static-export-asset-closure.mjs"
+      - "scripts/compare-static-export-releases.mjs"
       - ".github/workflows/deploy-cloudflare.yml"
   workflow_dispatch:
 
@@ -63,6 +74,8 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+      - name: Test static-export homepage guard
+        run: node --test scripts/test-static-export-pages.mjs
       - name: Verify source workspaces and build metadata are excluded
         run: node scripts/verify-static-assets-production.mjs --check-config
 
@@ -108,11 +121,11 @@ jobs:
             echo "$name export matches its source inputs ($source_sha)."
           }
 
-          check_export "Probability" "probability/.source-commit" probability-source/ supabase/ shared/ meta/ tools.js .github/workflows/build-probability.yml
-          check_export "Logical Reasoning" "logical-reasoning/.source-commit" logical-reasoning-source/ supabase/ shared/ meta/ tools.js .github/workflows/build-logical-reasoning.yml
-          check_export "Statistics" "statistics/.source-commit" statistics-source/ shared/ .github/workflows/build-statistics.yml
-          check_export "Linear Algebra" "linear-algebra/.source-commit" linear-algebra-source/ shared/ .github/workflows/build-linear-algebra.yml
-          check_export "Metallurgy" "metallurgy/.source-commit" metallurgy-source/ shared/ .github/workflows/test-metallurgy.yml
+          check_export "Probability" "probability/.source-commit" probability-source/ supabase/ shared/ meta/ tools.js .github/workflows/build-probability.yml scripts/derive-static-export-build-id.mjs
+          check_export "Logical Reasoning" "logical-reasoning/.source-commit" logical-reasoning-source/ supabase/ shared/ meta/ tools.js .github/workflows/build-logical-reasoning.yml scripts/derive-static-export-build-id.mjs
+          check_export "Statistics" "statistics/.source-commit" statistics-source/ shared/ .github/workflows/build-statistics.yml scripts/derive-static-export-build-id.mjs
+          check_export "Linear Algebra" "linear-algebra/.source-commit" linear-algebra-source/ shared/ .github/workflows/build-linear-algebra.yml scripts/derive-static-export-build-id.mjs
+          check_export "Metallurgy" "metallurgy/.source-commit" metallurgy-source/ shared/ .github/workflows/test-metallurgy.yml scripts/derive-static-export-build-id.mjs
 
           if (("${#missing[@]}" > 0)); then
             echo "ready=false" >> "$GITHUB_OUTPUT"
