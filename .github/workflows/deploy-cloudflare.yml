@@ -39,6 +39,7 @@ on:
       # the module build and generated-export PR own the static release boundary.
       - ".github/workflows/publish-static-export.yml"
       - ".github/scripts/test-static-export-publisher.cjs"
+      - ".github/scripts/merge-static-export-assets.cjs"
       - ".github/workflows/deploy-cloudflare.yml"
   workflow_dispatch:
 
