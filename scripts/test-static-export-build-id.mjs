@@ -114,6 +114,8 @@ test("module build, publisher and deployment freshness inputs stay aligned", () 
   for (const path of [
     ".github/workflows/test-site-nav.yml",
     ".github/workflows/prototype-static-export-build-stage.yml",
+    "scripts/verify-static-assets-production.mjs",
+    "scripts/test-static-export-production-routes.mjs",
     "scripts/static-export-asset-closure.mjs",
     "scripts/static-export-asset-closure-allowlist.json",
     "scripts/test-static-export-asset-closure.mjs",
