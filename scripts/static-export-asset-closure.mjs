@@ -30,8 +30,10 @@ async function walkFiles(directory, root = directory) {
   const output = [];
   for (const entry of await readdir(directory, { withFileTypes: true })) {
     const absolute = join(directory, entry.name);
+    if (entry.isSymbolicLink()) throw new Error("Symbolic links are not allowed in the static export tree: " + posix(relative(root, absolute)));
     if (entry.isDirectory()) output.push(...await walkFiles(absolute, root));
     else if (entry.isFile()) output.push(posix(relative(root, absolute)));
+    else throw new Error("Unsupported filesystem entry in the static export tree: " + posix(relative(root, absolute)));
   }
   return output;
 }
