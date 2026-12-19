@@ -11,48 +11,66 @@ const statistics = readFileSync(".github/workflows/build-statistics.yml", "utf8"
 const deploy = readFileSync(".github/workflows/deploy-cloudflare.yml", "utf8");
 
 test("shared publisher is callable and declares typed module inputs", () => {
-  assert.ok(publisher.includes("merge-static-export-assets.cjs --previous"));
+  assert.match(publisher, /^on:\n  workflow_call:/m);
   for (const input of [
-    "module_key",
-    "module_label",
-    "artifact_name",
-    "export_target",
-    "source_pathspecs_json",
-    "source_workflow",
-    "source_description",
-    "first_use_path",
+    "module_key", "module_label", "artifact_name", "export_target",
+    "source_pathspecs_json", "source_workflow", "source_description", "first_use_path",
   ]) {
-  assert.ok(publisher.includes("merge-static-export-assets.cjs --previous"));
-  assert.ok(publisher.includes("merge-static-export-assets.cjs --previous"));
+    assert.match(publisher, new RegExp(`^      ${input}:const assert = require("node:assert/strict");
+const { readFileSync } = require("node:fs");
+const fs = require("node:fs/promises");
+const os = require("node:os");
+const path = require("node:path");
+const { mergeStaticExportAssets } = require("./merge-static-export-assets.cjs");
+const test = require("node:test");
+
+const publisher = readFileSync(".github/workflows/publish-static-export.yml", "utf8");
+const statistics = readFileSync(".github/workflows/build-statistics.yml", "utf8");
+const deploy = readFileSync(".github/workflows/deploy-cloudflare.yml", "utf8");
+
+, "m"));
+    assert.match(publisher, new RegExp(`^        type: stringconst assert = require("node:assert/strict");
+const { readFileSync } = require("node:fs");
+const fs = require("node:fs/promises");
+const os = require("node:os");
+const path = require("node:path");
+const { mergeStaticExportAssets } = require("./merge-static-export-assets.cjs");
+const test = require("node:test");
+
+const publisher = readFileSync(".github/workflows/publish-static-export.yml", "utf8");
+const statistics = readFileSync(".github/workflows/build-statistics.yml", "utf8");
+const deploy = readFileSync(".github/workflows/deploy-cloudflare.yml", "utf8");
+
+, "m"));
   }
 });
 
 test("publisher requires the dedicated write token and least-privilege permissions", () => {
-  assert.ok(publisher.includes("merge-static-export-assets.cjs --previous"));
-  assert.ok(publisher.includes("merge-static-export-assets.cjs --previous"));
-  assert.ok(publisher.includes("merge-static-export-assets.cjs --previous"));
-  assert.ok(publisher.includes("merge-static-export-assets.cjs --previous"));
-  assert.ok(publisher.includes("merge-static-export-assets.cjs --previous"));
+  assert.match(publisher, /LIMITLESS_AUTOMERGE_TOKEN:\n\s+description:/);
+  assert.match(publisher, /LIMITLESS_AUTOMERGE_TOKEN:\n\s+description:[^\n]*\n\s+required: true/);
+  assert.match(publisher, /permissions:\n  actions: read\n  contents: write\n  pull-requests: write/);
+  assert.match(publisher, /persist-credentials: false/);
+  assert.match(publisher, /fetch-depth: 0/);
 });
 
 test("publisher restricts targets and artifact provenance", () => {
-  assert.ok(publisher.includes("merge-static-export-assets.cjs --previous"));
-  assert.ok(publisher.includes("merge-static-export-assets.cjs --previous"));
-  assert.ok(publisher.includes("merge-static-export-assets.cjs --previous"));
-  assert.ok(publisher.includes("merge-static-export-assets.cjs --previous"));
+  assert.match(publisher, /probability:probability\|logical-reasoning:logical-reasoning\|statistics:statistics\|linear-algebra:linear-algebra\|metallurgy:metallurgy/);
+  assert.match(publisher, /ARTIFACT_NAME.*MODULE_KEY.*GITHUB_SHA/);
+  assert.match(publisher, /jq -e 'type == "array" and length > 0/);
+  assert.match(publisher, /merge-static-export-assets\.cjs --previous/);
 });
 
 test("publisher fails closed on source races and reports changed paths", () => {
-  assert.ok(publisher.includes("merge-static-export-assets.cjs --previous"));
-  assert.ok(publisher.includes("merge-static-export-assets.cjs --previous"));
-  assert.ok(publisher.includes("merge-static-export-assets.cjs --previous"));
+  assert.match(publisher, /git diff --quiet "\$GITHUB_SHA" origin\/main -- "\$\{source_pathspecs\[@\]\}"/);
+  assert.match(publisher, /git diff --name-status/);
+  assert.match(publisher, /inputs changed while this export was building/);
 });
 
 test("publisher pushes only its generated branch and opens a PR", () => {
-  assert.ok(publisher.includes("merge-static-export-assets.cjs --previous"));
-  assert.ok(publisher.includes("merge-static-export-assets.cjs --previous"));
-  assert.ok(publisher.includes("merge-static-export-assets.cjs --previous"));
-  assert.ok(publisher.includes("merge-static-export-assets.cjs --previous"));
+  assert.match(publisher, /push --force origin "HEAD:refs\/heads\/\$branch"/);
+  assert.match(publisher, /gh pr list/);
+  assert.match(publisher, /gh pr edit/);
+  assert.match(publisher, /gh pr create/);
   assert.doesNotMatch(publisher, /push --force origin "HEAD:refs\/heads\/main"/);
 });
 
