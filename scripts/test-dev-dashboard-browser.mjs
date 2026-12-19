@@ -103,10 +103,10 @@ try {
     assert.match(await page.locator("#course-list").textContent(), /Unassigned source profile/);
     const profileDisclosure = page.locator("#course-list .dev-quality-details");
     assert.equal(await profileDisclosure.count(), 2);
-    assert.equal(await profileDisclosure.evaluate((element) => element.open), false);
+    assert.equal(await profileDisclosure.evaluateAll((elements) => elements.every((element) => !element.open)), false);
     await page.locator("#expand-curriculum").click();
     assert.equal(await page.locator("#course-list details[open]").count(), 7);
-    assert.equal(await profileDisclosure.evaluate((element) => element.open), false);
+    assert.equal(await profileDisclosure.evaluateAll((elements) => elements.every((element) => !element.open)), false);
     await page.locator("#collapse-curriculum").click();
     assert.equal(await page.locator("#course-list details[open]").count(), 0);
     assert.match(await page.locator("#integration-list").textContent(), /Browser quality/);
