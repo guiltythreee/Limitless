@@ -266,18 +266,19 @@ Cloudflare also documents version skew: old HTML can request hashed chunks that 
 
 ## Current checkpoint — 19 December 2026
 
-**Current main:** `dfefa3e416eb1da1d630337d2a0c36f0cfbe0930` (docs-only PR #772 after deployment). **Deployed code baseline:** `883f1c83c3904e32270182a0d1813dd05de73a46`. **Production:** Cloudflare deployment [#50459449630](https://github.com/guiltythreee/Limitless/actions/runs/50459449630) succeeded with Worker version `4140b6ff-0bcb-4b28-bb21-46665636de0b`.
+**Current main:** `bbcd5996cd9781f22695779d11f8ac20925ebf36` (PR #865 added Probability book retry/reconnect recovery after deployment). **Deployed code baseline:** `883f1c83c3904e32270182a0d1813dd05de73a46`. **Production:** Cloudflare deployment [#50459449630](https://github.com/guiltythreee/Limitless/actions/runs/50459449630) succeeded with Worker version `4140b6ff-0bcb-4b28-bb21-46665636de0b`.
 
 ### Incident and recovery
 
 Deployment run #50458979475 correctly stopped before publishing when the Probability export marker was stale. The five generated export PRs #853–#857 were checked against their source markers and module-specific source pathspecs, then merged. The final deployment passed all five export-freshness checks. No generated output was edited manually.
 
 Current marker sources:
-- Probability and Logical Reasoning: `7dc05129ff51d02abcafa8b5abec6135bcea3060`.
-- Statistics and Linear Algebra: `3012f741bcc55e225a3749b69db9206dfd224f88`.
-- Metallurgy: `f4f3272f5806234b11a3281d8cc88ba4fa8810b7`.
+- Probability: `7dc05129ff51d02abcafa8b5abec6135bcea3060` (**stale** after PR #865 changed `probability-source`).
+- Logical Reasoning: `7dc05129ff51d02abcafa8b5abec6135bcea3060` (still current).
+- Statistics and Linear Algebra: `3012f741bcc55e225a3749b69db9206dfd224f88` (still current).
+- Metallurgy: `f4f3272f5806234b11a3281d8cc88ba4fa8810b7` (still current).
 
-Each marker was compared with the deployed main commit using the exact source pathspecs enforced by `.github/workflows/deploy-cloudflare.yml`; no guarded input changed after its marker.
+All five markers passed at deployment run #50459449630. Since then PR #865 changed Probability source; its marker is now stale under the exact deployment pathspec and the production gate must block until a fresh export is published. The other four markers remain current.
 
 ### Safety hardening carried forward from PR #784
 
@@ -291,7 +292,7 @@ PR #784 is a stale, broad branch with unrelated storage, curriculum and UI work.
 
 ### Known exceptions and limitations
 
-The allowlist has 17 entries: one optional Codeforces contest-data file and 16 missing PDF.js viewer images tracked by issue #787. Bookkeys is excluded from this stage rather than allowlisted; its route and deferred Node migration remain tracked separately by issue #394. These are recorded exceptions, not repaired assets. Bookkeys remains intentionally bypassed for this task: the stage reuses its existing committed export and does not invoke the deferred Node migration build. Lectern vendor assets are not changed here.
+The allowlist has 17 entries: one optional Codeforces contest-data file and 16 missing PDF.js viewer images tracked by issue #787. Bookkeys is excluded from this stage rather than allowlisted; its route and deferred Node migration remain tracked separately by issue #394. These are recorded exceptions, not repaired assets. This stage neither builds nor validates Bookkeys. Lectern vendor assets are not changed here.
 
 The old/new release compatibility comparator is a diagnostic utility with synthetic tests; it is **not** connected to the production deployment workflow. PR #869 also adds a static contract test that keeps each module's build inputs, publisher freshness path and production freshness path aligned. The stage workflow is still a non-production prototype. Production continues to serve committed static exports and uses the existing fail-closed source-freshness guard. This work does not approve a build-at-deploy migration or claim that production version-skew compatibility has been fully proven.
 
