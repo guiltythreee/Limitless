@@ -17,6 +17,7 @@ function flattenTaxonomy(taxonomy) {
     const node = {
       id: item.id ?? null,
       title: item.title ?? "",
+      kind: item.kind ?? null,
       registrationId: item.registrationId ?? null,
       route: item.route ?? null,
       status: item.status ?? null,
@@ -254,6 +255,7 @@ export function buildCurriculumIntegrityReport({
     const catalogEntry = catalogById.get(id) ?? null;
     const categoryDocuments = registryDocuments.filter((document) => document.category === descriptor.title);
     const routeDocument = categoryDocuments.find((document) => normalizeRoute(document.url) === route);
+    const plannedRoute = descriptor.status === "planned" && taxonomyNode?.status === "planned";
     const contentIds = new Set(content.map((item) => item?.id).filter(Boolean));
     const pathwayContentIds = new Set(pathways.flatMap((pathway) => pathway?.contentIds ?? []));
     const unreferencedContentIds = sortStrings(content
@@ -276,21 +278,39 @@ export function buildCurriculumIntegrityReport({
           catalogueRoute: normalizeRoute(catalogEntry.href),
         });
     }
+    if (catalogEntry && (catalogEntry.kind ?? "discipline") !== (descriptor.kind ?? "discipline")) {
+      addFinding(findings, "error", "catalogue-registration-kind-mismatch", id,
+        "Generated catalogue kind differs from the app-owned registration kind.", {
+          reference: id,
+          registeredKind: descriptor.kind ?? "discipline",
+          catalogueKind: catalogEntry.kind ?? "discipline",
+        });
+    }
 
-    if (!categoryDocuments.length) {
+    if (!categoryDocuments.length && !plannedRoute) {
       missingItems.push("indexed content for category " + descriptor.title);
       addFinding(findings, "error", "indexed-category-missing", id,
         "A registered discipline has no generated content-registry documents.", {
           reference: descriptor.title,
         });
     }
-    if (!routeDocument) {
+    if (!routeDocument && !plannedRoute) {
       missingItems.push("indexed route document " + route);
       addFinding(findings, "error", "registered-route-missing", id,
         "The registered route is not represented by a content-registry document in its category.", {
           reference: route,
           category: descriptor.title,
         });
+    }
+    if (plannedRoute) {
+      missingItems.push("public route not yet published");
+      if (categoryDocuments.length) {
+        addFinding(findings, "error", "planned-learning-domain-indexed", id,
+          "A planned learning domain must not publish content-registry documents before its public route is released.", {
+            reference: descriptor.title,
+            documentCount: categoryDocuments.length,
+          });
+      }
     }
     if (taxonomyNode && taxonomyNode.route
       && normalizeRoute(taxonomyNode.route) !== route) {
@@ -420,6 +440,9 @@ export function buildCurriculumIntegrityReport({
       taxonomyNodeId: taxonomyNode?.id ?? null,
       taxonomyDirectory: taxonomyNode?.directoryId ?? null,
       status: descriptor.status ?? "unknown",
+      registrationKind: descriptor.kind ?? "discipline",
+      routeAvailability: taxonomyNode?.status === "planned" ? "planned" : taxonomyNode?.route ? "available" : "unavailable",
+      publicRoutePublished: Boolean(routeDocument),
       readiness,
       route,
       catalogueEntry: Boolean(catalogEntry),
