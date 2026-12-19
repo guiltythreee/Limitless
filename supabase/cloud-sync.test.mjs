@@ -838,10 +838,24 @@ const tombstoneHydration = await boot({
   "limitless.cloud-sync.owner": USER_ID,
   [PROGRESS_KEY]: JSON.stringify({ completed: ["stale-local-copy"] }),
 }, deletedRemoteRows);
-assert.equal(tombstoneHydration.storage.getItem(PROGRESS_KEY), null,
-  "a cloud tombstone removes a stale local progress record");
+assert.equal(tombstoneHydration.storage.getItem(PROGRESS_KEY), JSON.stringify({ completed: ["stale-local-copy"] }),
+  "a same-account local value without a durable outbox is preserved against a cloud tombstone");
+const tombstoneConflict = tombstoneHydration.window.LimitlessCloudSync.getConflicts()
+  .find(conflict => conflict.storage_key === PROGRESS_KEY);
+assert.equal(tombstoneConflict?.local_is_deleted, false,
+  "the local value remains available as one side of the tombstone conflict");
+assert.equal(tombstoneConflict?.remote_is_deleted, true,
+  "the cloud tombstone is preserved as the other side of the conflict");
 assert.equal(tombstoneHydration.upserts.flat().length, 0,
-  "hydrating a tombstone does not echo it back as a new local write");
+  "hydrating a tombstone conflict does not echo it back as a new local write");
+
+const cleanTombstoneHydration = await boot({
+  "limitless.cloud-sync.owner": USER_ID,
+}, deletedRemoteRows);
+assert.equal(cleanTombstoneHydration.storage.getItem(PROGRESS_KEY), null,
+  "a cloud tombstone removes the local key when there is no competing local value");
+assert.equal(cleanTombstoneHydration.window.LimitlessCloudSync.getConflicts().length, 0,
+  "a tombstone without local divergence does not create a false conflict");
 
 const tombstoneWriteRows = [{
   storage_key: PROGRESS_KEY,
