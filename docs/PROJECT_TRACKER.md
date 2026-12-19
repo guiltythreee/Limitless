@@ -710,3 +710,17 @@ Use issue [#535](https://github.com/guiltythreee/Limitless/issues/535) for the r
 - Current main at synchronization: `0327bd2feab1a60e2158a1993d97c5847926ba31`. The PR branch is synchronized using a merge commit that preserves both the PR history and current-main tree; dashboard curriculum explorer changes already present on main are retained rather than replayed from the stale branch.
 - The introducing PR cannot run its own `pull_request_target` reviewer before the workflow is merged to main. Keep the one-time trusted-workflow bootstrap manual; after it is merged through the protected path, dispatch the workflow for PR #799 and verify a schema-valid PASS on the exact current head. No merge or production deployment is claimed here.
 - The classic branch-protection rule still requires Agent PR evidence only; the trusted auto-merge controller enforces Independent semantic review for automated merges. A manual merge could bypass that controller-only gate until the owner adds the check to branch protection.
+
+## Static export closure and deterministic build IDs — synchronization checkpoint, 19 December 2026
+
+PR [#784](https://github.com/guiltythreee/Limitless/pull/784) is being synchronized onto current main `18794300450af576518e69540655ef3f9f7aa722`. The prior validated PR head `a1abfc6bcecf42e38deaab9f46669df10e65516d` is preserved in `backup/static-export-release-safety-before-main-sync-20261219`.
+
+- The previous PR head is 6 commits ahead and 14 commits behind current main. The merge-base comparison identified one shared source-file path, this tracker; the latest main tracker content is retained and this release-safety checkpoint is appended. PR implementation files are carried forward without replacing unrelated current-main changes.
+- Current main includes the five export-refresh PR merges (#830–#834). Those generated exports were produced before the deterministic build-ID helper became part of the module freshness inputs. They must be rebuilt after #784 merges; their merged status does not make them final release artifacts.
+- Earlier validation remains historical: 11/11 asset-closure tests and the five-module clean rebuild/staging run passed on the prior implementation tree. Current-main changes include curriculum registration/coverage updates and generated export changes, so exact-head CI and full non-production staging must be rerun after synchronization.
+- The release comparator checks all shared referenced non-HTML assets, including root JavaScript, CSS and media, and detects same-URL byte changes. It does not implement compatibility-union publishing or version affinity.
+- Known exact-path allowlist exceptions remain six retired Bookkeys backgrounds (#394), 16 PDF.js viewer images (#787), and one intentionally optional Codeforces data file. These must remain explicitly documented and stale allowlist entries must continue to fail validation.
+
+**Release order:** synchronize and validate #784 on current main; obtain the required independent high-risk review; merge only after approval; rebuild and publish all five exports using the deterministic build-ID contract; validate every source marker and deployment freshness gate; only then consider production deployment.
+
+**Release boundary:** no production deployment, rollback, Worker configuration change, learner-data modification or hosting migration is authorized by this synchronization.
