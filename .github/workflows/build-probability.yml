@@ -17,6 +17,8 @@ on:
       - ".github/workflows/build-probability.yml"
       - ".github/scripts/merge-static-export-assets.cjs"
       - ".github/scripts/test-static-export-publisher.cjs"
+      - "tooling/web-quality/package-lock.json"
+      - "tooling/web-quality/test-probability-loading.mjs"
   pull_request:
     paths:
       - "probability-source/**"
@@ -133,6 +135,17 @@ jobs:
             test "$(find probability-source/out/probability-books/book-02/solutions -maxdepth 1 -type f -name 'chapter-*-solutions.md' | wc -l)" -eq 13
           fi
           echo "Probability export and shared Meta assets verified."
+      - name: Install shared browser quality tooling
+        run: npm ci --prefix tooling/web-quality --no-audit --no-fund
+
+      - name: Install Chromium for Probability browser acceptance
+        run: tooling/web-quality/node_modules/.bin/playwright install --with-deps chromium
+
+      - name: Verify partial-content, retry, offline/online and timeout in Chromium
+        env:
+          LIMITLESS_PROBABILITY_EXPORT_DIR: probability-source/out
+        run: node tooling/web-quality/test-probability-loading.mjs
+
       - name: Upload validated Probability export
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
