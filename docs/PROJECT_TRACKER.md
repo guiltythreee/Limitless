@@ -1,4 +1,4 @@
-**Last updated:** 2026-12-19 (IST; network resilience pilot #860 merged; homepage recovery PR #863 is in validation; current main `d4b065fcd8f4d6e7fcc7aec8afd88c16c80d8268`.)
+**Last updated:** 2026-12-19 (IST; main `dfefa3e416eb1da1d630337d2a0c36f0cfbe0930`; #860 merged; #863, #865 and #866 active resilience pilots; #846 remains on manual review hold.)
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
@@ -720,9 +720,11 @@ Use issue [#535](https://github.com/guiltythreee/Limitless/issues/535) for the r
 ## Network resilience — active implementation
 
 **Tracking issue:** [#699 — Build a resilient loading and network-recovery experience across Limitless](https://github.com/guiltythreee/Limitless/issues/699).  
-**Current source baseline:** `d4b065fcd8f4d6e7fcc7aec8afd88c16c80d8268`.  
+**Current source baseline:** `dfefa3e416eb1da1d630337d2a0c36f0cfbe0930`.  
 **Metallurgy pilot:** [PR #860](https://github.com/guiltythreee/Limitless/pull/860), merged as `f4f3272f5806234b11a3281d8cc88ba4fa8810b7`. Exact-head automated checks passed.  
-**Homepage pilot:** [PR #863](https://github.com/guiltythreee/Limitless/pull/863), branch `fix/network-resilience-home-pulse-retry-20261219`; exact-head checks pending.
+**Homepage pilot:** [PR #863](https://github.com/guiltythreee/Limitless/pull/863), branch `fix/network-resilience-home-pulse-retry-20261219`; current Chromium failed-module/reload scenario passed, while current P6 and Agent checks are running.
+**Probability books pilot:** [PR #865](https://github.com/guiltythreee/Limitless/pull/865), branch `fix/network-resilience-probability-book-retry-20261219`; exact-head Probability regression/build, Node 22/26 loading-resilience contracts and shared-engine/navigation checks passed; Agent/Open-source tooling checks are finishing.
+**CSES Worker pilot:** [PR #866](https://github.com/guiltythreee/Limitless/pull/866), branch `fix/network-resilience-cses-worker-bounds-20261219`; exact-head Worker/browser contract and Agent evidence passed. It remains manual-review-only and must be reconciled with #846 because both modify `worker.js`.
 
 ### Delivered — Metallurgy
 - Indexed lesson/example fetch failures and invalid content no longer silently become missing content. Successful and compiled-in fallback lessons remain usable; failed content is reported with retry.
@@ -733,13 +735,22 @@ Use issue [#535](https://github.com/guiltythreee/Limitless/issues/535) for the r
 ### In validation — homepage Learning Pulse
 - The old dynamic import catch swallowed failure and left the initial loading placeholder indefinitely.
 - PR #863 adds an accessible unavailable state, reassurance that saved progress is unchanged, and a reload-to-retry action that resets the browser module map.
+- The VM contract covers rejected and successful imports; the Chromium browser regression aborts the first `.mjs` request, checks the accessible error state and reloads to a successful re-import. Exact-head P6 and Agent evidence still need to finish on the current PR head.
 - Reuses the existing hub script, CSS and P6 learning-player contract workflow; no new dependency or shared network layer.
 
+### In validation — Probability Book 01/02
+- PR #865 adds bounded request lifecycles, manual same-selection retry and retry on `online` for question/solution and section requests.
+- 15-second abort, cancellation on selection change and failed-then-successful source assertions are covered by the existing regression workflow on Node 22 and Node 26. Real-browser connectivity acceptance remains outstanding.
+
+### In validation — CSES profile Worker request
+- PR #866 adds a 10-second upstream timeout, streaming 2 MB body cap, declared `Content-Length` early cancellation and best-effort cache operations.
+- Exact-head Worker/browser tests and Agent evidence passed. It is a high-risk production Worker change and remains on human-review hold until #846's `worker.js` changes are resolved and the combined head is retested.
+
 ### Next actions
-1. Complete exact-head validation and review for #863.
-2. Add direct same-selection retry to Probability Book 01/02 after checking source/export freshness coordination.
-3. Add real browser slow/offline/reconnect and stale-response scenarios using existing Playwright infrastructure.
-4. Add a timeout and streaming response-size cap to the CSES Worker upstream request.
+1. Finish current exact-head P6 and Agent validation for #863; keep physical offline/reconnect acceptance explicit.
+2. Finish remaining Agent/Open-source tooling checks for #865, then validate the generated Probability export after source merge; do not bypass the source-SHA freshness gate.
+3. Resolve #846's manual Worker review first; then synchronize #866 with the resulting main and rerun Worker/security tests before considering its production change.
+4. Add cross-route Playwright coverage for slow fetch, offline → online, stale response and retry semantics.
 5. Reassess a thin shared resilience contract only after the route pilots establish common semantics.
 
 **Boundaries:** no global query cache, Workbox/service worker, broad public/private cache, storage migration, learner-data change or production deploy. Browser-level throttling/offline/reconnect acceptance remains outstanding.
