@@ -4,6 +4,7 @@ import vm from "node:vm";
 
 const source = readFileSync(new URL("./cloud-sync.js", import.meta.url), "utf8");
 const schema = readFileSync(new URL("./schema.sql", import.meta.url), "utf8");
+const migration = readFileSync(new URL("./migrations/20261219_user_progress_compare_and_set.sql", import.meta.url), "utf8");
 assert.match(schema, /create or replace function public\.block_local_only_book_data_progress[\s\S]*?new\.storage_key like 'bookkeys:%'[\s\S]*?new\.storage_key like 'bookkeys-lsr1-%'[\s\S]*?new\.storage_key like 'limitless\.bookTracker\.%'[\s\S]*?new\.storage_key like 'limitless\.lectern\.%'[\s\S]*?return null/i,
   "the database rejects Bookkeys/Lectern writes from outdated clients");
 assert.match(schema, /create or replace function public\.block_local_only_book_data_progress\(\)\s+returns trigger[^\n]*as \$\$\s+begin[\s\S]*?end;\s+\$\$;/i,
@@ -22,6 +23,13 @@ assert.match(source, /client\.rpc\("compare_and_set_user_progress"/,
   "the browser adapter uses only the server compare-and-set path");
 assert.doesNotMatch(source, /\.upsert\(/,
   "the browser adapter has no unconditional upsert fallback");
+assert.match(migration, /add column if not exists revision bigint not null default 1/i,
+  "the existing production table receives an additive revision migration");
+assert.match(migration, /security definer[\s\S]*?auth\.uid\(\)[\s\S]*?up\.revision = p_expected_revision[\s\S]*?revision = up\.revision \+ 1/i,
+  "the migration enforces an authenticated atomic revision compare-and-set");
+assert.match(migration, /revoke insert, update, delete on public\.user_progress from anon, authenticated/i,
+  "the migration removes direct browser write privileges");
+
 const USER_ID = "user-1";
 const PROGRESS_KEY = "hc3-progress-v3";
 const CODEFORCES_ACCOUNT_HISTORY_KEY = "limitless.competition.codeforces-learning-accounts.v1";
@@ -79,6 +87,7 @@ async function boot(seed, remoteRows, options = {}) {
     },
     async rpc(functionName, args) {
       assert.equal(functionName, "compare_and_set_user_progress");
+      if (options.rpcUnavailable) return { data: null, error: { message: "function compare_and_set_user_progress does not exist", status: 404 } };
       const userId = currentUserId ?? options.userId ?? USER_ID;
       const row = {
         storage_key: args.p_storage_key,
@@ -975,4 +984,16 @@ assert.equal(legacyOutbox.storage.getItem(OUTBOX_KEY), null,
   "cloud resolution clears only the resolved local outbox record");
 
 /* Missing RPC / unapplied migration is fail-closed: no direct upsert fallback. */
+const missingMigration = await boot({
+  "limitless.cloud-sync.owner": USER_ID,
+}, [], { rpcUnavailable: true });
+missingMigration.storage.setItem(PROGRESS_KEY, offlineLocalValue);
+await missingMigration.window.LimitlessCloudSync.flush();
+assert.ok(missingMigration.storage.getItem(OUTBOX_KEY),
+  "a missing server migration leaves the local outbox intact");
+assert.equal(missingMigration.remoteRows.length, 0,
+  "the client does not fall back to an unconditional table write");
+assert.equal(missingMigration.window.LimitlessCloudSync.getStatus(), "error",
+  "the unavailable compare-and-set RPC is visible as a sync error");
+
 console.log("Supabase cloud-sync: revision CAS, offline recovery, account isolation, explicit conflict resolution, tombstones, legacy outbox rejection and quota-failure guards passed.");
