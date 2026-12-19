@@ -6,12 +6,16 @@ on:
       - "metallurgy-source/**"
       - "shared/**"
       - ".github/workflows/test-metallurgy.yml"
+      - "scripts/derive-static-export-build-id.mjs"
+      - "scripts/test-static-export-build-id.mjs"
   push:
     branches: [main]
     paths:
       - "metallurgy-source/**"
       - "shared/**"
       - ".github/workflows/test-metallurgy.yml"
+      - "scripts/derive-static-export-build-id.mjs"
+      - "scripts/test-static-export-build-id.mjs"
   workflow_dispatch:
 
 permissions:
@@ -116,6 +120,10 @@ jobs:
       - name: Metallurgy study path curriculum and route validation
         working-directory: metallurgy-source
         run: npm run test:study-path
+      - name: Test static-export build-ID contract
+        run: node --test scripts/test-static-export-build-id.mjs
+      - name: Derive deterministic Metallurgy build ID
+        run: node scripts/derive-static-export-build-id.mjs metallurgy
       - name: Production static-export build
         working-directory: metallurgy-source
         run: npm run build
@@ -127,6 +135,9 @@ jobs:
         run: |
           test -f out/index.html
           test -d out/_next
+          test -f .next/BUILD_ID
+          test "$(cat .next/BUILD_ID)" = "$LIMITLESS_BUILD_ID"
+          test -d "out/_next/static/$LIMITLESS_BUILD_ID"
           test -f out/mt200/index.html
           test -f out/mt200/practice/index.html
           test -f out/degree-planner/index.html
@@ -189,7 +200,7 @@ jobs:
 
           git_auth_header="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 --wrap=0)"
           git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $git_auth_header" fetch origin main
-          if ! git diff --quiet "$GITHUB_SHA" origin/main -- metallurgy-source/ shared/ .github/workflows/test-metallurgy.yml; then
+          if ! git diff --quiet "$GITHUB_SHA" origin/main -- metallurgy-source/ shared/ .github/workflows/test-metallurgy.yml scripts/derive-static-export-build-id.mjs; then
             echo "::error::Metallurgy inputs changed while this export was building. The newer main-branch build must publish instead."
             exit 1
           fi

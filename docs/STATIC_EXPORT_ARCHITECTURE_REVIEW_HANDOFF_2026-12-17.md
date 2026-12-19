@@ -262,3 +262,100 @@ Cloudflare also documents version skew: old HTML can request hashed chunks that 
 **Current prototype run:** [#50121579559](https://github.com/guiltythreee/Limitless/actions/runs/50121579559). All five module builds and their module-specific regression suites passed; Statistics repeat-build passed. The final isolated staging job is queued. Its preceding attempt failed because Studies catalogue and registration validators import the source workspaces, which had already been excluded from the staged asset tree. The workflow now generates the catalogue and checks navigation before staging, builds content/search indexes from the staged exports, then copies those indexes back to the workspace for source-registration validation. Await the final stage and Wrangler dry-run results before calling the prototype complete.
 
 **Freshness:** Probability, Logical Reasoning, Linear Algebra and Metallurgy are current under the production freshness pathspecs. Statistics is the only pending export marker and will become current when PR #754 merges. No production deployment has been initiated by the prototype.
+
+
+### Full-route asset closure and synthetic version-skew gate — 18 December 2026
+
+**Implementation branch:** `rebase/static-export-asset-closure` (based on main `5229744421eec24f1ebd6118f4b5692bb5948c8f`). Exact-head validation is pending; no production deployment is involved.
+
+The earlier staging verifier checked ten required module route roots and their direct module/shared asset references. It did not recursively inspect every HTML route in the complete assembled root asset tree. This follow-up closes that verification gap:
+
+1. `scripts/static-export-asset-closure.mjs` walks every HTML file in a staged release and resolves local `src`, `href`, `poster`, `srcset`, inline CSS, linked CSS imports/URLs, and local JavaScript imports / asset-path literals.
+2. It follows CSS and JavaScript dependencies recursively. Because Next.js can request route-level chunks after hydration, all files under each module's `_next/static/chunks/` directory are included in the conservative module asset closure.
+3. `scripts/verify-static-export-stage.mjs` now requires zero missing references across all HTML pages, CSS files and discovered JS dependencies, while preserving the existing required-route, root-asset and source-exclusion checks.
+4. `scripts/compare-static-export-releases.mjs <previous-dir> <next-dir>` compares two immutable release trees in both directions. It reports previous-release assets missing from the next release, next-release assets missing from the previous release, missing same-release references, and changed bytes under a shared referenced path.
+5. Seven synthetic Node tests exercise recursive closure, missing assets, bidirectional version skew, a compatibility-union release, and changed bytes at a shared path. They are added to the existing site-navigation contract workflow and the non-production staging workflow.
+
+**Interpretation:** A compatibility-union release passes only when both release trees retain all assets required by pages from either release. The checker is deliberately conservative for module chunks; it may flag a release that would happen to work for a particular set of open pages, but it will not silently assume that a lazy-loaded chunk is unused.
+
+**Limitations:** Static parsing cannot prove every URL assembled at runtime from arbitrary JavaScript values, network API response, or user-generated content. It does not model Cloudflare's actual request routing or deployment propagation. A passing local compatibility comparison is necessary evidence, not proof of a safe production rollback. No compatibility-union publishing mechanism is implemented here.
+
+**Preservation:** No committed export, source marker, public route, learner content/progress, localStorage/IndexedDB contract, Supabase state, Cloudflare production config, custom domain, R2 bucket, Service Worker, or hosting target is changed. The current fail-closed freshness guard remains unchanged.
+
+**Next gates:** exact-head unit/CI checks; run the expanded verifier against a fresh complete staging artifact; run the release comparator against the two previously captured immutable staging artifacts; deliberately mutate a copied release tree to confirm the detector fails; and only then write a separate, reviewed proposal for any production compatibility strategy. Do not deploy or roll back production as part of these tests.
+
+
+### Asset-closure verifier correction and existing exceptions — 18 December 2026
+
+The first full staging run on the asset-closure branch built all five modules and passed its seven synthetic tests, but the full-tree verifier assertion failed. The GitHub Actions step nevertheless continued through Wrangler dry-run and artifact upload because the verifier was piped through `tee` without `set -o pipefail`. **That workflow-level green result is not a valid asset-verifier pass.** The staging step now enables `set -euo pipefail` so a verifier failure stops the job.
+
+The initial parser also mixed navigation links and inline-script strings with fetched resources. The corrected parser limits HTML checks to resource-bearing tags, strips inline script bodies before HTML parsing, decodes HTML entities in attributes, follows CSS/JS dependencies, and only treats literal local fetch/import paths as static dependencies. It no longer mistakes Next.js runtime suffixes such as `base + "/index.txt"` or `base + "/book.json"` for root assets.
+
+The actual static-tree audit found 23 pre-existing missing references, now recorded as exact-path exceptions in `scripts/static-export-asset-closure-allowlist.json`:
+- 1 intentional optional resource: `codeforces-red/contests.json`; its consumer explicitly handles the absent data file and disables only the unpublished rating-band simulation panel.
+- 16 missing PDF.js viewer icons under `tools/lectern/vendor/images/`; `tools/lectern/vendor/pdf_viewer.css` references them, but the image set is absent from the repository.
+- 6 Bookkeys background paths under `tools/typing-next-preview/backgrounds/`; the generated Bookkeys CSS still points at the retired preview path, while the actual files are exported under `tools/typing/bookkeys-app/backgrounds/`. Bookkeys recovery remains intentionally deferred.
+
+The verifier fails on every unapproved missing path and on stale allowlist entries. The exceptions are visible in stage metrics; they are not treated as resolved assets.
+
+**Additional version-skew finding:** the two captured staging artifacts have identical module chunk path sets and identical bytes for all 161 shared `_next/static` paths, but they differ in 12 build-ID-scoped manifest paths (three manifests each in Probability, Logical Reasoning, Linear Algebra and Metallurgy). Statistics' manifest paths remain stable. The old and new manifest files have identical contents under different build-ID directories. The release comparator now includes all module `_next/static/` files, not only chunks, and therefore reports these manifest paths as old-only/new-only. This corrects the earlier narrower statement that chunk compatibility alone established full static compatibility. The deterministic build-ID change avoids this churn for identical source inputs; a real source change can still create a new build-ID namespace and requires a separate compatibility strategy.
+
+**Current status:** 9/9 synthetic tests passed; non-production stage run #50311300044 passed five module builds, checked 67 HTML pages and 362 resource references, recorded 23 exact allowlisted existing gaps, found zero unapproved or stale exceptions, and completed Wrangler dry-run without deployment. The stage run was executed on implementation head `8b8aaef`; the only subsequent workflow change removed the temporary validation-branch trigger. No production deployment or rollback was performed.
+
+- **Bookkeys:** six stale preview-background URLs are recorded against existing issue [#394](https://github.com/guiltythreee/Limitless/issues/394); no Bookkeys UI/storage fix is included here.
+- **Lectern:** 16 missing vendored PDF.js viewer icons are tracked in [issue #787](https://github.com/guiltythreee/Limitless/issues/787), with exact-version upstream asset reuse required.
+
+
+### GitHub HTML language-share root cause — 18 December 2026
+
+The tracked tree contains 63 HTML files totalling 6,433,752 bytes. `tools/typing/bookkeys-legacy.html` alone is 5,472,293 bytes (85.1% of all tracked HTML bytes). It is a self-contained legacy/offline Bookkeys application with embedded font data and bundled PDF.js, JSZip and epub.js code; it is retained as a preservation and test baseline.
+
+The active Bookkeys shell at `tools/typing/index.html` loads the exported React app under `bookkeys-app/`, and `tools/typing/bookkeys.html` redirects to that app. The legacy file is excluded from content indexing, but `.assetsignore` does not exclude it, so the direct legacy URL remains part of the published static tree. Do not delete it, mark it as generated, or remove it from deployment without a separate compatibility decision: old direct links and migration tests may depend on it.
+
+This explains the unusually large HTML language share much better than the number of hand-authored HTML pages. It does not indicate that the application is primarily implemented in HTML.
+
+
+### Independent asset-closure verifier review — 18 December 2026
+
+An independent code inspection found one concrete parser gap in the JavaScript resource scanner: static side-effect imports such as `import "./polyfills.js"` have no `from` clause and were not included in the original closure. The scanner now handles literal side-effect imports separately from dynamic imports and named imports. A dedicated fixture proves the imported local file enters the closure. The CSS `@import` scanner is preserved unchanged.
+
+- Regression run [#50324035332](https://github.com/guiltythreee/Limitless/actions/runs/50324035332) passed all 10 synthetic cases on implementation head `fa90ea2`, including the new side-effect-import case.
+- The five module source-build jobs and isolated staging/Wrangler dry-run passed on current-main staging run [#50324860108](https://github.com/guiltythreee/Limitless/actions/runs/50324860108). It checked 67 HTML pages, 362 resource references and 23 documented existing exceptions; the staged tree contained 1,028 files / 69,468,902 bytes and Wrangler 4.175.0 dry-run succeeded. The artifact was uploaded for inspection; no deployment occurred.
+- The PR was rebased onto current main `39f4d8fe70013bfb8a7e3a3b878ffbeee5c72f90`. The intervening Probability curriculum changes did not overlap the PR's 22 changed paths; the pre-rebase head is preserved in `backup/static-export-release-safety-before-main-sync-20261218`.
+- No production deployment, rollback, asset migration, Worker configuration change, or learner-data change occurred.
+
+
+### Consolidated static-export release-safety checkpoint — 18 December 2026
+
+PR #784 now integrates the deterministic build-ID implementation previously carried by PR #777 with the full static-asset closure and release-comparison verifier. The two changes share the static export staging workflow and were consolidated to avoid conflicting edits to the same workflow, tracker and architecture handoff.
+
+- **Current-main prototype run:** [#50326265070](https://github.com/guiltythreee/Limitless/actions/runs/50326265070) passed all five module builds and clean byte-for-byte rebuild comparisons (Probability, Logical Reasoning, Statistics, Linear Algebra and Metallurgy).
+- **Staging:** the same run passed Bookkeys build/staging, Studies/navigation generation, content registry/search-index validation, all 10 required module routes, root assets, and the complete closure verifier. It checked 67 HTML pages, 362 resource references and 23 documented pre-existing exceptions; the assembled tree contained 1,052 files / 69,478,018 bytes.
+- **Wrangler:** version 4.175.0 dry-run passed against the isolated staged directory. Artifact size was 47,452,015 bytes. No deployment.
+- **Regression tests:** the asset-closure suite is 10/10, including side-effect JavaScript imports. The build-ID contract suite runs in each module build and passed.
+- The temporary branch trigger was removed before the final branch update. Exact-head PR CI remains the final validation gate.
+- PR #777's code is preserved in backup branch `backup/deterministic-build-id-before-integration-20261218`; it is being superseded by the consolidated PR #784. PR #784's pre-integration version is preserved in `backup/asset-closure-before-deterministic-build-id-integration-20261218`.
+- No production deployment, rollback, hosting migration, Worker configuration change, generated-export publication, learner-data migration, or Bookkeys/Lectern data change occurred.
+
+### Latest exact-head, staging and release-order status — 18 December 2026
+
+PR [#784](https://github.com/guiltythreee/Limitless/pull/784) is based on current main `39f4d8fe70013bfb8a7e3a3b878ffbeee5c72f90`, latest code head `601a4e8d0477a0b40fedb1df846d5a5c2b7e3c8f`. The earlier implementation head is preserved in `backup/static-export-release-safety-after-root-asset-fix-20261218`.
+
+- **Exact-head CI passed:** Agent PR evidence #50339337891; Site navigation #50339103748 (11/11); P6 #50339103668; shared engine #50339103933; dashboard contracts #50339103648; project status sync #50339338236; all five module builds (#50339103895, #50339103740, #50339104096, #50339103753, #50339103671); Open-source tooling validation #50339104426. Browser, Python, workflow security, OSV differential, EPUB, JupyterLite and integration-health checks passed. The Cloudflare validation job passed and the deploy job was skipped.
+- **Fresh staging passed:** [#50339128538](https://github.com/guiltythreee/Limitless/actions/runs/50339128538), run from a no-op validation commit with the exact same tree as PR head `601a4e8`. All five modules passed deterministic build-ID contract tests and byte-identical clean rebuild comparisons. The complete staged tree passed: 1,054 files / 69,673,597 bytes; 67 HTML pages; 364 referenced assets; 23 exact existing exceptions; zero unapproved missing references; zero stale allowlist entries.
+- **Wrangler:** 4.175.0 dry-run succeeded; generated 31.39 KiB Worker upload bundle (9.07 KiB gzip). The staged asset artifact was 47,490,482 bytes with SHA-256 `e8342ad8d92d3b2d027527e0a391eaade109d6cad8a23209ead5d2003f9964ad`. No production deployment.
+- **Root asset compatibility:** an independent review found the comparator only checked changed bytes under Next.js static paths. It now checks every shared referenced non-HTML resource, including root JavaScript/CSS/media. The new root-JavaScript mutation regression passed in the 11-case suite.
+- **Release order:** current published export markers all point to `34f4bfd3be9afc2f3cec3aa2a6974171a0abbc79`. Refresh PRs #830–#834 were built against `39f4d8f` and have been annotated: after #784 merges, its new build-ID helper becomes a freshness input, so those exports must be regenerated against post-#784 main before any deployment.
+- **Merge hold:** no failed or pending exact-head tests remain. The trusted auto-merge policy still holds the PR because it changes `.github/**` and protected `docs/PROJECT_TRACKER.md`; this is a high-risk/manual-review boundary, not a CI failure. Do not bypass it. PR #777 remains closed as superseded; its original implementation is preserved in `backup/deterministic-build-id-before-integration-20261218`.
+
+No production deployment, rollback, Worker configuration change, hosting migration, generated-export publication, learner-data migration, or Bookkeys/Lectern data change occurred.
+
+
+### Current-main synchronization — 19 December 2026
+
+- **Current main at synchronization:** `7dc05129ff51d02abcafa8b5abec6135bcea3060`. The previous static-export checkpoint `d9780cc85e836bf8ac45b186505c04b3027e91ee` is preserved at `backup/static-export-release-safety-pre-sync-20261219-2`.
+- **Mainline changes retained:** PR #849 retires the unavailable Copilot semantic-review dependency; PR #828 consolidates browser-storage recovery; the latest main commit adds Supabase progress-sync recovery after connectivity loss. No files from these changes are overwritten.
+- **Merge analysis:** the common ancestor is `18794300450af576518e69540655ef3f9f7aa722`. Main changed 44 paths and this feature changed 22 paths; only `docs/PROJECT_TRACKER.md` overlaps. The synchronized tree is constructed from current main plus the static-export branch's 21 non-overlapping paths and a reconciled tracker. No generated export directory is included in this overlay.
+- **Validation status:** all previously reported CI and staging results are historical. Run the full exact-head checks and a new isolated staging build from this synchronized tree, including all five module clean-rebuild comparisons, complete asset closure, and Wrangler dry-run. Production deployment remains disabled.
+- **Review status:** retain the high-risk independent human-review requirement. Copilot is not a valid dependency and no review-policy bypass is permitted.
+- **Release order:** merge only after exact-head validation and independent approval; regenerate all five exports against the post-merge deterministic build-ID contract; verify publisher freshness; production deployment requires separate authorization.

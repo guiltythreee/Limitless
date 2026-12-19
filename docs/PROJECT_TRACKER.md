@@ -1,4 +1,4 @@
-**Last updated:** 2026-12-19 (IST; current main `18794300450af576518e69540655ef3f9f7aa722`; Copilot-dependent semantic review is being retired because the repository owner has no Copilot access.)
+**Last updated:** 2026-12-19 (IST; synchronized from main 7dc05129ff51d02abcafa8b5abec6135bcea3060; static-export safety PR #784 rebased for fresh validation.)
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
@@ -719,3 +719,16 @@ Use issue [#535](https://github.com/guiltythreee/Limitless/issues/535) for the r
 - **Retirement PR:** pending. Remove the Copilot workflow, reviewer implementation/tests and its PR-evidence invocation; remove the auto-merge controller's semantic-review prerequisite; preserve deterministic PR evidence, reuse receipts, exact-head validators, trusted-main queue evaluation and explicit human-review holds.
 - **Open PRs requiring disposition:** #848 proposes a personal Copilot token and is incompatible with the owner constraint; #847 backfills Copilot semantic checks and is obsolete; #788 is the original Copilot reviewer proposal. Close these rather than configure Copilot. #846 and unrelated work remain separate.
 - **Verification:** pending exact-head PR CI and first main controller run. Do not claim the auto-merge restoration is complete until both are observed.
+
+
+## Static-export safety — current-main synchronization, 19 December 2026
+
+- **PR:** [#784](https://github.com/guiltythreee/Limitless/pull/784), branch `test/static-export-asset-closure`.
+- **Previous checkpoint:** `d9780cc85e836bf8ac45b186505c04b3027e91ee`, preserved at `backup/static-export-release-safety-pre-sync-20261219-2`. Earlier validated implementation checkpoint remains at `backup/static-export-release-safety-before-main-sync-20261219`.
+- **New base:** main `7dc05129ff51d02abcafa8b5abec6135bcea3060`. Since the previous synchronization, main added Copilot-review retirement (#849), consolidated storage recovery (#828), and Supabase connectivity recovery. Those changes are retained.
+- **Merge analysis:** common ancestor `18794300450af576518e69540655ef3f9f7aa722`; main contributes 44 changed paths and the static-export branch contributes 22. Their only overlapping path is this tracker. The new tree starts from current main and overlays the 21 static-export implementation/handoff paths from the feature branch; this tracker is reconciled from current main and this checkpoint is appended. No generated export directories or learner data are replayed.
+- **Validation:** previous CI and staging passes are historical. Exact-head CI and a fresh five-module, byte-identical build plus complete asset-closure/Cloudflare dry-run staging validation must run on the new merge commit.
+- **Release sequence:** validate this synchronized head; obtain the required independent high-risk human review; merge only after approval; regenerate all five exports under the deterministic build-ID contract; verify freshness; only then consider a separately authorized production deployment.
+- **Boundary:** no production deployment, Worker configuration change, generated-export publication, hosting migration, learner-data modification or review-policy bypass is authorized by this work.
+
+**Reuse decision: Borrow.** Retain the existing five module-specific build workflows, deterministic build-ID helper, recursive asset-closure verifier, allowlist, release comparator, Node regression suites, and isolated Wrangler staging workflow. The synchronization changes no runtime architecture and introduces no dependency.
