@@ -48,6 +48,7 @@ async function boot(seed, remoteRows, options = {}) {
   const upserts = [];
   const deletes = [];
   let failures = options.failures ?? 0;
+  let selectFailures = options.selectFailures ?? 0;
   let authListener = null;
   let resolveUpsertStarted;
   const upsertStarted = new Promise((resolve) => { resolveUpsertStarted = resolve; });
@@ -68,6 +69,10 @@ async function boot(seed, remoteRows, options = {}) {
           return {
             async eq(column, value) {
               assert.equal(column, "user_id");
+              if (selectFailures > 0) {
+                selectFailures--;
+                return { data: null, error: { message: "simulated offline read" } };
+              }
               return { data: options.remoteRowsByUser?.[value] ?? remoteRows, error: null };
             },
           };
@@ -158,6 +163,9 @@ async function boot(seed, remoteRows, options = {}) {
         callback({ storageArea: storage, key, newValue });
       }
     },
+    fireWindowEvent(type) {
+      for (const callback of windowListeners.get(type) ?? []) callback({ type });
+    },
   };
 }
 
@@ -189,6 +197,29 @@ assert.ok(first.storage.getItem(OUTBOX_KEY), "pending local progress is written 
 await first.window.LimitlessCloudSync.flush();
 assert.ok(first.storage.getItem(OUTBOX_KEY), "failed cloud writes remain durable after a failed flush");
 assert.equal(remoteRows[0].value_text, initialCloudValue, "the simulated failed upsert does not change cloud data");
+ 
+// A network-restored event immediately retries the durable account outbox.
+const reconnectRows = [];
+const reconnect = await boot({ "limitless.cloud-sync.owner": USER_ID }, reconnectRows, { failures: 1 });
+reconnect.storage.setItem(PROGRESS_KEY, offlineLocalValue);
+await reconnect.window.LimitlessCloudSync.flush();
+assert.ok(reconnect.storage.getItem(OUTBOX_KEY), "failed uploads remain in the outbox before reconnection");
+reconnect.fireWindowEvent("online");
+await reconnect.window.LimitlessCloudSync.flush();
+assert.equal(reconnectRows[0]?.value_text, offlineLocalValue, "reconnection retries the pending cloud write");
+assert.equal(reconnect.storage.getItem(OUTBOX_KEY), null, "the outbox clears only after the retried write succeeds");
+
+// A failed account hydration is retried when connectivity returns.
+const hydrationRecovery = await boot({}, [], { selectFailures: 1, allowSyncError: true });
+assert.equal(hydrationRecovery.window.LimitlessCloudSync.isReady(), false,
+  "failed remote hydration must not mark the account ready");
+hydrationRecovery.fireWindowEvent("online");
+for (let attempt = 0; attempt < 30 && !hydrationRecovery.window.LimitlessCloudSync.isReady(); attempt++) {
+  await new Promise((resolve) => globalThis.setTimeout(resolve, 0));
+}
+assert.equal(hydrationRecovery.window.LimitlessCloudSync.isReady(), true,
+  "online recovery repeats failed account hydration before enabling cloud sync");
+
 
 // Simulate closing the browser and reopening it. The local outbox survives the reload.
 const second = await boot(first.storage.dump(), remoteRows);
