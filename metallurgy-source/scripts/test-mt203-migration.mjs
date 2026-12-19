@@ -313,6 +313,7 @@ const declaredSubtopicIds = new Set(sourceTopicData.flatMap((topic) => topic.sub
         cq.id === rq.id &&
         cq.n === i + 1 &&
         cq.topicId === t.id &&
+        cq.subtopicId === QUESTION_SUBTOPIC[rq.id] &&
         cq.type === rq.type &&
         cq.difficulty === rq.diff &&
         cq.rawDifficulty === rq.diff &&
