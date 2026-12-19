@@ -107,11 +107,11 @@ jobs:
             echo "$name export matches its source inputs ($source_sha)."
           }
 
-          check_export "Probability" "probability/.source-commit" probability-source/ supabase/ shared/ meta/ tools.js .github/workflows/build-probability.yml
-          check_export "Logical Reasoning" "logical-reasoning/.source-commit" logical-reasoning-source/ supabase/ shared/ meta/ tools.js .github/workflows/build-logical-reasoning.yml
-          check_export "Statistics" "statistics/.source-commit" statistics-source/ shared/ .github/workflows/build-statistics.yml
-          check_export "Linear Algebra" "linear-algebra/.source-commit" linear-algebra-source/ shared/ .github/workflows/build-linear-algebra.yml
-          check_export "Metallurgy" "metallurgy/.source-commit" metallurgy-source/ shared/ .github/workflows/test-metallurgy.yml
+          check_export "Probability" "probability/.source-commit" probability-source/ supabase/ shared/ meta/ tools.js .github/workflows/build-probability.yml scripts/derive-static-export-build-id.mjs
+          check_export "Logical Reasoning" "logical-reasoning/.source-commit" logical-reasoning-source/ supabase/ shared/ meta/ tools.js .github/workflows/build-logical-reasoning.yml scripts/derive-static-export-build-id.mjs
+          check_export "Statistics" "statistics/.source-commit" statistics-source/ shared/ .github/workflows/build-statistics.yml scripts/derive-static-export-build-id.mjs
+          check_export "Linear Algebra" "linear-algebra/.source-commit" linear-algebra-source/ shared/ .github/workflows/build-linear-algebra.yml scripts/derive-static-export-build-id.mjs
+          check_export "Metallurgy" "metallurgy/.source-commit" metallurgy-source/ shared/ .github/workflows/test-metallurgy.yml scripts/derive-static-export-build-id.mjs
 
           if (("${#missing[@]}" > 0)); then
             echo "ready=false" >> "$GITHUB_OUTPUT"
