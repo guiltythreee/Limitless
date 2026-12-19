@@ -6,6 +6,8 @@ on:
       - main
     paths:
       - "linear-algebra-source/**"
+      - "scripts/derive-static-export-build-id.mjs"
+      - "scripts/test-static-export-build-id.mjs"
       - "shared/**"
       - ".github/workflows/build-linear-algebra.yml"
       - ".github/scripts/merge-static-export-assets.cjs"
@@ -13,6 +15,8 @@ on:
   pull_request:
     paths:
       - "linear-algebra-source/**"
+      - "scripts/derive-static-export-build-id.mjs"
+      - "scripts/test-static-export-build-id.mjs"
       - "shared/**"
       - ".github/workflows/build-linear-algebra.yml"
       - ".github/scripts/merge-static-export-assets.cjs"
