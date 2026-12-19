@@ -28,6 +28,49 @@ const button = (label) => {
 };
 const response = (body, status = 200) => new Response(body, { status });
 
+async function testBookOneShowsLoadedQuestionsWhileSolutionsArePending() {
+  document.body.innerHTML = '<div id="root"></div>';
+  localStorage.clear();
+  let finishSolution;
+  let questionCalls = 0;
+
+  globalThis.fetch = async (input) => {
+    const url = String(input);
+    if (url.endsWith("chapter-1-questions.txt")) {
+      questionCalls += 1;
+      return response("PROBLEMS\\n1. A fair coin is tossed. Find the probability of heads.\\nTHEORETICAL EXERCISES\\n");
+    }
+    if (url.endsWith("chapter-1-solutions.txt")) {
+      return new Promise((resolve) => { finishSolution = resolve; });
+    }
+    throw new Error("Unexpected Book 01 request: " + url);
+  };
+
+  const root = createRoot(document.getElementById("root"));
+  await act(async () => root.render(h(BookOne)));
+  await settle();
+
+  assert.equal(questionCalls, 1);
+  assert.match(document.body.textContent, /A fair coin is tossed/,
+    "the successful question response is rendered before the solution response completes");
+  assert.match(document.body.textContent, /Refreshing available chapter content/,
+    "the reader identifies the outstanding source request without hiding loaded questions");
+  assert.doesNotMatch(document.body.textContent, /Retry chapter sources/,
+    "no failure is reported while the second source is still pending");
+
+  await act(async () => {
+    finishSolution(response("Temporary failure", 503));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+  await settle();
+
+  assert.match(document.body.textContent, /chapter solution source could not be loaded \\(HTTP 503\\)/i,
+    "the independently failed solution source becomes a retryable warning");
+  assert.match(document.body.textContent, /A fair coin is tossed/,
+    "the first source remains visible after the second source fails");
+  await act(async () => root.unmount());
+}
+
 async function testBookOnePartialContentAndManualRetry() {
   document.body.innerHTML = '<div id="root"></div>';
   localStorage.clear();

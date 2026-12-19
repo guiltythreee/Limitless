@@ -264,30 +264,29 @@ export default function BookOne() {
       return response.text();
     };
 
-    Promise.allSettled([
-      loadSource("questions", "question"),
-      loadSource("solutions", "solution"),
-    ]).then(([questions, solutions]) => {
+    const reportFailure = (reason: unknown, label: "question" | "solution") => {
       if (cancelled) return;
-      const failures: string[] = [];
-      if (questions.status === "fulfilled") {
-        setQuestionText(questions.value);
-      } else {
-        const reason = questions.reason;
-        failures.push(reason instanceof Error && reason.name === "AbortError"
-          ? "The chapter sources timed out. Check your connection and retry."
-          : reason instanceof Error ? reason.message : "The chapter question source could not be loaded.");
-      }
-      if (solutions.status === "fulfilled") {
-        setSolutionText(solutions.value);
-      } else {
-        const reason = solutions.reason;
-        failures.push(reason instanceof Error && reason.name === "AbortError"
-          ? "The chapter sources timed out. Check your connection and retry."
-          : reason instanceof Error ? reason.message : "The chapter solution source could not be loaded.");
-      }
-      setError([...new Set(failures)].join(" "));
-    }).finally(() => {
+      const message = reason instanceof Error && reason.name === "AbortError"
+        ? "The chapter sources timed out. Check your connection and retry."
+        : reason instanceof Error ? reason.message
+        : `The chapter ${label} source could not be loaded.`;
+      setError((current) => current.includes(message) ? current : current ? current + " " + message : message);
+    };
+
+    const loadIntoState = (
+      file: string,
+      label: "question" | "solution",
+      commit: (value: string) => void,
+    ) => loadSource(file, label)
+      .then((value) => {
+        if (!cancelled) commit(value);
+      })
+      .catch((reason: unknown) => reportFailure(reason, label));
+
+    Promise.all([
+      loadIntoState("questions", "question", setQuestionText),
+      loadIntoState("solutions", "solution", setSolutionText),
+    ]).finally(() => {
       window.clearTimeout(timeoutId);
       if (!cancelled) setLoading(false);
     });
