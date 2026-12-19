@@ -12,6 +12,11 @@ const nextConfig: NextConfig = {
   // the exact module/shared/build-contract trees; local builds use a stable
   // development identifier.
   generateBuildId: async () => process.env.LIMITLESS_BUILD_ID || "statistics-local",
+  // Non-production prototype only: use the deterministic build ID for Next's
+  // pre-decode RSC deployment check. Production builds leave this disabled.
+  deploymentId: process.env.LIMITLESS_RSC_GUARD_ENABLED === "1"
+    ? process.env.LIMITLESS_BUILD_ID || "statistics-local"
+    : undefined,
   turbopack: { root: path.resolve(process.cwd(), "..") },
 };
 export default nextConfig;
