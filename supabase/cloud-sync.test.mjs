@@ -71,7 +71,7 @@ async function boot(seed, remoteRows, options = {}) {
               assert.equal(column, "user_id");
               if (selectFailures > 0) {
                 selectFailures--;
-                return { data: null, error: { message: "simulated offline read" } };
+                return { data: null, error: { message: "simulated offline read", status: options.selectErrorStatus ?? 503 } };
               }
               return { data: options.remoteRowsByUser?.[value] ?? remoteRows, error: null };
             },
@@ -134,6 +134,7 @@ async function boot(seed, remoteRows, options = {}) {
   };
   const document = { visibilityState: "visible", addEventListener() {} };
   let timerId = 0;
+  const scheduledDelays = [];
   const context = {
     window,
     document,
@@ -142,7 +143,7 @@ async function boot(seed, remoteRows, options = {}) {
     CustomEvent: class CustomEvent {
       constructor(type, init = {}) { this.type = type; this.detail = init.detail; }
     },
-    setTimeout() { return ++timerId; },
+    setTimeout(_callback, delay) { scheduledDelays.push(delay); return ++timerId; },
     clearTimeout() {},
     console: { warn() {}, error() {} },
     Promise,
@@ -156,7 +157,7 @@ async function boot(seed, remoteRows, options = {}) {
   assert.ok(window.LimitlessCloudSync, "cloud-sync API is installed");
   if (!options.allowSyncError) assert.equal(window.LimitlessCloudSync.isReady(), true, "account hydration completes");
   return {
-    storage, window, remoteRows, upserts, deletes, events, upsertStarted,
+    storage, window, remoteRows, upserts, deletes, events, upsertStarted, scheduledDelays,
     authEvent(event, session) { authListener?.(event, session); },
     storageEvent(key, newValue) {
       for (const callback of windowListeners.get("storage") ?? []) {
@@ -219,6 +220,15 @@ for (let attempt = 0; attempt < 30 && !hydrationRecovery.window.LimitlessCloudSy
 }
 assert.equal(hydrationRecovery.window.LimitlessCloudSync.isReady(), true,
   "online recovery repeats failed account hydration before enabling cloud sync");
+assert.ok(hydrationRecovery.scheduledDelays.includes(1000),
+  "transient hydration failures schedule the first bounded retry");
+
+const rejectedAuthHydration = await boot({}, [], {
+  selectFailures: 1, selectErrorStatus: 401, allowSyncError: true
+});
+assert.equal(rejectedAuthHydration.scheduledDelays.includes(1000), false,
+  "authentication failures are not retried as transient network failures");
+
 
 
 // Simulate closing the browser and reopening it. The local outbox survives the reload.
