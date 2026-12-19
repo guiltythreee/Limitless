@@ -50,6 +50,7 @@ export default function StorageHealthBanner() {
               <span className="font-semibold">{issue.owner}</span>: {issue.message}
               {issue.operation === "read" && <span className="block text-xs text-slate-300">Do not clear site data or assume new changes are saved. A failed read will not be replaced with empty defaults.</span>}
               {issue.operation === "write" && <span className="block text-xs text-slate-300">Unsaved changes are held only in this open tab; a reload or closed tab can lose them.</span>}
+              {issue.operation === "conflict" && <span className="block text-xs text-slate-300">Another tab or session changed this record. This tab stopped to protect the newer saved copy; unsaved changes remain here. Keep this tab open and preserve them before reloading.</span>}
               {issue.retry && <button type="button" disabled={busy} onClick={() => void retry(issue)} className="mt-2 rounded-md border border-amber-300/50 px-3 py-1.5 text-xs font-semibold disabled:opacity-50">Retry {issue.operation === "read" ? "reading saved progress" : "save"}</button>}
             </li>)}
           </ul>
