@@ -1,4 +1,4 @@
-**Last updated:** 2026-12-19 (IST; current main `7dc05129ff51d02abcafa8b5abec6135bcea3060`; network resilience work is active alongside storage recovery.)
+**Last updated:** 2026-12-19 (IST; network resilience pilot #860 merged at `f4f3272f5806234b11a3281d8cc88ba4fa8810b7`; homepage recovery is next.)
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
@@ -735,3 +735,12 @@ Use issue [#535](https://github.com/guiltythreee/Limitless/issues/535) for the r
 ### Validation still required
 
 Run the new resilience test, existing lesson-content/content-panel tests, Metallurgy regression suite, TypeScript/build checks and exact-head CI. Browser throttling/offline and reconnect acceptance remain unverified until a real browser run. This milestone is route-owned recovery, not a global network layer.
+
+
+### Network resilience — next pilot
+
+- **Tracking issue:** [#699 — Build a resilient loading and network-recovery experience across Limitless](https://github.com/guiltythreee/Limitless/issues/699).
+- **Metallurgy pilot:** [PR #860](https://github.com/guiltythreee/Limitless/pull/860) merged as `f4f3272f5806234b11a3281d8cc88ba4fa8810b7`. Exact-head CI passed. It preserves partial indexed course content, adds manual/reconnect retry and prevents MT200 unavailable paper counts from becoming zero.
+- **Homepage pilot:** in progress on `fix/network-resilience-home-pulse-retry-20261219`. The Learning Pulse dynamic import previously swallowed its failure and left the initial loading placeholder indefinitely. The fix adds an explicit unavailable state and reload-to-retry control; it does not change progress calculations or storage.
+- **Next after homepage:** Probability Book 01/02 same-selection retry; then real browser slow/offline/reconnect and stale-response scenarios using existing Playwright infrastructure. The CSES Worker upstream request still needs an explicit timeout and streaming size cap.
+- **Boundaries:** no global query cache, Workbox/service worker, broad public/private cache, storage migration, learner-data change or production deploy.
