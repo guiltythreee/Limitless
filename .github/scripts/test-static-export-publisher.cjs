@@ -50,7 +50,7 @@ test("publisher fails closed on source races and reports changed paths", () => {
 
 test("publisher pushes only its generated branch and opens a PR", () => {
   assert.match(publisher, /push --force origin "HEAD:refs\/heads\/\$branch"/);
-  assert.match(publisher, /find_existing_export_pr\\(\\)/);
+  assert.ok(publisher.includes("find_existing_export_pr()"));
   assert.ok(publisher.includes('gh api --method GET "repos/$GITHUB_REPOSITORY/pulls"'));
   assert.match(publisher, /gh pr edit/);
   assert.match(publisher, /gh pr create/);
