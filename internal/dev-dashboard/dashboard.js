@@ -237,7 +237,10 @@
     if (item.structureWarning) body.append(el("p", "dev-tree-empty", item.structureWarning));
     if (item.qualityProfile) body.append(renderQualityProfile(item.qualityProfile));
     else if (item.kind === "course") {
-      body.append(el("p", "dev-quality-empty", "No curriculum quality profile is registered; content evidence is not assessed."));
+      const message = item.qualityEvidenceAvailable === false
+        ? "Curriculum evidence catalogue unavailable; profile status not loaded."
+        : "No curriculum quality profile is registered; content evidence is not assessed.";
+      body.append(el("p", "dev-quality-empty", message));
     }
     const qualityEvidence = renderQualityEvidence(item);
     if (qualityEvidence) body.append(qualityEvidence);
