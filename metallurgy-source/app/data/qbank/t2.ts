@@ -117,17 +117,50 @@ const T2: TopicSource = {
       id: "t2-05",
       type: "concept",
       diff: 2,
-      text: "Chain transfer stops one growing chain but the overall rate of polymerization is barely affected. Why?",
+      text: "During free-radical polymerization in solution, a growing chain abstracts a hydrogen atom from a solvent molecule. That chain stops growing, yet the overall rate of polymerization stays almost unchanged while the molecular weight drops. Which explanation fits these observations?",
       options: [
-        { label: "a", text: "Transfer occurs only after termination has already removed every active chain from the reaction mixture." },
-        { label: "b", text: "Transfer slows monomer addition at the radical, so each propagation step adds less mass to the chain." },
-        { label: "c", text: "Transfer destroys all radicals irreversibly, so polymerization stops as soon as the first transfer event occurs." },
-        { label: "d", text: "The radical moves to another molecule; one chain stops, but a new radical can continue propagation with little rate change." }
+        {
+          label: "a",
+          text: "The radical site moves to the solvent molecule, which re-initiates a new chain; one chain stops but the radical count and rate persist.",
+        },
+        {
+          label: "b",
+          text: "The new solvent radical is too stable to re-initiate, so chains are lost, yet the rate holds because surviving chains grow faster.",
+        },
+        {
+          label: "c",
+          text: "Transfer is a form of termination by combination, so two radicals vanish together and the rate falls only slightly in a large system.",
+        },
+        {
+          label: "d",
+          text: "Transfer raises the propagation rate constant of the chain, so each remaining chain adds monomer faster and offsets the one that stopped.",
+        }
       ],
-      answer: "d",
-      why: "The active centre moves, it does not vanish: count of propagating radicals stays ~constant (rate unchanged) while **chain length — and hence MW — drops**.",
+      answer: "a",
+      why: "In chain transfer the active centre is passed on rather than destroyed. The old chain is finished, but the new radical starts another chain, so the number of propagating radicals and the rate stay about the same. Because more chains share the monomer, the molecular weight falls.",
       concept: "transfer: lower MW, same rate",
       tags: ["confused"],
+      distractors: {
+        b: "A radical too stable to re-initiate would retard the polymerization and cut the rate, which contradicts the observation that the rate is almost unchanged.",
+        c: "Termination by combination joins two radical chains into one dead chain and removes two radicals, whereas transfer keeps one radical active throughout.",
+        d: "Transfer does not change the propagation rate constant, which depends on the monomer and temperature; the rate holds because the radical is regenerated.",
+      },
+      misconceptions: {
+        b: {
+          tag: "stable-radical-after-transfer",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "transfer-equals-combination",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "transfer-raises-kp",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t2-06",
@@ -174,20 +207,50 @@ const T2: TopicSource = {
       id: "t2-08",
       type: "concept",
       diff: 3,
-      text: "Why can anionic polymerization produce *living* polymers (no termination), enabling block copolymers like SBS?",
+      text: "A chemist makes an SBS triblock copolymer by anionic polymerization, adding styrene, then butadiene, then styrene to the same reactor. Why can the chains keep growing at each new stage?",
       options: [
-        { label: "a", text: "With impurities and termination suppressed, the carbanion remains active and can resume growth when more monomer is added." },
-        { label: "b", text: "Carbanions terminate rapidly by combination under normal conditions, so block copolymers require a new initiator at each stage." },
-        { label: "c", text: "Trace water destroys the anion, so a living chain can survive only if the reactor is deliberately kept wet." },
-        { label: "d", text: "Living behaviour requires coordination catalysts, because ionic chains always terminate by radical combination." }
+        {
+          label: "a",
+          text: "Carbanion ends couple in pairs after each stage, and each coupled chain carries an initiator fragment that restarts growth later.",
+        },
+        {
+          label: "b",
+          text: "With monomer and solvent rigorously purified, the carbanion ends have no termination route and stay active until fresh monomer arrives.",
+        },
+        {
+          label: "c",
+          text: "Trace water protonates the chain ends reversibly, so growth resumes whenever the next monomer is added to the wet reactor.",
+        },
+        {
+          label: "d",
+          text: "The counter-ion is a transition metal that inserts each monomer by coordination, and that mechanism has no termination step.",
+        }
       ],
-      answer: "a",
-      why: "The **carbanion has no termination partner** in rigorously purified systems: chains start together, all grow while monomer lasts, and stop only when monomer is gone. Adding a second monomer then extends every chain → **block** copolymers.",
+      answer: "b",
+      why: "In a rigorously purified anionic system there is no impurity or bimolecular step to kill the carbanion. All chains start together and stay living, so adding a second monomer extends every chain and gives block copolymers such as SBS.",
       distractors: {
-        c: "Impurities *do* kill livingness — that is why anionic systems need ultra-pure reagents.",
+        a: "Carbanions do not combine with one another, since like charges repel, and coupling would end growth, not provide an initiator that restarts it.",
+        c: "Water destroys carbanions by irreversible proton transfer, so a wet reactor kills the living ends and block copolymers cannot be made in it.",
+        d: "Coordination catalysts describe Ziegler-Natta systems; the living behaviour of anionic polymerization comes from stable carbanions, not metal insertion.",
       },
       concept: "living = no termination + fast initiation",
       tags: ["confused"],
+      misconceptions: {
+        a: {
+          tag: "carbanion-coupling",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "water-reactivates-anion",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "living-needs-coordination",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 2,
+      rev: 2,
     },
     {
       id: "t2-09",
@@ -214,62 +277,166 @@ const T2: TopicSource = {
       id: "t2-10",
       type: "numerical",
       diff: 2,
-      text: "Using Carothers' equation, the number-average degree of polymerization at 99% conversion ($p = 0.99$) in a stoichiometric step-growth system is:",
+      text: "An equimolar diacid and diol mixture undergoes polyesterification until the extent of reaction is $p = 0.995$. Using the Carothers equation, estimate the number-average degree of polymerization $DP_n$ to the nearest whole number.",
       options: [
-        { label: "a", text: "1000" },
-        { label: "b", text: "10" },
-        { label: "c", text: "100" },
-        { label: "d", text: "50" }
+        {
+          label: "a",
+          text: "200",
+        },
+        {
+          label: "b",
+          text: "20",
+        },
+        {
+          label: "c",
+          text: "100",
+        },
+        {
+          label: "d",
+          text: "399",
+        }
       ],
-      answer: "c",
-      why: "$DP = \\dfrac{1}{1-p} = \\dfrac{1}{0.01} = \\mathbf{100}$.",
+      answer: "a",
+      why: "For a stoichiometric step-growth system, $DP_n = 1/(1-p) = 1/0.005 = 200$. High molecular weight therefore appears only when conversion is very close to 1.",
       distractors: {
-        d: "50 corresponds to $p = 0.98$.",
-        a: "1000 requires $p = 0.999$.",
+        b: "This comes from a decimal slip, taking $1-p=0.05$ instead of 0.005, which gives $1/0.05 = 20$ and understates $DP_n$ tenfold.",
+        c: "This divides by an extra factor of two, using $1/(2(1-p))$, which wrongly treats each repeat unit as two monomer residues counted separately.",
+        d: "This uses $(1+p)/(1-p)$, a formula that mixes up the Carothers equation with the stoichiometric-imbalance expression for the maximum $DP$ at full conversion.",
       },
       concept: "$DP_n = 1/(1-p)$",
       tags: ["numeric", "formula"],
+      misconceptions: {
+        b: {
+          tag: "decimal-slip-one-minus-p",
+          kind: "mathematical",
+        },
+        c: {
+          tag: "extra-factor-two",
+          kind: "mathematical",
+        },
+        d: {
+          tag: "used-imbalance-formula",
+          kind: "mathematical",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t2-11",
       type: "concept",
       diff: 2,
-      text: "Why does step-growth polymerization require exact stoichiometric balance of functional groups to reach high MW?",
+      text: "A polyester is made in a closed vessel from a diacid and a diol, with the diol 2 mol% in excess and no diol lost. Why does this excess limit the final molecular weight even when essentially all the acid groups have reacted?",
       options: [
-        { label: "a", text: "Stoichiometric imbalance prevents every functional group from reacting, so side reactions destroy all chains before growth occurs." },
-        { label: "b", text: "An imbalance leaves excess end groups and limits the attainable degree of polymerization, even as conversion approaches unity." },
-        { label: "c", text: "Any functional-group ratio reaches the same high molecular weight; only the reaction temperature determines the chain length." },
-        { label: "d", text: "An imbalance simply slows the reaction tenfold, without changing the limiting chain length at a given conversion." }
+        {
+          label: "a",
+          text: "The excess diol acts as a chain-transfer agent, capping growing chains with radicals in proportion to the size of the excess.",
+        },
+        {
+          label: "b",
+          text: "The extra diol cools the reaction mixture, which slows esterification until it effectively stops before the acid groups are used up.",
+        },
+        {
+          label: "c",
+          text: "After the acid groups are used up, chains end in OH groups that cannot react together, so growth stops at a finite $DP_n$.",
+        },
+        {
+          label: "d",
+          text: "The extra diol branches the chains, so a gel forms and viscosity rises before the molecular weight can reach high values.",
+        }
       ],
-      answer: "b",
-      why: "With unequal functional-group amounts, the excess group limits chain growth. For a bifunctional A-A/B-B system with the limiting-group ratio $r \\leq 1$, the number-average degree of polymerization is $DP_n=(1+r)/(1+r-2rp)$. At complete conversion, this approaches $(1+r)/(1-r)$; only the balanced case $r=1$ can grow without this stoichiometric cap.",
+      answer: "c",
+      why: "With $r = 2.00/2.04 \\approx 0.98$, the acid groups run out first and every chain carries OH ends. These cannot couple with each other, so $DP_{max} = (1+r)/(1-r) \\approx 100$ even at complete conversion of the acid.",
       concept: "$DP_n=(1+r)/(1+r-2rp)$; at $p=1$: $(1+r)/(1-r)$",
       tags: ["confused", "formula"],
+      distractors: {
+        a: "Step-growth polymerization has no radicals or chain-transfer step; the limit comes from stoichiometry leaving unreactive like end groups, not from transfer.",
+        b: "A small excess of one monomer does not meaningfully change the temperature; the limit is set by the shortage of the other functional group.",
+        d: "A diol is difunctional, so a small excess adds no branch points; it only changes which end group the chains carry and so limits growth.",
+      },
+      misconceptions: {
+        a: {
+          tag: "radical-transfer-in-step-growth",
+          kind: "conceptual",
+        },
+        b: {
+          tag: "excess-monomer-cools-reaction",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "excess-diol-branches",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 4,
+      rev: 2,
     },
     {
       id: "t2-12",
       type: "statement",
       diff: 3,
-      text: "Which statement(s) about the classification of polymerizations is/are correct?",
+      text: "Which statements about the classification of polymerizations are correct?",
       statements: [
-        { num: 1, text: "Addition vs condensation is a *chemical* classification (small molecule lost or not)." },
-        { num: 2, text: "Chain-growth vs step-growth is a *mechanistic* classification." },
-        { num: 3, text: "Polyurethane formation is an addition reaction that proceeds by a step-growth mechanism." },
-        { num: 4, text: "All condensation polymerizations are step-growth." },
+        {
+          num: 1,
+          text: "Addition versus condensation is a mechanistic classification, based on whether the active centre is a radical or an ion.",
+        },
+        {
+          num: 2,
+          text: "Chain-growth versus step-growth describes how chains grow: monomer adding to a few active ends, or reaction between molecules carrying functional groups.",
+        },
+        {
+          num: 3,
+          text: "Polyurethane formation from a diisocyanate and a diol releases no small molecule, yet it grows by a step-growth mechanism.",
+        },
+        {
+          num: 4,
+          text: "Polyesterification with loss of water is a condensation polymerization that proceeds by step-growth kinetics.",
+        }
       ],
       options: [
-        { label: "a", text: "4 only" },
-        { label: "b", text: "2 and 4 only" },
-        { label: "c", text: "1, 2, 3 and 4" },
-        { label: "d", text: "1, 2 and 3 only" }
+        {
+          label: "a",
+          text: "1 and 4 only",
+        },
+        {
+          label: "b",
+          text: "1, 2 and 3",
+        },
+        {
+          label: "c",
+          text: "2, 3 and 4",
+        },
+        {
+          label: "d",
+          text: "3 only",
+        }
       ],
-      answer: "d",
-      why: "1–3 correct. Item 4 is false: polyurethane (–NCO + –OH, nothing eliminated = *addition*) proceeds **step-growth**; conversely some ring-opening additions are chain-growth. The two axes are independent.",
+      answer: "c",
+      why: "Addition versus condensation is a chemical classification, while chain-growth versus step-growth is mechanistic, so statement 1 is false. Statements 2, 3 and 4 are true: polyurethane formation loses no small molecule yet grows by step-growth, and polyesterification is a step-growth condensation.",
       distractors: {
-        c: "Item 4 collapses the two orthogonal classifications — exactly the trap.",
+        a: "This accepts the false statement 1, which confuses the chemical classification with the mechanism, and rejects true statements 2 and 3 about growth mechanism.",
+        b: "This accepts false statement 1 and rejects true statement 4, missing that condensation reactions such as polyesterification grow by step-growth kinetics.",
+        d: "This keeps only statement 3 and wrongly rejects statements 2 and 4, so it misses that growth mechanism is a separate classification axis.",
       },
       concept: "two independent axes: chemistry × mechanism",
       tags: ["confused"],
+      misconceptions: {
+        a: {
+          tag: "chemistry-vs-mechanism-confused",
+          kind: "conceptual",
+        },
+        b: {
+          tag: "condensation-not-step-growth",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "single-axis-thinking",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t2-13",
@@ -290,21 +457,50 @@ const T2: TopicSource = {
       id: "t2-14",
       type: "numerical",
       diff: 3,
-      text: "A step-growth polymerization uses a diacid and a diamine with a molar ratio $r = 0.995$ (less/more abundant group). The maximum $DP$ at full conversion of the limiting group is:",
+      text: "Nylon-6,6 is made from 1.00 mol of adipic acid and 1.02 mol of hexamethylenediamine. Take $r$ as the ratio of the limiting to the excess functional groups. Using $DP_{max} = (1+r)/(1-r)$ at complete conversion of the limiting groups, estimate $DP_{max}$ to the nearest whole number.",
       options: [
-        { label: "a", text: "200" },
-        { label: "b", text: "399" },
-        { label: "c", text: "100" },
-        { label: "d", text: "1000" }
+        {
+          label: "a",
+          text: "10",
+        },
+        {
+          label: "b",
+          text: "26",
+        },
+        {
+          label: "c",
+          text: "51",
+        },
+        {
+          label: "d",
+          text: "101",
+        }
       ],
-      answer: "b",
-      why: "$DP_{max} = \\dfrac{1+r}{1-r} = \\dfrac{1.995}{0.005} = \\mathbf{399}$.",
+      answer: "d",
+      why: "Acid groups total 2.00 mol and amine groups 2.04 mol, so $r = 2.00/2.04 = 0.980$. Then $DP_{max} = (1+0.980)/(1-0.980) \\approx 101$. A 2% imbalance therefore caps the chain at about 100 units.",
       distractors: {
-        c: "100 is the degree of polymerization at 99% conversion for a perfectly balanced system; here the stated stoichiometric imbalance imposes a different maximum.",
-        d: "1000 would need $r \\approx 0.998$.",
+        a: "This comes from a decimal slip in the denominator, using $1-r \\approx 0.196$ instead of 0.0196, which divides by ten times too much.",
+        b: "This uses $1/(2(1-r))$, wrongly halving the Carothers form and dropping the numerator $1+r$, which gives about 26 instead of 101.",
+        c: "This uses $1/(1-r)$ and forgets the $1+r$ numerator, which for $r\\approx 0.98$ halves the correct value to about 51.",
       },
       concept: "$DP_{max} = (1+r)/(1-r)$",
       tags: ["numeric", "formula"],
+      misconceptions: {
+        a: {
+          tag: "decimal-slip-denominator",
+          kind: "mathematical",
+        },
+        b: {
+          tag: "halved-carothers-form",
+          kind: "mathematical",
+        },
+        c: {
+          tag: "dropped-one-plus-r",
+          kind: "mathematical",
+        },
+      },
+      qsLevel: 4,
+      rev: 2,
     },
         {
       "id": "t2-15",
@@ -465,42 +661,98 @@ const T2: TopicSource = {
       id: "t2-22",
       type: "numerical",
       diff: 4,
-      text: "The kinetic chain length is $\\nu = 1000$ repeat units per radical chain. Of termination events, 60% occur by combination and 40% by disproportionation. What is the number-average DP of the resulting dead polymer molecules?",
+      text: "In a free-radical polymerization the kinetic chain length is $\\nu = 600$ repeat units per radical chain. Of all termination events, 80% occur by combination and 20% by disproportionation. Estimate the number-average degree of polymerization of the dead polymer, to the nearest whole number.",
       options: [
-        { label: "a", text: "1,200" },
-        { label: "b", text: "1,000" },
-        { label: "c", text: "1,429" },
-        { label: "d", text: "1,600" }
+        {
+          label: "a",
+          text: "500",
+        },
+        {
+          label: "b",
+          text: "600",
+        },
+        {
+          label: "c",
+          text: "667",
+        },
+        {
+          label: "d",
+          text: "1000",
+        }
       ],
-      answer: "c",
-      why: "Each termination event consumes two radical chains, giving approximately $2\\nu=2000$ repeat units per event. A combination event produces one dead molecule, whereas a disproportionation event produces two. For $N$ termination events, the number of molecules is $0.60N+2(0.40N)=1.40N$. Thus $DP_n=2\\nu/1.40=2000/1.40\\approx\\mathbf{1429}$ repeat units per molecule.",
+      answer: "d",
+      why: "Each termination event consumes two radical chains, so it accounts for about $2\\nu = 1200$ repeat units. Combination gives one molecule and disproportionation gives two, so there are $0.80 + 2(0.20) = 1.20$ molecules per event. Then $DP_n = 1200/1.20 = 1000$.",
       distractors: {
-        a: "1,200 incorrectly averages the DP per event without accounting for the extra dead molecule formed by disproportionation.",
-        b: "1,000 is the DP for a population terminated entirely by disproportionation.",
-        d: "1,600 incorrectly weights the two event types by event fractions while treating each event as one molecule."
+        a: "This uses $\\nu$ instead of $2\\nu$ in the numerator, so $600/1.20 = 500$, ignoring that each event consumes two radical chains.",
+        b: "This assumes every termination is disproportionation, which gives $DP_n = \\nu = 600$, and ignores the 80% of events that join two chains.",
+        c: "This swaps the fractions, treating 80% as disproportionation and 20% as combination, giving $1200/1.80 \\approx 667$ instead of 1000.",
       },
       concept: "$DP_n=\\frac{2\\nu}{f_{comb}+2f_{dis}}$ when fractions refer to termination events.",
       tags: ["numeric", "formula"],
+      misconceptions: {
+        a: {
+          tag: "used-nu-not-two-nu",
+          kind: "mathematical",
+        },
+        b: {
+          tag: "all-disproportionation",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "swapped-termination-fractions",
+          kind: "mathematical",
+        },
+      },
+      qsLevel: 4,
+      rev: 2,
     },
     {
       id: "t2-23",
       type: "concept",
       diff: 2,
-      text: "Why is free-radical polymerization the most widely used industrial mechanism?",
+      text: "A company must pick one route for making a commodity vinyl polymer on a very large scale, in plants where traces of water and polar impurities in the feed are hard to remove. Which feature of free-radical polymerization explains why it is usually chosen?",
       options: [
-        { label: "a", text: "It requires no initiator or thermal control, so all monomers can be polymerized in an ordinary open vessel." },
-        { label: "b", text: "It is more sensitive than ionic polymerization to water and polar functional groups, making it easy to purify and control." },
-        { label: "c", text: "It accepts many monomers and functional groups, uses practical initiators, and tolerates more process variation than ionic routes." },
-        { label: "d", text: "It is the only mechanism that produces stereoregular polymers and guarantees the highest molecular weight for any monomer." }
+        {
+          label: "a",
+          text: "Radical chain ends tolerate water and polar groups, so it runs in bulk, solution, suspension or emulsion with ordinary-grade feeds.",
+        },
+        {
+          label: "b",
+          text: "Radicals add monomer with high stereoregularity, so crystalline polymers with high melting points form with little process control.",
+        },
+        {
+          label: "c",
+          text: "Radical systems have no termination step, so chains grow until monomer runs out and give very narrow molecular weight distributions.",
+        },
+        {
+          label: "d",
+          text: "It uses cheap carbanion initiators that react quickly at room temperature, even in water-based media, and give living chains.",
+        }
       ],
-      answer: "c",
-      why: "Radicals are **chemically tolerant** (unlike ionic systems, they survive trace impurities and water) and can run in bulk, solution, suspension or emulsion — ideal for commodity production.",
+      answer: "a",
+      why: "Radical propagating centres are chemically tolerant: unlike carbanions and carbocations they survive trace water and many functional groups. That lets the process run in several practical media with commercial-grade monomer, which is why it dominates commodity production.",
       distractors: {
-        a: "Radical polymerization requires an initiator and appropriate process control; it is not safe or suitable for every monomer in an open vessel.",
-        b: "Ionic polymerization is generally more sensitive to water and other impurities than conventional free-radical polymerization.",
-        d: "Stereoregularity is associated with suitable stereospecific coordination catalysts; radical polymerization does not guarantee it.",
+        b: "Free-radical addition is generally poorly stereospecific and gives atactic chains; stereoregular polymers need coordination catalysts such as Ziegler-Natta systems.",
+        c: "Radical polymerization terminates by combination or disproportionation, which gives broad distributions; a lack of termination is the feature of living ionic systems.",
+        d: "Carbanions are destroyed by water, and radical polymerization uses initiators such as peroxides and azo compounds, which give dead rather than living chains.",
       },
       tags: ["revision"],
+      misconceptions: {
+        b: {
+          tag: "radicals-give-stereoregularity",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "radical-has-no-termination",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "radical-uses-carbanions",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 2,
+      rev: 2,
     },
     {
       id: "t2-24",
@@ -550,27 +802,67 @@ const T2: TopicSource = {
       id: "t2-26",
       type: "statement",
       diff: 2,
-      text: "Which statement(s) about ionic polymerization is/are correct?",
+      text: "Which statements about ionic chain polymerization are correct?",
       statements: [
-        { num: 1, text: "Cationic polymerization is typically initiated by Lewis or Brønsted acids." },
-        { num: 2, text: "Anionic systems can be living if rigorously free of impurities." },
-        { num: 3, text: "Both cationic and anionic polymerization usually show a bimolecular termination step like radical systems." },
-        { num: 4, text: "Electron-withdrawing groups on the monomer favour anionic propagation." },
+        {
+          num: 1,
+          text: "Cationic polymerization is usually started by organolithium bases such as butyllithium.",
+        },
+        {
+          num: 2,
+          text: "Anionic propagation is favoured by electron-withdrawing substituents on the monomer, such as nitrile or ester groups.",
+        },
+        {
+          num: 3,
+          text: "Cationic propagation is favoured by electron-donating substituents on the monomer, as in isobutylene and vinyl ethers.",
+        },
+        {
+          num: 4,
+          text: "Under rigorously purified conditions, anionic polymerization can proceed without termination and give living chains.",
+        }
       ],
       options: [
-        { label: "a", text: "1, 2, 3 and 4" },
-        { label: "b", text: "3 and 4 only" },
-        { label: "c", text: "1, 2 and 4 only" },
-        { label: "d", text: "1 and 2 only" }
+        {
+          label: "a",
+          text: "1 and 2 only",
+        },
+        {
+          label: "b",
+          text: "2, 3 and 4",
+        },
+        {
+          label: "c",
+          text: "1, 3 and 4",
+        },
+        {
+          label: "d",
+          text: "1, 2, 3 and 4",
+        }
       ],
-      answer: "c",
-      why: "1, 2, 4 correct. Item 3 false — ionic systems often **lack** bimolecular termination entirely (that is what makes living anionic polymerization possible).",
+      answer: "b",
+      why: "Cationic polymerization is started by acids, not by organolithium bases, so statement 1 is false. Statements 2, 3 and 4 are true: electron-withdrawing groups stabilise anionic chain ends, electron-donating groups stabilise carbocations, and pure anionic systems can stay living.",
       distractors: {
-        a: "Includes statement 3, which is false: ionic systems do not generally require the same bimolecular termination mechanism as radical chains.",
-        b: "Omits true statements 1 and 2 and includes false statement 3.",
-        d: "Omits statement 4, which is also correct for monomers bearing electron-withdrawing groups that stabilize anionic chain ends.",
+        a: "This accepts false statement 1 and omits true statements 3 and 4, which link substituent electronic effects to cationic and anionic propagation.",
+        c: "This accepts false statement 1 about organolithium initiators for cationic systems and wrongly rejects statement 2 on the living character of pure anionic systems.",
+        d: "This includes false statement 1: organolithium compounds are strong bases that start anionic polymerization, whereas cationic systems need Lewis or Brønsted acids.",
       },
       tags: ["confused"],
+      misconceptions: {
+        a: {
+          tag: "cationic-started-by-base",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "rejects-living-anionic",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "accepts-all-statements",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 2,
+      rev: 2,
     },
     {
       id: "t2-27",
@@ -618,21 +910,49 @@ const T2: TopicSource = {
       id: "t2-29",
       type: "concept",
       diff: 3,
-      text: "Coordination (metallocene) catalysts differ from Ziegler–Natta catalysts chiefly in that:",
+      text: "A film-grade polyethylene made with a metallocene catalyst shows a much narrower molecular weight distribution and more even comonomer incorporation than a grade made with a conventional Ziegler-Natta catalyst. What best accounts for this?",
       options: [
-        { label: "a", text: "Metallocenes often act as single-site catalysts, giving more uniform active sites, narrower MWD and better comonomer control." },
-        { label: "b", text: "Metallocenes work only by anionic initiation, unlike the coordination-insertion mechanism of Ziegler–Natta catalysts." },
-        { label: "c", text: "Ziegler–Natta catalysts are living systems that prevent every termination event and always produce monodisperse chains." },
-        { label: "d", text: "Metallocenes cannot polymerize ethylene because their active sites are too crowded for small olefin molecules." }
+        {
+          label: "a",
+          text: "Metallocenes polymerize by a living anionic route, so chain length follows the monomer-to-initiator ratio and chains are monodisperse.",
+        },
+        {
+          label: "b",
+          text: "Metallocene sites insert ethylene by a radical mechanism with almost no termination, so the chain lengths come out nearly identical.",
+        },
+        {
+          label: "c",
+          text: "The metallocene has one well-defined type of active site, so every chain grows under the same conditions, unlike multi-site Ziegler-Natta.",
+        },
+        {
+          label: "d",
+          text: "Ziegler-Natta catalysts are soluble single-site species, whereas metallocenes are solid with many surface sites, so metallocene product is uniform.",
+        }
       ],
-      answer: "a",
-      why: "Metallocenes commonly provide more uniform, well-defined active sites than conventional multi-site Ziegler–Natta catalysts. This often gives narrower molecular-weight distributions and improved control of comonomer incorporation; it does not mean every metallocene system has identical behaviour.",
+      answer: "c",
+      why: "Metallocene catalysts are single-site: all active centres have the same environment and so the same kinetics. This gives narrow molecular weight distributions and uniform comonomer incorporation. Conventional Ziegler-Natta catalysts have several kinds of site, producing a broader distribution.",
       distractors: {
-        b: "Metallocenes are coordination catalysts; they do not work only by anionic initiation.",
-        d: "Metallocenes can polymerize ethylene; their active sites are widely used for olefin polymerization.",
-        c: "Conventional Ziegler–Natta systems are not generally living or monodisperse; chain transfer and termination can occur.",
+        a: "Metallocenes work by coordination-insertion, not anionic initiation, and they are not living systems, so chain length is not simply set by a monomer-to-initiator ratio.",
+        b: "Coordination-insertion polymerization is not a radical mechanism, and metallocene chains still end by chain transfer or beta-hydride elimination, so termination is present.",
+        d: "This reverses the facts: conventional Ziegler-Natta catalysts are heterogeneous with several site types, while metallocenes are generally uniform single-site catalysts.",
       },
       tags: ["revision"],
+      misconceptions: {
+        a: {
+          tag: "metallocene-is-living-anionic",
+          kind: "conceptual",
+        },
+        b: {
+          tag: "coordination-as-radical",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "reversed-site-uniformity",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t2-30",
@@ -707,38 +1027,98 @@ const T2: TopicSource = {
       id: "t2-33",
       type: "compare",
       diff: 2,
-      text: "Condensation (Carothers) vs addition polymerization — which statement is correct?",
+      text: "Scheme X joins hexamethylenediamine and adipic acid and releases water. Scheme Y opens the C=C bond of vinyl chloride and releases nothing. Which statement about how these two are classified is correct?",
       options: [
-        { label: "a", text: "Addition polymerization always reaches a higher molecular weight than any step-growth process at the same conversion." },
-        { label: "b", text: "Condensation polymerization always requires a radical initiator, while addition polymerization proceeds without reactive chain ends." },
-        { label: "c", text: "Typical condensation reactions eliminate a small molecule such as water; addition polymerization adds unsaturated monomer without that by-product." },
-        { label: "d", text: "Condensation polymerization is always chain-growth, whereas addition polymerization is always step-growth and follows Carothers' equation." }
+        {
+          label: "a",
+          text: "X is an addition polymerization because monomers join end to end, and Y is a condensation polymerization because the double bond is lost.",
+        },
+        {
+          label: "b",
+          text: "X is a condensation polymerization that grows by step-growth, whereas Y is an addition polymerization that grows through active chain ends.",
+        },
+        {
+          label: "c",
+          text: "X and Y are both chain-growth, because they build long polymer molecules from small monomers in a repeating pattern.",
+        },
+        {
+          label: "d",
+          text: "X needs a radical initiator and carries reactive ends throughout, whereas Y has no reactive chain ends and follows Carothers' equation.",
+        }
       ],
-      answer: "c",
-      why: "That is the definition of the **chemical** classification: loss of a small molecule (condensation) vs net addition across a double bond or ring (addition).",
+      answer: "b",
+      why: "Loss of a small molecule such as water makes X a condensation polymerization, and its monomers react step by step. Y adds across the double bond with no by-product, so it is an addition polymerization that grows at a few active chain ends.",
       distractors: {
-        d: "Most condensations are step-growth, but polyurethane addition is step-growth too — the axes differ.",
+        a: "This inverts the definitions: addition polymerization loses no small molecule, while the loss of water in X is what marks it as condensation.",
+        c: "Both build long chains, but X grows by reaction between any functional groups, which is step-growth, so only Y is chain-growth.",
+        d: "This swaps the mechanisms: Y has active chain ends and needs an initiator, whereas X follows Carothers' equation and needs no initiator.",
       },
       tags: ["revision"],
+      misconceptions: {
+        a: {
+          tag: "swapped-addition-condensation",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "all-polymerization-chain-growth",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "swapped-mechanisms",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 2,
+      rev: 2,
     },
     {
       id: "t2-34",
       type: "numerical",
       diff: 4,
-      text: "A reactor runs free-radical polymerization. Doubling $[M]$ and halving $[I]$ changes $R_p$ by the factor:",
+      text: "In a free-radical polymerization, the monomer concentration $[M]$ is raised by 50% and the initiator concentration $[I]$ is raised ninefold, with everything else unchanged. By what factor does the polymerization rate $R_p$ change, to two significant figures?",
       options: [
-        { label: "a", text: "4.00" },
-        { label: "b", text: "1.41" },
-        { label: "c", text: "1.00" },
-        { label: "d", text: "2.00" }
+        {
+          label: "a",
+          text: "4.5",
+        },
+        {
+          label: "b",
+          text: "0.50",
+        },
+        {
+          label: "c",
+          text: "1.5",
+        },
+        {
+          label: "d",
+          text: "3.0",
+        }
       ],
-      answer: "b",
-      why: "$R_p \\propto [M][I]^{1/2}$, so the factor is $2\\times(1/2)^{1/2}=\\sqrt{2}\\approx 1.41$.",
+      answer: "a",
+      why: "The steady-state rate is $R_p \\propto [M][I]^{1/2}$. The factor is therefore $1.5 \\times 9^{1/2} = 1.5 \\times 3 = 4.5$.",
       distractors: {
-        d: "2 ignores the square-root dependence on initiator.",
+        b: "This is the factor for the degree of polymerization, which scales as $[M]/[I]^{1/2}$, giving $1.5/3 = 0.50$ instead of the rate.",
+        c: "This ignores the change in initiator concentration and keeps only the 1.5 factor for monomer, as if the rate did not depend on $[I]$.",
+        d: "This keeps only the square-root effect of the initiator, $9^{1/2}=3$, and forgets the first-order dependence on monomer concentration.",
       },
       concept: "$R_p \\propto [M][I]^{1/2}$",
       tags: ["numeric", "formula"],
+      misconceptions: {
+        b: {
+          tag: "used-dp-scaling",
+          kind: "mathematical",
+        },
+        c: {
+          tag: "ignored-initiator-term",
+          kind: "mathematical",
+        },
+        d: {
+          tag: "ignored-monomer-term",
+          kind: "mathematical",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t2-35",
@@ -760,17 +1140,50 @@ const T2: TopicSource = {
       id: "t2-36",
       type: "higher",
       diff: 4,
-      text: "A polymer sample has PDI close to 2, and NMR confirms two hydroxyl end groups per chain. Which synthesis could plausibly produce this result?",
+      text: "A polymer sample has a PDI close to 2, and NMR shows two hydroxyl end groups on each chain. Which synthesis could plausibly give this result?",
       options: [
-        { label: "a", text: "High-conversion step-growth polyester synthesis from a diacid and a diol, using a slight diol excess to produce hydroxyl-terminated chains." },
-        { label: "b", text: "Ziegler–Natta coordination usually produces hydroxyl-terminated chains in a perfectly uniform distribution." },
-        { label: "c", text: "Living anionic polymerization typically leaves two hydroxyl end groups on every chain without a separate termination step." },
-        { label: "d", text: "Free-radical termination by combination is the most likely route because it creates two hydroxyl ends on every chain." }
+        {
+          label: "a",
+          text: "Ziegler-Natta polymerization of propylene, since its multi-site catalyst terminates chains with hydroxyl groups and gives a PDI near 2.",
+        },
+        {
+          label: "b",
+          text: "High-conversion step-growth polymerization of a diacid with a slight excess of diol, giving hydroxyl-terminated chains and a PDI near 2.",
+        },
+        {
+          label: "c",
+          text: "Living anionic polymerization of styrene, because the carbanion end becomes hydroxyl with no added reagent and the PDI stays near 2.",
+        },
+        {
+          label: "d",
+          text: "Free-radical polymerization of styrene started with benzoyl peroxide, since termination by combination leaves a hydroxyl group at both ends.",
+        }
       ],
-      answer: "a",
-      why: "An ideal high-conversion step-growth polyester can approach the most-probable Flory distribution, for which $M_w/M_n$ approaches 2. A deliberate slight diol excess leaves hydroxyl end groups on the chains. The end-group identity follows the chosen monomer stoichiometry; it is not a general feature of every polyester or polyamide.",
+      answer: "b",
+      why: "A step-growth polyester at high conversion approaches the most probable (Flory) distribution with $M_w/M_n \\to 2$. A slight diol excess means the chains end in OH groups, so both observations fit. The end groups come from the chosen stoichiometry.",
       concept: "Flory distribution: PDI → 2 for step-growth",
       tags: ["confused"],
+      distractors: {
+        a: "Ziegler-Natta chains normally terminate by transfer to hydrogen or monomer, giving alkyl or vinyl ends, and multi-site catalysts give PDI well above 2.",
+        c: "Living anionic chains have very narrow distributions, with PDI near 1.05, and carry hydroxyl ends only after a separate end-capping step such as ethylene oxide.",
+        d: "Benzoyl peroxide fragments leave phenyl or benzoate ends, not hydroxyl groups, and termination by combination gives an ideal PDI of about 1.5, not 2.",
+      },
+      misconceptions: {
+        a: {
+          tag: "zn-gives-hydroxyl-ends",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "living-anionic-pdi-near-2",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "radical-combination-gives-oh",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 4,
+      rev: 2,
     },
   ],
 };
