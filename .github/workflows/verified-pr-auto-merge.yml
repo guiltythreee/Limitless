@@ -157,6 +157,24 @@ jobs:
               continue
             fi
 
+            # Backfill the trusted semantic review for existing PRs as well as newly
+            # opened/synchronized PRs. The check is tied to this exact head SHA; once
+            # created, later controller runs wait for it instead of dispatching again.
+            if [[ "$author" != "dependabot[bot]" ]]; then
+              semantic_review_count="$(gh api --paginate --slurp "repos/$GH_REPO/commits/$head_sha/check-runs?per_page=100" | jq '[.[][]? | select(.name == "Independent semantic review")] | length')"
+              if [[ "$semantic_review_count" == "0" ]]; then
+                if gh workflow run independent-semantic-review.yml --repo "$GH_REPO" --ref main -f "pr_number=$number"; then
+                  report_status "SEMANTIC_REVIEW_DISPATCHED" "No exact-head semantic review existed; dispatched the trusted-main reviewer. The controller will retry after the review completes."
+                  echo "Dispatched independent semantic review for PR #$number at $head_sha."
+                else
+                  report_status "AUTOMATION_ERROR" "The exact-head semantic review was missing and trusted-main workflow_dispatch failed. Check LIMITLESS_AUTOMERGE_TOKEN Actions permissions and the reviewer workflow."
+                  echo "::warning::Could not dispatch independent semantic review for PR #$number."
+                fi
+                echo "::endgroup::"
+                continue
+              fi
+            fi
+
             changed_files="$(gh api --paginate "repos/$GH_REPO/pulls/$number/files?per_page=100" --jq '.[].filename' | jq -R . | jq -s .)"
             policy_input="$(jq -n --argjson pr "$pr" --argjson files "$changed_files" --arg repository_full_name "$GH_REPO" '{files: $files, body: $pr.body, title: $pr.title, author: $pr.user.login, labels: $pr.labels, draft: $pr.draft, headRepoFullName: $pr.head.repo.full_name, repositoryFullName: $repository_full_name}')"
             policy_decision="$(printf '%s' "$policy_input" | node .github/scripts/pr-automerge-policy.cjs)"
