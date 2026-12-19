@@ -1588,6 +1588,72 @@
       "sourceFingerprint": "3cc9635d"
     },
     {
+      "chapter": "ch04",
+      "n": 21,
+      "originalType": "E",
+      "sourceText": "A metal has molar heat capacity $C_p(T)=a+bT$ with $a=15\\ \\mathrm{J\\,mol^{-1}K^{-1}}$ and $b=0.03\\ \\mathrm{J\\,mol^{-1}K^{-2}}$. The heat required to raise $2\\ \\mathrm{mol}$ from $300\\ \\mathrm{K}$ to $400\\ \\mathrm{K}$ at constant pressure is approximately (to two significant figures):",
+      "updates": {
+        "text": "A metal has molar heat capacity $C_p(T)=a+bT$ with $a=15\\ \\mathrm{J\\,mol^{-1}K^{-1}}$ and $b=0.03\\ \\mathrm{J\\,mol^{-1}K^{-2}}$. The heat required to raise $2\\ \\mathrm{mol}$ from $300\\ \\mathrm{K}$ to $400\\ \\mathrm{K}$ at constant pressure is approximately (to two significant figures):",
+        "statements": [],
+        "options": [
+          {
+            "label": "a",
+            "text": "$5.1\\ \\mathrm{kJ}$"
+          },
+          {
+            "label": "b",
+            "text": "$5.4\\ \\mathrm{kJ}$"
+          },
+          {
+            "label": "c",
+            "text": "$7.2\\ \\mathrm{kJ}$"
+          },
+          {
+            "label": "d",
+            "text": "$10\\ \\mathrm{kJ}$"
+          }
+        ],
+        "answer": "a",
+        "keyExplanation": "Integrate: $Q_p=n[a(T_2-T_1)+\\tfrac12b(T_2^2-T_1^2)]=2[15(100)+0.015(160000-90000)]=2(1500+1050)=5100\\ \\mathrm{J}=5.1\\ \\mathrm{kJ}$. Because the heat capacity grows with temperature, the average value over the range is larger than the value at 300 K, so the heat is found by integration.",
+        "concise": "$Q_p=n\\int C_p\\,dT=n[a\\Delta T+\\tfrac12b(T_2^2-T_1^2)]\\approx5.1\\ \\mathrm{kJ}$.",
+        "detailed": "Integrate: $Q_p=n[a(T_2-T_1)+\\tfrac12b(T_2^2-T_1^2)]=2[15(100)+0.015(160000-90000)]=2(1500+1050)=5100\\ \\mathrm{J}=5.1\\ \\mathrm{kJ}$. Because the heat capacity grows with temperature, the average value over the range is larger than the value at 300 K, so the heat is found by integration.\n\n**Why the other options fail.** **(b)** Uses the heat capacity at the final temperature, $C_p(400\\ \\mathrm{K})=27$, times $n\\Delta T$, giving $5400\\ \\mathrm{J}$ and ignoring that $C_p$ changes during heating. **(c)** Integrates $bT$ as $b(T_2^2-T_1^2)$, dropping the factor $\\tfrac12$, so the second term doubles and the heat becomes $7200\\ \\mathrm{J}$. **(d)** Multiplies by the number of moles twice, so $4\\times2550=10200\\ \\mathrm{J}$ appears, twice the correct heat, from squaring $n$."
+      },
+      "sourceFingerprint": "d00fd446"
+    },
+    {
+      "chapter": "ch04",
+      "n": 22,
+      "originalType": "A",
+      "sourceText": "A hot copper block is dropped into water and the final temperature is found from an energy balance. Why can replacing the temperature-dependent $C_p(T)$ of copper by one constant average value introduce an error?",
+      "updates": {
+        "text": "A hot copper block is dropped into water and the final temperature is found from an energy balance. Why can replacing the temperature-dependent $C_p(T)$ of copper by one constant average value introduce an error?",
+        "statements": [],
+        "options": [
+          {
+            "label": "a",
+            "text": "The energy balance is no longer valid, because energy conservation applies only when $C_p$ is constant."
+          },
+          {
+            "label": "b",
+            "text": "The true $\\int C_p\\,dT$ over the temperature range differs from the constant-$C_p$ product, which shifts the result."
+          },
+          {
+            "label": "c",
+            "text": "A constant $C_p$ makes $\\Delta H$ depend on the path, so two routes give different heats for the same temperatures."
+          },
+          {
+            "label": "d",
+            "text": "The average is a constant-volume value, so the energy exchanged at constant pressure is misjudged by $nR$ per kelvin."
+          }
+        ],
+        "answer": "b",
+        "keyExplanation": "The enthalpy change is $\\Delta H=\\int C_p(T)\\,dT$. If $C_p$ varies appreciably, $C_{p,\\text{avg}}\\Delta T$ differs from the true integral, so the energy balance is solved with the wrong heat terms and gives a different final temperature.",
+        "concise": "$\\Delta H=\\int C_p(T)\\,dT$; a constant average $C_p$ approximates this integral and shifts the final temperature.",
+        "detailed": "The enthalpy change is $\\Delta H=\\int C_p(T)\\,dT$. If $C_p$ varies appreciably, $C_{p,\\text{avg}}\\Delta T$ differs from the true integral, so the energy balance is solved with the wrong heat terms and gives a different final temperature.\n\n**Why the other options fail.** **(a)** Claims energy conservation fails, but the balance stays valid for any heat capacity; only the heat terms used in it become inaccurate. **(c)** Says a constant Cp makes Delta H path dependent, but H stays a state function whatever form Cp takes, so the heat depends on end states. **(d)** Confuses the averaged Cp with Cv; the average is of the constant-pressure heat capacity, so there is no nR correction to apply."
+      },
+      "sourceFingerprint": "e7d1a69c"
+    },
+    {
       "chapter": "ch05",
       "n": 2,
       "originalType": "E",
@@ -4399,6 +4465,171 @@
       "sourceFingerprint": "190382b3"
     },
     {
+      "chapter": "ch09",
+      "n": 29,
+      "originalType": "E",
+      "sourceText": "A regular binary solution has excess Gibbs energy $G^E=\\Omega x_Ax_B$ with $\\Omega=16\\ \\mathrm{kJ\\,mol^{-1}}$ at a fixed temperature. At $x_A=0.30$, calculate the partial molar excess Gibbs energy of B, $\\bar G_B^E$, to two decimal places.",
+      "updates": {
+        "text": "A regular binary solution has excess Gibbs energy $G^E=\\Omega x_Ax_B$ with $\\Omega=16\\ \\mathrm{kJ\\,mol^{-1}}$ at a fixed temperature. At $x_A=0.30$, calculate the partial molar excess Gibbs energy of B, $\\bar G_B^E$, to two decimal places.",
+        "statements": [],
+        "options": [
+          {
+            "label": "a",
+            "text": "$3.36\\ \\mathrm{kJ\\,mol^{-1}}$"
+          },
+          {
+            "label": "b",
+            "text": "$7.84\\ \\mathrm{kJ\\,mol^{-1}}$"
+          },
+          {
+            "label": "c",
+            "text": "$1.44\\ \\mathrm{kJ\\,mol^{-1}}$"
+          },
+          {
+            "label": "d",
+            "text": "$4.80\\ \\mathrm{kJ\\,mol^{-1}}$"
+          }
+        ],
+        "answer": "c",
+        "keyExplanation": "For $G^E=\\Omega x_A(1-x_A)$, $\\bar G_B^E=G^E-x_A\\,dG^E/dx_A=\\Omega x_A^2$ (this equals $RT\\ln\\gamma_B$ for a regular solution). Thus substituting the numbers gives $16\\times0.30^2=1.44\\ \\mathrm{kJ\\,mol^{-1}}$.",
+        "concise": "Regular solution: $\\bar G_B^E=\\Omega x_A^2=RT\\ln\\gamma_B$, the square of the other component's fraction.",
+        "detailed": "For $G^E=\\Omega x_A(1-x_A)$, $\\bar G_B^E=G^E-x_A\\,dG^E/dx_A=\\Omega x_A^2$ (this equals $RT\\ln\\gamma_B$ for a regular solution). Thus substituting the numbers gives $16\\times0.30^2=1.44\\ \\mathrm{kJ\\,mol^{-1}}$.\n\n**Why the other options fail.** **(a)** Reports the integral excess energy of the whole solution, $\\Omega x_Ax_B=16(0.30)(0.70)=3.36$, instead of the partial molar quantity for B. **(b)** Uses $\\Omega x_B^2$ (with $x_B=0.70$), swapping the roles of the components; the partial excess energy of B depends on the fraction of the other component, A. **(d)** Uses $\\Omega x_A=16(0.30)=4.80$, dropping one power of $x_A$; the correct regular-solution result is quadratic in $x_A$, not linear."
+      },
+      "sourceFingerprint": "88c06ab5"
+    },
+    {
+      "chapter": "ch09",
+      "n": 32,
+      "originalType": "E",
+      "sourceText": "An ideal liquid mixture of A and B at a fixed temperature contains $x_B=0.65$ (the rest is A). The vapour pressure of pure liquid A at this temperature is $p_A^*=80\\ \\mathrm{kPa}$. Using Raoult's law, what is the partial pressure of A in the vapour, to the nearest 0.1 kPa?",
+      "updates": {
+        "text": "An ideal liquid mixture of A and B at a fixed temperature contains $x_B=0.65$ (the rest is A). The vapour pressure of pure liquid A at this temperature is $p_A^*=80\\ \\mathrm{kPa}$. Using Raoult's law, what is the partial pressure of A in the vapour, to the nearest 0.1 kPa?",
+        "statements": [],
+        "options": [
+          {
+            "label": "a",
+            "text": "$52.0\\ \\mathrm{kPa}$"
+          },
+          {
+            "label": "b",
+            "text": "$80.0\\ \\mathrm{kPa}$"
+          },
+          {
+            "label": "c",
+            "text": "$228.6\\ \\mathrm{kPa}$"
+          },
+          {
+            "label": "d",
+            "text": "$28.0\\ \\mathrm{kPa}$"
+          }
+        ],
+        "answer": "d",
+        "keyExplanation": "The mole fraction of A is $x_A=1-0.65=0.35$, so Raoult's law gives $p_A=x_Ap_A^*=0.35\\times80=28.0\\ \\mathrm{kPa}$. Only the fraction of A in the liquid scales its partial pressure.",
+        "concise": "Raoult's law: $p_A=x_Ap_A^*$, using A's own mole fraction.",
+        "detailed": "The mole fraction of A is $x_A=1-0.65=0.35$, so Raoult's law gives $p_A=x_Ap_A^*=0.35\\times80=28.0\\ \\mathrm{kPa}$. Only the fraction of A in the liquid scales its partial pressure.\n\n**Why the other options fail.** **(a)** Uses $x_B=0.65$ instead of $x_A=0.35$, giving $0.65\\times80=52$; the partial pressure of A depends on the mole fraction of A, not of B. **(b)** Quotes the pure-component pressure of A and ignores dilution by B; Raoult's law scales it by $x_A$ so A in a mixture is below 80 kPa. **(c)** Divides $p_A^*$ by $x_A$ (80/0.35) instead of multiplying, inverting Raoult's law; this would give a partial pressure above the pure-liquid value."
+      },
+      "sourceFingerprint": "76907260"
+    },
+    {
+      "chapter": "ch09",
+      "n": 35,
+      "originalType": "A",
+      "sourceText": "A dilute binary alloy has an equilibrium partition coefficient $k=C_s/C_l=0.3$ for its solute and freezes dendritically with negligible diffusion in the solid. Which description of the finished casting is correct?",
+      "updates": {
+        "text": "A dilute binary alloy has an equilibrium partition coefficient $k=C_s/C_l=0.3$ for its solute and freezes dendritically with negligible diffusion in the solid. Which description of the finished casting is correct?",
+        "statements": [],
+        "options": [
+          {
+            "label": "a",
+            "text": "Dendrite cores are solute-rich, since the solid takes up solute in preference to the liquid"
+          },
+          {
+            "label": "b",
+            "text": "Composition is uniform from core to boundary, since the interface partitions solute equally"
+          },
+          {
+            "label": "c",
+            "text": "The last-frozen interdendritic liquid is solute-rich, since solute is rejected at the interface"
+          },
+          {
+            "label": "d",
+            "text": "The last-frozen interdendritic liquid is solute-poor, since the solid retains solute at the interface"
+          }
+        ],
+        "answer": "c",
+        "keyExplanation": "With $k<1$ the solid forms with less solute than the liquid ($C_s=0.3C_l$), so the excess is pushed into the liquid ahead of the interface. With no solid-state diffusion the liquid keeps enriching, and the last interdendritic liquid freezes with the highest solute content (microsegregation).",
+        "concise": "$k<1$: solute is rejected into the liquid, so the last liquid to freeze is solute-rich.",
+        "detailed": "With $k<1$ the solid forms with less solute than the liquid ($C_s=0.3C_l$), so the excess is pushed into the liquid ahead of the interface. With no solid-state diffusion the liquid keeps enriching, and the last interdendritic liquid freezes with the highest solute content (microsegregation).\n\n**Why the other options fail.** **(a)** Treats the case as $k>1$, where solute prefers the solid; with $k=0.3$ the first solid at the dendrite core is poorer in solute than the liquid. **(b)** Describes $k=1$, where solid and liquid have equal concentrations; with $k=0.3$ the interface partitions solute strongly, so composition varies from core to boundary. **(d)** Inverts the ratio, reading $k$ as $C_l/C_s$; this wrongly makes the solid retain solute and leaves the final liquid depleted."
+      },
+      "sourceFingerprint": "170ad507"
+    },
+    {
+      "chapter": "ch09",
+      "n": 37,
+      "originalType": "E",
+      "sourceText": "A binary alloy has $C_0=2.0\\ \\mathrm{wt\\%}$ solute and partition coefficient $k=0.30$. Assuming Scheil conditions (no diffusion in the solid, complete mixing in the liquid), use $C_l=C_0(1-f_s)^{k-1}$ to estimate the liquid concentration when $f_s=0.60$, to three significant figures.",
+      "updates": {
+        "text": "A binary alloy has $C_0=2.0\\ \\mathrm{wt\\%}$ solute and partition coefficient $k=0.30$. Assuming Scheil conditions (no diffusion in the solid, complete mixing in the liquid), use $C_l=C_0(1-f_s)^{k-1}$ to estimate the liquid concentration when $f_s=0.60$, to three significant figures.",
+        "statements": [],
+        "options": [
+          {
+            "label": "a",
+            "text": "$1.05\\ \\mathrm{wt\\%}$"
+          },
+          {
+            "label": "b",
+            "text": "$12.7\\ \\mathrm{wt\\%}$"
+          },
+          {
+            "label": "c",
+            "text": "$3.80\\ \\mathrm{wt\\%}$"
+          },
+          {
+            "label": "d",
+            "text": "$3.45\\ \\mathrm{wt\\%}$"
+          }
+        ],
+        "answer": "c",
+        "keyExplanation": "$C_l=2.0\\times(1-0.60)^{0.30-1}=2.0\\times0.40^{-0.70}=2.0\\times1.899=3.80\\ \\mathrm{wt\\%}$. The liquid is enriched above $C_0$ because $k<1$ rejects solute and nothing diffuses back out of the solid.",
+        "concise": "Scheil: $C_l=C_0(1-f_s)^{k-1}$ rises steeply as $f_s\\to1$ for $k<1$, exceeding the lever-rule value.",
+        "detailed": "$C_l=2.0\\times(1-0.60)^{0.30-1}=2.0\\times0.40^{-0.70}=2.0\\times1.899=3.80\\ \\mathrm{wt\\%}$. The liquid is enriched above $C_0$ because $k<1$ rejects solute and nothing diffuses back out of the solid.\n\n**Why the other options fail.** **(a)** Uses the exponent $1-k=+0.70$ instead of $k-1=-0.70$, giving $2.0\\times0.4^{0.7}=1.05$; this falls below $C_0$, which contradicts solute rejection for $k<1$. **(b)** Divides the Scheil result by $k$ (3.80/0.30), confusing the liquid with a calculation for solid composition; $C_s=kC_l$ multiplies rather than divides. **(d)** Applies the equilibrium lever-rule expression $C_0/[1-f_s(1-k)]=3.45$ rather than Scheil; this assumes full diffusion in the solid, which the stem rules out."
+      },
+      "sourceFingerprint": "2281286b"
+    },
+    {
+      "chapter": "ch09",
+      "n": 38,
+      "originalType": "A",
+      "sourceText": "A large steel ingot is sectioned and analysed. The solute content is found to be higher near the top centre than near the bottom, over a distance of tens of centimetres. Which term and cause best describe this variation?",
+      "updates": {
+        "text": "A large steel ingot is sectioned and analysed. The solute content is found to be higher near the top centre than near the bottom, over a distance of tens of centimetres. Which term and cause best describe this variation?",
+        "statements": [],
+        "options": [
+          {
+            "label": "a",
+            "text": "Microsegregation, since rejected solute builds up between neighbouring dendrite arms"
+          },
+          {
+            "label": "b",
+            "text": "Macrosegregation, since solid-state diffusion spreads solute over centimetres after freezing"
+          },
+          {
+            "label": "c",
+            "text": "Neither, since partitioning at the interface leaves the bulk composition uniform in the ingot"
+          },
+          {
+            "label": "d",
+            "text": "Macrosegregation, since enriched liquid is carried by convection, shrinkage flow or gravity"
+          }
+        ],
+        "answer": "d",
+        "keyExplanation": "Variation over tens of centimetres is macrosegregation: solute-enriched (or depleted) liquid is physically transported by thermal or solutal convection, shrinkage-driven flow or gravity. Microsegregation is the local, dendrite-scale (micrometre) variation caused by solute rejection.",
+        "concise": "Macrosegregation is long-range solute redistribution by liquid flow; microsegregation is dendrite-scale.",
+        "detailed": "Variation over tens of centimetres is macrosegregation: solute-enriched (or depleted) liquid is physically transported by thermal or solutal convection, shrinkage-driven flow or gravity. Microsegregation is the local, dendrite-scale (micrometre) variation caused by solute rejection.\n\n**Why the other options fail.** **(a)** Correct about local enrichment, but this is microsegregation on the scale of dendrite arms (micrometres), not a variation spanning tens of centimetres. **(b)** Names macrosegregation but gives an impossible cause; solid-state diffusion of solute over centimetres is far too slow during or after freezing to create such a gradient. **(c)** Assumes interface partitioning alone keeps the ingot uniform; in fact rejection of solute is what creates the enriched liquid that then gets transported."
+      },
+      "sourceFingerprint": "877ce5d4"
+    },
+    {
       "chapter": "ch10",
       "n": 1,
       "originalType": "A",
@@ -5005,6 +5236,270 @@
         "answer": "c"
       },
       "sourceFingerprint": "21b32144"
+    },
+    {
+      "chapter": "ch10",
+      "n": 28,
+      "originalType": "A",
+      "sourceText": "The statistical (nearest-neighbour bond-counting) model used to derive the regular-solution result $\\Delta H_{\\text{mix}}=\\Omega x_Ax_B$ is built on which set of assumptions?",
+      "updates": {
+        "text": "The statistical (nearest-neighbour bond-counting) model used to derive the regular-solution result $\\Delta H_{\\text{mix}}=\\Omega x_Ax_B$ is built on which set of assumptions?",
+        "statements": [],
+        "options": [
+          {
+            "label": "a",
+            "text": "Unequal molar volumes, with a volume change on mixing that supplies the excess energy"
+          },
+          {
+            "label": "b",
+            "text": "Equal molar volumes, no volume change on mixing, and energy from counting A–A, B–B and A–B bonds"
+          },
+          {
+            "label": "c",
+            "text": "Strong A–B ordering, so that each atom is surrounded mostly by atoms of the other species"
+          },
+          {
+            "label": "d",
+            "text": "Non-random placement of atoms, giving less configurational entropy than the ideal value"
+          }
+        ],
+        "answer": "b",
+        "keyExplanation": "The model places A and B on a common lattice, so the molar volumes are equal and there is no volume change on mixing. The energy of the mixed crystal is obtained by counting A–A, B–B and A–B nearest-neighbour bonds. The atoms are placed at random, so the entropy of mixing keeps its ideal value.",
+        "concise": "Regular model: equal molar volumes, no volume change, bond counting, random mixing.",
+        "detailed": "The model places A and B on a common lattice, so the molar volumes are equal and there is no volume change on mixing. The energy of the mixed crystal is obtained by counting A–A, B–B and A–B nearest-neighbour bonds. The atoms are placed at random, so the entropy of mixing keeps its ideal value.\n\n**Why the other options fail.** **(a)** Unequal volumes and a mixing volume change belong to more general models; the regular model assumes equal molar volumes and no volume change, putting all non-ideality in the bond energies. **(c)** Strong ordering corresponds to $\\Omega<0$ and is not an assumption of the model; the neighbours are counted from a random distribution at any $\\Omega$. **(d)** Non-random mixing with reduced entropy is the quasi-chemical refinement; the regular model assumes random placement, so $\\Delta S_{\\text{mix}}$ is the ideal value."
+      },
+      "sourceFingerprint": "b21d52e5"
+    },
+    {
+      "chapter": "ch10",
+      "n": 29,
+      "originalType": "E",
+      "sourceText": "For the subregular model $\\Delta H_{\\text{mix}}=x_Ax_B(\\Omega_{AB}x_B+\\Omega_{BA}x_A)$, take $x_A=0.25$, $x_B=0.75$, $\\Omega_{AB}=20\\ \\mathrm{kJ\\,mol^{-1}}$ and $\\Omega_{BA}=8\\ \\mathrm{kJ\\,mol^{-1}}$. Calculate $\\Delta H_{\\text{mix}}$ in $\\mathrm{kJ\\,mol^{-1}}$, to two decimal places.",
+      "updates": {
+        "text": "For the subregular model $\\Delta H_{\\text{mix}}=x_Ax_B(\\Omega_{AB}x_B+\\Omega_{BA}x_A)$, take $x_A=0.25$, $x_B=0.75$, $\\Omega_{AB}=20\\ \\mathrm{kJ\\,mol^{-1}}$ and $\\Omega_{BA}=8\\ \\mathrm{kJ\\,mol^{-1}}$. Calculate $\\Delta H_{\\text{mix}}$ in $\\mathrm{kJ\\,mol^{-1}}$, to two decimal places.",
+        "statements": [],
+        "options": [
+          {
+            "label": "a",
+            "text": "$2.06\\ \\mathrm{kJ\\,mol^{-1}}$"
+          },
+          {
+            "label": "b",
+            "text": "$3.19\\ \\mathrm{kJ\\,mol^{-1}}$"
+          },
+          {
+            "label": "c",
+            "text": "$17.00\\ \\mathrm{kJ\\,mol^{-1}}$"
+          },
+          {
+            "label": "d",
+            "text": "$2.63\\ \\mathrm{kJ\\,mol^{-1}}$"
+          }
+        ],
+        "answer": "b",
+        "keyExplanation": "The composition-weighted interaction is $20(0.75)+8(0.25)=15+2=17\\ \\mathrm{kJ\\,mol^{-1}}$. Then $x_Ax_B=0.25\\times0.75=0.1875$, so $\\Delta H_{\\text{mix}}=0.1875\\times17=3.19\\ \\mathrm{kJ\\,mol^{-1}}$. Multiplying the weighted interaction by the composition product gives the heat of mixing in kilojoules per mole of solution.",
+        "concise": "$\\Delta H_{\\text{mix}}=0.1875\\times17=3.19\\ \\mathrm{kJ\\,mol^{-1}}$.",
+        "detailed": "The composition-weighted interaction is $20(0.75)+8(0.25)=15+2=17\\ \\mathrm{kJ\\,mol^{-1}}$. Then $x_Ax_B=0.25\\times0.75=0.1875$, so $\\Delta H_{\\text{mix}}=0.1875\\times17=3.19\\ \\mathrm{kJ\\,mol^{-1}}$. Multiplying the weighted interaction by the composition product gives the heat of mixing in kilojoules per mole of solution.\n\n**Why the other options fail.** **(a)** This pairs each parameter with the wrong mole fraction ($\\Omega_{AB}x_A+\\Omega_{BA}x_B=11$), giving $0.1875\\times11=2.06$; in the model $\\Omega_{AB}$ multiplies $x_B$. **(c)** This stops after the bracket, $17\\ \\mathrm{kJ\\,mol^{-1}}$, and forgets to multiply by the prefactor $x_Ax_B=0.1875$ that gives the enthalpy per mole of solution. **(d)** This replaces the weighted bracket by the plain average $(20+8)/2=14$, treating the model as regular, so $0.1875\\times14=2.63$ ignores the composition weighting."
+      },
+      "sourceFingerprint": "b327d3d7"
+    },
+    {
+      "chapter": "ch10",
+      "n": 30,
+      "originalType": "A",
+      "sourceText": "Two long polymers, each of $N=1000$ connected segments, are mixed at 50:50 by volume. A lattice model gives a far smaller entropy gain per unit volume than for mixing two small-molecule liquids at the same composition. What is the reason?",
+      "updates": {
+        "text": "Two long polymers, each of $N=1000$ connected segments, are mixed at 50:50 by volume. A lattice model gives a far smaller entropy gain per unit volume than for mixing two small-molecule liquids at the same composition. What is the reason?",
+        "statements": [],
+        "options": [
+          {
+            "label": "a",
+            "text": "Polymer chains have no conformational freedom, so mixing adds no configurational entropy"
+          },
+          {
+            "label": "b",
+            "text": "Polymer blends have a large negative enthalpy of mixing that cancels most of the entropy gain"
+          },
+          {
+            "label": "c",
+            "text": "Long chains are too large to mix at the segment level, so the lattice mixing picture does not apply"
+          },
+          {
+            "label": "d",
+            "text": "Each chain is a connected unit occupying $N$ sites, so far fewer placements exist and the entropy scales as $\\phi/N$"
+          }
+        ],
+        "answer": "d",
+        "keyExplanation": "A chain of $N$ connected segments is placed on the lattice as one unit, so the number of independent arrangements falls roughly by a factor $N$. The combinatorial entropy becomes $-R[(\\phi_A/N_A)\\ln\\phi_A+(\\phi_B/N_B)\\ln\\phi_B]$; for $N=1000$ that is about $1/1000$ of the small-molecule value. This is why Flory–Huggins uses volume fractions and degree-of-polymerisation factors.",
+        "concise": "Connected chains occupy $N$ sites at once, so entropy of mixing scales as $\\phi/N$.",
+        "detailed": "A chain of $N$ connected segments is placed on the lattice as one unit, so the number of independent arrangements falls roughly by a factor $N$. The combinatorial entropy becomes $-R[(\\phi_A/N_A)\\ln\\phi_A+(\\phi_B/N_B)\\ln\\phi_B]$; for $N=1000$ that is about $1/1000$ of the small-molecule value. This is why Flory–Huggins uses volume fractions and degree-of-polymerisation factors.\n\n**Why the other options fail.** **(a)** Chains still have configurational entropy; it is reduced by a factor of order $1/N$, not removed. 'None' overstates a real reduction. **(b)** This mixes up the entropy and enthalpy terms: the small entropy is a chain-connectivity effect, and polymer blends typically have a small positive (not large negative) $\\chi\\phi_A\\phi_B$ term. **(c)** Polymers can mix at the segment level (miscible blends exist); the connectivity reduces the entropy but does not make the lattice description inapplicable, which is the very basis of Flory–Huggins."
+      },
+      "sourceFingerprint": "6757d9cd"
+    },
+    {
+      "chapter": "ch10",
+      "n": 31,
+      "originalType": "E",
+      "sourceText": "In the Flory–Huggins expression $\\Delta G_{\\text{mix}}/RT=(\\phi_A/N_A)\\ln\\phi_A+(\\phi_B/N_B)\\ln\\phi_B+\\chi\\phi_A\\phi_B$, take a solvent A ($N_A=1$) and an oligomer B ($N_B=10$) at $\\phi_A=\\phi_B=0.5$ with $\\chi=0$. Evaluate $\\Delta G_{\\text{mix}}/RT$, to three decimal places.",
+      "updates": {
+        "text": "In the Flory–Huggins expression $\\Delta G_{\\text{mix}}/RT=(\\phi_A/N_A)\\ln\\phi_A+(\\phi_B/N_B)\\ln\\phi_B+\\chi\\phi_A\\phi_B$, take a solvent A ($N_A=1$) and an oligomer B ($N_B=10$) at $\\phi_A=\\phi_B=0.5$ with $\\chi=0$. Evaluate $\\Delta G_{\\text{mix}}/RT$, to three decimal places.",
+        "statements": [],
+        "options": [
+          {
+            "label": "a",
+            "text": "$-0.381$"
+          },
+          {
+            "label": "b",
+            "text": "$-0.347$"
+          },
+          {
+            "label": "c",
+            "text": "$-0.693$"
+          },
+          {
+            "label": "d",
+            "text": "$-3.812$"
+          }
+        ],
+        "answer": "a",
+        "keyExplanation": "With $\\chi=0$ the interaction term vanishes. The solvent term is $(0.5/1)\\ln0.5=-0.3466$ and the oligomer term is $(0.5/10)\\ln0.5=-0.0347$, so the total is $0.55\\ln0.5=-0.381$.",
+        "concise": "$\\Delta G_{\\text{mix}}/RT=0.55\\ln0.5=-0.381$ for $\\chi=0$.",
+        "detailed": "With $\\chi=0$ the interaction term vanishes. The solvent term is $(0.5/1)\\ln0.5=-0.3466$ and the oligomer term is $(0.5/10)\\ln0.5=-0.0347$, so the total is $0.55\\ln0.5=-0.381$.\n\n**Why the other options fail.** **(b)** This keeps only the solvent term ($-0.347$) and drops the oligomer term as negligible, but at $N_B=10$ it still contributes about 10% and cannot be left out. **(c)** This sets $N_A=N_B=1$ (ideal $x\\ln x$ mixing, $\\ln0.5=-0.693$), ignoring the chain-length division that Flory–Huggins introduces. **(d)** This multiplies the oligomer term by $N_B$ instead of dividing, giving $0.5\\ln0.5+5\\ln0.5=-3.81$; the chain length belongs in the denominator."
+      },
+      "sourceFingerprint": "5913f776"
+    },
+    {
+      "chapter": "ch10",
+      "n": 34,
+      "originalType": "A",
+      "sourceText": "A regular solution is quenched below its critical temperature to a composition that lies between the binodal and the spinodal. What is the state of this homogeneous solution?",
+      "updates": {
+        "text": "A regular solution is quenched below its critical temperature to a composition that lies between the binodal and the spinodal. What is the state of this homogeneous solution?",
+        "statements": [],
+        "options": [
+          {
+            "label": "a",
+            "text": "Metastable: small fluctuations decay, but a large enough nucleus can start phase separation"
+          },
+          {
+            "label": "b",
+            "text": "Absolutely stable: $G$ has positive curvature and no two-phase mixture has a lower $G$"
+          },
+          {
+            "label": "c",
+            "text": "Unstable: even an infinitesimal composition wave lowers $G$ and grows without a barrier"
+          },
+          {
+            "label": "d",
+            "text": "Critical: the two phases become indistinguishable as the binodal and spinodal merge"
+          }
+        ],
+        "answer": "a",
+        "keyExplanation": "Between the two curves $\\partial^2G/\\partial x^2>0$, so small fluctuations raise $G$ and decay. However, a common tangent lies below the curve, so a two-phase mixture has a lower $G$ than the homogeneous solution and a large enough nucleus can grow. This is the metastable state.",
+        "concise": "Between binodal and spinodal: metastable; nucleation needed for separation.",
+        "detailed": "Between the two curves $\\partial^2G/\\partial x^2>0$, so small fluctuations raise $G$ and decay. However, a common tangent lies below the curve, so a two-phase mixture has a lower $G$ than the homogeneous solution and a large enough nucleus can grow. This is the metastable state.\n\n**Why the other options fail.** **(b)** Positive curvature alone does not make the solution stable: the common tangent lies below the $G$ curve there, so phase separation would lower $G$ and the solution is only metastable. **(c)** This is the behaviour inside the spinodal, where curvature is negative; between the curves curvature is positive, so infinitesimal fluctuations decay. **(d)** The binodal and spinodal meet only at the critical point (the top of the gap); at a general composition between the curves the two phases are distinct."
+      },
+      "sourceFingerprint": "6c9ec6a2"
+    },
+    {
+      "chapter": "ch10",
+      "n": 36,
+      "originalType": "A",
+      "sourceText": "On a plot of molar Gibbs energy against composition for a binary system at fixed $T$ and $P$, a single straight line touches the $G$ curve at $x_B=0.20$ and again at $x_B=0.80$ and lies below the curve elsewhere. What does this construction identify?",
+      "updates": {
+        "text": "On a plot of molar Gibbs energy against composition for a binary system at fixed $T$ and $P$, a single straight line touches the $G$ curve at $x_B=0.20$ and again at $x_B=0.80$ and lies below the curve elsewhere. What does this construction identify?",
+        "statements": [],
+        "options": [
+          {
+            "label": "a",
+            "text": "The two inflection points where $\\partial^2G/\\partial x^2=0$, which bound the unstable region"
+          },
+          {
+            "label": "b",
+            "text": "The composition of maximum configurational entropy, located at the midpoint of the line"
+          },
+          {
+            "label": "c",
+            "text": "The pure-component Gibbs energies, read from where the line meets the $x_B=0$ and $x_B=1$ axes"
+          },
+          {
+            "label": "d",
+            "text": "Two coexisting phases at $x_B=0.20$ and $0.80$, with equal chemical potentials of each component in both"
+          }
+        ],
+        "answer": "d",
+        "keyExplanation": "A tangent touching the curve at two points means both phases share the same tangent slope and the same intercepts. Those intercepts are the chemical potentials $\\mu_A$ and $\\mu_B$, so each component has equal chemical potential in the two phases, the condition for equilibrium. The contact points $x_B=0.20$ and $0.80$ are the coexisting compositions (binodal).",
+        "concise": "Common tangent: coexisting equilibrium compositions with equal chemical potentials.",
+        "detailed": "A tangent touching the curve at two points means both phases share the same tangent slope and the same intercepts. Those intercepts are the chemical potentials $\\mu_A$ and $\\mu_B$, so each component has equal chemical potential in the two phases, the condition for equilibrium. The contact points $x_B=0.20$ and $0.80$ are the coexisting compositions (binodal).\n\n**Why the other options fail.** **(a)** Spinodal points come from setting the second derivative of $G$ to zero, not from a tangent line; they lie inside the contact points and a common tangent does not locate them. **(b)** The midpoint of the line has no special entropy meaning; maximum configurational entropy is at $x_B=0.5$ for the mixing term, unrelated to tangent contact points. **(c)** The intercepts of a tangent give the chemical potentials $\\mu_A$ and $\\mu_B$ in the solution, not the Gibbs energies of the pure components, which are the curve's end points."
+      },
+      "sourceFingerprint": "36fec731"
+    },
+    {
+      "chapter": "ch10",
+      "n": 37,
+      "originalType": "A",
+      "sourceText": "A measured miscibility gap in an A–B alloy has its critical point near $x_B\\approx0.35$, whereas a symmetric regular-solution model can only place it at $x_B=0.5$. Which feature of the subregular model lets it reproduce such a lopsided gap?",
+      "updates": {
+        "text": "A measured miscibility gap in an A–B alloy has its critical point near $x_B\\approx0.35$, whereas a symmetric regular-solution model can only place it at $x_B=0.5$. Which feature of the subregular model lets it reproduce such a lopsided gap?",
+        "statements": [],
+        "options": [
+          {
+            "label": "a",
+            "text": "A chain-length term in the entropy, as in the Flory–Huggins treatment of polymers"
+          },
+          {
+            "label": "b",
+            "text": "Short-range ordering in place of random mixing, which lowers the entropy at the critical composition"
+          },
+          {
+            "label": "c",
+            "text": "Different interaction parameters at the A-rich and B-rich ends, so $\\Delta H_{\\text{mix}}$ is not symmetric about 50:50"
+          },
+          {
+            "label": "d",
+            "text": "Unequal molar volumes of A and B, which shift the free-energy minimum towards the smaller atom"
+          }
+        ],
+        "answer": "c",
+        "keyExplanation": "The subregular form $\\Delta H_{\\text{mix}}=x_Ax_B(\\Omega_{AB}x_B+\\Omega_{BA}x_A)$ lets the effective interaction vary with composition. The enthalpy curve is then asymmetric, which gives asymmetric activity coefficients and moves the miscibility gap and its critical point away from $x_B=0.5$. The regular model has a single $\\Omega$, so its $\\Delta H_{\\text{mix}}$ and gap stay symmetric.",
+        "concise": "Subregular: two $\\Omega$ values make $\\Delta H_{\\text{mix}}$ asymmetric, shifting the gap.",
+        "detailed": "The subregular form $\\Delta H_{\\text{mix}}=x_Ax_B(\\Omega_{AB}x_B+\\Omega_{BA}x_A)$ lets the effective interaction vary with composition. The enthalpy curve is then asymmetric, which gives asymmetric activity coefficients and moves the miscibility gap and its critical point away from $x_B=0.5$. The regular model has a single $\\Omega$, so its $\\Delta H_{\\text{mix}}$ and gap stay symmetric.\n\n**Why the other options fail.** **(a)** A chain-length entropy is the Flory–Huggins extension for polymers; the A–B alloy here is monatomic, and the subregular model leaves the ideal entropy unchanged. **(b)** Short-range order is the quasi-chemical refinement. The subregular model keeps random mixing; the asymmetry comes from the enthalpy parameters, not the entropy. **(d)** The subregular model still assumes a common lattice with equal volumes; asymmetry arises from two interaction parameters, not from a size mismatch."
+      },
+      "sourceFingerprint": "891cbd95"
+    },
+    {
+      "chapter": "ch10",
+      "n": 38,
+      "originalType": "A",
+      "sourceText": "Polymer A has $N_A=1000$ segments and is blended 50:50 by volume with polymer B, using the same small positive $\\chi$ in both cases. Blend I has $N_B=1000$; blend II has $N_B=10$. Within Flory–Huggins theory, why is blend II more likely to be miscible?",
+      "updates": {
+        "text": "Polymer A has $N_A=1000$ segments and is blended 50:50 by volume with polymer B, using the same small positive $\\chi$ in both cases. Blend I has $N_B=1000$; blend II has $N_B=10$. Within Flory–Huggins theory, why is blend II more likely to be miscible?",
+        "statements": [],
+        "options": [
+          {
+            "label": "a",
+            "text": "Short chains lower the interaction parameter $\\chi$ in proportion to $1/N_B$"
+          },
+          {
+            "label": "b",
+            "text": "Short chains make $\\Delta H_{\\text{mix}}$ zero, because $\\chi$ vanishes when chain lengths differ"
+          },
+          {
+            "label": "c",
+            "text": "Short chains reduce the entropy of mixing, so $\\Delta G_{\\text{mix}}$ is less sensitive to $\\chi$"
+          },
+          {
+            "label": "d",
+            "text": "The $(\\phi_B/N_B)\\ln\\phi_B$ term is larger for small $N_B$, so the entropy gain offsets a positive $\\chi\\phi_A\\phi_B$ more easily"
+          }
+        ],
+        "answer": "d",
+        "keyExplanation": "The combinatorial entropy is $-R[(\\phi_A/N_A)\\ln\\phi_A+(\\phi_B/N_B)\\ln\\phi_B]$. At 50:50 it equals $0.5\\ln0.5\\,(1/N_A+1/N_B)$, which is $-0.0007$ for blend I but $-0.035$ for blend II. The larger entropy gain in blend II offsets the positive enthalpy term $\\chi\\phi_A\\phi_B$ far more effectively, so shorter chains behave more like solvent molecules.",
+        "concise": "Smaller $N_B$ gives a larger $\\phi_B/N_B$ entropy term, offsetting positive $\\chi$.",
+        "detailed": "The combinatorial entropy is $-R[(\\phi_A/N_A)\\ln\\phi_A+(\\phi_B/N_B)\\ln\\phi_B]$. At 50:50 it equals $0.5\\ln0.5\\,(1/N_A+1/N_B)$, which is $-0.0007$ for blend I but $-0.035$ for blend II. The larger entropy gain in blend II offsets the positive enthalpy term $\\chi\\phi_A\\phi_B$ far more effectively, so shorter chains behave more like solvent molecules.\n\n**Why the other options fail.** **(a)** In basic Flory–Huggins theory $\\chi$ describes segment–segment contacts and is not made smaller by shortening a chain; the chain-length effect enters through the entropy. **(b)** $\\chi\\phi_A\\phi_B$ does not vanish because chain lengths differ; it depends on the segment interactions and composition, so $\\Delta H_{\\text{mix}}$ is unchanged here. **(c)** This has the direction backwards: shorter chains increase the entropy of mixing (the $1/N$ factor grows), and that larger entropy is what favours miscibility."
+      },
+      "sourceFingerprint": "be986eaf"
     },
     {
       "chapter": "ch11",
@@ -5647,6 +6142,39 @@
         "answer": "d"
       },
       "sourceFingerprint": "0b2b975b"
+    },
+    {
+      "chapter": "ch11",
+      "n": 29,
+      "originalType": "E",
+      "sourceText": "Two competing reduction reactions have $\\Delta G_1^\\circ=-310{,}000+150\\,T$ and $\\Delta G_2^\\circ=-250{,}000+110\\,T$, both in $\\mathrm{J\\,mol^{-1}}$ with T in kelvin. At approximately what temperature, to the nearest $10\\ \\mathrm{K}$, do the two lines intersect?",
+      "updates": {
+        "text": "Two competing reduction reactions have $\\Delta G_1^\\circ=-310{,}000+150\\,T$ and $\\Delta G_2^\\circ=-250{,}000+110\\,T$, both in $\\mathrm{J\\,mol^{-1}}$ with T in kelvin. At approximately what temperature, to the nearest $10\\ \\mathrm{K}$, do the two lines intersect?",
+        "statements": [],
+        "options": [
+          {
+            "label": "a",
+            "text": "$2070\\ \\mathrm{K}$"
+          },
+          {
+            "label": "b",
+            "text": "$1500\\ \\mathrm{K}$"
+          },
+          {
+            "label": "c",
+            "text": "$2270\\ \\mathrm{K}$"
+          },
+          {
+            "label": "d",
+            "text": "$1770\\ \\mathrm{K}$"
+          }
+        ],
+        "answer": "b",
+        "keyExplanation": "At the intersection the two free energies are equal: $-310{,}000+150T=-250{,}000+110T$. Collecting terms gives $40T=60{,}000$, so $T=1500\\ \\mathrm{K}$. Above or below this point the lines swap order, and so does the more favourable reaction.",
+        "concise": "Intersection: equate $\\Delta G^\\circ$ values, $40T=60{,}000$, $T=1500\\ \\mathrm{K}$.",
+        "detailed": "At the intersection the two free energies are equal: $-310{,}000+150T=-250{,}000+110T$. Collecting terms gives $40T=60{,}000$, so $T=1500\\ \\mathrm{K}$. Above or below this point the lines swap order, and so does the more favourable reaction.\n\n**Why the other options fail.** **(a)** Solving $\\Delta G_1^\\circ=0$ alone gives $310{,}000/150\\approx2070\\ \\mathrm{K}$, the point where line 1 meets the axis, not where it meets line 2. **(c)** Solving $\\Delta G_2^\\circ=0$ alone gives $250{,}000/110\\approx2270\\ \\mathrm{K}$, the axis crossing of line 2; the intersection needs both lines set equal. **(d)** Adding 273 to the correct $1500\\ \\mathrm{K}$ gives about $1770\\ \\mathrm{K}$, a Celsius-kelvin slip; both equations are already in kelvin."
+      },
+      "sourceFingerprint": "cf12de0c"
     },
     {
       "chapter": "ch12",
@@ -6295,6 +6823,72 @@
       "sourceFingerprint": "1cfe92e5"
     },
     {
+      "chapter": "ch12",
+      "n": 27,
+      "originalType": "A",
+      "sourceText": "At fixed temperature and pressure, the solid and liquid Gibbs energy–composition curves of a binary alloy cross, and a common tangent touches the solid curve at $x=0.30$ and the liquid curve at $x=0.55$. Which state is stable for an alloy of overall composition $x=0.45$?",
+      "updates": {
+        "text": "At fixed temperature and pressure, the solid and liquid Gibbs energy–composition curves of a binary alloy cross, and a common tangent touches the solid curve at $x=0.30$ and the liquid curve at $x=0.55$. Which state is stable for an alloy of overall composition $x=0.45$?",
+        "statements": [],
+        "options": [
+          {
+            "label": "a",
+            "text": "A mixture of solid ($x=0.30$) and liquid ($x=0.55$), because the tangent line lies below both curves at $x=0.45$"
+          },
+          {
+            "label": "b",
+            "text": "The single phase whose curve is lower at $x=0.45$, because a mixture of two phases raises the total Gibbs energy"
+          },
+          {
+            "label": "c",
+            "text": "The single phase whose curve is higher at $x=0.45$, because it holds more free energy to drive the change"
+          },
+          {
+            "label": "d",
+            "text": "Solid and liquid at the composition where the two curves cross, because equal Gibbs energies mean equilibrium"
+          }
+        ],
+        "answer": "a",
+        "keyExplanation": "Equilibrium minimises the total Gibbs energy at fixed $T$ and $P$. At $x=0.45$ the straight common tangent lies below both single-phase curves, so a mixture of solid at 0.30 and liquid at 0.55 has the lowest Gibbs energy. Its fractions follow from the lever rule.",
+        "concise": "Stable state = lowest accessible $G$: between the tangent points a solid + liquid mixture on the common tangent beats either single phase.",
+        "detailed": "Equilibrium minimises the total Gibbs energy at fixed $T$ and $P$. At $x=0.45$ the straight common tangent lies below both single-phase curves, so a mixture of solid at 0.30 and liquid at 0.55 has the lowest Gibbs energy. Its fractions follow from the lever rule.\n\n**Why the other options fail.** **(b)** Mixing the two phases along the tangent lowers the Gibbs energy below either curve between the tangent points, so choosing the lower single-phase curve misses the lowest accessible state. **(c)** Equilibrium corresponds to the lowest accessible Gibbs energy, not the highest; a higher curve means a less stable arrangement that would transform spontaneously. **(d)** Equal Gibbs energy at a crossing point does not give equilibrium; the condition is equal chemical potentials of each component in both phases, which is what the common tangent encodes."
+      },
+      "sourceFingerprint": "8765d446"
+    },
+    {
+      "chapter": "ch12",
+      "n": 29,
+      "originalType": "A",
+      "sourceText": "In an ideal Cu–Ni model, the solid and the liquid both carry the same mixing term $RT\\sum x_i\\ln x_i$. On heating through the melting point of Cu, the liquid curve, previously the higher one, drops below the solid curve at the Cu end. What causes this change in relative stability?",
+      "updates": {
+        "text": "In an ideal Cu–Ni model, the solid and the liquid both carry the same mixing term $RT\\sum x_i\\ln x_i$. On heating through the melting point of Cu, the liquid curve, previously the higher one, drops below the solid curve at the Cu end. What causes this change in relative stability?",
+        "statements": [],
+        "options": [
+          {
+            "label": "a",
+            "text": "The Gibbs energy of fusion of pure Cu, $\\Delta H_{\\text{fus}}(1-T/T_m)$, changes sign at $T_m$ and moves the liquid curve below the solid"
+          },
+          {
+            "label": "b",
+            "text": "The ideal mixing term grows in size with temperature and lowers the liquid curve while the solid curve stays where it was"
+          },
+          {
+            "label": "c",
+            "text": "The gas constant takes a larger value in the liquid than in the solid, so the liquid mixing term falls faster on heating"
+          },
+          {
+            "label": "d",
+            "text": "The Gibbs energy of the solid stays constant on heating while that of the liquid falls, because solids carry no entropy"
+          }
+        ],
+        "answer": "a",
+        "keyExplanation": "Because the ideal mixing term is the same in both phases, it cannot change which phase is lower. The relative position is set by the Gibbs energy of fusion of each pure component, $\\Delta G_{\\text{fus}}=\\Delta H_{\\text{fus}}(1-T/T_m)$, which is positive below $T_m$ and negative above it, so the liquid drops below the solid.",
+        "concise": "Relative stability of solid and liquid is set by $\\Delta G_{\\text{fus}}=\\Delta H_{\\text{fus}}(1-T/T_m)$, which changes sign at $T_m$.",
+        "detailed": "Because the ideal mixing term is the same in both phases, it cannot change which phase is lower. The relative position is set by the Gibbs energy of fusion of each pure component, $\\Delta G_{\\text{fus}}=\\Delta H_{\\text{fus}}(1-T/T_m)$, which is positive below $T_m$ and negative above it, so the liquid drops below the solid.\n\n**Why the other options fail.** **(b)** The mixing term is present in both phases and cancels in the comparison; it affects the curvature of both curves and the width of the two-phase region, not which phase is lower. **(c)** The gas constant is a universal constant that does not depend on phase or composition, so it cannot make the mixing term differ between liquid and solid. **(d)** Every phase's Gibbs energy decreases with temperature at a rate equal to its entropy; solids do have entropy, and the liquid curve simply falls faster because the liquid entropy is larger."
+      },
+      "sourceFingerprint": "cd7c58c3"
+    },
+    {
       "chapter": "ch13",
       "n": 1,
       "originalType": "A",
@@ -6573,6 +7167,105 @@
         "answer": "b"
       },
       "sourceFingerprint": "2a126ab3"
+    },
+    {
+      "chapter": "ch13",
+      "n": 15,
+      "originalType": "A",
+      "sourceText": "A metallurgist wants to use the simple Sieverts expression $C=K\\sqrt{p}$ to estimate hydrogen pickup by a metal. Which condition is an assumption behind this simple expression?",
+      "updates": {
+        "text": "A metallurgist wants to use the simple Sieverts expression $C=K\\sqrt{p}$ to estimate hydrogen pickup by a metal. Which condition is an assumption behind this simple expression?",
+        "statements": [],
+        "options": [
+          {
+            "label": "a",
+            "text": "Most dissolved atoms sit bound at traps such as voids and dislocations, not in normal lattice sites"
+          },
+          {
+            "label": "b",
+            "text": "The gas enters the lattice as intact diatomic molecules that remain paired with one another"
+          },
+          {
+            "label": "c",
+            "text": "The metal reacts with the gas to form a stoichiometric compound at every dissolved concentration"
+          },
+          {
+            "label": "d",
+            "text": "The dissolved gas forms a dilute, near-ideal solution with no strong compound formation"
+          }
+        ],
+        "answer": "d",
+        "keyExplanation": "Simple Sieverts behaviour assumes dissociation of the diatomic gas, an approximately ideal gas phase, and a dilute, near-ideal dissolved solute with no strong compound formation or dominant trapping. Only the dilute, near-ideal solution option states a real assumption; the others describe conditions that break the law.",
+        "concise": "Simple Sieverts needs dissociation plus a dilute, near-ideal solute without compounds or dominant traps.",
+        "detailed": "Simple Sieverts behaviour assumes dissociation of the diatomic gas, an approximately ideal gas phase, and a dilute, near-ideal dissolved solute with no strong compound formation or dominant trapping. Only the dilute, near-ideal solution option states a real assumption; the others describe conditions that break the law.\n\n**Why the other options fail.** **(a)** Describes dominant trapping, which is the opposite of the assumption; when most atoms are trapped, the dissolved content no longer follows the simple square-root relation. **(b)** Says the molecule stays intact, but the square root arises exactly because the molecule dissociates into atoms before dissolving; intact molecules would give linear behaviour. **(c)** Describes strong compound (hydride or nitride) formation, which violates the dilute ideal-solution assumption and makes the content depend on phase equilibria instead of on √p."
+      },
+      "sourceFingerprint": "2230d3c9"
+    },
+    {
+      "chapter": "ch13",
+      "n": 16,
+      "originalType": "E",
+      "sourceText": "A diatomic gas obeys $S=K'\\sqrt{p}$, where $S$ is the equilibrium solubility in arbitrary solubility units and $p$ is in atm. At $p=4.0\\ \\mathrm{atm}$ the measured solubility is $S=4.0\\times10^{-4}$. What is $K'$, in solubility units per $\\sqrt{\\mathrm{atm}}$, to two significant figures?",
+      "updates": {
+        "text": "A diatomic gas obeys $S=K'\\sqrt{p}$, where $S$ is the equilibrium solubility in arbitrary solubility units and $p$ is in atm. At $p=4.0\\ \\mathrm{atm}$ the measured solubility is $S=4.0\\times10^{-4}$. What is $K'$, in solubility units per $\\sqrt{\\mathrm{atm}}$, to two significant figures?",
+        "statements": [],
+        "options": [
+          {
+            "label": "a",
+            "text": "$1.6\\times10^{-3}$"
+          },
+          {
+            "label": "b",
+            "text": "$4.0\\times10^{-4}$"
+          },
+          {
+            "label": "c",
+            "text": "$2.0\\times10^{-4}$"
+          },
+          {
+            "label": "d",
+            "text": "$8.0\\times10^{-4}$"
+          }
+        ],
+        "answer": "c",
+        "keyExplanation": "Rearranging $S=K'\\sqrt{p}$ gives $K'=S/\\sqrt{p}$. With $\\sqrt{4.0}=2.0$, $K'=4.0\\times10^{-4}/2.0=2.0\\times10^{-4}$ solubility units per $\\sqrt{\\mathrm{atm}}$. Because $p>1$ atm, $K'$ is smaller than $S$.",
+        "concise": "K' = S/√p; at 4 atm, divide by 2.",
+        "detailed": "Rearranging $S=K'\\sqrt{p}$ gives $K'=S/\\sqrt{p}$. With $\\sqrt{4.0}=2.0$, $K'=4.0\\times10^{-4}/2.0=2.0\\times10^{-4}$ solubility units per $\\sqrt{\\mathrm{atm}}$. Because $p>1$ atm, $K'$ is smaller than $S$.\n\n**Why the other options fail.** **(a)** Multiplies S by the pressure, 4.0e-4 × 4.0 = 1.6e-3, treating the pressure as a direct factor instead of dividing by its square root. **(b)** Reports K' equal to S, ignoring the pressure dependence completely, which is only valid at 1 atm where the square root of the pressure equals one. **(d)** Multiplies S by √p, 4.0e-4 × 2.0 = 8.0e-4, instead of dividing; this rearranges the formula the wrong way round."
+      },
+      "sourceFingerprint": "8099498c"
+    },
+    {
+      "chapter": "ch13",
+      "n": 17,
+      "originalType": "A",
+      "sourceText": "Vacuum treatment cuts the hydrogen partial pressure over a ladle of liquid steel by a factor of 100. The equilibrium dissolved hydrogen falls by a factor of about 10 instead of 100. Which statement explains this result?",
+      "updates": {
+        "text": "Vacuum treatment cuts the hydrogen partial pressure over a ladle of liquid steel by a factor of 100. The equilibrium dissolved hydrogen falls by a factor of about 10 instead of 100. Which statement explains this result?",
+        "statements": [],
+        "options": [
+          {
+            "label": "a",
+            "text": "Hydrogen enters as atoms after H₂ dissociates, so its content follows the root of pressure"
+          },
+          {
+            "label": "b",
+            "text": "Solubility is proportional to pressure, but the constant K also drops tenfold as the melt cools under vacuum"
+          },
+          {
+            "label": "c",
+            "text": "Part of the dissolved hydrogen is bound at inclusions and traps that release only a tenth of it on evacuation"
+          },
+          {
+            "label": "d",
+            "text": "Hydrogen content depends on the logarithm of pressure, which squeezes a hundredfold drop into a small change"
+          }
+        ],
+        "answer": "a",
+        "keyExplanation": "Under Sieverts' law the dissolved hydrogen is proportional to $\\sqrt{p_{H_2}}$ because H₂ dissociates into atoms. A hundredfold pressure reduction gives $\\sqrt{1/100}=1/10$, i.e. a tenfold fall in equilibrium content. This is why vacuum degassing lowers hydrogen and the risk of porosity and blowholes.",
+        "concise": "Pressure ÷100 gives hydrogen ÷10 because solubility goes as √p.",
+        "detailed": "Under Sieverts' law the dissolved hydrogen is proportional to $\\sqrt{p_{H_2}}$ because H₂ dissociates into atoms. A hundredfold pressure reduction gives $\\sqrt{1/100}=1/10$, i.e. a tenfold fall in equilibrium content. This is why vacuum degassing lowers hydrogen and the risk of porosity and blowholes.\n\n**Why the other options fail.** **(b)** Assumes linear pressure dependence and invents a temperature effect on K to rescue the factor of ten; the stated tenfold change follows from the pressure term alone at constant temperature. **(c)** Attributes the result to trapping at inclusions; trapping would be a deviation from simple Sieverts behaviour, while the tenfold fall is exactly what the square-root law predicts for equilibrium. **(d)** Invokes a logarithmic pressure dependence, which is not Sieverts' law; a log relation would also not give a clean factor of 10 for a pressure ratio of 100."
+      },
+      "sourceFingerprint": "bd05e300"
     },
     {
       "chapter": "ch14",
@@ -6970,6 +7663,877 @@
         "detailed": "Once information is treated as physical, the demon's memory is part of the system. Resetting a bit costs at least $k_B\\ln2$ of entropy (Landauer's principle), so the total entropy of gas, memory and surroundings does not decrease. No demon or computer defeats the Second Law.\n\n**Why the other options fail.** **(b)** Blames the demon's speed; the Second Law is not about how fast the sorting is done, and a slow demon would still need a memory that has to be erased. **(c)** Treats information as non-physical and accepts a violation; the resolution is exactly that stored information carries entropy and its erasure has an unavoidable thermodynamic cost. **(d)** Claims small isolated systems may lower entropy with no compensation; fluctuations can happen briefly, but a device sorting repeatedly cannot avoid the entropy cost of erasing its record."
       },
       "sourceFingerprint": "87ad2738"
+    },
+    {
+      "chapter": "ch15",
+      "n": 1,
+      "originalType": "A",
+      "sourceText": "A galvanic cell sits at a stable equilibrium when no current flows. Which further property would make the cell thermodynamically reversible in the course's sense?",
+      "updates": {
+        "text": "A galvanic cell sits at a stable equilibrium when no current flows. Which further property would make the cell thermodynamically reversible in the course's sense?",
+        "statements": [],
+        "options": [
+          {
+            "label": "a",
+            "text": "Both electrodes are made of identical metal, so no net cell reaction is possible"
+          },
+          {
+            "label": "b",
+            "text": "The cell delivers its maximum power by being discharged at a high current rate"
+          },
+          {
+            "label": "c",
+            "text": "The terminal voltage stays constant as the current drawn from the cell is increased"
+          },
+          {
+            "label": "d",
+            "text": "Reversing an infinitesimal current makes each cell process run backwards"
+          }
+        ],
+        "answer": "d",
+        "keyExplanation": "The course defines a reversible cell by two conditions: a stable equilibrium at zero current, and reversal of every process when the direction of an infinitesimal current is reversed. Only option d states the second condition. The other options describe identical electrodes, high power or constant voltage, none of which is part of the definition.",
+        "concise": "Reversible cell = stable equilibrium at zero current and every process reverses when an infinitesimal current flips direction.",
+        "detailed": "The course defines a reversible cell by two conditions: a stable equilibrium at zero current, and reversal of every process when the direction of an infinitesimal current is reversed. Only option d states the second condition. The other options describe identical electrodes, high power or constant voltage, none of which is part of the definition.\n\n**Why the other options fail.** **(a)** Identical electrodes would give zero EMF and no cell reaction at all; this confuses a cell with no driving force with a reversible cell, which has a definite EMF. **(b)** Drawing a high current drives the cell far from equilibrium and produces irreversible losses, so high-rate discharge is the opposite of reversible operation. **(c)** A voltage that stays constant under growing current would mean no internal losses were present, but that is a statement about performance, not the reversal test that defines reversibility."
+      },
+      "sourceFingerprint": "4bcb6bef"
+    },
+    {
+      "chapter": "ch15",
+      "n": 5,
+      "originalType": "A",
+      "sourceText": "A Daniell-type cell $\\mathrm{Zn\\,|\\,Zn^{2+}\\,\\|\\,Cu^{2+}\\,|\\,Cu}$ is held at 298 K, and its reversible potential follows $E=E^\\circ-(RT/nF)\\ln Q$. Which one of these changes alters $E$?",
+      "updates": {
+        "text": "A Daniell-type cell $\\mathrm{Zn\\,|\\,Zn^{2+}\\,\\|\\,Cu^{2+}\\,|\\,Cu}$ is held at 298 K, and its reversible potential follows $E=E^\\circ-(RT/nF)\\ln Q$. Which one of these changes alters $E$?",
+        "statements": [],
+        "options": [
+          {
+            "label": "a",
+            "text": "Doubling the surface area of both electrodes while both solutions stay unchanged"
+          },
+          {
+            "label": "b",
+            "text": "Doubling the mass of both metal electrodes while both solutions stay unchanged"
+          },
+          {
+            "label": "c",
+            "text": "Diluting the $\\mathrm{Cu^{2+}}$ solution tenfold while the $\\mathrm{Zn^{2+}}$ solution stays unchanged"
+          },
+          {
+            "label": "d",
+            "text": "Writing the cell reaction with each coefficient doubled, $2\\mathrm{Zn}+2\\mathrm{Cu^{2+}}\\to2\\mathrm{Zn^{2+}}+2\\mathrm{Cu}$"
+          }
+        ],
+        "answer": "c",
+        "keyExplanation": "The Nernst equation makes $E$ depend on temperature and on the reaction quotient $Q=a_{\\mathrm{Zn^{2+}}}/a_{\\mathrm{Cu^{2+}}}$. Diluting the copper solution tenfold raises $Q$ tenfold, so $E$ falls by $(RT/2F)\\ln10\\approx0.030\\ \\mathrm{V}$. Electrode area, electrode mass and the way the reaction is written do not change $E$.",
+        "concise": "E depends on Q and T; area, solid mass and coefficient doubling leave E unchanged, but diluting an ion solution shifts Q.",
+        "detailed": "The Nernst equation makes $E$ depend on temperature and on the reaction quotient $Q=a_{\\mathrm{Zn^{2+}}}/a_{\\mathrm{Cu^{2+}}}$. Diluting the copper solution tenfold raises $Q$ tenfold, so $E$ falls by $(RT/2F)\\ln10\\approx0.030\\ \\mathrm{V}$. Electrode area, electrode mass and the way the reaction is written do not change $E$.\n\n**Why the other options fail.** **(a)** Surface area is an extensive quantity that changes the current available, but it does not enter $Q$, so the reversible potential stays the same. **(b)** Pure solid metals have activity 1, so changing their mass does not change $Q$ or $E$; the Nernst equation depends on composition, not amount of solid. **(d)** Doubling every coefficient doubles $n$ and squares $Q$, so $(RT/nF)\\ln Q$ is unchanged; $E$ is intensive and does not depend on how the reaction is balanced."
+      },
+      "sourceFingerprint": "8ff54acf"
+    },
+    {
+      "chapter": "ch15",
+      "n": 6,
+      "originalType": "E",
+      "sourceText": "A cell reaction transfers $n=2$ electrons and has $E^\\circ=0.10\\ \\mathrm{V}$ at 298 K, where $RT/F=0.02569\\ \\mathrm{V}$. The reaction quotient is $Q=1.0\\times10^{-3}$. Using $E=E^\\circ-(RT/nF)\\ln Q$, estimate $E$ to the nearest 0.001 V.",
+      "updates": {
+        "text": "A cell reaction transfers $n=2$ electrons and has $E^\\circ=0.10\\ \\mathrm{V}$ at 298 K, where $RT/F=0.02569\\ \\mathrm{V}$. The reaction quotient is $Q=1.0\\times10^{-3}$. Using $E=E^\\circ-(RT/nF)\\ln Q$, estimate $E$ to the nearest 0.001 V.",
+        "statements": [],
+        "options": [
+          {
+            "label": "a",
+            "text": "$0.011\\ \\mathrm{V}$"
+          },
+          {
+            "label": "b",
+            "text": "$0.100\\ \\mathrm{V}$"
+          },
+          {
+            "label": "c",
+            "text": "$0.189\\ \\mathrm{V}$"
+          },
+          {
+            "label": "d",
+            "text": "$0.139\\ \\mathrm{V}$"
+          }
+        ],
+        "answer": "c",
+        "keyExplanation": "The correction term is $(RT/nF)\\ln Q=(0.02569/2)\\ln(10^{-3})=0.012845\\times(-6.908)=-0.0887\\ \\mathrm{V}$. Because $Q<1$ the logarithm is negative, so subtracting it raises the potential: $E=0.10+0.0887=0.189\\ \\mathrm{V}$.",
+        "concise": "E = E° − (RT/nF) ln Q; Q < 1 raises E above E°, here to 0.189 V.",
+        "detailed": "The correction term is $(RT/nF)\\ln Q=(0.02569/2)\\ln(10^{-3})=0.012845\\times(-6.908)=-0.0887\\ \\mathrm{V}$. Because $Q<1$ the logarithm is negative, so subtracting it raises the potential: $E=0.10+0.0887=0.189\\ \\mathrm{V}$.\n\n**Why the other options fail.** **(a)** This takes the sign of the Nernst correction the wrong way, $E^\\circ+(RT/nF)\\ln Q=0.100-0.089=0.011\\ \\mathrm{V}$, ignoring that $\\ln Q$ is already negative. **(b)** This treats the cell as standard-state, i.e. takes $Q=1$ so that $\\ln Q=0$, and so returns $E=E^\\circ$ without applying any composition correction. **(d)** This uses $\\log_{10}Q=-3$ in place of $\\ln Q=-6.908$ in the equation, giving a correction of 0.0385 V instead of 0.0887 V."
+      },
+      "sourceFingerprint": "8f599655"
+    },
+    {
+      "chapter": "ch15",
+      "n": 7,
+      "originalType": "A",
+      "sourceText": "A galvanic cell with $E^\\circ=+0.80\\ \\mathrm{V}$ is allowed to react until the cell reaction reaches equilibrium. What is the reversible cell potential $E$ of this reaction at equilibrium?",
+      "updates": {
+        "text": "A galvanic cell with $E^\\circ=+0.80\\ \\mathrm{V}$ is allowed to react until the cell reaction reaches equilibrium. What is the reversible cell potential $E$ of this reaction at equilibrium?",
+        "statements": [],
+        "options": [
+          {
+            "label": "a",
+            "text": "$E=E^\\circ=+0.80\\ \\mathrm{V}$, because $Q$ becomes 1 at equilibrium"
+          },
+          {
+            "label": "b",
+            "text": "$E<0$, because the reaction overshoots and begins to run backwards"
+          },
+          {
+            "label": "c",
+            "text": "$E$ keeps its initial value, because the logarithmic term cancels at equilibrium"
+          },
+          {
+            "label": "d",
+            "text": "$E=0$, because $\\Delta G=-nFE=0$ when $Q=K$, although $E^\\circ\\neq0$"
+          }
+        ],
+        "answer": "d",
+        "keyExplanation": "At equilibrium the actual reaction Gibbs energy is zero, and $\\Delta G=-nFE$, so $E=0$. In the Nernst equation this happens when $Q=K$ and $\\ln K=nFE^\\circ/RT$ exactly cancels $E^\\circ$. The standard potential, $+0.80\\ \\mathrm{V}$, is a fixed property and is not zero.",
+        "concise": "At equilibrium ΔG = 0 so E = 0 (Q = K), even though E° is not zero.",
+        "detailed": "At equilibrium the actual reaction Gibbs energy is zero, and $\\Delta G=-nFE$, so $E=0$. In the Nernst equation this happens when $Q=K$ and $\\ln K=nFE^\\circ/RT$ exactly cancels $E^\\circ$. The standard potential, $+0.80\\ \\mathrm{V}$, is a fixed property and is not zero.\n\n**Why the other options fail.** **(a)** This confuses $E$ with $E^\\circ$: $E=E^\\circ$ only when $Q=1$, whereas equilibrium occurs at $Q=K$, which is far from 1 for a cell with $E^\\circ=0.80\\ \\mathrm{V}$. **(b)** A reaction that has reached equilibrium does not overshoot; the driving force falls smoothly to zero, so $E$ approaches 0 and does not become negative. **(c)** The logarithmic term grows as the reaction proceeds and cancels $E^\\circ$ at equilibrium; it does not vanish, and $E$ does not stay at its initial value."
+      },
+      "sourceFingerprint": "16e60893"
+    },
+    {
+      "chapter": "ch15",
+      "n": 8,
+      "originalType": "E",
+      "sourceText": "A cell at 298 K has $E^\\circ=0.30\\ \\mathrm{V}$ and $n=2$. Using $E^\\circ=(RT/nF)\\ln K$ and $2.303RT/F=0.05916\\ \\mathrm{V}$, estimate $\\log_{10}K$ to two decimal places.",
+      "updates": {
+        "text": "A cell at 298 K has $E^\\circ=0.30\\ \\mathrm{V}$ and $n=2$. Using $E^\\circ=(RT/nF)\\ln K$ and $2.303RT/F=0.05916\\ \\mathrm{V}$, estimate $\\log_{10}K$ to two decimal places.",
+        "statements": [],
+        "options": [
+          {
+            "label": "a",
+            "text": "10.14"
+          },
+          {
+            "label": "b",
+            "text": "2.54"
+          },
+          {
+            "label": "c",
+            "text": "5.07"
+          },
+          {
+            "label": "d",
+            "text": "4.40"
+          }
+        ],
+        "answer": "a",
+        "keyExplanation": "Convert $\\ln K$ to $\\log_{10}K$: $E^\\circ=(2.303RT/nF)\\log_{10}K$, so $\\log_{10}K=nE^\\circ/0.05916=(2)(0.30)/0.05916=10.14$. The huge value means the cell reaction goes almost to completion.",
+        "concise": "log10 K = nE°/0.05916 at 298 K, so E° = 0.30 V with n = 2 gives K ≈ 10^10.",
+        "detailed": "Convert $\\ln K$ to $\\log_{10}K$: $E^\\circ=(2.303RT/nF)\\log_{10}K$, so $\\log_{10}K=nE^\\circ/0.05916=(2)(0.30)/0.05916=10.14$. The huge value means the cell reaction goes almost to completion.\n\n**Why the other options fail.** **(b)** This divides by n instead of multiplying, computing 0.30/(2 × 0.05916), so the electron number acts in the wrong direction and the answer is four times too small. **(c)** This omits n altogether, computing 0.30/0.05916, which is correct only for a one-electron reaction and is half the value for n = 2. **(d)** This divides the correct $\\log_{10}K$ by 2.303 a second time, converting a base-10 logarithm as though it were a natural logarithm."
+      },
+      "sourceFingerprint": "bda3ae3b"
+    },
+    {
+      "chapter": "ch15",
+      "n": 10,
+      "originalType": "E",
+      "sourceText": "A reversible cell reaction at constant pressure has $\\Delta S=+20\\ \\mathrm{J\\,mol^{-1}K^{-1}}$ and transfers $n=2$ electrons. With $F=96485\\ \\mathrm{C\\,mol^{-1}}$, estimate the temperature coefficient $(\\partial E/\\partial T)_P$ in $\\mathrm{mV\\,K^{-1}}$ to three significant figures.",
+      "updates": {
+        "text": "A reversible cell reaction at constant pressure has $\\Delta S=+20\\ \\mathrm{J\\,mol^{-1}K^{-1}}$ and transfers $n=2$ electrons. With $F=96485\\ \\mathrm{C\\,mol^{-1}}$, estimate the temperature coefficient $(\\partial E/\\partial T)_P$ in $\\mathrm{mV\\,K^{-1}}$ to three significant figures.",
+        "statements": [],
+        "options": [
+          {
+            "label": "a",
+            "text": "$0.104\\ \\mathrm{mV\\,K^{-1}}$"
+          },
+          {
+            "label": "b",
+            "text": "$1.04\\times10^{-4}\\ \\mathrm{mV\\,K^{-1}}$"
+          },
+          {
+            "label": "c",
+            "text": "$0.207\\ \\mathrm{mV\\,K^{-1}}$"
+          },
+          {
+            "label": "d",
+            "text": "$0.415\\ \\mathrm{mV\\,K^{-1}}$"
+          }
+        ],
+        "answer": "a",
+        "keyExplanation": "From $\\Delta G=-nFE$ and $(\\partial\\Delta G/\\partial T)_P=-\\Delta S$ we get $(\\partial E/\\partial T)_P=\\Delta S/(nF)=20/(2\\times96485)=1.036\\times10^{-4}\\ \\mathrm{V\\,K^{-1}}$. Multiplying by 1000 gives $0.104\\ \\mathrm{mV\\,K^{-1}}$.",
+        "concise": "(∂E/∂T)_P = ΔS/(nF) ≈ 0.104 mV/K for ΔS = 20 J/mol/K and n = 2.",
+        "detailed": "From $\\Delta G=-nFE$ and $(\\partial\\Delta G/\\partial T)_P=-\\Delta S$ we get $(\\partial E/\\partial T)_P=\\Delta S/(nF)=20/(2\\times96485)=1.036\\times10^{-4}\\ \\mathrm{V\\,K^{-1}}$. Multiplying by 1000 gives $0.104\\ \\mathrm{mV\\,K^{-1}}$.\n\n**Why the other options fail.** **(b)** This leaves the result in $\\mathrm{V\\,K^{-1}}$ ($1.04\\times10^{-4}$) but labels it $\\mathrm{mV\\,K^{-1}}$, so the factor of 1000 from the unit conversion is missed. **(c)** This divides $\\Delta S$ by $F$ only and drops the electron number, giving $20/96485$, which is twice the correct value for $n=2$. **(d)** This multiplies by $n$ instead of dividing, computing $n\\Delta S/F=40/96485$; the electron number belongs in the denominator with $F$."
+      },
+      "sourceFingerprint": "bb9a5643"
+    },
+    {
+      "chapter": "ch15",
+      "n": 13,
+      "originalType": "E",
+      "sourceText": "A solid electrolyte has ionic conductivity $\\sigma_i=0.15\\ \\mathrm{S\\,m^{-1}}$ and electronic conductivity $\\sigma_e=0.60\\ \\mathrm{S\\,m^{-1}}$. Calculate the ionic transference number $t_i=\\sigma_i/(\\sigma_i+\\sigma_e)$ to two decimal places.",
+      "updates": {
+        "text": "A solid electrolyte has ionic conductivity $\\sigma_i=0.15\\ \\mathrm{S\\,m^{-1}}$ and electronic conductivity $\\sigma_e=0.60\\ \\mathrm{S\\,m^{-1}}$. Calculate the ionic transference number $t_i=\\sigma_i/(\\sigma_i+\\sigma_e)$ to two decimal places.",
+        "statements": [],
+        "options": [
+          {
+            "label": "a",
+            "text": "0.25"
+          },
+          {
+            "label": "b",
+            "text": "0.80"
+          },
+          {
+            "label": "c",
+            "text": "0.20"
+          },
+          {
+            "label": "d",
+            "text": "0.15"
+          }
+        ],
+        "answer": "c",
+        "keyExplanation": "The total conductivity is $0.15+0.60=0.75\\ \\mathrm{S\\,m^{-1}}$, so $t_i=0.15/0.75=0.20$. Only one fifth of the current is carried by ions, so this material is a poor electrolyte despite its measurable ionic conductivity.",
+        "concise": "t_i = σ_i/(σ_i + σ_e): 0.15/0.75 = 0.20, so ions carry one fifth of the current.",
+        "detailed": "The total conductivity is $0.15+0.60=0.75\\ \\mathrm{S\\,m^{-1}}$, so $t_i=0.15/0.75=0.20$. Only one fifth of the current is carried by ions, so this material is a poor electrolyte despite its measurable ionic conductivity.\n\n**Why the other options fail.** **(a)** This divides σ_i by σ_e, 0.15/0.60, giving a ratio of conductivities rather than the fraction of total conductivity, which needs the sum in the denominator. **(b)** This is the electronic transference number t_e = 0.60/0.75, so the roles of the ionic and electronic contributions have been swapped. **(d)** This reports the ionic conductivity itself as if it were the transference number, skipping the normalisation by the total conductivity of 0.75 S/m."
+      },
+      "sourceFingerprint": "a0c2228c"
+    },
+    {
+      "chapter": "ch15",
+      "n": 14,
+      "originalType": "A",
+      "sourceText": "A cell has an open-circuit (thermodynamic) voltage of 1.50 V, but its terminal voltage is 1.32 V while it supplies current to a load. Which statement best accounts for the 0.18 V difference?",
+      "updates": {
+        "text": "A cell has an open-circuit (thermodynamic) voltage of 1.50 V, but its terminal voltage is 1.32 V while it supplies current to a load. Which statement best accounts for the 0.18 V difference?",
+        "statements": [],
+        "options": [
+          {
+            "label": "a",
+            "text": "Part of the Gibbs energy is lost as heat through charge-transfer overpotentials, ohmic resistance and concentration polarization"
+          },
+          {
+            "label": "b",
+            "text": "The standard potential $E^\\circ$ of each electrode drops as soon as it carries current, which lowers $\\Delta G$ of the reaction"
+          },
+          {
+            "label": "c",
+            "text": "Faraday's constant is effectively smaller under load, because charge flows more slowly than it does at open circuit"
+          },
+          {
+            "label": "d",
+            "text": "The Nernst equation does not apply during discharge, so the voltage is fixed by the load resistor rather than the electrodes"
+          }
+        ],
+        "answer": "a",
+        "keyExplanation": "The thermodynamic voltage $E_{thermo}=-\\Delta G/(nF)$ applies at zero current. When current flows, charge-transfer overpotentials at the electrodes, the ohmic drop in electrolyte and contacts, and concentration polarization near the surfaces each subtract from the voltage, so the terminal voltage is lower.",
+        "concise": "Operating voltage = thermodynamic EMF minus overpotential, ohmic and concentration-polarization losses.",
+        "detailed": "The thermodynamic voltage $E_{thermo}=-\\Delta G/(nF)$ applies at zero current. When current flows, charge-transfer overpotentials at the electrodes, the ohmic drop in electrolyte and contacts, and concentration polarization near the surfaces each subtract from the voltage, so the terminal voltage is lower.\n\n**Why the other options fail.** **(b)** The standard potential is a thermodynamic property of the electrode reaction and does not change with the current drawn; the loss comes from kinetic and transport effects. **(c)** Faraday's constant, 96485 C per mole of electrons, is a fixed universal constant; the rate of charge flow changes the current, not the value of $F$. **(d)** The thermodynamic EMF still sets the starting point under load; the observed voltage is that EMF minus the losses, so it is not determined by the resistor alone."
+      },
+      "sourceFingerprint": "c9fc3e65"
+    },
+    {
+      "chapter": "ch15",
+      "n": 15,
+      "originalType": "A",
+      "sourceText": "A lithium-ion cell with a graphite anode loses part of its capacity on the first charge, releases heat, and then cycles with stable capacity. Which description of the solid-electrolyte interphase (SEI) accounts for this behaviour?",
+      "updates": {
+        "text": "A lithium-ion cell with a graphite anode loses part of its capacity on the first charge, releases heat, and then cycles with stable capacity. Which description of the solid-electrolyte interphase (SEI) accounts for this behaviour?",
+        "statements": [],
+        "options": [
+          {
+            "label": "a",
+            "text": "A reversible phase transition in the anode, so the lost lithium returns later with zero entropy production"
+          },
+          {
+            "label": "b",
+            "text": "A strong electronic conductor that lets electrolyte keep decomposing and adds lithium to the cell inventory"
+          },
+          {
+            "label": "c",
+            "text": "A film in equilibrium with the electrolyte, so no lithium is consumed and no heat is released on forming"
+          },
+          {
+            "label": "d",
+            "text": "An irreversible reduction layer that consumes lithium, generates entropy, then passivates the anode"
+          }
+        ],
+        "answer": "d",
+        "keyExplanation": "The notes describe SEI formation as irreversible electrolyte reduction at the anode. It uses up some lithium, which explains the first-cycle capacity loss, and it produces heat and entropy. The layer then passivates the surface and blocks further decomposition, so later cycles are stable.",
+        "concise": "SEI = irreversible electrolyte reduction on the anode: costs lithium, makes entropy, then passivates.",
+        "detailed": "The notes describe SEI formation as irreversible electrolyte reduction at the anode. It uses up some lithium, which explains the first-cycle capacity loss, and it produces heat and entropy. The layer then passivates the surface and blocks further decomposition, so later cycles are stable.\n\n**Why the other options fail.** **(a)** A reversible transition would return the lithium and give no first-cycle loss or heat; SEI formation is a chemical decomposition, so this does not fit the observed behaviour. **(b)** A good electronic conductor would let decomposition continue indefinitely and fade capacity; it also consumes lithium rather than adding to the lithium inventory. **(c)** A film formed at equilibrium would use up no lithium and give off no heat, which contradicts the capacity loss and heat release seen on the first charge."
+      },
+      "sourceFingerprint": "8e9f8128"
+    },
+    {
+      "chapter": "ch15",
+      "n": 16,
+      "originalType": "A",
+      "sourceText": "Two identical copper electrodes dip into $\\mathrm{CuSO_4}$ solutions of activity 0.01 and 1.0, joined by a salt bridge, and the cell shows a non-zero EMF at 298 K. What is the origin of this EMF?",
+      "updates": {
+        "text": "Two identical copper electrodes dip into $\\mathrm{CuSO_4}$ solutions of activity 0.01 and 1.0, joined by a salt bridge, and the cell shows a non-zero EMF at 298 K. What is the origin of this EMF?",
+        "statements": [],
+        "options": [
+          {
+            "label": "a",
+            "text": "The electrodes take up different standard potentials $E^\\circ$ because the two solutions differ"
+          },
+          {
+            "label": "b",
+            "text": "The EMF arises from the liquid-junction potential at the salt bridge, since $\\Delta G$ of the cell reaction is zero"
+          },
+          {
+            "label": "c",
+            "text": "Non-ideal behaviour of the concentrated solution adds a potential unrelated to the concentration difference"
+          },
+          {
+            "label": "d",
+            "text": "$\\mathrm{Cu^{2+}}$ has a different chemical potential in the two solutions, so moving copper from strong to weak lowers Gibbs energy"
+          }
+        ],
+        "answer": "d",
+        "keyExplanation": "The electrodes are identical, so $E^\\circ=0$ for the cell. The EMF comes from the activity difference: $\\mu_{\\mathrm{Cu^{2+}}}$ is higher in the 1.0 solution, so transferring $\\mathrm{Cu^{2+}}$ to the 0.01 solution lowers Gibbs energy, giving $E=(RT/2F)\\ln(1.0/0.01)\\approx0.059\\ \\mathrm{V}$.",
+        "concise": "Concentration cell EMF = (RT/nF) ln(a_strong/a_weak), driven by the chemical-potential difference of the ion.",
+        "detailed": "The electrodes are identical, so $E^\\circ=0$ for the cell. The EMF comes from the activity difference: $\\mu_{\\mathrm{Cu^{2+}}}$ is higher in the 1.0 solution, so transferring $\\mathrm{Cu^{2+}}$ to the 0.01 solution lowers Gibbs energy, giving $E=(RT/2F)\\ln(1.0/0.01)\\approx0.059\\ \\mathrm{V}$.\n\n**Why the other options fail.** **(a)** Both electrodes are the same metal, so the cell's $E^\\circ$ is exactly zero; the standard potential is a property of the material and not of the solution concentration. **(b)** The cell reaction (transfer of $\\mathrm{Cu^{2+}}$ from the strong to the weak solution) has a negative $\\Delta G$, so it is not zero; the junction potential is only a small correction. **(c)** The question gives activities, which already include non-ideality; the EMF is generated by the activity difference between the solutions, not by an unrelated offset."
+      },
+      "sourceFingerprint": "75d62dcf"
+    },
+    {
+      "chapter": "ch16",
+      "n": 1,
+      "originalType": "A",
+      "sourceText": "Graphite is more stable than diamond at 298 K and 1 atm, with $\\Delta G\\approx-2.9\\ \\mathrm{kJ\\,mol^{-1}}$ for diamond $\\to$ graphite, yet diamonds stay unchanged on a jeweller's shelf. Which statement correctly explains this?",
+      "updates": {
+        "text": "Graphite is more stable than diamond at 298 K and 1 atm, with $\\Delta G\\approx-2.9\\ \\mathrm{kJ\\,mol^{-1}}$ for diamond $\\to$ graphite, yet diamonds stay unchanged on a jeweller's shelf. Which statement correctly explains this?",
+        "statements": [],
+        "options": [
+          {
+            "label": "a",
+            "text": "Thermodynamics fixes the activation energy of the change, and for this conversion that barrier is very high"
+          },
+          {
+            "label": "b",
+            "text": "A small value of $|\\Delta G|$ such as $-2.9\\ \\mathrm{kJ\\,mol^{-1}}$ means there is no driving force, so nothing happens"
+          },
+          {
+            "label": "c",
+            "text": "$\\Delta G<0$ gives direction and driving force, not rate; a large activation barrier makes the rate negligible"
+          },
+          {
+            "label": "d",
+            "text": "Collisions in a solid are too infrequent, and thermodynamics predicts the collision rate, so no conversion occurs"
+          }
+        ],
+        "answer": "c",
+        "keyExplanation": "Thermodynamics, through $\\Delta G$, predicts feasibility and the direction of change, but says nothing about speed. Kinetics supplies the rate through the activation barrier, and the large barrier for rearranging carbon bonds in diamond makes the conversion immeasurably slow at room temperature.",
+        "concise": "Thermodynamics says whether and which way; kinetics (activation barrier) says how fast.",
+        "detailed": "Thermodynamics, through $\\Delta G$, predicts feasibility and the direction of change, but says nothing about speed. Kinetics supplies the rate through the activation barrier, and the large barrier for rearranging carbon bonds in diamond makes the conversion immeasurably slow at room temperature.\n\n**Why the other options fail.** **(a)** Activation energy is a kinetic quantity measured from rate data, not something predicted by $\\Delta G$; thermodynamics supplies feasibility, so attributing the barrier to thermodynamics is wrong. **(b)** Any negative $\\Delta G$ is a driving force, however small, and the sign alone decides feasibility; the small magnitude does not explain why the rate is slow. **(d)** Collision frequency belongs to kinetics, not thermodynamics; $\\Delta G$ gives no information on collision rates, and the argument also mixes the two ideas together."
+      },
+      "sourceFingerprint": "8b50b43f"
+    },
+    {
+      "chapter": "ch16",
+      "n": 4,
+      "originalType": "A",
+      "sourceText": "For the reaction $\\mathrm{A}+2\\mathrm{B}\\rightarrow\\mathrm{C}+\\mathrm{D}$, rate measurements give the experimental rate law $r=k[\\mathrm{A}][\\mathrm{B}]^{1/2}$. Determine the overall reaction order (give the exact value).",
+      "updates": {
+        "text": "For the reaction $\\mathrm{A}+2\\mathrm{B}\\rightarrow\\mathrm{C}+\\mathrm{D}$, rate measurements give the experimental rate law $r=k[\\mathrm{A}][\\mathrm{B}]^{1/2}$. Determine the overall reaction order (give the exact value).",
+        "statements": [],
+        "options": [
+          {
+            "label": "a",
+            "text": "2"
+          },
+          {
+            "label": "b",
+            "text": "3"
+          },
+          {
+            "label": "c",
+            "text": "1.5"
+          },
+          {
+            "label": "d",
+            "text": "5"
+          }
+        ],
+        "answer": "c",
+        "keyExplanation": "The overall order is the sum of the exponents in the experimental rate law: $1+\\tfrac12=1.5$. Orders come from experiment and need not be integers or equal to the stoichiometric coefficients.",
+        "concise": "Overall order = sum of exponents in the measured rate law = 1 + 1/2 = 1.5, not from stoichiometry.",
+        "detailed": "The overall order is the sum of the exponents in the experimental rate law: $1+\\tfrac12=1.5$. Orders come from experiment and need not be integers or equal to the stoichiometric coefficients.\n\n**Why the other options fail.** **(a)** This rounds 1.5 up to 2 on the belief that reaction orders must be whole numbers, but fractional orders are allowed and common for complex mechanisms. **(b)** This adds the stoichiometric coefficients of the reactants, 1 + 2, treating the balanced equation as if it gave the exponents of the rate law. **(d)** This adds all four stoichiometric coefficients, 1 + 2 + 1 + 1, including the products, which neither appear in the measured rate law nor set its order."
+      },
+      "sourceFingerprint": "5dfca924"
+    },
+    {
+      "chapter": "ch16",
+      "n": 5,
+      "originalType": "E",
+      "sourceText": "A first-order process, such as the decay of the concentration of a dissolved species, has rate constant $k=0.020\\ \\mathrm{min^{-1}}$. Calculate its half-life to the nearest 0.1 min.",
+      "updates": {
+        "text": "A first-order process, such as the decay of the concentration of a dissolved species, has rate constant $k=0.020\\ \\mathrm{min^{-1}}$. Calculate its half-life to the nearest 0.1 min.",
+        "statements": [],
+        "options": [
+          {
+            "label": "a",
+            "text": "50.0 min"
+          },
+          {
+            "label": "b",
+            "text": "69.3 min"
+          },
+          {
+            "label": "c",
+            "text": "115.1 min"
+          },
+          {
+            "label": "d",
+            "text": "34.7 min"
+          }
+        ],
+        "answer": "d",
+        "keyExplanation": "For first-order kinetics $[A]=[A]_0e^{-kt}$, and setting $[A]=[A]_0/2$ gives $t_{1/2}=\\ln2/k=0.6931/0.020=34.7\\ \\mathrm{min}$. The half-life does not depend on the starting concentration.",
+        "concise": "First-order t½ = ln2/k = 34.7 min for k = 0.020 min⁻¹.",
+        "detailed": "For first-order kinetics $[A]=[A]_0e^{-kt}$, and setting $[A]=[A]_0/2$ gives $t_{1/2}=\\ln2/k=0.6931/0.020=34.7\\ \\mathrm{min}$. The half-life does not depend on the starting concentration.\n\n**Why the other options fail.** **(a)** This is 1/k, the mean lifetime (time for the concentration to fall to 1/e), which is longer than the half-life by a factor 1/ln 2. **(b)** This is ln4/k, the time for 75% of the reactant to disappear, which is two half-lives rather than one. **(c)** This is ln10/k, the time for 90% of the reactant to be consumed, so it answers a different question about extent of reaction."
+      },
+      "sourceFingerprint": "2631eaf4"
+    },
+    {
+      "chapter": "ch16",
+      "n": 6,
+      "originalType": "E",
+      "sourceText": "A first-order reaction has $k=0.10\\ \\mathrm{h^{-1}}$. Calculate the time for 75% of the reactant to disappear, to the nearest 0.1 h.",
+      "updates": {
+        "text": "A first-order reaction has $k=0.10\\ \\mathrm{h^{-1}}$. Calculate the time for 75% of the reactant to disappear, to the nearest 0.1 h.",
+        "statements": [],
+        "options": [
+          {
+            "label": "a",
+            "text": "27.7 h"
+          },
+          {
+            "label": "b",
+            "text": "30.0 h"
+          },
+          {
+            "label": "c",
+            "text": "40.0 h"
+          },
+          {
+            "label": "d",
+            "text": "13.9 h"
+          }
+        ],
+        "answer": "d",
+        "keyExplanation": "If 75% has gone, 25% remains, so $[A]_0/[A]=4$. The first-order law gives $t=(1/k)\\ln4=1.386/0.10=13.9\\ \\mathrm{h}$, which equals two half-lives of $6.93\\ \\mathrm{h}$ each.",
+        "concise": "First-order: t = ln(4)/k = 13.9 h for 75% conversion, i.e. two half-lives.",
+        "detailed": "If 75% has gone, 25% remains, so $[A]_0/[A]=4$. The first-order law gives $t=(1/k)\\ln4=1.386/0.10=13.9\\ \\mathrm{h}$, which equals two half-lives of $6.93\\ \\mathrm{h}$ each.\n\n**Why the other options fail.** **(a)** This reads the remaining fraction 1/4 as four half-lives (4 × 6.93 h), but the number of half-lives is log₂4 = 2, not 4. **(b)** This uses the second-order integrated law, (1/k)(1/0.25 − 1) = 3/0.10, which does not apply to a first-order reaction. **(c)** This takes t = 4/k, using the concentration ratio 4 directly instead of its natural logarithm, so the logarithm in the first-order law is dropped."
+      },
+      "sourceFingerprint": "1a7a4636"
+    },
+    {
+      "chapter": "ch16",
+      "n": 10,
+      "originalType": "E",
+      "sourceText": "A thermally activated reaction has $E_a=50\\ \\mathrm{kJ\\,mol^{-1}}$. Using $\\ln(k_2/k_1)=(E_a/R)(1/T_1-1/T_2)$ with $R=8.314\\ \\mathrm{J\\,mol^{-1}K^{-1}}$, estimate $k_2/k_1$ when the temperature rises from 300 K to 400 K, to two significant figures.",
+      "updates": {
+        "text": "A thermally activated reaction has $E_a=50\\ \\mathrm{kJ\\,mol^{-1}}$. Using $\\ln(k_2/k_1)=(E_a/R)(1/T_1-1/T_2)$ with $R=8.314\\ \\mathrm{J\\,mol^{-1}K^{-1}}$, estimate $k_2/k_1$ when the temperature rises from 300 K to 400 K, to two significant figures.",
+        "statements": [],
+        "options": [
+          {
+            "label": "a",
+            "text": "0.0067"
+          },
+          {
+            "label": "b",
+            "text": "1.0"
+          },
+          {
+            "label": "c",
+            "text": "5.0"
+          },
+          {
+            "label": "d",
+            "text": "150"
+          }
+        ],
+        "answer": "d",
+        "keyExplanation": "Converting $E_a$ to $50000\\ \\mathrm{J\\,mol^{-1}}$, $\\ln(k_2/k_1)=(50000/8.314)(1/300-1/400)=6014\\times8.33\\times10^{-4}=5.01$. Exponentiating gives $k_2/k_1=e^{5.01}\\approx150$, so the rate constant rises about 150-fold.",
+        "concise": "ln(k₂/k₁) = (Ea/R)(1/T₁ − 1/T₂) = 5.01, so k₂/k₁ ≈ 150 for 300 → 400 K.",
+        "detailed": "Converting $E_a$ to $50000\\ \\mathrm{J\\,mol^{-1}}$, $\\ln(k_2/k_1)=(50000/8.314)(1/300-1/400)=6014\\times8.33\\times10^{-4}=5.01$. Exponentiating gives $k_2/k_1=e^{5.01}\\approx150$, so the rate constant rises about 150-fold.\n\n**Why the other options fail.** **(a)** This reverses the temperature bracket, using (1/T₂ − 1/T₁), so the exponent becomes −5.01 and the ratio comes out as e^(−5.01) = 0.0067, a decrease. **(b)** This enters E_a as 50 instead of 50000 J/mol, leaving the units unconverted, so the exponent is only 0.005 and the ratio is close to 1. **(c)** This reports ln(k₂/k₁) = 5.01 as if it were the ratio itself, stopping before the exponentiation step that gives k₂/k₁."
+      },
+      "sourceFingerprint": "9cfdb270"
+    },
+    {
+      "chapter": "ch16",
+      "n": 11,
+      "originalType": "A",
+      "sourceText": "A homogeneous reaction has all reactants and products in one phase, whereas a heterogeneous reaction occurs across a phase boundary. Which one of these is a homogeneous reaction?",
+      "updates": {
+        "text": "A homogeneous reaction has all reactants and products in one phase, whereas a heterogeneous reaction occurs across a phase boundary. Which one of these is a homogeneous reaction?",
+        "statements": [],
+        "options": [
+          {
+            "label": "a",
+            "text": "Oxidation of dissolved $\\mathrm{Fe^{2+}}$ by dissolved $\\mathrm{Ce^{4+}}$ in aqueous solution"
+          },
+          {
+            "label": "b",
+            "text": "Rusting of an iron plate in moist air"
+          },
+          {
+            "label": "c",
+            "text": "Reduction of solid $\\mathrm{Fe_2O_3}$ particles by CO gas"
+          },
+          {
+            "label": "d",
+            "text": "Dissolution of a zinc rod in hydrochloric acid"
+          }
+        ],
+        "answer": "a",
+        "keyExplanation": "In $\\mathrm{Fe^{2+}+Ce^{4+}\\to Fe^{3+}+Ce^{3+}}$ every species is dissolved in the same aqueous phase, so the reaction occurs throughout the solution and is homogeneous. The other three involve a solid reacting with a gas or liquid at a solid surface.",
+        "concise": "Homogeneous = reactants and products in a single phase, e.g. all dissolved species in solution.",
+        "detailed": "In $\\mathrm{Fe^{2+}+Ce^{4+}\\to Fe^{3+}+Ce^{3+}}$ every species is dissolved in the same aqueous phase, so the reaction occurs throughout the solution and is homogeneous. The other three involve a solid reacting with a gas or liquid at a solid surface.\n\n**Why the other options fail.** **(b)** Rusting takes place at the surface of the solid iron with oxygen and water, so a solid, a liquid film and a gas are involved; it is heterogeneous. **(c)** Solid oxide particles react with CO gas at the particle surface, so the reactants are in two phases and the reaction is heterogeneous, even though the products may be mixed. **(d)** Zinc metal is a solid and the acid is a liquid, so the reaction occurs at the solid–liquid interface; the dissolved ions formed do not make it homogeneous."
+      },
+      "sourceFingerprint": "8014b788"
+    },
+    {
+      "chapter": "ch16",
+      "n": 12,
+      "originalType": "A",
+      "sourceText": "A fixed mass of zinc dissolves in excess hydrochloric acid at constant temperature and acid concentration. Zinc powder dissolves much faster than a single lump of the same mass. Which explanation is correct?",
+      "updates": {
+        "text": "A fixed mass of zinc dissolves in excess hydrochloric acid at constant temperature and acid concentration. Zinc powder dissolves much faster than a single lump of the same mass. Which explanation is correct?",
+        "statements": [],
+        "options": [
+          {
+            "label": "a",
+            "text": "Smaller particles have a lower activation energy per mole, so each collision is more likely to succeed"
+          },
+          {
+            "label": "b",
+            "text": "Powder raises the equilibrium constant of the reaction, so the driving force is larger than for the lump"
+          },
+          {
+            "label": "c",
+            "text": "The reaction occurs at the solid–liquid interface, so more exposed surface gives more reaction sites per second"
+          },
+          {
+            "label": "d",
+            "text": "A larger surface makes the rate law first order in zinc, and first-order processes are intrinsically faster"
+          }
+        ],
+        "answer": "c",
+        "keyExplanation": "A heterogeneous reaction proceeds at the interface between phases, so the rate scales with the area of zinc exposed to acid. The powder has far more surface per gram than the lump, so the observed rate is higher although the chemistry per surface site is the same.",
+        "concise": "Heterogeneous reactions occur at interfaces, so rate grows with exposed surface area.",
+        "detailed": "A heterogeneous reaction proceeds at the interface between phases, so the rate scales with the area of zinc exposed to acid. The powder has far more surface per gram than the lump, so the observed rate is higher although the chemistry per surface site is the same.\n\n**Why the other options fail.** **(a)** The activation energy is a property of the surface reaction and is essentially the same for powder and lump; the speed-up comes from more sites, not an easier step. **(b)** The equilibrium constant is fixed by $\\Delta G^\\circ$ and is unchanged by particle size for micron-scale powder; surface area affects how fast equilibrium is approached, not where it lies. **(d)** Surface area does not set the reaction order, and order is not linked to speed; a larger area raises the rate by multiplying active sites, not by changing the rate law."
+      },
+      "sourceFingerprint": "bb67afd7"
+    },
+    {
+      "chapter": "ch16",
+      "n": 14,
+      "originalType": "A",
+      "sourceText": "On the energy profile for A + B → products, transition-state theory places a species at the maximum along the reaction coordinate. What is this activated complex?",
+      "updates": {
+        "text": "On the energy profile for A + B → products, transition-state theory places a species at the maximum along the reaction coordinate. What is this activated complex?",
+        "statements": [],
+        "options": [
+          {
+            "label": "a",
+            "text": "A stable intermediate sitting in an energy well between reactants and products, which can be isolated"
+          },
+          {
+            "label": "b",
+            "text": "A catalyst that speeds up the step and is regenerated unchanged once the products have formed"
+          },
+          {
+            "label": "c",
+            "text": "The equilibrium mixture of reactants and products, whose composition is fixed by the standard Gibbs energy"
+          },
+          {
+            "label": "d",
+            "text": "A transient configuration at the top of the barrier that can fall back or go on to products"
+          }
+        ],
+        "answer": "d",
+        "keyExplanation": "Transition-state theory treats the reaction as passing through an activated complex, a short-lived high-energy arrangement at the top of the free-energy barrier. From there it either returns to the reactants or goes on to products, and the height of the barrier controls the rate.",
+        "concise": "Activated complex = transient high-energy configuration at the barrier top, not an intermediate or product.",
+        "detailed": "Transition-state theory treats the reaction as passing through an activated complex, a short-lived high-energy arrangement at the top of the free-energy barrier. From there it either returns to the reactants or goes on to products, and the height of the barrier controls the rate.\n\n**Why the other options fail.** **(a)** An intermediate sits in an energy minimum and may be isolated, whereas the activated complex is at an energy maximum and cannot be isolated, so the two are confused here. **(b)** A catalyst lowers the barrier and is regenerated, but it is a separate species, not the high-energy configuration of the reacting molecules at the barrier top. **(c)** The equilibrium mixture describes the final composition and is set by thermodynamics; it is a macroscopic state, not a single configuration at the barrier maximum."
+      },
+      "sourceFingerprint": "b76161a9"
+    },
+    {
+      "chapter": "ch16",
+      "n": 15,
+      "originalType": "E",
+      "sourceText": "A second-order reaction $\\mathrm{A+B}\\rightarrow$ products has equal initial concentrations $[\\mathrm{A}]_0=[\\mathrm{B}]_0=0.020\\ \\mathrm{mol\\,L^{-1}}$ and $k=0.50\\ \\mathrm{L\\,mol^{-1}min^{-1}}$. Calculate the half-life to the nearest minute.",
+      "updates": {
+        "text": "A second-order reaction $\\mathrm{A+B}\\rightarrow$ products has equal initial concentrations $[\\mathrm{A}]_0=[\\mathrm{B}]_0=0.020\\ \\mathrm{mol\\,L^{-1}}$ and $k=0.50\\ \\mathrm{L\\,mol^{-1}min^{-1}}$. Calculate the half-life to the nearest minute.",
+        "statements": [],
+        "options": [
+          {
+            "label": "a",
+            "text": "100 min"
+          },
+          {
+            "label": "b",
+            "text": "200 min"
+          },
+          {
+            "label": "c",
+            "text": "300 min"
+          },
+          {
+            "label": "d",
+            "text": "2 min"
+          }
+        ],
+        "answer": "a",
+        "keyExplanation": "For a second-order reaction with equal initial concentrations, $1/[A]-1/[A]_0=kt$. At half conversion $[A]=[A]_0/2$ this gives $t_{1/2}=1/(k[A]_0)=1/(0.50\\times0.020)=100\\ \\mathrm{min}$. Unlike first order, the half-life depends on the initial concentration.",
+        "concise": "Second-order (equal concentrations): t½ = 1/(k[A]₀) = 100 min, so it depends on [A]₀.",
+        "detailed": "For a second-order reaction with equal initial concentrations, $1/[A]-1/[A]_0=kt$. At half conversion $[A]=[A]_0/2$ this gives $t_{1/2}=1/(k[A]_0)=1/(0.50\\times0.020)=100\\ \\mathrm{min}$. Unlike first order, the half-life depends on the initial concentration.\n\n**Why the other options fail.** **(b)** This inserts the half concentration $[A]_0/2=0.010$ into $1/(k[A])$, using the concentration remaining at $t_{1/2}$ instead of the initial concentration. **(c)** This is $3/(k[A]_0)$, the time for 75% conversion ($[A]=[A]_0/4$), so it answers a different extent of reaction than the half-life. **(d)** This is $1/k$, which drops $[A]_0$ from the second-order half-life formula; the result is also dimensionally a concentration-independent time, which is the first-order pattern."
+      },
+      "sourceFingerprint": "12ac99a4"
+    },
+    {
+      "chapter": "ch16",
+      "n": 16,
+      "originalType": "B",
+      "sourceText": "At constant temperature, doubling [A] with [B] fixed makes the rate four times larger, and tripling [B] with [A] fixed makes the rate three times larger. Which statements about the rate law $r=k[A]^m[B]^n$ are correct?",
+      "updates": {
+        "text": "At constant temperature, doubling [A] with [B] fixed makes the rate four times larger, and tripling [B] with [A] fixed makes the rate three times larger. Which statements about the rate law $r=k[A]^m[B]^n$ are correct?",
+        "statements": [
+          {
+            "num": "I",
+            "text": "The order with respect to A is 4, because doubling [A] makes the rate four times larger."
+          },
+          {
+            "num": "II",
+            "text": "The order with respect to B is 1, because tripling [B] makes the rate three times larger."
+          },
+          {
+            "num": "III",
+            "text": "The overall order is 2, obtained by multiplying the orders with respect to A and B."
+          }
+        ],
+        "options": [
+          {
+            "label": "a",
+            "text": "I and II only"
+          },
+          {
+            "label": "b",
+            "text": "II and III only"
+          },
+          {
+            "label": "c",
+            "text": "II only"
+          },
+          {
+            "label": "d",
+            "text": "I and III only"
+          }
+        ],
+        "answer": "c",
+        "keyExplanation": "Doubling [A] multiplies the rate by $2^m=4$, so $m=2$ (not 4), while tripling [B] multiplies it by $3^n=3$, so $n=1$. Overall order is the sum $m+n=3$, not the product. Only statement 2 is correct.",
+        "concise": "Solve 2^m = 4 and 3^n = 3 for the orders (m = 2, n = 1); overall order is the sum, 3.",
+        "detailed": "Doubling [A] multiplies the rate by $2^m=4$, so $m=2$ (not 4), while tripling [B] multiplies it by $3^n=3$, so $n=1$. Overall order is the sum $m+n=3$, not the product. Only statement 2 is correct.\n\n**Why the other options fail.** **(a)** This accepts statement 1 along with statement 2, reading the rate factor 4 as the order instead of solving 2^m = 4 for m = 2. **(b)** This accepts statement 3 along with statement 2, multiplying the individual orders when the overall order is their sum, which here is 3. **(d)** This accepts the two false statements and rejects the true one, combining the factor-as-order slip with the multiply-the-orders slip."
+      },
+      "sourceFingerprint": "66fb79fd"
+    },
+    {
+      "chapter": "ch17",
+      "n": 1,
+      "originalType": "A",
+      "sourceText": "Using the course definition of a high-entropy alloy (five or more principal elements, each roughly 5–35 at.%, in near-equiatomic proportions), which of the following compositions qualifies as an HEA?",
+      "updates": {
+        "text": "Using the course definition of a high-entropy alloy (five or more principal elements, each roughly 5–35 at.%, in near-equiatomic proportions), which of the following compositions qualifies as an HEA?",
+        "statements": [],
+        "options": [
+          {
+            "label": "a",
+            "text": "Fe 70, Cr 18, Ni 8, Mn 2, Si 2 at.% (five elements, one dominant base)"
+          },
+          {
+            "label": "b",
+            "text": "Ni 50, Al 50 at.% (two elements, ordered compound)"
+          },
+          {
+            "label": "c",
+            "text": "Ni 33, Co 33, Cr 34 at.% (three elements, near-equal shares)"
+          },
+          {
+            "label": "d",
+            "text": "Co 20, Cr 20, Fe 20, Mn 20, Ni 20 at.% (five elements, equal shares)"
+          }
+        ],
+        "answer": "d",
+        "keyExplanation": "The Co–Cr–Fe–Mn–Ni composition has five principal elements, each at 20 at.%, which lies inside the 5–35 at.% window and is exactly equiatomic. The other three fail on either the number of principal elements or the near-equal proportions.",
+        "concise": "HEA = five or more principal elements, each about 5–35 at.%, near-equiatomic.",
+        "detailed": "The Co–Cr–Fe–Mn–Ni composition has five principal elements, each at 20 at.%, which lies inside the 5–35 at.% window and is exactly equiatomic. The other three fail on either the number of principal elements or the near-equal proportions.\n\n**Why the other options fail.** **(a)** This alloy lists five elements, but Fe is one dominant base at 70 at.% and the rest are minor additions, so it is a conventional steel-type alloy, not near-equiatomic. **(b)** NiAl is an ordered intermetallic compound of two elements in equal proportion; it has only two principal elements and is far below the five-element minimum. **(c)** NiCoCr has near-equal shares, but three principal elements is a medium-entropy alloy; the course definition needs five or more principal elements."
+      },
+      "sourceFingerprint": "6f2198ce"
+    },
+    {
+      "chapter": "ch17",
+      "n": 7,
+      "originalType": "A",
+      "sourceText": "An equiatomic CrCoNi-type fcc alloy shows only fundamental fcc reflections in diffraction (no superlattice peaks), yet atom-probe analysis finds Ni–Cr nearest-neighbour pairs more often than a random solution would give. How is this best described?",
+      "updates": {
+        "text": "An equiatomic CrCoNi-type fcc alloy shows only fundamental fcc reflections in diffraction (no superlattice peaks), yet atom-probe analysis finds Ni–Cr nearest-neighbour pairs more often than a random solution would give. How is this best described?",
+        "statements": [],
+        "options": [
+          {
+            "label": "a",
+            "text": "A perfectly random solid solution, with the excess Ni–Cr pairs being counting noise"
+          },
+          {
+            "label": "b",
+            "text": "A long-range ordered intermetallic, because a pair preference has been measured"
+          },
+          {
+            "label": "c",
+            "text": "A phase-separated alloy in which Ni-rich and Cr-rich particles have precipitated"
+          },
+          {
+            "label": "d",
+            "text": "Chemical short-range order: preferred local correlations without long-range periodicity"
+          }
+        ],
+        "answer": "d",
+        "keyExplanation": "Missing superlattice peaks rule out long-range order, while a measured excess of unlike neighbour pairs shows the arrangement is not random. Preferred local correlations without a periodic ordered lattice are chemical short-range order (CSRO), which the notes say can be tuned deliberately.",
+        "concise": "CSRO = preferred local correlations in the absence of long-range order.",
+        "detailed": "Missing superlattice peaks rule out long-range order, while a measured excess of unlike neighbour pairs shows the arrangement is not random. Preferred local correlations without a periodic ordered lattice are chemical short-range order (CSRO), which the notes say can be tuned deliberately.\n\n**Why the other options fail.** **(a)** This treats the absence of superlattice peaks as proof of randomness; the notes caution that perfect randomness is an idealisation and measured pair excesses reveal local correlations. **(b)** Superlattice reflections would appear for long-range order, and none are seen, so confusing a local pair preference with a periodic ordered compound is a scale error. **(c)** Precipitated Ni-rich and Cr-rich particles would reduce unlike pairs, the opposite of what is observed, and would also give extra diffraction peaks from a second phase."
+      },
+      "sourceFingerprint": "26044633"
+    },
+    {
+      "chapter": "ch17",
+      "n": 8,
+      "originalType": "A",
+      "sourceText": "When annealed at the same temperature, an equiatomic five-element alloy takes far longer to form a second phase than a dilute alloy, even though the driving force for transformation is similar. Which explanation matches how the sluggish-diffusion effect is classified?",
+      "updates": {
+        "text": "When annealed at the same temperature, an equiatomic five-element alloy takes far longer to form a second phase than a dilute alloy, even though the driving force for transformation is similar. Which explanation matches how the sluggish-diffusion effect is classified?",
+        "statements": [],
+        "options": [
+          {
+            "label": "a",
+            "text": "Large configurational entropy lowers the driving force, so this is a thermodynamic effect"
+          },
+          {
+            "label": "b",
+            "text": "Varied local environments raise or scatter migration barriers, so this is a kinetic effect"
+          },
+          {
+            "label": "c",
+            "text": "Size-mismatch strain shifts the phase boundary so less second phase is stable: a structural effect"
+          },
+          {
+            "label": "d",
+            "text": "Averaging of element properties sets the transformation rate to the mean of the pure elements"
+          }
+        ],
+        "answer": "b",
+        "keyExplanation": "Because the driving force is similar, the delay must come from slower atomic transport. A complex and varying local chemical environment raises or spatially varies migration barriers, which is a kinetic effect that can slow diffusion-controlled phase transformations.",
+        "concise": "Sluggish diffusion is a kinetic effect: higher or varied migration barriers slow transport.",
+        "detailed": "Because the driving force is similar, the delay must come from slower atomic transport. A complex and varying local chemical environment raises or spatially varies migration barriers, which is a kinetic effect that can slow diffusion-controlled phase transformations.\n\n**Why the other options fail.** **(a)** This attributes the delay to entropy and thermodynamics, but the stem says the driving force is similar; sluggish diffusion concerns the rate, not the equilibrium energetics. **(c)** Lattice-distortion strain is a structural effect and could alter stability, but it does not explain a slower approach to a similar driving force, which is a rate issue. **(d)** This confuses sluggish diffusion with the cocktail effect, which concerns combined property response; rate constants are not simple averages of the pure-element values."
+      },
+      "sourceFingerprint": "d2fb5686"
+    },
+    {
+      "chapter": "ch17",
+      "n": 9,
+      "originalType": "A",
+      "sourceText": "Three observations are made on an HEA. (i) A single solid solution is favoured at high temperature because the −TΔS term lowers the Gibbs energy. (ii) Precipitation during ageing is very slow. (iii) Atoms sit displaced from ideal lattice sites owing to atomic-size mismatch. Which option correctly names the core effect and its broad role for (i), (ii) and (iii) in order?",
+      "updates": {
+        "text": "Three observations are made on an HEA. (i) A single solid solution is favoured at high temperature because the −TΔS term lowers the Gibbs energy. (ii) Precipitation during ageing is very slow. (iii) Atoms sit displaced from ideal lattice sites owing to atomic-size mismatch. Which option correctly names the core effect and its broad role for (i), (ii) and (iii) in order?",
+        "statements": [],
+        "options": [
+          {
+            "label": "a",
+            "text": "(i) sluggish diffusion, kinetic; (ii) high entropy, thermodynamic; (iii) lattice distortion, structural"
+          },
+          {
+            "label": "b",
+            "text": "(i) high entropy, thermodynamic; (ii) lattice distortion, structural; (iii) sluggish diffusion, kinetic"
+          },
+          {
+            "label": "c",
+            "text": "(i) high entropy, kinetic; (ii) sluggish diffusion, thermodynamic; (iii) lattice distortion, structural"
+          },
+          {
+            "label": "d",
+            "text": "(i) high entropy, thermodynamic; (ii) sluggish diffusion, kinetic; (iii) lattice distortion, structural"
+          }
+        ],
+        "answer": "d",
+        "keyExplanation": "The −TΔS lowering of Gibbs energy is the high-entropy effect, a thermodynamic one. Slow precipitation reflects raised migration barriers, the kinetic sluggish-diffusion effect, and displaced atoms from size mismatch are severe lattice distortion, a structural effect.",
+        "concise": "High entropy is thermodynamic, sluggish diffusion is kinetic, lattice distortion is structural.",
+        "detailed": "The −TΔS lowering of Gibbs energy is the high-entropy effect, a thermodynamic one. Slow precipitation reflects raised migration barriers, the kinetic sluggish-diffusion effect, and displaced atoms from size mismatch are severe lattice distortion, a structural effect.\n\n**Why the other options fail.** **(a)** This swaps (i) and (ii): the Gibbs-energy lowering is high entropy (thermodynamic) and slow precipitation is sluggish diffusion (kinetic), not the other way round. **(b)** This links slow precipitation to lattice distortion and atom displacement to sluggish diffusion, mixing up a structural feature with a kinetic one for observations (ii) and (iii). **(c)** This labels high entropy as kinetic and sluggish diffusion as thermodynamic, reversing the roles; entropy changes Gibbs energy while diffusion governs rates."
+      },
+      "sourceFingerprint": "8476fca7"
+    },
+    {
+      "chapter": "ch17",
+      "n": 10,
+      "originalType": "A",
+      "sourceText": "An equiatomic five-element alloy has a configurational entropy of R ln 5 ≈ 1.61 R, yet after annealing at 700 °C it contains an fcc solid solution plus an intermetallic phase. Which statement best explains why the high entropy failed to secure a single phase?",
+      "updates": {
+        "text": "An equiatomic five-element alloy has a configurational entropy of R ln 5 ≈ 1.61 R, yet after annealing at 700 °C it contains an fcc solid solution plus an intermetallic phase. Which statement best explains why the high entropy failed to secure a single phase?",
+        "statements": [],
+        "options": [
+          {
+            "label": "a",
+            "text": "Entropy controls diffusion rates rather than Gibbs energy, so it cannot influence phase stability"
+          },
+          {
+            "label": "b",
+            "text": "Gibbs energy also includes enthalpy, and strongly negative pair enthalpies can favour compounds"
+          },
+          {
+            "label": "c",
+            "text": "The configurational entropy of mixing becomes negative for five components, opposing solid solution"
+          },
+          {
+            "label": "d",
+            "text": "Mixing entropy peaks for two components and falls as elements are added, so five gave too little"
+          }
+        ],
+        "answer": "b",
+        "keyExplanation": "Phase stability is set by G = H − TS. Entropy gives a −TΔS lowering of the solid solution, but if some element pairs have strongly negative mixing enthalpy, an ordered intermetallic can have lower G despite the entropy gain. Entropy alone does not settle phase selection.",
+        "concise": "High mixing entropy helps, but enthalpy also enters G, so a single phase is not guaranteed.",
+        "detailed": "Phase stability is set by G = H − TS. Entropy gives a −TΔS lowering of the solid solution, but if some element pairs have strongly negative mixing enthalpy, an ordered intermetallic can have lower G despite the entropy gain. Entropy alone does not settle phase selection.\n\n**Why the other options fail.** **(a)** This confuses entropy with kinetics; the −TΔS term is part of the Gibbs energy and directly affects which phase is stable, so the claim that it has no stability role is wrong. **(c)** Ideal configurational entropy R ln n is positive and increases with the number of components; a negative value would be a sign error and would not explain the observation. **(d)** Entropy of mixing for an equiatomic alloy is R ln n, which rises from 0.69 R for two components to 1.61 R for five, so it does not fall as elements are added."
+      },
+      "sourceFingerprint": "4f721d75"
+    },
+    {
+      "chapter": "ch17",
+      "n": 13,
+      "originalType": "E",
+      "sourceText": "Four equimolar elements have atomic radii 1.00, 1.02, 0.98 and 1.00 in the same length units. Using $\\bar r=\\sum_i x_ir_i$ and $\\delta=100\\sqrt{\\sum_i x_i(1-r_i/\\bar r)^2}\\%$, estimate the atomic-size difference $\\delta$ to the nearest 0.01%.",
+      "updates": {
+        "text": "Four equimolar elements have atomic radii 1.00, 1.02, 0.98 and 1.00 in the same length units. Using $\\bar r=\\sum_i x_ir_i$ and $\\delta=100\\sqrt{\\sum_i x_i(1-r_i/\\bar r)^2}\\%$, estimate the atomic-size difference $\\delta$ to the nearest 0.01%.",
+        "statements": [],
+        "options": [
+          {
+            "label": "a",
+            "text": "2.83%"
+          },
+          {
+            "label": "b",
+            "text": "2.00%"
+          },
+          {
+            "label": "c",
+            "text": "1.41%"
+          },
+          {
+            "label": "d",
+            "text": "4.00%"
+          }
+        ],
+        "answer": "c",
+        "keyExplanation": "The mean radius is 1.00, so the deviations 1−r/r̄ are 0, −0.02, +0.02 and 0. The weighted sum of squares is (0 + 0.0004 + 0.0004 + 0)/4 = 0.0002, and δ = 100√0.0002 = 1.41%.",
+        "concise": "δ = 100√(Σ x_i(1−r_i/r̄)²) = 1.41% for this set, well below 6.6%.",
+        "detailed": "The mean radius is 1.00, so the deviations 1−r/r̄ are 0, −0.02, +0.02 and 0. The weighted sum of squares is (0 + 0.0004 + 0.0004 + 0)/4 = 0.0002, and δ = 100√0.0002 = 1.41%.\n\n**Why the other options fail.** **(a)** This sums the squared deviations (0.0008) without weighting by x_i = 1/4 and then takes the root, giving 2.83% instead of 1.41%. **(b)** This reports the largest single deviation (0.02 of the mean radius) as δ instead of the root-mean-square deviation weighted by composition. **(d)** This uses the radius range (1.02 − 0.98) divided by the mean radius, a spread measure, rather than the root-mean-square formula the question specifies."
+      },
+      "sourceFingerprint": "88e1544a"
     }
   ],
   "sourceCommit": "b7359a6113a5888d3cf3c88cb5ce25cc716d89e4",

@@ -63,41 +63,98 @@ const T1: TopicSource = {
       id: "t1-03",
       type: "recall",
       diff: 1,
-      text: "Which polymer is the phenol–formaldehyde resin developed by Leo Baekeland and commercialised under the name Bakelite?",
+      text: "A hard, heat-resistant moulded resin was introduced around 1909 by Leo Baekeland. It is made by reacting phenol with formaldehyde and cures into an infusible cross-linked network. Which material is this?",
       options: [
-        { label: "a", text: "Nylon 6,6 (1935)" },
-        { label: "b", text: "Celluloid (cellulose nitrate, 1868)" },
-        { label: "c", text: "Polyethylene (1933)" },
-        { label: "d", text: "Bakelite (phenol–formaldehyde, 1909)" }
+        {
+          label: "a",
+          text: "Nylon 6,6, the polyamide from hexamethylenediamine and adipic acid, introduced in the 1930s",
+        },
+        {
+          label: "b",
+          text: "Celluloid, a plasticised cellulose nitrate made by chemically modifying natural cellulose in the 1860s",
+        },
+        {
+          label: "c",
+          text: "Polyethylene, an addition polymer of ethylene first made under high pressure in the 1930s",
+        },
+        {
+          label: "d",
+          text: "Bakelite, the phenol–formaldehyde thermoset that Baekeland introduced around 1909",
+        }
       ],
       answer: "d",
-      why: "**Bakelite** is a phenol–formaldehyde resin developed by Leo Baekeland. This wording tests its identity and chemistry without relying on a disputed historical 'first' claim.",
+      why: "The phenol plus formaldehyde condensation resin that cures into a rigid, infusible network is Bakelite, developed by Baekeland around 1909. The stem gives both the monomers and the thermosetting behaviour, so only this option fits both the chemistry and the date.",
       distractors: {
-        b: "Celluloid is **semi-synthetic**: it modifies natural cellulose.",
-        a: "Nylon came more than two decades after Bakelite.",
+        a: "Nylon 6,6 is a polyamide made from a diamine and a diacid in the 1930s, so both its chemistry and its date fail.",
+        b: "Celluloid is semi-synthetic, made by modifying natural cellulose with nitric acid, and has no phenol or formaldehyde in its structure.",
+        c: "Polyethylene is a thermoplastic addition polymer of ethylene from the 1930s, not a condensation network from phenol and formaldehyde.",
       },
       tags: ["revision"],
+      misconceptions: {
+        a: {
+          tag: "nylon-date-confusion",
+          kind: "observation",
+        },
+        b: {
+          tag: "semi-synthetic-vs-synthetic",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "addition-vs-condensation-resin",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 2,
+      rev: 2,
     },
     {
       id: "t1-04",
       type: "compare",
       diff: 2,
-      text: "For a typical vinyl polymer, which tacticity–morphology pairing is most likely?",
+      text: "Two polypropylene samples have identical repeat-unit chemistry. Sample P has all its methyl groups on the same side of the backbone, while sample Q has them placed at random. Both are cooled slowly from the melt. Which outcome is expected?",
       options: [
-        { label: "a", text: "Atactic chains are generally more crystallizable than isotactic chains." },
-        { label: "b", text: "Isotactic chains are often crystallizable, whereas atactic chains are generally less able to crystallize." },
-        { label: "c", text: "Tacticity has no influence on chain packing or crystallization." },
-        { label: "d", text: "Isotactic and atactic chains must have identical crystallinity if their repeat units are identical." }
+        {
+          label: "a",
+          text: "Sample Q crystallises more, because its irregular methyl placement lets chains interlock into a dense lattice",
+        },
+        {
+          label: "b",
+          text: "Sample P can reach appreciable crystallinity, whereas sample Q stays largely amorphous",
+        },
+        {
+          label: "c",
+          text: "The two samples reach similar crystallinity, because tacticity is set by repeat-unit chemistry that is identical in both",
+        },
+        {
+          label: "d",
+          text: "Neither sample crystallises to a useful extent, because bulky methyl side groups block regular packing in vinyl polymers",
+        }
       ],
       answer: "b",
-      why: "**Isotactic** chains have a regular stereochemical arrangement that can support close packing and crystallization. **Atactic** chains have irregular substituent placement, which usually disrupts regular packing. This is a tendency, not a guarantee: crystallinity also depends on chain structure and processing.",
+      why: "Sample P is isotactic, so its regular side-group placement lets chains pack into a crystal lattice. Sample Q is atactic, and its irregular placement disrupts packing, so it stays largely amorphous. The actual crystallinity also depends on processing, so this is a tendency.",
       distractors: {
-        a: "This reverses the usual effect: stereoregularity generally makes packing easier.",
-        c: "Tacticity changes chain regularity and can strongly affect crystallizability.",
-        d: "Identical repeat-unit chemistry does not imply identical stereoregularity or morphology."
+        a: "This reverses the effect of stereoregularity: irregular side-group placement hinders lattice packing, so the atactic sample crystallises less, not more.",
+        c: "Identical repeat-unit chemistry does not fix tacticity; configuration differs between P and Q, and it controls how well chains fit a lattice.",
+        d: "Isotactic polypropylene is a well-known semicrystalline polymer, so bulky side groups do not prevent crystallisation when their placement is regular.",
       },
       concept: "tacticity = configurational regularity; regularity influences crystallizability",
       tags: ["confused"],
+      misconceptions: {
+        a: {
+          tag: "irregular-chains-crystallise-better",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "tacticity-ignored",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "bulky-groups-block-crystallinity",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t1-05",
@@ -123,47 +180,116 @@ const T1: TopicSource = {
       id: "t1-06",
       type: "statement",
       diff: 2,
-      text: "Which statement(s) about the relationship between monomers and repeat units is/are correct?",
+      text: "Which statements about monomers, repeat units and degree of polymerization are correct?",
       statements: [
-        { num: 1, text: "The repeat unit is the structural unit that repeats along the polymer chain." },
-        { num: 2, text: "In addition polymerization, the repeat unit usually contains the same atoms as the monomer." },
-        { num: 3, text: "In condensation polymerization, the repeat structure contains monomer residues after loss of small molecule(s), such as water, where applicable." },
-        { num: 4, text: "The degree of polymerization equals the total number of monomer molecules originally charged to the reactor." },
+        {
+          num: 1,
+          text: "In polystyrene made by addition polymerization, the repeat unit has a different atomic composition from the styrene monomer because a small molecule is lost at each step.",
+        },
+        {
+          num: 2,
+          text: "The degree of polymerization of a polymer sample equals the total number of monomer molecules charged into the reactor.",
+        },
+        {
+          num: 3,
+          text: "In nylon 6,6 made by condensation, one repeat unit contains fewer atoms than one diamine molecule plus one diacid molecule together.",
+        },
+        {
+          num: 4,
+          text: "For a linear homopolymer, the number-average molar mass is approximately the number-average degree of polymerization multiplied by the repeat-unit mass.",
+        }
       ],
       options: [
-        { label: "a", text: "1 and 4 only" },
-        { label: "b", text: "1, 2 and 3 only" },
-        { label: "c", text: "1, 2, 3 and 4" },
-        { label: "d", text: "2, 3 and 4 only" }
+        {
+          label: "a",
+          text: "1 and 3 only",
+        },
+        {
+          label: "b",
+          text: "2 and 4 only",
+        },
+        {
+          label: "c",
+          text: "1, 2 and 4 only",
+        },
+        {
+          label: "d",
+          text: "3 and 4 only",
+        }
       ],
-      answer: "b",
-      why: "Statements 1–3 are correct. Statement 4 is false: **DP describes the number of repeat units in an individual chain**, not the total monomer feed to the reactor.",
+      answer: "d",
+      why: "Statement 3 is true because condensation releases water, so the nylon 6,6 repeat unit (226 g/mol) is lighter than diamine plus diacid (262 g/mol). Statement 4 is the definition of DP. Statement 1 is false because addition keeps the monomer atoms, and statement 2 confuses one chain's DP with the reactor feed.",
       distractors: {
-        a: "Statement 2 is also correct for ordinary addition polymerization.",
-        c: "Statement 4 confuses the DP of one chain with the total monomer feed.",
-        d: "Statement 1 is also correct: it is the defining description of a repeat unit."
+        a: "Accepts statement 1, which is false since addition polymerization keeps every monomer atom, and wrongly rejects the true statement 4 about Mn and DP.",
+        b: "Accepts false statement 2, which confuses the DP of one chain with the total monomer feed, and rejects true statement 3 on condensation.",
+        c: "Accepts false statements 1 and 2 and rejects true statement 3, forgetting that condensation loses a small molecule and addition does not.",
       },
       tags: ["confused"],
+      misconceptions: {
+        a: {
+          tag: "addition-loses-atoms",
+          kind: "conceptual",
+        },
+        b: {
+          tag: "dp-equals-monomer-feed",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "addition-condensation-mixed-up",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 2,
+      rev: 2,
     },
     {
       id: "t1-07",
       type: "numerical",
       diff: 2,
-      text: "Polyethylene chains have a number-average molecular weight $M_n = 56{,}000$ g/mol. Taking the repeat unit $\\text{–CH}_2\\text{–CH}_2\\text{–}$ ($M = 28$ g/mol), the number-average degree of polymerization is:",
+      text: "Polystyrene chains in a sample have a number-average molar mass $M_n = 52{,}000$ g/mol. The repeat unit $\\text{–CH}_2\\text{–CH(C}_6\\text{H}_5\\text{)–}$ has $M_0 = 104$ g/mol. Choose the closest value of the number-average degree of polymerization $DP_n$.",
       options: [
-        { label: "a", text: "2.0 × 10³" },
-        { label: "b", text: "2.8 × 10⁴" },
-        { label: "c", text: "2.0 × 10²" },
-        { label: "d", text: "5.6 × 10²" }
+        {
+          label: "a",
+          text: "1000",
+        },
+        {
+          label: "b",
+          text: "500",
+        },
+        {
+          label: "c",
+          text: "250",
+        },
+        {
+          label: "d",
+          text: "1860",
+        }
       ],
-      answer: "a",
-      why: "$DP_n = M_n / M_{repeat} = 56{,}000 / 28 = \\mathbf{2{,}000}$.",
+      answer: "b",
+      why: "$DP_n = M_n / M_0 = 52{,}000 / 104 = 500$ repeat units per chain on average. Each chain therefore contains about five hundred styrene-derived units.",
       distractors: {
-        c: "200 would need $M_n = 5{,}600$ — off by a factor of ten.",
-        d: "560 divides by 100, not by 28.",
+        a: "1000 comes from dividing by 52, half the repeat mass, which counts backbone carbon atoms instead of whole repeat units.",
+        c: "250 comes from dividing by 208, the mass of two repeat units, so each pair of units was counted as a single unit.",
+        d: "1860 comes from dividing by 28, the polyethylene repeat mass, instead of using the 104 g/mol styrene repeat unit given.",
       },
       concept: "$DP = M / M_{repeat}$",
       tags: ["numeric", "formula"],
+      misconceptions: {
+        a: {
+          tag: "counted-backbone-carbons",
+          kind: "mathematical",
+        },
+        c: {
+          tag: "used-two-repeat-units-mass",
+          kind: "mathematical",
+        },
+        d: {
+          tag: "wrong-repeat-unit-mass",
+          kind: "mathematical",
+        },
+      },
+      qsLevel: 2,
+      rev: 2,
     },
     {
       id: "t1-08",
@@ -195,43 +321,99 @@ const T1: TopicSource = {
       id: "t1-09",
       type: "concept",
       diff: 2,
-      text: "Why does LDPE have lower density and lower crystallinity than HDPE?",
+      text: "A film blown from LDPE (density about 0.92 g/cm³) is hazier and more flexible than a film of HDPE (about 0.95 g/cm³), although both are polymers of ethylene. Which structural difference best explains the lower density and crystallinity of LDPE?",
       options: [
-        { label: "a", text: "LDPE is a thermoset with cross-links." },
-        { label: "b", text: "LDPE has a higher molecular weight." },
-        { label: "c", text: "LDPE has stronger intermolecular forces." },
-        { label: "d", text: "LDPE's long branches prevent chains from packing closely." }
+        {
+          label: "a",
+          text: "LDPE chains are lightly cross-linked into a network, which holds neighbouring chains apart in the solid",
+        },
+        {
+          label: "b",
+          text: "LDPE has a much higher molar mass, so heavy entanglement keeps chains from aligning into crystals",
+        },
+        {
+          label: "c",
+          text: "LDPE chains carry short and long side branches that prevent close parallel packing into a crystal lattice",
+        },
+        {
+          label: "d",
+          text: "LDPE has polar groups giving stronger secondary bonding, which locks the chains into a disordered arrangement",
+        }
       ],
-      answer: "d",
-      why: "LDPE's **branches** sterically block close packing → less crystalline → lower density. HDPE is essentially **linear** and packs efficiently (≈80% crystalline).",
+      answer: "c",
+      why: "LDPE made by high-pressure radical polymerization has short and long branches along its backbone. These branches keep chains from lying parallel in a tight lattice, so crystallinity and density fall. HDPE is nearly linear, packs efficiently and reaches roughly 80 percent crystallinity.",
       distractors: {
-        a: "LDPE is a thermoplastic; branching ≠ cross-linking.",
-        b: "Molecular weight alone does not explain the density difference; the long-chain branching in LDPE disrupts packing.",
-        c: "LDPE does not have stronger intermolecular forces; its lower density and crystallinity arise mainly from less efficient packing.",
+        a: "LDPE is a thermoplastic that melts and can be reprocessed; branching is not cross-linking, so there is no network holding chains apart.",
+        b: "Molar mass alone does not set density; HDPE often has comparable or higher molar mass, and it is the branching that disrupts packing.",
+        d: "Polyethylene has only carbon and hydrogen and no polar groups, so stronger secondary bonding does not exist and cannot explain the loose packing.",
       },
       concept: "linear → HDPE (dense) · branched → LDPE (less dense)",
       tags: ["confused"],
+      misconceptions: {
+        a: {
+          tag: "branching-equals-crosslinking",
+          kind: "conceptual",
+        },
+        b: {
+          tag: "molar-mass-sets-density",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "polar-groups-in-polyethylene",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t1-10",
       type: "concept",
       diff: 2,
-      text: "Which change can alter a polymer's configurational stereochemistry rather than merely changing its conformation?",
+      text: "A sample of isotactic polypropylene is to be converted into atactic polypropylene, which means changing its configuration rather than only its conformation. Which treatment could achieve this?",
       options: [
-        { label: "a", text: "Rotation about a backbone carbon–carbon single bond." },
-        { label: "b", text: "Heating the polymer above its glass-transition temperature." },
-        { label: "c", text: "A chemical reaction that changes stereochemistry through covalent bond breaking and/or formation." },
-        { label: "d", text: "Dissolving the polymer in a solvent without chemically reacting it." }
+        {
+          label: "a",
+          text: "A chemical reaction that breaks and re-forms bonds at backbone stereocentres, inverting a share of them",
+        },
+        {
+          label: "b",
+          text: "Melting the sample so that segments rotate about backbone C–C bonds into a random coil",
+        },
+        {
+          label: "c",
+          text: "Cold-drawing the sample so that chains align and extend along the draw direction",
+        },
+        {
+          label: "d",
+          text: "Dissolving the sample in hot solvent so that the coils expand and mix with solvent molecules",
+        }
       ],
-      answer: "c",
-      why: "**Configuration** (for example, tacticity or cis/trans geometry) is fixed by the covalent structure and cannot normally change by simple bond rotation. Changing it requires a chemical process that alters the relevant bonding. Rotation about single bonds, heating, or dissolution can change **conformation** without changing configuration.",
+      answer: "a",
+      why: "Configuration, such as tacticity, is fixed by covalent bonding at the stereocentres, so changing it needs a chemical reaction that breaks and re-forms bonds. Melting, drawing and dissolving only change conformation through bond rotation, and the isotactic sequence is preserved.",
       distractors: {
-        a: "Single-bond rotation changes conformation, not configurational stereochemistry.",
-        b: "Heating can increase segmental mobility and change conformation, but does not by itself change configuration.",
-        d: "Dissolution changes the polymer's environment and conformation, not its covalent configuration."
+        b: "Melting allows rotation about single bonds, which alters conformation, but the stereocentres keep their arrangement and the chains remain isotactic when cooled.",
+        c: "Cold-drawing aligns and extends chains, which is a conformational and orientation change, and the covalent stereochemistry along each chain is untouched.",
+        d: "Dissolving separates and expands the coils without breaking covalent bonds, so the tacticity of every chain is the same in solution as in the solid.",
       },
       concept: "configuration ≠ conformation",
       tags: ["confused"],
+      misconceptions: {
+        b: {
+          tag: "heating-changes-configuration",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "orientation-equals-configuration",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "dissolution-changes-tacticity",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       "id": "t1-11",
@@ -375,48 +557,116 @@ const T1: TopicSource = {
       id: "t1-17",
       type: "statement",
       diff: 2,
-      text: "Which statement(s) about conventional, lightly cross-linked elastomers is/are correct?",
+      text: "Which statements about conventional, lightly cross-linked elastomers (rubbers) are correct?",
       statements: [
-        { num: 1, text: "They are used in a rubbery state, typically well above their glass-transition temperature." },
-        { num: 2, text: "Sparse cross-links help prevent permanent chain slippage under large deformation." },
-        { num: 3, text: "They must be semicrystalline to recover after deformation." },
-        { num: 4, text: "Their large-strain elastic recovery is substantially entropic in origin." },
+        {
+          num: 1,
+          text: "In service the rubber is held in its rubbery state, at a temperature well above its glass-transition temperature.",
+        },
+        {
+          num: 2,
+          text: "Sparse cross-links help prevent permanent chain slippage when the rubber is stretched far.",
+        },
+        {
+          num: 3,
+          text: "Recovery after large strain is mainly driven by stretching and relaxing of covalent bond lengths, which is an energy effect.",
+        },
+        {
+          num: 4,
+          text: "Raising the cross-link density makes the rubber softer and more extensible.",
+        }
       ],
       options: [
-        { label: "a", text: "3 and 4 only" },
-        { label: "b", text: "1, 2, 3 and 4" },
-        { label: "c", text: "2 and 3 only" },
-        { label: "d", text: "1, 2 and 4 only" }
+        {
+          label: "a",
+          text: "2, 3 and 4 only",
+        },
+        {
+          label: "b",
+          text: "1 and 2 only",
+        },
+        {
+          label: "c",
+          text: "1, 3 and 4 only",
+        },
+        {
+          label: "d",
+          text: "1, 2 and 3 only",
+        }
       ],
-      answer: "d",
-      why: "Statements 1, 2 and 4 describe the usual behaviour of a conventional elastomer: it is in a rubbery state above Tg, sparse network junctions limit irreversible flow, and entropy drives much of its elastic recovery. Statement 3 is false: conventional elastomers are generally predominantly amorphous in service; crystallinity is not a requirement for elasticity.",
+      answer: "b",
+      why: "Statements 1 and 2 are correct: rubbers work above Tg, and a few junctions stop chains sliding past each other permanently. Statement 3 is false because recovery is mainly entropic, as stretched chains return to more disordered coils. Statement 4 is false because more cross-links make the rubber stiffer and less extensible.",
       distractors: {
-        a: "Statement 1 is also correct for a conventional elastomer in its rubbery operating range, and statement 2 describes the role of network junctions.",
-        b: "Statement 3 is false: crystallinity is not required for elastomeric recovery.",
-        c: "Statement 1 is also correct, while statement 3 is false."
+        a: "Accepts false statements 3 and 4 and rejects true statement 1, wrongly thinking the elastomer works below its glass transition and recovers by bond energy.",
+        c: "Accepts false statements 3 and 4 and rejects true statement 2, ignoring that cross-links stop permanent flow and that recovery is entropy driven.",
+        d: "Includes false statement 3 by treating rubber elasticity as bond stretching, when it comes mainly from chains returning to higher-entropy coiled states.",
       },
       tags: ["confused"],
+      misconceptions: {
+        a: {
+          tag: "rubber-below-tg",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "crosslinks-soften-rubber",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "energy-elasticity-in-rubber",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t1-18",
       type: "concept",
       diff: 3,
-      text: "Why can step-growth polymerization of monomers with functionality greater than two produce a three-dimensional network?",
+      text: "Glycerol (three –OH groups) is heated with phthalic anhydride (two reactive groups) while water is removed. The mixture stays a soluble, flowing liquid for a long time and then abruptly turns into an insoluble gel. What explains this behaviour?",
       options: [
-        { label: "a", text: "A monomer with more than two reactive groups can connect multiple growth paths; at sufficient conversion and suitable stoichiometry, branching can reach the gel point and form a network." },
-        { label: "b", text: "Any monomer with functionality greater than two forms a network immediately, even at very low conversion." },
-        { label: "c", text: "Monomers with functionality greater than two react faster, and the higher reaction rate alone creates cross-links." },
-        { label: "d", text: "The small molecules released during condensation physically glue otherwise linear chains into a network." }
+        {
+          label: "a",
+          text: "Trifunctional glycerol reacts faster than difunctional units, and the faster rate by itself creates the cross-links",
+        },
+        {
+          label: "b",
+          text: "The water released by condensation hydrogen-bonds the chains into a gel as its concentration builds up",
+        },
+        {
+          label: "c",
+          text: "Trifunctional units give a network from the first bond formed, so the early liquid should already be insoluble",
+        },
+        {
+          label: "d",
+          text: "Glycerol acts as a branch point, and conversion eventually reaches the gel point where one connected network forms",
+        }
       ],
-      answer: "a",
-      why: "Functionality is the number of reactive groups per monomer. Functionality above two permits branching. A macroscopic network forms only when conversion, stoichiometric balance and functionality allow the branched structures to reach the **gel point**; functionality above two does not guarantee an immediate network at every conversion.",
+      answer: "d",
+      why: "Each glycerol unit can start three chains, so branched molecules grow as conversion rises. At a critical conversion, the gel point, the branched molecules join into one network spanning the sample, and the mixture suddenly becomes insoluble. Before that point only finite branched molecules exist, which stay soluble.",
       distractors: {
-        b: "Network formation is not instantaneous; sufficient reaction progress is needed to reach the gel point.",
-        c: "The network arises from multifunctional covalent connectivity, not simply from a faster reaction rate.",
-        d: "Condensation by-products do not glue the chains together; covalent bonds between multifunctional units create the network."
+        a: "Network formation comes from multifunctional covalent connectivity, not from a faster rate, and rate only changes how soon the gel point is reached.",
+        b: "The released water leaves the reaction and does not glue chains; gelation comes from covalent bonds between branched molecules, not hydrogen bonding.",
+        c: "Network formation is not instant, because many finite branched molecules form first, and gelation appears only after enough conversion has occurred.",
       },
       concept: "functionality > 2 enables branching; gelation depends on conversion and stoichiometry",
       tags: ["confused"],
+      misconceptions: {
+        a: {
+          tag: "rate-causes-crosslinking",
+          kind: "conceptual",
+        },
+        b: {
+          tag: "condensate-glues-chains",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "gelation-at-zero-conversion",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t1-19",
@@ -463,46 +713,100 @@ const T1: TopicSource = {
       id: "t1-21",
       type: "numerical",
       diff: 2,
-      text: "Nylon 6 has the repeat unit $\\text{–[NH(CH}_2\\text{)}_5\\text{CO]}\\text{–}$ ($M_{repeat} = 113$ g/mol). A nylon 6 sample with $M_n = 22{,}600$ g/mol has $DP_n$:",
+      text: "Nylon 6,6 has the repeat unit –[NH(CH₂)₆NHCO(CH₂)₄CO]– with $M_0 = 226$ g/mol, which contains one diamine residue and one diacid residue. A sample has $M_n = 33{,}900$ g/mol. Choose the closest value of $DP_n$, counted as the number of whole repeat units per chain.",
       options: [
-        { label: "a", text: "113" },
-        { label: "b", text: "200" },
-        { label: "c", text: "50" },
-        { label: "d", text: "1{,}130" }
+        {
+          label: "a",
+          text: "300",
+        },
+        {
+          label: "b",
+          text: "75",
+        },
+        {
+          label: "c",
+          text: "1500",
+        },
+        {
+          label: "d",
+          text: "150",
+        }
       ],
-      answer: "b",
-      why: "$DP_n = 22{,}600 / 113 = \\mathbf{200}$.",
+      answer: "d",
+      why: "$DP_n = M_n / M_0 = 33{,}900 / 226 = 150$ whole repeat units per chain. Each repeat unit holds two monomer residues, so there are about 300 residues, but the question counts whole repeat units.",
       distractors: {
-        c: "50 corresponds to $M_n = 5{,}650$.",
-        a: "113 is the repeat-unit mass itself, not the ratio.",
+        a: "300 divides by 113, the mass of one monomer residue, and so counts residues instead of whole repeat units of mass 226.",
+        b: "75 divides by 452, the mass of two repeat units, so each pair of repeat units was counted as one.",
+        c: "1500 results from a decimal slip, dividing by 22.6 instead of 226, which makes the answer ten times too large.",
       },
       concept: "$DP = M_n / M_{repeat}$",
       tags: ["numeric", "formula"],
+      misconceptions: {
+        a: {
+          tag: "counted-residues-not-repeat-units",
+          kind: "mathematical",
+        },
+        b: {
+          tag: "doubled-repeat-mass",
+          kind: "mathematical",
+        },
+        c: {
+          tag: "decimal-place-slip",
+          kind: "mathematical",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t1-22",
       type: "graph",
       diff: 3,
-      text: "A tensile-strength-versus-DP plot for one polymer gives: DP 20 → 5 MPa; DP 100 → 25 MPa; DP 400 → 45 MPa; DP 2000 → 47 MPa. What does the small increase from DP 400 to DP 2000 indicate for this material?",
-      tableRows: [
-        ["DP", "20", "100", "400", "2000"],
-        ["Tensile strength (MPa)", "5", "25", "45", "47"],
-      ],
+      text: "Tensile strength measured on one polymer at increasing degree of polymerization (DP) is: DP 30 gives 8 MPa; DP 150 gives 30 MPa; DP 500 gives 52 MPa; DP 3000 gives 55 MPa. What do these data show?",
+      tableRows: [],
       options: [
-        { label: "a", text: "Polymerization must stop at DP 400, so longer chains cannot be produced." },
-        { label: "b", text: "Tensile strength is approaching a plateau in this range, so increasing chain length further gives only a small additional strength increase." },
-        { label: "c", text: "All chains become completely crystalline at DP 400, fixing the tensile strength thereafter." },
-        { label: "d", text: "The data prove that tensile strength must decrease whenever DP exceeds 400." }
+        {
+          label: "a",
+          text: "Strength is proportional to DP throughout the range, since each extra repeat unit adds the same strength",
+        },
+        {
+          label: "b",
+          text: "Strength levels off at high DP, so raising DP from 500 to 3000 adds only a small gain",
+        },
+        {
+          label: "c",
+          text: "Strength peaks near DP 500 and then falls, which shows that longer chains degrade during testing",
+        },
+        {
+          label: "d",
+          text: "Strength becomes constant above DP 500 because the chains are then fully crystalline in the solid",
+        }
       ],
       answer: "b",
-      why: "The data show **diminishing returns in tensile strength** as DP increases from 400 to 2000. The plot establishes a tensile-strength plateau for this sample, but it does not by itself identify the mechanism. Chain entanglement and more effective load transfer are possible explanations; other properties, such as melt viscosity, need not show the same plateau.",
+      why: "Strength rises steeply from DP 30 to 500 (8 to 52 MPa), but the further six-fold increase in DP adds only 3 MPa, about 6 percent. This is a plateau with diminishing returns. The data do not identify the mechanism, so crystallinity or degradation cannot be inferred.",
       distractors: {
-        a: "The plotted property approaches a plateau; that does not mean polymerization is unable to produce longer chains.",
-        c: "The data contain no crystallinity measurement, and the strength plateau does not prove complete crystallization.",
-        d: "The strength rises slightly from 45 MPa to 47 MPa; it does not decrease."
+        a: "Strength is not proportional to DP: going from DP 500 to 3000 multiplies DP by six but raises strength by only about 6 percent.",
+        c: "The measured strength rises slightly from 52 to 55 MPa, so there is no fall, and the data say nothing about degradation during testing.",
+        d: "The data contain no crystallinity measurement, and strength is still rising slightly, so full crystallisation cannot be concluded from this table.",
       },
       concept: "property-specific diminishing returns with increasing degree of polymerization",
       tags: ["confused"],
+      misconceptions: {
+        a: {
+          tag: "linear-property-dp-assumed",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "strength-falls-at-high-dp",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "plateau-implies-full-crystallinity",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t1-23",
@@ -631,48 +935,116 @@ const T1: TopicSource = {
       id: "t1-28",
       type: "statement",
       diff: 3,
-      text: "Which statement(s) about polymer molecular architecture is/are correct?",
+      text: "Which statements about polymer molecular architecture and stereochemistry are correct?",
       statements: [
-        { num: 1, text: "Star and comb architectures arise from multifunctional initiators or grafting." },
-        { num: 2, text: "Ideal dendrimers have highly regular, generation-defined branching and typically narrow molar-mass distributions." },
-        { num: 3, text: "A change of conformation requires breaking covalent bonds." },
-        { num: 4, text: "Cis/trans isomerism in polyisoprene is a configurational difference." },
+        {
+          num: 1,
+          text: "A star polymer consists of a linear backbone that carries many side chains along its length.",
+        },
+        {
+          num: 2,
+          text: "Ideal dendrimers have broad molar-mass distributions because branching occurs at random positions.",
+        },
+        {
+          num: 3,
+          text: "Rotation about a backbone C–C single bond changes the conformation of a chain without breaking covalent bonds.",
+        },
+        {
+          num: 4,
+          text: "Cis and trans polyisoprene differ in configuration, so converting one into the other needs bond breaking and re-forming.",
+        }
       ],
       options: [
-        { label: "a", text: "1, 2, 3 and 4" },
-        { label: "b", text: "2 and 3 only" },
-        { label: "c", text: "3 and 4 only" },
-        { label: "d", text: "1, 2 and 4 only" }
+        {
+          label: "a",
+          text: "1, 2 and 3 only",
+        },
+        {
+          label: "b",
+          text: "3 and 4 only",
+        },
+        {
+          label: "c",
+          text: "1 and 4 only",
+        },
+        {
+          label: "d",
+          text: "2, 3 and 4 only",
+        }
       ],
-      answer: "d",
-      why: "Statements 1, 2 and 4 are correct. Statement 2 describes ideal dendrimers: their branching is highly regular and their molar-mass distributions are typically narrow, although real samples can contain structural defects. Statement 3 is false — **conformation** changes by bond rotation without bond breakage; it is *configuration* that requires a change in bonding.",
+      answer: "b",
+      why: "Statement 3 is true because conformation changes by rotation about single bonds. Statement 4 is true because cis/trans geometry about the C=C bond is configuration, fixed by bonding. Statement 1 describes a comb polymer, not a star, and statement 2 is false because ideal dendrimers have regular, generation-defined branching and narrow distributions.",
       distractors: {
-        a: "Includes statement 3, which is false: conformation can change by bond rotation without breaking covalent bonds.",
-        b: "Includes false statement 3 and omits true statements 1 and 4.",
-        c: "Includes false statement 3 and omits true statements 1 and 2.",
+        a: "Accepts false statements 1 and 2 and rejects true statement 4, mixing up star and comb polymers and the regularity of dendrimers.",
+        c: "Accepts false statement 1, which describes a comb rather than a star polymer, and rejects true statement 3 about bond rotation and conformation.",
+        d: "Accepts false statement 2, since ideal dendrimers have regular generation-defined branching and a narrow molar-mass distribution, not random branching.",
       },
       concept: "configuration = fixed by bonding · conformation = rotation",
       tags: ["confused"],
+      misconceptions: {
+        a: {
+          tag: "star-comb-mixed-up",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "star-comb-mixed-up",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "dendrimer-random-branching",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t1-29",
       type: "compare",
       diff: 2,
-      text: "How does an *alternating* copolymer differ from a *random* copolymer?",
+      text: "Two copolymers of monomers A and B each contain 50 mol% A. Chain segments are: copolymer P, –ABABABABABAB–; copolymer Q, –AABABBBABAABBA–. How are P and Q best described?",
       options: [
-        { label: "a", text: "Alternating is cross-linked; random is linear." },
-        { label: "b", text: "Alternating: strict –A–B–A–B–; random: A and B in statistically irregular sequence." },
-        { label: "c", text: "Alternating has more A than B; random has equal amounts." },
-        { label: "d", text: "There is no difference — the terms are interchangeable." }
+        {
+          label: "a",
+          text: "P is alternating and Q is random; their overall composition is the same but the sequence order differs",
+        },
+        {
+          label: "b",
+          text: "P and Q are the same type of copolymer, because both contain equal amounts of A and B",
+        },
+        {
+          label: "c",
+          text: "P is a block copolymer and Q is a graft copolymer, because they differ in how A and B are arranged",
+        },
+        {
+          label: "d",
+          text: "P is random and Q is alternating, because the irregular chain is the one that follows a fixed rule",
+        }
       ],
-      answer: "b",
-      why: "**Alternating** has a regular A–B–A–B sequence. **Random** describes a statistically irregular sequence in which the local order varies; it does not mean the two monomers must be present in equal overall amounts. The general label copolymer alone does not specify sequence architecture.",
+      answer: "a",
+      why: "P follows a strict A–B–A–B order, which defines an alternating copolymer. Q has a statistically irregular order, which defines a random copolymer. Both contain 50 mol% A, so overall composition is identical and only the sequence arrangement distinguishes them.",
       distractors: {
-        a: "Cross-linking describes network architecture, not the sequence arrangement of two monomers along a copolymer chain.",
-        c: "This confuses sequence order with overall composition; a random copolymer need not contain equal amounts of A and B.",
-        d: "The terms are not interchangeable: alternating specifies a regular sequence, while random specifies statistical sequence placement.",
+        b: "Equal overall composition does not determine sequence; alternating and random copolymers can have the same A:B ratio but different order along the chain.",
+        c: "Block copolymers have long runs of A followed by long runs of B, and graft copolymers have side chains, so neither term matches these sequences.",
+        d: "This swaps the labels: the regular ABAB order is the alternating type, and the irregular order is the random type, not the reverse.",
       },
       tags: ["revision"],
+      misconceptions: {
+        b: {
+          tag: "composition-equals-sequence",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "block-graft-confused-with-sequence",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "labels-swapped",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t1-30",
@@ -699,38 +1071,99 @@ const T1: TopicSource = {
       id: "t1-31",
       type: "concept",
       diff: 2,
-      text: "Why can polyurethane chemistry be formulated into products ranging from rigid plastics to soft elastomers and foams?",
+      text: "A polyurethane producer currently makes a soft elastomer and wants to reformulate the same chemistry into a rigid foam board. Which formulation change would best raise stiffness?",
       options: [
-        { label: "a", text: "The two products must have different repeat-unit chemistry, because one polymer backbone cannot be formulated across different properties." },
-        { label: "b", text: "A single polymer chemistry cannot be made rigid or elastomeric; its properties remain fixed after the monomer has been chosen." },
-        { label: "c", text: "Suppliers use different test definitions for stiffness, so the apparent rigid-plastic and elastomer grades are mechanically identical." },
-        { label: "d", text: "Formulation and morphology can be tuned with plasticizer, reinforcement, crystallinity and cross-linking to change stiffness and elasticity." }
+        {
+          label: "a",
+          text: "Increase the share of long, flexible polyether soft segments, so chains gain extra mobility",
+        },
+        {
+          label: "b",
+          text: "Lower the isocyanate content, so fewer urethane links form between the polymer chains",
+        },
+        {
+          label: "c",
+          text: "Add a plasticiser to depress the glass-transition temperature and ease segment motion",
+        },
+        {
+          label: "d",
+          text: "Use a shorter-chain polyol of higher functionality, raising cross-link density",
+        }
       ],
       answer: "d",
-      why: "Polyurethanes can be built from different isocyanates, polyols and chain extenders. Changing soft- and hard-segment structure, functionality, cross-link density and formulation produces materials with very different stiffness and elasticity. This is a polyurethane-family example, not a rule that every polymer backbone spans the same property range.",
+      why: "Polyurethane stiffness is tuned through the polyol and isocyanate choice. Shorter, higher-functionality polyols and more hard-segment content raise cross-link density and restrict chain motion, giving a rigid network. Long flexible segments, plasticiser or fewer links push in the soft, elastomeric direction.",
       concept: "property requirements drive polymer utilization (Module 2 §1)",
       tags: ["revision"],
+      distractors: {
+        a: "Long flexible polyether segments increase mobility and lower stiffness, so this change would make the product even softer and more elastomeric.",
+        b: "Reducing isocyanate content leaves fewer urethane links and a lower hard-segment fraction, so the network becomes looser and softer, not stiffer.",
+        c: "A plasticiser lowers Tg and softens the material by increasing free volume, which is the opposite of what a rigid board needs.",
+      },
+      misconceptions: {
+        a: {
+          tag: "flexible-segments-stiffen",
+          kind: "conceptual",
+        },
+        b: {
+          tag: "fewer-links-stiffer",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "plasticiser-stiffens",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t1-32",
       type: "higher",
       diff: 4,
-      text: "Two specimens are made from the same thermosetting resin formulation. Specimen X has completed its cure and is infusible; specimen Y is still an uncured, flowable prepolymer that can be shaped before cure. Why can Y be shaped while X cannot be remelted?",
+      text: "A cured phenolic part and a polyethylene part are both heated well above their normal service temperatures. The polyethylene part melts and flows, but the phenolic part stays rigid and eventually chars. Which explanation is correct?",
       options: [
-        { label: "a", text: "The specimens must have different repeat-unit chemistry, because a thermoset cannot be processed before curing." },
-        { label: "b", text: "Curing converts the flowable prepolymer into a permanent network; before cure, the resin can flow, but after cure it cannot be remelted." },
-        { label: "c", text: "Both specimens are fully cured thermosets; specimen Y flows because it has a lower molecular weight." },
-        { label: "d", text: "Covalent cross-links contract on cooling and become reversible when the cured resin is reheated." }
+        {
+          label: "a",
+          text: "Phenolic chains have a higher molar mass than polyethylene, and chain length alone stops them flowing",
+        },
+        {
+          label: "b",
+          text: "Cured phenolic is a covalent network, so chains cannot slide past one another, and heating degrades it instead",
+        },
+        {
+          label: "c",
+          text: "Phenolic cross-links soften reversibly at the glass transition, so the part flows slowly and re-hardens on cooling",
+        },
+        {
+          label: "d",
+          text: "Polyethylene is crystalline so it melts, whereas amorphous phenolic is a glass that does not flow when heated",
+        }
       ],
       answer: "b",
-      why: "Thermosetting systems are commonly shaped while they are still **uncured, flowable resins or prepolymers**. The cure reaction then forms a covalently connected network. Once fully cured, the material does not melt and flow on reheating; excessive heat eventually causes degradation.",
+      why: "Curing turns the phenolic resin into one covalently bonded network. Chains cannot slide past each other, so it does not melt, and strong heating breaks bonds and chars the part. Polyethylene has no covalent links between chains, only weak secondary bonds, so it softens and flows when heated.",
       distractors: {
-        a: "The same formulation can be processable before cure and infusible after cure; the chemical state changes during curing.",
-        c: "The key distinction is the extent of cure and network formation, not merely molecular weight.",
-        d: "Conventional thermoset cross-links are not reversible simply by cooling and reheating."
+        a: "Chain length does not explain it, since a thermoplastic of very high molar mass still melts; the missing flow comes from covalent cross-links.",
+        c: "Covalent cross-links do not reverse on reheating; a cured thermoset cannot be remelted and re-hardened like a thermoplastic, so it does not flow.",
+        d: "Amorphous thermoplastics such as polystyrene do flow above Tg, so being amorphous does not explain the phenolic; cross-links are the reason.",
       },
       concept: "flowable prepolymer → irreversible cure → infusible network",
       tags: ["confused"],
+      misconceptions: {
+        a: {
+          tag: "molar-mass-explains-infusibility",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "thermoset-reversible-crosslinks",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "amorphous-never-flows",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
 
     {
