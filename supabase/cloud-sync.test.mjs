@@ -89,6 +89,9 @@ async function boot(seed, remoteRows, options = {}) {
       assert.equal(functionName, "compare_and_set_user_progress");
       if (options.rpcUnavailable) return { data: null, error: { message: "function compare_and_set_user_progress does not exist", status: 404 } };
       const userId = currentUserId ?? options.userId ?? USER_ID;
+      if (args.p_user_id !== userId) {
+        return { data: null, error: { message: "requested user does not match authenticated user", status: 403 } };
+      }
       const row = {
         storage_key: args.p_storage_key,
         value_text: args.p_value_text,
