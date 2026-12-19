@@ -8,12 +8,16 @@ const bookTwo = read("../app/book-02/BookTwo.tsx");
 assert.ok(bookOne.includes('const [retryCount, setRetryCount] = useState(0);'), "Book 01 keeps a retry generation for the selected chapter");
 assert.ok(bookOne.includes("}, [chapter, retryCount]);"), "Book 01 retries the same chapter without requiring a selection change");
 assert.ok(bookOne.includes('window.addEventListener("online", retryOnReconnect);'), "Book 01 retries after connectivity returns");
+assert.ok(bookOne.includes("if (!error) return;"), "Book 01 only installs reconnect retry while an error is visible");
+assert.ok(bookOne.includes('window.removeEventListener("online", retryOnReconnect);'), "Book 01 removes its reconnect listener after recovery");
 assert.ok(bookOne.includes("Retry chapter sources"), "Book 01 exposes a manual retry action in its failure state");
 assert.ok(bookOne.includes("if (cancelled) return;"), "Book 01 retains cancellation protection for stale chapter requests");
 
 assert.ok(bookTwo.includes('const [retryCount, setRetryCount] = useState(0);'), "Book 02 keeps a retry generation for the selected chapter");
 assert.ok(bookTwo.includes("}, [selected, section, retryCount]);"), "Book 02 retries the same chapter and section without changing selection");
 assert.ok(bookTwo.includes('window.addEventListener("online", retryOnReconnect);'), "Book 02 retries after connectivity returns");
+assert.ok(bookTwo.includes("if (!error) return;"), "Book 02 only installs reconnect retry while an error is visible");
+assert.ok(bookTwo.includes('window.removeEventListener("online", retryOnReconnect);'), "Book 02 removes its reconnect listener after recovery");
 assert.ok(bookTwo.includes("Retry chapter content"), "Book 02 exposes a manual retry action in its failure state");
 assert.ok(bookTwo.includes("if (!cancelled) setError"), "Book 02 retains cancellation protection for stale chapter requests");
 
