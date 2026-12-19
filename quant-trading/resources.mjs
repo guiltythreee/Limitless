@@ -426,7 +426,7 @@ export const QUANT_TOPIC_RESOURCES = {
       },
       {
         "title": "Codeforces EDU",
-        "url": "https://codeforces.com/edu/courses",
+        "url": "https://codeforces.com/edu/courses/",
         "type": "Guided problem courses",
         "use": "Use the binary search, two pointers, segment tree and graph courses after the corresponding fundamentals. Solve before opening editorials."
       }
