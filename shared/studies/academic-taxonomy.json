@@ -545,7 +545,8 @@
           "searchCategory": "Games & Strategy",
           "status": "planned",
           "curriculumReadiness": "partial",
-          "sourceWorkspace": "chess-source"
+          "sourceWorkspace": "chess-source",
+          "registrationId": "chess"
         }
       ]
     }
