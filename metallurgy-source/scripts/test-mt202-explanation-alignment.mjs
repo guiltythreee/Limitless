@@ -44,8 +44,8 @@ const expected = [
   {
     chapter: chapterSeven,
     n: 49,
-    answer: "c",
-    includes: ["anti-phase boundary", "coherency", "modulus mismatch", "Orowan looping"],
+    answer: "a",
+    includes: ["order strengthening", "coherency", "modulus mismatch", "Orowan looping"],
     excludes: /Stage II|dynamic recovery|easy glide/i,
   },
 ];
