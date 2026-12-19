@@ -13,35 +13,17 @@ const deploy = readFileSync(".github/workflows/deploy-cloudflare.yml", "utf8");
 test("shared publisher is callable and declares typed module inputs", () => {
   assert.match(publisher, /^on:\n  workflow_call:/m);
   for (const input of [
-    "module_key", "module_label", "artifact_name", "export_target",
-    "source_pathspecs_json", "source_workflow", "source_description", "first_use_path",
+    "module_key",
+    "module_label",
+    "artifact_name",
+    "export_target",
+    "source_pathspecs_json",
+    "source_workflow",
+    "source_description",
+    "first_use_path",
   ]) {
-    assert.match(publisher, new RegExp(`^      ${input}:const assert = require("node:assert/strict");
-const { readFileSync } = require("node:fs");
-const fs = require("node:fs/promises");
-const os = require("node:os");
-const path = require("node:path");
-const { mergeStaticExportAssets } = require("./merge-static-export-assets.cjs");
-const test = require("node:test");
-
-const publisher = readFileSync(".github/workflows/publish-static-export.yml", "utf8");
-const statistics = readFileSync(".github/workflows/build-statistics.yml", "utf8");
-const deploy = readFileSync(".github/workflows/deploy-cloudflare.yml", "utf8");
-
-, "m"));
-    assert.match(publisher, new RegExp(`^        type: stringconst assert = require("node:assert/strict");
-const { readFileSync } = require("node:fs");
-const fs = require("node:fs/promises");
-const os = require("node:os");
-const path = require("node:path");
-const { mergeStaticExportAssets } = require("./merge-static-export-assets.cjs");
-const test = require("node:test");
-
-const publisher = readFileSync(".github/workflows/publish-static-export.yml", "utf8");
-const statistics = readFileSync(".github/workflows/build-statistics.yml", "utf8");
-const deploy = readFileSync(".github/workflows/deploy-cloudflare.yml", "utf8");
-
-, "m"));
+    assert.match(publisher, new RegExp(`^      ${input}:$`, "m"));
+    assert.match(publisher, new RegExp(`^        type: string$`, "m"));
   }
 });
 
@@ -78,7 +60,7 @@ test("Statistics caller keeps its build and wires the exact artifact and freshne
   const publisherPinLine = statistics.split("\n").find((entry) => entry.includes("publish-static-export.yml@")) || "";
   assert.match(publisherPinLine.split("@").pop().trim(), /^[0-9a-f]{40}$/);
   assert.match(statistics, /artifact_name: statistics-export-\$\{\{ github\.sha \}\}/);
-  assert.ok(statistics.includes(".github/scripts/merge-static-export-assets.cjs"));
+  assert.match(statistics, /source_pathspecs_json: '\["statistics-source\/","shared\/","\.github\/workflows\/build-statistics\.yml","\.github\/workflows\/publish-static-export\.yml","\.github\/scripts\/test-static-export-publisher\.cjs"\]'/);
   assert.match(statistics, /LIMITLESS_AUTOMERGE_TOKEN: \$\{\{ secrets\.LIMITLESS_AUTOMERGE_TOKEN \}\}/);
   assert.match(statistics, /run: npm run build/);
 });
