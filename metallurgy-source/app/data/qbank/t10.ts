@@ -58,83 +58,197 @@ const T10: TopicSource = {
       id: "t10-02",
       type: "numerical",
       diff: 2,
-      text: "A specimen of cross-section 20 mm² carries a tensile force of 600 N and extends 0.5% of its original length. Its Young's modulus is:",
+      text: "A composite bar of cross-section 20 mm² carries a tensile force of 600 N and stretches elastically by 0.5% of its original length. Using Hooke's law, the Young's modulus is approximately:",
       options: [
-        { label: "a", text: "1.2 GPa" },
-        { label: "b", text: "12 GPa" },
-        { label: "c", text: "6 GPa" },
-        { label: "d", text: "30 GPa" }
+        {
+          label: "a",
+          text: "60 GPa",
+        },
+        {
+          label: "b",
+          text: "0.06 GPa",
+        },
+        {
+          label: "c",
+          text: "6 GPa",
+        },
+        {
+          label: "d",
+          text: "0.6 GPa",
+        }
       ],
       answer: "c",
-      why: "$\\sigma = F/A = 600/20 = 30$ MPa. $\\varepsilon = 0.005$. $E = 30/0.005 = 6000$ MPa $= \\mathbf{6}$ GPa.",
+      why: "Stress is $\\sigma = F/A = 600\\,\\text{N}/20\\,\\text{mm}^2 = 30$ MPa, and the strain 0.5% is $\\varepsilon = 0.005$. Then $E = \\sigma/\\varepsilon = 30/0.005 = 6000$ MPa, which is 6 GPa.",
       distractors: {
-        a: "1.2 GPa uses $\\varepsilon = 2.5\\%$ by mistake.",
+        a: "60 GPa comes from reading 0.5% as 0.0005, moving the decimal point one place too far, which makes the strain ten times too small and the modulus ten times too large.",
+        b: "0.06 GPa comes from putting the strain in as 0.5 instead of converting the percentage to 0.005, so the modulus is 100 times too small.",
+        d: "0.6 GPa comes from converting 0.5% to 0.05 instead of 0.005, a one-place decimal slip that makes the strain ten times too big and E ten times too small.",
       },
       concept: "$\\sigma = F/A$ · $\\varepsilon = \\Delta L/L$ · $E = \\sigma/\\varepsilon$",
       tags: ["numeric", "formula"],
+      misconceptions: {
+        a: {
+          tag: "percent-conversion-too-small",
+          kind: "mathematical",
+        },
+        b: {
+          tag: "percent-not-converted",
+          kind: "mathematical",
+        },
+        d: {
+          tag: "percent-conversion-too-large",
+          kind: "mathematical",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t10-03",
       type: "numerical",
       diff: 2,
-      text: "A specimen of original length 50 mm breaks at a length of 250 mm. Its elongation at break is:",
+      text: "A polymer strip of original gauge length 40 mm breaks when the gauge length has grown to 120 mm. Its elongation at break, to the nearest 1%, is approximately:",
       options: [
-        { label: "a", text: "400%" },
-        { label: "b", text: "200%" },
-        { label: "c", text: "80%" },
-        { label: "d", text: "500%" }
+        {
+          label: "a",
+          text: "300%",
+        },
+        {
+          label: "b",
+          text: "67%",
+        },
+        {
+          label: "c",
+          text: "400%",
+        },
+        {
+          label: "d",
+          text: "200%",
+        }
       ],
-      answer: "a",
-      why: "$\\varepsilon_b = \\dfrac{L_b - L_0}{L_0}\\times100 = \\dfrac{250-50}{50}\\times100 = \\mathbf{400\\%}$.",
+      answer: "d",
+      why: "Elongation at break is the extension divided by the original length, $\\varepsilon_b = (L_b - L_0)/L_0 \\times 100 = (120-40)/40 \\times 100 = 200\\%$. The strip has stretched to three times its length.",
       distractors: {
-        d: "500% would be the ratio $L_b/L_0$, i.e. forgetting to subtract $L_0$.",
+        a: "300% is the ratio $L_b/L_0$ expressed as a percentage, which forgets to subtract the original length so it measures final length rather than extension.",
+        b: "67% divides the 80 mm extension by the final length of 120 mm, using the wrong reference length when the definition needs the original length.",
+        c: "400% adds the original length to the final length instead of subtracting it, giving 160/40, a sign slip when forming the extension.",
       },
       concept: "$\\varepsilon_b = (L_b-L_0)/L_0$",
       tags: ["numeric", "formula"],
+      misconceptions: {
+        a: {
+          tag: "final-over-original-ratio",
+          kind: "mathematical",
+        },
+        b: {
+          tag: "divided-by-final-length",
+          kind: "mathematical",
+        },
+        c: {
+          tag: "added-instead-of-subtracted",
+          kind: "mathematical",
+        },
+      },
+      qsLevel: 2,
+      rev: 2,
     },
     {
       id: "t10-04",
       type: "graph",
       diff: 3,
-      text: "Three stress–strain curves: A — steep, linear, breaks at 2% strain; B — yields at ~8% then draws to 400% strain; C — low modulus, huge recoverable strain to 700%. Identify them.",
+      text: "Tensile tests on three unlabelled polymer bars give these results: bar X is stiff and linear up to fracture at 2% strain with no yield; bar Y yields near 8% strain and then draws to 400% strain; bar Z has a very low modulus and recovers fully after stretching to 700% strain. Which assignment is most consistent with the data?",
       options: [
-        { label: "a", text: "A = elastomer, B = brittle, C = ductile" },
-        { label: "b", text: "All three are elastomers" },
-        { label: "c", text: "A = brittle (e.g. PS), B = ductile (e.g. nylon), C = elastomer (e.g. rubber)" },
-        { label: "d", text: "A = ductile, B = elastomer, C = brittle" }
+        {
+          label: "a",
+          text: "X is an elastomer, Y is brittle and Z is ductile, since a high modulus signals rubbery chain segments",
+        },
+        {
+          label: "b",
+          text: "X is ductile, Y is an elastomer and Z is brittle, since a large strain at break signals brittle fracture",
+        },
+        {
+          label: "c",
+          text: "X is brittle, such as polystyrene, Y is ductile, such as nylon, and Z is an elastomer, such as rubber",
+        },
+        {
+          label: "d",
+          text: "X is brittle, Y is an elastomer and Z is ductile, since a yield point followed by drawing means recoverable stretch",
+        }
       ],
       answer: "c",
-      why: "**Brittle** = high modulus, tiny strain, no yielding (A); **ductile** = yields then cold-draws to large strain (B); **elastomer** = low modulus, very large *recoverable* strain via entropy elasticity (C).",
+      why: "X fractures at 2% strain without yielding, which is brittle behaviour. Y yields and then cold-draws to 400% with permanent deformation, which is ductile. Z has a low modulus and fully recoverable huge strain from entropy elasticity, so it is an elastomer.",
       concept: "shape of the curve identifies the class",
       tags: ["confused"],
+      distractors: {
+        a: "This links stiffness to rubbery behaviour, but elastomers have a very low modulus; the stiff, low-strain bar X is the brittle one, so the assignment is inverted.",
+        b: "This treats a large strain to break as brittleness, but brittle fracture happens at small strain; large permanent strain after yielding marks ductile bar Y, not the stiff X.",
+        d: "This gets X right but confuses cold drawing with rubber elasticity; the drawn strain of Y is permanent, whereas only the fully recovered strain of Z is elastomeric.",
+      },
+      misconceptions: {
+        a: {
+          tag: "stiff-means-elastomer",
+          kind: "conceptual",
+        },
+        b: {
+          tag: "large-strain-means-brittle",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "drawing-confused-with-rubber-elasticity",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t10-05",
       type: "concept",
       diff: 3,
-      text: "What is 'cold drawing' in a semi-crystalline polymer?",
+      text: "A bar of semicrystalline polymer in a tensile test develops a narrow thinned region that then lengthens along the bar at nearly constant load while the rest of the bar stays thick. What is happening at the molecular level?",
       options: [
         {
-            label: "a",
-            text: "Chemical cross-linking under stress",
+          label: "a",
+          text: "Cross-links form between neighbouring chains under the load, which locks the thinned region in place at a fixed length",
         },
         {
-            label: "b",
-            text: "Thermal softening above Tm",
+          label: "b",
+          text: "Chains in the neck slide and line up along the pull direction, and the neck spreads by drawing in fresh material",
         },
         {
-            label: "c",
-            text: "The polymer melts and recrystallizes.",
+          label: "c",
+          text: "The neck heats above the melting point, so the crystals melt and then reform as randomly oriented spherulites on cooling",
         },
         {
-            label: "d",
-            text: "A neck forms and propagates as chains slide and orient along the draw direction; the crystallites align, raising strength in that direction.",
+          label: "d",
+          text: "Chain scission in the neck lowers the molecular weight, and the shorter chains then flow like a liquid to lengthen the bar",
         }
       ],
-      answer: "d",
-      why: "Beyond yield, a **neck** forms and extends: chains become **oriented** along the stress axis, stiffening and strengthening the drawn region. The same mechanism produces strong fibres and biaxially oriented films.",
+      answer: "b",
+      why: "This is cold drawing: after yield, a neck forms and propagates as chains slide, orient and align along the draw direction. The oriented, partly aligned crystallites make the drawn region stronger and stiffer, so material is drawn in from the thick shoulders.",
       concept: "drawing = orientation-induced strengthening",
       tags: ["revision"],
+      distractors: {
+        a: "This invents chemical cross-linking during loading; cold drawing is a purely physical rearrangement of chains and crystallites, and fixed length would stop the neck from propagating.",
+        c: "This suggests the neck melts and recrystallizes isotropically, but cold drawing happens well below the melting point and produces oriented, not random, chain structure.",
+        d: "This blames chain scission and viscous flow, but chains stay intact in cold drawing; it is orientation, not degradation, that strengthens the neck as it travels.",
+      },
+      misconceptions: {
+        a: {
+          tag: "crosslinking-during-drawing",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "neck-melts-and-recrystallizes",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "drawing-is-chain-scission",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t10-06",
@@ -174,102 +288,195 @@ const T10: TopicSource = {
       id: "t10-07",
       type: "concept",
       diff: 3,
-      text: "Why does impact strength usually fall as test temperature decreases?",
+      text: "Notched Charpy bars of an unfilled amorphous polymer absorb far less energy at −30 °C than at 23 °C, even though the bar and notch geometry are identical. Which explanation fits best?",
       options: [
-        { label: "a", text: "The polymer becomes more crystalline on cooling." },
-        { label: "b", text: "The notch becomes sharper." },
-        { label: "c", text: "Impact energy is temperature-independent." },
-        { label: "d", text: "Below Tg the amorphous phase has little segmental mobility, so energy-absorbing mechanisms (crazing/shear yielding) cannot operate and the material behaves brittlely." }
+        {
+          label: "a",
+          text: "Cooling raises the crystallinity of the polymer, so the bar becomes a stiff semicrystalline solid that cracks easily",
+        },
+        {
+          label: "b",
+          text: "The notch tip radius shrinks on cooling, so the stress concentration rises enough to explain the whole drop in energy",
+        },
+        {
+          label: "c",
+          text: "Impact energy is a geometry property of the bar and does not depend on temperature, so the readings must be errors",
+        },
+        {
+          label: "d",
+          text: "Cooling freezes segmental motion, so energy-absorbing crazing and shear yielding stop and the bar fractures brittly",
+        }
       ],
       answer: "d",
-      why: "Toughness depends on **dissipative mechanisms that need chain mobility**. Cooling toward and below Tg restricts segmental motion, so crazing and shear yielding become less extensive and less energy is dissipated before fracture; impact energy commonly falls.",
+      why: "Impact toughness comes from energy-dissipating mechanisms such as crazing and shear yielding, which need chain segmental mobility. Cooling toward and below Tg removes that mobility, so little energy is absorbed before the bar fractures in a brittle manner.",
       concept: "impact toughness ∝ available chain mobility",
       tags: ["revision"],
+      distractors: {
+        a: "This claims cooling crystallizes an amorphous polymer, but it cannot crystallize without ordered chain packing, and the brittleness comes from lost mobility, not from added crystallinity.",
+        b: "This says the notch becomes sharper on cooling, but thermal contraction changes the notch radius by a negligible amount and cannot account for a large drop in energy.",
+        c: "This treats impact energy as independent of temperature, which contradicts experience; ductile-to-brittle transitions with temperature are standard for polymers and are not measurement errors.",
+      },
+      misconceptions: {
+        a: {
+          tag: "cooling-causes-crystallization",
+          kind: "conceptual",
+        },
+        b: {
+          tag: "notch-sharpens-on-cooling",
+          kind: "observation",
+        },
+        c: {
+          tag: "impact-energy-temperature-independent",
+          kind: "observation",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t10-08",
       type: "concept",
       diff: 2,
-      text: "Creep is:",
+      text: "A polymer pipe clip carries a constant dead weight for months. Its extension keeps slowly increasing even though the applied load stays constant. This time-dependent behaviour is called:",
       options: [
         {
-            label: "a",
-            text: "the area of the hysteresis loop",
+          label: "a",
+          text: "creep, the gradual growth of strain under a constant applied stress over time",
         },
         {
-            label: "b",
-            text: "gradual strain increase under constant applied load",
+          label: "b",
+          text: "stress relaxation, the gradual decay of stress under a constant applied strain",
         },
         {
-            label: "c",
-            text: "reversible elastic recovery",
+          label: "c",
+          text: "hysteresis, the energy lost as heat per loading and unloading cycle of the sample",
         },
         {
-            label: "d",
-            text: "gradual stress decrease under constant strain",
+          label: "d",
+          text: "elastic recovery, the instantaneous return of strain once the applied load is removed",
         }
       ],
-      answer: "b",
-      why: "**Creep** = time-dependent deformation at constant stress (strain grows, possibly to rupture). **Stress relaxation** is the constant-strain counterpart (stress decays).",
+      answer: "a",
+      why: "The load is constant while the strain grows with time, which defines creep. Stress relaxation is the opposite test, where strain is fixed and the stress decays. The clip therefore shows creep, a viscoelastic response.",
       distractors: {
-        d: "That defines stress relaxation.",
+        b: "Stress relaxation needs a fixed deformation with falling force; here the load is fixed and the strain increases, so this swaps the controlled and measured variables.",
+        c: "Hysteresis refers to the loop area between loading and unloading in a cyclic test, not to slow strain growth under a single steady dead load.",
+        d: "Elastic recovery describes strain returning after unloading, but the clip is still loaded and its strain is still rising, so no recovery is involved.",
       },
       tags: ["revision"],
+      misconceptions: {
+        b: {
+          tag: "creep-relaxation-swapped",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "hysteresis-confused-with-creep",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "recovery-confused-with-creep",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 2,
+      rev: 2,
     },
     {
       id: "t10-09",
       type: "compare",
       diff: 2,
-      text: "Creep vs stress relaxation: which pairing of conditions is correct?",
+      text: "Test P clamps a polymer strip at a fixed 2% extension and records the force falling over an hour. Test Q hangs a fixed 20 N weight on an identical strip and records its extension rising over an hour. Which pairing is correct?",
       options: [
         {
-            label: "a",
-            text: "Both hold strain constant.",
+          label: "a",
+          text: "Test P is stress relaxation and test Q is creep, since the held variable differs",
         },
         {
-            label: "b",
-            text: "Both hold stress constant.",
+          label: "b",
+          text: "Test P is creep and test Q is stress relaxation, since the weight is the cause",
         },
         {
-            label: "c",
-            text: "Creep: constant stress, strain increases. Stress relaxation: constant strain, stress decreases.",
+          label: "c",
+          text: "Test P and test Q are creep, since the chains flow in each strip tested",
         },
         {
-            label: "d",
-            text: "Creep: constant strain; relaxation: constant stress.",
+          label: "d",
+          text: "Test P and test Q are stress relaxation, since force and extension change",
         }
       ],
-      answer: "c",
-      why: "Two faces of **viscoelasticity**: hold σ (creep → measure ε(t)) or hold ε (relaxation → measure σ(t)). Both reflect molecular rearrangement over time.",
+      answer: "a",
+      why: "In P the strain is held constant and the stress decays, which is stress relaxation. In Q the stress is held constant and the strain grows with time, which is creep. Both reflect slow molecular rearrangement in a viscoelastic material.",
       tags: ["revision"],
+      distractors: {
+        b: "This swaps the two tests, linking constant strain with creep, when creep is measured at constant stress and relaxation at constant strain.",
+        c: "This says both are creep because chains flow in each, but flow occurs in both while the variable that is held constant defines which test it is.",
+        d: "This says both are relaxation because something changes in each, but what matters is which quantity is held constant: stress in Q, strain in P.",
+      },
+      misconceptions: {
+        b: {
+          tag: "creep-relaxation-swapped",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "any-time-dependence-called-creep",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "any-time-dependence-called-relaxation",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t10-10",
       type: "concept",
       diff: 3,
-      text: "In dynamic loading, hysteresis is observed because:",
+      text: "A rubber engine mount is cycled in tension at 10 Hz. Its stress–strain trace forms a closed loop instead of a single line, and the mount gets warm. Which explanation is correct?",
       options: [
         {
-            label: "a",
-            text: "The stress response lags the strain (viscoelastic damping), so the loading and unloading curves form a loop whose area is the energy dissipated as heat per cycle.",
+          label: "a",
+          text: "Stress and strain stay in phase, so the loop records elastic energy stored and returned in each cycle without loss",
         },
         {
-            label: "b",
-            text: "The loading and unloading curves coincide.",
+          label: "b",
+          text: "Stress lags behind strain from viscoelastic damping, and the loop area is the energy per cycle turned into heat",
         },
         {
-            label: "c",
-            text: "The sample melts.",
+          label: "c",
+          text: "The rubber melts locally in each cycle, and the loop area is the latent heat of fusion absorbed by the mount",
         },
         {
-            label: "d",
-            text: "Energy is created in the cycle.",
+          label: "d",
+          text: "Energy is created when crosslinks snap back faster than they were stretched, so the loop area measures a net energy gain",
         }
       ],
-      answer: "a",
-      why: "The **phase lag** between stress and strain produces a hysteresis loop; its **area = energy dissipated per cycle** — valuable for vibration damping, but a source of self-heating and fatigue in tyres.",
+      answer: "b",
+      why: "Viscoelastic damping makes the stress response lag the strain, so loading and unloading curves differ and form a hysteresis loop. The loop area equals the energy dissipated as heat per cycle, which explains the warming and why tyres self-heat.",
       concept: "hysteresis area = heat dissipated per cycle",
       tags: ["confused"],
+      distractors: {
+        a: "This assumes stress and strain are in phase, which would give a single retraced line and no heating; the loop itself shows that energy is lost each cycle.",
+        c: "This proposes local melting, but cyclic loading far below the melting point does not melt rubber; the heat comes from viscous dissipation of chain motion.",
+        d: "This claims energy is created, which breaks energy conservation; the loop area is energy dissipated as heat, taken from the mechanical work done on the mount.",
+      },
+      misconceptions: {
+        a: {
+          tag: "loop-means-elastic-storage",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "hysteresis-heat-from-melting",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "energy-created-in-cycle",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t10-11",
@@ -372,97 +579,214 @@ const T10: TopicSource = {
       id: "t10-15",
       type: "concept",
       diff: 3,
-      text: "Time–temperature superposition shifts creep or relaxation data measured at different temperatures onto a single master curve because:",
+      text: "Creep curves of an amorphous polymer measured at 40, 60 and 80 °C are shifted along the log-time axis onto one master curve. What physical reasoning makes this shift valid?",
       options: [
         {
-            label: "a",
-            text: "Raising the temperature speeds up molecular relaxation rates — so a high-temperature short-time test is equivalent to a low-temperature long-time test.",
+          label: "a",
+          text: "Each temperature scales the modulus by a fixed factor with unchanged relaxation times, so the curves shift vertically",
         },
         {
-            label: "b",
-            text: "It only works for metals.",
+          label: "b",
+          text: "The glass transition temperature of the polymer rises with the test temperature, so the data fall on one curve",
         },
         {
-            label: "c",
-            text: "All polymers have identical Tg.",
+          label: "c",
+          text: "Higher temperature speeds up molecular relaxation, so a short test when hot matches a long test when cold",
         },
         {
-            label: "d",
-            text: "Temperature does not change molecular motion in polymers.",
+          label: "d",
+          text: "Temperature changes the elastic modulus but leaves relaxation times unchanged, so the horizontal shift is cosmetic",
         }
       ],
-      answer: "a",
-      why: "Time–temperature superposition uses the fact that increasing temperature generally accelerates molecular relaxation. For many amorphous polymers, the WLF relation is useful near and above Tg, while Arrhenius-type shifts are often used sufficiently below Tg or for secondary processes. The appropriate relation and reference temperature must be validated for the material and temperature range before extrapolating long-term behaviour.",
+      answer: "c",
+      why: "Time–temperature superposition rests on the fact that raising temperature accelerates segmental relaxation, which shifts the response to shorter times. A short hot test therefore mimics a long cold test, and shifting along log time builds a master curve for long-term prediction.",
       concept: "shift factor $a_T$; WLF above Tg, Arrhenius below",
       tags: ["confused"],
+      distractors: {
+        a: "This describes a vertical shift with fixed relaxation times, but the main effect of temperature is on relaxation rates, so the required shift is along the time axis.",
+        b: "The polymer's Tg is a material property that does not change with the test temperature; what changes is how far the test is above Tg and so how fast chains relax.",
+        d: "This claims relaxation times do not change with temperature, which is false; the temperature dependence of relaxation times is exactly what justifies and sets the horizontal shift.",
+      },
+      misconceptions: {
+        a: {
+          tag: "vertical-shift-instead-of-horizontal",
+          kind: "conceptual",
+        },
+        b: {
+          tag: "tg-depends-on-test-temperature",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "relaxation-time-temperature-independent",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t10-16",
       type: "statement",
       diff: 2,
-      text: "Which statement(s) about the viscoelastic response of polymers is/are correct?",
+      text: "Which statements about the viscoelastic mechanical response of polymers are correct?",
       statements: [
-        { num: 1, text: "The measured modulus generally decreases as temperature increases." },
-        { num: 2, text: "The response depends on the rate (frequency) of loading." },
-        { num: 3, text: "Polymer behaviour is time- and temperature-dependent — viscoelastic." },
-        { num: 4, text: "At very low temperatures all polymers are highly viscous liquids." },
+        {
+          num: 1,
+          text: "For a given polymer under fixed loading conditions, the measured modulus generally falls as the test temperature is raised.",
+        },
+        {
+          num: 2,
+          text: "The stiffness a polymer shows depends on the rate or frequency at which the load is applied.",
+        },
+        {
+          num: 3,
+          text: "In a creep test at constant stress, the strain of a viscoelastic polymer stays at its initial elastic value after the first jump.",
+        },
+        {
+          num: 4,
+          text: "Raising the loading frequency softens a polymer in the same direction as raising the temperature does.",
+        }
       ],
       options: [
-        { label: "a", text: "1, 2, 3 and 4" },
-        { label: "b", text: "4 only" },
-        { label: "c", text: "2 and 4 only" },
-        { label: "d", text: "1, 2 and 3 only" }
+        {
+          label: "a",
+          text: "1 and 3",
+        },
+        {
+          label: "b",
+          text: "2, 3 and 4",
+        },
+        {
+          label: "c",
+          text: "1, 2 and 4",
+        },
+        {
+          label: "d",
+          text: "1 and 2",
+        }
       ],
       answer: "d",
-      why: "1–3 define viscoelasticity. Item 4 is false — at low temperature polymers are **glassy solids** (high modulus, brittle), not liquids; they are viscous near/above Tg.",
+      why: "Statements 1 and 2 are true: heating increases segmental mobility so the modulus drops, and faster loading gives chains less time to relax so the response is stiffer. Statement 3 describes an elastic solid, and statement 4 has the direction reversed.",
       distractors: {
-        a: "Item 4 inverts the low-temperature state — the glassy-rubbery-viscous sequence is exactly reversed.",
+        a: "This accepts statement 3 and drops statement 2; it treats the polymer as elastic with constant strain in creep and forgets that stiffness depends on loading rate.",
+        b: "This accepts statements 3 and 4 and rejects statement 1; it assumes creep strain stays constant and wrongly equates a higher frequency with a higher temperature.",
+        c: "This correctly keeps statements 1 and 2 but also accepts statement 4, confusing time-temperature equivalence: higher frequency acts like lower temperature, so it stiffens.",
       },
       tags: ["confused"],
+      misconceptions: {
+        a: {
+          tag: "creep-strain-constant",
+          kind: "conceptual",
+        },
+        b: {
+          tag: "frequency-equals-heating",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "frequency-softens-polymer",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 2,
+      rev: 2,
     },
     {
       id: "t10-17",
       type: "graph",
       diff: 3,
-      text: "A plot of tensile creep strain vs time is drawn at three temperatures: 20 °C (flat after a short rise), 60 °C (slow continuing rise), 90 °C (strain still rising steeply). The most defensible reading is:",
+      text: "Tensile creep strain is plotted against time at three temperatures for one polymer under the same stress: at 20 °C it flattens after a short rise, at 60 °C it keeps rising slowly, and at 90 °C it is still rising steeply. Which reading is most defensible?",
       options: [
-        { label: "a", text: "Temperature does not affect creep." },
-        { label: "b", text: "The polymer's Tm is 20 °C." },
-        { label: "c", text: "Creep becomes much more pronounced as temperature rises; this is consistent with approaching or exceeding Tg, although the curves alone do not determine Tg precisely." },
-        { label: "d", text: "The material is a metal." }
+        {
+          label: "a",
+          text: "Temperature has little effect on creep, because every curve starts with the same initial elastic jump in strain",
+        },
+        {
+          label: "b",
+          text: "The melting point is about 20 °C, because the flat curve shows strain stops growing once the crystals have melted",
+        },
+        {
+          label: "c",
+          text: "Creep is greatest at 20 °C and weakens on heating, because warmer chains relax stress and then need less strain",
+        },
+        {
+          label: "d",
+          text: "Creep grows strongly with temperature, fitting rising chain mobility near and above Tg, though three curves cannot fix Tg",
+        }
       ],
-      answer: "c",
-      why: "The strong increase in creep with temperature is consistent with increasing segmental mobility as the polymer approaches or passes through Tg. The plotted temperatures show the trend, but a precise Tg would require a separate thermal or dynamic-mechanical measurement.",
+      answer: "d",
+      why: "The strong increase in creep with temperature fits greater segmental mobility as the polymer approaches and passes Tg. Three temperatures show the trend but are too few to locate Tg, which needs a thermal or dynamic mechanical test.",
       concept: "creep ∝ chain mobility (temperature)",
       tags: ["confused"],
+      distractors: {
+        a: "This ignores the obvious difference in the curves after the initial jump; the time-dependent part grows strongly with temperature, so temperature clearly matters.",
+        b: "This reads a flat creep curve as a melting point, but strain stops rising when chains cannot flow, which is a solid-like state well below melting.",
+        c: "This inverts the trend shown by the data; warmer chains flow more easily so the creep strain at constant stress grows with temperature instead of shrinking.",
+      },
+      misconceptions: {
+        a: {
+          tag: "temperature-ignored-in-creep",
+          kind: "observation",
+        },
+        b: {
+          tag: "flat-curve-read-as-melting",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "creep-decreases-with-temperature",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 4,
+      rev: 2,
     },
     {
       id: "t10-18",
       type: "recall",
       diff: 1,
-      text: "The solubility parameter δ is used to:",
+      text: "A formulator needs a solvent for a non-polar polymer with Hildebrand solubility parameter $\\delta = 17$ MPa$^{1/2}$. The candidate liquids have $\\delta$ values of 12, 16, 23 and 30 MPa$^{1/2}$. Which choice and reasoning is correct?",
       options: [
         {
-            label: "a",
-            text: "measure molecular weight",
+          label: "a",
+          text: "Use the liquid with δ = 16, since similar cohesive energy densities favour mixing, so the polymer should dissolve or swell",
         },
         {
-            label: "b",
-            text: "predict whether a polymer dissolves in (or swells in) a given solvent, and whether blends are compatible",
+          label: "b",
+          text: "Use the liquid with δ = 30, since a large δ difference supplies a driving force that pulls the chains apart into solution",
         },
         {
-            label: "c",
-            text: "calculate the melting point",
+          label: "c",
+          text: "Use the liquid with δ = 23, since δ measures molar mass and a heavier solvent penetrates between the chains better",
         },
         {
-            label: "d",
-            text: "find the density",
+          label: "d",
+          text: "Use the liquid with δ = 12, since the lowest δ gives the lowest melting point and so softens the polymer into solution",
         }
       ],
-      answer: "b",
-      why: "**δ = (cohesive energy density)^½**. Similar Hildebrand δ values suggest better solubility or compatibility, especially for non-polar systems. For strongly polar or hydrogen-bonding materials, Hansen parameters or specific-interaction analysis is more reliable than a single δ value.",
+      answer: "a",
+      why: "The solubility parameter is the square root of the cohesive energy density, and a polymer dissolves or swells in liquids whose δ is close to its own. The 16 liquid is within 1 MPa^½ of the polymer, so it is the best match.",
       concept: "$\\delta = (\\Delta E_{vap}/V)^{1/2}$",
       tags: ["revision"],
+      distractors: {
+        b: "This treats a large mismatch as a driving force, but a large δ difference means unlike cohesive energies, which opposes mixing and gives poor solubility.",
+        c: "This takes δ as a measure of molar mass, but it is derived from cohesive energy density per unit volume, not from molecular weight or size.",
+        d: "This links δ to a melting point, but δ does not predict melting temperature; the 12 liquid is also further from 17 than the 16 liquid.",
+      },
+      misconceptions: {
+        b: {
+          tag: "large-delta-difference-drives-dissolution",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "delta-means-molar-mass",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "delta-predicts-melting-point",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t10-19",
@@ -496,48 +820,99 @@ const T10: TopicSource = {
       id: "t10-20",
       type: "concept",
       diff: 2,
-      text: "Elastomer elasticity is described as *entropic* because:",
+      text: "A weight hangs from a rubber band that has been stretched to about twice its relaxed length. When the band is warmed with a hairdryer, it shortens and lifts the weight. Which explanation is correct?",
       options: [
         {
-            label: "a",
-            text: "It is identical to metal elasticity.",
+          label: "a",
+          text: "Heating breaks the cross-links, so the freed chains recoil and pull the weight upward as the network relaxes",
         },
         {
-            label: "b",
-            text: "Bond lengths change on stretching.",
+          label: "b",
+          text: "Heating lengthens the covalent bonds, and the stretched bonds recoil with a larger enthalpic restoring force",
         },
         {
-            label: "c",
-            text: "The enthalpy dominates.",
+          label: "c",
+          text: "Heating raises the entropic restoring force, since stretched chains have few conformations and thermal motion pulls them back",
         },
         {
-            label: "d",
-            text: "Stretching aligns chains into fewer conformations (lower entropy); on release, the drive back to maximum entropy restores the original shape.",
+          label: "d",
+          text: "Heating makes the rubber crystallize, and the denser crystalline regions pull the band to a shorter length",
         }
       ],
-      answer: "d",
-      why: "**Entropy elasticity**: rubber resists deformation because stretching reduces the number of possible chain conformations; the restoring force is $\\propto T$ (unlike metals, where bond stretching is enthalpy-dominated).",
+      answer: "c",
+      why: "Rubber elasticity is entropic: stretching reduces the number of accessible chain conformations, and the retractive force is proportional to absolute temperature. Heating at fixed load therefore increases the force and the band contracts, unlike a metal wire which lengthens.",
       concept: "rubber force ∝ T; metal force ∝ bond strain",
       tags: ["confused"],
+      distractors: {
+        a: "This claims cross-links break on warming; mild warming does not cut covalent cross-links, and fewer cross-links would make the band flow and lengthen, not lift the weight.",
+        b: "This gives an enthalpic, bond-stretching origin as in metals, but rubber force comes mainly from entropy, and heating would lengthen the bonds, not shorten the band.",
+        d: "This suggests heating induces crystallization, but heating melts crystals; strain-induced crystallization appears on stretching and does not explain contraction on warming.",
+      },
+      misconceptions: {
+        a: {
+          tag: "heating-breaks-crosslinks",
+          kind: "conceptual",
+        },
+        b: {
+          tag: "rubber-elasticity-enthalpic",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "heating-causes-crystallization",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 4,
+      rev: 2,
     },
     {
       id: "t10-21",
       type: "numerical",
       diff: 4,
-      text: "In the Maxwell model the stress decays as $\\sigma(t) = \\sigma_0e^{-t/\\tau}$ with $\\sigma_0 = 5$ MPa and $\\tau = 100$ s. The stress remaining at $t = 100$ s ($e^{-1} \\approx 0.37$) is:",
+      text: "In the Maxwell model a polymer held at fixed strain relaxes as $\\sigma(t) = \\sigma_0 e^{-t/\\tau}$, with $\\sigma_0 = 5$ MPa and relaxation time $\\tau = 100$ s. Using $e^{-1.5} \\approx 0.223$, the stress remaining at $t = 150$ s, to two decimal places, is:",
       options: [
-        { label: "a", text: "1.85 MPa" },
-        { label: "b", text: "5.0 MPa" },
-        { label: "c", text: "3.7 MPa" },
-        { label: "d", text: "0.05 MPa" }
+        {
+          label: "a",
+          text: "3.88 MPa",
+        },
+        {
+          label: "b",
+          text: "0.25 MPa",
+        },
+        {
+          label: "c",
+          text: "0.53 MPa",
+        },
+        {
+          label: "d",
+          text: "1.12 MPa",
+        }
       ],
-      answer: "a",
-      why: "$\\sigma = 5\\,e^{-100/100} = 5\\times0.37 = \\mathbf{1.85}$ MPa — at one relaxation time the stress has fallen to ~37% of its initial value.",
+      answer: "d",
+      why: "With $t/\\tau = 150/100 = 1.5$, the stress is $\\sigma = 5\\,e^{-1.5} = 5 \\times 0.223 \\approx 1.12$ MPa. About 22% of the initial stress is left after one and a half relaxation times.",
       distractors: {
-        c: "3.7 MPa would correspond to 74% — a factor-of-two slip.",
+        a: "3.88 MPa comes from using $\\sigma_0(1 - e^{-t/\\tau})$, the build-up form of a creep or charging curve, which grows with time instead of decaying.",
+        b: "0.25 MPa uses an exponent of $-3$, as if the exponent were $2t/\\tau$ or $\\tau$ were 50 s, so the stress decays twice as fast as it should.",
+        c: "0.53 MPa squares the exponent and uses $e^{-(t/\\tau)^2} = e^{-2.25}$, mixing up the single exponential of the Maxwell model with a Gaussian-type decay.",
       },
       concept: "$\\sigma(t) = \\sigma_0e^{-t/\\tau}$",
       tags: ["numeric", "formula"],
+      misconceptions: {
+        a: {
+          tag: "creep-form-used-for-relaxation",
+          kind: "mathematical",
+        },
+        b: {
+          tag: "exponent-doubled",
+          kind: "mathematical",
+        },
+        c: {
+          tag: "exponent-squared",
+          kind: "mathematical",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t10-22",
@@ -588,100 +963,214 @@ const T10: TopicSource = {
       id: "t10-24",
       type: "numerical",
       diff: 4,
-      text: "Permeability P = D × S. If the diffusion coefficient $D = 2\\times10^{-8}$ cm²/s and the solubility coefficient $S = 3\\times10^{-2}$ cm³(STP)/(cm³·atm), then P is:",
+      text: "Gas permeability is $P = D \\times S$. A film has $D = 2\\times10^{-8}$ cm²/s and $S = 3\\times10^{-2}$ cm³(STP)/(cm³·atm). Using 1 atm = 76 cmHg and 1 Barrer = $10^{-10}$ cm³(STP)·cm/(cm²·s·cmHg), the permeability, to two significant figures, is approximately:",
       options: [
-        { label: "a", text: "$6\\times10^{-12}$" },
-        { label: "b", text: "$6\\times10^{-10}$" },
-        { label: "c", text: "$1.5\\times10^{-6}$" },
-        { label: "d", text: "$6\\times10^{-6}$" }
+        {
+          label: "a",
+          text: "6.0 Barrer",
+        },
+        {
+          label: "b",
+          text: "0.0010 Barrer",
+        },
+        {
+          label: "c",
+          text: "0.079 Barrer",
+        },
+        {
+          label: "d",
+          text: "456 Barrer",
+        }
       ],
-      answer: "b",
-      why: "$P = (2\\times10^{-8})(3\\times10^{-2}) = 6\\times10^{-10}$ cm³(STP)·cm/(cm²·s·atm). Since $1$ atm $= 76$ cmHg and $1$ Barrer $=10^{-10}$ cm³(STP)·cm/(cm²·s·cmHg), this is approximately $0.079$ Barrer.",
+      answer: "c",
+      why: "The product is $P = (2\\times10^{-8})(3\\times10^{-2}) = 6\\times10^{-10}$ in units per atm. Dividing by 76 cmHg/atm gives $7.9\\times10^{-12}$ per cmHg, and dividing by $10^{-10}$ gives 0.079 Barrer.",
       distractors: {
-        c: "$1.5\\times10^{-6}$ divides D by S instead of multiplying.",
+        a: "6.0 Barrer divides by the Barrer unit but forgets to convert atm to cmHg, so the pressure basis of S stays in atmospheres and the value is 76 times too large.",
+        b: "0.0010 Barrer applies the atm to cmHg conversion twice, dividing by 76 two times, which makes the result about 76 times too small.",
+        d: "456 Barrer multiplies by 76 when converting from per atm to per cmHg, instead of dividing, so the pressure conversion is inverted and the value is far too large.",
       },
       concept: "$P = D\\times S$",
       tags: ["numeric", "formula"],
+      misconceptions: {
+        a: {
+          tag: "forgot-atm-to-cmhg",
+          kind: "mathematical",
+        },
+        b: {
+          tag: "pressure-conversion-applied-twice",
+          kind: "mathematical",
+        },
+        d: {
+          tag: "pressure-conversion-inverted",
+          kind: "mathematical",
+        },
+      },
+      qsLevel: 4,
+      rev: 2,
     },
     {
       id: "t10-25",
       type: "concept",
       diff: 2,
-      text: "Why does barrier performance improve as a polymer becomes more crystalline and oriented?",
+      text: "Two PET films have the same composition. One is quenched amorphous. The other is biaxially stretched and heat-set to about 40% crystallinity, and it shows much lower oxygen permeability. Which explanation is best?",
       options: [
         {
-            label: "a",
-            text: "Orientation destroys the polymer.",
+          label: "a",
+          text: "Dense crystallites exclude the gas and orientation tightens chain packing, so molecules take a longer, more tortuous path",
         },
         {
-            label: "b",
-            text: "Crystallinity increases free volume.",
+          label: "b",
+          text: "Crystallites add free volume between the lamellae, which traps oxygen molecules and keeps them from reaching the far side",
         },
         {
-            label: "c",
-            text: "Crystallites absorb the permeant.",
+          label: "c",
+          text: "Crystallites absorb oxygen chemically, so each gas molecule is consumed before it reaches the far face of the film",
         },
         {
-            label: "d",
-            text: "Crystallites and aligned chains are dense, low-mobility regions, so the tortuous path for a diffusing molecule becomes much longer and permeation drops.",
+          label: "d",
+          text: "Stretching breaks the chains, and the shorter chains lie flat and form a sealing skin that blocks the gas",
         }
       ],
-      answer: "d",
-      why: "Diffusion needs **free volume**. Crystallites exclude the permeant and force a **tortuous path**, while orientation tightens the chain packing — hence oriented PET/PP films and HDPE give much better barriers than their amorphous forms.",
+      answer: "a",
+      why: "Diffusion needs free volume and chain mobility. Crystallites are dense and exclude the permeant, so molecules must go around them along a tortuous path, and orientation packs chains more tightly. Both effects cut diffusion and therefore permeability.",
       concept: "permeation ∝ free volume; crystallites add tortuosity",
       tags: ["revision"],
+      distractors: {
+        b: "This says crystallites add free volume, but crystalline regions are more tightly packed than amorphous ones and have less free volume, so permeation falls.",
+        c: "This proposes chemical absorption, but oxygen is not consumed by PET crystals; the barrier effect is physical, through lower diffusivity and lower solubility in crystallites.",
+        d: "This blames chain scission, but stretching orients intact chains and increases their packing; shortened chains would give a weaker and more permeable film.",
+      },
+      misconceptions: {
+        b: {
+          tag: "crystallinity-adds-free-volume",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "barrier-from-chemical-absorption",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "orientation-breaks-chains",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t10-26",
       type: "statement",
       diff: 2,
-      text: "Which statement(s) about impact modifiers and toughness is/are correct?",
+      text: "Which statements about toughness and impact modification of polymers are correct?",
       statements: [
-        { num: 1, text: "Rubber particles toughen a glassy matrix by initiating crazing and shear yielding." },
-        { num: 2, text: "Impact strength is measured on notched bars to reveal notch sensitivity." },
-        { num: 3, text: "Below Tg, toughness falls sharply for an amorphous polymer." },
-        { num: 4, text: "Adding rigid filler always increases impact toughness." },
+        {
+          num: 1,
+          text: "Rubber particles toughen a glassy matrix by triggering crazing and shear yielding around the particles, which absorb energy.",
+        },
+        {
+          num: 2,
+          text: "Notched impact bars are used because the notch concentrates stress and reveals how sensitive a polymer is to notches.",
+        },
+        {
+          num: 3,
+          text: "An amorphous polymer cooled to below its glass transition temperature loses much of its impact toughness.",
+        },
+        {
+          num: 4,
+          text: "Adding rigid mineral filler to a polymer typically raises stiffness but lowers impact toughness unless the filler is specially coupled.",
+        }
       ],
       options: [
-        { label: "a", text: "1 and 4 only" },
-        { label: "b", text: "4 only" },
-        { label: "c", text: "1, 2 and 3 only" },
-        { label: "d", text: "1, 2, 3 and 4" }
+        {
+          label: "a",
+          text: "1, 2 and 3",
+        },
+        {
+          label: "b",
+          text: "1, 2, 3 and 4",
+        },
+        {
+          label: "c",
+          text: "1 and 2",
+        },
+        {
+          label: "d",
+          text: "2 and 3",
+        }
       ],
-      answer: "c",
-      why: "1–3 correct. Item 4 is false — rigid fillers generally **raise stiffness but reduce** impact toughness (unless coupled/elastomer-coated specially), the classic stiffness–toughness trade-off.",
+      answer: "b",
+      why: "All four are correct. Rubber particles initiate energy-absorbing crazes and shear bands, notches expose notch sensitivity, glassy polymers turn brittle below Tg, and rigid filler gives the usual stiffness-toughness trade-off.",
       distractors: {
-        d: "Item 4 ignores the stiffness–toughness trade-off.",
+        a: "This rejects statement 4 because it assumes that filler always strengthens a polymer, missing the stiffness-toughness trade-off that rigid particles usually cause.",
+        c: "This rejects statements 3 and 4, wrongly believing toughness does not change at low temperature and that stiffening fillers also raise toughness.",
+        d: "This rejects statements 1 and 4, treating rubber particles as mere softeners that cannot toughen and overlooking the stiffness-toughness trade-off of rigid fillers.",
       },
       tags: ["confused"],
+      misconceptions: {
+        a: {
+          tag: "filler-always-toughens",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "toughness-independent-of-temperature",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "rubber-only-softens",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 2,
+      rev: 2,
     },
     {
       id: "t10-27",
       type: "apply",
       diff: 4,
-      text: "A component must survive a 1000-hour static load at 50 °C without exceeding 2% strain. The most relevant test and reasoning are:",
+      text: "A polymer bracket must carry a static load for 1000 hours at 50 °C without exceeding 2% strain. Which test and reasoning is most relevant for the design?",
       options: [
         {
-            label: "a",
-            text: "Impact test — since creep is an impact phenomenon.",
+          label: "a",
+          text: "Notched impact testing at 50 °C, because a long static load is equivalent to a series of small impacts",
         },
         {
-            label: "b",
-            text: "Long-term creep (isochronous) testing and/or a TTS master curve, because viscoelastic strain grows with time and temperature and short tests underestimate long-term deformation.",
+          label: "b",
+          text: "Short-term tensile modulus at 23 °C, because the strain under a constant stress is stress divided by that modulus",
         },
         {
-            label: "c",
-            text: "Short-term tensile modulus — because creep is proportional to modulus at all times.",
+          label: "c",
+          text: "Melt-flow index measurement, because a higher flow rate in the melt gives the creep strain in service",
         },
         {
-            label: "d",
-            text: "Melt-flow index — it directly predicts creep.",
+          label: "d",
+          text: "Long-term creep tests at 50 °C or a master curve, since strain grows with time and short tests underestimate it",
         }
       ],
-      answer: "b",
-      why: "Viscoelastic strain **accumulates with time**; a short modulus test cannot capture it. Design therefore uses **long-term creep data** or a **TTS master curve** (validated by the WLF/Arrhenius shift) to extrapolate to 1000 h at 50 °C.",
+      answer: "d",
+      why: "Viscoelastic strain accumulates with time and temperature, so a short modulus test underestimates the strain after 1000 hours. Design uses long-term creep data or a time–temperature master curve extrapolated to 1000 h at 50 °C.",
       concept: "creep design needs time-based data, not instantaneous modulus",
       tags: ["confused"],
+      distractors: {
+        a: "This confuses creep with impact; impact tests measure energy at high loading rates, while a static load over weeks causes slow viscoelastic strain, not repeated impacts.",
+        b: "This uses a short-term modulus at room temperature, which ignores time and temperature dependence, so it underestimates the strain at 1000 hours and 50 °C.",
+        c: "Melt-flow index measures flow of molten polymer under standard conditions, which is a processing property and gives no direct estimate of solid-state creep strain.",
+      },
+      misconceptions: {
+        a: {
+          tag: "creep-treated-as-impact",
+          kind: "conceptual",
+        },
+        b: {
+          tag: "short-term-modulus-used-for-long-term",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "melt-flow-predicts-creep",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t10-28",
@@ -743,43 +1232,99 @@ const T10: TopicSource = {
       id: "t10-30",
       type: "apply",
       diff: 3,
-      text: "A notched amorphous polymer part is tested at a lower temperature and a higher loading rate than before. Which fracture trend is most likely?",
+      text: "A sharply notched amorphous PMMA bracket bends and yields without breaking in a slow bend test at 23 °C. The same bracket is then struck at a much higher loading rate at −20 °C. Which outcome is most likely, and why?",
       options: [
-        { label: "a", text: "A more brittle response, because segmental rearrangement has less time and mobility and the notch concentrates stress." },
-        { label: "b", text: "A more ductile response, because lower temperature always increases chain mobility." },
-        { label: "c", text: "No change, because fracture is independent of temperature and loading rate." },
-        { label: "d", text: "The notch removes the local stress concentration." }
+        {
+          label: "a",
+          text: "It yields as before, because the fracture mode is fixed by the polymer chemistry and is not changed by test temperature or loading rate.",
+        },
+        {
+          label: "b",
+          text: "It becomes more ductile, because cooling stiffens the chains and a stiffer chain network can absorb more energy before it breaks.",
+        },
+        {
+          label: "c",
+          text: "It fractures in a brittle manner from the notch, because chain segments have little time or mobility to rearrange and the notch concentrates stress.",
+        },
+        {
+          label: "d",
+          text: "It fractures less readily, because the sharp notch blunts the crack tip and spreads the load over a larger cross-section of material.",
+        }
       ],
-      answer: "a",
-      why: "Lower temperature and higher strain rate reduce the time available for segmental rearrangement. A notch further concentrates stress, so brittle crack propagation becomes more likely.",
+      answer: "c",
+      why: "Cooling and faster loading both cut the time and mobility available for segmental rearrangement, so the polymer cannot dissipate energy by yielding. The notch raises the local stress, so a crack starts there and runs in a brittle way.",
       distractors: {
-        b: "Lower temperature generally reduces segmental mobility rather than increasing it.",
-        c: "The lecture explicitly identifies temperature, strain rate and notches as factors affecting brittle fracture.",
-        d: "A notch is a stress concentrator; it does not remove one."
+        a: "This treats fracture mode as a fixed material property, but temperature, strain rate and notches all shift the ductile to brittle balance in polymers.",
+        b: "This confuses stiffness with toughness; lower temperature reduces segmental mobility, so less plastic deformation is possible and the part becomes more brittle.",
+        d: "This misreads the notch; a sharp notch is a stress concentrator that raises local stress at the tip rather than blunting it or spreading the load.",
       },
       concept: "Lower temperature + higher strain rate + notch → brittle-fracture tendency.",
-      tags: ["revision"]
+      tags: ["revision"],
+      misconceptions: {
+        a: {
+          tag: "fracture-independent-of-conditions",
+          kind: "conceptual",
+        },
+        b: {
+          tag: "stiffer-means-tougher",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "notch-removes-stress-concentration",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t10-31",
       type: "numerical",
       diff: 4,
-      text: "For a cracked polymer specimen, use K = Yσ√(πa). Let Y = 1, applied stress σ = 50 MPa and crack length a = 1.0 mm. If K_IC = 3.0 MPa√m, what is the best conclusion?",
+      text: "A cracked polymer plate has an edge crack of length $a = 2.5$ mm and carries an applied stress of $\\sigma = 40$ MPa. Take $K = Y\\sigma\\sqrt{\\pi a}$ with $Y = 1$ and $K_{IC} = 2.5$ MPa$\\sqrt{\\text{m}}$. Which result and conclusion are correct, to about two significant figures?",
       options: [
-        { label: "a", text: "K ≈ 50 MPa√m, so fracture is certain." },
-        { label: "b", text: "K ≈ 5.0 MPa√m, so K is above K_IC." },
-        { label: "c", text: "K ≈ 2.8 MPa√m, so the applied stress intensity is below K_IC." },
-        { label: "d", text: "K = 0 because the crack length is given in millimetres." }
+        {
+          label: "a",
+          text: "$K \\approx 3.5$ MPa$\\sqrt{\\text{m}}$, which exceeds $K_{IC}$, so unstable crack growth is predicted.",
+        },
+        {
+          label: "b",
+          text: "$K \\approx 2.0$ MPa$\\sqrt{\\text{m}}$, which is below $K_{IC}$, so the crack is predicted to stay stable.",
+        },
+        {
+          label: "c",
+          text: "$K \\approx 110$ MPa$\\sqrt{\\text{m}}$, which far exceeds $K_{IC}$, so the plate is predicted to fail.",
+        },
+        {
+          label: "d",
+          text: "$K \\approx 0.31$ MPa$\\sqrt{\\text{m}}$, which is below $K_{IC}$, so the crack is predicted to stay stable.",
+        }
       ],
-      answer: "c",
-      why: "Convert crack length: a = 0.001 m. Then K = 50√(π × 0.001) = **2.80 MPa√m**. Since 2.80 < 3.0 MPa√m, this simplified criterion predicts that the critical stress intensity has not yet been reached.",
+      answer: "a",
+      why: "Convert the crack length to metres: a = 0.0025 m. Then K = 40 × √(π × 0.0025) = 40 × 0.0886 = 3.5 MPa√m. Because 3.5 is greater than K_IC = 2.5, the criterion K ≥ K_IC predicts fracture.",
       distractors: {
-        a: "This omits the square-root crack-length factor.",
-        b: "This does not follow from substituting a = 0.001 m into the stated equation.",
-        d: "The crack length must be converted to metres; it is not set to zero."
+        b: "This value, 2.0, comes from dropping the factor π inside the square root; including π gives 3.5, which is above K_IC and not below it.",
+        c: "This value comes from putting a = 2.5 into the formula in millimetres instead of metres, which inflates K by a factor of about thirty.",
+        d: "This value, 0.31, comes from multiplying by πa without taking the square root, so the result is far too small and gives a false safe conclusion.",
       },
       concept: "K = Yσ√(πa); fracture criterion K ≥ K_IC.",
-      tags: ["numeric", "formula"]
+      tags: ["numeric", "formula"],
+      misconceptions: {
+        b: {
+          tag: "omitted-pi-in-sqrt",
+          kind: "mathematical",
+        },
+        c: {
+          tag: "crack-length-not-in-metres",
+          kind: "mathematical",
+        },
+        d: {
+          tag: "forgot-square-root",
+          kind: "mathematical",
+        },
+      },
+      qsLevel: 4,
+      rev: 2,
     },
     {
       id: "t10-32",
@@ -806,22 +1351,50 @@ const T10: TopicSource = {
       id: "t10-33",
       type: "compare",
       diff: 3,
-      text: "A polymer melt shows lower apparent viscosity when shear rate is increased. A separate sample shows viscosity decreasing with time while held at a constant shear rate. Which interpretation is correct?",
+      text: "Sample A, a polymer melt, shows a steady-state viscosity that falls from 800 to 200 Pa·s when the shear rate is raised from 1 to 100 s⁻¹. Sample B is held at a constant shear rate of 10 s⁻¹, and its viscosity drifts down from 500 to 300 Pa·s over 60 s, then recovers at rest. How are A and B correctly classified?",
       options: [
-        { label: "a", text: "The first is thixotropic; the second is pseudoplastic." },
-        { label: "b", text: "Both are necessarily Newtonian." },
-        { label: "c", text: "The first is dilatant; the second is rheopectic." },
-        { label: "d", text: "The first is pseudoplastic (shear-thinning); the second is thixotropic." }
+        {
+          label: "a",
+          text: "A is thixotropic because its viscosity falls, and B is pseudoplastic because its viscosity changes during the test.",
+        },
+        {
+          label: "b",
+          text: "A is pseudoplastic (shear-thinning) and B is thixotropic, because B depends on time under constant shear.",
+        },
+        {
+          label: "c",
+          text: "A is dilatant and B is rheopectic, because both show a large change in viscosity under shear.",
+        },
+        {
+          label: "d",
+          text: "Both are pseudoplastic, because a falling viscosity is called shear thinning whether rate or time causes it.",
+        }
       ],
-      answer: "d",
-      why: "Pseudoplasticity is **shear-rate dependent**: viscosity falls as shear rate rises. Thixotropy is **time dependent**: viscosity falls with time at constant shear.",
+      answer: "b",
+      why: "Sample A's viscosity depends on shear rate at steady state, which defines pseudoplastic (shear-thinning) flow. Sample B's viscosity falls with time at fixed shear rate and recovers at rest, which defines thixotropy.",
       distractors: {
-        a: "This reverses the shear-rate and time-dependent definitions.",
-        b: "A Newtonian fluid has constant viscosity at fixed conditions, not the described changes.",
-        c: "Dilatancy and rheopexy describe thickening, not thinning."
+        a: "This swaps the two definitions; thixotropy is the time-dependent effect at constant shear rate, while the rate-dependent drop in A is pseudoplastic behaviour.",
+        c: "Dilatancy and rheopexy describe viscosity that rises with shear rate or time, so they cannot describe two samples that both thin.",
+        d: "This ignores the rate versus time distinction; pseudoplasticity depends on shear rate, whereas B's drift at constant rate with recovery at rest is thixotropy.",
       },
       concept: "Pseudoplastic = shear-rate dependence; thixotropic = time dependence.",
-      tags: ["confused"]
+      tags: ["confused"],
+      misconceptions: {
+        a: {
+          tag: "swapped-pseudoplastic-thixotropic",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "thinning-confused-with-thickening",
+          kind: "observation",
+        },
+        d: {
+          tag: "rate-time-dependence-not-distinguished",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t10-34",
@@ -871,26 +1444,66 @@ const T10: TopicSource = {
       diff: 3,
       text: "Which statements about optical and flammability behaviour of polymers are correct?",
       statements: [
-        { num: 1, text: "Amorphous polymers such as PMMA can be optically clear because they lack crystallites that scatter light." },
-        { num: 2, text: "Spherulites in semi-crystalline polymers can scatter light and reduce transparency." },
-        { num: 3, text: "Birefringence can arise from processing-induced molecular orientation." },
-        { num: 4, text: "Limiting oxygen index is the minimum oxygen concentration in an oxygen/nitrogen mixture that sustains combustion." }
+        {
+          num: 1,
+          text: "Semi-crystalline HDPE is usually transparent in thick sections, because its crystallites are much smaller than visible wavelengths.",
+        },
+        {
+          num: 2,
+          text: "Spherulites in a semi-crystalline polymer differ in refractive index from the surrounding amorphous phase, so they scatter light and reduce transparency.",
+        },
+        {
+          num: 3,
+          text: "A birefringent injection-moulded amorphous part shows that the polymer has crystallised during moulding.",
+        },
+        {
+          num: 4,
+          text: "A polymer with a limiting oxygen index of 28% needs at least 28% oxygen in an oxygen/nitrogen mixture to keep burning, so it self-extinguishes in air at about 21% oxygen.",
+        }
       ],
       options: [
-        { label: "a", text: "1 and 2 only" },
-        { label: "b", text: "1, 2, 3 and 4" },
-        { label: "c", text: "1, 2 and 3 only" },
-        { label: "d", text: "2, 3 and 4 only" }
+        {
+          label: "a",
+          text: "1 and 2 only",
+        },
+        {
+          label: "b",
+          text: "2 and 4 only",
+        },
+        {
+          label: "c",
+          text: "3 and 4 only",
+        },
+        {
+          label: "d",
+          text: "1, 2 and 3",
+        }
       ],
       answer: "b",
-      why: "All four statements match the lesson: amorphous polymers can be clear; crystalline spherulites scatter light; orientation can cause birefringence; and **LOI** is the minimum oxygen percentage that sustains combustion.",
+      why: "Spherulites have a different refractive index from the amorphous matrix and scatter light, so statement 2 is true. An LOI of 28% is above the 21% oxygen in air, so the polymer self-extinguishes, making statement 4 true. Statements 1 and 3 are false.",
       distractors: {
-        a: "Statements 3 and 4 are also correct.",
-        c: "Statement 4 is also correct and defines LOI.",
-        d: "Statement 1 is also correct for suitable amorphous polymers."
+        a: "This accepts statement 1 and rejects 4; crystallites and spherulites scatter light so HDPE is translucent, and a high LOI does mean self-extinguishing in air.",
+        c: "This accepts statement 3 and rejects 2; birefringence comes from frozen-in molecular orientation, which amorphous parts can show, and spherulites do scatter light.",
+        d: "This accepts statements 1 and 3 and rejects 4; it treats crystallites as too small to scatter and birefringence as proof of crystallinity, both wrong.",
       },
       concept: "Optical clarity / scattering / birefringence; LOI definition.",
-      tags: ["revision"]
+      tags: ["revision"],
+      misconceptions: {
+        a: {
+          tag: "crystallites-do-not-scatter-light",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "birefringence-means-crystallinity",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "loi-direction-misread",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 4,
+      rev: 2,
     },
     {
       "id": "t10-37",

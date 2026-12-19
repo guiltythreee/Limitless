@@ -41,22 +41,50 @@ const T3: TopicSource = {
       id: "t3-02",
       type: "concept",
       diff: 2,
-      text: "In a solvent that can participate in chain transfer, why can solution polymerization give lower molecular weight than bulk polymerization of the same monomer?",
+      text: "Styrene is polymerized by free radicals at the same temperature and initiator level, first in bulk and then as a 30 wt% solution in carbon tetrachloride, a solvent with a large chain-transfer constant. The solution product has a much lower molecular weight than dilution of the monomer alone would predict. Which explanation fits?",
       options: [
-        { label: "a", text: "Chain transfer to solvent can terminate a growing chain and start another, lowering average chain length in a suitable solvent." },
-        { label: "b", text: "The solvent only dilutes monomer; dilution by itself fixes molecular weight regardless of transfer chemistry or termination." },
-        { label: "c", text: "Solution polymerization always gives higher molecular weight because dissolved chains cannot undergo any termination reaction." },
-        { label: "d", text: "Solvent prevents all initiation in the liquid phase, so the few chains that start can grow without limit." }
+        {
+          label: "a",
+          text: "Growing radicals abstract chlorine from the solvent, ending those chains and starting fresh ones, so the average chain becomes shorter.",
+        },
+        {
+          label: "b",
+          text: "Solvent molecules copolymerize into the backbone and cap each chain early, so the isolated polymer ends up with a shorter average length.",
+        },
+        {
+          label: "c",
+          text: "Lower monomer concentration shortens chains because kinetic chain length falls in proportion to [M], with no transfer reaction involved in the effect.",
+        },
+        {
+          label: "d",
+          text: "The solvent speeds up propagation by solvating the radical, so chains grow faster and reach termination sooner than they do in bulk.",
+        }
       ],
       answer: "a",
-      why: "The key effect is **chain transfer to solvent**: a growing radical abstracts or transfers an atom to a solvent molecule, ending that chain and potentially creating a new radical. This increases the number of chains formed and lowers their average length. Dilution also lowers $[M]$ and can reduce the propagation rate, but the molecular-weight effect depends on the solvent's transfer reactivity.",
+      why: "Carbon tetrachloride has a large chain-transfer constant, so a growing radical takes a chlorine atom from it, which terminates that chain and creates a new radical that starts another. More chains share the same monomer, so the average chain length drops beyond what dilution alone gives.",
       distractors: {
-        b: "Dilution alone does not fix molecular weight independently of kinetics and solvent-transfer chemistry.",
-        c: "Dissolved chains can still terminate; solution conditions do not eliminate radical termination.",
-        d: "Solvent does not prevent all initiation. Initiation and propagation occur in the solution phase."
+        b: "Carbon tetrachloride does not copolymerize into the backbone; it acts as a transfer agent that ends chains, so capping by incorporation is not the mechanism.",
+        c: "Dilution does lower kinetic chain length, but the stem says the drop is much larger than dilution predicts, so a transfer reaction must be involved.",
+        d: "Faster propagation would lengthen chains, since kinetic chain length is the ratio of propagation to termination rate; it cannot explain a lower molecular weight.",
       },
       concept: "transfer to solvent: lower MW, better thermal control",
       tags: ["confused"],
+      misconceptions: {
+        b: {
+          tag: "solvent-copolymerizes-into-chain",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "dilution-only-explains-mw",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "faster-propagation-shortens-chains",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t3-03",
@@ -161,27 +189,67 @@ const T3: TopicSource = {
       id: "t3-08",
       type: "statement",
       diff: 2,
-      text: "Which statement(s) about bulk (mass) polymerization is/are correct?",
+      text: "Which statements about bulk (mass) polymerization are correct?",
       statements: [
-        { num: 1, text: "It gives the purest product because no solvent or suspending agent is present." },
-        { num: 2, text: "Heat removal becomes difficult as viscosity rises." },
-        { num: 3, text: "The gel effect can cause thermal runaway." },
-        { num: 4, text: "It is the preferred industrial route for all monomers." },
+        {
+          num: 1,
+          text: "Bulk polymerization of styrene gives a product with little contamination, because no solvent, suspending agent or emulsifier has to be removed afterwards.",
+        },
+        {
+          num: 2,
+          text: "As conversion rises in bulk polymerization the viscosity rises, which makes heat removal easier because slower diffusion lowers the rate of reaction.",
+        },
+        {
+          num: 3,
+          text: "The gel effect slows bulk polymerization at high conversion, because the viscous medium makes propagation of radicals diffusion-limited.",
+        },
+        {
+          num: 4,
+          text: "Cast PMMA sheet is made by bulk polymerization of methyl methacrylate between glass plates, with a staged temperature programme to manage the exotherm.",
+        }
       ],
       options: [
-        { label: "a", text: "1, 2 and 3 only" },
-        { label: "b", text: "1, 2, 3 and 4" },
-        { label: "c", text: "2 and 3 only" },
-        { label: "d", text: "4 only" }
+        {
+          label: "a",
+          text: "1 and 4 only",
+        },
+        {
+          label: "b",
+          text: "1, 2 and 4",
+        },
+        {
+          label: "c",
+          text: "2, 3 and 4",
+        },
+        {
+          label: "d",
+          text: "1 and 3 only",
+        }
       ],
       answer: "a",
-      why: "Statements 1–3 describe common bulk-polymerization features and trade-offs. Statement 4 is false: bulk is not preferred for every monomer because viscous reaction mixtures can make heat removal difficult.",
+      why: "Statements 1 and 4 are true: bulk polymerization adds nothing besides monomer and initiator, and cast acrylic sheet is made this way with staged heating. Statement 2 is false because rising viscosity makes heat removal harder. Statement 3 is false because the gel effect speeds the reaction up.",
       distractors: {
-        b: "Includes statement 4, which is too broad: technique selection depends on monomer chemistry, heat removal and product requirements.",
-        c: "Omits statement 1, which is generally true because no solvent or suspending agent is added to the reaction mixture.",
-        d: "Statements 1–3 are also correct under the usual bulk-polymerization description; statement 4 alone is not.",
+        b: "Accepts statement 2, but rising viscosity traps heat and makes removal harder, which is why runaway is the main risk of bulk polymerization.",
+        c: "Omits true statement 1 and accepts false statements 2 and 3, confusing the gel effect with a slowdown and viscosity with easier cooling.",
+        d: "Accepts false statement 3, since the gel effect speeds the rate up as termination slows, and omits true statement 4 about cast PMMA sheet.",
       },
       tags: ["revision"],
+      misconceptions: {
+        b: {
+          tag: "viscosity-eases-heat-removal",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "gel-effect-slows-reaction",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "gel-effect-slows-reaction",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t3-09",
@@ -221,20 +289,50 @@ const T3: TopicSource = {
       id: "t3-11",
       type: "numerical",
       diff: 3,
-      text: "Melt polycondensation of PET needs $DP_n = 100$. The required conversion (stoichiometric) is:",
+      text: "Poly(ethylene terephthalate) is made by melt polycondensation of a stoichiometric (equimolar) mixture. The target is $M_n = 19{,}200$ g/mol, and the average mass of one monomer residue (structural unit) in PET is 96 g/mol. Using the Carothers equation, what percentage of the original end groups may still be unreacted? Give the answer to two significant figures.",
       options: [
-        { label: "a", text: "90%" },
-        { label: "b", text: "99%" },
-        { label: "c", text: "99.9%" },
-        { label: "d", text: "98%" }
+        {
+          label: "a",
+          text: "$0.50\\%$",
+        },
+        {
+          label: "b",
+          text: "$0.25\\%$",
+        },
+        {
+          label: "c",
+          text: "$0.32\\%$",
+        },
+        {
+          label: "d",
+          text: "$0.094\\%$",
+        }
       ],
-      answer: "b",
-      why: "$p = 1 - 1/DP = 1 - 0.01 = 0.99$ → **99%** — which is why condensate removal (vacuum, thin-film reactors, SSP) dominates process design.",
+      answer: "a",
+      why: "$X_n = 19200/96 = 200$ residues. From $X_n = 1/(1-p)$, the unreacted fraction is $1-p = 1/200 = 0.005$, so 0.50% of the end groups remain, and the conversion is 99.5%. Such a small residue explains why condensate removal dominates melt-polycondensation design.",
       distractors: {
-        d: "98% gives DP = 50 only.",
+        b: "This comes from dividing by 48 g/mol, counting the two residues of a repeat unit twice, which doubles $X_n$ to 400 and halves the unreacted fraction.",
+        c: "This divides $M_n$ by 62 g/mol, the mass of ethylene glycol, instead of the 96 g/mol residue mass, giving $X_n \\approx 310$ and too small a value.",
+        d: "This divides $M_n$ by 18 g/mol, the mass of the water or condensate lost, which wrongly treats the condensate as the repeating unit and gives $X_n \\approx 1067$.",
       },
       concept: "$p = 1 - 1/DP_n$",
       tags: ["numeric", "formula"],
+      misconceptions: {
+        b: {
+          tag: "double-counted-residues",
+          kind: "mathematical",
+        },
+        c: {
+          tag: "used-glycol-mass-as-unit",
+          kind: "mathematical",
+        },
+        d: {
+          tag: "used-condensate-mass-as-unit",
+          kind: "mathematical",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t3-12",
@@ -367,25 +465,67 @@ const T3: TopicSource = {
       id: "t3-19",
       type: "statement",
       diff: 2,
-      text: "Which statement(s) about the choice of polymerization technique is/are correct?",
+      text: "Which statements about choosing a polymerization technique for vinyl monomers are correct?",
       statements: [
-        { num: 1, text: "Technique selection is a process-design choice based on heat removal, product form, separation needs and cost; it is distinct from the chemical mechanism." },
-        { num: 2, text: "Free-radical PVC is mostly suspension-polymerized." },
-        { num: 3, text: "Emulsion polymerization requires a surfactant above its CMC." },
-        { num: 4, text: "Technique selection cannot change the molecular weight distribution." },
+        {
+          num: 1,
+          text: "The choice among bulk, solution, suspension and emulsion polymerization is driven by heat removal, product form, separation needs and cost, while the radical mechanism stays the same.",
+        },
+        {
+          num: 2,
+          text: "Commercial PVC is mostly produced by suspension polymerization of vinyl chloride droplets in water stabilized by a protective colloid.",
+        },
+        {
+          num: 3,
+          text: "Emulsion polymerization is run with surfactant above its critical micelle concentration, so micelles can host the early polymerization.",
+        },
+        {
+          num: 4,
+          text: "The same monomer made by bulk and by emulsion polymerization can end up with different molecular weight distributions, because radical compartmentalization changes termination.",
+        }
       ],
       options: [
-        { label: "a", text: "4 only" },
-        { label: "b", text: "1, 2, 3 and 4" },
-        { label: "c", text: "2 and 3 only" },
-        { label: "d", text: "1, 2 and 3 only" }
+        {
+          label: "a",
+          text: "1, 2 and 3",
+        },
+        {
+          label: "b",
+          text: "1, 2, 3 and 4",
+        },
+        {
+          label: "c",
+          text: "2 and 3",
+        },
+        {
+          label: "d",
+          text: "1 and 2",
+        }
       ],
-      answer: "d",
-      why: "Statements 1–3 are correct. Statement 4 is false: the process environment can affect molecular-weight distribution through radical compartmentalization, chain transfer, initiator partitioning and heat/mass transfer. Technique does not determine MWD by itself, but it can influence it.",
+      answer: "b",
+      why: "All four statements are correct. Technique is a process-engineering choice while the chemistry stays free-radical, PVC is mostly suspension-made, and emulsion systems need micelles. Compartmentalization of radicals in particles changes termination, so the technique can shift molecular weight distribution.",
       distractors: {
-        b: "Item 4 denies a real process–structure link.",
+        a: "Rejects true statement 4; the process environment, through radical compartmentalization and heat and mass transfer, can change the molecular weight distribution.",
+        c: "Rejects true statements 1 and 4, wrongly treating technique as part of the chemical mechanism and as having no effect on distribution.",
+        d: "Rejects true statements 3 and 4, forgetting that micelles above the critical micelle concentration are the locus of emulsion polymerization.",
       },
       tags: ["confused"],
+      misconceptions: {
+        a: {
+          tag: "technique-cannot-change-mwd",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "technique-is-the-mechanism",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "micelles-not-needed-in-emulsion",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t3-20",
