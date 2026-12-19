@@ -8,14 +8,48 @@ const env = { SUPABASE_URL: "https://supabase.example", SUPABASE_PUBLISHABLE_KEY
 const originalFetch = globalThis.fetch;
 const response = (data, status = 200, headers = {}) => new Response(typeof data === "string" ? data : JSON.stringify(data), { status, headers: { "Content-Type": "application/json", ...headers } });
 const request = (path = "/api/internal/dev-dashboard/summary", options = {}) => new Request("https://limitless.example" + path, options);
+const sampleQualityProfile = {
+  unitId: "probability-course", profileId: "probability.course.quality.v1", title: "Probability quality profile",
+  revision: 1, profileStatus: "draft", scopeReviewStatus: "pending", prerequisiteReviewStatus: "pending",
+  accessibilityReviewStatus: "pending", independentSampleStatus: "pending",
+  referenceCount: 2, verifiedReferenceCount: 0, pendingReferenceCount: 2,
+  outcomeCount: 1, outcomeEvidence: { teaching: 1, demonstration: 1, practice: 1, assessment: 0 },
+  lessonCount: 1, lessonEvidence: { teaching: 1, demonstration: 1, practice: 1, assessment: 0 },
+  topicCount: 1, topicsWithConceptsCount: 1, conceptCount: 2, canonicalElementCount: 3,
+  illustrationAssetCount: 0, workedExampleCount: 1, practiceFamilyCount: 1,
+  sourceRevision: null, lastVerifiedAt: null,
+};
+const unassignedQualityProfile = {
+  ...sampleQualityProfile, unitId: "probability-unmapped-profile-unit",
+  profileId: "probability.unassigned-profile", title: "Unassigned source profile",
+};
 const sampleCatalogSource = "globalThis.LIMITLESS_STUDIES_CATALOG = " + JSON.stringify([
-  { id: "probability", title: "Probability", description: "Probability curriculum", href: "probability/studies/", courses: [{ id: "probability-course", title: "Probability Archive", route: "/" }], content: [
-    { id: "probability-course", kind: "course", title: "Probability Archive", route: "/" },
-    { id: "probability-topic", kind: "topic", title: "Events", parentId: "probability-course" },
-    { id: "probability-lesson", kind: "lesson", title: "Sample spaces", parentId: "probability-topic", route: "/probability/?lesson=sample-space" },
-  ], capabilities: ["theory", "practice"], completion: { contentKind: "lesson", totalContent: 63 } },
+  {
+    id: "probability", title: "Probability", description: "Probability curriculum", href: "probability/studies/",
+    courses: [{ id: "probability-course", title: "Probability Archive", route: "/" }],
+    content: [
+      { id: "probability-course", kind: "course", title: "Probability Archive", route: "/" },
+      { id: "probability-topic", kind: "topic", title: "Events", parentId: "probability-course" },
+      { id: "probability-lesson", kind: "lesson", title: "Sample spaces", parentId: "probability-topic", route: "/probability/?lesson=sample-space" },
+    ],
+    capabilities: ["theory", "practice"], completion: { contentKind: "lesson", totalContent: 63 },
+  },
 ]) + ";\n" + "globalThis.LIMITLESS_STUDY_PROGRESS_TRACKERS = " + JSON.stringify({
   cpLearningCentre: { title: "Competitive Programming Learning Centre", href: "codeforces-red/#learning", moduleIds: Array.from({ length: 30 }, (_, index) => "module-" + index), checkpoints: ["concept", "cpp", "practice"] },
+}) + ";\n";
+const sampleEvidenceCatalogSource = "globalThis.LIMITLESS_CURRICULUM_EVIDENCE = " + JSON.stringify({
+  source: "shared/studies/registrations.ts",
+  semantics: "Mapped evidence means a source reference exists; it is not a quality, mastery or certification claim.",
+  disciplines: [{
+    disciplineId: "probability",
+    profiles: [sampleQualityProfile, unassignedQualityProfile],
+    topics: {
+      "probability-topic": { profileId: sampleQualityProfile.profileId, mapped: true, conceptCount: 2, canonicalElementCount: 3, illustrationAssetCount: 0, workedExampleCount: 1, practiceFamilyCount: 1 },
+    },
+    lessons: {
+      "probability-lesson": { profileId: sampleQualityProfile.profileId, mapped: true, teaching: true, demonstration: true, practice: true, assessment: false },
+    },
+  }],
 }) + ";\n";
 const sampleTaxonomy = { directories: [{ id: "studies", items: [{ id: "probability", title: "Probability", kind: "academic-discipline", route: "probability/studies/", status: "available", registrationId: "probability", curriculumReadiness: "published" }] }], tools: [] };
 const sampleIntegrationRegistry = { integrations: [
@@ -72,6 +106,52 @@ await test("generated Studies catalogue exposes source-backed Quant Trading and 
   const quantLessons = quant.content.filter((item) => item.kind === "lesson");
   assert.equal(quantLessons.some((lesson) => lesson.parentId === "calculus"), false,
     "canonical mathematics lesson bodies remain owned by Mathematics, not Quant Trading");
+  assert.ok(catalogue.every((discipline) =>
+    discipline.content.every((item) => !Object.hasOwn(item, "body") && !Object.hasOwn(item, "questions"))),
+  "the dashboard catalogue must never copy lesson bodies or question payloads");
+
+  const evidenceSandbox = {};
+  const evidenceSource = readFileSync(new URL("../internal/dev-dashboard/curriculum-evidence-catalog.js", import.meta.url), "utf8");
+  runInNewContext(evidenceSource, evidenceSandbox);
+  const evidenceCatalogue = evidenceSandbox.LIMITLESS_CURRICULUM_EVIDENCE;
+  assert.equal(evidenceCatalogue.source, "shared/studies/registrations.ts");
+  const profiledDisciplines = evidenceCatalogue.disciplines;
+  assert.ok(profiledDisciplines.length > 0, "generated evidence catalogue must expose source-owned quality profiles");
+  for (const discipline of profiledDisciplines) {
+    assert.ok(Array.isArray(discipline.profiles));
+    const study = catalogue.find((item) => item.id === discipline.disciplineId);
+    const contentById = new Map((study?.content || []).map((item) => [item.id, item]));
+    const countDescendants = (kind, unitId) => (study?.content || []).filter((item) => {
+      if (item.kind !== kind) return false;
+      let parentId = item.parentId;
+      const seen = new Set([item.id]);
+      while (parentId && !seen.has(parentId)) {
+        if (parentId === unitId) return true;
+        seen.add(parentId);
+        parentId = contentById.get(parentId)?.parentId;
+      }
+      return false;
+    }).length;
+    for (const profile of discipline.profiles) {
+      assert.equal(typeof profile.profileId, "string");
+      assert.equal(profile.topicCount, countDescendants("topic", profile.unitId),
+        "topic denominator must use the registered topic tree, not only profile evidence rows");
+      assert.equal(profile.lessonCount, countDescendants("lesson", profile.unitId));
+      assert.ok(Number.isInteger(profile.outcomeCount));
+      assert.ok(profile.outcomeEvidence && profile.lessonEvidence,
+        "profile summary must distinguish outcome evidence from lesson-level evidence");
+      for (const kind of ["teaching", "demonstration", "practice", "assessment"]) {
+        const mapped = Object.values(discipline.lessons || {}).filter((item) => item.profileId === profile.profileId && item[kind]).length;
+        assert.equal(profile.lessonEvidence[kind], mapped,
+          "lesson evidence totals must match the canonical lesson-ID map");
+      }
+    }
+  }
+  assert.ok(profiledDisciplines.some((discipline) => Object.keys(discipline.lessons || {}).length > 0),
+    "outcome evidence must project onto canonical lesson IDs");
+  assert.ok(profiledDisciplines.every((discipline) =>
+    !Object.hasOwn(discipline, "bodies") && !Object.hasOwn(discipline, "questions")),
+  "the evidence catalogue must not contain lesson bodies or question payloads");
 });
 
 await test("missing bearer is rejected before contacting Supabase", async () => {
@@ -109,6 +189,7 @@ await test("owner receives read-only exact-head summary and private no-store res
     if (url.includes("/pulls?state=closed")) return response([{ number: 700, title: "Merged", html_url: "https://github.com/guiltythreee/Limitless/pull/700", state: "closed", merged_at: "2026-12-16T12:00:00Z", updated_at: "2026-12-16T12:00:00Z", head: { sha: "mergedsha" }, base: { ref: "main" }, labels: [], requested_reviewers: [] }]);
     if (url.includes("deploy-cloudflare.yml/runs")) return response({ workflow_runs: [{ id: 123, name: "Cloudflare deploy", status: "completed", conclusion: "success", head_branch: "main", head_sha: "deploysha", html_url: "https://github.com/guiltythreee/Limitless/actions/runs/123", updated_at: "2026-12-17T12:00:00Z" }] });
     if (url.includes("/contents/studies-catalog.js")) return response(githubFile(sampleCatalogSource));
+    if (url.includes("/contents/internal/dev-dashboard/curriculum-evidence-catalog.js")) return response(githubFile(sampleEvidenceCatalogSource));
     if (url.includes("/contents/shared/studies/academic-taxonomy.json")) return response(githubFile(JSON.stringify(sampleTaxonomy)));
     if (url.includes("/contents/tooling/integrations/registry.json")) return response(githubFile(JSON.stringify(sampleIntegrationRegistry)));
     if (url.includes("open-source-tooling.yml/runs")) return response({ workflow_runs: [sampleHealthRun] });
@@ -123,6 +204,7 @@ await test("owner receives read-only exact-head summary and private no-store res
   const data = await result.json();
   assert.equal(data.issues[0].number, 721); assert.equal(data.pullRequests[0].checks.state, "pending"); assert.equal(data.pullRequests[0].checks.total, 3); assert.equal(data.pullRequests[0].checks.success, 2);
   assert.equal(data.deployment.conclusion, "success"); assert.equal(data.recentMerges[0].number, 700);
+  assert.ok(data.courses, "course overview must build from the generated catalogue: " + (data.warnings || []).join(" | "));
   assert.equal(data.courses.registeredCount, 1);
   assert.equal(data.courses.curriculumTree.directories[0].children[0].id, "probability");
   assert.equal(data.courses.curriculumTree.directories[0].children[0].courseUnits[0].title, "Probability Archive");
@@ -130,6 +212,13 @@ await test("owner receives read-only exact-head summary and private no-store res
   assert.equal(registeredCourse.children[0].id, "probability-topic");
   assert.equal(registeredCourse.children[0].children[0].id, "probability-lesson");
   assert.equal(registeredCourse.children[0].children[0].route, "/probability/?lesson=sample-space");
+  assert.equal(registeredCourse.qualityEvidenceAvailable, true);
+  assert.equal(registeredCourse.qualityProfile.profileStatus, "draft");
+  assert.equal(registeredCourse.children[0].qualityEvidence.conceptCount, 2);
+  assert.equal(registeredCourse.children[0].children[0].qualityEvidence.assessment, false);
+  assert.equal(data.courses.disciplines[0].qualityProfileCount, 2);
+  assert.equal(data.courses.disciplines[0].qualityProfiles.length, 1);
+  assert.equal(data.courses.disciplines[0].qualityProfiles[0].profileId, "probability.unassigned-profile");
   assert.equal(data.courses.disciplines[0].lessonDenominator, 63);
   assert.equal(data.courses.disciplines[0].readiness, "published");
   assert.equal(data.courses.trackedLessonDenominators, 1);
@@ -147,6 +236,46 @@ await test("owner receives read-only exact-head summary and private no-store res
   assert.ok(githubCalls.filter((call) => call.url.includes("/check-runs?") || call.url.includes("/contents/")).every((call) => call.init.headers.Authorization === undefined));
   assert.ok(githubCalls.filter((call) => !call.url.includes("/check-runs?") && !call.url.includes("/contents/")).every((call) => call.init.headers.Authorization === "Bearer github_read_only_test_token"));
 });
+await test("malformed curriculum evidence catalogue preserves the course tree and marks evidence unavailable", async () => {
+  globalThis.fetch = async (input) => {
+    const url = String(input);
+    if (url.startsWith("https://supabase.example/")) return response({ id: owner });
+    if (url.includes("/issues?") || url.includes("/pulls?")) return response([]);
+    if (url.includes("deploy-cloudflare.yml/runs") || url.includes("open-source-tooling.yml/runs")) return response({ workflow_runs: [] });
+    if (url.includes("/contents/studies-catalog.js")) return response(githubFile(sampleCatalogSource));
+    if (url.includes("/contents/shared/studies/academic-taxonomy.json")) return response(githubFile(JSON.stringify(sampleTaxonomy)));
+    if (url.includes("/contents/tooling/integrations/registry.json")) return response(githubFile(JSON.stringify(sampleIntegrationRegistry)));
+    if (url.includes("/contents/internal/dev-dashboard/curriculum-evidence-catalog.js")) return response(githubFile("globalThis.LIMITLESS_CURRICULUM_EVIDENCE = { malformed;"));
+    throw new Error("Unexpected upstream URL: " + url);
+  };
+  const result = await worker.fetch(request("/api/internal/dev-dashboard/summary", { headers: { Authorization: "Bearer valid" } }), env);
+  const data = await result.json();
+  assert.equal(result.status, 200);
+  assert.ok(data.courses, "malformed optional evidence must not hide the registered curriculum tree");
+  const course = data.courses.curriculumTree.directories[0].children[0].courseUnits[0];
+  assert.equal(course.qualityEvidenceAvailable, false);
+  assert.match(data.warnings.join(" "), /Curriculum evidence inventory/);
+});
+
+await test("missing curriculum evidence catalogue is labelled unavailable, not unregistered", async () => {
+  globalThis.fetch = async (input) => {
+    const url = String(input);
+    if (url.startsWith("https://supabase.example/")) return response({ id: owner });
+    if (url.includes("/issues?") || url.includes("/pulls?")) return response([]);
+    if (url.includes("deploy-cloudflare.yml/runs") || url.includes("open-source-tooling.yml/runs")) return response({ workflow_runs: [] });
+    if (url.includes("/contents/studies-catalog.js")) return response(githubFile(sampleCatalogSource));
+    if (url.includes("/contents/shared/studies/academic-taxonomy.json")) return response(githubFile(JSON.stringify(sampleTaxonomy)));
+    if (url.includes("/contents/tooling/integrations/registry.json")) return response(githubFile(JSON.stringify(sampleIntegrationRegistry)));
+    if (url.includes("/contents/internal/dev-dashboard/curriculum-evidence-catalog.js")) return response({ message: "Not Found" }, 404);
+    throw new Error("Unexpected upstream URL: " + url);
+  };
+  const result = await worker.fetch(request("/api/internal/dev-dashboard/summary", { headers: { Authorization: "Bearer valid" } }), env);
+  const data = await result.json();
+  assert.equal(result.status, 200);
+  assert.equal(data.courses.curriculumTree.directories[0].children[0].courseUnits[0].qualityEvidenceAvailable, false);
+  assert.match(data.warnings.join(" "), /Curriculum evidence inventory/);
+});
+
 await test("GitHub rate limit becomes a partial-data warning", async () => {
   globalThis.fetch = async (input) => {
     const url = String(input); if (url.startsWith("https://supabase.example/")) return response({ id: owner });
@@ -183,6 +312,7 @@ await test("public GitHub responses cache on same-origin keys, not owner respons
       githubCalls += 1;
       if (url.includes("/issues?")) return response([], 200, { Link: '<https://api.github.com/repos/guiltythreee/Limitless/issues?state=open&per_page=100&page=2>; rel="next"' });
       if (url.includes("/contents/studies-catalog.js")) return response(githubFile(sampleCatalogSource));
+    if (url.includes("/contents/internal/dev-dashboard/curriculum-evidence-catalog.js")) return response(githubFile(sampleEvidenceCatalogSource));
       if (url.includes("/contents/shared/studies/academic-taxonomy.json")) return response(githubFile(JSON.stringify(sampleTaxonomy)));
       if (url.includes("/contents/tooling/integrations/registry.json")) return response(githubFile(JSON.stringify(sampleIntegrationRegistry)));
       if (url.includes("open-source-tooling.yml/runs")) return response({ workflow_runs: [sampleHealthRun] });
