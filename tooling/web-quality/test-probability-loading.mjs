@@ -133,8 +133,9 @@ async function testFailedSolutionCanBeRetriedWithoutLosingQuestions() {
       : { status: 200, contentType: "text/plain; charset=utf-8", body: SOLUTIONS });
   });
   await page.reload({ waitUntil: "domcontentloaded" });
-  await page.getByRole("alert").waitFor({ state: "visible" });
-  assert.match((await page.getByRole("alert").textContent()) || "", /chapter solution source could not be loaded \(HTTP 503\)/i);
+  const solutionFailure = page.locator(".panel[role=\"alert\"]");
+  await solutionFailure.waitFor({ state: "visible" });
+  assert.match((await solutionFailure.textContent()) || "", /chapter solution source could not be loaded \(HTTP 503\)/i);
   assert.match((await page.locator("article pre").first().textContent()) || "", /A fair coin is tossed/,
     "the question must remain available after the solution source fails");
   const reveal = page.getByRole("button", { name: "Reveal solution" });
@@ -145,7 +146,7 @@ async function testFailedSolutionCanBeRetriedWithoutLosingQuestions() {
     return Boolean(button && !button.disabled);
   }, null, { timeout: 10000 });
   assert.equal(solutionAttempts, 2, "manual retry must request the failed solution source again");
-  assert.equal(await page.getByRole("alert").count(), 0, "the stale failure alert must clear after recovery");
+  assert.equal(await page.locator(".panel[role=\"alert\"]").count(), 0, "the application failure alert must clear after recovery");
   await reveal.click();
   await page.getByText("P(H) = 1/2.", { exact: false }).waitFor({ state: "visible" });
   await context.close();
@@ -164,12 +165,13 @@ async function testOfflineToOnlineReconnectReloadsTheSelectedChapter() {
 
   await context.setOffline(true);
   await page.locator("button").filter({ hasText: "Chapter 2" }).filter({ hasText: "Axioms of Probability" }).click();
-  await page.getByRole("alert").waitFor({ state: "visible", timeout: 10000 });
+  const chapterFailure = page.locator(".panel[role=\"alert\"]");
+  await chapterFailure.waitFor({ state: "visible", timeout: 10000 });
   assert.ok(failedRequests.some((url) => url.includes("chapter-2")),
     "offline navigation must produce a real browser network failure for the selected chapter");
   await page.waitForTimeout(100);
   await context.setOffline(false);
-  await page.getByRole("alert").waitFor({ state: "detached", timeout: 20000 });
+  await chapterFailure.waitFor({ state: "detached", timeout: 20000 });
   await page.getByText("Chapter 2 · Problems", { exact: true }).waitFor({ state: "visible", timeout: 20000 });
   const recoveredQuestion = await page.locator("article pre").first().textContent();
   assert.ok(recoveredQuestion && recoveredQuestion.trim().length > 10,
@@ -193,7 +195,7 @@ async function testSlowSolutionRequestUsesTheRealBrowserDeadline() {
     }
   });
   await page.reload({ waitUntil: "domcontentloaded" });
-  await page.getByRole("alert").filter({ hasText: "timed out" }).waitFor({ state: "visible", timeout: 20000 });
+  await page.locator(".panel[role=\"alert\"]").filter({ hasText: "timed out" }).waitFor({ state: "visible", timeout: 20000 });
   assert.match((await page.locator("article pre").first().textContent()) || "", /A fair coin is tossed/,
     "the successful question source must remain visible when the other request times out");
   releaseSlowRequest();
