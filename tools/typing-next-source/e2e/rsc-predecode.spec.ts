@@ -9,6 +9,7 @@ const isRscPayload = (url: string) => {
 async function openStudies(page: import("@playwright/test").Page) {
   await page.goto("/probability/");
   await expect(page.locator("h1").first()).toBeVisible();
+  await expect.poll(() => page.locator("html").getAttribute("data-dpl-id")).toBeNull();
   const link = page.locator('a[href="/probability/studies/"]').first();
   await expect(link).toBeVisible();
   await link.click();
