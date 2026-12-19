@@ -56,7 +56,7 @@ export default function Mt200Practice() {
   // Back / Forward walk through these views instead of leaving the page.
   useViewHistory(view, setView, "practice");
   // Course-wide content screens load their lessons the first time one is opened.
-  const { items: lessonItems, error: lessonError } = useCourseLessons(
+  const { items: lessonItems, error: lessonError, retry: retryLessons } = useCourseLessons(
     () => loadCourseLessons({ course: "mt200", topics: MT200_MANIFEST.topics.map((t) => ({ id: t.id, title: t.title })) }),
     view === "theory" || view === "formulas" || view === "examples",
   );
@@ -64,14 +64,26 @@ export default function Mt200Practice() {
   useEffect(() => setProgress(mt200Progress.load()), []);
   // Question counts per paper, needed for mastery / weak-area totals. Counted once, on first use.
   const [paperCounts, setPaperCounts] = useState<Record<string, number> | null>(null);
+  const [paperCountsError, setPaperCountsError] = useState("");
+  const [paperCountsAttempt, setPaperCountsAttempt] = useState(0);
   useEffect(() => {
     if ((view !== "weak" && view !== "mastery") || paperCounts) return;
     let cancelled = false;
-    Promise.all(papers.map((p) =>
-      fetch(`${basePath}/data/mt200/${p.questions}`).then((r) => (r.ok ? r.text() : "")).then((t) => [p.id, splitQuestions(t).length] as const).catch(() => [p.id, 0] as const),
-    )).then((pairs) => { if (!cancelled) setPaperCounts(Object.fromEntries(pairs)); });
+    setPaperCountsError("");
+    Promise.all(papers.map(async (p) => {
+      const response = await fetch(`${basePath}/data/mt200/${p.questions}`);
+      if (!response.ok) throw new Error(`Paper ${p.id} could not be loaded (${response.status}).`);
+      const source = await response.text();
+      const count = splitQuestions(source).length;
+      if (!count) throw new Error(`Paper ${p.id} contained no recognizable questions.`);
+      return [p.id, count] as const;
+    })).then((pairs) => {
+      if (!cancelled) setPaperCounts(Object.fromEntries(pairs));
+    }).catch((reason: unknown) => {
+      if (!cancelled) setPaperCountsError(reason instanceof Error ? reason.message : "Paper totals could not be loaded.");
+    });
     return () => { cancelled = true; };
-  }, [view, paperCounts]);
+  }, [view, paperCounts, paperCountsAttempt]);
   const paperTopics = MT200_PAPER_IDS.map((id) => ({ id: mt200TopicId(id), title: `Paper ${id}`, count: paperCounts?.[id] ?? 0 }));
   const pendingJump = useRef<string | null>(null);
   const startedAt = useRef(Date.now());
@@ -302,20 +314,34 @@ export default function Mt200Practice() {
           <RevisionPanel activities={mt200Progress.activityLog.load()} topics={MT200_TOPIC_LINKS} resolveTopic={mt200TopicOf} onOpen={(questionId) => openQuestion(questionId)} />
         ) : null}
         {view === "weak" && progress ? (
-          <WeakAreaPanel
-            activities={mt200Progress.activityLog.load()}
-            topics={paperTopics}
-            resolveTopic={mt200TopicOf}
-            onOpen={(questionId) => openQuestion(questionId)}
-            onOpenTopic={(topicId) => { setPaperId(topicId.replace("paper-", "").toUpperCase()); setView("practice"); setRevealed(false); }}
-          />
+          paperCounts ? (
+            <WeakAreaPanel
+              activities={mt200Progress.activityLog.load()}
+              topics={paperTopics}
+              resolveTopic={mt200TopicOf}
+              onOpen={(questionId) => openQuestion(questionId)}
+              onOpenTopic={(topicId) => { setPaperId(topicId.replace("paper-", "").toUpperCase()); setView("practice"); setRevealed(false); }}
+            />
+          ) : (
+            <section className="panel mt200-practice-panel" role={paperCountsError ? "alert" : "status"}>
+              <p>{paperCountsError || "Loading paper totals…"}</p>
+              {paperCountsError ? <button className="btn" type="button" onClick={() => setPaperCountsAttempt((value) => value + 1)}>Retry paper totals</button> : null}
+            </section>
+          )
         ) : null}
         {view === "mastery" && progress ? (
-          <MasteryPanel activities={mt200Progress.activityLog.load()} topics={paperTopics} resolveTopic={mt200TopicOf} />
+          paperCounts ? (
+            <MasteryPanel activities={mt200Progress.activityLog.load()} topics={paperTopics} resolveTopic={mt200TopicOf} />
+          ) : (
+            <section className="panel mt200-practice-panel" role={paperCountsError ? "alert" : "status"}>
+              <p>{paperCountsError || "Loading paper totals…"}</p>
+              {paperCountsError ? <button className="btn" type="button" onClick={() => setPaperCountsAttempt((value) => value + 1)}>Retry paper totals</button> : null}
+            </section>
+          )
         ) : null}
-        {view === "theory" ? <TheoryPanel items={lessonItems} error={lessonError} /> : null}
-        {view === "formulas" ? <FormulaSheetPanel items={lessonItems} error={lessonError} /> : null}
-        {view === "examples" ? <ExamplesPanel items={lessonItems} error={lessonError} /> : null}
+        {view === "theory" ? <TheoryPanel items={lessonItems} error={lessonError} onRetry={retryLessons} /> : null}
+        {view === "formulas" ? <FormulaSheetPanel items={lessonItems} error={lessonError} onRetry={retryLessons} /> : null}
+        {view === "examples" ? <ExamplesPanel items={lessonItems} error={lessonError} onRetry={retryLessons} /> : null}
         {view === "tools" ? <ToolsPanel tools={MT200_MANIFEST.tools} /> : null}
         {view === "exam" && progress ? (
           <WrittenExam

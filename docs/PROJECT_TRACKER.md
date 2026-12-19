@@ -1,4 +1,4 @@
-**Last updated:** 2026-12-19 (IST; current main `18794300450af576518e69540655ef3f9f7aa722`; Copilot-dependent semantic review is being retired because the repository owner has no Copilot access.)
+**Last updated:** 2026-12-19 (IST; current main `7dc05129ff51d02abcafa8b5abec6135bcea3060`; network resilience work is active alongside storage recovery.)
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
@@ -719,3 +719,23 @@ Use issue [#535](https://github.com/guiltythreee/Limitless/issues/535) for the r
 - **Retirement PR:** pending. Remove the Copilot workflow, reviewer implementation/tests and its PR-evidence invocation; remove the auto-merge controller's semantic-review prerequisite; preserve deterministic PR evidence, reuse receipts, exact-head validators, trusted-main queue evaluation and explicit human-review holds.
 - **Open PRs requiring disposition:** #848 proposes a personal Copilot token and is incompatible with the owner constraint; #847 backfills Copilot semantic checks and is obsolete; #788 is the original Copilot reviewer proposal. Close these rather than configure Copilot. #846 and unrelated work remain separate.
 - **Verification:** pending exact-head PR CI and first main controller run. Do not claim the auto-merge restoration is complete until both are observed.
+
+
+## Network resilience — active implementation (19 December 2026)
+
+**Tracking issue:** [#699 — Build a resilient loading and network-recovery experience across Limitless](https://github.com/guiltythreee/Limitless/issues/699).  
+**Implementation branch:** `fix/network-resilience-metallurgy-retry-20261219` (PR will be opened after exact-head checks are available).  
+**Base:** `${main.sha}`. **Backup:** `backup/network-resilience-before-metallurgy-retry-20261219`.
+
+### Current milestone
+
+- Reuses Metallurgy's existing course content index, loader, shared React hook, content panels, React/jsdom test stack and CI workflow. No new dependency, global query cache, service worker, cache policy or storage contract.
+- Indexed lesson/example fetch failures and invalid content are no longer silently converted to `null`/`[]`. Successfully loaded and compiled-in topic content is retained; failed topics are reported with actionable retry.
+- The shared hook exposes manual retry and retries when the browser emits `online`; cancelled attempts cannot update the current view.
+- MT200 paper-count failures are no longer represented as zero. Weak-area/mastery views show an explicit unavailable state and retry rather than producing false totals.
+- Added loader partial-failure/recovery and hook retry tests; extended the existing content-panel retry test; wired the resilience test into Metallurgy CI.
+- No learner data, storage keys, question IDs, Supabase records, Bookkeys/Lectern data, generated exports or production configuration are changed.
+
+### Validation still required
+
+Run the new resilience test, existing lesson-content/content-panel tests, Metallurgy regression suite, TypeScript/build checks and exact-head CI. Browser throttling/offline and reconnect acceptance remain unverified until a real browser run. This milestone is route-owned recovery, not a global network layer.
