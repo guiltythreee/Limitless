@@ -373,7 +373,7 @@ jobs:
       - name: Test static export asset closure and synthetic version skew
         run: node --test scripts/test-static-export-asset-closure.mjs
       - name: Test the opt-in pre-decode RSC deployment guard
-        run: node --test scripts/test-static-export-rsc-guard.mjs
+        run: node --experimental-default-type=module --test scripts/test-static-export-rsc-guard.mjs
       - name: Verify root site, shared assets, module routes and exclusions
         shell: bash
         run: |
