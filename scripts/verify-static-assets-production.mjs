@@ -1,3 +1,4 @@
+import { inspectStaticExportHomepage } from "./verify-static-export-pages.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
@@ -60,6 +61,14 @@ const routes = [
   "/tools/lectern/",
   "/internal/dev-dashboard/",
 ];
+const homepageModules = new Map([
+  ["/probability/", "probability"],
+  ["/logical-reasoning/", "logical-reasoning"],
+  ["/statistics/", "statistics"],
+  ["/linear-algebra/", "linear-algebra"],
+  ["/metallurgy/", "metallurgy"],
+]);
+
 const forbidden = [
   "/probability-source/package.json",
   "/metallurgy-source/package.json",
@@ -96,6 +105,8 @@ for (const path of routes) {
   const response = await fetchUntil(path, (value) => value.status === 200, "HTTP 200");
   assert.match(response.headers.get("content-type") || "", /text\/html/i, `Expected HTML at ${path}`);
   const html = await response.text();
+  const moduleKey = homepageModules.get(path);
+  if (moduleKey) inspectStaticExportHomepage(moduleKey, html);
   assert.match(html, /<html\b/i, `Expected an HTML document at ${path}`);
   assert.ok(html.length > 500, `Expected a non-empty page at ${path}`);
   console.log(`Published module route verified: ${path}`);
