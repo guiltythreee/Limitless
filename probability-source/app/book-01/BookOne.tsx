@@ -255,32 +255,43 @@ export default function BookOne() {
     const timeoutId = window.setTimeout(() => controller.abort(), 15000);
     setLoading(true);
     setError("");
-    setQuestionText("");
-    setSolutionText("");
-    Promise.all([
-      fetch(`${PUBLIC_BASE_PATH}/probability-books/chapter-${chapter}-questions.txt`, { signal: controller.signal }).then((response) => {
-        if (!response.ok) throw new Error("The chapter question source could not be loaded.");
-        return response.text();
-      }),
-      fetch(`${PUBLIC_BASE_PATH}/probability-books/chapter-${chapter}-solutions.txt`, { signal: controller.signal }).then((response) => {
-        if (!response.ok) throw new Error("The chapter solution source could not be loaded.");
-        return response.text();
-      }),
+
+    const loadSource = async (file: string, label: "question" | "solution") => {
+      const response = await fetch(`${PUBLIC_BASE_PATH}/probability-books/chapter-${chapter}-${file}.txt`, { signal: controller.signal });
+      if (!response.ok) {
+        throw new Error(`The chapter ${label} source could not be loaded (HTTP ${response.status}).`);
+      }
+      return response.text();
+    };
+
+    Promise.allSettled([
+      loadSource("questions", "question"),
+      loadSource("solutions", "solution"),
     ]).then(([questions, solutions]) => {
       if (cancelled) return;
-      setQuestionText(questions);
-      setSolutionText(solutions);
-    }).catch((reason: unknown) => {
-      controller.abort();
-      if (!cancelled) {
-        setError(reason instanceof Error && reason.name === "AbortError"
+      const failures: string[] = [];
+      if (questions.status === "fulfilled") {
+        setQuestionText(questions.value);
+      } else {
+        const reason = questions.reason;
+        failures.push(reason instanceof Error && reason.name === "AbortError"
           ? "The chapter sources timed out. Check your connection and retry."
-          : reason instanceof Error ? reason.message : "The chapter sources could not be loaded.");
+          : reason instanceof Error ? reason.message : "The chapter question source could not be loaded.");
       }
+      if (solutions.status === "fulfilled") {
+        setSolutionText(solutions.value);
+      } else {
+        const reason = solutions.reason;
+        failures.push(reason instanceof Error && reason.name === "AbortError"
+          ? "The chapter sources timed out. Check your connection and retry."
+          : reason instanceof Error ? reason.message : "The chapter solution source could not be loaded.");
+      }
+      setError([...new Set(failures)].join(" "));
     }).finally(() => {
       window.clearTimeout(timeoutId);
       if (!cancelled) setLoading(false);
     });
+
     return () => {
       cancelled = true;
       window.clearTimeout(timeoutId);
@@ -314,6 +325,13 @@ export default function BookOne() {
   const activeKind = section === "problems" ? "Problem" : section === "theory" ? "Theoretical exercise" : "Self-test item";
 
   const changeChapter = (next: Chapter) => {
+    if (next !== chapter) {
+      setQuestionText("");
+      setSolutionText("");
+      setError("");
+      setLoading(true);
+      setRetryCount(0);
+    }
     setChapter(next);
     setSection("problems");
     setActiveId("");
@@ -386,21 +404,23 @@ export default function BookOne() {
         ))}
       </div>
 
-      {loading ? (
+      {loading && items.length === 0 ? (
         <div className="panel p-8 text-sm text-dim">Loading the complete chapter question and solution sets…</div>
-      ) : error ? (
-        <div className="panel p-8 text-sm text-red-400" role="alert">
-          <p>{error}</p>
-          <button type="button" onClick={() => setRetryCount((value) => value + 1)} className="mt-4 border border-gold/30 px-3 py-2 text-[10px] uppercase tracking-widest text-gold hover:bg-gold/10">
-            Retry chapter sources
-          </button>
-        </div>
-      ) : items.length === 0 ? (
-        <div className="panel p-8">
-          <p className="text-sm text-dim">No individual items could be extracted from this source section. Open the complete source documents below to review the original material.</p>
-        </div>
       ) : (
         <>
+          {error ? (
+            <div className="panel mb-4 flex flex-wrap items-center justify-between gap-3 p-4 text-sm text-red-400" role="alert">
+              <p>{error}</p>
+              <button type="button" onClick={() => setRetryCount((value) => value + 1)} className="border border-gold/30 px-4 py-2 text-xs text-gold hover:bg-gold/10">Retry chapter sources</button>
+            </div>
+          ) : null}
+          {loading && items.length > 0 ? <p className="mb-4 text-xs text-dim" role="status">Refreshing available chapter content…</p> : null}
+          {items.length === 0 ? (
+            <div className="panel p-8">
+              <p className="text-sm text-dim">{error ? "Problem items are unavailable until the chapter question source loads. Retry after the connection recovers." : "No individual items could be extracted from this source section. Open the complete source documents below to review the original material."}</p>
+            </div>
+          ) : (
+            <>
           <div className="mb-4 grid gap-3 md:grid-cols-[1fr_auto] md:items-center">
             <div>
               <div className="eyebrow">Chapter {chapter} · {SECTIONS.find((item) => item.id === section)?.label}</div>
@@ -472,9 +492,10 @@ export default function BookOne() {
               <div className="panel p-8 text-sm text-dim">Choose an item from the list.</div>
             )}
           </div>
+            </>
+          )}
         </>
       )}
-
       <div className="mt-7 border-t border-gold/20 pt-5">
         <button onClick={() => setSourceView(sourceView === "closed" ? "questions" : "closed")} className="text-xs uppercase tracking-widest text-gold hover:underline">
           {sourceView === "closed" ? "Open complete source documents" : "Hide source documents"}
