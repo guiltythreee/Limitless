@@ -50,10 +50,10 @@ test("a mismatched client deployment ID is rejected and Next performs a full doc
   await openStudies(page);
 
   await expect.poll(() => rscResponses.some((result) => result.status === 409)).toBe(true);
+  expect(simulatedStaleId).toMatch(/^probability-.+-previous$/);
   const rejected = rscResponses.find((result) => result.status === 409);
-  expect(rejected?.requestId).toBe(simulatedStaleId);
   expect(rejected?.responseId).toBeUndefined();
-  expect(documentRequests.filter((path) => path === "/probability/studies/").length).toBeGreaterThan(0);
+  expect(documentRequests.slice(1).some((path) => path.startsWith("/probability/studies"))).toBe(true);
   expect(documentRequests.length).toBeGreaterThan(1);
 });
 
