@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createStudiesLanding } from "./StudiesLanding.ts";
 import { PROBABILITY_STUDIES_REGISTRATION } from "../../probability-source/app/studies/registration.ts";
 import { METALLURGY_STUDIES_REGISTRATION } from "../../metallurgy-source/app/studies/registration.ts";
+import { CHESS_STUDIES_REGISTRATION } from "../../chess-source/registration.ts";
 
 const createElement = (type, props, ...children) => ({
   type,
@@ -43,6 +44,29 @@ assert.ok(progressDisclosure, "study progress is tucked behind a native disclosu
 assert.equal(progressDisclosure.props.open, undefined, "study progress starts collapsed");
 assert.ok(flatten(progressDisclosure).some((node) => node.type === "h2" && node.children[0] === "Study progress"), "the complete progress summary remains available when expanded");
 assert.ok(flatten(progressDisclosure).some((node) => node.type === "summary" && node.children?.includes("Study progress")), "the disclosure has a clear, accessible summary label");
+
+const chess = flatten(createStudiesLanding(createElement, "Link", {
+  registration: CHESS_STUDIES_REGISTRATION,
+  snapshots: [],
+  ready: false,
+}));
+assert.ok(chess.some((node) => node.type === "h1" && node.children[0] === "Chess"));
+assert.ok(chess.some((node) => node.type === "div" && node.children[0] === "Learning domain"),
+  "Chess is labelled as a learning domain, not an academic discipline");
+assert.ok(chess.some((node) => node.type === "span" && node.children[0] === "Planned learning domain"));
+assert.ok(!chess.some((node) => node.type === "details" && node.props.className === "studies-landing__progress-disclosure"),
+  "A planned domain with no learner-progress contract must not present an empty progress panel");
+const chessCards = chess.filter((node) => String(node.props.className ?? "").includes("studies-landing__course"));
+assert.equal(chessCards.length, 1);
+assert.equal(chessCards[0].type, "article", "Unpublished routes render as non-interactive cards");
+assert.equal(chessCards[0].props["aria-disabled"], true);
+assert.equal(chessCards[0].props.href, undefined);
+assert.ok(flatten(chessCards[0]).some((node) => node.type === "span" && node.children[0] === "Coming soon"));
+const chessPathways = chess.filter((node) => String(node.props.className ?? "").includes("studies-landing__pathway"));
+assert.equal(chessPathways.length, 1);
+assert.equal(chessPathways[0].type, "article");
+assert.equal(chessPathways[0].props.href, undefined);
+assert.ok(!chess.some((node) => node.type === "Link" && String(node.props.href ?? "").includes("chess")));
 console.log("Shared Studies landing composition checks passed.");
 
 import { readFileSync } from "node:fs";
