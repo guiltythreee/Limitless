@@ -109,7 +109,7 @@ try {
   }
   {
     const unavailable = structuredClone(sample);
-    const course = unavailable.courses.curriculumTree.directories[0].children[0].courseUnits[0];
+    const course = unavailable.courses.curriculumTree.directories[0].children[0].children[0].children[0].courseUnits[0];
     course.qualityProfile = null;
     course.qualityEvidenceAvailable = false;
     const { context, page } = await openDashboard({ payload: unavailable });
