@@ -20,6 +20,11 @@ try {
       if (!response?.ok()) {
         throw new Error("Chess route failed: HTTP " + (response?.status() ?? "no response"));
       }
+      if (await page.title() !== "Limitless Chess" ||
+          await page.getByRole("main").count() !== 1 ||
+          await page.getByRole("heading", { level: 1 }).count() !== 1) {
+        throw new Error("The Chess page must expose its document title, one main landmark and one primary heading.");
+      }
       if (await page.getByRole("region", { name: "Chess puzzle board" }).count() !== 1) {
         throw new Error("The labelled Chess board region is missing or duplicated.");
       }
@@ -80,7 +85,7 @@ try {
       await page.close();
     }
   }
-  const result = { route: target, policy: "fail on serious/critical axe-core violations", reports };
+  const result = { route: target, policy: "report all axe-core findings; fail on serious/critical violations", reports };
   console.log(JSON.stringify(result, null, 2));
   const summary = process.env.GITHUB_STEP_SUMMARY;
   if (summary) {
