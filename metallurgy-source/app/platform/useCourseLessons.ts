@@ -13,9 +13,8 @@ export function useCourseLessons(load: () => Promise<TopicLesson[]>, enabled: bo
   useEffect(() => {
     if (!enabled) return;
     let cancelled = false;
-    setError("");
     loadRef.current()
-      .then((result) => { if (!cancelled) setItems(result); })
+      .then((result) => { if (!cancelled) { setItems(result); setError(""); } })
       .catch((reason: unknown) => {
         if (cancelled) return;
         if (reason instanceof CourseLessonsLoadError) {
