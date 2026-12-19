@@ -256,3 +256,25 @@ test("all static-export publishers use REST-based exact branch/base PR discovery
     assert.match(workflow, /(?:elif|if) gh pr create[\s\S]*?existing_pr="\$\(find_existing_export_pr\)"[\s\S]*?gh pr edit/, workflowPath + " must reconcile the race when a PR appears during creation");
   }
 });
+
+
+test("publisher PR creation failures fail closed when the race lookup finds no matching PR", () => {
+  const publisherWorkflows = [
+    ".github/workflows/build-linear-algebra.yml",
+    ".github/workflows/build-logical-reasoning.yml",
+    ".github/workflows/build-probability.yml",
+    ".github/workflows/test-metallurgy.yml",
+    ".github/workflows/publish-static-export.yml",
+  ];
+  for (const workflowPath of publisherWorkflows) {
+    const workflow = readFileSync(workflowPath, "utf8");
+    const createAttempt = workflow.lastIndexOf("elif gh pr create");
+    assert.notEqual(createAttempt, -1, workflowPath + " must attempt PR creation after exact-branch lookup");
+    const recovery = workflow.slice(createAttempt);
+    assert.match(
+      recovery,
+      /else\\s+echo ["']::error::Generated export branch was pushed, but PR creation failed and no matching open PR exists\\.[^\\n]*\\n\\s+exit 1\\s+fi\\s+fi/,
+      workflowPath + " must fail visibly if PR creation fails and no race-created PR can be recovered",
+    );
+  }
+});

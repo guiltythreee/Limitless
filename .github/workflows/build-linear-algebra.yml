@@ -220,6 +220,7 @@ jobs:
               gh pr edit "$existing_pr" --title "build(linear-algebra): refresh published static export" --body-file "$body_file"
               echo "Recovered existing Linear Algebra export PR #$existing_pr after a create race."
             else
-              echo '::error::Linear Algebra export PR creation failed and no matching open PR exists.'; exit 1
+              echo "::error::Generated export branch was pushed, but PR creation failed and no matching open PR exists. Inspect the GitHub CLI error and token permissions; open the branch into main manually if required."
+              exit 1
             fi
           fi

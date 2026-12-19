@@ -194,6 +194,7 @@ jobs:
               gh pr edit "$existing_pr" --title "build(${MODULE_KEY}): refresh published static export" --body-file "$body_file"
               echo "Recovered existing ${MODULE_LABEL} export PR #$existing_pr after a create race."
             else
-              echo "::warning::Generated export branch was pushed, but GitHub Actions is not permitted to create pull requests. Open a PR from $branch into main."
+              echo "::error::Generated export branch was pushed, but PR creation failed and no matching open PR exists. Inspect the GitHub CLI error and token permissions; open the branch into main manually if required."
+              exit 1
             fi
           fi
