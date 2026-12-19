@@ -235,7 +235,7 @@ test('trusted-main controller retries transient GitHub mergeability nulls', () =
 
 test('trusted-main controller backfills missing exact-head semantic reviews for existing PRs', () => {
   assert.ok(controllerWorkflow.includes('commits/$head_sha/check-runs?per_page=100'));
-  assert.ok(controllerWorkflow.includes('select(.name == "Independent semantic review")'));
+  assert.ok(controllerWorkflow.includes('[.[].check_runs[]? | select(.name == "Independent semantic review")] | length'));
   assert.ok(controllerWorkflow.includes('gh workflow run independent-semantic-review.yml'));
   assert.ok(controllerWorkflow.includes('SEMANTIC_REVIEW_DISPATCHED'));
   assert.ok(controllerWorkflow.includes('The exact-head semantic review was missing'));
