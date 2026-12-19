@@ -435,16 +435,50 @@ export default function Mt203() {
               )}
 
               {view.tab === "quiz" && topic && (
-                <Player
-                  questions={topic.questions}
-                  mode="learn"
-                  label={TOPIC_BY_ID[view.topic]?.title ?? view.topic}
-                  progress={progress}
-                  onProgress={onAnswer}
-                  initialQuestionId={view.questionId}
-                  onFinished={settle}
-                  onExit={() => setView({ kind: "dashboard" })}
-                />
+                <>
+                  {topic.subtopics?.length ? (
+                    <div className="panel" style={{ padding: "0.8rem 1rem", marginBottom: "0.8rem" }}>
+                      {mappedSubtopics.length > 0 ? (
+                        <>
+                          <label htmlFor="mt203-subtopic-filter" style={{ display: "block", marginBottom: "0.4rem", fontWeight: 600 }}>
+                            Practice by subtopic
+                          </label>
+                          <select
+                            id="mt203-subtopic-filter"
+                            aria-label="Filter questions by subtopic"
+                            value={activeSubtopicId}
+                            onChange={(event) => setSelectedSubtopicId(event.target.value)}
+                            style={{ width: "100%", maxWidth: "34rem", padding: "0.65rem", borderRadius: "0.5rem", border: "1px solid var(--panel-line)", background: "var(--panel)", color: "var(--text)" }}
+                          >
+                            <option value="">All questions ({topic.questions.length})</option>
+                            {mappedSubtopics.map((subtopic) => (
+                              <option key={subtopic.id} value={subtopic.id}>
+                                {subtopic.title} ({subtopic.questionCount})
+                              </option>
+                            ))}
+                          </select>
+                          <p className="sub" style={{ margin: "0.45rem 0 0" }}>
+                            Subtopic tags currently cover {mappedQuestionCount} of {topic.questions.length} questions in this topic. Unmapped questions remain in All questions.
+                          </p>
+                        </>
+                      ) : (
+                        <p className="sub" style={{ margin: 0 }}>
+                          No questions in this topic have verified subtopic mappings yet. All questions remain available.
+                        </p>
+                      )}
+                    </div>
+                  ) : null}
+                  <Player
+                    questions={quizQuestions}
+                    mode="learn"
+                    label={mappedSubtopics.find((subtopic) => subtopic.id === activeSubtopicId)?.title ?? TOPIC_BY_ID[view.topic]?.title ?? view.topic}
+                    progress={progress}
+                    onProgress={onAnswer}
+                    initialQuestionId={activeSubtopicId ? undefined : view.questionId}
+                    onFinished={settle}
+                    onExit={() => setView({ kind: "dashboard" })}
+                  />
+                </>
               )}
 
               {view.tab === "quiz" && !topic && !error && (
