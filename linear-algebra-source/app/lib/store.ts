@@ -164,7 +164,12 @@ function read(): State {
     readBlockedKind = null;
     reportStorageRecovered("Linear Algebra", STORAGE_KEY, "read");
     reportStorageRecovered("Linear Algebra", STORAGE_KEY, "conflict");
-    return migrate();
+    try {
+      return migrate();
+    } catch (error) {
+      reportReadFailure(error, "unavailable");
+      return EMPTY;
+    }
   } catch (error) {
     reportReadFailure(error, "invalid");
     return EMPTY;
