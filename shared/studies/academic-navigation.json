@@ -1167,7 +1167,7 @@
       "parentId": "games-strategy",
       "route": "chess/",
       "searchCategory": "Games & Strategy",
-      "registrationId": null,
+      "registrationId": "chess",
       "status": "planned",
       "curriculumReadiness": "partial",
       "href": "/chess/",
