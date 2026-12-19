@@ -38,6 +38,7 @@ jobs:
   dispatch:
     if: >-
       github.repository == 'guiltythreee/Limitless' &&
+      !(github.event.workflow_run.name == 'Independent semantic review' && github.event.workflow_run.conclusion == 'startup_failure') &&
       (
         (github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.actor.login == 'guiltythreee') ||
         github.event.workflow_run.event == 'pull_request_target'
