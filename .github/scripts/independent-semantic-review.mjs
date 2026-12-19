@@ -179,7 +179,8 @@ export function parseReviewResponse(output) {
   return parsed;
 }
 
-export async function runIndependentReview({ context, token, copilotPath = "copilot", spawn = spawnSync, tempRoot = tmpdir() }) {
+export async function runIndependentReview({ context, token, copilotToken, copilotPath = "copilot", spawn = spawnSync, tempRoot = tmpdir() }) {
+  if (!copilotToken) throw new Error("COPILOT_GITHUB_TOKEN is required for Copilot CLI in this personally owned repository.");
   const safeContext = redactReviewContext(context);
   const prompt = buildReviewPrompt(safeContext);
   const isolatedHome = await mkdtemp(join(tempRoot, "limitless-copilot-review-"));
@@ -191,7 +192,7 @@ export async function runIndependentReview({ context, token, copilotPath = "copi
       cwd: isolatedHome, encoding: "utf8", timeout: 240_000, maxBuffer: 2 * 1024 * 1024,
       env: {
         PATH: process.env.PATH, HOME: isolatedHome, TMPDIR: tempRoot, XDG_CONFIG_HOME: isolatedHome,
-        COPILOT_HOME: isolatedHome, GITHUB_TOKEN: token,
+        COPILOT_HOME: isolatedHome, GITHUB_TOKEN: token, COPILOT_GITHUB_TOKEN: copilotToken,
         COPILOT_AUTO_UPDATE: "false", CI: "true",
       },
     });
@@ -258,7 +259,8 @@ async function main() {
     if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, "## Independent semantic review\n\n" + message + "\n", "utf8");
     throw new Error(message);
   }
-  const result = await runIndependentReview({ context: safeContext, token });
+  const copilotToken = process.env.COPILOT_GITHUB_TOKEN;
+  const result = await runIndependentReview({ context: safeContext, token, copilotToken });
   const summary = formatReviewSummary(result.review, safeContext);
   console.log(summary);
   console.log("\nReviewer prompt size: " + result.promptCharacters + " characters; changed files supplied: " + context.changed_files.length + "/" + context.changed_file_count + "; pinned source files supplied: " + safeContext.external_sources.length + "; secret-like patterns redacted: " + result.redactions + ".");
