@@ -384,4 +384,4 @@ for (const [prefix, category] of [
   assert.ok(academicSearchRules.some((rule) => rule.prefix === prefix && rule.category === category),
     "Taxonomy search category mismatch for " + prefix);
 }
-console.log("Canonical taxonomy valid: 4 academic disciplines, 1 interdisciplinary pathway, 2 Games & Strategy learning domains (1 available, 1 planned), 9 Mathematics branches, 5 Computer Science branches, 10 registrations and Math Trainer classified as a tool.");
+console.log("Canonical taxonomy valid: 4 academic disciplines, 1 interdisciplinary pathway, 2 Games & Strategy learning domains (1 available, 1 planned), 9 Mathematics branches, 5 Computer Science branches, 11 registrations and Math Trainer classified as a tool.");
