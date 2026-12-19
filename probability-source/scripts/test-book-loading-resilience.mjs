@@ -15,6 +15,10 @@ assert.ok(bookOne.includes("if (!error) return;"), "Book 01 only installs reconn
 assert.ok(bookOne.includes('window.removeEventListener("online", retryOnReconnect);'), "Book 01 removes its reconnect listener after recovery");
 assert.ok(bookOne.includes("Retry chapter sources"), "Book 01 exposes a manual retry action in its failure state");
 assert.ok(bookOne.includes("if (cancelled) return;"), "Book 01 retains cancellation protection for stale chapter requests");
+assert.ok(bookOne.includes("Promise.allSettled(["), "Book 01 keeps successful questions visible when its solution source fails");
+assert.ok(bookOne.includes("The chapter question source could not be loaded (HTTP "), "Book 01 reports question-source HTTP failures");
+assert.ok(bookOne.includes("The chapter solution source could not be loaded (HTTP "), "Book 01 reports solution-source HTTP failures");
+assert.ok(bookOne.includes("Refreshing available chapter content…"), "Book 01 indicates background retry without hiding partial content");
 
 assert.ok(bookTwo.includes('const [retryCount, setRetryCount] = useState(0);'), "Book 02 keeps a retry generation for the selected chapter");
 assert.ok(bookTwo.includes("}, [selected, section, retryCount]);"), "Book 02 retries the same chapter and section without changing selection");
