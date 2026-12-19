@@ -595,7 +595,7 @@
       "id": "applied-mathematics",
       "title": "Applied Mathematics, Mathematical Economics and Operations Research",
       "breadcrumbTitle": "Applied Mathematics, Mathematical Economics and Operations Research",
-      "description": "Mathematical methods for computation, optimisation, modelling, strategic interaction and economic decisions.",
+      "description": "Mathematical methods for computation, optimisation, modelling and quantitative decision analysis.",
       "kind": "branch",
       "parentId": "mathematics",
       "route": null,
