@@ -56,13 +56,13 @@ assert.ok(chess.some((node) => node.type === "div" && node.children[0] === "Lear
 assert.ok(chess.some((node) => node.type === "span" && node.children[0] === "Planned learning domain"));
 assert.ok(!chess.some((node) => node.type === "details" && node.props.className === "studies-landing__progress-disclosure"),
   "A planned domain with no learner-progress contract must not present an empty progress panel");
-const chessCards = chess.filter((node) => String(node.props.className ?? "").includes("studies-landing__course"));
+const chessCards = chess.filter((node) => String(node.props.className ?? "").split(/\s+/).includes("studies-landing__course"));
 assert.equal(chessCards.length, 1);
 assert.equal(chessCards[0].type, "article", "Unpublished routes render as non-interactive cards");
 assert.equal(chessCards[0].props["aria-disabled"], true);
 assert.equal(chessCards[0].props.href, undefined);
 assert.ok(flatten(chessCards[0]).some((node) => node.type === "span" && node.children[0] === "Coming soon"));
-const chessPathways = chess.filter((node) => String(node.props.className ?? "").includes("studies-landing__pathway"));
+const chessPathways = chess.filter((node) => String(node.props.className ?? "").split(/\s+/).includes("studies-landing__pathway"));
 assert.equal(chessPathways.length, 1);
 assert.equal(chessPathways[0].type, "article");
 assert.equal(chessPathways[0].props.href, undefined);
