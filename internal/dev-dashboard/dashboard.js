@@ -292,10 +292,6 @@
       for (const item of node.courseUnits) units.append(renderCurriculumContentNode(item, depth + 1));
       body.append(units);
     }
-    if (node.qualityProfiles && node.qualityProfiles.length) {
-      body.append(el("h4", "dev-tree-subheading", "Curriculum quality profiles"));
-      for (const profile of node.qualityProfiles) body.append(renderQualityProfile(profile));
-    }
     if (node.lessonDenominator !== null && node.lessonDenominator !== undefined) {
       body.append(el("p", "dev-tree-facts", node.lessonDenominator + " lessons in the registered completion denominator. Learner progress is not read here."));
     } else if (node.registered) {
