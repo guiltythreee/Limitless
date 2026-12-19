@@ -12,7 +12,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "..");
 const { parseLessonFile, parseExamplesFile, combineLesson, summariseLessons } = await import("../app/platform/lesson-content.ts");
 const { mdToHtml } = await import("../app/lib/md.ts");
-const { loadCourseLessons } = await import("../app/platform/course-lessons.ts");
+const { loadCourseLessons, CourseLessonsLoadError } = await import("../app/platform/course-lessons.ts");
 
 // ---- 0. shared Markdown document renderer: typography, maths, paper lists and local figures
 const previousBasePath = process.env.NEXT_PUBLIC_BASE_PATH;
@@ -106,7 +106,7 @@ const files = {
   "/data/c/lessons/m3.json": { title: "Broken" }, // invalid: no content
 };
 const fetchJson = async (url) => { calls.push(url); if (!(url in files)) throw new Error("404"); return files[url]; };
-const index = { lessons: { m1: { sections: 1, formulas: 0, examples: 0, memorise: 0 }, m3: { sections: 0, formulas: 0, examples: 0, memorise: 0 } }, examples: { m2: 1 } };
+const index = { lessons: { m1: { sections: 1, formulas: 0, examples: 0, memorise: 0 } }, examples: { m2: 1 } };
 const out = await loadCourseLessons({
   course: "c", basePath: "", index, fetchJson,
   topics: [{ id: "m1", title: "One" }, { id: "m2", title: "Two" }, { id: "m3", title: "Three" }, { id: "m4", title: "Four" }],
@@ -118,6 +118,16 @@ assert.equal(out[1].lesson.title, "Two", "examples-only topic gets a stub lesson
 assert.equal(out[1].lesson.examples.length, 1);
 assert.equal(out[2].lesson.title, "Built m4");
 assert.ok(!calls.some((u) => u.includes("m4")), "topics without indexed files are never fetched");
+
+// An indexed file with invalid content is a visible failure, not a missing lesson.
+await assert.rejects(
+  loadCourseLessons({
+    course: "c", basePath: "", index: { lessons: { m3: 1 }, examples: {} },
+    topics: [{ id: "m3", title: "Three" }],
+    fetchJson: async () => ({ title: "Broken" }),
+  }),
+  (error) => error instanceof CourseLessonsLoadError && /no content/i.test(error.message),
+);
 
 // ---- 7. sync script, run in a throwaway project so the real data is never touched
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "content-sync-"));
