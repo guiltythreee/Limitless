@@ -39,57 +39,99 @@ const T9: TopicSource = {
       id: "t9-02",
       type: "concept",
       diff: 3,
-      text: "Why are most pairs of polymers immiscible even when the corresponding small molecules would mix?",
+      text: "A mixture of two small-molecule liquids with a slightly positive heat of mixing dissolves to a single phase, yet two polymers with the same slightly positive heat of mixing per unit volume separate into two phases. Which explanation is correct?",
       options: [
         {
-            label: "a",
-            text: "They have identical solubility parameters.",
+          label: "a",
+          text: "The two polymers have identical solubility parameters, so nothing favours mixing and the chains stay in separate phases.",
         },
         {
-            label: "b",
-            text: "The entropy of mixing is very small because each molecule is huge, so a slightly unfavourable ΔH is enough to cause phase separation.",
+          label: "b",
+          text: "Polymers gain a larger entropy on mixing than small molecules, but their high viscosity stops the chains diffusing, so demixing is purely kinetic.",
         },
         {
-            label: "c",
-            text: "Polymers are chemically inert.",
+          label: "c",
+          text: "Each chain counts as one molecule, so the entropy of mixing per unit volume falls as 1/N and the small positive ΔH outweighs TΔS.",
         },
         {
-            label: "d",
-            text: "They are always cross-linked.",
+          label: "d",
+          text: "Polymer melts are already cross-linked into networks, so chains cannot interpenetrate and the free energy of mixing becomes irrelevant.",
         }
       ],
-      answer: "b",
-      why: "For polymer chains the combinatorial **entropy of mixing is tiny** (∝ 1/N per molecule). A very small positive ΔH therefore dominates, giving $\\Delta G > 0$ and immiscibility — which is why miscibility usually needs specific favourable interactions.",
+      answer: "c",
+      why: "The combinatorial entropy of mixing per unit volume scales roughly as 1/N for chains of N segments, so it becomes tiny for polymers. The same small positive ΔH that small molecules tolerate then exceeds TΔS, giving ΔG greater than zero and phase separation.",
       concept: "Flory–Huggins: χ must be very small for polymer miscibility",
       tags: ["confused"],
+      distractors: {
+        a: "Identical solubility parameters would make the enthalpy of mixing close to zero and favour miscibility, so this reverses the logic and cannot explain demixing.",
+        b: "This confuses thermodynamics with kinetics: the entropy gain per unit volume is actually smaller for long chains, and viscosity only slows demixing, it does not cause it.",
+        d: "Thermoplastic melts are not networks; chains can interdiffuse, and the stem is about thermodynamic immiscibility, which still depends on ΔG of mixing.",
+      },
+      misconceptions: {
+        a: {
+          tag: "identical-solubility-parameter-immiscible",
+          kind: "conceptual",
+        },
+        b: {
+          tag: "kinetic-versus-thermodynamic-demixing",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "polymers-always-crosslinked",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t9-03",
       type: "concept",
       diff: 3,
-      text: "Which situation is most likely to give a *miscible* polymer blend?",
+      text: "A researcher wants to prepare a single-phase (miscible) polymer blend by melt mixing. Which pair is most likely to succeed?",
       options: [
         {
-            label: "a",
-            text: "A hydrogen-bond donor blended with a hydrogen-bond acceptor, such as poly(vinyl phenol) with PMMA, whose carbonyl groups accept hydrogen bonds.",
+          label: "a",
+          text: "Poly(vinyl phenol) with PMMA, because phenolic O–H groups hydrogen-bond to ester C=O groups and make the mixing enthalpy negative.",
         },
         {
-            label: "b",
-            text: "Two highly cross-linked networks",
+          label: "b",
+          text: "Polyethylene with a polyamide, because the amide groups disperse through the hydrocarbon and lower the enthalpy of mixing.",
         },
         {
-            label: "c",
-            text: "A non-polar polyolefin blended with a polar polyamide",
+          label: "c",
+          text: "Two polymers with very different solubility parameters, because a large mismatch raises the entropy of mixing and drives interdiffusion.",
         },
         {
-            label: "d",
-            text: "Two polymers of very different solubility parameters",
+          label: "d",
+          text: "Two fully cured cross-linked networks, because covalent bonds in each let the chains interpenetrate at the molecular level.",
         }
       ],
       answer: "a",
-      why: "**Specific interactions** (hydrogen bonding, donor–acceptor interactions or strong dipolar interactions) can make the enthalpy of mixing sufficiently favourable to offset the small entropy of mixing. Poly(vinyl phenol)/PMMA is a classic hydrogen-bonding example; two already cross-linked networks cannot mix at the molecular level.",
+      why: "Specific interactions such as hydrogen bonding between a donor and an acceptor can make the enthalpy of mixing negative, which beats the very small entropy gain of mixing long chains. Poly(vinyl phenol) and PMMA is the classic example of this.",
       concept: "miscibility usually needs attractive specific interactions",
       tags: ["confused"],
+      distractors: {
+        b: "A non-polar polyolefin and a polar polyamide have strongly unlike cohesive energies and no favourable specific interaction, so they stay immiscible despite the polar groups.",
+        c: "A large solubility parameter mismatch gives a large positive enthalpy of mixing, and the mixing entropy of polymers is tiny, so this pair phase-separates.",
+        d: "Cross-linked networks cannot diffuse into each other at all, so molecular-level mixing is blocked and no single-phase blend can form from them.",
+      },
+      misconceptions: {
+        b: {
+          tag: "polar-nonpolar-miscible",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "solubility-mismatch-raises-entropy",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "crosslinked-networks-interdiffuse",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t9-04",
@@ -114,76 +156,148 @@ const T9: TopicSource = {
       id: "t9-05",
       type: "numerical",
       diff: 3,
-      text: "Assume continuous, aligned glass fibres, perfect fibre–matrix bonding and loading parallel to the fibres. Using the parallel (Voigt) rule $E = \\phi_fE_f + \\phi_mE_m$, estimate the modulus for 40 vol% glass fibre ($E_f = 70$ GPa) in nylon ($E_m = 3$ GPa):",
+      text: "A composite contains continuous, aligned glass fibres (E = 70 GPa) at 35 vol% in a polyamide matrix (E = 2.0 GPa), with perfect bonding. Using the parallel (Voigt) rule, estimate the modulus measured along the fibres, to the nearest 0.1 GPa.",
       options: [
-        { label: "a", text: "36.5 GPa" },
-        { label: "b", text: "70 GPa" },
-        { label: "c", text: "14.8 GPa" },
-        { label: "d", text: "29.8 GPa" }
+        {
+          label: "a",
+          text: "25.8 GPa",
+        },
+        {
+          label: "b",
+          text: "46.2 GPa",
+        },
+        {
+          label: "c",
+          text: "3.0 GPa",
+        },
+        {
+          label: "d",
+          text: "36.0 GPa",
+        }
       ],
-      answer: "d",
-      why: "$E = 0.4(70) + 0.6(3) = 28 + 1.8 = \\mathbf{29.8}$ GPa — the **upper (Voigt) bound** for continuous aligned reinforcement.",
+      answer: "a",
+      why: "Along the fibres both phases strain equally, so E = φf·Ef + φm·Em = 0.35(70) + 0.65(2.0) = 24.5 + 1.3 = 25.8 GPa. The stiff fibres dominate in proportion to their volume fraction.",
       distractors: {
-        c: "14.8 GPa would need 20 vol% fibre.",
+        b: "46.2 GPa comes from swapping the fractions, using 0.65 for the fibres and 0.35 for the matrix, which overstates the fibre contribution badly.",
+        c: "3.0 GPa is the series (Reuss) result 1/(0.35/70 + 0.65/2.0), valid for loading perpendicular to the fibres, not along them.",
+        d: "36.0 GPa is the simple average of the two moduli, (70 + 2.0)/2, which ignores that the fibres only occupy 35 percent of the volume.",
       },
       concept: "Voigt (parallel): $E = \\sum\\phi_iE_i$",
       tags: ["numeric", "formula"],
+      misconceptions: {
+        b: {
+          tag: "swapped-volume-fractions",
+          kind: "mathematical",
+        },
+        c: {
+          tag: "reuss-used-for-axial-loading",
+          kind: "mathematical",
+        },
+        d: {
+          tag: "unweighted-average-modulus",
+          kind: "mathematical",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t9-06",
       type: "concept",
       diff: 3,
-      text: "A block or graft copolymer added to an immiscible A/B blend improves mechanical properties because it:",
+      text: "A PP/polyamide-6 blend has coarse polyamide droplets, weak adhesion across the interface and brittle fracture. Adding a few percent of maleic-anhydride-grafted PP gives a fine morphology and much higher toughness. What does the additive do?",
       options: [
         {
-            label: "a",
-            text: "Cross-links the interface covalently in all cases.",
+          label: "a",
+          text: "It dissolves in the polyamide phase and raises its glass transition temperature, which stiffens the droplets so they resist cracking.",
         },
         {
-            label: "b",
-            text: "Raises the melting point of both phases.",
+          label: "b",
+          text: "It nucleates crystallisation in both phases and raises the blend melting point, so the stronger crystals carry the load.",
         },
         {
-            label: "c",
-            text: "Acts as a surfactant — one block is miscible with A and the other with B, anchoring the two phases and stabilizing the interface.",
+          label: "c",
+          text: "It cross-links the chains inside each phase into one continuous network, which removes the interface from the blend.",
         },
         {
-            label: "d",
-            text: "Dissolves completely in A.",
+          label: "d",
+          text: "Its PP part sits in the PP phase and its anhydride bonds to polyamide ends, lowering interfacial tension and transferring stress.",
         }
       ],
-      answer: "c",
-      why: "A **compatibilizer** is an interfacial emulsifier: it reduces interfacial tension, stabilizes the morphology and transmits stress across the phase boundary, giving much tougher blends (e.g. maleic-anhydride-grafted PO in PA blends).",
+      answer: "d",
+      why: "The graft copolymer is a compatibiliser, a polymeric surfactant. Its PP part entangles with the PP matrix and its anhydride reacts with polyamide end groups, so it lowers interfacial tension, stabilises small droplets and transmits stress across the boundary.",
       concept: "block/graft copolymer = polymeric surfactant",
       tags: ["confused"],
+      distractors: {
+        a: "The additive is meant to sit at the interface, not dissolve in one phase; Tg changes in one phase would not fix the weak adhesion.",
+        b: "Compatibilisers do not work as nucleating agents, and melting point is set by the crystal structure of each polymer, not by an interfacial additive.",
+        c: "Bulk cross-linking inside each phase would not remove the interface and would harm processing; the effect comes from localised reaction at the boundary.",
+      },
+      misconceptions: {
+        a: {
+          tag: "compatibiliser-dissolves-in-one-phase",
+          kind: "conceptual",
+        },
+        b: {
+          tag: "compatibiliser-as-nucleating-agent",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "compatibiliser-bulk-crosslinking",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t9-07",
       type: "recall",
       diff: 2,
-      text: "In HIPS (high-impact polystyrene), the polybutadiene rubber particles improve toughness mainly by:",
+      text: "In a notched impact test, general-purpose polystyrene fails by one crack at low energy, while HIPS containing about 10 wt% polybutadiene particles absorbs far more energy and shows stress-whitening. What is the main reason?",
       options: [
         {
-            label: "a",
-            text: "raising the Tg of PS",
+          label: "a",
+          text: "The rubber dissolves in the PS and lowers its Tg, so the glassy matrix behaves like a soft rubbery plastic at room temperature.",
         },
         {
-            label: "b",
-            text: "initiating crazing and shear yielding that absorb impact energy",
+          label: "b",
+          text: "The rubber raises the crystallinity of the atactic PS, so the tougher crystalline regions blunt the advancing crack.",
         },
         {
-            label: "c",
-            text: "increasing the crystallinity of PS",
+          label: "c",
+          text: "The rubber forms a cross-linked network through the matrix that the crack cannot cut, so the sample stays intact.",
         },
         {
-            label: "d",
-            text: "dissolving in the PS matrix",
+          label: "d",
+          text: "The rubber particles concentrate stress and start many crazes and shear bands in the PS, spreading energy absorption widely.",
         }
       ],
-      answer: "b",
-      why: "Rubber particles act as **stress concentrators**: they initiate many small crazes and shear bands throughout the matrix, absorbing far more energy than a single catastrophic crack.",
+      answer: "d",
+      why: "Phase-separated rubber particles act as stress concentrators. They initiate many small crazes and shear bands throughout the PS, which absorb far more energy than one running crack, and the crazes scatter light to give stress-whitening.",
       concept: "rubber toughening: multiple crazing/shear yielding",
       tags: ["revision"],
+      distractors: {
+        a: "HIPS rubber stays as a separate phase; if it dissolved and plasticised the PS, modulus and Tg would drop, and no stress-whitening would appear.",
+        b: "Atactic polystyrene is amorphous and rubber particles do not make it crystalline; the toughening comes from craze and shear-band formation, not crystals.",
+        c: "The rubber is a dispersed particle phase, not a continuous network; its grafting is at the particle surface to bond with PS, not a matrix-wide network.",
+      },
+      misconceptions: {
+        a: {
+          tag: "rubber-dissolves-and-plasticises",
+          kind: "conceptual",
+        },
+        b: {
+          tag: "rubber-raises-crystallinity",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "rubber-forms-continuous-network",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t9-08",
@@ -210,98 +324,215 @@ const T9: TopicSource = {
       id: "t9-09",
       type: "statement",
       diff: 3,
-      text: "Which statement(s) about photo-oxidation of polymers is/are correct?",
+      text: "Four statements about the photo-oxidation of polymers exposed to sunlight are given. Which combination contains only the correct statements?",
       statements: [
-        { num: 1, text: "The Norrish reactions describe the photochemistry of the carbonyl (C=O) chromophore." },
-        { num: 2, text: "Photo-oxidation proceeds by a radical chain mechanism." },
-        { num: 3, text: "UV absorbers and HALS are used to slow it down." },
-        { num: 4, text: "Saturated polyolefins are completely immune to UV attack." },
+        {
+          num: 1,
+          text: "The Norrish type I and type II reactions describe how excited carbonyl (C=O) groups cleave chains after absorbing UV light.",
+        },
+        {
+          num: 2,
+          text: "Photo-oxidation follows a radical chain mechanism in which peroxyl radicals and hydroperoxides propagate the damage.",
+        },
+        {
+          num: 3,
+          text: "UV absorbers screen the light while HALS trap radicals, so both types of additive slow photo-oxidation by different routes.",
+        },
+        {
+          num: 4,
+          text: "Polyethylene has no C=O groups in its ideal structure, so it is photo-stable outdoors without added stabiliser.",
+        }
       ],
       options: [
-        { label: "a", text: "1 and 4 only" },
-        { label: "b", text: "4 only" },
-        { label: "c", text: "1, 2 and 3 only" },
-        { label: "d", text: "1, 2, 3 and 4" }
+        {
+          label: "a",
+          text: "1 and 4",
+        },
+        {
+          label: "b",
+          text: "2 and 3",
+        },
+        {
+          label: "c",
+          text: "1, 2 and 3",
+        },
+        {
+          label: "d",
+          text: "2, 3 and 4",
+        }
       ],
       answer: "c",
-      why: "1–3 correct. Item 4 is false: although PE has no intrinsic chromophore, trace **carbonyls or catalyst residues** absorb UV and initiate chain scission/cross-linking — hence outdoor polyolefins still need stabilizers.",
+      why: "Statements 1 to 3 describe carbonyl photochemistry, the radical chain and the two additive routes correctly. Statement 4 is false because real polyethylene contains trace carbonyls and catalyst residues that absorb UV and start the chain reaction.",
       distractors: {
-        d: "Item 4 ignores the trace chromophores that make polyolefins photo-degradable.",
+        a: "Accepts statement 4 and rejects 2 and 3; it assumes an ideal chemical structure applies to commercial polyethylene and ignores the radical chain and stabilisers.",
+        b: "Rejects the true statement 1; the Norrish reactions are exactly the carbonyl photochemistry that initiates degradation, so leaving it out is a mistake.",
+        d: "Accepts the false statement 4 along with 2 and 3, falling for the idea that a saturated hydrocarbon without ideal chromophores cannot photo-oxidise.",
       },
       concept: "chromophore (C=O) + O₂ → radical photo-oxidation",
       tags: ["confused"],
+      misconceptions: {
+        a: {
+          tag: "ideal-structure-ignores-impurity-chromophores",
+          kind: "conceptual",
+        },
+        b: {
+          tag: "norrish-reactions-not-linked-to-carbonyl",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "saturated-polyolefin-photostable",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 4,
+      rev: 2,
     },
     {
       id: "t9-10",
       type: "compare",
       diff: 3,
-      text: "Primary vs secondary antioxidants: which pairing is correct?",
+      text: "During melt processing a polyolefin forms peroxyl radicals and a growing pool of hydroperoxides. A formulator adds a hindered phenol and a phosphite. Which description of their roles is correct?",
       options: [
         {
-            label: "a",
-            text: "Both are UV absorbers.",
+          label: "a",
+          text: "The phosphite donates hydrogen to peroxyl radicals, while the hindered phenol decomposes hydroperoxides into alcohols without producing radicals.",
         },
         {
-            label: "b",
-            text: "Neither is used in polymers.",
+          label: "b",
+          text: "The hindered phenol donates hydrogen to peroxyl radicals and stops propagation, while the phosphite reduces hydroperoxides to stable alcohols.",
         },
         {
-            label: "c",
-            text: "Primary (hindered phenols/amines) scavenge free radicals; secondary (phosphites/thioethers) decompose hydroperoxides non-radically.",
+          label: "c",
+          text: "Both additives absorb UV photons and release the energy as heat, so together they screen the light before radicals can form.",
         },
         {
-            label: "d",
-            text: "Primary decompose hydroperoxides; secondary scavenge radicals.",
+          label: "d",
+          text: "The hindered phenol lowers melt viscosity as a processing aid, while the phosphite cross-links the chains to repair scission damage.",
         }
       ],
-      answer: "c",
-      why: "**Primary antioxidants** trap peroxyl/radical species; **secondary antioxidants** convert hydroperoxides (ROOH) into non-radical alcohols, removing the source of new radicals. They are used together for synergy.",
+      answer: "b",
+      why: "A hindered phenol is a primary antioxidant that scavenges peroxyl radicals by hydrogen donation. A phosphite is a secondary antioxidant that converts hydroperoxides into non-radical alcohols, removing the source of new radicals, so the two act in synergy.",
       concept: "primary = radical trap · secondary = peroxide decomposer",
       tags: ["confused"],
+      distractors: {
+        a: "This swaps the roles: phenols are the radical scavengers, and phosphites are the non-radical peroxide decomposers, so the assignment is exactly reversed.",
+        c: "UV screening is the job of UV absorbers, not of antioxidants; these additives act on thermal and oxidative chain reactions during processing and service.",
+        d: "Neither additive is a processing lubricant or a cross-linker; antioxidants interrupt the oxidation chain rather than modify viscosity or rebuild broken chains.",
+      },
+      misconceptions: {
+        a: {
+          tag: "primary-secondary-roles-swapped",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "antioxidant-confused-with-uv-absorber",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "antioxidant-as-processing-aid",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t9-11",
       type: "concept",
       diff: 3,
-      text: "Why is PVC especially prone to thermal degradation, and how is it stabilized?",
+      text: "Unstabilised rigid PVC extruded at 190 °C turns yellow-brown and releases an acidic gas that corrodes the die. Adding a calcium/zinc stearate package fixes this. Which explanation is correct?",
       options: [
         {
-            label: "a",
-            text: "PVC oxidizes only in water.",
+          label: "a",
+          text: "Residual vinyl chloride monomer repolymerises on heating and darkens the polymer, and the stearate acts as a lubricant that lowers the die temperature.",
         },
         {
-            label: "b",
-            text: "Allylic/tertiary C–Cl sites zip off as HCl (dehydrochlorination), the liberated HCl autocatalyzes further degradation, and polyene sequences discolour the polymer. Metal soaps (Ca/Zn) or organotins remove HCl and repair labile sites.",
+          label: "b",
+          text: "Random C–C backbone scission releases chlorine gas and coloured fragments, and the stabiliser works by absorbing the UV light in the extruder.",
         },
         {
-            label: "c",
-            text: "PVC depolymerizes at room temperature.",
+          label: "c",
+          text: "Plasticiser migrating out of the PVC turns it brown and corrodes the die, and the soap restores flexibility by replacing the lost plasticiser.",
         },
         {
-            label: "d",
-            text: "PVC needs no stabilizer.",
+          label: "d",
+          text: "Labile allylic or tertiary chlorines eliminate HCl to form coloured polyene sequences; the HCl speeds further loss and the soap scavenges it.",
         }
       ],
-      answer: "b",
-      why: "PVC undergoes dehydrochlorination at labile sites: HCl is eliminated and the resulting conjugated polyene sequences cause discoloration. The liberated HCl can accelerate further degradation. Stabilizer mechanisms vary: some systems neutralize or scavenge HCl, while others also replace or passivate labile chlorine sites. The exact mechanism depends on the stabilizer package.",
+      answer: "d",
+      why: "PVC loses HCl from labile chlorine sites, leaving conjugated polyenes that absorb visible light and cause discolouration. The HCl catalyses further elimination, so metal soaps scavenge it and can also replace labile chlorines, interrupting the zip-like degradation.",
       concept: "HCl autocatalysis ⇒ PVC needs thermal stabilizers",
       tags: ["confused"],
+      distractors: {
+        a: "The acidic gas is HCl from the polymer itself, not monomer; stearate does act as lubricant but its stabilising role is chemical, not cooling the die.",
+        b: "The main pathway is dehydrochlorination, not random backbone scission, and heat stabilisers act chemically on HCl, not as UV absorbers in the extruder.",
+        c: "Rigid PVC contains little or no plasticiser, so plasticiser loss cannot explain the HCl and colour change, and metal soaps are not plasticiser substitutes.",
+      },
+      misconceptions: {
+        a: {
+          tag: "residual-monomer-causes-degradation",
+          kind: "conceptual",
+        },
+        b: {
+          tag: "backbone-scission-instead-of-dehydrochlorination",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "plasticiser-loss-explains-discolouration",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t9-12",
       type: "recall",
       diff: 1,
-      text: "HALS (hindered amine light stabilizers) work mainly by:",
+      text: "A polypropylene film outdoors lasts much longer with a small loading of HALS than expected from its UV absorption, which is almost nil. What explains the efficiency of HALS?",
       options: [
-        { label: "a", text: "scavenging free radicals (via nitroxyl radicals) and regenerating themselves" },
-        { label: "b", text: "absorbing UV and releasing heat" },
-        { label: "c", text: "acting as a plasticizer" },
-        { label: "d", text: "cross-linking the surface" }
+        {
+          label: "a",
+          text: "The amine oxidises to a nitroxyl radical that traps alkyl radicals and is regenerated, so one molecule stops many chains.",
+        },
+        {
+          label: "b",
+          text: "It absorbs UV strongly and converts the energy to heat, and it is consumed slowly because the energy dissipation is efficient.",
+        },
+        {
+          label: "c",
+          text: "It decomposes hydroperoxides into alcohols without forming radicals, and each molecule is used up by one hydroperoxide.",
+        },
+        {
+          label: "d",
+          text: "It plasticises the surface layer so cracks close up again, and it migrates to fill voids as the polymer weathers.",
+        }
       ],
       answer: "a",
-      why: "**HALS** are radical scavengers: the amine oxidizes to a nitroxyl radical that traps alkyl radicals, and the cycle regenerates the active species — making HALS unusually efficient per molecule.",
+      why: "HALS are radical scavengers rather than UV screens. The hindered amine is oxidised to a nitroxyl radical that traps alkyl radicals, and the cycle regenerates the active species, so a small loading protects the polymer for a long time.",
       concept: "HALS = regenerative radical trap · UV absorber = dissipates light",
       tags: ["confused"],
+      distractors: {
+        b: "Absorbing UV and releasing heat describes a UV absorber such as a benzophenone; HALS absorb almost no UV, which is why the stem stresses minimal UV absorption.",
+        c: "Destroying hydroperoxides is the role of secondary antioxidants such as phosphites, which are consumed stoichiometrically, unlike regenerating HALS.",
+        d: "HALS are not plasticisers and do not heal cracks; their benefit is chemical radical trapping, not a physical softening or migration into voids.",
+      },
+      misconceptions: {
+        b: {
+          tag: "hals-confused-with-uv-absorber",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "hals-confused-with-secondary-antioxidant",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "hals-as-plasticiser",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 2,
+      rev: 2,
     },
     {
       id: "t9-13",
@@ -370,46 +601,116 @@ const T9: TopicSource = {
       id: "t9-15",
       type: "statement",
       diff: 2,
-      text: "Which statement(s) about fillers and reinforcements is/are correct?",
+      text: "Four statements about fillers and reinforcements in thermoplastics are given. Which combination contains only the correct statements?",
       statements: [
-        { num: 1, text: "CaCO₃ and talc are cheap fillers that lower cost and often raise stiffness." },
-        { num: 2, text: "Glass fibre raises modulus and HDT substantially." },
-        { num: 3, text: "A coupling agent (e.g. a silane) improves the bonding between hydrophilic glass and a non-polar polymer." },
-        { num: 4, text: "Fillers normally lower the modulus." },
+        {
+          num: 1,
+          text: "Calcium carbonate and talc are inexpensive fillers that reduce cost and often raise stiffness.",
+        },
+        {
+          num: 2,
+          text: "Glass fibre raises both the modulus and the heat deflection temperature of the matrix substantially.",
+        },
+        {
+          num: 3,
+          text: "Untreated glass fibres bond strongly to a non-polar polyolefin, so a silane coupling agent adds little to composite strength.",
+        },
+        {
+          num: 4,
+          text: "Rigid mineral fillers generally raise the modulus of the polymer matrix but often reduce its elongation at break.",
+        }
       ],
       options: [
-        { label: "a", text: "1, 2, 3 and 4" },
-        { label: "b", text: "1, 2 and 3 only" },
-        { label: "c", text: "4 only" },
-        { label: "d", text: "1 and 2 only" }
+        {
+          label: "a",
+          text: "1 and 3",
+        },
+        {
+          label: "b",
+          text: "1, 2 and 4",
+        },
+        {
+          label: "c",
+          text: "2, 3 and 4",
+        },
+        {
+          label: "d",
+          text: "1, 2 and 3",
+        }
       ],
-      answer: "d",
-      why: "Statements 1 and 2 are correct: mineral fillers such as CaCO₃ and talc often reduce cost and increase stiffness, while glass fibres can raise modulus and HDT. Statement 3 is too broad: a silane's organic functionality must be compatible or reactive with the polymer matrix; a generic silane does not automatically couple hydrophilic glass to every non-polar polymer. Statement 4 is false because rigid fillers generally raise, not lower, modulus.",
+      answer: "b",
+      why: "Statements 1, 2 and 4 are correct: mineral fillers cut cost and raise stiffness at the expense of ductility, and glass fibre lifts modulus and HDT. Statement 3 is false because hydrophilic glass adheres poorly to non-polar polyolefins, so coupling agents are needed.",
       distractors: {
-        a: "Includes statement 3, whose broad claim about silane coupling to any non-polar matrix is not justified, and statement 4, which reverses the usual stiffness effect of rigid fillers.",
-        b: "Includes statement 3, which needs a matrix-compatible organofunctional silane rather than a generic coupling-agent claim.",
+        a: "Accepts false statement 3 and rejects 2 and 4; it believes glass bonds to polyolefins unaided and misses that fibres and rigid fillers raise modulus.",
+        c: "Accepts false statement 3 and drops true statement 1, ignoring that cheap mineral fillers lower cost while stiffening the compound.",
+        d: "Accepts false statement 3 in place of true statement 4, overlooking the poor adhesion of hydrophilic glass to non-polar matrices without a coupling agent.",
       },
       tags: ["confused"],
+      misconceptions: {
+        a: {
+          tag: "glass-bonds-to-polyolefin-unaided",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "cheap-fillers-do-not-stiffen",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "coupling-agent-unnecessary",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t9-16",
       type: "numerical",
       diff: 4,
-      text: "A unidirectional carbon-fibre/epoxy ply: $E_f = 230$ GPa at $V_f = 0.60$; $E_m = 3.5$ GPa. The axial (Voigt) composite modulus is:",
+      text: "A unidirectional carbon-fibre/epoxy ply has 30 vol% fibres (E = 230 GPa) in an epoxy matrix (E = 3.5 GPa), with perfect bonding. Using the parallel (Voigt) rule for loading along the fibres, estimate the axial modulus to the nearest 1 GPa.",
       options: [
-        { label: "a", text: "69 GPa" },
-        { label: "b", text: "139 GPa" },
-        { label: "c", text: "230 GPa" },
-        { label: "d", text: "8.6 GPa" }
+        {
+          label: "a",
+          text: "162 GPa",
+        },
+        {
+          label: "b",
+          text: "5 GPa",
+        },
+        {
+          label: "c",
+          text: "71 GPa",
+        },
+        {
+          label: "d",
+          text: "117 GPa",
+        }
       ],
-      answer: "b",
-      why: "$E = 230(0.60) + 3.5(0.40) = 138 + 1.4 = \\mathbf{139.4}$ GPa — the fibre dominates axially, which is why aligned-fibre composites are so stiff along the fibre.",
+      answer: "c",
+      why: "Along the fibres the two phases strain equally, so E = Vf·Ef + Vm·Em = 0.30(230) + 0.70(3.5) = 69 + 2.45 = 71.45, which rounds to 71 GPa. The stiff fibres carry most of the load in proportion to their volume fraction.",
       distractors: {
-        a: "69 GPa is the 50/50 arithmetic intuition, ignoring the volume fractions.",
-        d: "8.6 GPa resembles the transverse (Reuss) bound, where the soft matrix dominates.",
+        a: "162 GPa swaps the fractions, giving 0.70 to the fibres and 0.30 to the matrix, which exaggerates the fibre contribution to the modulus.",
+        b: "5 GPa is the series (Reuss) value 1/(0.30/230 + 0.70/3.5), which applies to loading across the fibres and is far too low for axial loading.",
+        d: "117 GPa is the plain average (230 + 3.5)/2, which ignores that the fibres fill only 30 percent of the volume and so overstates the stiffness.",
       },
       concept: "axial: Voigt bound · transverse: Reuss bound",
       tags: ["numeric", "formula"],
+      misconceptions: {
+        a: {
+          tag: "swapped-volume-fractions",
+          kind: "mathematical",
+        },
+        b: {
+          tag: "reuss-used-for-axial-loading",
+          kind: "mathematical",
+        },
+        d: {
+          tag: "unweighted-average-modulus",
+          kind: "mathematical",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t9-17",
@@ -474,225 +775,442 @@ const T9: TopicSource = {
       id: "t9-20",
       type: "concept",
       diff: 3,
-      text: "Why can blending a small amount of a *hydrophilic* polymer into a *hydrophobic* commodity plastic accelerate its physical disintegration in a moist environment?",
+      text: "A polyolefin film containing a few percent of finely dispersed starch (a hydrophilic polymer) breaks into small flakes after several months in damp soil, whereas the pure film stays intact. Which explanation of the faster physical disintegration is correct?",
       options: [
         {
-            label: "a",
-            text: "The hydrophilic domains absorb water and swell, building internal stress and letting micro-organisms/enzymes access the interface, fragmenting the matrix.",
+          label: "a",
+          text: "The starch domains release radicals that cross-link the polyolefin, so the film hardens and then cracks into flakes in the soil.",
         },
         {
-            label: "b",
-            text: "The blend raises the melting point.",
+          label: "b",
+          text: "The starch domains absorb water and swell, creating internal stress and channels that let microbes in and fragment the matrix.",
         },
         {
-            label: "c",
-            text: "It has no effect.",
+          label: "c",
+          text: "Water dissolves the polyolefin chains through the starch domains, so the whole film is mineralised to carbon dioxide within months.",
         },
         {
-            label: "d",
-            text: "Hydrophilic polymers emit UV radiation.",
+          label: "d",
+          text: "The starch raises the crystallinity of the polyolefin, so the stiffer film cannot follow soil movement and snaps into flakes.",
         }
       ],
-      answer: "a",
-      why: "A water-loving phase absorbs water and swells, creating **internal pathways and stresses** that can fragment the hydrophobic matrix and expose more surface area. This can accelerate disintegration, but it does not prove that the polyolefin itself has been biodegraded or mineralized; persistent fragments may remain.",
+      answer: "b",
+      why: "A water-absorbing dispersed phase swells in moist soil, building internal stress and opening pathways that fragment the hydrophobic matrix and expose more surface. This is physical disintegration; it does not show that the polyolefin itself has been biodegraded.",
       concept: "degradation design: create hydrolysable/internal-stress pathways",
       tags: ["confused"],
+      distractors: {
+        a: "Starch is not a radical source and does not cross-link polyolefin chains; the fragmentation comes from water swelling the hydrophilic phase, not from hardening.",
+        c: "Fragmentation is not the same as biodegradation: polyolefin chains are not dissolved by water, and persistent fragments can remain long after the film breaks up.",
+        d: "A minor hydrophilic phase does not raise polyolefin crystallinity in a way that explains flaking; the mechanism is swelling stress and microbial access.",
+      },
+      misconceptions: {
+        a: {
+          tag: "hydrophilic-phase-crosslinks-matrix",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "fragmentation-equals-biodegradation",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "filler-raises-crystallinity-embrittles",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t9-21",
       type: "concept",
       diff: 2,
-      text: "The Flory–Huggins interaction parameter χ determines miscibility. Which statement is correct?",
+      text: "Polymers A and B of equal chain length mix to a single phase when each has N = 100 segments, with a fixed interaction parameter χ at the blending temperature. A student prepares the same chemical pair with N = 1000 segments each at that temperature. Which statement is correct?",
       options: [
         {
-            label: "a",
-            text: "χ is independent of temperature.",
+          label: "a",
+          text: "The pair remains miscible, because χ is set by the chemistry of the unlike segments and chain length does not matter.",
         },
         {
-            label: "b",
-            text: "Miscibility requires χ > 10.",
+          label: "b",
+          text: "The critical χ falls roughly as 1/N, about 2/N for equal chains, so the pair may now demix at the same χ.",
         },
         {
-            label: "c",
-            text: "For polymers of comparable chain length N, miscibility requires χ below a critical value that scales approximately as 1/N, so high-MW pairs are harder to mix than low-MW ones.",
+          label: "c",
+          text: "The critical χ rises with chain length because longer chains gain more mixing entropy, so the blend mixes even more readily.",
         },
         {
-            label: "d",
-            text: "χ is always zero.",
+          label: "d",
+          text: "Miscibility needs χ to exceed a large positive value, so the longer chains mix once the segments attract each other strongly.",
         }
       ],
-      answer: "c",
-      why: "Within the simple binary Flory–Huggins lattice model, the critical interaction parameter is $\\chi_c=\\tfrac12(1/\\sqrt{N_1}+1/\\sqrt{N_2})^2$. For comparable chain lengths it scales approximately as $1/N$, so the entropy-of-mixing contribution becomes small as chain length increases. This is a model result; specific interactions, composition dependence of χ and real blend morphology can affect observed miscibility.",
+      answer: "b",
+      why: "In Flory-Huggins theory the critical value for equal chains is χc = 2/N, which is 0.02 at N = 100 and 0.002 at N = 1000. The combinatorial entropy of mixing falls as chains lengthen, so the same χ may now exceed χc and cause demixing.",
       concept: "$\\chi_c \\propto 1/N$",
       tags: ["confused"],
+      distractors: {
+        a: "χ is a segment-level parameter, but the miscibility threshold depends on N; ignoring it overlooks that long chains gain much less mixing entropy.",
+        c: "This reverses the trend: entropy of mixing per unit volume falls with chain length, so the critical χ gets smaller, not larger.",
+        d: "A large positive χ means unlike segments repel and favour phase separation; miscibility needs χ below the critical value, near zero or negative.",
+      },
+      misconceptions: {
+        a: {
+          tag: "chain-length-irrelevant-to-miscibility",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "longer-chains-more-mixing-entropy",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "chi-sign-misread",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t9-22",
       type: "apply",
       diff: 3,
-      text: "A rigid PVC pipe formulation must be opacified, toughened cheaply and protected from UV in a tropical climate. A plausible additive package is:",
+      text: "A rigid PVC drainage pipe for a tropical climate must be opaque, tough against impact, thermally stable during extrusion and weather-resistant under strong sunlight. Which additive package is the most sensible?",
       options: [
         {
-            label: "a",
-            text: "A peroxide only",
+          label: "a",
+          text: "Untreated anatase TiO₂ for opacity, dioctyl phthalate plasticiser for toughness and a UV absorber in place of a heat stabiliser.",
         },
         {
-            label: "b",
-            text: "Plasticizer only",
+          label: "b",
+          text: "Chopped glass fibre for toughness, dicumyl peroxide to cross-link the PVC and a radical scavenger instead of a heat stabiliser.",
         },
         {
-            label: "c",
-            text: "Glass fibre only",
+          label: "c",
+          text: "Surface-treated rutile TiO₂ for opacity and UV screening, an acrylic or CPE impact modifier, plus a heat stabiliser and lubricant.",
         },
         {
-            label: "d",
-            text: "Surface-treated rutile TiO₂ (opacity + UV screening) + impact modifier (e.g. CPE/ACR) + PVC thermal stabilizer and processing lubricant",
+          label: "d",
+          text: "Heavy loading of calcium carbonate for opacity and toughness, a hindered phenol antioxidant and no stabiliser for HCl release.",
         }
       ],
-      answer: "d",
-      why: "**Surface-treated rutile TiO₂** provides opacity and helps screen UV; an **impact modifier** toughens rigid PVC; the **thermal stabilizer** protects against dehydrochlorination during processing; a suitable lubricant supports extrusion.",
+      answer: "c",
+      why: "Treated rutile TiO₂ gives opacity and screens UV, an impact modifier such as CPE or ACR toughens rigid PVC, and a heat stabiliser with lubricant protects against dehydrochlorination during extrusion. Each requirement is met by a specific additive.",
       concept: "formulation = base resin + threat-matched additives",
       tags: ["revision"],
+      distractors: {
+        a: "Anatase is photoactive and promotes chalking, a plasticiser makes the pipe soft rather than rigid, and UV absorbers do not control dehydrochlorination in the extruder.",
+        b: "Glass fibre stiffens rather than toughens, peroxide cross-linking is not a route for PVC, and a radical scavenger does not neutralise HCl during processing.",
+        d: "Calcium carbonate does not give good opacity or impact toughness at high loading, and without an HCl stabiliser the PVC would discolour and corrode the die.",
+      },
+      misconceptions: {
+        a: {
+          tag: "anatase-and-plasticiser-for-rigid-pvc",
+          kind: "conceptual",
+        },
+        b: {
+          tag: "glass-fibre-toughens-pvc",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "antioxidant-replaces-pvc-heat-stabiliser",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 4,
+      rev: 2,
     },
     {
       id: "t9-23",
       type: "compare",
       diff: 2,
-      text: "Chain scission vs cross-linking during degradation — which pairing is correct?",
+      text: "Two polyethylene samples were aged outdoors. Sample X became tacky and brittle and now dissolves faster in hot xylene. Sample Y became stiff and hard and now only swells in hot xylene as an insoluble gel. Which pairing of process and sample is correct?",
       options: [
         {
-            label: "a",
-            text: "They are identical processes.",
+          label: "a",
+          text: "X underwent cross-linking, which shortens the chains, and Y underwent chain scission, which builds the insoluble network.",
         },
         {
-            label: "b",
-            text: "Scission builds networks; cross-linking shortens chains.",
+          label: "b",
+          text: "X underwent chain scission, giving lower molecular weight and embrittlement, and Y underwent cross-linking, giving a network gel.",
         },
         {
-            label: "c",
-            text: "Both increase solubility.",
+          label: "c",
+          text: "Both samples underwent scission; Y differs because its shorter chains crystallise more and therefore resist the hot solvent.",
         },
         {
-            label: "d",
-            text: "Scission shortens chains (MW and toughness fall); cross-linking builds a brittle network (hardening, reduced solubility). Both often occur together, one dominating.",
+          label: "d",
+          text: "Neither sample changed its covalent backbone; X lost plasticiser and Y absorbed moisture, which explains the two behaviours.",
         }
       ],
-      answer: "d",
-      why: "**Scission** lowers MW (embrittlement, tackiness); **cross-linking** raises network density (stiffening, insolubility). Which one dominates decides whether aged PE, for example, embrittles by scission or hardens by cross-linking.",
+      answer: "b",
+      why: "Chain scission lowers molecular weight, so the polymer becomes weak, brittle, tacky and more soluble. Cross-linking joins chains into a network, which stiffens the material and leaves it swollen but insoluble. Both can occur together, with one dominating.",
       concept: "two competing degradation outcomes",
       tags: ["confused"],
+      distractors: {
+        a: "This swaps the two processes: scission is what shortens chains and raises solubility, while cross-linking builds the network that gives an insoluble gel.",
+        c: "Shorter chains dissolve more easily, not less, and a swollen insoluble gel is the signature of a covalent network rather than of extra crystallinity.",
+        d: "Polyethylene contains no plasticiser to lose and absorbs almost no water, so these cannot explain a change in solubility; covalent chain changes must occur.",
+      },
+      misconceptions: {
+        a: {
+          tag: "scission-crosslinking-swapped",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "short-chains-less-soluble",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "physical-aging-not-chemical",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t9-24",
       type: "higher",
       diff: 4,
-      text: "A bottle maker switches from monolayer PET to a PET/EVOH/PET multilayer structure. The functional reason is:",
+      text: "A bottler replaces a monolayer PET bottle with a PET/EVOH/PET multilayer bottle to extend the shelf life of an oxygen-sensitive juice. Which statement gives the functional reason for this structure?",
       options: [
         {
-            label: "a",
-            text: "EVOH improves clarity.",
+          label: "a",
+          text: "EVOH is a cheaper and clearer resin that replaces most of the PET wall, giving the same barrier at lower material cost.",
         },
         {
-            label: "b",
-            text: "PET gives strength/clarity, while the thin EVOH layer provides a much better O₂ barrier to extend shelf life; PET protects the moisture-sensitive EVOH.",
+          label: "b",
+          text: "PET is too weak to hold the bottle shape, so the EVOH core supplies the hoop strength and the PET skins add gloss.",
         },
         {
-            label: "c",
-            text: "PET alone cannot hold carbonation.",
+          label: "c",
+          text: "EVOH is hydrophilic, so it takes up water from the juice and its oxygen barrier improves as the bottle ages.",
         },
         {
-            label: "d",
-            text: "EVOH is cheaper than PET.",
+          label: "d",
+          text: "A thin EVOH core gives a much better oxygen barrier than PET, and the PET skins keep moisture away from the EVOH.",
         }
       ],
-      answer: "b",
-      why: "PET supplies structural strength and clarity; EVOH provides a strong oxygen barrier, especially under dry conditions, but its barrier performance falls as moisture uptake increases. A practical multilayer design therefore needs moisture-protective outer layers and, where the polymers are not directly compatible, suitable tie layers to maintain adhesion. The exact layer arrangement depends on the package and service environment.",
+      answer: "d",
+      why: "PET gives strength and clarity, while a thin EVOH layer is an excellent oxygen barrier when dry. Its barrier worsens as it takes up moisture, so the outer PET layers shield it from water, with tie layers helping adhesion where needed.",
       concept: "multilayer = function per layer, not just cost",
       tags: ["confused"],
+      distractors: {
+        a: "EVOH is not a cheap bulk replacement; it is used as a thin specialty layer because the barrier is the reason, not material cost or clarity.",
+        b: "PET supplies the strength and clarity of the bottle; EVOH is a thin barrier layer and does not carry the structural load.",
+        c: "EVOH barrier performance gets worse as it absorbs moisture, which is exactly why it is sandwiched between PET layers rather than exposed to the juice.",
+      },
+      misconceptions: {
+        a: {
+          tag: "evoh-cheap-bulk-substitute",
+          kind: "conceptual",
+        },
+        b: {
+          tag: "evoh-structural-core",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "evoh-barrier-improves-with-moisture",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t9-25",
       type: "apply",
       diff: 3,
-      text: "An EVA copolymer is reformulated with a higher vinyl-acetate content. Based on the lecture's polymer-modification examples, which trend is expected?",
+      text: "A film producer raises the vinyl-acetate (VA) content of an ethylene-vinyl acetate copolymer from 5 wt% to 30 wt% while keeping the same molecular weight. Which change in the film is expected?",
       options: [
-        { label: "a", text: "The material becomes progressively softer and more flexible." },
-        { label: "b", text: "It must become a highly cross-linked thermoset." },
-        { label: "c", text: "Its backbone changes into polyethylene oxide." },
-        { label: "d", text: "Its molecular weight must become exactly twice as large." }
+        {
+          label: "a",
+          text: "Crystallinity and stiffness increase because the polar acetate groups pack into tighter lamellae alongside the ethylene units.",
+        },
+        {
+          label: "b",
+          text: "The copolymer cross-links through its acetate groups on heating and becomes a thermoset that no longer flows in the melt.",
+        },
+        {
+          label: "c",
+          text: "Crystallinity falls because bulky acetate groups disrupt polyethylene packing, so the film is softer and more flexible.",
+        },
+        {
+          label: "d",
+          text: "The softening point rises because the acetate groups hinder chain rotation, making the film harder to bend at room temperature.",
+        }
       ],
-      answer: "a",
-      why: "The lecture uses EVA to show that **copolymer composition can tune properties**: increasing vinyl-acetate content shifts the material from semi-rigid toward softer, more flexible behaviour.",
+      answer: "c",
+      why: "Acetate side groups are bulky and interrupt the regular packing of polyethylene segments, so crystallinity falls as VA content rises. The copolymer therefore shifts from semi-rigid, polyethylene-like behaviour toward a softer, more flexible rubbery material.",
       distractors: {
-        b: "Changing comonomer composition is not the same as introducing a dense covalent network.",
-        c: "Adding vinyl-acetate units does not replace the backbone with polyethylene oxide.",
-        d: "Comonomer content alone does not prescribe an exact doubling of molecular weight."
+        a: "Side groups on the chain disturb crystal packing rather than aiding it, so crystallinity and stiffness fall with more vinyl acetate, not rise.",
+        b: "Raising the comonomer ratio changes composition, not covalent bridging; EVA remains a linear thermoplastic that melts and reprocesses until a separate cross-linking step is applied.",
+        d: "Bulky side groups do reduce chain mobility locally, but the loss of crystalline regions dominates, so the bulk film gets softer rather than harder.",
       },
       concept: "Copolymer composition is a polymer-modification variable.",
-      tags: ["revision"]
+      tags: ["revision"],
+      misconceptions: {
+        a: {
+          tag: "side-groups-increase-crystallinity",
+          kind: "conceptual",
+        },
+        b: {
+          tag: "copolymerisation-causes-crosslinking",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "bulky-groups-always-stiffen",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t9-26",
       type: "compare",
       diff: 3,
-      text: "Which description correctly distinguishes grafting from physical blending as a polymer-modification route?",
+      text: "Chemist A melt-mixes polystyrene with polybutadiene in an extruder. Chemist B polymerises styrene in a solution containing dissolved polybutadiene so that polystyrene chains grow from sites on the rubber backbone. Which description of the products is correct?",
       options: [
-        { label: "a", text: "Grafting is simply remelting two polymers together, while blending always forms covalent bonds." },
-        { label: "b", text: "Grafting attaches side chains to an existing polymer backbone; physical blending mixes polymers without covalently attaching the components." },
-        { label: "c", text: "Both terms mean that the original polymer chains are completely depolymerized to monomers." },
-        { label: "d", text: "Grafting can only occur between two inorganic fillers." }
+        {
+          label: "a",
+          text: "A made a physical blend with no covalent link; B made a graft copolymer with PS side chains bonded to the rubber backbone.",
+        },
+        {
+          label: "b",
+          text: "A made a graft copolymer with PS side chains on the rubber backbone; B made a physical blend with no covalent link between components.",
+        },
+        {
+          label: "c",
+          text: "Both made graft copolymers, because intimate mixing of two chains creates covalent bonds across the interface during extrusion.",
+        },
+        {
+          label: "d",
+          text: "A made a block copolymer joined end to end by shear, and B made a blend because styrene merely swells the rubber phase.",
+        }
       ],
-      answer: "b",
-      why: "The lesson defines **grafting** as attaching side chains to an existing backbone. Physical blending combines polymer phases without requiring covalent attachment; a graft/block copolymer may instead act as a compatibilizer.",
+      answer: "a",
+      why: "Melt mixing combines separate chains without bonding them, which is a physical blend. Growing styrene from sites on the rubber backbone attaches polystyrene side chains covalently, which is grafting, and such graft copolymers can compatibilise the phases.",
       distractors: {
-        a: "This reverses the definitions: blending does not inherently create covalent bonds.",
-        c: "Neither process requires complete depolymerization to monomers.",
-        d: "The lecture's example, maleic-anhydride-grafted PP, is a polymer-backbone modification."
+        b: "This swaps the two routes: mixing in the extruder gives a blend, while growing chains from the rubber backbone is the covalent grafting route.",
+        c: "Simple mixing, even if intimate, does not form covalent bonds between chains; only a chemical reaction at the backbone creates the grafts.",
+        d: "Shear does not join chains end to end into blocks, and growth of styrene from backbone sites is grafting rather than simple swelling.",
       },
       concept: "Grafting changes chain architecture; blending combines polymer phases.",
-      tags: ["confused"]
+      tags: ["confused"],
+      misconceptions: {
+        b: {
+          tag: "grafting-blending-swapped",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "mixing-forms-covalent-bonds",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "shear-makes-block-copolymer",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t9-27",
       type: "apply",
       diff: 4,
-      text: "A polyethylene component must resist creep and solvent swelling at elevated service temperature. Cross-linking is introduced. Which trade-off should the designer expect?",
+      text: "A designer chooses cross-linked polyethylene (PEX) rather than ordinary PE for a hot-water pipe that must resist creep and solvent swelling. Which trade-off should the designer expect from the cross-linking?",
       options: [
-        { label: "a", text: "Lower network connectivity and easier melt flow during every heating cycle." },
-        { label: "b", text: "Guaranteed improvement in transparency with no effect on processing." },
-        { label: "c", text: "Improved dimensional/thermal and solvent resistance, but loss of ordinary thermoplastic remelt-reprocessability." },
-        { label: "d", text: "Complete removal of all chain entanglements without formation of covalent bridges." }
+        {
+          label: "a",
+          text: "Covalent bridges raise the molecular weight but leave the pipe fully remeltable, so scrap is reprocessed by ordinary extrusion.",
+        },
+        {
+          label: "b",
+          text: "Better creep, heat and solvent resistance from the covalent network, but the pipe loses ordinary thermoplastic remelt reprocessability.",
+        },
+        {
+          label: "c",
+          text: "Entanglements are replaced by weaker secondary bonds, which lowers creep resistance but improves the clarity of the pipe wall.",
+        },
+        {
+          label: "d",
+          text: "Solvent resistance improves, but the pipe turns glassy and brittle at room temperature because cross-links raise its Tg far above service.",
+        }
       ],
-      answer: "c",
-      why: "The lesson states that cross-linking introduces covalent bridges, improving **use-temperature, creep and solvent resistance**. Once a permanent network forms, the material cannot be reprocessed by ordinary thermoplastic melting.",
+      answer: "b",
+      why: "Cross-linking forms permanent covalent bridges between chains, which resist creep and swelling and raise the usable temperature. The same network cannot flow in the melt, so the material loses the ordinary thermoplastic route of remelting and reshaping.",
       distractors: {
-        a: "Cross-linking restricts chain motion; it does not make the network flow like an uncross-linked melt.",
-        b: "Transparency is not the stated design consequence, and cross-linking changes processing behaviour.",
-        d: "Cross-linking creates covalent bridges between chains; it does not remove entanglements as described."
+        a: "A covalent network does not remelt into a flowing liquid; the bridges hold the chains in place, so scrap cannot be reprocessed by simple extrusion.",
+        c: "Cross-links are covalent and stronger than entanglements, so creep resistance improves rather than falls, and clarity is not what the process delivers.",
+        d: "Light cross-linking of polyethylene leaves the Tg far below room temperature; the material stays tough and flexible, so brittleness at ambient is wrong.",
       },
       concept: "Cross-link density trades reprocessability for network stability.",
-      tags: ["confused"]
+      tags: ["confused"],
+      misconceptions: {
+        a: {
+          tag: "crosslinked-polymer-still-remeltable",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "crosslinks-weaker-than-entanglements",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "crosslinking-makes-glassy-at-room-temperature",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t9-28",
       type: "apply",
       diff: 3,
-      text: "A manufacturer must recover material from two waste streams: one is a remouldable thermoplastic and the other is a cured thermoset. Which route best follows the lecture's recycling distinction?",
+      text: "A plant has two waste streams: scrap from a remouldable thermoplastic and offcuts of a fully cured thermoset. Which recovery plan best matches how each material behaves on heating?",
       options: [
-        { label: "a", text: "Remelt both materials repeatedly because both contain polymer chains." },
-        { label: "b", text: "Use mechanical remelting only for the thermoset and chemical recycling only for the thermoplastic." },
-        { label: "c", text: "Neither material can be recovered in any form." },
-        { label: "d", text: "Remelt and reprocess the thermoplastic; consider chemical breakdown or use the thermoset as a ground filler." }
+        {
+          label: "a",
+          text: "Remelt both streams repeatedly in an extruder, because both consist of long polymer chains that soften on heating.",
+        },
+        {
+          label: "b",
+          text: "Mechanically remelt the thermoset and chemically depolymerise the thermoplastic, since the cured network flows when it is hot.",
+        },
+        {
+          label: "c",
+          text: "Dissolve the thermoset in a hot solvent to recover linear chains, and chemically break down the thermoplastic since it cannot melt.",
+        },
+        {
+          label: "d",
+          text: "Remelt and reprocess the thermoplastic; grind the thermoset for filler or break its network down chemically, e.g. by glycolysis.",
+        }
       ],
       answer: "d",
-      why: "Thermoplastics can be **remelted and mechanically reprocessed**. A cured thermoset cannot be remelted into its original flowable state; the lesson lists grinding for filler use and chemical routes such as glycolysis or solvolysis.",
+      why: "A thermoplastic softens and flows when heated, so mechanical remelting works. A cured thermoset has a permanent covalent network that does not melt, so it is ground into filler or broken down chemically, for instance by glycolysis or solvolysis.",
       distractors: {
-        a: "A cured thermoset has a permanent network and decomposes rather than flowing on reheating.",
-        b: "This reverses the main routes described in the lesson.",
-        c: "The lesson explicitly identifies mechanical and chemical recovery options."
+        a: "Having long chains is not enough; the thermoset chains are bridged by covalent bonds, so it degrades on heating instead of flowing like the thermoplastic.",
+        b: "This swaps the routes: the thermoplastic is the one that remelts easily, and the cured thermoset is the one that needs grinding or chemical treatment.",
+        c: "A cured network swells but does not dissolve into linear chains, and the thermoplastic can simply be remelted, so both halves of this plan fail.",
       },
       concept: "Thermoplastic mechanical recycling vs thermoset recovery.",
-      tags: ["revision"]
+      tags: ["revision"],
+      misconceptions: {
+        a: {
+          tag: "thermoset-remelts-like-thermoplastic",
+          kind: "conceptual",
+        },
+        b: {
+          tag: "recycling-routes-swapped",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "thermoset-dissolves-to-linear-chains",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       "id": "t9-29",
