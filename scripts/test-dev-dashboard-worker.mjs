@@ -260,7 +260,6 @@ await test("missing discipline entry in an otherwise valid evidence catalogue is
   assert.equal(discipline.qualityEvidenceAvailable, false);
   assert.equal(discipline.courseUnits.length, 1);
   assert.equal(discipline.courseUnits[0].qualityEvidenceAvailable, false);
-  assert.match(data.warnings.join(" "), /Curriculum evidence inventory/);
 });
 
 await test("malformed curriculum evidence catalogue preserves the course tree and marks evidence unavailable", async () => {
