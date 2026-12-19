@@ -25,7 +25,7 @@ assert.ok(bookTwo.includes('window.addEventListener("online", retryOnReconnect);
 assert.ok(bookTwo.includes("if (!error) return;"), "Book 02 only installs reconnect retry while an error is visible");
 assert.ok(bookTwo.includes('window.removeEventListener("online", retryOnReconnect);'), "Book 02 removes its reconnect listener after recovery");
 assert.ok(bookTwo.includes("Retry chapter content"), "Book 02 exposes a manual retry action in its failure state");
-assert.ok(bookTwo.includes("if (!cancelled) setError"), "Book 02 retains cancellation protection for stale chapter requests");
+assert.ok(bookTwo.includes("if (!cancelled) setContent"), "Book 02 retains cancellation protection for stale chapter requests");
 
 // Retry is request lifecycle only: the existing progress contracts stay intact.
 assert.ok(bookOne.includes('const PROGRESS_KEY = "limitless.probability.book-01.interactive.v2";'));
