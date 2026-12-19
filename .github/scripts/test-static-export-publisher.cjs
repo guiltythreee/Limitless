@@ -242,6 +242,7 @@ test("all static-export publishers use REST-based exact branch/base PR discovery
 });
 
 
+// Keep the no-PR-permission fallback as a valid shell command in every publisher.
 test("publisher fallback annotations are emitted as shell commands", () => {
   const publisherWorkflows = [
     ".github/workflows/build-linear-algebra.yml",
