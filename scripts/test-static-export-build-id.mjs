@@ -94,7 +94,7 @@ test("module build, publisher and deployment freshness inputs stay aligned", () 
       const match = workflow.match(/source_pathspecs_json: '([^']+)'/);
       assert.ok(match, "Statistics must declare reusable-publisher source inputs");
       const publisherInputs = JSON.parse(match[1]);
-      for (const input of inputs) assert.ok(publisherInputs.includes(input), `Statistics publisher omits ${input}`);
+      for (const input of inputs) assert.ok(publisherInputs.some((value) => value.replace(/\\/$/, "") === input), `Statistics publisher omits ${input}`);
     } else {
       const freshnessLine = workflow.split("\n").find((line) =>
         line.includes('git diff --quiet "$GITHUB_SHA" origin/main --'));
