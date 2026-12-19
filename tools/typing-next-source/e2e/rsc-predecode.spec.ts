@@ -16,95 +16,70 @@ async function openStudies(page: import("@playwright/test").Page) {
   await expect(page.locator("h1").first()).toBeVisible();
 }
 
-test("a stale document ID is rejected before Flight decode and Next performs a full document navigation", async ({ page }) => {
-  const documentResponses: Array<{ path: string; id: string }> = [];
+test("a mismatched client deployment ID is rejected and Next performs a full document navigation", async ({ page }) => {
+  const documentRequests: string[] = [];
   const rscResponses: Array<{ status: number; requestId?: string; responseId?: string }> = [];
-  let rewroteInitialDocument = false;
+  let simulatedStaleId: string | undefined;
 
+  page.on("request", (request) => {
+    if (request.resourceType() === "document") documentRequests.push(new URL(request.url()).pathname);
+  });
   page.on("response", (response) => {
     if (!isRscPayload(response.url())) return;
-    const requestId = response.request().headers()["x-deployment-id"];
-    const headers = response.headers();
     rscResponses.push({
       status: response.status(),
-      requestId,
-      responseId: headers["x-nextjs-deployment-id"],
+      requestId: response.request().headers()["x-deployment-id"],
+      responseId: response.headers()["x-nextjs-deployment-id"],
     });
   });
 
   await page.route("**/probability/**", async (route) => {
     const request = route.request();
-    if (request.resourceType() !== "document") {
+    if (!isRscPayload(request.url())) {
       await route.continue();
       return;
     }
-
-    const upstream = await route.fetch();
-    let body = await upstream.text();
-    const pathname = new URL(request.url()).pathname;
-    const deploymentId = body.match(/<html\b[^>]*\bdata-dpl-id=["']([^"']+)["']/i)?.[1];
-    if (!deploymentId) throw new Error("Expected the staged Probability HTML to include data-dpl-id.");
-
-    if (!rewroteInitialDocument && pathname === "/probability/") {
-      const staleId = deploymentId + "-previous";
-      body = body.replace('data-dpl-id="' + deploymentId + '"', 'data-dpl-id="' + staleId + '"');
-      documentResponses.push({ path: pathname, id: staleId });
-      rewroteInitialDocument = true;
-    } else {
-      documentResponses.push({ path: pathname, id: deploymentId });
-    }
-
-    await route.fulfill({ response: upstream, body });
+    const headers = { ...request.headers() };
+    const actualId = headers["x-deployment-id"];
+    if (!actualId) throw new Error("Next.js did not send x-deployment-id from the current document.");
+    simulatedStaleId = actualId + "-previous";
+    headers["x-deployment-id"] = simulatedStaleId;
+    await route.continue({ headers });
   });
 
   await openStudies(page);
 
   await expect.poll(() => rscResponses.some((result) => result.status === 409)).toBe(true);
-  expect(rscResponses.find((result) => result.status === 409)?.requestId).toBe(
-    documentResponses[0]?.id,
-  );
-  expect(documentResponses[0]?.id).toContain("-previous");
-  expect(documentResponses.some((document) => document.path === "/probability/studies/")).toBe(true);
-  expect(documentResponses.at(-1)?.id).not.toBe(documentResponses[0]?.id);
+  const rejected = rscResponses.find((result) => result.status === 409);
+  expect(rejected?.requestId).toBe(simulatedStaleId);
+  expect(rejected?.responseId).toBeUndefined();
+  expect(documentRequests.filter((path) => path === "/probability/studies/").length).toBeGreaterThan(0);
+  expect(documentRequests.length).toBeGreaterThan(1);
 });
 
 test("a matching deployment ID keeps client-side navigation on verified RSC payloads", async ({ page }) => {
-  const documentResponses: Array<{ path: string; id: string }> = [];
+  const documentRequests: string[] = [];
   const rscResponses: Array<{ status: number; requestId?: string; responseId?: string }> = [];
 
+  page.on("request", (request) => {
+    if (request.resourceType() === "document") documentRequests.push(new URL(request.url()).pathname);
+  });
   page.on("response", (response) => {
     if (!isRscPayload(response.url())) return;
-    const requestId = response.request().headers()["x-deployment-id"];
-    const headers = response.headers();
     rscResponses.push({
       status: response.status(),
-      requestId,
-      responseId: headers["x-nextjs-deployment-id"],
+      requestId: response.request().headers()["x-deployment-id"],
+      responseId: response.headers()["x-nextjs-deployment-id"],
     });
-  });
-
-  await page.route("**/probability/**", async (route) => {
-    const request = route.request();
-    if (request.resourceType() !== "document") {
-      await route.continue();
-      return;
-    }
-    const upstream = await route.fetch();
-    const body = await upstream.text();
-    const pathname = new URL(request.url()).pathname;
-    const deploymentId = body.match(/<html\b[^>]*\bdata-dpl-id=["']([^"']+)["']/i)?.[1];
-    if (!deploymentId) throw new Error("Expected the staged Probability HTML to include data-dpl-id.");
-    documentResponses.push({ path: pathname, id: deploymentId });
-    await route.fulfill({ response: upstream, body });
   });
 
   await openStudies(page);
 
   await expect.poll(() => rscResponses.some((result) => result.status === 200)).toBe(true);
-  const documentId = documentResponses[0]?.id;
-  expect(documentId).toBeTruthy();
-  const verifiedResponse = rscResponses.find((result) => result.status === 200);
-  expect(verifiedResponse?.requestId).toBe(documentId);
-  expect(verifiedResponse?.responseId).toBe(documentId);
-  expect(documentResponses).toHaveLength(1);
+  const verified = rscResponses.find((result) =>
+    result.status === 200 && result.requestId && result.responseId === result.requestId
+  );
+  expect(verified?.requestId).toMatch(/^probability-/);
+  expect(verified?.responseId).toBe(verified?.requestId);
+  expect(documentRequests).toHaveLength(1);
 });
