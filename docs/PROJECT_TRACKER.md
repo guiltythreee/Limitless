@@ -719,3 +719,11 @@ Use issue [#535](https://github.com/guiltythreee/Limitless/issues/535) for the r
 - **Retirement PR:** pending. Remove the Copilot workflow, reviewer implementation/tests and its PR-evidence invocation; remove the auto-merge controller's semantic-review prerequisite; preserve deterministic PR evidence, reuse receipts, exact-head validators, trusted-main queue evaluation and explicit human-review holds.
 - **Open PRs requiring disposition:** #848 proposes a personal Copilot token and is incompatible with the owner constraint; #847 backfills Copilot semantic checks and is obsolete; #788 is the original Copilot reviewer proposal. Close these rather than configure Copilot. #846 and unrelated work remain separate.
 - **Verification:** pending exact-head PR CI and first main controller run. Do not claim the auto-merge restoration is complete until both are observed.
+
+
+## Cross-device progress consistency — 19 December 2026
+
+- **Implementation in progress:** [feature/cross-device-progress-cas](https://github.com/guiltythreee/Limitless/tree/feature/cross-device-progress-cas) adds server revisions and atomic compare-and-set to the existing `user_progress` table and current outbox. Pre-change code is backed up at [backup/cross-device-cas-prechange-20261219](https://github.com/guiltythreee/Limitless/tree/backup/cross-device-cas-prechange-20261219).
+- The adapter no longer performs unconditional upserts. It persists the base revision, retains both local/cloud versions on conflict, rejects stale tombstones, and exposes explicit local/cloud resolution in the shared account UI. Pre-CAS outbox rows without a trustworthy revision are not replayed automatically.
+- Regression tests cover offline device A versus online device B, competing initial inserts, stale deletion, legacy outboxes, explicit resolution and missing-RPC fail-closed behavior; existing account-isolation/reconnect/guest/quota cases remain.
+- **Production gate:** `supabase/migrations/20261219_user_progress_compare_and_set.sql` must be applied and verified before merging/deploying the browser adapter. This session has no Supabase database connection, so production migration status is unverified. Keep the PR draft and do not claim the protocol is active in production.
