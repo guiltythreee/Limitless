@@ -247,5 +247,6 @@ test('trusted-main auto-merge uses deterministic exact-head checks without a mod
   assert.match(controllerWorkflow, /Agent PR evidence/);
   assert.match(controllerWorkflow, /requiredValidationWorkflows/);
   assert.match(controllerWorkflow, /select\(\.name != "Independent semantic review"\)/, 'the retired model check must not strand the migration PR');
-  assert.doesNotMatch(controllerWorkflow, /copilot-requests|npm install --global @github\\/copilot/);
+  assert.equal(controllerWorkflow.includes("copilot-requests"), false);
+  assert.equal(controllerWorkflow.includes("npm install --global @github/copilot"), false);
 });
