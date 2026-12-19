@@ -111,4 +111,15 @@ test("module build, publisher and deployment freshness inputs stay aligned", () 
   assert.ok(deploy.includes('$module_dir/_next/static/$expected_build_id'));
   assert.ok(deploy.includes('"scripts/derive-static-export-build-id.mjs"'));
   assert.ok(deploy.includes('"scripts/test-static-export-build-id.mjs"'));
+  for (const path of [
+    ".github/workflows/test-site-nav.yml",
+    ".github/workflows/prototype-static-export-build-stage.yml",
+    "scripts/static-export-asset-closure.mjs",
+    "scripts/static-export-asset-closure-allowlist.json",
+    "scripts/test-static-export-asset-closure.mjs",
+    "scripts/compare-static-export-releases.mjs",
+    "scripts/verify-static-export-stage.mjs",
+  ]) {
+    assert.ok(deploy.includes(`"${path}"`), `deployment should ignore CI-only path ${path}`);
+  }
 });
