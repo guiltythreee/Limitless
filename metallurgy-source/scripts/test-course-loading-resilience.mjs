@@ -75,4 +75,25 @@ assert.equal(calls, 2, "retry performs a fresh load");
 assert.equal(api.error, "");
 assert.equal(api.items[0].lesson.title, "Loaded lesson");
 await act(async () => root.unmount());
+
+// Reconnection is a recovery hint and starts a fresh request after an offline failure.
+let reconnectCalls = 0;
+function ReconnectHarness() {
+  const state = useCourseLessons(async () => {
+    reconnectCalls++;
+    throw new Error("still offline");
+  }, true);
+  return h("p", null, state.error);
+}
+const reconnectRoot = createRoot(document.createElement("div"));
+await act(async () => { reconnectRoot.render(h(ReconnectHarness)); });
+await act(async () => { await Promise.resolve(); await Promise.resolve(); });
+assert.equal(reconnectCalls, 1);
+await act(async () => {
+  window.dispatchEvent(new dom.window.Event("online"));
+  await Promise.resolve();
+  await Promise.resolve();
+});
+assert.equal(reconnectCalls, 2, "the online event starts a fresh request");
+await act(async () => reconnectRoot.unmount());
 console.log("course loading resilience: all checks passed");
