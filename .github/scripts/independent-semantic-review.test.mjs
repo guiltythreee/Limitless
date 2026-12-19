@@ -192,7 +192,8 @@ test("runs Copilot with all agent tools denied and an isolated home directory", 
   let captured;
   const result = await runIndependentReview({
     context: { head_sha: "a".repeat(40), reuse_receipts: { candidates: [] } },
-    token: "short-lived-token",
+    token: "read-only-api-token",
+    copilotToken: "personal-copilot-token",
     tempRoot: "/tmp",
     spawn: (_command, args, options) => {
       captured = { args, options };
@@ -203,17 +204,30 @@ test("runs Copilot with all agent tools denied and an isolated home directory", 
   for (const flag of ["--available-tools=__none__", "--deny-tool=read,write,shell,url,memory", "--disable-builtin-mcps", "--disable-client-telemetry", "--no-custom-instructions"]) {
     assert.ok(captured.args.includes(flag), "missing " + flag);
   }
-  assert.equal(captured.options.env.GITHUB_TOKEN, "short-lived-token");
+  assert.equal(captured.options.env.GITHUB_TOKEN, "read-only-api-token");
+  assert.equal(captured.options.env.COPILOT_GITHUB_TOKEN, "personal-copilot-token");
   assert.equal("GH_TOKEN" in captured.options.env, false);
-  assert.equal("COPILOT_GITHUB_TOKEN" in captured.options.env, false);
   assert.equal(captured.options.cwd, captured.options.env.COPILOT_HOME);
+});
+
+test("requires a separate Copilot credential for a personal repository", async () => {
+  await assert.rejects(
+    () => runIndependentReview({
+      context: { head_sha: "a".repeat(40), reuse_receipts: { candidates: [] } },
+      token: "read-only-api-token",
+      copilotToken: "",
+      spawn: () => { throw new Error("CLI must not start without its credential"); },
+    }),
+    /COPILOT_GITHUB_TOKEN is required/,
+  );
 });
 
 test("fails closed when the Copilot CLI exits unsuccessfully", async () => {
   await assert.rejects(
     () => runIndependentReview({
       context: { head_sha: "a".repeat(40), reuse_receipts: { candidates: [] } },
-      token: "short-lived-token",
+      token: "read-only-api-token",
+      copilotToken: "personal-copilot-token",
       tempRoot: "/tmp",
       spawn: () => ({ status: 1, stdout: "", stderr: "quota unavailable" }),
     }),
