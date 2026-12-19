@@ -58,7 +58,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: limitless-cloudflare-production
+  # Pull-request policy validation must not occupy or cancel the production release queue.
+  group: ${{ github.event_name == 'pull_request' && format('limitless-cloudflare-validation-pr-{0}', github.event.pull_request.number) || 'limitless-cloudflare-production' }}
   cancel-in-progress: false
 
 jobs:
@@ -74,6 +75,8 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+      - name: Test production route and concurrency contracts
+        run: node --test scripts/test-static-export-production-routes.mjs
       - name: Verify source workspaces and build metadata are excluded
         run: node scripts/verify-static-assets-production.mjs --check-config
 
