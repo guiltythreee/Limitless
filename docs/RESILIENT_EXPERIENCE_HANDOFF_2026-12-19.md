@@ -8,8 +8,8 @@ Network-resilience work under [issue #699](https://github.com/guiltythreee/Limit
 - Backup branch: `backup/network-resilience-before-metallurgy-retry-20261219`.
 - First implementation branch: `fix/network-resilience-metallurgy-retry-20261219` (PR #860, merged).
 - Current homepage branch: `fix/network-resilience-home-pulse-retry-20261219`.
-- Current baseline: `f4f3272f5806234b11a3281d8cc88ba4fa8810b7`.
-- Current backup: `backup/home-pulse-network-recovery-pre-change-20261219`.
+- Current baseline: `d4b065fcd8f4d6e7fcc7aec8afd88c16c80d8268`.
+- Current backup: `backup/home-pulse-network-recovery-pre-change-20261219` (pre-change main) and `backup/home-pulse-resilience-before-main-sync-20261219` (pre-sync branch head).
 - Prior work: PR #711's retry-hook/shared-panel pattern was inspected, but its branch is stale against current main and was not merged wholesale. Its useful pattern is adapted onto current main. Current main also contains the independent Supabase sync retry/backoff change from commit 7dc0512; this PR complements that account-sync recovery with static course-content recovery.
 
 ## Reuse decision
@@ -28,10 +28,10 @@ Network-resilience work under [issue #699](https://github.com/guiltythreee/Limit
 - Exact-head checks passed: Metallurgy regression/content/question-quality, shared question-quality/engine/core, site navigation, dashboard contract, browser quality, workflow security, Python verifiers, JupyterLite, EPUB, OSV differential scan, upstream drift and Agent PR evidence.
 - Browser throttling/offline/reconnect acceptance remains outstanding.
 
-## Current next pilot — homepage Learning Pulse
+## Current next pilot — homepage Learning Pulse (PR #863)
 - The static hub shell renders a permanent loading placeholder if `home-learning-intelligence.mjs` or one of its static dependencies fails to import. `home-dashboard.js` swallowed the rejection and returned `null`.
 - The current branch replaces that silent failure with an accessible unavailable state and a reload-to-retry control. A full document reload resets the browser module map, including failed transitive imports.
-- The existing learning-player contract workflow already runs `scripts/test-learning-intelligence-ui-contract.mjs`; that test now asserts the failure state and retry contract. Exact-head CI is pending. Required: `npm run test:resilience`, `node --import ./scripts/ts-resolve-hook.mjs scripts/test-lesson-content.mjs`, `node --import ./scripts/ts-resolve-hook.mjs scripts/test-content-panels.mjs`, and the complete Metallurgy workflow/build. Do not treat earlier PR #711 checks as evidence for this new branch.
+- The existing learning-player contract workflow already runs `scripts/test-learning-intelligence-ui-contract.mjs`; that test now asserts the failure state and retry contract. Exact-head CI is pending. Required: the P6 Learning Player Contract Types workflow, site-wide search validation, development dashboard contract tests, and Agent PR evidence. Metallurgy-specific loader tests are already covered by merged PR #860 and are not repeated as homepage validation.
 
 ## Boundaries
 No production deployment, generated exports, learner progress, localStorage keys, IndexedDB, Supabase records, Bookkeys/Lectern data, question identities or cache policies are changed. Browser throttling/offline/reconnect acceptance remains outstanding.
