@@ -56,6 +56,7 @@ const routes = [
   "/linear-algebra/studies/",
   "/metallurgy/",
   "/metallurgy/mt200/",
+  "/tools/lectern/",
   "/internal/dev-dashboard/",
 ];
 const forbidden = [
