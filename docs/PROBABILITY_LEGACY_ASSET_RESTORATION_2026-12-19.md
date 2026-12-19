@@ -22,6 +22,7 @@ The previous Book 01 HTML references `2lwywzvzh897x.js`; the previous Book 02 HT
 
 - Current book HTML, route data and `.source-commit` remain unchanged.
 - No application source, dependencies, Worker code, cache headers, routes, learner progress or storage are changed.
+- Ownership boundary: the current publisher remains authoritative for HTML, route data and `.source-commit`; this restoration adds only the five prior `_next/static` blobs. Future asset retention belongs to the shared publisher helper in PR #872.
 - This is a temporary compatibility restoration, not a rollback of the Probability application.
 - The durable publisher fix is in [PR #872](https://github.com/guiltythreee/Limitless/pull/872): future exports will union prior `_next/static` assets instead of deleting them.
 
