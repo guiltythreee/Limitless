@@ -138,6 +138,7 @@ jobs:
             git rev-parse HEAD:.github/workflows/build-statistics.yml
             git rev-parse HEAD:.github/workflows/publish-static-export.yml
             git rev-parse HEAD:.github/scripts/test-static-export-publisher.cjs
+git rev-parse HEAD:.github/scripts/merge-static-export-assets.cjs
           )"
           build_id="$(printf '%s\n' "$input_trees" | sha256sum | cut -c1-20)"
           echo "LIMITLESS_BUILD_ID=statistics-$build_id" >> "$GITHUB_ENV"
@@ -278,6 +279,8 @@ jobs:
         run: |
           node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs scripts/generate-studies-catalog.mjs --write
           node scripts/sync-site-nav.mjs --check
+      - name: Verify static-export asset-retention contract
+        run: node --test .github/scripts/test-static-export-publisher.cjs
       - name: Assemble isolated static asset staging directory
         shell: bash
         run: |
@@ -306,10 +309,10 @@ jobs:
           for module in probability logical-reasoning statistics linear-algebra metallurgy; do
             source="$RUNNER_TEMP/module-exports/$module-export-$GITHUB_SHA"
             test -d "$source"
-            mkdir -p "$stage/$module"
-            rsync -a --delete "$source/" "$stage/$module/"
             mkdir -p "$GITHUB_WORKSPACE/$module"
-            rsync -a --delete "$source/" "$GITHUB_WORKSPACE/$module/"
+            node .github/scripts/merge-static-export-assets.cjs --previous "$GITHUB_WORKSPACE/$module" --incoming "$source" --target "$GITHUB_WORKSPACE/$module"
+            mkdir -p "$stage/$module"
+            rsync -a --delete "$GITHUB_WORKSPACE/$module/" "$stage/$module/"
           done
           echo "LIMITLESS_STAGE_DIR=$stage" >> "$GITHUB_ENV"
       - name: Build root content registry and validate fresh module outputs
