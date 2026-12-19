@@ -1,4 +1,5 @@
 import { reportStorageFailure, reportStorageRecovered } from "../../../shared/storage/health";
+import { createStorageGuard } from "../../../shared/studies/storage-guard";
 import { dayKey } from "../../../shared/studies/engine/time";
 import { useSyncExternalStore } from "react";
 import type { MistakeCategory } from "../../../shared/studies/mistakes";
@@ -21,6 +22,7 @@ let rewardActivatedAt = 0;
   The older keys (hc3-progress-v2 and v1) are read once to carry old answers over and are never deleted.
 */
 export const STORAGE_KEY = "hc3-progress-v3";
+const storageGuard = createStorageGuard(STORAGE_KEY);
 
 export type Attempt = {
   id: string;
@@ -123,17 +125,43 @@ function retryRead(): boolean {
   if (readBlocked) return false;
   state = next;
   listeners.forEach((listener) => listener());
+  // If a previous read-back check could not complete, retry the read first.
+  // The guard permits the pending write only if the raw baseline is unchanged.
+  if (pendingWrite !== null) return retryPendingWrite();
   return true;
 }
 
 function reportReadFailure(error: unknown) {
   readBlocked = true;
+  storageGuard.blockWrites("read");
   reportStorageFailure({ owner: "Probability", key: STORAGE_KEY, operation: "read", error, retry: retryRead });
+}
+
+function reportConflictFailure() {
+  readBlocked = true;
+  reportStorageFailure({
+    owner: "Probability", key: STORAGE_KEY, operation: "conflict",
+    error: new Error("A newer progress record exists in another tab or session."),
+  });
 }
 
 function read(): State {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const stored = storageGuard.read(localStorage);
+    if (stored.status === "unavailable") throw new Error("Browser storage is unavailable for this progress record.");
+    if (stored.status === "conflict") {
+      reportConflictFailure();
+      return state;
+    }
+    if (stored.preserve) {
+      if (storageGuard.getFailure() === null) {
+        readBlocked = false;
+        reportStorageRecovered("Probability", STORAGE_KEY, "read");
+      }
+      return state;
+    }
+
+    const raw = stored.raw;
     if (raw !== null) {
       const p = JSON.parse(raw);
       if (!p || typeof p !== "object" || Array.isArray(p)) throw new Error("Saved progress has an invalid root value.");
@@ -150,10 +178,12 @@ function read(): State {
       };
       readBlocked = false;
       reportStorageRecovered("Probability", STORAGE_KEY, "read");
+      reportStorageRecovered("Probability", STORAGE_KEY, "conflict");
       return value;
     }
     readBlocked = false;
     reportStorageRecovered("Probability", STORAGE_KEY, "read");
+    reportStorageRecovered("Probability", STORAGE_KEY, "conflict");
     return migrate();
   } catch (error) {
     reportReadFailure(error);
@@ -168,21 +198,47 @@ function retryPendingWrite(): boolean {
 
 function persist(value: State = state): boolean {
   if (readBlocked) return false;
+  let serialized: string;
   try {
-    const serialized = JSON.stringify(value);
+    serialized = JSON.stringify(value);
     if (typeof serialized !== "string") throw new Error("Progress could not be serialized.");
-    localStorage.setItem(STORAGE_KEY, serialized);
-    if (localStorage.getItem(STORAGE_KEY) !== serialized) {
-      throw new Error("Saved progress did not match the value written to browser storage.");
-    }
-    pendingWrite = null;
-    reportStorageRecovered("Probability", STORAGE_KEY, "write");
-    return true;
   } catch (error) {
     pendingWrite = value;
-    reportStorageFailure({ owner: "Probability", key: STORAGE_KEY, operation: "write", error, retry: retryPendingWrite });
+    reportStorageFailure({ owner: "Probability", key: STORAGE_KEY, operation: "serialize", error, retry: retryPendingWrite });
     return false;
   }
+
+  const result = storageGuard.write(localStorage, serialized);
+  if (result.status === "saved") {
+    pendingWrite = null;
+    reportStorageRecovered("Probability", STORAGE_KEY, "write");
+    reportStorageRecovered("Probability", STORAGE_KEY, "serialize");
+    return true;
+  }
+
+  pendingWrite = value;
+  const failure = result.status === "blocked" ? result.failure : result.status;
+  if (failure === "conflict") {
+    readBlocked = true;
+    reportStorageFailure({
+      owner: "Probability", key: STORAGE_KEY, operation: "conflict",
+      error: new Error("The saved record changed after this tab read it; the stale write was blocked."),
+    });
+  } else if (failure === "read") {
+    readBlocked = true;
+    reportStorageFailure({
+      owner: "Probability", key: STORAGE_KEY, operation: "read",
+      error: new Error("The saved record could not be verified before writing."),
+      retry: retryRead,
+    });
+  } else {
+    reportStorageFailure({
+      owner: "Probability", key: STORAGE_KEY, operation: "write",
+      error: new Error("The latest progress could not be saved or verified."),
+      retry: retryPendingWrite,
+    });
+  }
+  return false;
 }
 
 function commit(next: State): boolean {
