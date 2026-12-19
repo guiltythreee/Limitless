@@ -981,6 +981,75 @@ assert.equal(deviceCloud[0].revision, 3, "explicit conflict resolution advances 
 assert.equal(deviceA.storage.getItem(OUTBOX_KEY), null,
   "the outbox clears only after the explicit replacement commits");
 
+/* A newer same-tab write during an accepted CAS inherits the committed revision. */
+let releaseAcceptedWrite;
+const acceptedWriteGate = new Promise((resolve) => { releaseAcceptedWrite = resolve; });
+const inFlightCloud = [{
+  storage_key: PROGRESS_KEY,
+  value_text: JSON.stringify({ completed: ["inflight-before"] }),
+  is_deleted: false,
+  revision: 1,
+}];
+const inFlightA = await boot({
+  "limitless.cloud-sync.owner": USER_ID,
+  [PROGRESS_KEY]: inFlightCloud[0].value_text,
+}, inFlightCloud, { deferFirstUpsert: acceptedWriteGate });
+const firstLocalValue = JSON.stringify({ completed: ["first-local-write"] });
+const secondLocalValue = JSON.stringify({ completed: ["second-local-write"] });
+inFlightA.storage.setItem(PROGRESS_KEY, firstLocalValue);
+const firstLocalRequest = inFlightA.window.LimitlessCloudSync.flush();
+await inFlightA.upsertStarted;
+inFlightA.storage.setItem(PROGRESS_KEY, secondLocalValue);
+releaseAcceptedWrite();
+await firstLocalRequest;
+assert.equal(inFlightCloud[0].value_text, firstLocalValue,
+  "the first in-flight write commits its original payload");
+assert.equal(JSON.parse(inFlightA.storage.getItem(OUTBOX_KEY))[0].base_revision, 2,
+  "the newer queued write advances to the revision committed by its predecessor");
+assert.equal(inFlightA.window.LimitlessCloudSync.getStatus(), "syncing",
+  "the adapter does not report synced while a newer same-key write remains queued");
+await inFlightA.window.LimitlessCloudSync.flush();
+assert.equal(inFlightCloud[0].value_text, secondLocalValue,
+  "the newer same-tab write commits against the predecessor's new revision");
+assert.equal(inFlightCloud[0].revision, 3, "both causally ordered writes advance revisions");
+assert.equal(inFlightA.storage.getItem(OUTBOX_KEY), null,
+  "the outbox clears after both ordered writes commit");
+
+/* If the in-flight CAS loses, its conflict attaches to the newest local value. */
+let releaseLosingWrite;
+const losingWriteGate = new Promise((resolve) => { releaseLosingWrite = resolve; });
+const losingCloud = [{
+  storage_key: PROGRESS_KEY,
+  value_text: JSON.stringify({ completed: ["losing-before"] }),
+  is_deleted: false,
+  revision: 5,
+}];
+const losingA = await boot({
+  "limitless.cloud-sync.owner": USER_ID,
+  [PROGRESS_KEY]: losingCloud[0].value_text,
+}, losingCloud, { deferFirstUpsert: losingWriteGate });
+const losingFirstValue = JSON.stringify({ completed: ["losing-first-local"] });
+const losingLatestValue = JSON.stringify({ completed: ["losing-latest-local"] });
+losingA.storage.setItem(PROGRESS_KEY, losingFirstValue);
+const losingRequest = losingA.window.LimitlessCloudSync.flush();
+await losingA.upsertStarted;
+losingA.storage.setItem(PROGRESS_KEY, losingLatestValue);
+const winningB = await boot({
+  "limitless.cloud-sync.owner": USER_ID,
+  [PROGRESS_KEY]: losingCloud[0].value_text,
+}, losingCloud);
+const winningValue = JSON.stringify({ completed: ["winning-device-b"] });
+winningB.storage.setItem(PROGRESS_KEY, winningValue);
+await winningB.window.LimitlessCloudSync.flush();
+releaseLosingWrite();
+await losingRequest;
+assert.equal(losingCloud[0].value_text, winningValue,
+  "the newer remote write wins the compare-and-set race");
+assert.equal(losingA.window.LimitlessCloudSync.getConflicts()[0].local_value_text, losingLatestValue,
+  "the conflict retains the latest local value, not the superseded in-flight payload");
+assert.equal(losingA.storage.getItem(PROGRESS_KEY), losingLatestValue,
+  "the latest local value remains active for explicit resolution");
+
 /* Simultaneous same-key requests are serialized by the server revision check. */
 let releaseConcurrentWrite;
 const concurrentGate = new Promise((resolve) => { releaseConcurrentWrite = resolve; });
