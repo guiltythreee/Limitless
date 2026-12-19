@@ -15,6 +15,8 @@ on:
       - ".github/workflows/build-probability.yml"
       - "scripts/derive-static-export-build-id.mjs"
       - "scripts/test-static-export-build-id.mjs"
+      - "scripts/verify-static-export-pages.mjs"
+      - "scripts/test-static-export-pages.mjs"
   pull_request:
     paths:
       - "probability-source/**"
@@ -25,6 +27,8 @@ on:
       - ".github/workflows/build-probability.yml"
       - "scripts/derive-static-export-build-id.mjs"
       - "scripts/test-static-export-build-id.mjs"
+      - "scripts/verify-static-export-pages.mjs"
+      - "scripts/test-static-export-pages.mjs"
   workflow_dispatch:
 
 permissions:
@@ -118,6 +122,7 @@ jobs:
           test "$(cat probability-source/.next/BUILD_ID)" = "$LIMITLESS_BUILD_ID"
           test -d "probability-source/out/_next/static/$LIMITLESS_BUILD_ID"
           test -f shared/rewards.mjs
+          node scripts/verify-static-export-pages.mjs probability-source/out --module probability
           test -f meta/index.html
           test -f meta/meta.js
           if [ -f probability-source/book-02-markdown-source.zip ]; then

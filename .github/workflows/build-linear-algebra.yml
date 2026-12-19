@@ -10,6 +10,8 @@ on:
       - ".github/workflows/build-linear-algebra.yml"
       - "scripts/derive-static-export-build-id.mjs"
       - "scripts/test-static-export-build-id.mjs"
+      - "scripts/verify-static-export-pages.mjs"
+      - "scripts/test-static-export-pages.mjs"
   pull_request:
     paths:
       - "linear-algebra-source/**"
@@ -17,6 +19,8 @@ on:
       - ".github/workflows/build-linear-algebra.yml"
       - "scripts/derive-static-export-build-id.mjs"
       - "scripts/test-static-export-build-id.mjs"
+      - "scripts/verify-static-export-pages.mjs"
+      - "scripts/test-static-export-pages.mjs"
   workflow_dispatch:
 
 permissions:
@@ -75,6 +79,7 @@ jobs:
           test -d "linear-algebra-source/out/_next/static/$LIMITLESS_BUILD_ID"
           test -f linear-algebra-source/out/studies/index.html
           test -f shared/rewards.mjs
+          node scripts/verify-static-export-pages.mjs linear-algebra-source/out --module linear-algebra
           echo "Linear Algebra export verified."
       - name: Upload validated Linear Algebra export
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

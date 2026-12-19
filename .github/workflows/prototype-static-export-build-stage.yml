@@ -329,6 +329,10 @@ jobs:
           cd "$LIMITLESS_STAGE_DIR"
           node scripts/content-engine.mjs validate
           node scripts/test-search-index.mjs
+      - name: Test static-export homepage guard
+        run: node --test scripts/test-static-export-pages.mjs
+      - name: Verify all five staged module homepages
+        run: node scripts/verify-static-export-pages.mjs "$LIMITLESS_STAGE_DIR"
       - name: Test static export asset closure and synthetic version skew
         run: node --test scripts/test-static-export-asset-closure.mjs
       - name: Verify root site, shared assets, module routes and exclusions

@@ -8,6 +8,8 @@ on:
       - ".github/workflows/test-metallurgy.yml"
       - "scripts/derive-static-export-build-id.mjs"
       - "scripts/test-static-export-build-id.mjs"
+      - "scripts/verify-static-export-pages.mjs"
+      - "scripts/test-static-export-pages.mjs"
   push:
     branches: [main]
     paths:
@@ -16,6 +18,8 @@ on:
       - ".github/workflows/test-metallurgy.yml"
       - "scripts/derive-static-export-build-id.mjs"
       - "scripts/test-static-export-build-id.mjs"
+      - "scripts/verify-static-export-pages.mjs"
+      - "scripts/test-static-export-pages.mjs"
   workflow_dispatch:
 
 permissions:
@@ -138,6 +142,7 @@ jobs:
         run: |
           test -f out/index.html
           test -d out/_next
+          node ../scripts/verify-static-export-pages.mjs out --module metallurgy
           test -f .next/BUILD_ID
           test "$(cat .next/BUILD_ID)" = "$LIMITLESS_BUILD_ID"
           test -d "out/_next/static/$LIMITLESS_BUILD_ID"
