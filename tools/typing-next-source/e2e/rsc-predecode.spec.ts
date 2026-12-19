@@ -112,3 +112,36 @@ test("a matching deployment ID keeps client-side navigation on verified RSC payl
   expect(verified?.responseId).toBe(verified?.requestId);
   expect(documentRequests).toHaveLength(1);
 });
+
+
+test("all five module route-payload families reject stale IDs and serve only matching IDs", async ({ request }) => {
+  const modules = [
+    "probability",
+    "logical-reasoning",
+    "statistics",
+    "linear-algebra",
+    "metallurgy",
+  ];
+  const origin = "http://127.0.0.1:4174";
+
+  for (const moduleName of modules) {
+    const htmlResponse = await request.get(origin + "/" + moduleName + "/index.html");
+    expect(htmlResponse.status(), moduleName + " current HTML").toBe(200);
+    const html = await htmlResponse.text();
+    const deploymentId = html.match(/<html\b[^>]*\bdata-dpl-id=["']([^"']+)["']/i)?.[1];
+    expect(deploymentId, moduleName + " deployment ID").toMatch(new RegExp("^" + moduleName + "-"));
+
+    const stale = await request.get(origin + "/" + moduleName + "/index.txt", {
+      headers: { "x-deployment-id": deploymentId + "-previous" },
+    });
+    expect(stale.status(), moduleName + " stale payload status").toBe(409);
+    expect(await stale.text(), moduleName + " stale payload body").toBe("");
+
+    const matching = await request.get(origin + "/" + moduleName + "/index.txt", {
+      headers: { "x-deployment-id": deploymentId },
+    });
+    expect(matching.status(), moduleName + " matching payload status").toBe(200);
+    expect(matching.headers()["x-nextjs-deployment-id"], moduleName + " response deployment ID").toBe(deploymentId);
+    expect(matching.headers()["cache-control"], moduleName + " response cache policy").toMatch(/private, no-store/i);
+  }
+});
