@@ -42,6 +42,7 @@ export function createStorageGuard(key: string) {
         failure = "conflict";
         return { status: "conflict" };
       }
+      initialized = true;
       if (failure === "read") {
         blocked = false;
         failure = null;
@@ -119,6 +120,10 @@ export function createStorageGuard(key: string) {
     return { status: "saved" };
   }
 
+  function markDirty() {
+    dirty = true;
+  }
+
   function canWrite() {
     return initialized && !blocked && !dirty;
   }
@@ -131,5 +136,5 @@ export function createStorageGuard(key: string) {
     return failure;
   }
 
-  return { read, write, blockWrites, canWrite, isMissing, getFailure };
+  return { read, write, blockWrites, markDirty, canWrite, isMissing, getFailure };
 }
