@@ -302,7 +302,7 @@ test("includes and follows static Next.js App Router RSC payloads", async (t) =>
     "probability/index.html": "<main>Probability</main>",
     "probability/index.txt": [
       '1:"/probability/_next/static/chunks/page.js"',
-      '2:"/themes/shared/limitless-dark-desktop.webp"',
+      '2:"/themes/shared/limitless-dark-desktop.webp?v=3"',
       '3:"/probability/data/book.json"',
       '4:"/probability/studies/index.txt"',
     ].join("\n"),
