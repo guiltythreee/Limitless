@@ -9,6 +9,7 @@ const test = require("node:test");
 const publisher = readFileSync(".github/workflows/publish-static-export.yml", "utf8");
 const statistics = readFileSync(".github/workflows/build-statistics.yml", "utf8");
 const deploy = readFileSync(".github/workflows/deploy-cloudflare.yml", "utf8");
+const productionVerifier = readFileSync("scripts/verify-static-assets-production.mjs", "utf8");
 
 test("shared publisher is callable and declares typed module inputs", () => {
   assert.match(publisher, /^on:\n  workflow_call:/m);
@@ -50,7 +51,8 @@ test("publisher fails closed on source races and reports changed paths", () => {
 
 test("publisher pushes only its generated branch and opens a PR", () => {
   assert.match(publisher, /push --force origin "HEAD:refs\/heads\/\$branch"/);
-  assert.match(publisher, /gh pr list/);
+  assert.ok(publisher.includes("find_existing_export_pr()"));
+  assert.ok(publisher.includes('gh api --method GET "repos/$GITHUB_REPOSITORY/pulls"'));
   assert.match(publisher, /gh pr edit/);
   assert.match(publisher, /gh pr create/);
   assert.doesNotMatch(publisher, /push --force origin "HEAD:refs\/heads\/main"/);
@@ -219,5 +221,60 @@ test("all module build workflows trigger and run the asset-retention contract", 
     const testTriggers = workflow.split("\n").filter((line) => line.trim() === '- ".github/scripts/test-static-export-publisher.cjs"');
     assert.equal(testTriggers.length, 2, workflowPath + " must trigger the contract test on push and pull_request");
     assert.ok(workflow.includes("node --test .github/scripts/test-static-export-publisher.cjs"));
+  }
+});
+
+test("production smoke applies the homepage quality guard to all five module roots", () => {
+  assert.match(productionVerifier, /inspectStaticExportHomepage\(moduleKey, html\)/);
+  for (const module of ["probability", "logical-reasoning", "statistics", "linear-algebra", "metallurgy"]) {
+    assert.ok(productionVerifier.includes(`["/${module}/", "${module}"]`));
+  }
+});
+
+test("homepage quality validator changes do not trigger production deployment by themselves", () => {
+  const ignoreBlock = deploy.match(/paths-ignore:\n([\s\S]*?)\n  workflow_dispatch:/)?.[1] ?? "";
+  for (const path of ["scripts/verify-static-export-pages.mjs", "scripts/test-static-export-pages.mjs"]) {
+    assert.ok(ignoreBlock.includes(`"${path}"`), `${path} must remain validation-only`);
+  }
+});
+test("all static-export publishers use REST-based exact branch/base PR discovery and recover create races", () => {
+  const publisherWorkflows = [
+    ".github/workflows/build-linear-algebra.yml",
+    ".github/workflows/build-logical-reasoning.yml",
+    ".github/workflows/build-probability.yml",
+    ".github/workflows/test-metallurgy.yml",
+    ".github/workflows/publish-static-export.yml",
+  ];
+  for (const workflowPath of publisherWorkflows) {
+    const workflow = readFileSync(workflowPath, "utf8");
+    assert.match(workflow, /find_existing_export_pr\(\)\s*\{/m, workflowPath + " must define the shared exact export PR lookup");
+    assert.match(workflow, /gh api --method GET "repos\/\$GITHUB_REPOSITORY\/pulls"/, workflowPath + " must use the REST pulls endpoint");
+    assert.match(workflow, /-f head="\$GITHUB_REPOSITORY_OWNER:\$branch"/, workflowPath + " must select the exact automation branch");
+    assert.match(workflow, /-f base=main/, workflowPath + " must limit discovery to main-targeted PRs");
+    assert.match(workflow, /existing_pr="\$\(find_existing_export_pr\)"/, workflowPath + " must use the REST lookup before creating a PR");
+    assert.doesNotMatch(workflow, /^\s+::(?:warning|error)::/m, workflowPath + " must emit workflow annotations through a shell command, not execute annotation syntax as a command");
+    assert.match(workflow, /(?:elif|if) gh pr create[\s\S]*?existing_pr="\$\(find_existing_export_pr\)"[\s\S]*?gh pr edit/, workflowPath + " must reconcile the race when a PR appears during creation");
+  }
+});
+
+
+test("publisher PR creation failures fail closed when the race lookup finds no matching PR", () => {
+  const publisherWorkflows = [
+    ".github/workflows/build-linear-algebra.yml",
+    ".github/workflows/build-logical-reasoning.yml",
+    ".github/workflows/build-probability.yml",
+    ".github/workflows/test-metallurgy.yml",
+    ".github/workflows/publish-static-export.yml",
+  ];
+  for (const workflowPath of publisherWorkflows) {
+    const workflow = readFileSync(workflowPath, "utf8");
+    const createAttempt = workflow.lastIndexOf("elif gh pr create");
+    assert.notEqual(createAttempt, -1, workflowPath + " must attempt PR creation after exact-branch lookup");
+    const recovery = workflow.slice(createAttempt);
+    assert.match(
+      recovery,
+      /else\s+echo ["']::error::Generated export branch was pushed, but PR creation failed and no matching open PR exists\.[^\n]*\n\s+exit 1\s+fi\s+fi/,
+      workflowPath + " must fail visibly if PR creation fails and no race-created PR can be recovered",
+    );
   }
 });
