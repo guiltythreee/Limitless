@@ -10,6 +10,7 @@ import {
   CHECKPOINT_PASS_THRESHOLD,
 } from "../../shared/rewards.mjs";
 import { dayKey } from "../../shared/studies/engine/time.ts";
+import { createStorageGuard } from "../../shared/studies/storage-guard.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(join(here, "../app/lib/store.ts"), "utf8");
@@ -37,15 +38,21 @@ const pathways = [
 ];
 
 function boot(seed, options = {}) {
-  const values = new Map(Object.entries(seed));
+  const values = options.values ?? new Map(Object.entries(seed));
   let writes = 0;
+  let failRead = Boolean(options.failRead);
+  let failWrite = Boolean(options.failWrite);
+  let ignoreWrite = Boolean(options.ignoreWrite);
   const storage = {
-    getItem(key) { return values.get(key) ?? null; },
-    setItem(key, value) { writes++; values.set(key, String(value)); },
+    getItem(key) { if (failRead) throw new Error("storage read blocked"); return values.get(key) ?? null; },
+    setItem(key, value) { writes++; if (failWrite) throw new Error("quota exceeded"); if (!ignoreWrite) values.set(key, String(value)); },
+    peek(key) { return values.get(key) ?? null; },
+    setFailures(next = {}) { if (Object.hasOwn(next, "read")) failRead = next.read; if (Object.hasOwn(next, "write")) failWrite = next.write; if (Object.hasOwn(next, "ignoreWrite")) ignoreWrite = next.ignoreWrite; },
     removeItem(key) { values.delete(key); },
     writeCount() { return writes; },
   };
   const events = [];
+  const storageIssues = [];
   const listeners = [];
   let cloudReady = options.cloudSyncReady ?? true;
   const fakeWindow = {
@@ -67,6 +74,18 @@ function boot(seed, options = {}) {
   const module = { exports: {} };
   const require = (name) => {
     if (name === "react") return { useSyncExternalStore: (_subscribe, getSnapshot) => getSnapshot() };
+    if (name === "../../../shared/studies/storage-guard") return { createStorageGuard };
+    if (name === "../../../shared/storage/health") return {
+      reportStorageFailure(issue) {
+        const index = storageIssues.findIndex((item) => item.owner === issue.owner && item.key === issue.key && item.operation === issue.operation);
+        if (index >= 0) storageIssues[index] = issue; else storageIssues.push(issue);
+      },
+      reportStorageRecovered(owner, key, operation) {
+        for (let i = storageIssues.length - 1; i >= 0; i--) {
+          if (storageIssues[i].owner === owner && storageIssues[i].key === key && storageIssues[i].operation === operation) storageIssues.splice(i, 1);
+        }
+      },
+    };
     if (name === "./questions") return fakeQuestions;
     if (name === "../content") return { pathways };
     if (name === "../../../shared/studies/mistakes") return {
@@ -95,9 +114,10 @@ function boot(seed, options = {}) {
     Math,
   });
   const api = module.exports;
-  api.useStore();
+  if (!options.skipInitialLoad) api.useStore();
   return {
-    api, storage, events,
+    api, storage, events, storageIssues,
+    setFailures(next) { storage.setFailures(next); },
     emit(name, event = {}) { for (const listener of listeners) if (listener.name === name) listener.callback(event); },
     setCloudReady(value) { fakeWindow.setCloudReady(value); },
     get writes() { return storage.writeCount(); }
@@ -291,6 +311,151 @@ const extension = { owner: "another-module", nested: { schema: 4, flags: ["keep"
   const persisted = JSON.parse(storage.getItem("hc3-progress-v3"));
   assert.equal(persisted.rewardLedger.filter((reward) => reward.activityClass === "assessment" && reward.totalExp > 0).length, 0,
     "a two-question test is not a meaningful assessment reward");
+}
+
+{
+  const malformed = "{broken-progress-json";
+  const { api, storage, storageIssues } = boot({ "hc3-progress-v3": malformed });
+  assert.equal(storage.peek("hc3-progress-v3"), malformed, "startup must preserve an unreadable saved record");
+  api.setGoal(19);
+  assert.equal(storage.peek("hc3-progress-v3"), malformed, "mutations must not replace unreadable progress with defaults");
+  const readIssue = storageIssues.find((issue) => issue.operation === "read");
+  assert.ok(readIssue, "the unreadable record must create a visible storage-health issue");
+  assert.equal(readIssue.retry(), false, "retry must remain blocked while the record is still malformed");
+  assert.equal(storage.peek("hc3-progress-v3"), malformed);
+}
+
+{
+  const initial = JSON.stringify({
+    completed: [], tests: [], attempts: [], rewardLedger: [], bookmarks: [],
+    drafts: {}, goal: 10, goalByDay: {},
+  });
+  const { api, storage, storageIssues, setFailures } = boot({ "hc3-progress-v3": initial }, { failWrite: true });
+  api.setGoal(23);
+  const writeIssue = storageIssues.find((issue) => issue.operation === "write");
+  assert.ok(writeIssue, "a quota/write failure must be surfaced");
+  assert.equal(JSON.parse(storage.peek("hc3-progress-v3")).goal, 10, "failed writes must leave the last durable value intact");
+  setFailures({ write: false });
+  assert.equal(writeIssue.retry(), true, "the newest in-memory value must be retryable");
+  assert.equal(JSON.parse(storage.peek("hc3-progress-v3")).goal, 23);
+  assert.equal(storageIssues.some((issue) => issue.operation === "write"), false, "successful retry clears the warning");
+}
+
+{
+  const { api, storage } = boot({}, { skipInitialLoad: true });
+  api.markComplete("mutation-before-hydration");
+  const persisted = JSON.parse(storage.peek("hc3-progress-v3"));
+  assert.deepEqual(persisted.completed, ["mutation-before-hydration"],
+    "Probability public mutations must hydrate before committing their first write");
+}
+
+
+{
+  const emptyRecord = "";
+  const { api, storage, storageIssues } = boot({ "hc3-progress-v3": emptyRecord });
+  assert.equal(storage.peek("hc3-progress-v3"), emptyRecord,
+    "startup must preserve an existing empty progress record instead of treating it as absent");
+  api.setGoal(19);
+  assert.equal(storage.peek("hc3-progress-v3"), emptyRecord,
+    "mutations must not overwrite an existing empty record with defaults");
+  const readIssue = storageIssues.find((issue) => issue.operation === "read");
+  assert.ok(readIssue, "an empty existing record must be surfaced as unreadable");
+  assert.equal(readIssue.retry(), false, "retry remains blocked until the record is repaired");
+}
+
+
+{
+  const initial = JSON.stringify({
+    completed: [], tests: [], attempts: [], rewardLedger: [], bookmarks: [],
+    drafts: {}, goal: 10, goalByDay: {},
+  });
+  const { api, storage, storageIssues, setFailures } = boot(
+    { "hc3-progress-v3": initial },
+    { ignoreWrite: true, skipInitialLoad: true },
+  );
+  api.setGoal(23);
+  const writeIssue = storageIssues.find((issue) => issue.operation === "write");
+  assert.ok(writeIssue, "a storage write that silently fails read-back verification must be surfaced");
+  assert.equal(JSON.parse(storage.peek("hc3-progress-v3")).goal, 10,
+    "an unverified write must not be reported as durable");
+  setFailures({ ignoreWrite: false });
+  assert.equal(writeIssue.retry(), true, "the unverified latest state must remain retryable");
+  assert.equal(JSON.parse(storage.peek("hc3-progress-v3")).goal, 23,
+    "retry must persist and verify the latest in-memory state");
+}
+
+{
+  const initial = JSON.stringify({
+    completed: ["lesson-a"], tests: [], attempts: [], rewardLedger: [],
+    bookmarks: [], drafts: {}, goal: 10, goalByDay: {},
+  });
+  const sharedValues = new Map([["hc3-progress-v3", initial]]);
+  const currentTab = boot({}, { values: sharedValues });
+  const staleTab = boot({}, { values: sharedValues });
+  currentTab.api.setGoal(21);
+  assert.equal(JSON.parse(currentTab.storage.peek("hc3-progress-v3")).goal, 21);
+  staleTab.api.setGoal(29);
+  assert.equal(JSON.parse(staleTab.storage.peek("hc3-progress-v3")).goal, 21,
+    "a stale tab must not overwrite a newer saved progress record");
+  assert.equal(staleTab.storageIssues.find((issue) => issue.operation === "conflict")?.owner, "Probability",
+    "the stale tab must surface a conflict warning");
+  assert.equal(staleTab.api.useStore().goal, 29,
+    "the stale tab must retain its unsaved in-memory state while the newer durable record stays intact");
+}
+
+{
+  const initial = JSON.stringify({
+    completed: ["lesson-a"], tests: [], attempts: [], rewardLedger: [],
+    bookmarks: [], drafts: {}, goal: 10, goalByDay: {},
+  });
+  const sharedValues = new Map([["hc3-progress-v3", initial]]);
+  const currentTab = boot({}, { values: sharedValues });
+  const otherTab = boot({}, { values: sharedValues });
+  currentTab.api.setGoal(31);
+  otherTab.emit("storage", { key: "hc3-progress-v3" });
+  assert.equal(otherTab.api.useStore().goal, 31,
+    "a clean tab must refresh its baseline and state from another tab's storage event");
+  otherTab.api.setGoal(32);
+  assert.equal(JSON.parse(otherTab.storage.peek("hc3-progress-v3")).goal, 32,
+    "a tab refreshed by the storage event can safely write its next change");
+  assert.equal(otherTab.storageIssues.some((issue) => issue.operation === "conflict"), false);
+}
+
+{
+  const sharedValues = new Map();
+  const tab = boot({}, { values: sharedValues, failRead: true });
+  tab.api.setGoal(23);
+  assert.equal(sharedValues.has("hc3-progress-v3"), false,
+    "mutations during a temporary storage-read outage must not write blindly");
+  const readIssue = tab.storageIssues.find((issue) => issue.operation === "read");
+  assert.ok(readIssue, "a temporary storage-read outage must be visible");
+  tab.setFailures({ read: false });
+  assert.equal(readIssue.retry(), true,
+    "a safe re-read of an unchanged missing record should retry the newest pending state");
+  assert.equal(JSON.parse(tab.storage.peek("hc3-progress-v3")).goal, 23,
+    "the newest in-memory state should survive a temporary read outage");
+}
+
+{
+  const remote = JSON.stringify({
+    completed: ["lesson-b"], tests: [], attempts: [], rewardLedger: [],
+    bookmarks: [], drafts: {}, goal: 12, goalByDay: {},
+  });
+  const sharedValues = new Map([["hc3-progress-v3", remote]]);
+  const staleTab = boot({}, { values: sharedValues, failRead: true });
+  staleTab.api.setGoal(23);
+  const readIssue = staleTab.storageIssues.find((issue) => issue.operation === "read");
+  assert.ok(readIssue);
+  staleTab.setFailures({ read: false });
+  assert.equal(readIssue.retry(), false,
+    "a record that appeared while storage was unreadable must not be overwritten by pending state");
+  assert.equal(staleTab.storage.peek("hc3-progress-v3"), remote,
+    "the remote record must remain byte-for-byte unchanged after the stale retry is blocked");
+  assert.equal(staleTab.storageIssues.some((issue) => issue.operation === "read"), false);
+  assert.equal(staleTab.storageIssues.some((issue) => issue.operation === "conflict"), true,
+    "the blocked retry must be surfaced as a stale-record conflict");
+  assert.equal(staleTab.api.useStore().goal, 23,
+    "the user's in-memory changes must remain available in the blocked tab");
 }
 
 console.log("Probability LSR-1 store integration: all checks passed.");
