@@ -130,6 +130,3 @@ jobs:
               core.info("Required PR evidence sections are present and contain substantive responses. This checks evidence shape, not the truth or quality of the implementation; reviewers must still inspect the actual diff and user outcome.");
             }
             }
-      - name: Test independent semantic review policy
-        if: always() && github.actor != 'dependabot[bot]'
-        run: node --test .github/scripts/independent-semantic-review.test.mjs

@@ -241,3 +241,12 @@ test('trusted-main controller cannot recursively dispatch from its own check_sui
   assert.ok(dispatcherWorkflow.includes('  workflow_run:'));
   assert.ok(dispatcherWorkflow.includes("github.event.workflow_run.event == 'pull_request'"));
 });
+
+
+test('trusted-main auto-merge uses deterministic exact-head checks without a model-review dependency', () => {
+  assert.match(controllerWorkflow, /Agent PR evidence/);
+  assert.match(controllerWorkflow, /requiredValidationWorkflows/);
+  assert.match(controllerWorkflow, /select\(\.name != "Independent semantic review"\)/, 'the retired model check must not strand the migration PR');
+  assert.equal(controllerWorkflow.includes("copilot-requests"), false);
+  assert.equal(controllerWorkflow.includes("npm install --global @github/copilot"), false);
+});
