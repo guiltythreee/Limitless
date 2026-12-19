@@ -43,3 +43,5 @@ supabase/schema.sql
 # Worker and Wrangler implementation/configuration are not public site assets.
 worker.js
 wrangler.jsonc
+
+# Comment-only release trigger: re-evaluate production after all five validated exports are merged.
