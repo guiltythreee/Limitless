@@ -99,7 +99,7 @@ try {
     assert.equal(await page.locator('#course-list [data-content-kind="lesson"]').count(), 1);
     // Seven taxonomy/content disclosures plus two collapsed quality-profile disclosures.
     assert.equal(await page.locator("#course-list details").count(), 9);
-    assert.match(await page.locator("#course-list").textContent(), /Curriculum quality profiles/);
+    assert.match(await page.locator("#course-list").textContent(), /Curriculum evidence profiles/);
     assert.match(await page.locator("#course-list").textContent(), /Unassigned source profile/);
     const profileDisclosure = page.locator("#course-list .dev-quality-details");
     assert.equal(await profileDisclosure.count(), 2);
