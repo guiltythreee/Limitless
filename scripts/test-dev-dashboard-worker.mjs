@@ -19,6 +19,10 @@ const sampleQualityProfile = {
   illustrationAssetCount: 0, workedExampleCount: 1, practiceFamilyCount: 1,
   sourceRevision: null, lastVerifiedAt: null,
 };
+const unassignedQualityProfile = {
+  ...sampleQualityProfile, unitId: "probability-unmapped-profile-unit",
+  profileId: "probability.unassigned-profile", title: "Unassigned source profile",
+};
 const sampleCatalogSource = "globalThis.LIMITLESS_STUDIES_CATALOG = " + JSON.stringify([
   {
     id: "probability", title: "Probability", description: "Probability curriculum", href: "probability/studies/",
@@ -38,7 +42,7 @@ const sampleEvidenceCatalogSource = "globalThis.LIMITLESS_CURRICULUM_EVIDENCE = 
   semantics: "Mapped evidence means a source reference exists; it is not a quality, mastery or certification claim.",
   disciplines: [{
     disciplineId: "probability",
-    profiles: [sampleQualityProfile],
+    profiles: [sampleQualityProfile, unassignedQualityProfile],
     topics: {
       "probability-topic": { profileId: sampleQualityProfile.profileId, mapped: true, conceptCount: 2, canonicalElementCount: 3, illustrationAssetCount: 0, workedExampleCount: 1, practiceFamilyCount: 1 },
     },
@@ -212,8 +216,9 @@ await test("owner receives read-only exact-head summary and private no-store res
   assert.equal(registeredCourse.qualityProfile.profileStatus, "draft");
   assert.equal(registeredCourse.children[0].qualityEvidence.conceptCount, 2);
   assert.equal(registeredCourse.children[0].children[0].qualityEvidence.assessment, false);
-  assert.equal(data.courses.disciplines[0].qualityProfileCount, 1);
-  assert.deepEqual(data.courses.disciplines[0].qualityProfiles, []);
+  assert.equal(data.courses.disciplines[0].qualityProfileCount, 2);
+  assert.equal(data.courses.disciplines[0].qualityProfiles.length, 1);
+  assert.equal(data.courses.disciplines[0].qualityProfiles[0].profileId, "probability.unassigned-profile");
   assert.equal(data.courses.disciplines[0].lessonDenominator, 63);
   assert.equal(data.courses.disciplines[0].readiness, "published");
   assert.equal(data.courses.trackedLessonDenominators, 1);
