@@ -102,6 +102,7 @@ begin
 end;
 $$;
 
+drop function if exists public.compare_and_set_user_progress(text, text, boolean, bigint);
 drop function if exists public.compare_and_set_user_progress(uuid, text, text, boolean, bigint);
 
 create or replace function public.compare_and_set_user_progress(
