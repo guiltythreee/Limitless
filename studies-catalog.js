@@ -830,7 +830,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
       "field": "completed",
       "contentKind": "lesson",
       "totalContent": 63
-    }
+    },
+    "kind": "discipline"
   },
   {
     "id": "statistics",
@@ -866,7 +867,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "parentId": "statistics-course"
       }
     ],
-    "capabilities": []
+    "capabilities": [],
+    "kind": "discipline"
   },
   {
     "id": "logical-reasoning",
@@ -1256,7 +1258,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
       "field": "completed",
       "contentKind": "lesson",
       "totalContent": 30
-    }
+    },
+    "kind": "discipline"
   },
   {
     "id": "linear-algebra",
@@ -1604,7 +1607,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
       "field": "completed",
       "contentKind": "lesson",
       "totalContent": 21
-    }
+    },
+    "kind": "discipline"
   },
   {
     "id": "metallurgy",
@@ -2984,7 +2988,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
       "attempt-history",
       "analytics",
       "goals"
-    ]
+    ],
+    "kind": "discipline"
   },
   {
     "id": "quant-trading",
@@ -3824,7 +3829,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     ],
     "capabilities": [
       "theory"
-    ]
+    ],
+    "kind": "discipline"
   },
   {
     "id": "game-theory",
@@ -4100,7 +4106,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     ],
     "capabilities": [
       "theory"
-    ]
+    ],
+    "kind": "learning-domain"
   },
   {
     "id": "humanities",
@@ -4276,7 +4283,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     ],
     "capabilities": [
       "theory"
-    ]
+    ],
+    "kind": "discipline"
   },
   {
     "id": "calculus",
@@ -4520,7 +4528,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     ],
     "capabilities": [
       "theory"
-    ]
+    ],
+    "kind": "discipline"
   },
   {
     "id": "combinatorics",
@@ -4620,7 +4629,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     ],
     "capabilities": [
       "theory"
-    ]
+    ],
+    "kind": "discipline"
   },
   {
     "id": "computer-science",
@@ -4671,6 +4681,46 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     ],
     "capabilities": [
       "theory"
+    ],
+    "kind": "discipline"
+  },
+  {
+    "id": "chess",
+    "kind": "learning-domain",
+    "directoryId": "games-strategy",
+    "directoryTitle": "Games & Strategy",
+    "title": "Chess",
+    "description": "A Games & Strategy learning domain. One verified mate-in-one puzzle is available in the source workspace; a full adaptive curriculum and published route are still in preparation.",
+    "href": "chess/",
+    "status": "soon",
+    "symbol": "♞",
+    "courses": [
+      {
+        "id": "chess-trainer-course",
+        "title": "Chess Trainer",
+        "route": "/chess/",
+        "capabilities": [],
+        "symbol": "♞"
+      }
+    ],
+    "content": [
+      {
+        "id": "chess-trainer-course",
+        "kind": "course",
+        "title": "Chess Trainer",
+        "description": "A controlled first-use puzzle experience. Full curriculum coverage, saved learner progress and engine analysis are not yet available.",
+        "route": "/chess/"
+      },
+      {
+        "id": "chess-mate-in-one-first-puzzle",
+        "kind": "practice-set",
+        "title": "Mate in one: first puzzle",
+        "description": "One verified legal mate-in-one position with immediate move validation and feedback.",
+        "parentId": "chess-trainer-course"
+      }
+    ],
+    "capabilities": [
+      "practice"
     ]
   }
 ];
