@@ -320,3 +320,56 @@ The Bookkeys iframe smoke confirms that the route renders; it does not claim tha
 1. Validate the two-phase compatibility and rollback strategy before considering a build-at-deploy migration.
 2. Resolve the PDF.js viewer-image exceptions under #787 without broadening the allowlist.
 3. Audit PR #880's publisher PR-reconciliation fix and PR #873's Probability partial-content recovery separately, reconciling each to current main before any merge.
+
+### Homepage content-quality guard and publisher PR recovery — current PR #784 (19 December 2026)
+
+**Scope:** close two release-pipeline gaps without changing the production static-export architecture. First, a module homepage can return HTTP 200 and a substantial HTML response while still rendering a visible Next.js 404. Second, a stable generated-export PR can already exist while a publisher's first PR lookup misses it, causing the successful export job to fail with a duplicate-PR error.
+
+**Homepage guard:** the PR adds a small shared inspector that checks the rendered HTML title/body and rejects a visible Next.js 404/not-found page. Script/style/comment payloads are removed before visible-content checks so a serialized, unused not-found boundary in Next.js Flight data does not create a false positive. The contract runs against all five built module outputs, the assembled non-production stage tree, and production route smoke pinned to the exact Worker version. Missing homepage output fails closed.
+
+**Publisher reconciliation:** all five existing publishers (Probability, Linear Algebra, Logical Reasoning, Statistics and Metallurgy) use GitHub REST pulls discovery filtered by the exact repository, automation branch and main base. If the initial lookup misses a PR created concurrently, the publisher queries the same REST endpoint again and updates that PR instead of treating duplicate-PR creation as a failed export build. The existing publisher contract test covers all five workflows. No new dependency, service, database or publisher architecture is added.
+
+**Current integration base:** main cfd7a10ef9d0f943fc7c0bc3e841dbcfbe702316, including PR #882's current production-release tracker/handoff. The PR's pre-handoff-sync head is preserved at backup/static-export-page-quality-before-current-handoff-sync-20261219. The canonical docs/PROJECT_TRACKER.md has been restored byte-for-byte from current main so this PR cannot overwrite the latest release/deployment record.
+
+**Current PR implementation:** branch test/static-export-asset-closure; the branch contains the page guard, five publisher REST/race-recovery changes, the current-main production-queue isolation from #881, and current tracker/handoff docs. The exact head and changed paths are recorded by the PR. The handoff in this branch is based on current main plus this page-quality/publisher-recovery section.
+
+**Validation boundary:** exact-head module builds, visible-404 contract, publisher REST/race contract, non-production five-module staging, Agent evidence and Open-source tooling must all pass. PR validation must skip the actual production deploy job. Human review remains required for deployment/publisher workflow changes. No production deployment, generated export merge or learner-data change is part of this PR. The production deployment already completed successfully on main c664bd25089ea47fa0e0bf72fd5d51befbe6c340 (Worker beae231c-091b-42d3-8621-41fa3f2b65bc); PR validation does not redeploy production.
+
+
+## Latest checkpoint — 19 December 2026: static-export safety and Lectern asset recovery
+
+**Current main:** `3c58e3137c0bf26ed99c07bf33f9f775ec856f60`. **Latest production deployment:** run [#50510440846](https://github.com/guiltythreee/Limitless/actions/runs/50510440846), Worker version `a901d121-f2ff-47ec-8d93-524926b506bd`.
+
+### Merged Lectern asset recovery — PR #885
+
+The vendored PDF.js main and worker bundles identify version 4.10.38. The 16 local image references in `tools/lectern/vendor/pdf_viewer.css` were restored byte-for-byte from Mozilla PDF.js v4.10.38, tag commit `f9bea397f817100a186d0ced2aa3d4b85813b637`. All copied blob SHAs matched upstream. The Apache 2.0 license was retained, and a regression test pins the main/worker version and exact 16-image set while resolving every local stylesheet resource.
+
+The 16 PDF.js image exceptions were removed from `scripts/static-export-asset-closure-allowlist.json`; only the intentionally optional Codeforces contest-data file remains. PR #885 passed Lectern tests, all five module builds, isolated static staging, asset closure, Wrangler dry-run, Agent PR evidence with pinned-source verification, and open-source validation. It merged and deployed successfully in run #50510440846. Issue #787 is closed.
+
+### Open static-export safety — PR #784
+
+PR [#784](https://github.com/guiltythreee/Limitless/pull/784), branch `test/static-export-asset-closure`, validated implementation checkpoint `a2822267082c3250faec2dba4b9d15c1f664276f`, is based on current main with 2 commits ahead and 0 behind.
+
+It adds:
+- Visible-404 homepage guards for all five module exports.
+- Exact branch/base REST lookup and race-created PR recovery across all five publishers.
+- Fail-closed publisher behavior: if the second lookup finds no PR after create failure, emit an error and exit non-zero.
+- Isolated five-module staging, static asset closure, synthetic version-skew tests and Wrangler dry-run.
+- Production smoke checks for the Lectern viewer stylesheet and all 16 restored images. These requests use the exact deployed Worker version override and validate HTTP 200, MIME type and non-empty bodies.
+
+The exact implementation checkpoint passed all five module builds/regressions, publisher contracts, all five staged homepage checks, isolated static staging, content registry/search validation, asset closure/version-skew tests, root routes/shared assets/exclusions, Wrangler dry-run and artifact upload. Agent PR evidence, pinned reuse verification, workflow security, OSV differential scan, Python verifiers, JupyterLite, EPUBCheck/Ace, browser quality, upstream drift and integration-health also passed. The Cloudflare PR policy check passed with production deployment skipped.
+
+### Preservation and merge boundary
+
+- Pre-rebase PR branch: `backup/static-export-safety-pre-885-rebase-20261219`.
+- Rebased checkpoint: `backup/static-export-safety-rebased-validated-20261219`.
+- Production-smoke implementation checkpoint: `backup/static-export-safety-production-smoke-validated-20261219`.
+- PR #883 was closed as superseded by #784; the publisher race recovery remains in #784.
+- Keep PR #784 open and unmerged pending independent human review of production publisher/deployment workflow changes. Do not auto-merge or bypass review.
+
+### Remaining release-safety work
+
+1. Obtain independent human review for PR #784.
+2. After an approved merge, verify publisher race recovery on a real main-branch export publication and the 17-URL Lectern production smoke.
+3. Validate two-phase old/new HTML asset compatibility and rollback before any build-at-deploy migration.
+4. Keep the single optional Codeforces allowlist exception explicit; do not broaden it.
