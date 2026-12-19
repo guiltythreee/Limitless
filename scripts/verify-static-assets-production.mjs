@@ -27,6 +27,7 @@ const publishedDirectories = [
   "statistics/",
   "linear-algebra/",
   "metallurgy/",
+  "tools/lectern/",
 ];
 for (const directory of publishedDirectories) {
   assert.ok(!ignoreEntries.has(directory), `.assetsignore must keep published output ${directory}`);
@@ -56,6 +57,7 @@ const routes = [
   "/linear-algebra/studies/",
   "/metallurgy/",
   "/metallurgy/mt200/",
+  "/tools/lectern/",
   "/internal/dev-dashboard/",
 ];
 const forbidden = [
