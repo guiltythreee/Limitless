@@ -124,14 +124,15 @@ test("all five module route-payload families reject stale IDs and serve only mat
   ];
   const origin = "http://127.0.0.1:4174";
 
-  for (const moduleName of modules) {
+  for (const module of modules) {
+    const moduleName = module.name;
     const htmlResponse = await request.get(origin + "/" + moduleName + "/index.html");
     expect(htmlResponse.status(), moduleName + " current HTML").toBe(200);
     const html = await htmlResponse.text();
     const deploymentId = html.match(/<html\b[^>]*\bdata-dpl-id=["']([^"']+)["']/i)?.[1];
     expect(deploymentId, moduleName + " deployment ID").toMatch(new RegExp("^" + moduleName + "-"));
 
-    const stale = await request.get(origin + "/" + moduleName + "/index.txt", {
+    const stale = await request.get(origin + module.payloadPath, {
       headers: { "x-deployment-id": deploymentId + "-previous" },
     });
     expect(stale.status(), moduleName + " stale payload status").toBe(409);
