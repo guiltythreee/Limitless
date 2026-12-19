@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - "content-engine.config.json"
+      - "supabase/cloud-sync.js"
+      - "supabase/cloud-sync.test.mjs"
       - ".github/workflows/test-content-engine.yml"
       - "scripts/content-engine.mjs"
       - "scripts/build-search-index.mjs"
@@ -79,6 +81,8 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+      - name: Test cloud sync offline recovery and durable outbox
+        run: node supabase/cloud-sync.test.mjs
       - name: Check content engine scripts
         run: |
           node --check scripts/content-engine.mjs
