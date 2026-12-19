@@ -38,6 +38,19 @@ test("walks every HTML page and follows local HTML, CSS, JS and srcset reference
   }
 });
 
+test("follows nested local references inside referenced SVG assets", async (t) => {
+  const root = await fixture({
+    "index.html": '<img src="/images/logo.svg">',
+    "images/logo.svg": '<svg xmlns="http://www.w3.org/2000/svg"><image href="../raster/logo.png" /></svg>',
+    "raster/logo.png": "logo",
+  });
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const result = await inspectStaticAssetClosure(root, { allowlist: [] });
+  assert.deepEqual(result.missingReferences, []);
+  assert.ok(result.referencedAssets.has("images/logo.svg"));
+  assert.ok(result.referencedAssets.has("raster/logo.png"));
+});
+
 test("reports a missing asset referenced by any route", async (t) => {
   const root = await fixture({
     "index.html": '<script src="/assets/app.js"></script>',
