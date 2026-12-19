@@ -77,6 +77,18 @@ try {
         incompleteCount: audit.incomplete.length,
       });
       if (serious.length) {
+        const details = serious.map((item) => ({
+          id: item.id,
+          impact: item.impact,
+          description: item.description,
+          help: item.help,
+          nodes: item.nodes.map((node) => ({
+            target: node.target,
+            html: node.html,
+            failureSummary: node.failureSummary,
+          })),
+        }));
+        console.error("Axe serious/critical violation details:\\n" + JSON.stringify(details, null, 2));
         throw new Error(
           "Serious/critical axe-core violations (" + viewport.name + ", " + colorScheme + "): " +
           serious.map((item) => item.id).join(", ")
