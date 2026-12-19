@@ -504,6 +504,11 @@
       retryAttempt = 0;
       clearNetworkRetry();
       if (publishConflicts(userId).length) return;
+      if (pending.size) {
+        setState("syncing");
+        if (!timer) timer = setTimeout(flush, DEBOUNCE_MS);
+        return;
+      }
       setState("synced");
     }).catch(error => {
       console.warn("Limitless cloud sync:", error.message || error);
