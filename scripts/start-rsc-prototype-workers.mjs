@@ -38,28 +38,6 @@ process.on("SIGINT", () => { stopWorkers(); process.exit(130); });
 process.on("SIGTERM", () => { stopWorkers(); process.exit(143); });
 process.on("exit", stopWorkers);
 
-for (const worker of workers) {
-  const state = stateRoot + "/" + worker.name;
-  const child = spawn("npx", [
-    "--yes", "wrangler@4.175.0", "dev",
-    "--config", worker.config,
-    "--ip", "127.0.0.1",
-    "--port", String(worker.port),
-    "--inspector-port", String(worker.inspectorPort),
-    "--local",
-    "--persist-to", state,
-  ], { stdio: "inherit", env: process.env });
-  child.name = worker.name;
-  children.push(child);
-  child.on("exit", (code, signal) => {
-    if (!shuttingDown) {
-      process.stderr.write(worker.name + " Wrangler exited unexpectedly: " + code + " " + signal + "\n");
-      stopWorkers();
-      process.exitCode = 1;
-    }
-  });
-}
-
 async function waitForReady(worker) {
   const url = "http://127.0.0.1:" + worker.port + "/probability/";
   const deadline = Date.now() + 60_000;
@@ -81,7 +59,33 @@ async function waitForReady(worker) {
   throw new Error("Timed out waiting for " + worker.name + " Worker: " + String(lastError));
 }
 
-await Promise.all(workers.map(waitForReady));
+async function startWorker(worker) {
+  const state = stateRoot + "/" + worker.name;
+  const child = spawn("npx", [
+    "--yes", "wrangler@4.175.0", "dev",
+    "--config", worker.config,
+    "--ip", "127.0.0.1",
+    "--port", String(worker.port),
+    "--inspector-port", String(worker.inspectorPort),
+    "--local",
+    "--persist-to", state,
+  ], { stdio: "inherit", env: process.env });
+  child.name = worker.name;
+  children.push(child);
+  child.on("exit", (code, signal) => {
+    if (!shuttingDown) {
+      process.stderr.write(worker.name + " Wrangler exited unexpectedly: " + code + " " + signal + "\n");
+      stopWorkers();
+      process.exitCode = 1;
+    }
+  });
+  await waitForReady(worker);
+}
+
+// Start the two Wrangler CLIs sequentially. This avoids racing their shared
+// npx cache while retaining independent Workers, asset roots and inspector ports.
+for (const worker of workers) await startWorker(worker);
+
 process.stdout.write("Previous and current local Workers are ready with separate asset roots.\n");
 await new Promise((resolve) => {
   process.once("SIGINT", resolve);
