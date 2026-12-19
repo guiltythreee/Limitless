@@ -16,13 +16,13 @@ The `zizmor/dangerous-triggers` suppression is intentionally narrow and document
 
 All merge decisions remain in the trusted-main controller. It independently re-reads the open PR, author, title, changed paths, labels, base/head SHAs, reviews, exact-head checks and commit statuses; it updates stale branches non-force and waits for their new checks. The ten-minute schedule remains a fallback for external status changes or missed workflow events.
 
-## Independent semantic review
+## Independent review requirement
 
-Owner-authored PRs targeting main also require the exact-head check-run named **Independent semantic review**. The separate .github/workflows/independent-semantic-review.yml workflow runs on pull_request_target, checks out trusted main only, and retrieves PR metadata, diffs and cited source files through the GitHub API. It never checks out or executes pull-request code. The Copilot CLI runs with read/write/shell/URL/memory tools and built-in MCPs disabled, in a temporary isolated home directory.
+Owner-authored PRs targeting main require a submitted **GitHub pull-request approval from someone other than the PR author**, and that approval must reference the exact current PR head SHA. The trusted-main controller reads the review history, keeps only each reviewer's latest submitted decision, blocks any latest `CHANGES_REQUESTED` decision, and requires at least one non-author `APPROVED` review on the current head before merging.
 
-The trusted workflow uses contents/read, pull-requests/read, checks/write and copilot-requests/write permissions. The explicit check-run is attached to the PR head SHA; the auto-merge controller refuses owner-authored PRs when this check is missing, pending, skipped or failed. The dispatcher reevaluates the queue after this workflow completes. Dependabot retains its scoped dependency-only validator; fork and third-party PRs remain outside automatic merge and privileged model inference.
+Copilot CLI semantic review is not part of the merge path. The previous workflow depended on the repository owner's Copilot entitlement and repeatedly terminated with `startup_failure` before creating a job. The automatic dispatcher no longer waits for or reacts to that workflow; no Copilot subscription or `copilot-requests: write` permission is required for auto-merge. A missing human approval is reported as `HUMAN_REVIEW_REQUIRED`, not retried as an automated model review.
 
-Copilot usage is billed to the repository owner's Copilot entitlement. No PAT or new repository secret is used. If the entitlement, quota, inference service or review output is unavailable, the check fails closed. A one-time bootstrap is necessary when first adding this workflow: because pull_request_target executes only the version already on main, the initial implementation PR cannot run the new trusted workflow before merge. After it is merged through the existing protected/manual path, run workflow_dispatch with the initial PR number to validate the first hosted review. Subsequent owner PRs are reviewed automatically.
+Dependabot retains its scoped dependency-only validator. Fork and third-party PRs remain outside automatic merge.
 
 ### Branch-protection boundary
 
