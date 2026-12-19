@@ -28,6 +28,8 @@ A page with only a meta-refresh redirect needs nothing.
 **Add a Metallurgy course** - create `app/courses/manifests/<code>.ts`, add it to `HUB_COURSES`.
 Give its `page.tsx` `<SiteHeader root="../../" ... local={METALLURGY_COURSE_LINKS("<id>")} />`.
 
+**Add subtopic navigation to a course** - keep the taxonomy and question assignments in the discipline-owned source. Adapt them through the shared `Subtopic`, `TopicContent.subtopics` and optional `Question.subtopicId` contracts; render a filter only when the learner can actually select mapped questions. Preserve question IDs/order and keep attempts attached to their original IDs. Explicitly validate any cross-topic primary assignments and keep them reachable from the unfiltered question set. Set `capabilities.subtopics: true` only when the runtime selector is reachable; metadata alone is not a served capability. Extend the course adapter regression and `scripts/test-capability-truth.mjs` ledger when enabling it.
+
 **Add a new Next.js app** - use `SiteHeader` (copy `metallurgy-source/app/platform/SiteHeader.tsx`),
 then add the app's `app/` folder to `NEXT_APPS` in the sync script. Until it is migrated it must
 sit in `PENDING_APPS`, so it can't be forgotten.
