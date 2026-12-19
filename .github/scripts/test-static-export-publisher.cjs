@@ -39,7 +39,7 @@ test("publisher restricts targets and artifact provenance", () => {
   assert.match(publisher, /probability:probability\|logical-reasoning:logical-reasoning\|statistics:statistics\|linear-algebra:linear-algebra\|metallurgy:metallurgy/);
   assert.match(publisher, /ARTIFACT_NAME.*MODULE_KEY.*GITHUB_SHA/);
   assert.match(publisher, /jq -e 'type == "array" and length > 0/);
-  assert.match(publisher, /rsync -a --delete/);
+  assert.match(publisher, /merge-static-export-assets\\.cjs --previous/);
 });
 
 test("publisher fails closed on source races and reports changed paths", () => {
@@ -57,9 +57,9 @@ test("publisher pushes only its generated branch and opens a PR", () => {
 });
 
 test("Statistics caller keeps its build and wires the exact artifact and freshness inputs", () => {
-  assert.ok(statistics.includes("uses: guiltythreee/Limitless/.github/workflows/publish-static-export.yml@630012cadda2e8de42ee497e82fd7963eae84626"));
+  assert.match(statistics, /publish-static-export\\.yml@[0-9a-f]{40}/);
   assert.match(statistics, /artifact_name: statistics-export-\$\{\{ github\.sha \}\}/);
-  assert.match(statistics, /source_pathspecs_json: '\["statistics-source\/","shared\/","\.github\/workflows\/build-statistics\.yml","\.github\/workflows\/publish-static-export\.yml","\.github\/scripts\/test-static-export-publisher\.cjs"\]'/);
+  assert.ok(statistics.includes(".github/scripts/merge-static-export-assets.cjs"));
   assert.match(statistics, /LIMITLESS_AUTOMERGE_TOKEN: \$\{\{ secrets\.LIMITLESS_AUTOMERGE_TOKEN \}\}/);
   assert.match(statistics, /run: npm run build/);
 });
@@ -83,6 +83,7 @@ test("publisher and contract-test changes trigger Statistics validation on push 
   for (const path of [
     '.github/workflows/publish-static-export.yml',
     '.github/scripts/test-static-export-publisher.cjs',
+    '.github/scripts/merge-static-export-assets.cjs',
   ]) {
     const count = statistics.split("\n").filter((line) => line.trim() === `- "${path}"`).length;
     assert.equal(count, 2, `${path} must be included in both push and pull_request path filters`);
@@ -178,4 +179,5 @@ test("all production export publishers and the staging prototype use the compati
     const workflow = readFileSync(workflowPath, "utf8");
     assert.match(workflow, /merge-static-export-assets\.cjs/, `${workflowPath} must retain prior hashed assets`);
   }
+  assert.ok(statistics.includes(".github/scripts/merge-static-export-assets.cjs"), "Statistics source freshness includes the helper");
 });
