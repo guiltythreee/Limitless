@@ -459,6 +459,7 @@
         let result;
         try {
           result = await client.rpc("compare_and_set_user_progress", {
+            p_user_id: userId,
             p_storage_key: key,
             p_value_text: row.is_deleted ? null : row.value_text,
             p_is_deleted: row.is_deleted,
