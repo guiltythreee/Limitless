@@ -1,0 +1,37 @@
+import {expect,test} from "@playwright/test";
+test("the learner can solve the first puzzle with pointer input",async({page})=>{
+  await page.goto("/chess/");
+  await expect(page).toHaveTitle(/Limitless Chess/);
+  await expect(page.getByRole("heading",{name:"Mate in one"})).toBeVisible();
+  const board=page.getByRole("group",{name:"Chess board"});
+  await expect(board.getByRole("button",{name:/^[a-h][1-8](,|$)/})).toHaveCount(64);
+  await expect(board.getByRole("button",{name:"g6, white queen"})).toBeVisible();
+  await expect(board.getByRole("button",{name:"g7, black pawn"})).toBeVisible();
+  await board.getByRole("button",{name:"g6, white queen"}).click();
+  await board.getByRole("button",{name:"g7, black pawn"}).click();
+  await expect(page.getByRole("status")).toContainText("Puzzle solved");
+  await expect(page.getByText("Qxg7#",{exact:false})).toBeVisible();
+});
+test("keyboard navigation completes the same controlled puzzle",async({page})=>{
+  await page.goto("/chess/");
+  const board=page.getByRole("group",{name:"Chess board"});
+  await board.focus();
+  for(let i=0;i<6;i+=1)await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("status")).toContainText("Puzzle solved");
+});
+test("reset restores the puzzle and clears accepted moves",async({page})=>{
+  await page.goto("/chess/");
+  const board=page.getByRole("group",{name:"Chess board"});
+  await board.getByRole("button",{name:"g6, white queen"}).click();
+  await board.getByRole("button",{name:"g7, black pawn"}).click();
+  await expect(page.getByRole("status")).toContainText("Puzzle solved");
+  await page.getByRole("button",{name:"Reset puzzle"}).click();
+  await expect(page.getByRole("status")).toContainText("Find White's mating move");
+  await expect(page.locator(".attempt-row strong")).toHaveText("0");
+  await expect(board.getByRole("button",{name:"g6, white queen"})).toBeVisible();
+});
