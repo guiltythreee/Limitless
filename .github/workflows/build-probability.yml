@@ -245,14 +245,31 @@ jobs:
           EOF
           printf '\nSource build run: %s/%s/actions/runs/%s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" >> "$body_file"
 
-          existing_pr="$(gh pr list --state open --base main --head "$GITHUB_REPOSITORY_OWNER:$branch" --json number --jq '.[0].number // empty')"
+          find_existing_export_pr() {
+            gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" \
+              -f state=open \
+              -f head="$GITHUB_REPOSITORY_OWNER:$branch" \
+              -f base=main \
+              -F per_page=1 \
+              --jq '.[0].number // empty'
+          }
+          existing_pr="$(find_existing_export_pr)"
           if [[ -n "$existing_pr" ]]; then
             gh pr edit "$existing_pr" --title "build(probability): refresh published static export" --body-file "$body_file"
             echo "Updated existing Probability export PR #$existing_pr."
           elif gh pr create --base main --head "$branch" --title "build(probability): refresh published static export" --body-file "$body_file"; then
             echo "Created Probability export PR."
           else
-            echo "::warning::Generated Probability export branch was pushed, but GitHub Actions is not permitted to create pull requests. Open a PR from $branch into main."
+            # A PR can be created after the first lookup but before gh pr create
+            # completes. Re-query GitHub's REST endpoint and update that PR instead
+            # of failing the successful export build as a duplicate-PR error.
+            existing_pr="$(find_existing_export_pr)"
+            if [[ -n "$existing_pr" ]]; then
+              gh pr edit "$existing_pr" --title "build(probability): refresh published static export" --body-file "$body_file"
+              echo "Recovered existing Probability export PR #$existing_pr after a create race."
+            else
+              ::warning::Generated Probability export branch was pushed, but GitHub Actions is not permitted to create pull requests. Open a PR from $branch into main.
+            fi
           fi
 
   node-26-compatibility:
