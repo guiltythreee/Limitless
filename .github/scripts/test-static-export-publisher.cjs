@@ -69,6 +69,7 @@ test("publisher-only changes do not start a production deployment before the gen
   const ignoreBlock = deploy.match(/paths-ignore:\n([\s\S]*?)\n  workflow_dispatch:/)?.[1] ?? "";
   assert.match(ignoreBlock, /\.github\/workflows\/publish-static-export\.yml/);
   assert.match(ignoreBlock, /\.github\/scripts\/test-static-export-publisher\.cjs/);
+  assert.match(ignoreBlock, /\.github\/scripts\/merge-static-export-assets\.cjs/);
   assert.match(ignoreBlock, /\.github\/workflows\/deploy-cloudflare\.yml/);
 });
 
@@ -180,4 +181,21 @@ test("all production export publishers and the staging prototype use the compati
     assert.match(workflow, /merge-static-export-assets\.cjs/, `${workflowPath} must retain prior hashed assets`);
   }
   assert.ok(statistics.includes(".github/scripts/merge-static-export-assets.cjs"), "Statistics source freshness includes the helper");
+});
+
+
+test("all module build workflows trigger and run the asset-retention contract", () => {
+  const workflows = [
+    ".github/workflows/build-probability.yml",
+    ".github/workflows/build-linear-algebra.yml",
+    ".github/workflows/build-logical-reasoning.yml",
+    ".github/workflows/build-statistics.yml",
+    ".github/workflows/test-metallurgy.yml",
+  ];
+  for (const workflowPath of workflows) {
+    const workflow = readFileSync(workflowPath, "utf8");
+    const helperTriggers = workflow.split("\n").filter((line) => line.trim() === '- ".github/scripts/merge-static-export-assets.cjs"');
+    assert.equal(helperTriggers.length, 2, workflowPath + " must trigger on push and pull_request");
+    assert.match(workflow, /node --test \.github\/scripts\/test-static-export-publisher\.cjs/);
+  }
 });

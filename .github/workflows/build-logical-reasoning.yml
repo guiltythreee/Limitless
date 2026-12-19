@@ -21,6 +21,8 @@ on:
       - "meta/**"
       - "tools.js"
       - ".github/workflows/build-logical-reasoning.yml"
+      - ".github/scripts/merge-static-export-assets.cjs"
+      - ".github/scripts/test-static-export-publisher.cjs"
   workflow_dispatch:
 
 permissions:
