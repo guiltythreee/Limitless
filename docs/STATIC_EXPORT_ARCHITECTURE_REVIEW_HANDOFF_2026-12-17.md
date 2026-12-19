@@ -338,7 +338,7 @@ The Bookkeys iframe smoke confirms that the route renders; it does not claim tha
 
 ## Latest checkpoint — 19 December 2026: publisher failure-path hardening
 
-**Current main:** `cfd7a10ef9d0f943fc7c0bc3e841dbcfbe702316`. **PR:** [#784](https://github.com/guiltythreee/Limitless/pull/784), branch `test/static-export-asset-closure`, head `7f268ca8325c78a33c9c09bbdada61629908813f`. At code-validation head `8f52b14d4ba035dfc0dda15f554ce7fb3d830c1a`, the branch compared 32 commits ahead and 0 behind current main, with 15 net changed paths.
+**Current main:** `cfd7a10ef9d0f943fc7c0bc3e841dbcfbe702316`. **PR:** [#784](https://github.com/guiltythreee/Limitless/pull/784), branch `test/static-export-asset-closure`, exact validated head `8f52b14d4ba035dfc0dda15f554ce7fb3d830c1a`. The branch compares 30 commits ahead and 0 behind current main, with 14 net changed paths.
 
 ### Independent finding and correction
 
@@ -350,14 +350,17 @@ All five publishers now follow one fail-closed outcome:
 - If PR creation fails but the second lookup finds a race-created PR, update that PR.
 - If the second lookup finds no PR, emit a GitHub Actions error and exit non-zero.
 
-The existing publisher contract test now asserts this terminal failure path across all five publisher implementations. No new publisher architecture, dependency, datastore, or production deployment path was introduced.
+The existing publisher contract test asserts this terminal failure path across all five publisher implementations. No new publisher architecture, dependency, datastore, or production deployment path was introduced.
 
 ### Preservation
 
 - Original validated pre-fix state: `backup/static-export-publisher-fail-closed-before-fix-20261219`.
 - Intermediate publisher patch: `backup/static-export-publisher-patch-before-tree-fix-20261219`.
+- Pre-final handoff state: `backup/static-export-safety-pre-final-handoff-20261219`.
 - Static-export implementation remains on the feature branch; no direct main push or production deployment occurred.
 
 ### Validation and merge boundary
 
-The previous head `b4a533a0ffdf57c5dca2ba929c757d9ab30a1e4b` passed the five module builds, isolated staging, five homepage checks, asset-closure validation and Wrangler dry-run. That result is historical for the new fail-closed code. The publisher implementation checkpoint is `7f268ca8325c78a33c9c09bbdada61629908813f`. Exact code-validation head `8f52b14d4ba035dfc0dda15f554ce7fb3d830c1a` passed all 44 check runs (27 success, 17 intentionally skipped, 0 failures), including the five-module isolated stage and Wrangler dry-run in run [#50508544019](https://github.com/guiltythreee/Limitless/actions/runs/50508544019). The corrected PR evidence gate passed in run [#50508543983](https://github.com/guiltythreee/Limitless/actions/runs/50508543983). Keep PR #784 open until exact-head checks pass and an independent human review is recorded. The production deploy job remains skipped on PR validation.
+Exact head `8f52b14d4ba035dfc0dda15f554ce7fb3d830c1a` passed all five module builds/regressions, publisher contract checks, all five built/staged homepage checks, isolated staging, content registry/search validation, asset closure and synthetic version-skew tests, root routes/shared assets/exclusions, and Wrangler dry-run. Agent PR evidence, Project status sync, site navigation, dashboard contracts, workflow security, OSV differential scan, Python verifiers, JupyterLite, EPUB, browser quality, upstream drift and integration-health also passed. Cloudflare PR validation passed with the production deploy job skipped. No production deployment occurred from this PR.
+
+Keep PR #784 open and unmerged pending independent human review of production publisher/deployment workflow changes. Do not auto-merge or bypass review. After a future approved merge, verify race recovery on a real main-branch export publication.
