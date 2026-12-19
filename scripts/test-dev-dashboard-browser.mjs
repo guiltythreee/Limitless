@@ -47,6 +47,17 @@ const sample = {
   deployment: { name: "Cloudflare production deployment", status: "completed", conclusion: "success", branch: "main", headSha: "abcdef0123456789", url: "https://github.com/guiltythreee/Limitless/actions/runs/123", updatedAt: "2026-12-17T10:00:00Z" },
 };
 
+// Simulate a source-owned profile whose unit ID has no matching course/topic/lesson
+// node. The Worker exposes it at discipline level rather than silently dropping it.
+const unassignedBrowserProfile = {
+  profileId: "probability.unassigned-profile", title: "Unassigned source profile",
+  profileStatus: "draft", topicCount: 0, topicsWithConceptsCount: 0, conceptCount: 0,
+  outcomeCount: 0, lessonCount: 0, referenceCount: 0, verifiedReferenceCount: 0,
+  pendingReferenceCount: 0, outcomeEvidence: {}, lessonEvidence: {},
+};
+sample.courses.curriculumTree.directories[0].children[0].children[0].children[0].qualityProfiles = [unassignedBrowserProfile];
+sample.courses.curriculumTree.directories[0].children[0].children[0].children[0].qualityProfileCount = 2;
+
 async function openDashboard({ session = { access_token: "test-session" }, apiStatus = 200, payload = sample, viewport = { width: 1280, height: 900 } } = {}) {
   const context = await browser.newContext({ viewport });
   await context.addInitScript((value) => { window.__dashboardTestSession = value; }, session);
@@ -86,9 +97,11 @@ try {
     assert.match(await page.locator("#course-list").textContent(), /Mapped topic evidence: 2 concepts/);
     assert.match(await page.locator("#course-list").textContent(), /Mapped lesson evidence — theory · examples · practice · not mapped: assessment/);
     assert.equal(await page.locator('#course-list [data-content-kind="lesson"]').count(), 1);
-    assert.equal(await page.locator("#course-list details").count(), 8);
+    assert.equal(await page.locator("#course-list details").count(), 9);
+    assert.match(await page.locator("#course-list").textContent(), /Curriculum quality profiles/);
+    assert.match(await page.locator("#course-list").textContent(), /Unassigned source profile/);
     const profileDisclosure = page.locator("#course-list .dev-quality-details");
-    assert.equal(await profileDisclosure.count(), 1);
+    assert.equal(await profileDisclosure.count(), 2);
     assert.equal(await profileDisclosure.evaluate((element) => element.open), false);
     await page.locator("#expand-curriculum").click();
     assert.equal(await page.locator("#course-list details[open]").count(), 7);
