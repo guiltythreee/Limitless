@@ -100,7 +100,6 @@ export default function Mt203() {
     questionCount: topic.questions.filter((question) => question.subtopicId === subtopic.id).length,
   })).filter((subtopic) => subtopic.questionCount > 0), [topic]);
   const activeSubtopicId = mappedSubtopics.some((subtopic) => subtopic.id === selectedSubtopicId) ? selectedSubtopicId : "";
-  const mappedQuestionCount = mappedSubtopics.reduce((sum, subtopic) => sum + subtopic.questionCount, 0);
   const quizQuestions = useMemo(() => topic ? filterQuestionsBySubtopic(topic.questions, activeSubtopicId || undefined) : [], [topic, activeSubtopicId]);
 
   useEffect(() => setSelectedSubtopicId(""), [currentStudyTopic]);
