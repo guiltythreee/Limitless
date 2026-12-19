@@ -86,6 +86,76 @@ test("an old document from Worker A is rejected by Worker B before Flight decode
   await expect(page).toHaveURL(/\/probability\/studies\/?$/);
 });
 
+test("a Worker B document survives rollback to Worker A by reloading before decoding A's payload", async ({ page }) => {
+  const previousOrigin = "http://127.0.0.1:4173";
+  const currentOrigin = "http://127.0.0.1:4174";
+  const documentResponses: Array<{ path: string; source: string; id: string }> = [];
+  const rscResponses: Array<{ status: number; requestId?: string; responseId?: string }> = [];
+  let currentDocumentId: string | undefined;
+  let rollbackDocumentId: string | undefined;
+  let rollbackActive = false;
+  let firstRscRoutedToPrevious = false;
+
+  page.on("response", (response) => {
+    if (!isRscPayload(response.url())) return;
+    rscResponses.push({
+      status: response.status(),
+      requestId: response.request().headers()["x-deployment-id"],
+      responseId: response.headers()["x-nextjs-deployment-id"],
+    });
+  });
+
+  await page.route("**/probability/**", async (route) => {
+    const request = route.request();
+    const requestUrl = new URL(request.url());
+    const pathAndSearch = requestUrl.pathname + requestUrl.search;
+
+    if (request.resourceType() === "document") {
+      const source = rollbackActive ? "previous" : "current";
+      const upstreamOrigin = rollbackActive ? previousOrigin : currentOrigin;
+      const upstream = await route.fetch({ url: upstreamOrigin + pathAndSearch });
+      const body = await upstream.text();
+      const id = body.match(/<html\b[^>]*\bdata-dpl-id=["']([^"']+)["']/i)?.[1];
+      if (!id) throw new Error(source + " Worker document did not contain data-dpl-id.");
+      documentResponses.push({ path: requestUrl.pathname, source, id });
+      if (source === "current") currentDocumentId = id;
+      else rollbackDocumentId = id;
+      await route.fulfill({ response: upstream, body });
+      return;
+    }
+
+    if (isRscPayload(request.url()) && !firstRscRoutedToPrevious) {
+      firstRscRoutedToPrevious = true;
+      rollbackActive = true;
+      await route.continue({ url: previousOrigin + pathAndSearch });
+      return;
+    }
+
+    if (rollbackActive) {
+      await route.continue({ url: previousOrigin + pathAndSearch });
+      return;
+    }
+
+    await route.continue();
+  });
+
+  await openStudies(page);
+
+  await expect.poll(() => rscResponses.some((result) => result.status === 409)).toBe(true);
+  const rejected = rscResponses.find((result) => result.status === 409);
+  expect(currentDocumentId).toMatch(/^probability-/);
+  expect(rejected?.requestId).toBe(currentDocumentId);
+  expect(rejected?.responseId).toBeUndefined();
+
+  await expect.poll(() => documentResponses.length).toBeGreaterThan(1);
+  expect(documentResponses[0]?.source).toBe("current");
+  expect(documentResponses[1]?.source).toBe("previous");
+  expect(documentResponses[1]?.path).toBe("/probability/studies/");
+  expect(rollbackDocumentId).toMatch(/^probability-.+-previous$/);
+  expect(rollbackDocumentId).not.toBe(currentDocumentId);
+  await expect(page).toHaveURL(/\/probability\/studies\/?$/);
+});
+
 test("a matching deployment ID keeps client-side navigation on verified RSC payloads", async ({ page }) => {
   const documentRequests: string[] = [];
   const rscResponses: Array<{ status: number; requestId?: string; responseId?: string }> = [];
