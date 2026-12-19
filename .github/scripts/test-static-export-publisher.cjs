@@ -5,6 +5,7 @@ const test = require("node:test");
 const publisher = readFileSync(".github/workflows/publish-static-export.yml", "utf8");
 const statistics = readFileSync(".github/workflows/build-statistics.yml", "utf8");
 const deploy = readFileSync(".github/workflows/deploy-cloudflare.yml", "utf8");
+const productionVerifier = readFileSync("scripts/verify-static-assets-production.mjs", "utf8");
 
 test("shared publisher is callable and declares typed module inputs", () => {
   assert.match(publisher, /^on:\n  workflow_call:/m);
@@ -82,5 +83,24 @@ test("publisher and contract-test changes trigger Statistics validation on push 
   ]) {
     const count = statistics.split("\n").filter((line) => line.trim() === `- "${path}"`).length;
     assert.equal(count, 2, `${path} must be included in both push and pull_request path filters`);
+  }
+});
+
+
+test("production route smoke checks reject visible 404 output on all five module homepages", () => {
+  assert.match(productionVerifier, /inspectStaticExportHomepage\(moduleKey, html\)/);
+  for (const module of ["probability", "logical-reasoning", "statistics", "linear-algebra", "metallurgy"]) {
+    assert.ok(productionVerifier.includes(`["/${module}/", "${module}"]`));
+  }
+});
+
+test("homepage verifier changes run CI tests without triggering a production deploy by themselves", () => {
+  const ignoreBlock = deploy.match(/paths-ignore:\n([\s\S]*?)\n  workflow_dispatch:/)?.[1] ?? "";
+  for (const path of [
+    "scripts/verify-static-assets-production.mjs",
+    "scripts/verify-static-export-pages.mjs",
+    "scripts/test-static-export-pages.mjs",
+  ]) {
+    assert.ok(ignoreBlock.includes(`"${path}"`), `${path} must not trigger production deployment by itself`);
   }
 });
