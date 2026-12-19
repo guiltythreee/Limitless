@@ -280,3 +280,7 @@ Cloudflare also documents version skew: old HTML can request hashed chunks that 
 
 
 **Immediate remediation:** [PR #871](https://github.com/guiltythreee/Limitless/pull/871) restores the five exact prior Probability assets (the two old book chunks and three build-ID manifests) from the immediately preceding export. It is awaiting exact-head checks; if merged, the normal validated Cloudflare deployment will publish the restored files. The durable publisher helper in this branch prevents the next export from deleting them again.
+
+### PR #784 current-main integration — 19 December 2026
+
+Current main advanced to `3918e94e3e813a0426f9701349d57800288d691f` through PR #872, which added `.github/scripts/merge-static-export-assets.cjs` and wired all five publishers to retain prior content-hashed `_next/static` assets while replacing HTML and route data. This is a material release-safety improvement and must be preserved. The static-export safety branch is being merged as a two-parent synchronization commit based on that main SHA, retaining the #872 publisher implementation and layering deterministic build IDs, recursive asset closure/version-skew checks, and the five-module homepage quality guard on top. Existing PR #784 validation and staging run #50459854131 passed on its previous head, but are historical after synchronization. A new exact-head CI run and a fresh non-production staging run are required. The production deployment workflow remains skipped for PR validation; no production deployment is authorized by this work.

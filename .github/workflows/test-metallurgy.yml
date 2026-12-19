@@ -6,16 +6,20 @@ on:
       - "metallurgy-source/**"
       - "shared/**"
       - ".github/workflows/test-metallurgy.yml"
-      - ".github/scripts/merge-static-export-assets.cjs"
-      - ".github/scripts/test-static-export-publisher.cjs"
+      - "scripts/derive-static-export-build-id.mjs"
+      - "scripts/test-static-export-build-id.mjs"
+      - "scripts/verify-static-export-pages.mjs"
+      - "scripts/test-static-export-pages.mjs"
   push:
     branches: [main]
     paths:
       - "metallurgy-source/**"
       - "shared/**"
       - ".github/workflows/test-metallurgy.yml"
-      - ".github/scripts/merge-static-export-assets.cjs"
-      - ".github/scripts/test-static-export-publisher.cjs"
+      - "scripts/derive-static-export-build-id.mjs"
+      - "scripts/test-static-export-build-id.mjs"
+      - "scripts/verify-static-export-pages.mjs"
+      - "scripts/test-static-export-pages.mjs"
   workflow_dispatch:
 
 permissions:
@@ -39,8 +43,6 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: metallurgy-source/package-lock.json
-      - name: Verify static-export asset-retention contract
-        run: node --test .github/scripts/test-static-export-publisher.cjs
       - name: Install dependencies
         working-directory: metallurgy-source
         run: npm ci
@@ -125,6 +127,10 @@ jobs:
       - name: Metallurgy study path curriculum and route validation
         working-directory: metallurgy-source
         run: npm run test:study-path
+      - name: Test static-export build-ID contract
+        run: node --test scripts/test-static-export-build-id.mjs
+      - name: Derive deterministic Metallurgy build ID
+        run: node scripts/derive-static-export-build-id.mjs metallurgy
       - name: Production static-export build
         working-directory: metallurgy-source
         run: npm run build
@@ -136,6 +142,10 @@ jobs:
         run: |
           test -f out/index.html
           test -d out/_next
+          node ../scripts/verify-static-export-pages.mjs out --module metallurgy
+          test -f .next/BUILD_ID
+          test "$(cat .next/BUILD_ID)" = "$LIMITLESS_BUILD_ID"
+          test -d "out/_next/static/$LIMITLESS_BUILD_ID"
           test -f out/mt200/index.html
           test -f out/mt200/practice/index.html
           test -f out/degree-planner/index.html
@@ -198,13 +208,13 @@ jobs:
 
           git_auth_header="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 --wrap=0)"
           git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $git_auth_header" fetch origin main
-          if ! git diff --quiet "$GITHUB_SHA" origin/main -- metallurgy-source/ shared/ .github/workflows/test-metallurgy.yml .github/scripts/merge-static-export-assets.cjs .github/scripts/test-static-export-publisher.cjs; then
+          if ! git diff --quiet "$GITHUB_SHA" origin/main -- metallurgy-source/ shared/ .github/workflows/test-metallurgy.yml; then
             echo "::error::Metallurgy inputs changed while this export was building. The newer main-branch build must publish instead."
             exit 1
           fi
 
           git checkout -B "$branch" origin/main
-          node .github/scripts/merge-static-export-assets.cjs --previous "metallurgy" --incoming "$export_dir" --target "metallurgy"
+          rsync -a --delete "$export_dir/" metallurgy/
           git add metallurgy/
 
           if git diff --cached --quiet; then

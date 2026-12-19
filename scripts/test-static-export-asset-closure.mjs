@@ -1,0 +1,229 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { compareStaticAssetCompatibility, inspectStaticAssetClosure } from "./static-export-asset-closure.mjs";
+
+async function fixture(files) {
+  const root = await mkdtemp(join(tmpdir(), "limitless-static-assets-"));
+  for (const [path, value] of Object.entries(files)) {
+    const target = join(root, path);
+    await mkdir(join(target, ".."), { recursive: true });
+    await writeFile(target, value);
+  }
+  return root;
+}
+
+test("walks every HTML page and follows local HTML, CSS, JS and srcset references", async (t) => {
+  const root = await fixture({
+    "index.html": '<link rel="stylesheet" href="/assets/site.css"><script src="/assets/app.js"></script><img srcset="/images/a.webp 1x, /images/b.webp 2x"><a href="/not-a-static-route/">Navigation only</a><style>.inline{background:url("/images/inline-bg.webp")}</style>',
+    "studies/index.html": '<a href="/index.html">Home</a><img src="/images/a.webp">',
+    "assets/site.css": 'body{background:url("../images/bg.webp")}@import "./nested.css";',
+    "assets/nested.css": '@font-face{src:url("/fonts/site.woff2")}',
+    "assets/app.js": 'const load = () => import("./lazy.js");',
+    "assets/lazy.js": 'export const ready = true;',
+    "images/a.webp": "a",
+    "images/b.webp": "b",
+    "images/bg.webp": "background",
+    "images/inline-bg.webp": "inline background",
+    "fonts/site.woff2": "font",
+  });
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const result = await inspectStaticAssetClosure(root, { allowlist: [] });
+  assert.equal(result.htmlCount, 2);
+  assert.deepEqual(result.missingReferences, []);
+  for (const path of ["assets/site.css", "assets/nested.css", "assets/app.js", "assets/lazy.js", "images/a.webp", "images/b.webp", "images/bg.webp", "images/inline-bg.webp", "fonts/site.woff2"]) {
+    assert.ok(result.referencedAssets.has(path), "expected closure to include " + path);
+  }
+});
+
+test("reports a missing asset referenced by any route", async (t) => {
+  const root = await fixture({
+    "index.html": '<script src="/assets/app.js"></script>',
+    "course/lesson/index.html": '<img src="/images/missing.webp">',
+    "assets/app.js": "export {};",
+  });
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const result = await inspectStaticAssetClosure(root, { allowlist: [] });
+  assert.equal(result.htmlCount, 2);
+  assert.equal(result.missingReferences.length, 1);
+  assert.equal(result.unapprovedMissingReferences.length, 1);
+  assert.equal(result.missingReferences[0].resolved, "images/missing.webp");
+});
+
+test("detects version-skew incompatibility in both directions", async (t) => {
+  const previous = await fixture({
+    "index.html": '<script src="/assets/old.js"></script>',
+    "assets/old.js": "export const oldRelease = true;",
+  });
+  const next = await fixture({
+    "index.html": '<script src="/assets/new.js"></script>',
+    "assets/new.js": "export const newRelease = true;",
+  });
+  t.after(() => Promise.all([
+    rm(previous, { recursive: true, force: true }),
+    rm(next, { recursive: true, force: true }),
+  ]));
+  const result = await compareStaticAssetCompatibility(previous, next, { allowlist: [] });
+  assert.equal(result.compatible, false);
+  assert.deepEqual(result.missingPreviousAssetsInNext, ["assets/old.js"]);
+  assert.deepEqual(result.missingNextAssetsInPrevious, ["assets/new.js"]);
+});
+
+test("a compatibility-union release passes when both versions retain both releases' assets", async (t) => {
+  const previous = await fixture({
+    "index.html": '<script src="/assets/old.js"></script>',
+    "assets/old.js": "export const oldRelease = true;",
+    "assets/new.js": "export const newRelease = true;",
+  });
+  const next = await fixture({
+    "index.html": '<script src="/assets/new.js"></script>',
+    "assets/old.js": "export const oldRelease = true;",
+    "assets/new.js": "export const newRelease = true;",
+  });
+  t.after(() => Promise.all([
+    rm(previous, { recursive: true, force: true }),
+    rm(next, { recursive: true, force: true }),
+  ]));
+  const result = await compareStaticAssetCompatibility(previous, next, { allowlist: [] });
+  assert.equal(result.compatible, true);
+});
+
+test("detects changed bytes under a shared root JavaScript asset path", async (t) => {
+  const previous = await fixture({
+    "index.html": '<script src="/site-theme.js"></script>',
+    "site-theme.js": "window.siteThemeVersion = 1;",
+  });
+  const next = await fixture({
+    "index.html": '<script src="/site-theme.js"></script>',
+    "site-theme.js": "window.siteThemeVersion = 2;",
+  });
+  t.after(() => Promise.all([
+    rm(previous, { recursive: true, force: true }),
+    rm(next, { recursive: true, force: true }),
+  ]));
+  const result = await compareStaticAssetCompatibility(previous, next, { allowlist: [] });
+  assert.equal(result.compatible, false);
+  assert.deepEqual(result.changedSharedAssets.map((asset) => asset.path), ["site-theme.js"]);
+});
+
+test("rejects changed bytes under a shared immutable asset path", async (t) => {
+  const previous = await fixture({
+    "index.html": '<script src="/probability/_next/static/chunks/app.js"></script>',
+    "probability/_next/static/chunks/app.js": "export const version = 1;",
+  });
+  const next = await fixture({
+    "index.html": '<script src="/probability/_next/static/chunks/app.js"></script>',
+    "probability/_next/static/chunks/app.js": "export const version = 2;",
+  });
+  t.after(() => Promise.all([
+    rm(previous, { recursive: true, force: true }),
+    rm(next, { recursive: true, force: true }),
+  ]));
+  const result = await compareStaticAssetCompatibility(previous, next, { allowlist: [] });
+  assert.equal(result.compatible, false);
+  assert.deepEqual(result.changedSharedAssets.map((asset) => asset.path), ["probability/_next/static/chunks/app.js"]);
+});
+
+
+
+test("follows literal side-effect imports from JavaScript assets", async (t) => {
+  const root = await fixture({
+    "index.html": '<script src="/assets/app.js"></script>',
+    "assets/app.js": 'import "./polyfills.js"; export const ready = true;',
+    "assets/polyfills.js": 'globalThis.limitlessReady = true;',
+  });
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const result = await inspectStaticAssetClosure(root, { allowlist: [] });
+  assert.deepEqual(result.missingReferences, []);
+  assert.ok(result.referencedAssets.has("assets/polyfills.js"));
+});
+
+test("ignores bare package imports and allows HTML page content to differ", async (t) => {
+  const previous = await fixture({
+    "index.html": '<a href="/course/index.html">Course</a><script src="/assets/app.js"></script>',
+    "course/index.html": "<h1>Previous release</h1>",
+    "assets/app.js": 'import React from "react"; export const ready = true;',
+  });
+  const next = await fixture({
+    "index.html": '<a href="/course/index.html">Course</a><script src="/assets/app.js"></script>',
+    "course/index.html": "<h1>Next release</h1>",
+    "assets/app.js": 'import React from "react"; export const ready = true;',
+  });
+  t.after(() => Promise.all([
+    rm(previous, { recursive: true, force: true }),
+    rm(next, { recursive: true, force: true }),
+  ]));
+  const result = await compareStaticAssetCompatibility(previous, next, { allowlist: [] });
+  assert.equal(result.compatible, true);
+  assert.deepEqual(result.previousMissingReferences, []);
+  assert.deepEqual(result.nextMissingReferences, []);
+});
+
+
+test("includes and follows lazy-loaded Next.js module chunks", async (t) => {
+  const root = await fixture({
+    "probability/index.html": '<script src="/probability/_next/static/chunks/main.js"></script>',
+    "probability/_next/static/chunks/main.js": 'const load = () => import("./route-chunk.js");',
+    "probability/_next/static/chunks/route-chunk.js": "export const route = true;",
+  });
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const result = await inspectStaticAssetClosure(root, { allowlist: [] });
+  assert.deepEqual(result.missingReferences, []);
+  assert.ok(result.referencedAssets.has("probability/_next/static/chunks/route-chunk.js"));
+});
+
+
+test("applies only exact allowlisted missing paths and reports resolved stale entries", async (t) => {
+  const missing = await fixture({
+    "index.html": '<img src="/legacy/missing.webp">',
+  });
+  const present = await fixture({
+    "index.html": '<img src="/legacy/missing.webp">',
+    "legacy/missing.webp": "now present",
+  });
+  t.after(() => Promise.all([
+    rm(missing, { recursive: true, force: true }),
+    rm(present, { recursive: true, force: true }),
+  ]));
+  const allowlist = [{
+    path: "legacy/missing.webp",
+    owner: "Test",
+    status: "deferred",
+    reason: "A fixture-only known exception.",
+  }];
+  const missingResult = await inspectStaticAssetClosure(missing, { allowlist });
+  assert.equal(missingResult.allowlistedMissingReferences.length, 1);
+  assert.equal(missingResult.unapprovedMissingReferences.length, 0);
+  assert.deepEqual(missingResult.staleAllowlistEntries, []);
+  const presentResult = await inspectStaticAssetClosure(present, { allowlist });
+  assert.equal(presentResult.staleAllowlistEntries.length, 1);
+});
+
+test("detects build-ID manifest path changes between Next.js releases", async (t) => {
+  const previous = await fixture({
+    "index.html": "<main>Previous</main>",
+    "probability/_next/static/old-build/_buildManifest.js": "self.__BUILD_MANIFEST = {};",
+    "probability/_next/static/old-build/_ssgManifest.js": "self.__SSG_MANIFEST = {};",
+  });
+  const next = await fixture({
+    "index.html": "<main>Next</main>",
+    "probability/_next/static/new-build/_buildManifest.js": "self.__BUILD_MANIFEST = {};",
+    "probability/_next/static/new-build/_ssgManifest.js": "self.__SSG_MANIFEST = {};",
+  });
+  t.after(() => Promise.all([
+    rm(previous, { recursive: true, force: true }),
+    rm(next, { recursive: true, force: true }),
+  ]));
+  const result = await compareStaticAssetCompatibility(previous, next, { allowlist: [] });
+  assert.equal(result.compatible, false);
+  assert.deepEqual(result.missingPreviousAssetsInNext, [
+    "probability/_next/static/old-build/_buildManifest.js",
+    "probability/_next/static/old-build/_ssgManifest.js",
+  ]);
+  assert.deepEqual(result.missingNextAssetsInPrevious, [
+    "probability/_next/static/new-build/_buildManifest.js",
+    "probability/_next/static/new-build/_ssgManifest.js",
+  ]);
+});

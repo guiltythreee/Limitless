@@ -754,3 +754,8 @@ Use issue [#535](https://github.com/guiltythreee/Limitless/issues/535) for the r
 5. Reassess a thin shared resilience contract only after the route pilots establish common semantics.
 
 **Boundaries:** no global query cache, Workbox/service worker, broad public/private cache, storage migration, learner-data change or production deploy. Browser-level throttling/offline/reconnect acceptance remains outstanding.
+
+
+### Static-export release safety — 19 December 2026 (PR #784)
+
+PR #784 is being synchronized with current main after PR #872 introduced the hashed-asset retention publisher. The synchronization must preserve the current `.github/scripts/merge-static-export-assets.cjs` contract and the updated publisher/workflow integrations; do not replay the stale publisher implementation from the PR branch. The isolated staging run #50459854131 passed all five module builds and byte-identical clean rebuilds, the five homepage checks, the asset-closure/version-skew suite, complete staged-tree verification, and Wrangler dry-run. The old exact-head CI is historical after main advanced. The PR remains unmerged pending fresh exact-head CI, fresh staging on the synchronized tree, and the required high-risk owner decision. No production deployment is part of this validation.

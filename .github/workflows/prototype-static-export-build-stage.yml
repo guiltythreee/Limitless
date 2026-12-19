@@ -127,21 +127,10 @@ jobs:
               exit 1
               ;;
           esac
-      - name: Derive deterministic Statistics build ID from export inputs
-        if: matrix.module == 'statistics'
-        shell: bash
-        run: |
-          set -euo pipefail
-          input_trees="$(
-            git rev-parse HEAD:statistics-source
-            git rev-parse HEAD:shared
-            git rev-parse HEAD:.github/workflows/build-statistics.yml
-            git rev-parse HEAD:.github/workflows/publish-static-export.yml
-            git rev-parse HEAD:.github/scripts/test-static-export-publisher.cjs
-            git rev-parse HEAD:.github/scripts/merge-static-export-assets.cjs
-          )"
-          build_id="$(printf '%s\n' "$input_trees" | sha256sum | cut -c1-20)"
-          echo "LIMITLESS_BUILD_ID=statistics-$build_id" >> "$GITHUB_ENV"
+      - name: Test static-export build-ID contract
+        run: node --test scripts/test-static-export-build-id.mjs
+      - name: Derive deterministic module build ID from export inputs
+        run: node scripts/derive-static-export-build-id.mjs "${{ matrix.module }}"
       - name: Build static module export
         working-directory: ${{ matrix.workspace }}
         run: npm run build
@@ -315,6 +304,12 @@ jobs:
             rsync -a --delete "$GITHUB_WORKSPACE/$module/" "$stage/$module/"
           done
           echo "LIMITLESS_STAGE_DIR=$stage" >> "$GITHUB_ENV"
+      - name: Test static-export homepage guard
+        run: node --test scripts/test-static-export-pages.mjs
+      - name: Verify all five staged module homepages
+        run: node scripts/verify-static-export-pages.mjs "$LIMITLESS_STAGE_DIR"
+      - name: Test recursive asset closure and release version-skew contract
+        run: node --test scripts/test-static-export-asset-closure.mjs
       - name: Build root content registry and validate fresh module outputs
         shell: bash
         run: |
