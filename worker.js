@@ -523,7 +523,17 @@ async function summary(env, origin) {
     try {
       let curriculumEvidence = null;
       if (results[8].status === "fulfilled") {
-        curriculumEvidence = parseGeneratedAssignment(results[8].value, "LIMITLESS_CURRICULUM_EVIDENCE");
+        try {
+          curriculumEvidence = parseGeneratedAssignment(results[8].value, "LIMITLESS_CURRICULUM_EVIDENCE");
+          if (!curriculumEvidence || !Array.isArray(curriculumEvidence.disciplines)) {
+            throw new Error("Generated curriculum evidence catalogue has an invalid shape.");
+          }
+        } catch (error) {
+          // Curriculum evidence is optional inventory data. A malformed generated
+          // projection must not hide the otherwise usable taxonomy and course tree.
+          warnings.push("Curriculum evidence inventory: " + sourceError(error));
+          curriculumEvidence = null;
+        }
       } else {
         warnings.push("Curriculum evidence inventory: " + sourceError(results[8].reason));
       }
