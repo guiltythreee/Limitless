@@ -257,7 +257,7 @@ Human visual/accessibility acceptance is still open: inspect the current preview
 
 **Academic boundary:** these checks establish only expression-to-key arithmetic consistency. They do not certify question wording, assumptions, derivations, units or academic correctness. The existing subject-review requirement remains in force. Do not expand the sidecar or alter canonical answers without independent academic review.
 
-**Engineering workflow boundary:** PR #788 adds a Copilot semantic review gate and is a high-risk `pull_request_target`/CI-security change. Its own evidence requires a manual hold until exact-head validation and first eligible post-merge runtime smoke; do not auto-merge it as routine work.
+**Historical engineering workflow proposal:** PR #788 proposed a Copilot semantic-review gate. It was not adopted as a lasting dependency and was superseded by the retirement in PR #849 (19 December 2026). This note does not describe an active workflow.
 
 **Next action:** calibrate Math-Verify's false-accept/false-reject behaviour with reviewed adversarial cases before expanding beyond the 22-case Probability sample. Keep Bookkeys local-only, avoid learner-facing labs, and keep all course-source changes behind the existing discipline-owned review process.
 

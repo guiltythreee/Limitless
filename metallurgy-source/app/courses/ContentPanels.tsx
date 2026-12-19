@@ -26,25 +26,36 @@ function Shell({ title, description, children }: { title: string; description: s
 
 const Loading = () => <div className="study-utility-empty"><p>Loading…</p></div>;
 const Empty = ({ text }: { text: string }) => <div className="study-utility-empty"><p>{text}</p></div>;
+const LoadError = ({ text, onRetry }: { text: string; onRetry?: () => void }) => (
+  <div className="study-utility-empty" role="alert">
+    <p>{text}</p>
+    {onRetry && <button className="btn" type="button" onClick={onRetry}>Retry</button>}
+  </div>
+);
 
 /** Theory notes: pick a topic, read its lesson. */
-export function TheoryPanel({ items, error }: { items: Items; error?: string }) {
+export function TheoryPanel({ items, error, onRetry }: { items: Items; error?: string; onRetry?: () => void }) {
   const withTheory = (items ?? []).filter((i) => i.lesson.sections.length > 0);
   const [picked, setPicked] = useState<string | null>(null);
   const current = withTheory.find((i) => i.topicId === picked) ?? withTheory[0];
   return (
     <Shell title="Theory notes" description={withTheory.length ? `${withTheory.length} topic${withTheory.length === 1 ? "" : "s"} with notes` : "Lessons for each topic"}>
-      {items === null ? <Loading /> : !current ? <Empty text={error || "No theory notes yet."} /> : (
+      {items === null ? <Loading /> : (
         <>
-          <div className="study-utility-toolbar" role="group" aria-label="Topics">
-            {withTheory.map((i) => (
-              <button key={i.topicId} className={i.topicId === current.topicId ? "btn btn-gold" : "btn"} aria-pressed={i.topicId === current.topicId} onClick={() => setPicked(i.topicId)}>
-                {i.title}
-              </button>
-            ))}
-          </div>
-          <h3 className="content-topic-head">{current.lesson.title}</h3>
-          <LessonView lesson={current.lesson} />
+          {error ? <LoadError text={error} onRetry={onRetry} /> : null}
+          {!current ? <Empty text="No theory notes yet." /> : (
+            <>
+              <div className="study-utility-toolbar" role="group" aria-label="Topics">
+                {withTheory.map((i) => (
+                  <button key={i.topicId} className={i.topicId === current.topicId ? "btn btn-gold" : "btn"} aria-pressed={i.topicId === current.topicId} onClick={() => setPicked(i.topicId)}>
+                    {i.title}
+                  </button>
+                ))}
+              </div>
+              <h3 className="content-topic-head">{current.lesson.title}</h3>
+              <LessonView lesson={current.lesson} />
+            </>
+          )}
         </>
       )}
     </Shell>
@@ -52,7 +63,7 @@ export function TheoryPanel({ items, error }: { items: Items; error?: string }) 
 }
 
 /** Formula sheet: every formula in the course, by topic, with a filter. */
-export function FormulaSheetPanel({ items, error }: { items: Items; error?: string }) {
+export function FormulaSheetPanel({ items, error, onRetry }: { items: Items; error?: string; onRetry?: () => void }) {
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
   const groups = (items ?? [])
@@ -64,17 +75,22 @@ export function FormulaSheetPanel({ items, error }: { items: Items; error?: stri
   const total = (items ?? []).reduce((n, i) => n + i.lesson.formulas.length, 0);
   return (
     <Shell title="Formula sheet" description={total ? `${total} formulas across the course` : "Every formula in one place"}>
-      {items === null ? <Loading /> : total === 0 ? <Empty text={error || "No formulas yet."} /> : (
+      {items === null ? <Loading /> : (
         <>
-          <div className="study-utility-toolbar">
-            <input className="field study-utility-control" type="search" placeholder="Filter formulas" aria-label="Filter formulas" value={query} onChange={(e) => setQuery(e.target.value)} />
-          </div>
-          {groups.length === 0 ? <Empty text="No formula matches that filter." /> : groups.map((g) => (
-            <div key={g.topicId}>
-              <h3 className="content-topic-head">{g.title}</h3>
-              <FormulaCards formulas={g.formulas} />
-            </div>
-          ))}
+          {error ? <LoadError text={error} onRetry={onRetry} /> : null}
+          {total === 0 ? <Empty text="No formulas yet." /> : (
+            <>
+              <div className="study-utility-toolbar">
+                <input className="field study-utility-control" type="search" placeholder="Filter formulas" aria-label="Filter formulas" value={query} onChange={(e) => setQuery(e.target.value)} />
+              </div>
+              {groups.length === 0 ? <Empty text="No formula matches that filter." /> : groups.map((g) => (
+                <div key={g.topicId}>
+                  <h3 className="content-topic-head">{g.title}</h3>
+                  <FormulaCards formulas={g.formulas} />
+                </div>
+              ))}
+            </>
+          )}
         </>
       )}
     </Shell>
@@ -82,17 +98,22 @@ export function FormulaSheetPanel({ items, error }: { items: Items; error?: stri
 }
 
 /** Worked examples: every example in the course, by topic. */
-export function ExamplesPanel({ items, error }: { items: Items; error?: string }) {
+export function ExamplesPanel({ items, error, onRetry }: { items: Items; error?: string; onRetry?: () => void }) {
   const groups = (items ?? []).filter((i) => i.lesson.examples.length > 0);
   const total = groups.reduce((n, g) => n + g.lesson.examples.length, 0);
   return (
     <Shell title="Worked examples" description={total ? `${total} worked example${total === 1 ? "" : "s"}` : "Problems solved step by step"}>
-      {items === null ? <Loading /> : total === 0 ? <Empty text={error || "No worked examples yet."} /> : groups.map((g) => (
-        <div key={g.topicId}>
-          <h3 className="content-topic-head">{g.title}</h3>
-          <ExampleCards examples={g.lesson.examples} />
-        </div>
-      ))}
+      {items === null ? <Loading /> : (
+        <>
+          {error ? <LoadError text={error} onRetry={onRetry} /> : null}
+          {total === 0 ? <Empty text="No worked examples yet." /> : groups.map((g) => (
+            <div key={g.topicId}>
+              <h3 className="content-topic-head">{g.title}</h3>
+              <ExampleCards examples={g.lesson.examples} />
+            </div>
+          ))}
+        </>
+      )}
     </Shell>
   );
 }
