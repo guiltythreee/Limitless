@@ -133,7 +133,7 @@ function isTestPath(value) {
 
 function isUiPath(value) {
   const path = normalizePath(value);
-  if (path.startsWith('scripts/') || isTestPath(path)) return false;
+  if (/(^|\/)scripts\//i.test(path) || isTestPath(path)) return false;
   return /\.(css|scss|sass|less|html?|js|mjs|tsx|jsx|svg|png|jpe?g|gif|webp|avif|woff2?|ttf|otf)$/i.test(path);
 }
 
