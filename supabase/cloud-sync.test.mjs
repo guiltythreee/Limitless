@@ -985,14 +985,14 @@ assert.equal(createB.window.LimitlessCloudSync.getStatus(), "conflict",
   "the losing concurrent insert becomes an explicit conflict");
 
 /* Pre-CAS outboxes have no trustworthy base revision and must never be replayed. */
-const legacyOutboxValue = JSON.stringify({ completed: ["legacy-offline-value"] });
+const legacyCasOutboxValue = JSON.stringify({ completed: ["legacy-offline-value"] });
 const legacyRemoteValue = JSON.stringify({ completed: ["newer-cloud-value"] });
-const legacyOutbox = await boot({
+const legacyCasOutbox = await boot({
   "limitless.cloud-sync.owner": USER_ID,
-  [PROGRESS_KEY]: legacyOutboxValue,
+  [PROGRESS_KEY]: legacyCasOutboxValue,
   [OUTBOX_KEY]: JSON.stringify([{
     storage_key: PROGRESS_KEY,
-    value_text: legacyOutboxValue,
+    value_text: legacyCasOutboxValue,
     is_deleted: false,
   }]),
 }, [{
@@ -1001,19 +1001,19 @@ const legacyOutbox = await boot({
   is_deleted: false,
   revision: 7,
 }]);
-assert.equal(legacyOutbox.window.LimitlessCloudSync.getStatus(), "conflict",
+assert.equal(legacyCasOutbox.window.LimitlessCloudSync.getStatus(), "conflict",
   "legacy outboxes fail closed instead of guessing their base revision");
-assert.equal(legacyOutbox.remoteRows[0].value_text, legacyRemoteValue,
+assert.equal(legacyCasOutbox.remoteRows[0].value_text, legacyRemoteValue,
   "a legacy outbox cannot overwrite the remote value");
-assert.equal(legacyOutbox.storage.getItem(PROGRESS_KEY), legacyOutboxValue,
+assert.equal(legacyCasOutbox.storage.getItem(PROGRESS_KEY), legacyCasOutboxValue,
   "the legacy local value is retained for explicit recovery");
-assert.equal(legacyOutbox.upserts.length, 0,
+assert.equal(legacyCasOutbox.upserts.length, 0,
   "no CAS call is attempted for an outbox with an unknown base revision");
-assert.equal(await legacyOutbox.window.LimitlessCloudSync.resolveConflict(PROGRESS_KEY, "cloud"), true,
+assert.equal(await legacyCasOutbox.window.LimitlessCloudSync.resolveConflict(PROGRESS_KEY, "cloud"), true,
   "the user can explicitly discard the legacy local version in favor of cloud");
-assert.equal(legacyOutbox.storage.getItem(PROGRESS_KEY), legacyRemoteValue,
+assert.equal(legacyCasOutbox.storage.getItem(PROGRESS_KEY), legacyRemoteValue,
   "cloud resolution restores the current remote value locally");
-assert.equal(legacyOutbox.storage.getItem(OUTBOX_KEY), null,
+assert.equal(legacyCasOutbox.storage.getItem(OUTBOX_KEY), null,
   "cloud resolution clears only the resolved local outbox record");
 
 /* Missing RPC / unapplied migration is fail-closed: no direct upsert fallback. */
