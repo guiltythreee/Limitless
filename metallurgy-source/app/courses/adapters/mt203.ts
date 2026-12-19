@@ -15,6 +15,7 @@ import {
   type Question as SourceQuestion,
 } from "../../mt203/types";
 import { LESSONS } from "../../data/lessons-mt203";
+import { QUESTION_SUBTOPIC } from "../../data/qbank/subtopic-map";
 import { mapLesson } from "./lesson";
 import type {
   CourseContentAdapter,
@@ -29,7 +30,7 @@ function toQuestion(q: SourceQuestion): Question {
     id: q.id,
     n: q.n,
     topicId: q.topic,
-    subtopicId: q.sub,
+    subtopicId: QUESTION_SUBTOPIC[q.id],
     type: q.type,
     difficulty: q.diff,
     rawDifficulty: q.diff,
