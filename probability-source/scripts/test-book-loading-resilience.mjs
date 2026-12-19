@@ -12,6 +12,7 @@ globalThis.localStorage = dom.window.localStorage;
 globalThis.CustomEvent = dom.window.CustomEvent;
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
+const originalFetch = globalThis.fetch;
 const { act, createElement: h } = await import("react");
 const { createRoot } = await import("react-dom/client");
 const BookOne = (await import("../app/book-01/BookOne.tsx")).default;
@@ -121,6 +122,6 @@ try {
   await testBookTwoReconnectRetry();
   console.log("Probability book loading resilience: partial content, manual retry and reconnect checks passed.");
 } finally {
-  delete globalThis.fetch;
+  globalThis.fetch = originalFetch;
   dom.window.close();
 }

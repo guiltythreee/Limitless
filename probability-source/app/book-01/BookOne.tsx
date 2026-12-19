@@ -301,12 +301,14 @@ export default function BookOne() {
   const activeKind = section === "problems" ? "Problem" : section === "theory" ? "Theoretical exercise" : "Self-test item";
 
   const changeChapter = (next: Chapter) => {
+    if (next !== chapter) {
+      setQuestionText("");
+      setSolutionText("");
+      setError("");
+      setLoading(true);
+      setRetryAttempt(0);
+    }
     setChapter(next);
-    setQuestionText("");
-    setSolutionText("");
-    setError("");
-    setLoading(true);
-    setRetryAttempt(0);
     setSection("problems");
     setActiveId("");
     setSearch("");
