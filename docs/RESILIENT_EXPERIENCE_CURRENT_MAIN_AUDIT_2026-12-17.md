@@ -1,12 +1,12 @@
 # Resilient Experience — current-main audit refresh
 
-**Audit date:** 17 December 2026 (IST)  
-**Exact source baseline:** `main` at `c0e59488a3820c9955706fbafe24c3afcb18f693`  
+**Audit date:** 19 December 2026 (IST; refreshed against current main)  
+**Exact source baseline:** `main` at `7dc05129ff51d02abcafa8b5abec6135bcea3060`  
 **Tracking issue:** [#699 — Resilient loading and network recovery](https://github.com/guiltythreee/Limitless/issues/699)  
 **Prior matrix:** `docs/RESILIENT_EXPERIENCE_AUDIT_MATRIX_2026-12-17.md`, currently carried on the separate, stale PR #711 branch.  
 **Purpose:** refresh the earlier source audit against current `main` without editing files owned by active PRs #711, #767, #769 or #765.
 
-This is a source-level audit. It does not claim that real-device throttling, offline/reconnect, or production fault injection has been completed.
+This is a source-level audit. The 19 December refresh also inspected the 42-commit delta from the prior `c0e5948` baseline, including the Cloudflare dashboard Worker, shared storage-health adapters and Supabase cloud-sync reconnect/backoff. It does not claim that real-device throttling, offline/reconnect, or production fault injection has been completed.
 
 ## Executive decision
 
@@ -41,8 +41,17 @@ This is a source-level audit. It does not claim that real-device throttling, off
 |---|---|---|
 | Immutable/versioned public assets | Static HTML/JS/CSS, Next exports, bundled lesson content | Use deployment-versioned asset URLs and the existing Cloudflare delivery path. Avoid serving mixed-version HTML/chunks across releases. |
 | Public dynamic data | Codeforces API, public CSES profile proxy | Keep endpoint-specific timeouts, bounded caching, and explicit stale/unavailable states. |
-| Authenticated account data | Supabase account progress and sync state | Never put in a public/shared cache. Preserve account isolation, auth boundaries, outbox and tombstone semantics. |
+| Authenticated account data | Supabase account progress and sync state | Never put in a public/shared cache. Preserve account isolation, auth boundaries, outbox and tombstone semantics. The current sync adapter now has a per-account durable outbox, bounded retry/backoff for transient hydration/upload errors, and immediate retry on `online`; auth failures are not treated as transient. |
 | Local/private learner data | Bookkeys IndexedDB/localStorage, course progress, Maths Trainer records, drafts and annotations | Keep each module's current owner and schema. Do not place in a global query cache or service-worker cache by default. |
+
+## Current-main delta checked — 19 December 2026
+
+The route-specific findings above were checked against current `main` at `7dc05129ff51d02abcafa8b5abec6135bcea3060`. The 42-commit delta from the previous `c0e5948` audit baseline adds several resilience-relevant owners; they must not be mistaken for a site-wide network layer:
+
+- **Supabase account sync:** `supabase/cloud-sync.js` now retains failed uploads in a per-account localStorage outbox, retries retryable hydration/upload failures with exponential backoff (1–30 seconds), and retries immediately on the browser `online` event. It treats `online` as a hint, not proof of reachability; a successful sync clears the retry timer and resets the backoff. HTTP 401/403 are not retried as network failures. `supabase/cloud-sync.test.mjs` exercises failed uploads, rejected transport promises, failed hydration followed by reconnect, and the non-retry of authentication failures. This is account-sync recovery only; it does not recover static lesson/chunk fetches.
+- **Private development dashboard Worker:** `worker.js` now serves `/api/internal/dev-dashboard/summary` behind Supabase identity verification and an owner-ID check. The response is `private, no-store`; auth and GitHub API calls use 10-second timeouts; GitHub response bodies are bounded to 3 MB and pagination is bounded. The Worker caches GitHub source responses internally for 180 seconds, while CSES profile HTML remains a separate five-minute public cache. Do not describe the Worker as a CSES-only proxy anymore, and do not infer that its private dashboard response is cached.
+- **Storage-health UI:** the shared `shared/storage/health.ts` contract and course-level `StorageHealthBanner` components are now present in Probability, Linear Algebra, Logical Reasoning and Metallurgy. These surface local storage read/write/conflict failures and offer owner-provided retry. They are durability/storage recovery, not a network-status controller; they do not establish offline content caching or cross-route reconnect behavior.
+- **Unchanged network gaps:** the hub Learning Pulse import catch still resolves to `null` without replacing the loading placeholder; Probability Book 01/02 still need direct retry for same-selection content failures; Metallurgy's indexed-file failure swallowing and MT200 zero-count issue remain on main and are addressed separately by PR #860. The main static asset delivery/version-skew problem remains distinct from request retry and is tracked by the static-export/deployment work.
 
 ## Reuse-before-build decisions
 
@@ -79,7 +88,7 @@ Recommended sequence:
 
 ## Validation limits
 
-- This refresh inspected source and project records on `main` at `c0e59488a3820c9955706fbafe24c3afcb18f693`. The current main baseline includes the non-production static-export staging prototype and a separate Reuse Before Build evidence-policy update; neither changes the audited route or data-owner source paths.
+- This refresh inspected source and project records on `main` at `7dc05129ff51d02abcafa8b5abec6135bcea3060`, including the current Supabase sync retry/backoff and private dashboard Worker. The findings above distinguish those bounded resilience mechanisms from missing static-content and hub recovery.
 - It did not change application code, dependencies, runtime cache policy, service-worker registration, hosting, learner data, Supabase rows or deployment configuration.
 - No live network-throttling, airplane-mode, reconnect or production fault-injection test was run.
 - The earlier matrix on PR #711 remains a useful historical record, but its source baseline predates 45 commits of current-main changes and must not be treated as the current audit by itself.
