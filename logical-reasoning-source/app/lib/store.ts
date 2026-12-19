@@ -164,7 +164,12 @@ function read(): State {
     readBlockedKind = null;
     reportStorageRecovered("Logical Reasoning", STORAGE_KEY, "read");
     reportStorageRecovered("Logical Reasoning", STORAGE_KEY, "conflict");
-    return migrate();
+    try {
+      return migrate();
+    } catch (error) {
+      reportReadFailure(error, "unavailable");
+      return EMPTY;
+    }
   } catch (error) {
     reportReadFailure(error, "invalid");
     return EMPTY;
