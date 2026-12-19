@@ -52,11 +52,11 @@ jobs:
 
             function meaningfulText(value) {
               return value
-                .replace(/^\s*[-*]\s+\[[ xX]\].*$/gim, "")
-                .replace(/^\s*\*\*[^*]+\*\*\s*$/gm, "")
-                .replace(/\[[^\]]+\]\([^)]+\)/g, "link")
+                .replace(/^\\s*[-*]\\s+\\[([ xX])\\]\\s*/gim, "")
+                .replace(/^\\s*\\*\\*[^*]+\\*\\*\\s*$/gm, "")
+                .replace(/\\[[^\\]]+\\]\\([^)]+\\)/g, "link")
                 .replace(/[|_>#]/g, "")
-                .replace(/\s+/g, " ")
+                .replace(/\\s+/g, " ")
                 .trim();
             }
 
