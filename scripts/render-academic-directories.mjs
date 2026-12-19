@@ -15,6 +15,7 @@ const cards = {
   humanities: ["◎", "learning-gold", "Explore knowledge"],
   "quant-trading": ["⌁", "learning-green", "Open pathway"],
   "game-theory": ["♟", "learning-gold", "Open domain"],
+  chess: ["♞", "learning-purple", "Coming soon"],
 };
 const branches = {
   analysis: "∫",
@@ -32,12 +33,15 @@ const esc = (value) => String(value).replaceAll("&", "&amp;").replaceAll("<", "&
 const allItems = (id) => taxonomy.directories.find((d) => d.id === id)?.items ?? [];
 const studies = allItems("studies-disciplines");
 const interdisciplinary = allItems("interdisciplinary-paths");
-const gamesStrategy = allItems("games-strategy").filter((item) => item.status !== "planned");
+const gamesStrategy = allItems("games-strategy");
 
 function homeCard(item, label) {
   const meta = cards[item.id];
   if (!meta) throw new Error("Missing homepage presentation metadata: " + item.id);
-  return '          <a class="learning-card ' + meta[1] + '" href="' + esc(item.route) + '"><span class="learning-symbol">' + meta[0] + '</span><span class="learning-label">' + label + '</span><strong>' + esc(item.title) + '</strong><small>' + esc(item.description) + '</small><span class="card-open">' + esc(meta[2]) + ' →</span></a>';
+  const content = '<span class="learning-symbol">' + meta[0] + '</span><span class="learning-label">' + label + '</span><strong>' + esc(item.title) + '</strong><small>' + esc(item.description) + '</small><span class="card-open">' + esc(meta[2]) + (item.status === "planned" ? "" : " →") + '</span>';
+  return item.status === "planned"
+    ? '          <div class="learning-card ' + meta[1] + '" aria-disabled="true">' + content + '</div>'
+    : '          <a class="learning-card ' + meta[1] + '" href="' + esc(item.route) + '">' + content + '</a>';
 }
 function replaceBetween(source, start, end, content, label) {
   const i = source.indexOf(start), j = source.indexOf(end);
