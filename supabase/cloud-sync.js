@@ -481,13 +481,23 @@
           throw error;
         }
         if (outcome.outcome === "conflict") {
-          row.conflict = conflictSnapshot(row, outcome, "remote-revision-changed");
+          const latestPending = pending.get(key);
+          const conflictTarget = latestPending && latestPending !== row &&
+            latestPending.base_revision === row.base_revision ? latestPending : row;
+          conflictTarget.conflict = conflictSnapshot(conflictTarget, outcome, "remote-revision-changed");
           if (!persistPending(userId)) throw new Error("Cloud conflict could not be saved to the local outbox.");
           continue;
         }
         if (Number.isInteger(outcome.revision)) revisionByKey.set(key, outcome.revision);
         else throw new Error("Cloud compare-and-set did not return the committed revision.");
-        if (pending.get(key) === row) pending.delete(key);
+        const latestPending = pending.get(key);
+        if (latestPending === row) pending.delete(key);
+        else if (latestPending && latestPending.base_revision === row.base_revision && !latestPending.conflict) {
+          // A newer local edit arrived while this write was in flight. It is
+          // causally after the accepted write, so advance its baseline to the
+          // revision just committed; any subsequent remote edit still fails CAS.
+          latestPending.base_revision = outcome.revision;
+        }
         if (!persistPending(userId)) throw new Error("Committed cloud progress could not be reconciled with the local outbox.");
       }
       if (activeUserId !== userId) return;
