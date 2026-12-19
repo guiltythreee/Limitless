@@ -1,12 +1,15 @@
 # Network Resilience — implementation handoff (19 December 2026)
 
 ## Scope
-First implementation milestone under [issue #699](https://github.com/guiltythreee/Limitless/issues/699). This work is separate from storage recovery (#828/#812) and does not change storage ownership or learner-data formats.
+Network-resilience work under [issue #699](https://github.com/guiltythreee/Limitless/issues/699). The first Metallurgy implementation has merged; the homepage Learning Pulse retry is the next bounded pilot. This work is separate from storage recovery (#828/#812) and does not change storage ownership or learner-data formats.
 
 ## Baseline and preservation
 - Base `main`: `7dc05129ff51d02abcafa8b5abec6135bcea3060`.
 - Backup branch: `backup/network-resilience-before-metallurgy-retry-20261219`.
-- Work branch: `fix/network-resilience-metallurgy-retry-20261219`.
+- First implementation branch: `fix/network-resilience-metallurgy-retry-20261219` (PR #860, merged).
+- Current homepage branch: `fix/network-resilience-home-pulse-retry-20261219`.
+- Current baseline: `f4f3272f5806234b11a3281d8cc88ba4fa8810b7`.
+- Current backup: `backup/home-pulse-network-recovery-pre-change-20261219`.
 - Prior work: PR #711's retry-hook/shared-panel pattern was inspected, but its branch is stale against current main and was not merged wholesale. Its useful pattern is adapted onto current main. Current main also contains the independent Supabase sync retry/backoff change from commit 7dc0512; this PR complements that account-sync recovery with static course-content recovery.
 
 ## Reuse decision
@@ -20,8 +23,15 @@ First implementation milestone under [issue #699](https://github.com/guiltythree
 - MT200 question-count fetches reject failed/non-question responses rather than converting them to zero. Weak-area and mastery views show a retryable unavailable state until valid counts load.
 - Existing content-panel tests are extended; a new loader + hook integration test is registered in the existing Metallurgy CI workflow.
 
-## Validation
-Pending exact-head execution. Required: `npm run test:resilience`, `node --import ./scripts/ts-resolve-hook.mjs scripts/test-lesson-content.mjs`, `node --import ./scripts/ts-resolve-hook.mjs scripts/test-content-panels.mjs`, and the complete Metallurgy workflow/build. Do not treat earlier PR #711 checks as evidence for this new branch.
+## Validation — Metallurgy pilot
+- PR #860 merged as `f4f3272f5806234b11a3281d8cc88ba4fa8810b7`.
+- Exact-head checks passed: Metallurgy regression/content/question-quality, shared question-quality/engine/core, site navigation, dashboard contract, browser quality, workflow security, Python verifiers, JupyterLite, EPUB, OSV differential scan, upstream drift and Agent PR evidence.
+- Browser throttling/offline/reconnect acceptance remains outstanding.
+
+## Current next pilot — homepage Learning Pulse
+- The static hub shell renders a permanent loading placeholder if `home-learning-intelligence.mjs` or one of its static dependencies fails to import. `home-dashboard.js` swallowed the rejection and returned `null`.
+- The current branch replaces that silent failure with an accessible unavailable state and a reload-to-retry control. A full document reload resets the browser module map, including failed transitive imports.
+- The existing learning-player contract workflow already runs `scripts/test-learning-intelligence-ui-contract.mjs`; that test now asserts the failure state and retry contract. Exact-head CI is pending. Required: `npm run test:resilience`, `node --import ./scripts/ts-resolve-hook.mjs scripts/test-lesson-content.mjs`, `node --import ./scripts/ts-resolve-hook.mjs scripts/test-content-panels.mjs`, and the complete Metallurgy workflow/build. Do not treat earlier PR #711 checks as evidence for this new branch.
 
 ## Boundaries
 No production deployment, generated exports, learner progress, localStorage keys, IndexedDB, Supabase records, Bookkeys/Lectern data, question identities or cache policies are changed. Browser throttling/offline/reconnect acceptance remains outstanding.
