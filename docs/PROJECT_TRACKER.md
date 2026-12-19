@@ -752,3 +752,20 @@ Use issue [#535](https://github.com/guiltythreee/Limitless/issues/535) for the r
 ### Validation still required
 
 Run the new resilience test, existing lesson-content/content-panel tests, Metallurgy regression suite, TypeScript/build checks and exact-head CI. Browser throttling/offline and reconnect acceptance remain unverified until a real browser run. This milestone is route-owned recovery, not a global network layer.
+
+## Network resilience follow-through — 19 December 2026
+
+- **Merged:** PR #863 restores homepage Learning Pulse after module-load failures.
+- **Merged:** PR #865 adds bounded retry and reconnect recovery to Probability book requests.
+- **Active high-risk review:** PR #866 bounds CSES profile Worker upstream requests; keep it on the separate manual-review path until the Worker security review is complete.
+- These route-level changes reuse existing loaders, hooks and tests; they do not establish a global cache/service-worker layer.
+
+## Cross-device progress consistency — 19 December 2026
+
+- **Implementation PR:** [#864](https://github.com/guiltythreee/Limitless/pull/864) (draft; migration and two-device acceptance gates outstanding), branch `feature/cross-device-progress-cas-current-main`, based on main `568fad057340d0eb5979f26fd39d48363133f047`, currently 11 commits ahead and 0 behind at head `49a808223403f1e3fcb561fff2362a490531bbb2`. Backups: `backup/cross-device-cas-prechange-20261219`, `backup/cross-device-progress-cas-pre-sync-20261219`, `backup/cross-device-cas-pre-main-sync-20261219`, `backup/cross-device-cas-before-tombstone-test-update-20261219`, `backup/cross-device-cas-before-getitem-fix-20261219`, and `backup/cross-device-cas-before-public-grants-hardening-20261219`.
+- Extends the existing `user_progress` table and per-account outbox with server-owned monotonic revisions and an authenticated atomic `compare_and_set_user_progress` RPC. Browser INSERT/UPDATE/DELETE are revoked; no unconditional-upsert fallback exists.
+- Each pending write records its base revision. Stale edits and tombstones preserve local and cloud versions as explicit conflicts; users choose which version to keep. Legacy outbox entries without a trusted base revision fail closed. Bookkeys/Lectern remain device-local.
+- Regression coverage includes offline-vs-online edits, competing first inserts, in-flight same-key edits, stale tombstones, legacy outboxes, explicit resolution, missing RPC, account switching and storage failures.
+- **Empty-product rollout:** there are currently no active users, so no learner maintenance notice/window is needed. This does not establish that the Supabase database has no existing rows; preserve and verify them.
+- **Implementation CI:** code head `49a808223403f1e3fcb561fff2362a490531bbb2` completed the relevant workflows successfully: Content Processing Engine, Logical Reasoning, Probability, Site navigation contract, P6 Learning Player Contract Types, Development dashboard security/contract tests and backlog automation. Agent PR evidence was skipped because the PR was draft. Later commits only correct the release-runbook ACL checks and document the CAS protocol in `supabase/README.md`; those documentation-only commits have no reported workflow runs. No implementation failures were reported.
+- **Release gate:** apply and verify `supabase/migrations/20261219_user_progress_compare_and_set.sql` in the intended Supabase project, then complete a disposable two-device acceptance test. The operator procedure and read-only SQL verification queries are in [`docs/SUPABASE_CAS_RELEASE_RUNBOOK_2026-12-19.md`](SUPABASE_CAS_RELEASE_RUNBOOK_2026-12-19.md). No Supabase connection is available in this session; do not merge or deploy the client before those checks.
