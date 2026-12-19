@@ -239,12 +239,9 @@ jobs:
               continue
             fi
 
-            if [[ "$author" != "dependabot[bot]" ]] && ! jq -e 'any(.[]; .name == "Independent semantic review" and .bucket == "pass")' <<< "$latest_checks" >/dev/null; then
-              report_status "WAITING_FOR_CHECKS" "Independent semantic review is missing or not passing on this exact PR head; trusted-main review must complete."
-              echo "Skip: independent semantic review is missing or not passing."
-              echo "::endgroup::"
-              continue
-            fi
+            # Subjective architecture/product review remains available through GitHub
+            # reviews and explicit hold labels. Auto-merge relies only on deterministic,
+            # exact-head CI and mapped validators; it never waits for model inference.
 
             while IFS= read -r required_workflow; do
               [[ -n "$required_workflow" ]] || continue
