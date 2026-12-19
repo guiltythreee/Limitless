@@ -5,7 +5,7 @@ import { extname, resolve, sep, join } from "node:path";
 import { chromium } from "../tools/typing-next-source/node_modules/playwright/index.mjs";
 
 const root = resolve(new URL("..", import.meta.url).pathname);
-const mime = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml" };
+const mime = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml" };
 const server = createServer((request, response) => {
   try {
     const pathname = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
@@ -115,6 +115,28 @@ try {
     assert.equal(await page.locator("#dashboard-content").isVisible(), false);
     await context.close();
     process.stdout.write("PASS authenticated non-owners see denial and no project data\n");
+  }
+  {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const page = await context.newPage();
+    let moduleRequests = 0;
+    await page.route("**/home-learning-intelligence.mjs", async (route) => {
+      moduleRequests += 1;
+      if (moduleRequests === 1) await route.abort("failed");
+      else await route.continue();
+    });
+    await page.goto(origin + "/", { waitUntil: "domcontentloaded" });
+    const recovery = page.locator("#learning-intelligence-content");
+    await recovery.locator(".learning-pulse-error[role='alert']").waitFor();
+    assert.match(await recovery.textContent(), /Your saved progress is unchanged/);
+    const reload = page.waitForNavigation({ waitUntil: "domcontentloaded" });
+    await page.getByRole("button", { name: "Reload the page to retry Learning Pulse" }).click();
+    await reload;
+    await recovery.locator(".learning-pulse-summary").waitFor();
+    assert.equal(moduleRequests, 2, "a failed module import is fetched again after a full document reload");
+    assert.match(await recovery.textContent(), /OVERALL SYLLABUS COMPLETION/);
+    await context.close();
+    process.stdout.write("PASS Learning Pulse recovers in a real browser after a failed module fetch and reload retry\n");
   }
   {
     const partial = { ...sample, issues: [], pullRequests: [], recentMerges: [], deployment: null, partial: true, warnings: ["GitHub is temporarily unavailable."] };
