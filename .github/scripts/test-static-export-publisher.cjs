@@ -60,7 +60,7 @@ test("Statistics caller keeps its build and wires the exact artifact and freshne
   const publisherPinLine = statistics.split("\n").find((entry) => entry.includes("publish-static-export.yml@")) || "";
   assert.match(publisherPinLine.split("@").pop().trim(), /^[0-9a-f]{40}$/);
   assert.match(statistics, /artifact_name: statistics-export-\$\{\{ github\.sha \}\}/);
-  assert.match(statistics, /source_pathspecs_json: /);
+  assert.match(statistics, /source_pathspecs_json: /);\n  assert.ok(statistics.includes("scripts/derive-static-export-build-id.mjs"));
   assert.ok(statistics.includes(".github/scripts/merge-static-export-assets.cjs"));
   assert.match(statistics, /LIMITLESS_AUTOMERGE_TOKEN: \$\{\{ secrets\.LIMITLESS_AUTOMERGE_TOKEN \}\}/);
   assert.match(statistics, /run: npm run build/);
