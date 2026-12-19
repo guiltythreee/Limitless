@@ -236,6 +236,33 @@ await test("owner receives read-only exact-head summary and private no-store res
   assert.ok(githubCalls.filter((call) => call.url.includes("/check-runs?") || call.url.includes("/contents/")).every((call) => call.init.headers.Authorization === undefined));
   assert.ok(githubCalls.filter((call) => !call.url.includes("/check-runs?") && !call.url.includes("/contents/")).every((call) => call.init.headers.Authorization === "Bearer github_read_only_test_token"));
 });
+await test("missing discipline entry in an otherwise valid evidence catalogue is labelled unavailable, not unregistered", async () => {
+  const partialEvidenceCatalogue = sampleEvidenceCatalogSource.replace(
+    /"disciplines":\[\{[\s\S]*?\}\]\}/,
+    '"disciplines":[]}',
+  );
+  globalThis.fetch = async (input) => {
+    const url = String(input);
+    if (url.startsWith("https://supabase.example/")) return response({ id: owner });
+    if (url.includes("/issues?") || url.includes("/pulls?")) return response([]);
+    if (url.includes("deploy-cloudflare.yml/runs") || url.includes("open-source-tooling.yml/runs")) return response({ workflow_runs: [] });
+    if (url.includes("/contents/studies-catalog.js")) return response(githubFile(sampleCatalogSource));
+    if (url.includes("/contents/shared/studies/academic-taxonomy.json")) return response(githubFile(JSON.stringify(sampleTaxonomy)));
+    if (url.includes("/contents/tooling/integrations/registry.json")) return response(githubFile(JSON.stringify(sampleIntegrationRegistry)));
+    if (url.includes("/contents/internal/dev-dashboard/curriculum-evidence-catalog.js")) return response(githubFile(partialEvidenceCatalogue));
+    throw new Error("Unexpected upstream URL: " + url);
+  };
+  const result = await worker.fetch(request("/api/internal/dev-dashboard/summary", { headers: { Authorization: "Bearer valid" } }), env);
+  const data = await result.json();
+  assert.equal(result.status, 200);
+  assert.ok(data.courses, "a partial optional inventory must not hide the registered curriculum tree");
+  const discipline = data.courses.curriculumTree.directories[0].children[0];
+  assert.equal(discipline.qualityEvidenceAvailable, false);
+  assert.equal(discipline.courseUnits.length, 1);
+  assert.equal(discipline.courseUnits[0].qualityEvidenceAvailable, false);
+  assert.match(data.warnings.join(" "), /Curriculum evidence inventory/);
+});
+
 await test("malformed curriculum evidence catalogue preserves the course tree and marks evidence unavailable", async () => {
   globalThis.fetch = async (input) => {
     const url = String(input);
