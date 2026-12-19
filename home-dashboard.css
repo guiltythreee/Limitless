@@ -648,8 +648,24 @@ html[data-theme="light"] .lectern-feature-cta { color:#5b4b2d;background:rgba(25
 .learning-pulse-footnote { margin: 12px 0 0; color: #a1b5c8; font-size: 11px; line-height: 1.55; }
 .learning-pulse-warning,
 .learning-pulse-error { margin: 12px 0 0; color: #f0ce94; font-size: 12px; line-height: 1.5; }
+.learning-pulse-retry {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  margin-top: 12px;
+  padding: 8px 13px;
+  border: 1px solid rgba(116,183,235,.42);
+  border-radius: 8px;
+  background: rgba(43,104,157,.2);
+  color: #e7f3ff;
+  font: 650 12px/1.2 Arial,sans-serif;
+  cursor: pointer;
+}
+.learning-pulse-retry:hover { border-color: rgba(116,183,235,.8); background: rgba(43,104,157,.34); }
+.learning-pulse-retry:focus-visible { outline: 2px solid #8ccaff; outline-offset: 3px; }
 
 html[data-theme="light"] .learning-intelligence-panel { background: rgba(255,255,255,.98); border-color: #b1c5d8; }
+html[data-theme="light"] .learning-pulse-retry { background:#edf6ff; border-color:#9ebbd6; color:#23496a; }
 html[data-theme="light"] .learning-pulse-summary { background: linear-gradient(110deg,#edf6ff,#f6faff); border-color: #c0d2e3; }
 html[data-theme="light"] .learning-pulse-summary-heading { color: #315d80; }
 html[data-theme="light"] .learning-pulse-summary-heading span:last-child,
