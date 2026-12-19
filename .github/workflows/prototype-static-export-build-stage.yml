@@ -393,7 +393,7 @@ jobs:
         run: |
           set -euo pipefail
           previous="$RUNNER_TEMP/limitless-static-stage-previous"
-          cp -a "$LIMITLESS_RSC_STAGE_DIR" "$previous"
+          cp -a "$LIMITLESS_STAGE_DIR" "$previous"
           node scripts/create-static-export-rsc-previous-fixture.mjs "$previous" | tee "$RUNNER_TEMP/rsc-previous-fixture.json"
       - name: Verify matching and stale RSC navigation in local Chromium
         working-directory: tools/typing-next-source
