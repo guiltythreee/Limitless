@@ -75,11 +75,49 @@
       'Long-term review: track rating variance, recurring mistakes, implementation bugs and topic weaknesses.'
     ]}
   ];
-  let roadmapState = {checks:{},resourceChecks:{},weekly:{solved:0,contests:0},weeklyManual:{contests:0},active:0,ready:[]};
-  function loadRoadmap() {
-    try { const saved=JSON.parse(localStorage.getItem(ROADMAP_KEY)||'{}'); roadmapState={...roadmapState,...saved,checks:saved.checks||{},resourceChecks:saved.resourceChecks||{},weekly:saved.weekly||{solved:0,contests:0},weeklyManual:{contests:(saved.weeklyManual&&saved.weeklyManual.contests)||0},ready:saved.ready||[],nextBandCounts:saved.nextBandCounts||{}}; if(roadmapState.taskSchemaVersion!==2){roadmapState.legacyChecks=roadmapState.checks;roadmapState.checks={};roadmapState.taskSchemaVersion=2;saveRoadmap();} } catch (_) {}
+  function defaultRoadmapState() {
+    return {checks:{},resourceChecks:{},weekly:{solved:0,contests:0},weeklyManual:{contests:0},active:0,ready:[],nextBandCounts:{}};
   }
-  function saveRoadmap() { try { localStorage.setItem(ROADMAP_KEY,JSON.stringify(roadmapState)); } catch (_) {} }
+  let roadmapState = defaultRoadmapState();
+  const roadmapStore = window.LimitlessStorageHealth.createJsonStore({
+    owner: 'Codeforces Road to Red',
+    key: ROADMAP_KEY,
+    fallback: defaultRoadmapState,
+    normalize(saved) {
+      for (const field of ["checks", "resourceChecks", "weekly", "weeklyManual", "nextBandCounts"]) {
+        const value = saved[field];
+        if (value != null && (typeof value !== "object" || Array.isArray(value))) {
+          throw new Error("Saved Road to Red field has an invalid format: " + field);
+        }
+      }
+      if (saved.ready != null && !Array.isArray(saved.ready)) {
+        throw new Error("Saved Road to Red ready list has an invalid format.");
+      }
+      return {
+        ...defaultRoadmapState(),
+        ...saved,
+        checks: saved.checks && typeof saved.checks === 'object' && !Array.isArray(saved.checks) ? saved.checks : {},
+        resourceChecks: saved.resourceChecks && typeof saved.resourceChecks === 'object' && !Array.isArray(saved.resourceChecks) ? saved.resourceChecks : {},
+        weekly: saved.weekly && typeof saved.weekly === 'object'
+          ? { solved: Number(saved.weekly.solved) || 0, contests: Number(saved.weekly.contests) || 0 }
+          : { solved: 0, contests: 0 },
+        weeklyManual: { contests: Number(saved.weeklyManual && saved.weeklyManual.contests) || 0 },
+        ready: Array.isArray(saved.ready) ? saved.ready : [],
+        nextBandCounts: saved.nextBandCounts && typeof saved.nextBandCounts === 'object' && !Array.isArray(saved.nextBandCounts) ? saved.nextBandCounts : {}
+      };
+    }
+  });
+  function loadRoadmap() {
+    roadmapState = roadmapStore.load();
+    if (!roadmapStore.isReadBlocked() && roadmapState.taskSchemaVersion !== 2) {
+      roadmapState.legacyChecks = roadmapState.checks;
+      roadmapState.checks = {};
+      roadmapState.taskSchemaVersion = 2;
+      saveRoadmap();
+    }
+  }
+  function saveRoadmap() { return roadmapStore.save(roadmapState); }
+
   function renderRoadmap(peak) {
     const activeByRating=stages.findIndex(s=>peak>=s.min&&peak<=s.max);
     if(activeByRating>=0 && !roadmapState.userSelected) roadmapState.active=activeByRating;

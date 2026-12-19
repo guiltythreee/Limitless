@@ -13,6 +13,7 @@
 // MT200 is the first user. MT201/MT202 keep their own copies until each is migrated
 // and proven equal by its regression suite.
 
+import { reportStorageFailure, reportStorageRecovered } from "../../../shared/storage/health";
 import {
   DEFAULT_DAILY_GOAL,
   MAX_ACTIVITIES,
@@ -70,14 +71,33 @@ const empty = (): CourseProgressRoot => ({ answered: {}, bookmarks: [], goal: DE
 export function createCourseProgress(cfg: CourseProgressConfig) {
   const { courseId, storageKey, topicOf } = cfg;
 
+  const owner = `Metallurgy ${courseId}`;
+  let readBlocked = false;
+  let pendingWrite: CourseProgressRoot | null | undefined;
+
+  function retryRead(): boolean {
+    load();
+    if (readBlocked) return false;
+    if (typeof window !== "undefined" && typeof window.location?.reload === "function") window.location.reload();
+    return true;
+  }
+
   function load(): CourseProgressRoot {
     if (typeof window === "undefined") return empty();
     try {
       const raw = window.localStorage.getItem(storageKey);
-      if (!raw) return empty();
+      if (raw === null) {
+        readBlocked = false;
+        reportStorageRecovered(owner, storageKey, "read");
+        return empty();
+      }
       const parsed: unknown = JSON.parse(raw);
-      if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) return empty();
+      if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
+        throw new Error("Saved course progress has an invalid root value.");
+      }
       const p = parsed as CourseProgressRoot;
+      readBlocked = false;
+      reportStorageRecovered(owner, storageKey, "read");
       return {
         ...p,
         answered: p.answered && typeof p.answered === "object" ? p.answered : {},
@@ -87,16 +107,40 @@ export function createCourseProgress(cfg: CourseProgressConfig) {
         goal: clampDailyGoal(p.goal ?? DEFAULT_DAILY_GOAL),
         goalByDay: sanitiseGoalByDay(p.goalByDay),
       };
-    } catch {
+    } catch (error) {
+      readBlocked = true;
+      reportStorageFailure({ owner, key: storageKey, operation: "read", error, retry: retryRead });
       return empty();
     }
   }
 
-  function save(p: CourseProgressRoot) {
+  function retryPendingWrite(): boolean {
+    if (readBlocked || pendingWrite === undefined || typeof window === "undefined") return false;
+    if (pendingWrite === null) {
+      try {
+        window.localStorage.removeItem(storageKey);
+        pendingWrite = undefined;
+        reportStorageRecovered(owner, storageKey, "write");
+        return true;
+      } catch (error) {
+        reportStorageFailure({ owner, key: storageKey, operation: "write", error, retry: retryPendingWrite });
+        return false;
+      }
+    }
+    return save(pendingWrite);
+  }
+
+  function save(p: CourseProgressRoot): boolean {
+    if (readBlocked || typeof window === "undefined") return false;
     try {
       window.localStorage.setItem(storageKey, JSON.stringify(p));
-    } catch {
-      /* storage unavailable - progress just will not persist */
+      pendingWrite = undefined;
+      reportStorageRecovered(owner, storageKey, "write");
+      return true;
+    } catch (error) {
+      pendingWrite = p;
+      reportStorageFailure({ owner, key: storageKey, operation: "write", error, retry: retryPendingWrite });
+      return false;
     }
   }
 
@@ -188,10 +232,16 @@ export function createCourseProgress(cfg: CourseProgressConfig) {
   }
 
   function reset() {
+    if (readBlocked) return false;
     try {
       window.localStorage.removeItem(storageKey);
-    } catch {
-      /* ignore */
+      pendingWrite = undefined;
+      reportStorageRecovered(owner, storageKey, "write");
+      return true;
+    } catch (error) {
+      pendingWrite = null;
+      reportStorageFailure({ owner, key: storageKey, operation: "write", error, retry: retryPendingWrite });
+      return false;
     }
   }
 
