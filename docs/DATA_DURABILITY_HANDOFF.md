@@ -74,3 +74,11 @@ The next phase should add a user-initiated, versioned static-asset pack with:
 6. No changes to the existing local progress format or account/cloud-sync ownership.
 
 Use the existing Math Trainer storage adapter and regression suite. Reuse the dependency-closure audit and established browser platform APIs before adding a new dependency. Workbox remains a candidate only if the native service-worker implementation proves insufficient.
+
+## Independent semantic review activation — 2026-12-19
+
+- Trusted-main semantic review workflow PR #799 is now merged on main at `18794300450af576518e69540655ef3f9f7aa722`.
+- The workflow is `.github/workflows/independent-semantic-review.yml`; it reads PR contents through GitHub's API, checks out trusted `main` only, and attaches an `Independent semantic review` check-run to the exact PR head. It does not check out or execute PR code.
+- PR #828 was opened before that workflow was merged. Its exact-head deterministic validation was green at `37ce5d4cb2e27cbc381c647e6a3eb3a81cac2ef2`, but independent semantic verification had not yet run.
+- This handoff update intentionally triggers a fresh `synchronize` event so the trusted-main workflow can review the updated exact head. The check must return schema-valid PASS; any failed, unavailable, incomplete or unknown result blocks merge.
+- The original PR head is preserved at `backup/storage-recovery-pr828-pre-independent-review-20261219`. No learner data, storage key, payload, migration, cloud-sync boundary or production deployment is changed by this documentation update.
