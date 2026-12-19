@@ -265,11 +265,20 @@ test("two-phase bridge rollout remains compatible through propagation and rollba
     "assets/old.js": "export const release = 'old';",
     "assets/new.js": "export const release = 'new';",
   });
+  const incompleteBridge = await fixture({
+    "index.html": '<script src="/assets/old.js"></script>',
+    "assets/old.js": "export const release = 'old';",
+  });
   t.after(() => Promise.all([
     rm(previous, { recursive: true, force: true }),
     rm(bridge, { recursive: true, force: true }),
     rm(next, { recursive: true, force: true }),
+    rm(incompleteBridge, { recursive: true, force: true }),
   ]));
+
+  const rejectedBridge = await compareStaticAssetCompatibility(incompleteBridge, next, { allowlist: [] });
+  assert.equal(rejectedBridge.compatible, false, "phase two must be rejected if the bridge omitted a next-release asset");
+  assert.deepEqual(rejectedBridge.missingNextAssetsInPrevious, ["assets/new.js"]);
 
   // Phase one publishes the previous HTML with the union of old and new assets.
   const previousToBridge = await compareStaticAssetCompatibility(previous, bridge, { allowlist: [] });
