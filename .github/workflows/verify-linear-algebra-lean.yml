@@ -1,0 +1,126 @@
+name: Verify Linear Algebra with Lean 4
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "linear-algebra-source/formal/**"
+      - ".github/workflows/verify-linear-algebra-lean.yml"
+  pull_request:
+    paths:
+      - "linear-algebra-source/formal/**"
+      - ".github/workflows/verify-linear-algebra-lean.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  formal-verification:
+    name: Build, audit and test the trust gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Build and audit the formalised lesson
+        id: clean-audit
+        uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+        with:
+          auto-config: "false"
+          build: "true"
+          test: "false"
+          use-mathlib-cache: "true"
+          axiom-audit: "true"
+          axiom-audit-allow: "propext,Classical.choice,Quot.sound"
+          axiom-audit-root: "LimitlessLinearAlgebra"
+          lake-package-directory: "linear-algebra-source/formal"
+
+      - name: Verify clean axiom audit passed
+        shell: bash
+        env:
+          AUDIT_STATUS: ${{ steps.clean-audit.outputs.axiom-audit-status }}
+        run: |
+          test "$AUDIT_STATUS" = "SUCCESS"
+
+      - name: Add an unfinished-proof negative fixture
+        working-directory: linear-algebra-source/formal
+        shell: bash
+        run: |
+          cat > LimitlessLinearAlgebra/NegativeSorry.lean <<'LEAN'
+          import LimitlessLinearAlgebra.RankNullity
+
+          namespace LimitlessLinearAlgebra
+
+          theorem deliberately_unfinished : True := by
+            sorry
+
+          end LimitlessLinearAlgebra
+          LEAN
+          printf '\nimport LimitlessLinearAlgebra.NegativeSorry\n' >> LimitlessLinearAlgebra.lean
+
+      - name: Prove the gate rejects sorry
+        id: sorry-audit
+        continue-on-error: true
+        uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+        with:
+          auto-config: "false"
+          build: "true"
+          test: "false"
+          use-mathlib-cache: "true"
+          axiom-audit: "true"
+          axiom-audit-allow: "propext,Classical.choice,Quot.sound"
+          axiom-audit-root: "LimitlessLinearAlgebra"
+          lake-package-directory: "linear-algebra-source/formal"
+
+      - name: Assert sorry was rejected
+        shell: bash
+        env:
+          AUDIT_STATUS: ${{ steps.sorry-audit.outputs.axiom-audit-status }}
+        run: |
+          test "$AUDIT_STATUS" = "FAILURE"
+
+      - name: Replace the fixture with an unapproved axiom
+        working-directory: linear-algebra-source/formal
+        shell: bash
+        run: |
+          sed -i '/import LimitlessLinearAlgebra.NegativeSorry/d' LimitlessLinearAlgebra.lean
+          rm LimitlessLinearAlgebra/NegativeSorry.lean
+          cat > LimitlessLinearAlgebra/NegativeAxiom.lean <<'LEAN'
+          import LimitlessLinearAlgebra.RankNullity
+
+          namespace LimitlessLinearAlgebra
+
+          axiom deliberately_unapproved : True
+
+          theorem depends_on_unapproved_axiom : True :=
+            deliberately_unapproved
+
+          end LimitlessLinearAlgebra
+          LEAN
+          printf '\nimport LimitlessLinearAlgebra.NegativeAxiom\n' >> LimitlessLinearAlgebra.lean
+
+      - name: Prove the gate rejects unapproved axioms
+        id: unapproved-axiom-audit
+        continue-on-error: true
+        uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+        with:
+          auto-config: "false"
+          build: "true"
+          test: "false"
+          use-mathlib-cache: "true"
+          axiom-audit: "true"
+          axiom-audit-allow: "propext,Classical.choice,Quot.sound"
+          axiom-audit-root: "LimitlessLinearAlgebra"
+          lake-package-directory: "linear-algebra-source/formal"
+
+      - name: Assert unapproved axiom was rejected
+        shell: bash
+        env:
+          AUDIT_STATUS: ${{ steps.unapproved-axiom-audit.outputs.axiom-audit-status }}
+        run: |
+          test "$AUDIT_STATUS" = "FAILURE"
