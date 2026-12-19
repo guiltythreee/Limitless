@@ -9,7 +9,6 @@ const requiredFiles = [
   "meta/index.html", "meta/meta.js", "shared/rewards.mjs",
   "supabase/config.js", "supabase/client.js", "supabase/cloud-sync.js", "supabase/auth.js",
   "content-registry.json", "search-index.json",
-  "tools/typing/index.html", "tools/typing/bookkeys-app/index.html", "tools/typing/bookkeys-app/_next",
   "tools/math/index.html", "tools/math/retention-review.js",
   "tooling/labs/pyodide/index.html", "tooling/labs/pyodide/app.js",
   "tooling/labs/pyodide/python-worker.js", "tooling/labs/jsxgraph/index.html",
@@ -25,7 +24,8 @@ const moduleRoutes = [
 const moduleRoots = ["probability", "logical-reasoning", "statistics", "linear-algebra", "metallurgy"];
 const forbiddenRoots = [
   "probability-source", "logical-reasoning-source", "statistics-source",
-  "linear-algebra-source", "metallurgy-source", "tools/typing-next-source", "node_modules",
+  "linear-algebra-source", "metallurgy-source", "tools/typing", "tools/typing-next-source",
+  "tools/typing-next-preview", "node_modules",
 ];
 async function exists(path) {
   try { await stat(path); return true; }
@@ -73,21 +73,7 @@ for (const moduleName of moduleRoots) {
     assert.ok(await exists(target), "Module references missing staged asset: " + value);
   }
 }
-const bookkeysHtml = await readFile(join(root, "tools/typing/bookkeys-app/index.html"), "utf8");
-assert.match(bookkeysHtml, /Type your way through the books you love/i,
-  "Bookkeys static export must contain its server-rendered home interface");
-assert.match(bookkeysHtml, /_next\//, "Bookkeys export must reference Next.js assets");
-const bookkeysAssets = [...bookkeysHtml.matchAll(/<(?:script|link)\b[^>]*(?:src|href)=["']([^"']*\/_next\/[^"']+)["'][^>]*>/gi)]
-  .map((match) => match[1]);
-assert.ok(bookkeysAssets.length > 0, "Bookkeys HTML must reference static Next.js assets");
-for (const value of bookkeysAssets) {
-  const pathname = new URL(value, "https://staging.invalid/tools/typing/bookkeys-app/").pathname;
-  assert.ok(await exists(join(root, decodeURIComponent(pathname.slice(1)))),
-    "Bookkeys references missing staged asset: " + value);
-}
-const typingShell = await readFile(join(root, "tools/typing/index.html"), "utf8");
-assert.match(typingShell, /<iframe[^>]+src=["']bookkeys-app\//i,
-  "Bookkeys host shell must embed the static app directly");
+// Bookkeys is intentionally excluded from this prototype stage while its Node migration is deferred.
 const mathHtml = await readFile(join(root, "tools/math/index.html"), "utf8");
 assert.match(mathHtml, /<title>Math Trainer — Limitless<\/title>/,
   "Maths Trainer static shell is missing");
@@ -139,5 +125,5 @@ for (const moduleName of moduleRoots) {
 console.log(JSON.stringify({
   stage: root, files: allFiles.length, bytes, moduleStats,
   routesVerified: moduleRoutes.length, htmlPagesChecked: assetClosure.htmlCount, assetReferencesChecked: assetClosure.referencedAssets.size, allowlistedAssetExceptions: assetClosure.allowlistedMissingReferences.length, rootAssetsVerified: requiredFiles.length,
-  sourceWorkspacesExcluded: forbiddenRoots.length, cacheAndMarkerFilesExcluded: true,
+  excludedRoots: forbiddenRoots.length, cacheAndMarkerFilesExcluded: true,
 }, null, 2));
