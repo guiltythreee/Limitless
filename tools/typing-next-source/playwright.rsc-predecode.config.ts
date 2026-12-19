@@ -1,8 +1,10 @@
 import { defineConfig } from "@playwright/test";
 
-const stageDir = process.env.LIMITLESS_RSC_STAGE_DIR;
-if (!stageDir) {
-  throw new Error("LIMITLESS_RSC_STAGE_DIR must point at the isolated static-export stage.");
+const currentStage = process.env.LIMITLESS_RSC_STAGE_DIR;
+const previousStage = process.env.LIMITLESS_RSC_PREVIOUS_STAGE_DIR;
+const stateRoot = process.env.LIMITLESS_RSC_STATE_DIR;
+if (!currentStage || !previousStage || !stateRoot) {
+  throw new Error("Both staged asset roots and a local Wrangler state directory are required.");
 }
 
 export default defineConfig({
@@ -13,15 +15,15 @@ export default defineConfig({
   timeout: 45_000,
   expect: { timeout: 10_000 },
   use: {
-    baseURL: "http://127.0.0.1:4173",
+    baseURL: "http://127.0.0.1:4174",
     browserName: "chromium",
     headless: true,
     trace: "retain-on-failure",
   },
   webServer: {
-    command: 'npx --yes wrangler@4.175.0 dev --config "' + stageDir + '/.github/prototypes/wrangler.rsc-predecode.jsonc" --ip 127.0.0.1 --port 4173 --local --persist-to "$RUNNER_TEMP/wrangler-rsc-predecode-state"',
-    url: "http://127.0.0.1:4173/probability/",
+    command: "node ../../scripts/start-rsc-prototype-workers.mjs",
+    url: "http://127.0.0.1:4174/probability/",
     reuseExistingServer: false,
-    timeout: 60_000,
+    timeout: 90_000,
   },
 });
