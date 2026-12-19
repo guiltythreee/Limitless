@@ -458,12 +458,12 @@ export default function Mt203() {
                             ))}
                           </select>
                           <p className="sub" style={{ margin: "0.45rem 0 0" }}>
-                            Subtopic tags currently cover {mappedQuestionCount} of {topic.questions.length} questions in this topic. Unmapped questions remain in All questions.
+                            The filter uses MT203’s validated primary subtopic map. Question IDs and existing progress remain unchanged.
                           </p>
                         </>
                       ) : (
                         <p className="sub" style={{ margin: 0 }}>
-                          No questions in this topic have verified subtopic mappings yet. All questions remain available.
+                          No validated subtopic assignments are available for this topic. All questions remain available.
                         </p>
                       )}
                     </div>
