@@ -80,9 +80,15 @@ select
   has_function_privilege('anon',
     'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint)',
     'EXECUTE') as anon_can_execute,
-  has_function_privilege('public',
-    'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint)',
-    'EXECUTE') as public_can_execute;
+  coalesce((
+    select bool_or(acl.grantee = 0 and acl.privilege_type = 'EXECUTE')
+    from aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) as acl
+  ), false) as public_can_execute
+from pg_proc p
+join pg_namespace n on n.oid = p.pronamespace
+where n.nspname = 'public'
+  and p.proname = 'compare_and_set_user_progress'
+  and p.oid = 'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint)'::regprocedure;
 ```
 
 Expected: exactly the five-argument UUID/text/text/boolean/bigint function exists; `security_definer` is true; its settings include an empty search path; authenticated execute is true; anon and public execute are false.
@@ -93,14 +99,14 @@ Expected: exactly the five-argument UUID/text/text/boolean/bigint function exist
 select
   grantee,
   privilege_type
-from information_schema.role_table_grants
+from information_schema.table_privileges
 where table_schema = 'public'
   and table_name = 'user_progress'
   and grantee in ('anon', 'authenticated', 'PUBLIC')
 order by grantee, privilege_type;
 ```
 
-Expected: authenticated has SELECT only; anon and PUBLIC have no table privileges. If the output differs, stop rollout and investigate before publishing the client.
+Expected: authenticated has SELECT only; anon and PUBLIC have no table privileges. This uses `table_privileges` so grants to PUBLIC are included in the inspection. If the output differs, stop rollout and investigate before publishing the client.
 
 ### Existing rows remain intact
 
