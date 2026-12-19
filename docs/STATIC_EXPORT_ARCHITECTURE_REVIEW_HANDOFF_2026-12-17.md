@@ -292,7 +292,7 @@ PR #784 is a stale, broad branch with unrelated storage, curriculum and UI work.
 
 ### Known exceptions and limitations
 
-The allowlist has 17 entries: one optional Codeforces contest-data file and 16 missing PDF.js viewer images tracked by issue #787. Bookkeys is excluded from this stage rather than allowlisted; its route and deferred Node migration remain tracked separately by issue #394. These are recorded exceptions, not repaired assets. This stage neither builds nor validates Bookkeys. Lectern vendor assets are not changed here.
+The allowlist has 17 entries: one optional Codeforces contest-data file and 16 missing PDF.js viewer images tracked by issue #787. Bookkeys app assets are excluded from this stage rather than allowlisted; a non-production placeholder preserves the registered route, while the deferred Node migration remains tracked separately by issue #394. These are recorded exceptions, not repaired assets. This stage does not build or feature-validate Bookkeys; it only checks that the registered route resolves to an explicit non-production placeholder. Lectern vendor assets are not changed here.
 
 The old/new release compatibility comparator is a diagnostic utility with synthetic tests; it is **not** connected to the production deployment workflow. PR #869 also adds a static contract test that keeps each module's build inputs, publisher freshness path and production freshness path aligned. The stage workflow is still a non-production prototype. Production continues to serve committed static exports and uses the existing fail-closed source-freshness guard. This work does not approve a build-at-deploy migration or claim that production version-skew compatibility has been fully proven.
 
