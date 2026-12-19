@@ -6,6 +6,8 @@ The `Verified PR auto-merge` workflow checks open pull requests every ten minute
 
 The lightweight `.github/workflows/dispatch-verified-pr-auto-merge.yml` workflow dispatches the trusted-main controller after relevant PR validation workflows complete. This closes the stale-branch recheck loop: when the controller updates an eligible branch against current `main`, the new head's validation runs complete and trigger another controller evaluation without waiting for the periodic schedule.
 
+The controller's scheduled queue scan also backfills semantic reviews for already-open PRs. It performs this exact-head check before source-path classification, so a high-risk PR can still receive an independent semantic assessment while remaining ineligible for automatic merge under the existing policy. A check already present on the exact head prevents another dispatch; missing checks are dispatched through the existing workflow using the controller's existing automation token.
+
 The dispatcher:
 - listens only for completion of the explicitly listed repository validation workflows;
 - proceeds only when the completed run was triggered by the repository owner on a pull request whose head repository is this repository;
