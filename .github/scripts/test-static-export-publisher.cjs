@@ -98,29 +98,46 @@ test("static export merge retains old hashed assets but replaces HTML and route 
   const incoming = path.join(root, "incoming");
   try {
     await fs.mkdir(path.join(previous, "_next", "static", "chunks"), { recursive: true });
-    await fs.mkdir(path.join(previous, "_next", "static", "build-old"), { recursive: true });
+    await fs.mkdir(path.join(previous, "_next", "static", "RVDBhc8OVagy8FXsJiMHW"), { recursive: true });
     await fs.mkdir(path.join(incoming, "_next", "static", "chunks"), { recursive: true });
     await fs.mkdir(path.join(incoming, "_next", "static", "build-new"), { recursive: true });
-    await fs.writeFile(path.join(previous, "index.html"), '<script src="/_next/static/chunks/old-page.js"></script>');
+    await fs.writeFile(path.join(previous, "index.html"), '<script src="/_next/static/chunks/2lwywzvzh897x.js"></script>');
+    const oldBookOneHtml = '<script src="/probability/_next/static/chunks/2lwywzvzh897x.js"></script>';
+    const oldBookTwoHtml = '<script src="/probability/_next/static/chunks/1wi426lu3h1wi.js"></script>';
+    await fs.mkdir(path.join(previous, "book-01"), { recursive: true });
+    await fs.mkdir(path.join(previous, "book-02"), { recursive: true });
+    await fs.mkdir(path.join(incoming, "book-01"), { recursive: true });
+    await fs.mkdir(path.join(incoming, "book-02"), { recursive: true });
+    await fs.writeFile(path.join(previous, "book-01", "index.html"), oldBookOneHtml);
+    await fs.writeFile(path.join(previous, "book-02", "index.html"), oldBookTwoHtml);
+    await fs.writeFile(path.join(incoming, "book-01", "index.html"), "new-book-one-html");
+    await fs.writeFile(path.join(incoming, "book-02", "index.html"), "new-book-two-html");
     await fs.writeFile(path.join(previous, "book.json"), '{"version":"old"}');
     await fs.writeFile(path.join(previous, ".source-commit"), "old-source");
-    await fs.writeFile(path.join(previous, "_next", "static", "chunks", "old-page.js"), "old-page-chunk");
-    await fs.writeFile(path.join(previous, "_next", "static", "build-old", "_buildManifest.js"), "old-build-manifest");
+    await fs.writeFile(path.join(previous, "_next", "static", "chunks", "2lwywzvzh897x.js"), "old-book-one-chunk");
+    await fs.writeFile(path.join(previous, "_next", "static", "chunks", "1wi426lu3h1wi.js"), "old-book-two-chunk");
+    await fs.writeFile(path.join(previous, "_next", "static", "RVDBhc8OVagy8FXsJiMHW", "_buildManifest.js"), "old-build-manifest");
     await fs.writeFile(path.join(incoming, "index.html"), '<script src="/_next/static/chunks/new-page.js"></script>');
     await fs.writeFile(path.join(incoming, "book.json"), '{"version":"new"}');
     await fs.writeFile(path.join(incoming, ".source-commit"), "new-source");
     await fs.writeFile(path.join(incoming, "_next", "static", "chunks", "new-page.js"), "new-page-chunk");
+    await fs.writeFile(path.join(incoming, "_next", "static", "chunks", "new-book-02.js"), "new-book-two-chunk");
     await fs.writeFile(path.join(incoming, "_next", "static", "build-new", "_buildManifest.js"), "new-build-manifest");
 
     const result = await mergeStaticExportAssets({ previousDir: previous, incomingDir: incoming, targetDir: previous });
 
-    assert.equal(result.retainedAssets, 2);
-    assert.equal(result.totalAssets, 4);
+    assert.equal(result.retainedAssets, 3);
+    assert.equal(result.totalAssets, 6);
     assert.match(await fs.readFile(path.join(previous, "index.html"), "utf8"), /new-page\.js/);
     assert.equal(await fs.readFile(path.join(previous, ".source-commit"), "utf8"), "new-source");
     assert.equal(await fs.readFile(path.join(previous, "book.json"), "utf8"), '{"version":"new"}');
-    assert.equal(await fs.readFile(path.join(previous, "_next", "static", "chunks", "old-page.js"), "utf8"), "old-page-chunk");
-    assert.equal(await fs.readFile(path.join(previous, "_next", "static", "build-old", "_buildManifest.js"), "utf8"), "old-build-manifest");
+    assert.equal(await fs.readFile(path.join(previous, "_next", "static", "chunks", "2lwywzvzh897x.js"), "utf8"), "old-book-one-chunk");
+    assert.equal(await fs.readFile(path.join(previous, "_next", "static", "chunks", "1wi426lu3h1wi.js"), "utf8"), "old-book-two-chunk");
+    assert.equal(await fs.readFile(path.join(previous, "book-01", "index.html"), "utf8"), "new-book-one-html");
+    assert.equal(await fs.readFile(path.join(previous, "book-02", "index.html"), "utf8"), "new-book-two-html");
+    assert.ok(oldBookOneHtml.includes("2lwywzvzh897x.js"));
+    assert.ok(oldBookTwoHtml.includes("1wi426lu3h1wi.js"));
+    assert.equal(await fs.readFile(path.join(previous, "_next", "static", "RVDBhc8OVagy8FXsJiMHW", "_buildManifest.js"), "utf8"), "old-build-manifest");
     assert.equal(await fs.readFile(path.join(previous, "_next", "static", "chunks", "new-page.js"), "utf8"), "new-page-chunk");
   } finally {
     await fs.rm(root, { recursive: true, force: true });
