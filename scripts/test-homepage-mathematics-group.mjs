@@ -30,7 +30,9 @@ assert.ok(gamesStart >= 0 && gamesEnd > gamesStart, "Games & Strategy directory 
 const gamesSection = home.slice(gamesStart, gamesEnd);
 assert.ok(gamesSection.includes('href="game-theory/"'), "Game Theory must appear under Games & Strategy");
 assert.ok(gamesSection.includes("<strong>Game Theory</strong>"), "Game Theory must remain visibly named in its learning domain");
-assert.ok(!gamesSection.includes('href="chess/"'), "Chess must remain hidden until its public static route is available");
+assert.ok(gamesSection.includes("<strong>Chess</strong>"), "Chess must be discoverable as a planned Games & Strategy learning domain");
+assert.ok(gamesSection.includes('aria-disabled="true"') && !gamesSection.includes('href="chess/"'),
+  "Chess must be visibly marked as planned without linking to an unpublished public route");
 assert.ok(studiesSection.includes('href="humanities/"') && studiesSection.includes('href="metallurgy/"'), "Unrelated disciplines must remain in place");
 
 const branches = [
