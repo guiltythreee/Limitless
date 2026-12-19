@@ -724,8 +724,8 @@ Use issue [#535](https://github.com/guiltythreee/Limitless/issues/535) for the r
 ## Network resilience — active implementation (19 December 2026)
 
 **Tracking issue:** [#699 — Build a resilient loading and network-recovery experience across Limitless](https://github.com/guiltythreee/Limitless/issues/699).  
-**Implementation branch:** `fix/network-resilience-metallurgy-retry-20261219` (PR will be opened after exact-head checks are available).  
-**Base:** `${main.sha}`. **Backup:** `backup/network-resilience-before-metallurgy-retry-20261219`.
+**Implementation:** [PR #860 — Metallurgy partial-content recovery and retry](https://github.com/guiltythreee/Limitless/pull/860).  
+**Base:** `7dc05129ff51d02abcafa8b5abec6135bcea3060`. **Backup:** `backup/network-resilience-before-metallurgy-retry-20261219`.
 
 ### Current milestone
 
