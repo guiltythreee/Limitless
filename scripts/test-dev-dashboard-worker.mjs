@@ -325,6 +325,24 @@ await test("CSES response bodies are capped while streaming and oversized stream
   }
 });
 
+await test("CSES 404 responses are preserved and never cached", async () => {
+  const oldCaches = globalThis.caches;
+  const store = new Map();
+  globalThis.caches = { default: {
+    async match(key) { return store.get(key.url)?.clone() ?? null; },
+    async put(key, value) { store.set(key.url, value.clone()); },
+  } };
+  try {
+    globalThis.fetch = async () => new Response("not found", { status: 404 });
+    const result = await worker.fetch(request("/api/cses-profile/12350"));
+    assert.equal(result.status, 404);
+    assert.equal(store.size, 0, "not-found responses are not cached");
+  } finally {
+    if (oldCaches === undefined) delete globalThis.caches;
+    else globalThis.caches = oldCaches;
+  }
+});
+
 await test("CSES cache failures do not turn a successful upstream response into an error", async () => {
   const oldCaches = globalThis.caches;
   globalThis.caches = { default: {
