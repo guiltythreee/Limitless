@@ -161,6 +161,7 @@ async function testBookTwoReconnectRetry() {
 }
 
 try {
+  await testBookOneShowsLoadedQuestionsWhileSolutionsArePending();
   await testBookOnePartialContentAndManualRetry();
   await testBookTwoReconnectRetry();
   console.log("Probability book loading resilience: partial content, manual retry and reconnect checks passed.");
