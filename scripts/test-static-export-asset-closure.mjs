@@ -297,3 +297,80 @@ test("two-phase bridge rollout remains compatible through propagation and rollba
   assert.deepEqual(nextToOriginal.missingPreviousAssetsInNext, ["assets/new.js"]);
 });
 
+test("includes and follows static Next.js App Router RSC payloads", async (t) => {
+  const root = await fixture({
+    "probability/index.html": "<main>Probability</main>",
+    "probability/index.txt": [
+      '1:"/probability/_next/static/chunks/page.js"',
+      '2:"/themes/shared/limitless-dark-desktop.webp"',
+      '3:"/probability/data/book.json"',
+      '4:"/probability/studies/index.txt"',
+    ].join("\n"),
+    "probability/studies/index.txt": '1:"/probability/_next/static/chunks/studies.js"',
+    "probability/__next._tree.txt": '1:"/probability/_next/static/chunks/tree.js"',
+    "probability/_next/static/chunks/page.js": "export const page = true;",
+    "probability/_next/static/chunks/studies.js": "export const studies = true;",
+    "probability/_next/static/chunks/tree.js": "export const tree = true;",
+    "themes/shared/limitless-dark-desktop.webp": "theme",
+    "probability/data/book.json": '{"chapters":13}',
+  });
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const result = await inspectStaticAssetClosure(root, { allowlist: [] });
+  assert.deepEqual(result.missingReferences, []);
+  for (const path of [
+    "probability/index.txt",
+    "probability/studies/index.txt",
+    "probability/__next._tree.txt",
+    "probability/_next/static/chunks/page.js",
+    "probability/_next/static/chunks/studies.js",
+    "probability/_next/static/chunks/tree.js",
+    "themes/shared/limitless-dark-desktop.webp",
+    "probability/data/book.json",
+  ]) {
+    assert.ok(result.referencedAssets.has(path), "expected RSC closure to include " + path);
+  }
+});
+
+test("detects changed bytes in a shared App Router RSC payload path", async (t) => {
+  const previous = await fixture({
+    "probability/index.html": "<main>Probability</main>",
+    "probability/index.txt": '1:"previous route payload"',
+    "probability/_next/static/chunks/app.js": "same chunk bytes",
+  });
+  const next = await fixture({
+    "probability/index.html": "<main>Probability</main>",
+    "probability/index.txt": '1:"next route payload"',
+    "probability/_next/static/chunks/app.js": "same chunk bytes",
+  });
+  t.after(() => Promise.all([
+    rm(previous, { recursive: true, force: true }),
+    rm(next, { recursive: true, force: true }),
+  ]));
+  const result = await compareStaticAssetCompatibility(previous, next, { allowlist: [] });
+  assert.equal(result.compatible, false);
+  assert.ok(
+    result.changedSharedAssets.some((asset) => asset.path === "probability/index.txt"),
+    "same-path RSC payload byte changes must be treated as a version-skew incompatibility",
+  );
+});
+
+test("detects an App Router route payload removed by the next export", async (t) => {
+  const previous = await fixture({
+    "probability/index.html": "<main>Probability</main>",
+    "probability/index.txt": '1:"previous route payload"',
+    "probability/studies/index.txt": '1:"/probability/_next/static/chunks/studies.js"',
+    "probability/_next/static/chunks/studies.js": "export const studies = true;",
+  });
+  const next = await fixture({
+    "probability/index.html": "<main>Probability</main>",
+    "probability/index.txt": '1:"next route payload"',
+  });
+  t.after(() => Promise.all([
+    rm(previous, { recursive: true, force: true }),
+    rm(next, { recursive: true, force: true }),
+  ]));
+  const result = await compareStaticAssetCompatibility(previous, next, { allowlist: [] });
+  assert.equal(result.compatible, false);
+  assert.ok(result.missingPreviousAssetsInNext.includes("probability/studies/index.txt"));
+});
+
