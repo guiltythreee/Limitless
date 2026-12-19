@@ -41,6 +41,13 @@ on:
       - ".github/scripts/test-static-export-publisher.cjs"
       - "scripts/derive-static-export-build-id.mjs"
       - "scripts/test-static-export-build-id.mjs"
+      - ".github/workflows/test-site-nav.yml"
+      - ".github/workflows/prototype-static-export-build-stage.yml"
+      - "scripts/static-export-asset-closure.mjs"
+      - "scripts/static-export-asset-closure-allowlist.json"
+      - "scripts/test-static-export-asset-closure.mjs"
+      - "scripts/compare-static-export-releases.mjs"
+      - "scripts/verify-static-export-stage.mjs"
       - ".github/workflows/deploy-cloudflare.yml"
   workflow_dispatch:
 
