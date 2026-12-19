@@ -863,6 +863,38 @@ assert.equal(legacyHydration.storage.getItem("hc3-progress-v2"), legacyV2,
   "legacy v2 migration data hydrates without adapter-side transformation");
 
 
+/* Outbox quota failure pauses upload; a reload recovers a local/cloud mismatch. */
+const quotaCloud = [{
+  storage_key: PROGRESS_KEY,
+  value_text: JSON.stringify({ completed: ["quota-cloud-before"] }),
+  is_deleted: false,
+  revision: 1,
+}];
+const quotaLocalValue = JSON.stringify({ completed: ["quota-local-unsynced"] });
+const quotaWrite = await boot({
+  "limitless.cloud-sync.owner": USER_ID,
+  [PROGRESS_KEY]: quotaCloud[0].value_text,
+}, quotaCloud, { failSetKeys: [OUTBOX_KEY] });
+quotaWrite.storage.setItem(PROGRESS_KEY, quotaLocalValue);
+await quotaWrite.window.LimitlessCloudSync.flush();
+assert.equal(quotaCloud[0].value_text, JSON.stringify({ completed: ["quota-cloud-before"] }),
+  "a write is not uploaded unless its durable outbox can be saved");
+assert.equal(quotaWrite.upserts.length, 0,
+  "the adapter pauses network writes when outbox persistence fails");
+assert.equal(quotaWrite.storage.getItem(PROGRESS_KEY), quotaLocalValue,
+  "the local value remains saved while outbox storage is unavailable");
+const quotaReload = await boot(quotaWrite.storage.dump(), quotaCloud);
+assert.equal(quotaReload.window.LimitlessCloudSync.getStatus(), "conflict",
+  "a reload detects a same-account local value that differs from cloud without an outbox");
+assert.equal(quotaReload.storage.getItem(PROGRESS_KEY), quotaLocalValue,
+  "reload recovery preserves the local value instead of silently hydrating over it");
+assert.equal(quotaReload.window.LimitlessCloudSync.getConflicts()[0].remote_value_text, quotaCloud[0].value_text,
+  "the recovered conflict retains the remote version");
+assert.equal(await quotaReload.window.LimitlessCloudSync.resolveConflict(PROGRESS_KEY, "local"), true,
+  "the user can explicitly recover the local version after quota is available");
+assert.equal(quotaCloud[0].value_text, quotaLocalValue,
+  "explicit recovery commits against the current remote revision");
+
 /* Two-device offline-vs-online race: stale outbox replay must never overwrite B. */
 const deviceCloud = [{
   storage_key: PROGRESS_KEY,
