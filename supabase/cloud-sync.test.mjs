@@ -1009,9 +1009,11 @@ assert.equal(legacyCasOutbox.storage.getItem(PROGRESS_KEY), legacyCasOutboxValue
   "the legacy local value is retained for explicit recovery");
 assert.equal(legacyCasOutbox.upserts.length, 0,
   "no CAS call is attempted for an outbox with an unknown base revision");
+legacyCasOutbox.remoteRows[0].value_text = JSON.stringify({ completed: ["latest-cloud-value"] });
+legacyCasOutbox.remoteRows[0].revision = 8;
 assert.equal(await legacyCasOutbox.window.LimitlessCloudSync.resolveConflict(PROGRESS_KEY, "cloud"), true,
   "the user can explicitly discard the legacy local version in favor of cloud");
-assert.equal(legacyCasOutbox.storage.getItem(PROGRESS_KEY), legacyRemoteValue,
+assert.equal(legacyCasOutbox.storage.getItem(PROGRESS_KEY), JSON.stringify({ completed: ["latest-cloud-value"] }),
   "cloud resolution restores the current remote value locally");
 assert.equal(legacyCasOutbox.storage.getItem(OUTBOX_KEY), null,
   "cloud resolution clears only the resolved local outbox record");
