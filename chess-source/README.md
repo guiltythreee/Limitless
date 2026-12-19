@@ -15,7 +15,7 @@ This is a domain-owned Next.js static-export workspace targeting /chess/. It is 
 - react-shahmat 2.1.0, source commit 3d47c326db06d50c811037c319bd7ba433443ed4: React peers >=18, Node >=18, MIT. Controlled props, callbacks, keyboard/promotion behaviour, runtime dependency closure and upstream tests were inspected. Take conditionally as rendering/input layer; the Limitless integration tests remain mandatory.
 - Reuse React 19/Next 16 static-export conventions from existing workspaces and the current Playwright/Chromium installation from tools/typing-next-source. No new test-runner dependency is introduced.
 
-The react-shahmat lock entry pins the exact registry tarball URL and version but currently has no SRI integrity value: the release repository lock describes the package as a workspace root and the registry metadata was not available from this execution environment. Transitive runtime packages and chess.js do have sha512 integrity hashes. The package tarball is not yet hash-verified; obtain the registry SRI value before production dependency approval.
+The react-shahmat package lock entry pins the exact registry tarball URL, version and registry-published SHA-512 SRI value: `sha512-pY0cZJHhDuigTMn+hidIvX8gVFFyB50B52L3I8AsWxRq0Nedb4Dewri0H5L0EomJjdce6CMl5PPYq7vaiJRxNw==`. The value was obtained independently with `npm view react-shahmat@2.1.0 dist.integrity` in GitHub Actions and committed to this lockfile. Transitive runtime packages and chess.js also have SHA-512 integrity hashes.
 
 ## Delivered scope
 
