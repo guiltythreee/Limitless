@@ -425,7 +425,12 @@ export default function BookTwo() {
     setError("");
     fetch(base + "/" + file)
       .then((response) => {
-        if (!response.ok) throw new Error("Chapter content is not present on this branch yet (HTTP " + response.status + ").");
+        if (!response.ok) {
+          const explanation = response.status === 404
+            ? "Chapter content is not present on this branch yet"
+            : "Chapter content could not be loaded. Check your connection and retry";
+          throw new Error(explanation + " (HTTP " + response.status + ").");
+        }
         return response.text();
       })
       .then((markdown) => {
