@@ -171,3 +171,18 @@ Bookkeys book files, book-identifying metadata, chapter maps, drafts, positions,
 - Initial repository base: `7ddc7a01210f65f010e8a7b8197975ebaa1f9844`.
 - No application source, user data, schema, generated export, Supabase row or Cloudflare asset was changed by project registration.
 - Next action: complete Phase 0 inventory and record the exact storage owners, migration/backup capabilities, offline asset boundaries, reusable implementations, test gaps and release-risk matrix.
+
+
+## Cross-device compare-and-set implementation — 19 December 2026
+
+**Implementation branch:** `feature/cross-device-progress-cas` (based on `7dc05129ff51d02abcafa8b5abec6135bcea3060`). Pre-change source is preserved at `backup/cross-device-cas-prechange-20261219`.
+
+- The existing `user_progress` table gains an additive `revision bigint` (existing rows initialize at revision 1).
+- The new authenticated `compare_and_set_user_progress` SECURITY DEFINER RPC uses `auth.uid()`, increments revisions atomically, and returns either `applied` or the current conflicting cloud row. Browser INSERT/UPDATE/DELETE privileges are revoked so the RPC cannot be bypassed by the previous direct-upsert client.
+- The browser adapter records `base_revision` in its existing per-account outbox and uses only the RPC. There is no unconditional-upsert fallback. A missing/unapplied migration leaves local writes queued and reports a sync error.
+- Stale outbox entries retain their local value and durable conflict metadata (remote value, deletion state and revision). A shared account UI offers explicit per-record choices: keep this device's version or use the cloud version. No automatic JSON merge or client-clock ordering is introduced.
+- Tombstones use the same revision check. A stale offline delete cannot erase a newer remote update. Legacy outbox entries without a base revision become explicit conflicts rather than inheriting the newest revision.
+- Regression coverage now models two-device offline-vs-online edits, stale tombstones, competing first inserts, legacy outboxes, explicit local/cloud resolution and unavailable-RPC fail-closed behavior. The existing account-switch, guest import, reconnect and storage-quota cases remain in the same test suite.
+- Scope remains the existing allowlisted storage keys only. Bookkeys/Lectern data and existing legacy rows remain untouched.
+
+**Release gate:** the SQL migration is authored and included in the fresh-install `supabase/schema.sql`, but production Supabase application/verification is not available from this session. Do not merge/deploy the new browser adapter until `supabase/migrations/20261219_user_progress_compare_and_set.sql` is applied and verified in the actual Supabase project. Do not run the full schema against production as a substitute for the ordered migration. The PR remains draft pending exact-head CI and the database gate.
