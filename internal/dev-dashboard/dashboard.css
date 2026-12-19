@@ -91,6 +91,12 @@ html[data-theme="light"] .dev-platform-evidence{color:#62586a}
 .dev-tree-link{display:inline-block;margin:.2rem 0 .6rem;color:#f0cc7d;font-size:.88rem;font-weight:650;text-decoration:underline;text-underline-offset:3px}
 .dev-tree-subheading{margin:.65rem 0 .45rem;color:#e6d3a6;font-size:.84rem;text-transform:uppercase;letter-spacing:.08em}
 .dev-tree-units{display:grid;gap:.4rem}
+.dev-quality-details{margin:.6rem 0;padding:.55rem .65rem;border:1px solid rgba(125,160,190,.24);border-radius:6px;background:rgba(70,110,145,.06)}
+.dev-quality-details>summary{cursor:pointer;color:#dce7f2;font-size:.8rem;font-weight:650;list-style:disclosure-closed}
+.dev-quality-details[open]>summary{list-style:disclosure-open}
+.dev-quality-body{padding:.3rem 0 0}
+.dev-quality-facts,.dev-quality-empty{margin:.45rem 0;color:#c0c8d5;font-size:.78rem;line-height:1.55;overflow-wrap:anywhere}
+.dev-quality-disclaimer{margin:.5rem 0 0;color:#aab4c2;font-size:.72rem;line-height:1.5}
 .dev-tree-unit{border:1px solid rgba(211,178,103,.16);border-radius:6px;background:rgba(255,255,255,.025)}
 .dev-tree-unit-summary{display:flex;justify-content:space-between;gap:.7rem;align-items:center;padding:.65rem .75rem;cursor:pointer;list-style:none}
 .dev-tree-unit-summary:before{content:"›";color:#f0cc7d;font-size:1.1rem}
@@ -109,7 +115,9 @@ html[data-theme="light"] .dev-muted,html[data-theme="light"] .dev-subtitle{color
 html[data-theme="light"] .dev-item-meta,html[data-theme="light"] .dev-course-facts,html[data-theme="light"] .dev-tree-controls>span,html[data-theme="light"] .dev-footer{color:#4d5361}
 html[data-theme="light"] .dev-tree-node{background:#fffdf8;border-color:rgba(122,88,32,.25)}
 html[data-theme="light"] .dev-tree-title,html[data-theme="light"] .dev-tree-unit-title{color:#242938}
-html[data-theme="light"] .dev-tree-description,html[data-theme="light"] .dev-tree-facts,html[data-theme="light"] .dev-tree-empty{color:#4d5361}
+html[data-theme="light"] .dev-tree-description,html[data-theme="light"] .dev-tree-facts,html[data-theme="light"] .dev-tree-empty,html[data-theme="light"] .dev-quality-facts,html[data-theme="light"] .dev-quality-empty,html[data-theme="light"] .dev-quality-disclaimer{color:#4d5361}
+html[data-theme="light"] .dev-quality-details{background:#f7f9fc;border-color:rgba(75,105,135,.25)}
+html[data-theme="light"] .dev-quality-details>summary{color:#2d4054}
 html[data-theme="light"] .dev-tree-kind,html[data-theme="light"] .dev-tree-readiness{color:#424958;border-color:rgba(75,85,105,.3)}
 html[data-theme="light"] .dev-readiness-published,html[data-theme="light"] .dev-readiness-registered{color:#176b43}
 html[data-theme="light"] .dev-readiness-partial{color:#79540c}
