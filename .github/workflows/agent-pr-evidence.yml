@@ -100,7 +100,7 @@ jobs:
               const architectureLine = reuseLines.findIndex(line => /^\s*(?:[-*]\s+)?\*{0,2}architecture reuse:\*{0,2}/i.test(line));
               let architectureText = "";
               if (architectureLine >= 0) {
-                const details = [reuseLines[architectureLine].replace(/^\s*\*{0,2}architecture reuse:\*{0,2}/i, "")];
+                const details = [reuseLines[architectureLine].replace(/^\s*(?:[-*]\s+)?\*{0,2}architecture reuse:\*{0,2}/i, "")];
                 for (let i = architectureLine + 1; i < reuseLines.length; i++) {
                   if (/^\s*\*{0,2}(scope|evidence|candidates|decision|tests|verification|next):/i.test(reuseLines[i])) break;
                   details.push(reuseLines[i]);
