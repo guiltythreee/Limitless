@@ -324,6 +324,7 @@ export default function BookTwo() {
   const [content, setContent] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [retryCount, setRetryCount] = useState(0);
   const [hydrated, setHydrated] = useState(false);
   const [doneEx, setDoneEx] = useState<Record<string, boolean>>({});
 
@@ -440,7 +441,14 @@ export default function BookTwo() {
     return () => {
       cancelled = true;
     };
-  }, [selected, section]);
+  }, [selected, section, retryCount]);
+
+  useEffect(() => {
+    if (!error) return;
+    const retryOnReconnect = () => setRetryCount((value) => value + 1);
+    window.addEventListener("online", retryOnReconnect);
+    return () => window.removeEventListener("online", retryOnReconnect);
+  }, [error]);
 
   const percent = Math.round((completed.length / catalogue.length) * 100);
   const practice = chapterContent[chapter];
@@ -527,7 +535,12 @@ export default function BookTwo() {
             {loading ? (
               <p className="py-16 text-center text-sm text-dim">Loading…</p>
             ) : error ? (
-              <p role="alert" className="py-16 text-center text-sm text-red-300">{error}</p>
+              <div role="alert" className="py-16 text-center">
+                <p className="text-sm text-red-300">{error}</p>
+                <button type="button" onClick={() => setRetryCount((value) => value + 1)} className="mt-4 border border-gold/30 px-3 py-2 text-[10px] uppercase tracking-widest text-gold hover:bg-gold/10">
+                  Retry chapter content
+                </button>
+              </div>
             ) : (
               <SourceTranscription text={content} />
             )}
