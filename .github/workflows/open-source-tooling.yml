@@ -11,7 +11,6 @@ on:
       - "scripts/verify-open-source-tooling-production.mjs"
       - "docs/OPEN_SOURCE_TOOLING_ADOPTION.md"
       - ".github/workflows/**"
-      - ".github/scripts/independent-semantic-review.*"
       - "docs/PR_AUTOMATION.md"
       - ".github/dependabot.yml"
       - "docs/DEPENDENCY_SECURITY_AND_UPSTREAM_DRIFT.md"
@@ -33,7 +32,6 @@ on:
       - "scripts/verify-open-source-tooling-production.mjs"
       - "docs/OPEN_SOURCE_TOOLING_ADOPTION.md"
       - ".github/workflows/**"
-      - ".github/scripts/independent-semantic-review.*"
       - "docs/PR_AUTOMATION.md"
       - ".github/dependabot.yml"
       - "docs/DEPENDENCY_SECURITY_AND_UPSTREAM_DRIFT.md"
@@ -74,8 +72,7 @@ jobs:
           sudo install /tmp/actionlint /usr/local/bin/actionlint
           actionlint -version
       - name: Lint repository workflows
-        # actionlint v1.7.12 predates GitHub's documented copilot-requests permission; ignore only that exact unknown-scope diagnostic.
-        run: actionlint -color -ignore 'unknown permission scope "copilot-requests"' .github/workflows/*.yml
+        run: actionlint -color .github/workflows/*.yml
       - name: Enforce trusted refs for Cloudflare deployment jobs
         shell: bash
         run: |

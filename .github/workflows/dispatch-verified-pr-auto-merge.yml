@@ -6,7 +6,6 @@ on:
   workflow_run:
     workflows:
       - Agent PR evidence gate
-      - Independent semantic review
       - Add issues and pull requests to Engineering Backlog
       - Content Processing Engine
       - Site-wide Search Validation

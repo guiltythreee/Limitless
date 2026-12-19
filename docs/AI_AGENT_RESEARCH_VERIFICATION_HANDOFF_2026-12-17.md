@@ -60,7 +60,9 @@ No application runtime, learner data, Bookkeys local-first storage, Supabase rec
 - No hosted model-review endpoint or credential is configured for GitHub Actions. Therefore no second-model reviewer can currently run unattended in CI. Do not weaken the isolation boundary or claim semantic verification from deterministic source-fetch tests.
 - Full autonomy remains blocked on an approved hosted model-review runtime and scoped credential, or a deliberately retained coordinator review step. Issue #715 records this limitation.
 
-## Hosted semantic reviewer implementation — 18 December 2026
+## Historical: hosted semantic reviewer implementation — 18 December 2026 (retired 19 December)
+
+> Historical record only. PR #849 removed this Copilot-dependent workflow and implementation on 19 December 2026. It is not part of the current CI or merge policy. Deterministic Agent PR evidence, exact-head validators and explicit human-review holds remain; no Copilot token, entitlement or permission is required.
 
 - PR #799 adds a separate trusted-main `.github/workflows/independent-semantic-review.yml` workflow and exact-head check-run. Existing deterministic `.github/workflows/agent-pr-evidence.yml` remains intact as a distinct gate.
 - The workflow checks out `main` only, retrieves PR content as API data, and never checks out or executes PR-controlled code. Permissions are contents/read, pull-requests/read, checks/write and copilot-requests/write; no contents-write permission, PAT or new repository secret is used.
