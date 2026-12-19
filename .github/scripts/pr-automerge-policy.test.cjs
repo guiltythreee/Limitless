@@ -232,6 +232,14 @@ test('trusted-main controller retries transient GitHub mergeability nulls', () =
   assert.ok(controllerWorkflow.includes('for attempt in 1 2 3; do'));
   assert.ok(controllerWorkflow.includes('pr="$(fetch_pr_with_mergeability "$number")"'));
 });
+
+test('trusted-main controller backfills missing exact-head semantic reviews for existing PRs', () => {
+  assert.ok(controllerWorkflow.includes('commits/$head_sha/check-runs?per_page=100'));
+  assert.ok(controllerWorkflow.includes('select(.name == "Independent semantic review")'));
+  assert.ok(controllerWorkflow.includes('gh workflow run independent-semantic-review.yml'));
+  assert.ok(controllerWorkflow.includes('SEMANTIC_REVIEW_DISPATCHED'));
+  assert.ok(controllerWorkflow.includes('The exact-head semantic review was missing'));
+});
 const dispatcherWorkflow = readFileSync('.github/workflows/dispatch-verified-pr-auto-merge.yml', 'utf8');
 
 test('trusted-main controller cannot recursively dispatch from its own check_suite', () => {
