@@ -115,7 +115,7 @@ function reportConflictFailure() {
   reportStorageRecovered("Logical Reasoning", STORAGE_KEY, "serialize");
   reportStorageFailure({
     owner: "Logical Reasoning", key: STORAGE_KEY, operation: "conflict",
-    error: new Error("A newer progress record exists in another tab or session."),
+    error: new Error("The saved record changed after this tab's last verified read."),
   });
 }
 
