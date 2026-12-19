@@ -494,6 +494,18 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: chess-source/package-lock.json
+      - name: Record the published react-shahmat release integrity
+        if: steps.chess.outputs.changed == 'true'
+        working-directory: chess-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          integrity="$(npm view react-shahmat@2.1.0 dist.integrity)"
+          if [[ ! "$integrity" =~ ^sha512- ]]; then
+            echo "::error::The npm registry did not return a SHA-512 integrity value for react-shahmat@2.1.0."
+            exit 1
+          fi
+          echo "react-shahmat@2.1.0 registry integrity: $integrity" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Install locked Chess dependencies
         if: steps.chess.outputs.changed == 'true'
         working-directory: chess-source
