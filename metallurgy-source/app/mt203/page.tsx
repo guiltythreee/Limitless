@@ -95,10 +95,13 @@ export default function Mt203() {
   const [selectedSubtopicId, setSelectedSubtopicId] = useState("");
   const [error, setError] = useState("");
   const currentStudyTopic = view.kind === "study" ? view.topic : "";
-  const mappedSubtopics = useMemo(() => (topic?.subtopics ?? []).map((subtopic) => ({
-    ...subtopic,
-    questionCount: topic.questions.filter((question) => question.subtopicId === subtopic.id).length,
-  })).filter((subtopic) => subtopic.questionCount > 0), [topic]);
+  const mappedSubtopics = useMemo(() => {
+    if (!topic) return [];
+    return (topic.subtopics ?? []).map((subtopic) => ({
+      ...subtopic,
+      questionCount: topic.questions.filter((question) => question.subtopicId === subtopic.id).length,
+    })).filter((subtopic) => subtopic.questionCount > 0);
+  }, [topic]);
   const activeSubtopicId = mappedSubtopics.some((subtopic) => subtopic.id === selectedSubtopicId) ? selectedSubtopicId : "";
   const quizQuestions = useMemo(() => topic ? filterQuestionsBySubtopic(topic.questions, activeSubtopicId || undefined) : [], [topic, activeSubtopicId]);
 
