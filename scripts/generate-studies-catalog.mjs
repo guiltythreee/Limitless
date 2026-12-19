@@ -102,18 +102,167 @@ const output = "/* Generated from app-owned Studies registrations. Do not edit b
   + "globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES = "
   + JSON.stringify({ quantTrading: quantTradingReferences }, null, 2)
   + ";\n";
+// Project source-owned curriculum quality profiles into a structural dashboard inventory.
+// Evidence IDs are resolved only against registered content; topic/outcome IDs are not
+// misrepresented as lesson links, and no learner-facing payload or progress is copied.
+const evidenceKinds = ["teaching", "demonstration", "practice", "assessment"];
+
+function isWithinProfileUnit(item, unitId, registration, contentById) {
+  if (unitId === registration.descriptor.id) return true;
+  let parentId = item.parentId;
+  const seen = new Set([item.id]);
+  while (parentId && !seen.has(parentId)) {
+    if (parentId === unitId) return true;
+    seen.add(parentId);
+    parentId = contentById.get(parentId)?.parentId;
+  }
+  return false;
+}
+
+function summarizeTopicEvidence(topicEvidence) {
+  const concepts = topicEvidence.flatMap((topic) => Array.isArray(topic.concepts) ? topic.concepts : []);
+  return {
+    topicEvidenceRecordCount: topicEvidence.length,
+    topicsWithConceptsCount: topicEvidence.filter((topic) => Array.isArray(topic.concepts) && topic.concepts.length > 0).length,
+    conceptCount: concepts.length,
+    canonicalElementCount: concepts.reduce((total, concept) => total + (Array.isArray(concept.canonicalElements) ? concept.canonicalElements.length : 0), 0),
+    illustrationAssetCount: concepts.reduce((total, concept) => total + (Array.isArray(concept.illustration?.assets) ? concept.illustration.assets.length : 0), 0),
+    workedExampleCount: concepts.reduce((total, concept) => total + (Array.isArray(concept.workedExamples) ? concept.workedExamples.length : 0), 0),
+    practiceFamilyCount: concepts.reduce((total, concept) => total + (Array.isArray(concept.practiceFamilies) ? concept.practiceFamilies.length : 0), 0),
+  };
+}
+
+const curriculumEvidence = {
+  source: "shared/studies/registrations.ts",
+  semantics: "Mapped evidence means a source reference exists; it is not a quality, mastery or certification claim.",
+  disciplines: registrations
+    .filter((registration) => Array.isArray(registration.curriculumQualityProfiles) && registration.curriculumQualityProfiles.length > 0)
+    .map((registration) => {
+      const contentById = new Map(registration.content.map((item) => [item.id, item]));
+      const topics = {};
+      const lessons = {};
+      const profiles = registration.curriculumQualityProfiles.map((profile) => {
+        const scopedTopics = registration.content.filter((item) =>
+          item.kind === "topic" && isWithinProfileUnit(item, profile.unitId, registration, contentById));
+        const scopedLessons = registration.content.filter((item) =>
+          item.kind === "lesson" && isWithinProfileUnit(item, profile.unitId, registration, contentById));
+        const scopedTopicIds = new Set(scopedTopics.map((item) => item.id));
+        const scopedLessonIds = new Set(scopedLessons.map((item) => item.id));
+        const topicEvidence = Array.isArray(profile.topicEvidence) ? profile.topicEvidence : [];
+        const topicEvidenceSummary = summarizeTopicEvidence(topicEvidence);
+        const outcomeEvidence = Object.fromEntries(evidenceKinds.map((kind) => [
+          kind,
+          (profile.outcomes || []).filter((outcome) =>
+            Array.isArray(outcome.evidence?.[kind]) && outcome.evidence[kind].length > 0).length,
+        ]));
+        const lessonIdsByKind = Object.fromEntries(evidenceKinds.map((kind) => {
+          const ids = new Set();
+          for (const outcome of profile.outcomes || []) {
+            for (const contentId of outcome.evidence?.[kind] || []) {
+              if (scopedLessonIds.has(contentId)) ids.add(contentId);
+            }
+          }
+          return [kind, ids];
+        }));
+        const lessonEvidence = Object.fromEntries(evidenceKinds.map((kind) => [kind, lessonIdsByKind[kind].size]));
+
+        for (const topic of topicEvidence) {
+          if (!scopedTopicIds.has(topic.topicId)) continue;
+          if (topics[topic.topicId] && topics[topic.topicId].profileId !== profile.profileId) {
+            throw new Error("Multiple curriculum quality profiles map the same topic: "
+              + registration.descriptor.id + "::" + topic.topicId);
+          }
+          const conceptSummary = summarizeTopicEvidence([topic]);
+          topics[topic.topicId] = {
+            profileId: profile.profileId,
+            mapped: true,
+            conceptCount: conceptSummary.conceptCount,
+            canonicalElementCount: conceptSummary.canonicalElementCount,
+            illustrationAssetCount: conceptSummary.illustrationAssetCount,
+            workedExampleCount: conceptSummary.workedExampleCount,
+            practiceFamilyCount: conceptSummary.practiceFamilyCount,
+          };
+        }
+
+        for (const lessonId of scopedLessonIds) {
+          const mappedKinds = evidenceKinds.filter((kind) => lessonIdsByKind[kind].has(lessonId));
+          if (!mappedKinds.length) continue;
+          if (lessons[lessonId] && lessons[lessonId].profileId !== profile.profileId) {
+            throw new Error("Multiple curriculum quality profiles map the same lesson: "
+              + registration.descriptor.id + "::" + lessonId);
+          }
+          const existing = lessons[lessonId] || {
+            profileId: profile.profileId, mapped: true,
+            teaching: false, demonstration: false, practice: false, assessment: false,
+          };
+          for (const kind of mappedKinds) existing[kind] = true;
+          lessons[lessonId] = existing;
+        }
+
+        const references = Array.isArray(profile.references) ? profile.references : [];
+        return {
+          unitId: profile.unitId,
+          profileId: profile.profileId,
+          title: profile.title,
+          revision: profile.profileRevision,
+          profileStatus: profile.review?.profileStatus || "draft",
+          scopeReviewStatus: profile.scope?.scopeReviewStatus || "pending",
+          prerequisiteReviewStatus: profile.prerequisiteReviewStatus || "pending",
+          accessibilityReviewStatus: profile.accessibilityReview?.status || "pending",
+          independentSampleStatus: profile.review?.independentSampleStatus || "pending",
+          referenceCount: references.length,
+          verifiedReferenceCount: references.filter((reference) => reference.verificationStatus === "verified").length,
+          pendingReferenceCount: references.filter((reference) => reference.verificationStatus === "pending").length,
+          outcomeCount: (profile.outcomes || []).length,
+          outcomeEvidence,
+          lessonCount: scopedLessons.length,
+          lessonEvidence,
+          topicCount: scopedTopics.length,
+          ...topicEvidenceSummary,
+          sourceRevision: profile.sourceEvidence?.sourceRevision ?? null,
+          lastVerifiedAt: profile.sourceEvidence?.lastVerifiedAt ?? null,
+        };
+      });
+      return { disciplineId: registration.descriptor.id, profiles, topics, lessons };
+    }),
+};
+
+const output = "/* Generated from app-owned Studies registrations. Do not edit by hand. */\\n/* Structural metadata only; no lesson bodies, question payloads or learner progress. */\\n"
+  + "globalThis.LIMITLESS_STUDIES_CATALOG = "
+  + JSON.stringify(catalogue, null, 2)
+  + ";\\n"
+  + "globalThis.LIMITLESS_STUDY_PROGRESS_TRACKERS = "
+  + JSON.stringify(progressTrackers, null, 2)
+  + ";\\n"
+  + "globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES = "
+  + JSON.stringify({ quantTrading: quantTradingReferences }, null, 2)
+  + ";\\n";
+const evidenceOutput = "/* Generated from app-owned curriculum quality profiles. Do not edit by hand. */\\n"
+  + "/* Structural evidence links only; no lesson bodies, questions, answers or learner progress. */\\n"
+  + "globalThis.LIMITLESS_CURRICULUM_EVIDENCE = "
+  + JSON.stringify(curriculumEvidence, null, 2)
+  + ";\\n";
 const outputPath = resolve("studies-catalog.js");
+const evidenceOutputPath = resolve("internal/dev-dashboard/curriculum-evidence-catalog.js");
 
 if (process.argv.includes("--write")) {
-  await writeFile(outputPath, output, "utf8");
-  process.stdout.write("Wrote studies-catalog.js\n");
+  await Promise.all([
+    writeFile(outputPath, output, "utf8"),
+    writeFile(evidenceOutputPath, evidenceOutput, "utf8"),
+  ]);
+  process.stdout.write("Wrote studies-catalog.js and internal/dev-dashboard/curriculum-evidence-catalog.js\\n");
 } else {
-  let existing = "";
-  try { existing = await readFile(outputPath, "utf8"); } catch {}
-  if (existing !== output) {
-    process.stderr.write("studies-catalog.js is stale. Run the generator with --write and commit the result.\n");
+  const [existing, existingEvidence] = await Promise.all([
+    readFile(outputPath, "utf8").catch(() => ""),
+    readFile(evidenceOutputPath, "utf8").catch(() => ""),
+  ]);
+  const stale = [];
+  if (existing !== output) stale.push("studies-catalog.js");
+  if (existingEvidence !== evidenceOutput) stale.push("internal/dev-dashboard/curriculum-evidence-catalog.js");
+  if (stale.length) {
+    process.stderr.write(stale.join(" and ") + " are stale. Run the generator with --write and commit the result.\\n");
     process.exitCode = 1;
   } else {
-    process.stdout.write("Studies catalogue is current and registrations are valid.\n");
+    process.stdout.write("Studies and curriculum evidence catalogues are current and registrations are valid.\\n");
   }
 }
