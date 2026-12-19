@@ -184,6 +184,9 @@ function buildRegisteredContentTree(content = []) {
       route: typeof item.route === "string" ? item.route : null,
       parentId: typeof item.parentId === "string" ? item.parentId : null,
       capabilities: Array.isArray(item.capabilities) ? item.capabilities : [],
+      qualityProfile: item.qualityProfile && typeof item.qualityProfile === "object" ? item.qualityProfile : null,
+      qualityEvidenceAvailable: item.qualityEvidenceAvailable !== false,
+      qualityEvidence: item.qualityEvidence && typeof item.qualityEvidence === "object" ? item.qualityEvidence : null,
       children: [],
       structureWarning: null,
     }));
@@ -240,6 +243,8 @@ function buildCurriculumTree(taxonomy, disciplines) {
       registered: Boolean(discipline),
       courseUnits: discipline ? discipline.courseUnits : [],
       lessonDenominator: discipline ? discipline.lessonDenominator : null,
+      qualityProfiles: discipline ? discipline.qualityProfiles : [],
+      qualityProfileCount: discipline ? discipline.qualityProfileCount : null,
       capabilities: discipline ? discipline.capabilities : (node.capabilities || []),
       children,
     };
@@ -249,10 +254,14 @@ function buildCurriculumTree(taxonomy, disciplines) {
     tools: (taxonomy.tools || []).map((tool) => view(tool, "learning-tool")),
   };
 }
-function buildCourseOverview(catalogue, taxonomy, progressTrackers = {}) {
+function buildCourseOverview(catalogue, taxonomy, progressTrackers = {}, evidenceCatalogue = null) {
   if (!Array.isArray(catalogue) || !Array.isArray(taxonomy?.directories)) throw new Error("Studies catalogue or academic taxonomy has an invalid shape.");
   const nodes = flattenTaxonomy(taxonomy);
   const byRegistration = new Map(nodes.filter((node) => node.registrationId).map((node) => [node.registrationId, node]));
+  const evidenceCatalogueAvailable = Boolean(evidenceCatalogue && Array.isArray(evidenceCatalogue.disciplines));
+  const evidenceByDiscipline = new Map((Array.isArray(evidenceCatalogue?.disciplines) ? evidenceCatalogue.disciplines : [])
+    .filter((item) => item && typeof item.disciplineId === "string")
+    .map((item) => [item.disciplineId, item]));
   const disciplines = catalogue.map((item) => {
     const node = byRegistration.get(item.id) || nodes.find((candidate) => candidate.id === item.id) || null;
     const completion = item.completion && item.completion.contentKind === "lesson" ? {
@@ -260,11 +269,57 @@ function buildCourseOverview(catalogue, taxonomy, progressTrackers = {}) {
     } : null;
     const courses = Array.isArray(item.courses) ? item.courses : [];
     const registeredContent = Array.isArray(item.content) ? item.content : [];
-    const courseUnits = registeredContent.length
-      ? buildRegisteredContentTree(registeredContent)
+    const evidence = evidenceByDiscipline.get(item.id) || {};
+    const qualityProfiles = Array.isArray(evidence.profiles)
+      ? evidence.profiles.filter((profile) => profile && typeof profile.profileId === "string")
+      : [];
+    const profileByUnitId = new Map(qualityProfiles.map((profile) => [profile.unitId, profile]));
+    const topicEvidence = evidence.topics && typeof evidence.topics === "object" ? evidence.topics : {};
+    const lessonEvidence = evidence.lessons && typeof evidence.lessons === "object" ? evidence.lessons : {};
+    const contentById = new Map(registeredContent.map((contentItem) => [contentItem.id, contentItem]));
+    const profileForItem = (contentItem) => {
+      let cursor = contentItem;
+      const seen = new Set();
+      while (cursor && !seen.has(cursor.id)) {
+        seen.add(cursor.id);
+        const profile = profileByUnitId.get(cursor.id);
+        if (profile) return profile;
+        cursor = cursor.parentId ? contentById.get(cursor.parentId) : null;
+      }
+      return null;
+    };
+    const projectedContent = registeredContent.map((contentItem) => {
+      const profile = profileByUnitId.get(contentItem.id) || null;
+      const ownerProfile = profileForItem(contentItem);
+      let qualityEvidence = null;
+      if (contentItem.kind === "topic" && ownerProfile) {
+        qualityEvidence = topicEvidence[contentItem.id] || {
+          profileId: ownerProfile.profileId, mapped: false, conceptCount: 0,
+          canonicalElementCount: 0, illustrationAssetCount: 0, workedExampleCount: 0, practiceFamilyCount: 0,
+        };
+      } else if (contentItem.kind === "lesson" && ownerProfile) {
+        qualityEvidence = lessonEvidence[contentItem.id] || {
+          profileId: ownerProfile.profileId, mapped: false,
+          teaching: false, demonstration: false, practice: false, assessment: false,
+        };
+      }
+      return {
+        ...contentItem,
+        qualityEvidenceAvailable: evidenceCatalogueAvailable,
+        ...(profile ? { qualityProfile: profile } : {}),
+        ...(qualityEvidence ? { qualityEvidence } : {}),
+      };
+    });
+    const attachedProfileUnits = new Set(registeredContent.map((contentItem) => contentItem.id));
+    const unassignedQualityProfiles = qualityProfiles.filter((profile) => !attachedProfileUnits.has(profile.unitId));
+    const courseUnits = projectedContent.length
+      ? buildRegisteredContentTree(projectedContent)
       : courses.map((course) => ({
         id: course.id, title: course.title, kind: "course", route: course.route || null,
-        capabilities: Array.isArray(course.capabilities) ? course.capabilities : [], children: [],
+        capabilities: Array.isArray(course.capabilities) ? course.capabilities : [],
+        qualityProfile: profileByUnitId.get(course.id) || null,
+        qualityEvidenceAvailable: evidenceCatalogueAvailable,
+        qualityEvidence: null, children: [],
       }));
     return {
       id: item.id, title: item.title, description: item.description || "",
@@ -274,6 +329,9 @@ function buildCourseOverview(catalogue, taxonomy, progressTrackers = {}) {
       courseCount: courses.length,
       courseUnits,
       registeredContentCount: registeredContent.length,
+      qualityProfiles: unassignedQualityProfiles,
+      qualityProfileCount: qualityProfiles.length,
+      qualityEvidenceAvailable: evidenceCatalogueAvailable,
       lessonDenominator: completion?.totalContent ?? null,
       completionSource: completion ? "canonical-registration" : null,
       capabilities: Array.isArray(item.capabilities) ? item.capabilities : [],
@@ -294,8 +352,8 @@ function buildCourseOverview(catalogue, taxonomy, progressTrackers = {}) {
     trackedLessonDenominators: disciplines.filter((item) => item.lessonDenominator !== null).length,
     plannedSubjects, plannedSubjectCount: plannedSubjects.length,
     additionalPrograms, additionalProgramCount: additionalPrograms.length,
-    source: "shared/studies/registrations.ts + studies-catalog.js + shared/studies/academic-taxonomy.json",
-    semantics: "Lesson denominators are shown only where the canonical registration exposes a lesson completion source. Taxonomy readiness is not a percentage or academic certification. Separate learning tracks are listed from the generated progress tracker. Learner progress is not read.",
+    source: "shared/studies/registrations.ts + studies-catalog.js + internal/dev-dashboard/curriculum-evidence-catalog.js + shared/studies/academic-taxonomy.json",
+    semantics: "Lesson denominators are shown only where the canonical registration exposes a lesson completion source. Curriculum evidence profiles are structural source links, not proof of correctness, teaching depth, learner mastery or academic certification. Taxonomy readiness is not a percentage. Separate learning tracks are listed from the generated progress tracker. Learner progress is not read.",
   };
 }
 const INTEGRATION_JOB_GROUPS = {
@@ -427,6 +485,7 @@ async function summary(env, origin) {
     githubFileText("shared/studies/academic-taxonomy.json", token, origin),
     githubFileText("tooling/integrations/registry.json", token, origin),
     githubJson(GITHUB_API + "/repos/" + REPOSITORY + "/actions/workflows/open-source-tooling.yml/runs?branch=main&per_page=1", token, origin),
+    githubFileText("internal/dev-dashboard/curriculum-evidence-catalog.js", token, origin),
   ]);
   const issues = results[0].status === "fulfilled" ? results[0].value.items.filter((item) => !item.pull_request).map(issueView) : (warnings.push("Issues: " + sourceError(results[0].reason)), []);
   const pulls = results[1].status === "fulfilled" ? results[1].value.items.map(pullView) : (warnings.push("Pull requests: " + sourceError(results[1].reason)), []);
@@ -462,10 +521,17 @@ async function summary(env, origin) {
   let courses = null;
   if (results[4].status === "fulfilled" && results[5].status === "fulfilled") {
     try {
+      let curriculumEvidence = null;
+      if (results[8].status === "fulfilled") {
+        curriculumEvidence = parseGeneratedAssignment(results[8].value, "LIMITLESS_CURRICULUM_EVIDENCE");
+      } else {
+        warnings.push("Curriculum evidence inventory: " + sourceError(results[8].reason));
+      }
       courses = buildCourseOverview(
         parseGeneratedAssignment(results[4].value, "LIMITLESS_STUDIES_CATALOG"),
         JSON.parse(results[5].value),
         parseGeneratedAssignment(results[4].value, "LIMITLESS_STUDY_PROGRESS_TRACKERS"),
+        curriculumEvidence,
       );
     } catch (error) { warnings.push("Course content overview: " + sourceError(error)); }
   } else warnings.push("Course content overview: " + sourceError(results[4].reason || results[5].reason));
