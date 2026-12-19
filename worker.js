@@ -257,6 +257,7 @@ function buildCourseOverview(catalogue, taxonomy, progressTrackers = {}, evidenc
   if (!Array.isArray(catalogue) || !Array.isArray(taxonomy?.directories)) throw new Error("Studies catalogue or academic taxonomy has an invalid shape.");
   const nodes = flattenTaxonomy(taxonomy);
   const byRegistration = new Map(nodes.filter((node) => node.registrationId).map((node) => [node.registrationId, node]));
+  const evidenceCatalogueAvailable = Boolean(evidenceCatalogue && Array.isArray(evidenceCatalogue.disciplines));
   const evidenceByDiscipline = new Map((Array.isArray(evidenceCatalogue?.disciplines) ? evidenceCatalogue.disciplines : [])
     .filter((item) => item && typeof item.disciplineId === "string")
     .map((item) => [item.disciplineId, item]));
@@ -303,6 +304,7 @@ function buildCourseOverview(catalogue, taxonomy, progressTrackers = {}, evidenc
       }
       return {
         ...contentItem,
+        qualityEvidenceAvailable: evidenceCatalogueAvailable,
         ...(profile ? { qualityProfile: profile } : {}),
         ...(qualityEvidence ? { qualityEvidence } : {}),
       };
@@ -315,6 +317,7 @@ function buildCourseOverview(catalogue, taxonomy, progressTrackers = {}, evidenc
         id: course.id, title: course.title, kind: "course", route: course.route || null,
         capabilities: Array.isArray(course.capabilities) ? course.capabilities : [],
         qualityProfile: profileByUnitId.get(course.id) || null,
+        qualityEvidenceAvailable: evidenceCatalogueAvailable,
         qualityEvidence: null, children: [],
       }));
     return {
@@ -327,6 +330,7 @@ function buildCourseOverview(catalogue, taxonomy, progressTrackers = {}, evidenc
       registeredContentCount: registeredContent.length,
       qualityProfiles: unassignedQualityProfiles,
       qualityProfileCount: qualityProfiles.length,
+      qualityEvidenceAvailable: evidenceCatalogueAvailable,
       lessonDenominator: completion?.totalContent ?? null,
       completionSource: completion ? "canonical-registration" : null,
       capabilities: Array.isArray(item.capabilities) ? item.capabilities : [],
