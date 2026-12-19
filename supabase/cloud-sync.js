@@ -326,6 +326,10 @@
       row.base_revision = previous.base_revision;
     } else if (previous?.needs_base_revision) {
       row.needs_base_revision = true;
+    } else if (previous) {
+      // An older outbox with no baseline remains untrusted even if the user
+      // edits the same key while hydration is in flight.
+      if (previous.conflict) row.conflict = previous.conflict;
     } else if (ready) {
       row.base_revision = revisionByKey.get(key) ?? null;
     } else if (syncingUserId) {
