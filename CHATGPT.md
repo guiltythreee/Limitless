@@ -2,6 +2,10 @@
 
 This is the ChatGPT-specific entry point for work on `guiltythreee/Limitless`. It applies to ordinary ChatGPT conversations, ChatGPT Projects, ChatGPT Work, and any coding agent coordinated through ChatGPT.
 
+## Hard project constraint: no GitHub Copilot access
+
+The repository owner does not have a GitHub Copilot subscription or access to Copilot CLI / Copilot Actions inference. Never design, add, merge, dispatch, or depend on Copilot-powered workflows, tokens, secrets, permissions, or paid Copilot capabilities. Do not ask the owner to purchase or configure Copilot. Use deterministic checks and preserve human review for subjective decisions. Verify any other paid-service dependency with the owner before adopting it.
+
 ## Important context-loading limitation
 
 A normal ChatGPT conversation does **not** automatically read every file in a GitHub repository just because the files exist. When repo context is available, explicitly load this file and the canonical instructions below before making changes. If the files are not available, do not claim to have read them or infer current repository state from memory.
