@@ -18,7 +18,6 @@ on:
       - ".github/scripts/merge-static-export-assets.cjs"
       - ".github/scripts/test-static-export-publisher.cjs"
       - ".github/workflows/publish-static-export.yml"
-      - ".github/scripts/test-static-export-publisher.cjs"
   workflow_dispatch:
 
 permissions:

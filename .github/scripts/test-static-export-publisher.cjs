@@ -213,6 +213,8 @@ test("all module build workflows trigger and run the asset-retention contract", 
     const workflow = readFileSync(workflowPath, "utf8");
     const helperTriggers = workflow.split("\n").filter((line) => line.trim() === '- ".github/scripts/merge-static-export-assets.cjs"');
     assert.equal(helperTriggers.length, 2, workflowPath + " must trigger on push and pull_request");
+    const testTriggers = workflow.split("\n").filter((line) => line.trim() === '- ".github/scripts/test-static-export-publisher.cjs"');
+    assert.equal(testTriggers.length, 2, workflowPath + " must trigger the contract test on push and pull_request");
     assert.match(workflow, /node --test \.github\/scripts\/test-static-export-publisher\.cjs/);
   }
 });
