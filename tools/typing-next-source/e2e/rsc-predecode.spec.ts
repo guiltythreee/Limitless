@@ -116,11 +116,11 @@ test("a matching deployment ID keeps client-side navigation on verified RSC payl
 
 test("all five module route-payload families reject stale IDs and serve only matching IDs", async ({ request }) => {
   const modules = [
-    "probability",
-    "logical-reasoning",
-    "statistics",
-    "linear-algebra",
-    "metallurgy",
+    { name: "probability", payloadPath: "/probability/studies/index.txt" },
+    { name: "logical-reasoning", payloadPath: "/logical-reasoning/studies/index.txt" },
+    { name: "statistics", payloadPath: "/statistics/studies/index.txt" },
+    { name: "linear-algebra", payloadPath: "/linear-algebra/studies/index.txt" },
+    { name: "metallurgy", payloadPath: "/metallurgy/mt200/index.txt" },
   ];
   const origin = "http://127.0.0.1:4174";
 
@@ -137,7 +137,7 @@ test("all five module route-payload families reject stale IDs and serve only mat
     expect(stale.status(), moduleName + " stale payload status").toBe(409);
     expect(await stale.text(), moduleName + " stale payload body").toBe("");
 
-    const matching = await request.get(origin + "/" + moduleName + "/index.txt", {
+    const matching = await request.get(origin + module.payloadPath, {
       headers: { "x-deployment-id": deploymentId },
     });
     expect(matching.status(), moduleName + " matching payload status").toBe(200);
