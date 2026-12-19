@@ -108,6 +108,18 @@ try {
     process.stdout.write("PASS owner session renders the live dashboard and authoritative source links\n");
   }
   {
+    const unavailable = structuredClone(sample);
+    const course = unavailable.courses.curriculumTree.directories[0].children[0].courseUnits[0];
+    course.qualityProfile = null;
+    course.qualityEvidenceAvailable = false;
+    const { context, page } = await openDashboard({ payload: unavailable });
+    await page.waitForSelector("#dashboard-content:not([hidden])");
+    assert.match(await page.locator("#course-list").textContent(), /Curriculum evidence catalogue unavailable; profile status not loaded/);
+    assert.doesNotMatch(await page.locator("#course-list").textContent(), /No curriculum quality profile is registered/);
+    await context.close();
+    process.stdout.write("PASS unavailable evidence source is not misreported as an unregistered profile\n");
+  }
+  {
     const { context, page, apiCalls } = await openDashboard({ session: null });
     await page.waitForSelector("#access-panel:not([hidden])");
     assert.match(await page.locator("#access-panel").textContent(), /Sign in required/);
