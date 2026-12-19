@@ -388,10 +388,19 @@ jobs:
           set -euo pipefail
           node "$LIMITLESS_STAGE_DIR/scripts/verify-static-assets-production.mjs" --check-config
           node scripts/verify-static-export-stage.mjs "$LIMITLESS_STAGE_DIR" | tee "$RUNNER_TEMP/stage-metrics.json"
+      - name: Assemble previous-version fixture with an independent asset manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          previous="$RUNNER_TEMP/limitless-static-stage-previous"
+          cp -a "$LIMITLESS_RSC_STAGE_DIR" "$previous"
+          node scripts/create-static-export-rsc-previous-fixture.mjs "$previous" | tee "$RUNNER_TEMP/rsc-previous-fixture.json"
       - name: Verify matching and stale RSC navigation in local Chromium
         working-directory: tools/typing-next-source
         env:
           LIMITLESS_RSC_STAGE_DIR: ${{ runner.temp }}/limitless-static-stage
+          LIMITLESS_RSC_PREVIOUS_STAGE_DIR: ${{ runner.temp }}/limitless-static-stage-previous
+          LIMITLESS_RSC_STATE_DIR: ${{ runner.temp }}/wrangler-rsc-two-worker-state
         run: npx playwright test --config playwright.rsc-predecode.config.ts
       - name: Build a Wrangler dry-run bundle from the staged directory (never deploy)
         shell: bash
