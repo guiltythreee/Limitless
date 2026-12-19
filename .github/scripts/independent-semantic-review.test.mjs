@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import {
   buildReviewPrompt, collectReviewContext, formatReviewSummary, loadPullRequestPayload, redactReviewContext,
   parseReviewResponse, runIndependentReview,
@@ -19,6 +20,14 @@ const valid = {
   },
   findings: [],
 };
+
+test("workflow uses the personal Copilot credential without organization-only token permission", async () => {
+  const workflow = await readFile(".github/workflows/independent-semantic-review.yml", "utf8");
+  assert.match(workflow, /COPILOT_GITHUB_TOKEN:\s*\$\{\{\s*secrets\.COPILOT_GITHUB_TOKEN\s*\}\}/);
+  assert.match(workflow, /GITHUB_TOKEN:\s*\$\{\{\s*github\.token\s*\}\}/);
+  assert.doesNotMatch(workflow, /copilot-requests:\s*write/);
+  assert.match(workflow, /fine-grained personal access token/i);
+});
 
 test("accepts a complete pass with local reuse and inapplicable external checks", () => {
   assert.deepEqual(parseReviewResponse(JSON.stringify(valid)), valid);
