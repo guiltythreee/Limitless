@@ -76,20 +76,50 @@ const T6: TopicSource = {
       id: "t6-04",
       type: "numerical",
       diff: 3,
-      text: "Using the Fox equation, estimate the Tg of a fully miscible 50/50 (wt) blend of polymer A (Tg = 100 °C = 373 K) and polymer B (Tg = 200 °C = 473 K):",
+      text: "Use the Fox equation to estimate the glass transition temperature of a fully miscible blend containing 70 wt% polymer A (Tg = 60 °C) and 30 wt% polymer B (Tg = 160 °C). Convert temperatures to kelvin using 273.15 and give your answer to the nearest whole °C.",
       options: [
-        { label: "a", text: "123 °C" },
-        { label: "b", text: "144 °C" },
-        { label: "c", text: "150 °C" },
-        { label: "d", text: "100 °C" }
+        {
+          label: "a",
+          text: "124 °C",
+        },
+        {
+          label: "b",
+          text: "85 °C",
+        },
+        {
+          label: "c",
+          text: "110 °C",
+        },
+        {
+          label: "d",
+          text: "90 °C",
+        }
       ],
       answer: "b",
-      why: "For a **miscible blend** with one amorphous phase, the Fox estimate is $\\dfrac{1}{T_g} = \\dfrac{w_A}{T_{gA}} + \\dfrac{w_B}{T_{gB}} = \\dfrac{0.5}{373} + \\dfrac{0.5}{473} = 0.002398$ → $T_g = 417$ K $= \\mathbf{144}$ °C. An immiscible blend may show two separate glass transitions instead.",
+      why: "Fox: $1/T_g = 0.7/333.15 + 0.3/433.15 = 2.794\\times10^{-3}$ K⁻¹, so $T_g = 358$ K, which is 85 °C. The harmonic form always lies below the weight-averaged value of 90 °C, so Tg sits closer to the lower-Tg component.",
       distractors: {
-        c: "150 °C is the simple arithmetic mean — the Fox equation is harmonic, so the result is lower.",
+        a: "124 °C comes from swapping the weight fractions, so polymer B is treated as the 70 wt% component and the Fox result is pulled toward its higher Tg.",
+        c: "110 °C is the plain mean of the two Tgs, which ignores the 70/30 composition and treats the blend as if it were 50/50.",
+        d: "90 °C is the weight-averaged arithmetic mean $0.7(60)+0.3(160)$; the Fox equation is harmonic in kelvin, so its result is slightly lower than this.",
       },
       concept: "$1/T_g = \\sum w_i/T_{gi}$ (Fox)",
       tags: ["numeric", "formula"],
+      misconceptions: {
+        a: {
+          tag: "swapped-weight-fractions",
+          kind: "mathematical",
+        },
+        c: {
+          tag: "unweighted-mean-of-tgs",
+          kind: "mathematical",
+        },
+        d: {
+          tag: "linear-mixing-instead-of-fox",
+          kind: "mathematical",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t6-05",
@@ -175,41 +205,116 @@ const T6: TopicSource = {
       id: "t6-09",
       type: "graph",
       diff: 3,
-      text: "A DSC heating curve of a semi-crystalline sample shows a step at 60 °C, a small exotherm at 120 °C and a large endotherm at 250 °C. Identify the events.",
+      text: "A DSC heating scan of a semi-crystalline polymer shows a step in the baseline at 75 °C, a small exothermic peak at 130 °C and a large endothermic peak at 255 °C. Which assignment of these events is correct?",
       options: [
-        { label: "a", text: "Tm at 60 °C, Tg at 120 °C, decomposition at 250 °C" },
-        { label: "b", text: "Tg at 60 °C, cold crystallization at 120 °C, Tm at 250 °C" },
-        { label: "c", text: "All three are melting events" },
-        { label: "d", text: "Tg at 60 °C, Tm at 120 °C, degradation at 250 °C" }
+        {
+          label: "a",
+          text: "Melting at 75 °C, glass transition at 130 °C, decomposition at 255 °C",
+        },
+        {
+          label: "b",
+          text: "Glass transition at 75 °C, cold crystallization at 130 °C, melting at 255 °C",
+        },
+        {
+          label: "c",
+          text: "Glass transition at 75 °C, melting of small crystals at 130 °C, degradation at 255 °C",
+        },
+        {
+          label: "d",
+          text: "Enthalpy relaxation at 75 °C, melting at 130 °C, cold crystallization at 255 °C",
+        }
       ],
       answer: "b",
-      why: "Step (change in Cp) = **Tg**; exotherm = **cold crystallization** of amorphous chains that gained mobility; large endotherm = **Tm** of the crystallites.",
+      why: "A step in heat flow is the glass transition, where heat capacity jumps. An exotherm on heating means chains that gained mobility above Tg are crystallizing (cold crystallization). The large endotherm is melting of crystals.",
       concept: "read DSC: step = Tg · exo = crystallization · endo = Tm",
       tags: ["confused"],
+      distractors: {
+        a: "Reverses the first two events and calls the endotherm decomposition; melting is an endothermic peak, not a step, and a baseline step is a heat-capacity change at Tg.",
+        c: "Reads the exotherm at 130 °C as melting, but melting absorbs heat, so an exotherm must be crystallization; the large endotherm at 255 °C is melting, not degradation.",
+        d: "Swaps the exothermic and endothermic peaks: crystallization releases heat (exotherm) while melting absorbs it (endotherm), so 130 °C cannot be melting.",
+      },
+      misconceptions: {
+        a: {
+          tag: "step-read-as-melting",
+          kind: "observation",
+        },
+        c: {
+          tag: "exotherm-read-as-melting",
+          kind: "observation",
+        },
+        d: {
+          tag: "exo-endo-swapped",
+          kind: "observation",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t6-10",
       type: "statement",
       diff: 2,
-      text: "Which statement(s) about factors affecting Tg is/are correct?",
+      text: "Which of the following statements about factors that affect the glass transition temperature Tg are correct?",
       statements: [
-        { num: 1, text: "Cross-linking raises Tg because it restricts segmental motion." },
-        { num: 2, text: "Increasing molecular weight raises Tg (Fox–Flory), the effect saturating at high MW." },
-        { num: 3, text: "Bulky side groups generally raise Tg." },
-        { num: 4, text: "Adding a plasticizer raises Tg." },
+        {
+          num: 1,
+          text: "Adding a plasticizer raises Tg because the small molecules stiffen the chains.",
+        },
+        {
+          num: 2,
+          text: "Raising the number-average molecular weight of a short-chain polymer lowers Tg, because longer chains carry extra free volume.",
+        },
+        {
+          num: 3,
+          text: "Cross-linking lowers Tg, because the junction points add free volume to the network.",
+        },
+        {
+          num: 4,
+          text: "Replacing a methyl ester group by a longer flexible n-alkyl ester group, as in PMMA to poly(n-butyl methacrylate), lowers Tg.",
+        }
       ],
       options: [
-        { label: "a", text: "4 only" },
-        { label: "b", text: "1 and 4 only" },
-        { label: "c", text: "1, 2 and 3 only" },
-        { label: "d", text: "1, 2, 3 and 4" }
+        {
+          label: "a",
+          text: "1 and 3 only",
+        },
+        {
+          label: "b",
+          text: "4 only",
+        },
+        {
+          label: "c",
+          text: "2 and 4 only",
+        },
+        {
+          label: "d",
+          text: "1, 2, 3 and 4",
+        }
       ],
-      answer: "c",
-      why: "1–3 correct. Item 4 is false — plasticizers **lower** Tg (more free volume).",
+      answer: "b",
+      why: "Only statement 4 is correct: longer flexible side chains act as internal plasticizer and free volume, lowering Tg (PMMA about 105 °C, PnBMA about 20 °C). Plasticizers actually lower Tg, higher molecular weight raises Tg by removing chain-end free volume, and cross-linking raises Tg by restricting segmental motion.",
       distractors: {
-        d: "Item 4 reverses the plasticizer effect, one of the most examined points.",
+        a: "Accepts statements 1 and 3, which both reverse the real effects: plasticizers lower Tg, and cross-linking restricts motion and raises Tg, so both are false.",
+        c: "Accepts false statement 2 along with true statement 4; chain ends add free volume, so removing them by raising molecular weight raises Tg rather than lowering it.",
+        d: "Accepts all four statements, including three that reverse real trends: plasticizer, molecular weight and cross-linking effects on Tg are each described backwards.",
       },
       tags: ["confused"],
+      misconceptions: {
+        a: {
+          tag: "plasticizer-and-crosslink-effects-reversed",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "chain-ends-lower-tg-reversed",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "all-tg-trends-reversed",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 4,
+      rev: 2,
     },
     {
       id: "t6-11",
@@ -283,16 +388,49 @@ const T6: TopicSource = {
       id: "t6-15",
       type: "compare",
       diff: 2,
-      text: "Which statement contrasts HDT and Vicat softening temperature correctly?",
+      text: "A data sheet for an amorphous thermoplastic lists an HDT of 98 °C and a Vicat softening temperature of 105 °C. A student asks what each test measures. Which description is correct?",
       options: [
-        { label: "a", text: "HDT is the temperature at which a sample melts under bending load, while Vicat measures Tg by indentation." },
-        { label: "b", text: "Vicat is always below Tg because its needle penetrates as soon as the amorphous phase starts to move." },
-        { label: "c", text: "They use the same geometry and loading, with only specimen dimensions differing between the two tests." },
-        { label: "d", text: "HDT tests bending under a fixed load; Vicat records when a rounded needle reaches a set penetration depth." }
+        {
+          label: "a",
+          text: "HDT is the temperature at which the sample melts under bending load, and Vicat measures Tg directly by indentation.",
+        },
+        {
+          label: "b",
+          text: "Vicat softening is reported well below Tg, because the needle sinks as soon as segmental motion begins.",
+        },
+        {
+          label: "c",
+          text: "The two tests use identical geometry and loading, differing just in the specimen thickness each standard specifies.",
+        },
+        {
+          label: "d",
+          text: "HDT is where a bar under fixed bending stress deflects by a set amount; Vicat is where a flat-ended needle penetrates 1 mm.",
+        }
       ],
       answer: "d",
-      why: "Both are **empirical load-deflection tests** at their own standard conditions: HDT (heat deflection) in three-point bending; Vicat in needle penetration. Neither is a fundamental transition.",
+      why: "Both are empirical, standardized load-deformation tests, not fundamental transitions. HDT uses a bar in three-point bending under a fixed outer-fibre stress and records the temperature for a set deflection (0.25 mm). Vicat presses a flat-ended needle into the specimen and records the temperature at 1 mm penetration.",
       tags: ["revision"],
+      distractors: {
+        a: "HDT marks a set deflection, not melting, and Vicat is an arbitrary penetration temperature; neither test is a direct measurement of Tg or of a melting point.",
+        b: "For an amorphous polymer the Vicat temperature typically lies near or somewhat above Tg because the needle needs a considerable drop in modulus to penetrate 1 mm.",
+        c: "HDT is a three-point bending test and Vicat is needle penetration, so geometry and loading are entirely different, not just the specimen thickness.",
+      },
+      misconceptions: {
+        a: {
+          tag: "hdt-equals-melting-vicat-equals-tg",
+          kind: "conceptual",
+        },
+        b: {
+          tag: "vicat-below-tg",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "hdt-and-vicat-same-test",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t6-16",
@@ -314,60 +452,165 @@ const T6: TopicSource = {
       id: "t6-17",
       type: "numerical",
       diff: 3,
-      text: "As a rough rule, $T_g \\approx \\tfrac{2}{3} T_m$ (both in kelvin). For a polymer with $T_m = 540$ K, the estimated Tg is about:",
+      text: "A rule of thumb for many polymers is $T_g \\approx \\tfrac{2}{3}T_m$ with both temperatures in kelvin. Estimate the Tg, to the nearest whole °C, of a polymer with $T_m = 255$ °C. Use 273.15 for the conversion between °C and K.",
       options: [
-        { label: "a", text: "360 K" },
-        { label: "b", text: "540 K" },
-        { label: "c", text: "180 K" },
-        { label: "d", text: "270 K" }
+        {
+          label: "a",
+          text: "519 °C",
+        },
+        {
+          label: "b",
+          text: "352 °C",
+        },
+        {
+          label: "c",
+          text: "170 °C",
+        },
+        {
+          label: "d",
+          text: "79 °C",
+        }
       ],
-      answer: "a",
-      why: "The rough empirical estimate is $T_g\\approx(2/3)(540)=\\mathbf{360}$ K. This is only a rule of thumb; the actual Tg depends on chemical structure, molecular weight, crystallinity and thermal history, so it should not be used as a design value.",
+      answer: "d",
+      why: "Convert first: $T_m = 255 + 273.15 = 528.15$ K. Then $T_g \\approx (2/3)(528.15) = 352.1$ K, and converting back gives $352.1 - 273.15 \\approx 79$ °C. The ratio rule only holds in kelvin, and this is a rough estimate.",
       distractors: {
-        d: "270 K would use the ½ rule, a poorer fit for polar/aromatic chains.",
+        a: "519 °C inverts the ratio and uses $\\tfrac{3}{2}T_m$ in kelvin, which puts the estimated Tg above the melting point, physically impossible for a semi-crystalline polymer.",
+        b: "352 °C is the correct kelvin value of 352 K reported without subtracting 273.15, so the answer is left in the wrong temperature unit.",
+        c: "170 °C applies the two-thirds ratio directly to the Celsius value; the rule requires an absolute temperature scale, so this misapplies it.",
       },
       concept: "$T_g \\approx \\tfrac{1}{2}$–$\\tfrac{2}{3} T_m$ (rough rule; many exceptions)",
       tags: ["numeric"],
+      misconceptions: {
+        a: {
+          tag: "inverted-ratio",
+          kind: "mathematical",
+        },
+        b: {
+          tag: "forgot-kelvin-to-celsius-conversion",
+          kind: "mathematical",
+        },
+        c: {
+          tag: "ratio-applied-in-celsius",
+          kind: "mathematical",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t6-18",
       type: "concept",
       diff: 2,
-      text: "In free-volume theory, the glass transition occurs when the fractional free volume falls to about:",
+      text: "In the classical free-volume picture of the glass transition (as used in the WLF equation), the fractional free volume of a polymer at Tg is approximately which value?",
       options: [
-        { label: "a", text: "10%" },
-        { label: "b", text: "50%" },
-        { label: "c", text: "0.01%" },
-        { label: "d", text: "2.5%" }
+        {
+          label: "a",
+          text: "25%",
+        },
+        {
+          label: "b",
+          text: "2.5%",
+        },
+        {
+          label: "c",
+          text: "50%",
+        },
+        {
+          label: "d",
+          text: "11%",
+        }
       ],
-      answer: "d",
-      why: "In the classical free-volume picture, the fractional free volume at Tg is often approximated as about **0.025 (2.5%)**. This is a useful empirical model value, not an exact universal constant for every polymer.",
+      answer: "b",
+      why: "In the free-volume picture, the fractional free volume at Tg is taken as roughly 0.025, that is 2.5%, and it stays near that value below Tg as the structure is frozen. It is an empirical model value, not an exact constant for every polymer.",
       concept: "free-volume fraction at Tg ≈ 0.025 (WLF)",
       tags: ["revision"],
+      distractors: {
+        a: "25% results from a decimal slip, reading 0.025 as 0.25; a glass has far too little unoccupied volume for a quarter of its volume to be free.",
+        c: "50% would mean half the volume is empty, which describes a loose open structure and not a glass that has just lost the mobility needed to flow.",
+        d: "11% is the Simha-Boyer product of expansion-coefficient change and Tg, about 0.11, which is a different quantity and is wrongly taken as the free volume fraction.",
+      },
+      misconceptions: {
+        a: {
+          tag: "decimal-slip-free-volume",
+          kind: "mathematical",
+        },
+        c: {
+          tag: "free-volume-fraction-is-large",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "confused-with-simha-boyer-constant",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 1,
+      rev: 2,
     },
     {
       id: "t6-19",
       type: "statement",
       diff: 3,
-      text: "Which statement(s) about Tm is/are correct?",
+      text: "Which of the following statements about the melting temperature Tm of semi-crystalline polymers are correct?",
       statements: [
-        { num: 1, text: "High chain symmetry and regularity raise Tm (e.g. PTFE, HDPE)." },
-        { num: 2, text: "Strong intermolecular forces (H-bonding in nylons) raise Tm." },
-        { num: 3, text: "Random copolymerization generally lowers Tm." },
-        { num: 4, text: "Tm is independent of crystal thickness and perfection." },
+        {
+          num: 1,
+          text: "Random copolymerization with a small amount of a second comonomer raises Tm, because the chain becomes more varied.",
+        },
+        {
+          num: 2,
+          text: "Thicker lamellae melt at a higher temperature than thin lamellae of the same polymer.",
+        },
+        {
+          num: 3,
+          text: "Hydrogen bonding between amide groups is one reason nylon 6,6 melts at a higher temperature than HDPE.",
+        },
+        {
+          num: 4,
+          text: "Annealing a sample just below its melting range lowers Tm, because the crystals become more defective.",
+        }
       ],
       options: [
-        { label: "a", text: "2 and 4 only" },
-        { label: "b", text: "1, 2 and 3 only" },
-        { label: "c", text: "4 only" },
-        { label: "d", text: "1, 2, 3 and 4" }
+        {
+          label: "a",
+          text: "2 and 3 only",
+        },
+        {
+          label: "b",
+          text: "1 and 2 only",
+        },
+        {
+          label: "c",
+          text: "2, 3 and 4",
+        },
+        {
+          label: "d",
+          text: "1 and 4 only",
+        }
       ],
-      answer: "b",
-      why: "1–3 are correct. Item 4 is false — **thinner, more defective crystals melt lower** (nylon 6,6 ~ 265 °C vs branched PE ~ 105 °C reflects both regularity and lamellar thickness).",
+      answer: "a",
+      why: "Statements 2 and 3 are correct: thicker lamellae have a smaller surface-energy penalty and melt higher (Gibbs-Thomson), and hydrogen bonds strengthen the crystal in nylon. Statement 1 is false because comonomer units disrupt regularity and lower Tm. Statement 4 is false because annealing thickens and perfects lamellae and raises Tm.",
       distractors: {
-        d: "Item 4 ignores crystal perfection, which sets the measured Tm.",
+        b: "Accepts false statement 1 and omits true statement 3; random comonomer units break chain regularity and lower Tm, while hydrogen bonding in nylon raises it.",
+        c: "Adds false statement 4 to the correct pair; annealing lets crystals thicken and become more perfect, so it raises Tm rather than lowering it.",
+        d: "Accepts both false statements and omits both true ones, reversing the effects of comonomer disruption and of annealing on crystal perfection and melting point.",
       },
       tags: ["confused"],
+      misconceptions: {
+        b: {
+          tag: "comonomer-raises-tm",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "annealing-lowers-tm",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "tm-effects-all-reversed",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 4,
+      rev: 2,
     },
     {
       id: "t6-20",
@@ -393,17 +636,50 @@ const T6: TopicSource = {
       id: "t6-21",
       type: "concept",
       diff: 2,
-      text: "A homogeneous random copolymer commonly shows one Tg between those of its two homopolymers. What best explains this typical behaviour?",
+      text: "A well-mixed random copolymer of styrene (Tg near 100 °C) and butadiene (Tg near −90 °C) shows a single glass transition between these two values. What best explains this behaviour?",
       options: [
-        { label: "a", text: "Randomly linked units share one amorphous phase, giving one Tg typically between the two homopolymer values." },
-        { label: "b", text: "Random incorporation of unlike repeat units necessarily raises crystallinity, which merges the two glass transitions." },
-        { label: "c", text: "The copolymer Tg is always the arithmetic mean of the two homopolymer Tgs, independent of composition or interactions." },
-        { label: "d", text: "The two homopolymer Tgs are added together to create one transition whose temperature depends only on chain length." }
+        {
+          label: "a",
+          text: "Both kinds of unit sit along the same chains and form one amorphous phase, so one Tg lies between the homopolymer values.",
+        },
+        {
+          label: "b",
+          text: "Random placement of unlike units raises crystallinity, and the crystals then merge the two glass transitions into one.",
+        },
+        {
+          label: "c",
+          text: "The copolymer Tg equals the simple average of the two homopolymer Tgs, regardless of composition or interactions.",
+        },
+        {
+          label: "d",
+          text: "The two homopolymer Tgs add together in kelvin to give one transition far above both parent polymers.",
+        }
       ],
       answer: "a",
-      why: "In a homogeneous random copolymer, unlike repeat units are distributed along the same chains and usually form one amorphous phase, so one Tg is commonly observed between the homopolymer values. This is not guaranteed for every composition or system; phase separation or strong compositional heterogeneity can produce more than one transition. Block copolymers and immiscible blends can show separate Tgs.",
+      why: "In a well-mixed random copolymer, unlike units are distributed along the same chains, so there is one amorphous phase and one Tg whose value lies between the homopolymer values and shifts with composition. Phase-separated systems such as immiscible blends or block copolymers can show two transitions.",
       concept: "random copolymer: 1 Tg · immiscible blend: 2 Tgs",
       tags: ["confused"],
+      distractors: {
+        b: "Random sequences disrupt regularity and normally reduce crystallinity, and crystals cannot merge glass transitions that belong to the amorphous phase.",
+        c: "The Tg shifts with composition (for example by the Fox equation, which is harmonic) and is not a fixed simple average that ignores weight fractions.",
+        d: "Adding Tgs has no physical meaning; the copolymer Tg lies between the two homopolymer values and does not go above both.",
+      },
+      misconceptions: {
+        b: {
+          tag: "copolymer-crystallinity-merges-tgs",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "tg-always-arithmetic-mean",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "tgs-add-together",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t6-22",

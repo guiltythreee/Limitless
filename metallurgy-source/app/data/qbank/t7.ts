@@ -78,62 +78,99 @@ const T7: TopicSource = {
       id: "t7-03",
       type: "concept",
       diff: 2,
-      text: "In the α-helix, the structure is stabilized by:",
+      text: "A synthetic polypeptide folds into a right-handed helix with about 3.6 residues per turn. It keeps this shape even when every cysteine is replaced by alanine and no second chain is present. Which interaction mainly stabilises the helix?",
       options: [
         {
           label: "a",
-          text: "Disulfide bonds only",
+          text: "Backbone N–H···O=C hydrogen bonds between each residue and one about four positions further along the same chain",
         },
         {
           label: "b",
-          text: "Van der Waals forces only",
+          text: "Disulfide bridges between cysteine side chains that tie successive turns of the helix firmly to each other",
         },
         {
           label: "c",
-          text: "Hydrogen bonds between the C=O of one residue and the N–H of a residue about four positions ahead",
+          text: "Van der Waals contacts between the side chains, which supply the main driving force holding the coil together",
         },
         {
           label: "d",
-          text: "Covalent cross-links along the helix",
+          text: "Hydrogen bonds from backbone groups to those on neighbouring parallel chains lying side by side in a pleated array",
         }
       ],
-      answer: "c",
-      why: "The α-helix has about **3.6 residues per turn**. Backbone hydrogen bonds form within the same chain, commonly between a residue's C=O group and the N–H group four residues ahead.",
+      answer: "a",
+      why: "The helix has about 3.6 residues per turn, and each C=O accepts a hydrogen bond from the N–H roughly four residues ahead on the same chain. This repeating backbone pattern needs no cysteine and no second chain.",
       distractors: {
-        a: "Disulfide bonds can cross-link protein chains, but they are not the principal repeating stabilizer of an α-helix.",
-        b: "Van der Waals interactions contribute to protein packing but do not alone define α-helix stabilization.",
-        d: "The α-helix is stabilized mainly by backbone hydrogen bonds, not covalent cross-links along the helix.",
+        b: "Disulfide bridges can cross-link chains, but the helix persists with no cysteine present, so they cannot be what mainly stabilises it.",
+        c: "Van der Waals packing helps overall folding, but it is not the repeating interaction that defines and stabilises the helical backbone.",
+        d: "Inter-chain hydrogen bonding between side-by-side strands describes the beta-sheet, and the question specifies a single chain, so this is the wrong structure.",
       },
       concept: "α-helix: intrachain H-bonds, 3.6 residues/turn",
       tags: ["revision"],
+      misconceptions: {
+        b: {
+          tag: "disulfide-stabilises-helix",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "van-der-waals-main-force",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "helix-sheet-hbond-swap",
+          kind: "observation",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t7-04",
       type: "compare",
       diff: 2,
-      text: "Which statement correctly contrasts the α-helix and the β-sheet?",
+      text: "Wool keratin is rich in the α-helix, while silk fibroin is rich in the β-sheet. Which statement correctly contrasts these two secondary structures?",
       options: [
         {
           label: "a",
-          text: "α-helix: inter-chain H-bonds; β-sheet: intra-chain.",
+          text: "The helix is held by hydrogen bonds between separate chains, whereas the sheet is held by hydrogen bonds within one folded chain",
         },
         {
           label: "b",
-          text: "α-helix: coiled, intra-chain H-bonds. β-sheet: extended strands side-by-side, with backbone H-bonds between neighbouring strands.",
+          text: "Both structures owe their stability mainly to disulfide bridges between cysteine residues, which explains why wool and silk are strong",
         },
         {
           label: "c",
-          text: "Both are held together by disulfide bonds.",
+          text: "The sheet is the characteristic structure of collagen, whose three chains wind into a rope-like triple helix, and silk contains none",
         },
         {
           label: "d",
-          text: "β-sheets exist only in collagen.",
+          text: "The helix is a coil with N–H···O=C bonds inside one chain, while the sheet has extended strands bonded to neighbouring strands",
         }
       ],
-      answer: "b",
-      why: "The α-helix is stabilised by backbone H-bonds within one chain. A β-sheet is made of extended strands aligned side-by-side and hydrogen-bonded to neighbouring strands; those strands can come from the same chain or from different chains. Silk fibroin is the classic β-sheet protein; keratin is largely α-helical.",
+      answer: "d",
+      why: "In the α-helix, backbone hydrogen bonds close within a single coiled chain. In a β-sheet, extended strands lie side by side with backbone hydrogen bonds between neighbours, which may be on the same or different chains.",
       concept: "helix = intra · sheet = inter",
       tags: ["confused"],
+      distractors: {
+        a: "This swaps the two patterns: the helix bonds within one chain and the sheet bonds between adjacent strands, so the locations are reversed.",
+        b: "Disulfide bridges are covalent links that matter in keratin networks, but neither secondary structure is defined by them; both rely on backbone hydrogen bonds.",
+        c: "Collagen is the triple-helix protein and is not the defining beta-sheet example; silk fibroin is the classic beta-sheet protein, so this is wrong.",
+      },
+      misconceptions: {
+        a: {
+          tag: "helix-sheet-hbond-swap",
+          kind: "conceptual",
+        },
+        b: {
+          tag: "disulfide-defines-secondary-structure",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "sheet-is-collagen",
+          kind: "observation",
+        },
+      },
+      qsLevel: 2,
+      rev: 2,
     },
     {
       id: "t7-05",
@@ -192,29 +229,50 @@ const T7: TopicSource = {
       id: "t7-07",
       type: "concept",
       diff: 3,
-      text: "Explain chemically what happens during a 'permanent wave'.",
+      text: "A hairdresser winds hair on rollers, applies a thioglycolate solution, rinses it off, and then applies hydrogen peroxide solution. The curl lasts for months. What chemical change in keratin gives the lasting curl?",
       options: [
         {
           label: "a",
-          text: "Heat alone melts the hair.",
+          text: "Peptide bonds of the keratin backbone are hydrolysed by the first solution, then rejoined by the peroxide to lock the curl",
         },
         {
           label: "b",
-          text: "Peptide bonds are broken and rebuilt.",
+          text: "Disulfide cross-links are reduced to thiols, then re-oxidised to disulfides in the new, curled arrangement of the chains",
         },
         {
           label: "c",
-          text: "Water adds across the disulfide bond.",
+          text: "Hydrogen bonds between helices are broken by the wet solution and then permanently frozen into the curl by the heat of drying",
         },
         {
           label: "d",
-          text: "A reducing agent cleaves disulfide bonds to thiols, the fibre is set in a new shape and an oxidizing agent reforms new disulfide cross-links.",
+          text: "Water adds across the disulfide bonds to give pairs of –SH groups, and drying afterwards removes the water to reform them",
         }
       ],
-      answer: "d",
-      why: "A reducing agent cleaves keratin disulfide cross-links to thiol groups; the hair is reshaped, then an oxidizing agent forms new disulfide cross-links in the new arrangement. The wave is durable under normal use, but the disulfide chemistry is not fundamentally irreversible: reducing conditions can break those links again.",
+      answer: "b",
+      why: "Thioglycolate is a reducing agent that cleaves keratin's S–S cross-links into –SH groups. After the hair is reshaped, the oxidising peroxide forms new S–S cross-links, which hold the curl until reduced again.",
       concept: "reduce → reshape → reoxidize",
       tags: ["confused"],
+      distractors: {
+        a: "Peptide bonds are strong and are not cleaved by mild thioglycolate; the chemistry targets the sulfur cross-links, not the backbone amide linkage.",
+        c: "Hydrogen bonds do break and reform with water, which is why a curl relaxes when wet, but they do not give a lasting wave.",
+        d: "Breaking S–S bonds needs a reducing agent supplying electrons, not simple hydration; water addition and drying do not reform disulfide cross-links.",
+      },
+      misconceptions: {
+        a: {
+          tag: "peptide-bonds-broken-in-perm",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "hydrogen-bond-perm-vs-disulfide",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "hydrolysis-instead-of-reduction",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t7-08",
@@ -252,81 +310,165 @@ const T7: TopicSource = {
       id: "t7-09",
       type: "concept",
       diff: 2,
-      text: "Denaturation of a protein by heat or acid primarily disrupts:",
+      text: "Boiling an egg turns the clear albumen into an opaque white solid, yet the amino-acid sequence of its proteins is unchanged. What does this heat denaturation mainly disrupt?",
       options: [
         {
           label: "a",
-          text: "The primary structure",
+          text: "The peptide bonds of the backbone, which are hydrolysed by the heat into shorter fragments and free amino acids",
         },
         {
           label: "b",
-          text: "All covalent bonds",
+          text: "The hydrogen bonds and other weak interactions that hold the folded shape, while the peptide sequence stays intact",
         },
         {
           label: "c",
-          text: "Nothing — it is only a physical change in shape with no chemical meaning",
+          text: "The primary structure, since heat rearranges the order of amino acids into a more compact and ordered sequence",
         },
         {
           label: "d",
-          text: "Secondary and tertiary structure and, where present, quaternary structure, usually leaving the primary sequence intact",
+          text: "Nothing chemical, because the visible change is a purely physical change of state comparable to melting a wax",
         }
       ],
-      answer: "d",
-      why: "Denaturation disrupts interactions maintaining secondary, tertiary and (where present) quaternary structure. Ordinary heat or acid denaturation generally leaves the primary amino-acid sequence intact; it does not mean that every covalent bond is broken.",
+      answer: "b",
+      why: "Heat or acid disrupts hydrogen bonds, ionic and hydrophobic interactions that hold secondary, tertiary and quaternary structure. The covalent peptide backbone survives, so the sequence is intact but the protein unfolds and aggregates.",
       distractors: {
-        a: "Primary structure is the peptide-bond-linked sequence and is usually retained during ordinary denaturation.",
-        b: "Denaturation does not break all covalent bonds; peptide bonds generally remain intact.",
-        c: "Denaturation is a real structural change with major effects on solubility and function, even when the primary sequence remains intact.",
+        a: "Peptide bonds need strong acid or enzymes and prolonged heating to hydrolyse; ordinary cooking leaves them intact, so the backbone is not what breaks.",
+        c: "Primary structure is the covalent amino-acid order, and heat cannot reshuffle it; it unfolds the chain rather than resequencing it.",
+        d: "Denaturation changes conformation, solubility and activity, so it has real structural meaning, and is not equivalent to a simple phase change like melting.",
       },
       concept: "denaturation = loss of conformation, not of sequence",
       tags: ["confused"],
+      misconceptions: {
+        a: {
+          tag: "denaturation-breaks-peptide-bonds",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "denaturation-changes-sequence",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "denaturation-is-only-physical",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 2,
+      rev: 2,
     },
     {
       id: "t7-10",
       type: "apply",
       diff: 3,
-      text: "Gelatin is produced from collagen by:",
+      text: "Bone collagen is soaked, heated in water, and filtered. The clear solution sets to a wobbly gel on cooling, and the gel melts again when warmed. What conversion of collagen produces this gelatin?",
       options: [
-        { label: "a", text: "Complete hydrolysis to free amino acids" },
-        { label: "b", text: "Partial hydrolysis/denaturation that unwinds the triple helix into soluble chains, which re-form a thermoreversible gel on cooling" },
-        { label: "c", text: "Oxidation of disulfide bonds" },
-        { label: "d", text: "Addition polymerization" },
+        {
+          label: "a",
+          text: "Full hydrolysis splits the chains into free amino acids, which then stack through hydrogen bonds to form the gel network",
+        },
+        {
+          label: "b",
+          text: "Oxidation of disulfide bridges creates permanent covalent cross-links, so the gel stays set when it is warmed again",
+        },
+        {
+          label: "c",
+          text: "Addition polymerisation of side-chain double bonds creates a covalently cross-linked network that is stable to heating",
+        },
+        {
+          label: "d",
+          text: "Mild hydrolysis and denaturation unwind the triple helix into soluble chains that re-associate into a heat-reversible gel",
+        }
       ],
-      answer: "b",
-      why: "Controlled partial hydrolysis and denaturation disrupt collagen's triple-helical organization and produce soluble gelatin chains. On cooling, portions of the chains associate into physical junction zones, giving a thermoreversible gel.",
+      answer: "d",
+      why: "Controlled hydrolysis and heat unwind collagen's triple helix into soluble gelatin chains. On cooling, segments of different chains associate into physical junction zones, forming a network that melts reversibly when warmed.",
       distractors: {
-        a: "Complete hydrolysis to free amino acids would destroy the chain segments needed to form a gelatin network.",
-        c: "Oxidation of disulfide bonds is not the defining conversion of collagen into gelatin.",
-        d: "Gelatin is derived from a natural protein by hydrolysis/denaturation, not by addition polymerization.",
+        a: "Free amino acids are far too small to form a network, so full hydrolysis would destroy the chain segments the gel depends on.",
+        b: "Covalent cross-links would give a gel that does not melt, but gelatin melts on warming, and disulfide oxidation is not the conversion step.",
+        c: "Collagen is a natural protein with no vinyl groups to polymerise; gelatin comes from hydrolysis and denaturation, and covalent networks would not melt.",
       },
       concept: "physical gel: heat-reversible network",
       tags: ["confused"],
+      misconceptions: {
+        a: {
+          tag: "complete-hydrolysis-gives-gel",
+          kind: "conceptual",
+        },
+        b: {
+          tag: "gel-is-covalent-network",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "protein-addition-polymerisation",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t7-11",
       type: "statement",
       diff: 2,
-      text: "Which statement(s) about protein-based materials is/are correct?",
+      text: "Which statements about protein-based materials are correct?",
       statements: [
-        { num: 1, text: "Casein from milk was historically used with formaldehyde to make 'galalith' buttons." },
-        { num: 2, text: "Zein from maize is a hydrophobic protein used in coatings and films." },
-        { num: 3, text: "Formaldehyde can cross-link proteins by reacting with amino (–NH₂) groups, hardening them (as in casein-formaldehyde plastics)." },
-        { num: 4, text: "Proteins contain no nitrogen." },
+        {
+          num: 1,
+          text: "Casein from milk was historically hardened with sulfur vapour to make 'galalith' buttons.",
+        },
+        {
+          num: 2,
+          text: "Zein from maize is a hydrophobic protein that is used in coatings and films.",
+        },
+        {
+          num: 3,
+          text: "Formaldehyde hardens casein by hydrolysing its peptide bonds into free amino acids.",
+        },
+        {
+          num: 4,
+          text: "Proteins are formed by addition polymerisation of amino acids, with no small molecule released.",
+        }
       ],
       options: [
-        { label: "a", text: "1, 2 and 3 only" },
-        { label: "b", text: "1, 2, 3 and 4" },
-        { label: "c", text: "4 only" },
-        { label: "d", text: "2 and 4 only" },
+        {
+          label: "a",
+          text: "1 and 4",
+        },
+        {
+          label: "b",
+          text: "2, 3 and 4",
+        },
+        {
+          label: "c",
+          text: "2 only",
+        },
+        {
+          label: "d",
+          text: "1, 2 and 3",
+        }
       ],
-      answer: "a",
-      why: "1–3 correct. Item 4 is false — the **amide nitrogen** of every peptide bond makes nitrogen a defining element of protein composition.",
+      answer: "c",
+      why: "Only statement 2 is correct: zein is a hydrophobic maize protein used in coatings and films. Casein galalith is hardened with formaldehyde, which cross-links amine groups rather than hydrolysing, and proteins form by condensation with loss of water.",
       distractors: {
-        b: "Item 4 denies the amide linkage itself; proteins contain nitrogen in their peptide backbone.",
-        c: "Items 1, 2 and 3 are also correct; item 4 is the false statement.",
-        d: "Item 1 and item 3 are also correct, and item 4 is false.",
+        a: "This accepts 1 and 4 and rejects 2; galalith uses formaldehyde not sulfur, and peptide formation releases water, so both are false while 2 is true.",
+        b: "This correctly accepts 2 but also accepts 3 and 4; formaldehyde cross-links amines instead of hydrolysing, and proteins are condensation polymers.",
+        d: "This accepts 2 but adds 1 and 3; sulfur is not the galalith hardener, and formaldehyde cross-links rather than hydrolyses peptide bonds.",
       },
       tags: ["revision"],
+      misconceptions: {
+        a: {
+          tag: "galalith-hardened-with-sulfur",
+          kind: "observation",
+        },
+        b: {
+          tag: "formaldehyde-hydrolyses-protein",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "formaldehyde-hydrolyses-protein",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t7-12",
@@ -349,34 +491,50 @@ const T7: TopicSource = {
       id: "t7-13",
       type: "concept",
       diff: 2,
-      text: "Why are proteins classified as condensation polymers?",
+      text: "Two amino acids react as H₂N–CHR–COOH + H₂N–CHR′–COOH, giving a dipeptide plus a small molecule. Why are proteins classified as condensation polymers?",
       options: [
         {
           label: "a",
-          text: "They are made from two monomers.",
+          text: "The chain grows from two distinct monomer types that alternate along the backbone in a regular pattern, as in nylon-6,6",
         },
         {
           label: "b",
-          text: "They contain double bonds.",
+          text: "Amino acids open their C=C double bonds, and the chain grows through successive additions without any by-product at all",
         },
         {
           label: "c",
-          text: "Each peptide bond forms with the elimination of a water molecule between an –NH₂ and a –COOH group.",
+          text: "The chain is built by a free-radical chain reaction that releases a small volatile molecule whenever a chain terminates",
         },
         {
           label: "d",
-          text: "They are synthesized from ethylene.",
+          text: "Each peptide bond forms by joining a –COOH and an –NH₂ group, with loss of one water molecule per link",
         }
       ],
-      answer: "c",
-      why: "The peptide linkage forms by reaction of a carboxyl group with an amino group, with loss of water in the idealized condensation description. Repetition gives a polyamide backbone.",
+      answer: "d",
+      why: "A peptide link forms when the carboxyl group of one amino acid reacts with the amino group of another, releasing water. Repeating this step gives a polyamide backbone, which is the defining feature of condensation polymerisation.",
       distractors: {
-        a: "The number of monomer types does not define condensation polymerization; proteins are assembled from many amino-acid types.",
-        b: "Double bonds are not the reason proteins are classified as condensation polymers.",
-        d: "Proteins are synthesized from amino acids, not ethylene.",
+        a: "Condensation polymerisation is defined by small-molecule loss, not by monomer count; proteins use about twenty different amino acids in varied order, not two alternating ones.",
+        b: "Amino acids have no C=C bonds to open; addition polymers like polyethylene grow that way, which is the opposite mechanism from peptide bond formation.",
+        c: "Proteins are not formed by free-radical chain growth, and a by-product released at termination does not make a polymer a condensation polymer.",
       },
       concept: "amide formation = condensation + H₂O",
       tags: ["revision"],
+      misconceptions: {
+        a: {
+          tag: "condensation-means-two-monomers",
+          kind: "conceptual",
+        },
+        b: {
+          tag: "amino-acids-have-double-bonds",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "condensation-vs-radical-chain",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 2,
+      rev: 2,
     },
     {
       id: "t7-14",
@@ -403,34 +561,50 @@ const T7: TopicSource = {
       id: "t7-15",
       type: "apply",
       diff: 3,
-      text: "To harden a water-soluble protein into a durable, insoluble plastic (as in early casein buttons), the correct treatment is:",
+      text: "A dairy company wants to turn the water-soluble milk protein casein into hard, water-resistant buttons, as was done in the early 1900s. Which treatment achieves this?",
       options: [
         {
           label: "a",
-          text: "Dissolve it in water",
+          text: "Blend in a plasticiser such as glycerol, which pushes the chains apart and leaves the dried material rigid",
         },
         {
           label: "b",
-          text: "Cool it below Tg",
+          text: "Cool the casein well below its Tg, so the soluble chains become covalently bonded to one another",
         },
         {
           label: "c",
-          text: "Add a plasticizer",
+          text: "Treat it with formaldehyde, which reacts with –NH₂ groups and links the chains into an insoluble network",
         },
         {
           label: "d",
-          text: "Cross-link it, e.g. with formaldehyde, converting the soluble chains into a 3-D network",
+          text: "Redissolve it in more water and evaporate slowly, so the chains pack into crystals that stay undissolved",
         }
       ],
-      answer: "d",
-      why: "**Formaldehyde can cross-link reactive protein groups**, creating a network that is less soluble and more dimensionally stable. The exact chemistry and extent of cross-linking depend on the protein and treatment conditions.",
+      answer: "c",
+      why: "Formaldehyde reacts with amino groups on neighbouring protein chains and forms methylene cross-links. The resulting 3-D network is hard and no longer dissolves in water, which is how casein-formaldehyde plastics were made.",
       distractors: {
-        a: "Dissolving in water does not create a network; it maintains or increases solubility.",
-        b: "Cooling below a glass-transition temperature is not a chemical cross-linking treatment.",
-        c: "A plasticizer generally increases flexibility and does not convert soluble chains into a covalent network.",
+        a: "A plasticiser spaces the chains apart and makes polymers softer and more flexible, so it would not harden or insolubilise the protein.",
+        b: "Cooling below Tg freezes chain motion and makes the material glassy, but it forms no covalent bonds, so warming restores solubility and softness.",
+        d: "Redissolving and drying leaves the chains uncross-linked, so they dissolve again in water; slow evaporation does not make a water-resistant network.",
       },
       concept: "protein cross-linking → insolubility & hardness",
       tags: ["revision"],
+      misconceptions: {
+        a: {
+          tag: "plasticiser-hardens",
+          kind: "conceptual",
+        },
+        b: {
+          tag: "cooling-below-tg-crosslinks",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "drying-makes-insoluble",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t7-16",
