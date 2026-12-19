@@ -2,7 +2,7 @@ import { writeFile, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { STUDY_REGISTRATIONS } from "../shared/studies/registrations.ts";
 import { validateStudyRegistry, resolveStudyContentReference } from "../shared/studies/registry.ts";
-import { buildStudyCurriculumStateIndex } from "../shared/studies/academic-taxonomy.mjs";
+import { buildStudyCurriculumStateIndex, flattenAcademicTaxonomy } from "../shared/studies/academic-taxonomy.mjs";
 
 const registrations = STUDY_REGISTRATIONS;
 const errors = validateStudyRegistry(registrations);
@@ -13,21 +13,14 @@ if (errors.length) {
 // Directory classification comes from the same canonical taxonomy as homepage
 // navigation and search. Study registrations remain authoritative for content.
 const taxonomy = JSON.parse(await readFile(resolve("shared/studies/academic-taxonomy.json"), "utf8"));
+const taxonomyNodes = flattenAcademicTaxonomy(taxonomy);
+const taxonomyNodeById = new Map(taxonomyNodes.map((node) => [node.id, node]));
 function findDirectoryForRegistration(registrationId) {
-  for (const directory of taxonomy.directories) {
-    const pending = [...(directory.items ?? [])];
-    while (pending.length) {
-      const item = pending.pop();
-      if (item.registrationId === registrationId) return directory;
-      for (const branch of item.branches ?? []) {
-        if (branch.registrationId === registrationId) return directory;
-        for (const subject of branch.subjects ?? []) {
-          if (subject.registrationId === registrationId) return directory;
-        }
-      }
-    }
+  let node = taxonomyNodes.find((candidate) => candidate.registrationId === registrationId);
+  while (node && node.kind !== "directory") {
+    node = node.parentId ? taxonomyNodeById.get(node.parentId) : null;
   }
-  return null;
+  return node ?? null;
 }
 const directoryByRegistrationId = new Map(registrations.map((registration) => {
   const directory = findDirectoryForRegistration(registration.descriptor.id);
