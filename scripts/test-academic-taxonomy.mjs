@@ -16,7 +16,7 @@ const computerScience = readFileSync(resolve(root, "computer-science/index.html"
 const searchConfig = JSON.parse(readFileSync(resolve(root, "content-engine.config.json"), "utf8"));
 const generatedNavigation = JSON.parse(readFileSync(resolve(root, "shared/studies/academic-navigation.json"), "utf8"));
 const studiesCatalogueSource = readFileSync(resolve(root, "studies-catalog.js"), "utf8");
-const studiesCatalogueMatch = /globalThis\\.LIMITLESS_STUDIES_CATALOG = ([\\s\\S]*?);\\n/.exec(studiesCatalogueSource);
+const studiesCatalogueMatch = /globalThis\.LIMITLESS_STUDIES_CATALOG = ([\s\S]*?);\n/.exec(studiesCatalogueSource);
 assert.ok(studiesCatalogueMatch, "Generated Studies catalogue must contain its structural catalogue projection");
 const studiesCatalogue = JSON.parse(studiesCatalogueMatch[1]);
 const navigation = buildAcademicNavigation(taxonomy);
