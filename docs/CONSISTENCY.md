@@ -28,6 +28,14 @@ A page with only a meta-refresh redirect needs nothing.
 **Add a Metallurgy course** - create `app/courses/manifests/<code>.ts`, add it to `HUB_COURSES`.
 Give its `page.tsx` `<SiteHeader root="../../" ... local={METALLURGY_COURSE_LINKS("<id>")} />`.
 
+**Register any new course in Studies** - add a `kind: "course"` item to its owning discipline's
+`StudyDisciplineRegistration.content`, with a stable ID, route and an explicit `capabilities` array.
+Use `capabilities: []` when no shared capabilities currently apply; omitting the property is invalid.
+The registry test enforces this for every new course. The generated `studies-catalog.js` and
+`docs/PARITY.md` then include the course automatically from the canonical registrations. Do not
+edit either generated file by hand. Declare only capabilities that have a real, reachable
+implementation; do not use a declaration to imply that a missing lesson, screen or tool exists.
+
 **Add a new Next.js app** - use `SiteHeader` (copy `metallurgy-source/app/platform/SiteHeader.tsx`),
 then add the app's `app/` folder to `NEXT_APPS` in the sync script. Until it is migrated it must
 sit in `PENDING_APPS`, so it can't be forgotten.
