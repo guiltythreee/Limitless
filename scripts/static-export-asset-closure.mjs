@@ -26,6 +26,12 @@ function posix(value) {
   return value.split(sep).join("/");
 }
 
+function isNextRscPayload(path) {
+  const normalized = posix(path);
+  return MODULE_ROOTS.some((moduleName) => normalized.startsWith(moduleName + "/"))
+    && /(?:^|\/)(?:index|__next\.[^/]+)\.txt$/i.test(normalized);
+}
+
 async function walkFiles(directory, root = directory) {
   const output = [];
   for (const entry of await readdir(directory, { withFileTypes: true })) {
@@ -72,6 +78,17 @@ function extractCssReferences(source) {
     refs.push((match[2] ?? match[3] ?? "").trim());
   }
   for (const match of source.matchAll(/@import\s+(?:url\()?["']([^"']+)["']\)?/gi)) refs.push(match[1]);
+  return refs;
+}
+
+function extractRscReferences(source) {
+  const refs = [];
+  // Static App Router payloads serialize absolute references to client chunks,
+  // styles, public assets and other route payloads as quoted strings. Only
+  // collect file-like local URLs; ordinary Flight strings and route labels are
+  // not static asset references.
+  const assetReference = /(["'])(\/[^"'\\\s<>]*\.(?:m?js|css|svg|txt|json|xml|webmanifest|woff2?|ttf|otf|png|jpe?g|gif|webp|avif|ico|pdf|mp3|wav|mp4|webm)(?:[?#][^"'\\\s<>]*)?)\1/gi;
+  for (const match of source.matchAll(assetReference)) refs.push(match[2]);
   return refs;
 }
 
@@ -173,6 +190,15 @@ export async function inspectStaticAssetClosure(rootPath, options = {}) {
   const visited = new Set();
   const queue = htmlFiles.map((path) => ({ path, kind: "html" }));
 
+  // Next.js App Router payloads are static .txt resources. They are requested
+  // after the initial document during client navigation, so seed every exported
+  // route payload even when no HTML tag references it directly.
+  for (const path of files) {
+    if (!isNextRscPayload(path)) continue;
+    referencedAssets.add(path);
+    queue.push({ path, kind: "rsc" });
+  }
+
   // App Router and Pages Router can request lazy chunks, styles and media after
   // initial hydration. Include every module _next/static asset conservatively.
   for (const moduleName of MODULE_ROOTS) {
@@ -201,7 +227,9 @@ export async function inspectStaticAssetClosure(rootPath, options = {}) {
       ? extractHtmlReferences(source)
       : current.kind === "css"
         ? extractCssReferences(source)
-        : extractJsReferences(source);
+        : current.kind === "rsc"
+          ? extractRscReferences(source)
+          : extractJsReferences(source);
     for (const reference of refs) {
       const resolved = resolveLocalReference(reference, current.path, fileSet);
       if (resolved === null) continue;
@@ -211,8 +239,8 @@ export async function inspectStaticAssetClosure(rootPath, options = {}) {
         continue;
       }
       const extension = extname(resolved).toLowerCase();
-      if ((extension === ".css" || extension === ".js" || extension === ".mjs" || extension === ".svg") && !visited.has(resolved)) {
-        queue.push({ path: resolved, kind: extension === ".css" ? "css" : extension === ".svg" ? "html" : "js" });
+      if ((extension === ".css" || extension === ".js" || extension === ".mjs" || extension === ".svg" || (extension === ".txt" && isNextRscPayload(resolved))) && !visited.has(resolved)) {
+        queue.push({ path: resolved, kind: extension === ".css" ? "css" : extension === ".svg" ? "html" : extension === ".txt" ? "rsc" : "js" });
       }
     }
   }
