@@ -38,7 +38,7 @@ async function testBookOneShowsLoadedQuestionsWhileSolutionsArePending() {
     const url = String(input);
     if (url.endsWith("chapter-1-questions.txt")) {
       questionCalls += 1;
-      return response("PROBLEMS\\n1. A fair coin is tossed. Find the probability of heads.\\nTHEORETICAL EXERCISES\\n");
+      return response("PROBLEMS\n1. A fair coin is tossed. Find the probability of heads.\nTHEORETICAL EXERCISES\n");
     }
     if (url.endsWith("chapter-1-solutions.txt")) {
       return new Promise((resolve) => { finishSolution = resolve; });
@@ -64,7 +64,7 @@ async function testBookOneShowsLoadedQuestionsWhileSolutionsArePending() {
   });
   await settle();
 
-  assert.match(document.body.textContent, /chapter solution source could not be loaded \\(HTTP 503\\)/i,
+  assert.match(document.body.textContent, /chapter solution source could not be loaded \(HTTP 503\)/i,
     "the independently failed solution source becomes a retryable warning");
   assert.match(document.body.textContent, /A fair coin is tossed/,
     "the first source remains visible after the second source fails");
