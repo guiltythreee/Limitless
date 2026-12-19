@@ -9,6 +9,7 @@ import { HUMANITIES_STUDIES_REGISTRATION } from "../../humanities/registration.t
 import { CALCULUS_STUDIES_REGISTRATION } from "../../calculus/registration.ts";
 import { COMBINATORICS_STUDIES_REGISTRATION } from "../../combinatorics/registration.ts";
 import { COMPUTER_SCIENCE_STUDIES_REGISTRATION } from "../../computer-science/registration.ts";
+import { CHESS_STUDIES_REGISTRATION } from "../../chess-source/registration.ts";
 
 /**
  * Canonical, read-only list of Studies registrations.
@@ -27,4 +28,5 @@ export const STUDY_REGISTRATIONS = [
   CALCULUS_STUDIES_REGISTRATION,
   COMBINATORICS_STUDIES_REGISTRATION,
   COMPUTER_SCIENCE_STUDIES_REGISTRATION,
+  CHESS_STUDIES_REGISTRATION,
 ];
