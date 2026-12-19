@@ -6,6 +6,8 @@ on:
       - main
     paths:
       - "logical-reasoning-source/**"
+      - "scripts/derive-static-export-build-id.mjs"
+      - "scripts/test-static-export-build-id.mjs"
       - "supabase/**"
       - "shared/**"
       - "meta/**"
@@ -14,6 +16,8 @@ on:
   pull_request:
     paths:
       - "logical-reasoning-source/**"
+      - "scripts/derive-static-export-build-id.mjs"
+      - "scripts/test-static-export-build-id.mjs"
       - "supabase/**"
       - "shared/**"
       - "meta/**"
@@ -66,6 +70,11 @@ jobs:
         working-directory: logical-reasoning-source
         run: npx tsc --noEmit
 
+      - name: Test static-export build-ID contract
+        run: node --test scripts/test-static-export-build-id.mjs
+      - name: Derive deterministic Logical Reasoning build ID
+        run: node scripts/derive-static-export-build-id.mjs logical-reasoning
+
       - name: Build static website
         working-directory: logical-reasoning-source
         run: npm run build
@@ -74,6 +83,9 @@ jobs:
         run: |
           test -f logical-reasoning-source/out/index.html
           test -d logical-reasoning-source/out/_next
+          test -f logical-reasoning-source/.next/BUILD_ID
+          test "$(cat logical-reasoning-source/.next/BUILD_ID)" = "$LIMITLESS_BUILD_ID"
+          test -d "logical-reasoning-source/out/_next/static/$LIMITLESS_BUILD_ID"
           test -f logical-reasoning-source/out/studies/index.html
           test -f shared/rewards.mjs
           echo "Logical Reasoning export verified."
@@ -127,7 +139,7 @@ jobs:
 
           git_auth_header="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 --wrap=0)"
           git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $git_auth_header" fetch origin main
-          if ! git diff --quiet "$GITHUB_SHA" origin/main -- logical-reasoning-source/ supabase/ shared/ meta/ tools.js .github/workflows/build-logical-reasoning.yml; then
+          if ! git diff --quiet "$GITHUB_SHA" origin/main -- logical-reasoning-source/ supabase/ shared/ meta/ tools.js .github/workflows/build-logical-reasoning.yml scripts/derive-static-export-build-id.mjs; then
             echo "::error::Logical Reasoning inputs changed while this export was building. The newer main-branch build must publish instead."
             exit 1
           fi
