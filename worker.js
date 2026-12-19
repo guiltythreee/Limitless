@@ -53,11 +53,11 @@ async function readBoundedText(response, maxBytes = 3_000_000) {
   const declaredLength = Number(response.headers.get("Content-Length"));
   if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
     try { await response.body?.cancel(); } catch { /* The declared size is already enough to reject this body. */ }
-    throw new Error("GitHub response exceeded the dashboard size limit.");
+    throw new Error("Upstream response exceeded the configured size limit.");
   }
   if (!response.body?.getReader) {
     const text = await response.text();
-    if (new TextEncoder().encode(text).byteLength > maxBytes) throw new Error("GitHub response exceeded the dashboard size limit.");
+    if (new TextEncoder().encode(text).byteLength > maxBytes) throw new Error("Upstream response exceeded the configured size limit.");
     return text;
   }
   const reader = response.body.getReader();
@@ -70,7 +70,7 @@ async function readBoundedText(response, maxBytes = 3_000_000) {
       size += value.byteLength;
       if (size > maxBytes) {
         await reader.cancel();
-        throw new Error("GitHub response exceeded the dashboard size limit.");
+        throw new Error("Upstream response exceeded the configured size limit.");
       }
       chunks.push(value);
     }
