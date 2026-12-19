@@ -4,11 +4,16 @@
 
 **Release status:** Not production-ready until the migration is applied and the authenticated two-device acceptance test passes. This document is an operator procedure; it does not assert that the live project has been changed.
 
-## Why rollout must be coordinated
+## Rollout sequence for an empty product
 
-The migration adds a server-owned monotonic `revision` and the `compare_and_set_user_progress` RPC. It also revokes direct `INSERT`, `UPDATE` and `DELETE` privileges on `public.user_progress` from `authenticated`. New clients write only through the RPC.
+The product currently has no active users, so there is no learner maintenance window or user-notification dependency. Treat this as a controlled first deployment instead:
 
-Consequently, applying the migration while old browser clients remain active temporarily makes their direct upsert path fail. Do not apply the migration as an unattended schema change. Coordinate a short maintenance/release window, publish the CAS-enabled client immediately after the RPC is available, and ask learners to reload. Existing old tabs may remain open; they must not be allowed to silently discard local pending data. The new client fails closed when the RPC is missing and retains its outbox.
+1. Confirm the target Supabase project and preserve any existing database rows; an empty user base does not prove the database has no data.
+2. Apply and verify the migration before publishing the CAS-enabled client.
+3. Deploy the reviewed client immediately after the RPC is available.
+4. Run the disposable two-device acceptance test before declaring cross-device sync production-ready.
+
+The migration revokes direct `INSERT`, `UPDATE` and `DELETE` privileges on `public.user_progress` from `authenticated`; the new client writes only through the RPC. There should be no active learner tabs using the old upsert path, but do not assume that test/developer sessions or existing rows are absent. The new client fails closed when the RPC is missing and retains its outbox.
 
 ## 1. Preflight
 
@@ -16,8 +21,8 @@ Before running SQL:
 
 1. Confirm PR #864 is still based on the intended current `main`, its exact-head checks are green, and the migration file matches the reviewed commit.
 2. Confirm the Supabase project/ref is the intended production project. Never paste service-role keys or access tokens into GitHub, chat, browser console output, or screenshots.
-3. Schedule the change with a short maintenance notice. Have the prior schema snapshot/backup and the normal Supabase restore procedure available.
-4. Confirm the deployed browser client can be updated immediately after the migration. Do not leave the database on the new permission model while relying on the old upsert client.
+3. Capture a pre-migration schema snapshot and row count; confirm the normal Supabase restore procedure is available. No learner maintenance notice is required while the product has no active users.
+4. Confirm the browser client can be deployed immediately after the migration. Since there are no active users, this is a first-deployment sequencing check rather than a learner maintenance window.
 5. Use a dedicated disposable test account and synthetic progress keys for all mutation tests. Never use a learner's real progress as a test fixture.
 
 ## 2. Apply the migration
