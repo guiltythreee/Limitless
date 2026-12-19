@@ -319,6 +319,20 @@ jobs:
           </html>
           BOOKKEYS_PLACEHOLDER
           test -s "$LIMITLESS_STAGE_DIR/tools/typing/bookkeys.html"
+          cat > "$LIMITLESS_STAGE_DIR/tools/typing/index.html" <<TYPING_PLACEHOLDER
+          <!doctype html>
+          <html lang="en">
+          <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Typing Trainer temporarily unavailable</title></head>
+          <body>
+            <main>
+              <h1>Typing Trainer is temporarily unavailable in this non-production stage</h1>
+              <p>The production route remains owned by the existing legacy Typing Trainer. This placeholder only keeps the registered route resolvable during isolated export verification.</p>
+              <a href="/">Return to Limitless</a>
+            </main>
+          </body>
+          </html>
+          TYPING_PLACEHOLDER
+          test -s "$LIMITLESS_STAGE_DIR/tools/typing/index.html"
       - name: Build root content registry and validate fresh module outputs
         shell: bash
         run: |
