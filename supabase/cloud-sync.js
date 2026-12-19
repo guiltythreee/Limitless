@@ -390,6 +390,9 @@
         .eq("user_id", userId);
       if (activeUserId !== userId) return false;
       if (readResult?.error) throw readResult.error;
+      // Another tab may have changed the local row while this read was in
+      // flight. Never let a stale button click discard that newer edit.
+      if (pending.get(storageKey) !== row) return false;
       const latestRemote = (readResult?.data || []).find(item => item.storage_key === storageKey);
       const previousLocalValue = original.getItem.call(localStorage, storageKey);
       const previousRevision = revisionByKey.get(storageKey);
