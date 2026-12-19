@@ -285,6 +285,9 @@ assert.equal(gamesStrategy.items.find((item) => item.id === "chess").sourceWorks
   "Chess domain metadata must point to its existing source workspace");
 assert.equal(gamesStrategy.items.find((item) => item.id === "chess").registrationId, "chess",
   "Chess must have one canonical Studies learning-domain registration");
+assert.equal(registrations.size, 12, "All 12 app-owned Study registrations must be loaded by the canonical manifest");
+assert.equal(registrations.get("game-theory").descriptor.kind, "learning-domain",
+  "Game Theory must share the Games & Strategy learning-domain contract");
 assert.equal(registrations.get("chess").descriptor.kind, "learning-domain",
   "Chess registration must use the learning-domain contract");
 assert.equal(registrations.get("chess").descriptor.route, "/chess/",
