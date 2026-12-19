@@ -156,6 +156,10 @@ async function boot(seed, remoteRows, options = {}) {
                 return { data: null, error: { message: "simulated offline read", status: options.selectErrorStatus ?? 503 } };
               }
               if (options.deferSelect) await options.deferSelect;
+              if (options.deferResolutionRead?.active) {
+                options.onResolutionRead?.();
+                await options.deferResolutionRead.promise;
+              }
               return { data: (options.remoteRowsByUser?.[value] ?? remoteRows).map((row) => ({ ...row })), error: null };
             },
           };
@@ -1082,6 +1086,53 @@ assert.equal(concurrentCloud[0].revision, 11,
   "only one of the two competing updates advances the row revision");
 assert.equal(concurrentA.window.LimitlessCloudSync.getStatus(), "conflict",
   "the losing in-flight write is retained as a conflict");
+
+/* A stale cloud-choice click cannot discard a newer same-tab edit. */
+let releaseCloudChoiceRead;
+let notifyCloudChoiceRead;
+const cloudChoiceGate = new Promise((resolve) => { releaseCloudChoiceRead = resolve; });
+const cloudChoiceStarted = new Promise((resolve) => { notifyCloudChoiceRead = resolve; });
+const cloudChoiceOptions = {
+  failures: 1,
+  deferResolutionRead: { active: false, promise: cloudChoiceGate },
+  onResolutionRead: () => notifyCloudChoiceRead(),
+};
+const cloudChoiceCloud = [{
+  storage_key: PROGRESS_KEY,
+  value_text: JSON.stringify({ completed: ["cloud-choice-before"] }),
+  is_deleted: false,
+  revision: 2,
+}];
+const cloudChoiceA = await boot({
+  "limitless.cloud-sync.owner": USER_ID,
+  [PROGRESS_KEY]: cloudChoiceCloud[0].value_text,
+}, cloudChoiceCloud, cloudChoiceOptions);
+const cloudChoiceLocal = JSON.stringify({ completed: ["cloud-choice-local-conflict"] });
+cloudChoiceA.storage.setItem(PROGRESS_KEY, cloudChoiceLocal);
+await cloudChoiceA.window.LimitlessCloudSync.flush();
+const cloudChoiceB = await boot({
+  "limitless.cloud-sync.owner": USER_ID,
+  [PROGRESS_KEY]: cloudChoiceCloud[0].value_text,
+}, cloudChoiceCloud);
+const cloudChoiceRemote = JSON.stringify({ completed: ["cloud-choice-newer-remote"] });
+cloudChoiceB.storage.setItem(PROGRESS_KEY, cloudChoiceRemote);
+await cloudChoiceB.window.LimitlessCloudSync.flush();
+cloudChoiceA.fireWindowEvent("online");
+await cloudChoiceA.window.LimitlessCloudSync.flush();
+assert.equal(cloudChoiceA.window.LimitlessCloudSync.getStatus(), "conflict",
+  "the offline device first enters conflict state");
+cloudChoiceOptions.deferResolutionRead.active = true;
+const staleCloudChoice = cloudChoiceA.window.LimitlessCloudSync.resolveConflict(PROGRESS_KEY, "cloud");
+await cloudChoiceStarted;
+const latestLocalAfterClick = JSON.stringify({ completed: ["new-local-edit-during-resolution"] });
+cloudChoiceA.storage.setItem(PROGRESS_KEY, latestLocalAfterClick);
+releaseCloudChoiceRead();
+assert.equal(await staleCloudChoice, false,
+  "a cloud-choice request is cancelled when the local pending row changes during its read");
+assert.equal(cloudChoiceA.storage.getItem(PROGRESS_KEY), latestLocalAfterClick,
+  "the newer local edit is not replaced by a stale cloud-choice action");
+assert.equal(cloudChoiceA.window.LimitlessCloudSync.getConflicts()[0].local_value_text, latestLocalAfterClick,
+  "the updated local value remains attached to the conflict");
 
 /* A stale tombstone cannot delete a newer record created by another device. */
 const tombstoneCloud = [{
