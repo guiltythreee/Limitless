@@ -102,42 +102,6 @@
       "owner": "Lectern",
       "status": "deferred-existing-gap",
       "reason": "The vendored PDF.js viewer stylesheet references this icon under vendor/images, but the asset is absent from the repository. Preserve this explicit exception until the matching upstream PDF.js asset set is restored and verified. Tracked follow-up: issue #787."
-    },
-    {
-      "path": "tools/typing-next-preview/backgrounds/evening-mobile.webp",
-      "owner": "Bookkeys",
-      "status": "deferred-existing-gap",
-      "reason": "The generated Bookkeys CSS still points at the retired typing-next-preview path. The actual background files are exported under tools/typing/bookkeys-app/backgrounds. Bookkeys recovery is intentionally deferred; do not change its UI in this asset-verification task. Tracked follow-up: existing issue #394; background recovery remains deferred."
-    },
-    {
-      "path": "tools/typing-next-preview/backgrounds/evening.webp",
-      "owner": "Bookkeys",
-      "status": "deferred-existing-gap",
-      "reason": "The generated Bookkeys CSS still points at the retired typing-next-preview path. The actual background files are exported under tools/typing/bookkeys-app/backgrounds. Bookkeys recovery is intentionally deferred; do not change its UI in this asset-verification task. Tracked follow-up: existing issue #394; background recovery remains deferred."
-    },
-    {
-      "path": "tools/typing-next-preview/backgrounds/morning-mobile.webp",
-      "owner": "Bookkeys",
-      "status": "deferred-existing-gap",
-      "reason": "The generated Bookkeys CSS still points at the retired typing-next-preview path. The actual background files are exported under tools/typing/bookkeys-app/backgrounds. Bookkeys recovery is intentionally deferred; do not change its UI in this asset-verification task. Tracked follow-up: existing issue #394; background recovery remains deferred."
-    },
-    {
-      "path": "tools/typing-next-preview/backgrounds/morning.webp",
-      "owner": "Bookkeys",
-      "status": "deferred-existing-gap",
-      "reason": "The generated Bookkeys CSS still points at the retired typing-next-preview path. The actual background files are exported under tools/typing/bookkeys-app/backgrounds. Bookkeys recovery is intentionally deferred; do not change its UI in this asset-verification task. Tracked follow-up: existing issue #394; background recovery remains deferred."
-    },
-    {
-      "path": "tools/typing-next-preview/backgrounds/night-mobile.webp",
-      "owner": "Bookkeys",
-      "status": "deferred-existing-gap",
-      "reason": "The generated Bookkeys CSS still points at the retired typing-next-preview path. The actual background files are exported under tools/typing/bookkeys-app/backgrounds. Bookkeys recovery is intentionally deferred; do not change its UI in this asset-verification task. Tracked follow-up: existing issue #394; background recovery remains deferred."
-    },
-    {
-      "path": "tools/typing-next-preview/backgrounds/night.webp",
-      "owner": "Bookkeys",
-      "status": "deferred-existing-gap",
-      "reason": "The generated Bookkeys CSS still points at the retired typing-next-preview path. The actual background files are exported under tools/typing/bookkeys-app/backgrounds. Bookkeys recovery is intentionally deferred; do not change its UI in this asset-verification task. Tracked follow-up: existing issue #394; background recovery remains deferred."
     }
   ]
 }
