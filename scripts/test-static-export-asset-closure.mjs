@@ -249,3 +249,42 @@ test("rejects symbolic links instead of silently omitting them from the asset tr
   await symlink("../index.html", join(root, "assets", "alias.html"));
   await assert.rejects(inspectStaticAssetClosure(root, { allowlist: [] }), /Symbolic links are not allowed in the static export tree/);
 });
+
+test("two-phase bridge rollout remains compatible through propagation and rollback", async (t) => {
+  const previous = await fixture({
+    "index.html": '<script src="/assets/old.js"></script>',
+    "assets/old.js": "export const release = 'old';",
+  });
+  const bridge = await fixture({
+    "index.html": '<script src="/assets/old.js"></script>',
+    "assets/old.js": "export const release = 'old';",
+    "assets/new.js": "export const release = 'new';",
+  });
+  const next = await fixture({
+    "index.html": '<script src="/assets/new.js"></script>',
+    "assets/old.js": "export const release = 'old';",
+    "assets/new.js": "export const release = 'new';",
+  });
+  t.after(() => Promise.all([
+    rm(previous, { recursive: true, force: true }),
+    rm(bridge, { recursive: true, force: true }),
+    rm(next, { recursive: true, force: true }),
+  ]));
+
+  // Phase one publishes the previous HTML with the union of old and new assets.
+  const previousToBridge = await compareStaticAssetCompatibility(previous, bridge, { allowlist: [] });
+  assert.equal(previousToBridge.compatible, true, "the bridge must continue serving the previous page and its chunks");
+
+  // Phase two changes HTML only after the bridge contains the new release's complete asset closure.
+  const bridgeToNext = await compareStaticAssetCompatibility(bridge, next, { allowlist: [] });
+  assert.equal(bridgeToNext.compatible, true, "the bridge must already contain every asset required by the new HTML");
+
+  // If phase two fails, roll back to the bridge, not the original asset-only release.
+  const nextToBridge = await compareStaticAssetCompatibility(next, bridge, { allowlist: [] });
+  assert.equal(nextToBridge.compatible, true, "the bridge must continue serving chunks requested by already-open new pages");
+
+  const nextToOriginal = await compareStaticAssetCompatibility(next, previous, { allowlist: [] });
+  assert.equal(nextToOriginal.compatible, false, "rolling back past the bridge can remove assets required by already-open new pages");
+  assert.deepEqual(nextToOriginal.missingPreviousAssetsInNext, ["assets/new.js"]);
+});
+
