@@ -25,6 +25,10 @@ assert.doesNotMatch(source, /\.upsert\(/,
   "the browser adapter has no unconditional upsert fallback");
 assert.match(migration, /add column if not exists revision bigint not null default 1/i,
   "the existing production table receives an additive revision migration");
+assert.match(migration, /p_user_id uuid[\s\S]*?auth\.uid\(\)[\s\S]*?p_user_id is distinct from v_user_id/i,
+  "each compare-and-set request is bound to the currently authenticated account");
+assert.match(source, /p_user_id: userId/,
+  "the browser sends the account identity captured for the queued write");
 assert.match(migration, /security definer[\s\S]*?auth\.uid\(\)[\s\S]*?up\.revision = p_expected_revision[\s\S]*?revision = up\.revision \+ 1/i,
   "the migration enforces an authenticated atomic revision compare-and-set");
 assert.match(migration, /revoke all on table public.user_progress from anon, authenticated/i,
