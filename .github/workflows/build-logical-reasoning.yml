@@ -11,6 +11,8 @@ on:
       - "meta/**"
       - "tools.js"
       - ".github/workflows/build-logical-reasoning.yml"
+      - ".github/scripts/merge-static-export-assets.cjs"
+      - ".github/scripts/test-static-export-publisher.cjs"
   pull_request:
     paths:
       - "logical-reasoning-source/**"
@@ -19,6 +21,8 @@ on:
       - "meta/**"
       - "tools.js"
       - ".github/workflows/build-logical-reasoning.yml"
+      - ".github/scripts/merge-static-export-assets.cjs"
+      - ".github/scripts/test-static-export-publisher.cjs"
   workflow_dispatch:
 
 permissions:
@@ -45,6 +49,8 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: logical-reasoning-source/package-lock.json
+      - name: Verify static-export asset-retention contract
+        run: node --test .github/scripts/test-static-export-publisher.cjs
 
       - name: Install dependencies
         working-directory: logical-reasoning-source
@@ -127,13 +133,13 @@ jobs:
 
           git_auth_header="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 --wrap=0)"
           git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $git_auth_header" fetch origin main
-          if ! git diff --quiet "$GITHUB_SHA" origin/main -- logical-reasoning-source/ supabase/ shared/ meta/ tools.js .github/workflows/build-logical-reasoning.yml; then
+          if ! git diff --quiet "$GITHUB_SHA" origin/main -- logical-reasoning-source/ supabase/ shared/ meta/ tools.js .github/workflows/build-logical-reasoning.yml .github/scripts/merge-static-export-assets.cjs .github/scripts/test-static-export-publisher.cjs; then
             echo "::error::Logical Reasoning inputs changed while this export was building. The newer main-branch build must publish instead."
             exit 1
           fi
 
           git checkout -B "$branch" origin/main
-          rsync -a --delete "$export_dir/" logical-reasoning/
+          node .github/scripts/merge-static-export-assets.cjs --previous "logical-reasoning" --incoming "$export_dir" --target "logical-reasoning"
           git add logical-reasoning/
 
           if git diff --cached --quiet; then
