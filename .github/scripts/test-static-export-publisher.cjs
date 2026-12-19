@@ -50,7 +50,8 @@ test("publisher fails closed on source races and reports changed paths", () => {
 
 test("publisher pushes only its generated branch and opens a PR", () => {
   assert.match(publisher, /push --force origin "HEAD:refs\/heads\/\$branch"/);
-  assert.match(publisher, /gh pr list/);
+  assert.ok(publisher.includes("find_existing_export_pr()"));
+  assert.ok(publisher.includes('gh api --method GET "repos/$GITHUB_REPOSITORY/pulls"'));
   assert.match(publisher, /gh pr edit/);
   assert.match(publisher, /gh pr create/);
   assert.doesNotMatch(publisher, /push --force origin "HEAD:refs\/heads\/main"/);
@@ -219,5 +220,47 @@ test("all module build workflows trigger and run the asset-retention contract", 
     const testTriggers = workflow.split("\n").filter((line) => line.trim() === '- ".github/scripts/test-static-export-publisher.cjs"');
     assert.equal(testTriggers.length, 2, workflowPath + " must trigger the contract test on push and pull_request");
     assert.ok(workflow.includes("node --test .github/scripts/test-static-export-publisher.cjs"));
+  }
+});
+test("all static-export publishers use REST-based exact branch/base PR discovery and recover create races", () => {
+  const publisherWorkflows = [
+    ".github/workflows/build-linear-algebra.yml",
+    ".github/workflows/build-logical-reasoning.yml",
+    ".github/workflows/build-probability.yml",
+    ".github/workflows/test-metallurgy.yml",
+    ".github/workflows/publish-static-export.yml",
+  ];
+  for (const workflowPath of publisherWorkflows) {
+    const workflow = readFileSync(workflowPath, "utf8");
+    assert.match(workflow, /find_existing_export_pr\(\)\s*\{/m, workflowPath + " must define the shared exact export PR lookup");
+    assert.match(workflow, /gh api --method GET "repos\/\$GITHUB_REPOSITORY\/pulls"/, workflowPath + " must use the REST pulls endpoint");
+    assert.match(workflow, /-f head="\$GITHUB_REPOSITORY_OWNER:\$branch"/, workflowPath + " must select the exact automation branch");
+    assert.match(workflow, /-f base=main/, workflowPath + " must limit discovery to main-targeted PRs");
+    assert.match(workflow, /existing_pr="\$\(find_existing_export_pr\)"/, workflowPath + " must use the REST lookup before creating a PR");
+    assert.match(workflow, /(?:elif|if) gh pr create[\s\S]*?existing_pr="\$\(find_existing_export_pr\)"[\s\S]*?gh pr edit/, workflowPath + " must reconcile the race when a PR appears during creation");
+  }
+});
+
+
+test("publisher fallback annotations are emitted as shell commands", () => {
+  const publisherWorkflows = [
+    ".github/workflows/build-linear-algebra.yml",
+    ".github/workflows/build-logical-reasoning.yml",
+    ".github/workflows/build-probability.yml",
+    ".github/workflows/test-metallurgy.yml",
+    ".github/workflows/publish-static-export.yml",
+  ];
+  for (const workflowPath of publisherWorkflows) {
+    const workflow = readFileSync(workflowPath, "utf8");
+    assert.match(
+      workflow,
+      /echo ["']::(?:warning|error)::/,
+      workflowPath + " must emit fallback annotations through echo",
+    );
+    assert.doesNotMatch(
+      workflow,
+      /^\s+::(?:warning|error)::/m,
+      workflowPath + " must not execute a GitHub annotation as a shell command",
+    );
   }
 });
