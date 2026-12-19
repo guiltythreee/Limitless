@@ -8,6 +8,7 @@ on:
   pull_request:
     paths:
       - ".github/workflows/prototype-static-export-build-stage.yml"
+      - ".github/prototypes/**"
       - ".github/workflows/build-*.yml"
       - ".github/workflows/publish-static-export.yml"
       - ".github/workflows/deploy-cloudflare.yml"
@@ -39,6 +40,8 @@ concurrency:
 jobs:
   build-module-exports:
     name: Build ${{ matrix.label }} export
+    env:
+      LIMITLESS_RSC_GUARD_ENABLED: "1"
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
@@ -262,6 +265,8 @@ jobs:
 
   assemble-complete-root-asset-tree:
     name: Assemble and verify isolated Cloudflare asset tree
+    env:
+      LIMITLESS_RSC_GUARD_ENABLED: "1"
     needs: build-module-exports
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -367,6 +372,8 @@ jobs:
           node scripts/test-search-index.mjs
       - name: Test static export asset closure and synthetic version skew
         run: node --test scripts/test-static-export-asset-closure.mjs
+      - name: Test the opt-in pre-decode RSC deployment guard
+        run: node --test scripts/test-static-export-rsc-guard.mjs
       - name: Verify root site, shared assets, module routes and exclusions
         shell: bash
         run: |
@@ -382,11 +389,16 @@ jobs:
           npx --yes wrangler@4.175.0 deploy --dry-run --outdir "$RUNNER_TEMP/wrangler-dry-run" 2>&1 | tee "$RUNNER_TEMP/wrangler-dry-run.log"
           test -d "$RUNNER_TEMP/wrangler-dry-run"
           test -n "$(find "$RUNNER_TEMP/wrangler-dry-run" -type f -print -quit)"
+          npx --yes wrangler@4.175.0 deploy --config .github/prototypes/wrangler.rsc-predecode.jsonc --dry-run --outdir "$RUNNER_TEMP/wrangler-rsc-predecode-dry-run" 2>&1 | tee "$RUNNER_TEMP/wrangler-rsc-predecode-dry-run.log"
+          test -d "$RUNNER_TEMP/wrangler-rsc-predecode-dry-run"
+          test -n "$(find "$RUNNER_TEMP/wrangler-rsc-predecode-dry-run" -type f -print -quit)"
           {
             echo "## Non-production static export staging"
             cat "$RUNNER_TEMP/stage-metrics.json"
             echo "## Wrangler dry-run"
             tail -n 35 "$RUNNER_TEMP/wrangler-dry-run.log"
+            echo "## RSC pre-decode prototype Wrangler dry-run (no deployment)"
+            tail -n 35 "$RUNNER_TEMP/wrangler-rsc-predecode-dry-run.log"
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Upload assembled staging tree for inspection (no deployment)
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
