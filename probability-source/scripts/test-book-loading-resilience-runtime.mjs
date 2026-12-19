@@ -39,12 +39,12 @@ async function testBookOnePreservesQuestionsAndRetriesSolutions() {
     const url = String(input);
     if (url.endsWith("chapter-1-questions.txt")) {
       questionCalls += 1;
-      return response("PROBLEMS\\n1. A fair coin is tossed. Find the probability of heads.\\nTHEORETICAL EXERCISES\\n");
+      return response("PROBLEMS\n1. A fair coin is tossed. Find the probability of heads.\nTHEORETICAL EXERCISES\n");
     }
     if (url.endsWith("chapter-1-solutions.txt")) {
       solutionCalls += 1;
       if (solutionCalls === 1) return response("Temporary failure", 503);
-      return response("A. Problems\\n1. Fair coin toss\\nP(H) = 1/2.\\nB. Theoretical Exercises\\nC. Self-Test Problems and Exercises\\n");
+      return response("A. Problems\n1. Fair coin toss\nP(H) = 1/2.\nB. Theoretical Exercises\nC. Self-Test Problems and Exercises\n");
     }
     throw new Error("Unexpected Book 01 request: " + url);
   };
@@ -55,7 +55,7 @@ async function testBookOnePreservesQuestionsAndRetriesSolutions() {
 
   assert.equal(questionCalls, 1);
   assert.equal(solutionCalls, 1);
-  assert.match(document.body.textContent, /chapter solution source could not be loaded \\(HTTP 503\\)/i);
+  assert.match(document.body.textContent, /chapter solution source could not be loaded \(HTTP 503\)/i);
   assert.match(document.body.textContent, /A fair coin is tossed/,
     "successfully loaded questions remain available when the solution source fails");
   assert.equal(button("Reveal solution").disabled, true,
@@ -74,7 +74,7 @@ async function testBookOnePreservesQuestionsAndRetriesSolutions() {
     "the recovered solution is attached to the original question");
 
   await act(async () => button("Reveal solution").click());
-  assert.match(document.body.textContent, /P\\(H\\) = 1\\/2\\./);
+  assert.match(document.body.textContent, /P\(H\) = 1\/2\./);
   await act(async () => root.unmount());
 }
 
@@ -89,7 +89,7 @@ async function testBookTwoRetriesAfterReconnect() {
     if (url.endsWith("/chapters/chapter-01.md")) {
       chapterCalls += 1;
       if (chapterCalls === 1) return response("Temporary failure", 503);
-      return response("# Chapter 1\\n\\nRecovered chapter text after reconnect.");
+      return response("# Chapter 1\n\nRecovered chapter text after reconnect.");
     }
     throw new Error("Unexpected Book 02 request: " + url);
   };
