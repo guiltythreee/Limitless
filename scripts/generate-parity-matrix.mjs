@@ -2,6 +2,7 @@
 // Builds docs/PARITY.md from course capability declarations.
 // Source: studies-catalog.js (generated from every discipline's registration).
 // This is a declaration inventory, not evidence of runtime availability.
+// Never infer implementation status from discipline identity or shared-engine membership.
 //   node scripts/generate-parity-matrix.mjs          rewrite docs/PARITY.md
 //   node scripts/generate-parity-matrix.mjs --check  fail if docs/PARITY.md is out of date
 import { readFileSync, writeFileSync } from "node:fs";
