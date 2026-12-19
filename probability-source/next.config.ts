@@ -12,6 +12,11 @@ const nextConfig: NextConfig = {
   trailingSlash: true,
   images: { unoptimized: true },
   generateBuildId: async () => process.env.LIMITLESS_BUILD_ID || "probability-local",
+  // Non-production prototype only: use the deterministic build ID for Next's
+  // pre-decode RSC deployment check. Production builds leave this disabled.
+  deploymentId: process.env.LIMITLESS_RSC_GUARD_ENABLED === "1"
+    ? process.env.LIMITLESS_BUILD_ID || "probability-local"
+    : undefined,
   // The shared learning-player runtime lives one directory above this app.
   // Widen Turbopack's root so both apps can resolve that single source.
   turbopack: { root: path.resolve(process.cwd(), "..") },
