@@ -48,6 +48,8 @@ on:
       - "scripts/test-static-export-asset-closure.mjs"
       - "scripts/compare-static-export-releases.mjs"
       - "scripts/verify-static-export-stage.mjs"
+      - "scripts/verify-static-assets-production.mjs"
+      - "scripts/test-static-export-production-routes.mjs"
       - ".github/workflows/deploy-cloudflare.yml"
   workflow_dispatch:
 
