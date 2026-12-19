@@ -216,6 +216,7 @@ export default function BookOne() {
   const [solutionText, setSolutionText] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [retryAttempt, setRetryAttempt] = useState(0);
   const [activeId, setActiveId] = useState("");
   const [revealed, setRevealed] = useState<Record<string, boolean>>({});
   const [completed, setCompleted] = useState<string[]>([]);
@@ -252,28 +253,34 @@ export default function BookOne() {
     let cancelled = false;
     setLoading(true);
     setError("");
-    setQuestionText("");
-    setSolutionText("");
-    Promise.all([
-      fetch(`${PUBLIC_BASE_PATH}/probability-books/chapter-${chapter}-questions.txt`).then((response) => {
-        if (!response.ok) throw new Error("The chapter question source could not be loaded.");
-        return response.text();
-      }),
-      fetch(`${PUBLIC_BASE_PATH}/probability-books/chapter-${chapter}-solutions.txt`).then((response) => {
-        if (!response.ok) throw new Error("The chapter solution source could not be loaded.");
-        return response.text();
-      }),
+    const loadText = async (url: string, label: string) => {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`The chapter ${label} source could not be loaded (HTTP ${response.status}).`);
+      return response.text();
+    };
+    Promise.allSettled([
+      loadText(`${PUBLIC_BASE_PATH}/probability-books/chapter-${chapter}-questions.txt`, "question"),
+      loadText(`${PUBLIC_BASE_PATH}/probability-books/chapter-${chapter}-solutions.txt`, "solution"),
     ]).then(([questions, solutions]) => {
       if (cancelled) return;
-      setQuestionText(questions);
-      setSolutionText(solutions);
-    }).catch((reason: unknown) => {
-      if (!cancelled) setError(reason instanceof Error ? reason.message : "The chapter sources could not be loaded.");
+      const failures: string[] = [];
+      if (questions.status === "fulfilled") setQuestionText(questions.value);
+      else failures.push(questions.reason instanceof Error ? questions.reason.message : "The chapter question source could not be loaded.");
+      if (solutions.status === "fulfilled") setSolutionText(solutions.value);
+      else failures.push(solutions.reason instanceof Error ? solutions.reason.message : "The chapter solution source could not be loaded.");
+      setError(failures.join(" "));
     }).finally(() => {
       if (!cancelled) setLoading(false);
     });
     return () => { cancelled = true; };
-  }, [chapter]);
+  }, [chapter, retryAttempt]);
+
+  useEffect(() => {
+    if (!error) return;
+    const retryOnReconnect = () => setRetryAttempt((current) => current + 1);
+    window.addEventListener("online", retryOnReconnect);
+    return () => window.removeEventListener("online", retryOnReconnect);
+  }, [error]);
 
   const questionBySection = useMemo(() => questionSections(questionText, chapter), [questionText, chapter]);
   const solutionBySection = useMemo(() => solutionSections(solutionText, chapter), [solutionText, chapter]);
@@ -295,6 +302,11 @@ export default function BookOne() {
 
   const changeChapter = (next: Chapter) => {
     setChapter(next);
+    setQuestionText("");
+    setSolutionText("");
+    setError("");
+    setLoading(true);
+    setRetryAttempt(0);
     setSection("problems");
     setActiveId("");
     setSearch("");
@@ -366,16 +378,23 @@ export default function BookOne() {
         ))}
       </div>
 
-      {loading ? (
+      {loading && items.length === 0 ? (
         <div className="panel p-8 text-sm text-dim">Loading the complete chapter question and solution sets…</div>
-      ) : error ? (
-        <div className="panel p-8 text-sm text-red-400" role="alert">{error}</div>
-      ) : items.length === 0 ? (
-        <div className="panel p-8">
-          <p className="text-sm text-dim">No individual items could be extracted from this source section. Open the complete source documents below to review the original material.</p>
-        </div>
       ) : (
         <>
+          {error ? (
+            <div className="panel mb-4 flex flex-wrap items-center justify-between gap-3 p-4 text-sm text-red-400" role="alert">
+              <p>{error}</p>
+              <button type="button" onClick={() => setRetryAttempt((current) => current + 1)} className="border border-gold/30 px-4 py-2 text-xs text-gold hover:bg-gold/10">Retry</button>
+            </div>
+          ) : null}
+          {loading ? <p className="mb-4 text-xs text-dim" role="status">Refreshing available chapter content…</p> : null}
+          {items.length === 0 ? (
+            <div className="panel p-8">
+              <p className="text-sm text-dim">{error ? "Problem items are unavailable until the chapter question source loads. Retry after the connection recovers." : "No individual items could be extracted from this source section. Open the complete source documents below to review the original material."}</p>
+            </div>
+          ) : (
+            <>
           <div className="mb-4 grid gap-3 md:grid-cols-[1fr_auto] md:items-center">
             <div>
               <div className="eyebrow">Chapter {chapter} · {SECTIONS.find((item) => item.id === section)?.label}</div>
@@ -447,6 +466,8 @@ export default function BookOne() {
               <div className="panel p-8 text-sm text-dim">Choose an item from the list.</div>
             )}
           </div>
+            </>
+          )}
         </>
       )}
 

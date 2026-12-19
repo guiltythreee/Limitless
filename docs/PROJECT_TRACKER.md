@@ -1,4 +1,4 @@
-**Last updated:** 2026-12-19 (IST; current main `7dc05129ff51d02abcafa8b5abec6135bcea3060`; network resilience work is active alongside storage recovery.)
+**Last updated:** 2026-12-19 (IST; current main baseline for the active Probability resilience work `883f1c83c3904e32270182a0d1813dd05de73a46`; network resilience is coordinated with storage recovery.)
 **Repository:** [guiltythreee/Limitless](https://github.com/guiltythreee/Limitless)  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
@@ -717,21 +717,30 @@ Use issue [#535](https://github.com/guiltythreee/Limitless/issues/535) for the r
 - **Security boundary:** PR #823 changes trusted auto-merge policy mappings and remains manual-review-only. High-risk workflow, infrastructure, persistence and policy changes are not made auto-merge eligible to compensate for the removed reviewer.
 - **Current verification:** exact-head Agent PR evidence and deterministic validators remain active. No model-generated semantic PASS is claimed.
 
-## Network resilience — active implementation (19 December 2026)
+## Network resilience — route-owned recovery milestones (19 December 2026)
 
 **Tracking issue:** [#699 — Build a resilient loading and network-recovery experience across Limitless](https://github.com/guiltythreee/Limitless/issues/699).  
-**Implementation:** [PR #860 — Metallurgy partial-content recovery and retry](https://github.com/guiltythreee/Limitless/pull/860).  
-**Base:** `7dc05129ff51d02abcafa8b5abec6135bcea3060`. **Backup:** `backup/network-resilience-before-metallurgy-retry-20261219`.
+**Milestone 1:** [PR #860 — Metallurgy partial-content recovery and retry](https://github.com/guiltythreee/Limitless/pull/860), merged.  
+**Milestone 2:** Probability Books 01 and 02 retry/reconnect recovery, implemented in the current branch `fix/probability-book-retry-20261219`.  
+**Current baseline:** `883f1c83c3904e32270182a0d1813dd05de73a46`. **Backup:** `backup/probability-book-retry-pre-implementation-20261219`.
 
-### Current milestone
+### Milestone 1 — Metallurgy (merged)
 
 - Reuses Metallurgy's existing course content index, loader, shared React hook, content panels, React/jsdom test stack and CI workflow. No new dependency, global query cache, service worker, cache policy or storage contract.
 - Indexed lesson/example fetch failures and invalid content are no longer silently converted to `null`/`[]`. Successfully loaded and compiled-in topic content is retained; failed topics are reported with actionable retry.
 - The shared hook exposes manual retry and retries when the browser emits `online`; cancelled attempts cannot update the current view.
 - MT200 paper-count failures are no longer represented as zero. Weak-area/mastery views show an explicit unavailable state and retry rather than producing false totals.
-- Added loader partial-failure/recovery and hook retry tests; extended the existing content-panel retry test; wired the resilience test into Metallurgy CI.
-- No learner data, storage keys, question IDs, Supabase records, Bookkeys/Lectern data, generated exports or production configuration are changed.
+- PR #860 passed exact-head Metallurgy regression, content, learning, question-quality, shared-engine, navigation, dashboard-contract, workflow-security, Open-source tooling and Agent PR evidence checks before merge.
+- No learner data, storage keys, question IDs, Supabase records, Bookkeys/Lectern data, or storage/cache contracts changed.
 
-### Validation still required
+### Milestone 2 — Probability Books (in progress)
 
-Run the new resilience test, existing lesson-content/content-panel tests, Metallurgy regression suite, TypeScript/build checks and exact-head CI. Browser throttling/offline and reconnect acceptance remain unverified until a real browser run. This milestone is route-owned recovery, not a global network layer.
+- Reuses the two existing reader components and their cancellation-aware fetch effects. Book 01 requests its question and solution files independently so a successful question file stays available if the solution file fails.
+- Book 01 shows the failed source and a Retry action without hiding successfully loaded questions; a successful retry restores the matching solution. Switching chapters clears only the prior chapter's content.
+- Book 02 keeps its bundled fallback chapter catalogue when `book.json` is unavailable, adds same-screen retry for failed chapter text/solution requests, and retries after the browser emits `online`.
+- No new dependency, shared cache, service worker, global query layer or new storage boundary. Existing progress keys and persistence ownership remain unchanged.
+- Deterministic React/jsdom tests cover Book 01 partial content + manual retry and Book 02 reconnect retry. The existing Node 22 and Node 26 Probability build workflows run the focused resilience test, TypeScript check and static export.
+
+### Validation and limits
+
+The Probability changes are not accepted until the new exact-head Node 22/26 regression, type-check, curriculum checks and static builds pass. No production deployment or production route smoke test is claimed by the source PR. Browser throttling/offline/reconnect remains a separate manual acceptance item; the code-level online-event path is covered deterministically.

@@ -82,6 +82,9 @@ jobs:
       - name: Test the shared site header (links, current page, theme toggle)
         working-directory: probability-source
         run: npm run test:header
+      - name: Test Probability book loading recovery
+        working-directory: probability-source
+        run: npm run test:resilience
 
       - name: Test Meta dashboard and dedicated project ledger
         run: node meta/test-meta.mjs
@@ -263,6 +266,7 @@ jobs:
         run: |
           npm run test:rewards
           npm run test:header
+          npm run test:resilience
           npm run validate:curriculum
           npm run test:curriculum-evidence
 
