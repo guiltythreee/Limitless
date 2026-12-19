@@ -1,4 +1,4 @@
-:HL["/probability/_next/static/chunks/3zvyhaz7rwnqx.css","style"]
+:HL["/probability/_next/static/chunks/2msrum4nfyww0.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"book-01","h":96,"c":"$Q2"}]]
-0:{"b":"8wbijKdmHh3YTZgyeV_AO","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"RVDBhc8OVagy8FXsJiMHW","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
