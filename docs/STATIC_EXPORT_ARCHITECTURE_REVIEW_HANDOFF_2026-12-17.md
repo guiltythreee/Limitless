@@ -334,3 +334,30 @@ The Bookkeys iframe smoke confirms that the route renders; it does not claim tha
 **Current PR implementation:** branch test/static-export-asset-closure; the branch contains the page guard, five publisher REST/race-recovery changes, the current-main production-queue isolation from #881, and current tracker/handoff docs. The exact head and changed paths are recorded by the PR. The handoff in this branch is based on current main plus this page-quality/publisher-recovery section.
 
 **Validation boundary:** exact-head module builds, visible-404 contract, publisher REST/race contract, non-production five-module staging, Agent evidence and Open-source tooling must all pass. PR validation must skip the actual production deploy job. Human review remains required for deployment/publisher workflow changes. No production deployment, generated export merge or learner-data change is part of this PR. The production deployment already completed successfully on main c664bd25089ea47fa0e0bf72fd5d51befbe6c340 (Worker beae231c-091b-42d3-8621-41fa3f2b65bc); PR validation does not redeploy production.
+
+
+## Latest checkpoint — 19 December 2026: publisher failure-path hardening
+
+**Current main:** `cfd7a10ef9d0f943fc7c0bc3e841dbcfbe702316`. **PR:** [#784](https://github.com/guiltythreee/Limitless/pull/784), branch `test/static-export-asset-closure`, head `7f268ca8325c78a33c9c09bbdada61629908813f`. The branch compares 29 commits ahead and 0 behind current main, with 14 net changed paths.
+
+### Independent finding and correction
+
+Reviewing the race-recovery branches showed that Probability, Logical Reasoning, Metallurgy and the shared reusable publisher emitted a warning and exited successfully if `gh pr create` failed and a second exact branch/base REST lookup found no open PR. This could conceal a permission, API or other publication failure after the automation branch had already been pushed.
+
+All five publishers now follow one fail-closed outcome:
+- If the initial exact branch/base lookup finds a PR, update it.
+- If PR creation succeeds, report the created PR.
+- If PR creation fails but the second lookup finds a race-created PR, update that PR.
+- If the second lookup finds no PR, emit a GitHub Actions error and exit non-zero.
+
+The existing publisher contract test now asserts this terminal failure path across all five publisher implementations. No new publisher architecture, dependency, datastore, or production deployment path was introduced.
+
+### Preservation
+
+- Original validated pre-fix state: `backup/static-export-publisher-fail-closed-before-fix-20261219`.
+- Intermediate publisher patch: `backup/static-export-publisher-patch-before-tree-fix-20261219`.
+- Static-export implementation remains on the feature branch; no direct main push or production deployment occurred.
+
+### Validation and merge boundary
+
+The previous head `b4a533a0ffdf57c5dca2ba929c757d9ab30a1e4b` passed the five module builds, isolated staging, five homepage checks, asset-closure validation and Wrangler dry-run. That result is historical for the new fail-closed code. Exact-head checks for `7f268ca8325c78a33c9c09bbdada61629908813f` are pending; the PR evidence gate also needs a fresh run against the corrected PR description. Keep PR #784 open until exact-head checks pass and an independent human review is recorded. The production deploy job remains skipped on PR validation.
