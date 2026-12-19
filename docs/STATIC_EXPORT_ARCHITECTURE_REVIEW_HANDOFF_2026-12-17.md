@@ -286,7 +286,7 @@ PR #784 is a stale, broad branch with unrelated storage, curriculum and UI work.
 - A shared helper derives deterministic build IDs from the exact source/build-contract Git trees for Probability, Logical Reasoning, Statistics, Linear Algebra and Metallurgy. Each module build verifies `.next/BUILD_ID` and the emitted `out/_next/static/<build-id>` directory.
 - The build-ID helper is included in each module's publisher freshness path and the production deployment freshness guard. Statistics also includes its existing reusable-publisher workflow and publisher-contract test in the same input contract.
 - A local asset-closure scanner checks literal local references from HTML, CSS and JavaScript against the staged tree. The allowlist is explicit, owner-attributed and fails when an exception becomes stale.
-- The non-production stage verifier now checks asset closure; the prototype workflow performs clean repeat-build comparisons and records stage evidence. Synthetic tests cover missing references, explicit exceptions and old/new asset compatibility cases.
+- The non-production stage verifier now checks asset closure; the prototype workflow performs clean repeat-build comparisons and records stage evidence. The production smoke route list also includes `/tools/lectern/`, so the next successful deployment will verify the recovered Lectern route against the exact Worker version. Synthetic tests cover missing references, explicit exceptions and old/new asset compatibility cases.
 - No new dependency, framework, hosting target, content registry or learner-data path is introduced.
 
 ### Known exceptions and limitations
