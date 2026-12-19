@@ -24,7 +24,7 @@ const moduleRoutes = [
 const moduleRoots = ["probability", "logical-reasoning", "statistics", "linear-algebra", "metallurgy"];
 const forbiddenRoots = [
   "probability-source", "logical-reasoning-source", "statistics-source",
-  "linear-algebra-source", "metallurgy-source", "tools/typing", "tools/typing-next-source",
+  "linear-algebra-source", "metallurgy-source", "tools/typing-next-source",
   "tools/typing-next-preview", "node_modules",
 ];
 async function exists(path) {
@@ -73,7 +73,11 @@ for (const moduleName of moduleRoots) {
     assert.ok(await exists(target), "Module references missing staged asset: " + value);
   }
 }
-// Bookkeys is intentionally excluded from this prototype stage while its Node migration is deferred.
+const bookkeysPlaceholder = await readFile(join(root, "tools/typing/bookkeys.html"), "utf8");
+assert.match(bookkeysPlaceholder, /Bookkeys is temporarily unavailable/i,
+  "the non-production stage must expose an explicit Bookkeys placeholder");
+assert.match(bookkeysPlaceholder, /migration remains deferred/i,
+  "the Bookkeys placeholder must not imply that its feature app was validated");
 const mathHtml = await readFile(join(root, "tools/math/index.html"), "utf8");
 assert.match(mathHtml, /<title>Math Trainer — Limitless<\/title>/,
   "Maths Trainer static shell is missing");
