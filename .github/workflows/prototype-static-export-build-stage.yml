@@ -260,10 +260,6 @@ jobs:
           pattern: "*-export-${{ github.sha }}"
           path: ${{ runner.temp }}/module-exports
           merge-multiple: false
-      - name: Preserve the existing Bookkeys static export (deferred migration)
-        run: |
-          test -f tools/typing/bookkeys-app/index.html
-          test -d tools/typing/bookkeys-app/_next
       - name: Regenerate Studies catalogue and verify root navigation
         run: |
           node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs scripts/generate-studies-catalog.mjs --write
@@ -286,6 +282,8 @@ jobs:
             --exclude='linear-algebra-source/' \
             --exclude='metallurgy-source/' \
             --exclude='tools/typing-next-source/' \
+            --exclude='tools/typing/' \
+            --exclude='tools/typing-next-preview/' \
             --exclude='probability/' \
             --exclude='logical-reasoning/' \
             --exclude='statistics/' \
