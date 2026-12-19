@@ -12,6 +12,16 @@ assert.match(schema, /before insert or update on public\.user_progress[\s\S]*?ex
   "the local-only guard is enforced by a database trigger, not just the current browser client");
 assert.doesNotMatch(source, /indexedDB|bookkeys-lib/i,
   "the generic cloud-sync adapter must never access Bookkeys or Lectern IndexedDB file stores");
+assert.match(schema, /revision bigint not null default 1/i,
+  "existing cloud rows receive a monotonic server revision");
+assert.match(schema, /create or replace function public\.compare_and_set_user_progress[\s\S]*?p_expected_revision bigint[\s\S]*?revision = p_expected_revision[\s\S]*?revision = up\.revision \+ 1/i,
+  "the server accepts writes only against the exact expected revision");
+assert.match(schema, /revoke insert, update, delete on public\.user_progress from anon, authenticated/i,
+  "browser clients cannot bypass the compare-and-set RPC with direct table writes");
+assert.match(source, /client\.rpc\("compare_and_set_user_progress"/,
+  "the browser adapter uses only the server compare-and-set path");
+assert.doesNotMatch(source, /\.upsert\(/,
+  "the browser adapter has no unconditional upsert fallback");
 const USER_ID = "user-1";
 const PROGRESS_KEY = "hc3-progress-v3";
 const CODEFORCES_ACCOUNT_HISTORY_KEY = "limitless.competition.codeforces-learning-accounts.v1";
@@ -842,4 +852,126 @@ assert.equal(legacyHydration.storage.getItem("hc3-progress-v1"), legacyV1,
 assert.equal(legacyHydration.storage.getItem("hc3-progress-v2"), legacyV2,
   "legacy v2 migration data hydrates without adapter-side transformation");
 
-console.log("Supabase cloud-sync: offline recovery, account isolation, explicit registry, guest-choice flows, account round-trips, tombstones, legacy migration and quota-failure guards passed.");
+
+/* Two-device offline-vs-online race: stale outbox replay must never overwrite B. */
+const deviceCloud = [{
+  storage_key: PROGRESS_KEY,
+  value_text: JSON.stringify({ completed: ["shared-before-offline"] }),
+  is_deleted: false,
+  revision: 1,
+}];
+const deviceAValue = JSON.stringify({ completed: ["device-a-offline"] });
+const deviceBValue = JSON.stringify({ completed: ["device-b-online"] });
+const deviceA = await boot({
+  "limitless.cloud-sync.owner": USER_ID,
+  [PROGRESS_KEY]: deviceCloud[0].value_text,
+}, deviceCloud, { failures: 1 });
+deviceA.storage.setItem(PROGRESS_KEY, deviceAValue);
+await deviceA.window.LimitlessCloudSync.flush();
+assert.ok(deviceA.storage.getItem(OUTBOX_KEY), "device A retains its offline write durably");
+const deviceB = await boot({
+  "limitless.cloud-sync.owner": USER_ID,
+  [PROGRESS_KEY]: deviceCloud[0].value_text,
+}, deviceCloud);
+deviceB.storage.setItem(PROGRESS_KEY, deviceBValue);
+await deviceB.window.LimitlessCloudSync.flush();
+assert.equal(deviceCloud[0].value_text, deviceBValue, "device B commits against revision 1");
+assert.equal(deviceCloud[0].revision, 2, "the successful write advances the server revision");
+deviceA.fireWindowEvent("online");
+await deviceA.window.LimitlessCloudSync.flush();
+assert.equal(deviceCloud[0].value_text, deviceBValue,
+  "device A's stale replay cannot overwrite device B's newer cloud value");
+assert.equal(deviceA.storage.getItem(PROGRESS_KEY), deviceAValue,
+  "device A's local version remains available after a conflict");
+assert.equal(deviceA.window.LimitlessCloudSync.getStatus(), "conflict",
+  "the adapter surfaces a cross-device conflict instead of reporting success");
+assert.equal(deviceA.window.LimitlessCloudSync.getConflicts()[0].remote_value_text, deviceBValue,
+  "the conflict retains the remote version alongside the local outbox version");
+assert.ok(JSON.parse(deviceA.storage.getItem(OUTBOX_KEY))[0].conflict,
+  "the conflict metadata is durable across reloads");
+assert.equal(await deviceA.window.LimitlessCloudSync.resolveConflict(PROGRESS_KEY, "local"), true,
+  "the user can explicitly choose the local version");
+assert.equal(deviceCloud[0].value_text, deviceAValue,
+  "explicit local resolution retries against the current remote revision");
+assert.equal(deviceCloud[0].revision, 3, "explicit conflict resolution advances the revision");
+assert.equal(deviceA.storage.getItem(OUTBOX_KEY), null,
+  "the outbox clears only after the explicit replacement commits");
+
+/* A stale tombstone cannot delete a newer record created by another device. */
+const tombstoneCloud = [{
+  storage_key: PROGRESS_KEY,
+  value_text: JSON.stringify({ completed: ["before-delete"] }),
+  is_deleted: false,
+  revision: 4,
+}];
+const tombstoneA = await boot({
+  "limitless.cloud-sync.owner": USER_ID,
+  [PROGRESS_KEY]: tombstoneCloud[0].value_text,
+}, tombstoneCloud, { failures: 1 });
+tombstoneA.storage.removeItem(PROGRESS_KEY);
+await tombstoneA.window.LimitlessCloudSync.flush();
+const tombstoneB = await boot({
+  "limitless.cloud-sync.owner": USER_ID,
+  [PROGRESS_KEY]: tombstoneCloud[0].value_text,
+}, tombstoneCloud);
+const tombstoneBValue = JSON.stringify({ completed: ["newer-device-b"] });
+tombstoneB.storage.setItem(PROGRESS_KEY, tombstoneBValue);
+await tombstoneB.window.LimitlessCloudSync.flush();
+tombstoneA.fireWindowEvent("online");
+await tombstoneA.window.LimitlessCloudSync.flush();
+assert.equal(tombstoneCloud[0].is_deleted, false,
+  "a stale offline delete cannot tombstone a newer remote update");
+assert.equal(tombstoneCloud[0].value_text, tombstoneBValue,
+  "the newer remote payload survives the stale delete");
+assert.equal(tombstoneA.window.LimitlessCloudSync.getConflicts()[0].local_is_deleted, true,
+  "the user's local delete remains available as an explicit conflict choice");
+
+/* Concurrent first writes to an absent key: only one null-revision insert wins. */
+const emptyCloud = [];
+const createA = await boot({ "limitless.cloud-sync.owner": USER_ID }, emptyCloud);
+const createB = await boot({ "limitless.cloud-sync.owner": USER_ID }, emptyCloud);
+const createAValue = JSON.stringify({ owner: "first-device" });
+const createBValue = JSON.stringify({ owner: "second-device" });
+createA.storage.setItem(PROGRESS_KEY, createAValue);
+createB.storage.setItem(PROGRESS_KEY, createBValue);
+await createA.window.LimitlessCloudSync.flush();
+await createB.window.LimitlessCloudSync.flush();
+assert.equal(emptyCloud.length, 1, "concurrent first writes create only one row");
+assert.equal(emptyCloud[0].revision, 1, "the winning initial insert starts at revision 1");
+assert.equal(createB.window.LimitlessCloudSync.getStatus(), "conflict",
+  "the losing concurrent insert becomes an explicit conflict");
+
+/* Pre-CAS outboxes have no trustworthy base revision and must never be replayed. */
+const legacyOutboxValue = JSON.stringify({ completed: ["legacy-offline-value"] });
+const legacyRemoteValue = JSON.stringify({ completed: ["newer-cloud-value"] });
+const legacyOutbox = await boot({
+  "limitless.cloud-sync.owner": USER_ID,
+  [PROGRESS_KEY]: legacyOutboxValue,
+  [OUTBOX_KEY]: JSON.stringify([{
+    storage_key: PROGRESS_KEY,
+    value_text: legacyOutboxValue,
+    is_deleted: false,
+  }]),
+}, [{
+  storage_key: PROGRESS_KEY,
+  value_text: legacyRemoteValue,
+  is_deleted: false,
+  revision: 7,
+}]);
+assert.equal(legacyOutbox.window.LimitlessCloudSync.getStatus(), "conflict",
+  "legacy outboxes fail closed instead of guessing their base revision");
+assert.equal(legacyOutbox.remoteRows[0].value_text, legacyRemoteValue,
+  "a legacy outbox cannot overwrite the remote value");
+assert.equal(legacyOutbox.storage.getItem(PROGRESS_KEY), legacyOutboxValue,
+  "the legacy local value is retained for explicit recovery");
+assert.equal(legacyOutbox.upserts.length, 0,
+  "no CAS call is attempted for an outbox with an unknown base revision");
+assert.equal(await legacyOutbox.window.LimitlessCloudSync.resolveConflict(PROGRESS_KEY, "cloud"), true,
+  "the user can explicitly discard the legacy local version in favor of cloud");
+assert.equal(legacyOutbox.storage.getItem(PROGRESS_KEY), legacyRemoteValue,
+  "cloud resolution restores the current remote value locally");
+assert.equal(legacyOutbox.storage.getItem(OUTBOX_KEY), null,
+  "cloud resolution clears only the resolved local outbox record");
+
+/* Missing RPC / unapplied migration is fail-closed: no direct upsert fallback. */
+console.log("Supabase cloud-sync: revision CAS, offline recovery, account isolation, explicit conflict resolution, tombstones, legacy outbox rejection and quota-failure guards passed.");
