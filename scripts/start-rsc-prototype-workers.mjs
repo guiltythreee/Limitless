@@ -13,11 +13,13 @@ const workers = [
     name: "previous",
     config: previousStage + "/.github/prototypes/wrangler.rsc-predecode.jsonc",
     port: 4173,
+    inspectorPort: 9231,
   },
   {
     name: "current",
     config: currentStage + "/.github/prototypes/wrangler.rsc-predecode.jsonc",
     port: 4174,
+    inspectorPort: 9232,
   },
 ];
 
@@ -43,6 +45,7 @@ for (const worker of workers) {
     "--config", worker.config,
     "--ip", "127.0.0.1",
     "--port", String(worker.port),
+    "--inspector-port", String(worker.inspectorPort),
     "--local",
     "--persist-to", state,
   ], { stdio: "inherit", env: process.env });
