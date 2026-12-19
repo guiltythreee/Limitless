@@ -36,6 +36,24 @@ test("keyboard navigation completes the same controlled puzzle",async({page})=>{
   await page.keyboard.press("Enter"); // Play Qxg7#.
   await expect(page.getByRole("status")).toContainText("Puzzle solved");
 });
+test("mobile touch input can solve the controlled puzzle",async({browser})=>{
+  const context=await browser.newContext({
+    viewport:{width:390,height:844},
+    isMobile:true,
+    hasTouch:true
+  });
+  try{
+    const page=await context.newPage();
+    await page.goto("/chess/");
+    const board=page.getByRole("group",{name:"Chess board"});
+    await board.getByRole("button",{name:"g6, white queen"}).tap();
+    await board.getByRole("button",{name:"g7, black pawn"}).tap();
+    await expect(page.getByRole("status")).toContainText("Puzzle solved");
+  }finally{
+    await context.close();
+  }
+});
+
 test("reset restores the puzzle and clears accepted moves",async({page})=>{
   await page.goto("/chess/");
   const board=page.getByRole("group",{name:"Chess board"});
