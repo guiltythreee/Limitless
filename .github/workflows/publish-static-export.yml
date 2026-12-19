@@ -116,7 +116,7 @@ jobs:
           fi
 
           git checkout -B "$branch" origin/main
-          rsync -a --delete "$export_dir/" "$EXPORT_TARGET/"
+          node .github/scripts/merge-static-export-assets.cjs --previous "$EXPORT_TARGET" --incoming "$export_dir" --target "$EXPORT_TARGET"
           git add "$EXPORT_TARGET/"
 
           if git diff --cached --quiet; then
