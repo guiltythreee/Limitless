@@ -98,6 +98,9 @@ jobs:
       - name: Content screens (theory, formula sheet, examples, tools)
         working-directory: metallurgy-source
         run: node --import ./scripts/ts-resolve-hook.mjs scripts/test-content-panels.mjs
+      - name: Course loading retry and partial-failure recovery
+        working-directory: metallurgy-source
+        run: npm run test:resilience
       - name: Back / Forward walk through in-app views (history module)
         working-directory: metallurgy-source
         run: node --import ./scripts/ts-resolve-hook.mjs scripts/test-view-history.mjs
