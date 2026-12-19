@@ -12,11 +12,10 @@ on:
         required: true
         type: number
 
-permissions: # zizmor: ignore[excessive-permissions] -- copilot-requests is the documented permission required for Copilot CLI in Actions; checks:write only creates/updates the exact-head review check.
+permissions: # zizmor: ignore[excessive-permissions] -- the fine-grained Copilot credential is supplied only to the isolated CLI process; this Actions token reads PR data and updates the exact-head check.
   contents: read
   pull-requests: read
   checks: write
-  copilot-requests: write
 
 concurrency:
   group: independent-semantic-review-${{ github.event.pull_request.number || inputs.pr_number }}
@@ -89,6 +88,15 @@ jobs:
             core.setOutput("head_sha", pr.head.sha);
             core.setOutput("check_run_id", String(check.id));
 
+      - name: Verify personal Copilot credential is configured
+        env:
+          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+        run: |
+          if [[ -z "$COPILOT_GITHUB_TOKEN" ]]; then
+            echo "::error::Add a fine-grained personal access token with the Copilot Requests account permission as the COPILOT_GITHUB_TOKEN repository secret."
+            exit 1
+          fi
+
       - name: Set up Node.js 22 for Copilot CLI
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
@@ -103,6 +111,7 @@ jobs:
         id: semantic_review
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           PR_NUMBER: ${{ steps.prepare.outputs.pr_number }}
           EXPECTED_HEAD_SHA: ${{ steps.prepare.outputs.head_sha }}
