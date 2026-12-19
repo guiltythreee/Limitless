@@ -187,8 +187,9 @@ for (const entry of importEntries) {
   const source = readFileSync(registrationPath, "utf8");
   const descriptor = /descriptor\s*:\s*\{\s*id\s*:\s*["']([^"']+)["'][\s\S]*?route\s*:\s*["']([^"']+)["']/m.exec(source);
   assert.ok(descriptor, "Could not statically read descriptor id/route from " + entry.path);
+  const kind = /descriptor\s*:\s*\{[\s\S]*?kind\s*:\s*["']([^"']+)["']/m.exec(source)?.[1] ?? "discipline";
   assert.ok(!registrations.has(descriptor[1]), "Duplicate Studies registration ID: " + descriptor[1]);
-  registrations.set(descriptor[1], { descriptor: { id: descriptor[1], route: descriptor[2] } });
+  registrations.set(descriptor[1], { descriptor: { id: descriptor[1], route: descriptor[2], kind } });
 }
 const ids = new Set();
 const registeredRoutes = new Set();
@@ -282,6 +283,12 @@ assert.equal(gamesStrategy.items.find((item) => item.id === "game-theory").regis
   "Game Theory must retain its existing content/progress registration");
 assert.equal(gamesStrategy.items.find((item) => item.id === "chess").sourceWorkspace, "chess-source",
   "Chess domain metadata must point to its existing source workspace");
+assert.equal(gamesStrategy.items.find((item) => item.id === "chess").registrationId, "chess",
+  "Chess must have one canonical Studies learning-domain registration");
+assert.equal(registrations.get("chess").descriptor.kind, "learning-domain",
+  "Chess registration must use the learning-domain contract");
+assert.equal(registrations.get("chess").descriptor.route, "/chess/",
+  "Chess registration route must match its reserved taxonomy route");
 const gameTheoryCatalogueEntry = studiesCatalogue.find((item) => item.id === "game-theory");
 assert.equal(gameTheoryCatalogueEntry.directoryId, "games-strategy",
   "Tools catalogue must classify Game Theory using the canonical directory");
@@ -290,8 +297,14 @@ assert.equal(gameTheoryCatalogueEntry.directoryTitle, "Games & Strategy",
 const quantCatalogueEntry = studiesCatalogue.find((item) => item.id === "quant-trading");
 assert.equal(quantCatalogueEntry.directoryId, "interdisciplinary-paths",
   "Interdisciplinary registrations must keep their canonical directory classification");
-assert.ok(!studiesCatalogue.some((item) => item.id === "chess"),
-  "Unpublished Chess must not leak into the published Studies catalogue");
+const chessCatalogueEntry = studiesCatalogue.find((item) => item.id === "chess");
+assert.ok(chessCatalogueEntry, "Chess must appear in the canonical read-only Studies catalogue");
+assert.equal(chessCatalogueEntry.kind, "learning-domain");
+assert.equal(chessCatalogueEntry.directoryId, "games-strategy");
+assert.equal(chessCatalogueEntry.directoryTitle, "Games & Strategy");
+assert.equal(chessCatalogueEntry.status, "soon", "Unpublished Chess must remain non-clickable in Tools");
+assert.equal(chessCatalogueEntry.courses.length, 1);
+assert.ok(chessCatalogueEntry.content.some((item) => item.id === "chess-mate-in-one-first-puzzle" && item.kind === "practice-set"));
 
 const csDiscipline = academic.items.find((item) => item.id === "computer-science");
 assert.equal(csDiscipline.branches.length, 5, "Computer Science must retain five academic branches");
@@ -384,4 +397,4 @@ for (const [prefix, category] of [
   assert.ok(academicSearchRules.some((rule) => rule.prefix === prefix && rule.category === category),
     "Taxonomy search category mismatch for " + prefix);
 }
-console.log("Canonical taxonomy valid: 4 academic disciplines, 1 interdisciplinary pathway, 2 Games & Strategy learning domains (1 available, 1 planned), 9 Mathematics branches, 5 Computer Science branches, 11 registrations and Math Trainer classified as a tool.");
+console.log("Canonical taxonomy valid: 4 academic disciplines, 1 interdisciplinary pathway, 2 Games & Strategy learning domains (1 available, 1 planned), 9 Mathematics branches, 5 Computer Science branches, 12 registrations and Math Trainer classified as a tool.");
