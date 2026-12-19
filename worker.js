@@ -185,6 +185,7 @@ function buildRegisteredContentTree(content = []) {
       parentId: typeof item.parentId === "string" ? item.parentId : null,
       capabilities: Array.isArray(item.capabilities) ? item.capabilities : [],
       qualityProfile: item.qualityProfile && typeof item.qualityProfile === "object" ? item.qualityProfile : null,
+      qualityEvidenceAvailable: item.qualityEvidenceAvailable !== false,
       qualityEvidence: item.qualityEvidence && typeof item.qualityEvidence === "object" ? item.qualityEvidence : null,
       children: [],
       structureWarning: null,
