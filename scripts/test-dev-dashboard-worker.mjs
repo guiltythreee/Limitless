@@ -325,6 +325,27 @@ await test("CSES response bodies are capped while streaming and oversized stream
   }
 });
 
+await test("CSES declared oversized Content-Length is cancelled before body consumption", async () => {
+  const oldCaches = globalThis.caches;
+  globalThis.caches = { default: { async match() { return null; }, async put() {} } };
+  let cancelled = false;
+  const stream = new ReadableStream({
+    start(controller) { controller.enqueue(new Uint8Array([1, 2, 3])); },
+    cancel() { cancelled = true; },
+  });
+  try {
+    globalThis.fetch = async () => new Response(stream, {
+      headers: { "Content-Type": "text/html", "Content-Length": "2000001" },
+    });
+    const result = await worker.fetch(request("/api/cses-profile/12349"));
+    assert.equal(result.status, 502);
+    assert.match((await result.json()).error, /unexpected/i);
+    assert.equal(cancelled, true, "declared oversized upstream content must be cancelled before reading any chunk");
+  } finally {
+    if (oldCaches === undefined) delete globalThis.caches;
+    else globalThis.caches = oldCaches;
+  }
+});
 await test("CSES 404 responses are preserved and never cached", async () => {
   const oldCaches = globalThis.caches;
   const store = new Map();
