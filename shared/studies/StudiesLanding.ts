@@ -22,6 +22,8 @@ export function createStudiesLanding(
   },
 ) {
   const h = createElement;
+  const isLearningDomain = registration.descriptor.kind === "learning-domain";
+  const isPlanned = registration.descriptor.status === "planned";
   const summary = summarizeStudyProgress(registration, snapshots);
   const courses = registration.content.filter((item) => item.kind === "course");
   const pathways = registration.pathways;
@@ -38,11 +40,13 @@ export function createStudiesLanding(
     ),
     h("section", { className: "studies-landing__hero" },
       h("div", { className: "studies-landing__hero-copy" },
-        h("div", { className: "studies-landing__eyebrow" }, "Studies & Disciplines"),
+        h("div", { className: "studies-landing__eyebrow" }, isLearningDomain ? "Learning domain" : "Studies & Disciplines"),
         h("h1", null, registration.descriptor.title),
         h("p", null, registration.descriptor.description),
         h("div", { className: "studies-landing__hero-meta" },
-          h("span", null, registration.descriptor.status === "active" ? "Active discipline" : "Planned discipline"),
+          h("span", null, isLearningDomain
+            ? (isPlanned ? "Planned learning domain" : "Active learning domain")
+            : (isPlanned ? "Planned discipline" : "Active discipline")),
           h("span", null, courses.length + (courses.length === 1 ? " learning route" : " learning routes")),
           showPathways && h("span", null, pathways.length + (pathways.length === 1 ? " pathway" : " pathways")),
         ),
@@ -52,7 +56,7 @@ export function createStudiesLanding(
         h("small", null, "LIMITLESS"),
       ),
     ),
-    h("details", { className: "studies-landing__progress-disclosure" },
+    !isPlanned && h("details", { className: "studies-landing__progress-disclosure" },
       h("summary", { className: "studies-landing__progress-toggle" },
         h("span", { "aria-hidden": "true" }, "◷"), "Study progress",
       ),
@@ -99,15 +103,18 @@ export function createStudiesLanding(
       h("div", { className: "studies-landing__grid studies-landing__grid--courses" },
         ...courses.map((course, index) => {
           const status = byId.get(course.id)?.status;
-          const statusLabel = status === "completed" ? "Completed"
+          const statusLabel = isPlanned ? "Coming soon"
+            : status === "completed" ? "Completed"
             : status === "in-progress" ? "In progress"
             : status === "not-started" ? "Not started" : "Progress unknown";
-          return h(LinkComponent, {
+          const cardProps = {
             className: "studies-landing__card studies-landing__course",
             key: course.id,
-            href: course.route ?? homeHref,
-            "aria-label": "Open " + (course.title ?? course.id),
-          },
+            ...(isPlanned
+              ? { "aria-disabled": true }
+              : { href: course.route ?? homeHref, "aria-label": "Open " + (course.title ?? course.id) }),
+          };
+          return h(isPlanned ? "article" : LinkComponent, cardProps,
             h("div", { className: "studies-landing__card-top" },
               h("span", { className: "studies-landing__symbol", "aria-hidden": "true" }, course.symbol ?? "◇"),
               h("span", { className: "studies-landing__index" }, String(index + 1).padStart(2, "0")),
@@ -134,20 +141,24 @@ export function createStudiesLanding(
           const pathwayProgress = pathway.contentIds.map((id) => byId.get(id)?.status);
           const completedInPathway = pathwayProgress.filter((status) => status === "completed").length;
           const inProgressInPathway = pathwayProgress.filter((status) => status === "in-progress").length;
-          return h(LinkComponent, {
+          const cardProps = {
             className: "studies-landing__card studies-landing__pathway",
             key: pathway.id,
-            href: pathwayHref?.(pathway.id) ?? "/#path",
-            "aria-label": "Open " + pathway.title + " learning pathway",
-          },
+            ...(isPlanned
+              ? { "aria-disabled": true }
+              : { href: pathwayHref?.(pathway.id) ?? "/#path", "aria-label": "Open " + pathway.title + " learning pathway" }),
+          };
+          return h(isPlanned ? "article" : LinkComponent, cardProps,
             h("div", { className: "studies-landing__pathway-number" }, "PATHWAY " + String(index + 1).padStart(2, "0")),
             h("h3", null, pathway.title),
             pathway.description && h("p", null, pathway.description),
             h("span", { className: "studies-landing__meta" },
               pathway.sequenceLabel ?? (pathway.contentIds.length + " lessons")),
-            h("div", { className: "studies-landing__meta" },
-              completedInPathway + " / " + pathway.contentIds.length + " completed" +
-              (inProgressInPathway ? " · " + inProgressInPathway + " in progress" : "")),
+            isPlanned
+              ? h("div", { className: "studies-landing__meta" }, "Coming soon · curriculum in preparation")
+              : h("div", { className: "studies-landing__meta" },
+                  completedInPathway + " / " + pathway.contentIds.length + " completed" +
+                  (inProgressInPathway ? " · " + inProgressInPathway + " in progress" : "")),
           );
         }),
       ),

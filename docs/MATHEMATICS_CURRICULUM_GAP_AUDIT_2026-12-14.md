@@ -82,3 +82,6 @@ Before recommending any new Game Theory or Statistics content, the available loc
 - **Quant curriculum is separate:** merged PR #352 includes a Stochastic Processes module inside Quant Trading. That existing material belongs to the Quant Trading curriculum and should not be duplicated as a Mathematics Stochastic Processes course without a deliberate scope decision.
 
 This narrows the next action: Game Theory needs user-provided material or explicit authoring permission; Statistics can be developed only as a new, reviewed curriculum in its existing module owner. The audit itself remains read-only.
+
+
+> **Superseded-state note (2026-12-19):** the original 2026-12-14 audit and the 2026-12-15 readiness note above describe a historical Mathematics placement snapshot. The current canonical taxonomy places Game Theory under **Games & Strategy**, outside Mathematics. The route `/game-theory/`, its existing registration, two stages, five authored topics and partial readiness are retained. The Mathematics directory now has six available study routes; do not use this historical audit to reclassify Game Theory. See [Content Placement](CONTENT_PLACEMENT.md), [Academic Taxonomy handoff](ACADEMIC_TAXONOMY_HANDOFF.md), and the [Quant/Mathematics migration matrix](QUANT_MATHEMATICS_MIGRATION_MATRIX_2026-12-15.md) for current ownership.

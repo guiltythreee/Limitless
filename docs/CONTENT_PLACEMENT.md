@@ -1,4 +1,4 @@
-# Content placement policy: Mathematics and Quant Trading
+# Content placement policy: academic domains, Games & Strategy and Quant Trading
 
 **Updated:** 2026-12-14  
 **Main baseline inspected:** `fe7599c72fc4aa90be543c2013544e8254e9e7c1`  
@@ -12,7 +12,7 @@ Ask:
 
 > Would a learner who never trades still need to understand this concept?
 
-- **Yes:** the general theory belongs in its canonical academic discipline.
+- **Yes:** the general theory belongs in its canonical owner. Mathematical foundations remain in Mathematics; strategic games and practical game disciplines are classified in the Games & Strategy learning domain where appropriate.
 - **No:** the material belongs in Quant Trading.
 - **Both:** split the teaching boundary. The academic discipline teaches the reusable theory; Quant Trading teaches the financial interpretation, market-specific assumptions, application, implementation and trading exercises.
 
@@ -26,7 +26,7 @@ Placement answers where material belongs, not whether it is sufficiently taught.
 
 Use the architecture already in the repository:
 
-- `shared/studies/academic-taxonomy.json` is the canonical placement and curriculum-readiness map. Mathematics is one academic discipline with **nine branches**. Quant Trading is registered separately under **Interdisciplinary Paths**; it is not a Mathematics branch.
+- `shared/studies/academic-taxonomy.json` is the canonical placement and curriculum-readiness map. Mathematics is one academic discipline with **nine branches**. Quant Trading is registered separately under **Interdisciplinary Paths**; it is not a Mathematics branch. Game Theory and Chess are classified under the separate **Games & Strategy** learning-domain directory.
 - The taxonomy describes placement and readiness. It does not contain lesson content and must not become a second curriculum registry.
 - `shared/studies/registrations.ts` aggregates the discipline registrations. Each subject's existing source project or module registry remains the owner of its content.
 - Quant Trading's topic and learning material are owned by `quant-trading/topics.mjs`, `resources.mjs`, `labs.mjs`, `solutions.mjs`, `notes.mjs`, `curriculum.mjs` and their existing tests.
@@ -41,9 +41,11 @@ Relevant current Mathematics owners include:
 | Calculus | `calculus/` | Partial; 13 lessons are published |
 | Linear Algebra | `linear-algebra-source/` | Partial; six lessons are published |
 | Statistics | `statistics-source/` | Empty; the registered Mean module has no lessons |
-| Game Theory | `game-theory/` | Partial; two stages and five authored topics with lessons/checkpoints |
+
 
 The Mathematics taxonomy also contains planned subjects, including Real Analysis, Number Theory, Stochastic Processes, Combinatorics, Optimization and Numerical Analysis. A planned taxonomy entry is not a usable course or route. Do not point learners to an empty or planned destination as a replacement for substantive Quant material.
+
+**Games & Strategy is a separate learning domain, not a Mathematics branch.** Game Theory remains at its existing `/game-theory/` route, keeps its existing discipline registration and learner-content IDs, and is marked partial. Chess is reserved as a planned `/chess/` learning-domain route; its working source workspace is not yet published. Mathematical foundations used by either domain remain owned by Mathematics.
 
 See `docs/ACADEMIC_TAXONOMY_HANDOFF.md` and `docs/MATHEMATICS_CURRICULUM_GAP_AUDIT_2026-12-14.md` for the current taxonomy and readiness evidence. Revalidate those snapshots before changing content.
 
@@ -60,7 +62,7 @@ The **Home** column identifies the intended canonical owner. Where that destinat
 | `real-analysis` | Mathematics → Analysis → Real Analysis (planned) | Finance-specific uses of convergence and approximation. Keep the existing Quant course until a real Mathematics destination is published. |
 | `probability` | Mathematics → Probability and Stochastic Mathematics → Probability (published) | Trading-style probability problems, interview practice and market applications. Reuse the existing local-section link in `resources.mjs`. |
 | `combinatorics` | Mathematics → Discrete Mathematics → Combinatorics (planned) | Trading/interview puzzles and finance-specific counting applications. Probability already teaches substantial combinatorial probability; link to that coverage rather than duplicating it. |
-| `game-theory` | Mathematics → Applied Mathematics → Game Theory (partial route with five authored topics) | General strategic-game foundations link to the published Game Theory course. Quant retains auctions, market-specific adverse selection, quoting against informed traders and trading-game applications; do not imply the partial course covers all market-design material. |
+| `game-theory` | Games & Strategy → Game Theory (partial; existing route and content registration retained) | General strategic-game foundations link to the published Game Theory course. Quant retains auctions, market-specific adverse selection, quoting against informed traders and trading-game applications; do not imply the partial course covers all market-design material. Mathematical probability, optimisation and other reusable foundations remain in Mathematics. |
 | `statistics` | Mathematics → Statistics → Statistics (route exists, curriculum empty) | Financial data examples and trading-specific diagnostics. Keep existing Quant material until Statistics has substantive lessons. |
 | `mathematical-statistics` | Mathematics → Statistics → Mathematical Statistics (planned) | Finance-specific estimation examples. Check for overlap with the existing Probability course before transferring anything. |
 | `statistical-inference` | Mathematics → Statistics → Statistical Inference (planned), with existing Probability coverage reused | Financial validation and decision examples. Probability already covers likelihood/estimation, confidence intervals and hypothesis testing; do not teach those foundations twice. |
@@ -122,7 +124,7 @@ These topics are not Mathematics subjects merely because Quant Trading uses them
 
 1. **Map before moving.** For each proposed move, map every existing lesson, example, exercise, solution and resource to its intended destination. Mark it as duplicate, reusable, finance-specific or genuinely missing.
 2. **Use the real destination owner.** Add content only through the subject's existing source project and registry. For a planned subject, establish its route and registration through the canonical Studies architecture before treating it as a destination. Do not create a parallel folder, registry or course engine.
-3. **Respect readiness when linking.** Statistics has a route but an empty curriculum; do not send learners there as though it were usable. Game Theory is partial: link its published strategic-game foundations, but keep all market-specific examples and Quant material until coverage is verified.
+3. **Respect readiness when linking.** Statistics has a route but an empty curriculum; do not send learners there as though it were usable. Game Theory is a partial Games & Strategy learning domain: link its published strategic-game foundations, but keep all market-specific examples and Quant material until coverage is verified.
 4. **Preserve the learning experience.** The Mathematics destination must contain the actual theory, worked examples and practice being moved. A title, outline, resource list or bridge note is not an equivalent replacement.
 5. **Keep the application in Quant Trading.** After the academic course is usable, replace only the duplicated general teaching with a contextual bridge and retain the finance-specific examples, derivations, projects and exercises.
 6. **Keep stable identity.** Do not casually delete Quant topic IDs, registration IDs, routes, resource IDs, lesson IDs or course keys. Audit navigation, content discovery, tests and any progress/storage consumers before changing them. Preserve learner progress and all existing user data.

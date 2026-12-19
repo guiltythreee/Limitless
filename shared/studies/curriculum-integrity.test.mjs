@@ -201,6 +201,79 @@ assert.equal(emptyReport.summary.errorCount, 0,
   "known empty curriculum destinations are advisories, not invented content or structural failures");
 assert.equal(emptyReport.crossDisciplinary.destinations.find((item) => item.areaKey === "probability").availability, "not-confirmed-published");
 
+const plannedChess = fixture();
+plannedChess.registrations.push({
+  descriptor: {
+    id: "chess",
+    kind: "learning-domain",
+    title: "Chess",
+    description: "One verified first-use puzzle",
+    route: "/chess/",
+    status: "planned",
+    capabilities: ["practice"],
+  },
+  content: [
+    { id: "chess-course", disciplineId: "chess", kind: "course", route: "/chess/" },
+    { id: "chess-puzzle", disciplineId: "chess", kind: "practice-set", parentId: "chess-course" },
+  ],
+  pathways: [{ id: "chess-tactics", disciplineId: "chess", title: "Tactics", contentIds: ["chess-puzzle"] }],
+});
+plannedChess.taxonomy.directories.push({
+  id: "games-strategy",
+  title: "Games & Strategy",
+  items: [{
+    id: "chess",
+    title: "Chess",
+    kind: "learning-domain",
+    registrationId: "chess",
+    route: "chess/",
+    status: "planned",
+    curriculumReadiness: "partial",
+  }],
+});
+plannedChess.studyCatalog.push({
+  id: "chess",
+  kind: "learning-domain",
+  directoryId: "games-strategy",
+  directoryTitle: "Games & Strategy",
+  title: "Chess",
+  href: "chess/",
+  status: "soon",
+  courses: [{ id: "chess-course", title: "Chess Trainer" }],
+});
+const plannedChessReport = buildCurriculumIntegrityReport(plannedChess);
+assert.equal(plannedChessReport.summary.errorCount, 0,
+  "A planned learning domain is a valid registry/catalogue entry before its public route is indexed");
+const chessSection = plannedChessReport.sections.find((section) => section.id === "chess");
+assert.equal(chessSection.registrationKind, "learning-domain");
+assert.equal(chessSection.routeAvailability, "planned");
+assert.equal(chessSection.publicRoutePublished, false);
+assert.equal(chessSection.indexedDocumentCount, 0);
+assert.equal(chessSection.indexedRouteDocument, false);
+assert.ok(chessSection.missingItems.includes("public route not yet published"));
+const publishedTooEarly = fixture();
+publishedTooEarly.registrations.push(plannedChess.registrations.at(-1));
+publishedTooEarly.taxonomy.directories.push(plannedChess.taxonomy.directories.at(-1));
+publishedTooEarly.studyCatalog.push(plannedChess.studyCatalog.at(-1));
+const prematureChessDoc = {
+  id: "chess-page",
+  title: "Chess",
+  url: "/chess/",
+  category: "Chess",
+  source: "chess-source/out/index.html",
+  sourceGroup: "published-html",
+  kind: "page",
+  topics: [],
+};
+publishedTooEarly.contentRegistry.documents.push(prematureChessDoc);
+publishedTooEarly.contentRegistry.count++;
+publishedTooEarly.searchIndex.documents.push({ ...prematureChessDoc, content: "Chess" });
+publishedTooEarly.searchIndex.count++;
+const prematureChessReport = buildCurriculumIntegrityReport(publishedTooEarly);
+assert.ok(prematureChessReport.findings.some((finding) =>
+  finding.code === "planned-learning-domain-indexed" && finding.sectionId === "chess"),
+  "A planned learning domain must not appear in public search/content registries before release");
+
 const orphanedPrerequisite = fixture();
 orphanedPrerequisite.registrations[0].content.push({
   id: "dependent-lesson",

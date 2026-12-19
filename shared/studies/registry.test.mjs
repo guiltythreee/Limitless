@@ -64,6 +64,28 @@ assert.ok(validateStudyRegistration({
 }).some((error) => error.includes("storageKey is required")));
 assert.deepEqual(validateStudyRegistration(probability), []);
 assert.deepEqual(validateStudyRegistration(mt201), []);
+const chessLearningDomain = {
+  descriptor: {
+    id: "chess",
+    title: "Chess",
+    description: "Planned Games & Strategy learning domain",
+    route: "/chess/",
+    kind: "learning-domain",
+    status: "planned",
+    capabilities: ["practice"],
+  },
+  content: [
+    { id: "chess-course", disciplineId: "chess", kind: "course", route: "/chess/" },
+    { id: "chess-mate-in-one", disciplineId: "chess", kind: "practice-set", parentId: "chess-course" },
+  ],
+  pathways: [{ id: "chess-tactics", disciplineId: "chess", title: "Tactics", contentIds: ["chess-mate-in-one"] }],
+};
+assert.deepEqual(validateStudyRegistration(chessLearningDomain), [],
+  "A planned first-class learning domain uses the shared registry contract");
+assert.ok(validateStudyRegistration({
+  ...chessLearningDomain,
+  descriptor: { ...chessLearningDomain.descriptor, kind: "trainer" },
+}).some((error) => error.includes("descriptor.kind must be discipline or learning-domain")));
 assert.deepEqual(validateStudyRegistry([probability, mt201]), []);
 assert.deepEqual(uniquePathwayContentRefs([probability]), [
   { disciplineId: "probability", contentId: "sample-space" },
