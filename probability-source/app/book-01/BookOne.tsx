@@ -251,16 +251,18 @@ export default function BookOne() {
 
   useEffect(() => {
     let cancelled = false;
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 15000);
     setLoading(true);
     setError("");
     setQuestionText("");
     setSolutionText("");
     Promise.all([
-      fetch(`${PUBLIC_BASE_PATH}/probability-books/chapter-${chapter}-questions.txt`).then((response) => {
+      fetch(`${PUBLIC_BASE_PATH}/probability-books/chapter-${chapter}-questions.txt`, { signal: controller.signal }).then((response) => {
         if (!response.ok) throw new Error("The chapter question source could not be loaded.");
         return response.text();
       }),
-      fetch(`${PUBLIC_BASE_PATH}/probability-books/chapter-${chapter}-solutions.txt`).then((response) => {
+      fetch(`${PUBLIC_BASE_PATH}/probability-books/chapter-${chapter}-solutions.txt`, { signal: controller.signal }).then((response) => {
         if (!response.ok) throw new Error("The chapter solution source could not be loaded.");
         return response.text();
       }),
@@ -269,11 +271,21 @@ export default function BookOne() {
       setQuestionText(questions);
       setSolutionText(solutions);
     }).catch((reason: unknown) => {
-      if (!cancelled) setError(reason instanceof Error ? reason.message : "The chapter sources could not be loaded.");
+      controller.abort();
+      if (!cancelled) {
+        setError(reason instanceof Error && reason.name === "AbortError"
+          ? "The chapter sources timed out. Check your connection and retry."
+          : reason instanceof Error ? reason.message : "The chapter sources could not be loaded.");
+      }
     }).finally(() => {
+      window.clearTimeout(timeoutId);
       if (!cancelled) setLoading(false);
     });
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timeoutId);
+      controller.abort();
+    };
   }, [chapter, retryCount]);
 
   useEffect(() => {

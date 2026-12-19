@@ -420,10 +420,12 @@ export default function BookTwo() {
       return () => { cancelled = true; };
     }
     const file = section === "solutions" ? selected.solutions : selected.file;
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 15000);
 
     setLoading(true);
     setError("");
-    fetch(base + "/" + file)
+    fetch(base + "/" + file, { signal: controller.signal })
       .then((response) => {
         if (!response.ok) throw new Error("Chapter content is not present on this branch yet (HTTP " + response.status + ").");
         return response.text();
@@ -432,14 +434,22 @@ export default function BookTwo() {
         if (!cancelled) setContent(extractSourceText(markdown));
       })
       .catch((reason: unknown) => {
-        if (!cancelled) setError(reason instanceof Error ? reason.message : "Unable to load chapter.");
+        controller.abort();
+        if (!cancelled) {
+          setError(reason instanceof Error && reason.name === "AbortError"
+            ? "The chapter request timed out. Check your connection and retry."
+            : reason instanceof Error ? reason.message : "Unable to load chapter.");
+        }
       })
       .finally(() => {
+        window.clearTimeout(timeoutId);
         if (!cancelled) setLoading(false);
       });
 
     return () => {
       cancelled = true;
+      window.clearTimeout(timeoutId);
+      controller.abort();
     };
   }, [selected, section, retryCount]);
 

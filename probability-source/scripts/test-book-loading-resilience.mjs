@@ -7,6 +7,9 @@ const bookTwo = read("../app/book-02/BookTwo.tsx");
 
 assert.ok(bookOne.includes('const [retryCount, setRetryCount] = useState(0);'), "Book 01 keeps a retry generation for the selected chapter");
 assert.ok(bookOne.includes("}, [chapter, retryCount]);"), "Book 01 retries the same chapter without requiring a selection change");
+assert.ok(bookOne.includes("new AbortController()"), "Book 01 can cancel obsolete requests");
+assert.ok(bookOne.includes("window.setTimeout(() => controller.abort(), 15000)"), "Book 01 turns a hung request into a retryable timeout");
+assert.ok(bookOne.includes("window.clearTimeout(timeoutId)"), "Book 01 clears its request deadline after completion or cancellation");
 assert.ok(bookOne.includes('window.addEventListener("online", retryOnReconnect);'), "Book 01 retries after connectivity returns");
 assert.ok(bookOne.includes("if (!error) return;"), "Book 01 only installs reconnect retry while an error is visible");
 assert.ok(bookOne.includes('window.removeEventListener("online", retryOnReconnect);'), "Book 01 removes its reconnect listener after recovery");
@@ -15,6 +18,9 @@ assert.ok(bookOne.includes("if (cancelled) return;"), "Book 01 retains cancellat
 
 assert.ok(bookTwo.includes('const [retryCount, setRetryCount] = useState(0);'), "Book 02 keeps a retry generation for the selected chapter");
 assert.ok(bookTwo.includes("}, [selected, section, retryCount]);"), "Book 02 retries the same chapter and section without changing selection");
+assert.ok(bookTwo.includes("new AbortController()"), "Book 02 can cancel obsolete requests");
+assert.ok(bookTwo.includes("window.setTimeout(() => controller.abort(), 15000)"), "Book 02 turns a hung request into a retryable timeout");
+assert.ok(bookTwo.includes("window.clearTimeout(timeoutId)"), "Book 02 clears its request deadline after completion or cancellation");
 assert.ok(bookTwo.includes('window.addEventListener("online", retryOnReconnect);'), "Book 02 retries after connectivity returns");
 assert.ok(bookTwo.includes("if (!error) return;"), "Book 02 only installs reconnect retry while an error is visible");
 assert.ok(bookTwo.includes('window.removeEventListener("online", retryOnReconnect);'), "Book 02 removes its reconnect listener after recovery");
