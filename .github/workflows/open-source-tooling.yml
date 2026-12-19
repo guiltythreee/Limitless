@@ -443,6 +443,91 @@ jobs:
       - name: Smoke-test the isolated OpenHands Agent Canvas container
         run: bash tooling/openhands/smoke-runtime.sh
 
+  chess-source-validation:
+    name: Chess controlled-board source, rules and Chromium acceptance
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Check out the exact candidate commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Detect Chess source changes
+        id: chess
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PUSH_BASE_SHA: ${{ github.event.before }}
+          PUSH_HEAD_SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            base="$PR_BASE_SHA"
+            head="$PR_HEAD_SHA"
+          elif [[ "$EVENT_NAME" == "push" ]]; then
+            base="$PUSH_BASE_SHA"
+            head="$PUSH_HEAD_SHA"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [[ -z "$base" || -z "$head" || "$base" =~ ^0+$ ]]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          elif git diff --quiet "$base" "$head" -- chess-source/; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Set up Node.js 22
+        if: steps.chess.outputs.changed == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: chess-source/package-lock.json
+      - name: Install locked Chess dependencies
+        if: steps.chess.outputs.changed == 'true'
+        working-directory: chess-source
+        run: npm ci --no-audit --no-fund
+      - name: Test the chess.js controlled adapter
+        if: steps.chess.outputs.changed == 'true'
+        working-directory: chess-source
+        run: npm run test:adapter
+      - name: Type-check the Chess source
+        if: steps.chess.outputs.changed == 'true'
+        working-directory: chess-source
+        run: npm run typecheck
+      - name: Build the Chess static export
+        if: steps.chess.outputs.changed == 'true'
+        working-directory: chess-source
+        env:
+          LIMITLESS_BUILD_ID: chess-validation
+        run: npm run build
+      - name: Verify the first-use export output
+        if: steps.chess.outputs.changed == 'true'
+        working-directory: chess-source
+        run: |
+          set -euo pipefail
+          test -f out/index.html
+          test -d out/_next
+          grep -q "Mate in one" out/index.html
+          grep -q "/chess/_next/" out/index.html
+      - name: Install existing Playwright dependencies
+        if: steps.chess.outputs.changed == 'true'
+        working-directory: tools/typing-next-source
+        run: npm ci --no-audit --no-fund
+      - name: Install Chromium
+        if: steps.chess.outputs.changed == 'true'
+        working-directory: tools/typing-next-source
+        run: npx playwright install --with-deps chromium
+      - name: Run the Chess Chromium acceptance tests
+        if: steps.chess.outputs.changed == 'true'
+        working-directory: tools/typing-next-source
+        run: npx playwright test --config playwright.chess.config.ts
+
   integration-health-report:
     if: always()
     needs:
@@ -453,6 +538,7 @@ jobs:
       - jupyterlite-build
       - manual-heavy-tools
       - openhands-runtime
+      - chess-source-validation
       - dependency-vulnerability-scan
       - dependency-vulnerability-pr
       - openhands-image-vulnerability-scan
