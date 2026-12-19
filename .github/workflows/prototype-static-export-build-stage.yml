@@ -5,6 +5,28 @@ on:
   push:
     branches:
       - prototype/static-export-build-stage
+  pull_request:
+    paths:
+      - ".github/workflows/prototype-static-export-build-stage.yml"
+      - ".github/workflows/build-*.yml"
+      - ".github/workflows/publish-static-export.yml"
+      - ".github/workflows/deploy-cloudflare.yml"
+      - ".github/scripts/**"
+      - "scripts/**"
+      - "shared/**"
+      - "probability-source/**"
+      - "logical-reasoning-source/**"
+      - "statistics-source/**"
+      - "linear-algebra-source/**"
+      - "metallurgy-source/**"
+      - "tools/typing-next-source/**"
+      - "probability/**"
+      - "logical-reasoning/**"
+      - "statistics/**"
+      - "linear-algebra/**"
+      - "metallurgy/**"
+      - "worker.js"
+      - "wrangler.jsonc"
   workflow_dispatch:
 
 permissions:
