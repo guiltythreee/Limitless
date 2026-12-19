@@ -3,6 +3,43 @@
 const { validateDependabotUpdate } = require('./validate-dependabot-pr.cjs');
 
 const VALIDATION_RULES = Object.freeze([
+  // The consolidated Open-source tooling validation workflow owns these
+  // authoring/maintenance modules and their exact-head contract tests.
+  { prefix: 'tooling/math_verification/', workflow: 'Open-source tooling validation' },
+  { prefix: 'tooling/integrations/', workflow: 'Open-source tooling validation' },
+  // Quant Trading's registration adapter and its exact test are validated by the Content Processing Engine.
+  // Keep this exact-path scoped: UI assets in quant-trading/ remain manual until browser coverage is mapped.
+  { paths: new Set(['quant-trading/registration.ts', 'quant-trading/quant-trading.test.mjs']), workflow: 'Content Processing Engine' },
+  // Exact Probability curriculum metadata and generated catalogue are safe only with every owning validator.
+  { paths: new Set([
+    'probability-source/app/content/coverage.ts',
+    'probability-source/app/studies/registration.ts',
+    'probability-source/scripts/curriculum-evidence.mjs',
+    'probability-source/scripts/test-curriculum-evidence.mjs',
+    'probability-source/scripts/validate-curriculum.mjs',
+  ]), workflow: 'Content Processing Engine' },
+  { paths: new Set(['shared/studies/reference-registrations.test.mjs']), workflow: 'Test shared study engine' },
+  { paths: new Set(['shared/studies/reference-registrations.test.mjs']), workflow: 'Content Processing Engine' },
+  { paths: new Set(['studies-catalog.js']), workflow: 'Content Processing Engine' },
+  { paths: new Set(['studies-catalog.js']), workflow: 'Development dashboard security and contract tests' },
+  { paths: new Set(['docs/PROBABILITY_CURRICULUM_AUDIT_HANDOFF_2026-12-17.md']), workflow: 'Content Processing Engine' },
+  // Logical Reasoning and Linear Algebra source-owned curriculum metadata also feed the generated dashboard tree.
+  { paths: new Set([
+    'logical-reasoning-source/app/content/coverage.ts',
+    'logical-reasoning-source/app/studies/registration.ts',
+    'logical-reasoning-source/app/studies/curriculum-quality-profile.ts',
+    'logical-reasoning-source/scripts/validate-curriculum.mjs',
+    'linear-algebra-source/app/content/coverage.ts',
+    'linear-algebra-source/app/studies/registration.ts',
+    'linear-algebra-source/scripts/validate-curriculum.mjs',
+  ]), workflow: 'Content Processing Engine' },
+  // Combinatorics published-topic metadata and its source-list consumer are validated by the Content Engine.
+  { paths: new Set([
+    'combinatorics/index.html',
+    'combinatorics/published-topics.mjs',
+    'combinatorics/registration.ts',
+    'scripts/test-learner-facing-curriculum-boundary.mjs',
+  ]), workflow: 'Content Processing Engine' },
   { prefix: 'probability-source/', workflow: 'Build Probability' },
   { prefix: 'statistics-source/', workflow: 'Build Statistics' },
   { prefix: 'linear-algebra-source/', workflow: 'Build Linear Algebra' },
@@ -114,7 +151,8 @@ function isHighRiskPath(value) {
   const path = normalizePath(value);
   const lower = path.toLowerCase();
   const basename = lower.split('/').at(-1) ?? lower;
-  if (path.startsWith('.github/') || path.startsWith('shared/')) return true;
+  if (path.startsWith('.github/')) return true;
+  if (path.startsWith('shared/') && path !== 'shared/studies/reference-registrations.test.mjs') return true;
   if (PROTECTED_DOCUMENTS.has(path) || MANUAL_REVIEW_FILES.has(path)) return true;
   if (/^(wrangler\.|worker\.js$|package\.json$|package-lock\.json$|npm-shrinkwrap\.json$|pnpm-lock\.yaml$|yarn\.lock$|bun\.lockb$)/i.test(basename)) return true;
   if (/\.(sql|prisma)$/i.test(path)) return true;
@@ -133,6 +171,13 @@ function isTestPath(value) {
 
 function isUiPath(value) {
   const path = normalizePath(value);
+  if (path === 'studies-catalog.js'
+    || path === 'probability-source/scripts/curriculum-evidence.mjs'
+    || path === 'probability-source/scripts/validate-curriculum.mjs'
+    || path === 'logical-reasoning-source/scripts/validate-curriculum.mjs'
+    || path === 'linear-algebra-source/scripts/validate-curriculum.mjs'
+    || path === 'combinatorics/index.html'
+    || path === 'combinatorics/published-topics.mjs') return false;
   if (path.startsWith('scripts/') || isTestPath(path)) return false;
   return /\.(css|scss|sass|less|html?|js|mjs|tsx|jsx|svg|png|jpe?g|gif|webp|avif|woff2?|ttf|otf)$/i.test(path);
 }
