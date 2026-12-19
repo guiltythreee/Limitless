@@ -52,7 +52,7 @@ jobs:
 
             function meaningfulText(value) {
               return value
-                .replace(/^\s*[-*]\s+\[[ xX]\].*$/gim, "")
+                .replace(/^\s*[-*]\s+\[([ xX])\]\s*/gim, "")
                 .replace(/^\s*\*\*[^*]+\*\*\s*$/gm, "")
                 .replace(/\[[^\]]+\]\([^)]+\)/g, "link")
                 .replace(/[|_>#]/g, "")
@@ -97,10 +97,10 @@ jobs:
               if (!/scope:/i.test(reuseDecision)) failures.push("Reuse Decision must state the assessed scope.");
               if (!/evidence:/i.test(reuseDecision) || meaningfulText(reuseDecision).length < 100) failures.push("Reuse Decision must cite concrete local/upstream evidence and explain whether external research was warranted.");
               const reuseLines = reuseDecision.split(/\r?\n/);
-              const architectureLine = reuseLines.findIndex(line => /^\s*\*{0,2}architecture reuse:\*{0,2}/i.test(line));
+              const architectureLine = reuseLines.findIndex(line => /^\s*(?:[-*]\s+)?\*{0,2}architecture reuse:\*{0,2}/i.test(line));
               let architectureText = "";
               if (architectureLine >= 0) {
-                const details = [reuseLines[architectureLine].replace(/^\s*\*{0,2}architecture reuse:\*{0,2}/i, "")];
+                const details = [reuseLines[architectureLine].replace(/^\s*(?:[-*]\s+)?\*{0,2}architecture reuse:\*{0,2}/i, "")];
                 for (let i = architectureLine + 1; i < reuseLines.length; i++) {
                   if (/^\s*\*{0,2}(scope|evidence|candidates|decision|tests|verification|next):/i.test(reuseLines[i])) break;
                   details.push(reuseLines[i]);
