@@ -17,13 +17,18 @@ async function openStudies(page: import("@playwright/test").Page) {
   await expect(page.locator("h1").first()).toBeVisible();
 }
 
-test("a mismatched client deployment ID is rejected and Next performs a full document navigation", async ({ page }) => {
+test("an old document from Worker A is rejected by Worker B before Flight decode, then reloads onto B", async ({ page }) => {
+  const previousOrigin = "http://127.0.0.1:4173";
+  const currentOrigin = "http://127.0.0.1:4174";
   const documentRequests: string[] = [];
   const rscResponses: Array<{ status: number; requestId?: string; responseId?: string }> = [];
-  let simulatedStaleId: string | undefined;
+  let previousDocumentId: string | undefined;
+  let currentDocumentId: string | undefined;
 
   page.on("request", (request) => {
-    if (request.resourceType() === "document") documentRequests.push(new URL(request.url()).pathname);
+    if (request.resourceType() === "document") {
+      documentRequests.push(new URL(request.url()).pathname);
+    }
   });
   page.on("response", (response) => {
     if (!isRscPayload(response.url())) return;
@@ -36,26 +41,49 @@ test("a mismatched client deployment ID is rejected and Next performs a full doc
 
   await page.route("**/probability/**", async (route) => {
     const request = route.request();
-    if (!isRscPayload(request.url())) {
+    if (request.resourceType() !== "document") {
       await route.continue();
       return;
     }
-    const headers = { ...request.headers() };
-    const actualId = headers["x-deployment-id"];
-    if (!actualId) throw new Error("Next.js did not send x-deployment-id from the current document.");
-    simulatedStaleId = actualId + "-previous";
-    headers["x-deployment-id"] = simulatedStaleId;
-    await route.continue({ headers });
+
+    const requestUrl = new URL(request.url());
+    const pathnameAndSearch = requestUrl.pathname + requestUrl.search;
+    if (!previousDocumentId && requestUrl.pathname === "/probability/") {
+      // Fetch the first document from Worker A (the previous asset manifest),
+      // while the browser remains on Worker B's origin for every later request.
+      const upstream = await route.fetch({
+        url: previousOrigin + pathnameAndSearch,
+      });
+      const body = await upstream.text();
+      previousDocumentId = body.match(/<html\b[^>]*\bdata-dpl-id=["']([^"']+)["']/i)?.[1];
+      if (!previousDocumentId) throw new Error("Worker A HTML did not contain data-dpl-id.");
+      await route.fulfill({ response: upstream, body });
+      return;
+    }
+
+    // Subsequent hard navigations fetch from Worker B and should now use B's ID.
+    const upstream = await route.fetch({ url: currentOrigin + pathnameAndSearch });
+    const body = await upstream.text();
+    const id = body.match(/<html\b[^>]*\bdata-dpl-id=["']([^"']+)["']/i)?.[1];
+    if (!id) throw new Error("Worker B HTML did not contain data-dpl-id.");
+    currentDocumentId = id;
+    await route.fulfill({ response: upstream, body });
   });
 
   await openStudies(page);
 
   await expect.poll(() => rscResponses.some((result) => result.status === 409)).toBe(true);
-  expect(simulatedStaleId).toMatch(/^probability-.+-previous$/);
   const rejected = rscResponses.find((result) => result.status === 409);
+  expect(previousDocumentId).toMatch(/^probability-.+-previous$/);
+  expect(rejected?.requestId).toBe(previousDocumentId);
   expect(rejected?.responseId).toBeUndefined();
-  expect(documentRequests.slice(1).some((path) => path.startsWith("/probability/studies"))).toBe(true);
-  expect(documentRequests.length).toBeGreaterThan(1);
+
+  await expect.poll(() => documentRequests.length).toBeGreaterThan(1);
+  expect(documentRequests[0]).toBe("/probability/");
+  expect(documentRequests[1]).toBe("/probability/studies/");
+  expect(currentDocumentId).toMatch(/^probability-/);
+  expect(currentDocumentId).not.toBe(previousDocumentId);
+  await expect(page).toHaveURL(/\/probability\/studies\/?$/);
 });
 
 test("a matching deployment ID keeps client-side navigation on verified RSC payloads", async ({ page }) => {
