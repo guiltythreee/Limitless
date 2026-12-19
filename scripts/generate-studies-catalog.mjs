@@ -248,7 +248,25 @@ if (process.argv.includes("--write")) {
   ]);
   const stale = [];
   if (existing !== output) stale.push("studies-catalog.js");
-  if (existingEvidence !== evidenceOutput) stale.push("internal/dev-dashboard/curriculum-evidence-catalog.js");
+  let existingEvidenceMatches = false;
+  try {
+    const assignment = "globalThis.LIMITLESS_CURRICULUM_EVIDENCE =";
+    if (existingEvidence.trimStart().startsWith(assignment)) {
+      const serialized = existingEvidence.trim().slice(assignment.length).trim().replace(/;$/, "");
+      const canonicalize = (value) => {
+        if (Array.isArray(value)) return value.map(canonicalize);
+        if (value && typeof value === "object") {
+          return Object.fromEntries(Object.keys(value).sort().map((key) => [key, canonicalize(value[key])]));
+        }
+        return value;
+      };
+      existingEvidenceMatches = JSON.stringify(canonicalize(JSON.parse(serialized)))
+        === JSON.stringify(canonicalize(curriculumEvidence));
+    }
+  } catch {
+    existingEvidenceMatches = false;
+  }
+  if (!existingEvidenceMatches) stale.push("internal/dev-dashboard/curriculum-evidence-catalog.js");
   if (stale.length) {
     process.stderr.write(stale.join(" and ") + " are stale. Run the generator with --write and commit the result.\n");
     process.exitCode = 1;
