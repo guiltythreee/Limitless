@@ -33,19 +33,23 @@ test("all four promotions require and apply the explicit selected piece",()=>{
 });
 
 test("white and black castling remain rules-core decisions",()=>{
-  const game=new Chess("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
-  const whiteMoves=buildValidMovesMap(game).get("e1");
+  const whiteGame=new Chess("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");
+  const whiteMoves=buildValidMovesMap(whiteGame).get("e1");
   assert.ok(whiteMoves?.includes("g1"));
   assert.ok(whiteMoves?.includes("c1"));
-  applyMoveIntent(game,{from:"e1",to:"g1"});
-  assert.equal(game.get("f1")?.type,"r");
-  assert.equal(game.get("g1")?.type,"k");
-  const blackMoves=buildValidMovesMap(game).get("e8");
+  applyMoveIntent(whiteGame,{from:"e1",to:"g1"});
+  assert.equal(whiteGame.get("f1")?.type,"r");
+  assert.equal(whiteGame.get("g1")?.type,"k");
+
+  // Isolate Black's castling availability from the changed White position.
+  // After White castles in the first game, the rook on f1 correctly attacks f8.
+  const blackGame=new Chess("r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1");
+  const blackMoves=buildValidMovesMap(blackGame).get("e8");
   assert.ok(blackMoves?.includes("g8"));
   assert.ok(blackMoves?.includes("c8"));
-  applyMoveIntent(game,{from:"e8",to:"c8"});
-  assert.equal(game.get("d8")?.type,"r");
-  assert.equal(game.get("c8")?.type,"k");
+  applyMoveIntent(blackGame,{from:"e8",to:"c8"});
+  assert.equal(blackGame.get("d8")?.type,"r");
+  assert.equal(blackGame.get("c8")?.type,"k");
 });
 
 test("en passant is validated and executed by chess.js",()=>{
@@ -69,7 +73,7 @@ test("the first puzzle is a verified mate and board projection reports checkmate
 });
 
 test("check and stalemate are derived from chess.js",()=>{
-  const checked=new Chess("7k/6pp/5KQ1/8/8/8/8/8 b - - 0 1");
+  const checked=new Chess("7k/6Q1/5K2/8/8/8/8/8 b - - 0 1");
   assert.equal(checked.isCheck(),true);
   assert.equal(projectBoard(checked).check,"h8");
   const stalemate=new Chess("7k/5K2/6Q1/8/8/8/8/8 b - - 0 1");
