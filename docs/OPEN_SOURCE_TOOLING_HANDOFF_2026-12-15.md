@@ -265,4 +265,20 @@ Human visual/accessibility acceptance is still open: inspect the current preview
 
 ## Docling patch update — 18 December 2026
 
-The current pin is being advanced from Docling 2.159.0 to 2.159.1 in PR #795. PyPI lists 2.159.1 as the latest release, uploaded on 16 December 2026 with provenance attestations for both the source distribution and wheel, published through the Docling project's GitHub Actions workflow. The PR updates both in-repository direct pins and the integration registry in the same change. It will run the existing local PDF extraction/provenance smoke against the new version before merge. The earlier 2.159.0 PDF smoke is already recorded above; do not treat it as evidence for 2.159.1.
+**PR #795 is merged** at `84e199a5591970f2d33bb46b47c8c43c11e7e0af`. The two direct Docling requirements pins and the integration registry now consistently record version 2.159.1. Exact-head Open-source Tooling Validation [#50317003366](https://github.com/guiltythreee/Limitless/actions/runs/50317003366) passed: the opted-in heavyweight job completed the Docling structured-HTML conversion, the local PDF extraction/provenance contract and original Manim scene render. Browser-quality, Python verifiers, workflow-security, JupyterLite, EPUB, OSV differential scan and OpenHands runtime also passed. The upstream release-drift report passed.
+
+The registry records this as historical exact-head evidence; `scheduled_pending_first_run` remains unchanged until a scheduled recurring health report exists. Stale PR #620 was closed as superseded. No production deployment or learner-data change was made.
+
+## Current continuation checkpoint — 18 December 2026
+
+**Current main:** `30a497a524dbcb5947b22799506ee0164b63a5df`.
+
+**Math-Verify adversarial calibration:** the implementation has been reapplied on current main in PR #824. The earlier exact-head run reproduced a false accept where combined extraction accepted a scalar fragment from a multi-equality chain; the new guard rejects multi-equality chains/systems before parsing. Unit-bearing answer pairs also fail closed because this adapter has no dimensional-analysis layer. The earlier branch passed its Python verifier, including the 22-case active Probability adapter suite, and standard tooling checks; PR #824 combines the adversarial verifier guard and registry/handoff reconciliation; it requires fresh exact-head validation before merge.
+
+**Auto-merge policy mapping:** PR #823 reapplies the narrow validator mappings for `tooling/math_verification/` and `tooling/integrations/` on current main. It has no auto-merge opt-in and requires manual review because it modifies the trusted-main merge-control policy. Unknown tooling paths remain fail-closed. Until #823 is approved and merged, #824 and the integration-registry health reconciliation remain held by the controller.
+
+**Dashboard:** expandable curriculum explorer PR #802 and documentation closeout PR #807 are merged. PR #814 corrected Quant Trading's imported curriculum-export reference, regenerated the shared Studies catalogue/index and added generated course/lesson catalogue contract coverage. The dashboard now exposes the taxonomy hierarchy and registered course/lesson catalogue; this is structural inventory, not proof of academic completeness. Issue #535 remains responsible for discipline-owned topic/lesson evidence maps and course-quality evidence.
+
+**Other preserved work:** PR #788 remains on manual security hold because it adds a trusted-main `pull_request_target` workflow with `copilot-requests: write`; it needs current-main revalidation and a live eligible owner-PR runtime smoke. PR #611 (Probability draft quality profile) and #549 (Lean 4 rank-nullity pilot) remain preserved; neither old branch should be merged wholesale. #611 needs a narrow current-main port with draft review statuses preserved. #549 additionally requires independent subject-expert review of the formal statement and lesson assumptions.
+
+**Safety boundaries:** Keep Bookkeys originals local-only. Do not add learner-facing labs. Keep answer-key changes under discipline ownership and subject review. No production deploy, Supabase migration or learner-progress mutation is authorized by these authoring/CI tasks.
