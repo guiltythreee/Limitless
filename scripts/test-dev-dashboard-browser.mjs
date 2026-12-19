@@ -97,7 +97,7 @@ try {
     assert.match(await page.locator("#course-list").textContent(), /Mapped topic evidence: 2 concepts/);
     assert.match(await page.locator("#course-list").textContent(), /Mapped lesson evidence — theory · examples · practice · not mapped: assessment/);
     assert.equal(await page.locator('#course-list [data-content-kind="lesson"]').count(), 1);
-    assert.equal(await page.locator("#course-list details").count(), 9);
+    assert.equal(await page.locator("#course-list details").count(), 10);
     assert.match(await page.locator("#course-list").textContent(), /Curriculum quality profiles/);
     assert.match(await page.locator("#course-list").textContent(), /Unassigned source profile/);
     const profileDisclosure = page.locator("#course-list .dev-quality-details");
