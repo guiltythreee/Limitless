@@ -1,33 +1,172 @@
+#!/usr/bin/env node
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import "./ts-resolve-hook.mjs";
+import { JSDOM } from "jsdom";
 
-const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
-const bookOne = read("../app/book-01/BookOne.tsx");
-const bookTwo = read("../app/book-02/BookTwo.tsx");
+const dom = new JSDOM("<!doctype html><html><body><div id=root></div></body></html>", {
+  url: "http://localhost/probability/",
+  pretendToBeVisual: true,
+});
+globalThis.window = dom.window;
+globalThis.document = dom.window.document;
+globalThis.localStorage = dom.window.localStorage;
+globalThis.CustomEvent = dom.window.CustomEvent;
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
-assert.ok(bookOne.includes('const [retryCount, setRetryCount] = useState(0);'), "Book 01 keeps a retry generation for the selected chapter");
-assert.ok(bookOne.includes("}, [chapter, retryCount]);"), "Book 01 retries the same chapter without requiring a selection change");
-assert.ok(bookOne.includes("new AbortController()"), "Book 01 can cancel obsolete requests");
-assert.ok(bookOne.includes("window.setTimeout(() => controller.abort(), 15000)"), "Book 01 turns a hung request into a retryable timeout");
-assert.ok(bookOne.includes("window.clearTimeout(timeoutId)"), "Book 01 clears its request deadline after completion or cancellation");
-assert.ok(bookOne.includes('window.addEventListener("online", retryOnReconnect);'), "Book 01 retries after connectivity returns");
-assert.ok(bookOne.includes("if (!error) return;"), "Book 01 only installs reconnect retry while an error is visible");
-assert.ok(bookOne.includes('window.removeEventListener("online", retryOnReconnect);'), "Book 01 removes its reconnect listener after recovery");
-assert.ok(bookOne.includes("Retry chapter sources"), "Book 01 exposes a manual retry action in its failure state");
-assert.ok(bookOne.includes("if (cancelled) return;"), "Book 01 retains cancellation protection for stale chapter requests");
+const originalFetch = globalThis.fetch;
+const { act, createElement: h } = await import("react");
+const { createRoot } = await import("react-dom/client");
+const BookOne = (await import("../app/book-01/BookOne.tsx")).default;
+const BookTwo = (await import("../app/book-02/BookTwo.tsx")).default;
 
-assert.ok(bookTwo.includes('const [retryCount, setRetryCount] = useState(0);'), "Book 02 keeps a retry generation for the selected chapter");
-assert.ok(bookTwo.includes("}, [selected, section, retryCount]);"), "Book 02 retries the same chapter and section without changing selection");
-assert.ok(bookTwo.includes("new AbortController()"), "Book 02 can cancel obsolete requests");
-assert.ok(bookTwo.includes("window.setTimeout(() => controller.abort(), 15000)"), "Book 02 turns a hung request into a retryable timeout");
-assert.ok(bookTwo.includes("window.clearTimeout(timeoutId)"), "Book 02 clears its request deadline after completion or cancellation");
-assert.ok(bookTwo.includes('window.addEventListener("online", retryOnReconnect);'), "Book 02 retries after connectivity returns");
-assert.ok(bookTwo.includes("if (!error) return;"), "Book 02 only installs reconnect retry while an error is visible");
-assert.ok(bookTwo.includes('window.removeEventListener("online", retryOnReconnect);'), "Book 02 removes its reconnect listener after recovery");
-assert.ok(bookTwo.includes("Retry chapter content"), "Book 02 exposes a manual retry action in its failure state");
-assert.ok(bookTwo.includes("if (!cancelled) setContent"), "Book 02 retains cancellation protection for stale chapter requests");
+const settle = async () => act(async () => {
+  await new Promise((resolve) => setTimeout(resolve, 0));
+});
+const button = (label) => {
+  const result = [...document.querySelectorAll("button")].find((item) => item.textContent?.trim() === label);
+  assert.ok(result, `Expected a visible "${label}" button.`);
+  return result;
+};
+const response = (body, status = 200) => new Response(body, { status });
 
-// Retry is request lifecycle only: the existing progress contracts stay intact.
-assert.ok(bookOne.includes('const PROGRESS_KEY = "limitless.probability.book-01.interactive.v2";'));
-assert.ok(bookTwo.includes('const progressKey = "limitless.probability.book-02.reader.v1";'));
-console.log("Probability Book 01/02 loading resilience: all assertions passed.");
+async function testBookOneShowsLoadedQuestionsWhileSolutionsArePending() {
+  document.body.innerHTML = '<div id="root"></div>';
+  localStorage.clear();
+  let finishSolution;
+  let questionCalls = 0;
+
+  globalThis.fetch = async (input) => {
+    const url = String(input);
+    if (url.endsWith("chapter-1-questions.txt")) {
+      questionCalls += 1;
+      return response("PROBLEMS\n1. A fair coin is tossed. Find the probability of heads.\nTHEORETICAL EXERCISES\n");
+    }
+    if (url.endsWith("chapter-1-solutions.txt")) {
+      return new Promise((resolve) => { finishSolution = resolve; });
+    }
+    throw new Error("Unexpected Book 01 request: " + url);
+  };
+
+  const root = createRoot(document.getElementById("root"));
+  await act(async () => root.render(h(BookOne)));
+  await settle();
+
+  assert.equal(questionCalls, 1);
+  assert.match(document.body.textContent, /A fair coin is tossed/,
+    "the successful question response is rendered before the solution response completes");
+  assert.match(document.body.textContent, /Refreshing available chapter content/,
+    "the reader identifies the outstanding source request without hiding loaded questions");
+  assert.doesNotMatch(document.body.textContent, /Retry chapter sources/,
+    "no failure is reported while the second source is still pending");
+
+  await act(async () => {
+    finishSolution(response("Temporary failure", 503));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+  await settle();
+
+  assert.match(document.body.textContent, /chapter solution source could not be loaded \(HTTP 503\)/i,
+    "the independently failed solution source becomes a retryable warning");
+  assert.match(document.body.textContent, /A fair coin is tossed/,
+    "the first source remains visible after the second source fails");
+  await act(async () => root.unmount());
+}
+
+async function testBookOnePartialContentAndManualRetry() {
+  document.body.innerHTML = '<div id="root"></div>';
+  localStorage.clear();
+  let questionCalls = 0;
+  let solutionCalls = 0;
+
+  globalThis.fetch = async (input) => {
+    const url = String(input);
+    if (url.endsWith("chapter-1-questions.txt")) {
+      questionCalls += 1;
+      return response(
+        "PROBLEMS\n1. A fair coin is tossed. Find the probability of heads.\nTHEORETICAL EXERCISES\n",
+      );
+    }
+    if (url.endsWith("chapter-1-solutions.txt")) {
+      solutionCalls += 1;
+      if (solutionCalls === 1) return response("Temporary failure", 503);
+      return response(
+        "A. Problems\n1. Fair coin toss\nP(H) = 1/2.\nB. Theoretical Exercises\nC. Self-Test Problems and Exercises\n",
+      );
+    }
+    throw new Error("Unexpected Book 01 request: " + url);
+  };
+
+  const root = createRoot(document.getElementById("root"));
+  await act(async () => root.render(h(BookOne)));
+  await settle();
+
+  assert.equal(questionCalls, 1);
+  assert.equal(solutionCalls, 1);
+  assert.match(document.body.textContent, /chapter solution source could not be loaded \(HTTP 503\)/i);
+  assert.match(document.body.textContent, /A fair coin is tossed/,
+    "the successful question source remains usable when the solution source fails");
+  assert.equal(button("Reveal solution").disabled, true,
+    "a missing solution is not presented as though it were available");
+
+  await act(async () => {
+    button("Retry chapter sources").click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+
+  assert.equal(questionCalls, 2, "retry reloads the question source");
+  assert.equal(solutionCalls, 2, "retry reloads the failed solution source");
+  assert.doesNotMatch(document.body.textContent, /chapter solution source could not be loaded/i);
+  assert.equal(button("Reveal solution").disabled, false,
+    "a recovered solution is attached to the existing question");
+
+  await act(async () => button("Reveal solution").click());
+  assert.match(document.body.textContent, /P\(H\) = 1\/2\./);
+  await act(async () => root.unmount());
+}
+
+async function testBookTwoReconnectRetry() {
+  document.body.innerHTML = '<div id="root"></div>';
+  localStorage.clear();
+  let chapterCalls = 0;
+
+  globalThis.fetch = async (input) => {
+    const url = String(input);
+    if (url.endsWith("/book.json")) return response("Catalogue temporarily unavailable", 503);
+    if (url.endsWith("/chapters/chapter-01.md")) {
+      chapterCalls += 1;
+      if (chapterCalls === 1) return response("Chapter temporarily unavailable", 503);
+      return response("# Chapter 1\n\nRecovered chapter text after reconnect.");
+    }
+    throw new Error("Unexpected Book 02 request: " + url);
+  };
+
+  const root = createRoot(document.getElementById("root"));
+  await act(async () => root.render(h(BookTwo)));
+  await settle();
+
+  assert.equal(chapterCalls, 1);
+  assert.match(document.body.textContent, /HTTP 503/);
+  assert.ok(button("Retry chapter content"),
+    "a failed chapter remains retryable while the local fallback catalogue is usable");
+
+  await act(async () => {
+    window.dispatchEvent(new window.Event("online"));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+  await settle();
+
+  assert.equal(chapterCalls, 2, "the online event starts a fresh chapter request");
+  assert.match(document.body.textContent, /Recovered chapter text after reconnect/);
+  assert.doesNotMatch(document.body.textContent, /HTTP 503/);
+  await act(async () => root.unmount());
+}
+
+try {
+  await testBookOneShowsLoadedQuestionsWhileSolutionsArePending();
+  await testBookOnePartialContentAndManualRetry();
+  await testBookTwoReconnectRetry();
+  console.log("Probability book loading resilience: partial content, manual retry and reconnect checks passed.");
+} finally {
+  globalThis.fetch = originalFetch;
+  dom.window.close();
+}
