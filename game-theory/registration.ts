@@ -17,6 +17,7 @@ import type { StudyDisciplineRegistration } from "../shared/studies/contracts";
 export const GAME_THEORY_STUDIES_REGISTRATION = {
   descriptor: {
     id: "game-theory",
+    kind: "learning-domain",
     title: "Game Theory",
     description: "A structured study of strategic interaction, equilibrium, sequential decisions, information and applications.",
     route: "/game-theory",
