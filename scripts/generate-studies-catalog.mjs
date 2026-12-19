@@ -227,21 +227,21 @@ const curriculumEvidence = {
     }),
 };
 
-const output = "/* Generated from app-owned Studies registrations. Do not edit by hand. */\\n/* Structural metadata only; no lesson bodies, question payloads or learner progress. */\\n"
+const output = "/* Generated from app-owned Studies registrations. Do not edit by hand. */\n/* Structural metadata only; no lesson bodies, question payloads or learner progress. */\n"
   + "globalThis.LIMITLESS_STUDIES_CATALOG = "
   + JSON.stringify(catalogue, null, 2)
-  + ";\\n"
+  + ";\n"
   + "globalThis.LIMITLESS_STUDY_PROGRESS_TRACKERS = "
   + JSON.stringify(progressTrackers, null, 2)
-  + ";\\n"
+  + ";\n"
   + "globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES = "
   + JSON.stringify({ quantTrading: quantTradingReferences }, null, 2)
-  + ";\\n";
-const evidenceOutput = "/* Generated from app-owned curriculum quality profiles. Do not edit by hand. */\\n"
-  + "/* Structural evidence links only; no lesson bodies, questions, answers or learner progress. */\\n"
+  + ";\n";
+const evidenceOutput = "/* Generated from app-owned curriculum quality profiles. Do not edit by hand. */\n"
+  + "/* Structural evidence links only; no lesson bodies, questions, answers or learner progress. */\n"
   + "globalThis.LIMITLESS_CURRICULUM_EVIDENCE = "
   + JSON.stringify(curriculumEvidence, null, 2)
-  + ";\\n";
+  + ";\n";
 const outputPath = resolve("studies-catalog.js");
 const evidenceOutputPath = resolve("internal/dev-dashboard/curriculum-evidence-catalog.js");
 
@@ -250,7 +250,7 @@ if (process.argv.includes("--write")) {
     writeFile(outputPath, output, "utf8"),
     writeFile(evidenceOutputPath, evidenceOutput, "utf8"),
   ]);
-  process.stdout.write("Wrote studies-catalog.js and internal/dev-dashboard/curriculum-evidence-catalog.js\\n");
+  process.stdout.write("Wrote studies-catalog.js and internal/dev-dashboard/curriculum-evidence-catalog.js\n");
 } else {
   const [existing, existingEvidence] = await Promise.all([
     readFile(outputPath, "utf8").catch(() => ""),
@@ -260,9 +260,9 @@ if (process.argv.includes("--write")) {
   if (existing !== output) stale.push("studies-catalog.js");
   if (existingEvidence !== evidenceOutput) stale.push("internal/dev-dashboard/curriculum-evidence-catalog.js");
   if (stale.length) {
-    process.stderr.write(stale.join(" and ") + " are stale. Run the generator with --write and commit the result.\\n");
+    process.stderr.write(stale.join(" and ") + " are stale. Run the generator with --write and commit the result.\n");
     process.exitCode = 1;
   } else {
-    process.stdout.write("Studies and curriculum evidence catalogues are current and registrations are valid.\\n");
+    process.stdout.write("Studies and curriculum evidence catalogues are current and registrations are valid.\n");
   }
 }
