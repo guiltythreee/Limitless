@@ -12,6 +12,7 @@ The dispatcher:
 - listens only for completion of the explicitly listed repository validation workflows;
 - proceeds only when the completed run was triggered by the repository owner on a pull request whose head repository is this repository;
 - uses only the built-in token's `actions: write` permission to dispatch `verified-pr-auto-merge.yml` on `main`;
+- ignores a semantic-review run that ends in `startup_failure` before creating jobs, preventing an immediate reviewer → dispatcher → controller → reviewer loop; the controller's ten-minute schedule remains the retry path;
 - does not check out pull-request code, download workflow artifacts, execute PR scripts, or receive the merge token.
 
 The `zizmor/dangerous-triggers` suppression is intentionally narrow and documented at the trigger. The privileged controller is not run from PR context. The dispatcher only invokes the existing trusted-main workflow, consumes no PR artifact, and has no contents or pull-request write permission. The controller independently rechecks every merge precondition.
