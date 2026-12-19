@@ -289,3 +289,7 @@ kbd { padding: 2px 7px; border: 1px solid var(--border); border-radius: 3px; bac
 @media (max-width: 560px) {
   .math-storage-warning { align-items: flex-start; flex-direction: column; margin: 10px 12px 0; }
 }
+
+/* User-initiated static asset pack; no learner records enter CacheStorage. */
+.offline-pack-status { flex: 1 1 260px; min-width: 0; }
+#btn-offline-pack:disabled { opacity: .55; cursor: wait; }

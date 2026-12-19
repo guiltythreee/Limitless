@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
+<head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#08070d">
@@ -8,7 +8,6 @@
   <title>Math Trainer — Limitless</title>
   <link rel="stylesheet" href="base.css">
   <link rel="stylesheet" href="math.css">
-  <link rel="stylesheet" href="../../theme-backgrounds.css">
   <link rel="stylesheet" href="math-theme.css">
   <script>
     /* set the theme before first paint so there is no flash */
@@ -20,7 +19,7 @@
       document.documentElement.setAttribute('data-mood', 'adept');
     })();
   </script>
-<script src="/site-theme.js" defer></script></head>
+</head>
 <body data-screen="menu">
   <div class="background-art theme-bg" id="theme-bg" aria-hidden="true"></div>
   <div class="theme-veil" aria-hidden="true"></div>
@@ -161,6 +160,14 @@
         <p class="note">Progress is saved in this browser only. Export a backup before clearing site data.</p>
         <p class="note">Global Meta EXP is tracked separately from the legacy Math Trainer rank. Only eligible completed sessions count; your existing Math Trainer XP is unchanged.</p>
       </div>
+      <div class="panel" id="offline-pack-panel">
+        <h2 class="step-title">Offline access</h2>
+        <p class="note">Download the Math Trainer's static app files for offline reload and practice. The pack does not include progress, authentication state or uploaded files. Progress remains in this browser; export a backup separately.</p>
+        <div class="io-row">
+          <button class="button button-secondary small" id="btn-offline-pack" type="button" disabled>Download offline pack</button>
+          <span class="note offline-pack-status" id="offline-pack-status" role="status" aria-live="polite">Checking offline support…</span>
+        </div>
+      </div>
     </section>
 
     <!-- ===================== FIRST-USE ASSESSMENT ===================== -->
@@ -294,6 +301,7 @@
   <script src="trick-progression.js" defer></script>
   <script src="assessment.js" defer></script>
   <script src="game.js" defer></script>
+  <script src="offline.js" defer></script>
 
   <!-- Limitless account + Supabase foundation -->
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
