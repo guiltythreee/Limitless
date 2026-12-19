@@ -385,7 +385,7 @@
     const conflict = row.conflict;
     if (choice === "cloud") {
       suppress = true;
-      if (conflict.remote_is_deleted) original.removeItem.call(localStorage, storageKey);
+      if (conflict.remote_revision === null || conflict.remote_is_deleted) original.removeItem.call(localStorage, storageKey);
       else if (typeof conflict.remote_value_text === "string") original.setItem.call(localStorage, storageKey, conflict.remote_value_text);
       suppress = false;
       if (Number.isInteger(conflict.remote_revision)) revisionByKey.set(storageKey, conflict.remote_revision);
@@ -398,7 +398,8 @@
       if (!persistPending(activeUserId)) return false;
       await flush();
     }
-    if (!getConflicts().length && state === "conflict") setState("synced");
+    if (choice === "cloud" && pending.size) await flush();
+    if (!getConflicts().length && !pending.size && state === "conflict") setState("synced");
     return true;
   }
 
