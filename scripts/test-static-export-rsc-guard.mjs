@@ -147,3 +147,68 @@ test("non-GET requests to an RSC-looking path do not invoke the guard", async ()
   assert.equal(result.status, 200);
   assert.equal(calls, 1);
 });
+
+
+test("two independent Worker asset manifests reject cross-version Flight payloads", async () => {
+  const oldId = "probability-old0123456789abcdef";
+  const newId = "probability-new0123456789abcdef";
+  const oldPayload = "flight-payload-from-old-manifest";
+  const newPayload = "flight-payload-from-new-manifest";
+
+  function versionEnv(id, payload) {
+    const fetched = [];
+    const env = envFor(async (input) => {
+      const pathname = new URL(input.url || String(input)).pathname;
+      fetched.push(pathname);
+      if (pathname === "/probability/index.html") {
+        return response(html(id), 200, { "Content-Type": "text/html" });
+      }
+      if (pathname === "/probability/studies/index.txt") {
+        return response(payload);
+      }
+      return response("", 404);
+    });
+    return { env, fetched };
+  }
+
+  const oldVersion = versionEnv(oldId, oldPayload);
+  const newVersion = versionEnv(newId, newPayload);
+
+  // A new document routed to the old Worker must not receive the old Flight
+  // bytes, even though that Worker has a complete and internally consistent
+  // old HTML + payload manifest.
+  const newPageOnOldWorker = await worker.fetch(
+    request("/probability/studies/index.txt", { "x-deployment-id": newId }),
+    oldVersion.env,
+  );
+  assert.equal(newPageOnOldWorker.status, 409);
+  assert.equal(await newPageOnOldWorker.text(), "");
+  assert.deepEqual(oldVersion.fetched, ["/probability/index.html"]);
+
+  // An old tab routed to the new Worker must likewise be rejected before the
+  // new manifest's payload is read.
+  const oldPageOnNewWorker = await worker.fetch(
+    request("/probability/studies/index.txt", { "x-deployment-id": oldId }),
+    newVersion.env,
+  );
+  assert.equal(oldPageOnNewWorker.status, 409);
+  assert.equal(await oldPageOnNewWorker.text(), "");
+  assert.deepEqual(newVersion.fetched, ["/probability/index.html"]);
+
+  // Each Worker version continues to serve its own coherent page/payload pair.
+  const oldPageOnOldWorker = await worker.fetch(
+    request("/probability/studies/index.txt", { "x-deployment-id": oldId }),
+    oldVersion.env,
+  );
+  assert.equal(oldPageOnOldWorker.status, 200);
+  assert.equal(await oldPageOnOldWorker.text(), oldPayload);
+  assert.equal(oldPageOnOldWorker.headers.get("x-nextjs-deployment-id"), oldId);
+
+  const newPageOnNewWorker = await worker.fetch(
+    request("/probability/studies/index.txt", { "x-deployment-id": newId }),
+    newVersion.env,
+  );
+  assert.equal(newPageOnNewWorker.status, 200);
+  assert.equal(await newPageOnNewWorker.text(), newPayload);
+  assert.equal(newPageOnNewWorker.headers.get("x-nextjs-deployment-id"), newId);
+});
