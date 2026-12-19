@@ -699,27 +699,23 @@ Use issue [#535](https://github.com/guiltythreee/Limitless/issues/535) for the r
 
 **Reuse decision: Borrow.** Reuse the canonical Studies catalogue/taxonomy, generated CP progress tracker, integration registry and existing health-report job contract, Cloudflare deployment smoke checks, Supabase session and current Worker. No new framework, database, auth provider, external dependency or learner-data path was added.
 
-## Independent semantic reviewer — 18 December 2026
+## Historical: Copilot-based semantic-review proposal (18 December 2026; retired 19 December)
 
-- PR #799 adds a separate trusted-main Copilot CLI semantic-review workflow and an explicit **Independent semantic review** check-run attached to the exact PR head. The deterministic Agent PR evidence gate remains separate; the trusted auto-merge controller requires both checks for eligible owner-authored PRs.
-- The workflow checks out trusted `main` only and retrieves PR metadata, diffs and cited primary-source files through the GitHub API. It does not check out or execute PR-controlled code. The Actions token is limited to contents/read, pull-requests/read, checks/write and copilot-requests/write.
-- The reviewer runs `@github/copilot@1.0.128` under Node 22 in a temporary isolated home directory. It denies read, write, shell, URL and memory tools, disables built-in MCPs, and uses the non-empty `--available-tools=__none__` sentinel. The empty allowlist form was rejected after a reported Copilot CLI fallback behavior; retain the sentinel and revalidate the pinned hosted CLI behavior.
-- Secret-like material is redacted before inference; any redaction blocks the review. Malformed output, missing/partial evidence, unknown or failed dimensions, high/critical findings, CLI failure and unavailable entitlement fail closed. Secret detection is pattern-based, not exhaustive.
-- The pinned `actions/ai-inference` alternative was rejected because its inspected implementation defaults to the retired GitHub Models endpoint and does not provide the required Copilot CLI runtime. Copilot inference usage is billed to the repository owner's Copilot entitlement; no PAT or new repository secret is added.
-- The reviewer checks the supplied local and immutable external evidence receipts; it does not conduct broad independent discovery of unlisted alternatives. Treat it as a semantic signal, not proof. Consequential security, privacy, data-loss, licensing, architecture and irreversible decisions remain escalated.
-- Pre-synchronization exact-head validation on `16bfcf979efbec3bedfe7d39880f19a0760ca27e` passed the five PR workflow groups and the 15-test reviewer suite. Those results are historical after main synchronization; rerun all relevant checks on the new exact head.
-- Current main at synchronization: `0327bd2feab1a60e2158a1993d97c5847926ba31`. The PR branch is synchronized using a merge commit that preserves both the PR history and current-main tree; dashboard curriculum explorer changes already present on main are retained rather than replayed from the stale branch.
-- The introducing PR cannot run its own `pull_request_target` reviewer before the workflow is merged to main. Keep the one-time trusted-workflow bootstrap manual; after it is merged through the protected path, dispatch the workflow for PR #799 and verify a schema-valid PASS on the exact current head. No merge or production deployment is claimed here.
-- The classic branch-protection rule still requires Agent PR evidence only; the trusted auto-merge controller enforces Independent semantic review for automated merges. A manual merge could bypass that controller-only gate until the owner adds the check to branch protection.
+> Historical record only. The Copilot-dependent reviewer described below was removed by PR #849. No semantic-review workflow, CLI, entitlement, token, secret or Copilot-specific permission is active or required on current main. This section is retained as an audit trail, not an operating instruction.
 
+- PR #799 originally introduced a trusted-main workflow named `Independent semantic review`, using the Copilot CLI and a dedicated exact-head check. The original design used API-only PR evidence and did not execute PR-controlled code.
+- The reviewer was intended as a secondary semantic signal; it was not proof and could not replace human review for security, privacy, data-loss, licensing, architecture or irreversible decisions.
+- The reviewer could not run successfully in this personal repository without a Copilot entitlement. No paid entitlement or token was configured.
+- PR #849 retired the unavailable reviewer and removed its workflow, implementation and tests. Deterministic Agent PR evidence, exact-head module/browser/security validators, reuse evidence and explicit human-review holds remain the active approach.
 
-## Copilot dependency retirement — 2026-12-19
+## Copilot dependency retirement — completed 19 December 2026
 
-- **Owner constraint:** no Copilot subscription or access. Do not create Copilot workflows, request Copilot-specific permissions, or ask for Copilot tokens/secrets.
-- **Retirement PR:** pending. Remove the Copilot workflow, reviewer implementation/tests and its PR-evidence invocation; remove the auto-merge controller's semantic-review prerequisite; preserve deterministic PR evidence, reuse receipts, exact-head validators, trusted-main queue evaluation and explicit human-review holds.
-- **Open PRs requiring disposition:** #848 proposes a personal Copilot token and is incompatible with the owner constraint; #847 backfills Copilot semantic checks and is obsolete; #788 is the original Copilot reviewer proposal. Close these rather than configure Copilot. #846 and unrelated work remain separate.
-- **Verification:** pending exact-head PR CI and first main controller run. Do not claim the auto-merge restoration is complete until both are observed.
-
+- **Completed by:** PR #849, merged on 19 December 2026. The Copilot semantic-review workflow and implementation/tests are removed; no Copilot token, secret, paid entitlement or permission is required.
+- **Superseded work:** PRs #847 and #848 were closed unmerged. PR #850's alternative approval-gate proposal was also closed unmerged as superseded. PR #788 remains only as a historical proposal, not an active dependency.
+- **Remaining cleanup:** PR #862 removes the stale dispatcher event, obsolete Open-source tooling path filters and actionlint permission-scope suppression, and labels historical notes accurately. It remains a separate high-risk workflow PR requiring human review.
+- **Compatibility:** `.github/workflows/verified-pr-auto-merge.yml` retains an exclusion for the legacy `Independent semantic review` check name so historical failed results on older PR heads cannot block current deterministic validation. This is not an active check or dependency.
+- **Security boundary:** PR #823 changes trusted auto-merge policy mappings and remains manual-review-only. High-risk workflow, infrastructure, persistence and policy changes are not made auto-merge eligible to compensate for the removed reviewer.
+- **Current verification:** exact-head Agent PR evidence and deterministic validators remain active. No model-generated semantic PASS is claimed.
 
 ## Network resilience — active implementation (19 December 2026)
 
