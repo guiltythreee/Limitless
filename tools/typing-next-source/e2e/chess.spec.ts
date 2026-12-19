@@ -10,18 +10,30 @@ test("the learner can solve the first puzzle with pointer input",async({page})=>
   await board.getByRole("button",{name:"g6, white queen"}).click();
   await board.getByRole("button",{name:"g7, black pawn"}).click();
   await expect(page.getByRole("status")).toContainText("Puzzle solved");
-  await expect(page.getByText("Qxg7#",{exact:false})).toBeVisible();
+  await expect(page.getByText("Qxg7#",{exact:true})).toBeVisible();
 });
 test("keyboard navigation completes the same controlled puzzle",async({page})=>{
   await page.goto("/chess/");
   const board=page.getByRole("group",{name:"Chess board"});
   await board.focus();
-  for(let i=0;i<6;i+=1)await page.keyboard.press("ArrowUp");
-  await page.keyboard.press("ArrowRight");
-  await page.keyboard.press("ArrowRight");
-  await page.keyboard.press("Enter");
+
+  // Focus may initialise the cursor on e1 before the first arrow is handled.
+  // Read the board's active square so the path to g6 is deterministic either way.
   await page.keyboard.press("ArrowUp");
-  await page.keyboard.press("Enter");
+  const activeId=await board.getAttribute("aria-activedescendant");
+  expect(activeId).toBeTruthy();
+  const activeSquare=await page.locator("#"+activeId).getAttribute("aria-label");
+  expect(activeSquare).toMatch(/^[a-h][1-8]/);
+  const file=activeSquare![0];
+  const rank=Number(activeSquare![1]);
+  const fileDelta="g".charCodeAt(0)-file.charCodeAt(0);
+  const rankDelta=6-rank;
+  for(let i=0;i<Math.abs(fileDelta);i+=1)await page.keyboard.press(fileDelta>0?"ArrowRight":"ArrowLeft");
+  for(let i=0;i<Math.abs(rankDelta);i+=1)await page.keyboard.press(rankDelta>0?"ArrowUp":"ArrowDown");
+
+  await page.keyboard.press("Enter"); // Select the queen on g6.
+  await page.keyboard.press("ArrowUp"); // Move the cursor to g7.
+  await page.keyboard.press("Enter"); // Play Qxg7#.
   await expect(page.getByRole("status")).toContainText("Puzzle solved");
 });
 test("reset restores the puzzle and clears accepted moves",async({page})=>{
