@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "path": "codeforces-red/contests.json",
+      "owner": "Codeforces",
+      "status": "intentional-optional",
+      "reason": "The timed rating-band simulation data is not published yet. Its consumer explicitly handles a missing file, disables only that panel, and keeps the official Codeforces archive available."
+    },
+    {
+      "path": "tools/lectern/vendor/images/altText_add.svg",
+      "owner": "Lectern",
+      "status": "deferred-existing-gap",
+      "reason": "The vendored PDF.js viewer stylesheet references this icon under vendor/images, but the asset is absent from the repository. Preserve this explicit exception until the matching upstream PDF.js asset set is restored and verified. Tracked follow-up: issue #787."
+    },
+    {
+      "path": "tools/lectern/vendor/images/altText_disclaimer.svg",
+      "owner": "Lectern",
+      "status": "deferred-existing-gap",
+      "reason": "The vendored PDF.js viewer stylesheet references this icon under vendor/images, but the asset is absent from the repository. Preserve this explicit exception until the matching upstream PDF.js asset set is restored and verified. Tracked follow-up: issue #787."
+    },
+    {
+      "path": "tools/lectern/vendor/images/altText_done.svg",
+      "owner": "Lectern",
+      "status": "deferred-existing-gap",
+      "reason": "The vendored PDF.js viewer stylesheet references this icon under vendor/images, but the asset is absent from the repository. Preserve this explicit exception until the matching upstream PDF.js asset set is restored and verified. Tracked follow-up: issue #787."
+    },
+    {
+      "path": "tools/lectern/vendor/images/altText_spinner.svg",
+      "owner": "Lectern",
+      "status": "deferred-existing-gap",
+      "reason": "The vendored PDF.js viewer stylesheet references this icon under vendor/images, but the asset is absent from the repository. Preserve this explicit exception until the matching upstream PDF.js asset set is restored and verified. Tracked follow-up: issue #787."
+    },
+    {
+      "path": "tools/lectern/vendor/images/altText_warning.svg",
+      "owner": "Lectern",
+      "status": "deferred-existing-gap",
+      "reason": "The vendored PDF.js viewer stylesheet references this icon under vendor/images, but the asset is absent from the repository. Preserve this explicit exception until the matching upstream PDF.js asset set is restored and verified. Tracked follow-up: issue #787."
+    },
+    {
+      "path": "tools/lectern/vendor/images/cursor-editorFreeHighlight.svg",
+      "owner": "Lectern",
+      "status": "deferred-existing-gap",
+      "reason": "The vendored PDF.js viewer stylesheet references this icon under vendor/images, but the asset is absent from the repository. Preserve this explicit exception until the matching upstream PDF.js asset set is restored and verified. Tracked follow-up: issue #787."
+    },
+    {
+      "path": "tools/lectern/vendor/images/cursor-editorFreeText.svg",
+      "owner": "Lectern",
+      "status": "deferred-existing-gap",
+      "reason": "The vendored PDF.js viewer stylesheet references this icon under vendor/images, but the asset is absent from the repository. Preserve this explicit exception until the matching upstream PDF.js asset set is restored and verified. Tracked follow-up: issue #787."
+    },
+    {
+      "path": "tools/lectern/vendor/images/cursor-editorInk.svg",
+      "owner": "Lectern",
+      "status": "deferred-existing-gap",
+      "reason": "The vendored PDF.js viewer stylesheet references this icon under vendor/images, but the asset is absent from the repository. Preserve this explicit exception until the matching upstream PDF.js asset set is restored and verified. Tracked follow-up: issue #787."
+    },
+    {
+      "path": "tools/lectern/vendor/images/cursor-editorTextHighlight.svg",
+      "owner": "Lectern",
+      "status": "deferred-existing-gap",
+      "reason": "The vendored PDF.js viewer stylesheet references this icon under vendor/images, but the asset is absent from the repository. Preserve this explicit exception until the matching upstream PDF.js asset set is restored and verified. Tracked follow-up: issue #787."
+    },
+    {
+      "path": "tools/lectern/vendor/images/editor-toolbar-delete.svg",
+      "owner": "Lectern",
+      "status": "deferred-existing-gap",
+      "reason": "The vendored PDF.js viewer stylesheet references this icon under vendor/images, but the asset is absent from the repository. Preserve this explicit exception until the matching upstream PDF.js asset set is restored and verified. Tracked follow-up: issue #787."
+    },
+    {
+      "path": "tools/lectern/vendor/images/loading-icon.gif",
+      "owner": "Lectern",
+      "status": "deferred-existing-gap",
+      "reason": "The vendored PDF.js viewer stylesheet references this icon under vendor/images, but the asset is absent from the repository. Preserve this explicit exception until the matching upstream PDF.js asset set is restored and verified. Tracked follow-up: issue #787."
+    },
+    {
+      "path": "tools/lectern/vendor/images/messageBar_closingButton.svg",
+      "owner": "Lectern",
+      "status": "deferred-existing-gap",
+      "reason": "The vendored PDF.js viewer stylesheet references this icon under vendor/images, but the asset is absent from the repository. Preserve this explicit exception until the matching upstream PDF.js asset set is restored and verified. Tracked follow-up: issue #787."
+    },
+    {
+      "path": "tools/lectern/vendor/images/messageBar_warning.svg",
+      "owner": "Lectern",
+      "status": "deferred-existing-gap",
+      "reason": "The vendored PDF.js viewer stylesheet references this icon under vendor/images, but the asset is absent from the repository. Preserve this explicit exception until the matching upstream PDF.js asset set is restored and verified. Tracked follow-up: issue #787."
+    },
+    {
+      "path": "tools/lectern/vendor/images/secondaryToolbarButton-documentProperties.svg",
+      "owner": "Lectern",
+      "status": "deferred-existing-gap",
+      "reason": "The vendored PDF.js viewer stylesheet references this icon under vendor/images, but the asset is absent from the repository. Preserve this explicit exception until the matching upstream PDF.js asset set is restored and verified. Tracked follow-up: issue #787."
+    },
+    {
+      "path": "tools/lectern/vendor/images/toolbarButton-editorHighlight.svg",
+      "owner": "Lectern",
+      "status": "deferred-existing-gap",
+      "reason": "The vendored PDF.js viewer stylesheet references this icon under vendor/images, but the asset is absent from the repository. Preserve this explicit exception until the matching upstream PDF.js asset set is restored and verified. Tracked follow-up: issue #787."
+    },
+    {
+      "path": "tools/lectern/vendor/images/toolbarButton-menuArrow.svg",
+      "owner": "Lectern",
+      "status": "deferred-existing-gap",
+      "reason": "The vendored PDF.js viewer stylesheet references this icon under vendor/images, but the asset is absent from the repository. Preserve this explicit exception until the matching upstream PDF.js asset set is restored and verified. Tracked follow-up: issue #787."
+    },
+    {
+      "path": "tools/typing-next-preview/backgrounds/evening-mobile.webp",
+      "owner": "Bookkeys",
+      "status": "deferred-existing-gap",
+      "reason": "The generated Bookkeys CSS still points at the retired typing-next-preview path. The actual background files are exported under tools/typing/bookkeys-app/backgrounds. Bookkeys recovery is intentionally deferred; do not change its UI in this asset-verification task. Tracked follow-up: existing issue #394; background recovery remains deferred."
+    },
+    {
+      "path": "tools/typing-next-preview/backgrounds/evening.webp",
+      "owner": "Bookkeys",
+      "status": "deferred-existing-gap",
+      "reason": "The generated Bookkeys CSS still points at the retired typing-next-preview path. The actual background files are exported under tools/typing/bookkeys-app/backgrounds. Bookkeys recovery is intentionally deferred; do not change its UI in this asset-verification task. Tracked follow-up: existing issue #394; background recovery remains deferred."
+    },
+    {
+      "path": "tools/typing-next-preview/backgrounds/morning-mobile.webp",
+      "owner": "Bookkeys",
+      "status": "deferred-existing-gap",
+      "reason": "The generated Bookkeys CSS still points at the retired typing-next-preview path. The actual background files are exported under tools/typing/bookkeys-app/backgrounds. Bookkeys recovery is intentionally deferred; do not change its UI in this asset-verification task. Tracked follow-up: existing issue #394; background recovery remains deferred."
+    },
+    {
+      "path": "tools/typing-next-preview/backgrounds/morning.webp",
+      "owner": "Bookkeys",
+      "status": "deferred-existing-gap",
+      "reason": "The generated Bookkeys CSS still points at the retired typing-next-preview path. The actual background files are exported under tools/typing/bookkeys-app/backgrounds. Bookkeys recovery is intentionally deferred; do not change its UI in this asset-verification task. Tracked follow-up: existing issue #394; background recovery remains deferred."
+    },
+    {
+      "path": "tools/typing-next-preview/backgrounds/night-mobile.webp",
+      "owner": "Bookkeys",
+      "status": "deferred-existing-gap",
+      "reason": "The generated Bookkeys CSS still points at the retired typing-next-preview path. The actual background files are exported under tools/typing/bookkeys-app/backgrounds. Bookkeys recovery is intentionally deferred; do not change its UI in this asset-verification task. Tracked follow-up: existing issue #394; background recovery remains deferred."
+    },
+    {
+      "path": "tools/typing-next-preview/backgrounds/night.webp",
+      "owner": "Bookkeys",
+      "status": "deferred-existing-gap",
+      "reason": "The generated Bookkeys CSS still points at the retired typing-next-preview path. The actual background files are exported under tools/typing/bookkeys-app/backgrounds. Bookkeys recovery is intentionally deferred; do not change its UI in this asset-verification task. Tracked follow-up: existing issue #394; background recovery remains deferred."
+    }
+  ]
+}
