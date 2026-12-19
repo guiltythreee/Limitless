@@ -1,0 +1,1 @@
+These viewer resources are copied unchanged from Mozilla PDF.js v4.10.38 (`web/images/`, tag commit `f9bea397f817100a186d0ced2aa3d4b85813b637`). They are the exact local image references used by `../pdf_viewer.css`. The files remain under the Apache License 2.0; see `../pdfjs.LICENSE.txt`.
