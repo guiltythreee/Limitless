@@ -10,8 +10,35 @@ if (errors.length) {
   throw new Error("Invalid Studies registry:\n" + errors.map((error) => "- " + error).join("\n"));
 }
 
+// Directory classification comes from the same canonical taxonomy as homepage
+// navigation and search. Study registrations remain authoritative for content.
+const taxonomy = JSON.parse(await readFile(resolve("shared/studies/academic-taxonomy.json"), "utf8"));
+function findDirectoryForRegistration(registrationId) {
+  for (const directory of taxonomy.directories) {
+    const pending = [...(directory.items ?? [])];
+    while (pending.length) {
+      const item = pending.pop();
+      if (item.registrationId === registrationId) return directory;
+      for (const branch of item.branches ?? []) {
+        if (branch.registrationId === registrationId) return directory;
+        for (const subject of branch.subjects ?? []) {
+          if (subject.registrationId === registrationId) return directory;
+        }
+      }
+    }
+  }
+  return null;
+}
+const directoryByRegistrationId = new Map(registrations.map((registration) => {
+  const directory = findDirectoryForRegistration(registration.descriptor.id);
+  if (!directory) throw new Error("No canonical taxonomy directory for registration: " + registration.descriptor.id);
+  return [registration.descriptor.id, { id: directory.id, title: directory.title }];
+}));
+
 const catalogue = registrations.map(({ descriptor, content, completionSource }) => ({
   id: descriptor.id,
+  directoryId: directoryByRegistrationId.get(descriptor.id).id,
+  directoryTitle: directoryByRegistrationId.get(descriptor.id).title,
   title: descriptor.title,
   description: descriptor.description,
   href: descriptor.route.split("/").filter(Boolean).join("/") + "/",
@@ -44,7 +71,6 @@ const catalogue = registrations.map(({ descriptor, content, completionSource }) 
 }));
 
 // Publish resolved, taxonomy-aware cross-discipline references for browser consumers.
-const taxonomy = JSON.parse(await readFile(resolve("shared/studies/academic-taxonomy.json"), "utf8"));
 const curriculumStates = buildStudyCurriculumStateIndex(taxonomy);
 const quantRegistration = registrations.find((registration) => registration.descriptor.id === "quant-trading");
 if (!quantRegistration) throw new Error("Quant Trading registration is missing.");
