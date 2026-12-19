@@ -94,24 +94,32 @@ export default function ChessPuzzle(){
             <span className="board-turn">{solved?"CHECKMATE":projection.turnColor==="white"?"YOUR MOVE":"POSITION LOCKED"}</span>
           </div>
           <div className="board-frame">
-            <ChessBoard
-              position={projection.position}
-              validMoves={projection.validMoves}
-              turnColor={projection.turnColor}
-              lastMove={projection.lastMove}
-              check={projection.check}
-              gameEndOverlay={projection.gameEndOverlay}
-              onMove={handleMove}
-              orientation="white"
-              whiteMovable={projection.turnColor==="white"&&!solved}
-              blackMovable={false}
-              enablePremoves={false}
-              enableAnimations
-              showCoordinates
-              renderPiece={renderLimitlessPiece}
-              style={BOARD_STYLE}
-              className="limitless-chess-board"
-            />
+            <div className="board-rank-labels" aria-hidden="true">
+              {[8,7,6,5,4,3,2,1].map(rank=><span key={rank}>{rank}</span>)}
+            </div>
+            <div className="board-surface">
+              <ChessBoard
+                position={projection.position}
+                validMoves={projection.validMoves}
+                turnColor={projection.turnColor}
+                lastMove={projection.lastMove}
+                check={projection.check}
+                gameEndOverlay={projection.gameEndOverlay}
+                onMove={handleMove}
+                orientation="white"
+                whiteMovable={projection.turnColor==="white"&&!solved}
+                blackMovable={false}
+                enablePremoves={false}
+                enableAnimations
+                showCoordinates={false}
+                renderPiece={renderLimitlessPiece}
+                style={BOARD_STYLE}
+                className="limitless-chess-board"
+              />
+            </div>
+            <div className="board-file-labels" aria-hidden="true">
+              {["a","b","c","d","e","f","g","h"].map(file=><span key={file}>{file}</span>)}
+            </div>
           </div>
           <p id="chess-board-instructions" className="board-instruction">Select a piece, then a destination. Dragging and keyboard navigation are supported.</p>
         </section>
