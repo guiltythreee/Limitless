@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { compareStaticAssetCompatibility, inspectStaticAssetClosure } from "./static-export-asset-closure.mjs";
@@ -239,4 +239,13 @@ test("detects build-ID manifest path changes between Next.js releases", async (t
     "probability/_next/static/new-build/_buildManifest.js",
     "probability/_next/static/new-build/_ssgManifest.js",
   ]);
+});
+
+
+test("rejects symbolic links instead of silently omitting them from the asset tree", async (t) => {
+  const root = await fixture({ "index.html": "<main>Safe root</main>" });
+  t.after(() => rm(root, { recursive: true, force: true }));
+  await mkdir(join(root, "assets"), { recursive: true });
+  await symlink("../index.html", join(root, "assets", "alias.html"));
+  await assert.rejects(inspectStaticAssetClosure(root, { allowlist: [] }), /Symbolic links are not allowed in the static export tree/);
 });
