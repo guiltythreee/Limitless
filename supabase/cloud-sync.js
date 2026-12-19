@@ -357,6 +357,10 @@
       return;
     }
     pendingOwnerUserId = null;
+    if (activeUserId && activeUserId !== userId) {
+      retryAttempt = 0;
+      clearNetworkRetry();
+    }
     activeUserId = userId;
     externalSignoutCleanup = false;
     syncingUserId = userId;
