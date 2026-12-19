@@ -372,3 +372,23 @@ No production deployment, rollback, Worker configuration change, hosting migrati
 - PR #784 remains unmerged pending genuine independent human approval. Copilot is retired and must not be reintroduced as a dependency.
 
 **Release gate:** merge only after independent approval; regenerate and freshness-validate all five exports; production deployment requires separate authorization.
+
+
+### Post-refresh deployment and homepage guard — 19 December 2026
+
+
+## Static-export safety — post-refresh deployment and page-quality guard, 19 December 2026
+
+**Current implementation head at this checkpoint:** `4336731f4ddb581e0560bfa35ee3c5b380337cbd`. **Current main:** `883f1c83c3904e32270182a0d1813dd05de73a46`.
+
+- The earlier export refreshes #830–#834 were superseded by #853–#857. All five current module output trees are now merged into main. Their `.source-commit` values were compared with current main; no relevant module source/input paths changed after the respective build commits.
+- All five current root HTML files were inspected: each has its module title and real visible body content; none renders a visible Next.js 404 document.
+- The existing main-push deploy workflow ran after the export PR merges. Run [#50459449630](https://github.com/guiltythreee/Limitless/actions/runs/50459449630) succeeded and deployed Worker version `4140b6ff-0bcb-4b28-bb21-46665636de0b`. The export-freshness gate, 11 production route checks, 12 excluded-path checks, Bookkeys route/iframe smoke, Maths Trainer smoke, Open Source tooling smoke and search-index smoke all passed. This was triggered by existing main-push automation after the export merges, not initiated by PR #784 validation.
+- Those five refreshed exports predate the deterministic build-ID contract; `scripts/derive-static-export-build-id.mjs` is not yet on main. After #784 merges, the five module build workflows must regenerate outputs under the deterministic build-ID contract and verify the source markers/asset closure before any later deployment.
+- Added `scripts/verify-static-export-pages.mjs` and five tests. All five module build workflows reject visibly rendered 404 homepages; isolated staging verifies all five assembled roots; production route smoke applies the same content check to all five live module roots. The helper strips script/style/comment payloads before inspection so Next.js Flight-serialized not-found templates on valid pages are not false positives.
+- The deployment workflow runs the homepage-guard unit tests for relevant PRs and ignores changes to validation-only scripts in main-push deployment path filters. The production verifier imports the same homepage guard.
+- Local Node test execution passed 5/5. Exact-head GitHub CI and the fresh isolated staging run are queued/running on PR head `4336731f4ddb581e0560bfa35ee3c5b380337cbd`; previous green runs on `036d0af` and `68d5df4` remain historical only.
+- PR #784 is synchronized with main (0 behind at this checkpoint), mergeable, open and unmerged. No independent human review is recorded. Do not bypass the high-risk review gate or reintroduce Copilot.
+- No export was published by this validation work. The production deployment noted above came from existing automation after separate export PR merges.
+
+**Next action:** finish exact-head CI and isolated staging, then obtain genuine independent human approval. After merge, regenerate all five deterministic exports and verify them. Any further production release follows the existing deployment workflow.
