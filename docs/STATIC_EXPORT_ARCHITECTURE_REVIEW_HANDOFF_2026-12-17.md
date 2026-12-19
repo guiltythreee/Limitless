@@ -320,3 +320,47 @@ The Bookkeys iframe smoke confirms that the route renders; it does not claim tha
 1. Validate the two-phase compatibility and rollback strategy before considering a build-at-deploy migration.
 2. Resolve the PDF.js viewer-image exceptions under #787 without broadening the allowlist.
 3. Audit PR #880's publisher PR-reconciliation fix and PR #873's Probability partial-content recovery separately, reconciling each to current main before any merge.
+
+### Homepage content-quality guard and publisher PR recovery — current PR #784 (19 December 2026)
+
+**Scope:** close two release-pipeline gaps without changing the production static-export architecture. First, a module homepage can return HTTP 200 and a substantial HTML response while still rendering a visible Next.js 404. Second, a stable generated-export PR can already exist while a publisher's first PR lookup misses it, causing the successful export job to fail with a duplicate-PR error.
+
+**Homepage guard:** the PR adds a small shared inspector that checks the rendered HTML title/body and rejects a visible Next.js 404/not-found page. Script/style/comment payloads are removed before visible-content checks so a serialized, unused not-found boundary in Next.js Flight data does not create a false positive. The contract runs against all five built module outputs, the assembled non-production stage tree, and production route smoke pinned to the exact Worker version. Missing homepage output fails closed.
+
+**Publisher reconciliation:** all five existing publishers (Probability, Linear Algebra, Logical Reasoning, Statistics and Metallurgy) use GitHub REST pulls discovery filtered by the exact repository, automation branch and main base. If the initial lookup misses a PR created concurrently, the publisher queries the same REST endpoint again and updates that PR instead of treating duplicate-PR creation as a failed export build. The existing publisher contract test covers all five workflows. No new dependency, service, database or publisher architecture is added.
+
+**Current integration base:** main cfd7a10ef9d0f943fc7c0bc3e841dbcfbe702316, including PR #882's current production-release tracker/handoff. The PR's pre-handoff-sync head is preserved at backup/static-export-page-quality-before-current-handoff-sync-20261219. The canonical docs/PROJECT_TRACKER.md has been restored byte-for-byte from current main so this PR cannot overwrite the latest release/deployment record.
+
+**Current PR implementation:** branch test/static-export-asset-closure; the branch contains the page guard, five publisher REST/race-recovery changes, the current-main production-queue isolation from #881, and current tracker/handoff docs. The exact head and changed paths are recorded by the PR. The handoff in this branch is based on current main plus this page-quality/publisher-recovery section.
+
+**Validation boundary:** exact-head module builds, visible-404 contract, publisher REST/race contract, non-production five-module staging, Agent evidence and Open-source tooling must all pass. PR validation must skip the actual production deploy job. Human review remains required for deployment/publisher workflow changes. No production deployment, generated export merge or learner-data change is part of this PR. The production deployment already completed successfully on main c664bd25089ea47fa0e0bf72fd5d51befbe6c340 (Worker beae231c-091b-42d3-8621-41fa3f2b65bc); PR validation does not redeploy production.
+
+
+## Latest checkpoint — 19 December 2026: publisher failure-path hardening
+
+**Current main:** `cfd7a10ef9d0f943fc7c0bc3e841dbcfbe702316`. **PR:** [#784](https://github.com/guiltythreee/Limitless/pull/784), branch `test/static-export-asset-closure`, exact validated head `8f52b14d4ba035dfc0dda15f554ce7fb3d830c1a`. The branch compares 30 commits ahead and 0 behind current main, with 14 net changed paths.
+
+### Independent finding and correction
+
+Reviewing the race-recovery branches showed that Probability, Logical Reasoning, Metallurgy and the shared reusable publisher emitted a warning and exited successfully if `gh pr create` failed and a second exact branch/base REST lookup found no open PR. This could conceal a permission, API or other publication failure after the automation branch had already been pushed.
+
+All five publishers now follow one fail-closed outcome:
+- If the initial exact branch/base lookup finds a PR, update it.
+- If PR creation succeeds, report the created PR.
+- If PR creation fails but the second lookup finds a race-created PR, update that PR.
+- If the second lookup finds no PR, emit a GitHub Actions error and exit non-zero.
+
+The existing publisher contract test asserts this terminal failure path across all five publisher implementations. No new publisher architecture, dependency, datastore, or production deployment path was introduced.
+
+### Preservation
+
+- Original validated pre-fix state: `backup/static-export-publisher-fail-closed-before-fix-20261219`.
+- Intermediate publisher patch: `backup/static-export-publisher-patch-before-tree-fix-20261219`.
+- Pre-final handoff state: `backup/static-export-safety-pre-final-handoff-20261219`.
+- Static-export implementation remains on the feature branch; no direct main push or production deployment occurred.
+
+### Validation and merge boundary
+
+Exact head `8f52b14d4ba035dfc0dda15f554ce7fb3d830c1a` passed all five module builds/regressions, publisher contract checks, all five built/staged homepage checks, isolated staging, content registry/search validation, asset closure and synthetic version-skew tests, root routes/shared assets/exclusions, and Wrangler dry-run. Agent PR evidence, Project status sync, site navigation, dashboard contracts, workflow security, OSV differential scan, Python verifiers, JupyterLite, EPUB, browser quality, upstream drift and integration-health also passed. Cloudflare PR validation passed with the production deploy job skipped. No production deployment occurred from this PR.
+
+Keep PR #784 open and unmerged pending independent human review of production publisher/deployment workflow changes. Do not auto-merge or bypass review. After a future approved merge, verify race recovery on a real main-branch export publication.
