@@ -30,13 +30,14 @@ const directoryByRegistrationId = new Map(registrations.map((registration) => {
 
 const catalogue = registrations.map(({ descriptor, content, completionSource }) => ({
   id: descriptor.id,
+  kind: descriptor.kind ?? "discipline",
   directoryId: directoryByRegistrationId.get(descriptor.id).id,
   directoryTitle: directoryByRegistrationId.get(descriptor.id).title,
   title: descriptor.title,
   description: descriptor.description,
   href: descriptor.route.split("/").filter(Boolean).join("/") + "/",
   status: descriptor.status === "active" ? "beta" : "soon",
-  symbol: descriptor.id === "probability" ? "◇" : descriptor.id === "statistics" ? "σ" : descriptor.id === "logical-reasoning" ? "⊢" : descriptor.id === "linear-algebra" ? "⊞" : descriptor.id === "metallurgy" ? "⚗" : descriptor.id === "quant-trading" ? "⌁" : descriptor.id === "game-theory" ? "♟" : descriptor.id === "humanities" ? "◎" : descriptor.id === "calculus" ? "∫" : descriptor.id === "combinatorics" ? "C" : descriptor.id === "computer-science" ? "⌘" : "✧",
+  symbol: descriptor.id === "probability" ? "◇" : descriptor.id === "statistics" ? "σ" : descriptor.id === "logical-reasoning" ? "⊢" : descriptor.id === "linear-algebra" ? "⊞" : descriptor.id === "metallurgy" ? "⚗" : descriptor.id === "quant-trading" ? "⌁" : descriptor.id === "game-theory" ? "♟" : descriptor.id === "humanities" ? "◎" : descriptor.id === "calculus" ? "∫" : descriptor.id === "combinatorics" ? "C" : descriptor.id === "computer-science" ? "⌘" : descriptor.id === "chess" ? "♞" : "✧",
   courses: content.filter((item) => item.kind === "course").map(({ id, title, route, capabilities, symbol }) => ({
     id, title, route, capabilities: capabilities ?? [], symbol,
   })),
