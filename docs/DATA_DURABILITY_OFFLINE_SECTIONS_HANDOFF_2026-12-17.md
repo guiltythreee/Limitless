@@ -175,7 +175,7 @@ Bookkeys book files, book-identifying metadata, chapter maps, drafts, positions,
 
 ## Cross-device compare-and-set implementation — 19 December 2026
 
-**Implementation:** [PR #864](https://github.com/guiltythreee/Limitless/pull/864), branch `feature/cross-device-progress-cas-current-main`, based on current main `837163b9cc4d6910dce49482cae95774ffbdbd00`. Pre-change source is preserved at `backup/cross-device-cas-prechange-20261219`.
+**Implementation:** [PR #864](https://github.com/guiltythreee/Limitless/pull/864), branch `feature/cross-device-progress-cas-current-main`, rebased onto current main `dfefa3e416eb1da1d630337d2a0c36f0cfbe0930`. Pre-change source is preserved at `backup/cross-device-cas-prechange-20261219`.
 
 - The existing `user_progress` table gains an additive `revision bigint` (existing rows initialize at revision 1).
 - The new authenticated `compare_and_set_user_progress` SECURITY DEFINER RPC uses `auth.uid()`, increments revisions atomically, and returns either `applied` or the current conflicting cloud row. Browser INSERT/UPDATE/DELETE privileges are revoked so the RPC cannot be bypassed by the previous direct-upsert client.
