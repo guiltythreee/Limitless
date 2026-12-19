@@ -120,9 +120,7 @@
     conflictPanel.hidden = items.length === 0;
   }
   window.addEventListener("limitless:cloud-sync-conflict", event => renderSyncConflicts(event.detail?.conflicts));
-  window.addEventListener("limitless:cloud-sync-status", event => {
-    if (event.detail?.state === "conflict") renderSyncConflicts();
-  });
+  window.addEventListener("limitless:cloud-sync-status", () => renderSyncConflicts());
   renderSyncConflicts();
 
   const form = backdrop.querySelector("form"), message = backdrop.querySelector(".ll-auth-message");
