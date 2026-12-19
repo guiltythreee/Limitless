@@ -48,6 +48,7 @@ async function boot(seed, remoteRows, options = {}) {
   const upserts = [];
   const deletes = [];
   let failures = options.failures ?? 0;
+  let rejectedUpserts = options.rejectedUpserts ?? 0;
   let selectFailures = options.selectFailures ?? 0;
   let authListener = null;
   let resolveUpsertStarted;
@@ -105,9 +106,13 @@ async function boot(seed, remoteRows, options = {}) {
           upserts.push(rows.map((row) => ({ ...row })));
           resolveUpsertStarted(rows);
           if (options.deferFirstUpsert && upserts.length === 1) await options.deferFirstUpsert;
+          if (rejectedUpserts > 0) {
+            rejectedUpserts--;
+            throw Object.assign(new Error("simulated network rejection"), { status: 0 });
+          }
           if (failures > 0) {
             failures--;
-            return { error: { message: "simulated offline state" } };
+            return { error: { message: "simulated offline state", status: 503 } };
           }
           for (const row of rows) {
             const targetRows = options.remoteRowsByUser?.[row.user_id] ?? remoteRows;
@@ -228,6 +233,16 @@ const rejectedAuthHydration = await boot({}, [], {
 });
 assert.equal(rejectedAuthHydration.scheduledDelays.includes(1000), false,
   "authentication failures are not retried as transient network failures");
+
+// A rejected fetch promise is also a transient transport failure and must
+// retain the durable outbox and schedule the same bounded retry.
+const rejectedUpload = await boot({ "limitless.cloud-sync.owner": USER_ID }, [], { rejectedUpserts: 1 });
+rejectedUpload.storage.setItem(PROGRESS_KEY, offlineLocalValue);
+await rejectedUpload.window.LimitlessCloudSync.flush();
+assert.ok(rejectedUpload.storage.getItem(OUTBOX_KEY),
+  "a rejected upload promise leaves the durable outbox intact");
+assert.ok(rejectedUpload.scheduledDelays.includes(1000),
+  "a rejected upload promise schedules the first bounded retry");
 
 
 
