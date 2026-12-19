@@ -106,7 +106,7 @@ function buildCard(tool) {
   const card = isLive ? makeEl("a", "card is-live") : makeEl("article", "card is-locked");
   if (isLive) card.href = tool.href;
 
-  if (tool.group === "studies" && tool.study) {
+  if (tool.study) {
     const study = tool.study;
     card.classList.add("studies-card");
     card.dataset.studyId = study.id;
