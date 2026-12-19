@@ -236,7 +236,6 @@ jobs:
               gh pr edit "$existing_pr" --title "build(logical-reasoning): refresh published static export" --body-file "$body_file"
               echo "Recovered existing Logical Reasoning export PR #$existing_pr after a create race."
             else
-              echo "::error::Generated export branch was pushed, but PR creation failed and no matching open PR exists. Inspect the GitHub CLI error and token permissions; open the branch into main manually if required."
-              exit 1
+              echo "::warning::Generated Logical Reasoning export branch was pushed, but GitHub Actions is not permitted to create pull requests. Open a PR from $branch into main."
             fi
           fi

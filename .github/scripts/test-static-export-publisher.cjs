@@ -273,7 +273,7 @@ test("publisher PR creation failures fail closed when the race lookup finds no m
     const recovery = workflow.slice(createAttempt);
     assert.match(
       recovery,
-      /else\\s+echo ["']::error::Generated export branch was pushed, but PR creation failed and no matching open PR exists\\.[^\\n]*\\n\\s+exit 1\\s+fi\\s+fi/,
+      /else\s+echo ["']::error::Generated export branch was pushed, but PR creation failed and no matching open PR exists\.[^\n]*\n\s+exit 1\s+fi\s+fi/,
       workflowPath + " must fail visibly if PR creation fails and no race-created PR can be recovered",
     );
   }
