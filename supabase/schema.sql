@@ -199,7 +199,7 @@ $$;
 
 -- All browser writes must pass through the revision check. The SECURITY
 -- DEFINER RPC validates auth.uid() itself; direct PostgREST writes are denied.
-revoke insert, update, delete on public.user_progress from anon, authenticated;
+revoke all on table public.user_progress from anon, authenticated;
 grant select on public.user_progress to authenticated;
 revoke all on function public.compare_and_set_user_progress(text, text, boolean, bigint) from public;
 revoke all on function public.compare_and_set_user_progress(text, text, boolean, bigint) from anon;
