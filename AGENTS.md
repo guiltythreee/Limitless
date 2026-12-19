@@ -7,6 +7,10 @@
 - [Project Tracker](docs/PROJECT_TRACKER.md)
 - The current handoff for the target project, if one exists.
 
+## Hard project constraint: no GitHub Copilot access
+
+The repository owner does not have a GitHub Copilot subscription or access to Copilot CLI / Copilot Actions inference. Never design, add, merge, dispatch, or depend on Copilot-powered workflows, tokens, secrets, permissions, or paid Copilot capabilities. Do not ask the owner to purchase or configure Copilot. Use deterministic checks and preserve human review for subjective decisions. Verify any other paid-service dependency with the owner before adopting it.
+
 ## Non-negotiable priority order
 
 ### Priority 0 — Deliver the experience, not a description of it
