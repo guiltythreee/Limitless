@@ -907,6 +907,39 @@ assert.equal(deviceCloud[0].revision, 3, "explicit conflict resolution advances 
 assert.equal(deviceA.storage.getItem(OUTBOX_KEY), null,
   "the outbox clears only after the explicit replacement commits");
 
+/* Simultaneous same-key requests are serialized by the server revision check. */
+let releaseConcurrentWrite;
+const concurrentGate = new Promise((resolve) => { releaseConcurrentWrite = resolve; });
+const concurrentCloud = [{
+  storage_key: PROGRESS_KEY,
+  value_text: JSON.stringify({ completed: ["concurrent-before"] }),
+  is_deleted: false,
+  revision: 10,
+}];
+const concurrentA = await boot({
+  "limitless.cloud-sync.owner": USER_ID,
+  [PROGRESS_KEY]: concurrentCloud[0].value_text,
+}, concurrentCloud, { deferFirstUpsert: concurrentGate });
+const concurrentB = await boot({
+  "limitless.cloud-sync.owner": USER_ID,
+  [PROGRESS_KEY]: concurrentCloud[0].value_text,
+}, concurrentCloud);
+const concurrentAValue = JSON.stringify({ completed: ["concurrent-device-a"] });
+const concurrentBValue = JSON.stringify({ completed: ["concurrent-device-b"] });
+concurrentA.storage.setItem(PROGRESS_KEY, concurrentAValue);
+const concurrentARequest = concurrentA.window.LimitlessCloudSync.flush();
+await concurrentA.upsertStarted;
+concurrentB.storage.setItem(PROGRESS_KEY, concurrentBValue);
+await concurrentB.window.LimitlessCloudSync.flush();
+releaseConcurrentWrite();
+await concurrentARequest;
+assert.equal(concurrentCloud[0].value_text, concurrentBValue,
+  "the request that reaches the server with a stale revision cannot replace the winner");
+assert.equal(concurrentCloud[0].revision, 11,
+  "only one of the two competing updates advances the row revision");
+assert.equal(concurrentA.window.LimitlessCloudSync.getStatus(), "conflict",
+  "the losing in-flight write is retained as a conflict");
+
 /* A stale tombstone cannot delete a newer record created by another device. */
 const tombstoneCloud = [{
   storage_key: PROGRESS_KEY,
