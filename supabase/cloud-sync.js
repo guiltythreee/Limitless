@@ -102,7 +102,6 @@
         };
         if (Number.isInteger(row.base_revision) && row.base_revision >= 1) restored.base_revision = row.base_revision;
         else if (row.base_revision === null) restored.base_revision = null;
-        if (row.needs_base_revision === true) restored.needs_base_revision = true;
         if (row.conflict && typeof row.conflict === "object") restored.conflict = row.conflict;
         pending.set(row.storage_key, restored);
       }
@@ -324,20 +323,16 @@
     }
     if (previous && Object.prototype.hasOwnProperty.call(previous, "base_revision")) {
       row.base_revision = previous.base_revision;
-    } else if (previous?.needs_base_revision) {
-      row.needs_base_revision = true;
     } else if (previous) {
       // An older outbox with no baseline remains untrusted even if the user
       // edits the same key while hydration is in flight.
       if (previous.conflict) row.conflict = previous.conflict;
     } else if (ready) {
       row.base_revision = revisionByKey.get(key) ?? null;
-    } else if (syncingUserId) {
-      // A write made during hydration is based on the snapshot currently being
-      // fetched, not on an unknown client clock or a future remote revision.
-      row.needs_base_revision = true;
     } else {
-      row.base_revision = null;
+      // While the account is hydrating (or recovering from a failed read), no
+      // trustworthy server baseline is available. Keep the local value but
+      // require an explicit conflict choice instead of guessing a revision.
     }
     if (previous?.conflict) row.conflict = previous.conflict;
     pending.set(key, row);
@@ -599,11 +594,8 @@
       // newest remote revision and overwriting another device's progress.
       for (const [key, row] of pending) {
         const remoteRow = remote.get(key);
-        if (row.needs_base_revision === true) {
-          row.base_revision = remoteRow ? remoteRow.revision : null;
-          delete row.needs_base_revision;
-        } else if (!Object.prototype.hasOwnProperty.call(row, "base_revision")) {
-          row.conflict = conflictSnapshot(row, remoteRow, "legacy-outbox-missing-base-revision");
+        if (!Object.prototype.hasOwnProperty.call(row, "base_revision")) {
+          row.conflict = conflictSnapshot(row, remoteRow, "outbox-missing-trustworthy-base-revision");
         } else if (row.base_revision !== (remoteRow ? remoteRow.revision : null)) {
           row.conflict = conflictSnapshot(row, remoteRow, "remote-revision-changed-during-offline-period");
         }
@@ -632,8 +624,9 @@
         else if (typeof row.value_text === "string") original.setItem.call(localStorage, key, row.value_text);
       }
 
-      // A local edit made while the cloud read was in flight wins over the
-      // snapshot being hydrated and is then uploaded as the newest change.
+      // Preserve pending local values over the hydrated snapshot. Entries
+      // created before readiness without a known baseline are explicit
+      // conflicts and cannot be uploaded until the user resolves them.
       for (const [key, row] of pending) {
         if (row.is_deleted) original.removeItem.call(localStorage, key);
         else original.setItem.call(localStorage, key, row.value_text);
