@@ -171,3 +171,13 @@ Bookkeys book files, book-identifying metadata, chapter maps, drafts, positions,
 - Initial repository base: `7ddc7a01210f65f010e8a7b8197975ebaa1f9844`.
 - No application source, user data, schema, generated export, Supabase row or Cloudflare asset was changed by project registration.
 - Next action: complete Phase 0 inventory and record the exact storage owners, migration/backup capabilities, offline asset boundaries, reusable implementations, test gaps and release-risk matrix.
+
+## Cross-device compare-and-set implementation — 19 December 2026
+
+**Implementation:** [PR #864](https://github.com/guiltythreee/Limitless/pull/864), branch `feature/cross-device-progress-cas-current-main`, synchronized onto current main `3918e94e3e813a0426f9701349d57800288d691f`. The pre-change source is preserved at `backup/cross-device-cas-prechange-20261219`; the pre-main-sync implementation snapshot is preserved at `backup/cross-device-cas-pre-main-sync-20261219`.
+
+- Additive `revision bigint` and authenticated atomic `compare_and_set_user_progress` RPC; existing rows are preserved at revision 1.
+- Direct browser INSERT/UPDATE/DELETE privileges are revoked. The client uses only the RPC and has no unconditional upsert fallback.
+- The existing per-account outbox records `base_revision`; stale writes preserve both versions and require explicit local/cloud resolution. Stale tombstones cannot erase newer cloud values. Pre-CAS entries without a trustworthy revision fail closed.
+- Regression coverage includes offline-vs-online edits, simultaneous first inserts, in-flight same-key edits, stale tombstones, legacy outboxes, explicit resolution and unavailable-RPC behavior.
+- **Production gate:** apply and verify `supabase/migrations/20261219_user_progress_compare_and_set.sql` before merging/deploying. Then run the two-device acceptance scenario using disposable test data. No production migration, live account test or deployment is claimed.

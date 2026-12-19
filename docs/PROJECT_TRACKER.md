@@ -754,3 +754,11 @@ Use issue [#535](https://github.com/guiltythreee/Limitless/issues/535) for the r
 5. Reassess a thin shared resilience contract only after the route pilots establish common semantics.
 
 **Boundaries:** no global query cache, Workbox/service worker, broad public/private cache, storage migration, learner-data change or production deploy. Browser-level throttling/offline/reconnect acceptance remains outstanding.
+
+## Cross-device progress consistency — 19 December 2026
+
+- **Implementation PR:** [#864](https://github.com/guiltythreee/Limitless/pull/864) (draft; production migration gate outstanding), branch `feature/cross-device-progress-cas-current-main`, synchronized onto main `3918e94e3e813a0426f9701349d57800288d691f`. Pre-change code is preserved at `backup/cross-device-cas-prechange-20261219`; pre-sync implementation is preserved at `backup/cross-device-cas-pre-main-sync-20261219`.
+- Extends the existing `user_progress` table and per-account outbox with server-owned monotonic revisions and an authenticated atomic `compare_and_set_user_progress` RPC. Browser INSERT/UPDATE/DELETE are revoked; the adapter has no unconditional-upsert fallback.
+- Each pending write records its base revision. Stale edits and tombstones preserve local and cloud versions as explicit conflicts; the shared account UI requires an explicit local/cloud choice. Legacy outbox entries without a trusted base revision fail closed. Bookkeys/Lectern remain device-local.
+- Regression tests cover offline-vs-online edits, competing first inserts, stale tombstones, legacy outboxes, explicit resolution, missing RPC, account switching and storage failures.
+- **Release gate:** apply and verify `supabase/migrations/20261219_user_progress_compare_and_set.sql` in the existing Supabase project, then complete a disposable two-device acceptance test. No Supabase connection is available in this session; do not merge or deploy the client before those checks.
