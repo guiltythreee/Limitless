@@ -252,6 +252,7 @@ test("all static-export publishers use REST-based exact branch/base PR discovery
     assert.match(workflow, /-f head="\$GITHUB_REPOSITORY_OWNER:\$branch"/, workflowPath + " must select the exact automation branch");
     assert.match(workflow, /-f base=main/, workflowPath + " must limit discovery to main-targeted PRs");
     assert.match(workflow, /existing_pr="\$\(find_existing_export_pr\)"/, workflowPath + " must use the REST lookup before creating a PR");
+    assert.doesNotMatch(workflow, /^\s+::(?:warning|error)::/m, workflowPath + " must emit workflow annotations through a shell command, not execute annotation syntax as a command");
     assert.match(workflow, /(?:elif|if) gh pr create[\s\S]*?existing_pr="\$\(find_existing_export_pr\)"[\s\S]*?gh pr edit/, workflowPath + " must reconcile the race when a PR appears during creation");
   }
 });
