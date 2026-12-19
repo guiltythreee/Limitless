@@ -1,4 +1,4 @@
-export type StorageOperation = "read" | "write" | "serialize";
+export type StorageOperation = "read" | "write" | "serialize" | "conflict";
 export type StorageHealthIssue = {
   id: string; owner: string; key: string; operation: StorageOperation; message: string;
   retry?: () => boolean | Promise<boolean>;
@@ -22,7 +22,9 @@ export function reportStorageFailure(input: StorageFailureInput): void {
   const id = issueId(input.owner, input.key, input.operation);
   const message = input.operation === "read"
     ? "Saved progress could not be read safely. The existing record is protected from automatic replacement."
-    : "The latest progress could not be saved to this browser. Keep this tab open and retry the save.";
+    : input.operation === "conflict"
+      ? "A newer progress record was found in another tab or session. This tab stopped its write to prevent overwriting that record; unsaved changes remain only in this tab. Keep it open and preserve those changes before reloading."
+      : "The latest progress could not be saved to this browser. Keep this tab open and retry the save.";
   issues.set(id, { id, owner: input.owner, key: input.key, operation: input.operation, message, retry: input.retry });
   publish();
 }
