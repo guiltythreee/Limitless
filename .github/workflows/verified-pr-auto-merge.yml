@@ -161,7 +161,7 @@ jobs:
             # opened/synchronized PRs. The check is tied to this exact head SHA; once
             # created, later controller runs wait for it instead of dispatching again.
             if [[ "$author" != "dependabot[bot]" ]]; then
-              semantic_review_count="$(gh api --paginate --slurp "repos/$GH_REPO/commits/$head_sha/check-runs?per_page=100" | jq '[.[][]? | select(.name == "Independent semantic review")] | length')"
+              semantic_review_count="$(gh api --paginate --slurp "repos/$GH_REPO/commits/$head_sha/check-runs?per_page=100" | jq '[.[].check_runs[]? | select(.name == "Independent semantic review")] | length')"
               if [[ "$semantic_review_count" == "0" ]]; then
                 if gh workflow run independent-semantic-review.yml --repo "$GH_REPO" --ref main -f "pr_number=$number"; then
                   report_status "SEMANTIC_REVIEW_DISPATCHED" "No exact-head semantic review existed; dispatched the trusted-main reviewer. The controller will retry after the review completes."
