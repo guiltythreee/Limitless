@@ -76,6 +76,12 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      - name: Set up Node.js for export build-contract verification
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: ""
+          package-manager-cache: false
       - name: Check all published static exports are fresh
         id: export-freshness
         shell: bash
@@ -86,7 +92,9 @@ jobs:
           check_export() {
             local name="$1"
             local marker="$2"
-            shift 2
+            local module_dir="$3"
+            local module_key="$4"
+            shift 4
             local source_sha
             source_sha="$(cat "$marker" 2>/dev/null || true)"
 
@@ -106,14 +114,21 @@ jobs:
               exit 1
             fi
 
-            echo "$name export matches its source inputs ($source_sha)."
+            local expected_build_id
+            expected_build_id="$(node scripts/derive-static-export-build-id.mjs "$module_key" --print-only)"
+            if [[ ! -f "$module_dir/index.html" || ! -d "$module_dir/_next/static/$expected_build_id" ]]; then
+              echo "::error::$name export does not contain the deterministic build ID expected from current source inputs ($expected_build_id). Publish a fresh generated-export PR before deploying."
+              exit 1
+            fi
+
+            echo "$name export matches its source inputs ($source_sha) and build ID ($expected_build_id)."
           }
 
-          check_export "Probability" "probability/.source-commit" probability-source/ supabase/ shared/ meta/ tools.js .github/workflows/build-probability.yml scripts/derive-static-export-build-id.mjs
-          check_export "Logical Reasoning" "logical-reasoning/.source-commit" logical-reasoning-source/ supabase/ shared/ meta/ tools.js .github/workflows/build-logical-reasoning.yml scripts/derive-static-export-build-id.mjs
-          check_export "Statistics" "statistics/.source-commit" statistics-source/ shared/ .github/workflows/build-statistics.yml .github/workflows/publish-static-export.yml .github/scripts/test-static-export-publisher.cjs scripts/derive-static-export-build-id.mjs
-          check_export "Linear Algebra" "linear-algebra/.source-commit" linear-algebra-source/ shared/ .github/workflows/build-linear-algebra.yml scripts/derive-static-export-build-id.mjs
-          check_export "Metallurgy" "metallurgy/.source-commit" metallurgy-source/ shared/ .github/workflows/test-metallurgy.yml scripts/derive-static-export-build-id.mjs
+          check_export "Probability" "probability/.source-commit" probability probability probability-source/ supabase/ shared/ meta/ tools.js .github/workflows/build-probability.yml scripts/derive-static-export-build-id.mjs
+          check_export "Logical Reasoning" "logical-reasoning/.source-commit" logical-reasoning logical-reasoning logical-reasoning-source/ supabase/ shared/ meta/ tools.js .github/workflows/build-logical-reasoning.yml scripts/derive-static-export-build-id.mjs
+          check_export "Statistics" "statistics/.source-commit" statistics statistics statistics-source/ shared/ .github/workflows/build-statistics.yml .github/workflows/publish-static-export.yml .github/scripts/test-static-export-publisher.cjs scripts/derive-static-export-build-id.mjs
+          check_export "Linear Algebra" "linear-algebra/.source-commit" linear-algebra linear-algebra linear-algebra-source/ shared/ .github/workflows/build-linear-algebra.yml scripts/derive-static-export-build-id.mjs
+          check_export "Metallurgy" "metallurgy/.source-commit" metallurgy metallurgy metallurgy-source/ shared/ .github/workflows/test-metallurgy.yml scripts/derive-static-export-build-id.mjs
 
           if (("${#missing[@]}" > 0)); then
             echo "ready=false" >> "$GITHUB_OUTPUT"
@@ -127,13 +142,6 @@ jobs:
 
           echo "ready=true" >> "$GITHUB_OUTPUT"
           echo "All five generated static exports match the current source inputs."
-      - name: Set up Node.js
-        if: steps.export-freshness.outputs.ready == 'true'
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 22
-          cache: ""
-          package-manager-cache: false
       - name: Validate static asset exclusion policy
         if: steps.export-freshness.outputs.ready == 'true'
         run: node scripts/verify-static-assets-production.mjs --check-config
