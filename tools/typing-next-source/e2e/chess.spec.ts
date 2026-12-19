@@ -9,6 +9,10 @@ test("the learner can solve the first puzzle with pointer input",async({page})=>
   const accessibleSquareNames=await squares.evaluateAll(elements=>elements.map(element=>element.getAttribute("aria-label")));
   expect(new Set(accessibleSquareNames).size).toBe(64);
   await expect(board.getByRole("button",{name:"g6, white queen"})).toBeVisible();
+  await expect(page.locator(".board-rank-labels")).toHaveAttribute("aria-hidden","true");
+  await expect(page.locator(".board-rank-labels span")).toHaveText(["8","7","6","5","4","3","2","1"]);
+  await expect(page.locator(".board-file-labels")).toHaveAttribute("aria-hidden","true");
+  await expect(page.locator(".board-file-labels span")).toHaveText(["a","b","c","d","e","f","g","h"]);
   const feedback=page.getByRole("status");
   await expect(feedback).toHaveAttribute("aria-live","polite");
   await expect(feedback).toHaveAttribute("aria-atomic","true");
