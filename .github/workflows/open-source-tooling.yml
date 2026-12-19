@@ -545,6 +545,29 @@ jobs:
         if: steps.chess.outputs.changed == 'true'
         working-directory: tools/typing-next-source
         run: npx playwright test --config playwright.chess.config.ts
+      - name: Install the existing axe-core audit toolchain
+        if: steps.chess.outputs.changed == 'true'
+        run: npm ci --prefix tooling/web-quality --no-audit --no-fund
+      - name: Audit the exported Chess route at desktop/mobile and light/dark
+        if: steps.chess.outputs.changed == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          node chess-source/scripts/serve-static.mjs >/tmp/limitless-chess-static.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4175/chess/ >/dev/null; then
+              break
+            fi
+            if [[ "$attempt" == 30 ]]; then
+              cat /tmp/limitless-chess-static.log
+              echo "::error::The exported Chess preview did not become ready."
+              exit 1
+            fi
+            sleep 1
+          done
+          LIMITLESS_CHESS_AUDIT_URL=http://127.0.0.1:4175/chess/ node tooling/web-quality/audit-chess.mjs
 
   integration-health-report:
     if: always()
