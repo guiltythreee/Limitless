@@ -35,6 +35,7 @@ import {
   topicAggregate,
 } from "../lib/mt203-progress";
 import { MT203_ENTRY, MT203_LESSONS } from "../courses/entries/mt203";
+import { filterQuestionsBySubtopic } from "../courses/adapters/mt203";
 import type { TopicContent } from "../courses/types";
 import Dashboard, { DashNav } from "./dashboard";
 import Exam from "./exam";
@@ -91,7 +92,18 @@ export default function Mt203() {
     contentView,
   );
   const [topic, setTopic] = useState<TopicContent | null>(null);
+  const [selectedSubtopicId, setSelectedSubtopicId] = useState("");
   const [error, setError] = useState("");
+  const currentStudyTopic = view.kind === "study" ? view.topic : "";
+  const mappedSubtopics = useMemo(() => (topic?.subtopics ?? []).map((subtopic) => ({
+    ...subtopic,
+    questionCount: topic.questions.filter((question) => question.subtopicId === subtopic.id).length,
+  })).filter((subtopic) => subtopic.questionCount > 0), [topic]);
+  const activeSubtopicId = mappedSubtopics.some((subtopic) => subtopic.id === selectedSubtopicId) ? selectedSubtopicId : "";
+  const mappedQuestionCount = mappedSubtopics.reduce((sum, subtopic) => sum + subtopic.questionCount, 0);
+  const quizQuestions = useMemo(() => topic ? filterQuestionsBySubtopic(topic.questions, activeSubtopicId || undefined) : [], [topic, activeSubtopicId]);
+
+  useEffect(() => setSelectedSubtopicId(""), [currentStudyTopic]);
 
   useEffect(() => {
     setTheme(loadTheme());
