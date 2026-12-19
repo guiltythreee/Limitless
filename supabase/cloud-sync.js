@@ -341,7 +341,10 @@
     }
     if (previous?.conflict) row.conflict = previous.conflict;
     pending.set(key, row);
-    persistPending();
+    if (!persistPending()) {
+      setState("error", "Progress is saved locally, but its durable cloud-sync outbox could not be saved. Cloud upload is paused until local storage is writable.");
+      return;
+    }
     if (timer) clearTimeout(timer);
     timer = setTimeout(flush, DEBOUNCE_MS);
   }
@@ -438,6 +441,10 @@
     if (timer) { clearTimeout(timer); timer = null; }
     if (!ready || !activeUserId || !pending.size) return inFlight;
     const userId = activeUserId;
+    if (!persistPending(userId)) {
+      setState("error", "The durable cloud-sync outbox could not be verified locally; no cloud write was attempted.");
+      return inFlight;
+    }
     const batch = [...pending.entries()];
     inFlight = inFlight.then(async () => {
       if (activeUserId !== userId) return;
@@ -553,6 +560,11 @@
       }
       suppress = false;
 
+      // Capture same-account local state before cloud hydration. If a prior
+      // release could not persist its outbox, a local value that differs from
+      // the cloud must become an explicit conflict, not be silently replaced.
+      const localBeforeHydration = snapshotLocal();
+
       // Legacy Bookkeys/Lectern cloud rows are left untouched. The explicit
       // sync allowlist below ignores them; the database trigger blocks new
       // writes from both current and outdated clients.
@@ -594,6 +606,22 @@
           row.conflict = conflictSnapshot(row, remoteRow, "legacy-outbox-missing-base-revision");
         } else if (row.base_revision !== (remoteRow ? remoteRow.revision : null)) {
           row.conflict = conflictSnapshot(row, remoteRow, "remote-revision-changed-during-offline-period");
+        }
+      }
+      if (previousOwner === userId) {
+        for (const [key, remoteRow] of remote) {
+          if (!isSyncable(key) || pending.has(key) || !localBeforeHydration.has(key)) continue;
+          const localValue = localBeforeHydration.get(key);
+          if (remoteRow.is_deleted || localValue !== remoteRow.value_text) {
+            const localRow = {
+              storage_key: key,
+              value_text: localValue,
+              is_deleted: false,
+              base_revision: remoteRow.revision,
+              conflict: conflictSnapshot(null, remoteRow, "local-value-differs-from-cloud-without-outbox")
+            };
+            pending.set(key, localRow);
+          }
         }
       }
       if (!persistPending(userId)) throw new Error("Revision-aware outbox could not be persisted locally.");
