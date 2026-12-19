@@ -14,6 +14,7 @@ const cards = {
   metallurgy: ["⚗", "learning-violet", "Open module"],
   humanities: ["◎", "learning-gold", "Explore knowledge"],
   "quant-trading": ["⌁", "learning-green", "Open pathway"],
+  "game-theory": ["♟", "learning-gold", "Open domain"],
 };
 const branches = {
   analysis: "∫",
@@ -31,6 +32,7 @@ const esc = (value) => String(value).replaceAll("&", "&amp;").replaceAll("<", "&
 const allItems = (id) => taxonomy.directories.find((d) => d.id === id)?.items ?? [];
 const studies = allItems("studies-disciplines");
 const interdisciplinary = allItems("interdisciplinary-paths");
+const gamesStrategy = allItems("games-strategy").filter((item) => item.status !== "planned");
 
 function homeCard(item, label) {
   const meta = cards[item.id];
@@ -45,6 +47,7 @@ function replaceBetween(source, start, end, content, label) {
 function renderHome() {
   let result = replaceBetween(home, "<!-- academic-directory:studies:start -->", "<!-- academic-directory:studies:end -->", studies.map((item) => homeCard(item, "STUDY")).join("\n"), "Homepage Studies");
   result = replaceBetween(result, "<!-- academic-directory:interdisciplinary:start -->", "<!-- academic-directory:interdisciplinary:end -->", interdisciplinary.map((item) => homeCard(item, "INTERDISCIPLINARY")).join("\n"), "Homepage interdisciplinary");
+  result = replaceBetween(result, "<!-- academic-directory:games-strategy:start -->", "<!-- academic-directory:games-strategy:end -->", gamesStrategy.map((item) => homeCard(item, "GAMES & STRATEGY")).join("\n"), "Homepage Games & Strategy");
   return result;
 }
 function renderMathBranch(branch, index) {
