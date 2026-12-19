@@ -735,3 +735,11 @@ Use issue [#535](https://github.com/guiltythreee/Limitless/issues/535) for the r
 ### Validation still required
 
 Run the new resilience test, existing lesson-content/content-panel tests, Metallurgy regression suite, TypeScript/build checks and exact-head CI. Browser throttling/offline and reconnect acceptance remain unverified until a real browser run. This milestone is route-owned recovery, not a global network layer.
+
+
+## Cross-device progress consistency — 19 December 2026
+
+- **Implementation PR:** [#864](https://github.com/guiltythreee/Limitless/pull/864) (draft; migration gate outstanding), branch [feature/cross-device-progress-cas-current-main](https://github.com/guiltythreee/Limitless/tree/feature/cross-device-progress-cas-current-main) adds server revisions and atomic compare-and-set to the existing `user_progress` table and current outbox. Pre-change code is backed up at [backup/cross-device-cas-prechange-20261219](https://github.com/guiltythreee/Limitless/tree/backup/cross-device-cas-prechange-20261219).
+- The adapter no longer performs unconditional upserts. It persists the base revision, retains both local/cloud versions on conflict, rejects stale tombstones, and exposes explicit local/cloud resolution in the shared account UI. Pre-CAS outbox rows without a trustworthy revision are not replayed automatically.
+- Regression tests cover offline device A versus online device B, competing initial inserts, stale deletion, legacy outboxes, explicit resolution and missing-RPC fail-closed behavior; existing account-isolation/reconnect/guest/quota cases remain.
+- **Production gate:** `supabase/migrations/20261219_user_progress_compare_and_set.sql` must be applied and verified before merging/deploying the browser adapter. This session has no Supabase database connection, so production migration status is unverified. Keep the PR draft and do not claim the protocol is active in production.
