@@ -328,7 +328,18 @@
       const currentBatch = batch.filter(([key, row]) => pending.get(key) === row);
       if (!currentBatch.length) return;
       const payload = currentBatch.map(([, row]) => ({ ...row, user_id: userId }));
-      const { error } = await client.from(TABLE).upsert(payload, { onConflict: "user_id,storage_key" });
+      let uploadResult;
+      try {
+        uploadResult = await client.from(TABLE).upsert(payload, { onConflict: "user_id,storage_key" });
+      } catch (error) {
+        // Some transport failures reject the promise instead of returning
+        // Supabase's { error } result. They need the same bounded retry path.
+        if (activeUserId !== userId) return;
+        setState("error", error.message || "Cloud progress could not be uploaded.");
+        if (isRetryableRemoteError(error)) scheduleNetworkRetry(userId);
+        throw error;
+      }
+      const { error } = uploadResult;
       // The user may have signed out or switched accounts while the request
       // was in flight. Never write the new account's queue into the old
       // account's outbox or change the new account's sync status.
@@ -452,6 +463,9 @@
       original.setItem.call(localStorage, OWNER_KEY, userId);
       suppress = false;
       ready = true;
+      // A successful hydration ends the previous retry streak.
+      retryAttempt = 0;
+      clearNetworkRetry();
       setState("synced");
       // Notify local-first module stores that cloud values have replaced or
       // merged their persisted records. Storage.prototype writes are bypassed
