@@ -99,5 +99,6 @@ hub, Codeforces and Bookkeys. Not covered yet: Probability's tabs, Math Trainer,
 ## Studies visual identity
 
 Studies & Disciplines use the **Neon Nocturne** cyberpunk visual system where it improves the existing interface. The canonical tokens and shared component overrides live in
-`shared/studies/neon-cyberpunk.css`; future additions must follow `docs/STUDIES_VISUAL_SYSTEM.md`. Do not fork the palette or create a discipline-specific UI framework. **Do not reskin Metallurgy:** its manually curated blue engineering visuals are explicitly protected; preserve `metallurgy-source/app/globals.css` and keep the shared neon stylesheet out of its layout unless a reviewed side-by-side redesign is clearly better.
+`shared/studies/neon-cyberpunk.css`; future additions must follow
+`docs/STUDIES_VISUAL_SYSTEM.md`. Do not fork the palette or create a discipline-specific UI framework. **Do not reskin Metallurgy:** its manually curated blue engineering visuals are explicitly protected; preserve `metallurgy-source/app/globals.css` and keep the shared neon stylesheet out of its layout unless a reviewed side-by-side redesign is clearly better.
 Run `node scripts/test-studies-visual-system.mjs` after changing study layouts or theme integration.
