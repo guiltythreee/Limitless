@@ -67,8 +67,9 @@ export function deriveStaticExportBuildId(moduleKey, resolveTree = (path) =>
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const moduleKey = process.argv[2];
   const buildId = deriveStaticExportBuildId(moduleKey);
-  if (process.env.GITHUB_ENV) {
+  const printOnly = process.argv.includes("--print-only");
+  if (process.env.GITHUB_ENV && !printOnly) {
     appendFileSync(process.env.GITHUB_ENV, `LIMITLESS_BUILD_ID=${buildId}\n`);
   }
-  console.log(`LIMITLESS_BUILD_ID=${buildId}`);
+  console.log(printOnly ? buildId : `LIMITLESS_BUILD_ID=${buildId}`);
 }
