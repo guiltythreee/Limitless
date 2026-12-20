@@ -1,3 +1,4 @@
+import { inspectStaticExportHomepage } from "./verify-static-export-pages.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
@@ -13,7 +14,6 @@ const requiredExclusions = [
   "linear-algebra-source/",
   "logical-reasoning-source/",
   "statistics-source/",
-  "chess-source/",
   "tools/typing-next-source/",
   "**/.next/",
   "**/.source-commit",
@@ -61,13 +61,39 @@ const routes = [
   "/tools/lectern/",
   "/internal/dev-dashboard/",
 ];
+const lecternViewerAssets = [
+  { path: "/tools/lectern/vendor/pdf_viewer.css", contentType: /text\/css/i },
+  { path: "/tools/lectern/vendor/images/altText_add.svg", contentType: /image\/svg\+xml/i },
+  { path: "/tools/lectern/vendor/images/altText_disclaimer.svg", contentType: /image\/svg\+xml/i },
+  { path: "/tools/lectern/vendor/images/altText_done.svg", contentType: /image\/svg\+xml/i },
+  { path: "/tools/lectern/vendor/images/altText_spinner.svg", contentType: /image\/svg\+xml/i },
+  { path: "/tools/lectern/vendor/images/altText_warning.svg", contentType: /image\/svg\+xml/i },
+  { path: "/tools/lectern/vendor/images/cursor-editorFreeHighlight.svg", contentType: /image\/svg\+xml/i },
+  { path: "/tools/lectern/vendor/images/cursor-editorFreeText.svg", contentType: /image\/svg\+xml/i },
+  { path: "/tools/lectern/vendor/images/cursor-editorInk.svg", contentType: /image\/svg\+xml/i },
+  { path: "/tools/lectern/vendor/images/cursor-editorTextHighlight.svg", contentType: /image\/svg\+xml/i },
+  { path: "/tools/lectern/vendor/images/editor-toolbar-delete.svg", contentType: /image\/svg\+xml/i },
+  { path: "/tools/lectern/vendor/images/loading-icon.gif", contentType: /image\/gif/i },
+  { path: "/tools/lectern/vendor/images/messageBar_closingButton.svg", contentType: /image\/svg\+xml/i },
+  { path: "/tools/lectern/vendor/images/messageBar_warning.svg", contentType: /image\/svg\+xml/i },
+  { path: "/tools/lectern/vendor/images/secondaryToolbarButton-documentProperties.svg", contentType: /image\/svg\+xml/i },
+  { path: "/tools/lectern/vendor/images/toolbarButton-editorHighlight.svg", contentType: /image\/svg\+xml/i },
+  { path: "/tools/lectern/vendor/images/toolbarButton-menuArrow.svg", contentType: /image\/svg\+xml/i },
+];
+const homepageModules = new Map([
+  ["/probability/", "probability"],
+  ["/logical-reasoning/", "logical-reasoning"],
+  ["/statistics/", "statistics"],
+  ["/linear-algebra/", "linear-algebra"],
+  ["/metallurgy/", "metallurgy"],
+]);
+
 const forbidden = [
   "/probability-source/package.json",
   "/metallurgy-source/package.json",
   "/linear-algebra-source/package.json",
   "/logical-reasoning-source/package.json",
   "/statistics-source/package.json",
-  "/chess-source/package.json",
   "/tools/typing-next-source/package.json",
   "/tools/typing-next-source/.next/BUILD_ID",
   "/probability/.source-commit",
@@ -98,9 +124,19 @@ for (const path of routes) {
   const response = await fetchUntil(path, (value) => value.status === 200, "HTTP 200");
   assert.match(response.headers.get("content-type") || "", /text\/html/i, `Expected HTML at ${path}`);
   const html = await response.text();
+  const moduleKey = homepageModules.get(path);
+  if (moduleKey) inspectStaticExportHomepage(moduleKey, html);
   assert.match(html, /<html\b/i, `Expected an HTML document at ${path}`);
   assert.ok(html.length > 500, `Expected a non-empty page at ${path}`);
   console.log(`Published module route verified: ${path}`);
+}
+
+for (const asset of lecternViewerAssets) {
+  const response = await fetchUntil(asset.path, (value) => value.status === 200, "HTTP 200");
+  assert.match(response.headers.get("content-type") || "", asset.contentType, `Expected the correct content type at ${asset.path}`);
+  const bytes = await response.arrayBuffer();
+  assert.ok(bytes.byteLength > 0, `Expected a non-empty asset at ${asset.path}`);
+  console.log(`Published Lectern viewer asset verified: ${asset.path}`);
 }
 
 const anonymousDashboard = await fetchUntil("/api/internal/dev-dashboard/summary", (value) => value.status === 401, "HTTP 401 (authentication required)");
