@@ -1,3 +1,19 @@
+## Current continuation checkpoint — 20 December 2026 (guarded automatic release)
+
+**Current main:** `3a98c14f7694c13fd7ae2bf50f83e32f90c49342`. **Latest known production Worker:** `e31fea6e-f3c8-4ad8-803e-7fdec205605f`, deployed from main commit `104ae918b9700adbb1a25cd7398d24785bb6374f`. Main is 46 commits ahead of that deployment commit; those merged changes are not yet on the Worker.
+
+- **All five generated module exports are now merged:** #995 Logical Reasoning, #996 Statistics, #997 Metallurgy, #998 Linear Algebra and #999 Probability. Their exact-head module builds, content-engine checks, isolated five-module asset-tree assembly and evidence gates passed. No generated-export PR remains open.
+- **Guesstimation:** PR #994 merged the six-lesson route `/guesstimation/` to main. It is a hand-authored static route, not a sixth Next.js export. The current production Worker predates it.
+- **Release automation:** PR #1001 (`feat/guarded-auto-cloudflare-release-reconciled-20261220`) adds a `push: main` trigger to the existing Cloudflare deploy workflow. Automatic pushes skip deployment when any of the five export markers are missing or stale; explicit `workflow_dispatch` remains available and fails closed on stale exports. Deployment and exact-Worker-version post-deploy smoke remain gated on all exports being fresh.
+- **Guesstimation verification:** PR #1001 adds the route to the staged asset-closure checks and production smoke, including assertions for its title, heading and practice workflow. The read-only smoke against the existing Worker intentionally omits this not-yet-deployed route; latest read-only run #50650480679 passed against Worker `e31fea6e-f3c8-4ad8-803e-7fdec205605f`.
+- **Prior deployment failure:** run #50629350537 uploaded the Worker and produced version `e31fea6e-f3c8-4ad8-803e-7fdec205605f`, but its post-deploy smoke failed at the homepage script-reference check. The corrected read-only smoke later passed against that same Worker. Do not describe #50629350537 as a fully green deployment.
+- **Current release blocker:** PR #1001 is still under exact-head CI validation. It changes production-release authorization, so the repository requires an independent human review before merge. No production deployment has been triggered by this PR. Once the one-time review/merge is complete, ordinary mainline releases will not need manual dispatch.
+- **Superseded work:** PR #980's conflicting manual-only event guard and stale-base PR #1000 are closed unmerged. PR #1001 is the sole current automation change.
+
+**Next:** finish exact-head CI for PR #1001, obtain independent human review, merge only after that gate, then verify the automatic Cloudflare deployment and all post-deploy checks against the newly captured Worker version.
+
+---
+
 # Static export architecture review — project handoff
 
 **Status:** Source/export inventory and architecture comparison complete; PR #707 merged; export refreshes #716, #718, #719 and #720 merged; post-merge Cloudflare deployment #50113428828 succeeded after the Logical Reasoning export refresh merged. Publisher simplification is the recommended first migration; build-at-deploy remains a non-production prototype candidate.  
