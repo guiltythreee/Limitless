@@ -1,29 +1,31 @@
 name: Deploy Limitless to Cloudflare Workers
 
 on:
-  # Mainline changes deploy only after every generated module export is current.
-  push:
-    branches:
-      - main
   pull_request:
     paths:
       - ".assetsignore"
       - "scripts/verify-static-assets-production.mjs"
       - "scripts/verify-static-export-stage.mjs"
       - "guesstimation/**"
+      - ".github/workflows/dispatch-cloudflare-deploy.yml"
       - "scripts/generate-parity-matrix.mjs"
       - "scripts/verify-static-export-pages.mjs"
       - "scripts/test-static-export-pages.mjs"
       - "scripts/test-static-export-production-routes.mjs"
-      - "scripts/test-static-export-build-id.mjs"
-      - ".github/scripts/test-static-export-publisher.cjs"
       - ".github/workflows/deploy-cloudflare.yml"
       # Stage the Bookkeys legacy-route restoration for the next approved static-export release.
       - "tools/typing/index.html"
       - "tools/typing/bookkeys.html"
       - "tools/typing/tests/production-entry.test.mjs"
-  # Serialize automatic mainline releases and explicitly dispatched releases.
+  # The deploy owner runs only through workflow_dispatch on main. A separate trusted
+  # mainline dispatcher requests routine releases after each merge.
   workflow_dispatch:
+    inputs:
+      automatic:
+        description: "Set only by the trusted mainline release dispatcher"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -70,6 +72,8 @@ jobs:
           package-manager-cache: false
       - name: Check all published static exports are fresh
         id: export-freshness
+        env:
+          AUTO_RELEASE: ${{ inputs.automatic && 'true' || 'false' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -97,7 +101,7 @@ jobs:
             fi
 
             if ! git diff --quiet "$source_sha" HEAD -- "$@"; then
-              if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
+              if [[ "$AUTO_RELEASE" == "true" ]]; then
                 echo "::notice::$name export is stale relative to current source inputs; automatic deployment will wait for its generated-export PR."
                 stale+=("$name")
                 return 0
