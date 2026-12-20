@@ -606,6 +606,7 @@
       "href": null,
       "childIds": [
         "game-theory",
+        "guesstimation",
         "optimization",
         "numerical-analysis",
         "mathematical-modelling",
@@ -625,6 +626,21 @@
       "status": "available",
       "curriculumReadiness": "partial",
       "href": "/game-theory/",
+      "childIds": []
+    },
+    {
+      "id": "guesstimation",
+      "title": "Guesstimation",
+      "breadcrumbTitle": "Guesstimation",
+      "description": "Fermi estimation: orders of magnitude, decomposition, bounds and error.",
+      "kind": "subject",
+      "parentId": "applied-mathematics",
+      "route": "guesstimation/",
+      "searchCategory": "Guesstimation",
+      "registrationId": "guesstimation",
+      "status": "available",
+      "curriculumReadiness": "partial",
+      "href": "/guesstimation/",
       "childIds": []
     },
     {
@@ -1283,6 +1299,40 @@
       ]
     },
     {
+      "id": "guesstimation",
+      "route": "guesstimation/",
+      "title": "Guesstimation",
+      "kind": "subject",
+      "parentId": "applied-mathematics",
+      "searchCategory": "Guesstimation",
+      "breadcrumbs": [
+        {
+          "id": "studies-disciplines",
+          "title": "Studies & Disciplines",
+          "href": "/#continue-learning",
+          "kind": "directory"
+        },
+        {
+          "id": "mathematics",
+          "title": "Mathematics",
+          "href": "/mathematics/",
+          "kind": "academic-discipline"
+        },
+        {
+          "id": "applied-mathematics",
+          "title": "Applied Mathematics, Mathematical Economics and Operations Research",
+          "href": null,
+          "kind": "branch"
+        },
+        {
+          "id": "guesstimation",
+          "title": "Guesstimation",
+          "href": null,
+          "kind": "subject"
+        }
+      ]
+    },
+    {
       "id": "humanities",
       "route": "humanities/",
       "title": "Humanities",
@@ -1543,6 +1593,11 @@
       "prefix": "combinatorics/",
       "category": "Combinatorics",
       "taxonomyId": "combinatorics"
+    },
+    {
+      "prefix": "guesstimation/",
+      "category": "Guesstimation",
+      "taxonomyId": "guesstimation"
     },
     {
       "prefix": "quant-trading/",

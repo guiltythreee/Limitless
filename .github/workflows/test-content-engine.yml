@@ -42,6 +42,7 @@ on:
       - "calculus/**"
       - "quant-trading/**"
       - "combinatorics/**"
+      - "guesstimation/**"
       - "studies-catalog.js"
       - "docs/CONTENT_ENGINE*.md"
       - "probability/**"

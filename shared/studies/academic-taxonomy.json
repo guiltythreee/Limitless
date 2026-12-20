@@ -285,6 +285,16 @@
                   "searchCategory": "Mathematics"
                 },
                 {
+                  "id": "guesstimation",
+                  "title": "Guesstimation",
+                  "status": "available",
+                  "route": "guesstimation/",
+                  "registrationId": "guesstimation",
+                  "curriculumReadiness": "partial",
+                  "description": "Fermi estimation: orders of magnitude, decomposition, bounds and error.",
+                  "searchCategory": "Guesstimation"
+                },
+                {
                   "id": "optimization",
                   "title": "Optimization",
                   "status": "planned",

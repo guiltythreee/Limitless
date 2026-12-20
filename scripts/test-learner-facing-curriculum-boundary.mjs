@@ -96,3 +96,20 @@ console.log("Learner-facing curriculum boundary: all visibility and preservation
   assert.match(data, /COMBINATORICS_STAGES = \[/);
   assert.doesNotMatch(registration, /COMBINATORICS_TOPICS|COMBINATORICS_STAGES/);
 }
+
+// Guesstimation publishes only lessons that exist; the outline stays internal.
+{
+  const page = read("guesstimation/index.html");
+  const data = read("guesstimation/curriculum-data.mjs");
+  const registration = read("guesstimation/registration.ts");
+  const { LESSONS: gLessons } = await import("../guesstimation/lessons.mjs");
+  const { PRACTICE: gPractice } = await import("../guesstimation/practice.mjs");
+  assert.match(page, /import \{ LESSONS \} from "\.\/lessons\.mjs"/);
+  assert.match(page, /import \{ PRACTICE \} from "\.\/practice\.mjs"/);
+  assert.doesNotMatch(page, /curriculum-data\.mjs|GUESSTIMATION_STAGES|GUESSTIMATION_TOPICS/);
+  assert.match(page, /hasOwnProperty\.call\(LESSONS, topic\.id\)/);
+  assert.deepEqual([...page.matchAll(/\{ id: "([^"]+)"/g)].map((m) => m[1]), Object.keys(gLessons));
+  assert.deepEqual(Object.keys(gPractice), Object.keys(gLessons));
+  assert.match(data, /GUESSTIMATION_STAGES = \[/);
+  assert.doesNotMatch(registration, /GUESSTIMATION_TOPICS|GUESSTIMATION_STAGES/);
+}
