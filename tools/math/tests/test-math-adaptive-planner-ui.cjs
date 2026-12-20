@@ -30,11 +30,12 @@ assert.ok(game.includes('function startRetentionReview()'));
 assert.ok(game.includes("addEventListener('click',startRetentionReview)"));
 assert.ok(game.includes('runRecord.retentionReview'));
 assert.ok(game.includes('adaptiveRetentionStage:a.adaptiveRetentionStage'));
-assert.doesNotMatch(game, /detail\\.reason|detail\\.evidenceToChange|Evidence that changes this decision/,
+assert.ok(!game.includes('detail.reason') && !game.includes('detail.evidenceToChange') &&
+  !game.includes('Evidence that changes this decision'),
   'internal planner rationale and evidence thresholds must not be exposed in the learner UI');
 assert.match(game, /Your answers will guide what you practise next/,
   'the learner-facing summary should explain the immediate benefit in plain language');
-assert.match(game, /plan\\.slots\\.filter\\(function\\(slot\\)\\{return slot\\.skillId===row\\.skillId;\\}\\)\\.length/,
+assert.ok(game.includes('plan.slots.filter(function(slot){return slot.skillId===row.skillId;}).length'),
   'the optional breakdown should show actual question counts per skill');
 assert.ok(game.includes('adaptivePlan: adaptivePlan'));
 assert.ok(game.includes('adaptiveStrategy:a.adaptiveStrategy'));
