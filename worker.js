@@ -606,6 +606,8 @@ export default {
       if (url.pathname !== DASHBOARD_PREFIX + "summary") return json({ error: "Not found." }, 404);
       return dashboard(request, env);
     }
+    const problemMatch = url.pathname.match(/^\/api\/codeforces-problem\/(\d{1,10})\/([A-Za-z]\d{0,2})\/?$/);
+    if (problemMatch) return codeforcesProblem(request, url, problemMatch);
     const match = url.pathname.match(/^\/api\/cses-profile\/(\d+)\/?$/);
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
     if (!match) return new Response("Not found", { status: 404 });
