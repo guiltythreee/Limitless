@@ -1,0 +1,1907 @@
+From ae3e5f1a6fb2878b7152a097706bd44114154c96 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 17:26:29 +0000
+Subject: [PATCH 1/7] Add Guesstimation lessons, practice, scoring and page
+ (checkpoint: tests pass)
+
+---
+ guesstimation/curriculum-data.mjs |  17 ++
+ guesstimation/figures.mjs         |  53 ++++
+ guesstimation/index.html          | 438 ++++++++++++++++++++++++++++++
+ guesstimation/lessons.mjs         | 101 +++++++
+ guesstimation/practice.mjs        |  91 +++++++
+ guesstimation/registration.ts     |  27 ++
+ guesstimation/scoring.mjs         |  27 ++
+ guesstimation/scoring.test.mjs    |  48 ++++
+ 8 files changed, 802 insertions(+)
+ create mode 100644 guesstimation/curriculum-data.mjs
+ create mode 100644 guesstimation/figures.mjs
+ create mode 100644 guesstimation/index.html
+ create mode 100644 guesstimation/lessons.mjs
+ create mode 100644 guesstimation/practice.mjs
+ create mode 100644 guesstimation/registration.ts
+ create mode 100644 guesstimation/scoring.mjs
+ create mode 100644 guesstimation/scoring.test.mjs
+
+diff --git a/guesstimation/curriculum-data.mjs b/guesstimation/curriculum-data.mjs
+new file mode 100644
+index 0000000..dad2a43
+--- /dev/null
++++ b/guesstimation/curriculum-data.mjs
+@@ -0,0 +1,17 @@
++/**
++ * Internal Guesstimation authoring metadata. Keep out of the learner-facing
++ * page; the page lists only lessons that exist in lessons.mjs.
++ */
++export const GUESSTIMATION_STAGES = [
++  { id: "foundations", title: "Foundations", note: "Scale, scientific notation and rounding.", topicIds: ["powers-of-ten", "decomposition"] },
++  { id: "methods", title: "Methods", note: "Rates, areas, volumes, bounds and error.", topicIds: ["rates-areas-volumes", "bounds-and-error"] },
++  { id: "applications", title: "Applications and interview practice", note: "Market-size and quant-interview style estimation.", topicIds: ["market-sizing", "estimation-under-uncertainty"] }
++];
++export const GUESSTIMATION_TOPICS = [
++  { id: "powers-of-ten", stage: "foundations" },
++  { id: "decomposition", stage: "foundations" },
++  { id: "rates-areas-volumes", stage: "methods" },
++  { id: "bounds-and-error", stage: "methods" },
++  { id: "market-sizing", stage: "applications" },
++  { id: "estimation-under-uncertainty", stage: "applications" }
++];
+diff --git a/guesstimation/figures.mjs b/guesstimation/figures.mjs
+new file mode 100644
+index 0000000..02d0f04
+--- /dev/null
++++ b/guesstimation/figures.mjs
+@@ -0,0 +1,53 @@
++/** Guesstimation diagrams, drawn as inline SVG with text labels (meaning is never colour-only). */
++const B = "#4c8dff", O = "#e8833a";
++const fig = (cap, w, h, body) =>
++  `<figure style="margin:1rem 0;max-width:460px"><svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="${cap}" font-family="sans-serif" font-size="12" fill="currentColor">${body}</svg><figcaption>${cap}</figcaption></figure>`;
++const line = (x1, y1, x2, y2, c = "currentColor", w = 1.2, o = 0.7) =>
++  `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" opacity="${o}"/>`;
++const txt = (x, y, t, a = "middle") => `<text x="${x}" y="${y}" text-anchor="${a}">${t}</text>`;
++const box = (x, y, w, h, c = B) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="none" stroke="${c}" stroke-width="1.6"/>`;
++
++// Order-of-magnitude ladder: log scale with labelled anchors.
++function ladder() {
++  const items = [["1 minute", 60], ["1 day", 8.64e4], ["1 year", 3.15e7], ["Light, Earth to Sun", 500]];
++  const lo = 1, hi = 8, X = (v) => 30 + (Math.log10(v) - lo) / (hi - lo) * 360;
++  let b = line(30, 70, 390, 70, "currentColor", 1.6, 0.8);
++  for (let p = 1; p <= 8; p++) b += line(X(10 ** p), 64, X(10 ** p), 76) + txt(X(10 ** p), 92, "10^" + p);
++  items.forEach(([lab, v], i) => {
++    const x = X(v), up = i % 2 === 0;
++    b += `<circle cx="${x}" cy="70" r="4" fill="${O}"/>` + line(x, 70, x, up ? 40 : 108, O, 1, 0.9) + txt(x, up ? 34 : 122, lab);
++  });
++  return fig("Seconds on a log scale: each tick is ten times the last. One day is about 10^5 s and one year about 3×10^7 s.", 420, 136, b);
++}
++
++// Decomposition tree for the tea example.
++function tree() {
++  let b = box(140, 8, 140, 34) + txt(210, 30, "Cups per day");
++  [[40, "People"], [160, "Fraction who drink"], [300, "Cups each"]].forEach(([x, t], i) => {
++    const cx = [70, 210, 350][i];
++    b += line(210, 42, cx, 80) + box(x - (i === 1 ? 5 : 0), 80, i === 1 ? 140 : 100, 34, O) + txt(cx, 102, t);
++  });
++  b += txt(70, 138, "1.4×10^9") + txt(210, 138, "about 0.6") + txt(350, 138, "about 2");
++  b += txt(210, 168, "1.4×10^9 × 0.6 × 2 ≈ 1.7×10^9");
++  return fig("Decomposition tree: split the unknown into three factors you can estimate, then multiply.", 420, 182, b);
++}
++
++// Error factor bands around the true value on a log scale.
++function bands() {
++  const X = (f) => 210 + Math.log10(f) / Math.log10(10) * 170;
++  let b = line(30, 60, 390, 60, "currentColor", 1.6, 0.8);
++  [[10, "10×"], [3, "3×"], [1.5, "1.5×"], [1, "true"], [1 / 1.5, "1.5×"], [1 / 3, "3×"], [1 / 10, "10×"]].forEach(([f, lab]) => {
++    b += line(X(f), 52, X(f), 68) + txt(X(f), 86, lab);
++  });
++  b += `<circle cx="${X(1)}" cy="60" r="5" fill="${O}"/>`;
++  b += `<rect x="${X(1 / 1.5)}" y="40" width="${X(1.5) - X(1 / 1.5)}" height="8" fill="${B}" opacity="0.8"/>` + txt(X(1), 30, "Excellent (within 1.5×)");
++  b += `<rect x="${X(1 / 3)}" y="100" width="${X(3) - X(1 / 3)}" height="8" fill="${B}" opacity="0.45"/>` + txt(X(1), 124, "Good (within 3×)  inside Right order (within 10×)");
++  return fig("Error-factor bands around the true value on a log scale: the bands are symmetric in ratio, not in difference.", 420, 138, b);
++}
++
++export const FIGURES = {
++  "powers-of-ten": [ladder()],
++  "decomposition": [tree()],
++  "rates-areas-volumes": [],
++  "bounds-and-error": [bands()]
++};
+diff --git a/guesstimation/index.html b/guesstimation/index.html
+new file mode 100644
+index 0000000..774e079
+--- /dev/null
++++ b/guesstimation/index.html
+@@ -0,0 +1,438 @@
++<!doctype html>
++<html lang="en">
++<head>
++  <meta charset="utf-8">
++  <meta name="viewport" content="width=device-width, initial-scale=1">
++  <meta name="theme-color" content="#080d18">
++  <meta name="description" content="Learn Fermi estimation: scientific notation, decomposition, rates and volumes, and error bounds, with scored practice.">
++  <title>Guesstimation — Limitless Studies</title>
++  <link rel="stylesheet" href="../theme.css">
++  <link rel="stylesheet" href="../shared/studies/components.css">
++  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
++  <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
++  <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
++  <script>
++    (function () {
++      var root = document.documentElement;
++      var theme = "dark";
++      try {
++        theme = localStorage.getItem("limitless.site.theme") === "light" ? "light" : "dark";
++      } catch (_) {}
++      root.setAttribute("data-theme", theme);
++      root.setAttribute("data-study-theme", theme);
++      document.addEventListener("limitless:themechange", function (event) {
++        var next = event.detail && event.detail.theme === "light" ? "light" : "dark";
++        root.setAttribute("data-study-theme", next);
++      });
++    })();
++  </script>
++  <script src="../site-theme.js" defer></script>
++  <style>
++    .guesstimation-page {
++      --study-accent: #4fd1c5;
++      --study-accent-strong: #2fb8ac;
++      --study-accent-secondary: #59e7f5;
++      --study-accent-tertiary: #d77be9;
++    }
++    .guesstimation-topbar-title {
++      display: flex;
++      flex-direction: column;
++      gap: 2px;
++      min-width: 110px;
++    }
++    .guesstimation-topbar-title small {
++      color: var(--study-text-dim);
++      font-size: .62rem;
++      font-weight: 700;
++      letter-spacing: .15em;
++    }
++    .guesstimation-topbar-title strong {
++      color: var(--study-text);
++      font: 1rem var(--study-font-display);
++    }
++    .guesstimation-sidebar-heading {
++      margin: 22px 0 10px;
++      color: var(--study-text-dim);
++      font-size: .68rem;
++      font-weight: 750;
++      letter-spacing: .14em;
++      text-transform: uppercase;
++    }
++    .guesstimation-crumb {
++      margin-bottom: 18px;
++      color: var(--study-text-dim);
++      font-size: .78rem;
++    }
++    .guesstimation-crumb a {
++      color: var(--study-text-muted);
++      text-decoration: none;
++    }
++    .guesstimation-empty {
++      display: grid;
++      justify-items: center;
++      gap: 12px;
++      padding: clamp(28px, 6vw, 56px);
++      text-align: center;
++    }
++    .guesstimation-empty-mark {
++      color: var(--study-accent);
++      font: 3.4rem var(--study-font-display);
++      line-height: 1;
++    }
++    .guesstimation-empty h3 {
++      margin: 0;
++      color: var(--study-text);
++      font: 1.5rem var(--study-font-display);
++    }
++    .guesstimation-empty p {
++      max-width: 480px;
++      margin: 0 0 8px;
++      color: var(--study-text-muted);
++      line-height: 1.7;
++    }
++    .guesstimation-topic-nav { gap: 7px; margin-top: 10px; }
++    .guesstimation-topic-link {
++      display: block;
++      width: 100%;
++      padding: 10px 12px;
++      border: 1px solid var(--study-border);
++      border-radius: 12px;
++      background: transparent;
++      color: var(--study-text-muted);
++      text-align: left;
++      cursor: pointer;
++      font: inherit;
++    }
++    .guesstimation-topic-link[aria-pressed="true"] {
++      color: var(--study-text);
++      border-color: var(--study-accent);
++      background: rgba(79,209,197,.1);
++    }
++    .guesstimation-learning { display: block; padding: clamp(18px,3vw,32px); }
++    .guesstimation-lesson-header h3 {
++      margin: 8px 0;
++      color: var(--study-text);
++      font: 1.5rem var(--study-font-display);
++    }
++    .guesstimation-lesson-header p, .guesstimation-objective p { color: var(--study-text-muted); line-height: 1.7; }
++    .guesstimation-objective {
++      margin: 18px 0 24px;
++      padding: 14px 16px;
++      border-left: 3px solid var(--study-accent);
++      background: rgba(79,209,197,.07);
++      border-radius: 10px;
++    }
++    .guesstimation-objective p { margin: 5px 0 0; }
++    .guesstimation-lesson-content { color: var(--study-text); line-height: 1.8; }
++    .guesstimation-lesson-content h3 { margin: 26px 0 8px; font: 1.12rem var(--study-font-display); }
++    .guesstimation-lesson-content p { margin: 9px 0; line-height: 1.8; }
++    .guesstimation-lesson-content .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
++    .guesstimation-subsection { margin-top: 30px; }
++    .guesstimation-subsection > h3 { margin: 0 0 10px; color: var(--study-text); font: 1.2rem var(--study-font-display); }
++    .guesstimation-illustrations, .guesstimation-resources {
++      display: grid;
++      grid-template-columns: repeat(auto-fit,minmax(min(100%,250px),1fr));
++      gap: 12px;
++      margin-top: 12px;
++    }
++    .guesstimation-illustrations figure {
++      margin: 0 !important;
++      max-width: none !important;
++      padding: 14px;
++      border: 1px solid var(--study-border);
++      border-radius: 14px;
++      background: rgba(255,255,255,.025);
++    }
++    .guesstimation-illustrations svg { display: block; width: 100%; color: var(--study-text-muted); }
++    .guesstimation-illustrations figcaption { margin-top: 8px; color: var(--study-text-muted); font-size: .84rem; line-height: 1.5; }
++    .guesstimation-quiz-card {
++      margin: 14px 0;
++      padding: 14px;
++      border: 1px solid var(--study-border);
++      border-radius: 14px;
++    }
++    .guesstimation-quiz-question { margin: 0 0 10px; font-weight: 650; color: var(--study-text); }
++    .guesstimation-answers { display: grid; gap: 8px; }
++    .guesstimation-answer {
++      padding: 9px 12px;
++      border: 1px solid var(--study-border);
++      border-radius: 10px;
++      background: transparent;
++      color: var(--study-text);
++      text-align: left;
++      cursor: pointer;
++      font: inherit;
++    }
++    .guesstimation-answer:hover { border-color: var(--study-accent); }
++    .guesstimation-answer:disabled { cursor: default; opacity: .75; }
++    .guesstimation-answer[data-correct="true"] { border-color: #3aa76d; background: rgba(58,167,109,.1); }
++    .guesstimation-feedback { min-height: 1.4em; margin: 10px 0 0; color: var(--study-text-muted); line-height: 1.6; }
++    .guesstimation-resource { padding: 14px; border: 1px solid var(--study-border); border-radius: 14px; }
++    .guesstimation-resource a { color: var(--study-accent); font-weight: 650; }
++    .guesstimation-resource p { margin: 7px 0 0; color: var(--study-text-muted); line-height: 1.6; }
++    .guesstimation-practice-card { margin: 14px 0; padding: 14px; border: 1px solid var(--study-border); border-radius: 14px; }
++    .guesstimation-role { display: inline-block; margin-bottom: 8px; padding: 2px 9px; border: 1px solid var(--study-border); border-radius: 999px; color: var(--study-text-muted); font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
++    .guesstimation-role[data-role="challenge"] { border-color: var(--study-accent); color: var(--study-accent); }
++    .guesstimation-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
++    .guesstimation-input { min-width: 0; flex: 1 1 180px; padding: 9px 12px; border: 1px solid var(--study-border); border-radius: 10px; background: transparent; color: var(--study-text); font: inherit; }
++    .guesstimation-btn { padding: 9px 14px; border: 1px solid var(--study-border); border-radius: 10px; background: transparent; color: var(--study-text); cursor: pointer; font: inherit; }
++    .guesstimation-btn:hover { border-color: var(--study-accent); }
++    .guesstimation-btn:disabled { cursor: default; opacity: .6; }
++    .guesstimation-hint, .guesstimation-solution { margin: 10px 0 0; padding: 10px 12px; border-left: 3px solid var(--study-accent); border-radius: 8px; background: rgba(79,209,197,.07); color: var(--study-text); line-height: 1.7; }
++    .guesstimation-verdict { margin: 10px 0 0; color: var(--study-text); line-height: 1.6; font-weight: 600; }
++    .guesstimation-note { color: var(--study-text-muted); font-size: .84rem; line-height: 1.6; }
++    @media (max-width: 700px) {
++      .guesstimation-learning { padding: 16px; }
++      .guesstimation-illustrations, .guesstimation-resources { grid-template-columns: 1fr; }
++    }
++    .guesstimation-footer {
++      margin-top: 34px;
++      padding-top: 16px;
++      border-top: 1px solid var(--study-border);
++      color: var(--study-text-dim);
++      font-size: .75rem;
++    }
++    @media (max-width: 700px) {
++      .guesstimation-topbar-title { margin-right: auto; }
++      .guesstimation-page .study-nav { gap: 3px; }
++      .guesstimation-page .study-nav a { padding: 7px 8px; font-size: .8rem; }
++    }
++  </style>
++</head>
++<body class="study-ui guesstimation-page">
++  <header class="study-topbar">
++    <a class="study-brand" href="../" aria-label="Limitless home">∞ LIMITLESS</a>
++    <div class="guesstimation-topbar-title">
++      <small>STUDIES &amp; DISCIPLINES</small>
++      <strong>Guesstimation</strong>
++    </div>
++    <nav class="study-nav" aria-label="Global navigation">
++      <!-- site-nav:start -->
++      <a href="../">Home</a>
++      <a href="../#continue-learning" aria-current="page">Study</a>
++      <a href="../tools/typing/">Bookkeys</a>
++      <a href="../tools/lectern/">Lectern</a>
++      <a href="../competition/">Competition</a>
++      <a href="../codeforces-red/">Competitive Programming</a>
++      <a href="../meta/">Progression</a>
++      <!-- site-nav:end -->
++    </nav>
++    <button class="study-button" id="theme-toggle" type="button" aria-label="Toggle theme">◐</button>
++  </header>
++
++  <div class="study-layout">
++    <aside class="study-sidebar" aria-label="Guesstimation navigation">
++      <a class="study-button" href="../#continue-learning">← All studies</a>
++      <div class="guesstimation-sidebar-heading">Studies</div>
++      <nav class="study-sidebar-list" aria-label="Study links">
++        <a href="../#continue-learning" aria-current="page">Studies &amp; Disciplines</a>
++        <a href="../tools/lectern/">Lectern</a>
++      </nav>
++      <div class="guesstimation-sidebar-heading">Published lessons</div>
++      <nav id="guesstimation-topic-nav" class="study-sidebar-list guesstimation-topic-nav" aria-label="Published Guesstimation lessons"></nav>
++    </aside>
++
++    <main class="study-main">
++      <div class="guesstimation-crumb">
++        <a href="../">Limitless</a> / <a href="../#continue-learning">Studies &amp; Disciplines</a> / Guesstimation
++      </div>
++
++      <section class="study-hero" aria-labelledby="guesstimation-title">
++        <div class="study-eyebrow">Mathematics</div>
++        <h1 id="guesstimation-title">Guesstimation</h1>
++        <p>Reason your way to a sensible number when you cannot look it up: break the unknown into pieces, multiply, and check the size.</p>
++      </section>
++
++      <section class="study-section" aria-labelledby="guesstimation-materials-title">
++        <div class="study-section-heading">
++          <div>
++            <div class="study-eyebrow">Guesstimation</div>
++            <h2 id="guesstimation-materials-title">Learning materials</h2>
++          </div>
++        </div>
++        <div class="study-panel guesstimation-learning">
++          <article class="guesstimation-lesson" aria-labelledby="guesstimation-lesson-title">
++            <header class="guesstimation-lesson-header">
++              <div class="study-eyebrow">Published lesson</div>
++              <h3 id="guesstimation-lesson-title"></h3>
++              <p id="guesstimation-lesson-summary"></p>
++            </header>
++            <div id="guesstimation-lesson-content" class="guesstimation-lesson-content"></div>
++            <section class="guesstimation-subsection" aria-labelledby="guesstimation-illustrations-title">
++              <h3 id="guesstimation-illustrations-title">Visual examples</h3>
++              <div id="guesstimation-illustrations" class="guesstimation-illustrations"></div>
++            </section>
++            <section class="guesstimation-subsection" aria-labelledby="guesstimation-practice-title">
++              <h3 id="guesstimation-practice-title">Practice: make your estimate</h3>
++              <p class="guesstimation-note">Type your estimate (for example 1.7e9 or 1,700,000,000). You are scored by how many times too high or too low you are, not by the exact value. Use the hints before the full solution. Problems marked Challenge are optional and never required.</p>
++              <div id="guesstimation-practice"></div>
++            </section>
++            <section class="guesstimation-subsection" aria-labelledby="guesstimation-resources-title">
++              <h3 id="guesstimation-resources-title">Further study</h3>
++              <div id="guesstimation-resources" class="guesstimation-resources"></div>
++            </section>
++          </article>
++        </div>
++      </section>
++
++      <footer class="guesstimation-footer">Limitless · Guesstimation</footer>
++    </main>
++  </div>
++
++
++  <script type="module">
++    import { LESSONS } from "./lessons.mjs";
++    import { FIGURES } from "./figures.mjs";
++    import { PRACTICE } from "./practice.mjs";
++    import { parseEstimate, errorFactor, verdictFor } from "./scoring.mjs";
++
++    const $ = (id) => document.getElementById(id);
++    const publishedTopics = [
++      { id: "powers-of-ten", title: "Powers of ten and orders of magnitude", summary: "Scientific notation, rounding and checking units" },
++      { id: "decomposition", title: "Fermi decomposition", summary: "Split an unknown into factors you can estimate" },
++      { id: "rates-areas-volumes", title: "Rates, areas and volumes", summary: "The three families behind most everyday estimates" },
++      { id: "bounds-and-error", title: "Bounds, error and sanity checks", summary: "Error factors, geometric means and compounding" }
++    ].filter((topic) => Object.prototype.hasOwnProperty.call(LESSONS, topic.id));
++    const topicNav = $("guesstimation-topic-nav");
++    const resources = [
++      { title: "Fermi problem  Wikipedia", url: "https://en.wikipedia.org/wiki/Fermi_problem", detail: "Overview", use: "See the history of the method and more worked examples." },
++      { title: "Order of magnitude  Wikipedia", url: "https://en.wikipedia.org/wiki/Order_of_magnitude", detail: "Reference", use: "Read how orders of magnitude are defined and compared." }
++    ];
++    const ROLE_LABEL = { core: "Core", canonical: "Canonical practice", mastery: "Mastery", challenge: "Challenge" };
++
++    function renderMath(root) {
++      if (typeof window.renderMathInElement === "function") {
++        window.renderMathInElement(root, { delimiters: [{ left: "\\[", right: "\\]", display: true }, { left: "\\(", right: "\\)", display: false }] });
++      }
++    }
++
++    function fmt(n) {
++      if (!isFinite(n)) return String(n);
++      const abs = Math.abs(n);
++      return abs >= 1e6 || (abs > 0 && abs < 1e-2) ? n.toExponential(2) : String(Math.round(n * 100) / 100);
++    }
++
++    function buildPractice(topicId) {
++      const root = $("guesstimation-practice");
++      root.replaceChildren();
++      (PRACTICE[topicId] || []).forEach((item, index) => {
++        const card = document.createElement("div");
++        card.className = "guesstimation-practice-card";
++        const role = document.createElement("span");
++        role.className = "guesstimation-role";
++        role.dataset.role = item.role;
++        role.textContent = ROLE_LABEL[item.role] || item.role;
++        const q = document.createElement("p");
++        q.className = "guesstimation-quiz-question";
++        q.textContent = (index + 1) + ". " + item.q;
++
++        const row = document.createElement("div");
++        row.className = "guesstimation-row";
++        const input = document.createElement("input");
++        input.className = "guesstimation-input";
++        input.type = "text";
++        input.inputMode = "decimal";
++        input.autocomplete = "off";
++        input.placeholder = "Your estimate, in " + item.unit;
++        input.setAttribute("aria-label", "Your estimate for question " + (index + 1));
++        const check = document.createElement("button");
++        check.type = "button"; check.className = "guesstimation-btn"; check.textContent = "Check";
++        const hintBtn = document.createElement("button");
++        hintBtn.type = "button"; hintBtn.className = "guesstimation-btn"; hintBtn.textContent = "Hint";
++        const solBtn = document.createElement("button");
++        solBtn.type = "button"; solBtn.className = "guesstimation-btn"; solBtn.textContent = "Show solution";
++        row.append(input, check, hintBtn, solBtn);
++
++        const verdict = document.createElement("p");
++        verdict.className = "guesstimation-verdict";
++        verdict.setAttribute("aria-live", "polite");
++        const hints = document.createElement("div");
++        const solution = document.createElement("div");
++        let shown = 0;
++
++        function doCheck() {
++          const guess = parseEstimate(input.value);
++          if (guess === null) { verdict.textContent = "Enter a positive number, such as 1.7e9 or 1,700,000,000."; return; }
++          const f = errorFactor(guess, item.answer);
++          verdict.textContent = verdictFor(f) + " You were off by a factor of " + fmt(f) + ". Reference value: " + fmt(item.answer) + " " + item.unit + ".";
++        }
++        check.addEventListener("click", doCheck);
++        input.addEventListener("keydown", (e) => { if (e.key === "Enter") doCheck(); });
++        hintBtn.addEventListener("click", () => {
++          if (shown >= item.hints.length) return;
++          const p = document.createElement("p");
++          p.className = "guesstimation-hint";
++          p.textContent = "Hint " + (shown + 1) + " of " + item.hints.length + ": " + item.hints[shown];
++          hints.append(p);
++          shown += 1;
++          if (shown >= item.hints.length) hintBtn.disabled = true;
++        });
++        solBtn.addEventListener("click", () => {
++          solution.replaceChildren();
++          const p = document.createElement("p");
++          p.className = "guesstimation-solution";
++          p.innerHTML = "<b>Solution.</b> " + item.solution + " <span class=\"guesstimation-note\">Seeing a solution is part of learning; try a fresh problem next to show you can do it alone.</span>";
++          solution.append(p);
++          solBtn.disabled = true;
++          renderMath(solution);
++        });
++        card.append(role, q, row, verdict, hints, solution);
++        root.append(card);
++      });
++    }
++
++    function renderResources() {
++      const root = $("guesstimation-resources");
++      root.replaceChildren();
++      resources.forEach((resource) => {
++        const card = document.createElement("div");
++        card.className = "guesstimation-resource";
++        const detail = document.createElement("div");
++        detail.className = "study-eyebrow";
++        detail.textContent = resource.detail;
++        const link = document.createElement("a");
++        link.href = resource.url; link.target = "_blank"; link.rel = "noopener noreferrer"; link.textContent = resource.title;
++        const usage = document.createElement("p");
++        usage.textContent = resource.use;
++        card.append(detail, link, usage);
++        root.append(card);
++      });
++    }
++
++    function showTopic(topicId) {
++      const topic = publishedTopics.find((candidate) => candidate.id === topicId);
++      if (!topic) return;
++      $("guesstimation-lesson-title").textContent = topic.title;
++      $("guesstimation-lesson-summary").textContent = topic.summary;
++      $("guesstimation-lesson-content").innerHTML = LESSONS[topicId].html;
++      $("guesstimation-illustrations").innerHTML = (FIGURES[topicId] || []).join("");
++      renderMath($("guesstimation-lesson-content"));
++      buildPractice(topicId);
++      topicNav.querySelectorAll("button").forEach((button) => {
++        button.setAttribute("aria-pressed", String(button.dataset.topic === topicId));
++      });
++      history.replaceState(null, "", "#topic-" + topicId);
++    }
++
++    publishedTopics.forEach((topic) => {
++      const button = document.createElement("button");
++      button.type = "button";
++      button.className = "guesstimation-topic-link";
++      button.textContent = topic.title;
++      button.dataset.topic = topic.id;
++      button.setAttribute("aria-pressed", "false");
++      button.addEventListener("click", () => showTopic(topic.id));
++      topicNav.append(button);
++    });
++
++    renderResources();
++    const requestedTopic = location.hash.startsWith("#topic-") ? location.hash.slice(7) : "";
++    const initialTopic = publishedTopics.some((topic) => topic.id === requestedTopic) ? requestedTopic : (publishedTopics[0] && publishedTopics[0].id);
++    if (initialTopic) showTopic(initialTopic);
++    else $("guesstimation-lesson-title").textContent = "No published lessons yet.";
++  </script>
++
++
++  <script src="../hub-theme.js" defer></script>
++</body>
++</html>
+diff --git a/guesstimation/lessons.mjs b/guesstimation/lessons.mjs
+new file mode 100644
+index 0000000..2159037
+--- /dev/null
++++ b/guesstimation/lessons.mjs
+@@ -0,0 +1,101 @@
++/** Guesstimation lessons: HTML + TeX. Written for the Limitless Studies shell. */
++const r = String.raw;
++export const LESSONS = {
++"powers-of-ten": { html: r`
++<h3>1. What a guesstimate is</h3>
++<p>A <b>guesstimate</b> (also called a <b>Fermi estimate</b>) is a quick, reasoned answer to a question you cannot look up. Nobody asks you for the exact number of cups of tea drunk in India today. They want to see whether you can get within a sensible factor, and whether you can explain how.</p>
++<p>Think of it like judging the weight of a bag of rice by lifting it. You will not get the gram, but you will never say 1 kg when it is 25 kg. The skill is to be reliably <i>close in size</i>.</p>
++<h3>2. Scientific notation: the tool underneath everything</h3>
++<p>Write a number as \(a\times10^{n}\) with \(1\le a<10\). The power \(n\) tells you the size, and \(a\) tells you the detail.</p>
++<p>\(4{,}500{,}000=4.5\times10^{6}\) and \(0.00032=3.2\times10^{-4}\).</p>
++<p>To multiply, multiply the front numbers and <b>add</b> the powers. To divide, divide the front numbers and <b>subtract</b> the powers:</p>
++\[(3\times10^{5})\times(2\times10^{4})=6\times10^{9},\qquad \frac{6\times10^{9}}{2\times10^{4}}=3\times10^{5}.\]
++<h3>3. Order of magnitude</h3>
++<p>The <b>order of magnitude</b> of a number is the power of ten it is closest to. \(27{,}140\) is about \(3\times10^{4}\), so its order of magnitude is \(10^{4}\). Two numbers have the same order of magnitude when they are within about a factor of 10 of each other (the cut-off at \(\sqrt{10}\approx3.2\) is the usual rule for rounding).</p>
++<h3>4. Round to one digit before you multiply</h3>
++<p>When you are guessing, extra digits are false precision. Round every number to one significant digit (or to a friendly value like 3 or 5), multiply, and only then compare with the real size you expect.</p>
++<h3>Worked example 1: a daily route</h3>
++<p>A train carries \(1{,}180\) passengers and 23 trains run each day. Round: \(1{,}000\) and \(20\). The product is \(2\times10^{4}\). The exact value is \(27{,}140\), within a factor of 1.4 of the rounded answer. Rounding cost almost nothing.</p>
++<h3>Worked example 2: seconds in a year</h3>
++<p>Build it in stages: \(60\) seconds \(\times\,60\) minutes \(\times\,24\) hours \(\times\,365\) days. Round as you go: \(3600\times24\approx9\times10^{4}\) seconds a day, and \(9\times10^{4}\times365\approx3.3\times10^{7}\). The exact value is \(3.15\times10^{7}\). A handy memory aid: <b>a year is about \(\pi\times10^{7}\) seconds</b> (\(3.14\times10^{7}\)).</p>
++<h3>Worked example 3: use a known constant</h3>
++<p>Light travels about \(3\times10^{8}\) m/s. The Earth–Sun distance is about \(1.5\times10^{11}\) m. Time \(=\) distance \(\div\) speed \(=1.5\times10^{11}/3\times10^{8}=0.5\times10^{3}=500\) s, a little over 8 minutes. <b>Check the units:</b> metres divided by metres per second leaves seconds.</p>
++<h3>5. Common slips</h3>
++<p>Mixing up lakh/crore with millions: \(1\) lakh \(=10^{5}\), \(1\) crore \(=10^{7}\). Dropping a power of ten when moving a decimal. Forgetting that 1 km\(^2=10^{6}\) m\(^2\), not \(10^{3}\).</p>
++` },
++
++"decomposition": { html: r`
++<h3>1. The big idea: split the unknown into knowns</h3>
++<p>You cannot guess "cups of tea in India" directly, but you can guess its pieces. Write the unknown as a product of factors you can estimate:</p>
++\[\text{answer}=\text{(how many things)}\times\text{(fraction that count)}\times\text{(amount each)}.\]
++<p>Think of building a wall: you do not guess the wall, you count bricks per row, rows per wall.</p>
++<h3>2. A reliable recipe</h3>
++<ol>
++<li><b>Ask what the answer measures</b> and its unit (cups per day, balls, litres).</li>
++<li><b>Choose a chain</b> of factors whose units multiply to the answer's unit.</li>
++<li><b>Estimate each factor</b> from something you know well, using round numbers.</li>
++<li><b>Multiply</b> in scientific notation, then <b>sanity check</b> the size.</li>
++</ol>
++<h3>Worked example 1: cups of tea per day in India</h3>
++<p>Chain: people \(\times\) fraction who drink tea \(\times\) cups per tea drinker per day.</p>
++<p>People: \(1.4\times10^{9}\). Fraction: between one half and three quarters, so take \(0.6\). Cups: between 1 and 4, take \(2\).</p>
++\[1.4\times10^{9}\times0.6\times2\approx1.7\times10^{9}.\]
++<p>About \(2\) billion cups a day. Different sensible choices (0.5 and 3 cups, say, give \(2.1\times10^{9}\)) land within a factor of 1.5. That is the point: <b>reasonable choices land close together.</b></p>
++<h3>Worked example 2: golf balls in a school bus</h3>
++<p>This one is a volume problem. Chain: (bus volume \(\times\) fraction filled) \(\div\) (volume of one ball).</p>
++<p>Bus: about \(10\times2.5\times2=50\) m\(^3\). Spheres cannot fill space; randomly poured spheres fill about \(0.64\) of it. Ball diameter \(4.3\) cm, so radius \(0.0215\) m and volume \(\tfrac43\pi r^{3}\approx4.2\times10^{-5}\) m\(^3\).</p>
++\[N\approx\frac{50\times0.64}{4.2\times10^{-5}}\approx7.7\times10^{5}.\]
++<p>About three-quarters of a million. A shortcut that treats each ball as a \(4.3\) cm cube gives \(50/0.043^{3}\approx6.3\times10^{5}\), in the same range.</p>
++<h3>Worked example 3: petrol for a city's two-wheelers</h3>
++<p>Illustrative city of \(2\times10^{6}\) people. Assume one two-wheeler per 5 people, each riding 25 km a day at 50 km per litre.</p>
++\[\frac{2\times10^{6}}{5}\times25\ \text{km}\times\frac{1\ \text{L}}{50\ \text{km}}=2\times10^{5}\ \text{litres/day}.\]
++<p>Notice how kilometres cancel and litres remain. Unit cancellation is the checking tool.</p>
++<h3>3. Top-down and bottom-up</h3>
++<p><b>Top-down</b> starts from a big total and takes a fraction (the tea example). <b>Bottom-up</b> starts from one unit and scales up (the petrol example). When you can do both and they agree, trust the answer more.</p>
++<h3>4. Common slips</h3>
++<p>Choosing factors whose units do not multiply to the target. Treating a fraction as a count. Using the whole population when only a part is relevant (children, for instance).</p>
++` },
++
++"rates-areas-volumes": { html: r`
++<h3>1. Three families that cover most problems</h3>
++<p><b>Rates</b> (per second, per day), <b>areas</b> (length \(\times\) width) and <b>volumes</b> (length \(\times\) width \(\times\) height). Almost every everyday estimate is one of these, or a mix.</p>
++<h3>2. Rates: amount = rate \(\times\) time</h3>
++<p>A dripping tap loses one drop each second. A drop is about \(0.05\) mL. In a day there are \(86{,}400\) seconds:</p>
++\[86{,}400\times0.05\ \text{mL}=4{,}320\ \text{mL}\approx4.3\ \text{L}.\]
++<p>It sounds small until you multiply by a year: about \(1{,}600\) litres.</p>
++<h3>3. Areas: cover a surface</h3>
++<p>Painting a room 4 m by 5 m with 3 m high walls: the walls form a ring of length \(2(4+5)=18\) m and height 3 m, so the area is \(54\) m\(^2\). Ignore doors and windows at this level. Two coats double it to \(108\) m\(^2\). If one litre covers \(10\) m\(^2\), you need \(10.8\) L.</p>
++<h3>4. Volumes and unit conversion</h3>
++<p>Remember: \(1\ \text{m}^3=1{,}000\) litres. A pool \(25\times12.5\times2\) m holds \(625\) m\(^3\) \(=625{,}000\) L. A tap delivering \(20\) L per minute needs \(31{,}250\) minutes, about \(521\) hours, which is \(21.7\) days.</p>
++<h3>5. Density: people per square metre</h3>
++<p>For crowds, a rough rule is that a standing crowd packs about 3 people per m\(^2\) (comfortable) up to 5 (dangerous). A pitch 100 m by 60 m is \(6{,}000\) m\(^2\); at 3 per m\(^2\) that is \(18{,}000\) people.</p>
++<h3>Worked example: choosing the family</h3>
++<p>"How long to count to a million aloud?" This is a <b>rate</b>: 1 number per second gives \(10^{6}\) s. Divide by \(86{,}400\): about \(11.6\) days with no sleep. Naming the family first tells you which factors to look for.</p>
++<h3>6. Common slips</h3>
++<p>Mixing units (cm with m). Forgetting that area scales as length squared: doubling the sides quadruples the area and multiplies the volume by 8. Forgetting that \(1\ \text{km}^2=10^{6}\ \text{m}^2\).</p>
++` },
++
++"bounds-and-error": { html: r`
++<h3>1. Measure error with a factor, not a difference</h3>
++<p>Suppose the true answer is \(10^{6}\). Guessing \(10^{6}+500\) is excellent, while guessing \(10^{5}\) or \(10^{7}\) is off by a power of ten. For quantities that can be tiny or enormous, the sensible comparison is a <b>ratio</b>, not a difference. Define the <b>error factor</b>:</p>
++\[f=\max\!\left(\frac{\text{guess}}{\text{true}},\frac{\text{true}}{\text{guess}}\right)\ \ge 1.\]
++<p>Guessing \(2\times10^{6}\) for a true \(10^{6}\) and guessing \(5\times10^{5}\) are both \(f=2\).</p>
++<h3>2. Errors compound when you multiply</h3>
++<p>If each of \(k\) factors could be off by at most a factor of 2, then in the worst case, with all errors pushing the same way, the product is off by \(2^{k}\). Six such factors: \(2^{6}=64\). That sounds alarming, but errors are usually in <b>both directions</b>, so many cancel. Typical total error grows much more slowly, roughly like \(2^{\sqrt{k}}\), not \(2^{k}\). This is why fewer, better-chosen factors beat a long chain, and why you should avoid factors you know nothing about.</p>
++<h3>3. Bounds and the geometric mean</h3>
++<p>When unsure of a factor, give a <b>lower bound</b> and an <b>upper bound</b> you are confident about, then take the <b>geometric mean</b>:</p>
++\[\sqrt{\text{low}\times\text{high}}.\]
++<p>It sits halfway on a log scale. Between \(2{,}000\) and \(50{,}000\): \(\sqrt{2000\times50000}=\sqrt{10^{8}}=10{,}000\). The ordinary average, \(26{,}000\), would be pulled far above the typical value.</p>
++<h3>Worked example: sizing a book</h3>
++<p>A book has 200 pages, about 500 words a page, and about 6 characters per word (including the space). Characters per book: \(200\times500\times6=6\times10^{5}\). How many such books hold \(10^{9}\) characters of text? \(10^{9}/6\times10^{5}\approx1{,}700\) books. Compare with your sense of a school library: does that seem right? If you had got \(17\) million, the check would have flagged it.</p>
++<h3>4. Sanity checks to run every time</h3>
++<ul>
++<li><b>Units:</b> do they cancel to the target unit?</li>
++<li><b>Scale:</b> compare with something you know. An answer of \(10^{12}\) cups of tea a day in India would be about 700 cups per person, which is impossible.</li>
++<li><b>Second route:</b> estimate it again top-down or bottom-up.</li>
++<li><b>Limits:</b> is it above your lower bound and below your upper bound?</li>
++</ul>
++<h3>5. Scoring in this section</h3>
++<p>When you type a guess, the page reports the error factor against a reference value computed from the stated anchors. As a working rule here: within 1.5 is excellent, within 3 is good, within 10 is the right order of magnitude. These cut-offs are an editorial teaching choice, not a standard.</p>
++` }
++};
+diff --git a/guesstimation/practice.mjs b/guesstimation/practice.mjs
+new file mode 100644
+index 0000000..3891045
+--- /dev/null
++++ b/guesstimation/practice.mjs
+@@ -0,0 +1,91 @@
++/**
++ * Guesstimation practice. Every problem states the anchors it needs, so it is
++ * solvable from the lesson plus the problem text. `answer` is computed from the
++ * stated anchors; it is a reference value, not an official statistic.
++ * role: core | canonical | mastery | challenge  (challenge never gates progress)
++ */
++export const PRACTICE = {
++"powers-of-ten": [
++  { id: "pt-1", role: "core", unit: "passengers per day",
++    q: "A train carries 1,180 passengers and 23 trains run on a route each day. Round each number to one digit, then estimate the passengers carried per day.",
++    answer: 27140,
++    hints: ["This is a product of two numbers. What does each one count?", "Round 1,180 to 1,000 and 23 to 20.", "Multiply 1,000 by 20 and write the result in scientific notation."],
++    solution: "Rounded: \\(1000\\times20=2\\times10^{4}\\). Exact: \\(1180\\times23=27{,}140\\). The rounded estimate is within a factor of 1.4, so rounding cost very little." },
++  { id: "pt-2", role: "core", unit: "seconds",
++    q: "Light travels at about 3×10^8 m/s. The Earth–Sun distance is about 1.5×10^11 m. How many seconds does light take to arrive?",
++    answer: 500,
++    hints: ["Which formula links distance, speed and time?", "Time = distance ÷ speed. Check that metres cancel.", "Divide the front numbers (1.5 ÷ 3) and subtract the powers (11 − 8)."],
++    solution: "\\(t=\\dfrac{1.5\\times10^{11}}{3\\times10^{8}}=0.5\\times10^{3}=500\\) s, a little over 8 minutes." },
++  { id: "pt-3", role: "canonical", unit: "seconds",
++    q: "Estimate the number of seconds in one (365-day) year.",
++    answer: 31536000,
++    hints: ["A year is built from days, hours, minutes and seconds.", "Seconds in a day: 60 × 60 × 24.", "Multiply that by 365 and round to one or two digits as you go."],
++    solution: "\\(3600\\times24=86{,}400\\approx9\\times10^{4}\\) s per day; \\(\\times365\\approx3.3\\times10^{7}\\). Exact: \\(31{,}536{,}000\\approx\\pi\\times10^{7}\\)." },
++  { id: "pt-4", role: "core", unit: "cubic metres per year",
++    q: "A country has 1.4×10^9 people and each uses 15 litres of water a day for drinking and cooking. How many cubic metres is that per year? (1 m³ = 1,000 litres.)",
++    answer: 7665000000,
++    hints: ["Work in litres per day first, then change units.", "People × litres per person = litres per day. Then × 365 for the year.", "Divide litres by 1,000 to get cubic metres."],
++    solution: "\\(1.4\\times10^{9}\\times15=2.1\\times10^{10}\\) L/day. Per year: \\(\\times365\\approx7.7\\times10^{12}\\) L. In cubic metres: \\(7.7\\times10^{9}\\) m³." }
++],
++"decomposition": [
++  { id: "de-1", role: "core", unit: "cups per day",
++    q: "Estimate the cups of tea drunk in India in a day. Anchors you may use: population 1.4×10^9; between half and three-quarters of people drink tea regularly; a tea drinker has 1 to 4 cups a day.",
++    answer: 1680000000,
++    hints: ["Write the unknown as a product of three factors.", "People × fraction who drink tea × cups per drinker.", "Pick middle values: 0.6 and 2. Multiply the powers of ten separately."],
++    solution: "\\(1.4\\times10^{9}\\times0.6\\times2\\approx1.7\\times10^{9}\\) cups a day. Any choice inside the stated ranges lands between about \\(0.7\\times10^{9}\\) and \\(4.2\\times10^{9}\\), so the guess is robust." },
++  { id: "de-2", role: "canonical", unit: "golf balls",
++    q: "How many golf balls fit in a school bus? Anchors: the bus is about 10 m × 2.5 m × 2 m; a golf ball has diameter 4.3 cm; randomly packed spheres fill about 64% of the space.",
++    answer: 768680,
++    hints: ["Compare two volumes: the bus and one ball.", "Number of balls ≈ (bus volume × 0.64) ÷ (volume of one ball).", "Ball volume is (4/3)πr³ with r = 0.0215 m, about 4.2×10⁻⁵ m³."],
++    solution: "Bus: \\(50\\) m³. Usable: \\(50\\times0.64=32\\) m³. One ball: \\(4.2\\times10^{-5}\\) m³. Count: \\(32/4.2\\times10^{-5}\\approx7.7\\times10^{5}\\). Treating balls as 4.3 cm cubes gives \\(6.3\\times10^{5}\\): same order." },
++  { id: "de-3", role: "mastery", unit: "litres per day",
++    q: "An illustrative city has 2×10^6 people. Assume 1 two-wheeler per 5 people, each ridden 25 km a day, and each does 50 km per litre of petrol. Estimate the petrol used per day.",
++    answer: 200000,
++    hints: ["Start from one vehicle (bottom-up) and scale up.", "Vehicles = people ÷ 5. Petrol per vehicle = distance ÷ efficiency.", "Check that km cancels, leaving litres."],
++    solution: "Vehicles: \\(4\\times10^{5}\\). Petrol each: \\(25/50=0.5\\) L. Total \\(2\\times10^{5}\\) L per day. Units: \\(\\text{km}\\times\\text{L/km}=\\text{L}\\)." }
++],
++"rates-areas-volumes": [
++  { id: "rv-1", role: "core", unit: "litres per day",
++    q: "A tap drips once every second, and one drop is about 0.05 mL. How many litres leak in a day? (1 day = 86,400 s; 1 L = 1,000 mL.)",
++    answer: 4.32,
++    hints: ["This is a rate problem: amount = rate × time.", "Drops in a day = 86,400. Volume per drop = 0.05 mL.", "Convert millilitres to litres at the end."],
++    solution: "\\(86{,}400\\times0.05\\) mL \\(=4{,}320\\) mL \\(=4.32\\) L." },
++  { id: "rv-2", role: "core", unit: "litres of paint",
++    q: "A room is 4 m × 5 m with 3 m high walls. Paint the four walls with two coats, ignoring doors and windows. One litre covers 10 m². How many litres?",
++    answer: 10.8,
++    hints: ["Which surface is being painted: floor, ceiling or walls?", "The walls form a ring of length 2(4 + 5) metres and height 3 m.", "Area × 2 coats ÷ 10 m² per litre."],
++    solution: "Wall area \\(=18\\times3=54\\) m². Two coats: \\(108\\) m². Paint: \\(108/10=10.8\\) L." },
++  { id: "rv-3", role: "canonical", unit: "hours",
++    q: "A pool is 25 m × 12.5 m × 2 m and is filled by a tap delivering 20 litres per minute. How many hours does it take? (1 m³ = 1,000 L.)",
++    answer: 520.8,
++    hints: ["Find the volume first, then convert units.", "Volume in litres ÷ rate in litres per minute gives minutes.", "Divide minutes by 60 for hours."],
++    solution: "Volume \\(625\\) m³ \\(=625{,}000\\) L. Time \\(=625{,}000/20=31{,}250\\) min \\(\\approx521\\) h (about 21.7 days)." },
++  { id: "rv-4", role: "mastery", unit: "people",
++    q: "How many people can stand on a pitch of 100 m × 60 m if a standing crowd packs 3 people per square metre?",
++    answer: 18000,
++    hints: ["Which family is this: rate, area or volume?", "Area first, then density times area.", "100 × 60 = 6,000 m²."],
++    solution: "\\(6{,}000\\) m² \\(\\times3=18{,}000\\) people. At 5 per m² (unsafe) it would be \\(30{,}000\\): the density assumption changes the answer by a factor of about 1.7." }
++],
++"bounds-and-error": [
++  { id: "be-1", role: "core", unit: "(best single estimate)",
++    q: "You are sure a quantity is at least 2,000 and at most 50,000. Give the geometric-mean estimate.",
++    answer: 10000,
++    hints: ["The geometric mean sits halfway on a log scale.", "Compute √(low × high).", "2,000 × 50,000 = 10^8."],
++    solution: "\\(\\sqrt{2000\\times50000}=\\sqrt{10^{8}}=10^{4}\\). The ordinary average, 26,000, is more than twice as large." },
++  { id: "be-2", role: "core", unit: "(error factor)",
++    q: "An estimate multiplies 6 independent factors, each of which could be wrong by at most a factor of 2. What is the largest possible total error factor?",
++    answer: 64,
++    hints: ["Worst case: all six errors push the same direction.", "Each error multiplies the total by 2.", "Compute 2 to the power of 6."],
++    solution: "\\(2^{6}=64\\). In practice errors partly cancel, so the typical error is far smaller." },
++  { id: "be-3", role: "mastery", unit: "books",
++    q: "A book has 200 pages, about 500 words per page and about 6 characters per word (counting the space). How many such books contain 10^9 characters of text?",
++    answer: 1667,
++    hints: ["First estimate the characters in one book.", "Pages × words per page × characters per word.", "Then divide 10^9 by that."],
++    solution: "One book: \\(200\\times500\\times6=6\\times10^{5}\\). Books: \\(10^{9}/6\\times10^{5}\\approx1{,}700\\)." },
++  { id: "be-4", role: "challenge", unit: "piano tuners",
++    q: "Challenge (optional, not required for progress): the classic Fermi problem. Estimate the piano tuners in a city of 2.7×10^6 people. Assume 2.5 people per household, 1 household in 20 owns a piano, each piano is tuned once a year, and a tuner does 4 pianos a day for 250 days a year.",
++    answer: 54,
++    hints: ["Chain: people → households → pianos → tunings per year → tuners.", "Tunings needed per year = pianos. Capacity per tuner = 4 × 250.", "Divide the needed tunings by one tuner's yearly capacity."],
++    solution: "Households \\(2.7\\times10^{6}/2.5\\approx1.1\\times10^{6}\\). Pianos \\(\\approx5.4\\times10^{4}\\). One tuner: \\(1{,}000\\) tunings a year. Tuners \\(\\approx54\\). The assumptions are illustrative; real numbers differ, and the exercise is about the method." }
++]
++};
+diff --git a/guesstimation/registration.ts b/guesstimation/registration.ts
+new file mode 100644
+index 0000000..7b2ea4b
+--- /dev/null
++++ b/guesstimation/registration.ts
+@@ -0,0 +1,27 @@
++import type { StudyDisciplineRegistration } from "../shared/studies/contracts";
++
++/**
++ * Guesstimation is registered as a theory-only Studies discipline.
++ * Internal topic outlines are deliberately not counted as published content.
++ */
++export const GUESSTIMATION_STUDIES_REGISTRATION = {
++  descriptor: {
++    id: "guesstimation",
++    title: "Guesstimation",
++    description: "Fermi estimation: reasoning to a sensible answer when you cannot look it up.",
++    route: "/guesstimation",
++    status: "active",
++    capabilities: ["theory"],
++  },
++  content: [{
++    id: "guesstimation-course",
++    disciplineId: "guesstimation",
++    kind: "course",
++    title: "Guesstimation",
++    description: "Published Guesstimation learning materials.",
++    route: "/",
++    symbol: "≈",
++    capabilities: ["theory"],
++  }],
++  pathways: [],
++} satisfies StudyDisciplineRegistration;
+diff --git a/guesstimation/scoring.mjs b/guesstimation/scoring.mjs
+new file mode 100644
+index 0000000..38a5dbc
+--- /dev/null
++++ b/guesstimation/scoring.mjs
+@@ -0,0 +1,27 @@
++/** Pure scoring helpers for Guesstimation practice (unit-tested in scoring.test.mjs). */
++
++/** Parse "1.7e9", "1,700,000,000", "1.7 x 10^9", "1.7×10^9". Returns a positive finite number or null. */
++export function parseEstimate(text) {
++  if (typeof text !== "string") return null;
++  let t = text.trim().toLowerCase().replace(/,/g, "").replace(/\s+/g, "");
++  if (!t) return null;
++  const sci = t.match(/^([0-9]*\.?[0-9]+)(?:x|\*|×)10\^?([+-]?[0-9]+)$/);
++  if (sci) t = sci[1] + "e" + sci[2];
++  if (!/^[0-9]*\.?[0-9]+(e[+-]?[0-9]+)?$/.test(t)) return null;
++  const n = Number(t);
++  return Number.isFinite(n) && n > 0 ? n : null;
++}
++
++/** Ratio error: max(guess/true, true/guess) >= 1. */
++export function errorFactor(guess, truth) {
++  if (!(guess > 0) || !(truth > 0)) return Infinity;
++  return Math.max(guess / truth, truth / guess);
++}
++
++/** Editorial teaching bands: within 1.5, 3 or 10 times. */
++export function verdictFor(f) {
++  if (f <= 1.5) return "Excellent: within a factor of 1.5.";
++  if (f <= 3) return "Good: within a factor of 3.";
++  if (f <= 10) return "Right order of magnitude: within a factor of 10.";
++  return "More than 10 times off. Check the units and the size of each factor.";
++}
+diff --git a/guesstimation/scoring.test.mjs b/guesstimation/scoring.test.mjs
+new file mode 100644
+index 0000000..cb605bb
+--- /dev/null
++++ b/guesstimation/scoring.test.mjs
+@@ -0,0 +1,48 @@
++import assert from "node:assert/strict";
++import { parseEstimate, errorFactor, verdictFor } from "./scoring.mjs";
++import { LESSONS } from "./lessons.mjs";
++import { PRACTICE } from "./practice.mjs";
++import { FIGURES } from "./figures.mjs";
++import { GUESSTIMATION_TOPICS } from "./curriculum-data.mjs";
++
++// Parsing
++assert.equal(parseEstimate("1.7e9"), 1.7e9);
++assert.equal(parseEstimate("1,700,000,000"), 1.7e9);
++assert.equal(parseEstimate("1.7 x 10^9"), 1.7e9);
++assert.equal(parseEstimate("1.7×10^9"), 1.7e9);
++assert.equal(parseEstimate("  54 "), 54);
++for (const bad of ["", "abc", "-5", "0", "1e", "1..2", null]) assert.equal(parseEstimate(bad), null, String(bad));
++
++// Error factor is symmetric in ratio
++assert.equal(errorFactor(2e6, 1e6), 2);
++assert.equal(errorFactor(5e5, 1e6), 2);
++assert.equal(errorFactor(1e6, 1e6), 1);
++assert.equal(errorFactor(0, 1), Infinity);
++assert.match(verdictFor(1.4), /Excellent/);
++assert.match(verdictFor(3), /Good/);
++assert.match(verdictFor(10), /Right order/);
++assert.match(verdictFor(11), /More than 10/);
++
++// Published lessons: practice + sanity of data
++const published = Object.keys(LESSONS);
++assert.deepEqual(published, ["powers-of-ten", "decomposition", "rates-areas-volumes", "bounds-and-error"]);
++const ids = new Set();
++for (const topic of published) {
++  assert.ok(Array.isArray(PRACTICE[topic]) && PRACTICE[topic].length >= 3, topic + " needs practice");
++  assert.ok(PRACTICE[topic].some((p) => p.role === "core"), topic + " needs a core problem");
++  for (const p of PRACTICE[topic]) {
++    assert.ok(!ids.has(p.id), "duplicate id " + p.id); ids.add(p.id);
++    assert.ok(["core", "canonical", "mastery", "challenge"].includes(p.role), p.id + " role");
++    assert.ok(p.q && p.unit && p.solution, p.id + " fields");
++    assert.ok(p.answer > 0 && Number.isFinite(p.answer), p.id + " answer");
++    assert.equal(p.hints.length, 3, p.id + " must have three progressive hints");
++  }
++}
++assert.equal(ids.size, 15);
++// Unpublished internal topics must not have lessons or practice
++for (const t of GUESSTIMATION_TOPICS) if (!published.includes(t.id)) {
++  assert.ok(!(t.id in LESSONS) && !(t.id in PRACTICE), t.id + " is unpublished");
++}
++// Every published lesson with figures renders SVG with an accessible label
++for (const [topic, figs] of Object.entries(FIGURES)) for (const f of figs) assert.match(f, /role="img" aria-label="[^"]+"/, topic);
++console.log("Guesstimation: scoring, lesson/practice integrity and figure accessibility checks passed.");
+-- 
+2.43.0
+
+
+From b412a9f093be077bc1257f43c456ccebe1467517 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 17:27:10 +0000
+Subject: [PATCH 2/7] Register Guesstimation under Applied Mathematics; update
+ generated nav/catalog, tests and CI path filters (checkpoint)
+
+---
+ .github/workflows/test-content-engine.yml     |  1 +
+ .github/workflows/test-site-nav.yml           |  4 +-
+ .github/workflows/test-site-search.yml        |  1 +
+ mathematics/index.html                        |  1 +
+ scripts/sync-site-nav.mjs                     |  1 +
+ scripts/test-academic-taxonomy.mjs            |  6 +-
+ scripts/test-homepage-mathematics-group.mjs   |  8 ++-
+ ...est-learner-facing-curriculum-boundary.mjs | 17 ++++++
+ shared/studies/academic-navigation.json       | 55 +++++++++++++++++++
+ shared/studies/academic-taxonomy.json         | 10 ++++
+ shared/studies/registrations.ts               |  2 +
+ studies-catalog.js                            | 22 ++++++++
+ 12 files changed, 121 insertions(+), 7 deletions(-)
+
+diff --git a/.github/workflows/test-content-engine.yml b/.github/workflows/test-content-engine.yml
+index f38ee58..b3ebbb7 100644
+--- a/.github/workflows/test-content-engine.yml
++++ b/.github/workflows/test-content-engine.yml
+@@ -42,6 +42,7 @@ on:
+       - "calculus/**"
+       - "quant-trading/**"
+       - "combinatorics/**"
++      - "guesstimation/**"
+       - "studies-catalog.js"
+       - "docs/CONTENT_ENGINE*.md"
+       - "probability/**"
+diff --git a/.github/workflows/test-site-nav.yml b/.github/workflows/test-site-nav.yml
+index 8d81208..8fdd065 100644
+--- a/.github/workflows/test-site-nav.yml
++++ b/.github/workflows/test-site-nav.yml
+@@ -1,9 +1,9 @@
+ name: Site navigation contract
+ on:
+   push:
+-    paths: ["shared/site-nav.mjs", "scripts/sync-site-nav.mjs", "index.html", "mathematics/**", "scripts/test-homepage-mathematics-group.mjs", "competition/index.html", "competition/competition-backup.mjs", "competition/competition-backup.test.mjs", "competition/competition.js", "meta/index.html", "codeforces-red/index.html", "tools/**/index.html", "quant-trading/index.html", "quant-trading/**", "game-theory/**", "calculus/**", "combinatorics/**", "metallurgy-source/app/**", "probability-source/app/**", "studies-catalog.js", "shared/studies/contracts.ts", "shared/studies/registrations.ts", "shared/studies/academic-taxonomy.json", "shared/studies/academic-taxonomy.mjs", "shared/studies/academic-navigation.json", "scripts/render-academic-navigation.mjs", "scripts/test-academic-taxonomy.mjs", "scripts/generate-parity-matrix.mjs", "docs/PARITY.md", "scripts/static-export-asset-closure.mjs", "scripts/test-static-export-asset-closure.mjs", "scripts/compare-static-export-releases.mjs", "scripts/verify-static-export-stage.mjs", "scripts/verify-static-assets-production.mjs", "scripts/test-static-export-production-routes.mjs", "scripts/static-export-asset-closure-allowlist.json", ".github/workflows/test-site-nav.yml", "scripts/verify-static-export-pages.mjs", "scripts/test-static-export-pages.mjs"]
++    paths: ["shared/site-nav.mjs", "scripts/sync-site-nav.mjs", "index.html", "mathematics/**", "scripts/test-homepage-mathematics-group.mjs", "competition/index.html", "competition/competition-backup.mjs", "competition/competition-backup.test.mjs", "competition/competition.js", "meta/index.html", "codeforces-red/index.html", "tools/**/index.html", "quant-trading/index.html", "quant-trading/**", "game-theory/**", "calculus/**", "combinatorics/**", "guesstimation/**", "metallurgy-source/app/**", "probability-source/app/**", "studies-catalog.js", "shared/studies/contracts.ts", "shared/studies/registrations.ts", "shared/studies/academic-taxonomy.json", "shared/studies/academic-taxonomy.mjs", "shared/studies/academic-navigation.json", "scripts/render-academic-navigation.mjs", "scripts/test-academic-taxonomy.mjs", "scripts/generate-parity-matrix.mjs", "docs/PARITY.md", "scripts/static-export-asset-closure.mjs", "scripts/test-static-export-asset-closure.mjs", "scripts/compare-static-export-releases.mjs", "scripts/verify-static-export-stage.mjs", "scripts/verify-static-assets-production.mjs", "scripts/test-static-export-production-routes.mjs", "scripts/static-export-asset-closure-allowlist.json", ".github/workflows/test-site-nav.yml", "scripts/verify-static-export-pages.mjs", "scripts/test-static-export-pages.mjs"]
+   pull_request:
+-    paths: ["shared/site-nav.mjs", "scripts/sync-site-nav.mjs", "index.html", "mathematics/**", "scripts/test-homepage-mathematics-group.mjs", "shared/studies/academic-taxonomy.json", "scripts/test-academic-taxonomy.mjs", "competition/index.html", "competition/competition-backup.mjs", "competition/competition-backup.test.mjs", "competition/competition.js", "meta/index.html", "codeforces-red/index.html", "tools/**/index.html", "game-theory/**", "calculus/**", "combinatorics/**", "metallurgy-source/app/**", "probability-source/app/**", "studies-catalog.js", "shared/studies/contracts.ts", "shared/studies/registrations.ts", "scripts/generate-parity-matrix.mjs", "docs/PARITY.md", "scripts/static-export-asset-closure.mjs", "scripts/test-static-export-asset-closure.mjs", "scripts/compare-static-export-releases.mjs", "scripts/verify-static-export-stage.mjs", "scripts/verify-static-assets-production.mjs", "scripts/test-static-export-production-routes.mjs", "scripts/static-export-asset-closure-allowlist.json", ".github/workflows/test-site-nav.yml", "scripts/verify-static-export-pages.mjs", "scripts/test-static-export-pages.mjs"]
++    paths: ["shared/site-nav.mjs", "scripts/sync-site-nav.mjs", "index.html", "mathematics/**", "scripts/test-homepage-mathematics-group.mjs", "shared/studies/academic-taxonomy.json", "scripts/test-academic-taxonomy.mjs", "competition/index.html", "competition/competition-backup.mjs", "competition/competition-backup.test.mjs", "competition/competition.js", "meta/index.html", "codeforces-red/index.html", "tools/**/index.html", "game-theory/**", "calculus/**", "combinatorics/**", "guesstimation/**", "metallurgy-source/app/**", "probability-source/app/**", "studies-catalog.js", "shared/studies/contracts.ts", "shared/studies/registrations.ts", "scripts/generate-parity-matrix.mjs", "docs/PARITY.md", "scripts/static-export-asset-closure.mjs", "scripts/test-static-export-asset-closure.mjs", "scripts/compare-static-export-releases.mjs", "scripts/verify-static-export-stage.mjs", "scripts/verify-static-assets-production.mjs", "scripts/test-static-export-production-routes.mjs", "scripts/static-export-asset-closure-allowlist.json", ".github/workflows/test-site-nav.yml", "scripts/verify-static-export-pages.mjs", "scripts/test-static-export-pages.mjs"]
+ concurrency:
+   group: limitless-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+   cancel-in-progress: ${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref != 'refs/heads/main') }}
+diff --git a/.github/workflows/test-site-search.yml b/.github/workflows/test-site-search.yml
+index f7bdfd8..710fc1a 100644
+--- a/.github/workflows/test-site-search.yml
++++ b/.github/workflows/test-site-search.yml
+@@ -20,6 +20,7 @@ on:
+       - "game-theory/**"
+       - "calculus/**"
+       - "combinatorics/**"
++      - "guesstimation/**"
+   workflow_dispatch:
+ 
+ permissions:
+diff --git a/mathematics/index.html b/mathematics/index.html
+index 68dc19c..382bd16 100644
+--- a/mathematics/index.html
++++ b/mathematics/index.html
+@@ -164,6 +164,7 @@
+           </header>
+           <div class="math-subject-grid">
+             <a class="math-subject-card math-subject-available math-subject-partial" href="../game-theory/"><span class="math-subject-state">Partial curriculum</span><strong>Game Theory</strong><small>Strategic interaction, equilibria and mechanism design.</small></a>
++            <a class="math-subject-card math-subject-available math-subject-partial" href="../guesstimation/"><span class="math-subject-state">Partial curriculum</span><strong>Guesstimation</strong><small>Fermi estimation: orders of magnitude, decomposition, bounds and error.</small></a>
+             <div class="math-subject-card math-subject-planned" aria-disabled="true"><span class="math-subject-state">Planned</span><strong>Optimization</strong><small>Objective functions, constraints, convexity and optimal decisions.</small></div>
+             <div class="math-subject-card math-subject-planned" aria-disabled="true"><span class="math-subject-state">Planned</span><strong>Numerical Analysis</strong><small>Numerical methods, approximation, stability and error analysis.</small></div>
+             <div class="math-subject-card math-subject-planned" aria-disabled="true"><span class="math-subject-state">Planned</span><strong>Mathematical Modelling</strong><small>Representing real systems with mathematical structures.</small></div>
+diff --git a/scripts/sync-site-nav.mjs b/scripts/sync-site-nav.mjs
+index 64123ec..2ee9658 100644
+--- a/scripts/sync-site-nav.mjs
++++ b/scripts/sync-site-nav.mjs
+@@ -25,6 +25,7 @@ const PAGES = [
+   { file: "game-theory/index.html", root: "../", current: "study", mode: "links", indent: "      " },
+   { file: "calculus/index.html", root: "../", current: "study", mode: "links", indent: "      " },
+   { file: "combinatorics/index.html", root: "../", current: "study", mode: "links", indent: "      " },
++  { file: "guesstimation/index.html", root: "../", current: "study", mode: "links", indent: "      " },
+   { file: "mathematics/index.html", root: "../", current: "study", mode: "links", indent: "        " },
+   { file: "tooling/labs/jsxgraph/index.html", root: "../../../", current: "study", mode: "links", indent: "  " },
+   { file: "tooling/labs/pyodide/index.html", root: "../../../", current: "study", mode: "links", indent: "  " },
+diff --git a/scripts/test-academic-taxonomy.mjs b/scripts/test-academic-taxonomy.mjs
+index 92bfa83..448d5fc 100644
+--- a/scripts/test-academic-taxonomy.mjs
++++ b/scripts/test-academic-taxonomy.mjs
+@@ -255,10 +255,10 @@ assert.ok(academicSearchRules.some((rule) => rule.prefix === "computer-science/"
+ const branches = academic.items.find((item) => item.id === "mathematics").branches;
+ assert.equal(branches.length, 9, "Mathematics must retain nine branches");
+ const subjects = branches.flatMap((branch) => branch.subjects);
+-assert.equal(subjects.filter((item) => item.status === "available").length, 7, "Mathematics must expose seven available study routes");
++assert.equal(subjects.filter((item) => item.status === "available").length, 8, "Mathematics must expose eight available study routes");
+ assert.equal(subjects.filter((item) => item.status === "planned").length, 23, "Mathematics must retain 23 planned subjects");
+ assert.equal(subjects.filter((item) => item.curriculumReadiness === "published").length, 2, "Mathematics must identify two published curricula");
+-assert.equal(subjects.filter((item) => item.curriculumReadiness === "partial").length, 4, "Mathematics must identify four partial curricula, including Game Theory and Combinatorics");
++assert.equal(subjects.filter((item) => item.curriculumReadiness === "partial").length, 5, "Mathematics must identify five partial curricula, including Game Theory, Combinatorics and Guesstimation");
+ assert.equal(subjects.filter((item) => item.curriculumReadiness === "empty").length, 1, "Statistics is the only empty Mathematics route");
+ for (const [readiness, label] of [
+   ["published", "Curriculum published"],
+@@ -325,4 +325,4 @@ for (const [prefix, category] of [
+   assert.ok(academicSearchRules.some((rule) => rule.prefix === prefix && rule.category === category),
+     "Taxonomy search category mismatch for " + prefix);
+ }
+-console.log("Academic taxonomy valid: 4 academic disciplines, 1 interdisciplinary path, 9 Mathematics branches, 5 Computer Science branches, 10 registrations and Math Trainer classified as a tool.");
++console.log("Academic taxonomy valid: 4 academic disciplines, 1 interdisciplinary path, 9 Mathematics branches, 5 Computer Science branches, 11 registrations and Math Trainer classified as a tool.");
+diff --git a/scripts/test-homepage-mathematics-group.mjs b/scripts/test-homepage-mathematics-group.mjs
+index 5c26058..7b9ca4a 100644
+--- a/scripts/test-homepage-mathematics-group.mjs
++++ b/scripts/test-homepage-mathematics-group.mjs
+@@ -139,6 +139,10 @@ const branches = [
+       [
+         "Game Theory",
+         "../game-theory/"
++      ],
++      [
++        "Guesstimation",
++        "../guesstimation/"
+       ]
+     ],
+     "planned": [
+@@ -150,7 +154,7 @@ const branches = [
+   }
+ ];
+ assert.equal((mathematics.match(/class="math-branch"/g) || []).length, 9, "Mathematics must expose exactly nine academic branches");
+-assert.equal((mathematics.match(/class="math-subject-card math-subject-available/g) || []).length, 7, "All seven existing mathematical study routes must remain available");
++assert.equal((mathematics.match(/class="math-subject-card math-subject-available/g) || []).length, 8, "All eight mathematical study routes must be available");
+ assert.equal((mathematics.match(/class="math-subject-card math-subject-planned"/g) || []).length, 23, "New subjects must be visible as planned, non-clickable entries");
+ assert.ok(mathematics.includes("<h1>Mathematics</h1>"));
+ assert.ok(mathematics.includes('href="../" aria-label="Limitless home"'));
+@@ -185,7 +189,7 @@ assert.ok(academicSearchRules.some(rule => rule.prefix === "game-theory/" && rul
+ assert.ok(academicSearchRules.some(rule => rule.prefix === "quant-trading/" && rule.category === "Quantitative Finance"), "Quant Trading search entries must be classified under Quantitative Finance");
+ assert.ok(academicSearchRules.some(rule => rule.prefix === "mathematics/" && rule.category === "Mathematics"),
+   "Mathematics landing page must be indexed in the Mathematics search category");
+-for (const route of ["probability/studies/", "statistics/studies/", "logical-reasoning/studies/", "calculus/", "combinatorics/", "linear-algebra/studies/"]) {
++for (const route of ["probability/studies/", "statistics/studies/", "logical-reasoning/studies/", "calculus/", "combinatorics/", "guesstimation/", "linear-algebra/studies/"]) {
+   assert.equal(home.split('href="' + route + '"').length - 1, 0, route + " must remain nested under the Mathematics landing page");
+ }
+ console.log("Mathematics architecture: nine branches; all current routes retained; future subjects marked planned; search category registered.");
+diff --git a/scripts/test-learner-facing-curriculum-boundary.mjs b/scripts/test-learner-facing-curriculum-boundary.mjs
+index 6ed6eaa..82e9302 100644
+--- a/scripts/test-learner-facing-curriculum-boundary.mjs
++++ b/scripts/test-learner-facing-curriculum-boundary.mjs
+@@ -96,3 +96,20 @@ console.log("Learner-facing curriculum boundary: all visibility and preservation
+   assert.match(data, /COMBINATORICS_STAGES = \[/);
+   assert.doesNotMatch(registration, /COMBINATORICS_TOPICS|COMBINATORICS_STAGES/);
+ }
++
++// Guesstimation publishes only lessons that exist; the outline stays internal.
++{
++  const page = read("guesstimation/index.html");
++  const data = read("guesstimation/curriculum-data.mjs");
++  const registration = read("guesstimation/registration.ts");
++  const { LESSONS: gLessons } = await import("../guesstimation/lessons.mjs");
++  const { PRACTICE: gPractice } = await import("../guesstimation/practice.mjs");
++  assert.match(page, /import \{ LESSONS \} from "\.\/lessons\.mjs"/);
++  assert.match(page, /import \{ PRACTICE \} from "\.\/practice\.mjs"/);
++  assert.doesNotMatch(page, /curriculum-data\.mjs|GUESSTIMATION_STAGES|GUESSTIMATION_TOPICS/);
++  assert.match(page, /hasOwnProperty\.call\(LESSONS, topic\.id\)/);
++  assert.deepEqual([...page.matchAll(/\{ id: "([^"]+)"/g)].map((m) => m[1]), Object.keys(gLessons));
++  assert.deepEqual(Object.keys(gPractice), Object.keys(gLessons));
++  assert.match(data, /GUESSTIMATION_STAGES = \[/);
++  assert.doesNotMatch(registration, /GUESSTIMATION_TOPICS|GUESSTIMATION_STAGES/);
++}
+diff --git a/shared/studies/academic-navigation.json b/shared/studies/academic-navigation.json
+index 54f41cc..a650273 100644
+--- a/shared/studies/academic-navigation.json
++++ b/shared/studies/academic-navigation.json
+@@ -606,6 +606,7 @@
+       "href": null,
+       "childIds": [
+         "game-theory",
++        "guesstimation",
+         "optimization",
+         "numerical-analysis",
+         "mathematical-modelling",
+@@ -627,6 +628,21 @@
+       "href": "/game-theory/",
+       "childIds": []
+     },
++    {
++      "id": "guesstimation",
++      "title": "Guesstimation",
++      "breadcrumbTitle": "Guesstimation",
++      "description": "Fermi estimation: orders of magnitude, decomposition, bounds and error.",
++      "kind": "subject",
++      "parentId": "applied-mathematics",
++      "route": "guesstimation/",
++      "searchCategory": "Mathematics",
++      "registrationId": "guesstimation",
++      "status": "available",
++      "curriculumReadiness": "partial",
++      "href": "/guesstimation/",
++      "childIds": []
++    },
+     {
+       "id": "optimization",
+       "title": "Optimization",
+@@ -1282,6 +1298,40 @@
+         }
+       ]
+     },
++    {
++      "id": "guesstimation",
++      "route": "guesstimation/",
++      "title": "Guesstimation",
++      "kind": "subject",
++      "parentId": "applied-mathematics",
++      "searchCategory": "Mathematics",
++      "breadcrumbs": [
++        {
++          "id": "studies-disciplines",
++          "title": "Studies & Disciplines",
++          "href": "/#continue-learning",
++          "kind": "directory"
++        },
++        {
++          "id": "mathematics",
++          "title": "Mathematics",
++          "href": "/mathematics/",
++          "kind": "academic-discipline"
++        },
++        {
++          "id": "applied-mathematics",
++          "title": "Applied Mathematics, Mathematical Economics and Operations Research",
++          "href": null,
++          "kind": "branch"
++        },
++        {
++          "id": "guesstimation",
++          "title": "Guesstimation",
++          "href": null,
++          "kind": "subject"
++        }
++      ]
++    },
+     {
+       "id": "humanities",
+       "route": "humanities/",
+@@ -1544,6 +1594,11 @@
+       "category": "Combinatorics",
+       "taxonomyId": "combinatorics"
+     },
++    {
++      "prefix": "guesstimation/",
++      "category": "Mathematics",
++      "taxonomyId": "guesstimation"
++    },
+     {
+       "prefix": "quant-trading/",
+       "category": "Quantitative Finance",
+diff --git a/shared/studies/academic-taxonomy.json b/shared/studies/academic-taxonomy.json
+index d646fc9..e47e9b9 100644
+--- a/shared/studies/academic-taxonomy.json
++++ b/shared/studies/academic-taxonomy.json
+@@ -284,6 +284,16 @@
+                   "description": "Strategic interaction, equilibria and mechanism design.",
+                   "searchCategory": "Mathematics"
+                 },
++                {
++                  "id": "guesstimation",
++                  "title": "Guesstimation",
++                  "status": "available",
++                  "route": "guesstimation/",
++                  "registrationId": "guesstimation",
++                  "curriculumReadiness": "partial",
++                  "description": "Fermi estimation: orders of magnitude, decomposition, bounds and error.",
++                  "searchCategory": "Mathematics"
++                },
+                 {
+                   "id": "optimization",
+                   "title": "Optimization",
+diff --git a/shared/studies/registrations.ts b/shared/studies/registrations.ts
+index 2bb266a..294a2fa 100644
+--- a/shared/studies/registrations.ts
++++ b/shared/studies/registrations.ts
+@@ -8,6 +8,7 @@ import { GAME_THEORY_STUDIES_REGISTRATION } from "../../game-theory/registration
+ import { HUMANITIES_STUDIES_REGISTRATION } from "../../humanities/registration.ts";
+ import { CALCULUS_STUDIES_REGISTRATION } from "../../calculus/registration.ts";
+ import { COMBINATORICS_STUDIES_REGISTRATION } from "../../combinatorics/registration.ts";
++import { GUESSTIMATION_STUDIES_REGISTRATION } from "../../guesstimation/registration.ts";
+ import { COMPUTER_SCIENCE_STUDIES_REGISTRATION } from "../../computer-science/registration.ts";
+ 
+ /**
+@@ -26,5 +27,6 @@ export const STUDY_REGISTRATIONS = [
+   HUMANITIES_STUDIES_REGISTRATION,
+   CALCULUS_STUDIES_REGISTRATION,
+   COMBINATORICS_STUDIES_REGISTRATION,
++  GUESSTIMATION_STUDIES_REGISTRATION,
+   COMPUTER_SCIENCE_STUDIES_REGISTRATION,
+ ];
+diff --git a/studies-catalog.js b/studies-catalog.js
+index 741b049..69392e6 100644
+--- a/studies-catalog.js
++++ b/studies-catalog.js
+@@ -4602,6 +4602,28 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
+       "theory"
+     ]
+   },
++  {
++    "id": "guesstimation",
++    "title": "Guesstimation",
++    "description": "Fermi estimation: reasoning to a sensible answer when you cannot look it up.",
++    "href": "guesstimation/",
++    "status": "beta",
++    "symbol": "✧",
++    "courses": [
++      {
++        "id": "guesstimation-course",
++        "title": "Guesstimation",
++        "route": "/",
++        "capabilities": [
++          "theory"
++        ],
++        "symbol": "≈"
++      }
++    ],
++    "capabilities": [
++      "theory"
++    ]
++  },
+   {
+     "id": "computer-science",
+     "title": "Computer Science",
+-- 
+2.43.0
+
+
+From 9beadd8f2727a3b95972af821b18ef6be5d57469 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 17:30:35 +0000
+Subject: [PATCH 3/7] Guesstimation: add Market sizing and Estimation under
+ uncertainty lessons, practice and funnel figure (checkpoint: tests pass)
+
+---
+ guesstimation/figures.mjs      | 16 +++++++++++-
+ guesstimation/index.html       |  4 ++-
+ guesstimation/lessons.mjs      | 40 ++++++++++++++++++++++++++++++
+ guesstimation/practice.mjs     | 45 ++++++++++++++++++++++++++++++++++
+ guesstimation/scoring.test.mjs |  4 +--
+ 5 files changed, 105 insertions(+), 4 deletions(-)
+
+diff --git a/guesstimation/figures.mjs b/guesstimation/figures.mjs
+index 02d0f04..47ba6bd 100644
+--- a/guesstimation/figures.mjs
++++ b/guesstimation/figures.mjs
+@@ -45,9 +45,23 @@ function bands() {
+   return fig("Error-factor bands around the true value on a log scale: the bands are symmetric in ratio, not in difference.", 420, 138, b);
+ }
+ 
++// Funnel: population narrowed to rupees, with the running value at each step.
++function funnel() {
++  const rows = [["People", "2×10^6", 20], ["Households (÷4)", "5×10^5", 55], ["Buying households (÷10)", "5×10^4", 90], ["Cans a year (×104)", "5.2×10^6", 125], ["Rupees a year (×40)", "2.08×10^8", 160]];
++  let b = "";
++  rows.forEach(([lab, val, y], i) => {
++    const w = 300 - i * 38, x = 60 + (300 - w) / 2;
++    b += box(x, y, w, 28, i === rows.length - 1 ? O : B) + txt(210, y + 18, lab + ":  " + val);
++    if (i < rows.length - 1) b += line(210, y + 28, 210, y + 35);
++  });
++  return fig("Market-sizing funnel: each step narrows the count or converts it to the next unit; the last box is the answer in rupees.", 420, 200, b);
++}
++
+ export const FIGURES = {
+   "powers-of-ten": [ladder()],
+   "decomposition": [tree()],
+   "rates-areas-volumes": [],
+-  "bounds-and-error": [bands()]
++  "bounds-and-error": [bands()],
++  "market-sizing": [funnel()],
++  "estimation-under-uncertainty": []
+ };
+diff --git a/guesstimation/index.html b/guesstimation/index.html
+index 774e079..99f085f 100644
+--- a/guesstimation/index.html
++++ b/guesstimation/index.html
+@@ -291,7 +291,9 @@
+       { id: "powers-of-ten", title: "Powers of ten and orders of magnitude", summary: "Scientific notation, rounding and checking units" },
+       { id: "decomposition", title: "Fermi decomposition", summary: "Split an unknown into factors you can estimate" },
+       { id: "rates-areas-volumes", title: "Rates, areas and volumes", summary: "The three families behind most everyday estimates" },
+-      { id: "bounds-and-error", title: "Bounds, error and sanity checks", summary: "Error factors, geometric means and compounding" }
++      { id: "bounds-and-error", title: "Bounds, error and sanity checks", summary: "Error factors, geometric means and compounding" },
++      { id: "market-sizing", title: "Market sizing", summary: "From a population to units and rupees, with a second route to check" },
++      { id: "estimation-under-uncertainty", title: "Estimation under uncertainty", summary: "Typical error factors and how they combine" }
+     ].filter((topic) => Object.prototype.hasOwnProperty.call(LESSONS, topic.id));
+     const topicNav = $("guesstimation-topic-nav");
+     const resources = [
+diff --git a/guesstimation/lessons.mjs b/guesstimation/lessons.mjs
+index 2159037..397f41e 100644
+--- a/guesstimation/lessons.mjs
++++ b/guesstimation/lessons.mjs
+@@ -98,4 +98,44 @@ export const LESSONS = {
+ <h3>5. Scoring in this section</h3>
+ <p>When you type a guess, the page reports the error factor against a reference value computed from the stated anchors. As a working rule here: within 1.5 is excellent, within 3 is good, within 10 is the right order of magnitude. These cut-offs are an editorial teaching choice, not a standard.</p>
+ ` }
++,
++"market-sizing": { html: r`
++<h3>1. The question behind a "market size"</h3>
++<p>"How much do people in a city spend on bottled water cans in a year?" is the same kind of problem as the earlier ones, with money at the end. A <b>market-sizing</b> estimate turns a population into a count of buyers, then into units, then into rupees. Think of a <b>funnel</b>: a wide top (everyone) narrowed step by step to the people who actually buy.</p>
++<h3>2. The funnel chain</h3>
++\[\text{revenue}=\text{people}\times\text{share who are relevant}\times\text{units each per period}\times\text{price per unit}.\]
++<p>Each factor has a unit, and the units must cancel to the unit you want (here, rupees per year). Choose the <b>unit of counting</b> early: people, households or vehicles. Households are often better than people when a whole family buys once.</p>
++<h3>Worked example 1: bottled water cans</h3>
++<p>An illustrative city has \(2\times10^{6}\) people, 4 per household. Assume 1 household in 10 buys water cans, 2 cans a week, at ₹40 a can.</p>
++<p>Households: \(2\times10^{6}/4=5\times10^{5}\). Buying households: \(5\times10^{4}\). Cans a year: \(5\times10^{4}\times2\times52=5.2\times10^{6}\). Money: \(5.2\times10^{6}\times40=2.08\times10^{8}\), about ₹2×10<sup>8</sup> (₹20 crore) a year.</p>
++<h3>3. Cross-check with a second route</h3>
++<p>Estimate the same thing a different way. One delivery van carries 200 cans, makes 2 trips a day and works 300 days: \(200\times2\times300=1.2\times10^{5}\) cans a year. The city needs \(5.2\times10^{6}/1.2\times10^{5}\approx43\) vans. Ask whether 43 vans for a city of two million sounds sensible. If you had got 4,300 or 0.4 vans, the funnel would need rechecking.</p>
++<h3>4. Segments: do not average people who behave differently</h3>
++<p>If 20% of households are heavy users and 80% are light users, an average hides the difference. Compute each segment and add. A town of \(10^{5}\) households with 20% buying 14 litres of milk a week and 80% buying 4 litres uses \(2\times10^{4}\times14+8\times10^{4}\times4=6\times10^{5}\) litres a week, which is about \(86{,}000\) litres a day.</p>
++<h3>5. When two routes disagree</h3>
++<p>Say the top-down route gives \(10^{5}\) taxi rides a day and the bottom-up route gives \(6\times10^{4}\). They differ by a factor of about 1.7, which is small enough that either could be right. Combine them with the geometric mean from the previous lesson: \(\sqrt{10^{5}\times6\times10^{4}}\approx7.7\times10^{4}\). If they differed by 100, you would stop and look for a missing or wrong factor instead.</p>
++<h3>6. Common slips</h3>
++<p>Counting people when the buying unit is a household. Using the whole population when only adults qualify. Multiplying a weekly rate by 12 instead of 52. Forgetting the price or the currency unit at the end. Treating a one-off cost like a yearly one.</p>
++` },
++
++"estimation-under-uncertainty": { html: r`
++<h3>1. Say how sure you are</h3>
++<p>A single number hides your uncertainty. "About \(8\times10^{5}\), give or take a factor of 3" is more honest and more useful. The pair (best guess, typical error factor) is the language of this lesson.</p>
++<h3>2. A simple model: errors on the log scale</h3>
++<p>Because we compare by ratio, we measure error on the <b>log scale</b>. Suppose a factor is estimated as \(g\) with <b>typical error factor</b> \(k\), meaning the truth is usually between \(g/k\) and \(g\times k\). Write \(s=\ln k\). In the standard model, the log of the error is a bell curve with spread \(s\), so the interval \([g/k,\ g\,k]\) holds the truth roughly two times in three. This is a <i>model</i>, not a law: real errors are not always symmetric or independent.</p>
++<h3>3. Combining independent factors</h3>
++<p>When you multiply factors, their log errors <b>add</b>, and independent spreads combine like the sides of a right triangle, in quadrature:</p>
++\[s_{\text{total}}=\sqrt{s_1^{2}+s_2^{2}+\cdots+s_n^{2}},\qquad k_{\text{total}}=e^{s_{\text{total}}}.\]
++<p>If \(n\) factors each have error factor 2, then \(s_{\text{total}}=\sqrt{n}\ln2\), so \(k_{\text{total}}=2^{\sqrt{n}}\). Four factors: \(2^{2}=4\). Nine factors: \(2^{3}=8\), much smaller than the worst case \(2^{9}=512\) because errors in both directions cancel.</p>
++<h3>Worked example 1: unequal factors</h3>
++<p>Three independent factors with error factors 2, 3 and 1.5. Logs: \(\ln2=0.693\), \(\ln3=1.099\), \(\ln1.5=0.405\). Squares: \(0.481+1.207+0.164=1.852\). Square root: \(1.361\). Then \(e^{1.361}\approx3.9\). The factor 3 dominates; the factor 1.5 barely matters.</p>
++<h3>Worked example 2: where to spend effort</h3>
++<p>Factors with error factors 4, 2 and 1.5 combine to \(\approx5.0\). Now improve only the worst factor, bringing 4 down to 2: the new combined factor is \(\approx2.9\). Improving the largest uncertainty pays most; polishing the smallest barely changes the total.</p>
++<h3>4. Reporting a range</h3>
++<p>If your estimate is \(8\times10^{5}\) with typical error factor 3, report \(8\times10^{5}\) with a typical range from \(2.7\times10^{5}\) to \(2.4\times10^{6}\). Notice the range is lopsided in plain numbers (\(-5.3\times10^{5}\), \(+1.6\times10^{6}\)) but symmetric in ratio.</p>
++<h3>5. Calibration: check your own honesty</h3>
++<p>Keep a short log of your estimates against the real values. If your "factor of 3" intervals miss the truth much more than one time in three, your error factors are too small. Widen them. If they never miss, they are too wide. Calibration improves with practice and is the real skill being trained here.</p>
++<h3>6. Common slips</h3>
++<p>Adding errors instead of combining them in quadrature. Assuming factors are independent when they share a cause (two estimates both based on the same population guess). Quoting a very precise number with a very rough method.</p>
++` }
+ };
+diff --git a/guesstimation/practice.mjs b/guesstimation/practice.mjs
+index 3891045..8b3aedd 100644
+--- a/guesstimation/practice.mjs
++++ b/guesstimation/practice.mjs
+@@ -88,4 +88,49 @@ export const PRACTICE = {
+     hints: ["Chain: people → households → pianos → tunings per year → tuners.", "Tunings needed per year = pianos. Capacity per tuner = 4 × 250.", "Divide the needed tunings by one tuner's yearly capacity."],
+     solution: "Households \\(2.7\\times10^{6}/2.5\\approx1.1\\times10^{6}\\). Pianos \\(\\approx5.4\\times10^{4}\\). One tuner: \\(1{,}000\\) tunings a year. Tuners \\(\\approx54\\). The assumptions are illustrative; real numbers differ, and the exercise is about the method." }
+ ]
++,
++"market-sizing": [
++  { id: "ms-1", role: "core", unit: "rupees per year",
++    q: "An illustrative city has 2×10^6 people, 4 per household. Assume 1 household in 10 buys water cans, 2 cans a week, at ₹40 a can. Estimate the yearly spend on cans in rupees. (Use 52 weeks.)",
++    answer: 208000000,
++    hints: ["Which unit of counting fits here: people or households?", "Households = people ÷ 4. Buying households = ÷ 10 of those. Then cans per year per household = 2 × 52.", "Multiply all the factors, finishing with ₹40 per can."],
++    solution: "Households \\(5\\times10^{5}\\); buyers \\(5\\times10^{4}\\); cans a year \\(5\\times10^{4}\\times104=5.2\\times10^{6}\\); spend \\(5.2\\times10^{6}\\times40=2.08\\times10^{8}\\) rupees." },
++  { id: "ms-2", role: "core", unit: "vans",
++    q: "The city in the previous problem buys 5.2×10^6 cans a year. One delivery van carries 200 cans, makes 2 trips a day and works 300 days a year. How many vans are needed?",
++    answer: 43.33,
++    hints: ["Find one van's yearly capacity first.", "Capacity = 200 × 2 × 300 cans per year.", "Divide the total demand by one van's capacity."],
++    solution: "One van: \\(200\\times2\\times300=1.2\\times10^{5}\\) cans a year. Vans: \\(5.2\\times10^{6}/1.2\\times10^{5}\\approx43\\). A sensible number for a city of two million; 4,300 or 0.4 would signal an error." },
++  { id: "ms-3", role: "canonical", unit: "litres per day",
++    q: "A town has 10^5 households. 20% are heavy users who buy 14 litres of milk a week; the other 80% buy 4 litres a week. How many litres does the town buy per day?",
++    answer: 85714,
++    hints: ["Do not average the two groups; treat each segment separately.", "Heavy: 2×10^4 households × 14. Light: 8×10^4 households × 4. Add them for litres per week.", "Divide the weekly total by 7."],
++    solution: "Weekly: \\(2\\times10^{4}\\times14+8\\times10^{4}\\times4=2.8\\times10^{5}+3.2\\times10^{5}=6\\times10^{5}\\) L. Per day: \\(6\\times10^{5}/7\\approx8.6\\times10^{4}\\) L." },
++  { id: "ms-4", role: "mastery", unit: "rides per day",
++    q: "Two routes estimate daily taxi rides in a city. Top-down: 3×10^6 people, 1 in 30 takes a taxi a day. Bottom-up: 5,000 taxis × 12 rides a day. Combine the two with the geometric mean.",
++    answer: 77460,
++    hints: ["First compute each route's estimate separately.", "Top-down = 3×10^6 ÷ 30. Bottom-up = 5,000 × 12.", "The geometric mean is √(top-down × bottom-up)."],
++    solution: "Top-down \\(10^{5}\\); bottom-up \\(6\\times10^{4}\\). They differ by \\(1.7\\times\\), so they agree. Geometric mean \\(\\sqrt{10^{5}\\times6\\times10^{4}}=\\sqrt{6\\times10^{9}}\\approx7.7\\times10^{4}\\)." }
++],
++"estimation-under-uncertainty": [
++  { id: "eu-1", role: "core", unit: "(combined error factor)",
++    q: "You multiply 4 independent factors, each with typical error factor 2. Use the quadrature rule to find the combined typical error factor.",
++    answer: 4,
++    hints: ["Log errors combine in quadrature, not by simple addition.", "Each has s = ln 2, so s_total = √4 × ln 2.", "Then k_total = e^(s_total) = 2^√4."],
++    solution: "\\(s_{\\text{total}}=\\sqrt{4}\\ln2=2\\ln2\\), so \\(k_{\\text{total}}=2^{2}=4\\). The worst case, \\(2^{4}=16\\), would need every error to push the same way." },
++  { id: "eu-2", role: "core", unit: "(combined error factor)",
++    q: "Now 9 independent factors, each with typical error factor 2. What is the combined typical error factor?",
++    answer: 8,
++    hints: ["Same rule as before, with n = 9.", "k_total = 2^√n.", "√9 = 3."],
++    solution: "\\(2^{\\sqrt9}=2^{3}=8\\). Compare the worst case \\(2^{9}=512\\): errors in both directions cancel a great deal." },
++  { id: "eu-3", role: "canonical", unit: "(combined error factor)",
++    q: "Three independent factors have typical error factors 2, 3 and 1.5. Find the combined typical error factor. (ln 2 = 0.693, ln 3 = 1.099, ln 1.5 = 0.405.)",
++    answer: 3.9,
++    hints: ["Convert each error factor to its log, then combine in quadrature.", "Square each log and add: 0.481 + 1.207 + 0.164.", "Take the square root, then exponentiate."],
++    solution: "\\(\\sqrt{1.852}=1.361\\), and \\(e^{1.361}\\approx3.9\\). The factor 3 dominates; the factor 1.5 adds little." },
++  { id: "eu-4", role: "mastery", unit: "(new combined error factor)",
++    q: "Three independent factors have typical error factors 4, 2 and 1.5. You do extra work and bring the worst one down from 4 to 2. What is the new combined typical error factor? (ln 2 = 0.693, ln 1.5 = 0.405.)",
++    answer: 2.89,
++    hints: ["After the improvement, the factors are 2, 2 and 1.5.", "Add the squared logs: 0.481 + 0.481 + 0.164.", "Square root, then exponentiate. Compare with the old value of about 5.0."],
++    solution: "Squares: \\(0.481+0.481+0.164=1.126\\); square root \\(1.061\\); \\(e^{1.061}\\approx2.9\\). Before, the combined factor was about 5.0, so improving the largest uncertainty nearly halved the error." }
++]
+ };
+diff --git a/guesstimation/scoring.test.mjs b/guesstimation/scoring.test.mjs
+index cb605bb..cb7ecc6 100644
+--- a/guesstimation/scoring.test.mjs
++++ b/guesstimation/scoring.test.mjs
+@@ -25,7 +25,7 @@ assert.match(verdictFor(11), /More than 10/);
+ 
+ // Published lessons: practice + sanity of data
+ const published = Object.keys(LESSONS);
+-assert.deepEqual(published, ["powers-of-ten", "decomposition", "rates-areas-volumes", "bounds-and-error"]);
++assert.deepEqual(published, ["powers-of-ten", "decomposition", "rates-areas-volumes", "bounds-and-error", "market-sizing", "estimation-under-uncertainty"]);
+ const ids = new Set();
+ for (const topic of published) {
+   assert.ok(Array.isArray(PRACTICE[topic]) && PRACTICE[topic].length >= 3, topic + " needs practice");
+@@ -38,7 +38,7 @@ for (const topic of published) {
+     assert.equal(p.hints.length, 3, p.id + " must have three progressive hints");
+   }
+ }
+-assert.equal(ids.size, 15);
++assert.equal(ids.size, 23);
+ // Unpublished internal topics must not have lessons or practice
+ for (const t of GUESSTIMATION_TOPICS) if (!published.includes(t.id)) {
+   assert.ok(!(t.id in LESSONS) && !(t.id in PRACTICE), t.id + " is unpublished");
+-- 
+2.43.0
+
+
+From caa47a3e5020820a9685ddb2928406705ffd862f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 17:35:18 +0000
+Subject: [PATCH 4/7] Guesstimation: add one retry variant per non-challenge
+ problem (checkpoint: tests pass)
+
+---
+ guesstimation/index.html       |  36 +++++++++---
+ guesstimation/scoring.test.mjs |  11 ++++
+ guesstimation/variants.mjs     | 100 +++++++++++++++++++++++++++++++++
+ 3 files changed, 139 insertions(+), 8 deletions(-)
+ create mode 100644 guesstimation/variants.mjs
+
+diff --git a/guesstimation/index.html b/guesstimation/index.html
+index 99f085f..b5dcb0f 100644
+--- a/guesstimation/index.html
++++ b/guesstimation/index.html
+@@ -284,6 +284,7 @@
+     import { LESSONS } from "./lessons.mjs";
+     import { FIGURES } from "./figures.mjs";
+     import { PRACTICE } from "./practice.mjs";
++    import { VARIANTS } from "./variants.mjs";
+     import { parseEstimate, errorFactor, verdictFor } from "./scoring.mjs";
+ 
+     const $ = (id) => document.getElementById(id);
+@@ -318,6 +319,8 @@
+       const root = $("guesstimation-practice");
+       root.replaceChildren();
+       (PRACTICE[topicId] || []).forEach((item, index) => {
++        let current = item;
++        let usedVariant = false;
+         const card = document.createElement("div");
+         card.className = "guesstimation-practice-card";
+         const role = document.createElement("span");
+@@ -326,7 +329,6 @@
+         role.textContent = ROLE_LABEL[item.role] || item.role;
+         const q = document.createElement("p");
+         q.className = "guesstimation-quiz-question";
+-        q.textContent = (index + 1) + ". " + item.q;
+ 
+         const row = document.createElement("div");
+         row.className = "guesstimation-row";
+@@ -343,7 +345,10 @@
+         hintBtn.type = "button"; hintBtn.className = "guesstimation-btn"; hintBtn.textContent = "Hint";
+         const solBtn = document.createElement("button");
+         solBtn.type = "button"; solBtn.className = "guesstimation-btn"; solBtn.textContent = "Show solution";
+-        row.append(input, check, hintBtn, solBtn);
++        const newBtn = document.createElement("button");
++        newBtn.type = "button"; newBtn.className = "guesstimation-btn"; newBtn.textContent = "Try a new version";
++        newBtn.hidden = true;
++        row.append(input, check, hintBtn, solBtn, newBtn);
+ 
+         const verdict = document.createElement("p");
+         verdict.className = "guesstimation-verdict";
+@@ -352,32 +357,47 @@
+         const solution = document.createElement("div");
+         let shown = 0;
+ 
++        function load(problem, label) {
++          current = problem;
++          q.textContent = (index + 1) + ". " + (label ? label + " " : "") + problem.q;
++          input.value = ""; verdict.textContent = "";
++          hints.replaceChildren(); solution.replaceChildren();
++          shown = 0; hintBtn.disabled = false; solBtn.disabled = false; newBtn.hidden = true;
++        }
++
+         function doCheck() {
+           const guess = parseEstimate(input.value);
+           if (guess === null) { verdict.textContent = "Enter a positive number, such as 1.7e9 or 1,700,000,000."; return; }
+-          const f = errorFactor(guess, item.answer);
+-          verdict.textContent = verdictFor(f) + " You were off by a factor of " + fmt(f) + ". Reference value: " + fmt(item.answer) + " " + item.unit + ".";
++          const f = errorFactor(guess, current.answer);
++          verdict.textContent = verdictFor(f) + " You were off by a factor of " + fmt(f) + ". Reference value: " + fmt(current.answer) + " " + item.unit + ".";
+         }
+         check.addEventListener("click", doCheck);
+         input.addEventListener("keydown", (e) => { if (e.key === "Enter") doCheck(); });
+         hintBtn.addEventListener("click", () => {
+-          if (shown >= item.hints.length) return;
++          if (shown >= current.hints.length) return;
+           const p = document.createElement("p");
+           p.className = "guesstimation-hint";
+-          p.textContent = "Hint " + (shown + 1) + " of " + item.hints.length + ": " + item.hints[shown];
++          p.textContent = "Hint " + (shown + 1) + " of " + current.hints.length + ": " + current.hints[shown];
+           hints.append(p);
+           shown += 1;
+-          if (shown >= item.hints.length) hintBtn.disabled = true;
++          if (shown >= current.hints.length) hintBtn.disabled = true;
+         });
+         solBtn.addEventListener("click", () => {
+           solution.replaceChildren();
+           const p = document.createElement("p");
+           p.className = "guesstimation-solution";
+-          p.innerHTML = "<b>Solution.</b> " + item.solution + " <span class=\"guesstimation-note\">Seeing a solution is part of learning; try a fresh problem next to show you can do it alone.</span>";
++          p.innerHTML = "<b>Solution.</b> " + current.solution + " <span class=\"guesstimation-note\">Seeing a solution is part of learning. A new version with different numbers will show whether you can do it on your own.</span>";
+           solution.append(p);
+           solBtn.disabled = true;
++          if (!usedVariant && VARIANTS[item.id]) newBtn.hidden = false;
+           renderMath(solution);
+         });
++        newBtn.addEventListener("click", () => {
++          usedVariant = true;
++          load({ ...item, ...VARIANTS[item.id] }, "(New version)");
++          input.focus();
++        });
++        load(item, "");
+         card.append(role, q, row, verdict, hints, solution);
+         root.append(card);
+       });
+diff --git a/guesstimation/scoring.test.mjs b/guesstimation/scoring.test.mjs
+index cb7ecc6..12f5860 100644
+--- a/guesstimation/scoring.test.mjs
++++ b/guesstimation/scoring.test.mjs
+@@ -4,6 +4,7 @@ import { LESSONS } from "./lessons.mjs";
+ import { PRACTICE } from "./practice.mjs";
+ import { FIGURES } from "./figures.mjs";
+ import { GUESSTIMATION_TOPICS } from "./curriculum-data.mjs";
++import { VARIANTS } from "./variants.mjs";
+ 
+ // Parsing
+ assert.equal(parseEstimate("1.7e9"), 1.7e9);
+@@ -45,4 +46,14 @@ for (const t of GUESSTIMATION_TOPICS) if (!published.includes(t.id)) {
+ }
+ // Every published lesson with figures renders SVG with an accessible label
+ for (const [topic, figs] of Object.entries(FIGURES)) for (const f of figs) assert.match(f, /role="img" aria-label="[^"]+"/, topic);
++// Variants: every non-challenge problem has one, with its own hints, a different answer, and the same unit family
++for (const p of Object.values(PRACTICE).flat()) {
++  const v = VARIANTS[p.id];
++  if (p.role === "challenge") { assert.equal(v, undefined, p.id + " challenge needs no variant"); continue; }
++  assert.ok(v && v.q && v.solution, p.id + " needs a variant");
++  assert.ok(v.answer > 0 && Number.isFinite(v.answer) && v.answer !== p.answer, p.id + " variant answer");
++  assert.equal(v.hints.length, 3, p.id + " variant hints");
++  assert.notEqual(v.q, p.q, p.id + " variant must differ");
++}
++assert.deepEqual(Object.keys(VARIANTS).filter((id) => !ids.has(id)), [], "variants must belong to real problems");
+ console.log("Guesstimation: scoring, lesson/practice integrity and figure accessibility checks passed.");
+diff --git a/guesstimation/variants.mjs b/guesstimation/variants.mjs
+new file mode 100644
+index 0000000..2bef226
+--- /dev/null
++++ b/guesstimation/variants.mjs
+@@ -0,0 +1,100 @@
++/**
++ * One fresh variant per non-challenge problem, offered after the learner has seen a solution.
++ * Each variant changes the numbers or context but needs the same method. Answers are computed
++ * from the same constants that appear in the text, so text and answer cannot drift apart.
++ */
++const f = (x) => x.toLocaleString("en-US", { maximumFractionDigits: 2 });
++const sci = (x) => { const e = Math.floor(Math.log10(Math.abs(x))); return (x / 10 ** e).toPrecision(3).replace(/\.?0+$/, "") + "\\times10^{" + e + "}"; };
++const ln = Math.log, comb = (...ks) => Math.exp(Math.sqrt(ks.reduce((s, k) => s + ln(k) ** 2, 0)));
++const V = {};
++
++{ const a = 2340, b = 18, ans = a * b;
++  V["pt-1"] = { q: `A bus company moves ${f(a)} passengers per trip and runs ${b} trips a day. Round each number to one digit, then estimate the passengers carried per day.`, answer: ans,
++    hints: ["This is a product of two numbers.", "Round 2,340 to 2,000 and 18 to 20.", "Multiply and write the result in scientific notation."],
++    solution: `Rounded: \\(2000\\times20=4\\times10^{4}\\). Exact: \\(${f(a)}\\times${b}=${f(ans)}\\). The rounded estimate is within a factor of 1.1.` }; }
++{ const d = 3.84e8, c = 3e8, ans = d / c;
++  V["pt-2"] = { q: "Light travels at about 3×10^8 m/s. The Earth–Moon distance is about 3.84×10^8 m. How many seconds does light take to arrive?", answer: ans,
++    hints: ["Which formula links distance, speed and time?", "Time = distance ÷ speed. Check that metres cancel.", "Divide 3.84 by 3, and the powers of ten cancel."],
++    solution: `\\(t=\\dfrac{3.84\\times10^{8}}{3\\times10^{8}}=${f(ans)}\\) s, a little over a second.` }; }
++{ const ans = 30 * 24 * 3600;
++  V["pt-3"] = { q: "Estimate the number of seconds in a 30-day month.", answer: ans,
++    hints: ["Build it from days, hours, minutes and seconds.", "Seconds in a day: 60 × 60 × 24 = 86,400.", "Multiply by 30 and round as you go."],
++    solution: `\\(86{,}400\\times30=${f(ans)}\\approx2.6\\times10^{6}\\) s.` }; }
++{ const p = 1.3e9, l = 20, ans = p * l * 365 / 1000;
++  V["pt-4"] = { q: "A country has 1.3×10^9 people and each uses 20 litres of water a day for washing. How many cubic metres is that per year? (1 m³ = 1,000 litres.)", answer: ans,
++    hints: ["Work in litres per day first, then change units.", "People × litres per person, then × 365.", "Divide litres by 1,000 to get cubic metres."],
++    solution: `\\(1.3\\times10^{9}\\times20=2.6\\times10^{10}\\) L/day. Per year \\(\\times365\\approx9.5\\times10^{12}\\) L, which is \\(${sci(ans)}\\) m³.` }; }
++{ const ans = 3e6 * 0.4 * 2;
++  V["de-1"] = { q: "Estimate the cups of coffee drunk in a day in a city of 3×10^6 people. Anchors you may use: between 30% and 50% of people drink coffee regularly; a coffee drinker has 1 to 3 cups a day.", answer: ans,
++    hints: ["Write the unknown as a product of three factors.", "People × fraction who drink coffee × cups per drinker.", "Pick middle values: 0.4 and 2."],
++    solution: `\\(3\\times10^{6}\\times0.4\\times2=${sci(ans)}\\) cups a day. Any choice inside the ranges gives between about \\(0.9\\times10^{6}\\) and \\(4.5\\times10^{6}\\).` }; }
++{ const vol = 8 * 6 * 3, r = 0.02, bv = 4 / 3 * Math.PI * r ** 3, ans = vol * 0.64 / bv;
++  V["de-2"] = { q: "How many ping-pong balls fit in a classroom? Anchors: the room is about 8 m × 6 m × 3 m; a ball has diameter 4.0 cm; randomly packed spheres fill about 64% of the space.", answer: ans,
++    hints: ["Compare two volumes: the room and one ball.", "Number ≈ (room volume × 0.64) ÷ (volume of one ball).", "Ball volume is (4/3)πr³ with r = 0.02 m, about 3.4×10⁻⁵ m³."],
++    solution: `Room: \\(${vol}\\) m³. Usable: \\(${f(vol * 0.64)}\\) m³. One ball: \\(3.4\\times10^{-5}\\) m³. Count \\(\\approx${sci(ans)}\\).` }; }
++{ const ans = 1.5e6 / 4 * 30 / 15;
++  V["de-3"] = { q: "An illustrative city has 1.5×10^6 people. Assume 1 car per 4 people, each driven 30 km a day, and each does 15 km per litre. Estimate the petrol used per day.", answer: ans,
++    hints: ["Start from one car (bottom-up) and scale up.", "Cars = people ÷ 4. Petrol per car = distance ÷ efficiency.", "Check that km cancels, leaving litres."],
++    solution: `Cars: \\(3.75\\times10^{5}\\). Petrol each: \\(30/15=2\\) L. Total \\(${sci(ans)}\\) L per day.` }; }
++{ const ans = 24 * 3600 * 2 * 0.05 / 1000;
++  V["rv-1"] = { q: "A tap drips twice every second, and one drop is about 0.05 mL. How many litres leak in a day? (1 day = 86,400 s; 1 L = 1,000 mL.)", answer: ans,
++    hints: ["This is a rate problem: amount = rate × time.", "Drops in a day = 2 × 86,400. Volume per drop = 0.05 mL.", "Convert millilitres to litres at the end."],
++    solution: `\\(172{,}800\\times0.05\\) mL \\(=8{,}640\\) mL \\(=${f(ans)}\\) L.` }; }
++{ const ring = 2 * (6 + 3) * 2.5, ans = ring * 2 / 8;
++  V["rv-2"] = { q: "A room is 6 m × 3 m with 2.5 m high walls. Paint the four walls with two coats, ignoring doors and windows. One litre covers 8 m². How many litres?", answer: ans,
++    hints: ["Which surface is being painted?", "The walls form a ring of length 2(6 + 3) metres and height 2.5 m.", "Area × 2 coats ÷ 8 m² per litre."],
++    solution: `Wall area \\(=18\\times2.5=${ring}\\) m². Two coats: \\(${ring * 2}\\) m². Paint: \\(${ring * 2}/8=${f(ans)}\\) L.` }; }
++{ const litres = 10 * 4 * 1.5 * 1000, ans = litres / 50 / 60;
++  V["rv-3"] = { q: "A tank is 10 m × 4 m × 1.5 m and is filled by a pump delivering 50 litres per minute. How many hours does it take? (1 m³ = 1,000 L.)", answer: ans,
++    hints: ["Find the volume first, then convert units.", "Volume in litres ÷ rate in litres per minute gives minutes.", "Divide minutes by 60 for hours."],
++    solution: `Volume \\(60\\) m³ \\(=${f(litres)}\\) L. Time \\(=${f(litres)}/50=${f(litres / 50)}\\) min \\(=${f(ans)}\\) h.` }; }
++{ const ans = 80 * 50 * 4;
++  V["rv-4"] = { q: "How many people can stand in a ground of 80 m × 50 m if a standing crowd packs 4 people per square metre?", answer: ans,
++    hints: ["Which family is this: rate, area or volume?", "Area first, then density times area.", "80 × 50 = 4,000 m²."],
++    solution: `\\(4{,}000\\) m² \\(\\times4=${f(ans)}\\) people.` }; }
++{ const ans = Math.sqrt(500 * 80000);
++  V["be-1"] = { q: "You are sure a quantity is at least 500 and at most 80,000. Give the geometric-mean estimate.", answer: ans,
++    hints: ["The geometric mean sits halfway on a log scale.", "Compute √(low × high).", "500 × 80,000 = 4×10^7."],
++    solution: `\\(\\sqrt{500\\times80000}=\\sqrt{4\\times10^{7}}\\approx${f(ans)}\\). The ordinary average, 40,250, is about 6 times larger.` }; }
++{ const ans = 3 ** 8;
++  V["be-2"] = { q: "An estimate multiplies 8 independent factors, each of which could be wrong by at most a factor of 3. What is the largest possible total error factor?", answer: ans,
++    hints: ["Worst case: all eight errors push the same direction.", "Each error multiplies the total by 3.", "Compute 3 to the power of 8."],
++    solution: `\\(3^{8}=${f(ans)}\\). In practice errors partly cancel, so the typical error is far smaller.` }; }
++{ const per = 300 * 400 * 6, ans = 1e10 / per;
++  V["be-3"] = { q: "A book has 300 pages, about 400 words per page and about 6 characters per word (counting the space). How many such books contain 10^10 characters of text?", answer: ans,
++    hints: ["First estimate the characters in one book.", "Pages × words per page × characters per word.", "Then divide 10^10 by that."],
++    solution: `One book: \\(300\\times400\\times6=${f(per)}\\). Books: \\(10^{10}/${f(per)}\\approx${f(ans)}\\).` }; }
++{ const hh = 8e5 / 5, buyers = hh / 8, packs = buyers * 3 * 52, ans = packs * 120;
++  V["ms-1"] = { q: "An illustrative town has 8×10^5 people, 5 per household. Assume 1 household in 8 buys packs of tea, 3 packs a week, at ₹120 a pack. Estimate the yearly spend in rupees. (Use 52 weeks.)", answer: ans,
++    hints: ["Which unit of counting fits here: people or households?", "Households = people ÷ 5, buyers = ÷ 8 of those, packs per year per household = 3 × 52.", "Multiply all factors, finishing with ₹120 per pack."],
++    solution: `Households \\(${f(hh)}\\); buyers \\(${f(buyers)}\\); packs a year \\(${f(packs)}\\); spend \\(${f(packs)}\\times120=${f(ans)}\\) rupees.` }; }
++{ const packs = 3.12e6, cap = 150 * 3 * 250, ans = packs / cap;
++  V["ms-2"] = { q: "The town in the previous problem buys 3.12×10^6 packs a year. One van carries 150 packs, makes 3 trips a day and works 250 days a year. How many vans are needed?", answer: ans,
++    hints: ["Find one van's yearly capacity first.", "Capacity = 150 × 3 × 250 packs per year.", "Divide total demand by one van's capacity."],
++    solution: `One van: \\(150\\times3\\times250=${f(cap)}\\) packs a year. Vans: \\(3.12\\times10^{6}/${f(cap)}\\approx${f(ans)}\\).` }; }
++{ const wk = 1.5e4 * 10 + 3.5e4 * 3, ans = wk / 7;
++  V["ms-3"] = { q: "A town has 5×10^4 households. 30% are heavy users who buy 10 kg of rice a week; the other 70% buy 3 kg a week. How many kilograms does the town buy per day?", answer: ans,
++    hints: ["Do not average the two groups; treat each segment separately.", "Heavy: 1.5×10^4 households × 10. Light: 3.5×10^4 households × 3. Add for kg per week.", "Divide the weekly total by 7."],
++    solution: `Weekly: \\(1.5\\times10^{5}+1.05\\times10^{5}=${f(wk)}\\) kg. Per day: \\(${f(wk)}/7\\approx${f(ans)}\\) kg.` }; }
++{ const td = 2e6 / 20, bu = 4000 * 10, ans = Math.sqrt(td * bu);
++  V["ms-4"] = { q: "Two routes estimate daily auto-rickshaw rides in a city. Top-down: 2×10^6 people, 1 in 20 rides a day. Bottom-up: 4,000 rickshaws × 10 rides a day. Combine the two with the geometric mean.", answer: ans,
++    hints: ["First compute each route's estimate separately.", "Top-down = 2×10^6 ÷ 20. Bottom-up = 4,000 × 10.", "The geometric mean is √(top-down × bottom-up)."],
++    solution: `Top-down \\(${f(td)}\\); bottom-up \\(${f(bu)}\\). They differ by \\(2.5\\times\\). Geometric mean \\(\\sqrt{${f(td)}\\times${f(bu)}}\\approx${f(ans)}\\).` }; }
++{ const ans = comb(...Array(16).fill(2));
++  V["eu-1"] = { q: "You multiply 16 independent factors, each with typical error factor 2. Use the quadrature rule to find the combined typical error factor.", answer: ans,
++    hints: ["Log errors combine in quadrature, not by simple addition.", "Each has s = ln 2, so s_total = √16 × ln 2.", "Then k_total = 2^√16."],
++    solution: `\\(2^{\\sqrt{16}}=2^{4}=${f(ans)}\\). The worst case \\(2^{16}=65{,}536\\) needs every error to push the same way.` }; }
++{ const ans = comb(3, 3, 3, 3);
++  V["eu-2"] = { q: "Now 4 independent factors, each with typical error factor 3. What is the combined typical error factor?", answer: ans,
++    hints: ["Same rule, with n = 4 and error factor 3.", "k_total = 3^√n.", "√4 = 2."],
++    solution: `\\(3^{\\sqrt4}=3^{2}=${f(ans)}\\). Compare the worst case \\(3^{4}=81\\).` }; }
++{ const ans = comb(2, 2, 4);
++  V["eu-3"] = { q: "Three independent factors have typical error factors 2, 2 and 4. Find the combined typical error factor. (ln 2 = 0.693, ln 4 = 1.386.)", answer: ans,
++    hints: ["Convert each error factor to its log, then combine in quadrature.", "Square each log and add: 0.481 + 0.481 + 1.922.", "Take the square root, then exponentiate."],
++    solution: `\\(\\sqrt{2.884}=1.698\\), and \\(e^{1.698}\\approx${f(ans)}\\). The factor 4 dominates.` }; }
++{ const ans = comb(2, 2, 2);
++  V["eu-4"] = { q: "Three independent factors have typical error factors 6, 2 and 2. You bring the worst one down from 6 to 2. What is the new combined typical error factor? (ln 2 = 0.693.)", answer: ans,
++    hints: ["After the improvement, all three factors are 2.", "Add the squared logs: three times 0.481.", "Square root, then exponentiate. Compare with the old value of about 7.7."],
++    solution: `\\(\\sqrt{3}\\ln2=1.201\\), \\(e^{1.201}\\approx${f(ans)}\\). Before, the combined factor was about 7.7, so fixing the biggest uncertainty cut the error by more than half.` }; }
++
++export const VARIANTS = V;
+-- 
+2.43.0
+
+
+From e2796873d7ab59189b0cdb524c90aaef31feab57 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 17:40:32 +0000
+Subject: [PATCH 5/7] Link Guesstimation from Quant interview prep; fix search
+ category; add handoff (checkpoint: validators pass)
+
+---
+ docs/GUESSTIMATION_HANDOFF_2026-12-19.md | 49 ++++++++++++++++++++++++
+ quant-trading/math-links.mjs             | 10 ++++-
+ shared/studies/academic-navigation.json  |  6 +--
+ shared/studies/academic-taxonomy.json    |  2 +-
+ studies-catalog.js                       | 11 ++++++
+ 5 files changed, 73 insertions(+), 5 deletions(-)
+ create mode 100644 docs/GUESSTIMATION_HANDOFF_2026-12-19.md
+
+diff --git a/docs/GUESSTIMATION_HANDOFF_2026-12-19.md b/docs/GUESSTIMATION_HANDOFF_2026-12-19.md
+new file mode 100644
+index 0000000..b926159
+--- /dev/null
++++ b/docs/GUESSTIMATION_HANDOFF_2026-12-19.md
+@@ -0,0 +1,49 @@
++# Guesstimation section — handoff
++
++**Date:** 2026-12-19  
++**Base main:** `ef2801a` (PR #613 merge)  
++**Branch:** `feat/guesstimation-section-20261218` (local; not pushed)  
++**Owner route:** `/guesstimation/` under Mathematics → Applied Mathematics (Branch 09)
++
++## Learner outcome
++A learner can estimate an unknown quantity by splitting it into factors, state the answer as a number with a typical error factor, check it by units, scale and a second route, and see how far off they were.
++
++## Placement and reuse decision
++- **Placement:** general theory, so it belongs in Mathematics (placement rule: a learner who never trades still needs it). Quant Trading only links to it.
++- **Reuse decision: Borrow.** The Combinatorics architecture was reused unchanged: `lessons.mjs`, `figures.mjs`, `curriculum-data.mjs` (internal), `registration.ts`, taxonomy entry, Studies registration, catalogue and navigation generators, nav sync, content engine and search. No new curriculum engine, registry, progress store or build step.
++- **Quant bridge:** one `guesstimation` area in `quant-trading/math-links.mjs`, referenced (purpose `recommended`) from `quant-interview-prep`. No Quant content was copied.
++- Prior work inspected: no Guesstimation branch or PR existed; closed Math Trainer PRs on "estimation" concern unrelated rounding tolerance.
++
++## Design record (outcome → teaching → practice)
++| Outcome (observable) | Lesson | Core / canonical / mastery problems |
++| --- | --- | --- |
++| Write and multiply numbers in scientific notation; round to one digit; check units | powers-of-ten | pt-1, pt-2, pt-3 (seconds in a year), pt-4 |
++| Decompose an unknown into a unit-consistent chain; use top-down and bottom-up | decomposition | de-1 (tea), de-2 (golf balls), de-3 |
++| Choose rate, area or volume and convert units | rates-areas-volumes | rv-1 … rv-4 |
++| Bound a quantity, take a geometric mean, express error as a ratio | bounds-and-error | be-1, be-2, be-3; be-4 is Challenge (piano tuners, not gating) |
++| Size a market with a funnel, segments and a second route | market-sizing | ms-1 … ms-4 |
++| Combine independent error factors and decide where to improve | estimation-under-uncertainty | eu-1 … eu-4 |
++
++Each non-challenge problem states the anchors it needs, has three progressive hints, a full solution and one fresh variant (`variants.mjs`) offered after a solution is viewed. Reference answers are computed from the stated anchors, not from official statistics.
++
++## Frameworks applied (what changed a decision)
++- Constructive alignment (CMU Eberly): each outcome above has a lesson, worked examples and scored practice.
++- How People Learn II: hints before solution, a fresh variant after a viewed solution, mixed problems in later lessons (ms-4, eu-4).
++- CAST UDL: diagrams carry text labels and an `aria-label`; meaning is not colour-only.
++- Not applied: LOCF/ABET/CS2023 were not used as syllabus sources; scope was set by the placement rule and standard estimation texts' common problem families (seconds in a year, golf balls, piano tuners, market sizing). **No edition-level reference audit was recorded; this is a gap.**
++
++## Validation run (local, 2026-12-19)
++Passed: `guesstimation/scoring.test.mjs` (23 problems, 22 variants, figures), taxonomy, mathematics hub, learner-facing boundary, quant-trading, reference-registrations, registry, curriculum-integrity, quality contract/dependencies, content-engine build/validate/test, content-registration validator, search-index build/test, academic navigation `--check`, nav sync `--check`.
++
++## Not done (stated honestly)
++- No independent subject-matter review and no cold-solvability review by a second person; answers were checked arithmetically only.
++- Page not exercised in a browser (script syntax-checked; KaTeX rendering of the ₹ symbol and layout unverified).
++- Scoring bands (1.5×, 3×, 10×) and the quadrature error model are editorial teaching choices, stated as such in the lessons.
++- No persisted progress; no reward or Math Trainer integration.
++- Full CI on the PR head and Cloudflare production were not run.
++- Readiness is `partial`: six lessons, no assessment beyond scored practice.
++
++## Next actions
++1. Independent review of every Core problem and solution.
++2. Browser check of `/guesstimation/` in light and dark themes and on a narrow screen.
++3. Decide whether to connect practice results to the existing progress/rewards contracts.
+diff --git a/quant-trading/math-links.mjs b/quant-trading/math-links.mjs
+index 9ca0059..59adc2c 100644
+--- a/quant-trading/math-links.mjs
++++ b/quant-trading/math-links.mjs
+@@ -40,6 +40,13 @@ export const MATH_AREAS = {
+     canonicalContentId: "reasoning-course",
+     purpose: "recommended",
+   },
++  guesstimation: {
++    catalog: "guesstimation",
++    role: "Fermi estimation and order-of-magnitude reasoning",
++    ownerDisciplineId: "guesstimation",
++    canonicalContentId: "guesstimation-course",
++    purpose: "recommended",
++  },
+   optimisation: {
+     catalog: null,
+     role: "Portfolio and strategy optimisation",
+@@ -95,7 +102,7 @@ export const TOPIC_MATH_SUPPORT = {
+   "position-sizing-kelly": [["probability", "Growth rate of a repeated bet."], ["calculus", "Maximising expected log wealth."]],
+   "backtesting": [["statistics", "Selection bias, multiple testing and the deflated Sharpe ratio."]],
+   "risk-management": [["probability", "Tail probabilities and loss distributions."], ["statistics", "Estimating risk measures from data."]],
+-  "quant-interview-prep": [["probability", "The core of most interview problems."], ["logical-reasoning", "Clear step-by-step reasoning under time pressure."]]
++  "quant-interview-prep": [["probability", "The core of most interview problems."], ["logical-reasoning", "Clear step-by-step reasoning under time pressure."], ["guesstimation", "Practise reasoning to a sensible number and saying how sure you are, the skill behind quick size and rough-value questions."]]
+ };
+ 
+ // Stable IDs of the exact foundational lessons used by each Quant topic. The owning
+@@ -194,6 +201,7 @@ const MATH_CONTENT_LABELS = {
+   "matrix-algebra": "Matrix algebra",
+   "game-theory-course": "Game Theory workspace",
+   "reasoning-course": "Logical Reasoning archive",
++  "guesstimation-course": "Guesstimation (Fermi estimation)",
+   partials: "Partial derivatives",
+   markov: "Markov chains",
+   limits: "Functions and limits",
+diff --git a/shared/studies/academic-navigation.json b/shared/studies/academic-navigation.json
+index a650273..457316a 100644
+--- a/shared/studies/academic-navigation.json
++++ b/shared/studies/academic-navigation.json
+@@ -636,7 +636,7 @@
+       "kind": "subject",
+       "parentId": "applied-mathematics",
+       "route": "guesstimation/",
+-      "searchCategory": "Mathematics",
++      "searchCategory": "Guesstimation",
+       "registrationId": "guesstimation",
+       "status": "available",
+       "curriculumReadiness": "partial",
+@@ -1304,7 +1304,7 @@
+       "title": "Guesstimation",
+       "kind": "subject",
+       "parentId": "applied-mathematics",
+-      "searchCategory": "Mathematics",
++      "searchCategory": "Guesstimation",
+       "breadcrumbs": [
+         {
+           "id": "studies-disciplines",
+@@ -1596,7 +1596,7 @@
+     },
+     {
+       "prefix": "guesstimation/",
+-      "category": "Mathematics",
++      "category": "Guesstimation",
+       "taxonomyId": "guesstimation"
+     },
+     {
+diff --git a/shared/studies/academic-taxonomy.json b/shared/studies/academic-taxonomy.json
+index e47e9b9..57eb2ef 100644
+--- a/shared/studies/academic-taxonomy.json
++++ b/shared/studies/academic-taxonomy.json
+@@ -292,7 +292,7 @@
+                   "registrationId": "guesstimation",
+                   "curriculumReadiness": "partial",
+                   "description": "Fermi estimation: orders of magnitude, decomposition, bounds and error.",
+-                  "searchCategory": "Mathematics"
++                  "searchCategory": "Guesstimation"
+                 },
+                 {
+                   "id": "optimization",
+diff --git a/studies-catalog.js b/studies-catalog.js
+index 69392e6..c487f7c 100644
+--- a/studies-catalog.js
++++ b/studies-catalog.js
+@@ -5717,6 +5717,17 @@ globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES = {
+         "route": "/logical-reasoning/studies",
+         "curriculumReadiness": "published",
+         "resolvedViaAlias": false
++      },
++      {
++        "ownerDisciplineId": "guesstimation",
++        "ownerTitle": "Guesstimation",
++        "canonicalContentId": "guesstimation-course",
++        "label": "Guesstimation (Fermi estimation)",
++        "purpose": "recommended",
++        "usageNote": "Practise reasoning to a sensible number and saying how sure you are, the skill behind quick size and rough-value questions.",
++        "route": "/",
++        "curriculumReadiness": "partial",
++        "resolvedViaAlias": false
+       }
+     ],
+     "quant-careers-applications": []
+-- 
+2.43.0
+
+
+From c6e2cf50222a90fa7eb9b09ec7316927e1bc5fbe Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 17:47:15 +0000
+Subject: [PATCH 6/7] Handoff: record jsdom flow check and add manual first-use
+ checklist
+
+---
+ docs/GUESSTIMATION_HANDOFF_2026-12-19.md | 11 ++++++++++-
+ 1 file changed, 10 insertions(+), 1 deletion(-)
+
+diff --git a/docs/GUESSTIMATION_HANDOFF_2026-12-19.md b/docs/GUESSTIMATION_HANDOFF_2026-12-19.md
+index b926159..786ef8b 100644
+--- a/docs/GUESSTIMATION_HANDOFF_2026-12-19.md
++++ b/docs/GUESSTIMATION_HANDOFF_2026-12-19.md
+@@ -37,12 +37,21 @@ Passed: `guesstimation/scoring.test.mjs` (23 problems, 22 variants, figures), ta
+ 
+ ## Not done (stated honestly)
+ - No independent subject-matter review and no cold-solvability review by a second person; answers were checked arithmetically only.
+-- Page not exercised in a browser (script syntax-checked; KaTeX rendering of the ₹ symbol and layout unverified).
++- Page not exercised in a real browser. The page script was run once in a simulated DOM (jsdom, scratch test not committed because the repo has no `package.json`): topic switching, input parsing, scoring bands, three hints, solution, one fresh variant per problem, challenge card and figures behaved as designed. Layout, theme colours, focus order and KaTeX rendering (including ₹) remain unverified.
+ - Scoring bands (1.5×, 3×, 10×) and the quadrature error model are editorial teaching choices, stated as such in the lessons.
+ - No persisted progress; no reward or Math Trainer integration.
+ - Full CI on the PR head and Cloudflare production were not run.
+ - Readiness is `partial`: six lessons, no assessment beyond scored practice.
+ 
++## Manual first-use checklist (real browser)
++1. Open `/guesstimation/`; all six lessons appear in the sidebar and the first lesson shows with its figure and maths rendered (no raw `\(` text).
++2. Type `1.7e9`, `1,700,000,000` and `1.7 x 10^9` in a problem; each is accepted. Type `abc`; a plain message appears.
++3. Use Hint three times, then Show solution; the Try a new version button appears once, and a second solution does not offer another.
++4. Switch theme (dark/light) and confirm figures, input, buttons and hint boxes stay readable.
++5. Narrow the window to phone width; the row of buttons wraps and nothing scrolls sideways.
++6. Tab through a problem with the keyboard: input, Check, Hint, Show solution, Try a new version are reachable, and Enter in the input checks.
++7. Open `/mathematics/` and `/quant-trading/` (Quant interview prep); the Guesstimation links resolve.
++
+ ## Next actions
+ 1. Independent review of every Core problem and solution.
+ 2. Browser check of `/guesstimation/` in light and dark themes and on a narrow screen.
+-- 
+2.43.0
+
+
+From fe453c8ae83c0fb61b17ea47a9145bc8f0a3d6ec Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 15:18:04 +0000
+Subject: [PATCH 7/7] Rebase onto current main: regenerate studies catalog,
+ update handoff base
+
+---
+ docs/GUESSTIMATION_HANDOFF_2026-12-19.md |  2 +-
+ studies-catalog.js                       | 12 ++++++++++++
+ 2 files changed, 13 insertions(+), 1 deletion(-)
+
+diff --git a/docs/GUESSTIMATION_HANDOFF_2026-12-19.md b/docs/GUESSTIMATION_HANDOFF_2026-12-19.md
+index 786ef8b..c31e345 100644
+--- a/docs/GUESSTIMATION_HANDOFF_2026-12-19.md
++++ b/docs/GUESSTIMATION_HANDOFF_2026-12-19.md
+@@ -1,7 +1,7 @@
+ # Guesstimation section — handoff
+ 
+ **Date:** 2026-12-19  
+-**Base main:** `ef2801a` (PR #613 merge)  
++**Base main:** `f7061f1` (rebased from `ef2801a` on 2026-12-20)  
+ **Branch:** `feat/guesstimation-section-20261218` (local; not pushed)  
+ **Owner route:** `/guesstimation/` under Mathematics → Applied Mathematics (Branch 09)
+ 
+diff --git a/studies-catalog.js b/studies-catalog.js
+index c487f7c..d854d4f 100644
+--- a/studies-catalog.js
++++ b/studies-catalog.js
+@@ -4620,6 +4620,18 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
+         "symbol": "≈"
+       }
+     ],
++    "content": [
++      {
++        "id": "guesstimation-course",
++        "kind": "course",
++        "title": "Guesstimation",
++        "description": "Published Guesstimation learning materials.",
++        "route": "/",
++        "capabilities": [
++          "theory"
++        ]
++      }
++    ],
+     "capabilities": [
+       "theory"
+     ]
+-- 
+2.43.0
+
