@@ -568,7 +568,7 @@ function nextRscModuleForPath(pathname) {
   const segments = pathname.split("/").filter(Boolean);
   if (segments.length < 2 || !NEXT_RSC_MODULE_ROOTS.has(segments[0])) return null;
   const filename = segments[segments.length - 1];
-  return /^(?:index|__next\.[^/]+)\.txt$/i.test(filename) ? segments[0] : null;
+  return /^(?:index|__next\.[^/.][^/]*)\.txt$/i.test(filename) ? segments[0] : null;
 }
 
 function rscGuardResponse(status) {
