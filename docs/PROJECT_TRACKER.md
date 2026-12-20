@@ -1,5 +1,14 @@
-**Last updated:** 2026-12-20 (IST; current main `5d7df48e82bf33aef74a545f872acab8440a1e49`; latest verified production Worker `e31fea6e-f3c8-4ad8-803e-7fdec205605f`; no production release initiated).
+**Last updated:** 2026-12-20 (IST; current main `3a98c14f7694c13fd7ae2bf50f83e32f90c49342`; latest known production Worker `e31fea6e-f3c8-4ad8-803e-7fdec205605f`; automatic release PR #1000 in validation).
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
+
+## Current checkpoint — all five generated exports merged; automatic release gate in review
+
+- PR #994 merged Guesstimation source and six lesson-backed topics to Mathematics. It is included in Content Processing Engine, search and navigation validation; it does not need a separate static-module export.
+- All five pending generated exports are now merged: #995 Logical Reasoning (`ad1b5f5`), #996 Statistics (`3a98c14`), #997 Metallurgy (`7c9c3ef`), #998 Linear Algebra (`73e3df1`) and #999 Probability (`4c29831`). Their exact-head module builds, content-engine checks, isolated five-module Cloudflare asset-tree assembly and latest Agent PR evidence gates passed.
+- PR #1000 adds a main-push trigger to the existing deployment workflow. It preserves the existing five-export source/build-ID freshness checks, exact Worker-version production smoke, Maths Trainer browser verification and search verification. If an export is missing or stale on an automatic push, deployment is skipped with a summary; manual dispatch remains available and stale exports still fail closed.
+- The five export PRs do not themselves deploy because the current main release workflow is still manual-only. No new production Worker version is claimed. Latest known deployed Worker remains `e31fea6e-f3c8-4ad8-803e-7fdec205605f` pending the guarded automation merge and a successful deployment/smoke run.
+
+---
 
 ## Current checkpoint — production smoke verified; release remains manual-only
 
