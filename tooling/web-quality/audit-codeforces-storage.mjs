@@ -15,14 +15,18 @@ const pageErrors = [];
 page.on("pageerror", (error) => pageErrors.push(error.message));
 
 try {
-  await page.addInitScript(({ key, initialValue }) => {
+  const initScript = `(() => {
+    const key = ${JSON.stringify(storageKey)};
+    const initialValue = ${JSON.stringify(seed)};
     if (localStorage.getItem(key) === null) localStorage.setItem(key, initialValue);
     const originalGet = Storage.prototype.getItem;
     const originalSet = Storage.prototype.setItem;
+    window.__vcStorageAudit = { injected: true, readFailures: 0, writeFailures: 0 };
 
     Storage.prototype.getItem = function (name) {
       if (name === key && sessionStorage.getItem("__vc_read_fail_once") !== "1") {
         sessionStorage.setItem("__vc_read_fail_once", "1");
+        window.__vcStorageAudit.readFailures += 1;
         throw new DOMException("Simulated browser storage read failure", "SecurityError");
       }
       return originalGet.call(this, name);
@@ -31,21 +35,34 @@ try {
     Storage.prototype.setItem = function (name, value) {
       if (name === key && sessionStorage.getItem("__vc_write_fail_once") !== "1") {
         sessionStorage.setItem("__vc_write_fail_once", "1");
+        window.__vcStorageAudit.writeFailures += 1;
         throw new DOMException("Simulated browser storage quota failure", "QuotaExceededError");
       }
       return originalSet.call(this, name, value);
     };
-  }, { key: storageKey, initialValue: seed });
+  })();`;
+  await page.addInitScript(initScript);
 
   const response = await page.goto(target, { waitUntil: "domcontentloaded", timeout: 90000 });
   if (!response?.ok()) fail("Codeforces route failed: HTTP " + (response?.status() ?? "no response"));
+  if (!(await page.evaluate(() => window.__vcStorageAudit?.injected))) fail("storage failure injection did not initialize before application scripts");
 
   await page.waitForSelector("#cf-vc-section", { timeout: 30000 });
-  await page.waitForFunction(
-    () => document.querySelector("#cf-vc-list")?.textContent?.includes("Saved virtual-contest progress could not be read safely"),
-    null,
-    { timeout: 30000 },
-  );
+  try {
+    await page.waitForFunction(
+      () => document.querySelector("#cf-vc-list")?.textContent?.includes("Saved virtual-contest progress could not be read safely"),
+      null,
+      { timeout: 15000 },
+    );
+  } catch (error) {
+    const diagnostic = await page.evaluate(() => ({
+      audit: window.__vcStorageAudit,
+      issues: window.LimitlessStorageHealth?.getIssues(),
+      listText: document.querySelector("#cf-vc-list")?.textContent,
+      statusText: document.querySelector("#cf-vc-status")?.textContent,
+    }));
+    fail("storage read failure did not block contest actions: " + JSON.stringify(diagnostic) + "; " + error.message);
+  }
 
   const readBanner = page.locator(".cf-storage-health");
   if (!(await readBanner.isVisible())) fail("storage read failure did not produce the accessible recovery banner");
