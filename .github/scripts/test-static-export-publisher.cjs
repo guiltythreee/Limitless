@@ -70,19 +70,16 @@ test("Statistics caller keeps its build and wires the exact artifact and freshne
 });
 
 
-test("publisher-only changes do not start a production deployment before the generated export is merged", () => {
-  const ignoreBlock = deploy.match(/paths-ignore:\n([\s\S]*?)\n  workflow_dispatch:/)?.[1] ?? "";
-  assert.match(ignoreBlock, /\.github\/workflows\/publish-static-export\.yml/);
-  assert.match(ignoreBlock, /\.github\/scripts\/test-static-export-publisher\.cjs/);
-  assert.match(ignoreBlock, /\.github\/scripts\/merge-static-export-assets\.cjs/);
-  assert.match(ignoreBlock, /\.github\/workflows\/deploy-cloudflare\.yml/);
+test("publisher-only changes cannot start a production deployment", () => {
+  assert.doesNotMatch(deploy, /^  push:/m, "production deployment must not have a push trigger");
+  assert.match(deploy, /^  workflow_dispatch:\s*$/m, "production deployment must remain manually dispatchable");
+  assert.match(deploy, /if: github\.event_name == 'workflow_dispatch' && github\.ref == 'refs\/heads\/main'/);
 });
 
-test("Statistics source changes build first while generated exports retain the production deploy trigger", () => {
-  const ignoreBlock = deploy.match(/paths-ignore:\n([\s\S]*?)\n  workflow_dispatch:/)?.[1] ?? "";
+test("Statistics source changes retain their build trigger without any automatic production deploy", () => {
   assert.ok(statistics.includes('"statistics-source/**"'));
-  assert.ok(ignoreBlock.includes('"statistics-source/**"'));
-  assert.ok(!ignoreBlock.includes('"statistics/**"'));
+  assert.doesNotMatch(deploy, /^  push:/m, "Statistics source changes must never deploy through a main push");
+  assert.match(deploy, /if: github\.event_name == 'workflow_dispatch'/);
 });
 
 test("publisher and contract-test changes trigger Statistics validation on push and pull request", () => {
@@ -231,11 +228,10 @@ test("production smoke applies the homepage quality guard to all five module roo
   }
 });
 
-test("homepage quality validator changes do not trigger production deployment by themselves", () => {
-  const ignoreBlock = deploy.match(/paths-ignore:\n([\s\S]*?)\n  workflow_dispatch:/)?.[1] ?? "";
-  for (const path of ["scripts/verify-static-export-pages.mjs", "scripts/test-static-export-pages.mjs"]) {
-    assert.ok(ignoreBlock.includes(`"${path}"`), `${path} must remain validation-only`);
-  }
+test("homepage quality validator changes cannot trigger production deployment", () => {
+  assert.doesNotMatch(deploy, /^  push:/m, "validation-only changes must not deploy on main pushes");
+  assert.match(deploy, /if: github\.event_name == 'workflow_dispatch'/,
+    "only deliberate manual dispatch may run the production deploy job");
 });
 test("all static-export publishers use REST-based exact branch/base PR discovery and recover create races", () => {
   const publisherWorkflows = [
