@@ -5,7 +5,7 @@ import { readFile } from "node:fs/promises";
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 
 function scriptTags(source) {
-  return [...source.matchAll(/<script\\b[^>]*>/gi)].map(([tag]) => tag);
+  return [...source.matchAll(/<script\b[^>]*>/gi)].map(([tag]) => tag);
 }
 
 test("homepage application scripts are deferred", () => {
@@ -19,7 +19,7 @@ test("homepage application scripts are deferred", () => {
   for (const source of expected) {
     const tag = scriptTags(html).find((item) => item.includes(source));
     assert.ok(tag, `Missing homepage script: ${source}`);
-    assert.match(tag, /\\bdefer(?:\\s|>|=)/i, `${source} must not block HTML parsing`);
+    assert.match(tag, /\bdefer(?:\s|>|=)/i, `${source} must not block HTML parsing`);
   }
 });
 
@@ -35,7 +35,7 @@ test("homepage Supabase runtime is deferred in dependency order", () => {
   const positions = expected.map((source) => {
     const index = tags.findIndex((tag) => tag.includes(source));
     assert.notEqual(index, -1, `Missing account runtime script: ${source}`);
-    assert.match(tags[index], /\\bdefer(?:\\s|>|=)/i, `${source} must not block HTML parsing`);
+    assert.match(tags[index], /\bdefer(?:\s|>|=)/i, `${source} must not block HTML parsing`);
     return index;
   });
   assert.deepEqual(positions, [...positions].sort((a, b) => a - b), "Account runtime dependency order must remain unchanged");
