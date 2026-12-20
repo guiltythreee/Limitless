@@ -60,6 +60,7 @@ on:
       - "scripts/verify-static-export-stage.mjs"
       - "scripts/verify-static-assets-production.mjs"
       - "scripts/homepage-script-references.mjs"
+      - "tools/typing-next-source/e2e/math-trainer.spec.ts"
       - "scripts/test-static-export-production-routes.mjs"
       - "scripts/verify-static-export-pages.mjs"
       - "scripts/test-static-export-pages.mjs"
