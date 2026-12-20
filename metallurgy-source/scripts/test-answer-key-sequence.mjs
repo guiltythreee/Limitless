@@ -3,6 +3,8 @@
 // four-position null model. Aggregate positional bias is checked separately by
 // test-answer-key-balance.mjs; short-window quotas and duplicate windows are not
 // independent evidence of bias and create frequent false positives.
+// The MT203 topic modules own question content; this script is only the
+// answer-position sequence validation boundary.
 import assert from "node:assert/strict";
 import { TOPIC_IDS } from "../app/mt203/types.ts";
 import { TOTAL_QUESTIONS } from "../app/data/qbank/meta.ts";
