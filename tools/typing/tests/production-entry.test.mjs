@@ -6,21 +6,31 @@ import { dirname, join } from "node:path";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const shell = readFileSync(join(root, "tools/typing/index.html"), "utf8");
-const legacy = readFileSync(join(root, "tools/typing/bookkeys.html"), "utf8");
+const route = readFileSync(join(root, "tools/typing/bookkeys.html"), "utf8");
+const legacy = readFileSync(join(root, "tools/typing/bookkeys-legacy.html"), "utf8");
 const deploy = readFileSync(join(root, ".github/workflows/deploy-cloudflare.yml"), "utf8");
-const smoke = readFileSync(join(root, "scripts/verify-bookkeys-production.mjs"), "utf8");
 
-test("production shell opens the generated React app directly", () => {
-  assert.match(shell, /<iframe[^>]+src=["']bookkeys-app\//i);
-  assert.doesNotMatch(shell, /<iframe[^>]+src=["']bookkeys\.html["']/i);
+test("production shell opens the preserved standalone Bookkeys implementation", () => {
+  assert.match(shell, /<iframe[^>]+src=["']bookkeys-legacy\.html["']/i);
+  assert.doesNotMatch(shell, /<iframe[^>]+src=["']bookkeys-app\//i);
+  assert.match(legacy, /<title>Bookkeys<\/title>/i);
 });
 
-test("the legacy Bookkeys URL remains a compatibility redirect", () => {
-  assert.match(legacy, /\/tools\/typing\/bookkeys-app\//);
+test("the legacy Bookkeys URL redirects to the preserved standalone implementation", () => {
+  assert.match(route, /url=\/tools\/typing\/bookkeys-legacy\.html/i);
+  assert.match(route, /location\.replace\(["']\/tools\/typing\/bookkeys-legacy\.html["']\)/);
 });
 
-test("Cloudflare deployment runs a live Bookkeys route and asset smoke test", () => {
-  assert.match(deploy, /verify-bookkeys-production\.mjs/);
-  assert.match(smoke, /Type your way through the books you love/);
-  assert.match(smoke, /static Next\.js assets/);
+test("production deployment holds the unfinished React migration while retaining Maths Trainer verification", () => {
+  for (const retiredStep of [
+    "Install Bookkeys dependencies",
+    "Build production Bookkeys app",
+    "Stage production Bookkeys app",
+    "Verify deployed Bookkeys routes and static assets",
+    "Verify Bookkeys renders inside the production iframe",
+  ]) {
+    assert.ok(!deploy.includes(retiredStep), `Bookkeys migration step must remain disabled: ${retiredStep}`);
+  }
+  assert.match(deploy, /Install Maths Trainer browser-test dependencies/);
+  assert.match(deploy, /Verify Maths Trainer production experience/);
 });
