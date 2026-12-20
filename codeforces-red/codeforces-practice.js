@@ -59,7 +59,7 @@
     return { html: clone.innerHTML, samples: tests };
   }
   function normalizeSampleOutput(value) {
-    return String(value == null ? '' : value).replace(/\\r\\n?/g, '\\n').trim().split(/\\s+/).filter(Boolean).join(' ');
+    return String(value == null ? '' : value).replace(/\r\n?/g, '\n').trim().split(/\s+/).filter(Boolean).join(' ');
   }
   function setStatus(message) { $('cf-practice-run-status').textContent = message; }
   function saveDraft() {
