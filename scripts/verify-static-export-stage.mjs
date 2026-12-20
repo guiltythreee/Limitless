@@ -9,6 +9,13 @@ const requiredFiles = [
   "meta/index.html", "meta/meta.js", "shared/rewards.mjs",
   "supabase/config.js", "supabase/client.js", "supabase/cloud-sync.js", "supabase/auth.js",
   "content-registry.json", "search-index.json",
+  ...Array.from({ length: 5 }, (_, index) => {
+    const chapter = index + 1;
+    return [
+      "probability/probability-books/chapter-" + chapter + "-questions.txt",
+      "probability/probability-books/chapter-" + chapter + "-solutions.txt",
+    ];
+  }).flat(),
   "tools/math/index.html", "tools/math/retention-review.js",
   "tooling/labs/pyodide/index.html", "tooling/labs/pyodide/app.js",
   "tooling/labs/pyodide/python-worker.js", "tooling/labs/jsxgraph/index.html",
