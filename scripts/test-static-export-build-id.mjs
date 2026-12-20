@@ -109,8 +109,8 @@ test("module build, publisher and deployment freshness inputs stay aligned", () 
   }
   assert.ok(deploy.includes('node scripts/derive-static-export-build-id.mjs "$module_key" --print-only'));
   assert.ok(deploy.includes('$module_dir/_next/static/$expected_build_id'));
-  assert.ok(deploy.includes('"scripts/derive-static-export-build-id.mjs"'));
-  assert.ok(deploy.includes('"scripts/test-static-export-build-id.mjs"'));
+  assert.ok(deploy.includes('node scripts/derive-static-export-build-id.mjs "$module_key" --print-only'));
+  assert.doesNotMatch(deploy, /^\s*push:/m, "production deploy remains manual-only; CI helper paths do not need push exclusions");
   for (const path of [
     ".github/workflows/test-site-nav.yml",
     ".github/workflows/prototype-static-export-build-stage.yml",
