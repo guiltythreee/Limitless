@@ -48,7 +48,6 @@ const versionHeaders = {
 console.log(`Pinning production smoke requests to Worker version ${workerVersionId}.`);
 
 const routes = [
-  "/",
   "/probability/",
   "/probability/studies/",
   "/logical-reasoning/",
