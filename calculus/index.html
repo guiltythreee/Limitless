@@ -145,6 +145,10 @@
     }
     .calculus-illustrations svg { display: block; width: 100%; color: var(--study-text-muted); }
     .calculus-illustrations figcaption { margin-top: 8px; color: var(--study-text-muted); font-size: .84rem; line-height: 1.5; }
+    .calculus-practice { padding-left: 22px; }
+    .calculus-practice li { margin: 14px 0; line-height: 1.7; }
+    .calculus-practice details { margin-top: 6px; border-left: 3px solid var(--study-line); padding-left: 12px; }
+    .calculus-practice summary { cursor: pointer; font-weight: 600; }
     .calculus-quiz-card {
       margin: 14px 0;
       padding: 14px;
@@ -247,6 +251,13 @@
               <p id="calculus-lesson-summary"></p>
             </header>
             <div id="calculus-lesson-content" class="calculus-lesson-content"></div>
+            <section class="calculus-subsection" id="calculus-depth-section" aria-labelledby="calculus-depth-title" hidden>
+              <h3 id="calculus-depth-title">Go deeper</h3>
+              <div id="calculus-depth" class="calculus-lesson-content"></div>
+              <h3 id="calculus-practice-title">Practice problems</h3>
+              <p class="calculus-practice-note">Try each problem on paper first, then open the answer.</p>
+              <ol id="calculus-practice" class="calculus-practice"></ol>
+            </section>
             <section class="calculus-subsection" aria-labelledby="calculus-illustrations-title">
               <h3 id="calculus-illustrations-title">Visual examples</h3>
               <div id="calculus-illustrations" class="calculus-illustrations"></div>
@@ -271,6 +282,7 @@
   <script type="module">
     import { LESSONS, PUBLISHED_CALCULUS_TOPICS } from "./lessons.mjs";
     import { FIGURES } from "./figures.mjs";
+    import { DEPTH } from "./depth/index.mjs";
 
     const $ = (id) => document.getElementById(id);
     const publishedTopics = PUBLISHED_CALCULUS_TOPICS;
@@ -346,6 +358,32 @@
       renderMath(root);
     }
 
+    function renderDepth(topicId) {
+      const depth = DEPTH[topicId];
+      const section = $("calculus-depth-section");
+      section.hidden = !depth;
+      $("calculus-depth").innerHTML = depth ? depth.html : "";
+      const list = $("calculus-practice");
+      list.replaceChildren();
+      if (!depth) return;
+      depth.practice.forEach(([question, answer]) => {
+        const item = document.createElement("li");
+        const prompt = document.createElement("div");
+        prompt.innerHTML = question;
+        const details = document.createElement("details");
+        const summary = document.createElement("summary");
+        summary.textContent = "Show answer";
+        const body = document.createElement("div");
+        body.innerHTML = answer;
+        details.append(summary, body);
+        details.addEventListener("toggle", () => renderMath(body));
+        item.append(prompt, details);
+        list.append(item);
+      });
+      renderMath($("calculus-depth"));
+      renderMath(list);
+    }
+
     function renderResources() {
       const root = $("calculus-resources");
       root.replaceChildren();
@@ -375,6 +413,7 @@
       $("calculus-lesson-content").innerHTML = LESSONS[topicId].html;
       $("calculus-illustrations").innerHTML = (FIGURES[topicId] || []).join("");
       renderMath($("calculus-lesson-content"));
+      renderDepth(topicId);
       buildQuiz(topicId);
       topicNav.querySelectorAll("button").forEach((button) => {
         button.setAttribute("aria-pressed", String(button.dataset.topic === topicId));
