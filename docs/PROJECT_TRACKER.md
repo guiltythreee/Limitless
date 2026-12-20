@@ -899,3 +899,21 @@ Use issue [#535](https://github.com/guiltythreee/Limitless/issues/535) for the r
 ### Validation still required
 
 Run the new resilience test, existing lesson-content/content-panel tests, Metallurgy regression suite, TypeScript/build checks and exact-head CI. Browser throttling/offline and reconnect acceptance remain unverified until a real browser run. This milestone is route-owned recovery, not a global network layer.
+
+
+## Calculus depth acceptance checkpoint — 20 December 2026
+
+**Current code baseline:** `fcd09fe95506dc5a78255f2c9aaa07555cb6c8fc` (PR [#944](https://github.com/guiltythreee/Limitless/pull/944), merged). **Backup before follow-up:** `backup/calculus-13-topic-acceptance-20261220`.
+
+- PR #944 completed the additive depth pass: all 13 published Calculus topics now have a `Go deeper` section and at least 10 hidden-answer practice problems. Its five PR-head checks (Content Processing Engine, Site-wide Search Validation, Site navigation contract, Agent PR evidence gate and backlog sync) passed. The subsequent main-push Site navigation contract also passed.
+- Read the five new depth modules (`taylor.mjs`, `partials.mjs`, `multiple.mjs`, `vector.mjs`, `odes.mjs`) and the renderer. Sampled numerical derivations and formulae were internally consistent; this is a focused verifier pass, not a full subject-matter certification.
+- The existing `calculus/calculus-depth.test.mjs` checked minimum length, section count, practice count, answer presence, balanced TeX delimiters and renderer wiring. It did **not** assert that every published topic has a depth entry, and the Content Processing Engine workflow did not execute this test. The follow-up branch `fix/calculus-depth-coverage-ci-20261220` adds the missing exact-set assertion and wires the test into the existing `.github/workflows/test-content-engine.yml` path. It also corrects the stale learner-facing hero copy, which described only limits, continuity and derivatives despite the now-expanded 13-topic course.
+- Remaining curriculum acceptance: no Calculus-specific canonical coverage ledger/evidence packet was found in the current `calculus/` tree; PR #944 did not attach a framework-to-outcome/lesson/example/practice map or an independent core-problem solvability review. The Curriculum Design Standard requires those for a material curriculum extension. Do not infer pedagogical completeness from content volume or structural CI.
+- Remaining user-experience acceptance: rendered KaTeX output, mobile layout, keyboard/screen-reader navigation and direct first-use completion have not been verified in a real browser. The connected browser context was unavailable during this audit. Production route verification is also not current evidence: the latest known Worker remains `e31fea6e-f3c8-4ad8-803e-7fdec205605f`, and no live GET smoke or production release was performed.
+- Next action after the coverage-CI PR: obtain a real browser run for the Calculus first-use path and review the canonical topic scope against applicable university/textbook references. Keep the core lesson as the primary path and retain deeper material as optional progressive disclosure.
+
+## Production release authorization — 20 December 2026
+
+- Current main `.github/workflows/deploy-cloudflare.yml` has `workflow_dispatch` as its only production-release trigger and the deploy job is restricted to `refs/heads/main`.
+- PR [#940](https://github.com/guiltythreee/Limitless/pull/940) adds the additional event-level guard (`workflow_dispatch` plus `main`) and aligns existing security/route contract assertions. Its exact-head automated checks passed, but the PR has no independent human review submissions and remains open. Do not merge it until that review exists.
+- No production dispatch, rollback or Cloudflare Worker configuration change is authorized or has been performed. Production smoke verification remains unconfirmed.
