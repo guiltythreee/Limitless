@@ -227,9 +227,11 @@ test("production smoke applies the homepage quality guard to all five module roo
   }
 });
 
-test("homepage quality validator changes cannot trigger an automatic production deployment", () => {
-  assert.doesNotMatch(deploy, /^\s*push:/m, "homepage quality checks must not trigger production deployment");
+test("homepage quality validator changes use the guarded automatic production release", () => {
+  assert.match(deploy, /^\s*push:\s*\n\s*branches:\s*\n\s*- main/m, "mainline updates must enter the production release workflow");
   assert.match(deploy, /^\s*workflow_dispatch:/m, "production release must remain manually dispatchable");
+  assert.match(deploy, /stale=\(\)/, "automatic deployment must retain its stale-export guard");
+  assert.match(deploy, /steps\.export-freshness\.outputs\.ready == 'true'/, "production deployment must remain gated on export freshness");
 });
 
 test("all static-export publishers use REST-based exact branch/base PR discovery and recover create races", () => {
