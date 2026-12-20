@@ -104,7 +104,8 @@ jobs:
       actions: read
       contents: write
       pull-requests: write
-    uses: ./.github/workflows/publish-static-export.yml
+    # actionlint 1.7.12 cannot parse GitHub's $/ self-repository form yet; keep ./ for full reusable-workflow input/secret validation.
+    uses: ./.github/workflows/publish-static-export.yml # zizmor: ignore[self-repository]
     with:
       module_key: statistics
       module_label: Statistics
