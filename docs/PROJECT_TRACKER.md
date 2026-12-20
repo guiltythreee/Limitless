@@ -1,20 +1,24 @@
-**Last updated:** 2026-12-20 (IST; current main `fcd09fe95506dc5a78255f2c9aaa07555cb6c8fc`; latest recorded production Worker `e31fea6e-f3c8-4ad8-803e-7fdec205605f`; no production release initiated).
+**Last updated:** 2026-12-20 (IST; current main `5d7df48e82bf33aef74a545f872acab8440a1e49`; latest verified production Worker `e31fea6e-f3c8-4ad8-803e-7fdec205605f`; no production release initiated).
+**Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
-## Current checkpoint — read-only production smoke passed (PR #946 open)
+## Current checkpoint — production smoke verified; release remains manual-only
 
-- **Current main:** `fcd09fe95506dc5a78255f2c9aaa07555cb6c8fc`. PR #946 is open from `test/read-only-production-smoke-20261220`; its initial head was `4f8885db13d33805f4de1a4470364f4b6c2036ee`.
-- **Production Worker verified:** `e31fea6e-f3c8-4ad8-803e-7fdec205605f`, the latest recorded deployed version. GitHub Actions read-only smoke [#50636121163](https://github.com/guiltythreee/Limitless/actions/runs/50636121163) passed against the production origin with the Cloudflare Worker-version override header.
-- **Verified:** all 13 published module/dashboard HTML routes; root homepage references all five expected scripts and each script returns JavaScript; all 17 Lectern viewer assets return expected content types; MT200 Papers I–IV contain 22/22/22/21 unique questions with matching model solutions (87 total); anonymous dashboard API access returns 401 with private/no-store headers; all 12 checked build-only/source paths remain unpublished. Static asset exclusion policy also passed (8 required exclusions and 6 published module roots retained).
-- **Strict read-only execution:** `LIMITLESS_READ_ONLY=1` skipped the verifier's single POST method-rejection probe. Logs explicitly state no non-GET requests were sent. The smoke performed GET requests only.
-- **Release boundary:** PR #946's Cloudflare workflow policy validation [#50636121138](https://github.com/guiltythreee/Limitless/actions/runs/50636121138) passed; its production deploy job was skipped. No deploy, rollback, Cloudflare configuration change, database write or user-data mutation occurred. Production release remains manual-only via `workflow_dispatch` from `main`.
-- **PR status:** #946 remains open and unmerged. The first Agent PR evidence-gate run failed because the PR body lacked the parser's exact required section headings; the body has been corrected and a new evidence run is pending. Other broad CI jobs were still running at this checkpoint. Do not merge until exact-head required checks pass.
-- **Separate unresolved issue:** this confirms the last recorded Worker version and resolves the previous verifier URL-normalization false failure. It does not reproduce or resolve the original browser-specific pending-script symptom; an affected-browser HAR/trace is still required.
+- **Current main:** `5d7df48e82bf33aef74a545f872acab8440a1e49`. PR #946 merged as this commit, adding a GitHub Actions read-only production smoke workflow that reuses `scripts/verify-static-assets-production.mjs` with `LIMITLESS_READ_ONLY=1`. The workflow is GET-only, has no deployment step or secrets, and does not mutate production.
+- **Production verification:** [Read-only Production Smoke #50636121163](https://github.com/guiltythreee/Limitless/actions/runs/50636121163) passed against the existing Worker `e31fea6e-f3c8-4ad8-803e-7fdec205605f`. It verified all 13 published module/dashboard HTML routes; all five homepage scripts and JavaScript responses; all 17 Lectern viewer assets; 87 unique MT200 questions with matching model solutions; anonymous dashboard API denial (`401`) with private/no-store headers; and exclusion of 12 build-only/source paths. The job logs confirm no non-GET requests were sent. This clears the previous false failure from the homepage script URL resolver.
+- **Scope of production proof:** this is a point-in-time verification of the currently deployed Worker and listed routes/assets. It is not a load, fault-injection, failover, edge-propagation, restore or disaster-recovery test. It also does not resolve the separate browser-specific pending-script symptom; an affected-browser HAR/trace is still needed.
+- **Release boundary:** PR #929 remains the merged production release-boundary change. The Cloudflare deployment workflow has no `push` trigger; production release remains manual via `workflow_dispatch` from `main`. PR #946's policy validation passed with the deploy job skipped. No deployment, rollback, Cloudflare configuration change, database write or learner-data mutation was performed.
+- **PR #940:** closed unmerged. Its event-name guard was defense in depth; it did not change `main` and does not satisfy the independent-review gap on merged PR #929. Do not describe #940 as merged.
+- **Calculus depth:** PR #944 added depth lessons and graded practice to the remaining five topics; PR #945 enforces exact coverage for all 13 published topics through the existing Content Processing Engine workflow. Structural coverage is now guarded. Rendered desktop/mobile, keyboard/screen-reader, KaTeX and cold-solvability acceptance remain outstanding, as recorded in those PRs.
+- **PR #947:** merged the one-line correction to the official Codeforces EDU resource URL in the existing Quant Trading resource registry.
+- **Cross-device sync:** PR #920 remains draft at `a1798a0125e917a8ecd139639632b860a19cfdf1`, based on `8fb15124fc296b8d058f9ab735759f8117a34dc8`, not current main. Its earlier CAS test results are historical for its current head. Reconcile and rerun exact-head validation before merge; Supabase migration/security, disposable two-browser acceptance and deployed synthetic-write gates remain mandatory. No database mutation or production data test is authorized or claimed.
+- **RSC deployment-affinity prototype:** PR #895 remains open on an old base (`72acdc20a9258e723b3daf77fbc59d5843fea208`). Its local two-Worker forward/rollback tests do not establish real `workers.dev` propagation or production rollback safety. Keep it non-production pending reconciliation and independent production evidence.
 
 ### Next actions
 
-1. Finish PR #946 exact-head checks after the corrected evidence gate; merge only when all required checks pass.
-2. Keep production release held; no dispatch is needed for this verification.
-3. Continue the browser-specific pending-script investigation only with an affected-browser HAR/trace.
+1. Reconcile the cross-device CAS work in PR #920 against current main, preserve its original branch/backups, then run exact-head CI and complete migration/security/two-browser gates before merge.
+2. Investigate the separate browser-specific pending-script symptom with an affected-browser HAR/trace; do not infer its cause from the passing production smoke.
+3. Complete rendered Calculus desktop/mobile, keyboard/screen-reader, KaTeX and cold-solvability acceptance for the new depth sections.
+4. Design and validate controlled failure/recovery tests for network degradation, edge propagation, backup restoration and concurrent progress writes. Do not claim resilience until those failure modes are exercised.
 
 ---
 
