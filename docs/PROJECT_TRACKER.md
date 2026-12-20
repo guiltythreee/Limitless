@@ -1,7 +1,29 @@
-**Last updated:** 2026-12-20 (IST; current main `2f863bb910f66170f08fefb949359978eb16bf6d`; latest known production Worker version `e31fea6e-f3c8-4ad8-803e-7fdec205605f`; no production release initiated by the static-export merges).
+**Last updated:** 2026-12-20 (IST; current main `e7d37635e1544aedbb9e8f1a3fb6651baec6a745`; latest known production Worker `e31fea6e-f3c8-4ad8-803e-7fdec205605f`; no production release initiated).
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
-## Current checkpoint — five static-export refreshes merged; production release held
+## Current checkpoint — Calculus depth batches merged; production release remains held
+
+- **Current main:** `e7d37635e1544aedbb9e8f1a3fb6651baec6a745`. PR #942 merged as this commit, extending the existing Calculus reader with depth content for integrals, integration techniques, integral applications/improper integrals, and sequences/series. Together with PR #887 (`90bf5b4`), eight of thirteen Calculus topics now have depth sections. The existing core lessons remain the primary route; depth content is additive.
+- **PR #942 exact-head checks:** Content Processing Engine, Site-wide Search Validation, backlog sync, Site Navigation Contract, and Agent PR evidence gate all passed on PR head `25022a538b9875e5fbf778bfe33d1596a33c4737` ([evidence gate #50632261162](https://github.com/guiltythreee/Limitless/actions/runs/50632261162)). The module test `node calculus/calculus-depth.test.mjs` checks published topic IDs, minimum lesson length, section count, practice count, answer presence, TeX delimiter balance and renderer wiring. A later main push ran Site Navigation Contract successfully ([#50632664530](https://github.com/guiltythreee/Limitless/actions/runs/50632664530)).
+- **Calculus acceptance gap:** PR #887 and #942 descriptions leave direct task/result testing and responsive/accessibility checks unchecked; #942 also leaves exact-head checks and rendered-page verification unchecked in its own PR description despite the successful CI runs listed above. The merged work has not been independently cold-read against `docs/CURRICULUM_DESIGN_STANDARD.md`, its applicable framework/coverage evidence, or verified in a rendered desktop/mobile browser session. Do not equate passing structural/content CI or question counts with full pedagogical, accessibility, or rendered UX acceptance. Record this as a follow-up audit, not as a reason to discard the merged content.
+- **PR #940 — production event guard:** remains open. Exact-head checks include the corrected Agent PR evidence gate [#50631765822](https://github.com/guiltythreee/Limitless/actions/runs/50631765822), workflow-security, site navigation, dashboard contracts, integration-health, and five-module non-production staging/asset-tree assembly; the earlier evidence-gate failure [#50631348599](https://github.com/guiltythreee/Limitless/actions/runs/50631348599) was superseded by the passing corrected run. The PR's Cloudflare validation passed and its production deploy job was skipped. GitHub shows no independent human review or review thread. Keep it open; do not merge or dispatch a release until independent review is recorded. The guard is defense in depth: current main already has only `workflow_dispatch` as the production-release trigger.
+- **Release boundary:** current `.github/workflows/deploy-cloudflare.yml` has no `push` trigger. Production release remains manual via `workflow_dispatch` from `main`; PR validation is separate. No manual dispatch, rollback or Worker configuration change has been initiated. The latest main commit created no Cloudflare production deployment run.
+- **Production verification blocker:** the corrected `homepageScriptPaths` resolver in `scripts/homepage-script-references.mjs` resolves relative and root-absolute script URLs against the homepage URL. The production verifier requires the exact Worker-version override header. A direct read-only request to the production Worker could not be completed from this session: the connected browser context was unavailable and the execution environment could not resolve the Worker hostname. Therefore the existing Worker `e31fea6e-f3c8-4ad8-803e-7fdec205605f` remains unverified against the corrected smoke test; the earlier `/hub-theme.js` assertion failure is not cleared.
+- **Original homepage symptom:** the user's browser-specific pending-script symptom remains a separate unresolved issue. The CI browser audit did not reproduce it; obtain an affected-browser HAR/trace before attributing cause.
+
+### Next actions
+
+1. Run the read-only production verifier from a network-capable connected environment, pinned to the existing Worker version; do not dispatch a deployment merely to test the verifier.
+2. Obtain and record independent human review for the production workflow change (#929 post-merge gap and #940 open follow-up); keep production release held.
+3. Cold-read the Calculus depth route against the curriculum design standard and verify rendered KaTeX/layout, responsive behaviour, keyboard/screen-reader navigation, and core-problem solvability. Preserve the existing additive content while correcting gaps.
+4. Continue the original homepage pending-script investigation using an affected-browser HAR/trace.
+
+---
+
+## Historical checkpoint — five static-export refreshes merged; production release held
+**Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
+
+## Historical checkpoint — five static-export refreshes merged; production release held
 
 - **PRs #934–#938 merged** as `1535d2a` (Linear Algebra), `c9f1563` (Statistics), `705c8fb` (Logical Reasoning), `f53341a` (Probability), and `2f863bb` (Metallurgy). These are generated static-export publications only; no source curriculum, learner progress, Bookkeys/Lectern data, Supabase records, or Cloudflare configuration was changed.
 - **Export scope:** Statistics PR #935 refreshed its generated route/manifest files (18 files including `statistics/.source-commit`). PRs #934, #936, #937 and #938 updated only their respective `.source-commit` freshness markers because the remaining generated outputs were already identical.
