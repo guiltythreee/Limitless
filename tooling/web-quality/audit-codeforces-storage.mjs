@@ -16,7 +16,7 @@ page.on("pageerror", (error) => pageErrors.push(error.message));
 
 try {
   await page.addInitScript(({ key, initialValue }) => {
-    localStorage.setItem(key, initialValue);
+    if (localStorage.getItem(key) === null) localStorage.setItem(key, initialValue);
     const originalGet = Storage.prototype.getItem;
     const originalSet = Storage.prototype.setItem;
 
