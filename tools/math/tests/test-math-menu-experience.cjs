@@ -19,6 +19,8 @@ assert.match(html, /<details class="panel practice-options" id="practice-options
   'mode, tier, scoring and timer controls must be collapsed by default');
 assert.match(html, /<details class="coach-disclosure" id="coach-learning-disclosure">/,
   'learning insights must be optional');
+assert.match(html, /button-secondary small" id="btn-assessment"/,
+  'the starting-point check must remain optional and secondary to practice');
 assert.match(html, /button-secondary small" id="btn-coach-drill"/,
   'the coach action must remain secondary to the adaptive practice action');
 assert.match(html, /<details class="coach-disclosure" id="coach-profile-tools">/,
