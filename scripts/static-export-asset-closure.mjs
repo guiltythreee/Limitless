@@ -132,8 +132,30 @@ function extractJsReferences(source) {
   for (const match of source.matchAll(/\bimport\s*\(\s*["']([^"']+)["']\s*\)/g)) addLocal(match[1]);
   for (const match of source.matchAll(/\bfrom\s*["']([^"']+)["']/g)) addLocal(match[1]);
   for (const match of source.matchAll(/new\s+URL\(\s*["']([^"']+)["']\s*,\s*import\.meta\.url\s*\)/g)) addLocal(match[1]);
-  for (const match of source.matchAll(/\bfetch\(\s*["']([^"']+)["']/g)) addLocal(match[1]);
+  // Require a complete literal first argument. A prefix concatenated with a
+  // chapter number (for example fetch("/books/chapter-" + id + ".txt")) is a
+  // runtime URL template, not a standalone asset path. Concrete book assets
+  // are verified by the stage manifest.
+  for (const match of source.matchAll(/\bfetch\(\s*(["'])([^"']+)\1\s*(?=,|\))/g)) addLocal(match[2]);
   return refs;
+}
+
+function dynamicProbabilityBookAssets() {
+  return Array.from({ length: 5 }, (_, index) => {
+    const chapter = index + 1;
+    return [
+      "/probability/probability-books/chapter-" + chapter + "-questions.txt",
+      "/probability/probability-books/chapter-" + chapter + "-solutions.txt",
+    ];
+  }).flat();
+}
+
+function extractDynamicAssetReferences(source, sourceFile) {
+  if (!sourceFile.startsWith("probability/") || !source.includes("/probability/probability-books/chapter-")) return [];
+  // Book 01 constructs these URLs from the selected chapter number. Expand
+  // that known dynamic family to concrete paths so release compatibility still
+  // tracks every question/solution file across Worker-version propagation.
+  return dynamicProbabilityBookAssets();
 }
 
 function resolveLocalReference(reference, sourceFile, fileSet) {
@@ -230,7 +252,8 @@ export async function inspectStaticAssetClosure(rootPath, options = {}) {
         : current.kind === "rsc"
           ? extractRscReferences(source)
           : extractJsReferences(source);
-    for (const reference of refs) {
+    const dynamicRefs = current.kind === "js" ? extractDynamicAssetReferences(source, current.path) : [];
+    for (const reference of [...refs, ...dynamicRefs]) {
       const resolved = resolveLocalReference(reference, current.path, fileSet);
       if (resolved === null) continue;
       referencedAssets.add(resolved);
