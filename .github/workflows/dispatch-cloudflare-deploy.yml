@@ -8,15 +8,19 @@ on:
 
 permissions:
   actions: write
-  contents: read
+
+concurrency:
+  group: dispatch-cloudflare-release
+  cancel-in-progress: false
 
 jobs:
   dispatch:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.repository == 'guiltythreee/Limitless' && github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Dispatch the existing Cloudflare release owner
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run deploy-cloudflare.yml --repo "$GITHUB_REPOSITORY" --ref main -f automatic=true
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run deploy-cloudflare.yml --repo "$GH_REPO" --ref main -f automatic=true
