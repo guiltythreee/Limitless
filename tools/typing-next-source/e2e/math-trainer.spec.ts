@@ -290,7 +290,7 @@ test("Maths Trainer coach and session settings stay secondary until requested", 
 
   await page.locator("#coach-profile-tools summary").click();
   await expect(page.getByRole("button", { name: "Export coach profile" })).toBeVisible();
-  await expect(page.getByLabel("Import coach profile")).toBeVisible();
+  await expect(page.locator('label[for="file-profile"]')).toBeVisible();
 
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(1);
