@@ -58,8 +58,15 @@ const routes = [
   "/linear-algebra/studies/",
   "/metallurgy/",
   "/metallurgy/mt200/",
+  "/metallurgy/mt200/practice/",
   "/tools/lectern/",
   "/internal/dev-dashboard/",
+];
+const mt200PaperAssets = [
+  { id: "I", expectedQuestions: 22, questions: "/metallurgy/data/mt200/papers/paper-i.md", solutions: "/metallurgy/data/mt200/solutions/paper-i.md" },
+  { id: "II", expectedQuestions: 22, questions: "/metallurgy/data/mt200/papers/paper-ii.md", solutions: "/metallurgy/data/mt200/solutions/paper-ii.md" },
+  { id: "III", expectedQuestions: 22, questions: "/metallurgy/data/mt200/papers/paper-iii.md", solutions: "/metallurgy/data/mt200/solutions/paper-iii.md" },
+  { id: "IV", expectedQuestions: 21, questions: "/metallurgy/data/mt200/papers/paper-iv.md", solutions: "/metallurgy/data/mt200/solutions/paper-iv.md" },
 ];
 const lecternViewerAssets = [
   { path: "/tools/lectern/vendor/pdf_viewer.css", contentType: /text\/css/i },
@@ -128,6 +135,11 @@ for (const path of routes) {
   if (moduleKey) inspectStaticExportHomepage(moduleKey, html);
   assert.match(html, /<html\b/i, `Expected an HTML document at ${path}`);
   assert.ok(html.length > 500, `Expected a non-empty page at ${path}`);
+  if (path === "/metallurgy/mt200/practice/") {
+    for (const marker of ["MT200 · Practice workspace", "Work through the papers", "MT200 study utilities"]) {
+      assert.ok(html.includes(marker), `MT200 practice page is missing its learner-facing workspace marker: ${marker}`);
+    }
+  }
   console.log(`Published module route verified: ${path}`);
 }
 
@@ -137,6 +149,43 @@ for (const asset of lecternViewerAssets) {
   const bytes = await response.arrayBuffer();
   assert.ok(bytes.byteLength > 0, `Expected a non-empty asset at ${asset.path}`);
   console.log(`Published Lectern viewer asset verified: ${asset.path}`);
+}
+
+function mt200QuestionIds(source) {
+  const matches = [...source.matchAll(/^[ \\t]*([A-D]\\d{1,2})\\.[ \\t]*/gm)];
+  return matches.map((match, index) => {
+    const start = match.index ?? 0;
+    const end = index + 1 < matches.length ? (matches[index + 1].index ?? source.length) : source.length;
+    return source.slice(start, end).trim();
+  }).filter((question) => question.length > 12).map((question) => {
+    const heading = question.match(/^[ \\t]*([A-D]\\d{1,2})\\./);
+    return heading?.[1] ?? "";
+  }).filter(Boolean);
+}
+
+function mt200SolutionFor(source, id) {
+  const headings = [...source.matchAll(/^[ \\t]*([A-D]\\d{1,2})(?=[ \\t.)])/gm)];
+  const index = headings.findIndex((heading) => heading[1] === id);
+  if (index < 0) return "";
+  const start = headings[index].index ?? 0;
+  const end = index + 1 < headings.length ? (headings[index + 1].index ?? source.length) : source.length;
+  return source.slice(start, end).trim();
+}
+
+for (const paper of mt200PaperAssets) {
+  const questionResponse = await fetchUntil(paper.questions, (value) => value.status === 200, "HTTP 200");
+  assert.match(questionResponse.headers.get("content-type") || "", /text\\/(?:markdown|plain)/i, `Expected Markdown/text question data for MT200 Paper ${paper.id}`);
+  const questionSource = await questionResponse.text();
+  const ids = mt200QuestionIds(questionSource);
+  assert.equal(ids.length, paper.expectedQuestions, `MT200 Paper ${paper.id} question count changed in production`);
+  assert.equal(new Set(ids).size, ids.length, `MT200 Paper ${paper.id} contains duplicate question IDs in production`);
+
+  const solutionResponse = await fetchUntil(paper.solutions, (value) => value.status === 200, "HTTP 200");
+  assert.match(solutionResponse.headers.get("content-type") || "", /text\\/(?:markdown|plain)/i, `Expected Markdown/text model solutions for MT200 Paper ${paper.id}`);
+  const solutionSource = await solutionResponse.text();
+  const missing = ids.filter((id) => !mt200SolutionFor(solutionSource, id));
+  assert.deepEqual(missing, [], `MT200 Paper ${paper.id} is missing extractable production model solutions`);
+  console.log(`MT200 Paper ${paper.id} production data verified: ${ids.length} questions and matching model solutions.`);
 }
 
 const anonymousDashboard = await fetchUntil("/api/internal/dev-dashboard/summary", (value) => value.status === 401, "HTTP 401 (authentication required)");
