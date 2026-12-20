@@ -176,7 +176,7 @@ test("homepage script reference matching resolves relative and root-absolute URL
 });
 
 test("homepage verifier helper changes are validation-only and cannot trigger production deployment", () => {
-  const ignored = deployWorkflow.match(/paths-ignore:\\s*([\\s\\S]*?)\\n\\s+workflow_dispatch:/);
+  const ignored = deployWorkflow.match(/paths-ignore:\s*([\s\S]*?)\n\s+workflow_dispatch:/);
   assert.ok(ignored, "production deployment must declare push path exclusions");
   for (const path of [
     '"scripts/homepage-script-references.mjs"',
