@@ -1,3 +1,22 @@
+# Current verified integration checkpoint — 20 December 2026 (IST)
+
+This checkpoint supersedes the earlier status snapshots below. It is based on the current GitHub mainline and completed workflow evidence.
+
+- **Current main:** `eae72e7eb42087ebddf91a47e0cd8434c5c49a1c` (PR #897 merge).
+- **Production deployment:** PR [#897](https://github.com/guiltythreee/Limitless/pull/897) merged and the main-branch deployment [#50616182001](https://github.com/guiltythreee/Limitless/actions/runs/50616182001) completed successfully. Published Worker version: `798d0c96-c8fe-4b95-9f17-b3a95ec3f98b`. Deployment preflight and post-deploy route, asset-exclusion, Open Source tooling, Maths Trainer browser/persistence, and production search checks passed. The deployment contained the refreshed Metallurgy export; it did not contain PR #895's RSC guard.
+- **PR #895 — RSC pre-decode prototype:** current head `ad46afbd518920ee40450edf49648685a6b81647`, 17 commits ahead / 0 behind current main. Prior exact-head candidate `e16da193` passed all 15 workflows, including five-module non-production staging and all four Chromium scenarios. Mainline sync is complete; fresh checks on `ad46afbd` are pending. The PR remains blocked for independent review and the issue #890 production propagation/version-affinity gate. Local two-Worker navigation success is not proof of Cloudflare edge convergence.
+- **PR #898 — Chess:** draft head `c177f688941e5c3c01ba94df32db25a0fde61f41`. Its recorded automated checks passed; manual NVDA/VoiceOver review of instructions, keyboard interaction, announcements and hint/solution disclosures remains outstanding. Keep it draft and unpublished.
+- **PR #915 — this tracker refresh:** synced with current main. The pre-sync head `520cb820` is preserved at `backup/pr-915-pre-production-checkpoint-sync-20261220`. This PR updates only the canonical tracker and preserves the historical entries below.
+- **Issue #890 — Cloudflare rollout:** remains open. The latest production Worker version is recorded above, but account-level Version URL settings have not been inspected and HTML/assets have not been proven to remain pinned to one Worker version through propagation and rollback. No Cloudflare account settings were changed.
+
+## Immediate release and integration boundaries
+
+1. Do not merge PR #895 until independent review is recorded and the production rollout/version-affinity design in issue #890 is accepted. Its merge changes Worker behavior and triggers another production deployment.
+2. Keep PR #898 in draft until the manual screen-reader acceptance is complete.
+3. Use this tracker as the canonical status entry point; retain historical snapshots below for traceability, but do not use their superseded main SHAs, PR heads, deployment claims or validation states.
+
+---
+
 # Verified integration correction — 20 December 2026 (IST)
 
 This checkpoint supersedes stale mainline and PR-head values in the historical sections below. It was rechecked against GitHub after the merge of PR #910.
