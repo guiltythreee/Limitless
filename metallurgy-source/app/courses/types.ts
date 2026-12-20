@@ -71,6 +71,8 @@ export interface Question {
   difficulty: Difficulty;
   /** Original star rating where the source has one (MT201/MT202), for lossless display. */
   rawDifficulty?: number;
+  /** MT203 source subtopic key, when the question has a verified mapping. */
+  subtopicId?: string;
   text?: string;
   statements?: Statement[];
   tableRows?: string[][];
@@ -276,6 +278,8 @@ export interface CourseOutline {
 export interface TopicContent {
   topicId: TopicId;
   lesson: Lesson | null;
+  /** Source-declared subtopics; question-level filtering is available only for mapped questions. */
+  subtopics?: Subtopic[];
   questions: Question[];
 }
 
