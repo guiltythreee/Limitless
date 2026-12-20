@@ -228,7 +228,7 @@ test("production smoke applies the homepage quality guard to all five module roo
 });
 
 test("homepage quality validator changes cannot start production deployment without manual dispatch", () => {
-  assert.doesNotMatch(deploy, /^\\s*push:/m);
+  assert.doesNotMatch(deploy, /^\s*push:/m);
   assert.match(deploy, /^\\s*workflow_dispatch:/m);
 });
 test("all static-export publishers use REST-based exact branch/base PR discovery and recover create races", () => {
