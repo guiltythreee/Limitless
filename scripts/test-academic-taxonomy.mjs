@@ -255,10 +255,10 @@ assert.ok(academicSearchRules.some((rule) => rule.prefix === "computer-science/"
 const branches = academic.items.find((item) => item.id === "mathematics").branches;
 assert.equal(branches.length, 9, "Mathematics must retain nine branches");
 const subjects = branches.flatMap((branch) => branch.subjects);
-assert.equal(subjects.filter((item) => item.status === "available").length, 7, "Mathematics must expose seven available study routes");
+assert.equal(subjects.filter((item) => item.status === "available").length, 8, "Mathematics must expose eight available study routes");
 assert.equal(subjects.filter((item) => item.status === "planned").length, 23, "Mathematics must retain 23 planned subjects");
 assert.equal(subjects.filter((item) => item.curriculumReadiness === "published").length, 2, "Mathematics must identify two published curricula");
-assert.equal(subjects.filter((item) => item.curriculumReadiness === "partial").length, 4, "Mathematics must identify four partial curricula, including Game Theory and Combinatorics");
+assert.equal(subjects.filter((item) => item.curriculumReadiness === "partial").length, 5, "Mathematics must identify five partial curricula, including Game Theory, Combinatorics and Guesstimation");
 assert.equal(subjects.filter((item) => item.curriculumReadiness === "empty").length, 1, "Statistics is the only empty Mathematics route");
 for (const [readiness, label] of [
   ["published", "Curriculum published"],
@@ -325,4 +325,4 @@ for (const [prefix, category] of [
   assert.ok(academicSearchRules.some((rule) => rule.prefix === prefix && rule.category === category),
     "Taxonomy search category mismatch for " + prefix);
 }
-console.log("Academic taxonomy valid: 4 academic disciplines, 1 interdisciplinary path, 9 Mathematics branches, 5 Computer Science branches, 10 registrations and Math Trainer classified as a tool.");
+console.log("Academic taxonomy valid: 4 academic disciplines, 1 interdisciplinary path, 9 Mathematics branches, 5 Computer Science branches, 11 registrations and Math Trainer classified as a tool.");
