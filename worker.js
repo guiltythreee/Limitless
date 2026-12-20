@@ -555,6 +555,87 @@ async function csesProfile(request, url, match) {
   } catch { return Response.json({ error: "Unable to reach CSES right now" }, { status: 502 }); }
 }
 
+
+const NEXT_RSC_MODULE_ROOTS = new Set([
+  "probability",
+  "logical-reasoning",
+  "statistics",
+  "linear-algebra",
+  "metallurgy",
+]);
+
+function nextRscModuleForPath(pathname) {
+  const segments = pathname.split("/").filter(Boolean);
+  if (segments.length < 2 || !NEXT_RSC_MODULE_ROOTS.has(segments[0])) return null;
+  const filename = segments[segments.length - 1];
+  return /^(?:index|__next\.[^/]+)\.txt$/i.test(filename) ? segments[0] : null;
+}
+
+function rscGuardResponse(status) {
+  return new Response(null, {
+    status,
+    headers: {
+      "Cache-Control": "private, no-store",
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "same-origin",
+    },
+  });
+}
+
+function readHtmlDeploymentId(html) {
+  const match = html.match(/<html\b[^>]*\bdata-dpl-id=(?:"([^"]+)"|'([^']+)')/i);
+  return match ? (match[1] || match[2] || null) : null;
+}
+
+async function serveGuardedRscAsset(request, env, moduleName) {
+  if (env.LIMITLESS_RSC_GUARD_ENABLED !== "1" || request.method !== "GET") {
+    return env.ASSETS.fetch(request);
+  }
+
+  // Next.js only sends x-deployment-id when the current document was built
+  // with deploymentId. Old tabs are forced onto a fresh document before
+  // any RSC bytes can reach the Flight decoder.
+  const requestedDeploymentId = request.headers.get("x-deployment-id");
+  if (!requestedDeploymentId) return rscGuardResponse(409);
+
+  try {
+    const pageRequest = new Request(new URL("/" + moduleName + "/index.html", request.url), {
+      headers: { Accept: "text/html" },
+    });
+    const pageResponse = await env.ASSETS.fetch(pageRequest);
+    if (!pageResponse.ok) return rscGuardResponse(503);
+
+    const html = await pageResponse.text();
+    if (html.length > 2_000_000) return rscGuardResponse(503);
+    const currentDeploymentId = readHtmlDeploymentId(html);
+
+    // A response from an older deployment without deploymentId, or from a
+    // different deployment, must never be decoded as an RSC payload.
+    if (!currentDeploymentId || requestedDeploymentId !== currentDeploymentId) {
+      return rscGuardResponse(409);
+    }
+
+    const assetResponse = await env.ASSETS.fetch(request);
+    if (!assetResponse.ok) return assetResponse;
+
+    // Next.js 16 omits the Flight payload build ID when deploymentId is set.
+    // Return the verified ID in the response header so Next's post-decode
+    // comparison also succeeds. Keep this response out of shared caches:
+    // the body and ID are scoped to the selected Worker version.
+    const headers = new Headers(assetResponse.headers);
+    headers.set("x-nextjs-deployment-id", currentDeploymentId);
+    headers.set("Cache-Control", "private, no-store");
+    return new Response(assetResponse.body, {
+      status: assetResponse.status,
+      statusText: assetResponse.statusText,
+      headers,
+    });
+  } catch {
+    // Non-2xx makes Next perform a document navigation instead of Flight decode.
+    return rscGuardResponse(503);
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -563,6 +644,8 @@ export default {
       return dashboard(request, env);
     }
     const match = url.pathname.match(/^\/api\/cses-profile\/(\d+)\/?$/);
+    const rscModule = nextRscModuleForPath(url.pathname);
+    if (rscModule) return serveGuardedRscAsset(request, env, rscModule);
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
     if (!match) return new Response("Not found", { status: 404 });
     return csesProfile(request, url, match);
