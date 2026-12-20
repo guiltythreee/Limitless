@@ -1,6 +1,6 @@
 # Supabase cross-device CAS release runbook
 
-**Scope:** PR #864, the existing `public.user_progress` mirror and CAS-enabled browser adapter.
+**Scope:** PR #920's reconciled CAS implementation, the existing `public.user_progress` mirror and CAS-enabled browser adapter.
 
 **Release context:** The active-learner count, active-client versions and existing `user_progress` row population have not been verified. Treat the table as production data. Do not assume an empty database, no active learners or no legacy clients. Preserve every existing row and its value/tombstone state. The migration adds a revision column and RPC, but it also revokes direct browser DML privileges; that is a breaking cutover for older clients.
 
@@ -11,7 +11,7 @@
 3. Run the read-only checks in section 2. Stop if any expected permission/security result differs.
 4. Deploy the compatible client.
 5. Run the synthetic two-browser test in section 3.
-6. Check one normal deployed progress write and record the deployed commit.
+6. Verify one synthetic progress write with the disposable test account/key and record the deployed commit.
 
 Do not apply the migration until the owner has verified the intended project, existing data/backups, active-client compatibility and an approved cutover plan. Older already-open clients that still write directly to `user_progress` will have cloud writes rejected after privilege revocation until they reload to the CAS-compatible client. Their local outbox must remain preserved; verify that behavior before rollout. If this interruption is unacceptable or active clients cannot be assessed, stop and design a staged compatibility rollout. Do not use real learner records as test fixtures. Never paste service-role keys or access tokens into chat, GitHub, screenshots or browser output.
 
