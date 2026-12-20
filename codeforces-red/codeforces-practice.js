@@ -147,6 +147,7 @@
         let result = null;
         for (let attempt = 0; attempt < 20; attempt++) {
           await new Promise(resolve => setTimeout(resolve, 800));
+          if (activeProblem !== problemAtStart) return;
           const poll = await fetch(JUDGE0 + '/' + encodeURIComponent(created.token) + '?base64_encoded=false&fields=stdout,stderr,compile_output,status,time,memory,token', { headers: { Accept: 'application/json' } });
           if (activeProblem !== problemAtStart) return;
           if (!poll.ok) throw new Error('Judge0 status request failed (HTTP ' + poll.status + ').');
