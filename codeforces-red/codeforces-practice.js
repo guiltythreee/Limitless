@@ -14,8 +14,8 @@
     const id = String(problem.contestId || '');
     const index = String(problem.index || '');
     return Number(id) >= 100000
-      ? 'https://codeforces.com/gym/' + encodeURIComponent(id) + '/problem/' + encodeURIComponent(index)
-      : 'https://codeforces.com/problemset/problem/' + encodeURIComponent(id) + '/' + encodeURIComponent(index);
+      ? 'https://codeforces.com/gym/' + encodeURIComponent(id) + '/submit?problemIndex=' + encodeURIComponent(index)
+      : 'https://codeforces.com/problemset/submit?contestId=' + encodeURIComponent(id) + '&problemIndex=' + encodeURIComponent(index);
   }
   function key(problem) { return String(problem.contestId || 'gym') + '-' + String(problem.index || ''); }
   function textFromPre(pre) {
@@ -128,7 +128,7 @@
         const response = await fetch(JUDGE0 + '?base64_encoded=false&wait=false', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ source_code: source, language_id: LANGUAGE_ID, stdin: sample.input, cpu_time_limit: 2, cpu_extra_time: 1, memory_limit: 256000 }),
+          body: JSON.stringify({ source_code: source, language_id: LANGUAGE_ID, compiler_options: '-std=gnu++17', stdin: sample.input, cpu_time_limit: 2, cpu_extra_time: 1, memory_limit: 256000 }),
         });
         if (!response.ok) throw new Error('Judge0 returned HTTP ' + response.status + '. It may be rate-limited; retry shortly.');
         const created = await response.json();
@@ -170,10 +170,10 @@
     const code = $('cf-practice-code').value;
     if (!code.trim()) { setStatus('Write a solution before opening Codeforces submission.'); return; }
     const destination = problemUrl(activeProblem);
-    const tab = window.open(destination, '_blank', 'noopener');
+    window.open(destination, '_blank', 'noopener');
     try {
       await navigator.clipboard.writeText(code);
-      setStatus(tab ? 'Solution copied. The Codeforces problem is open in a new tab; choose Submit and paste your code.' : 'Solution copied. Popup was blocked; open the problem using the Codeforces link.');
+      setStatus('Solution copied. Complete the submission in the Codeforces form that opened in a new tab. If it did not open, allow pop-ups and try again.');
     } catch {
       setStatus('Could not access the clipboard. Copy the code manually, then open Codeforces to submit.');
     }
