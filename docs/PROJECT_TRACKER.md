@@ -1,5 +1,14 @@
-**Last updated:** 2026-12-20 (IST; current main `5d7df48e82bf33aef74a545f872acab8440a1e49`; latest verified production Worker `e31fea6e-f3c8-4ad8-803e-7fdec205605f`; no production release initiated).
+**Last updated:** 2026-12-20 (IST; main after Guesstimation and three generated-export merges: `4c29831cca90efe032e41a187c6fbb8afe24a01a`; latest known production Worker: `e31fea6e-f3c8-4ad8-803e-7fdec205605f`; guarded automatic release change in progress).
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
+
+## Current checkpoint — generated exports current; guarded automatic release being enabled
+
+- PR #994 merged Guesstimation source and six lesson-backed topics to Mathematics. Its source is on main and is covered by the Content Processing Engine, search and navigation validators; it does not need a separate static-module export.
+- PRs #997 (Metallurgy), #998 (Linear Algebra) and #999 (Probability) merged after exact-head module builds, content-engine checks, five-module isolated asset-tree assembly and latest Agent PR evidence checks passed. Merge commits: `7c9c3ef`, `73e3df1`, and `4c29831`.
+- The existing deploy workflow was manual-only. The current branch adds guarded mainline automation: automatic pushes wait when any generated export is missing or stale; manual dispatch remains available and fails closed on stale exports. The exact-Worker-version route, asset, Maths Trainer and search smoke checks remain unchanged.
+- No production deployment is claimed from the export merges. Latest known Worker remains `e31fea6e-f3c8-4ad8-803e-7fdec205605f` until a successful release run and smoke test confirm a new version.
+
+---
 
 ## Current checkpoint — production smoke verified; release remains manual-only
 
