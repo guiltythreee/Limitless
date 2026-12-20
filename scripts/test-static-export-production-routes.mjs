@@ -180,11 +180,11 @@ test("production deployment preserves the last published Bookkeys output during 
 
 test("trusted mainline dispatcher requests the existing release owner without running deployment code", () => {
   assert.match(dispatchWorkflow, /^\s*push:\s*\n\s*branches:\s*\n\s*- main/m, "automatic dispatch must trigger only on main pushes");
-  assert.match(dispatchWorkflow, /if: github\.event_name == 'push' && github\.ref == 'refs\/heads\/main'/,
+  assert.match(dispatchWorkflow, /if: github\.repository == 'guiltythreee\\/Limitless' && github\.event_name == 'push' && github\.ref == 'refs\\/heads\\/main'/,
     "dispatcher must fail closed outside trusted main pushes");
-  assert.match(dispatchWorkflow, /actions:\s*write/, "dispatcher needs only Actions permission to request workflow_dispatch");
-  assert.match(dispatchWorkflow, /contents:\s*read/, "dispatcher must not need repository content write access");
-  assert.ok(dispatchWorkflow.includes('gh workflow run deploy-cloudflare.yml --repo "$GITHUB_REPOSITORY" --ref main -f automatic=true'),
+  assert.match(dispatchWorkflow, /permissions:\s*\n\s*actions:\s*write/, "dispatcher needs only Actions write permission to request workflow_dispatch");
+  assert.doesNotMatch(dispatchWorkflow, /contents:\s*write/, "dispatcher must not receive repository content write access");
+  assert.ok(dispatchWorkflow.includes('gh workflow run deploy-cloudflare.yml --repo "$GH_REPO" --ref main -f automatic=true'),
     "dispatcher must invoke the existing release owner on main with the automatic freshness behavior");
   assert.match(deployWorkflow, /workflow_dispatch:[\s\S]*automatic:/,
     "the existing release owner must accept the dispatcher's automatic flag");
