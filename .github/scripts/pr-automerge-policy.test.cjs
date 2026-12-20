@@ -213,6 +213,11 @@ test('typed curriculum metadata uses its module validator rather than the browse
   ]);
   assert.equal(result.autoMerge, true);
   assert.deepEqual(result.requiredValidationWorkflows, ['Build Probability']);
+  assert.equal(classify(['probability-source/scripts/curriculum-evidence.mjs']).autoMerge, true);
+  assert.equal(policy.isUiPath('probability-source/scripts/curriculum-evidence.mjs'), false);
+  assert.equal(policy.isUiPath('public/scripts/app.js'), true);
+  assert.equal(classify(['probability-source/app/client.js']).autoMerge, false);
+  assert.equal(classify(['tools/math/game.js']).autoMerge, false);
   assert.equal(classify(['probability-source/app/components/card.tsx']).autoMerge, false);
   assert.equal(classify(['src/unmapped-model.ts']).autoMerge, false);
 });
