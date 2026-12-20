@@ -333,3 +333,61 @@ test("Maths Trainer reveals skill diagnosis only when a learner opens it", async
   }
   expect(pageErrors).toEqual([]);
 });
+
+test("Maths Trainer saves the completed check-in and opens adaptive practice from the outcome", async ({ page }) => {
+  await page.setViewportSize({ width: 1365, height: 900 });
+  const pageErrors: string[] = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  const response = await page.goto("/tools/math/", { waitUntil: "domcontentloaded" });
+  expect(response?.status()).toBe(200);
+  await expect(page.getByRole("heading", { name: "Math Trainer" })).toBeVisible();
+
+  const existingRun = { id: "assessment-browser-existing-run", ts: 1_767_225_600_000, mode: "drill", tier: "adept" };
+  const existingAttempt = {
+    run: existingRun.id, i: 1, questionId: "assessment-browser-existing-question",
+    t: "adept", r: "correct", independent: true,
+  };
+  const existingAssessment = {
+    id: "assessment-browser-existing-check-in", version: 1, phase: "completed",
+    completionStatus: "complete", screeningAttempts: [], confirmationResults: [],
+  };
+  await page.evaluate(({ run, attempt, assessment }) => {
+    localStorage.setItem("limitless.math.v1.runs", JSON.stringify([run]));
+    localStorage.setItem("limitless.math.v1.attempts", JSON.stringify([attempt]));
+    localStorage.setItem("limitless.math.v1.assessments", JSON.stringify([assessment]));
+  }, { run: existingRun, attempt: existingAttempt, assessment: existingAssessment });
+
+  await page.getByRole("button", { name: "Check my starting point" }).click();
+  await expect(page.getByRole("heading", { name: "Maths check-in" })).toBeVisible();
+  for (let index = 0; index < 18; index += 1) {
+    await page.getByRole("button", { name: "Skip" }).click();
+  }
+
+  await expect(page.locator("#assessment-results")).toBeVisible();
+  await expect(page.locator("#assessment-report")).toContainText("0 of 18 sampled areas answered correctly");
+  await expect(page.locator("#assessment-report")).toContainText("No repeated difficulty confirmed");
+  const evidence = page.locator("#assessment-report details.assessment-evidence");
+  expect(await evidence.evaluate((element) => (element as HTMLDetailsElement).open)).toBe(false);
+  await expect(page.getByRole("button", { name: "Save and start adaptive practice" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Save and start adaptive practice" }).click();
+  await expect(page.locator("#screen-play")).toBeVisible();
+  await expect(page.locator("#question")).not.toBeEmpty();
+
+  const persisted = await page.evaluate(() => ({
+    assessments: JSON.parse(localStorage.getItem("limitless.math.v1.assessments") || "[]"),
+    assessmentDraft: JSON.parse(localStorage.getItem("limitless.math.v1.assessmentDraft") || "null"),
+    runs: JSON.parse(localStorage.getItem("limitless.math.v1.runs") || "[]"),
+    attempts: JSON.parse(localStorage.getItem("limitless.math.v1.attempts") || "[]"),
+  }));
+  expect(persisted.assessments).toHaveLength(2);
+  expect(persisted.assessments[0]).toEqual(existingAssessment);
+  expect(persisted.assessments[1].screeningAttempts).toHaveLength(18);
+  expect(persisted.assessments[1].screeningAttempts.every((row: { result: string }) => row.result === "skipped")).toBe(true);
+  expect(persisted.assessments[1].completionStatus).toBe("complete");
+  expect(persisted.assessmentDraft).toBeNull();
+  expect(persisted.runs).toEqual([existingRun]);
+  expect(persisted.attempts).toEqual([existingAttempt]);
+  expect(pageErrors).toEqual([]);
+});
+
