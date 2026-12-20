@@ -21,6 +21,7 @@ on:
       - "linear-algebra-source/**"
       - "content-engine.config.json"
       - "scripts/generate-studies-catalog.mjs"
+      - "scripts/generate-parity-matrix.mjs"
       - "scripts/sync-site-nav.mjs"
       - "studies-catalog.js"
       - "docs/PARITY.md"
