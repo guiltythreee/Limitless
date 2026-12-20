@@ -44,9 +44,9 @@ test("production smoke verifies the root homepage and all five deferred homepage
     assert.ok(homepageAssetsBlock[1].includes(path), "production smoke is missing " + path);
     assert.ok(verifier.includes("rootHtml.includes(asset.path)"), "root HTML must reference each tested script");
   }
-  assert.match(verifier, /for \\(const asset of homepageAssets\\)[\\s\\S]*fetchUntil\\(asset\\.path/);
-  assert.match(verifier, /asset\\.contentType[\\s\\S]*arrayBuffer\\(\\)/);
-  assert.match(verifier, /fetchUntil\\("\\/", \\(value\\) => value\\.status === 200/);
+  assert.ok(verifier.includes("for (const asset of homepageAssets)") && verifier.includes("fetchUntil(asset.path"), "each homepage script must be fetched");
+  assert.ok(verifier.includes("asset.contentType") && verifier.includes("arrayBuffer()"), "homepage script MIME type and non-empty body must be checked");
+  assert.ok(verifier.includes('fetchUntil("/", (value) => value.status === 200'), "root homepage must be fetched");
 });
 
 test("production smoke verifies the vendored PDF.js stylesheet and all 16 viewer images", () => {
