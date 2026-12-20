@@ -180,7 +180,7 @@ test("production deployment preserves the last published Bookkeys output during 
 
 test("trusted mainline dispatcher requests the existing release owner without running deployment code", () => {
   assert.match(dispatchWorkflow, /^\s*push:\s*\n\s*branches:\s*\n\s*- main/m, "automatic dispatch must trigger only on main pushes");
-  assert.match(dispatchWorkflow, /if: github\.repository == 'guiltythreee\\/Limitless' && github\.event_name == 'push' && github\.ref == 'refs\\/heads\\/main'/,
+  assert.ok(dispatchWorkflow.includes("if: github.repository == 'guiltythreee/Limitless' && github.event_name == 'push' && github.ref == 'refs/heads/main'"),
     "dispatcher must fail closed outside trusted main pushes");
   assert.match(dispatchWorkflow, /permissions:\s*\n\s*actions:\s*write/, "dispatcher needs only Actions write permission to request workflow_dispatch");
   assert.doesNotMatch(dispatchWorkflow, /contents:\s*write/, "dispatcher must not receive repository content write access");
