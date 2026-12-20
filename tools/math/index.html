@@ -62,29 +62,6 @@
 
       <div class="profile-strip" id="profile-strip" aria-live="polite"></div>
 
-      <div class="panel" id="coach-panel">
-        <h2 class="step-title">Your coach</h2>
-        <div id="coach"></div>
-        <div id="math-learning-insights" class="math-learning-insights" aria-live="polite"></div>
-        <div class="io-row">
-          <button class="button button-primary small" id="btn-coach-drill" type="button">Start prescribed drill</button>
-          <button class="button button-secondary small" id="btn-profile-export" type="button">Download weak-spot analysis</button>
-          <label class="button button-secondary small" for="file-profile">Upload analysis</label>
-          <input type="file" id="file-profile" accept="application/json,.json" hidden>
-        </div>
-        <p class="note" id="profile-note"></p>
-        <p class="note">Nothing is saved on the website itself. Download your weak-spot analysis after training, and upload it next time to start drilling straight away.</p>
-      </div>
-
-      <div class="panel assessment-entry">
-        <h2 class="step-title">Find your starting point</h2>
-        <p class="note">A short, untimed check across the trainer's supported skills. It is not a test or a rank, and one missed question never becomes a weakness label.</p>
-        <div class="io-row">
-          <button class="button button-primary small" id="btn-assessment" type="button">Check my starting point</button>
-          <span class="note" id="assessment-last-result" aria-live="polite"></span>
-        </div>
-      </div>
-
       <div class="panel adaptive-plan" id="adaptive-plan-panel">
         <h2 class="step-title">Practice that adapts as you go</h2>
         <p class="note">Start with a short mixed session. Your answers help choose what to practise next.</p>
@@ -98,53 +75,81 @@
         </details>
       </div>
 
-      <div class="panel adaptive-plan" id="retention-review-panel">
-        <h2 class="step-title">Spaced retention check</h2>
-        <p class="note">Revisit skills you have already demonstrated after a delay. These short checks use fresh questions and do not treat one missed answer as a loss of mastery.</p>
+      <div class="panel assessment-entry">
+        <h2 class="step-title">Find your starting point</h2>
+        <p class="note">Optional and untimed. Skip anything unfamiliar; one missed question is never treated as a weakness.</p>
+        <div class="io-row">
+          <button class="button button-secondary small" id="btn-assessment" type="button">Check my starting point</button>
+          <span class="note" id="assessment-last-result" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <div class="panel" id="coach-panel">
+        <h2 class="step-title">Your coach</h2>
+        <div id="coach"></div>
+        <div class="io-row">
+          <button class="button button-primary small" id="btn-coach-drill" type="button">Start a mixed drill</button>
+        </div>
+        <details class="coach-disclosure" id="coach-learning-disclosure">
+          <summary>See learning insights</summary>
+          <div id="math-learning-insights" class="math-learning-insights" aria-live="polite"></div>
+        </details>
+        <details class="coach-disclosure" id="coach-profile-tools">
+          <summary>Move your coach profile between devices</summary>
+          <div class="io-row">
+            <button class="button button-secondary small" id="btn-profile-export" type="button">Export coach profile</button>
+            <label class="button button-secondary small" for="file-profile">Import coach profile</label>
+            <input type="file" id="file-profile" accept="application/json,.json" hidden>
+          </div>
+          <p class="note" id="profile-note"></p>
+          <p class="note">Your progress stays in this browser. Export a coach profile to carry your skill analysis to another device.</p>
+        </details>
+      </div>
+
+      <div class="panel adaptive-plan" id="retention-review-panel" hidden>
+        <h2 class="step-title">A quick retention check is due</h2>
         <div id="retention-review-summary" class="coach-line" aria-live="polite"></div>
         <div class="io-row">
           <button class="button button-secondary small" id="btn-retention-review" type="button" disabled>No retention check due</button>
         </div>
       </div>
 
-      <div class="panel">
-        <h2 class="step-title"><span>1</span> Choose a mode</h2>
-        <div class="chips" id="mode-chips" role="radiogroup" aria-label="Mode"></div>
-      </div>
-
-      <div class="panel" id="drill-panel" hidden>
-        <h2 class="step-title"><span>+</span> Drill focus</h2>
-        <label class="note" for="drill-focus" style="display:block;margin:0 0 10px">What should the drill practise?</label>
-        <select id="drill-focus" class="select" aria-label="Drill focus"></select>
-        <p class="note" id="drill-note"></p>
-      </div>
-
-      <div class="panel" id="diff-panel" hidden>
-        <h2 class="step-title"><span>+</span> Drill difficulty</h2>
-        <div class="chips" id="diff-chips" role="radiogroup" aria-label="Drill difficulty"></div>
-        <p class="note" id="diff-note"></p>
-      </div>
-
-      <div class="panel" id="tier-panel">
-        <h2 class="step-title"><span>2</span> Choose a tier</h2>
-        <div class="tier-grid" id="tier-chips" role="radiogroup" aria-label="Tier"></div>
-      </div>
-
-      <div class="panel" id="penalty-panel">
-        <h2 class="step-title"><span>3</span> Choose a penalty</h2>
-        <div class="chips" id="penalty-chips" role="radiogroup" aria-label="Penalty"></div>
-        <p class="note" id="penalty-note"></p>
-      </div>
-
-      <div class="panel" id="timer-panel">
-        <h2 class="step-title"><span>4</span> Question timer</h2>
-        <div class="chips" id="timer-chips" role="radiogroup" aria-label="Question timer"></div>
-      </div>
-
-      <div class="start-row start-bar">
-        <button class="button button-primary" id="btn-start" type="button">Begin</button>
-        <span class="note" id="start-note"></span>
-      </div>
+      <details class="panel practice-options" id="practice-options">
+        <summary>Customize a session</summary>
+        <p class="note">Choose a different format or adjust the challenge. The adaptive practice above is ready without changing anything here.</p>
+        <div class="panel-option">
+          <h2 class="step-title">Session mode</h2>
+          <div class="chips" id="mode-chips" role="radiogroup" aria-label="Mode"></div>
+        </div>
+        <div class="panel-option" id="drill-panel" hidden>
+          <h2 class="step-title">Practice focus</h2>
+          <label class="note" for="drill-focus" style="display:block;margin:0 0 10px">Choose a skill to practise</label>
+          <select id="drill-focus" class="select" aria-label="Drill focus"></select>
+          <p class="note" id="drill-note"></p>
+        </div>
+        <div class="panel-option" id="diff-panel" hidden>
+          <h2 class="step-title">Challenge level</h2>
+          <div class="chips" id="diff-chips" role="radiogroup" aria-label="Drill difficulty"></div>
+          <p class="note" id="diff-note"></p>
+        </div>
+        <div class="panel-option" id="tier-panel">
+          <h2 class="step-title">Tier</h2>
+          <div class="tier-grid" id="tier-chips" role="radiogroup" aria-label="Tier"></div>
+        </div>
+        <div class="panel-option" id="penalty-panel">
+          <h2 class="step-title">Scoring</h2>
+          <div class="chips" id="penalty-chips" role="radiogroup" aria-label="Penalty"></div>
+          <p class="note" id="penalty-note"></p>
+        </div>
+        <div class="panel-option" id="timer-panel">
+          <h2 class="step-title">Question timer</h2>
+          <div class="chips" id="timer-chips" role="radiogroup" aria-label="Timer"></div>
+        </div>
+        <div class="start-row start-bar">
+          <button class="button button-primary" id="btn-start" type="button">Start selected session</button>
+          <span class="note" id="start-note"></span>
+        </div>
+      </details>
 
       <div class="panel">
         <h2 class="step-title">Trick Chamber</h2>
