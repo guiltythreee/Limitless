@@ -1,3 +1,17 @@
+**Last updated:** 2026-12-20 (IST; current `main` `766fdab2639b0481808f0e86b11739241f038fe8`; latest known production Worker remains `e31fea6e-f3c8-4ad8-803e-7fdec205605f`, whose post-deploy smoke failed on the old homepage URL assertion).
+**Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
+
+## Current checkpoint — homepage smoke repair merged; event-level release guard pending
+
+- **PR #929 merged** as `766fdab2639b0481808f0e86b11739241f038fe8`. It removes the `push` deployment trigger and fixes homepage script URL verification, including same-origin resolution and rejection of `data-src` false positives. Main-push checks ran after the merge; the Cloudflare production deployment workflow was not triggered because its `push` event was removed. No new Worker version or production release is evidenced.
+- **Review exception:** PR #929 has no submitted review records despite changing production release policy. The merge is already on `main`; do not represent it as independently reviewed. Preserve this as a process deviation and require independent human review for the follow-up production authorization change.
+- **PR #940** is the focused follow-up: deploy job requires both `github.event_name == 'workflow_dispatch'` and `github.ref == 'refs/heads/main'`. It updates the existing workflow-security assertion and production-route contract test. It is based directly on current `main`; exact-head CI is queued/pending. Its production deploy job was skipped on the PR event. Independent human review is required; do not auto-merge or dispatch a release.
+- **PR #932** was closed as superseded after PR #929 merged. Its in-progress fixes were narrowed into #940 rather than retaining a duplicate 20-commit branch. Backup: `backup/pr932-ci-failures-20261220`. Mainline preservation backup before #940: `backup/main-after-pr929-before-event-guard-20261220`.
+- **Production state:** no rollback, manual release, or Cloudflare configuration change was initiated. The known deployed Worker `e31fea6e-f3c8-4ad8-803e-7fdec205605f` still lacks a successful post-deploy smoke record; correcting the verifier does not itself verify that deployed Worker.
+- **Separate browser symptom:** the earlier screenshot showing pending homepage scripts remains a separate browser-level issue. The merged change repairs URL interpretation in the production smoke; it does not change homepage loading behaviour.
+
+---
+
 **Last updated:** 2026-12-20 (IST; current main `104ae918b9700adbb1a25cd7398d24785bb6374f`; production Worker version `e31fea6e-f3c8-4ad8-803e-7fdec205605f`, deployed by [workflow #50629350537](https://github.com/guiltythreee/Limitless/actions/runs/50629350537), post-deploy smoke failed).
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
