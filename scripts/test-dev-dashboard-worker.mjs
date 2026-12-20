@@ -534,18 +534,24 @@ await test("CSES declared oversized Content-Length is cancelled before body cons
     else globalThis.caches = oldCaches;
   }
 });
-await test("CSES 404 responses are preserved and never cached", async () => {
+await test("CSES 404 responses are preserved, cancelled and never cached", async () => {
   const oldCaches = globalThis.caches;
   const store = new Map();
   globalThis.caches = { default: {
     async match(key) { return store.get(key.url)?.clone() ?? null; },
     async put(key, value) { store.set(key.url, value.clone()); },
   } };
+  let upstreamBodyCancelled = false;
+  const upstreamBody = new ReadableStream({
+    start(controller) { controller.enqueue(new TextEncoder().encode("not found")); },
+    cancel() { upstreamBodyCancelled = true; },
+  });
   try {
-    globalThis.fetch = async () => new Response("not found", { status: 404 });
+    globalThis.fetch = async () => new Response(upstreamBody, { status: 404 });
     const result = await worker.fetch(request("/api/cses-profile/12350"));
     assert.equal(result.status, 404);
     assert.equal(store.size, 0, "not-found responses are not cached");
+    assert.equal(upstreamBodyCancelled, true, "discarded non-success upstream bodies are cancelled");
   } finally {
     if (oldCaches === undefined) delete globalThis.caches;
     else globalThis.caches = oldCaches;
