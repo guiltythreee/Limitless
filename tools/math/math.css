@@ -228,35 +228,57 @@ kbd { padding: 2px 7px; border: 1px solid var(--border); border-radius: 3px; bac
 }
 
 
-/* Adaptive practice plan: explain every selected skill and its evidence boundary. */
+/* Adaptive practice: keep the session action primary and skill details optional. */
+.adaptive-plan-action {
+  margin-top: 14px;
+}
+#btn-adaptive-plan {
+  min-width: 220px;
+}
+.adaptive-plan-details {
+  margin-top: 14px;
+  border-top: 1px solid var(--line, rgba(255,255,255,.12));
+  padding-top: 11px;
+}
+.adaptive-plan-details summary {
+  color: var(--text, inherit);
+  cursor: pointer;
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.adaptive-plan-details summary:focus-visible {
+  outline: 2px solid var(--gold, currentColor);
+  outline-offset: 4px;
+  border-radius: 3px;
+}
 .adaptive-plan-list {
   display: grid;
-  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 8px;
   margin-top: 12px;
 }
 .adaptive-plan-item {
-  padding: 12px 14px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 9px 11px;
   border: 1px solid var(--line, rgba(255,255,255,.12));
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--panel-soft, rgba(255,255,255,.035));
 }
 .adaptive-plan-heading {
   color: var(--text-strong, inherit);
-  font-size: 13px;
-  line-height: 1.55;
-}
-.adaptive-plan-reason {
-  margin: 7px 0 0;
-  color: var(--text, inherit);
   font-size: 12px;
-  line-height: 1.55;
+  line-height: 1.45;
 }
-.adaptive-plan-item .note {
-  margin: 6px 0 0;
-  line-height: 1.5;
-}
-#btn-adaptive-plan {
-  min-width: 220px;
+.adaptive-plan-count {
+  color: var(--muted, inherit);
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  line-height: 1.45;
 }
 
 
