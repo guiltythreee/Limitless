@@ -281,6 +281,59 @@ await test("missing curriculum evidence catalogue is labelled unavailable, not u
   assert.match(data.warnings.join(" "), /Curriculum evidence inventory/);
 });
 
+await test("missing discipline entry in an otherwise valid evidence catalogue is labelled unavailable, not unregistered", async () => {
+  const partialEvidenceCatalogue = sampleEvidenceCatalogSource.replace(
+    /"disciplines":\[\{[\s\S]*?\}\]\}/,
+    '"disciplines":[]}',
+  );
+  globalThis.fetch = async (input) => {
+    const url = String(input);
+    if (url.startsWith("https://supabase.example/")) return response({ id: owner });
+    if (url.includes("/issues?") || url.includes("/pulls?")) return response([]);
+    if (url.includes("deploy-cloudflare.yml/runs") || url.includes("open-source-tooling.yml/runs")) return response({ workflow_runs: [] });
+    if (url.includes("/contents/studies-catalog.js")) return response(githubFile(sampleCatalogSource));
+    if (url.includes("/contents/shared/studies/academic-taxonomy.json")) return response(githubFile(JSON.stringify(sampleTaxonomy)));
+    if (url.includes("/contents/tooling/integrations/registry.json")) return response(githubFile(JSON.stringify(sampleIntegrationRegistry)));
+    if (url.includes("/contents/internal/dev-dashboard/curriculum-evidence-catalog.js")) return response(githubFile(partialEvidenceCatalogue));
+    throw new Error("Unexpected upstream URL: " + url);
+  };
+  const result = await worker.fetch(request("/api/internal/dev-dashboard/summary", { headers: { Authorization: "Bearer valid" } }), env);
+  const data = await result.json();
+  assert.equal(result.status, 200);
+  assert.ok(data.courses, "a partial optional inventory must not hide the registered curriculum tree");
+  const discipline = data.courses.curriculumTree.directories[0].children[0];
+  assert.equal(discipline.qualityEvidenceAvailable, false);
+  assert.equal(discipline.courseUnits.length, 1);
+  assert.equal(discipline.courseUnits[0].qualityEvidenceAvailable, false);
+});
+
+await test("empty profile entry in an otherwise valid evidence catalogue is labelled unavailable", async () => {
+  const emptyProfileEvidenceCatalogue = "globalThis.LIMITLESS_CURRICULUM_EVIDENCE = " + JSON.stringify({
+    source: "shared/studies/registrations.ts",
+    semantics: "Mapped evidence means a source reference exists; it is not a quality, mastery or certification claim.",
+    disciplines: [{ disciplineId: "probability", profiles: [], topics: {}, lessons: {} }],
+  }) + ";\n";
+  globalThis.fetch = async (input) => {
+    const url = String(input);
+    if (url.startsWith("https://supabase.example/")) return response({ id: owner });
+    if (url.includes("/issues?") || url.includes("/pulls?")) return response([]);
+    if (url.includes("deploy-cloudflare.yml/runs") || url.includes("open-source-tooling.yml/runs")) return response({ workflow_runs: [] });
+    if (url.includes("/contents/studies-catalog.js")) return response(githubFile(sampleCatalogSource));
+    if (url.includes("/contents/shared/studies/academic-taxonomy.json")) return response(githubFile(JSON.stringify(sampleTaxonomy)));
+    if (url.includes("/contents/tooling/integrations/registry.json")) return response(githubFile(JSON.stringify(sampleIntegrationRegistry)));
+    if (url.includes("/contents/internal/dev-dashboard/curriculum-evidence-catalog.js")) return response(githubFile(emptyProfileEvidenceCatalogue));
+    throw new Error("Unexpected upstream URL: " + url);
+  };
+  const result = await worker.fetch(request("/api/internal/dev-dashboard/summary", { headers: { Authorization: "Bearer valid" } }), env);
+  const data = await result.json();
+  assert.equal(result.status, 200);
+  assert.ok(data.courses, "an incomplete optional inventory must not hide the registered curriculum tree");
+  const discipline = data.courses.curriculumTree.directories[0].children[0];
+  assert.equal(discipline.qualityEvidenceAvailable, false);
+  assert.equal(discipline.courseUnits.length, 1);
+  assert.equal(discipline.courseUnits[0].qualityEvidenceAvailable, false);
+});
+
 await test("GitHub rate limit becomes a partial-data warning", async () => {
   globalThis.fetch = async (input) => {
     const url = String(input); if (url.startsWith("https://supabase.example/")) return response({ id: owner });
