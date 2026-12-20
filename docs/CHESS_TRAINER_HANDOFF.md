@@ -4,9 +4,33 @@
 **Tracking issue:** [#858 — Adaptive Chess Trainer](https://github.com/guiltythreee/Limitless/issues/858)  
 **Current draft implementation:** [PR #898](https://github.com/guiltythreee/Limitless/pull/898)  
 **Integration branch:** `reconcile/chess-current-main-20261220`  
-**Current integration head:** `30bf13d1c0da6ff8911e00c46b1b5b3efca18400`  
-**Integration base:** `511b2de38de9942668635113467827548a00abb5` (current `main` at reconciliation). The predecessor [PR #894](https://github.com/guiltythreee/Limitless/pull/894) is closed as superseded; its original branch is preserved at `backup/chess-before-mainline-doc-reconcile-20261220`.  
-**Preserved checkpoints:** [backup/chess-games-strategy-taxonomy-ci-passed-20261219](https://github.com/guiltythreee/Limitless/tree/backup/chess-games-strategy-taxonomy-ci-passed-20261219) at `95ff74b697ebc135a8504fa393f0acbc5a205f90`; and the latest code-tested [backup/chess-ci-passed-20261220](https://github.com/guiltythreee/Limitless/tree/backup/chess-ci-passed-20261220) at `e85e6ed76a87061f521871a9662ac9bd59d565d2`.
+**Current integration head:** `8dc1b62d4f27a809936dd3ababefd8b3f7aaeaf1`  
+**Integration base:** `72acdc20a9258e723b3daf77fbc59d5843fea208` (current `main` at the latest synchronization). The predecessor [PR #894](https://github.com/guiltythreee/Limitless/pull/894) is closed as superseded; its original branch is preserved at `backup/chess-before-mainline-doc-reconcile-20261220`.  
+**Preserved checkpoints:** [backup/chess-pre-handoff-refresh-20261220](https://github.com/guiltythreee/Limitless/tree/backup/chess-pre-handoff-refresh-20261220) at `8dc1b62d4f27a809936dd3ababefd8b3f7aaeaf1` (exact current PR head before this documentation refresh); [backup/chess-games-strategy-taxonomy-ci-passed-20261219](https://github.com/guiltythreee/Limitless/tree/backup/chess-games-strategy-taxonomy-ci-passed-20261219) at `95ff74b697ebc135a8504fa393f0acbc5a205f90`; and [backup/chess-ci-passed-20261220](https://github.com/guiltythreee/Limitless/tree/backup/chess-ci-passed-20261220) at `e85e6ed76a87061f521871a9662ac9bd59d565d2`.
+
+## Current verified checkpoint — 20 December 2026
+
+**Current PR head:** `8dc1b62d4f27a809936dd3ababefd8b3f7aaeaf1`  
+**Current `main`:** `72acdc20a9258e723b3daf77fbc59d5843fea208`  
+**Comparison:** 19 commits ahead / 0 behind.  
+**Exact-head CI:** 15 workflow runs returned — 13 successful, two Agent PR evidence runs skipped because the PR is draft. The dedicated Chess job in Open-source tooling validation passed.  
+**Production:** no deployment. The Cloudflare PR static-asset validation passed; the production `deploy` job was skipped.  
+**Publication:** `/chess/` remains unpublished. PR #898 remains draft.
+
+### Exact-head evidence
+
+- Chess controlled-board source/rules/Chromium job passed: locked dependency installation and upstream integrity check, adapter tests, TypeScript, static export, first-use output, Chromium acceptance, and axe audit across desktop/mobile and light/dark.
+- All five existing module builds, Content Processing Engine, shared Study Engine, site navigation (including synthetic bidirectional asset-version-skew tests), site search, P6 contract types, dashboard contracts, and open-source tooling checks passed.
+- The non-production five-module asset stage and Wrangler dry-run passed. This is not a sixth-module Chess publication test.
+- Cloudflare workflow: PR-only asset-policy validation passed; production deploy job skipped.
+- Agent PR evidence: skipped because the PR remains draft; this is not a pass.
+- Manual NVDA/VoiceOver review is outstanding. Automated axe and Playwright coverage do not replace it.
+
+### Current release blockers and next action
+
+1. Keep PR #898 draft and `/chess/` unpublished until manual NVDA/VoiceOver acceptance is recorded for board instructions, keyboard navigation, live feedback, and hint/solution disclosure.
+2. Keep the separate publisher and Workers.dev rollout gates from PR #889 / issue #890. Chess is not yet part of the five-module production publisher; PR #895's RSC guard currently recognises only those five module roots.
+3. Do not merge or deploy this branch as part of routine CI continuation. Revalidate exact-head checks after any further changes.
 
 ## Product target and placement
 
@@ -74,7 +98,7 @@ The automated axe-core audit reported **zero violations** in the four desktop/mo
 5. Only after the above, add the public `/chess/` route to homepage, navigation and search, and verify the exact deployed HTML/assets in browser.
 6. Separately design durable learner sessions, puzzle attempts, skill estimates and rating observations. Preserve explicit distinction between FIDE and Lichess rating domains; do not treat a puzzle spike as a rating estimator.
 
-## Current PR #898 integration checkpoint (20 December 2026)
+## Historical PR #898 integration checkpoint — superseded by the verified checkpoint above
 
 - PR #898 is a draft, based directly on `main` at `511b2de38de9942668635113467827548a00abb5`; its integration commit is `32d65f4927b351509a18a1c40a5bf2903719b0a7` (one commit ahead, zero behind at the last comparison).
 - The mainline reconciliation preserves all 55 Chess implementation paths and retains the current-main `docs/PROJECT_TRACKER.md` and regenerated `docs/PARITY.md` semantics. No missing changed paths or merge conflicts were found.
