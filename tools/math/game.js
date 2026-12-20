@@ -202,8 +202,6 @@
       box.appendChild(U.h('p', 'coach-line',
         'Your coach will suggest a focus after a few practice questions. Start with a mixed drill; no single answer defines your ability.'));
       $('btn-coach-drill').textContent = 'Start a mixed drill';
-      var emptyDetails = $('coach-evidence-details');
-      if (emptyDetails) emptyDetails.hidden = true;
       return;
     }
 
