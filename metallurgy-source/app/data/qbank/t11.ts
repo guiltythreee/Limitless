@@ -23,28 +23,49 @@ const T11: TopicSource = {
       id: "t11-01",
       type: "recall",
       diff: 1,
-      text: "Compounding is the process of:",
+      text: "A plant takes virgin PVC resin powder and blends it in a heated mixer with a heat stabiliser, a plasticiser, calcium carbonate filler and a pigment before it is fed to a pipe extruder. What is this blending step called, and what is its purpose?",
       options: [
         {
-            label: "a",
-            text: "recycling the polymer",
+          label: "a",
+          text: "Polymerisation, because the resin chains are being built up from small monomer units into a higher-molecular-weight material.",
         },
         {
-            label: "b",
-            text: "polymerizing the monomer",
+          label: "b",
+          text: "Compounding, because additives are intimately mixed into the base polymer to give a processable, serviceable formulation.",
         },
         {
-            label: "c",
-            text: "mixing the base polymer with additives (fillers, plasticizers, stabilizers, colorants) to make a usable formulation",
+          label: "c",
+          text: "Cross-linking, because the added chemicals join neighbouring chains into a network that can no longer be melted again.",
         },
         {
-            label: "d",
-            text: "cross-linking the product",
+          label: "d",
+          text: "Recycling, because previously processed material is reground and fed back into a new production run of the product.",
         }
       ],
-      answer: "c",
-      why: "**Compounding** turns a raw polymer into a processable, serviceable formulation by intimately mixing additives — usually in an extruder — before shaping.",
+      answer: "b",
+      why: "The step mixes a base polymer with stabiliser, plasticiser, filler and colorant, usually in a mixer or extruder, so the material can be processed and will perform in service. That is compounding. No new chains are made and no network forms.",
       tags: ["revision"],
+      distractors: {
+        a: "This confuses compounding with polymerisation; the PVC resin is already polymerised, and blending in additives does not build chains from monomer units.",
+        c: "This confuses additives with cross-linkers; the stabiliser, plasticiser, filler and pigment do not bond chains together, and PVC pipe compound stays thermoplastic and meltable.",
+        d: "This confuses compounding with recycling; the resin here is virgin material, and the step adds new ingredients rather than reprocessing used product.",
+      },
+      misconceptions: {
+        a: {
+          tag: "compounding-confused-with-polymerisation",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "additives-treated-as-crosslinkers",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "compounding-confused-with-recycling",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 2,
+      rev: 2,
     },
     {
       id: "t11-02",
@@ -71,84 +92,147 @@ const T11: TopicSource = {
       id: "t11-03",
       type: "concept",
       diff: 2,
-      text: "An *internal* lubricant differs from an *external* lubricant in that the internal lubricant:",
+      text: "Two additives are tested in PVC. Additive X is compatible with the melt and lowers the torque by reducing friction between the polymer chains. Additive Y has limited compatibility, so it migrates to the hot steel barrel and die wall, forms a thin film there and stops the compound sticking. How should X and Y be classified?",
       options: [
         {
-            label: "a",
-            text: "is generally more compatible with the polymer melt and reduces inter-chain friction; an external lubricant preferentially migrates to the polymer–metal interface to reduce sticking and aid release.",
+          label: "a",
+          text: "X is an external lubricant and Y is an internal lubricant, because the more compatible additive is the one that coats the metal surface.",
         },
         {
-            label: "b",
-            text: "is a solid at processing temperature",
+          label: "b",
+          text: "X is an internal lubricant and Y is an external lubricant, because the migrating additive forms a release layer at the metal wall.",
         },
         {
-            label: "c",
-            text: "always increases viscosity",
+          label: "c",
+          text: "Both are internal lubricants, because any additive that lowers torque must be acting between chains inside the melt itself.",
         },
         {
-            label: "d",
-            text: "is the same as a plasticizer in all respects",
+          label: "d",
+          text: "Both are plasticisers, because an additive that is compatible with the melt will lower Tg and soften the finished product.",
         }
       ],
-      answer: "a",
-      why: "Internal lubricants are generally more compatible with the polymer and reduce friction within the melt. External lubricants preferentially migrate to the polymer–metal interface and reduce sticking or aid release. The distinction is formulation-dependent: compatibility and migration are matters of degree, not an absolute compatible/incompatible split.",
+      answer: "b",
+      why: "An internal lubricant dissolves in the melt and lowers friction between chains, which is additive X. An external lubricant is less compatible and migrates to the polymer-metal interface, giving release and less sticking, which is additive Y. Compatibility is a matter of degree.",
       concept: "internal: chain friction · external: metal release",
       tags: ["confused"],
+      distractors: {
+        a: "This swaps the roles; the compatible additive works inside the melt as an internal lubricant, while the one that migrates to the metal wall is the external lubricant.",
+        c: "This ignores where the effect happens; reduced sticking at the die wall is caused by a migrated surface film, which is external lubrication rather than lowered chain friction.",
+        d: "This equates lubricants with plasticisers; an internal lubricant mainly cuts chain friction during processing, whereas a plasticiser is added in larger amounts to lower Tg of the product.",
+      },
+      misconceptions: {
+        a: {
+          tag: "internal-external-lubricant-swapped",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "all-lubricants-act-inside-melt",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "lubricant-equated-with-plasticiser",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t11-04",
       type: "recall",
       diff: 1,
-      text: "A masterbatch is:",
+      text: "A moulder must colour 1000 kg of natural polypropylene to a final pigment content of 1.0 wt%. The supplier offers coloured pellets that contain 40 wt% pigment in a PP carrier resin. What are these pellets called, and how much is needed for the batch?",
       options: [
         {
-            label: "a",
-            text: "a moulding defect",
+          label: "a",
+          text: "A masterbatch; about 25 kg of pellets is let down into 975 kg of natural PP to reach 1.0 wt% pigment overall.",
         },
         {
-            label: "b",
-            text: "a concentrated additive/pigment blend in a carrier resin, diluted into the base polymer during processing",
+          label: "b",
+          text: "A masterbatch; about 400 kg of pellets is let down into 600 kg of natural PP, taking the 40 wt% as the dilution fraction.",
         },
         {
-            label: "c",
-            text: "a type of cross-linker",
+          label: "c",
+          text: "A cross-linker concentrate; about 25 kg of pellets is added so that the chains join into a network during moulding.",
         },
         {
-            label: "d",
-            text: "the first polymer ever made",
+          label: "d",
+          text: "A masterbatch; about 2.5 kg of pellets is enough, reading the required ratio of 2.5 wt% as 2.5 kg for this batch.",
         }
       ],
-      answer: "b",
-      why: "**Masterbatches** deliver colorants/additives uniformly at low dose: a concentrated dispersion is let down into the bulk resin at the machine, ensuring good dispersion and cleaner handling.",
+      answer: "a",
+      why: "The pellets are a masterbatch, a concentrate in a carrier resin that is diluted into the base polymer at the machine. The batch needs 1000 × 0.010 = 10 kg pigment, and 10 / 0.40 = 25 kg of pellets, mixed with 975 kg of natural PP.",
       tags: ["revision"],
+      distractors: {
+        b: "This takes the 40 wt% pigment content as the mass fraction of pellets in the batch; 400 kg of pellets would give 160 kg pigment, a 16 wt% loading.",
+        c: "This misreads the product; pigment concentrate carried in PP is not a cross-linker, and the 25 kg quantity alone does not make the description correct.",
+        d: "This slips on units; the ratio 10 kg divided by 0.40 is 25 kg, and 2.5 is a percentage, so only 2.5 kg would give about 0.1 wt% pigment.",
+      },
+      misconceptions: {
+        b: {
+          tag: "pigment-fraction-used-as-dilution-fraction",
+          kind: "mathematical",
+        },
+        c: {
+          tag: "masterbatch-confused-with-crosslinker",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "percent-read-as-kilograms",
+          kind: "mathematical",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t11-05",
       type: "concept",
       diff: 3,
-      text: "Why must hygroscopic polymers such as PET, nylon and PC be thoroughly dried before melt processing?",
+      text: "Two batches of PET pellets are injection moulded into preforms at 280 °C. Batch A comes from a sealed bag, and batch B was left in an open bag in a humid store. The preforms from batch B show silver streaks and are brittle, with a lower measured intrinsic viscosity. What best explains the difference?",
       options: [
         {
-            label: "a",
-            text: "There is no need to dry them.",
+          label: "a",
+          text: "Water stays in batch B as a plasticiser, so the brittleness comes from excess softening rather than from any damage to the chains.",
         },
         {
-            label: "b",
-            text: "Drying improves colour only.",
+          label: "b",
+          text: "Moisture promotes cross-linking at melt temperature, so the melt of batch B became too viscous and tore as it filled the mould.",
         },
         {
-            label: "c",
-            text: "Water acts as a cross-linker.",
+          label: "c",
+          text: "Water mainly dulls the pellet surface, so the streaks are cosmetic and the molecular weight of the moulded part is unchanged.",
         },
         {
-            label: "d",
-            text: "Moisture causes hydrolytic chain scission at melt temperature — lowering MW and mechanical properties — and produces surface defects (splay/silver streaks).",
+          label: "d",
+          text: "Water hydrolyses ester links in the melt, cutting chains and lowering molecular weight, with steam streaks on the surface.",
         }
       ],
       answer: "d",
-      why: "At melt temperature, absorbed water **hydrolyses ester, amide or carbonate linkages**, lowering molecular weight (seen as intrinsic-viscosity loss in PET) and causing silver-streak **splay**. Drying is critical for PET, nylon and PC; POM has much lower moisture uptake and is not generally treated as equally hygroscopic.",
+      why: "At 280 °C the absorbed water attacks the ester linkages of PET (hydrolysis), splitting chains and lowering molecular weight. That shows as lower intrinsic viscosity and brittleness. Water vapour in the melt leaves splay or silver streaks, so batch B should be dried.",
       concept: "hygroscopic + hot + hydrolysable bond = MW loss",
       tags: ["confused"],
+      distractors: {
+        a: "This treats water as a retained plasticiser, but at melt temperature it escapes or reacts, and the low intrinsic viscosity shows that the chains themselves were damaged.",
+        b: "This reverses the effect; hydrolysis reduces molecular weight and viscosity, and moisture does not cross-link PET, so the melt would flow more easily rather than tear.",
+        c: "This dismisses the streaks as cosmetic; the measured drop in intrinsic viscosity proves that chain length fell, which is why the preforms are brittle.",
+      },
+      misconceptions: {
+        a: {
+          tag: "water-acts-as-retained-plasticiser",
+          kind: "conceptual",
+        },
+        b: {
+          tag: "moisture-causes-crosslinking",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "moisture-defect-only-cosmetic",
+          kind: "observation",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t11-06",
@@ -238,111 +322,195 @@ const T11: TopicSource = {
       id: "t11-09",
       type: "recall",
       diff: 1,
-      text: "A single-screw extruder has, in order along the barrel:",
+      text: "The screw of a single-screw extruder has a deep channel at the hopper end, a middle length over which the channel depth falls steadily, and a shallow constant-depth channel next to the die. In which order do the zones act on the polymer from hopper to die?",
       options: [
         {
-            label: "a",
-            text: "metering → feed → compression",
+          label: "a",
+          text: "Metering, feed, then compression, because the shallow channel has to dose the pellets before they can be conveyed and melted.",
         },
         {
-            label: "b",
-            text: "feed → compression (melting) → metering (pumping) zones",
+          label: "b",
+          text: "Compression, feed, then metering, because the pellets have to be squeezed first and are then carried forward in the deep channel.",
         },
         {
-            label: "c",
-            text: "only a feed zone",
+          label: "c",
+          text: "Feed, compression, then metering, because the pellets are conveyed, then compacted and melted, and finally pumped at a steady rate.",
         },
         {
-            label: "d",
-            text: "melting → ejection → cooling",
+          label: "d",
+          text: "Feed, metering, then compression, because the melt is pumped at a constant rate before it is finally compacted against the die.",
         }
       ],
-      answer: "b",
-      why: "Polymer enters the **feed** zone, is compacted and melted in the **compression** zone (decreasing channel depth), then pumped uniformly by the **metering** zone into the die.",
+      answer: "c",
+      why: "Pellets enter the deep feed zone and are conveyed forward. The channel then becomes shallower in the compression zone, which compacts and melts them. The shallow constant-depth metering zone pumps the homogeneous melt to the die at a steady rate.",
       tags: ["revision"],
+      distractors: {
+        a: "This puts the shallow metering channel at the hopper; the deep channel is needed there to take in bulky pellets, and metering belongs next to the die.",
+        b: "This begins with compression, but pellets cannot be compressed before they are fed in; the deep feed zone must come first to convey the solids.",
+        d: "This places metering before compression, but a constant-depth pumping zone needs fully molten polymer, and that only exists after the compression zone has melted it.",
+      },
+      misconceptions: {
+        a: {
+          tag: "metering-zone-placed-first",
+          kind: "conceptual",
+        },
+        b: {
+          tag: "compression-before-feed",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "metering-before-melting",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 2,
+      rev: 2,
     },
     {
       id: "t11-10",
       type: "concept",
       diff: 3,
-      text: "In blown-film extrusion of LDPE, why is biaxial orientation important?",
+      text: "Two LDPE blown films are made. Film A is taken up fast with a small bubble, and it tears easily when pulled across the film width. Film B has a bubble inflated to a large diameter while the take-up is kept moderate, and it is tough in both directions. Why does B outperform A?",
       options: [
         {
-            label: "a",
-            text: "It prevents the film from cooling.",
+          label: "a",
+          text: "Film A is weak across the width because fast take-up melts the crystals, and a larger bubble restores crystallinity across the film.",
         },
         {
-            label: "b",
-            text: "The bubble is drawn up (machine direction) and inflated (transverse direction), orienting chains in both directions and giving balanced stiffness, strength and toughness.",
+          label: "b",
+          text: "In B, take-up plus inflation orients chains in both directions, balancing stiffness, strength and toughness.",
         },
         {
-            label: "c",
-            text: "It is done to add colour.",
+          label: "c",
+          text: "Film A tears because it cooled too slowly, and inflating the bubble acts as extra cooling that adds no chain orientation to the film.",
         },
         {
-            label: "d",
-            text: "It removes all crystallinity.",
+          label: "d",
+          text: "Film A is oriented equally in both directions by its take-up, and inflation of the bubble in B would remove that orientation and relax the film.",
         }
       ],
       answer: "b",
-      why: "**Biaxial drawing** (take-up + blow-up ratio) aligns chains in two directions, improving tensile strength, puncture resistance and optical properties — the standard reason grocery-bag films perform well in all directions.",
+      why: "Take-up speed orients chains in the machine direction, so Film A is weak across the width. Inflating the bubble stretches the film in the transverse direction too. The resulting biaxial orientation gives B balanced strength, puncture resistance and toughness.",
       concept: "biaxial orientation → balanced properties",
       tags: ["revision"],
+      distractors: {
+        a: "This invents melting caused by take-up; drawing aligns chains and does not melt crystals, and the bubble works by adding transverse orientation, not by restoring crystallinity.",
+        c: "This treats inflation purely as cooling; the blow-up ratio stretches the film across its width, and that transverse orientation is what fixes the tearing.",
+        d: "This claims take-up orients chains in both directions; it orients them only along the machine direction, which is why A tears across its width.",
+      },
+      misconceptions: {
+        a: {
+          tag: "drawing-melts-crystals",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "bubble-inflation-only-cooling",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "takeup-orients-both-directions",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t11-11",
       type: "concept",
       diff: 3,
-      text: "A PET bottle is produced by *injection stretch blow moulding*. The critical processing features are:",
+      text: "A PET preform (Tg about 75 °C) is stretch blow moulded in two trials. In trial 1 it is reheated to about 100 °C, stretched axially and blown radially within seconds, giving a clear, strong bottle. In trial 2 it is held near 160 °C for a long time before blowing, and the bottle comes out hazy. Which explanation is correct?",
       options: [
         {
-            label: "a",
-            text: "A moulded preform is reheated into a suitable window above Tg, then stretched axially and blown radially. Biaxial orientation and controlled strain-induced crystallization strengthen the wall; clarity depends on keeping the crystalline morphology fine.",
+          label: "a",
+          text: "Trial 1 is clear because the wall stays unoriented and amorphous; trial 2 is hazy because stretching at higher temperature adds cross-links that scatter light.",
         },
         {
-            label: "b",
-            text: "PET is poured as a melt into a bottle-shaped mould.",
+          label: "b",
+          text: "Trial 1 is strong because the preform was melted above Tm before blowing; trial 2 is hazy because the melt cooled too quickly to flow.",
         },
         {
-            label: "c",
-            text: "The bottle is compression-moulded.",
+          label: "c",
+          text: "Trial 1 is oriented with fine strain-induced crystallites that scatter little light; trial 2 grew large spherulites during the long hold that scatter light.",
         },
         {
-            label: "d",
-            text: "PET is cross-linked chemically inside the mould.",
+          label: "d",
+          text: "Crystallinity has no bearing on PET transparency, so the haze in trial 2 is surface damage from the mould rather than internal structure.",
         }
       ],
-      answer: "a",
-      why: "In injection stretch blow moulding, the preform is conditioned within a suitable temperature window above Tg and stretched axially while being blown radially. Biaxial molecular orientation improves strength, and controlled strain-induced crystallization contributes to stiffness and barrier performance. Transparency depends on keeping the crystalline morphology sufficiently fine; crystallization does not automatically preserve clarity.",
+      answer: "c",
+      why: "Stretching just above Tg orients the chains biaxially and forms very small strain-induced crystallites, which strengthen the wall without scattering light. A long hold near 160 °C lets large spherulites grow, which differ in refractive index from the matrix and cause haze.",
       concept: "stretch blow: orientation + strain-induced crystallization",
       tags: ["confused"],
+      distractors: {
+        a: "This claims the clear bottle is unoriented and that stretching cross-links PET; in fact orientation is what strengthens the wall, and PET does not cross-link.",
+        b: "This has the preform melted above Tm, but 100 °C is far below the melting point of PET, and the haze arises from crystal size rather than flow.",
+        d: "This denies that crystal size affects light scattering; large spherulites do scatter light, so haze in a semi-crystalline polymer is an internal structural effect.",
+      },
+      misconceptions: {
+        a: {
+          tag: "orientation-treated-as-crosslinking",
+          kind: "conceptual",
+        },
+        b: {
+          tag: "blow-temperature-confused-with-melting",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "crystallinity-irrelevant-to-clarity",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 4,
+      rev: 2,
     },
     {
       id: "t11-12",
       type: "compare",
       diff: 2,
-      text: "Which process is correctly paired with its typical product?",
+      text: "A company must make four items: (i) 6 m lengths of PVC drain pipe, (ii) hollow 1 L HDPE milk bottles, (iii) phenolic thermoset electrical housings from a measured charge, and (iv) flexible PVC floor sheet. Which assignment of processes is correct?",
       options: [
         {
-            label: "a",
-            text: "Compression moulding → PET bottles; Extrusion → gears; Blow moulding → pipes",
+          label: "a",
+          text: "(i) blow moulding, (ii) extrusion, (iii) compression moulding, (iv) calendering, since hollow bottles are continuous and pipes are blown.",
         },
         {
-            label: "b",
-            text: "Compression moulding → thermoset parts (e.g. SMC panels); Extrusion → pipes/profiles; Blow moulding → hollow bottles; Calendering → PVC sheet/film",
+          label: "b",
+          text: "(i) extrusion, (ii) blow moulding, (iii) compression moulding, (iv) calendering, matching product form to each process.",
         },
         {
-            label: "c",
-            text: "Calendering → solid rods; Extrusion → hollow tanks",
+          label: "c",
+          text: "(i) extrusion, (ii) blow moulding, (iii) calendering, (iv) compression moulding, since a thermoset charge is rolled into sheet.",
         },
         {
-            label: "d",
-            text: "Blow moulding → flat sheet only",
+          label: "d",
+          text: "(i) calendering, (ii) compression moulding, (iii) extrusion, (iv) blow moulding, since rolls make profiles and presses make bottles.",
         }
       ],
       answer: "b",
-      why: "Each process matches its product form: **compression** for thermoset charge shapes, **extrusion** for continuous profiles/pipes, **blow** for hollow articles, **calendering** for sheet/film.",
+      why: "Extrusion pushes melt through a die to make continuous profiles such as pipe. Blow moulding inflates a parison to make hollow bottles. Compression moulding presses a thermoset charge in a heated mould, and calendering squeezes polymer between rolls to make sheet or film.",
       tags: ["revision"],
+      distractors: {
+        a: "This swaps extrusion and blow moulding; a continuous length of pipe comes from a die, while hollow bottles are made by inflating a parison in a mould.",
+        c: "This swaps compression moulding and calendering; a measured thermoset charge is pressed and cured in a heated mould, and calendering makes continuous sheet from rolls.",
+        d: "This scrambles every process; calendering makes sheet rather than pipe, compression moulding cannot make hollow bottles, and extruders do not press thermoset charges.",
+      },
+      misconceptions: {
+        a: {
+          tag: "extrusion-blow-moulding-swapped",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "compression-calendering-swapped",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "process-product-pairing-scrambled",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 2,
+      rev: 2,
     },
     {
       id: "t11-13",
@@ -418,69 +586,165 @@ const T11: TopicSource = {
       id: "t11-15",
       type: "numerical",
       diff: 3,
-      text: "Two otherwise comparable linear polyethylene grades are tested under the same conditions (190 °C, 2.16 kg). Grade 1 has $\\text{MFI} = 2$ g/10 min and Grade 2 has MFI = 20 g/10 min. What is the most likely interpretation of Grade 2?",
+      text: "Two comparable linear polyethylene grades are tested at 190 °C under a 2.16 kg load. Grade 1 has MFI = 2 g/10 min and Grade 2 has MFI = 20 g/10 min. A thin-walled lid is to be injection moulded. Which statement about the grades is the best interpretation?",
       options: [
-        { label: "a", text: "It has lower melt viscosity and lower molecular weight — it flows more easily but is likely less tough." },
-        { label: "b", text: "Its density is necessarily higher." },
-        { label: "c", text: "It has higher molecular weight and toughness." },
-        { label: "d", text: "It has identical properties." }
+        {
+          label: "a",
+          text: "Grade 2 fills the thin cavity more easily as its melt viscosity is lower, but lower molecular weight probably costs toughness.",
+        },
+        {
+          label: "b",
+          text: "Grade 1 fills the thin cavity more easily because its lower MFI means lower melt viscosity, and its higher molecular weight adds toughness.",
+        },
+        {
+          label: "c",
+          text: "Grade 2 has the higher molecular weight, so its entangled chains give the toughest lid at the same injection pressure as Grade 1.",
+        },
+        {
+          label: "d",
+          text: "MFI is taken at one fixed load and temperature, so it gives no information about melt viscosity or molecular weight of the grade.",
+        }
       ],
       answer: "a",
-      why: "Under the same test conditions, higher **MFI** indicates lower apparent melt viscosity and, for otherwise comparable linear PE grades, usually lower molecular weight. It flows more easily; toughness still depends on the full molecular-weight distribution, branching and formulation.",
+      why: "At the same temperature and load, a higher MFI means that more melt passes through the die, so the apparent melt viscosity is lower. For comparable linear grades this normally reflects shorter chains. Grade 2 therefore fills thin walls readily but is probably less tough.",
       concept: "MFI ↑ ⇔ MW ↓ · viscosity ↓",
       tags: ["confused"],
+      distractors: {
+        b: "This inverts the scale; a low MFI means the melt barely flows, so Grade 1 has the higher viscosity and would be harder to push into a thin cavity.",
+        c: "This links high MFI to high molecular weight; longer chains give a more viscous melt and a lower MFI, so Grade 2 is likely to have shorter chains.",
+        d: "This dismisses the test; because the conditions are fixed, MFI is a valid comparative measure of flow, and for comparable grades it tracks viscosity and molecular weight.",
+      },
+      misconceptions: {
+        b: {
+          tag: "mfi-scale-inverted",
+          kind: "mathematical",
+        },
+        c: {
+          tag: "high-mfi-means-high-molecular-weight",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "mfi-considered-uninformative",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t11-16",
       type: "concept",
       diff: 3,
-      text: "Why do semi-crystalline polymers generally shrink more on moulding than amorphous ones?",
+      text: "Identical dimensioned plaques are injection moulded from polypropylene (semi-crystalline) and from polystyrene (amorphous) using the same mould. One plaque shrinks by about 1.8% and the other by about 0.5%. Which plaque shrank more, and why?",
       options: [
         {
-            label: "a",
-            text: "They are always cross-linked.",
+          label: "a",
+          text: "The PS plaque shrank more, because amorphous chains collapse as they relax while crystalline regions resist any contraction on cooling.",
         },
         {
-            label: "b",
-            text: "They do not shrink at all.",
+          label: "b",
+          text: "They shrank equally, because both polymers contract by the same thermal amount between the melt temperature and room temperature.",
         },
         {
-            label: "c",
-            text: "Cooling from the melt crystallizes the chains into a denser packing, adding crystallization shrinkage on top of thermal contraction (typically 1.5–3% vs 0.4–0.8%).",
+          label: "c",
+          text: "The PP plaque shrank more, because it is cross-linked and the cross-links pull neighbouring chains together as the part cools.",
         },
         {
-            label: "d",
-            text: "They contain more water.",
+          label: "d",
+          text: "The PP plaque shrank more, because chains crystallise into denser packing, adding to thermal contraction.",
         }
       ],
-      answer: "c",
-      why: "Two contributions act in semi-crystalline polymers: **thermal contraction** (common to all polymers) plus the **density increase during crystallization**. The quoted shrinkage ranges are typical only; actual values depend on resin grade, mould temperature, packing, geometry and processing conditions.",
+      answer: "d",
+      why: "Every moulded polymer contracts thermally as it cools. A semi-crystalline polymer such as PP also packs chains into dense crystals as it solidifies, which adds a further volume decrease. So PP, at about 1.8%, shrinks more than amorphous PS at about 0.5%.",
       concept: "semi-crystalline: thermal + crystallization shrinkage",
       tags: ["confused"],
+      distractors: {
+        a: "This reverses the effect; crystalline regions are denser than the melt, and it is their formation that adds shrinkage, not a collapse of amorphous chains.",
+        b: "This counts only thermal contraction; it overlooks the extra volume loss when chains crystallise, which is why semi-crystalline grades shrink noticeably more than amorphous ones.",
+        c: "This wrongly cross-links PP, which is a thermoplastic; the larger shrinkage comes from crystallisation and not from any network formed between chains.",
+      },
+      misconceptions: {
+        a: {
+          tag: "amorphous-shrinks-more",
+          kind: "conceptual",
+        },
+        b: {
+          tag: "thermal-contraction-only",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "shrinkage-blamed-on-crosslinks",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t11-17",
       type: "statement",
       diff: 3,
-      text: "Which statement(s) about common moulding defects is/are correct?",
+      text: "Which statements about common injection moulding defects are correct?",
       statements: [
-        { num: 1, text: "Splay/silver streaks on a moulding usually point to insufficient drying." },
-        { num: 2, text: "Weld (knit) lines form where two flow fronts meet and are often weak." },
-        { num: 3, text: "Sink marks arise from thicker sections shrinking and pulling the surface in." },
-        { num: 4, text: "Short shot means more material was injected than needed." },
+        {
+          num: 1,
+          text: "Splay or silver streaks on a moulding often point to moisture or volatiles in the pellets that were not dried out.",
+        },
+        {
+          num: 2,
+          text: "A weld line forms where two flow fronts meet, and it is usually stronger than the surrounding material because the fronts fuse well.",
+        },
+        {
+          num: 3,
+          text: "Sink marks appear over thick sections, where the core cools and shrinks last and pulls the skin inwards.",
+        },
+        {
+          num: 4,
+          text: "A short shot is a part with an incompletely filled cavity, caused for example by too small a shot size or melt that froze early.",
+        }
       ],
       options: [
-        { label: "a", text: "4 only" },
-        { label: "b", text: "1, 2, 3 and 4" },
-        { label: "c", text: "1, 2 and 3 only" },
-        { label: "d", text: "2 and 4 only" }
+        {
+          label: "a",
+          text: "2 and 4",
+        },
+        {
+          label: "b",
+          text: "1, 2 and 3",
+        },
+        {
+          label: "c",
+          text: "1, 3 and 4",
+        },
+        {
+          label: "d",
+          text: "1 and 3",
+        }
       ],
       answer: "c",
-      why: "1–3 are correct diagnostics. Item 4 is false — a **short shot** is *incomplete* filling (too little material / poor flow), not excess.",
+      why: "Statements 1, 3 and 4 are correct diagnostics: moisture gives splay, thick sections give sink marks, and a short shot is incomplete filling. Statement 2 is false because weld lines are usually weaker, since the fronts have cooled and fuse imperfectly where they meet.",
       distractors: {
-        b: "Item 4 reverses the meaning of 'short'.",
+        a: "This accepts the false statement 2 and rejects true statements 1 and 3; weld lines are usually weak, and splay and sink marks are valid diagnostics.",
+        b: "This accepts the false statement 2 and omits the true statement 4, wrongly thinking a short shot means excess material rather than incomplete filling.",
+        d: "This correctly rejects statement 2 but omits the true statement 4; a short shot means the cavity was not filled completely, which is a real defect.",
       },
       tags: ["confused"],
+      misconceptions: {
+        a: {
+          tag: "weld-line-thought-strong",
+          kind: "conceptual",
+        },
+        b: {
+          tag: "weld-line-thought-strong",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "short-shot-not-recognised",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 2,
+      rev: 2,
     },
     {
       id: "t11-18",
@@ -503,29 +767,50 @@ const T11: TopicSource = {
       id: "t11-19",
       type: "apply",
       diff: 4,
-      text: "A plant must make 200,000 thin-walled yoghurt cups per day at minimum cost. The most appropriate process is:",
+      text: "A plant must make 200,000 single-use, thin-walled (0.3 mm) yoghurt cups per day at minimum cost per cup. The cups are unreinforced, food-contact and made from a thermoplastic. Which process is the most appropriate?",
       options: [
         {
-            label: "a",
-            text: "Hand lay-up of glass-reinforced polyester.",
+          label: "a",
+          text: "Roll-fed thermoforming of extruded PP or PS sheet with multi-cavity tooling, followed by trimming the cups from the web.",
         },
         {
-            label: "b",
-            text: "Compression moulding of thermosets.",
+          label: "b",
+          text: "Compression moulding of a measured thermoset charge, because every cup needs a heated cavity and a full cure before release.",
         },
         {
-            label: "c",
-            text: "High-speed roll-fed thermoforming of extruded PP or PS sheet, using multi-cavity tooling.",
+          label: "c",
+          text: "Hand lay-up of glass-fibre reinforced polyester, because the fibres give the thin cup wall the stiffness that it needs.",
         },
         {
-            label: "d",
-            text: "Filament winding.",
+          label: "d",
+          text: "Filament winding of resin-wetted fibre onto a mandrel, because it builds hollow shapes of constant cross-section quickly.",
         }
       ],
-      answer: "c",
-      why: "**Roll-fed thermoforming** is widely used for high-volume thin-walled yoghurt cups: an extruded thermoplastic sheet is heated, formed over multi-cavity tooling and trimmed. It is generally more economical for this packaging format than moulding each cup by injection.",
+      answer: "a",
+      why: "Roll-fed thermoforming heats extruded thermoplastic sheet, forms many cups at once over multi-cavity tooling, and trims them, giving very high output at low cost for thin packaging. The other routes are slow, labour-intensive, or suited to thermosets and composites.",
       concept: "process choice = product form + volume + cost",
       tags: ["confused"],
+      distractors: {
+        b: "This suits thermoset parts; the cups are an unreinforced thermoplastic, and a heated cure cycle for every cup would be far too slow for 200,000 per day.",
+        c: "This is a low-volume composite method; hand lay-up is labour-intensive, adds fibre that food-contact cups do not need, and cannot reach the required daily output.",
+        d: "This is a composite process for pipes, tanks and shafts; winding onto a mandrel does not make open thin-walled cups and is too slow here.",
+      },
+      misconceptions: {
+        b: {
+          tag: "thermoset-process-for-thermoplastic-packaging",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "composite-process-for-mass-packaging",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "filament-winding-for-open-containers",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 4,
+      rev: 2,
     },
     {
       id: "t11-20",
@@ -558,76 +843,163 @@ const T11: TopicSource = {
       id: "t11-21",
       type: "compare",
       diff: 2,
-      text: "Injection moulding vs compression moulding — which pairing is correct?",
+      text: "A factory makes (i) 50,000 nylon gears per week of complex shape with a 30 s cycle from thermoplastic pellets, and (ii) large flat panels from sheet moulding compound, a thermoset that cures in the mould. Which process pairing is correct?",
       options: [
         {
-            label: "a",
-            text: "Injection is only for thermosets; compression only for thermoplastics.",
+          label: "a",
+          text: "(i) compression moulding and (ii) injection moulding, because thermoplastics are pressed between heated platens while thermosets are injected as a melt.",
         },
         {
-            label: "b",
-            text: "Injection moulding forces a thermoplastic melt into a closed mould at high pressure; reactive injection moulding can also process some reactive systems. Compression moulding places a measured charge in a heated mould and presses it (common for thermosets, SMC and BMC).",
+          label: "b",
+          text: "(i) injection moulding, with melt forced into a closed mould, and (ii) compression moulding, with a charge cured in a hot press.",
         },
         {
-            label: "c",
-            text: "Compression moulding is a continuous process.",
+          label: "c",
+          text: "Both by compression moulding, because injection moulding cannot fill a cavity of complex shape such as a gear tooth profile.",
         },
         {
-            label: "d",
-            text: "Both require no pressure.",
+          label: "d",
+          text: "Both by injection moulding, because thermoset charges cure at room temperature without heat or pressure and so need no press.",
         }
       ],
       answer: "b",
-      why: "**Injection** fills a closed cavity under high pressure (rapid, precise, thermoplastics). **Compression** places a charge in an open heated cavity and presses it shut (thermosets and composites, since curing is irreversible).",
+      why: "Injection moulding forces a thermoplastic melt into a closed mould under high pressure and suits fast, precise cycles, as for the gears. Compression moulding presses a measured charge in a heated mould, where the thermoset cures, as for SMC panels.",
       tags: ["revision"],
+      distractors: {
+        a: "This swaps the process types; thermoplastic pellets are melted and injected for fast cycles, whereas thermoset charges are pressed and cured in a heated mould.",
+        c: "This claims injection moulding cannot fill complex shapes, but filling intricate cavities under high pressure with short cycles is exactly what injection moulding does best.",
+        d: "This assumes thermosets need no heat or pressure; SMC cures by an irreversible reaction in a heated mould under pressure, which is the basis of compression moulding.",
+      },
+      misconceptions: {
+        a: {
+          tag: "injection-compression-assigned-backwards",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "injection-cannot-make-complex-shapes",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "thermosets-cure-without-heat-or-pressure",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 2,
+      rev: 2,
     },
     {
       id: "t11-22",
       type: "concept",
       diff: 3,
-      text: "Thermoforming (vacuum forming) is best described as:",
+      text: "A 2 mm extruded polystyrene sheet is clamped in a frame and heated until it sags and becomes soft. It is then pulled against a cold tray-shaped mould by vacuum, cooled, and the excess web is trimmed off. Which description of this process is correct?",
       options: [
         {
-            label: "a",
-            text: "curing a thermoset in a mould",
+          label: "a",
+          text: "Injection moulding, because a molten charge is forced into a closed cavity that gives the tray its shape directly from pellets.",
         },
         {
-            label: "b",
-            text: "heating a thermoplastic sheet until soft, then drawing it against a mould with vacuum/pressure and trimming",
+          label: "b",
+          text: "Compression moulding, because a thermoset charge is cured in a closed heated press and then the flash is trimmed away.",
         },
         {
-            label: "c",
-            text: "spinning fibres from a melt",
+          label: "c",
+          text: "Thermoforming, because an existing thermoplastic sheet is softened and drawn onto a mould, making it a secondary shaping step.",
         },
         {
-            label: "d",
-            text: "compounding additives into a resin",
+          label: "d",
+          text: "Compounding, because additives are intimately mixed into the polymer sheet so that it can take the shape of the tray.",
         }
       ],
-      answer: "b",
-      why: "**Thermoforming** shapes an already-extruded sheet by softening and vacuum/pressure drawing it onto a former — used for packaging trays, fridge liners and signage. It is a *secondary* forming process, not a polymerization or compounding one.",
+      answer: "c",
+      why: "The sheet already exists as an extrusion, so it is only reheated until soft, drawn against the mould by vacuum or pressure, cooled and trimmed. That is thermoforming, a secondary forming process used for trays, liners and signs.",
       tags: ["revision"],
+      distractors: {
+        a: "This describes a different route; injection moulding starts from pellets melted and injected under high pressure, whereas here an already-made solid sheet is only softened.",
+        b: "This assumes a thermoset; polystyrene sheet is a thermoplastic that is softened by heat and does not cure, and no closed press with a charge is used.",
+        d: "This confuses shaping with mixing; compounding blends additives into a resin before forming and does not draw a softened sheet onto a mould.",
+      },
+      misconceptions: {
+        a: {
+          tag: "thermoforming-confused-with-injection",
+          kind: "conceptual",
+        },
+        b: {
+          tag: "thermoforming-confused-with-compression-moulding",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "thermoforming-confused-with-compounding",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 2,
+      rev: 2,
     },
     {
       id: "t11-23",
       type: "statement",
       diff: 2,
-      text: "Which statement(s) about fibre spinning is/are correct?",
+      text: "Which statements about fibre spinning and post-treatment are correct?",
       statements: [
-        { num: 1, text: "Melt spinning extrudes a thermoplastic melt through a spinneret (PET, PP, nylon)." },
-        { num: 2, text: "Solution (dry/wet) spinning is used for polymers that degrade or cannot melt, e.g. acrylic, rayon." },
-        { num: 3, text: "Drawn fibres are stronger than undrawn ones because of chain orientation." },
-        { num: 4, text: "Spinning produces only hollow tubes, never fibres." },
+        {
+          num: 1,
+          text: "Melt spinning is the preferred route for polymers that decompose before they melt, such as acrylic, because it avoids the use of solvent.",
+        },
+        {
+          num: 2,
+          text: "Dry spinning extrudes a polymer solution into a heated chamber, where the volatile solvent evaporates and leaves a solid filament.",
+        },
+        {
+          num: 3,
+          text: "Drawing a spun fibre weakens it along its axis, because pulling the filament moves the chains out of alignment.",
+        },
+        {
+          num: 4,
+          text: "Heat setting a drawn fibre stabilises its dimensions and relieves residual stress, so the fibre shrinks less afterwards.",
+        }
       ],
       options: [
-        { label: "a", text: "1, 2 and 3 only" },
-        { label: "b", text: "4 only" },
-        { label: "c", text: "2 and 4 only" },
-        { label: "d", text: "1, 2, 3 and 4" }
+        {
+          label: "a",
+          text: "1 and 2",
+        },
+        {
+          label: "b",
+          text: "2 and 4",
+        },
+        {
+          label: "c",
+          text: "1, 3 and 4",
+        },
+        {
+          label: "d",
+          text: "2 and 3",
+        }
       ],
-      answer: "a",
-      why: "1–3 are correct. Item 4 is wrong — spinning forms **filaments/fibres** through a spinneret; hollow fibres are a special case, not the general rule.",
+      answer: "b",
+      why: "Statement 2 is true because dry spinning removes a volatile solvent in a heated chamber. Statement 4 is true because heat setting locks the structure and relieves stress. Statement 1 is false since polymers that degrade before melting need solution spinning, and statement 3 is false because drawing aligns chains and strengthens the fibre.",
       tags: ["revision"],
+      distractors: {
+        a: "This accepts the false statement 1 and omits the true statement 4; polymers that decompose before melting cannot be melt spun and need a solution route.",
+        c: "This accepts false statements 1 and 3 and omits the true statement 2; drawing aligns chains and raises strength, and degrading polymers need solution spinning.",
+        d: "This accepts the false statement 3 and omits the true statement 4; drawing raises axial strength through chain orientation, and heat setting does stabilise the fibre.",
+      },
+      misconceptions: {
+        a: {
+          tag: "degradable-polymer-melt-spun",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "drawing-thought-to-weaken-fibre",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "drawing-thought-to-misalign-chains",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 2,
+      rev: 2,
     },
     {
       id: "t11-24",
@@ -668,17 +1040,50 @@ const T11: TopicSource = {
       id: "t11-25",
       type: "concept",
       diff: 3,
-      text: "Why does annealing a moulded semi-crystalline part often increase its crystallinity and reduce internal stress?",
+      text: "A moulded semi-crystalline polypropylene bracket slowly warps and shrinks in service. Moulders anneal such parts for a few hours at a temperature between Tg and Tm, and the annealed parts then keep their dimensions. What best explains the effect of annealing?",
       options: [
-        { label: "a", text: "Annealing adds cross-links." },
-        { label: "b", text: "Annealing converts it to a thermoset." },
-        { label: "c", text: "Annealing has no effect." },
-        { label: "d", text: "Holding the part at a temperature between Tg and Tm allows molecular rearrangement (secondary crystallization) and relaxation of moulded-in orientation, relieving residual stress." }
+        {
+          label: "a",
+          text: "Annealing adds chemical cross-links between the chains, so the bracket becomes a thermoset that can no longer creep or shrink.",
+        },
+        {
+          label: "b",
+          text: "Annealing lowers crystallinity by quenching the bracket, so softer amorphous regions absorb the stress and the size stops changing.",
+        },
+        {
+          label: "c",
+          text: "Annealing melts the bracket completely and re-solidifies it, so the stress is erased and the crystallinity stays exactly as before.",
+        },
+        {
+          label: "d",
+          text: "Chains become mobile above Tg, so secondary crystallisation and orientation relaxation release stress before service.",
+        }
       ],
       answer: "d",
-      why: "Above Tg the chains are mobile: secondary crystallization increases crystallinity and perfection, while stress relaxation removes residual orientation from filling. Both improve dimensional stability (at the cost of cycle time).",
+      why: "Between Tg and Tm the chains are mobile enough to rearrange. Secondary crystallisation raises crystallinity and perfection, and relaxation of the orientation frozen in during filling releases residual stress. The later shrinkage then takes place during annealing instead of in service.",
       concept: "annealing: crystallize further + relax internal stress",
       tags: ["confused"],
+      distractors: {
+        a: "This invents cross-linking; annealing is purely thermal rearrangement, and the polypropylene remains a thermoplastic that can still be melted and reprocessed afterwards.",
+        b: "This reverses the crystallinity change; holding at high temperature allows more crystallisation, whereas quenching would trap amorphous material and leave the stress in place.",
+        c: "This describes melting, but annealing is carried out below Tm, so the part does not melt, and crystallinity rises rather than staying the same.",
+      },
+      misconceptions: {
+        a: {
+          tag: "annealing-crosslinks-polymer",
+          kind: "conceptual",
+        },
+        b: {
+          tag: "annealing-lowers-crystallinity",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "annealing-confused-with-remelting",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t11-26",
@@ -719,148 +1124,344 @@ const T11: TopicSource = {
       id: "t11-27",
       type: "apply",
       diff: 3,
-      text: "A polymer decomposes at or below its melting temperature but dissolves in a volatile solvent. Which fibre-spinning route best fits the lecture's selection rule?",
+      text: "A polymer decomposes at 200 °C, below its melting point of 250 °C, but it dissolves readily in acetone, a volatile solvent that boils at 56 °C. Which fibre-spinning route best fits this polymer?",
       options: [
-        { label: "a", text: "Melt spinning: melt the polymer and force it through a spinneret." },
-        { label: "b", text: "Pultrusion: pull a fibre bundle through a heated die." },
-        { label: "c", text: "Wet spinning: extrude the melt into air and cool it." },
-        { label: "d", text: "Dry spinning: extrude the solution into a heated chamber so the solvent evaporates." }
+        {
+          label: "a",
+          text: "Dry spinning, where the solution is extruded into a heated chamber and the volatile solvent evaporates to leave a solid filament.",
+        },
+        {
+          label: "b",
+          text: "Melt spinning, where the polymer is melted and forced through a spinneret, then cooled in air to solidify the filament.",
+        },
+        {
+          label: "c",
+          text: "Wet spinning, where the solution is extruded into a liquid bath, which suits polymers dissolved in a solvent that does not evaporate.",
+        },
+        {
+          label: "d",
+          text: "Pultrusion, where a bundle of fibres is pulled through a heated die, so that the polymer itself is formed into filaments.",
+        }
       ],
-      answer: "d",
-      why: "Dry spinning is used when the polymer cannot be melt-spun safely but is soluble in a **volatile solvent**. The solution exits the spinneret and solvent evaporates in a heated chamber.",
+      answer: "a",
+      why: "Melt spinning is impossible because the polymer degrades before it melts. The polymer dissolves in a volatile solvent, so the solution can be extruded into a warm chamber where the solvent evaporates. This is dry spinning, which fits a volatile solvent.",
       distractors: {
-        a: "The stem says the polymer decomposes at or below its melting temperature.",
-        b: "Pultrusion makes continuous constant-section fibre-reinforced profiles, not solution-spun filaments.",
-        c: "Wet spinning uses a coagulating non-solvent bath, not a melt extruded into air."
+        b: "This ignores the degradation; the polymer decomposes at 200 °C, below its 250 °C melting point, so melt spinning would destroy it before it could be extruded.",
+        c: "This is a solution route but suits a non-volatile solvent that is removed in a bath; with a volatile solvent such as acetone, evaporation is the simpler choice.",
+        d: "This confuses fibre production with composite manufacture; pultrusion pulls existing reinforcing fibres through a resin die, and it does not spin a polymer into filaments.",
       },
       concept: "Melt if thermally stable; dry if volatile-solvent route; wet if coagulation bath is needed.",
-      tags: ["revision"]
+      tags: ["revision"],
+      misconceptions: {
+        b: {
+          tag: "melt-spinning-degrading-polymer",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "wet-dry-spinning-solvent-volatility-confused",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "pultrusion-confused-with-spinning",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t11-28",
       type: "compare",
       diff: 2,
-      text: "Which pairing correctly distinguishes drawing, heat setting and texturing after fibre spinning?",
+      text: "After spinning, a nylon yarn goes through three steps. Step X pulls the filaments to about four times their length so the chains line up. Step Y holds the drawn yarn hot under controlled tension to fix its dimensions and relieve stress. Step Z runs the yarn through a false-twist unit to put crimp and bulk into it. Which labelling is correct?",
       options: [
-        { label: "a", text: "Drawing removes all molecular orientation; heat setting depolymerizes the fibre; texturing cross-links every chain." },
-        { label: "b", text: "Drawing aligns chains and raises axial strength; heat setting stabilizes dimensions and relieves residual stress; texturing adds crimp or bulk." },
-        { label: "c", text: "All three operations mean stretching the fibre to the same final draw ratio." },
-        { label: "d", text: "Heat setting is used only to evaporate solvent from a wet-spinning bath." }
+        {
+          label: "a",
+          text: "X is heat setting, Y is drawing and Z is texturing, because dimensions get fixed before the chains are aligned.",
+        },
+        {
+          label: "b",
+          text: "X is texturing, Y is heat setting and Z is drawing, because bulk gets added before the yarn is stretched.",
+        },
+        {
+          label: "c",
+          text: "X is drawing, Y is heat setting and Z is texturing, because alignment, stabilisation and bulk are separate jobs.",
+        },
+        {
+          label: "d",
+          text: "X, Y and Z are all drawing, because each step stretches the yarn to a different draw ratio.",
+        }
       ],
-      answer: "b",
-      why: "The lecture assigns distinct roles: **drawing** aligns chains, **heat setting** stabilizes the oriented structure and relieves stress, and **texturing** introduces crimp/bulk/stretch.",
+      answer: "c",
+      why: "Drawing stretches the filaments and aligns the chains, raising axial strength. Heat setting stabilises the oriented structure and relieves residual stress. Texturing, such as false twisting, adds crimp, bulk and stretch. Each step has its own role.",
       distractors: {
-        a: "None of these operations is described as removing orientation or depolymerizing the fibre.",
-        c: "Texturing and heat setting are not synonyms for drawing.",
-        d: "Heat setting is a post-spinning dimensional-stabilization step, not solvent removal."
+        a: "This swaps drawing and heat setting; stabilising before the chains are aligned would lock in an unoriented structure, and the stretching step is the one that orients them.",
+        b: "This misassigns the roles; stretching to four times length is drawing, and texturing is the crimp-forming step, not a stretching or stabilising step.",
+        d: "This treats all three as stretching; only drawing stretches to align chains, while heat setting stabilises dimensions and texturing introduces crimp, so the steps do different jobs.",
       },
       concept: "Drawing ≠ heat setting ≠ texturing.",
-      tags: ["confused"]
+      tags: ["confused"],
+      misconceptions: {
+        a: {
+          tag: "heat-setting-drawing-swapped",
+          kind: "conceptual",
+        },
+        b: {
+          tag: "texturing-drawing-roles-confused",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "all-post-spinning-steps-are-drawing",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t11-29",
       type: "concept",
       diff: 2,
-      text: "Why is raw natural rubber mechanically masticated before compounding?",
+      text: "A compounder finds that a fresh bale of natural rubber is so stiff and viscous that the internal mixer cannot disperse carbon black into it. Passing the bale repeatedly through a tight two-roll mill first makes mixing possible. What is the main change this mastication step produces in the rubber?",
       options: [
-        { label: "a", text: "It increases molecular weight by joining every chain end." },
-        { label: "b", text: "It vulcanizes the rubber completely before additives are mixed." },
-        { label: "c", text: "Shearing breaks some chains, reducing molecular weight and viscosity so the rubber stock is easier to process and mix." },
-        { label: "d", text: "It converts cis-polyisoprene into a thermosetting polyester." }
+        {
+          label: "a",
+          text: "The shear on the mill joins chain ends together into longer chains, which raises molecular weight and gives a tougher stock.",
+        },
+        {
+          label: "b",
+          text: "Mechanical shear breaks some long polyisoprene chains, so molecular weight and viscosity fall and fillers can be dispersed.",
+        },
+        {
+          label: "c",
+          text: "Frictional heat on the mill starts sulfur cross-linking early, which gives the stock enough body to hold the filler in place.",
+        },
+        {
+          label: "d",
+          text: "Working the bale converts cis-polyisoprene into the trans isomer, whose lower crystallinity makes the stock softer and easier to mix.",
+        }
       ],
-      answer: "c",
-      why: "Mastication on a two-roll mill or internal mixer causes **mechanical chain scission**, lowering molecular weight and viscosity to improve workability and compounding.",
+      answer: "b",
+      why: "Mastication on a mill works the rubber mechanically so that chain scission occurs. Shorter chains mean lower molecular weight and lower viscosity, so the stock softens and fillers and chemicals can be mixed in. Cross-linking is deliberately delayed until the later curing stage.",
       distractors: {
-        a: "Mastication reduces chain length rather than joining chains.",
-        b: "Mastication is a mechanical working step, not the final chemical cure.",
-        d: "The polymer backbone remains natural rubber; no polyester is formed."
+        a: "This reverses the effect: shear cuts chains rather than joining them, and longer chains would make the stock stiffer and harder to mix, not easier.",
+        c: "Cross-linking during mastication would be scorch, a processing fault; vulcanization needs curatives and is intentionally delayed until after shaping and mixing.",
+        d: "Mastication is a purely mechanical scission step and does not change the cis configuration of the polyisoprene backbone into the trans isomer.",
       },
       concept: "Mastication: mechanical chain scission → lower MW and viscosity.",
-      tags: ["revision"]
+      tags: ["revision"],
+      misconceptions: {
+        a: {
+          tag: "mastication-joins-chains",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "mastication-is-vulcanization",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "cis-trans-isomerization-by-shear",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t11-30",
       type: "apply",
       diff: 4,
-      text: "A rubber compound is being formulated, but the base elastomer is not specified. Which statement about selecting its vulcanizing system is scientifically defensible?",
+      text: "A compounder wants to cure an elastomer whose backbone is fully saturated, with no C=C double bonds, and a technician suggests the sulfur system that works well for natural rubber. Which response is scientifically sound?",
       options: [
-        { label: "a", text: "Sulfur is the universal curative for every elastomer." },
-        { label: "b", text: "The curative must be selected for the elastomer chemistry; sulfur is widely used for natural rubber and several diene rubbers, while other elastomers may require peroxides, metal oxides, amines or phenolic resins." },
-        { label: "c", text: "Vulcanizing agents are added only to reduce colour variation." },
-        { label: "d", text: "Accelerators and curatives are interchangeable names for the same ingredient." }
+        {
+          label: "a",
+          text: "Sulfur cross-links through unsaturated sites, so a saturated elastomer usually needs another system, such as a peroxide.",
+        },
+        {
+          label: "b",
+          text: "Sulfur cross-links form between chain ends, so the backbone chemistry has little influence and the same system will suit this rubber.",
+        },
+        {
+          label: "c",
+          text: "Sulfur should be dropped in favour of an accelerator on its own, because accelerators are the real cross-linking agents.",
+        },
+        {
+          label: "d",
+          text: "Peroxides and sulfur build the same kind of cross-link, so switching between them changes only the cure time of the stock.",
+        }
       ],
-      answer: "b",
-      why: "The lecture's cure-system table assigns different curatives to different elastomer families. **Sulfur is widely used**, but peroxide, metallic-oxide, amine and phenolic-resin systems are also identified. Selection depends on polymer chemistry.",
+      answer: "a",
+      why: "Sulfur vulcanization of diene rubbers works through the double bonds and allylic sites in the chain. A saturated backbone lacks these, so the curative has to be matched to the elastomer, for example a peroxide, metal oxide, amine or resin system.",
       distractors: {
-        a: "The source explicitly lists multiple cure systems; sulfur is not universal.",
-        c: "The purpose of a curative is chemical cross-linking, not colour control.",
-        d: "A curative forms cross-links; an accelerator increases the rate of vulcanization."
+        b: "Sulfur does not link chain ends; it reacts at unsaturated sites along the backbone, so backbone chemistry strongly controls whether a sulfur cure is possible.",
+        c: "Accelerators only speed up the sulfur reaction and need a vulcanizing agent to work; they are not cross-linkers that can replace sulfur by themselves.",
+        d: "Peroxide cross-links are carbon-carbon bonds while sulfur gives mono-, di- or polysulfidic links, so the networks differ in structure and in properties.",
       },
       concept: "Curative selection is elastomer-specific.",
-      tags: ["confused"]
+      tags: ["confused"],
+      misconceptions: {
+        b: {
+          tag: "sulfur-links-chain-ends",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "accelerator-as-curative",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "all-crosslinks-equivalent",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t11-31",
       type: "compare",
       diff: 3,
-      text: "A rubber compound scorches prematurely during processing. Which ingredient-function pairing is correct?",
+      text: "A rubber stock begins to cross-link inside the internal mixer, before it can be shaped, although its final cure time in the press is acceptable. Which change in the compound formulation best targets this scorch problem?",
       options: [
-        { label: "a", text: "Retarder delays premature cure; accelerator reduces cure time; activator improves accelerator effectiveness." },
-        { label: "b", text: "Retarder accelerates cure; accelerator prevents scorch; activator acts as the base elastomer." },
-        { label: "c", text: "All three ingredients are reinforcing fillers." },
-        { label: "d", text: "Activator and retarder both remove the need for a vulcanizing agent." }
+        {
+          label: "a",
+          text: "Add more activator, because it delays the start of cross-linking and so lengthens the time the stock stays safely processable.",
+        },
+        {
+          label: "b",
+          text: "Add more accelerator, because faster cure chemistry lets the stock be shaped before it has time to pre-vulcanize.",
+        },
+        {
+          label: "c",
+          text: "Add a retarder, which delays the onset of cross-linking and gives a longer safe processing time before the cure begins.",
+        },
+        {
+          label: "d",
+          text: "Add more reinforcing filler, because carbon black reacts with sulfur and removes the curing agent that causes early cross-linking.",
+        }
       ],
-      answer: "a",
-      why: "The lecture distinguishes these functions: **accelerators** shorten cure time, **activators** improve accelerator effectiveness, and **retarders** reduce scorch/premature curing during processing.",
+      answer: "c",
+      why: "A retarder is the additive that reduces scorch by delaying premature cross-linking during mixing and shaping. Accelerators and activators work the other way, making the cure start sooner or run more efficiently, so adding them would worsen the premature cure.",
       distractors: {
-        b: "This reverses the roles of retarder and accelerator.",
-        c: "They are cure-system ingredients, not reinforcing fillers.",
-        d: "They modify cure behaviour; they do not replace the curative that forms cross-links."
+        a: "An activator makes the accelerator more effective, so adding more shortens the scorch time instead of lengthening it and makes the premature cure worse.",
+        b: "More accelerator shortens cure time and scorch time together, so the stock would pre-vulcanize even sooner in the mixer rather than being shaped in time.",
+        d: "Reinforcing fillers change stiffness and strength but do not scavenge sulfur to prevent scorch; they are not substitutes for a retarder in the formulation.",
       },
       concept: "Accelerator = faster cure; activator = more effective accelerator; retarder = delayed scorch.",
-      tags: ["revision"]
+      tags: ["revision"],
+      misconceptions: {
+        a: {
+          tag: "activator-delays-cure",
+          kind: "conceptual",
+        },
+        b: {
+          tag: "accelerator-prevents-scorch",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "filler-absorbs-curative",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       id: "t11-32",
       type: "apply",
       diff: 3,
-      text: "A tyre compound needs higher abrasion resistance and strength, while a separate low-cost compound mainly needs reduced material cost. Which filler strategy best matches the lecture?",
+      text: "A tyre tread compound needs high abrasion resistance and strength, while a separate low-cost rubber seal compound mainly needs a lower material cost. Which filler plan best matches the roles of fillers in rubber?",
       options: [
-        { label: "a", text: "Use only extending filler for the tyre because it always maximizes strength." },
-        { label: "b", text: "Use pigment as the sole reinforcing ingredient in both compounds." },
-        { label: "c", text: "Avoid fillers because they cannot change rubber properties." },
-        { label: "d", text: "Use a reinforcing filler such as carbon black or silica for the first compound; consider an extending filler for the cost-driven compound." }
+        {
+          label: "a",
+          text: "Use carbon black or silica as the reinforcing filler in the tread, and an extending filler such as calcium carbonate in the cheap seal.",
+        },
+        {
+          label: "b",
+          text: "Use calcium carbonate as the extending filler in the tread for strength, and carbon black in the cheap seal to cut its cost.",
+        },
+        {
+          label: "c",
+          text: "Use a pigment such as titanium dioxide in the tread for abrasion resistance, and leave the cheap seal compound unfilled.",
+        },
+        {
+          label: "d",
+          text: "Use no filler in either compound, because particles weaken the rubber by breaking up the elastomer network between cross-links.",
+        }
       ],
-      answer: "d",
-      why: "The lecture separates **reinforcing fillers**, which improve physical properties, from **extending fillers**, which primarily reduce cost and may alter stiffness. Carbon black and silica are identified as important reinforcing fillers.",
+      answer: "a",
+      why: "Reinforcing fillers such as carbon black and silica improve strength and abrasion resistance, which a tread needs. Extending fillers such as calcium carbonate mainly lower cost and give little reinforcement, so they suit the cost-driven compound. Pigments only provide colour.",
       distractors: {
-        a: "Extending fillers are not defined as the strongest reinforcement route.",
-        b: "Pigments provide colour; they are not the primary reinforcement strategy described.",
-        c: "Fillers are explicitly used to reinforce properties or reduce cost."
+        b: "This swaps the roles: calcium carbonate is a cheap extender with little reinforcing effect, while carbon black is the costly reinforcing filler for tyres.",
+        c: "Pigments give colour, not abrasion resistance, and leaving the seal unfilled raises rather than lowers cost because more of the expensive elastomer is used.",
+        d: "Fillers do change rubber properties; reinforcing grades raise strength and wear resistance, and extenders reduce cost, so avoiding fillers ignores both aims.",
       },
       concept: "Reinforcing vs extending fillers.",
-      tags: ["revision"]
+      tags: ["revision"],
+      misconceptions: {
+        b: {
+          tag: "swapped-filler-roles",
+          kind: "conceptual",
+        },
+        c: {
+          tag: "pigment-as-reinforcement",
+          kind: "conceptual",
+        },
+        d: {
+          tag: "fillers-weaken-rubber",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 4,
+      rev: 2,
     },
     {
       id: "t11-33",
       type: "concept",
       diff: 3,
-      text: "Why does a rubber-processing operation monitor scorch time and cure rate rather than simply maximizing the vulcanization rate?",
+      text: "A plant manager asks why quality control tests scorch time and cure rate on every batch, instead of simply choosing the compound that vulcanizes fastest to shorten cycle times. Which reason is correct?",
       options: [
-        { label: "a", text: "The compound should cross-link completely inside the mixer before shaping." },
-        { label: "b", text: "Scorch time measures the optical transparency of the uncured rubber." },
-        { label: "c", text: "The compound must remain processable during mixing and shaping, then cure at a controlled and uniform rate in the intended curing stage." },
-        { label: "d", text: "A uniform cure rate is unrelated to processing quality." }
+        {
+          label: "a",
+          text: "A very fast cure helps because the stock cross-links fully inside the mixer, giving the most uniform filler dispersion before shaping.",
+        },
+        {
+          label: "b",
+          text: "Scorch time records how much volatile material leaves the stock on heating, which sets how much mould venting the part needs.",
+        },
+        {
+          label: "c",
+          text: "Cure rate affects mainly the appearance of the finished part, while scorch time governs the plasticity measured in the mixer.",
+        },
+        {
+          label: "d",
+          text: "The stock must stay plastic long enough to be mixed and shaped, then cure at a steady, controlled rate once in the mould.",
+        }
       ],
-      answer: "c",
-      why: "The lecture lists **uniform plasticity and recovery, uniform scorch rate and uniform cure rate** as requirements for good rubber-compound processing. Premature cross-linking makes the stock difficult to shape.",
+      answer: "d",
+      why: "Good processing needs uniform plasticity, a sufficiently long scorch time so the compound can be mixed, extruded and moulded, and a uniform cure rate afterwards. Maximum cure speed would risk premature cross-linking, which makes the stock hard to shape.",
       distractors: {
-        a: "Premature cure in the mixer is precisely what scorch control is intended to prevent.",
-        b: "Scorch time concerns premature vulcanization, not optical properties.",
-        d: "The source explicitly identifies uniform cure behaviour as a processing requirement."
+        a: "Cross-linking inside the mixer is scorch; a cured stock cannot be shaped, so it is a defect rather than a route to better filler dispersion.",
+        b: "Scorch time is a rheometer or viscometer measure of the onset of cross-linking, not of volatile loss, so it does not determine mould venting.",
+        c: "Cure rate controls how evenly and quickly the network forms, which affects properties and cycle time, and scorch time is the safety margin before cure.",
       },
       concept: "Processability before cure; controlled vulcanization after shaping.",
-      tags: ["revision"]
+      tags: ["revision"],
+      misconceptions: {
+        a: {
+          tag: "cure-in-mixer-is-good",
+          kind: "conceptual",
+        },
+        b: {
+          tag: "scorch-as-volatile-loss",
+          kind: "observation",
+        },
+        c: {
+          tag: "cure-rate-only-appearance",
+          kind: "conceptual",
+        },
+      },
+      qsLevel: 3,
+      rev: 2,
     },
     {
       "id": "t11-34",
