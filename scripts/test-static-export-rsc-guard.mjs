@@ -138,6 +138,28 @@ test("only App Router route payloads in the five registered module roots use the
   }
 });
 
+test("guards the actual Next static-export payload filenames", async () => {
+  for (const path of [
+    "/probability/__next.__PAGE__.txt",
+    "/probability/__next._tree.txt",
+  ]) {
+    const calls = [];
+    const result = await worker.fetch(request(path), envFor(async (input) => {
+      const pathname = new URL(input.url || String(input)).pathname;
+      calls.push(pathname);
+      if (pathname === "/probability/index.html") {
+        return response(html(), 200, { "Content-Type": "text/html" });
+      }
+      return response("flight-payload", 200, { "Content-Type": "text/plain" });
+    }));
+
+    assert.equal(result.status, 200, path);
+    assert.equal(await result.text(), "flight-payload", path);
+    assert.deepEqual(calls, ["/probability/index.html", path]);
+    assert.equal(result.headers.get("x-nextjs-deployment-id"), deploymentId);
+  }
+});
+
 test("non-GET requests to an RSC-looking path do not invoke the guard", async () => {
   let calls = 0;
   const result = await worker.fetch(request("/probability/index.txt", {}, "HEAD"), envFor(async () => {
