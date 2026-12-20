@@ -55,6 +55,8 @@ try {
   if (await page.locator("#cf-vc-list [data-open]").count()) {
     fail("Virtual Contests allowed actions while the saved record was unreadable");
   }
+  const originalDuringReadFailure = await page.evaluate((key) => localStorage.getItem(key), storageKey);
+  if (originalDuringReadFailure !== seed) fail("read failure overwrote the original saved record before retry");
 
   const readRetry = page.getByRole("button", { name: "Retry reading saved progress" });
   if (!(await readRetry.isVisible())) fail("read failure did not expose a retry action");
@@ -85,6 +87,7 @@ try {
   const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key) || "{}"), storageKey);
   const savedContest = Object.values(saved).find((record) => record && typeof record.startedAt === "number");
   if (!savedContest) fail("retry-save did not persist the latest virtual-contest state");
+  if (saved.sentinel?.keep !== "original") fail("retry-save discarded the pre-existing saved record");
   if (pageErrors.length) fail("uncaught browser errors: " + pageErrors.join("; "));
 
   console.log("PASS Codeforces Virtual Contests: blocked reads preserve the prior record and pause actions; retry restores access; quota failures retain the pending write and retry-save persists it.");
