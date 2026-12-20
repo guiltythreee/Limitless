@@ -262,7 +262,7 @@ function buildCourseOverview(catalogue, taxonomy, progressTrackers = {}, evidenc
   const evidenceCatalogueAvailable = Boolean(evidenceCatalogue && Array.isArray(evidenceCatalogue.disciplines));
   const evidenceByDiscipline = new Map((Array.isArray(evidenceCatalogue?.disciplines) ? evidenceCatalogue.disciplines : [])
     .filter((item) => item && typeof item.disciplineId === "string"
-      && Array.isArray(item.profiles)
+      && Array.isArray(item.profiles) && item.profiles.length > 0
       && item.profiles.every((profile) => profile && typeof profile.unitId === "string" && typeof profile.profileId === "string")
       && item.topics && typeof item.topics === "object" && !Array.isArray(item.topics)
       && item.lessons && typeof item.lessons === "object" && !Array.isArray(item.lessons))
