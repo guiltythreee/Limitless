@@ -12,6 +12,10 @@ assert.ok(html.includes('id="adaptive-plan-panel"'));
 assert.ok(html.includes('id="adaptive-plan-summary"'));
 assert.ok(html.includes('id="adaptive-plan-slots"'));
 assert.ok(html.includes('id="btn-adaptive-plan"'));
+assert.ok(html.includes('<details class="adaptive-plan-details">'),
+  'the full skill breakdown must be progressively disclosed');
+assert.ok(html.indexOf('id="btn-adaptive-plan"') < html.indexOf('id="adaptive-plan-slots"'),
+  'the primary practice action must appear before secondary detail');
 assert.ok(html.includes('id="retention-review-panel"'));
 assert.ok(html.includes('id="retention-review-summary"'));
 assert.ok(html.includes('id="btn-retention-review"'));
@@ -26,7 +30,12 @@ assert.ok(game.includes('function startRetentionReview()'));
 assert.ok(game.includes("addEventListener('click',startRetentionReview)"));
 assert.ok(game.includes('runRecord.retentionReview'));
 assert.ok(game.includes('adaptiveRetentionStage:a.adaptiveRetentionStage'));
-assert.ok(game.includes('row.evidenceToChange'));
+assert.doesNotMatch(game, /detail\\.reason|detail\\.evidenceToChange|Evidence that changes this decision/,
+  'internal planner rationale and evidence thresholds must not be exposed in the learner UI');
+assert.match(game, /Your answers will guide what you practise next/,
+  'the learner-facing summary should explain the immediate benefit in plain language');
+assert.match(game, /plan\\.slots\\.filter\\(function\\(slot\\)\\{return slot\\.skillId===row\\.skillId;\\}\\)\\.length/,
+  'the optional breakdown should show actual question counts per skill');
 assert.ok(game.includes('adaptivePlan: adaptivePlan'));
 assert.ok(game.includes('adaptiveStrategy:a.adaptiveStrategy'));
 assert.ok(game.includes('adaptiveSourceDifficultyBand:a.adaptiveSourceDifficultyBand'));
