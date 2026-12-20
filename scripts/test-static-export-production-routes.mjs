@@ -49,6 +49,32 @@ test("production smoke verifies the root homepage and all five deferred homepage
   assert.ok(verifier.includes('fetchUntil("/", (value) => value.status === 200'), "root homepage must be fetched");
 });
 
+test("root homepage script references resolve relative URLs against the production origin", () => {
+  const origin = "https://limitless.beyondthelimits.workers.dev";
+  for (const source of [
+    '<script src="hub-theme.js" defer></script>',
+    '<script defer src="./hub-theme.js?v=2"></script>',
+    '<script src="/hub-theme.js"></script>',
+  ]) {
+    assert.equal(hasSameOriginScriptReference(source, "/hub-theme.js", origin), true, source);
+  }
+  assert.equal(
+    hasSameOriginScriptReference('<script data-src="hub-theme.js"></script>', "/hub-theme.js", origin),
+    false,
+    "data-src must not be mistaken for src",
+  );
+  assert.equal(
+    hasSameOriginScriptReference('<script src="https://example.com/hub-theme.js"></script>', "/hub-theme.js", origin),
+    false,
+    "a foreign-origin script must not satisfy a same-origin asset requirement",
+  );
+  assert.equal(
+    hasSameOriginScriptReference('<script src="other/hub-theme.js"></script>', "/hub-theme.js", origin),
+    false,
+    "a script at a different path must not satisfy the expected asset",
+  );
+});
+
 test("production smoke verifies the vendored PDF.js stylesheet and all 16 viewer images", () => {
   assert.ok(viewerAssetsBlock, "production verifier must declare the Lectern viewer asset list");
   const expected = [
