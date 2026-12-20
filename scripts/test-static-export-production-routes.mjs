@@ -105,3 +105,15 @@ test("deployment-workflow-only changes do not start a production release", () =>
     "merging a deployment policy change must not itself trigger production deployment",
   );
 });
+
+test("Bookkeys legacy-route restoration is held until the next approved static-export release", () => {
+  const ignored = deployWorkflow.match(/paths-ignore:\s*([\s\S]*?)\n\s+workflow_dispatch:/);
+  assert.ok(ignored, "production deployment must declare push path exclusions");
+  for (const path of [
+    '"tools/typing/index.html"',
+    '"tools/typing/bookkeys.html"',
+    '"tools/typing/tests/production-entry.test.mjs"',
+  ]) {
+    assert.ok(ignored[1].includes(path), `Bookkeys route-only change must not start a production release: ${path}`);
+  }
+});
