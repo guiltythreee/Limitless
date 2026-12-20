@@ -107,6 +107,8 @@ globalThis.window = { localStorage: store };
 
 // ---------------------------------------------------------------- real modules
 const { MT203_ENTRY, MT203_LESSONS } = await import("../app/courses/entries/mt203.ts");
+const { filterQuestionsBySubtopic } = await import("../app/courses/adapters/mt203.ts");
+const { QUESTION_SUBTOPIC } = await import("../app/data/qbank/subtopic-map.ts");
 const { LESSONS } = await import("../app/data/lessons-mt203.ts");
 const META = await import("../app/data/qbank/meta.ts");
 const P = await import("../app/lib/mt203-progress.ts");
@@ -118,6 +120,10 @@ const M203 = await import("../app/mt203/qview.tsx");
 
 const manifest = MT203_ENTRY.manifest;
 const adapter = MT203_ENTRY.adapter;
+const sourceTopicData = await Promise.all(
+  manifest.topics.map(async (topic) => (await import(`../app/data/qbank/${topic.id}.ts`)).default),
+);
+const declaredSubtopicIds = new Set(sourceTopicData.flatMap((topic) => topic.subs.map((subtopic) => subtopic.id)));
 
 // ------------------------------------------------------------- saved progress
 {
@@ -294,6 +300,11 @@ const adapter = MT203_ENTRY.adapter;
     const raw = (await import(`../app/data/qbank/${t.id}.ts`)).default;
     eq(content.questions.length, raw.questions.length, `${t.id}: question count matches source`);
     eq(content.questions.length, t.count, `${t.id}: count matches manifest`);
+    eq(JSON.stringify(content.subtopics), JSON.stringify(raw.subs), `${t.id}: subtopic catalogue maps losslessly`);
+    raw.questions.forEach((question) => {
+      check(Boolean(QUESTION_SUBTOPIC[question.id]), `${question.id}: has a primary subtopic assignment`);
+      check(declaredSubtopicIds.has(QUESTION_SUBTOPIC[question.id]), `${question.id}: assignment belongs to a declared subtopic`);
+    });
     total += raw.questions.length;
     let bad = 0;
     raw.questions.forEach((rq, i) => {
@@ -302,6 +313,7 @@ const adapter = MT203_ENTRY.adapter;
         cq.id === rq.id &&
         cq.n === i + 1 &&
         cq.topicId === t.id &&
+        cq.subtopicId === QUESTION_SUBTOPIC[rq.id] &&
         cq.type === rq.type &&
         cq.difficulty === rq.diff &&
         cq.rawDifficulty === rq.diff &&
@@ -322,6 +334,27 @@ const adapter = MT203_ENTRY.adapter;
     eq(bad, 0, `${t.id}: all ${raw.questions.length} questions map losslessly`);
   }
   eq(total, META.TOTAL_QUESTIONS, `all ${META.TOTAL_QUESTIONS} questions compared`);
+}
+
+// --------------------------------------------------------- subtopic filtering
+{
+  const content = await adapter.loadTopic("t1");
+  const selected = content.subtopics.find((subtopic) =>
+    content.questions.some((question) => question.subtopicId === subtopic.id)
+  );
+  check(Boolean(selected), "T1 exposes at least one mapped subtopic");
+  const filtered = filterQuestionsBySubtopic(content.questions, selected.id);
+  check(filtered.length > 0, "selected subtopic returns mapped questions");
+  check(filtered.every((question) => question.subtopicId === selected.id), "filter excludes questions from other subtopics");
+  check(
+    filtered.every((question, index) =>
+      index === 0 || content.questions.indexOf(filtered[index - 1]) < content.questions.indexOf(question)
+    ),
+    "filter preserves source question order",
+  );
+  check(filtered.every((question) => content.questions.includes(question)), "filter preserves original question objects and IDs");
+  check(filterQuestionsBySubtopic(content.questions) === content.questions, "empty filter returns the original full question list");
+  check(filterQuestionsBySubtopic(content.questions, "unknown-subtopic") === content.questions, "unknown filter falls back to all questions");
 }
 
 // ------------------------------------------------------------------- lessons
@@ -433,6 +466,9 @@ const adapter = MT203_ENTRY.adapter;
 
   const page = strip(read("app", "mt203", "page.tsx"));
   check(page.includes("../courses/entries/mt203"), "mt203/page.tsx consumes its entry");
+  check(page.includes("mt203-subtopic-filter"), "mt203/page.tsx renders the mapped subtopic selector");
+  check(page.includes("filterQuestionsBySubtopic"), "mt203/page.tsx filters through the canonical adapter helper");
+  check(page.includes("questions={quizQuestions}"), "mt203/page.tsx passes the filtered set to the existing player");
   check(!/qbank\/t\d/.test(page), "mt203/page.tsx does not statically import a question chunk");
 
   const types = read("app", "mt203", "types.ts");
