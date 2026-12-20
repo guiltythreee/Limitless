@@ -112,6 +112,6 @@ test("module build, publisher and deployment freshness inputs stay aligned", () 
   assert.match(deploy, /^\s*push:\s*\n\s*branches:\s*\n\s*- main/m, "production release must run on mainline updates");
   assert.match(deploy, /^\s*workflow_dispatch:/m, "production release must remain manually dispatchable");
   assert.match(deploy, /stale=\(\)/, "deployment must collect stale exports before deciding readiness");
-  assert.match(deploy, /GITHUB_EVENT_NAME.*push[\s\S]*stale\[\]\+=/, "automatic pushes must skip deployment while any export is stale");
+  assert.match(deploy, /GITHUB_EVENT_NAME.*push[\s\S]*stale\+=/, "automatic pushes must skip deployment while any export is stale");
   assert.match(deploy, /steps\.export-freshness\.outputs\.ready == 'true'/, "deployment must remain gated by export freshness");
 });
