@@ -699,7 +699,9 @@
       return row.status==='mixed-evidence'||row.status==='insufficient-evidence';
     });
     var demonstrated=correct;
-    var needsCheck=remaining.length+concerns.length+unresolved.length;
+    var checkSkills=Object.create(null);
+    remaining.concat(concerns.map(function(row){return row.skillId;}),unresolved.map(function(row){return row.skillId;})).forEach(function(skillId){checkSkills[skillId]=true;});
+    var needsCheck=Object.keys(checkSkills).length;
     var intro=U.h('p','assessment-explanation',
       'A useful snapshot of this check-in. It is not a grade, and it does not measure mastery.');
     host.appendChild(intro);
