@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 const deployWorkflow = readFileSync(new URL("../.github/workflows/deploy-cloudflare.yml", import.meta.url), "utf8");
 
 const verifier = readFileSync(new URL("./verify-static-assets-production.mjs", import.meta.url), "utf8");
+const rootHomepageHtml = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const routesBlock = verifier.match(/const routes = \[([\s\S]*?)\];/);
 const viewerAssetsBlock = verifier.match(/const lecternViewerAssets = \[([\s\S]*?)\];/);
 const homepageAssetsBlock = verifier.match(/const homepageAssets = \[([\s\S]*?)\];/);
@@ -47,6 +48,22 @@ test("production smoke verifies the root homepage and all five deferred homepage
   assert.ok(verifier.includes("for (const asset of homepageAssets)") && verifier.includes("fetchUntil(asset.path"), "each homepage script must be fetched");
   assert.ok(verifier.includes("asset.contentType") && verifier.includes("arrayBuffer()"), "homepage script MIME type and non-empty body must be checked");
   assert.ok(verifier.includes('fetchUntil("/", (value) => value.status === 200'), "root homepage must be fetched");
+});
+
+test("the checked-in root homepage references every expected script asset", () => {
+  for (const path of [
+    "/hub-theme.js",
+    "/limitless.js",
+    "/studies-catalog.js",
+    "/home-dashboard.js",
+    "/site-search.js",
+  ]) {
+    assert.equal(
+      hasSameOriginScriptReference(rootHomepageHtml, path, "https://limitless.beyondthelimits.workers.dev"),
+      true,
+      "root homepage must reference " + path,
+    );
+  }
 });
 
 test("root homepage script references resolve relative URLs against the production origin", () => {
