@@ -187,3 +187,12 @@ test("homepage verifier helper changes are validation-only and cannot trigger pr
     assert.ok(ignored[1].includes(path), `validation-only homepage verifier changes must not deploy: ${path}`);
   }
 });
+
+test("Maths Trainer browser-test-only changes cannot trigger production deployment", () => {
+  const ignored = deployWorkflow.match(/paths-ignore:\s*([\s\S]*?)\n\s+workflow_dispatch:/);
+  assert.ok(ignored, "production deployment must declare push path exclusions");
+  assert.ok(
+    ignored[1].includes('"tools/typing-next-source/e2e/math-trainer.spec.ts"'),
+    "Maths Trainer Playwright test changes must remain validation-only",
+  );
+});
