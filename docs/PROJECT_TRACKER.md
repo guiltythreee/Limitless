@@ -762,6 +762,13 @@ Use issue [#535](https://github.com/guiltythreee/Limitless/issues/535) for the r
 
 Run the new resilience test, existing lesson-content/content-panel tests, Metallurgy regression suite, TypeScript/build checks and exact-head CI. Browser throttling/offline and reconnect acceptance remain unverified until a real browser run. This milestone is route-owned recovery, not a global network layer.
 
+## Network resilience follow-through — 19 December 2026
+
+- **Merged:** [PR #863](https://github.com/guiltythreee/Limitless/pull/863) restores homepage Learning Pulse after module-load failures.
+- **Merged:** [PR #865](https://github.com/guiltythreee/Limitless/pull/865) adds bounded retry and reconnect recovery to Probability book requests.
+- **Active high-risk review:** [PR #866](https://github.com/guiltythreee/Limitless/pull/866) bounds CSES profile Worker upstream requests; keep it on the separate manual-review path until the Worker security review is complete.
+- These route-level changes reuse existing loaders, hooks and tests; they do not establish a global cache or service-worker layer.
+
 ## Cross-device progress consistency — active implementation (20 December 2026)
 
 **Implementation PR:** [#864 — cross-device progress compare-and-set](https://github.com/guiltythreee/Limitless/pull/864), branch `feature/cross-device-progress-cas-current-main`. The branch has been synchronized with `main` at `511b2de38de9942668635113467827548a00abb5`; the PR remains draft. Pre-sync implementation head: `08c12e0d8093e01d294587e319519105597f4ced`.
