@@ -4,6 +4,26 @@ const base = process.env.LIMITLESS_AUDIT_BASE_URL || "http://127.0.0.1:4173";
 const target = new URL("/codeforces-red/", base).toString();
 const storageKey = "limitless.codeforces.virtual-contests.v1";
 const seed = JSON.stringify({ sentinel: { keep: "original" } });
+const fixture = {
+  bands: [{
+    id: "storage-test-band",
+    label: "Storage test",
+    durationMinutes: 60,
+    ratings: [800],
+    contests: [{
+      id: "storage-recovery-test",
+      title: "Storage recovery test",
+      problems: [{
+        contestId: 1,
+        index: "A",
+        name: "Storage test problem",
+        rating: 800,
+        tags: ["implementation"],
+        topic: "Implementation & Basics",
+      }],
+    }],
+  }],
+};
 const browser = await chromium.launch({ headless: true });
 
 function fail(message) {
@@ -18,6 +38,7 @@ try {
   const initScript = `(() => {
     const key = ${JSON.stringify(storageKey)};
     const initialValue = ${JSON.stringify(seed)};
+    const contestFixture = ${JSON.stringify(fixture)};
     if (localStorage.getItem(key) === null) localStorage.setItem(key, initialValue);
     const originalGet = Storage.prototype.getItem;
     const originalSet = Storage.prototype.setItem;
@@ -39,6 +60,18 @@ try {
         throw new DOMException("Simulated browser storage quota failure", "QuotaExceededError");
       }
       return originalSet.call(this, name, value);
+    };
+
+    const originalFetch = window.fetch.bind(window);
+    window.fetch = function (input, init) {
+      const url = new URL(typeof input === "string" ? input : input.url, window.location.href);
+      if (url.pathname === "/codeforces-red/contests.json") {
+        return Promise.resolve(new Response(JSON.stringify(contestFixture), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        }));
+      }
+      return originalFetch(input, init);
     };
   })();`;
   await page.addInitScript(initScript);
