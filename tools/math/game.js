@@ -406,33 +406,33 @@
     });
     currentAdaptivePlan=plan;
     var summary=$('adaptive-plan-summary'),list=$('adaptive-plan-slots');
+    var button=$('btn-adaptive-plan');
     U.clear(summary);U.clear(list);
     if(!plan||!plan.slots.length){
-      summary.textContent='A practice plan is not available yet. Continue with a regular run or complete the starting-point check-in.';
-      $('btn-adaptive-plan').disabled=true;
+      summary.textContent='Your next practice session is not ready yet. Start a regular practice run or complete the short check-in first.';
+      button.disabled=true;
+      button.textContent='Adaptive practice unavailable';
       return;
     }
-    var counts=Object.keys(plan.summary.counts).filter(function(key){return plan.summary.counts[key]>0;})
-      .map(function(key){return (window.MathExercisePlanner.STRATEGIES[key]||key)+' '+plan.summary.counts[key];});
-    summary.textContent=plan.summary.message+' '+plan.slots.length+' questions · '+counts.join(' · ')+'.';
+
+    var skillCount=plan.skillPlans.length;
+    summary.textContent=plan.slots.length+' questions across '+skillCount+
+      (skillCount===1?' skill.':' skills.')+' Your answers will guide what you practise next.';
+
     plan.skillPlans.forEach(function(row){
       var skill=window.MathSkillTaxonomy.getSkill(row.skillId);
+      var questionCount=plan.slots.filter(function(slot){return slot.skillId===row.skillId;}).length;
       var item=U.h('div','adaptive-plan-item');
-      var heading=U.h('div','adaptive-plan-heading');
-      heading.appendChild(U.h('b','',skill?skill.label:row.skillId));
-      heading.appendChild(document.createTextNode(' · '+row.tierId+' · '+row.strategies.map(function(strategy){
-        return window.MathExercisePlanner.STRATEGIES[strategy]||strategy;
-      }).join(', ')));
+      var heading=U.h('b','adaptive-plan-heading',skill?skill.label:row.skillId);
+      var meta=U.h('span','adaptive-plan-count',row.tierId+' · '+questionCount+
+        (questionCount===1?' question':' questions'));
       item.appendChild(heading);
-      (row.details||[{strategy:row.strategies[0],reason:row.reason,evidenceToChange:row.evidenceToChange}]).forEach(function(detail){
-        var label=window.MathExercisePlanner.STRATEGIES[detail.strategy]||detail.strategy;
-        item.appendChild(U.h('p','adaptive-plan-reason',label+(detail.count>1?' ×'+detail.count:'')+': '+detail.reason));
-        item.appendChild(U.h('p','note','Evidence that changes this decision: '+detail.evidenceToChange));
-      });
+      item.appendChild(meta);
       list.appendChild(item);
     });
-    $('btn-adaptive-plan').disabled=false;
-    $('btn-adaptive-plan').textContent='Start '+plan.slots.length+'-question adaptive session';
+
+    button.disabled=false;
+    button.textContent='Start '+plan.slots.length+'-question practice';
   }
 
   function startAdaptivePlan() {
