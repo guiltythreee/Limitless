@@ -5,6 +5,10 @@ import vm from "node:vm";
 const source = readFileSync(new URL("./cloud-sync.js", import.meta.url), "utf8");
 const schema = readFileSync(new URL("./schema.sql", import.meta.url), "utf8");
 const migration = readFileSync(new URL("./migrations/20261219_user_progress_compare_and_set.sql", import.meta.url), "utf8");
+assert.doesNotMatch(migration, /^\\s*drop\\s+function\\b/im, "the production migration must preserve existing function objects and dependencies");
+assert.doesNotMatch(migration, /^\\s*(?:delete\\s+from|truncate)\\b/im, "the production migration must not delete or truncate progress rows");
+assert.doesNotMatch(schema, /^\\s*drop\\s+function\\b/im, "the fresh-install schema must not drop existing CAS function objects");
+assert.doesNotMatch(schema, /^\\s*(?:delete\\s+from|truncate)\\b/im, "the schema must not delete or truncate progress rows");
 assert.match(schema, /create or replace function public\.block_local_only_book_data_progress[\s\S]*?new\.storage_key like 'bookkeys:%'[\s\S]*?new\.storage_key like 'bookkeys-lsr1-%'[\s\S]*?new\.storage_key like 'limitless\.bookTracker\.%'[\s\S]*?new\.storage_key like 'limitless\.lectern\.%'[\s\S]*?return null/i,
   "the database rejects Bookkeys/Lectern writes from outdated clients");
 assert.match(schema, /create or replace function public\.block_local_only_book_data_progress\(\)\s+returns trigger[^\n]*as \$\$\s+begin[\s\S]*?end;\s+\$\$;/i,
