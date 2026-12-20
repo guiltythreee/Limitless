@@ -68,3 +68,11 @@ Passed: `guesstimation/scoring.test.mjs` (23 problems, 22 variants, figures), ta
 - Framework application: constructive alignment (CMU Eberly) is implemented through the outcome-to-lesson/example/practice ledger; *How People Learn II* informs staged hints, retrieval and fresh variants; CAST UDL informs text-labelled, aria-labelled diagrams and non-colour-only meaning. UGC LOCF, ABET and CS2023 are not claimed as accreditation or as universal subject syllabi.
 - Automated validation and browser checks have not yet run against this recovered exact head. The earlier 2026-12-19 local results remain historical and are not current CI evidence. No independent subject-matter/cold-solvability review or real-browser accessibility/theme review is claimed.
 - Curriculum readiness remains `partial`; the page has six lessons and 23 scored problems (22 non-challenge variants). Practice progress is not persisted or connected to rewards/Math Trainer.
+
+
+## Exact-head integration follow-up — 20 December 2026
+
+- The outcome ledger's worked-example labels are now checked against the actual lesson HTML by `guesstimation/scoring.test.mjs`, in addition to checking every lesson, practice ID and mastery ID.
+- `docs/PARITY.md` was regenerated from the updated 15-course Studies catalogue. Its contents were independently compared with the output of the repository generator logic and matched byte-for-byte.
+- PR #994's evidence sections were corrected to the repository's required headings and fields after the first evidence-gate run rejected the initial format.
+- The first Site navigation run found the stale capability matrix; that generated-file defect is corrected. Current-head CI still needs to rerun after these follow-up commits. No pass is claimed until it does.
