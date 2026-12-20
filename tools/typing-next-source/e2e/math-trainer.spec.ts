@@ -262,3 +262,74 @@ test("Maths Trainer adaptive practice starts immediately and keeps skill details
   await expect(page.locator("#question")).not.toBeEmpty();
   expect(pageErrors).toEqual([]);
 });
+
+test("Maths Trainer coach and session settings stay secondary until requested", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const pageErrors: string[] = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  const response = await page.goto("/tools/math/", { waitUntil: "domcontentloaded" });
+  expect(response?.status()).toBe(200);
+
+  const adaptive = page.locator("#adaptive-plan-panel");
+  const coach = page.locator("#coach-panel");
+  const options = page.locator("#practice-options");
+  await expect(adaptive.getByRole("button", { name: /^Start 12-question practice$/ })).toBeVisible();
+  expect(await options.evaluate((element) => (element as HTMLDetailsElement).open)).toBe(false);
+  expect(await page.locator("#coach-profile-tools").evaluate((element) => (element as HTMLDetailsElement).open)).toBe(false);
+  expect(await page.locator("#coach-learning-disclosure").evaluate((element) => (element as HTMLDetailsElement).open)).toBe(false);
+  await expect(page.locator("#retention-review-panel")).toBeHidden();
+
+  const adaptiveTop = await adaptive.evaluate((element) => element.getBoundingClientRect().top);
+  const coachTop = await coach.evaluate((element) => element.getBoundingClientRect().top);
+  expect(adaptiveTop).toBeLessThan(coachTop);
+
+  await options.locator("summary").click();
+  expect(await options.evaluate((element) => (element as HTMLDetailsElement).open)).toBe(true);
+  await expect(page.getByRole("radiogroup", { name: "Mode" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Start selected session" })).toBeVisible();
+
+  await page.locator("#coach-profile-tools summary").click();
+  await expect(page.getByRole("button", { name: "Export coach profile" })).toBeVisible();
+  await expect(page.getByLabel("Import coach profile")).toBeVisible();
+
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(1);
+  expect(pageErrors).toEqual([]);
+});
+
+test("Maths Trainer reveals skill diagnosis only when a learner opens it", async ({ page }) => {
+  await page.setViewportSize({ width: 1365, height: 900 });
+  const pageErrors: string[] = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  const response = await page.goto("/tools/math/", { waitUntil: "domcontentloaded" });
+  expect(response?.status()).toBe(200);
+
+  const attempts = Array.from({ length: 5 }, (_, index) => ({
+    s: "arithmetic",
+    r: index < 2 ? "wrong" : "correct",
+    q: "997 + " + (index + 1),
+    questionId: "coach-evidence-" + index,
+    time: 4,
+    target: 3,
+    effectiveTarget: 3,
+    t: "adept",
+  }));
+  await page.evaluate((rows) => {
+    localStorage.setItem("limitless.math.v1.attempts", JSON.stringify(rows));
+  }, attempts);
+  await page.reload({ waitUntil: "domcontentloaded" });
+
+  const detail = page.locator("#coach-evidence-details");
+  await expect(detail).toBeVisible();
+  expect(await detail.evaluate((element) => (element as HTMLDetailsElement).open)).toBe(false);
+  await expect(detail.locator("table")).toBeAttached();
+  await detail.locator("summary").click();
+  expect(await detail.evaluate((element) => (element as HTMLDetailsElement).open)).toBe(true);
+  await expect(detail.locator("table")).toBeVisible();
+
+  const tierDetail = detail.locator(".coach-tier-disclosure");
+  if (await tierDetail.count()) {
+    expect(await tierDetail.evaluate((element) => (element as HTMLDetailsElement).open)).toBe(false);
+  }
+  expect(pageErrors).toEqual([]);
+});
