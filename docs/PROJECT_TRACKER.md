@@ -1,5 +1,16 @@
-**Last updated:** 2026-12-20 (IST; current main `5d7df48e82bf33aef74a545f872acab8440a1e49`; latest verified production Worker `e31fea6e-f3c8-4ad8-803e-7fdec205605f`; no production release initiated).
+**Last updated:** 2026-12-20 (IST; current main `3aa48005639a3db1a31b9e578a3a72e3de81cc7d`; last verified production Worker `e31fea6e-f3c8-4ad8-803e-7fdec205605f`; no production release initiated).
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
+
+## Current checkpoint — PR audit, accessibility fixes and resilience recovery
+
+- **Current main:** `3aa48005639a3db1a31b9e578a3a72e3de81cc7d`. This checkpoint supersedes the older SHA in the historical checkpoint below.
+- **Merged since the prior checkpoint:** PR #957 fixed Metallurgy TypeScript compiler API interop; PR #961 added the MT203 subtopic practice filter; PR #965 corrected Dependabot evidence gating to use PR author; PR #960 added browser acceptance for the Calculus learner route and fixed the accessibility defects it exposed (math answer labels and contrast across light/dark themes).
+- **Calculus acceptance boundary:** automated desktop/mobile, keyboard, topic navigation, KaTeX, answer disclosure and axe WCAG 2.1 A/AA scans passed on PR #960. Human screen-reader, 200% zoom and cold-solvability reviews remain separate and outstanding. No production release was initiated.
+- **Current CI replacements:** PR #973 is the current-main nested-module-script classifier fix; it preserves public/assets UI checks. PR #975 addresses rejected MT201/MT202/MT203 cached promises. PR #976 preserves partial Probability Book 01 content when a separate source fails and improves Book 02 network/404 messaging. All three remain under exact-head validation.
+- **Production release guard:** PR #963 has passing recorded checks and its production deploy job is skipped. It remains open pending independent human review; no deployment or rollback has been initiated.
+- **Generated exports:** stale Metallurgy and Linear Algebra export PRs #962 and #964 were closed because their `.source-commit` stamps did not match current module source. The existing publishers must be rerun from current main before new export PRs can be considered. No generated output was relabelled or merged.
+- **Cross-device sync:** PR #920 remains draft. Migration/security review, disposable two-browser acceptance and deployed synthetic-write gates remain outstanding; no production data test or mutation is authorized.
+- **RSC deployment affinity:** PR #895 remains blocked pending issue #890's real-host forward/rollback evidence and explicit release authorization.
 
 ## Current checkpoint — production smoke verified; release remains manual-only
 
