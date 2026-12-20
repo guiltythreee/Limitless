@@ -150,7 +150,7 @@ test("production deployment runs on main pushes only after every export is fresh
   assert.match(deployWorkflow, /^\s*workflow_dispatch:/m, "an explicit manual release path must remain available");
   assert.match(deployWorkflow, /if: github\.ref == 'refs\/heads\/main'/, "production deployment must be restricted to main");
   assert.match(deployWorkflow, /stale=\(\)/, "the preflight must collect stale exports");
-  assert.match(deployWorkflow, /GITHUB_EVENT_NAME.*push[\s\S]*stale\[\]\+=/,
+  assert.match(deployWorkflow, /GITHUB_EVENT_NAME.*push[\s\S]*stale\+=/,
     "automatic main pushes must wait rather than deploy when a generated export is stale");
   assert.match(deployWorkflow, /steps\.export-freshness\.outputs\.ready == 'true'/,
     "all deployment and post-deploy verification steps must depend on successful export freshness");
