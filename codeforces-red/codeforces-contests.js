@@ -3,9 +3,14 @@
   const STORAGE = 'limitless.codeforces.virtual-contests.v1';
   const $ = id => document.getElementById(id);
   const state = { bands: [], bandId: null, openId: null, saved: {}, timer: null };
+  const contestStore = window.LimitlessStorageHealth.createJsonStore({
+    owner: 'Codeforces Virtual Contests',
+    key: STORAGE,
+    fallback: () => ({}),
+  });
   function esc(value) { return String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-  function readSaved() { try { const data=JSON.parse(localStorage.getItem(STORAGE)||'{}'); state.saved=data&&typeof data==='object'?data:{}; } catch (_) { state.saved={}; } }
-  function persist() { try { localStorage.setItem(STORAGE,JSON.stringify(state.saved)); } catch (_) {} }
+  function readSaved() { state.saved = contestStore.load(); }
+  function persist() { return contestStore.save(state.saved); }
   const key=p=>p.contestId+p.index, letter=i=>String.fromCharCode(65+i);
   const currentBand=()=>state.bands.find(b=>b.id===state.bandId)||state.bands[0];
   function findContest(id) { for(const band of state.bands){const contest=band.contests.find(c=>c.id===id);if(contest)return{band,contest};}return null; }
@@ -16,6 +21,11 @@
   const penalty=rec=>Object.values((rec&&rec.solved)||{}).reduce((a,b)=>a+b,0);
   function renderBandSelect(){ $('cf-vc-band').innerHTML=state.bands.map(b=>'<option value="'+esc(b.id)+'">'+esc(b.label)+'</option>').join('');$('cf-vc-band').value=state.bandId; }
   function renderList(){
+    if (contestStore.isReadBlocked()) {
+      $('cf-vc-list').innerHTML='<p class="cf-empty">Saved virtual-contest progress could not be read safely. Retry the storage read before starting or changing a contest.</p>';
+      $('cf-vc-status').textContent='Contest actions are paused until the saved record can be read.';
+      return;
+    }
     const band=currentBand();
     $('cf-vc-list').innerHTML=band.contests.map(contest=>{
       const rec=settle(contest.id,band),phase=phaseOf(rec),solved=solvedCount(rec);
@@ -34,6 +44,12 @@
     return '<article class="cf-problem-card"><div><span class="cf-vc-letter">'+letter(index)+'</span> '+title+(chips?'<div class="cf-problem-meta">'+chips+'</div>':'')+'</div><div class="cf-problem-right">'+action+'</div></article>';
   }
   function renderContest(){
+    if (contestStore.isReadBlocked()) {
+      clearInterval(state.timer);
+      $('cf-vc-contest').innerHTML='<p class="cf-empty">Saved virtual-contest progress is unavailable. Retry the browser-storage read before continuing.</p><button class="action-button" type="button" data-action="back">← All contests</button>';
+      $('cf-vc-list-view').hidden=true;$('cf-vc-contest').hidden=false;
+      return;
+    }
     const found=findContest(state.openId);if(!found)return closeContest();
     const {band,contest}=found,rec=settle(contest.id,band),phase=phaseOf(rec);let header;
     if(phase==='new')header='<p class="cf-vc-note">'+contest.problems.length+' problems · '+band.durationMinutes+' minutes. Names unlock when you start; ratings and topics are revealed when the contest ends.</p><button class="action-button cf-vc-primary" type="button" data-action="start">Start contest</button>';
@@ -43,18 +59,19 @@
     $('cf-vc-list-view').hidden=true;$('cf-vc-contest').hidden=false;clearInterval(state.timer);if(phase==='live'){tick();state.timer=setInterval(tick,1000);}
   }
   function tick(){const found=findContest(state.openId);if(!found)return;const rec=settle(found.contest.id,found.band);if(phaseOf(rec)!=='live'){renderContest();return;}const remaining=rec.startedAt+found.band.durationMinutes*60000-Date.now(),clock=$('cf-vc-clock');if(clock)clock.textContent='Time left '+formatClock(remaining)+' · '+solvedCount(rec)+'/'+found.contest.problems.length+' solved';}
-  function openContest(id){state.openId=id;renderContest();}
+  function openContest(id){if(contestStore.isReadBlocked())return;state.openId=id;renderContest();}
   function closeContest(){clearInterval(state.timer);state.openId=null;$('cf-vc-contest').hidden=true;$('cf-vc-list-view').hidden=false;renderList();}
   function onClick(event){
     const target=event.target.closest('[data-open],[data-solve],[data-action]');if(!target)return;
     if(target.dataset.open)return openContest(target.dataset.open);
+    if(target.dataset.action==='back')return closeContest();
+    if(contestStore.isReadBlocked())return;
     const found=findContest(state.openId);if(!found)return;
     const id=found.contest.id,rec=state.saved[id];
     if(target.dataset.solve&&rec&&phaseOf(settle(id,found.band))==='live'){rec.solved=rec.solved||{};if(rec.solved[target.dataset.solve]!=null)delete rec.solved[target.dataset.solve];else rec.solved[target.dataset.solve]=Math.max(0,Math.floor((Date.now()-rec.startedAt)/60000));persist();renderContest();}
     else if(target.dataset.action==='start'){state.saved[id]={startedAt:Date.now(),finishedAt:null,solved:{}};persist();renderContest();}
     else if(target.dataset.action==='finish'){if(rec&&window.confirm('Finish this contest now? Ratings and topics will be revealed.')){rec.finishedAt=Date.now();persist();renderContest();}}
     else if(target.dataset.action==='reset'){if(window.confirm('Reset this contest? Your result will be cleared.')){delete state.saved[id];persist();renderContest();}}
-    else if(target.dataset.action==='back')closeContest();
   }
   async function renderFeaturedArchive(){
     const target=$('cf-featured-contests');
