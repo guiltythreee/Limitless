@@ -66,3 +66,10 @@ for (const row of GUESSTIMATION_COVERAGE) {
   for (const id of row.practiceIds) assert.ok(ids.has(id), row.lessonId + " references missing practice " + id);
   for (const id of row.masteryIds) assert.ok(row.practiceIds.includes(id), row.lessonId + " mastery evidence must be a listed problem");
 }
+
+for (const row of GUESSTIMATION_COVERAGE) {
+  const lessonHtml = LESSONS[row.lessonId].html.toLowerCase();
+  for (const example of row.workedExamples) {
+    assert.ok(lessonHtml.includes(example.toLowerCase()), row.lessonId + " is missing worked example " + example);
+  }
+}
