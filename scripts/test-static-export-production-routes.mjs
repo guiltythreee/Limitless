@@ -63,6 +63,7 @@ test("production deployment preserves the last published Bookkeys output during 
     assert.ok(!deployWorkflow.includes(retiredStep), `Bookkeys release step must remain disabled: ${retiredStep}`);
   }
   assert.match(deployWorkflow, /Verify Maths Trainer production experience/, "Maths Trainer production smoke must remain enabled");
+  assert.match(deployWorkflow, /Install Maths Trainer browser-test dependencies/, "Maths Trainer test dependencies must remain installed after removing the Bookkeys build step");
 });
 
 

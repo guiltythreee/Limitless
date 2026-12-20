@@ -212,6 +212,10 @@ jobs:
           LIMITLESS_WORKER_VERSION_ID: ${{ steps.deployed-worker-version.outputs.version_id }}
         run: node scripts/verify-open-source-tooling-production.mjs
 
+      - name: Install Maths Trainer browser-test dependencies
+        if: steps.export-freshness.outputs.ready == 'true'
+        working-directory: tools/typing-next-source
+        run: npm ci --no-audit --no-fund
       # Keep browser tooling for Maths Trainer only; Bookkeys stays on its last published assets until its migration is recovered.
       - name: Install Chromium for Maths Trainer browser verification
         if: steps.export-freshness.outputs.ready == 'true'
