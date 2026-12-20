@@ -8,14 +8,6 @@ export const GUESSTIMATION_STAGES = [
   { id: "applications", title: "Applications and interview practice", note: "Market-size and quant-interview style estimation.", topicIds: ["market-sizing", "estimation-under-uncertainty"] }
 ];
 
-export const GUESSTIMATION_TOPICS = [
-  { id: "powers-of-ten", stage: "foundations", title: "Powers of ten and scale", summary: "Scientific notation, significant figures, order of magnitude and unit conversion." },
-  { id: "decomposition", stage: "foundations", title: "Decomposing an estimate", summary: "Build a unit-consistent chain from familiar quantities; compare top-down and bottom-up routes." },
-  { id: "rates-areas-volumes", stage: "methods", title: "Rates, areas and volumes", summary: "Choose the right geometric or rate model and convert units correctly." },
-  { id: "bounds-and-error", stage: "methods", title: "Bounds and error", summary: "Use lower and upper bounds, geometric means, ratio error and sanity checks." },
-  { id: "market-sizing", stage: "applications", title: "Market sizing", summary: "Estimate buyers, demand, segments, capacity and annual revenue." },
-  { id: "estimation-under-uncertainty", stage: "applications", title: "Estimation under uncertainty", summary: "Report uncertainty and combine independent multiplicative errors on a log scale." }
-];
 
 /**
  * Source-owned outcome-to-evidence ledger. Worked-example labels refer to

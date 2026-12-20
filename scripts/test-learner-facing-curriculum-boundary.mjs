@@ -112,4 +112,9 @@ console.log("Learner-facing curriculum boundary: all visibility and preservation
   assert.deepEqual(Object.keys(gPractice), Object.keys(gLessons));
   assert.match(data, /GUESSTIMATION_STAGES = \[/);
   assert.doesNotMatch(registration, /GUESSTIMATION_TOPICS|GUESSTIMATION_STAGES/);
+  const { GUESSTIMATION_PUBLISHED_TOPICS } = await import("../guesstimation/published-topics.mjs");
+  assert.deepEqual(GUESSTIMATION_PUBLISHED_TOPICS.map((topic) => topic.id), Object.keys(gLessons));
+  assert.match(registration, /GUESSTIMATION_PUBLISHED_TOPICS/);
+  assert.match(registration, /kind: "topic" as const/);
+  assert.match(registration, /kind: "lesson" as const/);
 }

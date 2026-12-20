@@ -1,10 +1,10 @@
 import type { StudyDisciplineRegistration } from "../shared/studies/contracts";
 import { LESSONS } from "./lessons.mjs";
-import { GUESSTIMATION_TOPICS } from "./curriculum-data.mjs";
+import { GUESSTIMATION_PUBLISHED_TOPICS } from "./published-topics.mjs";
 
 /**
  * Guesstimation reuses the Combinatorics Studies registration contract.
- * Only topics with published lesson content are exposed to the catalogue.
+ * Only published lesson-backed topics are exposed to the catalogue.
  */
 export const GUESSTIMATION_STUDIES_REGISTRATION = {
   descriptor: {
@@ -26,9 +26,7 @@ export const GUESSTIMATION_STUDIES_REGISTRATION = {
       symbol: "≈",
       capabilities: ["theory"],
     },
-    ...GUESSTIMATION_TOPICS.filter((topic) =>
-      Object.prototype.hasOwnProperty.call(LESSONS, topic.id),
-    ).map((topic) => ({
+    ...GUESSTIMATION_PUBLISHED_TOPICS.map((topic) => ({
       id: `guesstimation-topic-${topic.id}`,
       disciplineId: "guesstimation",
       kind: "topic" as const,
@@ -37,9 +35,7 @@ export const GUESSTIMATION_STUDIES_REGISTRATION = {
       parentId: "guesstimation-course",
       route: `/guesstimation/#topic-${topic.id}`,
     })),
-    ...GUESSTIMATION_TOPICS.filter((topic) =>
-      Object.prototype.hasOwnProperty.call(LESSONS, topic.id),
-    ).map((topic) => ({
+    ...GUESSTIMATION_PUBLISHED_TOPICS.map((topic) => ({
       id: `guesstimation-lesson-${topic.id}`,
       disciplineId: "guesstimation",
       kind: "lesson" as const,
