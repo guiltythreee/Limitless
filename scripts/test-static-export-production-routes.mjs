@@ -41,3 +41,11 @@ test("pull-request static-asset validation is isolated from production deploy co
     "the PR group must be selected only for pull_request events",
   );
 });
+
+
+test("parity-report generator edits do not queue production deployment", () => {
+  // This generator only updates docs/PARITY.md; it does not change published assets.
+  const ignored = deployWorkflow.match(/paths-ignore:\s*([\s\S]*?)\n\s+workflow_dispatch:/);
+  assert.ok(ignored, "production deployment must declare push path exclusions");
+  assert.ok(ignored[1].includes('"scripts/generate-parity-matrix.mjs"'), "parity-report generator edits must not trigger production deployment");
+});
