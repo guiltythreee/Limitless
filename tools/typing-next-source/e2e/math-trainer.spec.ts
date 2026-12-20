@@ -231,3 +231,34 @@ test("Maths Trainer first-use check is keyboard operable and fits a mobile viewp
   expect(assessmentOverflow).toBeLessThanOrEqual(1);
   expect(pageErrors).toEqual([]);
 });
+
+test("Maths Trainer adaptive practice starts immediately and keeps skill details optional", async ({ page }) => {
+  await page.setViewportSize({ width: 1365, height: 900 });
+  const pageErrors: string[] = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  const response = await page.goto("/tools/math/", { waitUntil: "domcontentloaded" });
+  expect(response?.status()).toBe(200);
+
+  const panel = page.locator("#adaptive-plan-panel");
+  await expect(panel).toBeVisible();
+  const start = panel.getByRole("button", { name: /^Start 12-question practice$/ });
+  await expect(start).toBeVisible();
+
+  const details = panel.locator("details.adaptive-plan-details");
+  expect(await details.evaluate((element) => (element as HTMLDetailsElement).open)).toBe(false);
+  const initialCopy = await panel.innerText();
+  expect(initialCopy).not.toContain("Evidence building");
+  expect(initialCopy).not.toContain("Evidence that changes this decision");
+
+  await details.locator("summary").click();
+  expect(await details.evaluate((element) => (element as HTMLDetailsElement).open)).toBe(true);
+  await expect(panel.locator(".adaptive-plan-item").first()).toBeVisible();
+  const expandedCopy = await panel.innerText();
+  expect(expandedCopy).not.toContain("Evidence building");
+  expect(expandedCopy).not.toContain("Evidence that changes this decision");
+
+  await start.click();
+  await expect(page.locator("#screen-play")).toBeVisible();
+  await expect(page.locator("#question")).not.toBeEmpty();
+  expect(pageErrors).toEqual([]);
+});
