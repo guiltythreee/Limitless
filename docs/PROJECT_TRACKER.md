@@ -1,7 +1,26 @@
-**Last updated:** 2026-12-20 (IST; current main `766fdab2639b0481808f0e86b11739241f038fe8`; production Worker version `e31fea6e-f3c8-4ad8-803e-7fdec205605f`, deployed by [workflow #50629350537](https://github.com/guiltythreee/Limitless/actions/runs/50629350537), post-deploy smoke failed).
+**Last updated:** 2026-12-20 (IST; current main `2f863bb910f66170f08fefb949359978eb16bf6d`; latest known production Worker version `e31fea6e-f3c8-4ad8-803e-7fdec205605f`; no production release initiated by the static-export merges).
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
-## Current checkpoint — manual release boundary integrated; production smoke repair merged
+## Current checkpoint — five static-export refreshes merged; production release held
+
+- **PRs #934–#938 merged** as `1535d2a` (Linear Algebra), `c9f1563` (Statistics), `705c8fb` (Logical Reasoning), `f53341a` (Probability), and `2f863bb` (Metallurgy). These are generated static-export publications only; no source curriculum, learner progress, Bookkeys/Lectern data, Supabase records, or Cloudflare configuration was changed.
+- **Export scope:** Statistics PR #935 refreshed its generated route/manifest files (18 files including `statistics/.source-commit`). PRs #934, #936, #937 and #938 updated only their respective `.source-commit` freshness markers because the remaining generated outputs were already identical.
+- **Non-production validation:** five-module build-and-stage runs [#50630930154](https://github.com/guiltythreee/Limitless/actions/runs/50630930154), [#50630945407](https://github.com/guiltythreee/Limitless/actions/runs/50630945407), [#50630949170](https://github.com/guiltythreee/Limitless/actions/runs/50630949170), [#50630952543](https://github.com/guiltythreee/Limitless/actions/runs/50630952543), and [#50630994920](https://github.com/guiltythreee/Limitless/actions/runs/50630994920) completed successfully, including isolated asset-tree assembly and Wrangler dry-run. These are not production deployments.
+- **Release boundary:** current `.github/workflows/deploy-cloudflare.yml` has no `push` trigger; production release remains `workflow_dispatch` only, restricted to `main`. No push-triggered deployment run was created for the latest main commit. No manual dispatch, rollback or Worker configuration change was initiated.
+- **Production state:** latest known Worker remains `e31fea6e-f3c8-4ad8-803e-7fdec205605f`. The prior production smoke failure at the homepage script-reference assertion has not yet been rechecked against the existing Worker with the corrected URL resolver. A direct read-only production verification was not completed in this session; do not claim production smoke is green.
+- **PR #940:** defense-in-depth guard now requires both `github.event_name == 'workflow_dispatch'` and `github.ref == 'refs/heads/main'`. Its corrected Agent PR evidence gate [#50631765822](https://github.com/guiltythreee/Limitless/actions/runs/50631765822) passed; workflow-security and remaining non-production staging/integration jobs were not all complete at this checkpoint. GitHub shows no independent human review. Keep #940 open; do not merge it or dispatch a release until the required independent review and exact-head checks are complete.
+- **PR #929 governance gap:** it remains true that #929 merged without an independent human review. The #940 follow-up does not retroactively satisfy that review requirement.
+- **Original homepage symptom:** the earlier browser-specific pending-script symptom remains unresolved. CI's read-only browser audit did not reproduce it; a HAR/trace from the affected browser is still the most useful missing evidence.
+
+### Next actions
+
+1. Complete read-only GET verification against the existing production Worker using the corrected script-reference resolver; do not dispatch a deployment to test it.
+2. Obtain and record independent human review of the merged release-workflow change and PR #940; keep production release held.
+3. Investigate the original browser pending-script symptom separately using an affected-browser HAR/trace.
+
+---
+
+## Historical checkpoint — manual release boundary integrated; production smoke repair merged
 
 - **PR #929** merged as `766fdab2639b0481808f0e86b11739241f038fe8`. It removes the automatic `push: main` deployment trigger, leaves `workflow_dispatch` as the only production-release trigger, and retains the deploy-job restriction to `refs/heads/main`. The additional event-name predicate in PR #932 was redundant because the workflow has no push trigger and manual dispatch is the only production entry point.
 - **PR #929 exact-head validation:** the Cloudflare policy check [#50629968412](https://github.com/guiltythreee/Limitless/actions/runs/50629968412) passed; its static-asset validation job succeeded and its production deploy job was skipped. The PR description records successful exact-head site navigation, Metallurgy, Probability, Linear Algebra, Logical Reasoning, dashboard, non-production static export, tooling/security, and evidence-gate checks.
