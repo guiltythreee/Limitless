@@ -140,6 +140,24 @@ function extractJsReferences(source) {
   return refs;
 }
 
+function dynamicProbabilityBookAssets() {
+  return Array.from({ length: 5 }, (_, index) => {
+    const chapter = index + 1;
+    return [
+      "probability/probability-books/chapter-" + chapter + "-questions.txt",
+      "probability/probability-books/chapter-" + chapter + "-solutions.txt",
+    ];
+  }).flat();
+}
+
+function extractDynamicAssetReferences(source, sourceFile) {
+  if (!sourceFile.startsWith("probability/") || !source.includes("/probability/probability-books/chapter-")) return [];
+  // Book 01 constructs these URLs from the selected chapter number. Expand
+  // that known dynamic family to concrete paths so release compatibility still
+  // tracks every question/solution file across Worker-version propagation.
+  return dynamicProbabilityBookAssets();
+}
+
 function resolveLocalReference(reference, sourceFile, fileSet) {
   const value = String(reference ?? "").trim();
   if (!value || value.startsWith("#") || value.startsWith("//") || SKIPPED_SCHEMES.test(value)) return null;
@@ -234,7 +252,8 @@ export async function inspectStaticAssetClosure(rootPath, options = {}) {
         : current.kind === "rsc"
           ? extractRscReferences(source)
           : extractJsReferences(source);
-    for (const reference of refs) {
+    const dynamicRefs = current.kind === "js" ? extractDynamicAssetReferences(source, current.path) : [];
+    for (const reference of [...refs, ...dynamicRefs]) {
       const resolved = resolveLocalReference(reference, current.path, fileSet);
       if (resolved === null) continue;
       referencedAssets.add(resolved);
