@@ -1,6 +1,7 @@
 # Quant Trading ↔ Mathematics migration matrix
 
 **Status:** stable-reference tranche integrated with HFT trader career pathway in combined successor PR #516; visual acceptance pending, 2026-12-15  
+**Taxonomy update (2026-12-19):** Game Theory is classified in the separate Games & Strategy learning-domain directory. Its route, registration, content and learner IDs are preserved; Mathematics no longer lists it as one of its nine-branch subjects. The cross-references below remain valid because they point to the existing Game Theory learning domain.
 **Integration base:** `main` at `4556736383817d8738e14c28aab7c5eeb81dde54`  
 **Integration branch:** `integration/quant-career-and-math-current-main-20261215`  
 **Scope:** original issue [#422](https://github.com/guiltythreee/Limitless/issues/422), delivered with HFT career-track successor [PR #516](https://github.com/guiltythreee/Limitless/pull/516)
@@ -30,7 +31,7 @@ The table records asset presence, not a quality score. Curriculum modules and la
 | `real-analysis` · Real Analysis | Mathematical foundations | Calculus: [Functions and limits](/calculus/#topic-limits) — context | C, R, L | Mathematics → Real Analysis (planned). Calculus limits are a prerequisite link, not a substitute; keep Quant module. |
 | `probability` · Probability | Mathematical foundations | Probability: [Conditional probability](/probability/?lesson=conditional) — canonical | R | Mathematics → Probability (published); existing deep links reused. |
 | `combinatorics` · Combinatorics | Mathematical foundations | Probability: [Counting](/probability/?lesson=counting) — canonical | R | Mathematics → Probability (published Counting lesson). |
-| `game-theory` · Game Theory & Decision-Making | Mathematical foundations | Game Theory: [Game Theory workspace](/game-theory/) — canonical | R, L | Mathematics → Game Theory (partial; five topics across two stages with lessons and checkpoints). |
+| `game-theory` · Game Theory & Decision-Making | Strategic games and decision-making | Game Theory: [Game Theory workspace](/game-theory/) — canonical | R, L | Games & Strategy → Game Theory (partial; five topics across two stages with lessons and checkpoints). Mathematical probability and optimisation foundations remain in Mathematics. |
 | `statistics` · Statistics | Mathematical foundations | Statistics: Statistics · Mean module (no route; empty) — canonical | R | Mathematics → Statistics (empty). Keep all Quant material; no Statistics course route. |
 | `mathematical-statistics` · Mathematical Statistics | Mathematical foundations | Statistics: Statistics · Mean module (no route; empty) — canonical<br>Probability: [Likelihood and estimation](/probability/?lesson=likelihood-estimation) — context | R | Mathematics → Statistics (empty) plus Probability prerequisites; no empty route exposed. |
 | `statistical-inference` · Statistical Inference | Mathematical foundations | Statistics: Statistics · Mean module (no route; empty) — canonical | R, L | Mathematics → Statistics (empty) plus Probability prerequisites; no empty route exposed. |

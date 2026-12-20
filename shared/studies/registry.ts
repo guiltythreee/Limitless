@@ -35,6 +35,9 @@ export function validateStudyRegistration(
   if (!isNonEmpty(descriptor.title)) errors.push("descriptor.title is required");
   if (!isNonEmpty(descriptor.route)) errors.push("descriptor.route is required");
   if (!["active", "planned"].includes(descriptor.status)) errors.push("descriptor.status is invalid");
+  if (descriptor.kind !== undefined && !["discipline", "learning-domain"].includes(descriptor.kind)) {
+    errors.push("descriptor.kind must be discipline or learning-domain");
+  }
 
   const seenCapabilities = new Set<string>();
   for (const capability of descriptor.capabilities ?? []) {

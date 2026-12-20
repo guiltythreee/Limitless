@@ -241,22 +241,35 @@ for (const document of registry.documents) {
 const disciplines = STUDY_REGISTRATIONS.map((registration) => {
   const { descriptor, content, pathways } = registration;
   const route = normalizeRoute(descriptor.route);
+  const routeState = curriculumStates.get(descriptor.id);
+  const plannedRoute = descriptor.status === "planned" && routeState?.routeAvailability === "planned";
+  if (descriptor.status === "planned" && !plannedRoute) {
+    throw new Error("Planned Studies registration must have an explicitly planned taxonomy route: " + descriptor.id);
+  }
   const routeDocument = (documentsByRoute.get(route) || [])
     .find((document) => document.category === descriptor.title);
-  if (!routeDocument) {
+  const categoryDocuments = registry.documents.filter((document) => document.category === descriptor.title);
+  if (!routeDocument && !plannedRoute) {
     throw new Error("Studies discipline route is not represented in the content registry: "
       + descriptor.title + " -> " + route);
   }
-  const categoryDocuments = registry.documents.filter((document) => document.category === descriptor.title);
-  if (!categoryDocuments.length) throw new Error("No content documents found for Studies discipline: " + descriptor.title);
+  if (!categoryDocuments.length && !plannedRoute) {
+    throw new Error("No content documents found for Studies discipline: " + descriptor.title);
+  }
+  if (plannedRoute && categoryDocuments.length) {
+    throw new Error("A planned Studies learning domain must remain absent from public content documents until release: "
+      + descriptor.title);
+  }
   const contentKinds = {};
   for (const item of content) contentKinds[item.kind] = (contentKinds[item.kind] || 0) + 1;
   return {
     id: descriptor.id,
     title: descriptor.title,
     status: descriptor.status,
+    registrationKind: descriptor.kind ?? "discipline",
     route,
-    routeDocumentId: routeDocument.id,
+    routeDocumentId: routeDocument?.id ?? null,
+    publicRoutePublished: Boolean(routeDocument),
     registeredContentCount: content.length,
     contentKinds,
     pathwayCount: pathways.length,

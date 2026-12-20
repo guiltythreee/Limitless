@@ -9,24 +9,24 @@ Run `node scripts/generate-parity-matrix.mjs` after registrations change; CI fai
 
 ## Declaration matrix
 
-| Capability | probability-course | statistics-course | reasoning-course | algebra-course | mt200 | wo200 | mt201 | mt202 | mt203 | quant-trading-course | game-theory-course | humanities-course | calculus-course | combinatorics-course | Courses declaring it |
-|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| theory (content) | ✅ | — | ✅ | ✅ | — | ✅ | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 11/14 |
-| formulas (content) | ✅ | — | ✅ | ✅ | — | ✅ | — | ✅ | ✅ | — | — | — | — | — | 6/14 |
-| examples (content) | ✅ | — | ✅ | ✅ | — | — | — | — | — | — | — | — | — | — | 3/14 |
-| practice | ✅ | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — | — | — | 8/14 |
-| assessment | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | 7/14 |
-| answer-review | ✅ | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — | — | — | 8/14 |
-| revision | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | 7/14 |
-| subject-tools (content) | — | — | — | — | — | — | — | ✅ | — | — | — | — | — | — | 1/14 |
-| bookmarks | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | 7/14 |
-| drafts | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | 7/14 |
-| timers | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | 7/14 |
-| attempt-history | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | 7/14 |
-| analytics | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | 7/14 |
-| goals | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | 7/14 |
-| mastery | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | 7/14 |
-| **All declared capabilities** | **14/15** | **0/15** | **14/15** | **14/15** | **11/15** | **4/15** | **11/15** | **14/15** | **13/15** | **1/15** | **1/15** | **1/15** | **1/15** | **1/15** | |
+| Capability | probability-course | statistics-course | reasoning-course | algebra-course | mt200 | wo200 | mt201 | mt202 | mt203 | quant-trading-course | game-theory-course | humanities-course | calculus-course | combinatorics-course | chess-trainer-course | Courses declaring it |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| theory (content) | ✅ | — | ✅ | ✅ | — | ✅ | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | 11/15 |
+| formulas (content) | ✅ | — | ✅ | ✅ | — | ✅ | — | ✅ | ✅ | — | — | — | — | — | — | 6/15 |
+| examples (content) | ✅ | — | ✅ | ✅ | — | — | — | — | — | — | — | — | — | — | — | 3/15 |
+| practice | ✅ | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — | — | — | — | 8/15 |
+| assessment | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | 7/15 |
+| answer-review | ✅ | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — | — | — | — | 8/15 |
+| revision | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | 7/15 |
+| subject-tools (content) | — | — | — | — | — | — | — | ✅ | — | — | — | — | — | — | — | 1/15 |
+| bookmarks | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | 7/15 |
+| drafts | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | 7/15 |
+| timers | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | 7/15 |
+| attempt-history | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | 7/15 |
+| analytics | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | 7/15 |
+| goals | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | 7/15 |
+| mastery | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | 7/15 |
+| **All declared capabilities** | **14/15** | **0/15** | **14/15** | **14/15** | **11/15** | **4/15** | **11/15** | **14/15** | **13/15** | **1/15** | **1/15** | **1/15** | **1/15** | **1/15** | **0/15** | |
 
 ## Undeclared capabilities requiring assessment
 
@@ -80,6 +80,10 @@ The lists below identify capabilities declared by at least one other course but 
 ### combinatorics-course (Combinatorics · Combinatorics)
 - **Common workflow capabilities not declared (11; runtime assessment required):** practice, assessment, answer-review, revision, bookmarks, drafts, timers, attempt-history, analytics, goals, mastery
 - **Content capabilities not declared (3; check authored content and route):** formulas, examples, subject-tools
+
+### chess-trainer-course (Chess · Chess Trainer)
+- **Common workflow capabilities not declared (11; runtime assessment required):** practice, assessment, answer-review, revision, bookmarks, drafts, timers, attempt-history, analytics, goals, mastery
+- **Content capabilities not declared (4; check authored content and route):** theory, formulas, examples, subject-tools
 
 ## Capabilities no course declares
 

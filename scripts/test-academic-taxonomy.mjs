@@ -15,6 +15,10 @@ const mathematics = readFileSync(resolve(root, "mathematics/index.html"), "utf8"
 const computerScience = readFileSync(resolve(root, "computer-science/index.html"), "utf8");
 const searchConfig = JSON.parse(readFileSync(resolve(root, "content-engine.config.json"), "utf8"));
 const generatedNavigation = JSON.parse(readFileSync(resolve(root, "shared/studies/academic-navigation.json"), "utf8"));
+const studiesCatalogueSource = readFileSync(resolve(root, "studies-catalog.js"), "utf8");
+const studiesCatalogueMatch = /globalThis\.LIMITLESS_STUDIES_CATALOG = ([\s\S]*?);\n/.exec(studiesCatalogueSource);
+assert.ok(studiesCatalogueMatch, "Generated Studies catalogue must contain its structural catalogue projection");
+const studiesCatalogue = JSON.parse(studiesCatalogueMatch[1]);
 const navigation = buildAcademicNavigation(taxonomy);
 const navigationNodes = flattenAcademicTaxonomy(taxonomy);
 const navigationById = new Map(navigationNodes.map((item) => [item.id, item]));
@@ -40,6 +44,11 @@ assert.deepEqual(curriculumStates.get("statistics"), {
 assert.deepEqual(curriculumStates.get("game-theory"), {
   taxonomyId: "game-theory",
   routeAvailability: "available",
+  curriculumReadiness: "partial",
+});
+assert.deepEqual(curriculumStates.get("chess"), {
+  taxonomyId: "chess",
+  routeAvailability: "planned",
   curriculumReadiness: "partial",
 });
 assert.deepEqual(curriculumStates.get("real-analysis"), {
@@ -139,8 +148,12 @@ const mathRouteEntry = navigation.routes.find((item) => item.route === "mathemat
 const quantRouteEntry = navigation.routes.find((item) => item.route === "quant-trading/");
 assert.deepEqual(mathRouteEntry.breadcrumbs.map((item) => item.id), ["studies-disciplines", "mathematics"]);
 assert.deepEqual(quantRouteEntry.breadcrumbs.map((item) => item.id), ["interdisciplinary-paths", "quant-trading"]);
+const gameTheoryRouteEntry = navigation.routes.find((item) => item.route === "game-theory/");
+assert.deepEqual(gameTheoryRouteEntry.breadcrumbs.map((item) => item.id), ["games-strategy", "game-theory"]);
+assert.deepEqual(navigation.routes.find((item) => item.route === "chess/").breadcrumbs.map((item) => item.id), ["games-strategy", "chess"]);
 assert.equal(navigationById.get("studies-disciplines").anchor, "continue-learning");
 assert.equal(navigationById.get("interdisciplinary-paths").anchor, "interdisciplinary-paths");
+assert.equal(navigationById.get("games-strategy").anchor, "games-strategy");
 assert.ok(mathematics.includes("<!-- academic-breadcrumb:start -->") && mathematics.includes("<!-- academic-breadcrumb:end -->"),
   "Mathematics breadcrumb must be generated from the academic taxonomy");
 assert.ok(mathematics.includes("../#continue-learning") && mathematics.includes("<strong>Mathematics</strong>"),
@@ -150,6 +163,11 @@ assert.ok(quantPage.includes("<!-- academic-breadcrumb:start -->") && quantPage.
   "Quant Trading breadcrumb must be generated from the academic taxonomy");
 assert.ok(quantPage.includes("../#interdisciplinary-paths") && quantPage.includes("<strong>Quant Trading</strong>"),
   "Quant Trading breadcrumb must retain the interdisciplinary placement");
+const gameTheoryPage = readFileSync(resolve(root, "game-theory/index.html"), "utf8");
+assert.ok(gameTheoryPage.includes("<!-- academic-breadcrumb:start -->") && gameTheoryPage.includes("<!-- academic-breadcrumb:end -->"),
+  "Game Theory breadcrumb must be generated from the canonical taxonomy");
+assert.ok(gameTheoryPage.includes("../#games-strategy") && gameTheoryPage.includes("<strong>Game Theory</strong>"),
+  "Game Theory must have a Games & Strategy breadcrumb");
 
 assert.equal(taxonomy.version, 1, "Academic taxonomy schema version must be explicit");
 assert.ok(Array.isArray(taxonomy.directories), "Academic directories must be declared");
@@ -169,8 +187,9 @@ for (const entry of importEntries) {
   const source = readFileSync(registrationPath, "utf8");
   const descriptor = /descriptor\s*:\s*\{\s*id\s*:\s*["']([^"']+)["'][\s\S]*?route\s*:\s*["']([^"']+)["']/m.exec(source);
   assert.ok(descriptor, "Could not statically read descriptor id/route from " + entry.path);
+  const kind = /descriptor\s*:\s*\{[^}]*?kind\s*:\s*["']([^"']+)["']/m.exec(source)?.[1] ?? "discipline";
   assert.ok(!registrations.has(descriptor[1]), "Duplicate Studies registration ID: " + descriptor[1]);
-  registrations.set(descriptor[1], { descriptor: { id: descriptor[1], route: descriptor[2] } });
+  registrations.set(descriptor[1], { descriptor: { id: descriptor[1], route: descriptor[2], kind } });
 }
 const ids = new Set();
 const registeredRoutes = new Set();
@@ -187,18 +206,34 @@ const assertRoute = (route, label) => {
 const directoryById = new Map(taxonomy.directories.map((item) => [item.id, item]));
 assert.ok(directoryById.has("studies-disciplines"), "Academic directory is missing");
 assert.ok(directoryById.has("interdisciplinary-paths"), "Interdisciplinary directory is missing");
+assert.ok(directoryById.has("games-strategy"), "Games & Strategy directory is missing");
 const academic = directoryById.get("studies-disciplines");
 const interdisciplinary = directoryById.get("interdisciplinary-paths");
+const gamesStrategy = directoryById.get("games-strategy");
 assert.deepEqual(academic.items.map((item) => item.id), ["metallurgy", "mathematics", "computer-science", "humanities"],
   "Studies & Disciplines must contain only academic disciplines");
 assert.deepEqual(interdisciplinary.items.map((item) => item.id), ["quant-trading"],
   "Quantitative Finance & Trading must remain a separate interdisciplinary pathway");
+assert.deepEqual(gamesStrategy.items.map((item) => item.id), ["game-theory", "chess"],
+  "Games & Strategy must own Game Theory and Chess as learning domains");
 
 for (const directory of taxonomy.directories) {
   addId(directory);
   for (const item of directory.items) {
     addId(item);
-    assertRoute(item.route, item.title);
+    if (item.status === "planned") {
+      assert.ok(item.route, item.title + " planned learning domain must reserve its stable route");
+      assert.ok(item.curriculumReadiness && item.curriculumReadiness !== "planned",
+        item.title + " may have partial internal work while its public route remains planned");
+      assert.ok(!home.includes('href="' + item.route + '"'),
+        item.title + " must not be linked before its public route is published");
+      if (item.sourceWorkspace) {
+        assert.ok(existsSync(resolve(root, item.sourceWorkspace, "app/page.tsx")),
+          item.title + " source workspace must contain a first-use page");
+      }
+    } else {
+      assertRoute(item.route, item.title);
+    }
     if (item.registrationId) {
       const registration = registrations.get(item.registrationId);
       assert.ok(registration, item.title + " references a missing Studies registration");
@@ -243,7 +278,36 @@ for (const tool of taxonomy.tools) {
   assert.equal(tool.academicDiscipline, false, tool.title + " must remain classified as a tool");
 }
 assert.deepEqual([...registeredRoutes].sort(), [...registrations.keys()].sort(),
-  "Every app-owned Studies registration must have exactly one academic/interdisciplinary placement");
+  "Every app-owned Studies registration must have exactly one canonical directory placement");
+assert.equal(gamesStrategy.items.find((item) => item.id === "game-theory").registrationId, "game-theory",
+  "Game Theory must retain its existing content/progress registration");
+assert.equal(gamesStrategy.items.find((item) => item.id === "chess").sourceWorkspace, "chess-source",
+  "Chess domain metadata must point to its existing source workspace");
+assert.equal(gamesStrategy.items.find((item) => item.id === "chess").registrationId, "chess",
+  "Chess must have one canonical Studies learning-domain registration");
+assert.equal(registrations.size, 12, "All 12 app-owned Study registrations must be loaded by the canonical manifest");
+assert.equal(registrations.get("game-theory").descriptor.kind, "learning-domain",
+  "Game Theory must share the Games & Strategy learning-domain contract");
+assert.equal(registrations.get("chess").descriptor.kind, "learning-domain",
+  "Chess registration must use the learning-domain contract");
+assert.equal(registrations.get("chess").descriptor.route, "/chess/",
+  "Chess registration route must match its reserved taxonomy route");
+const gameTheoryCatalogueEntry = studiesCatalogue.find((item) => item.id === "game-theory");
+assert.equal(gameTheoryCatalogueEntry.directoryId, "games-strategy",
+  "Tools catalogue must classify Game Theory using the canonical directory");
+assert.equal(gameTheoryCatalogueEntry.directoryTitle, "Games & Strategy",
+  "Tools catalogue must display the canonical Games & Strategy grouping");
+const quantCatalogueEntry = studiesCatalogue.find((item) => item.id === "quant-trading");
+assert.equal(quantCatalogueEntry.directoryId, "interdisciplinary-paths",
+  "Interdisciplinary registrations must keep their canonical directory classification");
+const chessCatalogueEntry = studiesCatalogue.find((item) => item.id === "chess");
+assert.ok(chessCatalogueEntry, "Chess must appear in the canonical read-only Studies catalogue");
+assert.equal(chessCatalogueEntry.kind, "learning-domain");
+assert.equal(chessCatalogueEntry.directoryId, "games-strategy");
+assert.equal(chessCatalogueEntry.directoryTitle, "Games & Strategy");
+assert.equal(chessCatalogueEntry.status, "soon", "Unpublished Chess must remain non-clickable in Tools");
+assert.equal(chessCatalogueEntry.courses.length, 1);
+assert.ok(chessCatalogueEntry.content.some((item) => item.id === "chess-mate-in-one-first-puzzle" && item.kind === "practice-set"));
 
 const csDiscipline = academic.items.find((item) => item.id === "computer-science");
 assert.equal(csDiscipline.branches.length, 5, "Computer Science must retain five academic branches");
@@ -255,11 +319,12 @@ assert.ok(academicSearchRules.some((rule) => rule.prefix === "computer-science/"
 const branches = academic.items.find((item) => item.id === "mathematics").branches;
 assert.equal(branches.length, 9, "Mathematics must retain nine branches");
 const subjects = branches.flatMap((branch) => branch.subjects);
-assert.equal(subjects.filter((item) => item.status === "available").length, 7, "Mathematics must expose seven available study routes");
+assert.equal(subjects.filter((item) => item.status === "available").length, 6, "Mathematics must expose six available study routes after Game Theory moves to Games & Strategy");
 assert.equal(subjects.filter((item) => item.status === "planned").length, 23, "Mathematics must retain 23 planned subjects");
 assert.equal(subjects.filter((item) => item.curriculumReadiness === "published").length, 2, "Mathematics must identify two published curricula");
-assert.equal(subjects.filter((item) => item.curriculumReadiness === "partial").length, 4, "Mathematics must identify four partial curricula, including Game Theory and Combinatorics");
+assert.equal(subjects.filter((item) => item.curriculumReadiness === "partial").length, 3, "Mathematics must identify three partial curricula after Game Theory moves to Games & Strategy");
 assert.equal(subjects.filter((item) => item.curriculumReadiness === "empty").length, 1, "Statistics is the only empty Mathematics route");
+assert.ok(!subjects.some((item) => item.id === "game-theory"), "Game Theory must no longer be classified as a Mathematics subject");
 for (const [readiness, label] of [
   ["published", "Curriculum published"],
   ["partial", "Partial curriculum"],
@@ -289,8 +354,17 @@ for (const subject of subjects) {
     assert.ok(!card.includes("href="), subject.title + " planned entry must not link to a nonexistent route");
   }
 }
-assert.equal(subjects.find((item) => item.id === "game-theory")?.route, "game-theory/",
-  "Game Theory must remain under Applied Mathematics with its existing route");
+const gameTheory = gamesStrategy.items.find((item) => item.id === "game-theory");
+assert.equal(gameTheory.route, "game-theory/", "Game Theory must retain its existing route");
+assert.equal(gameTheory.status, "available", "The existing Game Theory route must remain available");
+assert.equal(gameTheory.curriculumReadiness, "partial", "Game Theory must retain its truthful partial readiness");
+const chess = gamesStrategy.items.find((item) => item.id === "chess");
+assert.equal(chess.kind, "learning-domain", "Chess must be a first-class learning domain");
+assert.equal(chess.status, "planned", "Chess must remain unpublished until static-export integration is complete");
+assert.equal(chess.curriculumReadiness, "partial", "The working chess puzzle must not be represented as an empty curriculum");
+assert.ok(!home.includes('href="chess/"'), "Unpublished Chess must not create a dead homepage link");
+assert.ok(home.includes('id="games-strategy"'), "Homepage must expose the Games & Strategy directory");
+assert.ok(home.includes('href="game-theory/"'), "Homepage must link the existing Game Theory learning domain");
 
 for (const item of academic.items) {
   assert.ok(home.includes('href="' + item.route + '"'), item.title + " must remain linked from Studies & Disciplines");
@@ -298,7 +372,7 @@ for (const item of academic.items) {
 const quant = interdisciplinary.items[0];
 assert.ok(home.includes('id="interdisciplinary-paths"'), "Homepage must retain the Interdisciplinary Paths section");
 assert.ok(home.includes('href="' + quant.route + '"'), "Quantitative Finance & Trading must remain linked from Interdisciplinary Paths");
-assert.ok(mathematics.includes('href="../game-theory/"'), "Game Theory must remain linked from the Mathematics branch page");
+assert.ok(!mathematics.includes('href="../game-theory/"'), "Game Theory must no longer appear inside the Mathematics directory");
 for (const branch of branches) {
   assert.ok(mathematics.includes('id="' + branch.id + '"'), "Mathematics page is missing branch " + branch.title);
   for (const subject of branch.subjects) {
@@ -311,7 +385,8 @@ for (const branch of branches) {
   }
 }
 for (const [prefix, category] of [
-  ["game-theory/", "Mathematics"],
+  ["game-theory/", "Games & Strategy"],
+  ["chess/", "Games & Strategy"],
   ["quant-trading/", "Quantitative Finance"],
   ["mathematics/", "Mathematics"],
   ["calculus/", "Calculus"],
@@ -325,4 +400,4 @@ for (const [prefix, category] of [
   assert.ok(academicSearchRules.some((rule) => rule.prefix === prefix && rule.category === category),
     "Taxonomy search category mismatch for " + prefix);
 }
-console.log("Academic taxonomy valid: 4 academic disciplines, 1 interdisciplinary path, 9 Mathematics branches, 5 Computer Science branches, 10 registrations and Math Trainer classified as a tool.");
+console.log("Canonical taxonomy valid: 4 academic disciplines, 1 interdisciplinary pathway, 2 Games & Strategy learning domains (1 available, 1 planned), 9 Mathematics branches, 5 Computer Science branches, 12 registrations and Math Trainer classified as a tool.");

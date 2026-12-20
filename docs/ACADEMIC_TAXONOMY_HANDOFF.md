@@ -1,6 +1,6 @@
 # Academic taxonomy and Mathematics curriculum — handoff
 
-**Last updated:** 2026-12-15 (IST; cross-section audit merged and five exports deployed).
+**Last updated:** 2026-12-19 (IST; Games & Strategy taxonomy extension in draft PR #894).
 **Repository:** `guiltythreee/Limitless`  
 **Main baseline observed:** `59d14e9636589b3607b3c12935b0f5f5f382b718`  
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
@@ -106,3 +106,12 @@ The follow-up source-history check found no hidden course material to restore:
 - Quant Trading's merged PR #352 includes its own Stochastic Processes module. Keep that within the Quant Trading owner unless a separate Mathematics course is explicitly scoped.
 
 **Current recommendation:** retain Game Theory as a partial, usable course and keep its existing stable IDs/routes. Statistics is the only empty route-backed Mathematics course. Linear Algebra's six existing lessons and Calculus' 13 lessons remain intact. No learner progress model is changed by the Quant cross-reference tranche.
+
+## Games & Strategy learning-domain extension — PR #894 (19 December 2026)
+
+- The canonical `shared/studies/academic-taxonomy.json` now has a separate `games-strategy` directory alongside Studies & Disciplines and Interdisciplinary Paths.
+- Game Theory moved from Mathematics → Applied Mathematics to Games & Strategy. Its existing `game-theory` ID, `/game-theory/` route, `GAME_THEORY_STUDIES_REGISTRATION` content owner, lesson IDs and partial readiness are unchanged.
+- Chess is represented as a `learning-domain` with reserved route `chess/`, `status: planned` and `curriculumReadiness: partial`. It points to the existing `chess-source/` workspace but is intentionally omitted from homepage links until static-export publisher/freshness integration is complete.
+- `scripts/render-academic-directories.mjs` generates the Games & Strategy homepage card from the same taxonomy; planned entries are not rendered as links. `scripts/render-academic-navigation.mjs` derives Game Theory breadcrumbs and the Chess route hierarchy. `shared/studies/academic-navigation.json` is generated output, not another source registry.
+- No second registration, catalogue, course engine, progress store or route publisher is introduced. The existing Game Theory registration continues to own its content; Chess learner persistence and engine integration are future work.
+- Validation is running on the exact PR head. Do not mark Chess as production-published, do not enable the homepage Chess link, and do not deploy `/chess/` until publisher, route freshness and canonical discovery gates are separately complete.

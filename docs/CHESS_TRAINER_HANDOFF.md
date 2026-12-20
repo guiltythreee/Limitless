@@ -1,0 +1,76 @@
+# Chess Trainer — implementation handoff
+
+**Updated:** 20 December 2026  
+**Tracking issue:** [#858 — Adaptive Chess Trainer](https://github.com/guiltythreee/Limitless/issues/858)  
+**Draft implementation:** [PR #894](https://github.com/guiltythreee/Limitless/pull/894)  
+**Branch:** `feat/chess-controlled-puzzle-spike`  
+**Current branch head when this handoff was written:** `e85e6ed76a87061f521871a9662ac9bd59d565d2`  
+**Preserved checkpoints:** [backup/chess-games-strategy-taxonomy-ci-passed-20261219](https://github.com/guiltythreee/Limitless/tree/backup/chess-games-strategy-taxonomy-ci-passed-20261219) at `95ff74b697ebc135a8504fa393f0acbc5a205f90`; and the latest code-tested [backup/chess-ci-passed-20261220](https://github.com/guiltythreee/Limitless/tree/backup/chess-ci-passed-20261220) at `e85e6ed76a87061f521871a9662ac9bd59d565d2`.
+
+## Product target and placement
+
+The long-term learner target is FIDE classical 2100. Lichess 2200 is a separate platform-specific training proxy, not a rating conversion.
+
+Chess is a first-class **Games & Strategy** learning domain. It is not an academic discipline and is not a generic trainer tool. The canonical source is `shared/studies/academic-taxonomy.json`:
+
+- Game Theory is under Games & Strategy. Its existing `game-theory` route, `GAME_THEORY_STUDIES_REGISTRATION`, lesson IDs and partial readiness are retained.
+- Chess reserves `chess/` as a planned route with partial internal source readiness. The source workspace is `chess-source/`.
+- Chess has a planned `StudyLearningDomainRegistration` in the existing `STUDY_REGISTRATIONS` manifest. The registration provides read-only structural metadata for one course, one mate-in-one practice set and one pathway. It deliberately has no learner-progress adapter, mastery model, completion source or engine-analysis capability. The generated Tools catalogue shows it as `soon`; homepage and shared landing cards are non-interactive until the route is published.
+- The homepage, generated academic navigation, search categories, generated study catalogue and Tools grouping consume the canonical taxonomy. The generated `shared/studies/academic-navigation.json` and `studies-catalog.js` are projections, not source registries.
+
+## Rules and UI ownership
+
+- `chess.js@1.4.0` owns legal rules, FEN/game state, move history, validation and game-end outcomes.
+- `react-shahmat@2.1.0` is the controlled board presentation/input layer. It does not own chess rules, persistence or learner state.
+- Limitless supplies the controlled FEN, legal destinations, side to move, last move, check/game-end display and custom piece renderer.
+- Stockfish/UCI/WASM integration is intentionally out of scope for this board spike. Add it as an independent analysis-engine adapter only after the board/publication gates are met.
+
+The first puzzle demonstrates legal-move validation, pointer/keyboard/touch input, feedback, hint and solution disclosures, reset and move history. It is a controlled first-use slice, not a complete adaptive chess curriculum.
+
+## Accessibility and validation
+
+Accessibility semantics added:
+- Board instructions are programmatically associated with the board.
+- Move feedback uses a polite, atomic live region.
+- Hint and solution controls expose `aria-expanded` and `aria-controls`; their panels remain in the document and use the native `hidden` state.
+- Browser coverage checks 64 uniquely named squares, keyboard operation, disclosure relationships and mobile touch operation.
+
+At exact PR head `e85e6ed76a87061f521871a9662ac9bd59d565d2`, GitHub Actions completed the following checks successfully:
+
+- [Site Navigation contract #50525301206](https://github.com/guiltythreee/Limitless/actions/runs/50525301206): passed; canonical taxonomy/navigation projection and rendered directory contracts are current.
+- [Content Processing Engine #50525301056](https://github.com/guiltythreee/Limitless/actions/runs/50525301056): passed; catalogue generation, parity and registration interoperability are current.
+- [Site-wide Search Validation #50525301008](https://github.com/guiltythreee/Limitless/actions/runs/50525301008): passed.
+- [Shared Study Engine #50525301007](https://github.com/guiltythreee/Limitless/actions/runs/50525301007): passed.
+- [Build Probability #50525301038](https://github.com/guiltythreee/Limitless/actions/runs/50525301038), [Build Logical Reasoning #50525301047](https://github.com/guiltythreee/Limitless/actions/runs/50525301047), [Build Statistics #50525301211](https://github.com/guiltythreee/Limitless/actions/runs/50525301211), [Build Linear Algebra #50525300991](https://github.com/guiltythreee/Limitless/actions/runs/50525300991), and [Metallurgy Regression Tests #50525301176](https://github.com/guiltythreee/Limitless/actions/runs/50525301176): passed.
+- [Bookkeys Regression Tests #50525301064](https://github.com/guiltythreee/Limitless/actions/runs/50525301064), [Bookkeys TypeScript Migration #50525301044](https://github.com/guiltythreee/Limitless/actions/runs/50525301044), [P6 Learning Player Contract Types #50525301053](https://github.com/guiltythreee/Limitless/actions/runs/50525301053), and [Development dashboard security/contract tests #50525301043](https://github.com/guiltythreee/Limitless/actions/runs/50525301043): passed.
+- [Non-production five-module export staging #50525838545](https://github.com/guiltythreee/Limitless/actions/runs/50525838545): passed on the current PR head. This continues to validate the existing five publishers only; it does not publish Chess.
+- [PR-only Cloudflare static-asset policy #50525838752](https://github.com/guiltythreee/Limitless/actions/runs/50525838752): validation passed and its production `deploy` job was skipped. No production deployment occurred.
+- The [Open-source tooling validation #50525301401](https://github.com/guiltythreee/Limitless/actions/runs/50525301401) Chess job completed successfully: locked dependency install and registry SRI check, eight adapter regression groups, TypeScript, Next static export, four Chromium scenarios, and the axe-core accessibility audit. The audit ran at desktop/mobile × light/dark, recorded 34 passing rules in each configuration, zero violations in all four and two incomplete checks per run. Its workflow-level integration-health report was still processing at the time of this handoff update.
+- The same Open-source tooling run's workflow-security, browser-quality, Python verifier, EPUB quality, OSV differential PR scan and Chess-specific jobs all completed successfully. The Agent PR evidence gate was skipped because PR #894 remains draft.
+
+Three integration regressions found during exact-head CI were corrected before this checkpoint: HTML escaping in the canonical academic-directory renderer and generated homepage, exact class-token matching in the Chess landing test, and regeneration of the Studies feature-parity and academic-navigation projections after Chess registration. The current homepage renderer, parity matrix and navigation manifest now match their canonical sources.
+
+The preserved code checkpoint at `e85e6ed76a87061f521871a9662ac9bd59d565d2` is on [backup/chess-ci-passed-20261220](https://github.com/guiltythreee/Limitless/tree/backup/chess-ci-passed-20261220).
+The automated axe-core audit reported **zero violations** in the four desktop/mobile and light/dark configurations, with two incomplete checks in each run. Automated axe/ARIA/browser checks do **not** substitute for a manual NVDA or VoiceOver review. That review is outstanding.
+
+## External dependencies and reuse
+
+- `react-shahmat@2.1.0`, pinned to upstream commit `3d47c326db06d50c811037c319bd7ba433443ed4`, MIT.
+- `chess.js@1.4.0`, pinned to upstream commit `d43e6683efeefbd07f8c53e8e7a47c62cf612439`, BSD-2-Clause.
+- The exact npm registry SRI for `react-shahmat@2.1.0` is recorded in the lockfile and verified in CI:
+  `sha512-pY0cZJHhDuigTMn+hidIvX8gVFFyB50B52L3I8AsWxRq0Nedb4Dewri0H5L0EomJjdce6CMl5PPYq7vaiJRxNw==`.
+- Existing Playwright/Chromium CI is reused; no additional browser runner is introduced.
+
+## Publication and release gates
+
+**Do not publish or deploy `/chess/` yet.**
+
+1. Complete manual NVDA/VoiceOver review and record the tested browser/assistive-technology combinations.
+2. Reconcile with PR [#889 — static publisher/homepage safety](https://github.com/guiltythreee/Limitless/pull/889). That PR owns overlapping production publisher/deploy workflow code and is held for independent human review. Do not modify those shared publisher files from this Chess branch before that review is resolved.
+3. Implement Chess as a sixth static-export module through build, non-production staging, publisher allowlist, exact build-marker/freshness, route-smoke, asset-closure and rollback tests. The current production publisher covers five exported modules; Chess source remains excluded.
+   - **RSC deployment guard integration is also required.** The prototype guard in PR [#895](https://github.com/guiltythreee/Limitless/pull/895) currently recognises only the five existing module roots. Chess's production Next.js `basePath` is `/chess`, so its App Router payloads will not be protected by the current Worker matcher. Before publication, extend the canonical route matcher and `run_worker_first` pattern to `/chess/*.txt`, gate Chess's Next.js `deploymentId` behind the same opt-in guard flag, add `chess` to the asset-closure scanner's module roots, and test root plus nested `index.txt` and `__next.*.txt` payloads in the independent-Worker forward/rollback harness. Do this only after reconciling the overlapping publisher/stage workflows; no public Chess route is enabled by this handoff.
+4. Resolve Workers.dev rollout/propagation constraints tracked by [#890](https://github.com/guiltythreee/Limitless/issues/890). PR [#893](https://github.com/guiltythreee/Limitless/pull/893) adds RSC resources to the asset-closure comparator and a synthetic two-phase compatibility-union bridge test; this is diagnostic coverage, not a production retention mechanism. PR [#895](https://github.com/guiltythreee/Limitless/pull/895) now passes both forward and rollback navigation tests using two independent local Workers, but the guard only protects requests that reach a version containing it. Neither PR proves global `workers.dev` propagation or an edge convergence barrier. Production rollout needs an enforced old+new asset bridge, a documented rollback target and an accepted strategy for locations still running a pre-guard Worker.
+5. Only after the above, add the public `/chess/` route to homepage, navigation and search, and verify the exact deployed HTML/assets in browser.
+6. Separately design durable learner sessions, puzzle attempts, skill estimates and rating observations. Preserve explicit distinction between FIDE and Lichess rating domains; do not treat a puzzle spike as a rating estimator.
+
+PR #894 intentionally remains draft until the manual accessibility review and independent release gates are complete. Do not merge or deploy from the board-only tests.

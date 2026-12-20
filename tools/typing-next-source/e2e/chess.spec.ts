@@ -1,0 +1,91 @@
+import {expect,test} from "@playwright/test";
+test("the learner can solve the first puzzle with pointer input",async({page})=>{
+  await page.goto("/chess/");
+  await expect(page).toHaveTitle(/Limitless Chess/);
+  await expect(page.getByRole("heading",{name:"Mate in one"})).toBeVisible();
+  const board=page.getByRole("group",{name:"Chess board"});
+  const squares=board.getByRole("button",{name:/^[a-h][1-8](,|$)/});
+  await expect(squares).toHaveCount(64);
+  const accessibleSquareNames=await squares.evaluateAll(elements=>elements.map(element=>element.getAttribute("aria-label")));
+  expect(new Set(accessibleSquareNames).size).toBe(64);
+  await expect(board.getByRole("button",{name:"g6, white queen"})).toBeVisible();
+  await expect(page.locator(".board-rank-labels")).toHaveAttribute("aria-hidden","true");
+  await expect(page.locator(".board-rank-labels span")).toHaveText(["8","7","6","5","4","3","2","1"]);
+  await expect(page.locator(".board-file-labels")).toHaveAttribute("aria-hidden","true");
+  await expect(page.locator(".board-file-labels span")).toHaveText(["a","b","c","d","e","f","g","h"]);
+  const feedback=page.getByRole("status");
+  await expect(feedback).toHaveAttribute("aria-live","polite");
+  await expect(feedback).toHaveAttribute("aria-atomic","true");
+  const hintButton=page.locator('button[aria-controls="chess-hint-panel"]');
+  await expect(hintButton).toHaveAttribute("aria-controls","chess-hint-panel");
+  await expect(hintButton).toHaveAttribute("aria-expanded","false");
+  await expect(page.locator("#chess-hint-panel")).toBeHidden();
+  await hintButton.click();
+  await expect(hintButton).toHaveAttribute("aria-expanded","true");
+  await expect(page.locator("#chess-hint-panel")).toBeVisible();
+  await hintButton.click();
+  const solutionButton=page.locator('button[aria-controls="chess-solution-panel"]');
+  await expect(solutionButton).toHaveAttribute("aria-controls","chess-solution-panel");
+  await solutionButton.click();
+  await expect(solutionButton).toHaveAttribute("aria-expanded","true");
+  await expect(page.locator("#chess-solution-panel")).toBeVisible();
+  await solutionButton.click();
+  await expect(board.getByRole("button",{name:"g7, black pawn"})).toBeVisible();
+  await board.getByRole("button",{name:"g6, white queen"}).click();
+  await board.getByRole("button",{name:"g7, black pawn"}).click();
+  await expect(page.getByRole("status")).toContainText("Puzzle solved");
+  await expect(page.getByText("Qxg7#",{exact:true})).toBeVisible();
+});
+test("keyboard navigation completes the same controlled puzzle",async({page})=>{
+  await page.goto("/chess/");
+  const board=page.getByRole("group",{name:"Chess board"});
+  await board.focus();
+
+  // Focus may initialise the cursor on e1 before the first arrow is handled.
+  // Read the board's active square so the path to g6 is deterministic either way.
+  await page.keyboard.press("ArrowUp");
+  const activeId=await board.getAttribute("aria-activedescendant");
+  expect(activeId).toBeTruthy();
+  const activeSquare=await page.locator("#"+activeId).getAttribute("aria-label");
+  expect(activeSquare).toMatch(/^[a-h][1-8]/);
+  const file=activeSquare![0];
+  const rank=Number(activeSquare![1]);
+  const fileDelta="g".charCodeAt(0)-file.charCodeAt(0);
+  const rankDelta=6-rank;
+  for(let i=0;i<Math.abs(fileDelta);i+=1)await page.keyboard.press(fileDelta>0?"ArrowRight":"ArrowLeft");
+  for(let i=0;i<Math.abs(rankDelta);i+=1)await page.keyboard.press(rankDelta>0?"ArrowUp":"ArrowDown");
+
+  await page.keyboard.press("Enter"); // Select the queen on g6.
+  await page.keyboard.press("ArrowUp"); // Move the cursor to g7.
+  await page.keyboard.press("Enter"); // Play Qxg7#.
+  await expect(page.getByRole("status")).toContainText("Puzzle solved");
+});
+test("mobile touch input can solve the controlled puzzle",async({browser})=>{
+  const context=await browser.newContext({
+    viewport:{width:390,height:844},
+    isMobile:true,
+    hasTouch:true
+  });
+  try{
+    const page=await context.newPage();
+    await page.goto("/chess/");
+    const board=page.getByRole("group",{name:"Chess board"});
+    await board.getByRole("button",{name:"g6, white queen"}).tap();
+    await board.getByRole("button",{name:"g7, black pawn"}).tap();
+    await expect(page.getByRole("status")).toContainText("Puzzle solved");
+  }finally{
+    await context.close();
+  }
+});
+
+test("reset restores the puzzle and clears accepted moves",async({page})=>{
+  await page.goto("/chess/");
+  const board=page.getByRole("group",{name:"Chess board"});
+  await board.getByRole("button",{name:"g6, white queen"}).click();
+  await board.getByRole("button",{name:"g7, black pawn"}).click();
+  await expect(page.getByRole("status")).toContainText("Puzzle solved");
+  await page.getByRole("button",{name:"Reset puzzle"}).click();
+  await expect(page.getByRole("status")).toContainText("Find White's mating move");
+  await expect(page.locator(".attempt-row strong")).toHaveText("0");
+  await expect(board.getByRole("button",{name:"g6, white queen"})).toBeVisible();
+});
