@@ -84,6 +84,8 @@ test("an old document from Worker A is rejected by Worker B before Flight decode
   expect(currentDocumentId).toMatch(/^probability-/);
   expect(currentDocumentId).not.toBe(previousDocumentId);
   await expect(page).toHaveURL(/\/probability\/studies\/?$/);
+  // Drain asynchronous route handlers (including Next.js prefetches) before fixture teardown.
+  await page.unrouteAll({ behavior: "wait" });
 });
 
 test("a Worker B document survives rollback to Worker A by reloading before decoding A's payload", async ({ page }) => {
@@ -187,6 +189,8 @@ test("a Worker B document survives rollback to Worker A by reloading before deco
   expect(rollbackDocumentId).toMatch(/^probability-.+-previous$/);
   expect(rollbackDocumentId).not.toBe(currentDocumentId);
   await expect(page).toHaveURL(/\/probability\/studies\/?$/);
+  // Drain asynchronous route handlers (including Next.js prefetches) before fixture teardown.
+  await page.unrouteAll({ behavior: "wait" });
 });
 
 test("a matching deployment ID keeps client-side navigation on verified RSC payloads", async ({ page }) => {
