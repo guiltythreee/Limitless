@@ -1,6 +1,10 @@
 name: Deploy Limitless to Cloudflare Workers
 
 on:
+  # Mainline changes deploy only after every generated module export is current.
+  push:
+    branches:
+      - main
   pull_request:
     paths:
       - ".assetsignore"
@@ -9,12 +13,13 @@ on:
       - "scripts/verify-static-export-pages.mjs"
       - "scripts/test-static-export-pages.mjs"
       - "scripts/test-static-export-production-routes.mjs"
+      - "scripts/test-static-export-build-id.mjs"
       - ".github/workflows/deploy-cloudflare.yml"
       # Stage the Bookkeys legacy-route restoration for the next approved static-export release.
       - "tools/typing/index.html"
       - "tools/typing/bookkeys.html"
       - "tools/typing/tests/production-entry.test.mjs"
-  # Production releases are deliberately manual and must be dispatched from main.
+  # Serialize automatic mainline releases and explicitly dispatched releases.
   workflow_dispatch:
 
 permissions:
@@ -67,6 +72,7 @@ jobs:
           set -euo pipefail
 
           missing=()
+          stale=()
           check_export() {
             local name="$1"
             local marker="$2"
@@ -88,6 +94,11 @@ jobs:
             fi
 
             if ! git diff --quiet "$source_sha" HEAD -- "$@"; then
+              if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
+                echo "::notice::$name export is stale relative to current source inputs; automatic deployment will wait for its generated-export PR."
+                stale+=("$name")
+                return 0
+              fi
               echo "::error::$name export is stale relative to current source inputs. Merge a fresh generated-export PR before deploying."
               exit 1
             fi
@@ -119,6 +130,16 @@ jobs:
           fi
 
           echo "ready=true" >> "$GITHUB_OUTPUT"
+          if (("${#stale[@]}" > 0)); then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "## Automatic deployment skipped: generated exports are stale"
+              echo "Production deployment will run after fresh export PRs are merged."
+              printf -- '- %s\n' "${stale[@]}"
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
           echo "All five generated static exports match the current source inputs."
       - name: Validate static asset exclusion policy
         if: steps.export-freshness.outputs.ready == 'true'
