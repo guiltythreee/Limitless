@@ -70,19 +70,15 @@ test("Statistics caller keeps its build and wires the exact artifact and freshne
 });
 
 
-test("publisher-only changes do not start a production deployment before the generated export is merged", () => {
-  const ignoreBlock = deploy.match(/paths-ignore:\n([\s\S]*?)\n  workflow_dispatch:/)?.[1] ?? "";
-  assert.match(ignoreBlock, /\.github\/workflows\/publish-static-export\.yml/);
-  assert.match(ignoreBlock, /\.github\/scripts\/test-static-export-publisher\.cjs/);
-  assert.match(ignoreBlock, /\.github\/scripts\/merge-static-export-assets\.cjs/);
-  assert.match(ignoreBlock, /\.github\/workflows\/deploy-cloudflare\.yml/);
+test("publisher-only changes cannot start production deployment without manual dispatch", () => {
+  assert.doesNotMatch(deploy, /^\s*push:/m);
+  assert.match(deploy, /^\s*workflow_dispatch:/m);
 });
 
-test("Statistics source changes build first while generated exports retain the production deploy trigger", () => {
-  const ignoreBlock = deploy.match(/paths-ignore:\n([\s\S]*?)\n  workflow_dispatch:/)?.[1] ?? "";
+test("Statistics source changes build first while production release remains manual-only", () => {
   assert.ok(statistics.includes('"statistics-source/**"'));
-  assert.ok(ignoreBlock.includes('"statistics-source/**"'));
-  assert.ok(!ignoreBlock.includes('"statistics/**"'));
+  assert.doesNotMatch(deploy, /^\s*push:/m);
+  assert.match(deploy, /^\s*workflow_dispatch:/m);
 });
 
 test("publisher and contract-test changes trigger Statistics validation on push and pull request", () => {
