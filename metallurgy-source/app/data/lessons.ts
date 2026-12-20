@@ -63,6 +63,10 @@ export const LESSONS: Record<string, Lesson> = {
         p: "A **crystal** has long-range periodic order; an **amorphous** solid has only short-range order. Metals crystallise because the metallic bond is non-directional — nothing resists the atoms packing into the most efficient arrangement. The repeating unit is the **unit cell**; the array of cell corners is the **lattice**.",
       },
       {
+        h: "Crystal systems and Bravais lattices",
+        p: "Start with one unit cell. Six numbers describe its shape: three edge lengths (a, b, c) and the three angles between them (α, β, γ). Sorting cells by which of these are equal gives **7 crystal systems**. Adding extra lattice points (at the body centre, face centres or base centres) gives **14 Bravais lattices**.\n\n| System | Edges | Angles | Lattices |\n|---|---|---|---|\n| Cubic | a = b = c | α = β = γ = 90° | 3 (P, I, F) |\n| Tetragonal | a = b ≠ c | all 90° | 2 (P, I) |\n| Orthorhombic | a ≠ b ≠ c | all 90° | 4 (P, I, F, C) |\n| Rhombohedral | a = b = c | α = β = γ ≠ 90° | 1 |\n| Hexagonal | a = b ≠ c | α = β = 90°, γ = 120° | 1 |\n| Monoclinic | a ≠ b ≠ c | α = γ = 90° ≠ β | 2 (P, C) |\n| Triclinic | a ≠ b ≠ c | α ≠ β ≠ γ | 1 |\n\n:::note\nHCP is a crystal structure, not a Bravais lattice: it is the hexagonal lattice with two atoms attached to each lattice point.\n:::",
+      },
+      {
         h: "BCC, FCC, HCP — the master table",
         p: "| Property | BCC | FCC | HCP |\n|---|---|---|---|\n| Atoms per cell | 2 | 4 | 6 |\n| Coordination number | 8 | 12 | 12 |\n| Atomic packing factor | 0.68 | 0.74 | 0.74 |\n| Close-packed planes | none true | {111} | (0001) |\n| c/a ideal | — | — | 1.633 |\n| Examples | α-Fe, Cr, W, Mo | γ-Fe, Cu, Al, Au | Ti, Zn, Mg, Co |\n\nAtomic-radius relations: $r_{\\mathrm{BCC}} = \\frac{\\sqrt{3}}{4}a$, $r_{\\mathrm{FCC}} = \\frac{\\sqrt{2}}{4}a$, HCP $a = 2r$.\nFCC and HCP share APF 0.74 — the two densest packings, differing only in stacking sequence (ABCABC vs ABAB).",
       },
@@ -73,6 +77,10 @@ export const LESSONS: Record<string, Lesson> = {
       {
         h: "Miller indices",
         p: "**Directions [uvw]** — intercept-free vector components in units of the edge; negative components get a bar.\n**Planes (hkl)** — take intercepts, reciprocate, clear fractions. Key planes: (100) face, (110) diagonal, (111) octahedral close-packed plane in FCC. (001)-type planes of HCP need the four-index (hkil) system with i = −(h+k).\n\n**Interplanar spacing** (cubic):\n\n$$ d_{hkl} = \\frac{a}{\\sqrt{h^2 + k^2 + l^2}} $$\n\n:::takeaway\nFor cubic systems, larger $(h^2+k^2+l^2)$ means smaller $d_{hkl}$; higher-order reflections correspond to the same family.\n:::",
+      },
+      {
+        h: "Linear and planar density",
+        p: "These count how tightly atoms are packed along a line or on a plane. Slip happens on the most densely packed planes and directions, which is why this matters.\n\n$$ \\text{LD} = \\frac{\\text{atoms centred on the line}}{\\text{length of the line}}, \\qquad \\text{PD} = \\frac{\\text{atoms centred on the plane}}{\\text{area of the plane}} $$\n\n**Example: FCC [110], the face diagonal.** Its length is $a\\sqrt{2}$. It holds half an atom at each end and one in the middle, so 2 atoms. LD $= 2/(a\\sqrt{2})$.\n\n**Example: FCC (111).** The plane inside the cell is an equilateral triangle of side $a\\sqrt{2}$, with area $\\sqrt{3}a^2/2$. Three corners give $3 \\times 1/6$ and three edge midpoints give $3 \\times 1/2$, so 2 atoms. PD $= 4/(\\sqrt{3}a^2)$.\n\n| Structure | Densest direction | LD | Densest plane | PD |\n|---|---|---|---|---|\n| FCC | ⟨110⟩ | $\\sqrt{2}/a$ | {111} | $4/(\\sqrt{3}a^2)$ |\n| BCC | ⟨111⟩ | $2/(\\sqrt{3}a)$ | {110} | $\\sqrt{2}/a^2$ |",
       },
       {
         h: "X-ray diffraction — Bragg's law",
@@ -110,6 +118,10 @@ export const LESSONS: Record<string, Lesson> = {
         p: "Pure metal: temperature falls, then **arrests** at Tm while liquid → solid, then falls again. The plateau exists because solidification *releases* latent heat of fusion, which balances heat loss.\n\n:::warning Exam trap (P3)\nThat latent heat is the extra **bonding (potential) energy** released when atoms fall into the deeper energy wells of the solid. It is NOT 'kinetic energy gained', and the plateau is NOT 'atoms moving slower'. The thermal energy of the atoms is unchanged during the arrest.\n:::",
       },
       {
+        h: "Methods of producing solid metal",
+        p: "A metal can be built up from a liquid, from solid powder, from ions or from vapour.\n\n| Route | How the solid forms | Typical use |\n|---|---|---|\n| Casting | liquid freezes in a mould | most metals start this way |\n| Powder metallurgy | powder is pressed, then sintered below the melting point | W, cemented carbides, porous bearings |\n| Electrodeposition | metal ions are reduced on a cathode | refining copper, plating |\n| Vapour deposition | vapour condenses on a surface | thin films, coatings |\n\n**Common moulding methods:** sand casting (cheap, slow cooling, coarse grains), permanent-mould and die casting (fast cooling, fine grains), investment casting (intricate shapes), centrifugal casting (pipes) and continuous casting (most steel today).",
+      },
+      {
         h: "Nucleation",
         p: "A growing embryo balances two terms:\n$$ \\Delta G = \\frac{4}{3}\\pi r^3 \\Delta G_v + 4\\pi r^2 \\gamma $$\n\n$$ r^* = -\\frac{2\\gamma}{\\Delta G_v}, \\qquad \\Delta G^* = \\frac{16\\pi\\gamma^3}{3(\\Delta G_v)^2} $$\n\n:::note Sign convention\n$\\Delta G_v$ is the *signed* volume free-energy change, negative below $T_m$: the volume term drives the transformation and the surface term opposes it. With that sign, $r^* = -2\\gamma/\\Delta G_v > 0$; written with the magnitude it is $r^* = 2\\gamma/|\\Delta G_v|$. Larger supercooling makes $\\Delta G_v$ more negative, so $r^*$ falls.\n:::\n\n- **Homogeneous** nucleation needs huge supercooling (~0.2 Tm) — rare in practice.\n- **Heterogeneous** nucleation on mould walls, oxides, inoculants: same physics but the substrate replaces part of the new surface, collapsing $\\Delta G^*$. Practically all solidification is heterogeneous — that is why castings have coarse grains unless inoculated.",
       },
@@ -118,8 +130,24 @@ export const LESSONS: Record<string, Lesson> = {
         p: "Below Tm the driving force pushes the solid/liquid interface forward.\n- **Planar growth** — pure metals, high gradient: smooth front.\n- **Cellular / dendritic growth** — alloys: solute is rejected at the interface, creating **constitutional supercooling** ahead of the front; the planar front breaks into cells, then dendrites with primary arms, secondary arms and arm spacing set by cooling rate (faster cooling → finer arms → finer segregation).",
       },
       {
+        h: "Undercooling and the shape of the growing front",
+        p: "A liquid does not start freezing exactly at $T_m$, because a tiny nucleus costs surface energy. It must first cool below $T_m$. This gap, $\\Delta T = T_m - T$, is the **undercooling**. When nuclei appear, the released latent heat warms the metal back towards $T_m$; this temperature rise is called **recalescence**.\n\nThe temperature gradient ahead of the solid then decides the shape of the front in a pure metal:\n- **Liquid hotter than the interface.** Heat leaves through the solid. A bump that pokes forward meets hotter liquid and is held back, so the front stays **planar**.\n- **Liquid colder than the interface (undercooled).** A bump that pokes forward meets colder liquid and grows even faster, so it shoots out as a **dendrite**, then grows side arms.",
+      },
+      {
         h: "Cast structure of an ingot",
         p: "Three zones, outside inward:\n1. **Chill zone** — fine equiaxed grains at the cold mould wall (rapid nucleation).\n2. **Columnar zone** — elongated grains growing along the thermal gradient, competitive growth.\n3. **Equiaxed centre** — grains nucleated in the undercooled bulk liquid.\nFaster cooling, inoculation and mechanical agitation shrink the columnar zone and enlarge the equiaxed zone.",
+      },
+      {
+        h: "Killed, semi-killed and rimming steel",
+        p: "The root cause is dissolved oxygen. During freezing, oxygen and carbon are pushed into the remaining liquid and react:\n\n$$ \\text{C} + \\text{O} \\rightarrow \\text{CO (gas)} $$\n\nHow much oxygen is removed before casting (with Mn, Si and Al) decides how much CO forms.\n\n| Property | Killed | Semi-killed | Rimming |\n|---|---|---|---|\n| Deoxidation | complete (Si, Al) | partial | very little |\n| Gas evolved | none, melt lies quiet | some | vigorous boiling |\n| Pipe | deep | small | little or none |\n| Blowholes | none | a few | many, below the surface |\n| Segregation | least | moderate | strong: pure rim, impure core |\n| Ingot yield | lower (top is cut off) | intermediate | high |\n| Typical use | alloy and high-carbon steels, forgings | structural steel | low-carbon sheet and wire |\n\nIn rimming steel the blowholes take up the space that shrinkage would have left, so there is almost no pipe. Blowholes with clean, unoxidised walls weld shut during hot rolling.",
+      },
+      {
+        h: "Porosity: sponginess and blowholes",
+        p: "There are two different causes of holes.\n- **Shrinkage porosity (sponginess):** dendrite arms interlock and cut off small pockets of liquid. When a pocket freezes and shrinks, nothing can refill it. Alloys with a wide freezing range suffer most.\n- **Gas porosity (blowholes):** gas dissolves much more in the liquid than in the solid (for example H in Al). On freezing, the rejected gas forms rounded bubbles that stay trapped.\n\n**Tell them apart:** shrinkage holes are ragged and irregular; gas holes are smooth and round.\n\n**Remedies:** degas the melt (inert-gas flushing or vacuum), deoxidise, pour dry metal into a dry mould, and feed the casting properly.",
+      },
+      {
+        h: "Shrinkage and piping",
+        p: "Most metals are denser as solids than as liquids, so they **shrink** while freezing (roughly 3 to 7%). Bi, Ga and Si are exceptions: they expand.\n\nAn ingot freezes from the walls and bottom inwards. Each frozen layer draws liquid from the centre, so the liquid level keeps falling. The result is a funnel-shaped cavity at the top, the **pipe**. A cavity trapped lower down is a **secondary pipe**.\n\n**Remedies:** a **hot top** or **riser** keeps a reservoir of liquid that freezes last and feeds the casting; chills and mould design make freezing move towards the riser. The piped top of an ingot is cut off and scrapped.",
       },
       {
         h: "Segregation and homogenisation",
