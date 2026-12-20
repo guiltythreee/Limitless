@@ -2,7 +2,7 @@
 
 **Scope:** PR #864, the existing `public.user_progress` mirror and CAS-enabled browser adapter.
 
-**Release context:** Limitless has no active learners or learner progress that needs a migration window. This is a first-use rollout, not a migration of an established user base. Do not spend time on learner notifications, account-by-account migration, or legacy-outbox conversion. The database may still contain development/test rows; leave them untouched. The migration is additive.
+**Release context:** The active-learner count, active-client versions and existing `user_progress` row population have not been verified. Treat the table as production data. Do not assume an empty database, no active learners or no legacy clients. Preserve every existing row and its value/tombstone state. The migration adds a revision column and RPC, but it also revokes direct browser DML privileges; that is a breaking cutover for older clients.
 
 ## Minimal rollout
 
@@ -13,7 +13,7 @@
 5. Run the synthetic two-browser test in section 3.
 6. Check one normal deployed progress write and record the deployed commit.
 
-No learner maintenance window is needed. Do not use real learner records as test fixtures. Never paste service-role keys or access tokens into chat, GitHub, screenshots or browser output.
+Do not apply the migration until the owner has verified the intended project, existing data/backups, active-client compatibility and an approved cutover plan. Older already-open clients that still write directly to `user_progress` will have cloud writes rejected after privilege revocation until they reload to the CAS-compatible client. Their local outbox must remain preserved; verify that behavior before rollout. If this interruption is unacceptable or active clients cannot be assessed, stop and design a staged compatibility rollout. Do not use real learner records as test fixtures. Never paste service-role keys or access tokens into chat, GitHub, screenshots or browser output.
 
 ## 1. Apply migration
 
@@ -107,7 +107,7 @@ where n.nspname = 'public'
 
 Expected: authenticated SELECT true and all other listed table privileges false. The function owner must have SELECT/INSERT/UPDATE and bypass RLS, or own the table while forced RLS is false. Stop if not.
 
-The migration is additive; no row-by-row preservation exercise or data cleanup is required for this no-user rollout. Do not delete any pre-existing development/test rows.
+This is not a verified no-user rollout. The revision column's default initializes existing rows at revision 1; their `value_text`, `is_deleted`, `user_id` and `storage_key` values must remain unchanged. Do not delete, rewrite or clean up any pre-existing row.
 
 ## 3. Synthetic acceptance test
 
