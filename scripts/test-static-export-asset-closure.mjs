@@ -141,7 +141,14 @@ test("rejects changed bytes under a shared immutable asset path", async (t) => {
 
 
 
-test("does not treat concatenated fetch URL prefixes as static assets", async (t) => {
+test("tracks concrete dynamic Probability chapter assets without treating URL prefixes as files", async (t) => {
+  const chapterFiles = Object.fromEntries(Array.from({ length: 5 }, (_, index) => {
+    const chapter = index + 1;
+    return [
+      ["probability/probability-books/chapter-" + chapter + "-questions.txt", "questions " + chapter],
+      ["probability/probability-books/chapter-" + chapter + "-solutions.txt", "solutions " + chapter],
+    ];
+  }).flat());
   const root = await fixture({
     "probability/index.html": '<script src="/probability/_next/static/chunks/book.js"></script>',
     "probability/_next/static/chunks/book.js": [
@@ -154,14 +161,49 @@ test("does not treat concatenated fetch URL prefixes as static assets", async (t
       'export function loadIndex() { return fetch("/probability/data/book.json"); }',
     ].join("\n"),
     "probability/data/book.json": '{"chapters":5}',
+    ...chapterFiles,
   });
   t.after(() => rm(root, { recursive: true, force: true }));
   const result = await inspectStaticAssetClosure(root, { allowlist: [] });
   assert.deepEqual(result.missingReferences, []);
   assert.ok(result.referencedAssets.has("probability/data/book.json"), "literal fetch URLs remain part of the asset closure");
+  for (const path of Object.keys(chapterFiles)) {
+    assert.ok(result.referencedAssets.has(path), "dynamic chapter loader must include " + path in the compatibility closure");
+  }
   assert.ok(
-    ![...result.referencedAssets].some((path) => path.includes("probability-books/chapter-")),
-    "dynamic chapter URL prefixes must not be treated as concrete file paths",
+    ![...result.referencedAssets].some((path) => path.endsWith("chapter-")),
+    "a dynamic URL prefix must not be treated as a standalone file",
+  );
+});
+
+test("detects dynamic Probability chapter asset changes across releases", async (t) => {
+  const assets = Object.fromEntries(Array.from({ length: 5 }, (_, index) => {
+    const chapter = index + 1;
+    return [
+      ["probability/probability-books/chapter-" + chapter + "-questions.txt", "questions " + chapter],
+      ["probability/probability-books/chapter-" + chapter + "-solutions.txt", "solutions " + chapter],
+    ];
+  }).flat());
+  const previous = await fixture({
+    "probability/index.html": '<script src="/probability/_next/static/chunks/book.js"></script>',
+    "probability/_next/static/chunks/book.js": 'fetch("/probability/probability-books/chapter-" + chapter + "-questions.txt");',
+    ...assets,
+  });
+  const next = await fixture({
+    "probability/index.html": '<script src="/probability/_next/static/chunks/book.js"></script>',
+    "probability/_next/static/chunks/book.js": 'fetch("/probability/probability-books/chapter-" + chapter + "-questions.txt");',
+    ...assets,
+    "probability/probability-books/chapter-3-questions.txt": "changed questions 3",
+  });
+  t.after(() => Promise.all([
+    rm(previous, { recursive: true, force: true }),
+    rm(next, { recursive: true, force: true }),
+  ]));
+  const result = await compareStaticAssetCompatibility(previous, next, { allowlist: [] });
+  assert.equal(result.compatible, false);
+  assert.ok(
+    result.changedSharedAssets.some((asset) => asset.path === "probability/probability-books/chapter-3-questions.txt"),
+    "dynamic chapter assets must be part of version-skew compatibility checks",
   );
 });
 
