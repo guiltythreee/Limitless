@@ -34,6 +34,8 @@ jobs:
           node-version: 22
       - name: Verify non-blocking homepage script loading
         run: node --test scripts/test-homepage-script-loading.mjs
+      - name: Syntax-check production performance audit
+        run: node --check scripts/audit-homepage-production-performance.mjs
 
   production-homepage-performance:
     if: github.event_name == 'workflow_dispatch'

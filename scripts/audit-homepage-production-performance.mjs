@@ -40,6 +40,7 @@ async function snapshot(page, label, viewportName) {
         transferSizeBytes: nav.transferSize,
       } : null,
       paints,
+      largestContentfulPaint: window.__limitlessLcp?.at(-1) || null,
       scripts: resources.filter((entry) => /\\.js(?:[?#]|$)/i.test(entry.name) || /supabase-js/i.test(entry.name)),
       portrait: resources.filter((entry) => /portrait\\.webp/i.test(entry.name)),
     };
@@ -55,6 +56,16 @@ try {
       deviceScaleFactor: config.deviceScaleFactor || 1,
     });
     const page = await context.newPage();
+    await page.addInitScript(() => {
+      window.__limitlessLcp = [];
+      try {
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries()) {
+            window.__limitlessLcp.push({ startTimeMs: Math.round(entry.startTime), size: entry.size || 0, url: entry.url || "" });
+          }
+        }).observe({ type: "largest-contentful-paint", buffered: true });
+      } catch {}
+    });
     const failures = [];
     const responses = [];
     page.on("requestfailed", (request) => failures.push({ url: request.url(), error: request.failure()?.errorText || "unknown" }));
@@ -66,10 +77,12 @@ try {
     const response = await page.goto(origin.toString(), { waitUntil: "load", timeout: 90000 });
     if (!response?.ok()) throw new Error(`Homepage failed: HTTP ${response?.status() ?? "no response"} at ${origin}`);
     reports.push(await snapshot(page, "cold-cache-first-navigation", config.name));
+    reports.at(-1).responseStatuses = [...responses];
+    reports.at(-1).requestFailures = [...failures];
     await page.reload({ waitUntil: "load", timeout: 90000 });
     reports.push(await snapshot(page, "warm-cache-reload", config.name));
-    reports.at(-1).responseStatuses = responses;
-    reports.at(-1).requestFailures = failures;
+    reports.at(-1).responseStatuses = [...responses];
+    reports.at(-1).requestFailures = [...failures];
     await context.close();
   }
   console.log(JSON.stringify({
