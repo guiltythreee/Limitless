@@ -35,6 +35,7 @@ import {
   topicAggregate,
 } from "../lib/mt203-progress";
 import { MT203_ENTRY, MT203_LESSONS } from "../courses/entries/mt203";
+import { filterQuestionsBySubtopic } from "../courses/adapters/mt203";
 import type { TopicContent } from "../courses/types";
 import Dashboard, { DashNav } from "./dashboard";
 import Exam from "./exam";
@@ -91,7 +92,20 @@ export default function Mt203() {
     contentView,
   );
   const [topic, setTopic] = useState<TopicContent | null>(null);
+  const [selectedSubtopicId, setSelectedSubtopicId] = useState("");
   const [error, setError] = useState("");
+  const currentStudyTopic = view.kind === "study" ? view.topic : "";
+  const mappedSubtopics = useMemo(() => {
+    if (!topic) return [];
+    return (topic.subtopics ?? []).map((subtopic) => ({
+      ...subtopic,
+      questionCount: topic.questions.filter((question) => question.subtopicId === subtopic.id).length,
+    })).filter((subtopic) => subtopic.questionCount > 0);
+  }, [topic]);
+  const activeSubtopicId = mappedSubtopics.some((subtopic) => subtopic.id === selectedSubtopicId) ? selectedSubtopicId : "";
+  const quizQuestions = useMemo(() => topic ? filterQuestionsBySubtopic(topic.questions, activeSubtopicId || undefined) : [], [topic, activeSubtopicId]);
+
+  useEffect(() => setSelectedSubtopicId(""), [currentStudyTopic]);
 
   useEffect(() => {
     setTheme(loadTheme());
@@ -423,16 +437,39 @@ export default function Mt203() {
               )}
 
               {view.tab === "quiz" && topic && (
-                <Player
-                  questions={topic.questions}
-                  mode="learn"
-                  label={TOPIC_BY_ID[view.topic]?.title ?? view.topic}
-                  progress={progress}
-                  onProgress={onAnswer}
-                  initialQuestionId={view.questionId}
-                  onFinished={settle}
-                  onExit={() => setView({ kind: "dashboard" })}
-                />
+                <>
+                  {mappedSubtopics.length > 0 && (
+                    <div className="panel" style={{ padding: "0.8rem 1rem", marginBottom: "0.8rem" }}>
+                      <label htmlFor="mt203-subtopic-filter" style={{ display: "block", marginBottom: "0.4rem", fontWeight: 600 }}>
+                        Practice by subtopic
+                      </label>
+                      <select
+                        id="mt203-subtopic-filter"
+                        aria-label="Filter questions by subtopic"
+                        value={activeSubtopicId}
+                        onChange={(event) => setSelectedSubtopicId(event.target.value)}
+                        style={{ width: "100%", maxWidth: "34rem", padding: "0.65rem", borderRadius: "0.5rem", border: "1px solid var(--panel-line)", background: "var(--panel)", color: "var(--body)" }}
+                      >
+                        <option value="">All questions ({topic.questions.length})</option>
+                        {mappedSubtopics.map((subtopic) => (
+                          <option key={subtopic.id} value={subtopic.id}>
+                            {subtopic.title} ({subtopic.questionCount})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+                  <Player
+                    questions={quizQuestions}
+                    mode="learn"
+                    label={mappedSubtopics.find((subtopic) => subtopic.id === activeSubtopicId)?.title ?? TOPIC_BY_ID[view.topic]?.title ?? view.topic}
+                    progress={progress}
+                    onProgress={onAnswer}
+                    initialQuestionId={activeSubtopicId ? undefined : view.questionId}
+                    onFinished={settle}
+                    onExit={() => setView({ kind: "dashboard" })}
+                  />
+                </>
               )}
 
               {view.tab === "quiz" && !topic && !error && (
