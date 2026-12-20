@@ -166,23 +166,6 @@ jobs:
       - name: Validate static asset exclusion policy
         if: steps.export-freshness.outputs.ready == 'true'
         run: node scripts/verify-static-assets-production.mjs --check-config
-      - name: Install Bookkeys dependencies
-        if: steps.export-freshness.outputs.ready == 'true'
-        working-directory: tools/typing-next-source
-        run: npm ci --no-audit --no-fund
-      - name: Build production Bookkeys app
-        if: steps.export-freshness.outputs.ready == 'true'
-        working-directory: tools/typing-next-source
-        env:
-          NEXT_PUBLIC_BOOKKEYS_BASE_PATH: /tools/typing/bookkeys-app
-        run: npm run build
-      - name: Stage production Bookkeys app
-        if: steps.export-freshness.outputs.ready == 'true'
-        run: |
-          mkdir -p tools/typing/bookkeys-app
-          cp -R tools/typing-next-source/out/. tools/typing/bookkeys-app/
-          test -f tools/typing/bookkeys-app/index.html
-          test -d tools/typing/bookkeys-app/_next
       - name: Build content registry and search index
         if: steps.export-freshness.outputs.ready == 'true'
         run: node scripts/content-engine.mjs build
@@ -229,13 +212,6 @@ jobs:
           LIMITLESS_PRODUCTION_ORIGIN: https://limitless.beyondthelimits.workers.dev
           LIMITLESS_WORKER_VERSION_ID: ${{ steps.deployed-worker-version.outputs.version_id }}
         run: node scripts/verify-static-assets-production.mjs
-      - name: Verify deployed Bookkeys routes and static assets
-        if: steps.export-freshness.outputs.ready == 'true'
-        env:
-          BOOKKEYS_PRODUCTION_ORIGIN: https://limitless.beyondthelimits.workers.dev
-          LIMITLESS_WORKER_VERSION_ID: ${{ steps.deployed-worker-version.outputs.version_id }}
-        run: node scripts/verify-bookkeys-production.mjs
-
       - name: Verify deployed Open Source tooling lab assets
         if: steps.export-freshness.outputs.ready == 'true'
         env:
@@ -243,17 +219,15 @@ jobs:
           LIMITLESS_WORKER_VERSION_ID: ${{ steps.deployed-worker-version.outputs.version_id }}
         run: node scripts/verify-open-source-tooling-production.mjs
 
-      - name: Install Chromium for Bookkeys browser verification
+      - name: Install Maths Trainer browser-test dependencies
+        if: steps.export-freshness.outputs.ready == 'true'
+        working-directory: tools/typing-next-source
+        run: npm ci --no-audit --no-fund
+      # Keep browser tooling for Maths Trainer only; Bookkeys stays on its last published assets until its migration is recovered.
+      - name: Install Chromium for Maths Trainer browser verification
         if: steps.export-freshness.outputs.ready == 'true'
         working-directory: tools/typing-next-source
         run: npx playwright install chromium
-      - name: Verify Bookkeys renders inside the production iframe
-        if: steps.export-freshness.outputs.ready == 'true'
-        working-directory: tools/typing-next-source
-        env:
-          BOOKKEYS_PRODUCTION_ORIGIN: https://limitless.beyondthelimits.workers.dev
-          LIMITLESS_WORKER_VERSION_ID: ${{ steps.deployed-worker-version.outputs.version_id }}
-        run: npx playwright test --grep "Bookkeys production-path export renders inside the host iframe"
       - name: Verify Maths Trainer production experience and progress backup round-trip
         if: steps.export-freshness.outputs.ready == 'true'
         working-directory: tools/typing-next-source
