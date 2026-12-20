@@ -232,6 +232,59 @@ kbd { padding: 2px 7px; border: 1px solid var(--border); border-radius: 3px; bac
 .adaptive-plan-action {
   margin-top: 14px;
 }
+
+.practice-options {
+  margin-top: 22px;
+  padding: 18px 22px;
+}
+.practice-options > summary,
+.coach-disclosure > summary {
+  color: var(--gold-bright);
+  cursor: pointer;
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.practice-options > summary {
+  font-size: 14px;
+  font-weight: 600;
+}
+.practice-options > summary:focus-visible,
+.coach-disclosure > summary:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+.practice-options > .note {
+  margin-bottom: 18px;
+}
+.panel-option {
+  padding: 16px 0;
+  border-top: 1px solid var(--hair);
+}
+.panel-option .step-title {
+  font-size: 17px;
+  margin-bottom: 12px;
+}
+.coach-disclosure {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--hair);
+}
+.coach-disclosure .table-wrap {
+  margin-top: 12px;
+}
+.coach-tier-disclosure {
+  margin-top: 14px;
+}
+#coach-panel > .io-row,
+#coach-profile-tools .io-row {
+  margin-top: 12px;
+}
+#coach-learning-disclosure .math-learning-insights {
+  margin-top: 12px;
+}
+
 #btn-adaptive-plan {
   min-width: 220px;
 }
