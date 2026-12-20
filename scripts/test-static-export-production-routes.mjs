@@ -29,6 +29,8 @@ test("production smoke covers all five generated modules, Guesstimation and the 
   assert.ok(published[1].includes('"tools/lectern/"'), "Lectern must remain a published static directory");
   assert.ok(published[1].includes('"guesstimation/"'), "Guesstimation must remain a published static directory");
   assert.match(verifier, /Practice: make your estimate/, "Guesstimation production smoke must verify the learner practice workflow");
+  assert.match(verifier, /LIMITLESS_READ_ONLY === "1" \? \[\] : \["\\/guesstimation\\/"\]/,
+    "read-only smoke against the old Worker must not require the not-yet-deployed Guesstimation route");
 });
 
 
