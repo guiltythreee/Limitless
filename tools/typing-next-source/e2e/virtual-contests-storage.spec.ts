@@ -60,7 +60,7 @@ const FAULT_SCRIPT = [
   "})();",
 ].join("\n");
 
-type Fault = "read" | "quota";
+type Fault = "read" | "quota" | "denied";
 const BASE = "http://127.0.0.1:4174";
 
 async function setFault(context: BrowserContext, fault: Fault | null) {
