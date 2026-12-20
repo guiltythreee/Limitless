@@ -22,10 +22,10 @@ jobs:
       - name: Test scoped Dependabot evidence validation
         run: node --test .github/scripts/validate-dependabot-pr.test.cjs
       - name: Test pinned reuse evidence verifier
-        if: github.actor != 'dependabot[bot]'
+        if: github.event.pull_request.user.login != 'dependabot[bot]'
         run: node --test .github/scripts/verify-reuse-evidence.test.mjs
       - name: Verify external reuse evidence against pinned sources
-        if: github.actor != 'dependabot[bot]'
+        if: github.event.pull_request.user.login != 'dependabot[bot]'
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: node .github/scripts/verify-reuse-evidence.mjs
