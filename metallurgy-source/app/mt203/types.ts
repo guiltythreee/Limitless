@@ -161,6 +161,7 @@ export function loadTopic(id: string): Promise<TopicData> {
       };
     });
     topicCache.set(id, p);
+    void p.catch(() => { if (topicCache.get(id) === p) topicCache.delete(id); });
   }
   return p;
 }
