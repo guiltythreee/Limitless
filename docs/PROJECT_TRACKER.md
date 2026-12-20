@@ -828,3 +828,11 @@ Use issue [#535](https://github.com/guiltythreee/Limitless/issues/535) for the r
 ### Validation still required
 
 Run the new resilience test, existing lesson-content/content-panel tests, Metallurgy regression suite, TypeScript/build checks and exact-head CI. Browser throttling/offline and reconnect acceptance remain unverified until a real browser run. This milestone is route-owned recovery, not a global network layer.
+
+## Cross-device progress CAS — current-main reconciliation — 20 December 2026
+
+- **Draft:** [PR #920](https://github.com/guiltythreee/Limitless/pull/920) reconstructs the non-overlapping CAS implementation from PR #864 directly on current `main` (`d984d98cf1ed7fcff9e8b424aea29f5260b47a37`). The original PR #864 branch was 25 commits ahead and 50 behind; it was not merged wholesale.
+- **Diff audit:** the original 11-file PR touched one path also changed by intervening mainline commits: this tracker. The CAS code and supporting files were transplanted only after confirming the other ten paths were unchanged on current main. The tracker was refreshed from current main before recording this entry.
+- Reuses the existing Supabase `user_progress` mirror, per-account outbox, auth UI and module sync-status events. Bookkeys/Lectern remain device-local.
+- **Validation:** exact-head checks are queued on PR #920; no pass is claimed yet.
+- **Release hold:** live Supabase migration and RPC grants/RLS verification, disposable two-browser acceptance and deployed write smoke test remain outstanding. No production database mutation or deployment is claimed. Keep draft until these gates are completed.
