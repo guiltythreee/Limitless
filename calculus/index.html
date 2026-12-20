@@ -61,7 +61,7 @@
     }
     .calculus-crumb {
       margin-bottom: 18px;
-      color: var(--study-text-dim);
+      color: var(--study-text-muted);
       font-size: .78rem;
     }
     .calculus-crumb a {
@@ -178,6 +178,10 @@
     @media (max-width: 700px) {
       .calculus-learning { padding: 16px; }
       .calculus-illustrations, .calculus-resources { grid-template-columns: 1fr; }
+    }
+    [data-study-theme="light"] .calculus-page .study-eyebrow,
+    [data-study-theme="light"] .calculus-page .study-kicker {
+      color: var(--study-text-muted);
     }
     .calculus-footer {
       margin-top: 34px;
