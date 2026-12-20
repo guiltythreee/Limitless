@@ -132,7 +132,11 @@ function extractJsReferences(source) {
   for (const match of source.matchAll(/\bimport\s*\(\s*["']([^"']+)["']\s*\)/g)) addLocal(match[1]);
   for (const match of source.matchAll(/\bfrom\s*["']([^"']+)["']/g)) addLocal(match[1]);
   for (const match of source.matchAll(/new\s+URL\(\s*["']([^"']+)["']\s*,\s*import\.meta\.url\s*\)/g)) addLocal(match[1]);
-  for (const match of source.matchAll(/\bfetch\(\s*["']([^"']+)["']/g)) addLocal(match[1]);
+  // Require a complete literal first argument. A prefix concatenated with a
+  // chapter number (for example fetch("/books/chapter-" + id + ".txt")) is a
+  // runtime URL template, not a standalone asset path. Concrete book assets
+  // are verified by the stage manifest.
+  for (const match of source.matchAll(/\bfetch\(\s*(["'])([^"']+)\1\s*(?=,|\))/g)) addLocal(match[2]);
   return refs;
 }
 
