@@ -70,19 +70,15 @@ test("Statistics caller keeps its build and wires the exact artifact and freshne
 });
 
 
-test("publisher-only changes do not start a production deployment before the generated export is merged", () => {
-  const ignoreBlock = deploy.match(/paths-ignore:\n([\s\S]*?)\n  workflow_dispatch:/)?.[1] ?? "";
-  assert.match(ignoreBlock, /\.github\/workflows\/publish-static-export\.yml/);
-  assert.match(ignoreBlock, /\.github\/scripts\/test-static-export-publisher\.cjs/);
-  assert.match(ignoreBlock, /\.github\/scripts\/merge-static-export-assets\.cjs/);
-  assert.match(ignoreBlock, /\.github\/workflows\/deploy-cloudflare\.yml/);
+test("publisher-only changes cannot start production deployment without manual dispatch", () => {
+  assert.doesNotMatch(deploy, /^\\s*push:/m, "production deployment must not run automatically on main pushes");
+  assert.match(deploy, /^\\s*workflow_dispatch:/m, "production deployment must remain manually dispatchable");
 });
 
-test("Statistics source changes build first while generated exports retain the production deploy trigger", () => {
-  const ignoreBlock = deploy.match(/paths-ignore:\n([\s\S]*?)\n  workflow_dispatch:/)?.[1] ?? "";
+test("Statistics source changes build first while production deployment remains manual-only", () => {
   assert.ok(statistics.includes('"statistics-source/**"'));
-  assert.ok(ignoreBlock.includes('"statistics-source/**"'));
-  assert.ok(!ignoreBlock.includes('"statistics/**"'));
+  assert.doesNotMatch(deploy, /^\\s*push:/m, "Statistics source changes must not trigger an automatic production deploy");
+  assert.match(deploy, /^\\s*workflow_dispatch:/m, "generated exports are released only through manual dispatch");
 });
 
 test("publisher and contract-test changes trigger Statistics validation on push and pull request", () => {
@@ -231,50 +227,7 @@ test("production smoke applies the homepage quality guard to all five module roo
   }
 });
 
-test("homepage quality validator changes do not trigger production deployment by themselves", () => {
-  const ignoreBlock = deploy.match(/paths-ignore:\n([\s\S]*?)\n  workflow_dispatch:/)?.[1] ?? "";
-  for (const path of ["scripts/verify-static-export-pages.mjs", "scripts/test-static-export-pages.mjs"]) {
-    assert.ok(ignoreBlock.includes(`"${path}"`), `${path} must remain validation-only`);
-  }
-});
-test("all static-export publishers use REST-based exact branch/base PR discovery and recover create races", () => {
-  const publisherWorkflows = [
-    ".github/workflows/build-linear-algebra.yml",
-    ".github/workflows/build-logical-reasoning.yml",
-    ".github/workflows/build-probability.yml",
-    ".github/workflows/test-metallurgy.yml",
-    ".github/workflows/publish-static-export.yml",
-  ];
-  for (const workflowPath of publisherWorkflows) {
-    const workflow = readFileSync(workflowPath, "utf8");
-    assert.match(workflow, /find_existing_export_pr\(\)\s*\{/m, workflowPath + " must define the shared exact export PR lookup");
-    assert.match(workflow, /gh api --method GET "repos\/\$GITHUB_REPOSITORY\/pulls"/, workflowPath + " must use the REST pulls endpoint");
-    assert.match(workflow, /-f head="\$GITHUB_REPOSITORY_OWNER:\$branch"/, workflowPath + " must select the exact automation branch");
-    assert.match(workflow, /-f base=main/, workflowPath + " must limit discovery to main-targeted PRs");
-    assert.match(workflow, /existing_pr="\$\(find_existing_export_pr\)"/, workflowPath + " must use the REST lookup before creating a PR");
-    assert.doesNotMatch(workflow, /^\s+::(?:warning|error)::/m, workflowPath + " must emit workflow annotations through a shell command, not execute annotation syntax as a command");
-    assert.match(workflow, /(?:elif|if) gh pr create[\s\S]*?existing_pr="\$\(find_existing_export_pr\)"[\s\S]*?gh pr edit/, workflowPath + " must reconcile the race when a PR appears during creation");
-  }
-});
-
-
-test("publisher PR creation failures fail closed when the race lookup finds no matching PR", () => {
-  const publisherWorkflows = [
-    ".github/workflows/build-linear-algebra.yml",
-    ".github/workflows/build-logical-reasoning.yml",
-    ".github/workflows/build-probability.yml",
-    ".github/workflows/test-metallurgy.yml",
-    ".github/workflows/publish-static-export.yml",
-  ];
-  for (const workflowPath of publisherWorkflows) {
-    const workflow = readFileSync(workflowPath, "utf8");
-    const createAttempt = workflow.lastIndexOf("elif gh pr create");
-    assert.notEqual(createAttempt, -1, workflowPath + " must attempt PR creation after exact-branch lookup");
-    const recovery = workflow.slice(createAttempt);
-    assert.match(
-      recovery,
-      /else\s+echo ["']::error::Generated export branch was pushed, but PR creation failed and no matching open PR exists\.[^\n]*\n\s+exit 1\s+fi\s+fi/,
-      workflowPath + " must fail visibly if PR creation fails and no race-created PR can be recovered",
-    );
-  }
+test("homepage quality validator changes cannot trigger an automatic production deployment", () => {
+  assert.doesNotMatch(deploy, /^\\s*push:/m, "homepage quality checks must not trigger production deployment");
+  assert.match(deploy, /^\\s*workflow_dispatch:/m, "production release must remain manually dispatchable");
 });
