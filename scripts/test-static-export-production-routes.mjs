@@ -148,7 +148,7 @@ test("pull-request static-asset validation is isolated from production deploy co
 test("production deployment is manual-only and cannot run on a main push", () => {
   assert.doesNotMatch(deployWorkflow, /^\s*push:/m, "production deployment must not trigger automatically on main pushes");
   assert.match(deployWorkflow, /^\s*workflow_dispatch:/m, "production deployment must remain manually dispatchable");
-  assert.match(deployWorkflow, /if: github\.ref == 'refs\/heads\/main'/, "manual production release must be restricted to main");
+  assert.match(deployWorkflow, /if: github\\.event_name == 'workflow_dispatch' && github\\.ref == 'refs\\/heads\\/main'/, "production release must require an explicit manual dispatch from main");
 });
 
 test("production deployment preserves the last published Bookkeys output during the migration hold", () => {
