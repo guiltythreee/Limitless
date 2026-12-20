@@ -75,6 +75,23 @@ try {
     };
   })();`;
   await page.addInitScript(initScript);
+  await page.route("**/contests.json", (route) => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({
+      bands: [{
+        id: "browser-audit",
+        label: "Browser audit",
+        durationMinutes: 60,
+        ratings: [800],
+        contests: [{
+          id: "browser-audit-contest",
+          title: "Browser storage recovery audit",
+          problems: [{ contestId: 1, index: "A", name: "Storage audit problem", rating: 800, topic: "Implementation" }],
+        }],
+      }],
+    }),
+  }));
 
   const response = await page.goto(target, { waitUntil: "domcontentloaded", timeout: 90000 });
   if (!response?.ok()) fail("Codeforces route failed: HTTP " + (response?.status() ?? "no response"));
