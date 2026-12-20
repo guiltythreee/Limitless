@@ -13,7 +13,7 @@ export const MT200_PAPERS = [
 export type Mt200Question = { id: string; text: string };
 
 export function splitQuestions(source: string): Mt200Question[] {
-  const matches = [...source.matchAll(/^\s*([A-D]\d{1,2})\.\s*/gm)];
+  const matches = [...source.matchAll(/^[ \t]*([A-D]\d{1,2})\.[ \t]*/gm)];
   return matches.map((match, index) => {
     const start = match.index ?? 0;
     const end = index + 1 < matches.length ? (matches[index + 1].index ?? source.length) : source.length;
@@ -21,17 +21,21 @@ export function splitQuestions(source: string): Mt200Question[] {
   }).filter((q) => q.text.length > 12);
 }
 
+/**
+ * Return the complete solution section for a stable question ID.
+ * Match question headings line-by-line: using \s* with a multiline anchor can
+ * consume the preceding newline and rediscover the same heading when searching
+ * for the next section, producing an empty solution.
+ */
 export function solutionFor(source: string, id: string): string {
-  const escaped = id.replace(/[.*+?^{}()|[\]\\]/g, "\\$&");
-  const heading = new RegExp("^\\s*" + escaped + "(?:\\s|[.)])", "m");
-  const match = heading.exec(source);
-  if (!match || match.index === undefined) return "";
-  const start = match.index;
-  const tail = source.slice(start);
-  const next = /^\s*[A-D]\d{1,2}(?:\s|[.)])/gm;
-  next.lastIndex = 1;
-  const following = next.exec(tail);
-  return tail.slice(0, following?.index ?? tail.length).trim();
+  const headings = [...source.matchAll(/^[ \t]*([A-D]\d{1,2})(?=[ \t.)])/gm)];
+  const index = headings.findIndex((heading) => heading[1] === id);
+  if (index < 0) return "";
+  const start = headings[index].index ?? 0;
+  const end = index + 1 < headings.length
+    ? (headings[index + 1].index ?? source.length)
+    : source.length;
+  return source.slice(start, end).trim();
 }
 
 /** "3 hours" -> 180, "2.5 hours" -> 150. Falls back to 180. */
