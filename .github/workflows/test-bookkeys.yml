@@ -6,13 +6,13 @@ on:
       - "tools/typing/**"
       - "site-theme.js"
       - "shared/**"
-      - ".github/workflows/test-bookkeys.yml"
+      - "!shared/studies/**"
   push:
     branches: [main]
     paths:
       - "tools/typing/**"
       - "shared/**"
-      - ".github/workflows/test-bookkeys.yml"
+      - "!shared/studies/**"
   workflow_dispatch:
 
 permissions:
