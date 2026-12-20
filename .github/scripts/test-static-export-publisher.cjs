@@ -70,15 +70,17 @@ test("Statistics caller keeps its build and wires the exact artifact and freshne
 });
 
 
-test("publisher-only changes cannot start production deployment without manual dispatch", () => {
-  assert.doesNotMatch(deploy, /^\s*push:/m, "production deployment must not run automatically on main pushes");
+test("publisher-only changes enter the guarded mainline release workflow", () => {
+  assert.match(deploy, /^\s*push:\s*\n\s*branches:\s*\n\s*- main/m, "publisher changes merged to main must enter the release workflow");
   assert.match(deploy, /^\s*workflow_dispatch:/m, "production deployment must remain manually dispatchable");
+  assert.match(deploy, /stale=\(\)/, "publisher changes must not bypass the stale-export gate");
 });
 
-test("Statistics source changes build first while production deployment remains manual-only", () => {
+test("Statistics source changes build first while automatic deployment waits for a fresh export", () => {
   assert.ok(statistics.includes('"statistics-source/**"'));
-  assert.doesNotMatch(deploy, /^\s*push:/m, "Statistics source changes must not trigger an automatic production deploy");
-  assert.match(deploy, /^\s*workflow_dispatch:/m, "generated exports are released only through manual dispatch");
+  assert.match(deploy, /^\s*push:\s*\n\s*branches:\s*\n\s*- main/m, "mainline Statistics changes must enter the release workflow");
+  assert.match(deploy, /GITHUB_EVENT_NAME.*push[\s\S]*stale\+=/, "a stale Statistics export must block automatic deployment");
+  assert.match(deploy, /^\s*workflow_dispatch:/m, "an explicit release path must remain available");
 });
 
 test("publisher and contract-test changes trigger Statistics validation on push and pull request", () => {
