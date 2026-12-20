@@ -16,9 +16,16 @@
 //   node --import ./scripts/ts-resolve-hook.mjs scripts/validate-courses.mjs
 //   node --import ./scripts/ts-resolve-hook.mjs scripts/test-qview.mjs
 
-import { registerHooks } from "node:module";
+import { createRequire, registerHooks } from "node:module";
 import { readFileSync } from "node:fs";
-import ts from "typescript";
+// TypeScript exposes its compiler API as CommonJS. Load it through Node's
+// CJS bridge so the hook receives the complete compiler object, including
+// JsxEmit, rather than relying on ESM default-export interop.
+const require = createRequire(import.meta.url);
+const ts = require("typescript");
+if (typeof ts.transpileModule !== "function" || !ts.JsxEmit?.ReactJSX) {
+  throw new Error("The installed TypeScript package does not expose the required JSX compiler API.");
+}
 
 const EXTENSIONS = [".ts", ".tsx", ".mts", ".js", ".jsx"];
 
