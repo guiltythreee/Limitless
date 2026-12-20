@@ -1,18 +1,6 @@
 # Static export architecture review — project handoff
 
 **Status:** Source/export inventory and architecture comparison complete; PR #707 merged; export refreshes #716, #718, #719 and #720 merged; post-merge Cloudflare deployment #50113428828 succeeded after the Logical Reasoning export refresh merged. Publisher simplification is the recommended first migration; build-at-deploy remains a non-production prototype candidate.  
-
-## Current continuation checkpoint — 20 December 2026
-
-**Current main:** `875ac62b119fae54bc01ad95f39b3f3a04ea8267`. The previous successful production deployment remains [#50510440846](https://github.com/guiltythreee/Limitless/actions/runs/50510440846), deployed commit `3c58e3137c0bf26ed99c07bf33f9f775ec856f60`, Worker version `a901d121-f2ff-47ec-8d93-524926b506bd`. Main deployment attempt [#50601186451](https://github.com/guiltythreee/Limitless/actions/runs/50601186451) failed at the stale Metallurgy export freshness gate before deployment.
-
-- **Export refresh:** PR #897 head `f64d01f` records source marker `875ac62`; the current-main Metallurgy build/publisher passed in run #50605808737. Five-module staging and exact-head evidence checks are pending.
-- **Bookkeys hold:** PR #907 removes the unfinished Bookkeys build/copy and Bookkeys-specific production smoke from the deploy workflow. It keeps Maths Trainer dependency installation and production browser verification. Existing Bookkeys static output is not modified. The policy-only workflow PR is excluded from the main production-deploy trigger.
-- **RSC guard:** PR #895 head `671124f` is synchronized with current main (7 ahead / 0 behind); its fresh exact-head checks are pending. Its prior head `18f8c29` passed all 15 workflows, but that is historical evidence only.
-- **Production boundary:** no merge or production deployment has occurred. Issue #890 still owns the unresolved `workers.dev` version-selection/propagation design. Local two-Worker tests do not prove global edge convergence. The Cloudflare account settings read has not been performed; do not enable Version URLs or alter Worker configuration.
-
-**Recommended order:** finish PR #907 exact-head checks and merge it as a non-deploying policy change; finish PR #897 stage/review and only then consider an explicitly authorized production deployment; keep PR #895 separate pending its independent review and issue #890's real Cloudflare rollout gate.
-
 **Created:** 17 December 2026  
 **Repository baseline:** `main` at `275a86e9abd1703a9ada4e52358bc222161a1436`
 
