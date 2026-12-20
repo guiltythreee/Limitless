@@ -636,7 +636,11 @@ async function csesProfile(request, url, match) {
       redirect: "follow",
       signal: AbortSignal.timeout(10000),
     });
-    if (!upstream.ok) return Response.json({ error: "CSES profile could not be fetched", upstreamStatus: upstream.status }, { status: upstream.status === 404 ? 404 : 502 });
+    if (!upstream.ok) {
+      try { await upstream.body?.cancel(); }
+      catch { /* The upstream error body is not exposed; release its resources. */ }
+      return Response.json({ error: "CSES profile could not be fetched", upstreamStatus: upstream.status }, { status: upstream.status === 404 ? 404 : 502 });
+    }
     const html = await readBoundedText(upstream, 2000000);
     if (!html.trim()) return Response.json({ error: "Unexpected CSES profile response" }, { status: 502 });
     const response = new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300", "X-Content-Type-Options": "nosniff" } });
