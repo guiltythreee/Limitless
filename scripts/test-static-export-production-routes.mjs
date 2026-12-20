@@ -174,3 +174,16 @@ test("homepage script reference matching resolves relative and root-absolute URL
     "/studies-catalog.js",
   ]);
 });
+
+test("homepage verifier helper changes are validation-only and cannot trigger production deployment", () => {
+  const ignored = deployWorkflow.match(/paths-ignore:\\s*([\\s\\S]*?)\\n\\s+workflow_dispatch:/);
+  assert.ok(ignored, "production deployment must declare push path exclusions");
+  for (const path of [
+    '"scripts/homepage-script-references.mjs"',
+    '"scripts/verify-static-assets-production.mjs"',
+    '"scripts/test-static-export-production-routes.mjs"',
+    '".github/workflows/deploy-cloudflare.yml"',
+  ]) {
+    assert.ok(ignored[1].includes(path), `validation-only homepage verifier changes must not deploy: ${path}`);
+  }
+});
