@@ -4,7 +4,7 @@
  */
 export function homepageScriptPaths(html, documentUrl) {
   const pageUrl = new URL(documentUrl);
-  const scriptTags = html.matchAll(/<script\\b[^>]*\\bsrc\\s*=\\s*(?:"([^"]+)"|'([^']+)'|([^\\s>]+))[^>]*>/gi);
+  const scriptTags = html.matchAll(/<script\b[^>]*\bsrc\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))[^>]*>/gi);
   const paths = new Set();
 
   for (const match of scriptTags) {
