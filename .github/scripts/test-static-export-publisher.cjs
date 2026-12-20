@@ -227,11 +227,9 @@ test("production smoke applies the homepage quality guard to all five module roo
   }
 });
 
-test("homepage quality validator changes do not trigger production deployment by themselves", () => {
-  const ignoreBlock = deploy.match(/paths-ignore:\n([\s\S]*?)\n  workflow_dispatch:/)?.[1] ?? "";
-  for (const path of ["scripts/verify-static-export-pages.mjs", "scripts/test-static-export-pages.mjs"]) {
-    assert.ok(ignoreBlock.includes(`"${path}"`), `${path} must remain validation-only`);
-  }
+test("homepage quality validator changes cannot start production deployment without manual dispatch", () => {
+  assert.doesNotMatch(deploy, /^\\s*push:/m);
+  assert.match(deploy, /^\\s*workflow_dispatch:/m);
 });
 test("all static-export publishers use REST-based exact branch/base PR discovery and recover create races", () => {
   const publisherWorkflows = [
