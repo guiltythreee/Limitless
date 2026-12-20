@@ -1,5 +1,14 @@
-**Last updated:** 2026-12-19 (IST; current main `1bf9c574782f48b4eb9f0731a8d1100702b43a63`; latest production deployment is run [#50510440846](https://github.com/guiltythreee/Limitless/actions/runs/50510440846) on deployed commit `3c58e3137c0bf26ed99c07bf33f9f775ec856f60`, Worker version `a901d121-f2ff-47ec-8d93-524926b506bd`).
+**Last updated:** 2026-12-19 (IST; current main `bfb5c583666cf73a73f8d5db998f5150116715a8`; latest production deployment is run [#50510440846](https://github.com/guiltythreee/Limitless/actions/runs/50510440846) on deployed commit `3c58e3137c0bf26ed99c07bf33f9f775ec856f60`, Worker version `a901d121-f2ff-47ec-8d93-524926b506bd`).
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
+
+## Studies capability declaration parity — recovery checkpoint (19 December 2026)
+
+- **Recovery PR:** [#896](https://github.com/guiltythreee/Limitless/pull/896), branch `fix/declaration-only-capability-parity-20261219`, head `859dc423d80a4e50ad93947c58b74ea9fcb9ef06`, based on main `568fad057340d0eb5979f26fd39d48363133f047`.
+- Recovered the still-valid declaration-only correction from stale PR #867 without importing its divergent registry/test changes. The generator no longer infers runtime availability from a Metallurgy-only shared-engine allowlist; undeclared capabilities are marked unassessed.
+- The existing Content Processing Engine workflow now syntax-checks the generator and runs `node scripts/generate-parity-matrix.mjs --check`. The generated parity report is refreshed from the recovered generator.
+- **Reuse decision:** Borrow the existing canonical registration → generated catalogue → parity pipeline. No new registry, dependency, test runner or workflow.
+- **Important contract distinction:** current `descriptor.capabilities` is required and validated as an array. Per-content-item `capabilities` remains optional metadata; the stale #867 negative fixture removed that item-level property and therefore did not test the descriptor-level contract. No registry validator change was transplanted.
+- **Validation:** exact-head workflows are queued, not yet passed. No independent review is recorded. Do not merge until exact-head CI passes and independent verification is recorded. No production deployment is involved.
 
 > This is the cross-project entry point for every new development session. It is a live register, not a substitute for project-specific handoffs. Every status must be tied to a date, commit, PR or workflow. Revalidate it before acting.
 
@@ -218,7 +227,7 @@ These PRs were found merged on 2026-12-14 and are part of the recent integration
 | [#357](https://github.com/guiltythreee/Limitless/pull/357) | Chapter-level author metadata through shared PDF splitting, Lectern and Bookkeys | Existing chapter-splitting work is already in main; compare the remaining splitter branch family against this integration before adding more. |
 | [#358](https://github.com/guiltythreee/Limitless/pull/358) | Source-reviewed MT203 coverage and resource ingestion | Do not restart MT203 ingestion from its older branch; inspect the merged tests, manifests and content first. |
 | [#359](https://github.com/guiltythreee/Limitless/pull/359) | Explicit cloud-sync storage registry and guest/account isolation | Reconcile closed #295 and related cloud-sync branches against this mainline implementation. |
-| [#360](https://github.com/guiltythreee/Limitless/pull/360) | Mathematics nine-branch architecture | At the time, follow-up #366 placed Game Theory under Applied Mathematics and Quant Trading under Interdisciplinary Paths; the 2026-12-19 Games & Strategy relocation in draft PR #894 supersedes the earlier Game Theory placement while preserving its route and registration. |
+| [#360](https://github.com/guiltythreee/Limitless/pull/360) | Mathematics nine-branch architecture | Follow-up #366 placed Game Theory under Applied Mathematics and Quant Trading under Interdisciplinary Paths; #368 adds a validated academic taxonomy map. |
 | [#366](https://github.com/guiltythreee/Limitless/pull/366) | Corrected Game Theory and Quant Trading placement in Studies | Preserve the merged academic hierarchy. |
 | [#368](https://github.com/guiltythreee/Limitless/pull/368) | Canonical academic taxonomy registry and integrity checks | #369/#371 follow-ups should generate the actual directories and audit curriculum coverage; do not duplicate the taxonomy. |
 | [#407](https://github.com/guiltythreee/Limitless/pull/407) | Automatic issue/PR intake into Engineering Backlog Project #1 | New and reopened work is added automatically; this workflow intentionally does not backfill existing items. |
