@@ -917,3 +917,10 @@ Run the new resilience test, existing lesson-content/content-panel tests, Metall
 - Current main `.github/workflows/deploy-cloudflare.yml` has `workflow_dispatch` as its only production-release trigger and the deploy job is restricted to `refs/heads/main`.
 - PR [#940](https://github.com/guiltythreee/Limitless/pull/940) adds the additional event-level guard (`workflow_dispatch` plus `main`) and aligns existing security/route contract assertions. Its exact-head automated checks passed, but the PR has no independent human review submissions and remains open. Do not merge it until that review exists.
 - No production dispatch, rollback or Cloudflare Worker configuration change is authorized or has been performed. Production smoke verification remains unconfirmed.
+
+
+### Calculus coverage PR evidence-gate correction — 20 December 2026
+
+- PR #945's implementation checks passed on head `929d1d3686f7d6bfe4e8fccc97a635d424885e0f`, including the Content Processing Engine run of `node calculus/calculus-depth.test.mjs` and the site-navigation, worker/UI, browser-quality, EPUB, JupyterLite, workflow-security, Python-verifier, OSV differential and integration-health checks.
+- The Agent PR evidence gate failed because the PR body did not use the parser's required plain `Scope:`, `Evidence:`, `Architecture reuse:`, and `Decision:` fields, and lacked a prose validation-evidence paragraph after the checklist. The body has been corrected. Re-running the old job re-used its original event payload, so it repeated the old failure; a new synchronize event is required to validate the corrected body.
+- Backup branch `backup/calculus-coverage-ci-tested-20261220` preserves the successfully validated implementation head before this documentation-only trigger commit. No implementation code is changed by this checkpoint.
