@@ -4,6 +4,11 @@ import { LESSONS, PUBLISHED_CALCULUS_TOPICS } from "./lessons.mjs";
 import { DEPTH } from "./depth/index.mjs";
 
 const published = new Set(PUBLISHED_CALCULUS_TOPICS.map((t) => t.id));
+assert.deepEqual(
+  [...Object.keys(DEPTH)].sort(),
+  [...published].sort(),
+  "every published Calculus topic must have a depth section",
+);
 const MIN_HTML = 6000;
 const MIN_PRACTICE = 10;
 
