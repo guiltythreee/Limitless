@@ -87,6 +87,13 @@ const lecternViewerAssets = [
   { path: "/tools/lectern/vendor/images/toolbarButton-editorHighlight.svg", contentType: /image\/svg\+xml/i },
   { path: "/tools/lectern/vendor/images/toolbarButton-menuArrow.svg", contentType: /image\/svg\+xml/i },
 ];
+const homepageAssets = [
+  { path: "/hub-theme.js", contentType: /(?:application|text)\/(?:javascript|ecmascript)/i },
+  { path: "/limitless.js", contentType: /(?:application|text)\/(?:javascript|ecmascript)/i },
+  { path: "/studies-catalog.js", contentType: /(?:application|text)\/(?:javascript|ecmascript)/i },
+  { path: "/home-dashboard.js", contentType: /(?:application|text)\/(?:javascript|ecmascript)/i },
+  { path: "/site-search.js", contentType: /(?:application|text)\/(?:javascript|ecmascript)/i },
+];
 const homepageModules = new Map([
   ["/probability/", "probability"],
   ["/logical-reasoning/", "logical-reasoning"],
@@ -141,6 +148,24 @@ for (const path of routes) {
     }
   }
   console.log(`Published module route verified: ${path}`);
+}
+
+// Verify the actual public homepage and every deferred script it references.
+const rootHomepage = await fetchUntil("/", (value) => value.status === 200, "HTTP 200");
+assert.match(rootHomepage.headers.get("content-type") || "", /text\/html/i, "Expected HTML at the root homepage");
+const rootHtml = await rootHomepage.text();
+assert.match(rootHtml, /<html\b/i, "Expected a root HTML document");
+for (const asset of homepageAssets) {
+  assert.ok(rootHtml.includes(asset.path), `Root homepage does not reference expected script ${asset.path}`);
+}
+console.log("Root homepage verified with all five expected deferred script references.");
+
+for (const asset of homepageAssets) {
+  const response = await fetchUntil(asset.path, (value) => value.status === 200, "HTTP 200");
+  assert.match(response.headers.get("content-type") || "", asset.contentType, `Expected JavaScript content type at ${asset.path}`);
+  const bytes = await response.arrayBuffer();
+  assert.ok(bytes.byteLength > 0, `Expected a non-empty JavaScript asset at ${asset.path}`);
+  console.log(`Published homepage script verified: ${asset.path}`);
 }
 
 for (const asset of lecternViewerAssets) {
@@ -206,4 +231,4 @@ for (const path of forbidden) {
   console.log(`Build-only asset is not publicly served: ${path}`);
 }
 
-console.log(`Production static-asset verification passed: ${routes.length} routes, anonymous dashboard denial, and ${forbidden.length} excluded paths.`);
+console.log(`Production static-asset verification passed: root homepage, ${homepageAssets.length} homepage scripts, ${routes.length} routes, anonymous dashboard denial, and ${forbidden.length} excluded paths.`);
