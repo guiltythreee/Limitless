@@ -257,7 +257,7 @@ export default function BookOne() {
     setError("");
 
     const loadSource = async (file: string, label: "question" | "solution") => {
-      const response = await fetch(PUBLIC_BASE_PATH + "/probability-books/chapter-" + chapter + "-" + file + ".txt", { signal: controller.signal });
+      const response = await fetch(`${PUBLIC_BASE_PATH}/probability-books/chapter-${chapter}-${file}.txt`, { signal: controller.signal });
       if (!response.ok) {
         throw new Error("The chapter " + label + " source could not be loaded (HTTP " + response.status + ").");
       }
