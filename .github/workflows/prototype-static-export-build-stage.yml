@@ -25,6 +25,7 @@ on:
       - "statistics/**"
       - "linear-algebra/**"
       - "metallurgy/**"
+      - "guesstimation/**"
       - "worker.js"
       - "wrangler.jsonc"
   workflow_dispatch:
