@@ -13,6 +13,7 @@ assert.match(practice, /sanitizeStatement/, "external statement markup is saniti
 assert.match(practice, /catch \(error\) \{\s*\/\/ A failed older request[\s\S]*?if \(activeProblem !== problem\) return;/, "a stale failed request cannot overwrite a newer problem selection");
 assert.match(practice, /\.problem-statement/, "the official Codeforces statement is extracted");
 assert.match(practice, /sample-test/, "sample tests are parsed from the official statement");
+assert.match(practice, /normalizeSampleOutput\(result\.stdout\)/, "sample comparison ignores insignificant output whitespace");
 assert.match(practice, /ce\.judge0\.com/, "sample execution uses the declared Judge0 endpoint");
 assert.match(practice, /wait=false/, "sample execution creates asynchronous Judge0 submissions");
 assert.ok(practice.includes("compiler_options: '-std=gnu++17'"), "sample execution uses GNU++17 mode");
