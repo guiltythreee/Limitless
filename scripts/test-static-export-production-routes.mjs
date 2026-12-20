@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { homepageScriptPaths } from "./homepage-script-references.mjs";
 
 const deployWorkflow = readFileSync(new URL("../.github/workflows/deploy-cloudflare.yml", import.meta.url), "utf8");
 
@@ -41,7 +42,7 @@ test("production smoke verifies the root homepage and all five deferred homepage
   ];
   for (const path of expected) {
     assert.ok(homepageAssetsBlock[1].includes(path), "production smoke is missing " + path);
-    assert.ok(verifier.includes("rootHtml.includes(asset.path)"), "root HTML must reference each tested script");
+    assert.ok(verifier.includes("homepageScriptPaths(rootHtml, rootUrl)"), "root HTML script references must be resolved as browser URLs");
   }
   assert.ok(verifier.includes("for (const asset of homepageAssets)") && verifier.includes("fetchUntil(asset.path"), "each homepage script must be fetched");
   assert.ok(verifier.includes("asset.contentType") && verifier.includes("arrayBuffer()"), "homepage script MIME type and non-empty body must be checked");
@@ -154,4 +155,22 @@ test("Bookkeys legacy-route restoration is held until the next approved static-e
   ]) {
     assert.ok(ignored[1].includes(path), `Bookkeys route-only change must not start a production release: ${path}`);
   }
+});
+
+test("homepage script reference matching resolves relative and root-absolute URLs", () => {
+  const html = [
+    '<script src="hub-theme.js" defer></script>',
+    '<script defer src="./limitless.js?v=3"></script>',
+    '<script src="/studies-catalog.js" defer></script>',
+    '<script src="https://cdn.example.test/external.js" defer></script>',
+    '<script src="nested/home-dashboard.js" defer></script>',
+    '<a href="site-search.js">not a script</a>',
+  ].join("\n");
+  const paths = homepageScriptPaths(html, new URL("https://limitless.example.test/"));
+  assert.deepEqual([...paths].sort(), [
+    "/hub-theme.js",
+    "/limitless.js",
+    "/nested/home-dashboard.js",
+    "/studies-catalog.js",
+  ]);
 });
