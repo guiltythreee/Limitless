@@ -13,6 +13,8 @@ on:
       - "metallurgy-source/scripts/test-mt203-migration.mjs"
       - "metallurgy-source/scripts/test-qview.mjs"
       - "metallurgy-source/scripts/test-answer-key-balance.mjs"
+      - "metallurgy-source/scripts/answer-key-balance-stats.mjs"
+      - "metallurgy-source/scripts/test-answer-key-balance-stats.mjs"
       - "metallurgy-source/scripts/test-answer-key-sequence.mjs"
       - ".github/workflows/test-metallurgy-content.yml"
   push:
@@ -74,6 +76,7 @@ jobs:
             scripts/test-mt203.mjs
             scripts/test-mt203-migration.mjs
             scripts/test-qview.mjs
+            scripts/test-answer-key-balance-stats.mjs
             scripts/test-answer-key-balance.mjs
             scripts/test-answer-key-sequence.mjs
           )
