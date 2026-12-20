@@ -52,11 +52,12 @@ function nextPage(link) {
 async function readBoundedText(response, maxBytes = 3_000_000) {
   const declaredLength = Number(response.headers.get("Content-Length"));
   if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
-    throw new Error("GitHub response exceeded the dashboard size limit.");
+    try { await response.body?.cancel(); } catch { /* Declared size is enough to reject this body. */ }
+    throw new Error("Upstream response exceeded the configured size limit.");
   }
   if (!response.body?.getReader) {
     const text = await response.text();
-    if (new TextEncoder().encode(text).byteLength > maxBytes) throw new Error("GitHub response exceeded the dashboard size limit.");
+    if (new TextEncoder().encode(text).byteLength > maxBytes) throw new Error("Upstream response exceeded the configured size limit.");
     return text;
   }
   const reader = response.body.getReader();
@@ -69,7 +70,7 @@ async function readBoundedText(response, maxBytes = 3_000_000) {
       size += value.byteLength;
       if (size > maxBytes) {
         await reader.cancel();
-        throw new Error("GitHub response exceeded the dashboard size limit.");
+        throw new Error("Upstream response exceeded the configured size limit.");
       }
       chunks.push(value);
     }
@@ -621,22 +622,38 @@ async function dashboard(request, env) {
 async function csesProfile(request, url, match) {
   if (request.method !== "GET") return new Response("Not found", { status: 404 });
   const userId = match[1];
-  const cache = caches.default;
+  const cache = globalThis.caches?.default;
   const key = new Request(new URL("/api/cses-profile/" + userId, url.origin), { method: "GET" });
-  const cached = await cache.match(key);
-  if (cached) return cached;
+  if (cache) {
+    try {
+      const cached = await cache.match(key);
+      if (cached) return cached;
+    } catch { /* Cache is an optimization; an outage must not block the upstream request. */ }
+  }
   try {
     const upstream = await fetch("https://cses.fi/user/" + userId, {
       headers: { Accept: "text/html,application/xhtml+xml", "User-Agent": "Limitless-Competition-Tracker/1.0" },
       redirect: "follow",
+      signal: AbortSignal.timeout(10000),
     });
     if (!upstream.ok) return Response.json({ error: "CSES profile could not be fetched", upstreamStatus: upstream.status }, { status: upstream.status === 404 ? 404 : 502 });
-    const html = await upstream.text();
-    if (!html || html.length > 2000000) return Response.json({ error: "Unexpected CSES profile response" }, { status: 502 });
+    const html = await readBoundedText(upstream, 2000000);
+    if (!html.trim()) return Response.json({ error: "Unexpected CSES profile response" }, { status: 502 });
     const response = new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300", "X-Content-Type-Options": "nosniff" } });
-    await cache.put(key, response.clone());
+    if (cache) {
+      try { await cache.put(key, response.clone()); }
+      catch { /* A successful profile read remains usable if cache storage is unavailable. */ }
+    }
     return response;
-  } catch { return Response.json({ error: "Unable to reach CSES right now" }, { status: 502 }); }
+  } catch (error) {
+    if (error?.name === "TimeoutError" || error?.name === "AbortError") {
+      return Response.json({ error: "CSES profile request timed out" }, { status: 504 });
+    }
+    if (String(error?.message || "").includes("size limit")) {
+      return Response.json({ error: "Unexpected CSES profile response" }, { status: 502 });
+    }
+    return Response.json({ error: "Unable to reach CSES right now" }, { status: 502 });
+  }
 }
 
 export default {
