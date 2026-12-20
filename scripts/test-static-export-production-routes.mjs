@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { homepageScriptPaths } from "./homepage-script-references.mjs";
 
 const deployWorkflow = readFileSync(new URL("../.github/workflows/deploy-cloudflare.yml", import.meta.url), "utf8");
 
@@ -29,23 +30,25 @@ test("production smoke covers all five modules and the recovered Lectern route",
 
 
 
-test("production smoke verifies the root homepage and all five deferred homepage scripts", () => {
-  assert.ok(routesBlock, "production verifier must declare its route list");
+test("production smoke resolves all five homepage script URLs using browser semantics", () => {
   assert.ok(homepageAssetsBlock, "production verifier must declare the homepage script list");
-  const expected = [
-    "/hub-theme.js",
-    "/limitless.js",
-    "/studies-catalog.js",
-    "/home-dashboard.js",
-    "/site-search.js",
-  ];
-  for (const path of expected) {
-    assert.ok(homepageAssetsBlock[1].includes(path), "production smoke is missing " + path);
-    assert.ok(verifier.includes("rootHtml.includes(asset.path)"), "root HTML must reference each tested script");
-  }
+  const expected = ["/hub-theme.js", "/limitless.js", "/studies-catalog.js", "/home-dashboard.js", "/site-search.js"];
+  for (const path of expected) assert.ok(homepageAssetsBlock[1].includes(path), "production smoke is missing " + path);
+  const homepage = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const paths = homepageScriptPaths(homepage, new URL("https://limitless.example/"));
+  for (const path of expected) assert.ok(paths.has(path), "homepage does not resolve " + path);
+  assert.ok(verifier.includes("homepageScriptPaths(rootHtml, new URL"), "production verifier must normalize browser URLs");
   assert.ok(verifier.includes("for (const asset of homepageAssets)") && verifier.includes("fetchUntil(asset.path"), "each homepage script must be fetched");
   assert.ok(verifier.includes("asset.contentType") && verifier.includes("arrayBuffer()"), "homepage script MIME type and non-empty body must be checked");
   assert.ok(verifier.includes('fetchUntil("/", (value) => value.status === 200'), "root homepage must be fetched");
+});
+
+test("homepage script resolver rejects data-src lookalikes and cross-origin URLs", () => {
+  const origin = new URL("https://limitless.example/");
+  assert.equal(homepageScriptPaths('<script data-src="hub-theme.js"></script>', origin).has("/hub-theme.js"), false);
+  assert.equal(homepageScriptPaths('<script src="https://elsewhere.example/hub-theme.js"></script>', origin).has("/hub-theme.js"), false);
+  assert.equal(homepageScriptPaths('<script src="nested/hub-theme.js"></script>', origin).has("/hub-theme.js"), false);
+  assert.equal(homepageScriptPaths('<script data-src="ignored.js" src="hub-theme.js"></script>', origin).has("/hub-theme.js"), true);
 });
 
 test("production smoke verifies the vendored PDF.js stylesheet and all 16 viewer images", () => {
@@ -102,7 +105,7 @@ test("pull-request static-asset validation is isolated from production deploy co
   );
   assert.ok(
     deployWorkflow.includes("limitless-cloudflare-production"),
-    "push and workflow_dispatch deployments must retain one serialized production group",
+    "manual production releases must retain one serialized production group",
   );
   assert.match(
     deployWorkflow,
@@ -112,11 +115,9 @@ test("pull-request static-asset validation is isolated from production deploy co
 });
 
 
-test("parity-report generator edits do not queue production deployment", () => {
-  // This generator only updates docs/PARITY.md; it does not change published assets.
-  const ignored = deployWorkflow.match(/paths-ignore:\s*([\s\S]*?)\n\s+workflow_dispatch:/);
-  assert.ok(ignored, "production deployment must declare push path exclusions");
-  assert.ok(ignored[1].includes('"scripts/generate-parity-matrix.mjs"'), "parity-report generator edits must not trigger production deployment");
+test("production deployment is manual-only", () => {
+  assert.doesNotMatch(deployWorkflow, /^\s*push:/m, "main pushes must never deploy production");
+  assert.match(deployWorkflow, /^\s*workflow_dispatch:/m, "authorized maintainers must retain manual release dispatch");
 });
 
 test("production deployment preserves the last published Bookkeys output during the migration hold", () => {
@@ -135,23 +136,12 @@ test("production deployment preserves the last published Bookkeys output during 
 });
 
 
-test("deployment-workflow-only changes do not start a production release", () => {
-  const ignored = deployWorkflow.match(/paths-ignore:\s*([\s\S]*?)\n\s+workflow_dispatch:/);
-  assert.ok(ignored, "production deployment must declare push path exclusions");
-  assert.ok(
-    ignored[1].includes('".github/workflows/deploy-cloudflare.yml"'),
-    "merging a deployment policy change must not itself trigger production deployment",
-  );
+test("deployment-workflow changes cannot deploy without manual dispatch", () => {
+  assert.doesNotMatch(deployWorkflow, /^\s*push:/m);
+  assert.match(deployWorkflow, /^\s*workflow_dispatch:/m);
 });
 
-test("Bookkeys legacy-route restoration is held until the next approved static-export release", () => {
-  const ignored = deployWorkflow.match(/paths-ignore:\s*([\s\S]*?)\n\s+workflow_dispatch:/);
-  assert.ok(ignored, "production deployment must declare push path exclusions");
-  for (const path of [
-    '"tools/typing/index.html"',
-    '"tools/typing/bookkeys.html"',
-    '"tools/typing/tests/production-entry.test.mjs"',
-  ]) {
-    assert.ok(ignored[1].includes(path), `Bookkeys route-only change must not start a production release: ${path}`);
-  }
+test("Bookkeys legacy-route restoration remains behind the manual production release", () => {
+  assert.doesNotMatch(deployWorkflow, /^\s*push:/m, "Bookkeys changes must not deploy on merge");
+  assert.match(deployWorkflow, /^\s*workflow_dispatch:/m, "Bookkeys restoration requires the approved manual release");
 });
