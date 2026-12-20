@@ -83,6 +83,13 @@ test("module build, publisher and deployment freshness inputs stay aligned", () 
   const deploy = readRepoFile(".github/workflows/deploy-cloudflare.yml");
   for (const [moduleKey, inputs] of Object.entries(STATIC_EXPORT_BUILD_INPUTS)) {
     const workflow = readRepoFile(MODULE_WORKFLOWS[moduleKey]);
+    const nextConfig = readRepoFile(moduleKey + "-source/next.config.ts");
+    assert.match(nextConfig, /deploymentId: process\.env\.LIMITLESS_RSC_GUARD_ENABLED === "1"/,
+      moduleKey + " deployment ID must remain opt-in to the isolated prototype stage");
+    assert.ok(nextConfig.includes('? process.env.LIMITLESS_BUILD_ID || "' + moduleKey + '-local"'),
+      moduleKey + " deployment ID must use the existing deterministic build ID");
+    assert.ok(nextConfig.includes(": undefined,"),
+      moduleKey + " production/default builds must leave deploymentId disabled");
     assert.ok(
       workflow.includes(`node scripts/derive-static-export-build-id.mjs ${moduleKey}`),
       `${moduleKey} build must derive its deterministic ID`,

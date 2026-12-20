@@ -5,6 +5,7 @@ import { join, relative, resolve, sep } from "node:path";
 
 const root = resolve(process.argv[2] || process.env.LIMITLESS_STAGE_DIR || ".");
 const requiredFiles = [
+  ".github/prototypes/wrangler.rsc-predecode.jsonc",
   "index.html", "studies-catalog.js", "home-dashboard.js", "site-theme.js",
   "meta/index.html", "meta/meta.js", "shared/rewards.mjs",
   "supabase/config.js", "supabase/client.js", "supabase/cloud-sync.js", "supabase/auth.js",
@@ -43,6 +44,14 @@ async function walk(directory) {
 for (const path of [...requiredFiles, ...moduleRoutes, "worker.js", "wrangler.jsonc", ".assetsignore"]) {
   assert.ok(await exists(join(root, path)), "Missing staged deployment input: " + path);
 }
+const rscPrototypeConfig = JSON.parse(await readFile(join(root, ".github/prototypes/wrangler.rsc-predecode.jsonc"), "utf8"));
+assert.equal(rscPrototypeConfig.vars?.LIMITLESS_RSC_GUARD_ENABLED, "1", "the isolated RSC prototype must explicitly enable the guard");
+assert.equal(rscPrototypeConfig.main, "../../worker.js", "the RSC prototype must reuse the production Worker source");
+assert.equal(rscPrototypeConfig.assets?.directory, "../..", "the RSC prototype must reuse the staged root asset tree");
+for (const moduleName of moduleRoots) {
+  assert.ok(rscPrototypeConfig.assets.run_worker_first.includes("/" + moduleName + "/*.txt"),
+    "the RSC prototype must route " + moduleName + " App Router payloads through the Worker first");
+}
 for (const name of forbiddenRoots) {
   assert.ok(!(await exists(join(root, name))), "Build source leaked into staging tree: " + name);
 }
@@ -60,6 +69,11 @@ for (const moduleName of moduleRoots) {
   assert.doesNotMatch(html, /class=["'][^"']*next-error-h1/i,
     "A static 404 page must not be accepted as the module home route: " + moduleName);
   assert.match(html, /\/_next\//, "Expected Next.js static assets for " + moduleName);
+  if (process.env.LIMITLESS_RSC_GUARD_ENABLED === "1") {
+    const deploymentId = html.match(/<html\b[^>]*\bdata-dpl-id=["']([^"']+)["']/i)?.[1];
+    assert.ok(deploymentId?.startsWith(moduleName + "-"),
+      "The prototype export must embed its deterministic module deployment ID: " + moduleName);
+  }
   const attrs = [...html.matchAll(/(?:src|href)=["']([^"']+)["']/gi)].map((match) => match[1]);
   const moduleAssets = attrs.filter((value) => value.startsWith("/" + moduleName + "/_next/"));
   assert.ok(moduleAssets.length > 0, "Expected explicit module chunk references for " + moduleName);
