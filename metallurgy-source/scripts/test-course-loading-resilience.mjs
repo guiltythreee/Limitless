@@ -128,7 +128,7 @@ try {
 const mt203Source = readFileSync(new URL("../app/mt203/types.ts", import.meta.url), "utf8");
 assert.match(
   mt203Source,
-  mt203Source.includes("topicCache.set(id, p);\\n    void p.catch(() => { if (topicCache.get(id) === p) topicCache.delete(id); });"),
+  mt203Source.includes("topicCache.set(id, p);\n    void p.catch(() => { if (topicCache.get(id) === p) topicCache.delete(id); });"),
   "failed MT203 topic imports must be evicted so a later import can retry",
 );
 
