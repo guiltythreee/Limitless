@@ -47,6 +47,16 @@ const FAULT_SCRIPT = [
   "    if (mode() === 'quota' && key === KEY) throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');",
   "    return setItem.apply(this, arguments);",
   "  };",
+  "  const descriptor = Object.getOwnPropertyDescriptor(window, 'localStorage');",
+  "  if (descriptor && descriptor.get) {",
+  "    Object.defineProperty(window, 'localStorage', {",
+  "      configurable: true,",
+  "      get() {",
+  "        if (mode() === 'denied') throw new DOMException('The operation is insecure.', 'SecurityError');",
+  "        return descriptor.get.call(window);",
+  "      },",
+  "    });",
+  "  }",
   "})();",
 ].join("\n");
 
@@ -143,29 +153,19 @@ test("corrupt and wrong-root-type records are not overwritten with defaults", as
   }
 });
 
-test("an inaccessible localStorage property pauses contests instead of showing an empty list", async ({ page }) => {
+test("an inaccessible localStorage property pauses contests during initial page hydration", async ({ page, context }) => {
   const seed = savedRecord(Date.now());
   await openWithSeed(page, seed);
-
-  await page.evaluate(() => {
-    const originalStorage = window.localStorage;
-    (window as unknown as { __originalStorage: Storage }).__originalStorage = originalStorage;
-    Object.defineProperty(window, "localStorage", {
-      configurable: true,
-      get() {
-        throw new DOMException("The operation is insecure.", "SecurityError");
-      },
-    });
-    window.dispatchEvent(new CustomEvent("limitless:cloud-sync-hydrated"));
-  });
+  await setFault(context, "denied");
+  await page.reload();
 
   await expect(list(page)).toContainText("could not be read safely");
   await expect(page.locator("[data-open]")).toHaveCount(0);
+  await expect(page.locator("#cf-vc-status")).toContainText("Contest actions are paused");
   await expect(banner(page)).toBeVisible();
-  const preserved = await page.evaluate((key) => {
-    return (window as unknown as { __originalStorage: Storage }).__originalStorage.getItem(key);
-  }, KEY);
-  expect(preserved).toBe(seed);
+
+  await setFault(context, null);
+  expect(await raw(page)).toBe(seed);
 });
 
 test("a failed Retry keeps contests paused and does not reload the page", async ({ page, context }) => {
