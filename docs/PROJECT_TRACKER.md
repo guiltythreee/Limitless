@@ -1,5 +1,17 @@
-**Last updated:** 2026-12-20 (IST; current main `5d7df48e82bf33aef74a545f872acab8440a1e49`; latest verified production Worker `e31fea6e-f3c8-4ad8-803e-7fdec205605f`; no production release initiated).
+**Last updated:** 2026-12-20 (IST; current main `02a61d90baba47d92dafc1f2c74aaa0c63b3401d`; last verified production Worker `e31fea6e-f3c8-4ad8-803e-7fdec205605f`; no production release initiated).
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
+
+## Current checkpoint — PR audit and post-smoke integration
+
+- **Current main:** `02a61d90baba47d92dafc1f2c74aaa0c63b3401d`. This checkpoint supersedes the older SHA in the historical checkpoint below.
+- **PR #957 merged:** fixed Metallurgy's TypeScript compiler API CommonJS interop through the existing Node hook. Exact-head Metallurgy regression, question-quality, shared engine/persistence, all five module exports and isolated asset-tree validation passed.
+- **PR #961 merged:** added the MT203 within-topic subtopic filter using the existing source `QUESTION_SUBTOPIC` map, canonical course contracts, adapter and Player. The older PR #959 and historical #892 branch are not the active implementation.
+- **CI policy repairs:** PR #965 is the current-main replacement for the Dependabot PR-author evidence guard; PR #966 is the current-main replacement for nested Node-script classification while preserving public/assets browser checks. Both remain under exact-head validation. Their older predecessors are closed and preserved.
+- **Calculus browser acceptance:** PR #960 is still validating. Its first browser run found missing accessible names for mathematical answer options and low contrast in both theme-specific shared labels and resource/footer text. The PR branch now adds explicit spoken option labels and contrast-safe theme tokens; the final exact-head browser run remains pending. This is not yet merged or released.
+- **Production release guard:** PR #963 adds an explicit `workflow_dispatch` plus `main` condition to the existing deployment job. Its PR deploy job is skipped; independent human review remains required before merge. No production deployment or rollback has been initiated.
+- **Generated exports:** open export PRs #962 (Metallurgy) and #964 (Linear Algebra) carry `.source-commit` stamps older than the current module source commits on main. Do not merge these outputs; rerun the existing module publishers against current source and validate the refreshed exports.
+- **Cross-device sync:** PR #920 remains draft. Migration/security review, disposable two-browser acceptance and deployed synthetic-write gates are still outstanding; no production data test or mutation is authorized.
+- **RSC deployment affinity:** PR #895 remains blocked pending issue #890's real-host forward/rollback evidence and explicit release authorization.
 
 ## Current checkpoint — production smoke verified; release remains manual-only
 
