@@ -79,3 +79,12 @@ Spot checks of the new Combinatorics worked examples and quiz answer indices fou
 ## Next action
 
 Complete the remaining human review of the new Linear Algebra derivations and first-use keyboard/visual behaviour. The generated exports and Cloudflare production deployment are complete; no further publication step is pending.
+
+
+## Current Calculus status — 20 December 2026
+
+The older Calculus status above predates the 13-topic depth expansion and is historical. PRs #887, #942 and #944 are merged; current main `fcd09fe95506dc5a78255f2c9aaa07555cb6c8fc` has 13 published topics and 13 corresponding depth modules. PR #944 adds Taylor series, partial derivatives, multiple integrals, vector calculus and ODE depth content. Its exact-head automated checks passed, but its PR description explicitly leaves direct task/result testing, responsive/accessibility review and rendered-page verification unchecked.
+
+A focused read of the five new modules and renderer found the sampled formulae/numerical examples consistent. This does not replace the Curriculum Design Standard's required reference-baseline decisions, outcome-to-teaching/practice traceability or independent core-problem solvability review. No Calculus-specific coverage ledger/evidence packet was found in the current source tree. The structural test also lacked an assertion that every published topic had a depth entry and was not wired into the existing Content Processing Engine workflow; branch `fix/calculus-depth-coverage-ci-20261220` addresses those two regression gaps and corrects the stale course hero summary.
+
+Still unverified: real-browser KaTeX rendering, mobile layout, keyboard/screen-reader use, and first-use completion. The connected browser context was unavailable during the audit. Do not add another content layer until these acceptance checks are complete. Keep depth material optional beneath the core lesson.
