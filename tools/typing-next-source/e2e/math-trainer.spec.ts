@@ -376,7 +376,7 @@ test("Maths Trainer saves the completed check-in and opens adaptive practice fro
 
   const persisted = await page.evaluate(() => ({
     assessments: JSON.parse(localStorage.getItem("limitless.math.v1.assessments") || "[]"),
-    assessmentDraft: localStorage.getItem("limitless.math.v1.assessmentDraft"),
+    assessmentDraft: JSON.parse(localStorage.getItem("limitless.math.v1.assessmentDraft") || "null"),
     runs: JSON.parse(localStorage.getItem("limitless.math.v1.runs") || "[]"),
     attempts: JSON.parse(localStorage.getItem("limitless.math.v1.attempts") || "[]"),
   }));
