@@ -1,4 +1,5 @@
 import { inspectStaticExportHomepage } from "./verify-static-export-pages.mjs";
+import { hasSameOriginScriptReference } from "./homepage-script-reference.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
@@ -156,7 +157,7 @@ assert.match(rootHomepage.headers.get("content-type") || "", /text\/html/i, "Exp
 const rootHtml = await rootHomepage.text();
 assert.match(rootHtml, /<html\b/i, "Expected a root HTML document");
 for (const asset of homepageAssets) {
-  assert.ok(rootHtml.includes(asset.path), `Root homepage does not reference expected script ${asset.path}`);
+  assert.ok(hasSameOriginScriptReference(rootHtml, asset.path, origin), `Root homepage does not reference expected script ${asset.path}`);
 }
 console.log("Root homepage verified with all five expected deferred script references.");
 
