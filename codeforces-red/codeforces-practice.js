@@ -4,6 +4,7 @@
   const DRAFT_PREFIX = 'limitless.codeforces.practice-draft.v1.';
   const JUDGE0 = 'https://ce.judge0.com/submissions';
   const LANGUAGE_ID = 54; // Judge0 CE C++ GCC; compiler_options pins GNU++17 below.
+  // This runner checks published samples only; Codeforces remains the source of final verdicts.
   let activeProblem = null;
   let samples = [];
   let running = false;
