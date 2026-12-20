@@ -67,7 +67,7 @@ test("production deployment preserves the last published Bookkeys output during 
 
 
 test("deployment-workflow-only changes do not start a production release", () => {
-  const ignored = deployWorkflow.match(/paths-ignore:\\s*([\\s\\S]*?)\\n\\s+workflow_dispatch:/);
+  const ignored = deployWorkflow.match(/paths-ignore:\s*([\s\S]*?)\n\s+workflow_dispatch:/);
   assert.ok(ignored, "production deployment must declare push path exclusions");
   assert.ok(
     ignored[1].includes('".github/workflows/deploy-cloudflare.yml"'),
