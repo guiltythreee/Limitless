@@ -152,19 +152,19 @@ for (const asset of lecternViewerAssets) {
 }
 
 function mt200QuestionIds(source) {
-  const matches = [...source.matchAll(/^[ \\t]*([A-D]\\d{1,2})\\.[ \\t]*/gm)];
+  const matches = [...source.matchAll(/^[ \t]*([A-D]\d{1,2})\.[ \t]*/gm)];
   return matches.map((match, index) => {
     const start = match.index ?? 0;
     const end = index + 1 < matches.length ? (matches[index + 1].index ?? source.length) : source.length;
     return source.slice(start, end).trim();
   }).filter((question) => question.length > 12).map((question) => {
-    const heading = question.match(/^[ \\t]*([A-D]\\d{1,2})\\./);
+    const heading = question.match(/^[ \t]*([A-D]\d{1,2})\./);
     return heading?.[1] ?? "";
   }).filter(Boolean);
 }
 
 function mt200SolutionFor(source, id) {
-  const headings = [...source.matchAll(/^[ \\t]*([A-D]\\d{1,2})(?=[ \\t.)])/gm)];
+  const headings = [...source.matchAll(/^[ \t]*([A-D]\d{1,2})(?=[ \t.)])/gm)];
   const index = headings.findIndex((heading) => heading[1] === id);
   if (index < 0) return "";
   const start = headings[index].index ?? 0;
@@ -174,14 +174,14 @@ function mt200SolutionFor(source, id) {
 
 for (const paper of mt200PaperAssets) {
   const questionResponse = await fetchUntil(paper.questions, (value) => value.status === 200, "HTTP 200");
-  assert.match(questionResponse.headers.get("content-type") || "", /text\\/(?:markdown|plain)/i, `Expected Markdown/text question data for MT200 Paper ${paper.id}`);
+  assert.match(questionResponse.headers.get("content-type") || "", /text\/(?:markdown|plain)/i, `Expected Markdown/text question data for MT200 Paper ${paper.id}`);
   const questionSource = await questionResponse.text();
   const ids = mt200QuestionIds(questionSource);
   assert.equal(ids.length, paper.expectedQuestions, `MT200 Paper ${paper.id} question count changed in production`);
   assert.equal(new Set(ids).size, ids.length, `MT200 Paper ${paper.id} contains duplicate question IDs in production`);
 
   const solutionResponse = await fetchUntil(paper.solutions, (value) => value.status === 200, "HTTP 200");
-  assert.match(solutionResponse.headers.get("content-type") || "", /text\\/(?:markdown|plain)/i, `Expected Markdown/text model solutions for MT200 Paper ${paper.id}`);
+  assert.match(solutionResponse.headers.get("content-type") || "", /text\/(?:markdown|plain)/i, `Expected Markdown/text model solutions for MT200 Paper ${paper.id}`);
   const solutionSource = await solutionResponse.text();
   const missing = ids.filter((id) => !mt200SolutionFor(solutionSource, id));
   assert.deepEqual(missing, [], `MT200 Paper ${paper.id} is missing extractable production model solutions`);

@@ -63,15 +63,15 @@ test("production smoke covers the MT200 practice workspace and all four publishe
   assert.ok(routesBlock[1].includes('"/metallurgy/mt200/practice/"'), "production smoke is missing the MT200 practice route");
   assert.match(verifier, /MT200 · Practice workspace/);
   assert.match(verifier, /Work through the papers/);
-  const papers = verifier.match(/const mt200PaperAssets = \\[([\\s\\S]*?)\\];/);
+  const papers = verifier.match(/const mt200PaperAssets = \[([\s\S]*?)\];/);
   assert.ok(papers, "production verifier must declare the MT200 production data manifest");
   for (const id of ["i", "ii", "iii", "iv"]) {
     assert.ok(papers[1].includes(`paper-${id}.md`), `production smoke is missing Paper ${id.toUpperCase()} questions`);
     assert.ok(papers[1].includes(`/solutions/paper-${id}.md`), `production smoke is missing Paper ${id.toUpperCase()} model solutions`);
   }
-  assert.match(verifier, /for \\(const paper of mt200PaperAssets\\)/, "all MT200 paper pairs must be fetched in production");
-  assert.match(verifier, /paper\\.expectedQuestions/, "production smoke must check each paper's expected question count");
-  assert.match(verifier, /mt200SolutionFor\\(solutionSource, id\\)/, "production smoke must confirm every question has an extractable model solution");
+  assert.match(verifier, /for \(const paper of mt200PaperAssets\)/, "all MT200 paper pairs must be fetched in production");
+  assert.match(verifier, /paper\.expectedQuestions/, "production smoke must check each paper's expected question count");
+  assert.match(verifier, /mt200SolutionFor\(solutionSource, id\)/, "production smoke must confirm every question has an extractable model solution");
 });
 
 test("pull-request static-asset validation is isolated from production deploy concurrency", () => {
