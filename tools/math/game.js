@@ -196,24 +196,30 @@
     var rx = C.prescription(rows);
     var prof = load(KEY_PROFILE, null);
     $('profile-note').textContent = prof && prof.exportedAt
-      ? 'Includes an uploaded analysis from ' + new Date(prof.exportedAt).toLocaleDateString() + '.' : '';
+      ? 'Using a coach profile exported ' + new Date(prof.exportedAt).toLocaleDateString() + '.' : '';
+
     if (!rows.length) {
-      box.appendChild(U.h('p', 'coach-line', 'No data yet. Play a few runs and your weak skills will appear here, or upload a weak-spot analysis from an earlier session.'));
-      $('btn-coach-drill').textContent = 'Start a general drill';
+      box.appendChild(U.h('p', 'coach-line',
+        'Your coach will suggest a focus after a few practice questions. Start with a mixed drill; no single answer defines your ability.'));
+      $('btn-coach-drill').textContent = 'Start a mixed drill';
       return;
     }
+
     var line = U.h('p', 'coach-line');
     if (rx) {
-      line.appendChild(document.createTextNode('Prescription: '));
+      line.appendChild(document.createTextNode('Recommended next: '));
       line.appendChild(U.h('b', '', DRILL_KINDS[rx.kind].name));
-      line.appendChild(document.createTextNode(' on ' + U.sentenceList(rx.skills) + ' (' + DRILL_KINDS[rx.kind].text + ').'));
-      $('btn-coach-drill').textContent = 'Start ' + DRILL_KINDS[rx.kind].name.toLowerCase();
+      line.appendChild(document.createTextNode(' for ' + U.sentenceList(rx.skills) + '.'));
+      $('btn-coach-drill').textContent = 'Start recommended drill';
     } else {
-      line.appendChild(document.createTextNode('No weak spots found yet. Keep playing, or pick any skill in Weak-Spot Drill mode.'));
-      $('btn-coach-drill').textContent = 'Start a general drill';
+      line.textContent = 'Keep practising. Your coach will recommend a specific focus when there is enough independent evidence.';
+      $('btn-coach-drill').textContent = 'Start practice';
     }
     box.appendChild(line);
 
+    var detail = U.h('details', 'coach-disclosure');
+    detail.id = 'coach-evidence-details';
+    detail.appendChild(U.h('summary', '', 'See skill breakdown'));
     var table = U.h('table', 'skill-table');
     var head = U.h('tr');
     ['Skill', 'Questions', 'Accuracy', 'Pace vs target', 'Diagnosis', 'Next step'].forEach(function (t) { head.appendChild(U.h('th', '', t)); });
@@ -228,13 +234,13 @@
       tr.appendChild(U.h('td', '', r.diag.text === 'Strong' ? '–' : DRILL_KINDS[r.kind].next));
       table.appendChild(tr);
     });
-    var wrap = U.h('div', 'table-wrap'); wrap.appendChild(table); box.appendChild(wrap);
-    if (rows.length > 8) box.appendChild(U.h('p', 'note', 'Showing the 8 weakest of ' + rows.length + ' skills.'));
+    var wrap = U.h('div', 'table-wrap'); wrap.appendChild(table); detail.appendChild(wrap);
+    if (rows.length > 8) detail.appendChild(U.h('p', 'note', 'Showing the 8 weakest of ' + rows.length + ' skills.'));
 
     var tierRows = C.analyseByTier().filter(function (r) { return r.n >= 3; });
     if (tierRows.length) {
-      box.appendChild(U.h('h4', '', 'Skill performance by tier'));
-      box.appendChild(U.h('p', 'note', 'Uses local attempts only. Uploaded profiles currently provide overall skill summaries, not tier-specific results.'));
+      var tierDetail = U.h('details', 'coach-disclosure coach-tier-disclosure');
+      tierDetail.appendChild(U.h('summary', '', 'See performance by tier'));
       var tierTable = U.h('table', 'skill-table');
       var tierHead = U.h('tr');
       ['Skill', 'Tier', 'Questions', 'Accuracy', 'Pace vs target', 'Diagnosis'].forEach(function (t) { tierHead.appendChild(U.h('th', '', t)); });
@@ -249,9 +255,11 @@
         var td = U.h('td'); td.appendChild(U.h('span', 'diag ' + r.diag.cls, r.diag.text)); tr.appendChild(td);
         tierTable.appendChild(tr);
       });
-      var tierWrap = U.h('div', 'table-wrap'); tierWrap.appendChild(tierTable); box.appendChild(tierWrap);
-      if (tierRows.length > 8) box.appendChild(U.h('p', 'note', 'Showing the 8 weakest skill/tier combinations of ' + tierRows.length + ' with at least 3 attempts.'));
+      var tierWrap = U.h('div', 'table-wrap'); tierWrap.appendChild(tierTable); tierDetail.appendChild(tierWrap);
+      if (tierRows.length > 8) tierDetail.appendChild(U.h('p', 'note', 'Showing the 8 weakest skill/tier combinations of ' + tierRows.length + '.'));
+      detail.appendChild(tierDetail);
     }
+    box.appendChild(detail);
   }
 
   /* ---------- weak-spot analysis file: download / upload ---------- */
@@ -451,12 +459,12 @@
   function renderRetentionReview() {
     var plan=C.buildRetentionPlan({availableSkills:A.SCREENING_SKILLS,maxSkills:1,now:Date.now()});
     currentRetentionPlan=plan;
-    var summary=$('retention-review-summary'),button=$('btn-retention-review');
+    var summary=$('retention-review-summary'),button=$('btn-retention-review'),panel=$('retention-review-panel');
     if(!plan||!plan.slots.length){
-      if(plan&&plan.nextDueAt)summary.textContent='Next delayed check: '+new Date(plan.nextDueAt).toLocaleString()+'. Your demonstrated skills are scheduled for spaced reassessment.';
-      else summary.textContent='No delayed check is due yet. A skill first needs enough varied independent evidence to be demonstrated.';
+      panel.hidden=true;
       button.disabled=true;button.textContent='No retention check due';return;
     }
+    panel.hidden=false;
     var selected=plan.dueSkills[0],skill=window.MathSkillTaxonomy.getSkill(selected.skillId);
     summary.textContent='A delayed check is due for '+(skill?skill.label:selected.skillId)+' at '+selected.tierId+'. Three fresh questions will check whether the skill has been retained.';
     button.disabled=false;button.textContent='Start 3-question retention check';
