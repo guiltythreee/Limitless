@@ -89,11 +89,11 @@ const lecternViewerAssets = [
   { path: "/tools/lectern/vendor/images/toolbarButton-menuArrow.svg", contentType: /image\/svg\+xml/i },
 ];
 const homepageAssets = [
-  { path: "/hub-theme.js", contentType: /(?:application|text)\\/(?:javascript|ecmascript)/i },
-  { path: "/limitless.js", contentType: /(?:application|text)\\/(?:javascript|ecmascript)/i },
-  { path: "/studies-catalog.js", contentType: /(?:application|text)\\/(?:javascript|ecmascript)/i },
-  { path: "/home-dashboard.js", contentType: /(?:application|text)\\/(?:javascript|ecmascript)/i },
-  { path: "/site-search.js", contentType: /(?:application|text)\\/(?:javascript|ecmascript)/i },
+  { path: "/hub-theme.js", contentType: /(?:application|text)\/(?:javascript|ecmascript)/i },
+  { path: "/limitless.js", contentType: /(?:application|text)\/(?:javascript|ecmascript)/i },
+  { path: "/studies-catalog.js", contentType: /(?:application|text)\/(?:javascript|ecmascript)/i },
+  { path: "/home-dashboard.js", contentType: /(?:application|text)\/(?:javascript|ecmascript)/i },
+  { path: "/site-search.js", contentType: /(?:application|text)\/(?:javascript|ecmascript)/i },
 ];
 const homepageModules = new Map([
   ["/probability/", "probability"],
@@ -153,9 +153,9 @@ for (const path of routes) {
 
 // Verify the actual public homepage and every deferred script it references.
 const rootHomepage = await fetchUntil("/", (value) => value.status === 200, "HTTP 200");
-assert.match(rootHomepage.headers.get("content-type") || "", /text\\/html/i, "Expected HTML at the root homepage");
+assert.match(rootHomepage.headers.get("content-type") || "", /text\/html/i, "Expected HTML at the root homepage");
 const rootHtml = await rootHomepage.text();
-assert.match(rootHtml, /<html\\b/i, "Expected a root HTML document");
+assert.match(rootHtml, /<html\b/i, "Expected a root HTML document");
 for (const asset of homepageAssets) {
   assert.ok(rootHtml.includes(asset.path), `Root homepage does not reference expected script ${asset.path}`);
 }
