@@ -82,6 +82,7 @@ const SERVED = {
   mt203: {
     theory: "app/mt203/player.tsx",
     formulas: "app/mt203/player.tsx",
+    subtopics: "app/mt203/page.tsx + app/courses/adapters/mt203.ts (within-topic mapped filter)",
     units: "app/mt203/page.tsx",
     practice: "app/mt203/practice.tsx",
     "practiceScopes.topic": "app/mt203/practice.tsx",
@@ -116,7 +117,6 @@ const KNOWN_GAPS = {
     subtopics: "chapter topic lists exist; there is no subtopic UI",
   },
   mt203: {
-    subtopics: "topic subs[] exist; there is no subtopic UI",
     "practiceScopes.multiTopic":
       "mixed practice exists; there is no multi-topic selector",
   },
