@@ -11,6 +11,8 @@ on:
       - "scripts/test-content-relationships.mjs"
       - "scripts/test-search-index.mjs"
       - "scripts/generate-studies-catalog.mjs"
+      - "scripts/generate-parity-matrix.mjs"
+      - "docs/PARITY.md"
       - "scripts/render-academic-directories.mjs"
       - "scripts/render-academic-navigation.mjs"
       - "scripts/test-academic-taxonomy.mjs"
@@ -86,6 +88,7 @@ jobs:
           node --check scripts/build-search-index.mjs
           node --check scripts/test-content-engine.mjs
           node --check scripts/test-content-relationships.mjs
+          node --check scripts/generate-parity-matrix.mjs
           node --check scripts/validate-content-registrations.mjs
           node --check scripts/validate-curriculum-quality-change-impact.mjs
           node --check scripts/test-curriculum-quality-change-impact.mjs
@@ -178,6 +181,8 @@ jobs:
           git add -N internal/dev-dashboard/curriculum-evidence-catalog.js
           git diff --exit-code -- studies-catalog.js internal/dev-dashboard/curriculum-evidence-catalog.js
 
+      - name: Verify generated cross-course capability declaration matrix
+        run: node scripts/generate-parity-matrix.mjs --check
       - name: Validate Studies and navigation interoperability
         env:
           CURRICULUM_AUDIT_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
