@@ -386,8 +386,8 @@ test("Maths Trainer saves the completed check-in and opens adaptive practice fro
   expect(persisted.assessments[1].screeningAttempts.every((row: { result: string }) => row.result === "skipped")).toBe(true);
   expect(persisted.assessments[1].completionStatus).toBe("complete");
   expect(persisted.assessmentDraft).toBeNull();
-  expect(persisted.runs).toContainEqual(existingRun);
-  expect(persisted.attempts).toContainEqual(existingAttempt);
+  expect(persisted.runs).toEqual([existingRun]);
+  expect(persisted.attempts).toEqual([existingAttempt]);
   expect(pageErrors).toEqual([]);
 });
 
