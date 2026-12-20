@@ -7,12 +7,6 @@ on:
       - "scripts/test-homepage-script-loading.mjs"
       - ".github/workflows/test-homepage-loading.yml"
   workflow_dispatch:
-    inputs:
-      origin:
-        description: 'Limitless workers.dev origin to measure (default: production)'
-        required: false
-        type: string
-        default: 'https://limitless.beyondthelimits.workers.dev'
 
 permissions:
   contents: read
@@ -39,6 +33,13 @@ jobs:
 
   production-homepage-performance:
     if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request'
+    name: Homepage performance (${{ matrix.origin }})
+    strategy:
+      fail-fast: false
+      matrix:
+        origin:
+          - https://limitless.beyondthelimits.workers.dev
+          - https://798d0c96-limitless.beyondthelimits.workers.dev
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -54,7 +55,7 @@ jobs:
         run: tooling/web-quality/node_modules/.bin/playwright install --with-deps chromium
       - name: Measure production homepage loading and resource timing
         env:
-          LIMITLESS_PERF_ORIGIN: ${{ inputs.origin }}
+          LIMITLESS_PERF_ORIGIN: ${{ matrix.origin }}
         run: |
           set -euo pipefail
           mkdir -p homepage-performance-report
@@ -64,7 +65,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: homepage-performance-${{ github.run_id }}
+          name: homepage-performance-${{ github.run_id }}-${{ strategy.job-index }}
           path: homepage-performance-report/
           if-no-files-found: error
           retention-days: 30
