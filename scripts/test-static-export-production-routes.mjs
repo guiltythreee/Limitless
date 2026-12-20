@@ -145,10 +145,15 @@ test("pull-request static-asset validation is isolated from production deploy co
 });
 
 
-test("production deployment is manual-only and cannot run on a main push", () => {
-  assert.doesNotMatch(deployWorkflow, /^\s*push:/m, "production deployment must not trigger automatically on main pushes");
-  assert.match(deployWorkflow, /^\s*workflow_dispatch:/m, "production deployment must remain manually dispatchable");
-  assert.match(deployWorkflow, /if: github\.ref == 'refs\/heads\/main'/, "manual production release must be restricted to main");
+test("production deployment runs on main pushes only after every export is fresh", () => {
+  assert.match(deployWorkflow, /^\s*push:\s*\n\s*branches:\s*\n\s*- main/m, "production deployment must react to mainline updates");
+  assert.match(deployWorkflow, /^\s*workflow_dispatch:/m, "an explicit manual release path must remain available");
+  assert.match(deployWorkflow, /if: github\.ref == 'refs\/heads\/main'/, "production deployment must be restricted to main");
+  assert.match(deployWorkflow, /stale=\(\)/, "the preflight must collect stale exports");
+  assert.match(deployWorkflow, /GITHUB_EVENT_NAME.*push[\s\S]*stale\[\]\+=/,
+    "automatic main pushes must wait rather than deploy when a generated export is stale");
+  assert.match(deployWorkflow, /steps\.export-freshness\.outputs\.ready == 'true'/,
+    "all deployment and post-deploy verification steps must depend on successful export freshness");
 });
 
 test("production deployment preserves the last published Bookkeys output during the migration hold", () => {
@@ -167,12 +172,15 @@ test("production deployment preserves the last published Bookkeys output during 
 });
 
 
-test("deployment-workflow-only changes cannot deploy without manual dispatch", () => {
-  assert.doesNotMatch(deployWorkflow, /^\s*push:/m, "workflow changes must not trigger an automatic production release");
+test("deployment-workflow changes use the same guarded mainline release path", () => {
+  assert.match(deployWorkflow, /^\s*push:\s*\n\s*branches:\s*\n\s*- main/m, "workflow changes merged to main must enter the guarded release path");
+  assert.match(deployWorkflow, /stale=\(\)/, "workflow changes must not bypass export freshness");
   assert.match(deployWorkflow, /^\s*workflow_dispatch:/m, "a manual release path must remain available");
 });
 
-test("Bookkeys legacy-route restoration remains behind manual production release", () => {
-  assert.match(deployWorkflow, /^\s*workflow_dispatch:/m, "Bookkeys route changes must remain behind manual release");
-  assert.doesNotMatch(deployWorkflow, /^\s*push:/m, "Bookkeys route changes must not auto-deploy on main");
+test("Bookkeys legacy-route restoration does not activate the unfinished Next.js migration", () => {
+  assert.match(deployWorkflow, /^\s*workflow_dispatch:/m, "manual release remains available for exceptional Bookkeys recovery");
+  for (const retiredStep of ["Install Bookkeys dependencies", "Build production Bookkeys app", "Stage production Bookkeys app"]) {
+    assert.ok(!deployWorkflow.includes(retiredStep), `Bookkeys migration must remain disabled: ${retiredStep}`);
+  }
 });
