@@ -7,6 +7,7 @@ const deployWorkflow = readFileSync(new URL("../.github/workflows/deploy-cloudfl
 const verifier = readFileSync(new URL("./verify-static-assets-production.mjs", import.meta.url), "utf8");
 const routesBlock = verifier.match(/const routes = \[([\s\S]*?)\];/);
 const viewerAssetsBlock = verifier.match(/const lecternViewerAssets = \[([\s\S]*?)\];/);
+const homepageAssetsBlock = verifier.match(/const homepageAssets = \[([\s\S]*?)\];/);
 
 test("production smoke covers all five modules and the recovered Lectern route", () => {
   assert.ok(routesBlock, "production verifier must declare its route list");
@@ -26,6 +27,26 @@ test("production smoke covers all five modules and the recovered Lectern route",
   assert.ok(published[1].includes('"tools/lectern/"'), "Lectern must remain a published static directory");
 });
 
+
+
+test("production smoke verifies the root homepage and all five deferred homepage scripts", () => {
+  assert.ok(routesBlock, "production verifier must declare its route list");
+  assert.ok(homepageAssetsBlock, "production verifier must declare the homepage script list");
+  const expected = [
+    "/hub-theme.js",
+    "/limitless.js",
+    "/studies-catalog.js",
+    "/home-dashboard.js",
+    "/site-search.js",
+  ];
+  for (const path of expected) {
+    assert.ok(homepageAssetsBlock[1].includes(path), "production smoke is missing " + path);
+    assert.ok(verifier.includes("rootHtml.includes(asset.path)"), "root HTML must reference each tested script");
+  }
+  assert.ok(verifier.includes("for (const asset of homepageAssets)") && verifier.includes("fetchUntil(asset.path"), "each homepage script must be fetched");
+  assert.ok(verifier.includes("asset.contentType") && verifier.includes("arrayBuffer()"), "homepage script MIME type and non-empty body must be checked");
+  assert.ok(verifier.includes('fetchUntil("/", (value) => value.status === 200'), "root homepage must be fetched");
+});
 
 test("production smoke verifies the vendored PDF.js stylesheet and all 16 viewer images", () => {
   assert.ok(viewerAssetsBlock, "production verifier must declare the Lectern viewer asset list");
