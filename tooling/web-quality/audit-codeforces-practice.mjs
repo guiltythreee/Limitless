@@ -1,0 +1,237 @@
+import { chromium } from "playwright";
+
+const base = process.env.LIMITLESS_AUDIT_BASE_URL || "http://127.0.0.1:4173";
+const target = new URL("/codeforces-red/", base).toString();
+const standardProblem = { contestId: 2000, index: "A", name: "A+B practice audit", rating: 800, tags: ["implementation"] };
+const gymProblem = { contestId: 100001, index: "A", name: "Gym A+B practice audit", rating: 800, tags: ["implementation"] };
+const statement = `<div class="problem-statement">
+  <div class="header"><div class="title">A. A+B</div></div>
+  <div class="statement">
+    <p>Read two integers and print their sum.</p>
+    <span onclick="window.__cfPracticeXss = true">Safe text</span>
+    <script>window.__cfPracticeXss = true</script>
+  </div>
+  <div class="sample-test">
+    <div class="input"><div class="title">Input</div><pre>1 2</pre></div>
+    <div class="output"><div class="title">Output</div><pre>3</pre></div>
+  </div>
+</div>`;
+
+const browser = await chromium.launch({ headless: true });
+const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
+const pageErrors = [];
+const judgeRequests = [];
+const codeforcesWriteRequests = [];
+let holdNextPoll = false;
+let releaseHeldPoll;
+let signalHeldPoll;
+const heldPollSeen = new Promise((resolve) => { signalHeldPoll = resolve; });
+
+function fail(message) {
+  throw new Error("[Codeforces practice browser acceptance] " + message);
+}
+
+try {
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  await page.addInitScript(() => {
+    window.__openedUrls = [];
+    window.open = (url) => {
+      window.__openedUrls.push(String(url));
+      return null;
+    };
+  });
+
+  await page.route("https://codeforces.com/api/**", async (route) => {
+    const url = new URL(route.request().url());
+    if (route.request().method() !== "GET") codeforcesWriteRequests.push(route.request().method() + " " + url.pathname);
+    if (url.pathname.endsWith("/problemset.problems")) {
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        headers: { "Access-Control-Allow-Origin": "*" },
+        body: JSON.stringify({
+          status: "OK",
+          result: {
+            problems: [standardProblem],
+            problemStatistics: [{ contestId: 2000, index: "A", solvedCount: 0 }],
+          },
+        }),
+      });
+    }
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      headers: { "Access-Control-Allow-Origin": "*" },
+      body: JSON.stringify({ status: "OK", result: [] }),
+    });
+  });
+
+  await page.route("**/contests.json", (route) => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({
+      bands: [{
+        id: "practice-audit",
+        label: "Practice audit",
+        durationMinutes: 60,
+        ratings: [800],
+        contests: [{
+          id: "practice-audit-contest",
+          title: "Practice audit contest",
+          problems: [{ contestId: 2000, index: "A", name: "A+B practice audit", rating: 800, topic: "Implementation" }],
+        }],
+      }],
+    }),
+  }));
+
+  await page.route("**/api/codeforces-problem/**", async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith("/2000/A") || path.endsWith("/100001/A")) {
+      return route.fulfill({ status: 200, contentType: "text/html", body: statement });
+    }
+    return route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: "Unknown audit problem" }) });
+  });
+
+  const corsHeaders = {
+    "Access-Control-Allow-Origin": new URL(base).origin,
+    "Access-Control-Allow-Headers": "content-type,accept",
+    "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
+    "Access-Control-Max-Age": "600",
+  };
+  await page.route("https://ce.judge0.com/**", async (route) => {
+    const request = route.request();
+    if (request.method() === "OPTIONS") {
+      return route.fulfill({ status: 204, headers: corsHeaders });
+    }
+    if (request.method() === "POST") {
+      judgeRequests.push(JSON.parse(request.postData() || "{}"));
+      return route.fulfill({
+        status: 201,
+        contentType: "application/json",
+        headers: corsHeaders,
+        body: JSON.stringify({ token: "practice-audit-token" }),
+      });
+    }
+    if (request.method() === "GET") {
+      if (holdNextPoll) {
+        holdNextPoll = false;
+        signalHeldPoll();
+        await new Promise((resolve) => { releaseHeldPoll = resolve; });
+      }
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        headers: corsHeaders,
+        body: JSON.stringify({
+          token: "practice-audit-token",
+          status: { id: 3, description: "Accepted" },
+          stdout: "  3   \n",
+          stderr: "",
+          compile_output: "",
+          time: "0.01",
+          memory: 1024,
+        }),
+      });
+    }
+    return route.fulfill({ status: 405, headers: corsHeaders, body: "Method not allowed" });
+  });
+
+  const response = await page.goto(target, { waitUntil: "domcontentloaded", timeout: 90000 });
+  if (!response?.ok()) fail("Codeforces route failed: HTTP " + (response?.status() ?? "no response"));
+
+  const problemButton = page.locator('#cf-problem-list [data-practice-key="2000-A"]');
+  await problemButton.waitFor({ state: "visible", timeout: 30000 });
+  await problemButton.click();
+  await page.waitForFunction(
+    () => document.getElementById("cf-practice-sample-count")?.textContent?.includes("1 sample"),
+    null,
+    { timeout: 20000 },
+  );
+
+  if (!(await page.locator("#cf-practice-statement").textContent()).includes("Read two integers")) {
+    fail("the bounded Worker statement response was not rendered");
+  }
+  if (await page.locator("#cf-practice-statement script, #cf-practice-statement [onclick]").count()) {
+    fail("untrusted statement scripts or event-handler attributes survived sanitization");
+  }
+  if (await page.evaluate(() => window.__cfPracticeXss === true)) fail("untrusted statement markup executed");
+  if (!(await page.locator("#cf-practice-sample-list").textContent()).includes("1 2")) {
+    fail("the published sample input was not parsed");
+  }
+
+  const code = "#include <bits/stdc++.h>\nusing namespace std;\nint main(){ int a,b; cin >> a >> b; cout << a+b << '\\n'; }\n";
+  await page.locator("#cf-practice-code").fill(code);
+  await page.waitForFunction(
+    () => localStorage.getItem("limitless.codeforces.practice-draft.v1.2000-A")?.includes("int main"),
+    null,
+    { timeout: 10000 },
+  );
+
+  await page.locator("#cf-practice-run").click();
+  await page.waitForFunction(
+    () => document.getElementById("cf-practice-run-status")?.textContent?.includes("All 1 sample tests passed"),
+    null,
+    { timeout: 25000 },
+  );
+  if (judgeRequests.length !== 1) fail("the sample runner did not create exactly one Judge0 submission");
+  if (judgeRequests[0].language_id !== 54 || judgeRequests[0].compiler_options !== "-std=gnu++17") {
+    fail("the sample runner did not request the configured C++17 Judge0 runtime");
+  }
+  if (judgeRequests[0].stdin !== "1 2") fail("the parsed sample input was not sent to the execution request");
+
+  await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
+  await page.locator('#cf-problem-list [data-practice-key="2000-A"]').waitFor({ state: "visible", timeout: 30000 });
+  await page.locator('#cf-problem-list [data-practice-key="2000-A"]').click();
+  await page.waitForFunction(
+    () => document.getElementById("cf-practice-sample-count")?.textContent?.includes("1 sample"),
+    null,
+    { timeout: 20000 },
+  );
+  if (await page.locator("#cf-practice-code").inputValue() !== code) {
+    fail("the local solution draft was not restored after reloading the page");
+  }
+
+  await page.locator("#cf-practice-submit").click();
+  const standardSubmitUrl = await page.evaluate(() => window.__openedUrls.at(-1));
+  if (standardSubmitUrl !== "https://codeforces.com/problemset/submit?contestId=2000&problemIndex=A") {
+    fail("standard Codeforces submission handoff opened the wrong destination: " + standardSubmitUrl);
+  }
+
+  holdNextPoll = true;
+  await page.locator("#cf-practice-run").click();
+  await Promise.race([
+    heldPollSeen,
+    new Promise((_, reject) => setTimeout(() => reject(new Error("Judge0 poll was not reached")), 15000)),
+  ]);
+
+  await page.evaluate((problem) => window.LimitlessCodeforcesPractice.open(problem), gymProblem);
+  await page.waitForFunction(
+    () => document.getElementById("cf-practice-title")?.textContent === "Gym A+B practice audit"
+      && document.getElementById("cf-practice-sample-count")?.textContent?.includes("1 sample"),
+    null,
+    { timeout: 20000 },
+  );
+  if (typeof releaseHeldPoll !== "function") fail("the delayed Judge0 poll was not held for the problem-switch test");
+  releaseHeldPoll();
+  await page.waitForFunction(() => document.getElementById("cf-practice-run")?.disabled === false, null, { timeout: 15000 });
+  if (await page.locator("#cf-practice-results .cf-practice-result").count()) {
+    fail("a result from the previous problem was written into the newly selected Gym problem");
+  }
+  if (!(await page.locator("#cf-practice-run-status").textContent()).includes("Statement loaded")) {
+    fail("a stale sample-run completion overwrote the new problem's status");
+  }
+
+  await page.locator("#cf-practice-code").fill(code);
+  await page.locator("#cf-practice-submit").click();
+  const openedUrls = await page.evaluate(() => window.__openedUrls);
+  if (openedUrls.at(-1) !== "https://codeforces.com/gym/100001/submit?problemIndex=A") {
+    fail("Gym submission handoff opened the wrong destination: " + openedUrls.at(-1));
+  }
+  if (codeforcesWriteRequests.length) fail("the workspace attempted an automatic Codeforces submission");
+  if (judgeRequests.length !== 2) fail("the problem-switch test did not issue exactly one additional sample execution");
+  if (pageErrors.length) fail("uncaught browser errors: " + pageErrors.join("; "));
+
+  console.log("PASS Codeforces practice: catalogue launch, sanitized statement, sample parsing, mocked C++17 Judge0 execution, whitespace normalization, local draft restore, standard/Gym manual handoff and stale-run isolation.");
+} finally {
+  await browser.close();
+}
