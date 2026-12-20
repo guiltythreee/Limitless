@@ -228,7 +228,7 @@ kbd { padding: 2px 7px; border: 1px solid var(--border); border-radius: 3px; bac
 }
 
 
-/* Adaptive practice plan: explain every selected skill and its evidence boundary. */
+/* Adaptive practice: keep the session action primary and skill details optional. */
 .adaptive-plan-action {
   margin-top: 14px;
 }
