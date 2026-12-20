@@ -2,9 +2,10 @@
 
 **Updated:** 20 December 2026  
 **Tracking issue:** [#858 — Adaptive Chess Trainer](https://github.com/guiltythreee/Limitless/issues/858)  
-**Draft implementation:** [PR #894](https://github.com/guiltythreee/Limitless/pull/894)  
-**Branch:** `feat/chess-controlled-puzzle-spike`  
-**Current branch head when this handoff was written:** `e85e6ed76a87061f521871a9662ac9bd59d565d2`  
+**Current draft implementation:** [PR #898](https://github.com/guiltythreee/Limitless/pull/898)  
+**Integration branch:** `reconcile/chess-current-main-20261220`  
+**Current integration head:** `32d65f4927b351509a18a1c40a5bf2903719b0a7`  
+**Integration base:** `511b2de38de9942668635113467827548a00abb5` (current `main` at reconciliation). The predecessor [PR #894](https://github.com/guiltythreee/Limitless/pull/894) is closed as superseded; its original branch is preserved at `backup/chess-before-mainline-doc-reconcile-20261220`.  
 **Preserved checkpoints:** [backup/chess-games-strategy-taxonomy-ci-passed-20261219](https://github.com/guiltythreee/Limitless/tree/backup/chess-games-strategy-taxonomy-ci-passed-20261219) at `95ff74b697ebc135a8504fa393f0acbc5a205f90`; and the latest code-tested [backup/chess-ci-passed-20261220](https://github.com/guiltythreee/Limitless/tree/backup/chess-ci-passed-20261220) at `e85e6ed76a87061f521871a9662ac9bd59d565d2`.
 
 ## Product target and placement
@@ -35,7 +36,7 @@ Accessibility semantics added:
 - Hint and solution controls expose `aria-expanded` and `aria-controls`; their panels remain in the document and use the native `hidden` state.
 - Browser coverage checks 64 uniquely named squares, keyboard operation, disclosure relationships and mobile touch operation.
 
-At exact PR head `e85e6ed76a87061f521871a9662ac9bd59d565d2`, GitHub Actions completed the following checks successfully:
+Historical validation at predecessor PR head `e85e6ed76a87061f521871a9662ac9bd59d565d2` completed the following checks successfully. These results are not current-head evidence for PR #898:
 
 - [Site Navigation contract #50525301206](https://github.com/guiltythreee/Limitless/actions/runs/50525301206): passed; canonical taxonomy/navigation projection and rendered directory contracts are current.
 - [Content Processing Engine #50525301056](https://github.com/guiltythreee/Limitless/actions/runs/50525301056): passed; catalogue generation, parity and registration interoperability are current.
@@ -50,7 +51,7 @@ At exact PR head `e85e6ed76a87061f521871a9662ac9bd59d565d2`, GitHub Actions comp
 
 Three integration regressions found during exact-head CI were corrected before this checkpoint: HTML escaping in the canonical academic-directory renderer and generated homepage, exact class-token matching in the Chess landing test, and regeneration of the Studies feature-parity and academic-navigation projections after Chess registration. The current homepage renderer, parity matrix and navigation manifest now match their canonical sources.
 
-The preserved code checkpoint at `e85e6ed76a87061f521871a9662ac9bd59d565d2` is on [backup/chess-ci-passed-20261220](https://github.com/guiltythreee/Limitless/tree/backup/chess-ci-passed-20261220).
+The preserved predecessor code checkpoint at `e85e6ed76a87061f521871a9662ac9bd59d565d2` remains on [backup/chess-ci-passed-20261220](https://github.com/guiltythreee/Limitless/tree/backup/chess-ci-passed-20261220). The current integration branch additionally preserves the original pre-reconciliation branch at [backup/chess-before-mainline-doc-reconcile-20261220](https://github.com/guiltythreee/Limitless/tree/backup/chess-before-mainline-doc-reconcile-20261220).
 The automated axe-core audit reported **zero violations** in the four desktop/mobile and light/dark configurations, with two incomplete checks in each run. Automated axe/ARIA/browser checks do **not** substitute for a manual NVDA or VoiceOver review. That review is outstanding.
 
 ## External dependencies and reuse
@@ -73,4 +74,13 @@ The automated axe-core audit reported **zero violations** in the four desktop/mo
 5. Only after the above, add the public `/chess/` route to homepage, navigation and search, and verify the exact deployed HTML/assets in browser.
 6. Separately design durable learner sessions, puzzle attempts, skill estimates and rating observations. Preserve explicit distinction between FIDE and Lichess rating domains; do not treat a puzzle spike as a rating estimator.
 
-PR #894 intentionally remains draft until the manual accessibility review and independent release gates are complete. Do not merge or deploy from the board-only tests.
+## Current PR #898 integration checkpoint (20 December 2026)
+
+- PR #898 is a draft, based directly on `main` at `511b2de38de9942668635113467827548a00abb5`; its integration commit is `32d65f4927b351509a18a1c40a5bf2903719b0a7` (one commit ahead, zero behind at the last comparison).
+- The mainline reconciliation preserves all 55 Chess implementation paths and retains the current-main `docs/PROJECT_TRACKER.md` and regenerated `docs/PARITY.md` semantics. No missing changed paths or merge conflicts were found.
+- Fresh exact-head CI is still running. Confirmed current-head passes include Build Linear Algebra, Build Probability, Metallurgy Regression Tests, Shared Study Engine, Site Navigation Contract, browser-quality, workflow-security, OSV differential scan, Development Dashboard Security/Contract Tests and Bookkeys Regression Tests. The Chess-specific source/rules/Chromium acceptance job, static export staging, remaining module builds, generated catalogue validation, EPUB/JupyterLite/Python verification and upstream drift report were queued or in progress at the last check. The Bookkeys TypeScript Migration workflow was also still running; its result must not be inferred from the separate passing Bookkeys Regression Tests.
+- The current-head Cloudflare workflow completed with the production `deploy` job skipped. No production deployment occurred.
+- The Agent PR evidence gate is skipped while PR #898 remains draft. The PR description now contains the required User outcome and experience, Product experience acceptance, Ecosystem and reuse review, Reuse Decision and Validation sections. This is not a substitute for the evidence gate running after the PR is marked ready for review.
+- Current exact-head CI has not yet established a complete pass. Historical predecessor-head results above remain historical only.
+
+PR #898 intentionally remains draft until exact-head CI is complete, the manual accessibility review is recorded, and the independent release gates are resolved. Do not merge or deploy from the board-only tests.
