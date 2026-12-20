@@ -155,8 +155,12 @@ const rootHomepage = await fetchUntil("/", (value) => value.status === 200, "HTT
 assert.match(rootHomepage.headers.get("content-type") || "", /text\/html/i, "Expected HTML at the root homepage");
 const rootHtml = await rootHomepage.text();
 assert.match(rootHtml, /<html\b/i, "Expected a root HTML document");
+const rootScriptPaths = new Set(
+  [...rootHtml.matchAll(/<script\\b[^>]*\\bsrc\\s*=\\s*["']([^"']+)["']/gi)]
+    .map(([, source]) => new URL(source, new URL("/", origin)).pathname),
+);
 for (const asset of homepageAssets) {
-  assert.ok(rootHtml.includes(asset.path), `Root homepage does not reference expected script ${asset.path}`);
+  assert.ok(rootScriptPaths.has(asset.path), `Root homepage does not reference expected script ${asset.path}`);
 }
 console.log("Root homepage verified with all five expected deferred script references.");
 

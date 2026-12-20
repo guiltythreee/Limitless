@@ -1,3 +1,17 @@
+**Last updated:** 2026-12-20 (IST; current main `3be89192bccc2131077b67cfa6e6a96369798293`; production Worker version `02f8058e-0db4-4865-a2a9-620acdea5c37`, deployed by [workflow #50628044862](https://github.com/guiltythreee/Limitless/actions/runs/50628044862), post-deploy smoke failed).
+**Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
+
+## Current checkpoint — homepage loading and release-boundary incident
+
+- **PR #924** merged as `3be89192bccc2131077b67cfa6e6a96369798293`. Exact-head CI passed, including the homepage loading contract, production/preview performance audit, Agent PR evidence, five-module builds and non-production staging.
+- **Production deployment was unintentionally triggered** by the main push. The workflow still had a `push: branches: [main]` trigger despite the intended manual-release policy. The deployment completed and published Worker version `02f8058e-0db4-4865-a2a9-620acdea5c37`.
+- **Post-deploy smoke failure:** `scripts/verify-static-assets-production.mjs` expected absolute `/hub-theme.js` references, but the valid homepage uses relative `hub-theme.js` script URLs. The browser and performance audits had already shown these assets loading; this is a verifier URL-normalization defect, not proof that the homepage scripts are missing.
+- **Recovery branch:** `fix/homepage-production-smoke-and-manual-release-20261220`; preserved main checkpoint: `backup/post-pr924-deploy-smoke-failure-20261220`.
+- **Immediate corrective work:** resolve homepage script src values against the root URL before comparison; add a regression case for relative and root-absolute script paths; remove automatic main-push deployment and retain manual `workflow_dispatch` restricted to `main`. No further deployment should occur from a merge.
+- **Known unknown:** post-deploy follow-on smoke checks were skipped after the first verifier failure. Re-run read-only production checks against Worker version `02f8058e-0db4-4865-a2a9-620acdea5c37` after correcting the verifier; do not deploy again merely to test the verifier.
+
+---
+
 **Last updated:** 2026-12-20 (IST; current main `8fb15124fc296b8d058f9ab735759f8117a34dc8`; latest successful production deployment [run #50624171044](https://github.com/guiltythreee/Limitless/actions/runs/50624171044), deployed Worker version `7fd72d7f-c72b-44ec-b65f-eb0659db15a6`).
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 

@@ -29,23 +29,25 @@ test("production smoke covers all five modules and the recovered Lectern route",
 
 
 
-test("production smoke verifies the root homepage and all five deferred homepage scripts", () => {
-  assert.ok(routesBlock, "production verifier must declare its route list");
+test("production smoke resolves relative and root-absolute homepage script references", () => {
   assert.ok(homepageAssetsBlock, "production verifier must declare the homepage script list");
-  const expected = [
-    "/hub-theme.js",
-    "/limitless.js",
-    "/studies-catalog.js",
-    "/home-dashboard.js",
-    "/site-search.js",
-  ];
-  for (const path of expected) {
-    assert.ok(homepageAssetsBlock[1].includes(path), "production smoke is missing " + path);
-    assert.ok(verifier.includes("rootHtml.includes(asset.path)"), "root HTML must reference each tested script");
-  }
+  const expected = ["/hub-theme.js", "/limitless.js", "/studies-catalog.js", "/home-dashboard.js", "/site-search.js"];
+  for (const path of expected) assert.ok(homepageAssetsBlock[1].includes(path), "production smoke is missing " + path);
+  assert.ok(verifier.includes("rootScriptPaths.has(asset.path)"), "root HTML must resolve each tested script URL");
+  assert.match(verifier, /new URL\\(source, new URL\\("\\/", origin\\)\\)\\.pathname/,
+    "relative and root-absolute script URLs must resolve against the homepage origin");
   assert.ok(verifier.includes("for (const asset of homepageAssets)") && verifier.includes("fetchUntil(asset.path"), "each homepage script must be fetched");
   assert.ok(verifier.includes("asset.contentType") && verifier.includes("arrayBuffer()"), "homepage script MIME type and non-empty body must be checked");
   assert.ok(verifier.includes('fetchUntil("/", (value) => value.status === 200'), "root homepage must be fetched");
+});
+
+test("script URL normalization handles relative and root-absolute src values", () => {
+  const paths = new Set(
+    [...'<script defer src="hub-theme.js"></script><script defer src="/limitless.js"></script>'.matchAll(/<script\\b[^>]*\\bsrc\\s*=\\s*["']([^"']+)["']/gi)]
+      .map(([, source]) => new URL(source, "https://example.test/").pathname),
+  );
+  assert.ok(paths.has("/hub-theme.js"));
+  assert.ok(paths.has("/limitless.js"));
 });
 
 test("production smoke verifies the vendored PDF.js stylesheet and all 16 viewer images", () => {
@@ -112,11 +114,10 @@ test("pull-request static-asset validation is isolated from production deploy co
 });
 
 
-test("parity-report generator edits do not queue production deployment", () => {
-  // This generator only updates docs/PARITY.md; it does not change published assets.
-  const ignored = deployWorkflow.match(/paths-ignore:\s*([\s\S]*?)\n\s+workflow_dispatch:/);
-  assert.ok(ignored, "production deployment must declare push path exclusions");
-  assert.ok(ignored[1].includes('"scripts/generate-parity-matrix.mjs"'), "parity-report generator edits must not trigger production deployment");
+test("production deployment is manual-only and cannot run on a main push", () => {
+  assert.doesNotMatch(deployWorkflow, /^\\s*push:/m, "production deployment must not trigger automatically on main pushes");
+  assert.match(deployWorkflow, /^\\s*workflow_dispatch:/m, "production deployment must remain manually dispatchable");
+  assert.match(deployWorkflow, /if: github\\.ref == 'refs\\/heads\\/main'/, "manual production release must be restricted to main");
 });
 
 test("production deployment preserves the last published Bookkeys output during the migration hold", () => {
@@ -135,23 +136,12 @@ test("production deployment preserves the last published Bookkeys output during 
 });
 
 
-test("deployment-workflow-only changes do not start a production release", () => {
-  const ignored = deployWorkflow.match(/paths-ignore:\s*([\s\S]*?)\n\s+workflow_dispatch:/);
-  assert.ok(ignored, "production deployment must declare push path exclusions");
-  assert.ok(
-    ignored[1].includes('".github/workflows/deploy-cloudflare.yml"'),
-    "merging a deployment policy change must not itself trigger production deployment",
-  );
+test("deployment-workflow-only changes cannot deploy without manual dispatch", () => {
+  assert.doesNotMatch(deployWorkflow, /^\\s*push:/m, "workflow changes must not trigger an automatic production release");
+  assert.match(deployWorkflow, /^\\s*workflow_dispatch:/m, "a manual release path must remain available");
 });
 
-test("Bookkeys legacy-route restoration is held until the next approved static-export release", () => {
-  const ignored = deployWorkflow.match(/paths-ignore:\s*([\s\S]*?)\n\s+workflow_dispatch:/);
-  assert.ok(ignored, "production deployment must declare push path exclusions");
-  for (const path of [
-    '"tools/typing/index.html"',
-    '"tools/typing/bookkeys.html"',
-    '"tools/typing/tests/production-entry.test.mjs"',
-  ]) {
-    assert.ok(ignored[1].includes(path), `Bookkeys route-only change must not start a production release: ${path}`);
-  }
+test("Bookkeys legacy-route restoration remains behind manual production release", () => {
+  assert.match(deployWorkflow, /^\\s*workflow_dispatch:/m, "Bookkeys route changes must remain behind manual release");
+  assert.doesNotMatch(deployWorkflow, /^\\s*push:/m, "Bookkeys route changes must not auto-deploy on main");
 });
