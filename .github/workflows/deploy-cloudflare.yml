@@ -132,7 +132,6 @@ jobs:
             exit 0
           fi
 
-          echo "ready=true" >> "$GITHUB_OUTPUT"
           if (("${#stale[@]}" > 0)); then
             echo "ready=false" >> "$GITHUB_OUTPUT"
             {
@@ -143,6 +142,7 @@ jobs:
             exit 0
           fi
 
+          echo "ready=true" >> "$GITHUB_OUTPUT"
           echo "All five generated static exports match the current source inputs."
       - name: Validate static asset exclusion policy
         if: steps.export-freshness.outputs.ready == 'true'
