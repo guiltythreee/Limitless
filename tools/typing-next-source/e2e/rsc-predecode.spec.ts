@@ -133,7 +133,14 @@ test("a Worker B document survives rollback to Worker A by reloading before deco
       // port 4173 changes its origin and makes Chromium apply CORS to this
       // synthetic routing setup, hiding the Worker's 409 from the page.
       const upstream = await route.fetch({ url: previousOrigin + pathAndSearch });
-      await route.fulfill({ response: upstream });
+      const responseHeaders = await upstream.allHeaders();
+      delete responseHeaders["content-length"];
+      delete responseHeaders["content-encoding"];
+      await route.fulfill({
+        status: upstream.status(),
+        headers: responseHeaders,
+        body: await upstream.body(),
+      });
       return;
     }
 
@@ -143,7 +150,14 @@ test("a Worker B document survives rollback to Worker A by reloading before deco
       // client. Only the upstream asset source changes; the page origin stays
       // on the current Worker URL.
       const upstream = await route.fetch({ url: previousOrigin + pathAndSearch });
-      await route.fulfill({ response: upstream });
+      const responseHeaders = await upstream.allHeaders();
+      delete responseHeaders["content-length"];
+      delete responseHeaders["content-encoding"];
+      await route.fulfill({
+        status: upstream.status(),
+        headers: responseHeaders,
+        body: await upstream.body(),
+      });
       return;
     }
 
