@@ -34,14 +34,15 @@
       --study-accent-secondary: #59e7f5;
       --study-accent-tertiary: #d77be9;
     }
-    .calculus-topbar-title {
+    .calculus-page .study-brand { color: var(--study-text); }
+  .calculus-topbar-title {
       display: flex;
       flex-direction: column;
       gap: 2px;
       min-width: 110px;
     }
     .calculus-topbar-title small {
-      color: var(--study-text-dim);
+      color: var(--study-text-muted);
       font-size: .62rem;
       font-weight: 700;
       letter-spacing: .15em;
@@ -52,7 +53,7 @@
     }
     .calculus-sidebar-heading {
       margin: 22px 0 10px;
-      color: var(--study-text-dim);
+      color: var(--study-text-muted);
       font-size: .68rem;
       font-weight: 750;
       letter-spacing: .14em;
@@ -313,6 +314,37 @@
       }
     }
 
+    function accessibleOptionText(value) {
+      return String(value)
+        .replace(/<[^>]*>/g, " ")
+        .replace(/\\frac\\s*{([^{}]+)}\\s*{([^{}]+)}/g, "$1 over $2")
+        .replace(/\\sqrt\\s*{([^{}]+)}/g, "square root of $1")
+        .replace(/\\sin\\b/g, "sine")
+        .replace(/\\cos\\b/g, "cosine")
+        .replace(/\\tan\\b/g, "tangent")
+        .replace(/\\ln\\b/g, "natural logarithm")
+        .replace(/\\log\\b/g, "logarithm")
+        .replace(/\\pi\\b/g, "pi")
+        .replace(/\\infty\\b/g, "infinity")
+        .replace(/\\cdot\\b|\\times\\b/g, " times ")
+        .replace(/\\sum\\b/g, "sum")
+        .replace(/\\int\\b/g, "integral")
+        .replace(/\\lim\\b/g, "limit")
+        .replace(/\\to\\b/g, " to ")
+        .replace(/\\pm\\b/g, " plus or minus ")
+        .replace(/\\leq?\\b/g, " less than or equal to ")
+        .replace(/\\geq?\\b/g, " greater than or equal to ")
+        .replace(/\\neq\\b|\\ne\\b/g, " not equal to ")
+        .replace(/\\left|\\right/g, "")
+        .replace(/\\[()[\]]/g, " ")
+        .replace(/\\[,;!]/g, " ")
+        .replace(/[{}]/g, " ")
+        .replace(/\^/g, " to the power of ")
+        .replace(/_/g, " subscript ")
+        .replace(/\s+/g, " ")
+        .trim() || "mathematical expression";
+    }
+
     function buildQuiz(topicId) {
       const root = $("calculus-quiz");
       root.replaceChildren();
@@ -338,6 +370,7 @@
           button.type = "button";
           button.className = "calculus-answer";
           button.innerHTML = option;
+          button.setAttribute("aria-label", "Option " + (optionIndex + 1) + ": " + accessibleOptionText(option));
           button.addEventListener("click", () => {
             if (optionIndex === correctIndex) {
               feedback.innerHTML = "Correct. " + explanation;
