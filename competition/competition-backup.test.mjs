@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   CODEFORCES_SYNC_STORAGE_KEY,
   CODEFORCES_ACCOUNT_HISTORY_STORAGE_KEY,
@@ -13,6 +14,10 @@ import { encodeCodeforcesAttemptArchive } from "./codeforces-sync.mjs";
 import { encodeRewardLedgerArchive, readRewardLedger } from "../shared/rewards.mjs";
 
 await import("../codeforces-red/storage-health-core.test.mjs");
+
+const virtualContestSource = readFileSync(new URL("../codeforces-red/codeforces-contests.js", import.meta.url), "utf8");
+assert.match(virtualContestSource, /contestStore\.load\(\)/, "Virtual Contests must read saved progress through the shared storage-health adapter");
+assert.match(virtualContestSource, /contestStore\.save\(state\.saved\)/, "Virtual Contests must report failed writes through the shared adapter");
 
 function makeStorage(seed = new Map()) {
   const values = new Map(seed);
