@@ -76,3 +76,10 @@ Passed: `guesstimation/scoring.test.mjs` (23 problems, 22 variants, figures), ta
 - `docs/PARITY.md` was regenerated from the updated 15-course Studies catalogue. Its contents were independently compared with the output of the repository generator logic and matched byte-for-byte.
 - PR #994's evidence sections were corrected to the repository's required headings and fields after the first evidence-gate run rejected the initial format.
 - The first Site navigation run found the stale capability matrix; that generated-file defect is corrected. Current-head CI still needs to rerun after these follow-up commits. No pass is claimed until it does.
+
+
+## Published-topic boundary correction — 20 December 2026
+
+- The first Content Processing Engine run caught a real boundary regression: the registration imported the internal `GUESSTIMATION_TOPICS` outline directly, which the learner-facing curriculum boundary test correctly rejects.
+- Added `guesstimation/published-topics.mjs`, which derives published topic IDs from actual `LESSONS` and requires metadata for every published lesson. The Studies registration now consumes this explicit published-topic list; internal stages/coverage remain outside the learner page and registration.
+- Extended the boundary test to assert that published topic IDs exactly match the six actual lessons and that both topic and lesson records are registered. This keeps the course catalogue accurate without exposing internal stage outlines.
