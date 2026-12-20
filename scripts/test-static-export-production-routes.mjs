@@ -99,6 +99,7 @@ test("production smoke covers the MT200 practice workspace and all four publishe
 });
 
 test("pull-request static-asset validation is isolated from production deploy concurrency", () => {
+  assert.ok(deployWorkflow.includes('"scripts/homepage-script-references.mjs"'), "helper changes must trigger PR validation");
   assert.ok(
     deployWorkflow.includes("limitless-cloudflare-validation-pr-"),
     "pull-request validation must use a PR-specific concurrency group",
