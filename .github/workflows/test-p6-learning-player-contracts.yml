@@ -39,6 +39,10 @@ on:
       - "codeforces-red/featured-contests.mjs"
       - "codeforces-red/featured-contests.test.mjs"
       - "codeforces-red/catalogue-selection.test.mjs"
+      - "codeforces-red/codeforces-practice.js"
+      - "scripts/test-codeforces-practice-ui.mjs"
+      - "scripts/test-codeforces-practice-worker.mjs"
+      - "worker.js"
       - "scripts/build-codeforces-catalogue.mjs"
       - "meta/index.html"
       - "meta/meta.js"
@@ -156,6 +160,10 @@ jobs:
           node --check ../codeforces-red/codeforces-problems.js
           node --check ../scripts/build-codeforces-catalogue.mjs
           node ../codeforces-red/catalogue-selection.test.mjs
+          node --check ../codeforces-red/codeforces-practice.js
+          node ../scripts/test-codeforces-practice-ui.mjs
+          node --check ../worker.js
+          node ../scripts/test-codeforces-practice-worker.mjs
           node ../codeforces-red/featured-contests.test.mjs
           node ../codeforces-red/cp-scroll-usability.test.mjs
           if [ "${{ matrix.project }}" = "probability-source" ]; then node --experimental-strip-types --experimental-loader ../shared/learning-player/ts-extension-loader.mjs app/lib/learning-intelligence.test.mjs; node scripts/test-reward-standard.mjs; fi
