@@ -156,7 +156,7 @@ assert.match(rootHomepage.headers.get("content-type") || "", /text\/html/i, "Exp
 const rootHtml = await rootHomepage.text();
 assert.match(rootHtml, /<html\b/i, "Expected a root HTML document");
 const rootScriptPaths = new Set(
-  [...rootHtml.matchAll(/<script\\b[^>]*\\bsrc\\s*=\\s*["']([^"']+)["']/gi)]
+  [...rootHtml.matchAll(/<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/gi)]
     .map(([, source]) => new URL(source, new URL("/", origin)).pathname),
 );
 for (const asset of homepageAssets) {

@@ -34,7 +34,7 @@ test("production smoke resolves relative and root-absolute homepage script refer
   const expected = ["/hub-theme.js", "/limitless.js", "/studies-catalog.js", "/home-dashboard.js", "/site-search.js"];
   for (const path of expected) assert.ok(homepageAssetsBlock[1].includes(path), "production smoke is missing " + path);
   assert.ok(verifier.includes("rootScriptPaths.has(asset.path)"), "root HTML must resolve each tested script URL");
-  assert.match(verifier, /new URL\\(source, new URL\\("\\/", origin\\)\\)\\.pathname/,
+  assert.match(verifier, /new URL\(source, new URL\("\/", origin\)\)\.pathname/,
     "relative and root-absolute script URLs must resolve against the homepage origin");
   assert.ok(verifier.includes("for (const asset of homepageAssets)") && verifier.includes("fetchUntil(asset.path"), "each homepage script must be fetched");
   assert.ok(verifier.includes("asset.contentType") && verifier.includes("arrayBuffer()"), "homepage script MIME type and non-empty body must be checked");
@@ -43,7 +43,7 @@ test("production smoke resolves relative and root-absolute homepage script refer
 
 test("script URL normalization handles relative and root-absolute src values", () => {
   const paths = new Set(
-    [...'<script defer src="hub-theme.js"></script><script defer src="/limitless.js"></script>'.matchAll(/<script\\b[^>]*\\bsrc\\s*=\\s*["']([^"']+)["']/gi)]
+    [...'<script defer src="hub-theme.js"></script><script defer src="/limitless.js"></script>'.matchAll(/<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/gi)]
       .map(([, source]) => new URL(source, "https://example.test/").pathname),
   );
   assert.ok(paths.has("/hub-theme.js"));
@@ -104,7 +104,7 @@ test("pull-request static-asset validation is isolated from production deploy co
   );
   assert.ok(
     deployWorkflow.includes("limitless-cloudflare-production"),
-    "push and workflow_dispatch deployments must retain one serialized production group",
+    "manual production releases must retain one serialized production group",
   );
   assert.match(
     deployWorkflow,
@@ -115,9 +115,9 @@ test("pull-request static-asset validation is isolated from production deploy co
 
 
 test("production deployment is manual-only and cannot run on a main push", () => {
-  assert.doesNotMatch(deployWorkflow, /^\\s*push:/m, "production deployment must not trigger automatically on main pushes");
-  assert.match(deployWorkflow, /^\\s*workflow_dispatch:/m, "production deployment must remain manually dispatchable");
-  assert.match(deployWorkflow, /if: github\\.ref == 'refs\\/heads\\/main'/, "manual production release must be restricted to main");
+  assert.doesNotMatch(deployWorkflow, /^\s*push:/m, "production deployment must not trigger automatically on main pushes");
+  assert.match(deployWorkflow, /^\s*workflow_dispatch:/m, "production deployment must remain manually dispatchable");
+  assert.match(deployWorkflow, /if: github\.ref == 'refs\/heads\/main'/, "manual production release must be restricted to main");
 });
 
 test("production deployment preserves the last published Bookkeys output during the migration hold", () => {
@@ -137,11 +137,11 @@ test("production deployment preserves the last published Bookkeys output during 
 
 
 test("deployment-workflow-only changes cannot deploy without manual dispatch", () => {
-  assert.doesNotMatch(deployWorkflow, /^\\s*push:/m, "workflow changes must not trigger an automatic production release");
-  assert.match(deployWorkflow, /^\\s*workflow_dispatch:/m, "a manual release path must remain available");
+  assert.doesNotMatch(deployWorkflow, /^\s*push:/m, "workflow changes must not trigger an automatic production release");
+  assert.match(deployWorkflow, /^\s*workflow_dispatch:/m, "a manual release path must remain available");
 });
 
 test("Bookkeys legacy-route restoration remains behind manual production release", () => {
-  assert.match(deployWorkflow, /^\\s*workflow_dispatch:/m, "Bookkeys route changes must remain behind manual release");
-  assert.doesNotMatch(deployWorkflow, /^\\s*push:/m, "Bookkeys route changes must not auto-deploy on main");
+  assert.match(deployWorkflow, /^\s*workflow_dispatch:/m, "Bookkeys route changes must remain behind manual release");
+  assert.doesNotMatch(deployWorkflow, /^\s*push:/m, "Bookkeys route changes must not auto-deploy on main");
 });
