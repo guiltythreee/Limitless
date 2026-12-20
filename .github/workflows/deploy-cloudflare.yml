@@ -62,6 +62,10 @@ on:
       - "scripts/verify-static-export-pages.mjs"
       - "scripts/test-static-export-pages.mjs"
       - ".github/workflows/deploy-cloudflare.yml"
+      # Restore the legacy Bookkeys route without starting a standalone production release.
+      - "tools/typing/index.html"
+      - "tools/typing/bookkeys.html"
+      - "tools/typing/tests/production-entry.test.mjs"
   workflow_dispatch:
 
 permissions:
