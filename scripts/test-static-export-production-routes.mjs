@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { homepageScriptPaths } from "./homepage-script-references.mjs";
 
 const deployWorkflow = readFileSync(new URL("../.github/workflows/deploy-cloudflare.yml", import.meta.url), "utf8");
+const dispatchWorkflow = readFileSync(new URL("../.github/workflows/dispatch-cloudflare-deploy.yml", import.meta.url), "utf8");
 
 const verifier = readFileSync(new URL("./verify-static-assets-production.mjs", import.meta.url), "utf8");
 const routesBlock = verifier.match(/const routes = \[([\s\S]*?)\];/);
@@ -150,13 +151,13 @@ test("pull-request static-asset validation is isolated from production deploy co
 });
 
 
-test("production deployment runs on main pushes only after every export is fresh", () => {
-  assert.match(deployWorkflow, /^\s*push:\s*\n\s*branches:\s*\n\s*- main/m, "production deployment must react to mainline updates");
-  assert.match(deployWorkflow, /^\s*workflow_dispatch:/m, "an explicit manual release path must remain available");
-  assert.match(deployWorkflow, /if: github\.ref == 'refs\/heads\/main'/, "production deployment must be restricted to main");
-  assert.match(deployWorkflow, /stale=\(\)/, "the preflight must collect stale exports");
-  assert.match(deployWorkflow, /GITHUB_EVENT_NAME.*push[\s\S]*stale\+=/,
-    "automatic main pushes must wait rather than deploy when a generated export is stale");
+test("production release owner remains manual-dispatch-only and main-restricted", () => {
+  assert.doesNotMatch(deployWorkflow, /^\s*push:/m, "the privileged deployment owner must not run directly on push");
+  assert.match(deployWorkflow, /^\s*workflow_dispatch:/m, "the existing release owner must remain dispatchable");
+  assert.match(deployWorkflow, /if: github\.ref == 'refs\/heads\/main'/, "the release owner must remain restricted to main");
+  assert.match(deployWorkflow, /AUTO_RELEASE/, "the owner must distinguish trusted automatic dispatches from manual releases");
+  assert.match(deployWorkflow, /automatic deployment skipped: generated exports are stale/,
+    "automatic dispatches must skip stale exports rather than deploy them");
   assert.match(deployWorkflow, /steps\.export-freshness\.outputs\.ready == 'true'/,
     "all deployment and post-deploy verification steps must depend on successful export freshness");
 });
@@ -177,10 +178,16 @@ test("production deployment preserves the last published Bookkeys output during 
 });
 
 
-test("deployment-workflow changes use the same guarded mainline release path", () => {
-  assert.match(deployWorkflow, /^\s*push:\s*\n\s*branches:\s*\n\s*- main/m, "workflow changes merged to main must enter the guarded release path");
-  assert.match(deployWorkflow, /stale=\(\)/, "workflow changes must not bypass export freshness");
-  assert.match(deployWorkflow, /^\s*workflow_dispatch:/m, "a manual release path must remain available");
+test("trusted mainline dispatcher requests the existing release owner without running deployment code", () => {
+  assert.match(dispatchWorkflow, /^\s*push:\s*\n\s*branches:\s*\n\s*- main/m, "automatic dispatch must trigger only on main pushes");
+  assert.match(dispatchWorkflow, /if: github\.event_name == 'push' && github\.ref == 'refs\/heads\/main'/,
+    "dispatcher must fail closed outside trusted main pushes");
+  assert.match(dispatchWorkflow, /actions:\s*write/, "dispatcher needs only Actions permission to request workflow_dispatch");
+  assert.match(dispatchWorkflow, /contents:\s*read/, "dispatcher must not need repository content write access");
+  assert.ok(dispatchWorkflow.includes('gh workflow run deploy-cloudflare.yml --repo "$GITHUB_REPOSITORY" --ref main -f automatic=true'),
+    "dispatcher must invoke the existing release owner on main with the automatic freshness behavior");
+  assert.match(deployWorkflow, /workflow_dispatch:[\s\S]*automatic:/,
+    "the existing release owner must accept the dispatcher's automatic flag");
 });
 
 test("Bookkeys legacy-route restoration does not activate the unfinished Next.js migration", () => {
