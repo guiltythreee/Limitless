@@ -1,5 +1,4 @@
 import type { StudyDisciplineRegistration } from "../shared/studies/contracts";
-import { LESSONS } from "./lessons.mjs";
 import { GUESSTIMATION_PUBLISHED_TOPICS } from "./published-topics.mjs";
 
 /**
