@@ -1,4 +1,7 @@
-import { chromium } from "playwright";
+import { createRequire } from "node:module";
+
+const require = createRequire(new URL("../tooling/web-quality/package.json", import.meta.url));
+const { chromium } = require("playwright");
 
 const rawOrigin = process.env.LIMITLESS_PERF_ORIGIN || "https://limitless.beyondthelimits.workers.dev";
 const origin = new URL(rawOrigin);
