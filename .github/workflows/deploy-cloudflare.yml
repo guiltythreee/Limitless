@@ -46,7 +46,7 @@ jobs:
         run: node scripts/verify-static-assets-production.mjs --check-config
 
   deploy:
-    if: github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
