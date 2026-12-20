@@ -1,23 +1,22 @@
-**Last updated:** 2026-12-20 (IST; current main `fcd09fe95506dc5a78255f2c9aaa07555cb6c8fc`; latest recorded production Worker `e31fea6e-f3c8-4ad8-803e-7fdec205605f`; no production release initiated).
+**Last updated:** 2026-12-20 (IST; current main `5d7df48e82bf33aef74a545f872acab8440a1e49`; latest recorded production Worker `e31fea6e-f3c8-4ad8-803e-7fdec205605f`; no production release initiated).
 
-## Current checkpoint — read-only production smoke passed (PR #946 open)
+## Current checkpoint — production smoke verified; GET-only workflow merged
 
-- **Current main:** `fcd09fe95506dc5a78255f2c9aaa07555cb6c8fc`. PR #946 is open from `test/read-only-production-smoke-20261220`; its initial head was `4f8885db13d33805f4de1a4470364f4b6c2036ee`.
-- **Production Worker verified:** `e31fea6e-f3c8-4ad8-803e-7fdec205605f`, the latest recorded deployed version. GitHub Actions read-only smoke [#50636121163](https://github.com/guiltythreee/Limitless/actions/runs/50636121163) passed against the production origin with the Cloudflare Worker-version override header.
-- **Verified:** all 13 published module/dashboard HTML routes; root homepage references all five expected scripts and each script returns JavaScript; all 17 Lectern viewer assets return expected content types; MT200 Papers I–IV contain 22/22/22/21 unique questions with matching model solutions (87 total); anonymous dashboard API access returns 401 with private/no-store headers; all 12 checked build-only/source paths remain unpublished. Static asset exclusion policy also passed (8 required exclusions and 6 published module roots retained).
+- **PR #946 merged:** [PR #946](https://github.com/guiltythreee/Limitless/pull/946) merged as `5d7df48e82bf33aef74a545f872acab8440a1e49`. It adds a reusable GitHub Actions workflow for read-only production verification and a GET-only mode in the existing verifier. The backup branch `backup/pre-readonly-production-smoke-20261220` preserves the pre-change main base; `backup/pr946-tested-head-20261220` preserves the tested PR head.
+- **Production Worker verified:** `e31fea6e-f3c8-4ad8-803e-7fdec205605f`, the latest recorded deployed version. The exact PR-head smoke [#50636277876](https://github.com/guiltythreee/Limitless/actions/runs/50636277876) passed against `https://limitless.beyondthelimits.workers.dev`, with the Cloudflare Worker-version override header.
+- **Verified:** all 13 published module/dashboard HTML routes; root homepage references all five expected scripts and each script returns JavaScript; all 17 Lectern viewer assets return expected content types; MT200 Papers I–IV contain 22/22/22/21 unique questions with matching model solutions (87 total); anonymous dashboard API access returns 401 with private/no-store headers; all 12 checked build-only/source paths remain unpublished. Static asset exclusion policy passed (8 required exclusions and 6 published module roots retained).
 - **Strict read-only execution:** `LIMITLESS_READ_ONLY=1` skipped the verifier's single POST method-rejection probe. Logs explicitly state no non-GET requests were sent. The smoke performed GET requests only.
-- **Release boundary:** PR #946's Cloudflare workflow policy validation [#50636121138](https://github.com/guiltythreee/Limitless/actions/runs/50636121138) passed; its production deploy job was skipped. No deploy, rollback, Cloudflare configuration change, database write or user-data mutation occurred. Production release remains manual-only via `workflow_dispatch` from `main`.
-- **PR status:** #946 remains open and unmerged. The first Agent PR evidence-gate run failed because the PR body lacked the parser's exact required section headings; the body has been corrected and a new evidence run is pending. Other broad CI jobs were still running at this checkpoint. Do not merge until exact-head required checks pass.
-- **Separate unresolved issue:** this confirms the last recorded Worker version and resolves the previous verifier URL-normalization false failure. It does not reproduce or resolve the original browser-specific pending-script symptom; an affected-browser HAR/trace is still required.
+- **Exact-head CI:** Agent PR evidence gate [#50636313974](https://github.com/guiltythreee/Limitless/actions/runs/50636313974), site navigation [#50636277881](https://github.com/guiltythreee/Limitless/actions/runs/50636277881), dashboard contracts [#50636277924](https://github.com/guiltythreee/Limitless/actions/runs/50636277924), static export staging [#50636277913](https://github.com/guiltythreee/Limitless/actions/runs/50636277913), open-source tooling [#50636278121](https://github.com/guiltythreee/Limitless/actions/runs/50636278121), backlog sync [#50636277870](https://github.com/guiltythreee/Limitless/actions/runs/50636277870), and read-only smoke all passed. The Cloudflare workflow policy validation [#50636277938](https://github.com/guiltythreee/Limitless/actions/runs/50636277938) passed and its deploy job was skipped.
+- **Evidence-gate correction:** the first two Agent PR evidence attempts failed because the PR body lacked the parser's exact required headings and a prose validation result. The PR body was corrected; the final evidence gate passed. No independent human review was submitted on #946; the change was a narrow, reversible, read-only infrastructure change and all applicable exact-head checks passed.
+- **Release boundary:** `.github/workflows/deploy-cloudflare.yml` still has no `push` trigger; production release remains manual via `workflow_dispatch` from `main`. No production deploy, rollback, Cloudflare configuration change, database write or user-data mutation occurred as part of #946. Latest recorded Worker remains `e31fea6e-f3c8-4ad8-803e-7fdec205605f`.
+- **Separate unresolved issue:** this confirms the last recorded Worker version and clears the previous verifier URL-normalization false failure. It does not reproduce or resolve the original browser-specific pending-script symptom; an affected-browser HAR/trace is still required.
 
 ### Next actions
 
-1. Finish PR #946 exact-head checks after the corrected evidence gate; merge only when all required checks pass.
-2. Keep production release held; no dispatch is needed for this verification.
-3. Continue the browser-specific pending-script investigation only with an affected-browser HAR/trace.
+1. Keep the production release held; use the new manual read-only workflow with an explicitly supplied Worker version UUID for future checks.
+2. Continue the browser-specific pending-script investigation only with an affected-browser HAR/trace.
 
 ---
-
 
 ## Current checkpoint — Calculus depth batches merged; production release remains held
 
