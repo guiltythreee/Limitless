@@ -59,8 +59,8 @@ test("publisher pushes only its generated branch and opens a PR", () => {
 });
 
 test("Statistics caller keeps its build and wires the exact artifact and freshness inputs", () => {
-  const publisherPinLine = statistics.split("\n").find((entry) => entry.includes("publish-static-export.yml@")) || "";
-  assert.match(publisherPinLine.split("@").pop().trim(), /^[0-9a-f]{40}$/);
+  assert.match(statistics, /uses: \\$\\/\\.github\\/workflows\\/publish-static-export\\.yml/);
+  assert.doesNotMatch(statistics, /publish-static-export\\.yml@/);
   assert.match(statistics, /artifact_name: statistics-export-\$\{\{ github\.sha \}\}/);
   assert.match(statistics, /source_pathspecs_json: /);
   assert.ok(statistics.includes("scripts/derive-static-export-build-id.mjs"));
