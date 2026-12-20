@@ -45,7 +45,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: virtual-contests-browser-\${{ github.event.pull_request.number || github.ref }}
+  group: virtual-contests-browser-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
