@@ -49,3 +49,28 @@ test("parity-report generator edits do not queue production deployment", () => {
   assert.ok(ignored, "production deployment must declare push path exclusions");
   assert.ok(ignored[1].includes('"scripts/generate-parity-matrix.mjs"'), "parity-report generator edits must not trigger production deployment");
 });
+
+
+test("production deployment preserves the last published Bookkeys output during the migration hold", () => {
+  // Do not rebuild/copy the unfinished Next.js migration over the existing published route.
+  for (const retiredStep of [
+    "Install Bookkeys dependencies",
+    "Build production Bookkeys app",
+    "Stage production Bookkeys app",
+    "Verify deployed Bookkeys routes and static assets",
+    "Verify Bookkeys renders inside the production iframe",
+  ]) {
+    assert.ok(!deployWorkflow.includes(retiredStep), `Bookkeys release step must remain disabled: ${retiredStep}`);
+  }
+  assert.match(deployWorkflow, /Verify Maths Trainer production experience/, "Maths Trainer production smoke must remain enabled");
+});
+
+
+test("deployment-workflow-only changes do not start a production release", () => {
+  const ignored = deployWorkflow.match(/paths-ignore:\s*([\s\S]*?)\n\s+workflow_dispatch:/);
+  assert.ok(ignored, "production deployment must declare push path exclusions");
+  assert.ok(
+    ignored[1].includes('".github/workflows/deploy-cloudflare.yml"'),
+    "merging a deployment policy change must not itself trigger production deployment",
+  );
+});
