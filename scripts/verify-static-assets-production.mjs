@@ -1,4 +1,5 @@
 import { inspectStaticExportHomepage } from "./verify-static-export-pages.mjs";
+import { homepageScriptPaths } from "./homepage-script-references.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
@@ -155,10 +156,8 @@ const rootHomepage = await fetchUntil("/", (value) => value.status === 200, "HTT
 assert.match(rootHomepage.headers.get("content-type") || "", /text\/html/i, "Expected HTML at the root homepage");
 const rootHtml = await rootHomepage.text();
 assert.match(rootHtml, /<html\b/i, "Expected a root HTML document");
-const rootScriptPaths = new Set(
-  [...rootHtml.matchAll(/<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/gi)]
-    .map(([, source]) => new URL(source, new URL("/", origin)).pathname),
-);
+const rootUrl = new URL("/", origin);
+const rootScriptPaths = homepageScriptPaths(rootHtml, rootUrl);
 for (const asset of homepageAssets) {
   assert.ok(rootScriptPaths.has(asset.path), `Root homepage does not reference expected script ${asset.path}`);
 }
