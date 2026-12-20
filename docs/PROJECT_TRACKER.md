@@ -1,23 +1,5 @@
-**Last updated:** 2026-12-20 (IST; current main `875ac62b119fae54bc01ad95f39b3f3a04ea8267`; latest successful production deployment remains run [#50510440846](https://github.com/guiltythreee/Limitless/actions/runs/50510440846) on deployed commit `3c58e3137c0bf26ed99c07bf33f9f775ec856f60`, Worker version `a901d121-f2ff-47ec-8d93-524926b506bd`). Main deployment attempt [#50601186451](https://github.com/guiltythreee/Limitless/actions/runs/50601186451) failed at the stale Metallurgy export freshness gate before deployment; no new Worker version was deployed.
+**Last updated:** 2026-12-19 (IST; current main `bfb5c583666cf73a73f8d5db998f5150116715a8`; latest production deployment is run [#50510440846](https://github.com/guiltythreee/Limitless/actions/runs/50510440846) on deployed commit `3c58e3137c0bf26ed99c07bf33f9f775ec856f60`, Worker version `a901d121-f2ff-47ec-8d93-524926b506bd`).
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
-
-
-## Cloudflare/static-export release checkpoint — 20 December 2026
-
-**Current main:** `875ac62b119fae54bc01ad95f39b3f3a04ea8267`. No production deployment or Cloudflare account-setting change has occurred during this checkpoint.
-
-- **RSC pre-decode guard:** [PR #895](https://github.com/guiltythreee/Limitless/pull/895), head `671124fc59ca8a5c6a2af626b073366fe6ebfe37`, 7 ahead / 0 behind. Main #906's MT200 solution-extraction correction was integrated without overlapping the 15 RSC prototype paths. Previous head `18f8c29` is preserved at `backup/pr-895-before-main-906-sync-20261220`; its 15 exact-head workflows passed. Fresh checks on `671124f` are running/queued. This is local two-Worker mismatch recovery only, not a production version-affinity or global-propagation solution.
-- **Metallurgy export:** [PR #897](https://github.com/guiltythreee/Limitless/pull/897), current head `f64d01f3560b8da965378e73853b96c824116ba1`, 1 ahead / 0 behind. Its `metallurgy/.source-commit` marker now equals `875ac62`. Current-main source build/publisher [#50605808737](https://github.com/guiltythreee/Limitless/actions/runs/50605808737) passed; exact-head five-module stage [#50606050810](https://github.com/guiltythreee/Limitless/actions/runs/50606050810) and current evidence checks remain pending. Merging it triggers production deployment.
-- **Bookkeys deployment hold:** [PR #907](https://github.com/guiltythreee/Limitless/pull/907), current head `22a26cc1a7891bb6621f2c41b1f57f79200c4099`, 6 ahead / 0 behind. It removes the unfinished Bookkeys production build/copy and Bookkeys-specific production smoke steps while retaining Maths Trainer's dependency installation and browser checks. Existing `tools/typing/bookkeys-app/` output is preserved. Exact-head checks are pending. Its own workflow-only merge is excluded from the production deploy trigger.
-- **Cloudflare rollout:** [issue #890](https://github.com/guiltythreee/Limitless/issues/890) remains open. Version URLs use production resources and expire when their Worker version is deleted under retention; Cloudflare's version routing can still send separate HTML and asset requests to different versions during propagation. The read-only account settings check (`subdomain.enabled`, `subdomain.previews_enabled`, `subdomain.preview_url_suffix`) has not yet been performed. Do not enable Version URLs or change production configuration as part of the prototype.
-- **Release order:** complete PR #907 checks first; then complete PR #897 exact-head staging and independent review before any authorized production deployment. Keep PR #895 separate: it changes Worker behavior and also requires independent review plus the issue #890 production rollout gate.
-
-### Next actions
-
-1. Finish exact-head CI for PRs #895 and #907; do not count historical-head results as current validation.
-2. Merge PR #907 only after its deterministic checks pass; it must not trigger production deployment.
-3. Finish PR #897 exact-head staging and review; only deploy after explicit release authorization and post-deploy route verification.
-4. Complete the read-only Cloudflare account settings check for issue #890; keep production Version URL settings unchanged until the design is accepted.
 
 ## Studies capability declaration parity — recovery checkpoint (19 December 2026)
 
