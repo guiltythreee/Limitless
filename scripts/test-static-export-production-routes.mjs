@@ -121,7 +121,7 @@ test("production deployment is manual-only and explicitly requires dispatch from
   assert.match(deployWorkflow, /^\s*workflow_dispatch:/m, "authorized maintainers must retain manual release dispatch");
   assert.match(
     deployWorkflow,
-    /deploy:\\n\\s+if: github\\.event_name == 'workflow_dispatch' && github\\.ref == 'refs\\/heads\\/main'/,
+    /deploy:\n\s+if: github\.event_name == 'workflow_dispatch' && github\.ref == 'refs\/heads\/main'/,
     "production deploy job must run only for an explicit manual dispatch from main",
   );
 });
