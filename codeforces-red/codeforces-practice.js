@@ -97,6 +97,8 @@
       ).join('') : '<p class="cf-empty">No sample tests were published in this statement.</p>';
       setStatus(samples.length ? 'Statement loaded · ' + samples.length + ' sample tests ready.' : 'Statement loaded · no sample tests were found.');
     } catch (error) {
+      // A failed older request must not overwrite the state of a newer problem selection.
+      if (activeProblem !== problem) return;
       $('cf-practice-statement').innerHTML = '<p class="cf-empty">' + escapeHtml(error.message || 'Problem statement unavailable.') + '</p>';
       $('cf-practice-sample-list').innerHTML = '<p class="cf-empty">Sample tests are unavailable until the statement loads.</p>';
       $('cf-practice-sample-count').textContent = 'Unavailable';
