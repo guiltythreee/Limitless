@@ -40,6 +40,20 @@ test("production smoke resolves same-origin relative and root-absolute homepage 
   assert.ok(verifier.includes('fetchUntil("/", (value) => value.status === 200'), "root homepage must be fetched");
 });
 
+test("the checked-in root homepage references every expected same-origin script", () => {
+  const homepage = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const paths = homepageScriptPaths(homepage, new URL("https://limitless.example/"));
+  for (const path of [
+    "/hub-theme.js",
+    "/limitless.js",
+    "/studies-catalog.js",
+    "/home-dashboard.js",
+    "/site-search.js",
+  ]) {
+    assert.ok(paths.has(path), "root homepage must reference " + path);
+  }
+});
+
 test("homepage script resolver accepts relative, dot-relative and root-absolute same-origin URLs", () => {
   const origin = "https://limitless.example";
   for (const source of [
