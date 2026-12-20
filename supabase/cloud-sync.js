@@ -19,6 +19,7 @@
   const RETRY_BASE_MS = 1000;
   const RETRY_MAX_MS = 30000;
   const original = {
+    getItem: Storage.prototype.getItem,
     setItem: Storage.prototype.setItem,
     removeItem: Storage.prototype.removeItem,
     clear: Storage.prototype.clear
@@ -31,6 +32,7 @@
   let timer = null;
   let inFlight = Promise.resolve();
   let pending = new Map();
+  let revisionByKey = new Map();
   let pendingOwnerUserId = null;
   let guestChanges = new Map();
   let externalSignoutCleanup =
@@ -67,7 +69,7 @@
   }
 
   // Keep a per-account outbox in localStorage. If the network is unavailable
-  // or the browser closes before an upsert finishes, the next session can
+  // or the browser closes before a compare-and-set request finishes, the next session can
   // replay these exact local writes after hydrating that same account.
   function persistPending(userId = activeUserId) {
     if (!userId) return true;
@@ -94,11 +96,15 @@
       for (const row of rows) {
         if (!row || !isSyncable(row.storage_key) || typeof row.is_deleted !== "boolean") continue;
         if (!row.is_deleted && typeof row.value_text !== "string") continue;
-        pending.set(row.storage_key, {
+        const restored = {
           storage_key: row.storage_key,
           value_text: row.is_deleted ? null : row.value_text,
           is_deleted: row.is_deleted
-        });
+        };
+        if (Number.isInteger(row.base_revision) && row.base_revision >= 1) restored.base_revision = row.base_revision;
+        else if (row.base_revision === null) restored.base_revision = null;
+        if (row.conflict && typeof row.conflict === "object") restored.conflict = row.conflict;
+        pending.set(row.storage_key, restored);
       }
     } catch (error) {
       console.warn("Limitless cloud sync outbox could not be restored:", error.message || error);
@@ -198,7 +204,10 @@
     for (const row of rows) {
       if (row.is_deleted) original.removeItem.call(localStorage, row.storage_key);
       else original.setItem.call(localStorage, row.storage_key, row.value_text);
-      pending.set(row.storage_key, row);
+      pending.set(row.storage_key, {
+        ...row,
+        base_revision: revisionByKey.get(row.storage_key) ?? null
+      });
     }
     suppress = false;
     if (!persistPending(userId)) return false;
@@ -306,55 +315,215 @@
 
   function queueWrite(key, value, deleted) {
     if (suppress || externalSignoutCleanup || !isSyncable(key)) return;
+    const previous = pending.get(key);
     const row = { storage_key: key, value_text: deleted ? null : value, is_deleted: !!deleted };
     if (!activeUserId) {
       guestChanges.set(key, row);
       persistGuest();
       return;
     }
+    if (previous && Object.prototype.hasOwnProperty.call(previous, "base_revision")) {
+      row.base_revision = previous.base_revision;
+    } else if (previous) {
+      // An older outbox with no baseline remains untrusted even if the user
+      // edits the same key while hydration is in flight.
+      if (previous.conflict) row.conflict = previous.conflict;
+    } else if (ready) {
+      row.base_revision = revisionByKey.get(key) ?? null;
+    } else {
+      // While the account is hydrating (or recovering from a failed read), no
+      // trustworthy server baseline is available. Keep the local value but
+      // require an explicit conflict choice instead of guessing a revision.
+    }
+    if (previous?.conflict) row.conflict = previous.conflict;
     pending.set(key, row);
-    persistPending();
+    if (!persistPending()) {
+      setState("error", "Progress is saved locally, but its durable cloud-sync outbox could not be saved. Cloud upload is paused until local storage is writable.");
+      return;
+    }
     if (timer) clearTimeout(timer);
     timer = setTimeout(flush, DEBOUNCE_MS);
+  }
+
+  function conflictSnapshot(row, remote, reason) {
+    return {
+      reason,
+      remote_revision: Number.isInteger(remote?.revision) ? remote.revision : null,
+      remote_value_text: remote?.value_text ?? null,
+      remote_is_deleted: remote?.is_deleted === true,
+      remote_updated_at: remote?.updated_at ?? null
+    };
+  }
+
+  function getConflicts() {
+    return [...pending.values()]
+      .filter(row => row.conflict)
+      .map(row => ({
+        storage_key: row.storage_key,
+        local_value_text: row.value_text,
+        local_is_deleted: row.is_deleted,
+        ...row.conflict
+      }));
+  }
+
+  function publishConflicts(userId) {
+    const conflicts = getConflicts();
+    if (conflicts.length) {
+      setState("conflict", "Some saved records changed on another device. Choose which version to keep.");
+      window.dispatchEvent(new CustomEvent("limitless:cloud-sync-conflict", {
+        detail: { userId, conflicts }
+      }));
+    }
+    return conflicts;
+  }
+
+  async function resolveConflict(storageKey, choice) {
+    if (!ready || !activeUserId || !isSyncable(storageKey) || !["local", "cloud"].includes(choice)) return false;
+    const row = pending.get(storageKey);
+    if (!row?.conflict) return false;
+    const conflict = row.conflict;
+    if (choice === "cloud") {
+      // Refresh the remote snapshot at the moment of choice. A second device
+      // may have advanced the row again since the conflict was first shown.
+      const userId = activeUserId;
+      const beforeReadSession = await client.auth.getSession();
+      if (beforeReadSession?.error || beforeReadSession?.data?.session?.user?.id !== userId) return false;
+      const readResult = await client.from(TABLE)
+        .select("storage_key,value_text,is_deleted,revision,updated_at")
+        .eq("user_id", userId);
+      if (activeUserId !== userId) return false;
+      if (readResult?.error) throw readResult.error;
+      const afterReadSession = await client.auth.getSession();
+      if (afterReadSession?.error || afterReadSession?.data?.session?.user?.id !== userId) return false;
+      // Another tab may have changed the local row while this read was in
+      // flight. Never let a stale button click discard that newer edit.
+      if (pending.get(storageKey) !== row) return false;
+      const latestRemote = (readResult?.data || []).find(item => item.storage_key === storageKey);
+      if (!latestRemote && conflict.remote_revision !== null) {
+        throw new Error("The cloud record is no longer readable. Both saved versions remain preserved.");
+      }
+      if (latestRemote && (!Number.isInteger(latestRemote.revision) || latestRemote.revision < 1)) {
+        throw new Error("The cloud record has no valid revision. Both saved versions remain preserved.");
+      }
+      const previousLocalValue = original.getItem.call(localStorage, storageKey);
+      const previousRevision = revisionByKey.get(storageKey);
+      suppress = true;
+      try {
+        if (!latestRemote || latestRemote.is_deleted) original.removeItem.call(localStorage, storageKey);
+        else if (typeof latestRemote.value_text === "string") original.setItem.call(localStorage, storageKey, latestRemote.value_text);
+      } finally {
+        suppress = false;
+      }
+      if (Number.isInteger(latestRemote?.revision)) revisionByKey.set(storageKey, latestRemote.revision);
+      else revisionByKey.delete(storageKey);
+      pending.delete(storageKey);
+      if (!persistPending(userId)) {
+        pending.set(storageKey, row);
+        if (Number.isInteger(previousRevision)) revisionByKey.set(storageKey, previousRevision);
+        else revisionByKey.delete(storageKey);
+        suppress = true;
+        try {
+          if (previousLocalValue === null) original.removeItem.call(localStorage, storageKey);
+          else original.setItem.call(localStorage, storageKey, previousLocalValue);
+        } finally {
+          suppress = false;
+        }
+        return false;
+      }
+    } else {
+      const previousBaseRevision = row.base_revision;
+      row.base_revision = Number.isInteger(conflict.remote_revision) ? conflict.remote_revision : null;
+      delete row.conflict;
+      if (!persistPending(activeUserId)) {
+        row.base_revision = previousBaseRevision;
+        row.conflict = conflict;
+        return false;
+      }
+      await flush();
+    }
+    if (choice === "cloud" && pending.size) await flush();
+    if (!getConflicts().length && !pending.size && state === "conflict") setState("synced");
+    return true;
   }
 
   async function flush() {
     if (timer) { clearTimeout(timer); timer = null; }
     if (!ready || !activeUserId || !pending.size) return inFlight;
     const userId = activeUserId;
+    if (!persistPending(userId)) {
+      setState("error", "The durable cloud-sync outbox could not be verified locally; no cloud write was attempted.");
+      return inFlight;
+    }
     const batch = [...pending.entries()];
     inFlight = inFlight.then(async () => {
       if (activeUserId !== userId) return;
-      const currentBatch = batch.filter(([key, row]) => pending.get(key) === row);
-      if (!currentBatch.length) return;
-      const payload = currentBatch.map(([, row]) => ({ ...row, user_id: userId }));
-      let uploadResult;
-      try {
-        uploadResult = await client.from(TABLE).upsert(payload, { onConflict: "user_id,storage_key" });
-      } catch (error) {
-        // Some transport failures reject the promise instead of returning
-        // Supabase's { error } result. They need the same bounded retry path.
+      const currentBatch = batch.filter(([key, row]) => pending.get(key) === row && !row.conflict);
+      if (!currentBatch.length) { publishConflicts(userId); return; }
+      for (const [key, row] of currentBatch) {
         if (activeUserId !== userId) return;
-        setState("error", error.message || "Cloud progress could not be uploaded.");
-        if (isRetryableRemoteError(error)) scheduleNetworkRetry(userId);
-        throw error;
+        if (!Object.prototype.hasOwnProperty.call(row, "base_revision") ||
+            (row.base_revision !== null && (!Number.isInteger(row.base_revision) || row.base_revision < 1))) {
+          row.conflict = conflictSnapshot(row, null, "missing-or-invalid-base-revision");
+          if (!persistPending(userId)) throw new Error("Cloud conflict could not be saved to the local outbox.");
+          continue;
+        }
+        let result;
+        try {
+          result = await client.rpc("compare_and_set_user_progress", {
+            p_user_id: userId,
+            p_storage_key: key,
+            p_value_text: row.is_deleted ? null : row.value_text,
+            p_is_deleted: row.is_deleted,
+            p_expected_revision: row.base_revision
+          });
+        } catch (error) {
+          if (activeUserId !== userId) return;
+          setState("error", error.message || "Cloud progress could not be uploaded.");
+          if (isRetryableRemoteError(error)) scheduleNetworkRetry(userId);
+          throw error;
+        }
+        if (activeUserId !== userId) return;
+        if (result?.error) {
+          const error = result.error;
+          setState("error", error.message || "Cloud compare-and-set is unavailable; local progress remains queued.");
+          if (isRetryableRemoteError(error)) scheduleNetworkRetry(userId);
+          throw error;
+        }
+        const outcome = Array.isArray(result?.data) ? result.data[0] : result?.data;
+        if (!outcome || !["applied", "conflict"].includes(outcome.outcome)) {
+          const error = new Error("Cloud compare-and-set returned an invalid response; local progress remains queued.");
+          setState("error", error.message);
+          throw error;
+        }
+        if (outcome.outcome === "conflict") {
+          const latestPending = pending.get(key);
+          const conflictTarget = latestPending && latestPending !== row &&
+            latestPending.base_revision === row.base_revision ? latestPending : row;
+          conflictTarget.conflict = conflictSnapshot(conflictTarget, outcome, "remote-revision-changed");
+          if (!persistPending(userId)) throw new Error("Cloud conflict could not be saved to the local outbox.");
+          continue;
+        }
+        if (Number.isInteger(outcome.revision)) revisionByKey.set(key, outcome.revision);
+        else throw new Error("Cloud compare-and-set did not return the committed revision.");
+        const latestPending = pending.get(key);
+        if (latestPending === row) pending.delete(key);
+        else if (latestPending && latestPending.base_revision === row.base_revision && !latestPending.conflict) {
+          // A newer local edit arrived while this write was in flight. It is
+          // causally after the accepted write, so advance its baseline to the
+          // revision just committed; any subsequent remote edit still fails CAS.
+          latestPending.base_revision = outcome.revision;
+        }
+        if (!persistPending(userId)) throw new Error("Committed cloud progress could not be reconciled with the local outbox.");
       }
-      const { error } = uploadResult;
-      // The user may have signed out or switched accounts while the request
-      // was in flight. Never write the new account's queue into the old
-      // account's outbox or change the new account's sync status.
       if (activeUserId !== userId) return;
-      if (error) {
-        setState("error", error.message || "Cloud progress could not be uploaded.");
-        if (isRetryableRemoteError(error)) scheduleNetworkRetry(userId);
-        throw error;
-      }
-      // Remove only the exact versions sent. A newer write to the same key
-      // made during the request must remain queued for the next batch.
-      for (const [key, row] of currentBatch) if (pending.get(key) === row) pending.delete(key);
-      persistPending(userId);
       retryAttempt = 0;
       clearNetworkRetry();
+      if (publishConflicts(userId).length) return;
+      if (pending.size) {
+        setState("syncing");
+        if (!timer) timer = setTimeout(flush, DEBOUNCE_MS);
+        return;
+      }
       setState("synced");
     }).catch(error => {
       console.warn("Limitless cloud sync:", error.message || error);
@@ -416,6 +585,11 @@
       }
       suppress = false;
 
+      // Capture same-account local state before cloud hydration. If a prior
+      // release could not persist its outbox, a local value that differs from
+      // the cloud must become an explicit conflict, not be silently replaced.
+      const localBeforeHydration = snapshotLocal();
+
       // Legacy Bookkeys/Lectern cloud rows are left untouched. The explicit
       // sync allowlist below ignores them; the database trigger blocks new
       // writes from both current and outdated clients.
@@ -423,7 +597,7 @@
       try {
         readResult = await client
           .from(TABLE)
-          .select("storage_key,value_text,is_deleted")
+          .select("storage_key,value_text,is_deleted,revision,updated_at")
           .eq("user_id", userId);
       } catch (error) {
         remoteReadFailed = true;
@@ -437,6 +611,42 @@
       if (activeUserId !== userId) { suppress = false; return; }
 
       const remote = new Map((rows || []).map(row => [row.storage_key, row]));
+      revisionByKey.clear();
+      for (const [key, row] of remote) {
+        if (!isSyncable(key)) continue;
+        if (!Number.isInteger(row.revision) || row.revision < 1) {
+          throw new Error("Cloud progress revisions are unavailable. Apply the compare-and-set migration before syncing.");
+        }
+        revisionByKey.set(key, row.revision);
+      }
+      // Outbox entries from pre-CAS clients have no trustworthy base revision.
+      // Preserve them as explicit conflicts instead of silently adopting the
+      // newest remote revision and overwriting another device's progress.
+      for (const [key, row] of pending) {
+        const remoteRow = remote.get(key);
+        if (!Object.prototype.hasOwnProperty.call(row, "base_revision")) {
+          row.conflict = conflictSnapshot(row, remoteRow, "outbox-missing-trustworthy-base-revision");
+        } else if (row.base_revision !== (remoteRow ? remoteRow.revision : null)) {
+          row.conflict = conflictSnapshot(row, remoteRow, "remote-revision-changed-during-offline-period");
+        }
+      }
+      if (previousOwner === userId) {
+        for (const [key, remoteRow] of remote) {
+          if (!isSyncable(key) || pending.has(key) || !localBeforeHydration.has(key)) continue;
+          const localValue = localBeforeHydration.get(key);
+          if (remoteRow.is_deleted || localValue !== remoteRow.value_text) {
+            const localRow = {
+              storage_key: key,
+              value_text: localValue,
+              is_deleted: false,
+              base_revision: remoteRow.revision,
+              conflict: conflictSnapshot(null, remoteRow, "local-value-differs-from-cloud-without-outbox")
+            };
+            pending.set(key, localRow);
+          }
+        }
+      }
+      if (!persistPending(userId)) throw new Error("Revision-aware outbox could not be persisted locally.");
       suppress = true;
       for (const [key, row] of remote) {
         if (!isSyncable(key)) continue;
@@ -444,8 +654,9 @@
         else if (typeof row.value_text === "string") original.setItem.call(localStorage, key, row.value_text);
       }
 
-      // A local edit made while the cloud read was in flight wins over the
-      // snapshot being hydrated and is then uploaded as the newest change.
+      // Preserve pending local values over the hydrated snapshot. Entries
+      // created before readiness without a known baseline are explicit
+      // conflicts and cannot be uploaded until the user resolves them.
       for (const [key, row] of pending) {
         if (row.is_deleted) original.removeItem.call(localStorage, key);
         else original.setItem.call(localStorage, key, row.value_text);
@@ -456,7 +667,7 @@
       const local = snapshotLocal();
       for (const [key, value] of local) {
         if (!remote.has(key) && !pending.has(key)) pending.set(key, {
-          storage_key: key, value_text: value, is_deleted: false, user_id: userId
+          storage_key: key, value_text: value, is_deleted: false, base_revision: null, user_id: userId
         });
       }
 
@@ -466,7 +677,8 @@
       // A successful hydration ends the previous retry streak.
       retryAttempt = 0;
       clearNetworkRetry();
-      setState("synced");
+      if (getConflicts().length) publishConflicts(userId);
+      else setState("synced");
       // Notify local-first module stores that cloud values have replaced or
       // merged their persisted records. Storage.prototype writes are bypassed
       // intentionally during hydration, so the browser will not emit a
@@ -673,9 +885,11 @@
 
   window.LimitlessCloudSync = Object.freeze({
     flush,
+    getConflicts,
     getStatus: () => state,
     isReady: () => ready,
     refresh,
+    resolveConflict,
     resolveGuestProgress
   });
 })();

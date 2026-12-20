@@ -761,3 +761,13 @@ Use issue [#535](https://github.com/guiltythreee/Limitless/issues/535) for the r
 ### Validation still required
 
 Run the new resilience test, existing lesson-content/content-panel tests, Metallurgy regression suite, TypeScript/build checks and exact-head CI. Browser throttling/offline and reconnect acceptance remain unverified until a real browser run. This milestone is route-owned recovery, not a global network layer.
+
+## Cross-device progress consistency — active implementation (20 December 2026)
+
+**Implementation PR:** [#864 — cross-device progress compare-and-set](https://github.com/guiltythreee/Limitless/pull/864), branch `feature/cross-device-progress-cas-current-main`. The branch has been synchronized with `main` at `511b2de38de9942668635113467827548a00abb5`; the PR remains draft. Pre-sync implementation head: `08c12e0d8093e01d294587e319519105597f4ced`.
+
+- Extends the existing `user_progress` mirror and per-account outbox with server-owned monotonic revisions and an authenticated atomic `compare_and_set_user_progress` RPC. Direct browser table writes are revoked; the client has no unconditional-upsert fallback.
+- Stale edits and tombstones retain both versions as explicit conflicts; legacy outbox entries without a trustworthy base revision fail closed. Bookkeys/Lectern data remains device-local and is excluded by client and server safeguards.
+- Regression coverage includes offline-vs-online writes, competing first inserts, in-flight same-key edits, stale tombstones, legacy outboxes, explicit resolution, missing RPC, account switching and storage failures.
+- The pre-sync head's relevant workflows passed, but those results are historical after synchronization. Exact-head CI must complete on the synchronized PR head before the change can be considered validated.
+- **Release gate:** apply and verify `supabase/migrations/20261219_user_progress_compare_and_set.sql` in the intended Supabase project, then complete the disposable two-device acceptance test using synthetic data. The procedure and read-only verification queries are in [`docs/SUPABASE_CAS_RELEASE_RUNBOOK_2026-12-19.md`](SUPABASE_CAS_RELEASE_RUNBOOK_2026-12-19.md). No Supabase migration, live acceptance test or deployment is claimed. Keep PR #864 draft and issue #697 open until the database and acceptance gates pass.

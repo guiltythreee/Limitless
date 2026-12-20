@@ -56,6 +56,75 @@
   backdrop.className = "ll-auth-backdrop";
   backdrop.innerHTML = '<section class="ll-auth-dialog" role="dialog" aria-modal="true" aria-labelledby="ll-auth-title"><button type="button" class="ll-auth-close" aria-label="Close">×</button><h2 id="ll-auth-title">Your Limitless account</h2><p>Sign in to keep your learning identity and progress with you across devices.</p><form><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Password<input name="password" type="password" minlength="8" autocomplete="current-password" required></label><div class="ll-auth-actions"><button type="submit" data-mode="signin">Sign in</button><button type="submit" data-mode="signup">Create account</button></div></form><p class="ll-auth-message" aria-live="polite"></p><p>Email confirmation may be required.</p></section>';
   document.body.append(backdrop);
+
+  // A single shared conflict surface keeps resolution explicit without
+  // exposing saved payloads or silently choosing a device's version.
+  const conflictStyle = document.createElement("style");
+  conflictStyle.textContent = `
+    .ll-sync-conflicts{position:fixed;right:18px;bottom:18px;z-index:10040;width:min(440px,calc(100vw - 36px));max-height:min(70vh,620px);overflow:auto;padding:16px;border:1px solid rgba(211,178,103,.62);border-radius:12px;background:rgba(18,16,24,.98);color:#f5eddf;box-shadow:0 18px 55px #0009}
+    .ll-sync-conflicts[hidden]{display:none}.ll-sync-conflicts h2{margin:0 0 6px;font-size:1rem}.ll-sync-conflicts p{font-size:.82rem;line-height:1.5;opacity:.78}
+    .ll-sync-conflict-item{padding:12px 0;border-top:1px solid rgba(211,178,103,.2)}.ll-sync-conflict-key{font:12px ui-monospace,monospace;overflow-wrap:anywhere;opacity:.82}
+    .ll-sync-conflict-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}.ll-sync-conflict-actions button{padding:8px 10px;border:1px solid #987a42;background:#302718;color:#f5eddf;border-radius:6px;cursor:pointer;font:12px Arial,sans-serif}
+    .ll-sync-conflict-actions button:disabled{opacity:.55;cursor:wait}
+    html[data-theme="light"] .ll-sync-conflicts{background:#fffaf0;color:#30283a;border-color:rgba(122,88,32,.42)}
+    html[data-theme="light"] .ll-sync-conflict-actions button{background:#eee2c8;color:#30283a}
+  `;
+  document.head.append(conflictStyle);
+  const conflictPanel = document.createElement("section");
+  conflictPanel.className = "ll-sync-conflicts";
+  conflictPanel.hidden = true;
+  conflictPanel.setAttribute("aria-live", "polite");
+  conflictPanel.setAttribute("aria-label", "Cloud progress conflicts");
+  const conflictHeading = document.createElement("h2");
+  conflictHeading.textContent = "Progress changed on another device";
+  const conflictIntro = document.createElement("p");
+  conflictIntro.textContent = "Both versions are preserved. Choose which version to keep for each record; Limitless will not merge or overwrite it automatically.";
+  const conflictList = document.createElement("div");
+  conflictPanel.append(conflictHeading, conflictIntro, conflictList);
+  document.body.append(conflictPanel);
+
+  function renderSyncConflicts(conflicts) {
+    const sync = window.LimitlessCloudSync;
+    const items = Array.isArray(conflicts) ? conflicts : (sync?.getConflicts?.() || []);
+    conflictList.replaceChildren();
+    for (const conflict of items) {
+      const item = document.createElement("div");
+      item.className = "ll-sync-conflict-item";
+      const key = document.createElement("div");
+      key.className = "ll-sync-conflict-key";
+      key.textContent = conflict.storage_key;
+      const detail = document.createElement("p");
+      detail.textContent = "This saved record differs from the current cloud version.";
+      const actions = document.createElement("div");
+      actions.className = "ll-sync-conflict-actions";
+      for (const [choice, label] of [["local", "Keep this device's version"], ["cloud", "Use cloud version"]]) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = label;
+        button.addEventListener("click", async () => {
+          button.disabled = true;
+          try {
+            const resolved = await window.LimitlessCloudSync?.resolveConflict?.(conflict.storage_key, choice);
+            if (!resolved) button.disabled = false;
+            renderSyncConflicts();
+          } catch (error) {
+            button.disabled = false;
+            detail.textContent = error?.message || "The conflict could not be resolved. Both versions remain saved.";
+          }
+        });
+        actions.append(button);
+      }
+      item.append(key, detail, actions);
+      conflictList.append(item);
+    }
+    conflictPanel.hidden = items.length === 0;
+  }
+  window.addEventListener("limitless:cloud-sync-conflict", event => renderSyncConflicts(event.detail?.conflicts));
+  window.addEventListener("limitless:cloud-sync-status", event => {
+    if (event.detail?.state === "conflict") renderSyncConflicts();
+  });
+  renderSyncConflicts();
+
   const form = backdrop.querySelector("form"), message = backdrop.querySelector(".ll-auth-message");
   function openAuth() { menu.removeAttribute("open"); trigger.setAttribute("aria-expanded","false"); backdrop.setAttribute("open",""); message.textContent = ""; }
   function closeAuth() { backdrop.removeAttribute("open"); }

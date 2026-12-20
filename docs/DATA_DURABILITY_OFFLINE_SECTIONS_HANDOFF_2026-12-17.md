@@ -171,3 +171,13 @@ Bookkeys book files, book-identifying metadata, chapter maps, drafts, positions,
 - Initial repository base: `7ddc7a01210f65f010e8a7b8197975ebaa1f9844`.
 - No application source, user data, schema, generated export, Supabase row or Cloudflare asset was changed by project registration.
 - Next action: complete Phase 0 inventory and record the exact storage owners, migration/backup capabilities, offline asset boundaries, reusable implementations, test gaps and release-risk matrix.
+
+## Cross-device compare-and-set implementation — 19 December 2026
+
+**Implementation:** [PR #864](https://github.com/guiltythreee/Limitless/pull/864), branch `feature/cross-device-progress-cas-current-main`, based on main `568fad057340d0eb5979f26fd39d48363133f047`. The PR contains the CAS implementation, release runbook and follow-up documentation corrections; use the PR for the current head and file/commit counts. Pre-change source and each subsequent implementation checkpoint are preserved in the backup branches listed in `docs/PROJECT_TRACKER.md`.
+
+- Additive `revision bigint` and authenticated atomic `compare_and_set_user_progress` RPC; existing rows are preserved at revision 1.
+- Direct browser INSERT/UPDATE/DELETE privileges are revoked. The client uses only the RPC and has no unconditional upsert fallback.
+- The existing per-account outbox records `base_revision`; stale writes preserve both versions and require explicit local/cloud resolution. Stale tombstones cannot erase newer cloud values. Pre-CAS entries without a trustworthy revision fail closed.
+- Regression coverage includes offline-vs-online edits, simultaneous first inserts, in-flight same-key edits, stale tombstones, legacy outboxes, explicit resolution and unavailable-RPC behavior.
+- **Production gate:** apply and verify `supabase/migrations/20261219_user_progress_compare_and_set.sql` before merging/deploying. Then run the two-device acceptance scenario using disposable test data. No production migration, live account test or deployment is claimed.
