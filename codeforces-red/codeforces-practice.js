@@ -2,7 +2,7 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const DRAFT_PREFIX = 'limitless.codeforces.practice-draft.v1.';
-  const JUDGE0 = 'https://ce.judge0.com/submissions?base64_encoded=false&wait=true';
+  const JUDGE0 = 'https://ce.judge0.com/submissions';
   const LANGUAGE_ID = 54; // GNU G++17
   let activeProblem = null;
   let samples = [];
@@ -125,13 +125,23 @@
         card.className = 'cf-practice-result';
         card.innerHTML = '<strong>Sample ' + (index + 1) + ' · Running…</strong>';
         $('cf-practice-results').appendChild(card);
-        const response = await fetch(JUDGE0, {
+        const response = await fetch(JUDGE0 + '?base64_encoded=false&wait=false', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify({ source_code: source, language_id: LANGUAGE_ID, stdin: sample.input, cpu_time_limit: 2, cpu_extra_time: 1, memory_limit: 256000 }),
         });
         if (!response.ok) throw new Error('Judge0 returned HTTP ' + response.status + '. It may be rate-limited; retry shortly.');
-        const result = await response.json();
+        const created = await response.json();
+        if (!created.token) throw new Error('Judge0 did not return a submission token.');
+        let result = null;
+        for (let attempt = 0; attempt < 20; attempt++) {
+          await new Promise(resolve => setTimeout(resolve, 800));
+          const poll = await fetch(JUDGE0 + '/' + encodeURIComponent(created.token) + '?base64_encoded=false&fields=stdout,stderr,compile_output,status,time,memory,token', { headers: { Accept: 'application/json' } });
+          if (!poll.ok) throw new Error('Judge0 status request failed (HTTP ' + poll.status + ').');
+          result = await poll.json();
+          if (result.status && result.status.id > 2) break;
+        }
+        if (!result || !result.status || result.status.id <= 2) throw new Error('Judge0 execution is still queued. Retry the sample in a moment.');
         const status = result.status && result.status.description || 'Unknown status';
         const actual = String(result.stdout || '').replace(/\r\n?/g, '\n').trimEnd();
         const expected = String(sample.output || '').replace(/\r\n?/g, '\n').trimEnd();
