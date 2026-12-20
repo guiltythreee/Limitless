@@ -46,5 +46,5 @@ test("reuse-evidence checks are skipped by pull-request author, not by the actor
   const workflow = fs.readFileSync(path.join(__dirname, "../workflows/agent-pr-evidence.yml"), "utf8");
   const authorGuard = "if: github.event.pull_request.user.login != 'dependabot[bot]'";
   assert.equal(workflow.split(authorGuard).length - 1, 2, "both reuse-evidence steps must key off the PR author");
-  assert.doesNotMatch(workflow, /if: github\\.actor != 'dependabot\\[bot\\]'/, "a human editing a Dependabot PR must not enable reuse-evidence parsing");
+  assert.doesNotMatch(workflow, /if: github\.actor != 'dependabot\[bot\]'/, "a human editing a Dependabot PR must not enable reuse-evidence parsing");
 });
