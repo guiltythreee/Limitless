@@ -61,7 +61,7 @@ const routes = [
   "/metallurgy/",
   "/metallurgy/mt200/",
   "/metallurgy/mt200/practice/",
-  "/guesstimation/",
+  ...(process.env.LIMITLESS_READ_ONLY === "1" ? [] : ["/guesstimation/"]),
   "/tools/lectern/",
   "/internal/dev-dashboard/",
 ];
