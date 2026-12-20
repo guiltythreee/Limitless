@@ -29,8 +29,8 @@ const sample = {
   courses: {
     registeredCount: 1, trackedLessonDenominators: 1, plannedSubjectCount: 1,
     semantics: "Taxonomy readiness is not certification.",
-    curriculumTree: { directories: [{ id: "studies", title: "Studies & Disciplines", kind: "directory", children: [{ id: "mathematics", title: "Mathematics", kind: "academic-discipline", children: [{ id: "probability-stochastic", title: "Probability and Stochastic Mathematics", kind: "branch", children: [{ id: "probability", title: "Probability", kind: "subject", readiness: "published", registered: true, description: "Events, random variables and distributions.", courseUnits: [{ id: "probability-course", title: "Probability Archive", kind: "course", route: "/", capabilities: ["theory", "practice"], children: [{ id: "probability-topic", title: "Events", kind: "topic", children: [{ id: "probability-lesson", title: "Sample spaces", kind: "lesson", route: "/probability/?lesson=sample-space", children: [] }] }] }], lessonDenominator: 63, capabilities: ["theory", "practice"], children: [] }] }] }] }], tools: [] },
-    disciplines: [{ id: "probability", title: "Probability", description: "Probability curriculum", href: "/probability/studies/", readiness: "published", courseCount: 1, courseUnits: [{ id: "probability-course", title: "Probability Archive", route: "/", capabilities: ["theory", "practice"] }], lessonDenominator: 63, capabilities: ["theory", "practice"] }],
+    curriculumTree: { directories: [{ id: "studies", title: "Studies & Disciplines", kind: "directory", children: [{ id: "mathematics", title: "Mathematics", kind: "academic-discipline", children: [{ id: "probability-stochastic", title: "Probability and Stochastic Mathematics", kind: "branch", children: [{ id: "probability", title: "Probability", kind: "subject", readiness: "published", registered: true, description: "Events, random variables and distributions.", courseUnits: [{ id: "probability-course", title: "Probability Archive", kind: "course", route: "/", capabilities: ["theory", "practice"], qualityProfile: { profileId: "probability.course.quality.v1", title: "Probability quality profile", profileStatus: "draft", scopeReviewStatus: "pending", prerequisiteReviewStatus: "pending", accessibilityReviewStatus: "pending", independentSampleStatus: "pending", topicCount: 1, topicsWithConceptsCount: 1, conceptCount: 2, canonicalElementCount: 3, illustrationAssetCount: 0, workedExampleCount: 1, practiceFamilyCount: 1, outcomeCount: 1, outcomeEvidence: { teaching: 1, demonstration: 1, practice: 1, assessment: 0 }, lessonCount: 1, lessonEvidence: { teaching: 1, demonstration: 1, practice: 1, assessment: 0 }, referenceCount: 2, verifiedReferenceCount: 0, pendingReferenceCount: 2, sourceRevision: null }, children: [{ id: "probability-topic", title: "Events", kind: "topic", qualityEvidence: { profileId: "probability.course.quality.v1", mapped: true, conceptCount: 2, canonicalElementCount: 3, illustrationAssetCount: 0, workedExampleCount: 1, practiceFamilyCount: 1 }, children: [{ id: "probability-lesson", title: "Sample spaces", kind: "lesson", route: "/probability/?lesson=sample-space", qualityEvidence: { profileId: "probability.course.quality.v1", mapped: true, teaching: true, demonstration: true, practice: true, assessment: false }, children: [] }] }] }], qualityProfiles: [], qualityProfileCount: 1, lessonDenominator: 63, capabilities: ["theory", "practice"], children: [] }] }] }] }], tools: [] },
+    disciplines: [{ id: "probability", title: "Probability", description: "Probability curriculum", href: "/probability/studies/", readiness: "published", courseCount: 1, courseUnits: [{ id: "probability-course", title: "Probability Archive", route: "/", capabilities: ["theory", "practice"] }], qualityProfiles: [], qualityProfileCount: 1, lessonDenominator: 63, capabilities: ["theory", "practice"] }],
     plannedSubjects: [{ id: "stochastic-processes", title: "Stochastic Processes", description: "Planned mathematics subject." }],
     additionalPrograms: [{ id: "cpLearningCentre", title: "Competitive Programming Learning Centre", href: "/codeforces-red/#learning", moduleCount: 30, checkpoints: ["concept", "cpp", "practice"], kind: "learning-track" }],
   },
@@ -46,6 +46,17 @@ const sample = {
   recentMerges: [],
   deployment: { name: "Cloudflare production deployment", status: "completed", conclusion: "success", branch: "main", headSha: "abcdef0123456789", url: "https://github.com/guiltythreee/Limitless/actions/runs/123", updatedAt: "2026-12-17T10:00:00Z" },
 };
+
+// Simulate a source-owned profile whose unit ID has no matching course/topic/lesson
+// node. The Worker exposes it at discipline level rather than silently dropping it.
+const unassignedBrowserProfile = {
+  profileId: "probability.unassigned-profile", title: "Unassigned source profile",
+  profileStatus: "draft", topicCount: 0, topicsWithConceptsCount: 0, conceptCount: 0,
+  outcomeCount: 0, lessonCount: 0, referenceCount: 0, verifiedReferenceCount: 0,
+  pendingReferenceCount: 0, outcomeEvidence: {}, lessonEvidence: {},
+};
+sample.courses.curriculumTree.directories[0].children[0].children[0].children[0].qualityProfiles = [unassignedBrowserProfile];
+sample.courses.curriculumTree.directories[0].children[0].children[0].children[0].qualityProfileCount = 2;
 
 async function openDashboard({ session = { access_token: "test-session" }, apiStatus = 200, payload = sample, viewport = { width: 1280, height: 900 } } = {}) {
   const context = await browser.newContext({ viewport });
@@ -82,10 +93,20 @@ try {
     assert.match(await page.locator("#course-list").textContent(), /63 lessons in the registered completion denominator/);
     assert.match(await page.locator("#course-list").textContent(), /Registered course content/);
     assert.match(await page.locator("#course-list").textContent(), /Sample spaces/);
+    assert.match(await page.locator("#course-list").textContent(), /Curriculum evidence · Draft profile/);
+    assert.match(await page.locator("#course-list").textContent(), /Mapped topic evidence: 2 concepts/);
+    assert.match(await page.locator("#course-list").textContent(), /Mapped lesson evidence — theory · examples · practice · not mapped: assessment/);
     assert.equal(await page.locator('#course-list [data-content-kind="lesson"]').count(), 1);
-    assert.equal(await page.locator("#course-list details").count(), 7);
+    // Seven taxonomy/content disclosures plus two collapsed quality-profile disclosures.
+    assert.equal(await page.locator("#course-list details").count(), 9);
+    assert.match(await page.locator("#course-list").textContent(), /Curriculum evidence profiles/);
+    assert.match(await page.locator("#course-list").textContent(), /Unassigned source profile/);
+    const profileDisclosure = page.locator("#course-list .dev-quality-details");
+    assert.equal(await profileDisclosure.count(), 2);
+    assert.equal(await profileDisclosure.evaluateAll((elements) => elements.every((element) => !element.open)), true);
     await page.locator("#expand-curriculum").click();
     assert.equal(await page.locator("#course-list details[open]").count(), 7);
+    assert.equal(await profileDisclosure.evaluateAll((elements) => elements.every((element) => !element.open)), true);
     await page.locator("#collapse-curriculum").click();
     assert.equal(await page.locator("#course-list details[open]").count(), 0);
     assert.match(await page.locator("#integration-list").textContent(), /Browser quality/);
@@ -99,6 +120,25 @@ try {
     assert.equal(await page.getByRole("status").count(), 1);
     await context.close();
     process.stdout.write("PASS owner session renders the live dashboard and authoritative source links\n");
+  }
+  {
+    const unavailable = structuredClone(sample);
+    const discipline = unavailable.courses.curriculumTree.directories[0].children[0].children[0].children[0];
+    discipline.qualityProfiles = [];
+    discipline.qualityProfileCount = 0;
+    discipline.qualityEvidenceAvailable = false;
+    const course = discipline.courseUnits[0];
+    course.qualityProfile = null;
+    course.qualityEvidenceAvailable = false;
+    const { context, page } = await openDashboard({ payload: unavailable });
+    await page.waitForSelector("#dashboard-content:not([hidden])");
+    const disciplineNotice = page.locator('#course-list .dev-tree-node[data-depth="3"] > .dev-tree-body > .dev-quality-empty');
+    assert.equal(await disciplineNotice.textContent(), "Curriculum evidence catalogue unavailable; profile status not loaded.",
+      "the discipline-level curriculum tree must not report an unavailable catalogue as an unregistered profile");
+    assert.match(await page.locator("#course-list").textContent(), /Curriculum evidence catalogue unavailable; profile status not loaded/);
+    assert.doesNotMatch(await page.locator("#course-list").textContent(), /No curriculum quality profile is registered/);
+    await context.close();
+    process.stdout.write("PASS unavailable evidence source is not misreported as an unregistered profile\n");
   }
   {
     const { context, page, apiCalls } = await openDashboard({ session: null });
@@ -115,6 +155,28 @@ try {
     assert.equal(await page.locator("#dashboard-content").isVisible(), false);
     await context.close();
     process.stdout.write("PASS authenticated non-owners see denial and no project data\n");
+  }
+  {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const page = await context.newPage();
+    let moduleRequests = 0;
+    await page.route("**/home-learning-intelligence.mjs", async (route) => {
+      moduleRequests += 1;
+      if (moduleRequests === 1) await route.abort("failed");
+      else await route.continue();
+    });
+    await page.goto(origin + "/", { waitUntil: "domcontentloaded" });
+    const recovery = page.locator("#learning-intelligence-content");
+    await recovery.locator(".learning-pulse-error[role='alert']").waitFor();
+    assert.match(await recovery.textContent(), /Your saved progress is unchanged/);
+    const reload = page.waitForNavigation({ waitUntil: "domcontentloaded" });
+    await page.getByRole("button", { name: "Reload the page to retry Learning Pulse" }).click();
+    await reload;
+    await recovery.locator(".learning-pulse-summary").waitFor();
+    assert.equal(moduleRequests, 2, "a failed module import is fetched again after a full document reload");
+    assert.match(await recovery.textContent(), /OVERALL SYLLABUS COMPLETION/);
+    await context.close();
+    process.stdout.write("PASS Learning Pulse recovers in a real browser after a failed module fetch and reload retry\n");
   }
   {
     const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
