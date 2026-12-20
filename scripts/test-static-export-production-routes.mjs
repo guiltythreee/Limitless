@@ -27,6 +27,27 @@ test("production smoke covers all five modules and the recovered Lectern route",
 });
 
 
+
+test("production smoke verifies the root homepage and all five deferred homepage scripts", () => {
+  assert.ok(routesBlock, "production verifier must declare its route list");
+  assert.ok(routesBlock[1].includes('" /"'.trim()), "production smoke must request the root homepage");
+  assert.ok(homepageAssetsBlock, "production verifier must declare the homepage script list");
+  const expected = [
+    "/hub-theme.js",
+    "/limitless.js",
+    "/studies-catalog.js",
+    "/home-dashboard.js",
+    "/site-search.js",
+  ];
+  for (const path of expected) {
+    assert.ok(homepageAssetsBlock[1].includes(path), "production smoke is missing " + path);
+    assert.ok(verifier.includes("rootHtml.includes(asset.path)"), "root HTML must reference each tested script");
+  }
+  assert.match(verifier, /for \\(const asset of homepageAssets\\)[\\s\\S]*fetchUntil\\(asset\\.path/);
+  assert.match(verifier, /asset\\.contentType[\\s\\S]*arrayBuffer\\(\\)/);
+  assert.match(verifier, /fetchUntil\\("\\/", \\(value\\) => value\\.status === 200/);
+});
+
 test("production smoke verifies the vendored PDF.js stylesheet and all 16 viewer images", () => {
   assert.ok(viewerAssetsBlock, "production verifier must declare the Lectern viewer asset list");
   const expected = [
