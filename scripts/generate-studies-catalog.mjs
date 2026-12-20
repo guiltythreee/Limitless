@@ -251,8 +251,9 @@ if (process.argv.includes("--write")) {
   let existingEvidenceMatches = false;
   try {
     const assignment = "globalThis.LIMITLESS_CURRICULUM_EVIDENCE =";
-    if (existingEvidence.trimStart().startsWith(assignment)) {
-      const serialized = existingEvidence.trim().slice(assignment.length).trim().replace(/;$/, "");
+    const assignmentIndex = existingEvidence.indexOf(assignment);
+    if (assignmentIndex >= 0) {
+      const serialized = existingEvidence.slice(assignmentIndex + assignment.length).trim().replace(/;$/, "");
       const canonicalize = (value) => {
         if (Array.isArray(value)) return value.map(canonicalize);
         if (value && typeof value === "object") {
