@@ -82,7 +82,7 @@ jobs:
           import re
 
           expected = {
-              ".github/workflows/deploy-cloudflare.yml": "github.ref == 'refs/heads/main'",
+              ".github/workflows/deploy-cloudflare.yml": "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'",
               ".github/workflows/deploy-bookkeys-preview.yml": "github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'",
           }
           for filename, condition in expected.items():
