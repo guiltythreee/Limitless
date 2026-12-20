@@ -1,3 +1,16 @@
+**Latest checkpoint — 20 December 2026 (IST)**
+
+- **Current main:** `3be89192bccc2131077b67cfa6e6a96369798293` (PR #924 merge).
+- **Production deployment:** workflow run [#50628044862](https://github.com/guiltythreee/Limitless/actions/runs/50628044862) deployed Worker version `02f8058e-0db4-4865-a2a9-620acdea5c37`. Deployment succeeded; post-deploy verification failed in the homepage-reference assertion after the preceding route checks passed.
+- **Root cause:** `index.html` declares the homepage scripts with valid document-relative URLs (for example, `src="hub-theme.js"`). `scripts/verify-static-assets-production.mjs` incorrectly searched for the slash-prefixed raw substring `/hub-theme.js`. This caused a false-negative verifier failure before the script HTTP/MIME/body checks. It is not evidence that the deployed homepage or scripts are missing.
+- **PR #924:** merged as `3be89192bccc2131077b67cfa6e6a96369798293`. It defers the Supabase account-script chain; it does not change the five homepage feature scripts, which were already deferred.
+- **PR #928:** [relative homepage script verifier correction](https://github.com/guiltythreee/Limitless/pull/928), branch `fix/production-homepage-script-reference-check-20261220`, current head `518200cffdeca4988c385f7c1213b7739cc5cf5f`. It resolves script `src` URLs against the production origin, checks same-origin/path equality, and adds regression coverage. Local Node helper tests passed 2/2; exact-head GitHub validation is running. Backup: `backup/pre-relative-homepage-script-verifier-fix-20261220` at the current-main SHA above.
+- **PR #925:** manual production-release gate remains open and requires independent human review. Current `main` still deploys on pushes. Do not merge #928 or trigger another production release before #925 is independently reviewed and integrated. No rollback or new release has been initiated.
+
+**Next actions:** finish exact-head validation for #928; independently verify the deployed Worker version and five homepage script assets through a read-only, exact-version check when available; keep production release/rollback actions on hold pending explicit authorization.
+
+---
+
 **Last updated:** 2026-12-20 (IST; current main `8fb15124fc296b8d058f9ab735759f8117a34dc8`; latest successful production deployment [run #50624171044](https://github.com/guiltythreee/Limitless/actions/runs/50624171044), deployed Worker version `7fd72d7f-c72b-44ec-b65f-eb0659db15a6`).
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
