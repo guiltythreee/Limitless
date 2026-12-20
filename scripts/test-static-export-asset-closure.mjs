@@ -168,7 +168,7 @@ test("tracks concrete dynamic Probability chapter assets without treating URL pr
   assert.deepEqual(result.missingReferences, []);
   assert.ok(result.referencedAssets.has("probability/data/book.json"), "literal fetch URLs remain part of the asset closure");
   for (const path of Object.keys(chapterFiles)) {
-    assert.ok(result.referencedAssets.has(path), "dynamic chapter loader must include " + path in the compatibility closure");
+    assert.ok(result.referencedAssets.has(path), "dynamic chapter loader must include " + path + " in the compatibility closure");
   }
   assert.ok(
     ![...result.referencedAssets].some((path) => path.endsWith("chapter-")),
