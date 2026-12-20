@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { homepageScriptPaths } from "./homepage-script-references.mjs";
 
 const deployWorkflow = readFileSync(new URL("../.github/workflows/deploy-cloudflare.yml", import.meta.url), "utf8");
 
@@ -29,16 +30,32 @@ test("production smoke covers all five modules and the recovered Lectern route",
 
 
 
-test("production smoke resolves relative and root-absolute homepage script references", () => {
+test("production smoke resolves same-origin relative and root-absolute homepage script references", () => {
   assert.ok(homepageAssetsBlock, "production verifier must declare the homepage script list");
   const expected = ["/hub-theme.js", "/limitless.js", "/studies-catalog.js", "/home-dashboard.js", "/site-search.js"];
   for (const path of expected) assert.ok(homepageAssetsBlock[1].includes(path), "production smoke is missing " + path);
-  assert.ok(verifier.includes("rootScriptPaths.has(asset.path)"), "root HTML must resolve each tested script URL");
-  assert.match(verifier, /new URL\(source, new URL\("\/", origin\)\)\.pathname/,
-    "relative and root-absolute script URLs must resolve against the homepage origin");
+  assert.ok(verifier.includes("homepageScriptPaths(rootHtml, rootUrl)"), "root HTML script references must use browser URL resolution");
   assert.ok(verifier.includes("for (const asset of homepageAssets)") && verifier.includes("fetchUntil(asset.path"), "each homepage script must be fetched");
   assert.ok(verifier.includes("asset.contentType") && verifier.includes("arrayBuffer()"), "homepage script MIME type and non-empty body must be checked");
   assert.ok(verifier.includes('fetchUntil("/", (value) => value.status === 200'), "root homepage must be fetched");
+});
+
+test("homepage script resolver accepts relative, dot-relative and root-absolute same-origin URLs", () => {
+  const origin = "https://limitless.example";
+  for (const source of [
+    '<script src="hub-theme.js" defer></script>',
+    '<script defer src="./hub-theme.js?v=2"></script>',
+    '<script src="/hub-theme.js"></script>',
+  ]) {
+    assert.ok(homepageScriptPaths(source, new URL("/", origin)).has("/hub-theme.js"), source);
+  }
+});
+
+test("homepage script resolver rejects foreign origins, wrong paths and data-src lookalikes", () => {
+  const origin = "https://limitless.example";
+  assert.equal(homepageScriptPaths('<script src="https://elsewhere.example/hub-theme.js"></script>', new URL("/", origin)).has("/hub-theme.js"), false);
+  assert.equal(homepageScriptPaths('<script src="nested/hub-theme.js"></script>', new URL("/", origin)).has("/hub-theme.js"), false);
+  assert.equal(homepageScriptPaths('<script data-src="hub-theme.js"></script>', new URL("/", origin)).has("/hub-theme.js"), false);
 });
 
 test("script URL normalization handles relative and root-absolute src values", () => {
