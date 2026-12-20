@@ -10,7 +10,7 @@ const routesBlock = verifier.match(/const routes = \[([\s\S]*?)\];/);
 const viewerAssetsBlock = verifier.match(/const lecternViewerAssets = \[([\s\S]*?)\];/);
 const homepageAssetsBlock = verifier.match(/const homepageAssets = \[([\s\S]*?)\];/);
 
-test("production smoke covers all five modules and the recovered Lectern route", () => {
+test("production smoke covers all five generated modules, Guesstimation and the recovered Lectern route", () => {
   assert.ok(routesBlock, "production verifier must declare its route list");
   for (const route of [
     "/probability/",
@@ -18,6 +18,7 @@ test("production smoke covers all five modules and the recovered Lectern route",
     "/statistics/",
     "/linear-algebra/",
     "/metallurgy/",
+    "/guesstimation/",
     "/tools/lectern/",
   ]) {
     assert.ok(routesBlock[1].includes(route), `production smoke is missing ${route}`);
@@ -26,6 +27,8 @@ test("production smoke covers all five modules and the recovered Lectern route",
   const published = verifier.match(/const publishedDirectories = \[([\s\S]*?)\];/);
   assert.ok(published, "asset policy must declare published directories");
   assert.ok(published[1].includes('"tools/lectern/"'), "Lectern must remain a published static directory");
+  assert.ok(published[1].includes('"guesstimation/"'), "Guesstimation must remain a published static directory");
+  assert.match(verifier, /Practice: make your estimate/, "Guesstimation production smoke must verify the learner practice workflow");
 });
 
 
