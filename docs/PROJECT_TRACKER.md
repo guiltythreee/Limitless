@@ -22,7 +22,7 @@
 
 ### Next actions
 
-1. Complete PR #986 real-browser localStorage read/quota-failure and retry acceptance.
+1. Perform human acceptance of Virtual Contests storage recovery with real browser privacy settings and low-quota devices before publishing contest data.
 2. Complete PR #972 Judge0 consent/privacy, availability, rate-limit and CORS acceptance before considering merge.
 3. Obtain independent human review for PR #980; keep production release manual and held.
 4. Reconcile PR #920 CAS and PR #895 RSC against current main with real two-browser and real-host forward/rollback evidence.
