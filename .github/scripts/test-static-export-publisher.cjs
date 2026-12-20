@@ -71,14 +71,14 @@ test("Statistics caller keeps its build and wires the exact artifact and freshne
 
 
 test("publisher-only changes cannot start production deployment without manual dispatch", () => {
-  assert.doesNotMatch(deploy, /^\\s*push:/m, "production deployment must not run automatically on main pushes");
-  assert.match(deploy, /^\\s*workflow_dispatch:/m, "production deployment must remain manually dispatchable");
+  assert.doesNotMatch(deploy, /^\s*push:/m, "production deployment must not run automatically on main pushes");
+  assert.match(deploy, /^\s*workflow_dispatch:/m, "production deployment must remain manually dispatchable");
 });
 
 test("Statistics source changes build first while production deployment remains manual-only", () => {
   assert.ok(statistics.includes('"statistics-source/**"'));
-  assert.doesNotMatch(deploy, /^\\s*push:/m, "Statistics source changes must not trigger an automatic production deploy");
-  assert.match(deploy, /^\\s*workflow_dispatch:/m, "generated exports are released only through manual dispatch");
+  assert.doesNotMatch(deploy, /^\s*push:/m, "Statistics source changes must not trigger an automatic production deploy");
+  assert.match(deploy, /^\s*workflow_dispatch:/m, "generated exports are released only through manual dispatch");
 });
 
 test("publisher and contract-test changes trigger Statistics validation on push and pull request", () => {
@@ -228,6 +228,6 @@ test("production smoke applies the homepage quality guard to all five module roo
 });
 
 test("homepage quality validator changes cannot trigger an automatic production deployment", () => {
-  assert.doesNotMatch(deploy, /^\\s*push:/m, "homepage quality checks must not trigger production deployment");
-  assert.match(deploy, /^\\s*workflow_dispatch:/m, "production release must remain manually dispatchable");
+  assert.doesNotMatch(deploy, /^\s*push:/m, "homepage quality checks must not trigger production deployment");
+  assert.match(deploy, /^\s*workflow_dispatch:/m, "production release must remain manually dispatchable");
 });
