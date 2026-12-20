@@ -40,6 +40,13 @@ export const MATH_AREAS = {
     canonicalContentId: "reasoning-course",
     purpose: "recommended",
   },
+  guesstimation: {
+    catalog: "guesstimation",
+    role: "Fermi estimation and order-of-magnitude reasoning",
+    ownerDisciplineId: "guesstimation",
+    canonicalContentId: "guesstimation-course",
+    purpose: "recommended",
+  },
   optimisation: {
     catalog: null,
     role: "Portfolio and strategy optimisation",
@@ -95,7 +102,7 @@ export const TOPIC_MATH_SUPPORT = {
   "position-sizing-kelly": [["probability", "Growth rate of a repeated bet."], ["calculus", "Maximising expected log wealth."]],
   "backtesting": [["statistics", "Selection bias, multiple testing and the deflated Sharpe ratio."]],
   "risk-management": [["probability", "Tail probabilities and loss distributions."], ["statistics", "Estimating risk measures from data."]],
-  "quant-interview-prep": [["probability", "The core of most interview problems."], ["logical-reasoning", "Clear step-by-step reasoning under time pressure."]]
+  "quant-interview-prep": [["probability", "The core of most interview problems."], ["logical-reasoning", "Clear step-by-step reasoning under time pressure."], ["guesstimation", "Practise reasoning to a sensible number and saying how sure you are, the skill behind quick size and rough-value questions."]]
 };
 
 // Stable IDs of the exact foundational lessons used by each Quant topic. The owning
@@ -194,6 +201,7 @@ const MATH_CONTENT_LABELS = {
   "matrix-algebra": "Matrix algebra",
   "game-theory-course": "Game Theory workspace",
   "reasoning-course": "Logical Reasoning archive",
+  "guesstimation-course": "Guesstimation (Fermi estimation)",
   partials: "Partial derivatives",
   markov: "Markov chains",
   limits: "Functions and limits",

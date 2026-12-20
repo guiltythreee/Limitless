@@ -4603,6 +4603,136 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
     ]
   },
   {
+    "id": "guesstimation",
+    "title": "Guesstimation",
+    "description": "Fermi estimation: reasoning to a sensible answer when you cannot look it up.",
+    "href": "guesstimation/",
+    "status": "beta",
+    "symbol": "✧",
+    "courses": [
+      {
+        "id": "guesstimation-course",
+        "title": "Guesstimation",
+        "route": "/",
+        "capabilities": [
+          "theory"
+        ],
+        "symbol": "≈"
+      }
+    ],
+    "content": [
+      {
+        "id": "guesstimation-course",
+        "kind": "course",
+        "title": "Guesstimation",
+        "description": "Published Guesstimation learning materials.",
+        "route": "/",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
+        "id": "guesstimation-topic-powers-of-ten",
+        "kind": "topic",
+        "title": "Powers of ten and scale",
+        "description": "Scientific notation, significant figures, order of magnitude and unit conversion.",
+        "route": "/guesstimation/#topic-powers-of-ten",
+        "parentId": "guesstimation-course"
+      },
+      {
+        "id": "guesstimation-topic-decomposition",
+        "kind": "topic",
+        "title": "Decomposing an estimate",
+        "description": "Build a unit-consistent chain from familiar quantities; compare top-down and bottom-up routes.",
+        "route": "/guesstimation/#topic-decomposition",
+        "parentId": "guesstimation-course"
+      },
+      {
+        "id": "guesstimation-topic-rates-areas-volumes",
+        "kind": "topic",
+        "title": "Rates, areas and volumes",
+        "description": "Choose the right geometric or rate model and convert units correctly.",
+        "route": "/guesstimation/#topic-rates-areas-volumes",
+        "parentId": "guesstimation-course"
+      },
+      {
+        "id": "guesstimation-topic-bounds-and-error",
+        "kind": "topic",
+        "title": "Bounds and error",
+        "description": "Use lower and upper bounds, geometric means, ratio error and sanity checks.",
+        "route": "/guesstimation/#topic-bounds-and-error",
+        "parentId": "guesstimation-course"
+      },
+      {
+        "id": "guesstimation-topic-market-sizing",
+        "kind": "topic",
+        "title": "Market sizing",
+        "description": "Estimate buyers, demand, segments, capacity and annual revenue.",
+        "route": "/guesstimation/#topic-market-sizing",
+        "parentId": "guesstimation-course"
+      },
+      {
+        "id": "guesstimation-topic-estimation-under-uncertainty",
+        "kind": "topic",
+        "title": "Estimation under uncertainty",
+        "description": "Report uncertainty and combine independent multiplicative errors on a log scale.",
+        "route": "/guesstimation/#topic-estimation-under-uncertainty",
+        "parentId": "guesstimation-course"
+      },
+      {
+        "id": "guesstimation-lesson-powers-of-ten",
+        "kind": "lesson",
+        "title": "Powers of ten and scale",
+        "description": "Scientific notation, significant figures, order of magnitude and unit conversion.",
+        "route": "/guesstimation/#topic-powers-of-ten",
+        "parentId": "guesstimation-topic-powers-of-ten"
+      },
+      {
+        "id": "guesstimation-lesson-decomposition",
+        "kind": "lesson",
+        "title": "Decomposing an estimate",
+        "description": "Build a unit-consistent chain from familiar quantities; compare top-down and bottom-up routes.",
+        "route": "/guesstimation/#topic-decomposition",
+        "parentId": "guesstimation-topic-decomposition"
+      },
+      {
+        "id": "guesstimation-lesson-rates-areas-volumes",
+        "kind": "lesson",
+        "title": "Rates, areas and volumes",
+        "description": "Choose the right geometric or rate model and convert units correctly.",
+        "route": "/guesstimation/#topic-rates-areas-volumes",
+        "parentId": "guesstimation-topic-rates-areas-volumes"
+      },
+      {
+        "id": "guesstimation-lesson-bounds-and-error",
+        "kind": "lesson",
+        "title": "Bounds and error",
+        "description": "Use lower and upper bounds, geometric means, ratio error and sanity checks.",
+        "route": "/guesstimation/#topic-bounds-and-error",
+        "parentId": "guesstimation-topic-bounds-and-error"
+      },
+      {
+        "id": "guesstimation-lesson-market-sizing",
+        "kind": "lesson",
+        "title": "Market sizing",
+        "description": "Estimate buyers, demand, segments, capacity and annual revenue.",
+        "route": "/guesstimation/#topic-market-sizing",
+        "parentId": "guesstimation-topic-market-sizing"
+      },
+      {
+        "id": "guesstimation-lesson-estimation-under-uncertainty",
+        "kind": "lesson",
+        "title": "Estimation under uncertainty",
+        "description": "Report uncertainty and combine independent multiplicative errors on a log scale.",
+        "route": "/guesstimation/#topic-estimation-under-uncertainty",
+        "parentId": "guesstimation-topic-estimation-under-uncertainty"
+      }
+    ],
+    "capabilities": [
+      "theory"
+    ]
+  },
+  {
     "id": "computer-science",
     "title": "Computer Science",
     "description": "A curated academic directory spanning theory, algorithms, programming languages, systems and software engineering.",
@@ -5694,6 +5824,17 @@ globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES = {
         "usageNote": "Clear step-by-step reasoning under time pressure.",
         "route": "/logical-reasoning/studies",
         "curriculumReadiness": "published",
+        "resolvedViaAlias": false
+      },
+      {
+        "ownerDisciplineId": "guesstimation",
+        "ownerTitle": "Guesstimation",
+        "canonicalContentId": "guesstimation-course",
+        "label": "Guesstimation (Fermi estimation)",
+        "purpose": "recommended",
+        "usageNote": "Practise reasoning to a sensible number and saying how sure you are, the skill behind quick size and rough-value questions.",
+        "route": "/",
+        "curriculumReadiness": "partial",
         "resolvedViaAlias": false
       }
     ],
