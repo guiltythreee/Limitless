@@ -10,6 +10,7 @@ assert.match(catalogue, /LimitlessCodeforcesPractice\.open\(problem\)/, "catalog
 assert.match(html, /id="cf-practice-workspace"/, "the practice workspace is part of the existing CP view");
 assert.match(html, /codeforces-practice\.js/, "the practice controller is loaded");
 assert.match(practice, /sanitizeStatement/, "external statement markup is sanitized before insertion");
+assert.match(practice, /catch \(error\) \{\s*\/\/ A failed older request[\s\S]*?if \(activeProblem !== problem\) return;/, "a stale failed request cannot overwrite a newer problem selection");
 assert.match(practice, /\.problem-statement/, "the official Codeforces statement is extracted");
 assert.match(practice, /sample-test/, "sample tests are parsed from the official statement");
 assert.match(practice, /ce\.judge0\.com/, "sample execution uses the declared Judge0 endpoint");
