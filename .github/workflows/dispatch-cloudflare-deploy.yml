@@ -1,0 +1,22 @@
+name: Dispatch freshness-gated Cloudflare release
+
+on:
+  # Every trusted mainline update requests the existing production release workflow.
+  push:
+    branches:
+      - main
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  dispatch:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Dispatch the existing Cloudflare release owner
+        env:
+          GH_TOKEN: \${{ github.token }}
+        run: gh workflow run deploy-cloudflare.yml --repo "$GITHUB_REPOSITORY" --ref main -f automatic=true
