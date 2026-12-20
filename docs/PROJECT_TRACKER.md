@@ -1,4 +1,4 @@
-# Verified integration correction — 20 December 2026, 16:xx IST
+# Verified integration correction — 20 December 2026 (IST)
 
 This checkpoint supersedes stale mainline and PR-head values in the historical sections below. It was rechecked against GitHub after the merge of PR #910.
 
