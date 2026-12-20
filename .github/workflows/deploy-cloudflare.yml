@@ -5,7 +5,6 @@ on:
     paths:
       - ".assetsignore"
       - "scripts/verify-static-assets-production.mjs"
-      - "scripts/homepage-script-references.mjs"
       - "scripts/generate-parity-matrix.mjs"
       - "scripts/verify-static-export-pages.mjs"
       - "scripts/test-static-export-pages.mjs"
@@ -60,6 +59,7 @@ on:
       - "scripts/compare-static-export-releases.mjs"
       - "scripts/verify-static-export-stage.mjs"
       - "scripts/verify-static-assets-production.mjs"
+      - "scripts/homepage-script-references.mjs"
       - "scripts/test-static-export-production-routes.mjs"
       - "scripts/verify-static-export-pages.mjs"
       - "scripts/test-static-export-pages.mjs"
