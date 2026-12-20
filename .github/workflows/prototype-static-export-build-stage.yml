@@ -345,6 +345,10 @@ jobs:
           BOOKKEYS_PLACEHOLDER
           test -s "$LIMITLESS_STAGE_DIR/tools/typing/index.html"
           test -s "$LIMITLESS_STAGE_DIR/tools/typing/bookkeys.html"
+      - name: Test static-export homepage guard
+        run: node --test scripts/test-static-export-pages.mjs
+      - name: Verify all five staged module homepages
+        run: node scripts/verify-static-export-pages.mjs "$LIMITLESS_STAGE_DIR"
       - name: Build root content registry and validate fresh module outputs
         shell: bash
         run: |
