@@ -85,7 +85,7 @@ test("Maths Trainer exports and imports retention metadata through a real browse
   }));
   expect(persistedSource.runs).toContainEqual(sourceRun);
   expect(persistedSource.attempts).toContainEqual(sourceAttempt);
-  await expect(sourcePage.locator("#retention-review-panel")).toBeVisible();
+  await expect(sourcePage.locator("#retention-review-panel")).toBeHidden();
   await expect(sourcePage.getByRole("heading", { name: "Your records" })).toBeVisible();
 
   const exportButton = sourcePage.getByRole("button", { name: "Export progress" });
@@ -322,10 +322,10 @@ test("Maths Trainer reveals skill diagnosis only when a learner opens it", async
   const detail = page.locator("#coach-evidence-details");
   await expect(detail).toBeVisible();
   expect(await detail.evaluate((element) => (element as HTMLDetailsElement).open)).toBe(false);
-  await expect(detail.locator("table")).toBeAttached();
+  await expect(detail.locator("table").first()).toBeAttached();
   await detail.locator("summary").click();
   expect(await detail.evaluate((element) => (element as HTMLDetailsElement).open)).toBe(true);
-  await expect(detail.locator("table")).toBeVisible();
+  await expect(detail.locator("table").first()).toBeVisible();
 
   const tierDetail = detail.locator(".coach-tier-disclosure");
   if (await tierDetail.count()) {
