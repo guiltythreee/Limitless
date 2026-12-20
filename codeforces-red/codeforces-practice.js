@@ -58,6 +58,9 @@
     clone.querySelectorAll('.sample-test').forEach(node => node.remove());
     return { html: clone.innerHTML, samples: tests };
   }
+  function normalizeSampleOutput(value) {
+    return String(value == null ? '' : value).replace(/\\r\\n?/g, '\\n').trim().split(/\\s+/).filter(Boolean).join(' ');
+  }
   function setStatus(message) { $('cf-practice-run-status').textContent = message; }
   function saveDraft() {
     if (!activeProblem) return;
@@ -146,8 +149,8 @@
         }
         if (!result || !result.status || result.status.id <= 2) throw new Error('Judge0 execution is still queued. Retry the sample in a moment.');
         const status = result.status && result.status.description || 'Unknown status';
-        const actual = String(result.stdout || '').replace(/\r\n?/g, '\n').trimEnd();
-        const expected = String(sample.output || '').replace(/\r\n?/g, '\n').trimEnd();
+        const actual = normalizeSampleOutput(result.stdout);
+        const expected = normalizeSampleOutput(sample.output);
         const compileError = result.compile_output || '';
         const runtimeError = result.stderr || '';
         const accepted = status === 'Accepted' && actual === expected;
