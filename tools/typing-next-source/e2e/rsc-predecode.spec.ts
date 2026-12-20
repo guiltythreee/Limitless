@@ -133,13 +133,17 @@ test("a Worker B document survives rollback to Worker A by reloading before deco
       // port 4173 changes its origin and makes Chromium apply CORS to this
       // synthetic routing setup, hiding the Worker's 409 from the page.
       const upstream = await route.fetch({ url: previousOrigin + pathAndSearch });
+      // Consume the APIResponse body before accessing other response metadata:
+      // Playwright may dispose the response while the route is being fulfilled.
+      const responseBody = await upstream.body();
+      const responseStatus = upstream.status();
       const responseHeaders = upstream.headers();
       delete responseHeaders["content-length"];
       delete responseHeaders["content-encoding"];
       await route.fulfill({
-        status: upstream.status(),
+        status: responseStatus,
         headers: responseHeaders,
-        body: await upstream.body(),
+        body: responseBody,
       });
       return;
     }
@@ -150,13 +154,17 @@ test("a Worker B document survives rollback to Worker A by reloading before deco
       // client. Only the upstream asset source changes; the page origin stays
       // on the current Worker URL.
       const upstream = await route.fetch({ url: previousOrigin + pathAndSearch });
+      // Consume the APIResponse body before accessing other response metadata:
+      // Playwright may dispose the response while the route is being fulfilled.
+      const responseBody = await upstream.body();
+      const responseStatus = upstream.status();
       const responseHeaders = upstream.headers();
       delete responseHeaders["content-length"];
       delete responseHeaders["content-encoding"];
       await route.fulfill({
-        status: upstream.status(),
+        status: responseStatus,
         headers: responseHeaders,
-        body: await upstream.body(),
+        body: responseBody,
       });
       return;
     }
