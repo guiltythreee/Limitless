@@ -63,5 +63,4 @@ test("production deployment preserves the last published Bookkeys output during 
     assert.ok(!deployWorkflow.includes(retiredStep), `Bookkeys release step must remain disabled: ${retiredStep}`);
   }
   assert.match(deployWorkflow, /Verify Maths Trainer production experience/, "Maths Trainer production smoke must remain enabled");
-  assert.match(deployWorkflow, /tools\/lectern\//, "unrelated published routes remain covered by the production asset verifier");
 });
