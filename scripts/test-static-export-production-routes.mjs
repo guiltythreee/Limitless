@@ -184,6 +184,8 @@ test("trusted mainline dispatcher requests the existing release owner without ru
     "dispatcher must fail closed outside trusted main pushes");
   assert.match(dispatchWorkflow, /permissions:\s*\n\s*actions:\s*write/, "dispatcher needs only Actions write permission to request workflow_dispatch");
   assert.doesNotMatch(dispatchWorkflow, /contents:\s*write/, "dispatcher must not receive repository content write access");
+  assert.match(dispatchWorkflow, /GH_TOKEN:\s*\$\{\{ github\.token \}\}/, "dispatcher must use the built-in token rather than a new secret");
+  assert.doesNotMatch(dispatchWorkflow, /actions\/checkout|pull_request:/, "dispatcher must not check out or execute untrusted PR code");
   assert.ok(dispatchWorkflow.includes('gh workflow run deploy-cloudflare.yml --repo "$GH_REPO" --ref main -f automatic=true'),
     "dispatcher must invoke the existing release owner on main with the automatic freshness behavior");
   assert.match(deployWorkflow, /workflow_dispatch:[\s\S]*automatic:/,
