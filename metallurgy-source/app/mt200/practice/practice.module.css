@@ -25,6 +25,7 @@
 :global(.mt200-document-heading h2) { color: var(--paper); font-family: Georgia, "Times New Roman", serif; font-size: clamp(1.25rem, 2vw, 1.65rem); margin: .35rem 0 .25rem; }
 :global(.mt200-document-meta) { display: flex; flex-wrap: wrap; gap: .35rem 1rem; color: var(--dim); font-size: .82rem; }
 :global(.mt200-question-text.prose) { max-width: 78ch; margin: 0 auto 1rem; padding: clamp(1.15rem, 3vw, 2rem); background: var(--inset); border: 1px solid var(--panel-line); border-radius: 12px; }
+:global(.mt200-question-text.prose .md-question-heading) { color: var(--paper); text-decoration: none; }
 :global(.mt200-solution-content.prose) { max-width: 78ch; margin: .8rem auto; padding: clamp(1rem, 3vw, 1.7rem); background: var(--inset); border: 1px solid var(--panel-line); border-radius: 12px; }
 :global(.mt200-full-marking-scheme .mt200-solution-content.prose) { max-width: 78ch; margin: 0 auto; padding: clamp(1rem, 3vw, 1.7rem); background: transparent; border: 0; }
 :global(.mt200-question-jump) { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0; }
@@ -38,4 +39,3 @@
 }
 :global(.mt200-original-reference) { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; margin: .8rem 0 1rem; }
 :global(.mt200-original-reference span) { color: var(--dim); font-size: .8rem; }
-
