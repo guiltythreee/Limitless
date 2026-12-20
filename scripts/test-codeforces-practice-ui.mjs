@@ -11,6 +11,10 @@ assert.match(html, /id="cf-practice-workspace"/, "the practice workspace is part
 assert.match(html, /codeforces-practice\.js/, "the practice controller is loaded");
 assert.match(practice, /sanitizeStatement/, "external statement markup is sanitized before insertion");
 assert.match(practice, /catch \(error\) \{\s*\/\/ A failed older request[\s\S]*?if \(activeProblem !== problem\) return;/, "a stale failed request cannot overwrite a newer problem selection");
+assert.match(practice, /const samplesToRun = samples\.slice\(\)/, "sample execution uses a stable snapshot of the selected problem");
+assert.match(practice, /activeProblem !== problemAtStart/, "sample execution stops writing results after the learner switches problems");
+assert.match(practice, /passed === samplesToRun\.length/, "sample summary cannot report success from a cleared or replaced sample list");
+assert.match(practice, /catch \(error\) \{\s*if \(activeProblem === problemAtStart\)/, "an old sample-run error cannot overwrite the new problem status");
 assert.match(practice, /\.problem-statement/, "the official Codeforces statement is extracted");
 assert.match(practice, /sample-test/, "sample tests are parsed from the official statement");
 assert.match(practice, /normalizeSampleOutput\(result\.stdout\)/, "sample comparison ignores insignificant output whitespace");
