@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id);
   const DRAFT_PREFIX = 'limitless.codeforces.practice-draft.v1.';
   const JUDGE0 = 'https://ce.judge0.com/submissions';
-  const LANGUAGE_ID = 54; // GNU G++17
+  const LANGUAGE_ID = 54; // Judge0 CE C++ GCC; compiler_options pins GNU++17 below.
   let activeProblem = null;
   let samples = [];
   let running = false;
