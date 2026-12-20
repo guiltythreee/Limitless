@@ -47,6 +47,7 @@ export function loadChapter(id: string): Promise<Chapter> {
       return r.json() as Promise<Chapter>;
     });
     cache.set(id, p);
+    void p.catch(() => { if (cache.get(id) === p) cache.delete(id); });
   }
   return p;
 }

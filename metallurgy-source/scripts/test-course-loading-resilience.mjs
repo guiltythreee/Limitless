@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { JSDOM } from "jsdom";
 
 const { loadCourseLessons, CourseLessonsLoadError } = await import("../app/platform/course-lessons.ts");
@@ -96,4 +97,38 @@ await act(async () => {
 });
 assert.equal(reconnectCalls, 2, "the online event starts a fresh request");
 await act(async () => reconnectRoot.unmount());
+
+const originalFetch = globalThis.fetch;
+try {
+  for (const [modulePath, chapterId] of [
+    ["../app/mt201/types.ts", "ch01"],
+    ["../app/mt202/types.ts", "ch01"],
+  ]) {
+    let fetches = 0;
+    globalThis.fetch = async () => {
+      fetches += 1;
+      if (fetches === 1) return { ok: false, status: 503 };
+      return {
+        ok: true,
+        json: async () => ({ id: chapterId, num: 1, title: "Recovered chapter", topics: [], questions: [] }),
+      };
+    };
+    const module = await import(modulePath);
+    await assert.rejects(module.loadChapter(chapterId), /503/);
+    const chapter = await module.loadChapter(chapterId);
+    assert.equal(chapter.title, "Recovered chapter");
+    assert.equal(fetches, 2, "a rejected chapter promise is evicted so the same chapter can retry");
+  }
+} finally {
+  globalThis.fetch = originalFetch;
+}
+
+// MT203 loads a code-split topic module rather than fetching JSON. Keep the
+// same rejected-promise eviction contract on that dynamic-import cache.
+const mt203Source = readFileSync(new URL("../app/mt203/types.ts", import.meta.url), "utf8");
+assert.ok(
+  mt203Source.includes("topicCache.set(id, p);\n    void p.catch(() => { if (topicCache.get(id) === p) topicCache.delete(id); });"),
+  "failed MT203 topic imports must be evicted so a later import can retry",
+);
+
 console.log("course loading resilience: all checks passed");
