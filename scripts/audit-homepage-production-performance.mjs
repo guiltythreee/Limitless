@@ -3,7 +3,7 @@ import { chromium } from "playwright";
 const rawOrigin = process.env.LIMITLESS_PERF_ORIGIN || "https://limitless.beyondthelimits.workers.dev";
 const origin = new URL(rawOrigin);
 if (origin.protocol !== "https:" || origin.username || origin.password ||
-    !/^(?:[a-z0-9-]+-)?limitless\\.beyondthelimits\\.workers\\.dev$/i.test(origin.hostname)) {
+    !/^(?:[a-z0-9-]+-)?limitless\.beyondthelimits\.workers\.dev$/i.test(origin.hostname)) {
   throw new Error("LIMITLESS_PERF_ORIGIN must be an HTTPS Limitless workers.dev hostname.");
 }
 
@@ -41,8 +41,8 @@ async function snapshot(page, label, viewportName) {
       } : null,
       paints,
       largestContentfulPaint: window.__limitlessLcp?.at(-1) || null,
-      scripts: resources.filter((entry) => /\\.js(?:[?#]|$)/i.test(entry.name) || /supabase-js/i.test(entry.name)),
-      portrait: resources.filter((entry) => /portrait\\.webp/i.test(entry.name)),
+      scripts: resources.filter((entry) => /\.js(?:[?#]|$)/i.test(entry.name) || /supabase-js/i.test(entry.name)),
+      portrait: resources.filter((entry) => /portrait\.webp/i.test(entry.name)),
     };
   });
   return { label, viewport: viewportName, url: page.url(), ...metrics };
@@ -70,7 +70,7 @@ try {
     const responses = [];
     page.on("requestfailed", (request) => failures.push({ url: request.url(), error: request.failure()?.errorText || "unknown" }));
     page.on("response", (response) => {
-      if (/\\.js(?:[?#]|$)|supabase-js|portrait\\.webp/i.test(response.url())) {
+      if (/\.js(?:[?#]|$)|supabase-js|portrait\.webp/i.test(response.url())) {
         responses.push({ url: response.url(), status: response.status(), fromServiceWorker: response.fromServiceWorker() });
       }
     });
