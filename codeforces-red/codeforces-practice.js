@@ -116,6 +116,8 @@
   async function runSamples() {
     if (!activeProblem || running) return;
     if (!samples.length) { setStatus('This problem has no parsed sample tests to run.'); return; }
+    const problemAtStart = activeProblem;
+    const samplesToRun = samples.slice();
     const source = $('cf-practice-code').value;
     if (!source.trim()) { setStatus('Write a C++ solution before running samples.'); return; }
     running = true;
@@ -123,10 +125,11 @@
     $('cf-practice-submit').disabled = true;
     $('cf-practice-results').innerHTML = '';
     let passed = 0;
-    setStatus('Compiling and running ' + samples.length + ' sample test(s) with Judge0…');
+    setStatus('Compiling and running ' + samplesToRun.length + ' sample test(s) with Judge0…');
     try {
-      for (let index = 0; index < samples.length; index++) {
-        const sample = samples[index];
+      for (let index = 0; index < samplesToRun.length; index++) {
+        if (activeProblem !== problemAtStart) return;
+        const sample = samplesToRun[index];
         const card = document.createElement('article');
         card.className = 'cf-practice-result';
         card.innerHTML = '<strong>Sample ' + (index + 1) + ' · Running…</strong>';
@@ -136,18 +139,23 @@
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify({ source_code: source, language_id: LANGUAGE_ID, compiler_options: '-std=gnu++17', stdin: sample.input, cpu_time_limit: 2, cpu_extra_time: 1, memory_limit: 256000 }),
         });
+        if (activeProblem !== problemAtStart) return;
         if (!response.ok) throw new Error('Judge0 returned HTTP ' + response.status + '. It may be rate-limited; retry shortly.');
         const created = await response.json();
+        if (activeProblem !== problemAtStart) return;
         if (!created.token) throw new Error('Judge0 did not return a submission token.');
         let result = null;
         for (let attempt = 0; attempt < 20; attempt++) {
           await new Promise(resolve => setTimeout(resolve, 800));
           const poll = await fetch(JUDGE0 + '/' + encodeURIComponent(created.token) + '?base64_encoded=false&fields=stdout,stderr,compile_output,status,time,memory,token', { headers: { Accept: 'application/json' } });
+          if (activeProblem !== problemAtStart) return;
           if (!poll.ok) throw new Error('Judge0 status request failed (HTTP ' + poll.status + ').');
           result = await poll.json();
+          if (activeProblem !== problemAtStart) return;
           if (result.status && result.status.id > 2) break;
         }
         if (!result || !result.status || result.status.id <= 2) throw new Error('Judge0 execution is still queued. Retry the sample in a moment.');
+        if (activeProblem !== problemAtStart) return;
         const status = result.status && result.status.description || 'Unknown status';
         const actual = normalizeSampleOutput(result.stdout);
         const expected = normalizeSampleOutput(sample.output);
@@ -162,9 +170,10 @@
           '<span>Expected</span><pre>' + escapeHtml(expected) + '</pre><span>Received</span><pre>' + escapeHtml(actual) + '</pre>';
         if (status !== 'Accepted') break;
       }
-      setStatus(passed === samples.length ? 'All ' + passed + ' sample tests passed. This is not an online-judge verdict.' : passed + ' of ' + samples.length + ' sample tests passed.');
+      if (activeProblem !== problemAtStart) return;
+      setStatus(passed === samplesToRun.length ? 'All ' + passed + ' sample tests passed. This is not an online-judge verdict.' : passed + ' of ' + samplesToRun.length + ' sample tests passed.');
     } catch (error) {
-      setStatus(error.message || 'Sample execution failed. Check the connection and retry.');
+      if (activeProblem === problemAtStart) setStatus(error.message || 'Sample execution failed. Check the connection and retry.');
     } finally {
       running = false;
       $('cf-practice-run').disabled = false;
