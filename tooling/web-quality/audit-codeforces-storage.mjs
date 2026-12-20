@@ -3,7 +3,7 @@ import { chromium } from "playwright";
 const base = process.env.LIMITLESS_AUDIT_BASE_URL || "http://127.0.0.1:4173";
 const target = new URL("/codeforces-red/", base).toString();
 const storageKey = "limitless.codeforces.virtual-contests.v1";
-const seed = JSON.stringify({ sentinel: { startedAt: 1, finishedAt: 2, solved: {} } });
+const seed = JSON.stringify({ sentinel: { keep: "original" } });
 const browser = await chromium.launch({ headless: true });
 
 function fail(message) {
