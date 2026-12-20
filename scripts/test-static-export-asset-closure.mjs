@@ -141,6 +141,30 @@ test("rejects changed bytes under a shared immutable asset path", async (t) => {
 
 
 
+test("does not treat concatenated fetch URL prefixes as static assets", async (t) => {
+  const root = await fixture({
+    "probability/index.html": '<script src="/probability/_next/static/chunks/book.js"></script>',
+    "probability/_next/static/chunks/book.js": [
+      'export function load(chapter) {',
+      '  return fetch("/probability/probability-books/chapter-" + chapter + "-questions.txt");',
+      '}',
+      'export function loadSolutions(chapter) {',
+      '  return fetch("/probability/probability-books/chapter-" + chapter + "-solutions.txt");',
+      '}',
+      'export function loadIndex() { return fetch("/probability/data/book.json"); }',
+    ].join("\n"),
+    "probability/data/book.json": '{"chapters":5}',
+  });
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const result = await inspectStaticAssetClosure(root, { allowlist: [] });
+  assert.deepEqual(result.missingReferences, []);
+  assert.ok(result.referencedAssets.has("probability/data/book.json"), "literal fetch URLs remain part of the asset closure");
+  assert.ok(
+    ![...result.referencedAssets].some((path) => path.includes("probability-books/chapter-")),
+    "dynamic chapter URL prefixes must not be treated as concrete file paths",
+  );
+});
+
 test("follows literal side-effect imports from JavaScript assets", async (t) => {
   const root = await fixture({
     "index.html": '<script src="/assets/app.js"></script>',
