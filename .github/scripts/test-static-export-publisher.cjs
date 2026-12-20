@@ -59,7 +59,7 @@ test("publisher pushes only its generated branch and opens a PR", () => {
 });
 
 test("Statistics caller keeps its build and wires the exact artifact and freshness inputs", () => {
-  assert.ok(statistics.includes("uses: $/.github/workflows/publish-static-export.yml"));
+  assert.ok(statistics.includes("uses: ./.github/workflows/publish-static-export.yml"));
   assert.ok(!statistics.includes("publish-static-export.yml@"));
   assert.match(statistics, /artifact_name: statistics-export-\$\{\{ github\.sha \}\}/);
   assert.match(statistics, /source_pathspecs_json: /);
