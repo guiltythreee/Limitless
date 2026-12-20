@@ -558,7 +558,7 @@
     $('cf-problem-list').querySelectorAll('[data-note-details]').forEach(details => details.addEventListener('toggle', () => {
       if (details.open) state.openNotes.add(details.dataset.noteDetails); else state.openNotes.delete(details.dataset.noteDetails);
     }));
-    $('cf-problem-list').querySelectorAll('[data-save]').forEach(button => button.addEventListener('click', () => {
+    $('cf-problem-list').querySelectorAll('[data-practice-key]').forEach(button => button.addEventListener('click', () => {\n      const problem = state.problems.find(row => problemKey(row) === button.dataset.practiceKey);\n      if (problem && window.LimitlessCodeforcesPractice) window.LimitlessCodeforcesPractice.open(problem);\n    }));\n    $('cf-problem-list').querySelectorAll('[data-save]').forEach(button => button.addEventListener('click', () => {
       const key = button.dataset.save;
       if (state.saved.has(key)) state.saved.delete(key); else state.saved.add(key);
       persistSaved(); render();
