@@ -7,5 +7,12 @@ import limits from "./limits.mjs";
 import continuity from "./continuity.mjs";
 import derivatives from "./derivatives.mjs";
 import applications from "./applications.mjs";
+import integrals from "./integrals.mjs";
+import techniques from "./techniques.mjs";
+import intApps from "./int-apps.mjs";
+import sequences from "./sequences.mjs";
 
-export const DEPTH = { limits, continuity, derivatives, applications };
+export const DEPTH = {
+  limits, continuity, derivatives, applications,
+  integrals, techniques, "int-apps": intApps, sequences,
+};
