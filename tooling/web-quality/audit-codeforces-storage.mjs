@@ -49,7 +49,7 @@ try {
 
   const readBanner = page.locator(".cf-storage-health");
   if (!(await readBanner.isVisible())) fail("storage read failure did not produce the accessible recovery banner");
-  if (!(await readBanner.textContent()).includes("will not be replaced with defaults")) {
+  if (!(await readBanner.textContent()).includes("will not be replaced with empty defaults")) {
     fail("read failure warning did not explain that saved data is preserved");
   }
   if (await page.locator("#cf-vc-list [data-open]").count()) {
