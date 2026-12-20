@@ -267,7 +267,7 @@ await test("empty profile entry in an otherwise valid evidence catalogue is labe
     source: "shared/studies/registrations.ts",
     semantics: "Mapped evidence means a source reference exists; it is not a quality, mastery or certification claim.",
     disciplines: [{ disciplineId: "probability", profiles: [], topics: {}, lessons: {} }],
-  }) + ";\\n";
+  }) + ";\n";
   globalThis.fetch = async (input) => {
     const url = String(input);
     if (url.startsWith("https://supabase.example/")) return response({ id: owner });
