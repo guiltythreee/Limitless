@@ -1,5 +1,23 @@
-**Last updated:** 2026-12-20 (IST; current main `e7d37635e1544aedbb9e8f1a3fb6651baec6a745`; latest known production Worker `e31fea6e-f3c8-4ad8-803e-7fdec205605f`; no production release initiated).
-**Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
+**Last updated:** 2026-12-20 (IST; current main `fcd09fe95506dc5a78255f2c9aaa07555cb6c8fc`; latest recorded production Worker `e31fea6e-f3c8-4ad8-803e-7fdec205605f`; no production release initiated).
+
+## Current checkpoint — read-only production smoke passed (PR #946 open)
+
+- **Current main:** `fcd09fe95506dc5a78255f2c9aaa07555cb6c8fc`. PR #946 is open from `test/read-only-production-smoke-20261220`; its initial head was `4f8885db13d33805f4de1a4470364f4b6c2036ee`.
+- **Production Worker verified:** `e31fea6e-f3c8-4ad8-803e-7fdec205605f`, the latest recorded deployed version. GitHub Actions read-only smoke [#50636121163](https://github.com/guiltythreee/Limitless/actions/runs/50636121163) passed against the production origin with the Cloudflare Worker-version override header.
+- **Verified:** all 13 published module/dashboard HTML routes; root homepage references all five expected scripts and each script returns JavaScript; all 17 Lectern viewer assets return expected content types; MT200 Papers I–IV contain 22/22/22/21 unique questions with matching model solutions (87 total); anonymous dashboard API access returns 401 with private/no-store headers; all 12 checked build-only/source paths remain unpublished. Static asset exclusion policy also passed (8 required exclusions and 6 published module roots retained).
+- **Strict read-only execution:** `LIMITLESS_READ_ONLY=1` skipped the verifier's single POST method-rejection probe. Logs explicitly state no non-GET requests were sent. The smoke performed GET requests only.
+- **Release boundary:** PR #946's Cloudflare workflow policy validation [#50636121138](https://github.com/guiltythreee/Limitless/actions/runs/50636121138) passed; its production deploy job was skipped. No deploy, rollback, Cloudflare configuration change, database write or user-data mutation occurred. Production release remains manual-only via `workflow_dispatch` from `main`.
+- **PR status:** #946 remains open and unmerged. The first Agent PR evidence-gate run failed because the PR body lacked the parser's exact required section headings; the body has been corrected and a new evidence run is pending. Other broad CI jobs were still running at this checkpoint. Do not merge until exact-head required checks pass.
+- **Separate unresolved issue:** this confirms the last recorded Worker version and resolves the previous verifier URL-normalization false failure. It does not reproduce or resolve the original browser-specific pending-script symptom; an affected-browser HAR/trace is still required.
+
+### Next actions
+
+1. Finish PR #946 exact-head checks after the corrected evidence gate; merge only when all required checks pass.
+2. Keep production release held; no dispatch is needed for this verification.
+3. Continue the browser-specific pending-script investigation only with an affected-browser HAR/trace.
+
+---
+
 
 ## Current checkpoint — Calculus depth batches merged; production release remains held
 
@@ -899,3 +917,28 @@ Use issue [#535](https://github.com/guiltythreee/Limitless/issues/535) for the r
 ### Validation still required
 
 Run the new resilience test, existing lesson-content/content-panel tests, Metallurgy regression suite, TypeScript/build checks and exact-head CI. Browser throttling/offline and reconnect acceptance remain unverified until a real browser run. This milestone is route-owned recovery, not a global network layer.
+
+
+## Calculus depth acceptance checkpoint — 20 December 2026
+
+**Current code baseline:** `fcd09fe95506dc5a78255f2c9aaa07555cb6c8fc` (PR [#944](https://github.com/guiltythreee/Limitless/pull/944), merged). **Backup before follow-up:** `backup/calculus-13-topic-acceptance-20261220`.
+
+- PR #944 completed the additive depth pass: all 13 published Calculus topics now have a `Go deeper` section and at least 10 hidden-answer practice problems. Its five PR-head checks (Content Processing Engine, Site-wide Search Validation, Site navigation contract, Agent PR evidence gate and backlog sync) passed. The subsequent main-push Site navigation contract also passed.
+- Read the five new depth modules (`taylor.mjs`, `partials.mjs`, `multiple.mjs`, `vector.mjs`, `odes.mjs`) and the renderer. Sampled numerical derivations and formulae were internally consistent; this is a focused verifier pass, not a full subject-matter certification.
+- The existing `calculus/calculus-depth.test.mjs` checked minimum length, section count, practice count, answer presence, balanced TeX delimiters and renderer wiring. It did **not** assert that every published topic has a depth entry, and the Content Processing Engine workflow did not execute this test. The follow-up branch `fix/calculus-depth-coverage-ci-20261220` adds the missing exact-set assertion and wires the test into the existing `.github/workflows/test-content-engine.yml` path. It also corrects the stale learner-facing hero copy, which described only limits, continuity and derivatives despite the now-expanded 13-topic course.
+- Remaining curriculum acceptance: no Calculus-specific canonical coverage ledger/evidence packet was found in the current `calculus/` tree; PR #944 did not attach a framework-to-outcome/lesson/example/practice map or an independent core-problem solvability review. The Curriculum Design Standard requires those for a material curriculum extension. Do not infer pedagogical completeness from content volume or structural CI.
+- Remaining user-experience acceptance: rendered KaTeX output, mobile layout, keyboard/screen-reader navigation and direct first-use completion have not been verified in a real browser. The connected browser context was unavailable during this audit. Production route verification is also not current evidence: the latest known Worker remains `e31fea6e-f3c8-4ad8-803e-7fdec205605f`, and no live GET smoke or production release was performed.
+- Next action after the coverage-CI PR: obtain a real browser run for the Calculus first-use path and review the canonical topic scope against applicable university/textbook references. Keep the core lesson as the primary path and retain deeper material as optional progressive disclosure.
+
+## Production release authorization — 20 December 2026
+
+- Current main `.github/workflows/deploy-cloudflare.yml` has `workflow_dispatch` as its only production-release trigger and the deploy job is restricted to `refs/heads/main`.
+- PR [#940](https://github.com/guiltythreee/Limitless/pull/940) adds the additional event-level guard (`workflow_dispatch` plus `main`) and aligns existing security/route contract assertions. Its exact-head automated checks passed, but the PR has no independent human review submissions and remains open. Do not merge it until that review exists.
+- No production dispatch, rollback or Cloudflare Worker configuration change is authorized or has been performed. Production smoke verification remains unconfirmed.
+
+
+### Calculus coverage PR evidence-gate correction — 20 December 2026
+
+- PR #945's implementation checks passed on head `929d1d3686f7d6bfe4e8fccc97a635d424885e0f`, including the Content Processing Engine run of `node calculus/calculus-depth.test.mjs` and the site-navigation, worker/UI, browser-quality, EPUB, JupyterLite, workflow-security, Python-verifier, OSV differential and integration-health checks.
+- The Agent PR evidence gate failed because the PR body did not use the parser's required plain `Scope:`, `Evidence:`, `Architecture reuse:`, and `Decision:` fields, and lacked a prose validation-evidence paragraph after the checklist. The body has been corrected. Re-running the old job re-used its original event payload, so it repeated the old failure; a new synchronize event is required to validate the corrected body.
+- Backup branch `backup/calculus-coverage-ci-tested-20261220` preserves the successfully validated implementation head before this documentation-only trigger commit. No implementation code is changed by this checkpoint.

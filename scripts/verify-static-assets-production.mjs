@@ -221,13 +221,17 @@ assert.match(anonymousDashboard.headers.get("cache-control") || "", /private, no
 assert.equal(anonymousDashboard.headers.get("access-control-allow-origin"), null, "Dashboard API must not enable cross-origin access.");
 console.log("Dashboard API rejects anonymous access and returns private no-store headers.");
 
-const dashboardPost = await fetch(new URL("/api/internal/dev-dashboard/summary", origin), {
-  method: "POST",
-  cache: "no-store",
-  headers: versionHeaders,
-});
-assert.equal(dashboardPost.status, 405, "Dashboard API must remain read-only.");
-console.log("Dashboard API rejects non-GET methods.");
+if (process.env.LIMITLESS_READ_ONLY !== "1") {
+  const dashboardPost = await fetch(new URL("/api/internal/dev-dashboard/summary", origin), {
+    method: "POST",
+    cache: "no-store",
+    headers: versionHeaders,
+  });
+  assert.equal(dashboardPost.status, 405, "Dashboard API must remain read-only.");
+  console.log("Dashboard API rejects non-GET methods.");
+} else {
+  console.log("Read-only mode enabled: no non-GET requests will be sent.");
+}
 
 for (const path of forbidden) {
   await fetchUntil(path, (value) => value.status === 404 || value.status === 403, "HTTP 404/403 (not published)");
