@@ -144,8 +144,8 @@ function dynamicProbabilityBookAssets() {
   return Array.from({ length: 5 }, (_, index) => {
     const chapter = index + 1;
     return [
-      "probability/probability-books/chapter-" + chapter + "-questions.txt",
-      "probability/probability-books/chapter-" + chapter + "-solutions.txt",
+      "/probability/probability-books/chapter-" + chapter + "-questions.txt",
+      "/probability/probability-books/chapter-" + chapter + "-solutions.txt",
     ];
   }).flat();
 }
