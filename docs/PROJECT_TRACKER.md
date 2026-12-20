@@ -21,7 +21,7 @@ This checkpoint supersedes stale mainline and PR-head values in the historical s
 
 ---
 
-**Last updated:** 2026-12-20 (IST; current main `875ac62b119fae54bc01ad95f39b3f3a04ea8267`; latest successful production deployment remains run [#50510440846](https://github.com/guiltythreee/Limitless/actions/runs/50510440846) on deployed commit `3c58e3137c0bf26ed99c07bf33f9f775ec856f60`, Worker version `a901d121-f2ff-47ec-8d93-524926b506bd`). Main deployment attempt [#50601186451](https://github.com/guiltythreee/Limitless/actions/runs/50601186451) failed at the stale Metallurgy export freshness gate before deployment; no new Worker version was deployed.
+**Last updated:** 2026-12-20 (IST; current main `9288e169a90e93a517de396d5e7c204f285780d8`). The latest successful production deployment recorded in this tracker remains run [#50510440846](https://github.com/guiltythreee/Limitless/actions/runs/50510440846) on deployed commit `3c58e3137c0bf26ed99c07bf33f9f775ec856f60`, Worker version `a901d121-f2ff-47ec-8d93-524926b506bd`; newer production deployment state was not independently verified in this checkpoint. Main deployment attempt [#50601186451](https://github.com/guiltythreee/Limitless/actions/runs/50601186451) failed at the stale Metallurgy export freshness gate before deployment.
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
 
