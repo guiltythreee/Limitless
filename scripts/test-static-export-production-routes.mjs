@@ -45,6 +45,9 @@ test("production smoke resolves all five homepage script URLs using browser sema
 
 test("homepage script resolver rejects data-src lookalikes and cross-origin URLs", () => {
   const origin = new URL("https://limitless.example/");
+  assert.equal(homepageScriptPaths('<script src="/hub-theme.js?v=12" defer></script>', origin).has("/hub-theme.js"), true);
+  assert.equal(homepageScriptPaths('<script defer src="hub-theme.js?v=12"></script>', origin).has("/hub-theme.js"), true);
+  assert.equal(homepageScriptPaths('<script src=hub-theme.js?v=12></script>', origin).has("/hub-theme.js"), true);
   assert.equal(homepageScriptPaths('<script data-src="hub-theme.js"></script>', origin).has("/hub-theme.js"), false);
   assert.equal(homepageScriptPaths('<script src="https://elsewhere.example/hub-theme.js"></script>', origin).has("/hub-theme.js"), false);
   assert.equal(homepageScriptPaths('<script src="nested/hub-theme.js"></script>', origin).has("/hub-theme.js"), false);
