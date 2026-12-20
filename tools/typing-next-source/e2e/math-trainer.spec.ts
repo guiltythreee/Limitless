@@ -323,7 +323,7 @@ test("Maths Trainer reveals skill diagnosis only when a learner opens it", async
   await expect(detail).toBeVisible();
   expect(await detail.evaluate((element) => (element as HTMLDetailsElement).open)).toBe(false);
   await expect(detail.locator("table").first()).toBeAttached();
-  await detail.locator("summary").click();
+  await detail.locator("summary").first().click();
   expect(await detail.evaluate((element) => (element as HTMLDetailsElement).open)).toBe(true);
   await expect(detail.locator("table").first()).toBeVisible();
 
