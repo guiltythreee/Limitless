@@ -20,5 +20,7 @@ assert.match(practice, /window\.open\(destination/, "submission flow opens the c
 assert.ok(practice.includes("https://codeforces.com/problemset/submit?contestId="), "standard problems open the preselected Codeforces submission form");
 assert.match(practice, /DRAFT_PREFIX/, "editor drafts use an isolated local-only key");
 assert.match(css, /Integrated Codeforces practice session/, "workspace has dedicated responsive styling");
-assert.ok(!html.includes("cf-practice-workspace") || html.indexOf("cf-practice-workspace") < html.indexOf("cf-vc-section"), "workspace stays adjacent to the problem catalogue");
+const practiceMarkup = html.indexOf('<section id="cf-practice-workspace"');
+const virtualContestMarkup = html.indexOf('id="cf-vc-section"');
+assert.ok(practiceMarkup >= 0 && virtualContestMarkup > practiceMarkup, "workspace stays between the problem catalogue and virtual contests");
 process.stdout.write("PASS Codeforces integrated practice UI contracts\n");
