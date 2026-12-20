@@ -156,7 +156,7 @@ test("production release owner remains manual-dispatch-only and main-restricted"
   assert.match(deployWorkflow, /^\s*workflow_dispatch:/m, "the existing release owner must remain dispatchable");
   assert.match(deployWorkflow, /if: github\.ref == 'refs\/heads\/main'/, "the release owner must remain restricted to main");
   assert.match(deployWorkflow, /AUTO_RELEASE/, "the owner must distinguish trusted automatic dispatches from manual releases");
-  assert.match(deployWorkflow, /automatic deployment skipped: generated exports are stale/,
+  assert.ok(deployWorkflow.includes("Automatic deployment skipped: generated exports are stale"),
     "automatic dispatches must skip stale exports rather than deploy them");
   assert.match(deployWorkflow, /steps\.export-freshness\.outputs\.ready == 'true'/,
     "all deployment and post-deploy verification steps must depend on successful export freshness");
