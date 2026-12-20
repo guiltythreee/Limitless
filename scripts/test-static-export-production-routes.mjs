@@ -119,7 +119,7 @@ test("production deployment preserves the last published Bookkeys output during 
 
 
 test("deployment-workflow changes remain covered by pull-request policy validation", () => {
-  const pullRequest = deployWorkflow.match(/^  pull_request:\n([\\s\\S]*?)^  workflow_dispatch:/m);
+  const pullRequest = deployWorkflow.match(/^  pull_request:\n([\s\S]*?)^  workflow_dispatch:/m);
   assert.ok(pullRequest, "deployment workflow must retain pull-request validation");
   assert.ok(
     pullRequest[1].includes('".github/workflows/deploy-cloudflare.yml"'),
@@ -128,7 +128,7 @@ test("deployment-workflow changes remain covered by pull-request policy validati
 });
 
 test("Bookkeys legacy-route changes remain validation-only until manual release", () => {
-  const pullRequest = deployWorkflow.match(/^  pull_request:\n([\\s\\S]*?)^  workflow_dispatch:/m);
+  const pullRequest = deployWorkflow.match(/^  pull_request:\n([\s\S]*?)^  workflow_dispatch:/m);
   assert.ok(pullRequest, "deployment workflow must retain pull-request validation");
   for (const path of [
     '"tools/typing/index.html"',
@@ -137,6 +137,6 @@ test("Bookkeys legacy-route changes remain validation-only until manual release"
   ]) {
     assert.ok(pullRequest[1].includes(path), `Bookkeys route changes must run policy validation: ${path}`);
   }
-  assert.match(deployWorkflow, /if: github\\.event_name == 'workflow_dispatch'/,
+  assert.match(deployWorkflow, /if: github\.event_name == 'workflow_dispatch'/,
     "Bookkeys changes must not deploy without manual dispatch");
 });
