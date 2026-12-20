@@ -72,6 +72,10 @@ jobs:
         working-directory: tools/typing-next-source
         run: npm ci --no-audit --no-fund
 
+      - name: Type-check Virtual Contests browser tests and Playwright config
+        working-directory: tools/typing-next-source
+        run: npx tsc --noEmit --strict --target ES2022 --module ESNext --moduleResolution Bundler --skipLibCheck --types node e2e/virtual-contests-storage.spec.ts playwright.contests.config.ts
+
       - name: Install Chromium for Virtual Contests acceptance
         working-directory: tools/typing-next-source
         run: npx playwright install --with-deps chromium
