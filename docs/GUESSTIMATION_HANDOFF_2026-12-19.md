@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-19  
 **Original patch base:** `f7061f1`; recovered and reapplied onto current `main` `ae41f27249db8bedf18b87b3cf07d45adede950f` on 2026-12-20.  
-**Branch:** `feat/guesstimation-section-20261218` (local; not pushed)  
+**Branch:** `feat/guesstimation-section-recovered-20261220` (recovered source branch; PR #994)  
 **Owner route:** `/guesstimation/` under Mathematics → Applied Mathematics (Branch 09)
 
 ## Learner outcome
