@@ -13,8 +13,11 @@ assert.match(practice, /sanitizeStatement/, "external statement markup is saniti
 assert.match(practice, /\.problem-statement/, "the official Codeforces statement is extracted");
 assert.match(practice, /sample-test/, "sample tests are parsed from the official statement");
 assert.match(practice, /ce\.judge0\.com/, "sample execution uses the declared Judge0 endpoint");
+assert.match(practice, /wait=false/, "sample execution creates asynchronous Judge0 submissions");
+assert.match(practice, /compiler_options:.*gnu\\+\\+17/, "sample execution uses GNU++17 mode");
 assert.match(practice, /navigator\.clipboard\.writeText/, "submission flow copies the local solution");
-assert.match(practice, /window\.open\(destination/, "submission flow opens the corresponding Codeforces problem");
+assert.match(practice, /window\.open\(destination/, "submission flow opens the corresponding Codeforces form");
+assert.match(practice, /problemset\\/submit\\?contestId=/, "standard problems open the preselected Codeforces submission form");
 assert.match(practice, /DRAFT_PREFIX/, "editor drafts use an isolated local-only key");
 assert.match(css, /Integrated Codeforces practice session/, "workspace has dedicated responsive styling");
 assert.ok(!html.includes("cf-practice-workspace") || html.indexOf("cf-practice-workspace") < html.indexOf("cf-vc-section"), "workspace stays adjacent to the problem catalogue");
