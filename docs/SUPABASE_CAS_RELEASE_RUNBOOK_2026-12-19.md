@@ -93,6 +93,34 @@ where n.nspname = 'public'
 
 Expected: exactly the five-argument UUID/text/text/boolean/bigint function exists; `security_definer` is true; its settings include an empty search path; authenticated execute is true; anon and public execute are false.
 
+
+### SECURITY DEFINER owner and RLS execution context
+
+The RPC performs its INSERT/UPDATE inside a SECURITY DEFINER function while row-level security is enabled on `user_progress`. Verify that the function owner can legitimately perform those writes and is not subject to an unexpected forced-RLS policy:
+
+```sql
+select
+  pg_get_userbyid(p.proowner) as function_owner,
+  owner_role.rolsuper as owner_is_superuser,
+  owner_role.rolbypassrls as owner_bypasses_rls,
+  table_owner.rolname as table_owner,
+  c.relforcerowsecurity as force_row_level_security,
+  has_table_privilege(pg_get_userbyid(p.proowner), c.oid, 'SELECT') as owner_can_select,
+  has_table_privilege(pg_get_userbyid(p.proowner), c.oid, 'INSERT') as owner_can_insert,
+  has_table_privilege(pg_get_userbyid(p.proowner), c.oid, 'UPDATE') as owner_can_update
+from pg_proc p
+join pg_namespace n on n.oid = p.pronamespace
+join pg_class c on c.oid = 'public.user_progress'::regclass
+join pg_roles owner_role on owner_role.oid = p.proowner
+join pg_roles table_owner on table_owner.oid = c.relowner
+where n.nspname = 'public'
+  and p.proname = 'compare_and_set_user_progress'
+  and p.oid = 'public.compare_and_set_user_progress(uuid,text,text,boolean,bigint)'::regprocedure;
+```
+
+Expected: the function owner has SELECT, INSERT and UPDATE privileges, and can bypass RLS either because `rolbypassrls` is true or because it owns the table while `force_row_level_security` is false. If the owner is neither an RLS-bypass role nor the non-forced table owner, stop: the RPC may fail under RLS despite having SECURITY DEFINER. Do not solve this by weakening the table's user-scoped RLS policies or granting browser write privileges; correct the function ownership/privilege configuration through a separately reviewed migration.
+
+
 ### Effective table privileges and direct grants
 
 First verify the privileges each API role can actually exercise. `has_table_privilege` evaluates effective privileges, including privileges inherited through `PUBLIC` or role membership:
@@ -182,6 +210,7 @@ The release is complete only when all are true:
 - [ ] Migration applied to the intended Supabase project.
 - [ ] Revision column and constraint verified.
 - [ ] RPC signature, SECURITY DEFINER/search_path and grants verified.
+- [ ] SECURITY DEFINER owner privileges and RLS execution context verified.
 - [ ] Direct browser table writes are revoked as intended.
 - [ ] Existing row count/data preservation checked.
 - [ ] CAS-enabled client deployed and exact version recorded.
