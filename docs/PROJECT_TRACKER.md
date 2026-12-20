@@ -1,5 +1,70 @@
-**Last updated:** 2026-12-19 (IST; current main `bfb5c583666cf73a73f8d5db998f5150116715a8`; latest production deployment is run [#50510440846](https://github.com/guiltythreee/Limitless/actions/runs/50510440846) on deployed commit `3c58e3137c0bf26ed99c07bf33f9f775ec856f60`, Worker version `a901d121-f2ff-47ec-8d93-524926b506bd`).
+**Last updated:** 2026-12-20 (IST; current main `eae72e7eb42087ebddf91a47e0cd8434c5c49a1c`; latest successful production deployment [run #50616182001](https://github.com/guiltythreee/Limitless/actions/runs/50616182001), deployed Worker version `798d0c96-c8fe-4b95-9f17-b3a95ec3f98b`).
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
+
+
+## Authoritative current-main checkpoint — 20 December 2026
+
+**Current main:** `eae72e7eb42087ebddf91a47e0cd8434c5c49a1c`. **Latest production deployment:** [run #50616182001](https://github.com/guiltythreee/Limitless/actions/runs/50616182001) succeeded on this commit and deployed Worker version `798d0c96-c8fe-4b95-9f17-b3a95ec3f98b`. The deployment's pinned production smoke passed: 12 routes, 12 excluded paths, seven open-source tooling assets, two Maths Trainer browser tests, and the production search index (299 documents). This deployment includes the generated Metallurgy export from PR #897; it does **not** include the RSC pre-decode guard from PR #895.
+
+- **PR #897 — Metallurgy export:** merged at `eae72e7`. The production deploy and post-deploy checks passed in run #50616182001. This supersedes the earlier release-hold statements below; preserve them as historical records only.
+- **PR #895 — RSC pre-decode guard:** [current head `ad46afbd518920ee40450edf49648685a6b81647`](https://github.com/guiltythreee/Limitless/pull/895), 17 commits ahead / 0 behind. All 19 exact-head workflows passed, including five-module non-production staging, isolated asset-tree assembly, Chromium forward/rollback/matching navigation, Bookkeys migration, all five module builds, shared engine, dashboard contracts, P6 types, open-source tooling, content processing and Agent PR evidence. The branch is synchronized with current main. **Still blocked:** no independent review is recorded, and issue #890's real `workers.dev` propagation/rollback design remains unverified. This PR changes Worker behavior and would trigger production deployment; do not merge without independent review, accepted rollout evidence and explicit production authorization.
+- **PR #898 — Chess:** [branch synchronized with current main at `65e92f1bf4281a56020b26c8fc06315886fc49a1`](https://github.com/guiltythreee/Limitless/pull/898), 18 commits ahead / 0 behind. The prior head's automated suite passed, but those results are historical for the prior tree. Fresh checks for the synchronized head must pass before acceptance. The PR remains draft. Manual NVDA/VoiceOver review of board instructions, keyboard interaction, feedback announcements and hint/solution disclosures remains required; keep the public Chess route unpublished.
+- **Issue #890 — Cloudflare version-pinned rollout:** remains open. Local two-Worker RSC mismatch recovery and synthetic asset compatibility are not proof of global Cloudflare propagation. The authenticated read-only Cloudflare account settings inspection has not been completed; no account settings were changed as part of this checkpoint.
+- **Release safety:** no production configuration was changed for PR #895 or #898. The only production deployment in this checkpoint was PR #897's generated Metallurgy export, verified by run #50616182001.
+
+### Next actions
+
+1. Obtain independent review of PR #895 and close the issue #890 production rollout evidence gap before considering its Worker change for release.
+2. Finish fresh exact-head CI for synchronized PR #898, then complete manual NVDA/VoiceOver acceptance before publishing its route.
+3. Continue issue #890's read-only Cloudflare account inspection when an authenticated account connector is available; do not change production settings during investigation.
+
+---
+
+## Historical checkpoints (superseded by the authoritative current-main checkpoint above)
+
+# Verified integration correction — 20 December 2026 (IST)
+
+This checkpoint supersedes stale mainline and PR-head values in the historical sections below. It was rechecked against GitHub after the merge of PR #910.
+
+- **Current main:** `9288e169a90e93a517de396d5e7c204f285780d8` (PR #910 merge commit).
+- **Current-main source checks:** Metallurgy Regression Tests [#50610401358](https://github.com/guiltythreee/Limitless/actions/runs/50610401358), shared study engine [#50610401365](https://github.com/guiltythreee/Limitless/actions/runs/50610401365), and site navigation [#50610401368](https://github.com/guiltythreee/Limitless/actions/runs/50610401368) completed successfully. This is not evidence of a new production deployment.
+- **PR #895 — RSC pre-decode guard:** head `e16da193568ce3b0940229c04e885019e23606a8`, **16 ahead / 0 behind**. Exact-head run set completed successfully, including five-module non-production stage [#50615573301](https://github.com/guiltythreee/Limitless/actions/runs/50615573301), all five module builds, Metallurgy regression, shared engine, Content Processing Engine, P6 types, dashboard contracts, navigation, Bookkeys migration and open-source tooling. The latest Agent PR evidence reruns [#50615642458](https://github.com/guiltythreee/Limitless/actions/runs/50615642458) and [#50615676248](https://github.com/guiltythreee/Limitless/actions/runs/50615676248) also passed. **Still blocked:** independent review and issue #890's real Cloudflare propagation/forward/rollback gate. This prototype's local two-Worker success does not prove global edge convergence. No production authorization.
+- **PR #897 — Metallurgy static export:** head `7ece9648fe1b51ffc70ce497fc316fb1d30429eb`, **1 ahead / 0 behind**. `metallurgy/.source-commit` matches current main. Source regression/build/publisher [#50610401358](https://github.com/guiltythreee/Limitless/actions/runs/50610401358), five-module stage [#50610942463](https://github.com/guiltythreee/Limitless/actions/runs/50610942463), and latest Agent PR evidence [#50611750919](https://github.com/guiltythreee/Limitless/actions/runs/50611750919) passed. **Release hold remains:** merging this generated export triggers Cloudflare production deployment. Do not merge until explicit production-release authorization and post-deploy verification are provided.
+- **PR #898 — Chess:** draft head `c177f688941e5c3c01ba94df32db25a0fde61f41`, **17 ahead / 0 behind**. Five-module stage [#50610738831](https://github.com/guiltythreee/Limitless/actions/runs/50610738831), open-source tooling/Chess acceptance [#50610739340](https://github.com/guiltythreee/Limitless/actions/runs/50610739340), and P6 contract types [#50610739075](https://github.com/guiltythreee/Limitless/actions/runs/50610739075) passed; the deployment job in the PR workflow was **skipped**, not deployed. Keep draft until the required independent review and manual screen-reader acceptance are recorded.
+- **PR #864 — cross-device progress CAS:** head `34d345f1a6b3212e5d45b2a3814670df2fadfc09` is **25 ahead / 40 behind** current main; merge base remains `b550f495365584b5a92cd3e5679b8fbfaf4f9a75`. Do not merge or run a broad conflict-resolution merge. Preserve the branch, inspect its 11-file diff against current main, then reconcile narrowly and rerun exact-head checks. Supabase migration/RPC permissions and disposable two-browser acceptance remain external gates; no live data changes.
+- **Merged since the stale tracker checkpoint:** #907 Bookkeys deployment hold, #909 Bookkeys restoration, #911 Logical Reasoning export, #912 Probability export, #913 Statistics export, #914 Linear Algebra export, #896 capability parity, and #910 MT202 theory expansion. PR #910's automated checks merged, but its visual-review checkbox was not recorded as complete; do not claim visual acceptance.
+- **Production state:** the latest deployment record already documented in the historical tracker is run [#50510440846](https://github.com/guiltythreee/Limitless/actions/runs/50510440846). The later failed freshness-gate attempt [#50601186451](https://github.com/guiltythreee/Limitless/actions/runs/50601186451) did not deploy. No deployment is evidenced by the current-main push checks above or by the PR #898 run (its deploy job was skipped). Recheck the Cloudflare deployment workflow before making any newer production claim.
+
+## Immediate next actions
+
+1. Keep #897 blocked pending explicit production-release authorization; do not merge/deploy it as part of routine continuation.
+2. Keep #895 blocked pending independent review and issue #890's actual edge propagation/rollback evidence.
+3. Keep #898 draft pending independent review and manual screen-reader acceptance.
+4. Reconcile #864's 40-commit divergence only after preserving its current head and reviewing the changed files; retain the Supabase and two-browser gates.
+5. Complete the outstanding visual review for merged #910 and record the result in its handoff/PR evidence.
+
+---
+
+**Last updated:** 2026-12-20 (IST; current main `9288e169a90e93a517de396d5e7c204f285780d8`). The latest successful production deployment recorded in this tracker remains run [#50510440846](https://github.com/guiltythreee/Limitless/actions/runs/50510440846) on deployed commit `3c58e3137c0bf26ed99c07bf33f9f775ec856f60`, Worker version `a901d121-f2ff-47ec-8d93-524926b506bd`; newer production deployment state was not independently verified in this checkpoint. Main deployment attempt [#50601186451](https://github.com/guiltythreee/Limitless/actions/runs/50601186451) failed at the stale Metallurgy export freshness gate before deployment.
+**Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
+
+
+## Cloudflare/static-export release checkpoint — 20 December 2026
+
+**Current main:** `875ac62b119fae54bc01ad95f39b3f3a04ea8267`. No production deployment or Cloudflare account-setting change has occurred during this checkpoint.
+
+- **RSC pre-decode guard:** [PR #895](https://github.com/guiltythreee/Limitless/pull/895), head `671124fc59ca8a5c6a2af626b073366fe6ebfe37`, 7 ahead / 0 behind. Main #906's MT200 solution-extraction correction was integrated without overlapping the 15 RSC prototype paths. Previous head `18f8c29` is preserved at `backup/pr-895-before-main-906-sync-20261220`; its 15 exact-head workflows passed. Fresh checks on `671124f` are running/queued. This is local two-Worker mismatch recovery only, not a production version-affinity or global-propagation solution.
+- **Metallurgy export:** [PR #897](https://github.com/guiltythreee/Limitless/pull/897), current head `f64d01f3560b8da965378e73853b96c824116ba1`, 1 ahead / 0 behind. Its `metallurgy/.source-commit` marker now equals `875ac62`. Current-main source build/publisher [#50605808737](https://github.com/guiltythreee/Limitless/actions/runs/50605808737) passed; exact-head five-module stage [#50606050810](https://github.com/guiltythreee/Limitless/actions/runs/50606050810) and current evidence checks remain pending. Merging it triggers production deployment.
+- **Bookkeys deployment hold:** [PR #907](https://github.com/guiltythreee/Limitless/pull/907), current head `22a26cc1a7891bb6621f2c41b1f57f79200c4099`, 6 ahead / 0 behind. It removes the unfinished Bookkeys production build/copy and Bookkeys-specific production smoke steps while retaining Maths Trainer's dependency installation and browser checks. Existing `tools/typing/bookkeys-app/` output is preserved. Exact-head checks are pending. Its own workflow-only merge is excluded from the production deploy trigger.
+- **Cloudflare rollout:** [issue #890](https://github.com/guiltythreee/Limitless/issues/890) remains open. Version URLs use production resources and expire when their Worker version is deleted under retention; Cloudflare's version routing can still send separate HTML and asset requests to different versions during propagation. The read-only account settings check (`subdomain.enabled`, `subdomain.previews_enabled`, `subdomain.preview_url_suffix`) has not yet been performed. Do not enable Version URLs or change production configuration as part of the prototype.
+- **Release order:** complete PR #907 checks first; then complete PR #897 exact-head staging and independent review before any authorized production deployment. Keep PR #895 separate: it changes Worker behavior and also requires independent review plus the issue #890 production rollout gate.
+
+### Next actions
+
+1. Finish exact-head CI for PRs #895 and #907; do not count historical-head results as current validation.
+2. Merge PR #907 only after its deterministic checks pass; it must not trigger production deployment.
+3. Finish PR #897 exact-head staging and review; only deploy after explicit release authorization and post-deploy route verification.
+4. Complete the read-only Cloudflare account settings check for issue #890; keep production Version URL settings unchanged until the design is accepted.
 
 ## Studies capability declaration parity — recovery checkpoint (19 December 2026)
 
