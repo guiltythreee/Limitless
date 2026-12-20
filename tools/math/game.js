@@ -692,9 +692,36 @@
     $('assessment-results').hidden=false;
     var host=$('assessment-report');U.clear(host);
     var summary=A.screeningSummary(assessmentState.screeningAttempts);
-    var heading=U.h('p','assessment-explanation',
-      'This is a starting snapshot, not a grade or mastery estimate. A missed screening item only requests confirmation; it never labels a weakness.');
-    host.appendChild(heading);
+    var correct=summary.filter(function(row){return row.result==='correct';}).length;
+    var remaining=A.remainingCandidates(assessmentState.screeningAttempts,assessmentState.confirmationResults);
+    var concerns=assessmentState.confirmationResults.filter(function(row){return row.status==='provisional-concern';});
+    var unresolved=assessmentState.confirmationResults.filter(function(row){
+      return row.status==='mixed-evidence'||row.status==='insufficient-evidence';
+    });
+    var demonstrated=correct;
+    var needsCheck=remaining.length+concerns.length+unresolved.length;
+    var intro=U.h('p','assessment-explanation',
+      'A useful snapshot of this check-in. It is not a grade, and it does not measure mastery.');
+    host.appendChild(intro);
+    var outcome=U.h('div','assessment-outcome');
+    var demonstratedCard=U.h('section','assessment-outcome-item');
+    demonstratedCard.appendChild(U.h('h3','','What you demonstrated'));
+    demonstratedCard.appendChild(U.h('p','assessment-outcome-value',String(demonstrated)+' of '+summary.length+' sampled areas answered correctly'));
+    demonstratedCard.appendChild(U.h('p','assessment-outcome-note','Each area was sampled once. A correct answer is an encouraging observation, not proof of mastery.'));
+    outcome.appendChild(demonstratedCard);
+    var checkCard=U.h('section','assessment-outcome-item');
+    checkCard.appendChild(U.h('h3','','What needs another look'));
+    checkCard.appendChild(U.h('p','assessment-outcome-value',needsCheck
+      ?String(needsCheck)+' area'+(needsCheck===1?'':'s')+' to revisit':'No repeated difficulty confirmed'));
+    checkCard.appendChild(U.h('p','assessment-outcome-note',needsCheck
+      ?'A missed screening item is only a prompt to check again. It is not a weakness label.'
+      :'The confirmation questions did not reproduce a consistent difficulty. Keep practising to build a fuller picture.'));
+    outcome.appendChild(checkCard);
+    host.appendChild(outcome);
+    var next=U.h('p','assessment-next-step','Next: build confidence with a short adaptive practice session. Your answers will guide what comes next.');
+    host.appendChild(next);
+    var details=U.h('details','assessment-evidence');
+    details.appendChild(U.h('summary','','See the question-by-question evidence'));
     var table=U.h('table','assessment-results-table'),thead=U.h('tr');
     ['Skill sampled','Screening observation','Confirmation'].forEach(function(label){thead.appendChild(U.h('th','',label));});
     table.appendChild(thead);
@@ -709,19 +736,19 @@
       var td=U.h('td','assessment-status'+(confirmation&&confirmation.status==='provisional-concern'?' is-concern':row.result==='wrong'&&!confirmation?' is-pending':''));
       td.textContent=status;tr.appendChild(td);table.appendChild(tr);
     });
-    var wrap=U.h('div','table-wrap');wrap.appendChild(table);host.appendChild(wrap);
+    var wrap=U.h('div','table-wrap');wrap.appendChild(table);details.appendChild(wrap);
     assessmentState.confirmationResults.forEach(function(result){
       var skill=window.MathSkillTaxonomy.getSkill(result.skillId);
-      host.appendChild(U.h('p','assessment-explanation',
+      details.appendChild(U.h('p','assessment-explanation',
         (skill?skill.label:result.skillId)+': '+result.reason+
         ' ('+result.correct+' correct, '+result.incorrect+' incorrect, '+result.distinctFamilies+' question families).'));
     });
-    var remaining=A.remainingCandidates(assessmentState.screeningAttempts,assessmentState.confirmationResults);
+    host.appendChild(details);
     $('assessment-confirm').hidden=!remaining.length;
     $('assessment-confirm').textContent=remaining.length
-      ?('Confirm a possible gap ('+remaining.length+' remaining)'):'No further confirmations pending';
+      ?('Check another area ('+remaining.length+' remaining)'):'No further checks pending';
     $('assessment-confirm').disabled=!remaining.length;
-    $('assessment-finish').textContent='Save profile and return';
+    $('assessment-finish').textContent='Save check-in and return';
     show('screen-assessment');
   }
 
@@ -1594,6 +1621,7 @@
   $('assessment-skip').addEventListener('click',function(){recordAssessmentAnswer('skipped','');});
   $('assessment-stop').addEventListener('click',pauseAssessment);
   $('assessment-confirm').addEventListener('click',beginNextConfirmation);
+  $('assessment-practice').addEventListener('click',function(){finishAssessment();startAdaptivePlan();});
   $('assessment-finish').addEventListener('click',finishAssessment);
   $('assessment-answer').addEventListener('keydown',function(e){
     if(e.key==='Enter'){e.preventDefault();submitAssessmentAnswer();}
