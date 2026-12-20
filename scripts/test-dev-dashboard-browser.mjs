@@ -179,6 +179,28 @@ try {
     process.stdout.write("PASS Learning Pulse recovers in a real browser after a failed module fetch and reload retry\n");
   }
   {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const page = await context.newPage();
+    let moduleRequests = 0;
+    await page.route("**/home-learning-intelligence.mjs", async (route) => {
+      moduleRequests += 1;
+      if (moduleRequests === 1) await route.abort("failed");
+      else await route.continue();
+    });
+    await page.goto(origin + "/", { waitUntil: "domcontentloaded" });
+    const recovery = page.locator("#learning-intelligence-content");
+    await recovery.locator(".learning-pulse-error[role='alert']").waitFor();
+    assert.match(await recovery.textContent(), /Your saved progress is unchanged/);
+    const reload = page.waitForNavigation({ waitUntil: "domcontentloaded" });
+    await page.getByRole("button", { name: "Reload the page to retry Learning Pulse" }).click();
+    await reload;
+    await recovery.locator(".learning-pulse-summary").waitFor();
+    assert.equal(moduleRequests, 2, "a failed module import is fetched again after a full document reload");
+    assert.match(await recovery.textContent(), /OVERALL SYLLABUS COMPLETION/);
+    await context.close();
+    process.stdout.write("PASS Learning Pulse recovers in a real browser after a failed module fetch and reload retry\n");
+  }
+  {
     const partial = { ...sample, issues: [], pullRequests: [], recentMerges: [], deployment: null, partial: true, warnings: ["GitHub is temporarily unavailable."] };
     const { context, page } = await openDashboard({ payload: partial, viewport: { width: 390, height: 844 } });
     await page.waitForSelector("#dashboard-content:not([hidden])");

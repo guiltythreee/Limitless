@@ -177,6 +177,7 @@ jobs:
           node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs scripts/generate-studies-catalog.mjs
           git add -N internal/dev-dashboard/curriculum-evidence-catalog.js
           git diff --exit-code -- studies-catalog.js internal/dev-dashboard/curriculum-evidence-catalog.js
+
       - name: Validate Studies and navigation interoperability
         env:
           CURRICULUM_AUDIT_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
