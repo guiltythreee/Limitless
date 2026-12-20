@@ -109,11 +109,11 @@ test("module build, publisher and deployment freshness inputs stay aligned", () 
   }
   assert.ok(deploy.includes('node scripts/derive-static-export-build-id.mjs "$module_key" --print-only'));
   assert.ok(deploy.includes('$module_dir/_next/static/$expected_build_id'));
-  assert.match(deploy, /^  workflow_dispatch:\\s*$/m, "production release must remain manually dispatchable");
+  assert.match(deploy, /^  workflow_dispatch:\s*$/m, "production release must remain manually dispatchable");
   assert.doesNotMatch(deploy, /^  push:/m, "main pushes must never trigger production deployment");
   assert.match(
     deploy,
-    /if: github\\.event_name == 'workflow_dispatch' && github\\.ref == 'refs\\/heads\\/main'/,
+    /if: github\.event_name == 'workflow_dispatch' && github\.ref == 'refs\/heads\/main'/,
     "only a manual dispatch from main may deploy",
   );
 });
