@@ -11,8 +11,11 @@ import integrals from "./integrals.mjs";
 import techniques from "./techniques.mjs";
 import intApps from "./int-apps.mjs";
 import sequences from "./sequences.mjs";
+import taylor from "./taylor.mjs";
+import partials from "./partials.mjs";
 
 export const DEPTH = {
   limits, continuity, derivatives, applications,
   integrals, techniques, "int-apps": intApps, sequences,
+  taylor, partials,
 };
