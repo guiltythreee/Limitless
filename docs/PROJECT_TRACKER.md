@@ -1,3 +1,16 @@
+**Last updated:** 2026-12-20 (IST; current main `104ae918b9700adbb1a25cd7398d24785bb6374f`; production Worker version `e31fea6e-f3c8-4ad8-803e-7fdec205605f`, deployed by [workflow #50629350537](https://github.com/guiltythreee/Limitless/actions/runs/50629350537), post-deploy smoke failed).
+**Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
+
+## Current checkpoint — production release boundary and homepage smoke
+
+- **PR #930** merged as `104ae918b9700adbb1a25cd7398d24785bb6374f`. Its Maths Trainer browser acceptance passed on the exact PR head: the Node regression suite, Chromium install, and Playwright save-to-adaptive-practice journey all passed.
+- **Production deployment was triggered again by the main push** because the manual-only release gate has not yet reached `main`. [Workflow #50629350537](https://github.com/guiltythreee/Limitless/actions/runs/50629350537) deployed Worker version `e31fea6e-f3c8-4ad8-803e-7fdec205605f` before failing its post-deploy smoke.
+- **Latest smoke result:** all 13 published module/dashboard routes passed. The homepage script-reference check then failed at `/hub-theme.js`; because verification stopped there, the five script HTTP/MIME/body checks and Maths Trainer production browser checks were skipped. Do not infer that the scripts are missing or that they were verified.
+- **PR #929** combines the URL-normalization correction and manual-only release boundary. Its browser-standard resolver now rejects cross-origin script URLs and `data-src` lookalikes; the regression suite covers relative, dot-relative, root-absolute, foreign-origin, wrong-path and false-attribute cases.
+- **Release policy:** no further production deployment or rollback is authorized. PR #929 must be reconciled with this current main, pass exact-head CI, and receive the required independent review before merge. A later production release must be a deliberate `workflow_dispatch` from `main`.
+
+---
+
 **Last updated:** 2026-12-20 (IST; current main `3be89192bccc2131077b67cfa6e6a96369798293`; production Worker version `02f8058e-0db4-4865-a2a9-620acdea5c37`, deployed by [workflow #50628044862](https://github.com/guiltythreee/Limitless/actions/runs/50628044862), post-deploy smoke failed).
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
