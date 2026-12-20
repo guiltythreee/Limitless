@@ -15,6 +15,7 @@ import {
   type Question as SourceQuestion,
 } from "../../mt203/types";
 import { LESSONS } from "../../data/lessons-mt203";
+import { QUESTION_SUBTOPIC } from "../../data/qbank/subtopic-map";
 import { mapLesson } from "./lesson";
 import type {
   CourseContentAdapter,
@@ -29,6 +30,7 @@ function toQuestion(q: SourceQuestion): Question {
     id: q.id,
     n: q.n,
     topicId: q.topic,
+    subtopicId: QUESTION_SUBTOPIC[q.id],
     type: q.type,
     difficulty: q.diff,
     rawDifficulty: q.diff,
@@ -49,6 +51,17 @@ function toQuestion(q: SourceQuestion): Question {
   };
 }
 
+/** Return the original ordered question objects for a verified source subtopic. */
+export function filterQuestionsBySubtopic(
+  questions: Question[],
+  subtopicId?: string,
+): Question[] {
+  if (!subtopicId) return questions;
+  const filtered = questions.filter((question) => question.subtopicId === subtopicId);
+  // A stale/unknown filter must never hide the learner's entire question set.
+  return filtered.length > 0 ? filtered : questions;
+}
+
 export function createMt203Adapter(manifest: CourseManifest): CourseContentAdapter {
   return {
     courseId: manifest.id,
@@ -65,6 +78,7 @@ export function createMt203Adapter(manifest: CourseManifest): CourseContentAdapt
       return {
         topicId,
         lesson: mapLesson(LESSONS[topicId], topicId),
+        subtopics: data.subs.map(({ id, title }) => ({ id, title })),
         questions: data.questions.map(toQuestion),
       };
     },
