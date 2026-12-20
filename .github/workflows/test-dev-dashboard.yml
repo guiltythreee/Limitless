@@ -17,11 +17,16 @@ on:
   push:
     paths:
       - "worker.js"
+      - "scripts/generate-studies-catalog.mjs"
+      - "shared/studies/registrations.ts"
+      - "**/registration.ts"
+      - "**/curriculum-quality-profile*.ts"
       - "docs/DEVELOPMENT_DASHBOARD_HANDOFF_2026-12-17.md"
       - "docs/PROJECT_TRACKER.md"
       - "internal/dev-dashboard/**"
       - "scripts/test-dev-dashboard-worker.mjs"
       - "scripts/test-dev-dashboard-ui-contract.mjs"
+      - "scripts/test-dev-dashboard-browser.mjs"
       - ".github/workflows/test-dev-dashboard.yml"
 permissions:
   contents: read
