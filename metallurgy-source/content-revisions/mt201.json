@@ -4400,39 +4400,6 @@
     },
     {
       "chapter": "ch09",
-      "n": 29,
-      "originalType": "E",
-      "sourceText": "A regular binary solution has excess Gibbs energy $G^E=\\Omega x_Ax_B$ with $\\Omega=16\\ \\mathrm{kJ\\,mol^{-1}}$ at a fixed temperature. At $x_A=0.30$, calculate the partial molar excess Gibbs energy of B, $\\bar G_B^E$, to two decimal places.",
-      "updates": {
-        "text": "A regular binary solution has excess Gibbs energy $G^E=\\Omega x_Ax_B$ with $\\Omega=16\\ \\mathrm{kJ\\,mol^{-1}}$ at a fixed temperature. At $x_A=0.30$, calculate the partial molar excess Gibbs energy of B, $\\bar G_B^E$, to two decimal places.",
-        "statements": [],
-        "options": [
-          {
-            "label": "a",
-            "text": "$3.36\\ \\mathrm{kJ\\,mol^{-1}}$"
-          },
-          {
-            "label": "b",
-            "text": "$7.84\\ \\mathrm{kJ\\,mol^{-1}}$"
-          },
-          {
-            "label": "c",
-            "text": "$1.44\\ \\mathrm{kJ\\,mol^{-1}}$"
-          },
-          {
-            "label": "d",
-            "text": "$4.80\\ \\mathrm{kJ\\,mol^{-1}}$"
-          }
-        ],
-        "answer": "c",
-        "keyExplanation": "For $G^E=\\Omega x_A(1-x_A)$, $\\bar G_B^E=G^E-x_A\\,dG^E/dx_A=\\Omega x_A^2$ (this equals $RT\\ln\\gamma_B$ for a regular solution). Thus substituting the numbers gives $16\\times0.30^2=1.44\\ \\mathrm{kJ\\,mol^{-1}}$.",
-        "concise": "Regular solution: $\\bar G_B^E=\\Omega x_A^2=RT\\ln\\gamma_B$, the square of the other component's fraction.",
-        "detailed": "For $G^E=\\Omega x_A(1-x_A)$, $\\bar G_B^E=G^E-x_A\\,dG^E/dx_A=\\Omega x_A^2$ (this equals $RT\\ln\\gamma_B$ for a regular solution). Thus substituting the numbers gives $16\\times0.30^2=1.44\\ \\mathrm{kJ\\,mol^{-1}}$.\n\n**Why the other options fail.** **(a)** Reports the integral excess energy of the whole solution, $\\Omega x_Ax_B=16(0.30)(0.70)=3.36$, instead of the partial molar quantity for B. **(b)** Uses $\\Omega x_B^2$ (with $x_B=0.70$), swapping the roles of the components; the partial excess energy of B depends on the fraction of the other component, A. **(d)** Uses $\\Omega x_A=16(0.30)=4.80$, dropping one power of $x_A$; the correct regular-solution result is quadratic in $x_A$, not linear."
-      },
-      "sourceFingerprint": "88c06ab5"
-    },
-    {
-      "chapter": "ch09",
       "n": 32,
       "originalType": "E",
       "sourceText": "An ideal liquid mixture of A and B at a fixed temperature contains $x_B=0.65$ (the rest is A). The vapour pressure of pure liquid A at this temperature is $p_A^*=80\\ \\mathrm{kPa}$. Using Raoult's law, what is the partial pressure of A in the vapour, to the nearest 0.1 kPa?",
