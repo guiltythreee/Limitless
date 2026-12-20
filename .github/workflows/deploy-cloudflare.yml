@@ -5,6 +5,9 @@ on:
     paths:
       - ".assetsignore"
       - "scripts/verify-static-assets-production.mjs"
+      - "scripts/generate-parity-matrix.mjs"
+      - "scripts/verify-static-export-pages.mjs"
+      - "scripts/test-static-export-pages.mjs"
       - ".github/workflows/deploy-cloudflare.yml"
   # Deploy other main-branch changes immediately. Generated application source
   # changes must wait for their export workflow so stale checked-in assets are
@@ -52,6 +55,8 @@ on:
       - "scripts/verify-static-export-stage.mjs"
       - "scripts/verify-static-assets-production.mjs"
       - "scripts/test-static-export-production-routes.mjs"
+      - "scripts/verify-static-export-pages.mjs"
+      - "scripts/test-static-export-pages.mjs"
       - ".github/workflows/deploy-cloudflare.yml"
   workflow_dispatch:
 
@@ -76,6 +81,8 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+      - name: Test static-export homepage guard
+        run: node --test scripts/test-static-export-pages.mjs
       - name: Test production route and concurrency contracts
         run: node --test scripts/test-static-export-production-routes.mjs
       - name: Verify source workspaces and build metadata are excluded

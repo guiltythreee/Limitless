@@ -6,6 +6,7 @@ const deployWorkflow = readFileSync(new URL("../.github/workflows/deploy-cloudfl
 
 const verifier = readFileSync(new URL("./verify-static-assets-production.mjs", import.meta.url), "utf8");
 const routesBlock = verifier.match(/const routes = \[([\s\S]*?)\];/);
+const viewerAssetsBlock = verifier.match(/const lecternViewerAssets = \[([\s\S]*?)\];/);
 
 test("production smoke covers all five modules and the recovered Lectern route", () => {
   assert.ok(routesBlock, "production verifier must declare its route list");
@@ -25,6 +26,36 @@ test("production smoke covers all five modules and the recovered Lectern route",
   assert.ok(published[1].includes('"tools/lectern/"'), "Lectern must remain a published static directory");
 });
 
+
+test("production smoke verifies the vendored PDF.js stylesheet and all 16 viewer images", () => {
+  assert.ok(viewerAssetsBlock, "production verifier must declare the Lectern viewer asset list");
+  const expected = [
+    "/tools/lectern/vendor/pdf_viewer.css",
+    "/tools/lectern/vendor/images/altText_add.svg",
+    "/tools/lectern/vendor/images/altText_disclaimer.svg",
+    "/tools/lectern/vendor/images/altText_done.svg",
+    "/tools/lectern/vendor/images/altText_spinner.svg",
+    "/tools/lectern/vendor/images/altText_warning.svg",
+    "/tools/lectern/vendor/images/cursor-editorFreeHighlight.svg",
+    "/tools/lectern/vendor/images/cursor-editorFreeText.svg",
+    "/tools/lectern/vendor/images/cursor-editorInk.svg",
+    "/tools/lectern/vendor/images/cursor-editorTextHighlight.svg",
+    "/tools/lectern/vendor/images/editor-toolbar-delete.svg",
+    "/tools/lectern/vendor/images/loading-icon.gif",
+    "/tools/lectern/vendor/images/messageBar_closingButton.svg",
+    "/tools/lectern/vendor/images/messageBar_warning.svg",
+    "/tools/lectern/vendor/images/secondaryToolbarButton-documentProperties.svg",
+    "/tools/lectern/vendor/images/toolbarButton-editorHighlight.svg",
+    "/tools/lectern/vendor/images/toolbarButton-menuArrow.svg",
+  ];
+  for (const path of expected) {
+    assert.ok(viewerAssetsBlock[1].includes(path), "production smoke is missing " + path);
+  }
+  assert.match(verifier, /for \(const asset of lecternViewerAssets\)[\s\S]*fetchUntil\(asset\.path/,
+    "each viewer asset must be fetched from the exact deployed Worker version");
+  assert.match(verifier, /asset\.contentType[\s\S]*arrayBuffer\(\)/,
+    "production smoke must validate MIME type and a non-empty response body");
+});
 
 test("pull-request static-asset validation is isolated from production deploy concurrency", () => {
   assert.ok(
