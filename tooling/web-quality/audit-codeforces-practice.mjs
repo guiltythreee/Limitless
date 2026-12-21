@@ -144,6 +144,11 @@ try {
   });
 
   const response = await page.goto(target, { waitUntil: "domcontentloaded", timeout: 90000 });
+  await page.waitForFunction(() => {
+    const library = document.querySelector("#cf-offline-library");
+    const workspace = document.querySelector("#cf-practice-workspace");
+    return Boolean(library && workspace && !workspace.checkVisibility() && library.checkVisibility());
+  }, null, { timeout: 15000 });
   if (!response?.ok()) fail("Codeforces route failed: HTTP " + (response?.status() ?? "no response"));
 
   const problemButton = page.locator('#cf-problem-list [data-practice-key="2000-A"]');
