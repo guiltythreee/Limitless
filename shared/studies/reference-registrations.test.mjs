@@ -80,8 +80,9 @@ assert.equal(new Set(linearAlgebraCoverageAreas.map((area) => area.id)).size, li
 assert.equal(new Set(linearAlgebraCoverageAreas.flatMap((area) => area.lessonIds)).size, linearAlgebraLessons.length,
   "Linear Algebra lesson-to-topic evidence must cover every lesson exactly once");
 assert.equal(new Set(linearAlgebraLessons.map((item) => item.id)).size, linearAlgebraLessons.length);
-assert.equal(linearAlgebraTopics.filter((item) => item.description.startsWith("Planned coverage:")).length, 3,
-  "unpublished Linear Algebra areas remain visible as planned topics without fabricated lessons");
+assert.equal(linearAlgebraTopics.filter((item) => item.description.startsWith("Planned coverage:")).length,
+  linearAlgebraCoverageAreas.filter((area) => area.status === "planned").length,
+  "planned Linear Algebra topics must match the source-owned coverage ledger without fabricated lessons");
 assert.ok(linearAlgebraTopics.every((item) => item.parentId === "algebra-course"));
 for (const area of linearAlgebraCoverageAreas) {
   assert.ok(area.id, `Linear Algebra coverage topic ${area.area} must have a stable ID`);
