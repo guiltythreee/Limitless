@@ -69,7 +69,7 @@ async function downloadChapter(chapterId) {
   page.on("pageerror", error => errors.push(error.message));
   await page.goto(origin + "/statistics/chapters/" + chapterId + "/", { waitUntil: "networkidle" });
   await page.getByRole("link", { name: /Prepare a complete offline chapter/ }).click();
-  await page.getByRole("heading", { name: chapterId === "chapter-01" ? "Descriptive Statistics and Heavy Tails" : "Maximum Likelihood Estimation" }).waitFor();
+  await page.getByRole("heading", { name: chapterId === "chapter-01" ? "Descriptive Statistics and Heavy Tails" : "Maximum Likelihood Estimation", exact: true }).waitFor();
   const button = page.getByRole("button", { name: "Download complete chapter" });
   await button.waitFor();
   await page.waitForFunction(() => {
@@ -119,7 +119,7 @@ try {
     if (/^https?:\/\//i.test(request.url())) externalRequests.push(request.url());
   });
   await offlinePage.goto(pathToFileURL(chapterOne.filePath).href);
-  await offlinePage.getByRole("heading", { name: "Descriptive Statistics and Heavy Tails" }).waitFor();
+  await offlinePage.getByRole("heading", { name: "Descriptive Statistics and Heavy Tails", exact: true }).waitFor();
   for (const section of ["Theory", "Easy MCQs", "Medium and hard MCQs", "Long problems", "Problem solutions"]) {
     await offlinePage.getByRole("heading", { name: section, exact: true }).waitFor();
   }
