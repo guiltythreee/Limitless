@@ -188,9 +188,7 @@
       const notice = button.dataset.offlineExportNotice ||
         "External reading links and navigation back to Limitless require internet. This file does not sync progress.";
 
-      const controls = button.closest(CONTROL_SELECTOR);
-      if (controls) controls.remove();
-      else button.remove();
+      clone.querySelectorAll(CONTROL_SELECTOR).forEach(function (node) { node.remove(); });
       clone.querySelectorAll("[data-offline-export-status]").forEach(function (node) { node.remove(); });
       clone.querySelectorAll(HELPER_SELECTOR).forEach(function (node) { node.remove(); });
 
