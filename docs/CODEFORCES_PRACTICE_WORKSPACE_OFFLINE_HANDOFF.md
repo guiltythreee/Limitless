@@ -22,7 +22,10 @@ Not yet complete or validated:
 - Exact-head CI for PR #1011 is pending. A separate Studies-catalogue validation failure has appeared in the broader P6 workflow; the Codeforces contract job has been split out so it can run independently.
 - The real-browser cold offline test has been added but must pass on the latest PR head before merge.
 - Offline code execution is not implemented. Judge0 still requires an internet connection.
-- IndexedDB quota failures now surface through the existing CP storage-health banner and expose a retry that re-saves and refreshes the library; the Playwright audit simulates `QuotaExceededError`. Corrupt-record handling, schema upgrades, eviction recovery, package refresh, and learner-authored custom tests remain follow-up work.
+- IndexedDB quota failures now surface through the existing CP storage-health banner and expose a retry that re-saves and refreshes the library; the Playwright audit simulates `QuotaExceededError`.
+- The offline library and Virtual Contests are siblings of the initially hidden practice workspace, not descendants; the browser/UI contracts guard against hiding the library until a problem is opened.
+- The image proxy rejects credential-bearing URLs and URLs longer than 2,048 characters in addition to enforcing HTTPS Codeforces hostnames, supported image MIME types, redirect rejection, and byte limits.
+- The integration branch has been merged forward with current `main` using a two-parent merge commit; it is now zero commits behind `main`. The latest mainline Statistics/catalogue updates are included. Corrupt-record handling, schema upgrades, eviction recovery, package refresh, and learner-authored custom tests remain follow-up work.
 - Live Judge0 availability, CORS, rate-limit and privacy/retention review remains separate from the mocked browser test.
 
 Keep these implementation facts current as PR #1011 changes.
