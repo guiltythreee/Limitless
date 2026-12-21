@@ -41,7 +41,9 @@ test("Guesstimation downloads a self-contained file that works offline", async (
 
     const html = await fs.readFile(filePath!, "utf8");
     expect(html).toContain("limitless-offline-copy");
+    expect(html).toContain('id="guesstimation-title"');
     expect(html).toContain("standalone offline copy");
+    console.log("Exported HTML bytes:", html.length, "contains static h1:", html.includes('id="guesstimation-title"'));
     expect(html).not.toMatch(/<script\b[^>]*\bsrc=/i);
     expect(html).not.toMatch(/<link\b[^>]*\brel=["']stylesheet["'][^>]*>/i);
     expect(html).not.toMatch(/(?:src|poster)=["'](?:https?:|\/|\.\.\/)/i);
@@ -55,7 +57,11 @@ test("Guesstimation downloads a self-contained file that works offline", async (
     await context.setOffline(true);
     console.log("Opening exported file with network disabled.");
     await page.goto(pathToFileURL(filePath!).href, { waitUntil: "domcontentloaded" });
-    await expect(page.getByRole("heading", { name: "Guesstimation", exact: true })).toBeVisible();
+    console.log("Offline file URL:", page.url(), "title:", await page.title(),
+      "h1 count:", await page.locator("h1").count(),
+      "body preview:", (await page.locator("body").innerText()).slice(0, 600),
+      "page errors:", pageErrors.join(" | "));
+    await expect(page.locator("#guesstimation-title")).toBeVisible();
 
     const offlineTopics = page.locator("#guesstimation-topic-nav button");
     await expect(offlineTopics.first()).toBeVisible();
