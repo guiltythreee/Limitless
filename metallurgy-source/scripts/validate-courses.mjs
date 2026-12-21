@@ -186,7 +186,7 @@ function checkCourse(entry, source, lessons) {
 const mt201LessonDir = path.join(root, "public", "data", "mt201", "lessons");
 const mt201Lessons = new Set(
   fs.existsSync(mt201LessonDir)
-    ? fs.readdirSync(mt201LessonDir).filter((name) => /^ch\\d+\\.json$/.test(name)).map((name) => name.replace(/\\.json$/, ""))
+    ? fs.readdirSync(mt201LessonDir).filter((name) => /^ch\d+\.json$/.test(name)).map((name) => name.replace(/\.json$/, ""))
     : []
 );
 const mt202Lessons = await lessonIds("../app/data/lessons.ts");
