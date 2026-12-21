@@ -4,6 +4,7 @@ import { MT202_MANIFEST } from "../courses/manifests/mt202";
 import { MT203_MANIFEST } from "../courses/manifests/mt203";
 import { MT200_MANIFEST } from "../courses/manifests/mt200";
 import { WO200_MANIFEST } from "../courses/manifests/wo200";
+import { contentFor } from "../courses/content";
 import type { CourseCapabilities } from "../courses/types";
 import { ALL_QUESTION_IDS, TOPIC_OF } from "../data/qbank/meta";
 import {
@@ -52,6 +53,7 @@ const sharedCapabilities: StudyCapability[] = [
 
 const content: StudyContentRef[] = [];
 for (const manifest of manifests) {
+  const courseContent = contentFor(manifest.id);
   content.push({
     id: manifest.id,
     disciplineId: "metallurgy",
@@ -71,7 +73,15 @@ for (const manifest of manifests) {
       kind: "topic",
       title: topic.title,
       parentId: manifest.id,
-      capabilities: capabilitiesFor(manifest.capabilities),
+      capabilities: manifest.id === "mt201"
+        ? capabilitiesFor({
+            ...manifest.capabilities,
+            theory: topic.hasLesson && manifest.capabilities.theory,
+            formulas: (courseContent.lessons[topic.id]?.formulas ?? 0) > 0,
+            examples: (courseContent.lessons[topic.id]?.examples ?? 0) > 0
+              || (courseContent.examples[topic.id] ?? 0) > 0,
+          })
+        : capabilitiesFor(manifest.capabilities),
     });
     if (topic.hasLesson) {
       content.push({
