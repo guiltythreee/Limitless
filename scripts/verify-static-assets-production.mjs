@@ -135,6 +135,7 @@ const forbidden = [
     "/codeforces-red/wasm-prototype/wasi-host.mjs",
     "/codeforces-red/wasm-prototype/wasm-prototype-sw.js",
     "/codeforces-red/wasm-prototype/eh.cpp",
+    "/codeforces-red/wasm-prototype/runtime/asset-manifest.json",
     "/codeforces-red/wasm-compat/fixtures.json",
     "/codeforces-red/wasm-compat/run-native.mjs",
   ]),
