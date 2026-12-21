@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { execFileSync, spawnSync } from "node:child_process";
 import {
   STATIC_EXPORT_BUILD_INPUTS,
   STATIC_EXPORT_FRESHNESS_EXCLUSIONS,
@@ -94,6 +97,40 @@ test("test-only files do not change the static-export runtime fingerprint", () =
     )),
     "content-generation scripts remain build inputs",
   );
+});
+
+test("Git freshness pathspecs ignore test-only changes but detect runtime changes", () => {
+  const cwd = mkdtempSync(join(tmpdir(), "limitless-static-export-freshness-"));
+  const git = (args) => execFileSync("git", args, { cwd, stdio: "ignore" });
+  const diffStatus = (base) => spawnSync(
+    "git",
+    ["diff", "--quiet", base, "HEAD", "--", "shared/", ...STATIC_EXPORT_FRESHNESS_EXCLUSIONS],
+    { cwd },
+  ).status;
+
+  try {
+    git(["init", "-q"]);
+    git(["config", "user.name", "Limitless Test"]);
+    git(["config", "user.email", "limitless-test@example.invalid"]);
+    mkdirSync(join(cwd, "shared/studies"), { recursive: true });
+    writeFileSync(join(cwd, "shared/studies/registry.ts"), "export const registry = 1;\\n");
+    writeFileSync(join(cwd, "shared/studies/reference-registrations.test.mjs"), "assert.equal(1, 1);\\n");
+    git(["add", "-A"]);
+    git(["commit", "-m", "base"]);
+    const base = execFileSync("git", ["rev-parse", "HEAD"], { cwd, encoding: "utf8" }).trim();
+
+    writeFileSync(join(cwd, "shared/studies/reference-registrations.test.mjs"), "assert.equal(2, 2);\\n");
+    git(["add", "-A"]);
+    git(["commit", "-m", "test-only change"]);
+    assert.equal(diffStatus(base), 0, "test-only changes must not stale static exports");
+
+    writeFileSync(join(cwd, "shared/studies/registry.ts"), "export const registry = 2;\\n");
+    git(["add", "-A"]);
+    git(["commit", "-m", "runtime change"]);
+    assert.equal(diffStatus(base), 1, "runtime shared changes must stale static exports");
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
 });
 
 test("known test and validation paths are excluded while runtime files remain included", () => {
