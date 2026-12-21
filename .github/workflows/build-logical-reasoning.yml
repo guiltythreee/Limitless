@@ -151,7 +151,7 @@ jobs:
 
           git_auth_header="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 --wrap=0)"
           git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $git_auth_header" fetch origin main
-          if ! git diff --quiet "$GITHUB_SHA" origin/main -- logical-reasoning-source/ supabase/ shared/ meta/ tools.js .github/workflows/build-logical-reasoning.yml .github/scripts/merge-static-export-assets.cjs .github/scripts/test-static-export-publisher.cjs scripts/derive-static-export-build-id.mjs; then
+          if ! git diff --quiet "$GITHUB_SHA" origin/main -- logical-reasoning-source/ supabase/ shared/ meta/ tools.js .github/workflows/build-logical-reasoning.yml .github/scripts/merge-static-export-assets.cjs scripts/derive-static-export-build-id.mjs :(exclude,glob)**/*.test.* :(exclude,glob)**/*.spec.* :(exclude,glob)**/*.type-test.* :(exclude,glob)**/__tests__/** :(exclude,glob)**/test/** :(exclude,glob)**/tests/** :(exclude,glob)**/fixtures/** :(exclude,glob)**/__pycache__/** :(exclude,glob)**/*.pyc :(exclude,glob)**/scripts/test-* :(exclude,glob)**/scripts/validate-* :(exclude,glob)**/scripts/*.md :(exclude,glob)**/ts-resolve-hook.mjs; then
             echo "::error::Logical Reasoning inputs changed while this export was building. The newer main-branch build must publish instead."
             exit 1
           fi
