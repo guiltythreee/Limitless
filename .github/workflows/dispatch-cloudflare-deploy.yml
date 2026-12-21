@@ -1,10 +1,25 @@
 name: Dispatch freshness-gated Cloudflare release
 
 on:
-  # Every trusted mainline update requests the existing production release workflow.
+  # Runtime/content changes request the existing production release workflow.
+  # Repository documentation and release-policy tests are not published assets.
   push:
     branches:
       - main
+    paths-ignore:
+      - "docs/**"
+      - ".agents/**"
+      - ".claude/**"
+      - ".cursor/**"
+      - ".roo/**"
+      - ".windsurfrules"
+      - "AGENTS.md"
+      - "CHATGPT.md"
+      - "CLAUDE.md"
+      - "GEMINI.md"
+      - "README.md"
+      - ".github/workflows/dispatch-cloudflare-deploy.yml"
+      - "scripts/test-static-export-production-routes.mjs"
 
 permissions:
   actions: write

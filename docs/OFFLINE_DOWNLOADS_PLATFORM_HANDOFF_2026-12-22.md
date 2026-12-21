@@ -1,8 +1,7 @@
 # Limitless downloadable learning and offline platform
 
 **Status:** Shared Downloads manager and first offline-learning pilots are merged and production-verified. This handoff is the current continuation point for issue [#697](https://github.com/guiltythreee/Limitless/issues/697).
-**Baseline:** `main` at `41d2de04c53a3ea6d1032bf9adde525a4f333e9f` (22 December 2026).
-**Production boundary:** The root Worker and static assets were deployed and smoke-tested by [run #50905531741](https://github.com/guiltythreee/Limitless/actions/runs/50905531741). Production Worker version: `c9629052-1ec5-4c19-8741-0f1ca9e33eb9`. No database migration, learner-data migration, paid infrastructure or global service worker was introduced.
+**Production baseline:** The root Worker and static assets were deployed and smoke-tested from main `d5f85611f7fdfd2e85d973e525a6119d72e02303` by [run #50907055842](https://github.com/guiltythreee/Limitless/actions/runs/50907055842). Production Worker version: `53648400-2f55-4aaf-ae5e-448704ea6845` (22 December 2026). No database migration, learner-data migration, paid infrastructure or global service worker was introduced.
 
 ## Current delivery
 
@@ -12,7 +11,7 @@
 - [PR #1073](https://github.com/guiltythreee/Limitless/pull/1073) extended the existing exact-Worker-version production smoke to verify `/downloads/`, its CSS/module/worker/shared adapter assets, and the `/downloads/` worker-scope boundary.
 - [PR #1074](https://github.com/guiltythreee/Limitless/pull/1074) fixed the Downloads refresh control so it is re-enabled after an asynchronous refresh attempt.
 - [PR #1064](https://github.com/guiltythreee/Limitless/pull/1064) added a single-file Logical Reasoning problem-set export. It preserves stable question keys and the module's single-select, multi-select and numeric grading/answer semantics; it excludes learner progress.
-- Production run [#50905531741](https://github.com/guiltythreee/Limitless/actions/runs/50905531741) deployed Worker `c9629052-1ec5-4c19-8741-0f1ca9e33eb9`. Exact-version production verification passed for the Downloads route and four runtime assets, the remaining published routes/assets, Maths Trainer production browser/progress-backup acceptance, and the production search index.
+- Production run [#50907055842](https://github.com/guiltythreee/Limitless/actions/runs/50907055842) deployed Worker `53648400-2f55-4aaf-ae5e-448704ea6845`. Exact-version production verification passed for the Downloads route and four runtime assets, the remaining published routes/assets, Maths Trainer production browser/progress-backup acceptance, and the 353-document production search index.
 
 ### Central Downloads v1 boundary
 
