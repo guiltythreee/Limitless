@@ -24,6 +24,12 @@ const lessons = contentModule.lessons;
 const grade = questionsModule.grade;
 const createOfflineLessonHtml = exportModule.createOfflineLessonHtml;
 
+function escapeHtml(value) {
+  return String(value == null ? "" : value).replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  })[character]);
+}
+
 const lesson = lessons.find((item) => item.id === lessonId);
 assert.ok(lesson && lesson.quiz.length > 0, moduleName + " selected lesson must include a complete theory/example/practice task");
 const allQuestions = lessons.flatMap((current) => current.quiz.map((item) => ({ item, lessonId: current.id })));
@@ -106,16 +112,16 @@ try {
   const downloadButton = uiPage.getByRole("button", { name: "Download current lesson for offline study" });
   await downloadButton.waitFor();
   const [download] = await Promise.all([uiPage.waitForEvent("download"), downloadButton.click()]);
-  const downloadedFile = path.join(directory, "from-probability-ui.html");
+  const downloadedFile = path.join(directory, "from-" + moduleName + "-ui.html");
   await download.saveAs(downloadedFile);
   const downloadedHtml = readFileSync(downloadedFile, "utf8");
   assert.doesNotMatch(downloadedHtml, /<script[^>]+src=/i);
   assert.doesNotMatch(downloadedHtml, /<link[^>]+href=/i);
   assert.doesNotMatch(downloadedHtml, /localStorage|sessionStorage|supabase|XMLHttpRequest|WebSocket|fetch\s*\(/i);
   assert.ok(downloadedHtml.length < 200_000);
-  assert.ok(downloadedHtml.includes(lesson.body[0]), "download must include the selected lesson theory");
-  if (lesson.formulas.length) assert.ok(downloadedHtml.includes(lesson.formulas[0].text), "download must include the selected lesson formulas");
-  if (lesson.examples.length) assert.ok(downloadedHtml.includes(lesson.examples[0].title), "download must include the selected lesson worked examples");
+  assert.ok(downloadedHtml.includes(escapeHtml(lesson.body[0])), "download must include the selected lesson theory");
+  if (lesson.formulas.length) assert.ok(downloadedHtml.includes(escapeHtml(lesson.formulas[0].text)), "download must include the selected lesson formulas");
+  if (lesson.examples.length) assert.ok(downloadedHtml.includes(escapeHtml(lesson.examples[0].title)), "download must include the selected lesson worked examples");
   if (moduleName === "linear-algebra") assert.match(downloadedHtml, /Matrix Lab/);
   assert.doesNotMatch(downloadedHtml, /"completed"|"attempts"|"bookmarks"|"userId"/i);
   const payloadMatch = downloadedHtml.match(/<script type="application\/json" id="offline-lesson-data">([\s\S]*?)<\/script>/);
@@ -146,7 +152,7 @@ try {
   await sampleQuestion.getByRole("button", { name: "Check answer" }).click();
   assert.match(await sampleQuestion.locator(".feedback").textContent(), /Correct/);
   assert.equal(await sampleQuestion.locator(".explanation").textContent(), sampleSingle.explanation);
-  assert.equal(externalRequests.length, 0, "the actual file downloaded from the Probability UI must work offline without network requests");
+  assert.equal(externalRequests.length, 0, "the actual file downloaded from the " + moduleName + " UI must work offline without network requests");
 
   const mixedContext = await browser.newContext();
   await mixedContext.setOffline(true);
