@@ -12,6 +12,7 @@ assert.match(catalogue, /data-offline-download/, "catalogue rows expose individu
 assert.match(catalogue, /cf-offline-download-selected/, "the selected-problem bulk action is wired");
 assert.match(offline, /LimitlessStorageHealth\?\.reportFailure/, "IndexedDB failures are reported through the existing CP storage-health banner");
 assert.match(offline, /reportStorageRecovered\(/, "successful IndexedDB operations clear storage-health issues");
+assert.match(offline, /dbPromise = null/, "a failed IndexedDB open clears its rejected promise so the learner can retry");
 assert.match(offline, /retrySave\(pack\)/, "a retried package write refreshes the offline library and status");
 assert.match(offline, /Partial copy/, "packages with unavailable statement images are not presented as complete offline copies");
 assert.match(offline, /Problem statement wrapper is missing/, "incomplete statement packages are rejected before IndexedDB writes");
