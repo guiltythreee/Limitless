@@ -46,7 +46,7 @@ Use when the page is self-contained and can preserve its complete task flow with
 
 Reject dynamic imports, cycles, bare package imports and unresolved `import.meta` asset paths unless a deliberate bundling strategy handles them. Do not silently omit required assets. Clearly label external links/simulations that still require internet. Do not include credentials or learner progress.
 
-The acceptance test must download the actual file, reopen it with network disabled, exercise navigation/math/practice interactions, and inspect failed requests and page errors. Guesstimation, Calculus and Game Theory currently pass this path. A selected question-set export may use a small module-owned inline renderer when snapshotting the entire application would retain an unusable framework runtime; it must preserve the module's grading/answer-reveal semantics, include no learner state, and have no external runtime dependencies. Logical Reasoning PR #1064 adds this pattern with exact-head offline acceptance.
+The acceptance test must download the actual file, reopen it with network disabled, exercise navigation/math/practice interactions, and inspect failed requests and page errors. Guesstimation, Calculus, Game Theory, Logical Reasoning and Probability have passed their respective disconnected-browser acceptance. A selected question-set/lesson export may use a small module-owned inline renderer when snapshotting the entire application would retain an unusable framework runtime or progress UI; it must preserve the module's grading/answer-reveal semantics, include no learner state, and have no external runtime dependencies. Logical Reasoning PR #1064 and Probability PR #1077 implement this pattern.
 
 ### Structured course/problem packs
 
@@ -60,7 +60,7 @@ Never imply that a problem download includes an execution runtime. Online Judge0
 
 ### Release and ownership
 
-The curriculum module owns content, stable IDs, prerequisites and learning contracts. The root application owns routes and deployment. The existing exporter owns standalone packaging; the existing IndexedDB/storage-health layer owns structured offline packages. Keep these boundaries intact.
+The curriculum module owns content, stable IDs, prerequisites and learning contracts. The root application owns routes and deployment. The shared exporter owns whole-page standalone packaging; module-owned inline renderers own selected lesson/question-set files; existing IndexedDB/storage-health layers own structured offline packages. Keep these boundaries intact.
 
 The five static-export modules remain subject to the exact-source freshness guard. Offline-download work must not bypass that release gate or publish source workspaces, build caches or experimental compiler assets.
 
