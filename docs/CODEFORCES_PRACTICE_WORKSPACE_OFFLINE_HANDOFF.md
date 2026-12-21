@@ -120,7 +120,7 @@ The current online workspace uses a hosted Judge0 CE service. That service canno
 Possible future approaches:
 - Browser-local C++ compilation/execution through a WebAssembly-based toolchain, if bundle size, browser compatibility, performance, and sandbox limitations are acceptable.
 - An installable/local native toolchain or companion application, if a browser runtime is too large or restrictive.
-- Self-hosted Judge0 CE for reliable online execution under Limitless control; this still does not provide offline execution.
+- Optional future online backend: Judge0 CE operated under Limitless control. This remains an infrastructure decision requiring explicit approval and does not provide offline execution.
 
 Do not bundle a large compiler/runtime into the first offline problem-download release without an explicit decision. First deliver problem packages, offline statement access, offline workspace/drafts, and public/custom test storage. Keep the execution provider behind a configurable adapter so hosted Judge0 can later be replaced with Limitless-operated Judge0 without rewriting the editor.
 
