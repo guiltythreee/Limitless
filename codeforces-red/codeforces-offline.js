@@ -75,8 +75,10 @@
       await save(pack);
       status('Downloaded ' + pack.problem.name + '. Statement and public samples are available offline; code execution still needs a runtime.');
       await render();
+      return true;
     } catch (error) {
       status('Download failed: ' + (error.message || 'Could not save this problem.'));
+      return false;
     }
   }
   function init() {
