@@ -1,10 +1,36 @@
 # Codeforces Practice Workspace and Offline Problem Library
 
-**Status:** Product/engineering handoff. This document records the intended user outcome and implementation boundaries for all human and AI agents working on the Codeforces workspace.
+**Status:** Merged into `main` through [PR #1011](https://github.com/guiltythreee/Limitless/pull/1011) at merge commit `0c01bee82e198bbbae4d01ab69990a1f75a7317d` on 2026-12-22. No production deployment occurred.
 
-**Primary implementation:** [PR #972 — Integrated Codeforces Practice Workspace](https://github.com/guiltythreee/Limitless/pull/972)
+**Current implementation:** [PR #1011 — Codeforces practice workspace and offline problem library](https://github.com/guiltythreee/Limitless/pull/1011) is merged. The shipped implementation extends the existing Codeforces catalogue and Practice experience.
+
+**Superseded candidate:** [PR #972 — Integrated Codeforces Practice Workspace](https://github.com/guiltythreee/Limitless/pull/972) is closed unmerged; its branch is preserved. Do not merge both implementations.
 
 **Related existing work:** [PR #992 — Virtual contest storage recovery](https://github.com/guiltythreee/Limitless/pull/992) is supporting storage reliability work, not the coding-workspace deliverable.
+
+## Implementation status (2026-12-22)
+
+Implemented and validated on final PR head `ccfc1f3ed2c9dcf48e6c4da6e691deef53b9aa09`:
+- Existing Codeforces catalogue rows launch the integrated workspace for standard and Gym problems.
+- Sanitized statement rendering, public sample extraction, C++17 editor, problem-local browser drafts, asynchronous Judge0 CE sample execution, and manual Codeforces submission handoff.
+- IndexedDB problem packages, individual catalogue downloads, selectable rows, bulk download for the current catalogue page, and a **My Offline Problems** library with open/remove actions.
+- Statement images are fetched through a same-origin Worker endpoint. The endpoint accepts HTTPS `*.codeforces.com` hosts only, rejects redirects and unsupported MIME types, and streams at most 1 MiB per image. The package caps embedded images at 4 MiB total. Unavailable images are reported; the package can still be saved with the remaining content.
+- A scoped service worker caches the Codeforces app shell and serves the cached page on navigation failure. The learner must visit the Codeforces page online once so the worker can install and populate its cache.
+- Worker/UI contracts, P6 contracts, site navigation, Content Processing Engine, shared study engine, all five static exports, Cloudflare asset-tree assembly, Virtual Contests browser acceptance, and open-source tooling validation passed on the final PR head.
+- The Playwright cold-offline acceptance passed: a new tab opened with the browser context offline, restored the IndexedDB problem package and local draft, displayed public samples, and rendered the embedded statement image.
+- Shared Studies/registry CI blockers were fixed by merged [PR #1029](https://github.com/guiltythreee/Limitless/pull/1029): Statistics readiness is correctly partial, generated Studies and curriculum-evidence projections are current, the live audit no longer invents an empty-workspace registration, and Linear Algebra coverage matches its 30 authored lessons.
+
+## Remaining release checks and limitations
+
+- **Compiler/runtime:** no compiler is integrated or bundled in the browser. Online C++17 sample execution sends source to the externally hosted Judge0 CE endpoint (`https://ce.judge0.com`). Offline code execution is not implemented; compilation and sample execution require internet access. Hidden Codeforces tests are not downloaded, so a local sample pass is not a Codeforces verdict.
+- **Judge0 live-origin validation:** availability, CORS, rate limits, and privacy/retention have not been verified against the deployed Limitless origin. This remains a post-deployment acceptance check; no production deployment was authorized or performed.
+- Self-hosted Judge0 CE remains a later backend migration. WebAssembly/local compilation is a separate product decision.
+- Corrupt-record handling, schema upgrades, eviction recovery, package refresh, and learner-authored custom tests remain follow-up work.
+- IndexedDB quota failures surface through the existing CP storage-health banner and expose a retry that re-saves and refreshes the library; the Playwright audit simulates `QuotaExceededError`.
+- The offline library and Virtual Contests are siblings of the initially hidden practice workspace, not descendants; browser/UI contracts guard against hiding the library until a problem is opened.
+- The image proxy rejects credential-bearing URLs and URLs longer than 2,048 characters in addition to enforcing HTTPS Codeforces hostnames, supported image MIME types, redirect rejection, and byte limits.
+
+Keep these implementation facts current as the workspace evolves.
 
 ## Product goal
 
@@ -28,7 +54,7 @@ The intended flow is:
 
 ### Existing implementation direction
 
-PR #972 is the current implementation to preserve and complete. Its intended architecture includes:
+PR #1011 is the current implementation candidate to preserve and complete. PR #972 is the superseded candidate; do not merge both. Its intended architecture includes:
 
 - Problem launch from the existing catalogue, including standard and Gym problems.
 - Statement retrieval through the existing same-origin Worker boundary and safe rendering/sanitization.
@@ -118,7 +144,7 @@ Keep the workspace provider configurable. Do not make offline package functional
 
 ## Scope and sequencing
 
-1. **Complete and integrate the existing workspace (PR #972).** Reconcile against current `main`, retain all working functionality, resolve integration conflicts, and make the real workspace usable.
+1. **Complete and integrate the existing workspace (PR #1011).** Validate the exact head against current `main`, retain all working functionality, and make the real workspace usable.
 2. **Add selected problem downloads and My Offline Problems.** Store complete, versioned packages atomically.
 3. **Make downloaded statements, public samples, local drafts and learner-added tests usable offline.**
 4. **Evaluate offline execution separately.** Compare WebAssembly compiler/runtime download size and browser support against an installable local toolchain. Ask for a product decision if trade-offs are material.
@@ -158,7 +184,7 @@ Do not delay steps 2–3 while waiting for self-hosted Judge0. Do not delay the 
 - Read `CHATGPT.md`, `AGENTS.md`, `docs/PRODUCT_EXPERIENCE_STANDARD.md`, `docs/ENGINEERING_OPERATING_SYSTEM.md`, and `docs/PROJECT_TRACKER.md` before substantial implementation.
 - Treat this handoff as the shared product intent; update it when scope or decisions change.
 - Inspect current `main`, active PRs, branches, CI and existing code before editing. Search for reusable open-source implementations and existing Limitless storage/service-worker patterns before building new infrastructure.
-- Prefer extending PR #972's workspace over creating a parallel implementation.
+- Prefer extending PR #1011's workspace over creating a parallel implementation. Keep PR #972 preserved until the replacement is validated, then close it as superseded.
 - Do not add broad audits, duplicated CI frameworks, or infrastructure checks that do not unblock a stated acceptance criterion.
 - Focus on shipping user-visible functionality. Run the smallest relevant tests that establish the changed behavior, then fix and validate actual failures.
 - Preserve existing user data. Back up a successfully compiling/working version before further risky changes.

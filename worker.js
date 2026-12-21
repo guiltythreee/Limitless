@@ -82,6 +82,32 @@ async function readBoundedText(response, maxBytes = 3_000_000) {
   return new TextDecoder().decode(bytes);
 }
 
+async function readBoundedBytes(response, maxBytes = 1024 * 1024) {
+  const declaredLength = Number(response.headers.get("Content-Length"));
+  if (Number.isFinite(declaredLength) && declaredLength > maxBytes) throw new Error("Image response exceeded the asset size limit.");
+  if (!response.body?.getReader) {
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    if (bytes.byteLength > maxBytes) throw new Error("Image response exceeded the asset size limit.");
+    return bytes;
+  }
+  const reader = response.body.getReader();
+  const chunks = [];
+  let size = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > maxBytes) { await reader.cancel(); throw new Error("Image response exceeded the asset size limit."); }
+      chunks.push(value);
+    }
+  } finally { reader.releaseLock(); }
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  return bytes;
+}
+
 async function githubJson(url, token, origin) {
   const cache = globalThis.caches?.default;
   const key = new Request(new URL("/__internal-cache/github/" + encodeURIComponent(url), origin), { method: "GET" });
@@ -618,6 +644,82 @@ async function dashboard(request, env) {
   catch { return json({ error: "The dashboard data could not be loaded. Retry shortly." }, 502); }
 }
 
+async function codeforcesProblem(request, url, match) {
+  if (request.method !== "GET") return json({ error: "Method not allowed." }, 405, { Allow: "GET" });
+  const contestId = match[1];
+  const index = match[2].toUpperCase();
+  const isGym = Number(contestId) >= 100000;
+  const upstreamUrl = isGym
+    ? "https://codeforces.com/gym/" + contestId + "/problem/" + index
+    : "https://codeforces.com/problemset/problem/" + contestId + "/" + index;
+  const cache = globalThis.caches?.default;
+  const key = new Request(new URL("/__public-cache/codeforces-problem/" + contestId + "/" + index, url.origin), { method: "GET" });
+  if (cache) {
+    try {
+      const hit = await cache.match(key);
+      if (hit) return hit;
+    } catch { /* Cache is an optimization only. */ }
+  }
+  try {
+    const upstream = await fetch(upstreamUrl, {
+      headers: { Accept: "text/html,application/xhtml+xml", "User-Agent": "Limitless-CP-Practice/1.0" },
+      redirect: "manual",
+      signal: AbortSignal.timeout(12000),
+    });
+    if (upstream.status >= 300 && upstream.status < 400) return json({ error: "Codeforces redirected the problem request; it was not followed." }, 502);
+    if (upstream.status === 404) return json({ error: "Codeforces problem not found." }, 404);
+    if (!upstream.ok) return json({ error: "Codeforces problem could not be fetched.", upstreamStatus: upstream.status }, 502);
+    const html = await readBoundedText(upstream, 1_500_000);
+    if (!html || !html.includes("problem-statement")) return json({ error: "Codeforces returned an unexpected problem page." }, 502);
+    const response = new Response(html, { headers: {
+      "Content-Type": "text/html; charset=utf-8",
+      "Cache-Control": "public, max-age=900",
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "no-referrer",
+    } });
+    if (cache) {
+      try { await cache.put(key, response.clone()); } catch { /* Cache is an optimization only. */ }
+    }
+    return response;
+  } catch (error) {
+    return json({ error: error?.name === "TimeoutError" || error?.name === "AbortError"
+      ? "Codeforces took too long to return this problem. Retry shortly."
+      : "Unable to reach Codeforces right now." }, 502);
+  }
+}
+
+async function codeforcesProblemAsset(request, url) {
+  if (request.method !== "GET") return json({ error: "Method not allowed." }, 405, { Allow: "GET" });
+  let assetUrl;
+  try { assetUrl = new URL(url.searchParams.get("url") || ""); }
+  catch { return json({ error: "A valid Codeforces image URL is required." }, 400); }
+  if (assetUrl.protocol !== "https:" || !/(^|\.)codeforces\.com$/i.test(assetUrl.hostname) || assetUrl.port || assetUrl.username || assetUrl.password || assetUrl.href.length > 2048) {
+    return json({ error: "Only HTTPS Codeforces-hosted images can be downloaded." }, 400);
+  }
+  try {
+    const upstream = await fetch(assetUrl.href, {
+      headers: { Accept: "image/png,image/jpeg,image/gif,image/webp,image/svg+xml" },
+      redirect: "manual",
+      signal: AbortSignal.timeout(10000),
+    });
+    if (upstream.status >= 300 && upstream.status < 400) return json({ error: "The image host redirected the asset; it was not downloaded." }, 502);
+    if (!upstream.ok) return json({ error: "The Codeforces image could not be fetched." }, 502);
+    const contentType = (upstream.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
+    if (!/^image\/(png|jpeg|gif|webp|svg\+xml)$/.test(contentType)) return json({ error: "The Codeforces asset is not a supported image type." }, 415);
+    const bytes = await readBoundedBytes(upstream, 1024 * 1024);
+    return new Response(bytes, { headers: {
+      "Content-Type": contentType,
+      "Content-Length": String(bytes.byteLength),
+      "Cache-Control": "public, max-age=86400",
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "no-referrer",
+    } });
+  } catch (error) {
+    return json({ error: error?.name === "TimeoutError" || error?.name === "AbortError"
+      ? "The Codeforces image request timed out." : "The Codeforces image exceeded its download limit or could not be read." }, 502);
+  }
+}
+
 async function csesProfile(request, url, match) {
   if (request.method !== "GET") return new Response("Not found", { status: 404 });
   const userId = match[1];
@@ -646,6 +748,9 @@ export default {
       if (url.pathname !== DASHBOARD_PREFIX + "summary") return json({ error: "Not found." }, 404);
       return dashboard(request, env);
     }
+    const problemMatch = url.pathname.match(/^\/api\/codeforces-problem\/(\d{1,10})\/([A-Za-z]\d{0,2})\/?$/);
+    if (problemMatch) return codeforcesProblem(request, url, problemMatch);
+    if (url.pathname === "/api/codeforces-problem-asset") return codeforcesProblemAsset(request, url);
     const match = url.pathname.match(/^\/api\/cses-profile\/(\d+)\/?$/);
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
     if (!match) return new Response("Not found", { status: 404 });

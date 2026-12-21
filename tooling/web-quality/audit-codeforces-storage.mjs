@@ -97,7 +97,8 @@ try {
   if (!response?.ok()) fail("Codeforces route failed: HTTP " + (response?.status() ?? "no response"));
   if (!(await page.evaluate(() => window.__vcStorageAudit?.injected))) fail("storage failure injection did not initialize before application scripts");
 
-  await page.waitForSelector("#cf-vc-section", { timeout: 30000 });
+  await page.locator('#cf-home-view a[href="#cf-vc-section"]').click();
+  await page.waitForSelector("#cf-vc-section", { state: "visible", timeout: 30000 });
   try {
     await page.waitForFunction(
       () => document.querySelector("#cf-vc-list")?.textContent?.includes("Saved virtual-contest progress could not be read safely"),
