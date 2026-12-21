@@ -196,6 +196,10 @@
       let passed = 0;
       let failed = 0;
       try {
+        const offlineReady = await shellReady;
+        assert(offlineReady, "The existing Codeforces offline worker is not ready.");
+        const persisted = await navigator.storage?.persist?.().catch(() => false) || false;
+        write("system", "Persistent storage request: " + (persisted ? "granted" : "not granted") + "\\n");
         const manifest = await fetch("../wasm-compat/fixtures.json", { cache: "no-store" }).then((response) => {
           if (!response.ok) throw new Error("Could not load the shared compatibility manifest.");
           return response.json();
@@ -244,6 +248,7 @@
 
         $("summary").dataset.status = "complete";
         $("summary").textContent = "PASS — " + passed + " compiler prototype checks";
+        await refreshCacheStatus();
       } catch (error) {
         failed += 1;
         write("fail", "FAIL " + (error?.message || String(error)) + "\n");
@@ -253,6 +258,7 @@
         worker?.terminate();
         worker = null;
         $("run").disabled = false;
+        await refreshCacheStatus();
       }
     });
   </script>
