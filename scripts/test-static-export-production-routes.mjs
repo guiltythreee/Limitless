@@ -10,7 +10,11 @@ const verifier = readFileSync(new URL("./verify-static-assets-production.mjs", i
 const routesBlock = verifier.match(/const routes = \[([\s\S]*?)\];/);
 const viewerAssetsBlock = verifier.match(/const lecternViewerAssets = \[([\s\S]*?)\];/);
 const homepageAssetsBlock = verifier.match(/const homepageAssets = \[([\s\S]*?)\];/);
-const downloadsAssetsBlock = verifier.match(/const downloadsAssets = process\\.env\\.LIMITLESS_READ_ONLY === "1" \\? \\[\\] : \\[([\\s\\S]*?)\\];/);
+const downloadsAssetsStart = verifier.indexOf("const downloadsAssets =");
+const downloadsAssetsEnd = verifier.indexOf("];", downloadsAssetsStart);
+const downloadsAssetsBlock = downloadsAssetsStart >= 0 && downloadsAssetsEnd >= 0
+  ? verifier.slice(downloadsAssetsStart, downloadsAssetsEnd + 2)
+  : "";
 const downloadsPageScript = readFileSync(new URL("../downloads/downloads.mjs", import.meta.url), "utf8");
 const downloadsWorker = readFileSync(new URL("../downloads/downloads-sw.js", import.meta.url), "utf8");
 
@@ -154,7 +158,7 @@ test("production smoke covers the central Downloads manager route and scoped ass
     "/downloads/downloads.mjs",
     "/downloads/downloads-sw.js",
     "/shared/offline/downloads-manager.mjs",
-  ]) assert.ok(downloadsAssetsBlock[1].includes(path), "production smoke is missing " + path);
+  ]) assert.ok(downloadsAssetsBlock.includes(path), "production smoke is missing " + path);
   assert.match(verifier, /path === "\/downloads\/"/, "the Downloads HTML shell must be checked for its expected controls");
   assert.match(verifier, /for \(const asset of downloadsAssets\)[\s\S]*fetchUntil\(asset\.path/, "every manager asset must be fetched from the pinned Worker version");
   assert.match(downloadsPageScript, /navigator\.serviceWorker\.register\("\.\/downloads-sw\.js", \{ scope: "\.\/" \}\)/, "Downloads must register only its /downloads-scoped worker");
