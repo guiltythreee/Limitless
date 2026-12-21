@@ -18,7 +18,7 @@
 </head>
 <body>
   <h1>Local C++17 compiler — isolated prototype</h1>
-  <p class="notice">Prototype only. This route is not part of the production workspace. The first run downloads a pinned Clang WebAssembly toolchain from jsDelivr (about 23 MB compressed). It tests local compilation/execution, not official Codeforces judging. GNU-only features remain remote-only.</p>
+  <p class="notice">Prototype only. This route is not part of the production workspace. The first run downloads the pinned Clang WebAssembly toolchain from jsDelivr; the exact v22 asset size is being measured. It tests local compilation/execution, not official Codeforces judging. GNU-only features remain remote-only.</p>
   <button id="run" type="button">Run browser WASM compatibility corpus</button>
   <div id="summary" aria-live="polite">Not run</div>
   <pre id="results" aria-live="polite"></pre>
@@ -42,10 +42,12 @@
       return new Promise((resolve, reject) => {
         if (!worker) newWorker();
         let readyTimer = null;
-        const timeoutMs = options.timeoutMs || 45000;
+        let compileTimer = null;
+        const timeoutMs = options.timeoutMs || 120000;
         const onMessage = ({ data }) => {
-          if (data.type === "status" && data.status === "ready" && options.timeoutMs) {
-            readyTimer = setTimeout(() => {
+          if (data.type === "status" && data.status === "ready") {
+            clearTimeout(compileTimer);
+            if (options.timeoutMs) readyTimer = setTimeout(() => {
               worker?.terminate();
               worker = null;
               resolve({ timedOut: true });
@@ -57,6 +59,7 @@
           if (data.type === "output") write(data.stream, data.text);
           if (data.type === "done") {
             clearTimeout(readyTimer);
+            clearTimeout(compileTimer);
             resolve(data);
           }
         };
@@ -65,23 +68,17 @@
           clearTimeout(readyTimer);
           reject(new Error(error.message || "Compiler worker failed"));
         };
+        compileTimer = setTimeout(() => {
+          worker?.terminate();
+          worker = null;
+          reject(new Error("Compiler did not finish compiling within " + timeoutMs + " ms"));
+        }, timeoutMs);
         worker.postMessage({
           type: "run",
           code: item.source,
           stdin: item.stdin || "",
           outputLimitChars: options.outputLimitChars,
         });
-        if (!options.timeoutMs) {
-          const compileTimer = setTimeout(() => {
-            if (worker) {
-              worker.terminate();
-              worker = null;
-              reject(new Error("Compiler/runner exceeded " + timeoutMs + " ms"));
-            }
-          }, timeoutMs);
-          const originalResolve = resolve;
-          resolve = (value) => { clearTimeout(compileTimer); originalResolve(value); };
-        }
       });
     }
     function assert(condition, message) {
@@ -100,10 +97,11 @@
           return response.json();
         });
         for (const item of manifest.portableRequired) {
+          const outputStart = output.length;
           const result = await runCase(item);
           assert(result.compileStatus === "success", item.id + ": local compile failed");
           assert(result.exitCode === 0, item.id + ": non-zero exit code " + result.exitCode);
-          assert(output.includes(item.stdout), item.id + ": expected stdout was not emitted");
+          assert(output.slice(outputStart).includes(item.stdout), item.id + ": expected stdout was not emitted in this run");
           write("pass", "PASS portable/" + item.id + "\n");
           passed += 1;
         }
