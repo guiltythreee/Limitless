@@ -63,7 +63,7 @@ test("Downloads page aggregates packages and reopens offline with a /downloads-o
       request.onerror = () => reject(request.error);
       request.onsuccess = () => {
         const db = request.result;
-        const transaction = db.transaction("problems", "readwrite");
+        const transaction = db.transaction(["problems", "customTests"], "readwrite");
         transaction.objectStore("problems").put({
           id: "123-A",
           version: 1,
