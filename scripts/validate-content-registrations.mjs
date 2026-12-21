@@ -65,7 +65,9 @@ const qualityDependencyGraph = buildCurriculumQualityDependencyGraph(STUDY_REGIS
 qualityProfileReport.dependencyGraph = qualityDependencyGraph;
 qualityProfileReport.summary.dependencyGraph = qualityDependencyGraph.summary;
 if (process.env.CURRICULUM_QUALITY_PROFILES_ONLY === "true") {
-  const requiredPilotUnitKinds = ["course","programme","applied-module","resource-directory","empty-workspace"];
+  // Empty-workspace remains a supported contract, but no current registered
+  // course is empty. Its behavior is covered by synthetic contract fixtures.
+  const requiredPilotUnitKinds = ["course","programme","applied-module","resource-directory"];
   const actualPilotUnitKinds = new Set(qualityProfileReport.profiles.map(profile => profile.unitKind));
   const missingPilotUnitKinds = requiredPilotUnitKinds.filter(kind => !actualPilotUnitKinds.has(kind));
   if (registrationErrors.length || qualityProfileReport.summary.errorCount || missingPilotUnitKinds.length) {
