@@ -22,7 +22,7 @@ Implemented and validated on final PR head `ccfc1f3ed2c9dcf48e6c4da6e691deef53b9
 
 ## Remaining release checks and limitations
 
-- **Compiler/runtime:** no compiler is integrated or bundled in the browser. Online C++17 sample execution sends source to the externally hosted Judge0 CE endpoint (`https://ce.judge0.com`). Offline code execution is not implemented; compilation and sample execution require internet access. Hidden Codeforces tests are not downloaded, so a local sample pass is not a Codeforces verdict.
+- **Compiler/runtime:** no compiler is integrated or bundled in the browser. Online C++17 sample execution uses a Judge0 CE-compatible endpoint configured by the `limitless-code-execution-base-url` meta tag (default: `https://ce.judge0.com`). The adapter appends `/submissions` and preserves any configured path prefix. Offline code execution is not implemented; compilation and sample execution require internet access. Hidden Codeforces tests are not downloaded, so a local sample pass is not a Codeforces verdict.
 - **Judge0 live-origin validation:** availability, CORS, rate limits, and privacy/retention have not been verified against the deployed Limitless origin. This remains a post-deployment acceptance check; no production deployment was authorized or performed.
 - Self-hosted Judge0 CE remains a later backend migration. WebAssembly/local compilation is a separate product decision.
 - Corrupt-record handling, schema upgrades, eviction recovery, package refresh, and learner-authored custom tests remain follow-up work.
@@ -140,7 +140,7 @@ Target architecture:
 - Infrastructure includes the dependencies required by the chosen Judge0 deployment (for example queue/database components).
 - Submitted code must not gain unrestricted network access or access to application secrets, user data, or other executions.
 
-Keep the workspace provider configurable. Do not make offline package functionality depend on self-hosting being completed.
+The workspace reads its Judge0 CE base URL from the `limitless-code-execution-base-url` meta tag, defaulting to the public CE endpoint. A self-hosted endpoint must expose the compatible `/submissions` API and permit requests from the deployed Limitless origin (CORS). Do not put an `X-Auth-Token` or other server secret in page metadata; if the chosen instance requires authentication, add a server-side proxy with rate limiting and abuse controls rather than exposing the credential in the browser. Do not make offline package functionality depend on self-hosting being completed.
 
 ## Scope and sequencing
 
