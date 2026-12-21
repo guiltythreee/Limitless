@@ -13,6 +13,9 @@ assert.match(catalogue, /LimitlessCodeforcesPractice\.open\(problem\)/, "catalog
 assert.match(html, /id="cf-practice-workspace"/, "the practice workspace is part of the existing CP view");
 assert.match(html, /codeforces-practice\.js/, "the practice controller is loaded");
 assert.match(practice, /sanitizeStatement/, "external statement markup is sanitized before insertion");
+assert.match(practice, /return \{ html: clone\.outerHTML, samples: tests \}/, "saved statements retain the wrapper required by the offline package builder");
+assert.match(practice, /embeddedImage = node\.tagName === .IMG./, "only base64 image data URLs survive offline statement re-sanitization");
+assert.match(practice, /const sanitized = sanitizeStatement\(pack\.statementHtml\)/, "offline statements are sanitized again before insertion");
 assert.match(practice, /catch \(error\) \{\s*\/\/ A failed older request[\s\S]*?if \(activeProblem !== problem\) return;/, "a stale failed request cannot overwrite a newer problem selection");
 assert.match(practice, /const samplesToRun = samples\.slice\(\)/, "sample execution uses a stable snapshot of the selected problem");
 assert.match(practice, /activeProblem !== problemAtStart/, "sample execution stops writing results after the learner switches problems");
