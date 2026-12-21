@@ -536,7 +536,7 @@
       const progressLabel=solved?'Solved':wrongCount?'Wrong submissions ('+wrongCount+')':'Unsolved';
       const progressClass=solved?'solved':wrongCount?'wrong':'unsolved';
       const wrongBadge=solved&&wrongCount?'<span class="cf-chip wrong">'+wrongCount+' failed before solve</span>':'';
-      return '<article class="cf-problem-card cf-problem-row"><div class="cf-problem-main"><a class="cf-problem-title" href="' + url + '" target="_blank" rel="noopener noreferrer">' + esc(p.name) + ' ↗</a><div class="cf-problem-meta"><span class="cf-chip rating">' + ratingLabel + '</span><span class="cf-chip">' + esc(p.contestId || 'Gym') + ' · ' + esc(p.index || '') + '</span><span class="cf-chip ' + progressClass + '">' + progressLabel + '</span>' + wrongBadge + tagsDisclosure + '</div></div><div class="cf-problem-right"><button class="cf-save-problem" type="button" data-save="' + esc(key) + '" aria-pressed="' + saved + '">' + (saved ? '★ Saved' : '☆ Save') + '</button>' + mistakeTagControls(key) + noteControls(key) + '</div></article>';
+      return '<article class="cf-problem-card cf-problem-row"><div class="cf-problem-main"><a class="cf-problem-title" href="' + url + '" target="_blank" rel="noopener noreferrer">' + esc(p.name) + ' ↗</a><div class="cf-problem-meta"><span class="cf-chip rating">' + ratingLabel + '</span><span class="cf-chip">' + esc(p.contestId || 'Gym') + ' · ' + esc(p.index || '') + '</span><span class="cf-chip ' + progressClass + '">' + progressLabel + '</span>' + wrongBadge + tagsDisclosure + '</div></div><div class="cf-problem-right"><button class="cf-practice-open" type="button" data-practice-key="' + esc(key) + '" aria-label="Solve ' + esc(p.name) + ' in Limitless">Solve here ↗</button><button class="cf-save-problem" type="button" data-save="' + esc(key) + '" aria-pressed="' + saved + '">' + (saved ? '★ Saved' : '☆ Save') + '</button>' + mistakeTagControls(key) + noteControls(key) + '</div></article>';
     }).join('') || '<p class="cf-empty">No problems match these filters. Try widening the rating range or removing a tag.</p>';
     $('cf-page-label').textContent = 'Page ' + (state.page + 1) + ' of ' + pages;
     $('cf-prev-page').disabled = state.page === 0;
@@ -557,6 +557,17 @@
     }));
     $('cf-problem-list').querySelectorAll('[data-note-details]').forEach(details => details.addEventListener('toggle', () => {
       if (details.open) state.openNotes.add(details.dataset.noteDetails); else state.openNotes.delete(details.dataset.noteDetails);
+    }));
+    $('cf-problem-list').querySelectorAll('[data-offline-download]').forEach(button => button.addEventListener('click', async () => {
+      const problem = state.problems.find(row => problemKey(row) === button.dataset.offlineDownload);
+      if (!problem || !window.LimitlessCodeforcesOffline) return;
+      button.disabled = true; button.textContent = '↓ Saving…';
+      try { await window.LimitlessCodeforcesOffline.download(problem); }
+      finally { button.disabled = false; button.textContent = '↓ Download'; }
+    }));
+    $('cf-problem-list').querySelectorAll('[data-practice-key]').forEach(button => button.addEventListener('click', () => {
+      const problem = state.problems.find(row => problemKey(row) === button.dataset.practiceKey);
+      if (problem && window.LimitlessCodeforcesPractice) window.LimitlessCodeforcesPractice.open(problem);
     }));
     $('cf-problem-list').querySelectorAll('[data-save]').forEach(button => button.addEventListener('click', () => {
       const key = button.dataset.save;
@@ -598,6 +609,22 @@
       const active = document.activeElement;
       if (active && active.classList && active.classList.contains('cf-note-text')) return; // don't steal focus mid-typing
       render();
+    });
+    $('cf-offline-download-selected')?.addEventListener('click', async buttonEvent => {
+      const button = buttonEvent.currentTarget;
+      const keys = [...$('cf-problem-list').querySelectorAll('[data-offline-select]:checked')].map(input => input.dataset.offlineSelect);
+      const selected = keys.map(key => state.problems.find(row => problemKey(row) === key)).filter(Boolean);
+      if (!selected.length) { const status = document.getElementById('cf-offline-status'); if (status) status.textContent = 'Select at least one problem on this page first.'; return; }
+      if (!window.LimitlessCodeforcesOffline) return;
+      button.disabled = true;
+      let saved = 0, failed = 0;
+      for (const problem of selected) {
+        button.textContent = 'Saving ' + (saved + failed + 1) + '/' + selected.length + '…';
+        try { if (await window.LimitlessCodeforcesOffline.download(problem)) saved++; else failed++; } catch { failed++; }
+      }
+      button.disabled = false; button.textContent = '↓ Download selected';
+      const status = document.getElementById('cf-offline-status');
+      if (status) status.textContent = saved + ' problem(s) downloaded' + (failed ? '; ' + failed + ' failed. Retry those individually.' : '.');
     });
     bindFilters(); loadProblemset(true); // every page load syncs fresh data
   }
