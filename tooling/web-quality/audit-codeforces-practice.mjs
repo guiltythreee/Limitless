@@ -24,6 +24,7 @@ const page = await context.newPage();
 const pageErrors = [];
 const judgeRequests = [];
 const codeforcesWriteRequests = [];
+let failNextProblemStatementFetch = false;
 let holdNextPoll = false;
 let releaseHeldPoll;
 let signalHeldPoll;
@@ -95,6 +96,10 @@ try {
   await page.route("**/api/codeforces-problem/**", async (route) => {
     const path = new URL(route.request().url()).pathname;
     if (path.endsWith("/2000/A") || path.endsWith("/100001/A")) {
+      if (failNextProblemStatementFetch) {
+        failNextProblemStatementFetch = false;
+        return route.fulfill({ status: 503, contentType: "text/plain", body: "simulated refresh failure" });
+      }
       return route.fulfill({ status: 200, contentType: "text/html", body: statement });
     }
     return route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: "Unknown audit problem" }) });
@@ -287,6 +292,101 @@ try {
   if (!(await page.locator("#cf-offline-status").textContent()).includes("after browser storage recovered")) fail("successful storage retry did not update the download status");
   await page.locator("#cf-offline-refresh").click();
   if (!(await page.locator('[data-offline-id="2000-A"]').textContent()).includes("Statement images checked")) fail("a complete package was not identified as having its detected statement images stored");
+
+  const abortedListRead = await page.evaluate(async () => {
+    const original = IDBObjectStore.prototype.getAll;
+    let aborted = false;
+    IDBObjectStore.prototype.getAll = function (...args) {
+      const request = original.apply(this, args);
+      if (!aborted) {
+        aborted = true;
+        request.addEventListener("success", () => { try { this.transaction.abort(); } catch { /* already inactive */ } }, { once: true });
+      }
+      return request;
+    };
+    try { await window.LimitlessCodeforcesOffline.list(); return { rejected: false, aborted }; }
+    catch { return { rejected: true, aborted }; }
+    finally { IDBObjectStore.prototype.getAll = original; }
+  });
+  if (!abortedListRead.rejected || !abortedListRead.aborted) fail("offline library read treated request success as transaction success after the transaction aborted");
+  await page.evaluate(() => window.LimitlessCodeforcesOffline.list());
+  await page.waitForFunction(() => !document.querySelector(".cf-storage-health"), null, { timeout: 10000 });
+
+  const abortedGetRead = await page.evaluate(async () => {
+    const original = IDBObjectStore.prototype.get;
+    let aborted = false;
+    IDBObjectStore.prototype.get = function (...args) {
+      const request = original.apply(this, args);
+      if (!aborted) {
+        aborted = true;
+        request.addEventListener("success", () => { try { this.transaction.abort(); } catch { /* already inactive */ } }, { once: true });
+      }
+      return request;
+    };
+    try { await window.LimitlessCodeforcesOffline.get("2000-A"); return { rejected: false, aborted }; }
+    catch { return { rejected: true, aborted }; }
+    finally { IDBObjectStore.prototype.get = original; }
+  });
+  if (!abortedGetRead.rejected || !abortedGetRead.aborted) fail("saved problem read treated request success as transaction success after the transaction aborted");
+  await page.evaluate(() => window.LimitlessCodeforcesOffline.get("2000-A"));
+  await page.waitForFunction(() => !document.querySelector(".cf-storage-health"), null, { timeout: 10000 });
+
+  await page.evaluate(async () => {
+    const request = indexedDB.open("limitless-codeforces-offline", 1);
+    const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
+    const tx = db.transaction("problems", "readwrite");
+    tx.objectStore("problems").put({
+      id: "9999-Z",
+      version: 1,
+      problem: { contestId: 9999, index: "Z", name: "Corrupt package fixture" },
+      statementHtml: "<p>broken package</p>",
+      samples: [],
+    });
+    await new Promise((resolve, reject) => { tx.oncomplete = resolve; tx.onerror = () => reject(tx.error); tx.onabort = () => reject(tx.error); });
+    db.close();
+  });
+  await page.locator("#cf-offline-refresh").click();
+  const corruptCard = page.locator('[data-offline-id="9999-Z"]');
+  await corruptCard.waitFor({ state: "visible", timeout: 10000 });
+  if (!(await corruptCard.textContent()).includes("Problem statement wrapper is missing")) fail("a corrupt saved package was not identified in the offline library");
+  if (await corruptCard.locator("[data-offline-open]").count()) fail("the offline library offered to open a corrupt saved package");
+  await corruptCard.locator('[data-offline-remove="9999-Z"]').click();
+  await page.waitForFunction(async () => {
+    const request = indexedDB.open("limitless-codeforces-offline", 1);
+    const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
+    const record = await new Promise((resolve, reject) => { const get = db.transaction("problems", "readonly").objectStore("problems").get("9999-Z"); get.onsuccess = () => resolve(get.result); get.onerror = () => reject(get.error); });
+    db.close();
+    return !record;
+  }, null, { timeout: 10000 });
+
+  const savedAtBeforeRefresh = await page.evaluate(async () => {
+    const request = indexedDB.open("limitless-codeforces-offline", 1);
+    const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
+    const savedAt = await new Promise((resolve, reject) => { const get = db.transaction("problems", "readonly").objectStore("problems").get("2000-A"); get.onsuccess = () => resolve(get.result?.savedAt); get.onerror = () => reject(get.error); });
+    db.close();
+    return savedAt;
+  });
+  failNextProblemStatementFetch = true;
+  await page.locator('[data-offline-refresh="2000-A"]').click();
+  await page.waitForFunction(() => document.getElementById("cf-offline-status")?.textContent?.includes("previous offline copy was kept"), null, { timeout: 15000 });
+  const savedAtAfterFailedRefresh = await page.evaluate(async () => {
+    const request = indexedDB.open("limitless-codeforces-offline", 1);
+    const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
+    const savedAt = await new Promise((resolve, reject) => { const get = db.transaction("problems", "readonly").objectStore("problems").get("2000-A"); get.onsuccess = () => resolve(get.result?.savedAt); get.onerror = () => reject(get.error); });
+    db.close();
+    return savedAt;
+  });
+  if (savedAtAfterFailedRefresh !== savedAtBeforeRefresh) fail("a failed refresh replaced the previous good offline package");
+
+  await page.waitForTimeout(10);
+  await page.locator('[data-offline-refresh="2000-A"]').click();
+  await page.waitForFunction(async (previousSavedAt) => {
+    const request = indexedDB.open("limitless-codeforces-offline", 1);
+    const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
+    const savedAt = await new Promise((resolve, reject) => { const get = db.transaction("problems", "readonly").objectStore("problems").get("2000-A"); get.onsuccess = () => resolve(get.result?.savedAt); get.onerror = () => reject(get.error); });
+    db.close();
+    return Boolean(savedAt && savedAt !== previousSavedAt);
+  }, savedAtBeforeRefresh, { timeout: 15000 });
   await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
   await page.locator('[data-offline-open="2000-A"]').waitFor({ state: "visible", timeout: 15000 });
   await page.waitForFunction(() => Boolean(navigator.serviceWorker?.controller), null, { timeout: 15000 });
@@ -324,6 +424,7 @@ try {
   if (!(await offlinePage.locator("#cf-practice-statement").textContent()).includes("Read two integers")) fail("downloaded statement did not open offline");
   if (await offlinePage.locator("#cf-practice-code").inputValue() !== code) fail("the offline workspace did not restore its local draft");
   if (!(await offlinePage.locator("#cf-practice-run-status").textContent()).includes("requires an execution runtime")) fail("offline execution limitation was not communicated");
+  if (!(await offlinePage.locator('[data-offline-refresh="2000-A"]').isDisabled())) fail("the offline library allowed a refresh without an internet connection");
   const offlineImage = await offlinePage.locator("#cf-practice-statement img").evaluate((img) => ({ src: img.getAttribute("src"), complete: img.complete, width: img.naturalWidth }));
   if (!offlineImage.src?.startsWith("data:image/png;base64,") || !offlineImage.complete || offlineImage.width < 1) fail("the embedded statement image did not render in the cold offline tab");
   await page.context().setOffline(false);
