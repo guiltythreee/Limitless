@@ -30,7 +30,7 @@ export function createOfflineQuestionSetHtml(
     })),
   });
   const safeTitle = title.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
-  const template = String.raw\`<!doctype html>
+  const template = String.raw`<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -152,7 +152,7 @@ $("print").addEventListener("click",()=>window.print());render()
 })();
 </script>
 </body>
-</html>\`;
+</html>`;
   return template.replace("__TITLE__", safeTitle).replace("__PAYLOAD__", payload);
 }
 
