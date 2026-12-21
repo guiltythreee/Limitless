@@ -53,7 +53,7 @@ for (const paper of papers) {
   const solutionText = readFileSync(`${dataRoot}solutions/paper-${paper.id}.txt`, "utf8");
   assert.ok(paperText.length > 1000, `Paper ${paper.id.toUpperCase()} plain-text download is unexpectedly empty`);
   assert.ok(solutionText.length > 1000, `Paper ${paper.id.toUpperCase()} solution download is unexpectedly empty`);
-  assert.match(paperText, /practice paper, not an official examination/i);
+  assert.match(paperText, /practice paper, not an\s+official examination/i);
   assert.match(solutionText, /Model Solutions and Marking Scheme/i);
   const ids = questionIds(questions);
 
