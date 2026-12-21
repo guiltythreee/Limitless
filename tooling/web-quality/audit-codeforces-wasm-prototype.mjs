@@ -82,7 +82,7 @@ try {
       scopes.some((scope) => new URL(scope).pathname === "/codeforces-red/")) {
     throw new Error("Prototype compiler cache is not isolated to its own service-worker scope: " + JSON.stringify({ ...workerIdentity, registrations: scopes }));
   }
-  if (result.cache.cacheName !== "limitless-codeforces-wasm-prototype-compiler-v1" ||
+  if (result.cache.cacheName !== "limitless-codeforces-wasm-prototype-compiler-22.0.0-git20542-10" ||
       result.cache.shellCacheName !== "limitless-codeforces-wasm-prototype-shell-v1") {
     throw new Error("Prototype compiler caches do not use their isolated namespace: " + JSON.stringify(result.cache));
   }
