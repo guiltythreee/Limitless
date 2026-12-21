@@ -216,10 +216,10 @@ for (const asset of homepageAssets) {
 if (process.env.LIMITLESS_READ_ONLY !== "1") {
   for (const asset of standaloneCourseAssets) {
     const response = await fetchUntil(asset.path, (value) => value.status === 200, "HTTP 200");
-    assert.match(response.headers.get("content-type") || "", asset.contentType, \`Expected the correct content type at \${asset.path}\`);
+    assert.match(response.headers.get("content-type") || "", asset.contentType, `Expected the correct content type at ${asset.path}`);
     const bytes = await response.arrayBuffer();
-    assert.ok(bytes.byteLength > 0, \`Expected a non-empty asset at \${asset.path}\`);
-    console.log(\`Published standalone course exporter verified: \${asset.path}\`);
+    assert.ok(bytes.byteLength > 0, `Expected a non-empty asset at ${asset.path}`);
+    console.log(`Published standalone course exporter verified: ${asset.path}`);
   }
 }
 
