@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { createReadStream, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -34,8 +35,92 @@ assert.doesNotMatch(html, /localStorage|lr-progress-v1|supabase/i, "learner stat
 const directory = mkdtempSync(path.join(os.tmpdir(), "limitless-logical-reasoning-offline-"));
 const file = path.join(directory, "practice.html");
 writeFileSync(file, html, "utf8");
+const exportRoot = path.resolve(process.cwd(), "logical-reasoning-source/out");
+const mime = {
+  ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8",
+  ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg", ".webp": "image/webp", ".ico": "image/x-icon",
+  ".woff": "font/woff", ".woff2": "font/woff2", ".ttf": "font/ttf",
+};
+const server = createServer((request, response) => {
+  let pathname;
+  try { pathname = decodeURIComponent(new URL(request.url || "/", "http://127.0.0.1").pathname); }
+  catch { response.writeHead(400).end("Bad request"); return; }
+  if (pathname === "/logical-reasoning") {
+    response.writeHead(308, { location: "/logical-reasoning/" }).end();
+    return;
+  }
+  const prefix = "/logical-reasoning/";
+  if (!pathname.startsWith(prefix)) { response.writeHead(404).end("Not found"); return; }
+  const relative = pathname.slice(prefix.length) || "index.html";
+  let target = path.resolve(exportRoot, relative);
+  if (target !== exportRoot && !target.startsWith(exportRoot + path.sep)) {
+    response.writeHead(403).end("Forbidden");
+    return;
+  }
+  try {
+    if (statSync(target).isDirectory()) target = path.join(target, "index.html");
+    const stat = statSync(target);
+    if (!stat.isFile()) { response.writeHead(404).end("Not found"); return; }
+    response.writeHead(200, {
+      "content-type": mime[path.extname(target).toLowerCase()] || "application/octet-stream",
+      "content-length": stat.size,
+      "cache-control": "no-store",
+      "x-content-type-options": "nosniff",
+    });
+    createReadStream(target).pipe(response);
+  } catch { response.writeHead(404).end("Not found"); }
+});
+await new Promise((resolve, reject) => {
+  server.once("error", reject);
+  server.listen(0, "127.0.0.1", resolve);
+});
+const address = server.address();
+assert.ok(address && typeof address !== "string");
+const origin = "http://127.0.0.1:" + address.port;
 const browser = await chromium.launch({ headless: true });
 try {
+  const uiContext = await browser.newContext({ acceptDownloads: true });
+  const uiPage = await uiContext.newPage();
+  await uiPage.goto(origin + "/logical-reasoning/");
+  await uiPage.getByRole("button", { name: "Practice", exact: true }).first().click();
+  const downloadButton = uiPage.getByRole("button", { name: "Download current question set for offline practice" });
+  await downloadButton.waitFor();
+  const [download] = await Promise.all([uiPage.waitForEvent("download"), downloadButton.click()]);
+  const downloadedFile = path.join(directory, "from-practice-ui.html");
+  await download.saveAs(downloadedFile);
+  const downloadedHtml = readFileSync(downloadedFile, "utf8");
+  assert.doesNotMatch(downloadedHtml, /<script[^>]+src=/i);
+  assert.doesNotMatch(downloadedHtml, /<link[^>]+href=/i);
+  assert.doesNotMatch(downloadedHtml, /localStorage|lr-progress-v1|supabase/i);
+  const downloadedPayload = downloadedHtml.match(/<script type="application\\/json" id="offline-question-data">([\\s\\S]*?)<\\/script>/);
+  assert.ok(downloadedPayload);
+  const downloadedData = JSON.parse(downloadedPayload[1]);
+  assert.ok(downloadedData.questions.length > 0, "the Practice button must export the selected question pool");
+
+  const uiOfflineContext = await browser.newContext();
+  const uiOfflinePage = await uiOfflineContext.newPage();
+  const uiExternalRequests = [];
+  uiOfflinePage.on("request", (request) => {
+    if (/^https?:/i.test(request.url())) uiExternalRequests.push(request.url());
+  });
+  await uiOfflinePage.goto(pathToFileURL(downloadedFile).href);
+  await uiOfflineContext.setOffline(true);
+  await uiOfflinePage.reload();
+  assert.equal(await uiOfflinePage.evaluate(() => navigator.onLine), false);
+  const firstItem = downloadedData.questions[0].item;
+  if (firstItem.numericAnswer) {
+    await uiOfflinePage.getByLabel("Numeric answer").fill(String(firstItem.numericAnswer.value));
+  } else if ((firstItem.answers?.length ?? 0) > 1) {
+    for (const correctIndex of firstItem.answers) await uiOfflinePage.locator("#options input").nth(correctIndex).check();
+  } else {
+    await uiOfflinePage.locator("#options input").nth(firstItem.answer).check();
+  }
+  await uiOfflinePage.getByRole("button", { name: "Check answer" }).click();
+  assert.match(await uiOfflinePage.locator("#feedback").textContent(), /Correct/);
+  assert.equal(uiExternalRequests.length, 0, "the file downloaded from the actual Practice UI must work without network requests");
+
   const context = await browser.newContext();
   const page = await context.newPage();
   const externalRequests = [];
@@ -71,8 +156,9 @@ try {
   await page.getByRole("button", { name: "Check answer" }).click();
   assert.match(await page.locator("#feedback").textContent(), /Correct/);
   assert.equal(externalRequests.length, 0, "offline practice must not request external resources");
-  console.log("PASS — standalone Logical Reasoning question set reopened offline and passed single, multi-select and numeric answer checks.");
+  console.log("PASS — Practice UI downloaded a real question set; the file reopened offline; single, multi-select and numeric grading passed.");
 } finally {
   await browser.close();
+  await new Promise((resolve) => server.close(resolve));
   rmSync(directory, { recursive: true, force: true });
 }
