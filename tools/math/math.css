@@ -228,110 +228,35 @@ kbd { padding: 2px 7px; border: 1px solid var(--border); border-radius: 3px; bac
 }
 
 
-/* Adaptive practice: keep the session action primary and skill details optional. */
-.adaptive-plan-action {
-  margin-top: 14px;
-}
-
-.practice-options {
-  margin-top: 22px;
-  padding: 18px 22px;
-}
-.practice-options > summary,
-.coach-disclosure > summary {
-  color: var(--gold-bright);
-  cursor: pointer;
-  font-family: Arial, sans-serif;
-  font-size: 13px;
-  line-height: 1.6;
-}
-.practice-options > summary {
-  font-size: 14px;
-  font-weight: 600;
-}
-.practice-options > summary:focus-visible,
-.coach-disclosure > summary:focus-visible {
-  outline: 2px solid var(--gold-bright);
-  outline-offset: 4px;
-  border-radius: 3px;
-}
-.practice-options > .note {
-  margin-bottom: 18px;
-}
-.panel-option {
-  padding: 16px 0;
-  border-top: 1px solid var(--hair);
-}
-.panel-option .step-title {
-  font-size: 17px;
-  margin-bottom: 12px;
-}
-.coach-disclosure {
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid var(--hair);
-}
-.coach-disclosure .table-wrap {
-  margin-top: 12px;
-}
-.coach-tier-disclosure {
-  margin-top: 14px;
-}
-#coach-panel > .io-row,
-#coach-profile-tools .io-row {
-  margin-top: 12px;
-}
-#coach-learning-disclosure .math-learning-insights {
-  margin-top: 12px;
-}
-
-#btn-adaptive-plan {
-  min-width: 220px;
-}
-.adaptive-plan-details {
-  margin-top: 14px;
-  border-top: 1px solid var(--line, rgba(255,255,255,.12));
-  padding-top: 11px;
-}
-.adaptive-plan-details summary {
-  color: var(--text, inherit);
-  cursor: pointer;
-  font-family: Arial, sans-serif;
-  font-size: 12px;
-  line-height: 1.5;
-}
-.adaptive-plan-details summary:focus-visible {
-  outline: 2px solid var(--gold, currentColor);
-  outline-offset: 4px;
-  border-radius: 3px;
-}
+/* Adaptive practice plan: explain every selected skill and its evidence boundary. */
 .adaptive-plan-list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-  gap: 8px;
+  gap: 10px;
   margin-top: 12px;
 }
 .adaptive-plan-item {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  padding: 9px 11px;
+  padding: 12px 14px;
   border: 1px solid var(--line, rgba(255,255,255,.12));
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--panel-soft, rgba(255,255,255,.035));
 }
 .adaptive-plan-heading {
   color: var(--text-strong, inherit);
-  font-size: 12px;
-  line-height: 1.45;
+  font-size: 13px;
+  line-height: 1.55;
 }
-.adaptive-plan-count {
-  color: var(--muted, inherit);
-  font-family: Arial, sans-serif;
-  font-size: 11px;
-  line-height: 1.45;
+.adaptive-plan-reason {
+  margin: 7px 0 0;
+  color: var(--text, inherit);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.adaptive-plan-item .note {
+  margin: 6px 0 0;
+  line-height: 1.5;
+}
+#btn-adaptive-plan {
+  min-width: 220px;
 }
 
 
@@ -365,14 +290,6 @@ kbd { padding: 2px 7px; border: 1px solid var(--border); border-radius: 3px; bac
   .math-storage-warning { align-items: flex-start; flex-direction: column; margin: 10px 12px 0; }
 }
 
-
-/* Learner-first assessment outcome: one concise summary before optional evidence. */
-.assessment-outcome { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 18px 0; }
-.assessment-outcome-item { min-width: 0; padding: 16px; border: 1px solid var(--border); background: var(--plate); }
-.assessment-outcome-item h3 { margin: 0 0 10px; color: var(--gold); font: 600 12px/1.4 Arial, sans-serif; letter-spacing: .07em; text-transform: uppercase; }
-.assessment-outcome-value { margin: 0 0 8px; color: var(--ink); font-size: clamp(18px, 3vw, 24px); line-height: 1.35; }
-.assessment-outcome-note { margin: 0; color: var(--muted); font: 12px/1.6 Arial, sans-serif; }
-.assessment-next-step { margin: 14px 0 18px; color: var(--ink); font: 14px/1.65 Arial, sans-serif; }
-.assessment-evidence { margin-top: 18px; border-top: 1px solid var(--hair); padding-top: 12px; }
-.assessment-evidence > summary { cursor: pointer; color: var(--gold); font: 12px/1.5 Arial, sans-serif; }
-@media (max-width: 560px) { .assessment-outcome { grid-template-columns: 1fr; } }
+/* User-initiated static asset pack; no learner records enter CacheStorage. */
+.offline-pack-status { flex: 1 1 260px; min-width: 0; }
+#btn-offline-pack:disabled { opacity: .55; cursor: wait; }
