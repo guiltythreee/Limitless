@@ -180,7 +180,7 @@
                   "status": "available",
                   "route": "statistics/studies/",
                   "registrationId": "statistics",
-                  "curriculumReadiness": "empty",
+                  "curriculumReadiness": "partial",
                   "description": "Statistical methods, data analysis and inference.",
                   "searchCategory": "Statistics"
                 },
