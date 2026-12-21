@@ -31,6 +31,11 @@ test("central manager federates existing stores without registering a global ser
   assert.match(adapter, /getStorageEstimate/);
   assert.doesNotMatch(adapter, /caches\.delete|navigator\.serviceWorker\.register/);
   assert.match(page, /downloads\.mjs/);
-  assert.match(page, /manager page currently needs to be opened while online/i);
+  assert.match(page, /cached for offline reopening/i);
+  const worker = readFileSync(new URL("../downloads/downloads-sw.js", import.meta.url), "utf8");
+  assert.match(worker, /limitless-downloads-shell-v1/);
+  assert.match(worker, /shared\/offline\/downloads-manager\.mjs/);
+  assert.match(worker, /limitless-downloads-shell-/);
+  assert.doesNotMatch(worker, /caches\.keys\(\)[\s\S]*?filter\(name => !name\.startsWith/);
   assert.match(nav, /key: "downloads", label: "Downloads"/);
 });
