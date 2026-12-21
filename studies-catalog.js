@@ -1643,6 +1643,9 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "MT201 — Metallurgical Thermodynamics",
         "route": "/mt201",
         "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
           "practice",
           "assessment",
           "answer-review",
@@ -1653,10 +1656,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
           "attempt-history",
           "analytics",
           "goals",
-          "mastery",
-          "theory",
-          "formulas",
-          "examples"
+          "mastery"
         ],
         "symbol": "♨"
       },
@@ -1995,6 +1995,9 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "description": "379 chapter-wise MCQs across seventeen chapters — the thermodynamic laws, solution models, phase stability, metallurgical reactions, electrochemical thermodynamics, kinetics and high-entropy alloys — with worked solutions and a timed exam simulator.",
         "route": "/mt201",
         "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
           "practice",
           "assessment",
           "answer-review",
@@ -2005,10 +2008,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
           "attempt-history",
           "analytics",
           "goals",
-          "mastery",
-          "theory",
-          "formulas",
-          "examples"
+          "mastery"
         ]
       },
       {
@@ -2017,6 +2017,9 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Foundations & System Concepts",
         "parentId": "mt201",
         "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
           "practice",
           "assessment",
           "answer-review",
@@ -2027,10 +2030,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
           "attempt-history",
           "analytics",
           "goals",
-          "mastery",
-          "theory",
-          "formulas",
-          "examples"
+          "mastery"
         ]
       },
       {
@@ -2048,6 +2048,9 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Zeroth Law & Temperature",
         "parentId": "mt201",
         "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
           "practice",
           "assessment",
           "answer-review",
@@ -2058,10 +2061,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
           "attempt-history",
           "analytics",
           "goals",
-          "mastery",
-          "theory",
-          "formulas",
-          "examples"
+          "mastery"
         ]
       },
       {
@@ -2079,6 +2079,9 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "First Law, Work & Internal Energy",
         "parentId": "mt201",
         "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
           "practice",
           "assessment",
           "answer-review",
@@ -2089,10 +2092,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
           "attempt-history",
           "analytics",
           "goals",
-          "mastery",
-          "theory",
-          "formulas",
-          "examples"
+          "mastery"
         ]
       },
       {
@@ -2110,6 +2110,9 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Enthalpy & Heat Capacity",
         "parentId": "mt201",
         "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
           "practice",
           "assessment",
           "answer-review",
@@ -2120,10 +2123,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
           "attempt-history",
           "analytics",
           "goals",
-          "mastery",
-          "theory",
-          "formulas",
-          "examples"
+          "mastery"
         ]
       },
       {
@@ -2141,6 +2141,9 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Thermochemistry & Hess's Law",
         "parentId": "mt201",
         "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
           "practice",
           "assessment",
           "answer-review",
@@ -2151,10 +2154,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
           "attempt-history",
           "analytics",
           "goals",
-          "mastery",
-          "theory",
-          "formulas",
-          "examples"
+          "mastery"
         ]
       },
       {
@@ -2172,6 +2172,9 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Second Law & Entropy",
         "parentId": "mt201",
         "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
           "practice",
           "assessment",
           "answer-review",
@@ -2182,10 +2185,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
           "attempt-history",
           "analytics",
           "goals",
-          "mastery",
-          "theory",
-          "formulas",
-          "examples"
+          "mastery"
         ]
       },
       {
@@ -2203,6 +2203,9 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Third Law & Absolute Entropy",
         "parentId": "mt201",
         "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
           "practice",
           "assessment",
           "answer-review",
@@ -2213,10 +2216,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
           "attempt-history",
           "analytics",
           "goals",
-          "mastery",
-          "theory",
-          "formulas",
-          "examples"
+          "mastery"
         ]
       },
       {
@@ -2234,6 +2234,9 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Free Energy, Maxwell & Gibbs-Helmholtz",
         "parentId": "mt201",
         "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
           "practice",
           "assessment",
           "answer-review",
@@ -2244,10 +2247,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
           "attempt-history",
           "analytics",
           "goals",
-          "mastery",
-          "theory",
-          "formulas",
-          "examples"
+          "mastery"
         ]
       },
       {
