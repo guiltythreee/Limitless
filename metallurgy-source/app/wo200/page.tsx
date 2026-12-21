@@ -43,6 +43,7 @@ export default function WO200Course() {
             <Link className="btn btn-gold" href="/wo200/learn?m=m1">Start learning</Link>
             <Link className="btn" href="/wo200/learn?m=m1&mode=practice">Practice questions</Link>
             <Link className="btn" href="/wo200/formulas">Formula sheet</Link>
+            <Link className="btn" href="/wo200/practice">Past and practice papers</Link>
           </div>
         </section>
 
