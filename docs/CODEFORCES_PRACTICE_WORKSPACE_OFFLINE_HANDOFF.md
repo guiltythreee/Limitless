@@ -20,8 +20,9 @@ Implemented in PR #1011, pending exact-head CI and browser acceptance:
 
 Not yet complete or validated:
 - Exact-head CI for PR #1011 is pending. A separate Studies-catalogue validation failure has appeared in the broader P6 workflow; the Codeforces contract job has been split out so it can run independently.
-- The real-browser cold offline test has been added but must pass on the latest PR head before merge.
-- Offline code execution is not implemented. Judge0 still requires an internet connection.
+- The real-browser cold offline test opens a new tab with the browser context offline and verifies cached navigation, IndexedDB package restoration, draft restoration, sample availability, and embedded image rendering. The Playwright audit now uses an explicit browser context; exact-head rerun is pending.
+- Service-worker installation now fails rather than activating if any required shell asset cannot be fetched; the UI contract guards against silently accepting a partial shell cache.
+- **Compiler/runtime status:** no compiler is integrated or bundled in the browser. Online C++17 sample execution sends source to the externally hosted Judge0 CE endpoint (`https://ce.judge0.com`); offline code execution is not implemented and Judge0 requires an internet connection. Self-hosted Judge0 CE remains a later backend migration; WebAssembly/local compilation is a separate product decision.
 - IndexedDB quota failures now surface through the existing CP storage-health banner and expose a retry that re-saves and refreshes the library; the Playwright audit simulates `QuotaExceededError`.
 - The offline library and Virtual Contests are siblings of the initially hidden practice workspace, not descendants; the browser/UI contracts guard against hiding the library until a problem is opened.
 - The image proxy rejects credential-bearing URLs and URLs longer than 2,048 characters in addition to enforcing HTTPS Codeforces hostnames, supported image MIME types, redirect rejection, and byte limits.
