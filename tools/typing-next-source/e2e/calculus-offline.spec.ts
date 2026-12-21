@@ -50,15 +50,13 @@ test("Calculus downloads a self-contained course that works offline", async ({ b
     await context.setOffline(true);
     await page.goto(pathToFileURL(filePath).href, { waitUntil: "domcontentloaded" });
     await expect(page.locator("#calculus-title")).toBeVisible();
-    console.log("Offline module scripts:", await page.locator('script[type="module"]').count());
-    console.log("Offline topic button IDs:", await page.locator("#calculus-topic-nav button").evaluateAll(nodes => nodes.map(node => node.dataset.topic || node.textContent)));
     const topics = page.locator("#calculus-topic-nav button");
     await expect(topics).toHaveCount(13);
     await topics.first().click();
     await expect(page.locator("#calculus-lesson-content .katex").first()).toBeVisible();
 
     const firstQuiz = page.locator("#calculus-quiz .calculus-quiz-card").first();
-    await firstQuiz.getByRole("button", { name: "4", exact: true }).click();
+    await firstQuiz.getByRole("button", { name: "Option 3: 4", exact: true }).click();
     await expect(firstQuiz.locator(".calculus-feedback")).toContainText("Correct.");
     expect(pageErrors).toEqual([]);
     expect(failedRequests).toEqual([]);
