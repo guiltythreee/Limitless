@@ -38,18 +38,27 @@ async function notifyCompilerCache(type, request, error) {
   }
 }
 
-async function responseFromChunks(request, asset) {
-  const chunks = [];
-  for (const chunkPath of asset.chunks) {
-    const chunkUrl = new URL(chunkPath, self.location.origin + RUNTIME_PREFIX);
-    const response = await fetch(chunkUrl);
-    if (!response.ok) throw new Error("Compiler asset chunk failed: " + chunkPath);
-    chunks.push(response);
+async function verifyRuntimeChunk(bytes, chunk) {
+  if (bytes.byteLength !== chunk.size) {
+    throw new Error("Compiler asset chunk size mismatch: " + chunk.path);
   }
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  const hash = Array.from(new Uint8Array(digest), (value) => value.toString(16).padStart(2, "0")).join("");
+  if (hash !== chunk.sha256) throw new Error("Compiler asset chunk integrity mismatch: " + chunk.path);
+}
+
+async function responseFromChunks(asset) {
   const body = new ReadableStream({
     async start(controller) {
       try {
-        for (const chunk of chunks) controller.enqueue(new Uint8Array(await chunk.arrayBuffer()));
+        for (const chunk of asset.chunks) {
+          const chunkUrl = new URL(chunk.path, self.location.origin + RUNTIME_PREFIX);
+          const response = await fetch(chunkUrl);
+          if (!response.ok) throw new Error("Compiler asset chunk failed: " + chunk.path);
+          const bytes = await response.arrayBuffer();
+          await verifyRuntimeChunk(bytes, chunk);
+          controller.enqueue(new Uint8Array(bytes));
+        }
         controller.close();
       } catch (error) {
         controller.error(error);
@@ -61,9 +70,17 @@ async function responseFromChunks(request, asset) {
       "Content-Type": asset.contentType || "application/octet-stream",
       "Content-Length": String(asset.size),
       "Cache-Control": "public, max-age=31536000, immutable",
-      "X-Limitless-Compiler-Asset": "chunked",
+      "X-Limitless-Compiler-Asset": "chunked-integrity-verified",
     },
   });
+}
+
+async function responseFromSingleAsset(request, asset) {
+  const response = await fetch(request);
+  if (!response.ok) return response;
+  const bytes = await response.clone().arrayBuffer();
+  await verifyRuntimeChunk(bytes, asset.chunks[0]);
+  return response;
 }
 
 async function serveRuntimeAsset(request) {
@@ -81,9 +98,9 @@ async function serveRuntimeAsset(request) {
     const asset = manifest.assets.find((item) => item.path === relativePath);
     if (!asset) return await fetch(request);
 
-    const response = asset.chunks.length > 1 || asset.chunks[0] !== asset.path
-      ? await responseFromChunks(request, asset)
-      : await fetch(request);
+    const response = asset.chunks.length > 1
+      ? await responseFromChunks(asset)
+      : await responseFromSingleAsset(request, asset);
     if (!response.ok) return response;
 
     try {
