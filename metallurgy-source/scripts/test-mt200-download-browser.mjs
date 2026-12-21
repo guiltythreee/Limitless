@@ -70,7 +70,7 @@ test("MT200 paper cards and practice workspace download the selected paper and c
   await page.getByRole("heading", { name: "Practice papers" }).waitFor();
   for (const id of ["I", "II", "III", "IV"]) {
     const suffix = id.toLowerCase();
-    await verifyDownload(page, `a[download="MT200-Paper-${id}.txt"]`, `MT200-Paper-${id}.txt`, "practice paper");
+    await verifyDownload(page, `a[download="MT200-Paper-${id}.txt"]`, `MT200-Paper-${id}.txt`, "Practice Paper");
     await verifyDownload(page, `a[download="MT200-Paper-${id}-Model-Solutions.txt"]`, `MT200-Paper-${id}-Model-Solutions.txt`, "Model Solutions and Marking Scheme");
     const paperUrl = await page.locator(`a[download="MT200-Paper-${id}.txt"]`).getAttribute("href");
     assert.equal(paperUrl, "/metallurgy/data/mt200/papers/paper-" + suffix + ".txt");
@@ -78,7 +78,7 @@ test("MT200 paper cards and practice workspace download the selected paper and c
   await page.goto(origin + "/metallurgy/mt200/practice/", { waitUntil: "domcontentloaded" });
   await page.getByRole("button", { name: "Paper II" }).click();
   await page.locator('a[download="MT200-Paper-II.txt"]').waitFor();
-  await verifyDownload(page, 'a[download="MT200-Paper-II.txt"]', "MT200-Paper-II.txt", "practice paper");
+  await verifyDownload(page, 'a[download="MT200-Paper-II.txt"]', "MT200-Paper-II.txt", "Practice Paper");
   await verifyDownload(page, 'a[download="MT200-Paper-II-Model-Solutions.txt"]', "MT200-Paper-II-Model-Solutions.txt", "Model Solutions and Marking Scheme");
   assert.deepEqual(pageErrors, [], "The download flow should not introduce browser page errors.");
   await page.close();
