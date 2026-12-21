@@ -845,7 +845,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "practice"
-        ]
+        ],
+        "symbol": "σ"
       }
     ],
     "content": [
@@ -857,8 +858,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "capabilities": [
           "theory",
           "practice"
-        ],
-        "symbol": "σ"
+        ]
       },
       {
         "id": "statistics-mean",
