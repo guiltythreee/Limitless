@@ -4,7 +4,7 @@
  * Browser execution uses WASI preview1 with no filesystem or network imports.
  * Based on the MIT-licensed devtoolry/clang-in-browser worker, adapted for GNU++17 fixtures.
  */
-import { createWasi, WasiExit } from "./wasi-host.mjs";
+import { createWasi } from "./wasi-host.mjs";
 
 const CLANG_BASE = "https://cdn.jsdelivr.net/npm/@yowasp/clang@22.0.0-git20542-10/";
 const DEFAULT_OUTPUT_LIMIT = 200000;
