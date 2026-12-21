@@ -85,10 +85,9 @@ try {
     }),
   }));
 
-  await page.route("https://codeforces.com/problemset/images/audit.png", (route) => route.fulfill({
+  await page.route("**/api/codeforces-problem-asset?*", (route) => route.fulfill({
     status: 200,
     contentType: "image/png",
-    headers: { "Access-Control-Allow-Origin": new URL(base).origin },
     body: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lS8AAAAASUVORK5CYII=", "base64"),
   }));
 
