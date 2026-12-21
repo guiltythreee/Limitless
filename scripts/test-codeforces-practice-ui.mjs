@@ -7,11 +7,15 @@ const practice = readFileSync(new URL("../codeforces-red/codeforces-practice.js"
 const offline = readFileSync(new URL("../codeforces-red/codeforces-offline.js", import.meta.url), "utf8");
 const css = readFileSync(new URL("../codeforces-red/codeforces-problems.css", import.meta.url), "utf8");
 const serviceWorker = readFileSync(new URL("../codeforces-red/codeforces-offline-sw.js", import.meta.url), "utf8");
+const storageUi = readFileSync(new URL("../codeforces-red/storage-health-ui.js", import.meta.url), "utf8");
 assert.match(catalogue, /data-practice-key/, "catalogue rows expose an in-place practice action");
 assert.match(catalogue, /data-offline-select/, "catalogue rows expose selectable offline-download checkboxes");
 assert.match(catalogue, /data-offline-download/, "catalogue rows expose individual offline-download buttons");
 assert.match(catalogue, /cf-offline-download-selected/, "the selected-problem bulk action is wired");
 assert.match(offline, /LimitlessStorageHealth\?\.reportFailure/, "IndexedDB failures are reported through the existing CP storage-health banner");
+assert.match(html, /id="cf-offline-protect-storage"/, "offline library exposes an explicit storage-protection action");
+assert.match(offline, /LimitlessStorageHealthUI\?\.requestStorageProtection/, "offline library reuses the shared storage-protection request");
+assert.match(storageUi, /window\.LimitlessStorageHealthUI = Object\.freeze\(\{ requestStorageProtection \}\)/, "storage health UI exposes its existing persistent-storage request for reuse");
 assert.match(offline, /reportStorageRecovered\(/, "successful IndexedDB operations clear storage-health issues");
 assert.match(offline, /dbPromise = null/, "a failed IndexedDB open clears its rejected promise so the learner can retry");
 assert.match(offline, /retrySave\(pack\)/, "a retried package write refreshes the offline library and status");

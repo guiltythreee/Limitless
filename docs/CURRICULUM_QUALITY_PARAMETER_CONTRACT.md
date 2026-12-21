@@ -79,6 +79,10 @@ For each in-scope topic, the existing coverage ledger must identify:
 - Links to actual theory, illustration, worked-example, practice, solution and assessment IDs.
 - An observable independent outcome and the evidence that demonstrates it.
 
+Record how widely taught an item is and why it is essential or specialist for the declared course. A specialist topic may be core in a dedicated course. Use the existing scope classes and ledger notes. The [curriculum standard](CURRICULUM_DESIGN_STANDARD.md#35-distinguish-must-do-material-from-specialist-material) gives illustrative decisions across disciplines.
+
+The intended reader is intellectually mature and expects first-principles reasoning. Record course-specific prerequisites and the foundations that must be taught. Assess the reasoning in the discipline's own form, including source criticism, interpretation and argument where appropriate.
+
 Examples of profile-specific archetypes:
 
 - **Proof-based Mathematics:** definitions, theorem statement and assumptions, derivation/proof, examples/counterexamples, proof exercises and standard computational applications.
