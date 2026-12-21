@@ -20,6 +20,12 @@
     if (dbPromise) return dbPromise;
     const pending = new Promise((resolve, reject) => {
       if (!('indexedDB' in window)) return reject(new Error('This browser does not support offline problem storage.'));
+      let settled = false;
+      const fail = error => {
+        if (settled) return;
+        settled = true;
+        reject(error);
+      };
       const request = indexedDB.open(DB_NAME, DB_VERSION);
       request.onupgradeneeded = () => {
         const db = request.result;
@@ -27,11 +33,13 @@
       };
       request.onsuccess = () => {
         const db = request.result;
+        if (settled) { db.close(); return; }
+        settled = true;
         db.onversionchange = () => { db.close(); dbPromise = null; };
         resolve(db);
       };
-      request.onerror = () => reject(request.error || new Error('Could not open offline storage.'));
-      request.onblocked = () => reject(new Error('Offline storage upgrade is blocked by another open Limitless tab. Close older tabs and retry.'));
+      request.onerror = () => fail(request.error || new Error('Could not open offline storage.'));
+      request.onblocked = () => fail(new Error('Offline storage upgrade is blocked by another open Limitless tab. Close older tabs and retry.'));
     });
     dbPromise = pending.then(db => { reportStorageRecovered('read'); return db; }).catch(error => {
       dbPromise = null;
@@ -41,30 +49,57 @@
     return dbPromise;
   }
   function idFor(problem) { return String(problem.contestId) + '-' + String(problem.index).toUpperCase(); }
+  function validatePackage(pack) {
+    if (!pack || typeof pack !== 'object' || Array.isArray(pack)) return 'Saved package data is missing.';
+    if (pack.version !== 1) return 'This saved package version is not supported. Download the problem again.';
+    const problem = pack.problem;
+    if (!problem || typeof problem !== 'object' || Array.isArray(problem)) return 'Problem metadata is missing.';
+    const contestId = Number(problem.contestId);
+    if (!Number.isSafeInteger(contestId) || contestId < 1) return 'Problem contest ID is invalid.';
+    if (typeof problem.index !== 'string' || !problem.index.trim() || problem.index.length > 24
+      || problem.index.includes('/') || problem.index.includes(String.fromCharCode(92))) return 'Problem index is invalid.';
+    if (typeof problem.name !== 'string' || !problem.name.trim() || problem.name.length > 300) return 'Problem name is invalid.';
+    if (!Array.isArray(pack.samples) || pack.samples.length > 1000) return 'The saved public sample list is invalid.';
+    if (pack.samples.some(sample => !sample || typeof sample.input !== 'string' || typeof sample.output !== 'string')) return 'A saved public sample is incomplete.';
+    if (typeof pack.statementHtml !== 'string' || !pack.statementHtml.trim()) return 'The saved problem statement is missing.';
+    let statement;
+    try { statement = new DOMParser().parseFromString(pack.statementHtml, 'text/html'); }
+    catch { return 'The saved problem statement could not be read.'; }
+    if (!statement.querySelector('.problem-statement')) return 'Problem statement wrapper is missing.';
+    if (pack.id != null && String(pack.id) !== idFor(problem)) return 'Saved problem ID does not match its metadata.';
+    if (pack.assetSummary != null) {
+      const summary = pack.assetSummary;
+      if (!summary || typeof summary !== 'object'
+        || !Number.isInteger(summary.embedded) || summary.embedded < 0
+        || !Number.isInteger(summary.unavailable) || summary.unavailable < 0) {
+        return 'Saved statement image coverage data is invalid.';
+      }
+    }
+    return null;
+  }
   async function transact(mode, operation) {
     const db = await openDb();
     return new Promise((resolve, reject) => {
       const tx = db.transaction(STORE, mode);
       const store = tx.objectStore(STORE);
       let result;
-      try { result = operation(store); } catch (error) { reject(error); return; }
       tx.oncomplete = () => resolve(result && result.result !== undefined ? result.result : result);
       tx.onerror = () => reject(tx.error || new Error('Offline storage transaction failed.'));
       tx.onabort = () => reject(tx.error || new Error('Offline storage transaction was interrupted.'));
+      try { result = operation(store); }
+      catch (error) {
+        try { tx.abort(); } catch { /* transaction may already be inactive */ }
+        reject(error);
+      }
     });
   }
   async function list() {
     try {
-      const db = await openDb();
-      const records = await new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE, 'readonly');
-        const request = tx.objectStore(STORE).getAll();
-        request.onsuccess = () => resolve((request.result || []).sort((a,b) => String(b.savedAt || b.downloadedAt || "").localeCompare(String(a.savedAt || a.downloadedAt || ""))));
-        request.onerror = () => reject(request.error || new Error('Could not read offline problem library.'));
-        tx.onabort = () => reject(tx.error || new Error('Could not read offline problem library.'));
-      });
+      const records = await transact('readonly', store => store.getAll());
+      const sorted = Array.isArray(records) ? records : [];
+      sorted.sort((a, b) => String(b?.savedAt || b?.downloadedAt || '').localeCompare(String(a?.savedAt || a?.downloadedAt || '')));
       reportStorageRecovered('read');
-      return records;
+      return sorted;
     } catch (error) { reportStorageFailure('read', error, () => list()); throw error; }
   }
   // Embed statement images in the package so the saved statement does not
@@ -140,24 +175,17 @@
   }
 
   async function save(pack) {
-    if (!pack || pack.version !== 1 || !pack.problem || !Array.isArray(pack.samples) || pack.samples.some(sample => !sample || typeof sample.input !== 'string' || typeof sample.output !== 'string') || typeof pack.statementHtml !== 'string') throw new Error('Problem package is incomplete and cannot be saved.');
-    if (!new DOMParser().parseFromString(pack.statementHtml, 'text/html').querySelector('.problem-statement')) throw new Error('Problem statement wrapper is missing; the incomplete package was not saved.');
+    const invalidReason = validatePackage(pack);
+    if (invalidReason) throw new Error('Problem package is invalid: ' + invalidReason);
     const record = { ...pack, id: idFor(pack.problem), savedAt: new Date().toISOString() };
     try { await transact('readwrite', store => store.put(record)); reportStorageRecovered('write'); return record; }
     catch (error) { reportStorageFailure('write', error, () => retrySave(pack)); throw error; }
   }
   async function get(id) {
     try {
-      const db = await openDb();
-      const record = await new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE, 'readonly');
-        const request = tx.objectStore(STORE).get(id);
-        request.onsuccess = () => resolve(request.result || null);
-        request.onerror = () => reject(request.error || new Error('Could not open the saved problem.'));
-        tx.onabort = () => reject(tx.error || new Error('Could not open the saved problem.'));
-      });
+      const record = await transact('readonly', store => store.get(id));
       reportStorageRecovered('read');
-      return record;
+      return record || null;
     } catch (error) { reportStorageFailure('read', error, () => get(id)); throw error; }
   }
   async function remove(id) {
@@ -171,7 +199,22 @@
     if (!host) return;
     try {
       const records = await list();
-      host.innerHTML = records.length ? records.map(pack => { const missing = Number(pack.assetSummary?.unavailable) || 0; const imageState = pack.assetSummary ? (missing ? '<small class="cf-offline-asset-warning">Partial copy · ' + missing + ' statement image(s) may need internet</small>' : '<small class="cf-offline-asset-ok">Statement images checked · ' + (Number(pack.assetSummary.embedded) || 0) + ' embedded</small>') : '<small class="cf-offline-asset-warning">Image coverage unknown · download again online to verify</small>'; return '<article class="cf-offline-item" role="listitem" data-offline-id="' + escape(pack.id) + '"><div><strong>' + escape(pack.problem.name) + '</strong><span>Codeforces ' + escape(pack.id) + ' · ' + pack.samples.length + ' public sample(s)</span>' + imageState + '<small>Saved ' + escape(new Date(pack.savedAt || pack.downloadedAt).toLocaleString()) + '</small></div><div><button type="button" data-offline-open="' + escape(pack.id) + '">Open offline</button><button type="button" data-offline-remove="' + escape(pack.id) + '">Remove</button></div></article>'; }).join('') : '<p class="cf-empty">No problems downloaded yet. Open a problem and choose Download for offline.</p>';
+      host.innerHTML = records.length ? records.map(pack => {
+        const id = escape(pack?.id || 'unknown');
+        const invalidReason = validatePackage(pack);
+        if (invalidReason) {
+          const name = escape(pack?.problem?.name || 'Saved problem needs repair');
+          return '<article class="cf-offline-item cf-offline-item-invalid" role="listitem" data-offline-id="' + id + '"><div><strong>' + name + '</strong><span>Codeforces ' + id + '</span><small>' + escape(invalidReason) + ' Remove this damaged copy and download the problem again.</small></div><div><button type="button" data-offline-remove="' + id + '">Remove</button></div></article>';
+        }
+        const missing = Number(pack.assetSummary?.unavailable) || 0;
+        const imageState = pack.assetSummary
+          ? (missing ? '<small class="cf-offline-asset-warning">Partial copy · ' + missing + ' statement image(s) may need internet</small>' : '<small class="cf-offline-asset-ok">Statement images checked · ' + (Number(pack.assetSummary.embedded) || 0) + ' embedded</small>')
+          : '<small class="cf-offline-asset-warning">Image coverage unknown · download again online to verify</small>';
+        const timestamp = new Date(pack.savedAt || pack.downloadedAt);
+        const savedLabel = Number.isNaN(timestamp.getTime()) ? 'Saved date unavailable' : 'Saved ' + timestamp.toLocaleString();
+        const refreshDisabled = navigator.onLine ? '' : ' disabled title="Connect to the internet to refresh this copy"';
+        return '<article class="cf-offline-item" role="listitem" data-offline-id="' + id + '"><div><strong>' + escape(pack.problem.name) + '</strong><span>Codeforces ' + id + ' · ' + pack.samples.length + ' public sample(s)</span>' + imageState + '<small>' + escape(savedLabel) + '</small></div><div><button type="button" data-offline-open="' + id + '">Open offline</button><button type="button" data-offline-refresh="' + id + '"' + refreshDisabled + '>Refresh copy</button><button type="button" data-offline-remove="' + id + '">Remove</button></div></article>';
+      }).join('') : '<p class="cf-empty">No problems downloaded yet. Open a problem and choose Download for offline.</p>';
     } catch (error) { host.innerHTML = '<p class="cf-empty">Offline library unavailable: ' + escape(error.message) + '</p>'; }
   }
   async function download(problem) {
@@ -187,6 +230,29 @@
       return true;
     } catch (error) {
       status('Download failed: ' + (error.message || 'Could not save this problem.'));
+      return false;
+    }
+  }
+  async function refresh(id) {
+    if (!navigator.onLine) {
+      status('Connect to the internet to refresh this copy. Your existing offline problem is unchanged.');
+      return false;
+    }
+    try {
+      const pack = await get(id);
+      if (!pack) throw new Error('This saved problem is no longer available.');
+      const invalidReason = validatePackage(pack);
+      if (invalidReason) throw new Error('This saved copy is damaged. Remove it and download the problem again. ' + invalidReason);
+      const refreshed = await download(pack.problem);
+      if (!refreshed) {
+        status('Refresh failed; your previous offline copy was kept. Check the connection and retry.');
+        return false;
+      }
+      status('Refreshed ' + pack.problem.name + '. The updated copy is ready offline.');
+      await render();
+      return true;
+    } catch (error) {
+      status('Refresh failed; your previous offline copy was kept. ' + (error.message || 'Could not refresh this problem.'));
       return false;
     }
   }
@@ -209,8 +275,16 @@
         try {
           const pack = await get(open.dataset.offlineOpen);
           if (!pack) throw new Error('This saved problem is no longer available.');
+          const invalidReason = validatePackage(pack);
+          if (invalidReason) throw new Error('This saved problem cannot be opened: ' + invalidReason);
           window.LimitlessCodeforcesPractice.openOffline(pack);
         } catch (error) { status(error.message || 'Could not open saved problem.'); }
+      }
+      const refreshButton = event.target.closest('[data-offline-refresh]');
+      if (refreshButton) {
+        refreshButton.disabled = true;
+        try { await refresh(refreshButton.dataset.offlineRefresh); }
+        finally { if (refreshButton.isConnected) refreshButton.disabled = !navigator.onLine; }
       }
       const removeButton = event.target.closest('[data-offline-remove]');
       if (removeButton) {
@@ -227,6 +301,6 @@
     });
     render();
   }
-  window.LimitlessCodeforcesOffline = { save, list, get, remove, render, download };
+  window.LimitlessCodeforcesOffline = { save, list, get, remove, render, download, refresh, validatePackage };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

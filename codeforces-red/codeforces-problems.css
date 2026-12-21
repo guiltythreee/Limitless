@@ -468,3 +468,7 @@ html[data-theme="light"] .cf-offline-library{background:rgba(232,242,252,.65)}
 .cf-problem-right{flex-wrap:wrap;justify-content:flex-end}
 html[data-theme="light"] .cf-offline-select{color:#34536f}html[data-theme="light"] .cf-offline-download{color:#146c5c;background:#e4f5ef;border-color:#9bcdbf}
 .cf-offline-asset-warning{display:block;color:#e6b76b;font-size:10px}.cf-offline-asset-ok{display:block;color:#65d6ae;font-size:10px}html[data-theme="light"] .cf-offline-asset-warning{color:#86510b}html[data-theme="light"] .cf-offline-asset-ok{color:#176d53}
+
+.cf-offline-item-invalid{border-left:2px solid #d69b4b;padding-left:10px}
+.cf-offline-item-invalid strong{color:#d69b4b}
+.cf-offline-library button:disabled{opacity:.45;cursor:not-allowed}
