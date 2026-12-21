@@ -48,11 +48,15 @@ try {
         const part = bytes.subarray(offset, Math.min(bytes.byteLength, offset + CHUNK_BYTES));
         const chunkName = name + ".part-" + String(index).padStart(3, "0");
         await writeFile(join(OUTPUT, "gen", chunkName), part);
-        chunks.push("gen/" + chunkName);
+        chunks.push({
+          path: "gen/" + chunkName,
+          size: part.byteLength,
+          sha256: createHash("sha256").update(part).digest("hex"),
+        });
       }
     } else {
       await writeFile(join(OUTPUT, "gen", name), bytes);
-      chunks.push("gen/" + name);
+      chunks.push({ path: "gen/" + name, size: bytes.byteLength, sha256: digest });
     }
     assets.push({
       path: "gen/" + name,
