@@ -166,11 +166,17 @@ export function deriveStaticExportBuildId(
 ) {
   const inputs = STATIC_EXPORT_BUILD_INPUTS[moduleKey];
   if (!inputs) {
-    throw new Error("Unknown static export module key: " + moduleKey);
+    throw new Error("Unsupported static-export module: " + moduleKey);
   }
 
   const resolved = inputs
-    .map((inputPath) => inputPath + ":" + resolveTree(inputPath))
+    .map((inputPath) => {
+      const treeHash = resolveTree(inputPath);
+      if (!treeHash) {
+        throw new Error("Could not resolve build input tree: " + inputPath);
+      }
+      return inputPath + ":" + treeHash;
+    })
     .join("\n");
 
   return createHash("sha256")
