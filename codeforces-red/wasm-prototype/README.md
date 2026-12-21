@@ -1,0 +1,30 @@
+# Browser-local C++17 compiler prototype
+
+This is an isolated proof of concept. It is deliberately not linked from the production Codeforces workspace and must not be treated as a user-facing compiler until the gates in issue #1057 pass.
+
+## Prototype
+
+- Clang/LLD compiled to WebAssembly: `@yowasp/clang@22.0.0-git20542-10`.
+- Compiler and program run in a dedicated Web Worker.
+- Program execution uses a minimal WASI preview1 host with stdin/stdout/stderr, clocks and randomness only. No filesystem or network imports are provided.
+- Compile flags: `-std=gnu++17 -O2 -Wall`.
+- `<bits/stdc++.h>` is supplied as a compatibility header over the libc++ headers available in the WASI sysroot.
+- The worker enforces an output cap and a 256 MiB WASM linear-memory ceiling; the page watchdog terminates an infinite-loop worker.
+- The same compatibility manifest used by the native GNU++17 reference runner is executed in the browser.
+
+## Current limitations
+
+- The compiler distribution is fetched from jsDelivr on first use. The pinned npm tarball is 27,112,311 bytes (~25.9 MiB); the browser's Cache API used 105,566,959 bytes (~100.7 MiB in the latest exact-head run) in CI after the first run. Six CDN assets were cached, and one C++17 fixture compiled and ran after an offline reload. Persistent storage was not granted in headless CI, so eviction behavior and persistent-storage permission on real devices remain unverified.
+- The compiler package is not self-hosted. Two files exceed Cloudflare's 25 MiB per-static-file limit; the prototype uses its own narrowly scoped service worker and cache namespace to cache pinned CDN responses. The production Codeforces service worker is unchanged. A first-run static download and roughly 101.4 MiB cache footprint were observed in CI.
+- The prototype page has an explicit **Clear cached compiler** action. It deletes only the separate compiler cache; downloaded Codeforces problem packages and learner drafts are unaffected. The browser audit verifies this cleanup path.
+- The YoWASP source repository is archived. The pinned npm package and its provenance require an independent maintenance/security review.
+- WASI libc++ is not GNU libstdc++; the PBDS case is expected to fail locally and must remain remote-only.
+- The exception stub aborts on a thrown exception; it does not implement C++ exception unwinding or catch semantics.
+- No filesystem, network, threads, interactive stdin, multi-translation-unit linking, or exact Codeforces GCC parity.
+- This page is a test harness only; no production editor, drafts, custom-test store, offline package or user progress is touched.
+
+## Running
+
+Serve the repository root over HTTP and open `/codeforces-red/wasm-prototype/`. Press the corpus button. First-run compiler download can take time.
+
+The automated Playwright audit is `tooling/web-quality/audit-codeforces-wasm-prototype.mjs` and runs only on this isolated prototype branch.
