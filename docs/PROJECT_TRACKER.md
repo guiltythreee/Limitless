@@ -32,8 +32,6 @@
 
 ## Previous checkpoint — Probability lesson downloads deployed; central Downloads verified — 2026-12-22
 
-## Current checkpoint — Probability lesson downloads deployed; central Downloads verified — 2026-12-22
-
 ### Production release
 
 - **Latest release completed:** [Cloudflare deployment #50909621610](https://github.com/guiltythreee/Limitless/actions/runs/50909621610) deployed main `3f0068461be92714757ad6f0656cc841860dc006` as Worker `788efd15-5fec-4d4e-8c2c-54a08903a232`.
