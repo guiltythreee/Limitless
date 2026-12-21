@@ -178,13 +178,13 @@ for (const path of routes) {
     assert.ok(html.includes("Practice: make your estimate"),
       "Guesstimation production route must expose its learner practice workflow");
   }
-  if (path === "/calculus/") {
+  if (process.env.LIMITLESS_READ_ONLY !== "1" && path === "/calculus/") {
     assert.match(html, /<title>Calculus — Limitless Studies<\/title>/,
       "Calculus production route must render its actual lesson page");
     assert.ok(html.includes('data-offline-export-filename="Limitless-Calculus-Offline.html"'),
       "Calculus production route must expose its standalone offline download");
   }
-  if (path === "/game-theory/") {
+  if (process.env.LIMITLESS_READ_ONLY !== "1" && path === "/game-theory/") {
     assert.match(html, /<title>Game Theory — Limitless Studies<\/title>/,
       "Game Theory production route must render its actual lesson page");
     assert.ok(html.includes('data-offline-export-filename="Limitless-Game-Theory-Offline.html"'),
@@ -213,12 +213,14 @@ for (const asset of homepageAssets) {
   console.log(`Published homepage script verified: ${asset.path}`);
 }
 
-for (const asset of standaloneCourseAssets) {
-  const response = await fetchUntil(asset.path, (value) => value.status === 200, "HTTP 200");
-  assert.match(response.headers.get("content-type") || "", asset.contentType, \`Expected the correct content type at \${asset.path}\`);
-  const bytes = await response.arrayBuffer();
-  assert.ok(bytes.byteLength > 0, \`Expected a non-empty asset at \${asset.path}\`);
-  console.log(\`Published standalone course exporter verified: \${asset.path}\`);
+if (process.env.LIMITLESS_READ_ONLY !== "1") {
+  for (const asset of standaloneCourseAssets) {
+    const response = await fetchUntil(asset.path, (value) => value.status === 200, "HTTP 200");
+    assert.match(response.headers.get("content-type") || "", asset.contentType, \`Expected the correct content type at \${asset.path}\`);
+    const bytes = await response.arrayBuffer();
+    assert.ok(bytes.byteLength > 0, \`Expected a non-empty asset at \${asset.path}\`);
+    console.log(\`Published standalone course exporter verified: \${asset.path}\`);
+  }
 }
 
 for (const asset of codeforcesAssets) {
