@@ -1,75 +1,164 @@
-import { appendFileSync } from "node:fs";
+#!/usr/bin/env node
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { resolve } from "node:path";
-import { pathToFileURL } from "node:url";
 
 export const STATIC_EXPORT_BUILD_INPUTS = Object.freeze({
   probability: [
     "probability-source",
     "supabase",
     "shared",
-    "scripts/derive-static-export-build-id.mjs",
     "meta",
     "tools.js",
     ".github/workflows/build-probability.yml",
+    ".github/scripts/merge-static-export-assets.cjs",
+    "scripts/derive-static-export-build-id.mjs",
   ],
   "logical-reasoning": [
     "logical-reasoning-source",
     "supabase",
     "shared",
-    "scripts/derive-static-export-build-id.mjs",
     "meta",
     "tools.js",
     ".github/workflows/build-logical-reasoning.yml",
+    ".github/scripts/merge-static-export-assets.cjs",
+    "scripts/derive-static-export-build-id.mjs",
   ],
   statistics: [
     "statistics-source",
     "shared",
-    "scripts/derive-static-export-build-id.mjs",
     ".github/workflows/build-statistics.yml",
     ".github/workflows/publish-static-export.yml",
-    ".github/scripts/test-static-export-publisher.cjs",
+    ".github/scripts/merge-static-export-assets.cjs",
+    "scripts/derive-static-export-build-id.mjs",
   ],
   "linear-algebra": [
     "linear-algebra-source",
     "shared",
-    "scripts/derive-static-export-build-id.mjs",
     ".github/workflows/build-linear-algebra.yml",
+    ".github/scripts/merge-static-export-assets.cjs",
+    "scripts/derive-static-export-build-id.mjs",
   ],
   metallurgy: [
     "metallurgy-source",
     "shared",
-    "scripts/derive-static-export-build-id.mjs",
     ".github/workflows/test-metallurgy.yml",
+    ".github/scripts/merge-static-export-assets.cjs",
+    "scripts/derive-static-export-build-id.mjs",
   ],
 });
 
-export function deriveStaticExportBuildId(moduleKey, resolveTree = (path) =>
-  execFileSync("git", ["rev-parse", `HEAD:${path}`], { encoding: "utf8" }).trim()) {
-  const inputs = STATIC_EXPORT_BUILD_INPUTS[moduleKey];
-  if (!inputs) {
-    throw new Error(`Unsupported static-export module: ${moduleKey}`);
-  }
-  const fingerprint = inputs
-    .map((path) => {
-      const treeHash = resolveTree(path);
-      if (typeof treeHash !== "string" || !treeHash.trim()) {
-        throw new Error(`Could not resolve build input tree: ${path}`);
-      }
-      return `${path}:${treeHash.trim()}`;
-    })
-    .join("\n");
-  const digest = createHash("sha256").update(fingerprint).digest("hex").slice(0, 20);
-  return `${moduleKey}-${digest}`;
+export const STATIC_EXPORT_FRESHNESS_EXCLUSIONS = Object.freeze([
+  ":(exclude,glob)**/*.test.*",
+  ":(exclude,glob)**/*.spec.*",
+  ":(exclude,glob)**/*.type-test.*",
+  ":(exclude,glob)**/__tests__/**",
+  ":(exclude,glob)**/tests/**",
+  ":(exclude,glob)**/fixtures/**",
+  ":(exclude,glob)**/__pycache__/**",
+  ":(exclude,glob)**/*.pyc",
+  ":(exclude,glob)**/scripts/test-*",
+  ":(exclude,glob)**/scripts/validate-*",
+  ":(exclude,glob)**/scripts/*.md",
+  ":(exclude,glob)**/ts-resolve-hook.mjs",
+]);
+
+export function isExcludedStaticExportBuildInput(filePath) {
+  const normalized = String(filePath).replace(/\\/g, "/");
+  return (
+    /(^|\\/)(?:__tests__|tests?|fixtures|__pycache__)(?:\\/|$)/i.test(normalized) ||
+    /\\.(?:test|spec|type-test)\\.[^/]+$/i.test(normalized) ||
+    /(^|\\/)scripts\\/(?:test-|validate-)/i.test(normalized) ||
+    /(^|\\/)ts-resolve-hook\\.mjs$/i.test(normalized) ||
+    /(^|\\/)scripts\\/[^/]+\\.md$/i.test(normalized) ||
+    /\\.pyc$/i.test(normalized)
+  );
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  const moduleKey = process.argv[2];
-  const buildId = deriveStaticExportBuildId(moduleKey);
-  const printOnly = process.argv.includes("--print-only");
-  if (process.env.GITHUB_ENV && !printOnly) {
-    appendFileSync(process.env.GITHUB_ENV, `LIMITLESS_BUILD_ID=${buildId}\n`);
+export function fingerprintTreeEntries(entries) {
+  const included = entries
+    .filter((entry) => entry.type === undefined || entry.type === "blob")
+    .filter((entry) => !isExcludedStaticExportBuildInput(entry.path))
+    .sort((left, right) => left.path.localeCompare(right.path));
+
+  const payload = included
+    .map((entry) => [
+      entry.mode || "100644",
+      entry.type || "blob",
+      entry.sha,
+      entry.path,
+    ].join(" "))
+    .join("\n");
+
+  return createHash("sha256").update(payload).digest("hex");
+}
+
+export function resolveStaticExportInputFingerprint(inputPath, ref = "HEAD") {
+  const output = execFileSync(
+    "git",
+    ["ls-tree", "-r", "-z", ref, "--", inputPath],
+    { encoding: "utf8" },
+  );
+
+  const entries = output
+    .split("\0")
+    .filter(Boolean)
+    .map((record) => {
+      const tabIndex = record.indexOf("\t");
+      if (tabIndex < 0) return null;
+      const [mode, type, sha] = record.slice(0, tabIndex).split(" ");
+      return {
+        mode,
+        type,
+        sha,
+        path: record.slice(tabIndex + 1),
+      };
+    })
+    .filter(Boolean);
+
+  if (entries.length === 0) {
+    return execFileSync("git", ["rev-parse", ref + ":" + inputPath], {
+      encoding: "utf8",
+    }).trim();
   }
-  console.log(printOnly ? buildId : `LIMITLESS_BUILD_ID=${buildId}`);
+
+  const included = entries.filter(
+    (entry) =>
+      entry.type === "blob" &&
+      !isExcludedStaticExportBuildInput(entry.path),
+  );
+
+  if (included.length === 1 && included[0].path === inputPath) {
+    return included[0].sha;
+  }
+
+  return fingerprintTreeEntries(included);
+}
+
+export function deriveStaticExportBuildId(
+  moduleKey,
+  resolveTree = (inputPath) => resolveStaticExportInputFingerprint(inputPath),
+) {
+  const inputs = STATIC_EXPORT_BUILD_INPUTS[moduleKey];
+  if (!inputs) {
+    throw new Error("Unknown static export module key: " + moduleKey);
+  }
+
+  const resolved = inputs
+    .map((inputPath) => inputPath + ":" + resolveTree(inputPath))
+    .join("\n");
+
+  return createHash("sha256")
+    .update(moduleKey + "\n" + resolved)
+    .digest("hex")
+    .slice(0, 12);
+}
+
+const moduleKey = process.argv[2];
+if (moduleKey) {
+  const buildId = deriveStaticExportBuildId(moduleKey);
+  if (process.argv.includes("--print-only")) {
+    process.stdout.write(buildId + "\n");
+  } else {
+    process.stdout.write(buildId + "\n");
+  }
 }
