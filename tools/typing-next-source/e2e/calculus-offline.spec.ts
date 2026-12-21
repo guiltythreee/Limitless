@@ -37,11 +37,11 @@ test("Calculus downloads a self-contained course that works offline", async ({ b
     expect(html).toContain("The MIT License (MIT)");
     expect(html).toContain("SIL OPEN FONT LICENSE Version 1.1");
     expect(html).toContain("Reserved Font Names:");
-    expect(html).not.toMatch(/<script\\b[^>]*\\bsrc=/i);
-    expect(html).not.toMatch(/<link\\b[^>]*\\brel=["']stylesheet["'][^>]*>/i);
-    expect(html).not.toMatch(/(?:src|poster)=["'](?:https?:|\\/|\\.\\.\\/)/i);
-    expect(html).not.toMatch(/url\\(\\s*["']?(?:https?:|\\/|\\.\\.\\/)/i);
-    expect(html).not.toMatch(/<a\\b[^>]*href=["'](?:\\.\\.\\/|\\/)/i);
+    expect(html).not.toMatch(/<script\b[^>]*\bsrc=/i);
+    expect(html).not.toMatch(/<link\b[^>]*\brel=["']stylesheet["'][^>]*>/i);
+    expect(html).not.toMatch(/(?:src|poster)=["'](?:https?:|\/|\.\.\/)/i);
+    expect(html).not.toMatch(/url\(\s*["']?(?:https?:|\/|\.\.\/)/i);
+    expect(html).not.toMatch(/<a\b[^>]*href=["'](?:\.\.\/|\/)/i);
     expect(html).not.toContain("data-offline-export-helper");
     expect(html.length).toBeLessThan(20 * 1024 * 1024);
 
