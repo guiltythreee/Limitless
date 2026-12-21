@@ -57,7 +57,7 @@ try {
     typeof window.LimitlessCodeforcesPractice?.openOffline === "function" &&
     typeof window.LimitlessCodeforcesPractice?.executionEndpoint === "function" &&
     typeof window.LimitlessCodeforcesOffline?.validatePackage === "function",
-  { timeout: 25_000 });
+  null, { timeout: 25_000 });
 
   const endpoint = await page.evaluate(() => window.LimitlessCodeforcesPractice.executionEndpoint());
   const endpointUrl = new URL(endpoint);
@@ -120,19 +120,19 @@ try {
     const sampleCount = document.getElementById("cf-practice-sample-count")?.textContent || "";
     const run = document.getElementById("cf-practice-run");
     return sampleCount === "1 saved sample" && run && !run.disabled;
-  }, { timeout: 20_000 });
+  }, null, { timeout: 20_000 });
 
   await page.locator("#cf-practice-code").fill(source);
   await page.locator("#cf-practice-run").click();
 
   await page.waitForFunction(() =>
     document.getElementById("cf-practice-run-status")?.textContent?.startsWith("Compiling and running 1 sample"),
-  { timeout: 10_000 });
+  null, { timeout: 10_000 });
 
   await page.waitForFunction(() => {
     const status = document.getElementById("cf-practice-run-status")?.textContent || "";
     return status && !status.startsWith("Compiling and running ");
-  }, { timeout: 45_000 });
+  }, null, { timeout: 45_000 });
 
   const runStatus = await page.locator("#cf-practice-run-status").textContent();
   const resultCard = await page.locator("#cf-practice-results .cf-practice-result").first().textContent().catch(() => "");
