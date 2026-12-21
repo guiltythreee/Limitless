@@ -2,6 +2,7 @@
 
 import { createElement, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
 import { lessons, pathways, ranks, unitOf, pad2, backgroundStyle, EXPERIMENT_BACKGROUND, type Difficulty } from "./content";
+import { downloadOfflineLesson } from "./lib/offline-export";
 import { Illustration, Theory } from "./components/Sections";
 import Practice from "./components/Practice";
 import Analysis from "./components/Analysis";
@@ -273,7 +274,19 @@ export default function Home() {
               </article>
             ) : (
             <article ref={articleRef} className="algebra-lesson-panel panel min-w-0 scroll-mt-24 p-5 sm:p-8 md:p-10">
-              <div className="flex flex-wrap items-center gap-2"><span className="eyebrow">Chapter {unitOf[activeLesson.id]}</span><span className="text-faint">·</span><span className="text-xs text-dim">Sequence {pad2(activeLesson.rank)} · {rankName(activeLesson.rank)}</span><span className="ml-auto text-xs text-dim">{activeLesson.minutes} minute read</span></div>
+              <div className="flex flex-wrap items-center gap-2"><span className="eyebrow">Chapter {unitOf[activeLesson.id]}</span><span className="text-faint">·</span><span className="text-xs text-dim">Sequence {pad2(activeLesson.rank)} · {rankName(activeLesson.rank)}</span><span className="text-xs text-dim">{activeLesson.minutes} minute read</span>
+{activeLesson.body.length > 0 && (
+  <button
+    type="button"
+    data-offline-lesson-download="true"
+    aria-label="Download current lesson for offline study"
+    title="Includes this lesson’s content and any available quiz; excludes prerequisites, chapter tests, Matrix Lab, experiments and saved progress."
+    onClick={() => downloadOfflineLesson(activeLesson, unitOf[activeLesson.id])}
+    className="ml-auto border border-gold/30 px-3 py-2 text-[10px] uppercase tracking-[.12em] text-gold transition hover:bg-gold/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+  >
+    Download offline lesson
+  </button>
+)}</div>
               <h3 className="serif mt-4 text-3xl leading-tight md:text-4xl">{activeLesson.title}</h3>
               <p className="mt-3 max-w-2xl text-sm leading-6 text-dim">{activeLesson.description}</p>
 
