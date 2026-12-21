@@ -197,6 +197,9 @@
       .guesstimation-page .study-nav { gap: 3px; }
       .guesstimation-page .study-nav a { padding: 7px 8px; font-size: .8rem; }
     }
+    .offline-download-row { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:0 0 18px; }
+    .offline-download-row [data-offline-export-status] { color:var(--study-text-muted); font-size:.78rem; line-height:1.5; }
+    .offline-download-row [data-offline-export-button]:disabled { cursor:not-allowed; opacity:.55; }
   </style>
 </head>
 <body class="study-ui guesstimation-page">
@@ -242,6 +245,20 @@
         <h1 id="guesstimation-title">Guesstimation</h1>
         <p>Reason your way to a sensible number when you cannot look it up: break the unknown into pieces, multiply, and check the size.</p>
       </section>
+
+      <div class="offline-download-row" data-offline-export-controls>
+        <button class="study-button" type="button"
+          data-offline-export-button
+          data-offline-export-filename="Limitless-Guesstimation-Offline.html"
+          data-offline-export-title="Guesstimation"
+          data-offline-export-status-id="guesstimation-offline-status"
+          data-offline-export-allowed-prefixes="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/"
+          data-offline-export-max-bytes="20971520"
+          data-offline-export-notice="Lessons, worked examples, diagrams and practice are included. External reading links and navigation back to Limitless require internet; this file does not sync progress.">
+          Download offline copy
+        </button>
+        <span id="guesstimation-offline-status" data-offline-export-status role="status" aria-live="polite"></span>
+      </div>
 
       <section class="study-section" aria-labelledby="guesstimation-materials-title">
         <div class="study-section-heading">
@@ -456,5 +473,6 @@
 
 
   <script src="../hub-theme.js" defer></script>
+  <script src="../shared/offline/standalone-export.js" defer data-offline-export-helper></script>
 </body>
 </html>
