@@ -277,6 +277,8 @@ try {
       && record.statementHtml.includes("data:image/png;base64,") && record.assetSummary?.embedded === 1
       && record.samples.length === 1);
   }, null, { timeout: 15000 });
+  await page.waitForFunction(() => !document.querySelector(".cf-storage-health"), null, { timeout: 10000 });
+  if (!(await page.locator("#cf-offline-status").textContent()).includes("after browser storage recovered")) fail("successful storage retry did not update the download status");
   await page.locator("#cf-offline-refresh").click();
   await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
   await page.locator('[data-offline-open="2000-A"]').waitFor({ state: "visible", timeout: 15000 });
