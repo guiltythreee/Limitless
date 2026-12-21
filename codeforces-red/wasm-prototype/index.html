@@ -19,11 +19,12 @@
 </head>
 <body>
   <h1>Local C++17 compiler — isolated prototype</h1>
-  <p class="notice">Prototype only. This route is not part of the production workspace. The first run downloads a pinned Clang toolchain from jsDelivr. Its npm tarball is 27.1 MB and the browser cache used 101.4 MiB in CI. Persistent storage was not granted in the test browser, so the cache may be evicted under storage pressure. It tests local compilation/execution, not official Codeforces judging. GNU-only features remain remote-only.</p>
+  <p class="notice">Prototype only; this route is excluded from production. First use downloads and caches about 101.4 MiB of pinned Clang/WASI assets from jsDelivr. Persistent storage may be declined and the browser may evict the cache; use Clear cached compiler to free this cache without touching downloaded problems or drafts. It tests local compilation/execution, not official Codeforces judging. GNU-only features remain remote-only.</p>
   <button id="run" type="button" disabled>Run browser WASM compatibility corpus</button>
   <div id="cache-status" aria-live="polite">Preparing offline cache…</div>
   <div id="summary" aria-live="polite">Not run</div>
   <button id="offline-smoke" type="button" disabled>Run offline smoke test</button>
+  <button id="clear-compiler-cache" type="button" disabled>Clear cached compiler (~101 MiB)</button>
   <div id="offline-summary" aria-live="polite">Offline test not run</div>
   <pre id="results" aria-live="polite"></pre>
   <script type="module">
@@ -86,6 +87,7 @@
           " / " + formatBytes(estimate.quota) + "; persistent storage " + (persisted ? "granted" : "not granted") +
           (hasCore && hasResources ? "; offline compiler ready" : "; compiler cache incomplete");
         $("offline-smoke").disabled = !(hasCore && hasResources && navigator.serviceWorker?.controller);
+        $("clear-compiler-cache").disabled = keys.length === 0;
         window.__compilerCacheStats = {
           count: keys.length, urls, usage: estimate.usage, quota: estimate.quota,
           persisted, hasCore, hasResources, controlled: Boolean(navigator.serviceWorker?.controller),
@@ -259,6 +261,20 @@
         worker?.terminate();
         worker = null;
         $("run").disabled = false;
+        await refreshCacheStatus();
+      }
+    });
+
+    $("clear-compiler-cache").addEventListener("click", async () => {
+      $("clear-compiler-cache").disabled = true;
+      try {
+        await caches.delete(COMPILER_CACHE);
+        await refreshCacheStatus();
+        $("offline-summary").dataset.status = "cleared";
+        $("offline-summary").textContent = "Compiler cache cleared. Downloaded Codeforces problems and drafts are unaffected.";
+      } catch (error) {
+        $("offline-summary").dataset.status = "failed";
+        $("offline-summary").textContent = "Could not clear compiler cache: " + (error?.message || String(error));
         await refreshCacheStatus();
       }
     });
