@@ -41,5 +41,9 @@ assert.match(practice, /DRAFT_PREFIX/, "editor drafts use an isolated local-only
 assert.match(css, /Integrated Codeforces practice session/, "workspace has dedicated responsive styling");
 const practiceMarkup = html.indexOf('<section id="cf-practice-workspace"');
 const virtualContestMarkup = html.indexOf('id="cf-vc-section"');
+const offlineLibraryMarkup = html.indexOf('<section id="cf-offline-library"');
+const workspaceClose = html.lastIndexOf("</section>", offlineLibraryMarkup);
+assert.ok(workspaceClose > practiceMarkup && html.slice(workspaceClose + "</section>".length, offlineLibraryMarkup).trim() === "", "the offline library is outside the initially hidden practice workspace");
+assert.ok(offlineLibraryMarkup > workspaceClose && virtualContestMarkup > offlineLibraryMarkup, "offline library and virtual contests follow the workspace as visible catalogue sections");
 assert.ok(practiceMarkup >= 0 && virtualContestMarkup > practiceMarkup, "workspace stays between the problem catalogue and virtual contests");
 process.stdout.write("PASS Codeforces integrated practice UI contracts\n");
