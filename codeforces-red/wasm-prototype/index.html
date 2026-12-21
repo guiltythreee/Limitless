@@ -261,6 +261,31 @@
         await refreshCacheStatus();
       }
     });
+
+    $("offline-smoke").addEventListener("click", async () => {
+      $("offline-smoke").disabled = true;
+      $("offline-summary").dataset.status = "running";
+      $("offline-summary").textContent = "Running with the browser network disabled…";
+      try {
+        assert(!navigator.onLine, "Offline smoke test must run with the browser network disabled.");
+        assert(await shellReady, "Offline service worker is not controlling this page.");
+        const manifest = await fetch("../wasm-compat/fixtures.json", { cache: "no-store" }).then((response) => response.json());
+        const item = manifest.portableRequired[0];
+        const outputStart = output.length;
+        const result = await runCase(item);
+        assert(result.compileStatus === "success" && result.exitCode === 0, "Cached compiler failed during offline execution.");
+        assert(output.slice(outputStart).includes(item.stdout), "Offline compiler output did not match the fixture.");
+        $("offline-summary").dataset.status = "complete";
+        $("offline-summary").textContent = "PASS — cached compiler compiled and ran C++17 with the network disabled";
+      } catch (error) {
+        $("offline-summary").dataset.status = "failed";
+        $("offline-summary").textContent = "FAIL — " + (error?.message || String(error));
+      } finally {
+        worker?.terminate();
+        worker = null;
+        await refreshCacheStatus();
+      }
+    });
   </script>
 </body>
 </html>
