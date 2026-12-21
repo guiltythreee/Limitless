@@ -13,6 +13,9 @@ on:
       - "scripts/test-static-export-pages.mjs"
       - "scripts/test-static-export-production-routes.mjs"
       - ".github/workflows/deploy-cloudflare.yml"
+      - ".github/production-release-hold.json"
+      - "scripts/derive-static-export-build-id.mjs"
+      - "scripts/test-static-export-build-id.mjs"
       # Stage the Bookkeys legacy-route restoration for the next approved static-export release.
       - "tools/typing/index.html"
       - "tools/typing/bookkeys.html"
@@ -52,6 +55,8 @@ jobs:
         run: node --test scripts/test-static-export-pages.mjs
       - name: Test production route and concurrency contracts
         run: node --test scripts/test-static-export-production-routes.mjs
+      - name: Test static-export input and release-hold contracts
+        run: node --test scripts/test-static-export-build-id.mjs
       - name: Verify source workspaces and build metadata are excluded
         run: node scripts/verify-static-assets-production.mjs --check-config
 
@@ -120,11 +125,11 @@ jobs:
             echo "$name export matches its source inputs ($source_sha) and build ID ($expected_build_id)."
           }
 
-          check_export "Probability" "probability/.source-commit" probability probability probability-source/ supabase/ shared/ meta/ tools.js .github/workflows/build-probability.yml scripts/derive-static-export-build-id.mjs
-          check_export "Logical Reasoning" "logical-reasoning/.source-commit" logical-reasoning logical-reasoning logical-reasoning-source/ supabase/ shared/ meta/ tools.js .github/workflows/build-logical-reasoning.yml scripts/derive-static-export-build-id.mjs
-          check_export "Statistics" "statistics/.source-commit" statistics statistics statistics-source/ shared/ .github/workflows/build-statistics.yml .github/workflows/publish-static-export.yml .github/scripts/test-static-export-publisher.cjs scripts/derive-static-export-build-id.mjs
-          check_export "Linear Algebra" "linear-algebra/.source-commit" linear-algebra linear-algebra linear-algebra-source/ shared/ .github/workflows/build-linear-algebra.yml scripts/derive-static-export-build-id.mjs
-          check_export "Metallurgy" "metallurgy/.source-commit" metallurgy metallurgy metallurgy-source/ shared/ .github/workflows/test-metallurgy.yml scripts/derive-static-export-build-id.mjs
+          check_export "Probability" "probability/.source-commit" probability probability probability-source/ supabase/ shared/ meta/ tools.js .github/workflows/build-probability.yml .github/scripts/merge-static-export-assets.cjs scripts/derive-static-export-build-id.mjs :(exclude,glob)**/*.test.* :(exclude,glob)**/*.spec.* :(exclude,glob)**/*.type-test.* :(exclude,glob)**/__tests__/** :(exclude,glob)**/test/** :(exclude,glob)**/tests/** :(exclude,glob)**/fixtures/** :(exclude,glob)**/__pycache__/** :(exclude,glob)**/*.pyc :(exclude,glob)**/scripts/test-* :(exclude,glob)**/scripts/validate-* :(exclude,glob)**/scripts/*.md :(exclude,glob)**/ts-resolve-hook.mjs
+          check_export "Logical Reasoning" "logical-reasoning/.source-commit" logical-reasoning logical-reasoning logical-reasoning-source/ supabase/ shared/ meta/ tools.js .github/workflows/build-logical-reasoning.yml .github/scripts/merge-static-export-assets.cjs scripts/derive-static-export-build-id.mjs :(exclude,glob)**/*.test.* :(exclude,glob)**/*.spec.* :(exclude,glob)**/*.type-test.* :(exclude,glob)**/__tests__/** :(exclude,glob)**/test/** :(exclude,glob)**/tests/** :(exclude,glob)**/fixtures/** :(exclude,glob)**/__pycache__/** :(exclude,glob)**/*.pyc :(exclude,glob)**/scripts/test-* :(exclude,glob)**/scripts/validate-* :(exclude,glob)**/scripts/*.md :(exclude,glob)**/ts-resolve-hook.mjs
+          check_export "Statistics" "statistics/.source-commit" statistics statistics statistics-source/ shared/ .github/workflows/build-statistics.yml .github/workflows/publish-static-export.yml .github/scripts/merge-static-export-assets.cjs scripts/derive-static-export-build-id.mjs :(exclude,glob)**/*.test.* :(exclude,glob)**/*.spec.* :(exclude,glob)**/*.type-test.* :(exclude,glob)**/__tests__/** :(exclude,glob)**/test/** :(exclude,glob)**/tests/** :(exclude,glob)**/fixtures/** :(exclude,glob)**/__pycache__/** :(exclude,glob)**/*.pyc :(exclude,glob)**/scripts/test-* :(exclude,glob)**/scripts/validate-* :(exclude,glob)**/scripts/*.md :(exclude,glob)**/ts-resolve-hook.mjs
+          check_export "Linear Algebra" "linear-algebra/.source-commit" linear-algebra linear-algebra linear-algebra-source/ shared/ .github/workflows/build-linear-algebra.yml .github/scripts/merge-static-export-assets.cjs scripts/derive-static-export-build-id.mjs :(exclude,glob)**/*.test.* :(exclude,glob)**/*.spec.* :(exclude,glob)**/*.type-test.* :(exclude,glob)**/__tests__/** :(exclude,glob)**/test/** :(exclude,glob)**/tests/** :(exclude,glob)**/fixtures/** :(exclude,glob)**/__pycache__/** :(exclude,glob)**/*.pyc :(exclude,glob)**/scripts/test-* :(exclude,glob)**/scripts/validate-* :(exclude,glob)**/scripts/*.md :(exclude,glob)**/ts-resolve-hook.mjs
+          check_export "Metallurgy" "metallurgy/.source-commit" metallurgy metallurgy metallurgy-source/ shared/ .github/workflows/test-metallurgy.yml .github/scripts/merge-static-export-assets.cjs scripts/derive-static-export-build-id.mjs :(exclude,glob)**/*.test.* :(exclude,glob)**/*.spec.* :(exclude,glob)**/*.type-test.* :(exclude,glob)**/__tests__/** :(exclude,glob)**/test/** :(exclude,glob)**/tests/** :(exclude,glob)**/fixtures/** :(exclude,glob)**/__pycache__/** :(exclude,glob)**/*.pyc :(exclude,glob)**/scripts/test-* :(exclude,glob)**/scripts/validate-* :(exclude,glob)**/scripts/*.md :(exclude,glob)**/ts-resolve-hook.mjs
 
           if (("${#missing[@]}" > 0)); then
             echo "ready=false" >> "$GITHUB_OUTPUT"
@@ -142,6 +147,18 @@ jobs:
               echo "## Automatic deployment skipped: generated exports are stale"
               echo "Production deployment will run after fresh export PRs are merged."
               printf -- '- %s\n' "${stale[@]}"
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          if [[ "$AUTO_RELEASE" == "true" && -f .github/production-release-hold.json ]]; then
+            hold_reason="$(node -e 'const fs = require("node:fs"); const hold = JSON.parse(fs.readFileSync(process.argv[1], "utf8")); process.stdout.write(hold.reason || "Explicit owner approval required.");' .github/production-release-hold.json)"
+            echo "::notice::Automatic production deployment held: $hold_reason"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "## Automatic production deployment held"
+              echo "$hold_reason"
+              echo "After owner approval, dispatch this workflow manually with automatic=false."
             } >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
