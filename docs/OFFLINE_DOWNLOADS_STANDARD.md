@@ -22,11 +22,11 @@
 | Guesstimation | Single-file HTML lesson/practice experience | Implemented; offline Chromium acceptance passed. | Good fit for standalone HTML because its lesson page is self-contained and has no cloud-progress dependency. |
 | Calculus | Single-file HTML course copy with lessons, formulas, figures and interactive practice | Implemented in PR #1056; disconnected-browser acceptance passed. | Use the shared standalone exporter. External links require internet; downloaded content does not sync progress. |
 | Game Theory | Single-file HTML course copy with stages, topics, lessons and answer disclosures | Implemented in PR #1056; three stages, seven topics and 17 lessons passed disconnected-browser acceptance. | Use the shared standalone exporter. The external Evolution of Trust simulation and publisher resources require internet. |
-| Probability | Selected topic/lesson data pack, not a copy of the Next.js application | Static export exists; full-app offline package is not implemented. | Wait for stable lesson manifests and explicit local-progress boundaries. |
+| Probability | Selected-lesson single-file HTML, not a copy of the Next.js application | Implemented in #1077 and published by #1079. The current lesson exports its objective, theory, formulas, worked examples and quiz; offline single/multi/numeric grading, retries and answer explanations work. Prerequisites and all learner progress/account state are excluded. Exact-head Chromium reopened the actual downloaded file with networking disabled. | Keep the artifact lesson-scoped and browser-managed; audit figures and stable IDs before expanding to sequences or multi-lesson packs. It is not indexed by the central Downloads manager. |
 | Statistics | Selected topic/lesson data pack, not a copy of the Next.js application | Static export exists; full-app offline package is not implemented. | Export selected datasets/exercises only when the learner outcome is clear. |
 | Linear Algebra | Topic/lesson data pack with formulas, figures and exercises | Static export exists; full-app offline package is not implemented. | Preserve renderer and progress contracts rather than cloning the app shell. |
-| Logical Reasoning | Selected topic/sequence/archive problem-set HTML with answer/explanation separation | PR #1064 adds a self-contained question-set file using stable question keys and the module's single, multi-select and numeric grading rules; progress is excluded. Exact-head unit and disconnected-Chromium acceptance are pending. | Good fit for selected problem sets, not a full-app export. Use the existing question bank and keep the artifact independent of the learner-progress store. |
-| Metallurgy | Individual paper/solution downloads and course-scoped packs | Static export and MT200 papers/model solutions exist. | Prefer paper/solution-scoped files or course packs; do not package the whole app as one HTML file. |
+| Logical Reasoning | Selected topic/sequence/archive problem-set HTML with answer/explanation separation | Implemented in #1064 with stable question keys and the module's single, multi-select and numeric grading/answer-reveal rules; learner progress is excluded. Exact-head unit/build and disconnected-Chromium acceptance passed. | Keep as a selected problem-set export, not a full-app copy; the artifact remains a browser-managed HTML download. |
+| Metallurgy | Individual paper/solution downloads and course-scoped packs | MT200 exposes all four paper/model-solution pairs through the overview and selected-paper practice view; exact-head Chromium verified all eight downloads, and the refreshed static export is production-published. | Extend only to other course-scoped resources with explicit rights, size and complete-task value; do not package the whole app. |
 | Quant Trading | Course-specific notes and exercises only where distinct from Mathematics | Mathematics owns general probability/statistics/linear algebra content. | Avoid duplicate downloads of shared Mathematics material; package only genuinely Quant Trading-specific material. |
 
 ## Implementation standards
@@ -57,7 +57,7 @@ The five static-export modules remain subject to the exact-source freshness guar
 
 ## Deferred work
 
-- Structured lesson/problem packs for the five Next.js course modules after stable manifests and progress boundaries exist.
+- Expand beyond the Probability selected-lesson HTML pilot only after each module has stable IDs, asset/licensing evidence, answer-reveal semantics and explicit progress boundaries. Statistics and Linear Algebra remain candidates for narrow lesson/data packs; do not package either Next.js app as a whole.
 - Cross-browser, low-memory and offline-first cache recovery tests for any local WASM compiler.
 - A self-hosted Judge0 CE backend remains a separate online execution infrastructure decision.
 
@@ -67,7 +67,7 @@ The five static-export modules remain subject to the exact-source freshness guar
 The section-owned package stores and the standalone exporter remain the canonical implementations. A future central Downloads page must aggregate adapters; it must not become a competing package database or move section payloads into a new global store.
 
 - First adapters: existing Codeforces offline problem library and Math Trainer offline pack.
-- Standalone HTML exports (Guesstimation, Calculus, Game Theory) remain user-managed browser downloads; do not claim they can be listed, refreshed or removed centrally unless a real supported import/index flow exists.
+- Standalone HTML exports (Guesstimation, Calculus, Game Theory and selected Probability/Logical Reasoning lesson or question-set files) remain user-managed browser downloads; do not claim they can be listed, refreshed or removed centrally unless a real supported import/index flow exists. Direct Metallurgy paper files are likewise browser/OS-managed.
 - Adapter metadata should include stable package/section identity, package schema and content versions, update time, size, integrity status where available, offline capabilities and online-only omissions.
 - Updates must stage, validate and preserve the last-known-good package and all learner-authored data. Removal must be scoped to the selected package.
 - Keep service workers section-scoped. Do not add a global worker or second database.
