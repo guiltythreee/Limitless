@@ -135,7 +135,7 @@ const forbidden = [
 ];
 
 const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
-// Node's cache option is local to fetch; explicit cache-control headers also request edge revalidation.
+// Reuse the existing fetch loop; Node's cache option is local to fetch, so explicit headers also request edge revalidation.
 async function fetchUntil(path, predicate, expected) {
   const url = new URL(path, origin);
   let last;
