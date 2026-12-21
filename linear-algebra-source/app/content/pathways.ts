@@ -27,7 +27,10 @@ export const pathways: Pathway[] = [
       "four-subspaces", "rank-nullity", "linear-maps",
       "orthogonality", "projections", "least-squares",
       "determinants", "cofactors-cramer", "gram-schmidt-qr",
-      "eigenvalues-eigenvectors", "diagonalization", "powers-markov"
+      "eigenvalues-eigenvectors", "diagonalization", "powers-markov",
+      "spectral-theorem", "quadratic-forms-definiteness", "covariance-cholesky",
+      "svd", "low-rank-approximation", "pca-pseudoinverse",
+      "ols-regression", "covariance-portfolios", "absorbing-chains-pagerank"
     ]
   },
   {
@@ -38,7 +41,10 @@ export const pathways: Pathway[] = [
     outcome: "Solve systems the way numerical libraries do, reuse a factorization across many right-hand sides, and recognise singular or nearly singular matrices.",
     lessonIds: [
       "linear-systems", "row-reduction-solution-sets", "matrix-algebra", "inverses", "lu-elementary", "rank-nullity", "projections", "least-squares", "gram-schmidt-qr",
-      "eigenvalues-eigenvectors", "diagonalization", "powers-markov"
+      "eigenvalues-eigenvectors", "diagonalization", "powers-markov",
+      "quadratic-forms-definiteness", "covariance-cholesky",
+      "svd", "low-rank-approximation", "pca-pseudoinverse",
+      "ols-regression", "covariance-portfolios", "absorbing-chains-pagerank"
     ]
   }
 ];

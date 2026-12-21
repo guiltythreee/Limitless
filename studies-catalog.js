@@ -1388,21 +1388,21 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "id": "algebra-topic-symmetric-positive-definite",
         "kind": "topic",
         "title": "Symmetric matrices and positive definiteness",
-        "description": "Planned coverage: Spectral theorem, quadratic forms, positive definite matrices, Cholesky",
+        "description": "Spectral theorem, quadratic forms, positive definite matrices, Cholesky",
         "parentId": "algebra-course"
       },
       {
         "id": "algebra-topic-svd-low-rank-approximation",
         "kind": "topic",
         "title": "SVD and low-rank approximation",
-        "description": "Planned coverage: Singular value decomposition, pseudoinverse, principal components",
+        "description": "Singular value decomposition, pseudoinverse, principal components",
         "parentId": "algebra-course"
       },
       {
         "id": "algebra-topic-quant-finance-data-applications",
         "kind": "topic",
         "title": "Applications to quant finance and data",
-        "description": "Planned coverage: Regression, covariance matrices, Markov chains, portfolio linear algebra",
+        "description": "Regression, covariance matrices, Markov chains, portfolio linear algebra",
         "parentId": "algebra-course"
       },
       {
@@ -1572,6 +1572,78 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "description": "Use eigenvalues to predict long-run behaviour of repeated matrix multiplication and Markov chains.",
         "route": "/linear-algebra/?lesson=powers-markov",
         "parentId": "algebra-topic-eigenvalues-diagonalization"
+      },
+      {
+        "id": "spectral-theorem",
+        "kind": "lesson",
+        "title": "Symmetric Matrices & the Spectral Theorem",
+        "description": "See why symmetric matrices always diagonalise with real eigenvalues and orthogonal eigenvectors.",
+        "route": "/linear-algebra/?lesson=spectral-theorem",
+        "parentId": "algebra-topic-symmetric-positive-definite"
+      },
+      {
+        "id": "quadratic-forms-definiteness",
+        "kind": "lesson",
+        "title": "Quadratic Forms & Positive Definiteness",
+        "description": "Classify symmetric matrices as positive definite, semidefinite or indefinite with several equivalent tests.",
+        "route": "/linear-algebra/?lesson=quadratic-forms-definiteness",
+        "parentId": "algebra-topic-symmetric-positive-definite"
+      },
+      {
+        "id": "covariance-cholesky",
+        "kind": "lesson",
+        "title": "Covariance Matrices, Cholesky & the Rayleigh Quotient",
+        "description": "Connect positive semidefinite matrices to variance, factor them with Cholesky, and see eigenvalues as extremes of a ratio.",
+        "route": "/linear-algebra/?lesson=covariance-cholesky",
+        "parentId": "algebra-topic-symmetric-positive-definite"
+      },
+      {
+        "id": "svd",
+        "kind": "lesson",
+        "title": "The Singular Value Decomposition",
+        "description": "Factor any matrix as rotation, stretch, rotation and read rank, size and conditioning from the singular values.",
+        "route": "/linear-algebra/?lesson=svd",
+        "parentId": "algebra-topic-svd-low-rank-approximation"
+      },
+      {
+        "id": "low-rank-approximation",
+        "kind": "lesson",
+        "title": "Low-Rank Approximation & Compression",
+        "description": "Keep the largest singular values to get the best possible simple approximation of a matrix.",
+        "route": "/linear-algebra/?lesson=low-rank-approximation",
+        "parentId": "algebra-topic-svd-low-rank-approximation"
+      },
+      {
+        "id": "pca-pseudoinverse",
+        "kind": "lesson",
+        "title": "PCA & the Pseudoinverse",
+        "description": "Use the SVD to find principal components and to solve least squares for any matrix.",
+        "route": "/linear-algebra/?lesson=pca-pseudoinverse",
+        "parentId": "algebra-topic-svd-low-rank-approximation"
+      },
+      {
+        "id": "ols-regression",
+        "kind": "lesson",
+        "title": "Regression in Matrix Form: OLS, R² & Ridge",
+        "description": "Express multiple regression with matrices, measure fit with R², and stabilise it with ridge regularisation.",
+        "route": "/linear-algebra/?lesson=ols-regression",
+        "parentId": "algebra-topic-quant-finance-data-applications"
+      },
+      {
+        "id": "covariance-portfolios",
+        "kind": "lesson",
+        "title": "Covariance, Minimum-Variance Portfolios & Shrinkage",
+        "description": "Build minimum-variance portfolios from a covariance matrix and make noisy estimates usable with shrinkage.",
+        "route": "/linear-algebra/?lesson=covariance-portfolios",
+        "parentId": "algebra-topic-quant-finance-data-applications"
+      },
+      {
+        "id": "absorbing-chains-pagerank",
+        "kind": "lesson",
+        "title": "Absorbing Markov Chains & PageRank",
+        "description": "Compute expected absorption times with the fundamental matrix and rank pages with a damped Markov chain.",
+        "route": "/linear-algebra/?lesson=absorbing-chains-pagerank",
+        "parentId": "algebra-topic-quant-finance-data-applications"
       }
     ],
     "capabilities": [
@@ -1595,7 +1667,7 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
       "storageKey": "la-progress-v1",
       "field": "completed",
       "contentKind": "lesson",
-      "totalContent": 21
+      "totalContent": 30
     }
   },
   {
