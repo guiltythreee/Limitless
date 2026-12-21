@@ -693,7 +693,7 @@ async function codeforcesProblemAsset(request, url) {
   let assetUrl;
   try { assetUrl = new URL(url.searchParams.get("url") || ""); }
   catch { return json({ error: "A valid Codeforces image URL is required." }, 400); }
-  if (assetUrl.protocol !== "https:" || !/(^|\.)codeforces\.com$/i.test(assetUrl.hostname) || assetUrl.port) {
+  if (assetUrl.protocol !== "https:" || !/(^|\.)codeforces\.com$/i.test(assetUrl.hostname) || assetUrl.port || assetUrl.username || assetUrl.password || assetUrl.href.length > 2048) {
     return json({ error: "Only HTTPS Codeforces-hosted images can be downloaded." }, 400);
   }
   try {
