@@ -6,6 +6,8 @@ on:
       - main
     paths:
       - "logical-reasoning-source/**"
+      - "tools/typing-next-source/scripts/audit-logical-reasoning-offline.mjs"
+      - "tools/typing-next-source/package-lock.json"
       - "scripts/derive-static-export-build-id.mjs"
       - "scripts/verify-static-export-pages.mjs"
       - "scripts/test-static-export-pages.mjs"
@@ -20,6 +22,8 @@ on:
   pull_request:
     paths:
       - "logical-reasoning-source/**"
+      - "tools/typing-next-source/scripts/audit-logical-reasoning-offline.mjs"
+      - "tools/typing-next-source/package-lock.json"
       - "scripts/derive-static-export-build-id.mjs"
       - "scripts/verify-static-export-pages.mjs"
       - "scripts/test-static-export-pages.mjs"
