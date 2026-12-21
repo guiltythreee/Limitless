@@ -57,6 +57,9 @@ export function validateStudyRegistration(
   const content = Array.isArray(registration.content) ? registration.content : [];
   const contentIds = new Set<StudyContentId>();
   for (const item of content) {
+    if (item.kind === "course" && !Array.isArray(item.capabilities)) {
+      errors.push(`course ${item.id} must explicitly declare capabilities (use [] when none apply)`);
+    }
     if (!isNonEmpty(item.id)) {
       errors.push("content item id is required");
       continue;
