@@ -1,0 +1,166 @@
+{
+  "title": "Free Energy, Maxwell & Gibbs–Helmholtz",
+  "subtitle": "Chapter 8 · 28 questions",
+  "aim": "Build the four thermodynamic potentials from the first two laws, see why $\\Delta G$ decides spontaneity at constant $T$ and $P$, and learn the Maxwell and Gibbs–Helmholtz relations that connect measurable quantities. This chapter is the mathematical engine of the whole course.",
+  "sections": [
+    {
+      "heading": "Why a new function?",
+      "body": "The Second Law criterion $\\Delta S_{univ}>0$ requires you to compute the surroundings' entropy as well. Chemists and metallurgists work at **constant $T$ and $P$** (an open furnace, a ladle). In that case the heat taken from the surroundings is $q = \\Delta H_{sys}$, so $\\Delta S_{surr} = -\\Delta H_{sys}/T$, and\n\n$$ \\Delta S_{univ} = \\Delta S_{sys} - \\frac{\\Delta H_{sys}}{T} \\ge 0 \\;\\Rightarrow\\; \\Delta H - T\\Delta S \\le 0 $$\n\nDefine the **Gibbs free energy** $G = H - TS$. Then at constant $T$ and $P$:\n\n$$ \\Delta G = \\Delta H - T\\Delta S \\;\\begin{cases} <0 & \\text{spontaneous}\\\\ =0 & \\text{equilibrium}\\\\ >0 & \\text{non-spontaneous (reverse is spontaneous)} \\end{cases} $$\n\nEverything is now expressed in terms of the **system** alone."
+    },
+    {
+      "heading": "The four thermodynamic potentials",
+      "body": "| Potential | Definition | Natural variables | Use |\n|---|---|---|---|\n| Internal energy $U$ | | $S, V$ | isolated or constant $S,V$ |\n| Enthalpy $H$ | $U + PV$ | $S, P$ | heat at constant $P$ |\n| Helmholtz energy $A$ | $U - TS$ | $T, V$ | spontaneity at constant $T,V$ |\n| Gibbs energy $G$ | $H - TS$ | $T, P$ | spontaneity at constant $T,P$ |\n\nEach is obtained from the previous by a **Legendre transform**: swap a variable for its conjugate partner by subtracting the product. $H$ swaps $V\\to P$ ($+PV$). $A$ swaps $S\\to T$ ($-TS$). $G$ does both.\n\n**Differentials.** For a reversible change in a closed system doing only $PV$ work, the First and Second Laws combine into $dU = T\\,dS - P\\,dV$. Add the definitions:\n\n$$ dU = T\\,dS - P\\,dV $$\n$$ dH = T\\,dS + V\\,dP $$\n$$ dA = -S\\,dT - P\\,dV $$\n$$ dG = -S\\,dT + V\\,dP $$\n\nEach differential holds for any change in a closed system (the equality is valid because all quantities are state functions).\n\n**Reading the coefficients** gives first derivatives directly:\n\n$$ \\left(\\frac{\\partial G}{\\partial T}\\right)_P = -S, \\qquad \\left(\\frac{\\partial G}{\\partial P}\\right)_T = V $$\n\nSo $G$ falls with temperature (since $S>0$), and the slope of a $G$-vs-$T$ curve is $-S$. Gases (larger $S$) fall faster than solids."
+    },
+    {
+      "heading": "Maxwell relations",
+      "body": "Each differential above has the form $dZ = M\\,dx + N\\,dy$ with $Z$ a state function, so it is exact: $(\\partial M/\\partial y)_x = (\\partial N/\\partial x)_y$. Applying this to the four potentials gives four equations linking **hard-to-measure entropy changes to easy-to-measure $P$, $V$, $T$ derivatives**:\n\n| From | Maxwell relation |\n|---|---|\n| $dU = TdS - PdV$ | $\\left(\\dfrac{\\partial T}{\\partial V}\\right)_S = -\\left(\\dfrac{\\partial P}{\\partial S}\\right)_V$ |\n| $dH = TdS + VdP$ | $\\left(\\dfrac{\\partial T}{\\partial P}\\right)_S = \\left(\\dfrac{\\partial V}{\\partial S}\\right)_P$ |\n| $dA = -SdT - PdV$ | $\\left(\\dfrac{\\partial S}{\\partial V}\\right)_T = \\left(\\dfrac{\\partial P}{\\partial T}\\right)_V$ |\n| $dG = -SdT + VdP$ | $\\left(\\dfrac{\\partial S}{\\partial P}\\right)_T = -\\left(\\dfrac{\\partial V}{\\partial T}\\right)_P$ |\n\nThe last two are the most used, since $T$ is held constant on the left.\n\n**Application.** For an ideal gas, $(\\partial P/\\partial T)_V = nR/V$. By the third relation, $(\\partial S/\\partial V)_T = nR/V$, so integrating at constant $T$ gives $\\Delta S = nR\\ln(V_2/V_1)$, the same result as before, now derived from the equation of state alone. The fourth relation gives $(\\partial S/\\partial P)_T = -nR/P$ and $\\Delta S = -nR\\ln(P_2/P_1)$.\n\n**Memory aid.** The 'thermodynamic square' lists $V, T, P, S$ round the corners with $U,H,G,A$ on the sides; each Maxwell relation is read off a side of the square."
+    },
+    {
+      "heading": "ΔG = ΔH − TΔS: sign analysis",
+      "body": "The sign of $\\Delta G$ depends on both terms. Treating $\\Delta H$ and $\\Delta S$ as roughly independent of temperature:\n\n| $\\Delta H$ | $\\Delta S$ | $\\Delta G$ | Result |\n|---|---|---|---|\n| − | + | always negative | spontaneous at **all** $T$ |\n| + | − | always positive | non-spontaneous at **all** $T$ |\n| − | − | negative at **low** $T$ | spontaneous below $T^* = \\Delta H/\\Delta S$ |\n| + | + | negative at **high** $T$ | spontaneous above $T^* = \\Delta H/\\Delta S$ |\n\n**Crossover temperature:** setting $\\Delta G=0$ gives $T^* = \\Delta H/\\Delta S$.\n\nSo a negative $\\Delta H$ does **not** guarantee spontaneity (case $-,-$ at high $T$). Likewise a positive $\\Delta S$ alone does not. Entropy-driven reactions, such as oxide reduction by carbon where CO gas is produced, become favourable only above a threshold temperature.\n\nAt a **phase transition temperature** the two phases coexist at equilibrium: $\\Delta G = 0$, so $\\Delta S_{tr} = \\Delta H_{tr}/T_{tr}$."
+    },
+    {
+      "heading": "Free energy of an ideal gas and the equilibrium constant",
+      "body": "**Pressure dependence.** At constant $T$, $dG = V\\,dP$. For one mole of ideal gas $V=RT/P$, so\n\n$$ G_m(P) = G_m^\\circ + RT\\ln\\frac{P}{P^\\circ} $$\n\nwith $P^\\circ=1\\ \\mathrm{bar}$ (the standard state). Compressing a gas raises its Gibbs energy; for $n$ moles isothermally from $P_1$ to $P_2$: $\\Delta G = nRT\\ln(P_2/P_1)$. (For an isothermal ideal gas $\\Delta H=0$, so $\\Delta G = -T\\Delta S$.)\n\n**Reaction at arbitrary composition:**\n\n$$ \\Delta G = \\Delta G^\\circ + RT\\ln Q $$\n\nwhere $Q$ is the reaction quotient. At equilibrium $\\Delta G=0$ and $Q=K$, so\n\n$$ \\boxed{\\Delta G^\\circ = -RT\\ln K} $$\n\nLarge negative $\\Delta G^\\circ$ means large $K$ (products favoured). Each $5.7\\ \\mathrm{kJ\\,mol^{-1}}$ of $\\Delta G^\\circ$ at $298\\ \\mathrm{K}$ changes $K$ by a factor of 10.\n\n**$\\Delta G^\\circ$ of formation of an element** in its standard state is zero (by definition, at every temperature), just as for $\\Delta H_f^\\circ$."
+    },
+    {
+      "heading": "Gibbs–Helmholtz equation",
+      "body": "How does $\\Delta G$ change with temperature? Start from $G = H + T(\\partial G/\\partial T)_P$ (using $S = -(\\partial G/\\partial T)_P$) and differentiate $G/T$:\n\n$$ \\left[\\frac{\\partial (G/T)}{\\partial T}\\right]_P = -\\frac{H}{T^2} $$\n\nFor a reaction, replace $G,H$ by $\\Delta G,\\Delta H$. Substituting $T^{-1}$ as the variable gives the form most used:\n\n$$ \\left[\\frac{\\partial(\\Delta G/T)}{\\partial(1/T)}\\right]_P = \\Delta H $$\n\nSo a plot of $\\Delta G/T$ against $1/T$ has slope $\\Delta H$. This is the basis of van 't Hoff plots ($\\ln K$ against $1/T$, since $\\ln K = -\\Delta G^\\circ/RT$).\n\n**Estimating $\\Delta H$ from two $\\Delta G$ values.** Use the finite-difference version of either form: slope of $\\Delta G/T$ against $1/T$ gives $\\Delta H$; or slope of $\\Delta G$ against $T$ gives $-\\Delta S$, then $\\Delta H = \\Delta G + T\\Delta S$.\n\n**Free-energy function method.** Tables list $\\dfrac{G^\\circ_T - H^\\circ_{298}}{T}$ for each substance, a slowly varying quantity that can be interpolated easily. Then\n\n$$ \\Delta G^\\circ_T = \\Delta H^\\circ_{298} + T\\,\\Delta\\!\\left[\\frac{G^\\circ_T - H^\\circ_{298}}{T}\\right] $$\n\nOnly one $\\Delta H^\\circ_{298}$ is needed, and no integration of $C_P$."
+    },
+    {
+      "heading": "Maximum work and what ΔG means",
+      "body": "Total work from a system at constant temperature is at most $-\\Delta A$ (Helmholtz energy: 'work function'). At constant $T$ and $P$, part of that work is the $P\\Delta V$ expansion, and the rest is **useful (non-$PV$) work**: electrical, chemical, surface.\n\n$$ w_{max,\\ useful} = -\\Delta G \\quad(\\text{constant } T, P) $$\n\nThis is the most work you can extract, reached only if the process is reversible. Examples: electrical work from a fuel cell or battery, $w_{elec} = -\\Delta G = nFE$ (Chapter 15). In relation to $\\Delta H$: $-\\Delta G = -\\Delta H + T\\Delta S$, so the maximum useful work can be greater or less than the heat of reaction depending on the sign of $\\Delta S$.\n\n**Relation between $\\Delta G$ and $\\Delta A$:** $\\Delta G = \\Delta A + \\Delta(PV)$, so $\\Delta G=\\Delta A$ when there is no change in $PV$ (liquids, solids, or a gas reaction with $\\Delta n_{gas}=0$)."
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Gibbs energy",
+      "expr": "G = H - TS,\\quad \\Delta G = \\Delta H - T\\Delta S",
+      "note": "spontaneous at const $T,P$ if $\\Delta G<0$"
+    },
+    {
+      "name": "Helmholtz energy",
+      "expr": "A = U - TS",
+      "note": "spontaneous at const $T,V$ if $\\Delta A<0$"
+    },
+    {
+      "name": "Fundamental equations",
+      "expr": "dU = TdS - PdV,\\ dH = TdS+VdP,\\ dA = -SdT-PdV,\\ dG = -SdT+VdP"
+    },
+    {
+      "name": "First derivatives of G",
+      "expr": "\\left(\\frac{\\partial G}{\\partial T}\\right)_P=-S,\\quad \\left(\\frac{\\partial G}{\\partial P}\\right)_T=V"
+    },
+    {
+      "name": "Maxwell (T const.)",
+      "expr": "\\left(\\frac{\\partial S}{\\partial V}\\right)_T=\\left(\\frac{\\partial P}{\\partial T}\\right)_V,\\quad \\left(\\frac{\\partial S}{\\partial P}\\right)_T=-\\left(\\frac{\\partial V}{\\partial T}\\right)_P"
+    },
+    {
+      "name": "Gibbs–Helmholtz",
+      "expr": "\\left[\\frac{\\partial(\\Delta G/T)}{\\partial(1/T)}\\right]_P = \\Delta H",
+      "note": "also $[\\partial(G/T)/\\partial T]_P = -H/T^2$"
+    },
+    {
+      "name": "Ideal gas G vs P",
+      "expr": "G_m = G_m^\\circ + RT\\ln\\frac{P}{P^\\circ}"
+    },
+    {
+      "name": "Equilibrium constant",
+      "expr": "\\Delta G^\\circ = -RT\\ln K",
+      "note": "and $\\Delta G = \\Delta G^\\circ + RT\\ln Q$"
+    },
+    {
+      "name": "Maximum useful work",
+      "expr": "w_{useful,max} = -\\Delta G",
+      "note": "constant $T$, $P$"
+    },
+    {
+      "name": "Crossover temperature",
+      "expr": "T^* = \\frac{\\Delta H}{\\Delta S}",
+      "note": "where $\\Delta G=0$"
+    }
+  ],
+  "memorise": [
+    "$G=H-TS$, $A=U-TS$. Constant $T,P$: $\\Delta G<0$ spontaneous. Constant $T,V$: $\\Delta A<0$.",
+    "$dU=TdS-PdV$; $dH=TdS+VdP$; $dA=-SdT-PdV$; $dG=-SdT+VdP$.",
+    "$(\\partial G/\\partial T)_P=-S$ and $(\\partial G/\\partial P)_T=V$.",
+    "Maxwell: $(\\partial S/\\partial V)_T=(\\partial P/\\partial T)_V$ and $(\\partial S/\\partial P)_T=-(\\partial V/\\partial T)_P$.",
+    "Gibbs–Helmholtz: $\\partial(\\Delta G/T)/\\partial(1/T)=\\Delta H$.",
+    "$\\Delta H<0$ does NOT guarantee spontaneity: need $\\Delta G<0$.",
+    "$\\Delta G^\\circ=-RT\\ln K$; $\\Delta G=0$ at equilibrium and at a phase-transition temperature.",
+    "Max useful work at constant $T,P$ is $-\\Delta G$. $\\Delta G_f^\\circ$(element) = 0.",
+    "Natural variables: $U(S,V)$, $H(S,P)$, $A(T,V)$, $G(T,P)$."
+  ],
+  "examples": [
+    {
+      "title": "Sign of ΔG",
+      "problem": "A reaction has $\\Delta H=-100\\ \\mathrm{kJ}$ and $\\Delta S=-200\\ \\mathrm{J\\,K^{-1}}$ at $300\\ \\mathrm{K}$. Find $\\Delta G$ and the crossover temperature.",
+      "steps": [
+        "$\\Delta G = -100\\,000 - 300(-200) = -100\\,000 + 60\\,000 = -40\\,000\\ \\mathrm{J} = -40\\ \\mathrm{kJ}$: spontaneous.",
+        "Both $\\Delta H$ and $\\Delta S$ are negative, so the reaction favours low $T$. $T^* = \\Delta H/\\Delta S = -100000/-200 = 500\\ \\mathrm{K}$.",
+        "Above $500\\ \\mathrm{K}$, $\\Delta G>0$: the reaction reverses."
+      ]
+    },
+    {
+      "title": "Temperature needed for an endothermic reaction",
+      "problem": "A reaction has $\\Delta H = +60\\ \\mathrm{kJ\\,mol^{-1}}$ and $\\Delta S = +80\\ \\mathrm{J\\,K^{-1}mol^{-1}}$, both independent of $T$. At what temperature does it become spontaneous?",
+      "steps": [
+        "Need $\\Delta G<0$: $\\Delta H - T\\Delta S<0$, so $T>\\Delta H/\\Delta S$.",
+        "$T > 60000/80 = 750\\ \\mathrm{K}$."
+      ]
+    },
+    {
+      "title": "Compression of an ideal gas",
+      "problem": "$1\\ \\mathrm{mol}$ of ideal gas is compressed isothermally at $300\\ \\mathrm{K}$ from $1\\ \\mathrm{atm}$ to $10\\ \\mathrm{atm}$. Find $\\Delta G$.",
+      "steps": [
+        "$\\Delta G = nRT\\ln(P_2/P_1) = (1)(8.314)(300)\\ln10$.",
+        "$= 2494.2\\times2.3026 = 5743\\ \\mathrm{J}\\approx +5.74\\ \\mathrm{kJ}$.",
+        "Positive: compression raises $G$, so the gas would spontaneously re-expand if allowed."
+      ]
+    },
+    {
+      "title": "Equilibrium constant",
+      "problem": "$\\Delta G^\\circ = -20\\ \\mathrm{kJ\\,mol^{-1}}$ at $298\\ \\mathrm{K}$. Find $K$.",
+      "steps": [
+        "$\\ln K = -\\Delta G^\\circ/RT = 20000/(8.314\\times298) = 20000/2477.6 = 8.072$.",
+        "$K = e^{8.072}\\approx 3.2\\times10^{3}$."
+      ]
+    },
+    {
+      "title": "Melting and ΔG",
+      "problem": "Cu melts at $1358\\ \\mathrm{K}$ with $\\Delta H_{fus} = 13.26\\ \\mathrm{kJ\\,mol^{-1}}$. Find $\\Delta S_{fus}$ and estimate $\\Delta G_{fus}$ at $1300\\ \\mathrm{K}$ (ignore the temperature variation of $\\Delta H$ and $\\Delta S$).",
+      "steps": [
+        "At $T_m$, $\\Delta G=0$: $\\Delta S_{fus} = 13260/1358 = 9.76\\ \\mathrm{J\\,K^{-1}mol^{-1}}$.",
+        "At $1300\\ \\mathrm{K}$: $\\Delta G = 13260 - 1300(9.76) = 13260 - 12690 = +570\\ \\mathrm{J\\,mol^{-1}}$.",
+        "Positive for solid → liquid, so the **solid** is the stable phase below $T_m$, as expected."
+      ]
+    },
+    {
+      "title": "ΔH from two ΔG values",
+      "problem": "For a reaction, $\\Delta G = -200\\ \\mathrm{kJ}$ at $1000\\ \\mathrm{K}$ and $-190\\ \\mathrm{kJ}$ at $1100\\ \\mathrm{K}$. Estimate $\\Delta H$ (assume $\\Delta H$ and $\\Delta S$ are constant over this range).",
+      "steps": [
+        "Slope of $\\Delta G$ against $T$ is $-\\Delta S$: $(\\Delta G_2 - \\Delta G_1)/\\Delta T = +10/100 = +0.10\\ \\mathrm{kJ\\,K^{-1}}$, so $\\Delta S = -0.10\\ \\mathrm{kJ\\,K^{-1}}$.",
+        "$\\Delta H = \\Delta G + T\\Delta S = -200 + 1000(-0.10) = -300\\ \\mathrm{kJ}$.",
+        "Check with Gibbs–Helmholtz: $\\Delta G/T = -0.2000$ and $-0.17273\\ \\mathrm{kJ\\,K^{-1}}$ at $1/T = 1.000\\times10^{-3}$ and $9.091\\times10^{-4}\\ \\mathrm{K^{-1}}$. Slope $= 0.02727/(-9.091\\times10^{-5}) = -300\\ \\mathrm{kJ}$ ✓."
+      ]
+    },
+    {
+      "title": "Using a Maxwell relation",
+      "problem": "Derive $\\Delta S$ for the isothermal expansion of an ideal gas from $V_1$ to $V_2$ without using $q_{rev}$.",
+      "steps": [
+        "Maxwell: $(\\partial S/\\partial V)_T = (\\partial P/\\partial T)_V$.",
+        "For an ideal gas $P = nRT/V$, so $(\\partial P/\\partial T)_V = nR/V$.",
+        "$\\Delta S = \\int_{V_1}^{V_2}\\frac{nR}{V}dV = nR\\ln(V_2/V_1)$ ✓."
+      ]
+    },
+    {
+      "title": "Maximum work from a fuel cell",
+      "problem": "For $\\mathrm{H_2 + \\tfrac12O_2 \\rightarrow H_2O(l)}$ at $298\\ \\mathrm{K}$: $\\Delta H = -285.8\\ \\mathrm{kJ}$, $\\Delta G = -237.1\\ \\mathrm{kJ\\,mol^{-1}}$. What is the maximum electrical work, and the thermodynamic limit on efficiency?",
+      "steps": [
+        "$w_{max} = -\\Delta G = 237.1\\ \\mathrm{kJ\\,mol^{-1}}$.",
+        "Efficiency limit $= \\Delta G/\\Delta H = 237.1/285.8 = 0.83$.",
+        "The remaining 17% is heat $T\\Delta S$ that must be released to the surroundings. A fuel cell is not bound by the Carnot limit because it is not a heat engine."
+      ]
+    }
+  ]
+}
