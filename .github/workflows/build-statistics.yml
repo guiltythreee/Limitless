@@ -50,6 +50,9 @@ jobs:
       - name: Install dependencies
         working-directory: statistics-source
         run: npm ci --no-audit --no-fund
+      - name: Test offline chapter HTML contract
+        working-directory: statistics-source
+        run: node --test app/lib/offline-export.test.mjs
       - name: Build static website
         working-directory: statistics-source
         run: npm run build
@@ -87,6 +90,12 @@ jobs:
           echo "Statistics static export verified."
       - name: Verify static-export homepage quality
         run: node scripts/verify-static-export-pages.mjs statistics-source/out --module statistics
+      - name: Install pinned browser acceptance tooling
+        run: npm ci --prefix tools/typing-next-source --no-audit --no-fund
+      - name: Install Chromium for Statistics offline acceptance
+        run: tools/typing-next-source/node_modules/.bin/playwright install --with-deps chromium
+      - name: Exercise chapter downloads with networking disabled
+        run: node tools/typing-next-source/scripts/audit-statistics-offline-chapters.mjs
       - name: Upload validated Statistics export
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
