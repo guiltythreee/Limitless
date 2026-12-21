@@ -49,10 +49,10 @@ const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
 const pageErrors = [];
 const failedRequests = [];
-const externalCompilerRequests = [];
+const externalRequests = [];
 page.on("pageerror", (error) => pageErrors.push(error.message));
 page.on("request", (request) => {
-  if (new URL(request.url()).hostname === "cdn.jsdelivr.net") externalCompilerRequests.push(request.url());
+  if (new URL(request.url()).origin !== new URL(base).origin) externalRequests.push(request.url());
 });
 page.on("requestfailed", (request) => failedRequests.push({ url: request.url(), error: request.failure()?.errorText }));
 
@@ -130,7 +130,7 @@ try {
     item.url.includes("/codeforces-red/wasm-prototype/runtime/")
   );
   if (runtimeFailures.length) throw new Error("Limitless-hosted compiler asset requests failed: " + JSON.stringify(runtimeFailures));
-  if (externalCompilerRequests.length) throw new Error("The local compiler made third-party CDN requests: " + JSON.stringify(externalCompilerRequests));
+  if (externalRequests.length) throw new Error("The local compiler made external network requests: " + JSON.stringify(externalRequests));
   console.log(result.summary);
   console.log(result.output);
   console.log("Compiler cache:", JSON.stringify(result.cache));
