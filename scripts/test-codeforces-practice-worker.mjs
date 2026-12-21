@@ -18,6 +18,16 @@ await test("fetches a standard Codeforces statement through the bounded same-ori
   assert.match(response.headers.get("content-type"), /text\/html/);
   assert.match(await response.text(), /problem-statement/);
 });
+await test("does not follow redirects from Codeforces problem pages", async () => {
+  let options;
+  globalThis.fetch = async (_url, requestOptions) => {
+    options = requestOptions;
+    return new Response(null, { status: 302, headers: { Location: "https://evil.example/payload" } });
+  };
+  const response = await worker.fetch(request("/api/codeforces-problem/4/A"), {});
+  assert.equal(options.redirect, "manual");
+  assert.equal(response.status, 502);
+});
 await test("routes gym problems to the gym statement URL", async () => {
   let called = "";
   globalThis.fetch = async url => { called = String(url); return new Response("<div class='problem-statement'>gym</div>"); };
