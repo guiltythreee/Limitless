@@ -558,6 +558,13 @@
     $('cf-problem-list').querySelectorAll('[data-note-details]').forEach(details => details.addEventListener('toggle', () => {
       if (details.open) state.openNotes.add(details.dataset.noteDetails); else state.openNotes.delete(details.dataset.noteDetails);
     }));
+    $('cf-problem-list').querySelectorAll('[data-offline-download]').forEach(button => button.addEventListener('click', async () => {
+      const problem = state.problems.find(row => problemKey(row) === button.dataset.offlineDownload);
+      if (!problem || !window.LimitlessCodeforcesOffline) return;
+      button.disabled = true; button.textContent = '↓ Saving…';
+      try { await window.LimitlessCodeforcesOffline.download(problem); }
+      finally { button.disabled = false; button.textContent = '↓ Download'; }
+    }));
     $('cf-problem-list').querySelectorAll('[data-practice-key]').forEach(button => button.addEventListener('click', () => {
       const problem = state.problems.find(row => problemKey(row) === button.dataset.practiceKey);
       if (problem && window.LimitlessCodeforcesPractice) window.LimitlessCodeforcesPractice.open(problem);
