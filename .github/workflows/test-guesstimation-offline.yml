@@ -4,8 +4,11 @@ on:
   pull_request:
     paths:
       - "guesstimation/**"
+      - "calculus/**"
       - "shared/offline/standalone-export.js"
       - "tools/typing-next-source/e2e/guesstimation-offline.spec.ts"
+      - "tools/typing-next-source/e2e/calculus-offline.spec.ts"
+      - "tools/typing-next-source/playwright.calculus-offline.config.ts"
       - "tools/typing-next-source/playwright.guesstimation.config.ts"
       - "tools/typing-next-source/scripts/serve-repo-static.mjs"
       - "tools/typing-next-source/package-lock.json"
@@ -54,4 +57,6 @@ jobs:
         working-directory: tools/typing-next-source
         env:
           CI: "true"
-        run: npx playwright test --config playwright.guesstimation.config.ts
+        run: |
+          npx playwright test --config playwright.guesstimation.config.ts
+          npx playwright test --config playwright.calculus-offline.config.ts
