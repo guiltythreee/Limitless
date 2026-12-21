@@ -1,0 +1,144 @@
+{
+  "title": "Thermochemistry & Hess's Law",
+  "subtitle": "Chapter 5 · 26 questions",
+  "aim": "Turn tabulated formation and combustion enthalpies into the heat of any reaction, and use that heat to find how hot a furnace flame can get. This is the calculation behind every metallurgical heat balance.",
+  "sections": [
+    {
+      "heading": "Why Hess's law works",
+      "body": "$H$ is a **state function**, so $\\Delta H$ for a reaction depends only on the initial state (reactants) and final state (products), never on the route. If a reaction can be written as the sum of other reactions, its enthalpy is the sum of their enthalpies.\n\n:::theorem Hess's law\nThe enthalpy change of an overall reaction is the same whether it takes place in one step or in several steps.\n:::\n\nHess's law matters because many reactions cannot be measured directly. Carbon burning to CO always gives some CO$_2$, so the heat of $\\mathrm{C + \\tfrac12 O_2 \\rightarrow CO}$ cannot be measured in a calorimeter. But the heats of the two complete combustions can, and subtracting them gives the answer (see the examples).\n\n**What $\\Delta H$ depends on, and what it does not**\n\n| Depends on | Does **not** depend on |\n|---|---|\n| amounts of reactants (as written) | the path or the number of steps |\n| physical states (g, l, s) | the use of a catalyst |\n| temperature and pressure | how fast the reaction goes |\n| allotropic form (graphite vs diamond) | the mechanism |"
+    },
+    {
+      "heading": "Rules for manipulating equations",
+      "body": "To combine reactions you may do three things. Each acts on $\\Delta H$ in the same way as on the equation.\n\n1. **Reverse** an equation: change the sign of $\\Delta H$. If $\\mathrm{A\\rightarrow B}$ has $\\Delta H=-50\\ \\mathrm{kJ}$, then $\\mathrm{B\\rightarrow A}$ has $+50\\ \\mathrm{kJ}$.\n2. **Multiply** by a number: multiply $\\Delta H$ by the same number. Doubling the equation doubles $\\Delta H$, because $\\Delta H$ is extensive.\n3. **Add** equations: add their $\\Delta H$ values. Species that appear on both sides cancel.\n\n**Method.** Write the target reaction. For each of its species, pick the given equation that contains it, then flip or scale that equation so the species appears on the correct side with the correct coefficient. Add everything and check that the unwanted species cancel.\n\nThe 'as written' point matters: $\\Delta H$ always refers to the equation exactly as written. $\\mathrm{N_2 + 3H_2 \\rightarrow 2NH_3}$ and $\\tfrac12\\mathrm{N_2} + \\tfrac32\\mathrm{H_2}\\rightarrow \\mathrm{NH_3}$ have different $\\Delta H$ values (factor of 2)."
+    },
+    {
+      "heading": "Reaction enthalpy from formation enthalpies",
+      "body": "Pick a single reference: elements in their standard states. Any reaction can be imagined as 'decompose the reactants to elements, then form the products from elements'. Decomposition is the reverse of formation, which gives\n\n$$ \\Delta H^\\circ_{rxn} = \\sum \\nu_p\\,\\Delta H_f^\\circ(\\text{products}) - \\sum \\nu_r\\,\\Delta H_f^\\circ(\\text{reactants}) $$\n\nwhere $\\nu$ are the stoichiometric coefficients. Three practical points:\n\n- **Elements in their standard state have $\\Delta H_f^\\circ = 0$** (e.g. $\\mathrm{O_2(g)}$, $\\mathrm{Fe(s)}$, $\\mathrm{C(graphite)}$). But an element in a non-standard form does not: $\\mathrm{C(diamond)}$ has $+1.9\\ \\mathrm{kJ\\,mol^{-1}}$, and $\\mathrm{O_3}$, $\\mathrm{Fe(l)}$ and $\\mathrm{H_2O(g)}$ are not zero.\n- **Multiply by the coefficients.** Tables give kJ per mole of the compound; the equation may need 2 or 3 moles.\n- **Physical state matters.** $\\Delta H_f^\\circ(\\mathrm{H_2O,l}) = -285.8$ but $\\Delta H_f^\\circ(\\mathrm{H_2O,g}) = -241.8\\ \\mathrm{kJ\\,mol^{-1}}$; the 44 kJ difference is the heat of vaporisation.\n\n**Standard state of a gas:** the pure gas behaving ideally at 1 bar (10$^5$ Pa) and the temperature of interest. This is a hypothetical state for real gases; it is chosen so that tables are consistent.\n\n**From combustion enthalpies** (opposite order, because combustion burns the *reactants*):\n\n$$ \\Delta H^\\circ_{rxn} = \\sum \\Delta H_c^\\circ(\\text{reactants}) - \\sum \\Delta H_c^\\circ(\\text{products}) $$"
+    },
+    {
+      "heading": "Units and heat per unit mass",
+      "body": "Older metallurgical tables quote **calories**: $1\\ \\mathrm{cal} = 4.184\\ \\mathrm{J}$ (thermochemical), so $1\\ \\mathrm{kcal} = 4.184\\ \\mathrm{kJ}$. Always convert before mixing data from two tables.\n\nA reaction enthalpy is per **mole of reaction as written**. For fuel and charge calculations, convert to heat per kilogram:\n\n$$ q = \\frac{m}{M}\\,|\\Delta H| $$\n\nFor example, a fuel with $\\Delta H_c = -3151\\ \\mathrm{kJ\\,mol^{-1}}$ and $M = 58.1\\ \\mathrm{g\\,mol^{-1}}$ gives $3151/58.1 = 54.2\\ \\mathrm{kJ\\,g^{-1}}$."
+    },
+    {
+      "heading": "Enthalpy of solution and dilution",
+      "body": "When a substance dissolves, the heat absorbed depends on **how much solvent** there is, because the solute–solvent interactions change as the solution thins out.\n\n- **Integral enthalpy of solution:** per mole of solute, dissolved to give a stated concentration. 1 mol of salt in 5 mol of water and in 500 mol of water give different values.\n- **Enthalpy of dilution:** the difference between two integral values; the heat released or absorbed when more solvent is added.\n- **At infinite dilution** the value reaches a limit and no longer changes. Tables normally give this limit.\n\nSo a quoted enthalpy of solution is meaningless unless the concentration is stated."
+    },
+    {
+      "heading": "ΔH and ΔU in calorimetry",
+      "body": "A **bomb calorimeter** is a sealed rigid steel vessel, so the volume is constant and the heat measured is $q_V = \\Delta U$. To get the reaction enthalpy at constant pressure, convert:\n\n$$ \\Delta H = \\Delta U + \\Delta n_{gas}\\,RT $$\n\nFor $\\mathrm{C(s) + \\tfrac12 O_2(g)\\rightarrow CO(g)}$ the gas moles go from $\\tfrac12$ to 1, so $\\Delta n_{gas} = +\\tfrac12$ and $\\Delta H = \\Delta U + \\tfrac12 RT$. The correction is small (about 1.2 kJ at 298 K) next to ΔH values of hundreds of kJ, but it is exact."
+    },
+    {
+      "heading": "Adiabatic flame temperature",
+      "body": "Burn a fuel in an insulated chamber and ask: how hot do the products get? Because the process is adiabatic and at constant pressure, the entire heat of reaction goes into heating the products. Imagine two steps, since $H$ is a state function:\n\n1. React at $298\\ \\mathrm{K}$: releases $-\\Delta H_{rxn}^\\circ(298)$.\n2. Use this heat to warm the **products** from $298\\ \\mathrm{K}$ to $T_{ad}$.\n\n$$ -\\Delta H^\\circ_{298} = \\int_{298}^{T_{ad}} \\Big(\\sum n_i C_{P,i}\\Big)_{\\text{products}}\\,dT \\;\\approx\\; \\Big(\\sum n_i C_{P,i}\\Big)\\,(T_{ad} - 298) $$\n\nThe sum runs over **all** gases leaving the furnace, including any excess oxygen and the **nitrogen from the air**. If the reactants enter above 298 K, add their sensible heat to the left side.\n\n**Why the real flame is cooler than the textbook value**\n- **Dissociation:** above about 2000 K, $\\mathrm{CO_2}$ and $\\mathrm{H_2O}$ break up endothermically, absorbing heat.\n- **Heat loss** by radiation and conduction.\n- **Using too low a $C_P$:** $C_P$ rises with temperature, so a constant value taken at 298 K underestimates the heat absorbed and overestimates $T$.\n- **Incomplete combustion** (some CO instead of CO$_2$).\n\n**Air versus oxygen.** Air is about 79% nitrogen. In air, each mole of $\\mathrm{O_2}$ drags about 3.76 mol of $\\mathrm{N_2}$ through the furnace; this inert gas soaks up heat but contributes none. A larger $\\sum nC_P$ for the same heat gives a **lower** flame temperature. This is why oxygen enrichment gives hotter flames in steel and glass furnaces."
+    },
+    {
+      "heading": "Heat of reaction in metallurgical practice",
+      "body": "- **Calcination** of limestone, $\\mathrm{CaCO_3\\rightarrow CaO + CO_2}$, is endothermic ($+178.5\\ \\mathrm{kJ\\,mol^{-1}}$ from the data below): a kiln must be fired to drive it.\n- **Thermite and aluminothermic reductions** are strongly exothermic and self-heating once started; the heat melts the product metal.\n- **Autogenous smelting:** sulphide ores (e.g. $\\mathrm{FeS_2}$, $\\mathrm{Cu_2S}$) burn exothermically in air; their roasting heat can supply the furnace with little or no external fuel.\n- **Heat balance of a furnace:** heat in (fuel, preheated air, exothermic reactions) = heat out (hot product, off-gas, endothermic reactions, losses). Hess's law provides every reaction term."
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Hess's law",
+      "expr": "\\Delta H_{overall} = \\sum_i \\Delta H_i",
+      "note": "add equations, add $\\Delta H$s"
+    },
+    {
+      "name": "From formation enthalpies",
+      "expr": "\\Delta H^\\circ_{rxn} = \\sum\\nu\\Delta H_f^\\circ(\\text{prod}) - \\sum\\nu\\Delta H_f^\\circ(\\text{react})",
+      "note": "elements in standard state: 0"
+    },
+    {
+      "name": "From combustion enthalpies",
+      "expr": "\\Delta H^\\circ_{rxn} = \\sum\\Delta H_c^\\circ(\\text{react}) - \\sum\\Delta H_c^\\circ(\\text{prod})",
+      "note": "note the reversed order"
+    },
+    {
+      "name": "Bomb calorimeter",
+      "expr": "\\Delta H = \\Delta U + \\Delta n_{gas}RT",
+      "note": "calorimeter measures $q_V = \\Delta U$"
+    },
+    {
+      "name": "Adiabatic flame temperature",
+      "expr": "-\\Delta H^\\circ_{298} = \\Big(\\sum n_iC_{P,i}\\Big)(T_{ad}-298)",
+      "note": "sum over all product gases (include N$_2$ from air)"
+    },
+    {
+      "name": "Unit conversion",
+      "expr": "1\\ \\mathrm{cal} = 4.184\\ \\mathrm{J}"
+    }
+  ],
+  "memorise": [
+    "Hess: $\\Delta H$ is a state function, so steps add. Reverse → flip sign; scale → scale $\\Delta H$.",
+    "$\\Delta H_{rxn}^\\circ = \\Sigma\\Delta H_f^\\circ$(products) $-\\ \\Sigma\\Delta H_f^\\circ$(reactants); combustion is the other way round.",
+    "Elements in their standard state: $\\Delta H_f^\\circ = 0$. $\\mathrm{H_2O(l)}$ is $-285.8$, $\\mathrm{H_2O(g)}$ is $-241.8$ kJ/mol.",
+    "ΔH is independent of path and catalyst; it depends on amounts, states, T, P.",
+    "Flame temperature: all heat of reaction warms the product gases; N$_2$ in air lowers $T_{ad}$.",
+    "Calculated flame $T$ is too high: dissociation, heat loss, constant-$C_P$ error.",
+    "1 cal = 4.184 J. Quote ΔH per mole of reaction as written."
+  ],
+  "examples": [
+    {
+      "title": "Methane combustion",
+      "problem": "Find $\\Delta H^\\circ$ for $\\mathrm{CH_4(g)+2O_2(g)\\rightarrow CO_2(g)+2H_2O(l)}$ given $\\Delta H_f^\\circ$ (kJ/mol): $\\mathrm{CH_4} = -74.8$, $\\mathrm{CO_2} = -393.5$, $\\mathrm{H_2O(l)} = -285.8$.",
+      "steps": [
+        "Products: $-393.5 + 2(-285.8) = -965.1$.",
+        "Reactants: $-74.8 + 2(0) = -74.8$ ($\\mathrm{O_2}$ is an element in its standard state).",
+        "$\\Delta H^\\circ = -965.1 - (-74.8) = -890.3\\ \\mathrm{kJ\\,mol^{-1}}$."
+      ]
+    },
+    {
+      "title": "Limestone calcination",
+      "problem": "Find $\\Delta H^\\circ$ for $\\mathrm{CaCO_3\\rightarrow CaO + CO_2}$ given $\\Delta H_f^\\circ$: $\\mathrm{CaO} = -635$, $\\mathrm{CO_2} = -393.5$, $\\mathrm{CaCO_3} = -1207\\ \\mathrm{kJ\\,mol^{-1}}$.",
+      "steps": [
+        "Products: $-635 - 393.5 = -1028.5$.",
+        "Reactant: $-1207$.",
+        "$\\Delta H^\\circ = -1028.5 + 1207 = +178.5\\ \\mathrm{kJ\\,mol^{-1}}$: endothermic, so the kiln must supply heat."
+      ]
+    },
+    {
+      "title": "An indirect reaction by Hess's law",
+      "problem": "Find $\\Delta H$ for $\\mathrm{C + \\tfrac12O_2\\rightarrow CO}$ given (1) $\\mathrm{C + O_2\\rightarrow CO_2}$, $\\Delta H = -393.5$; (2) $\\mathrm{CO + \\tfrac12O_2\\rightarrow CO_2}$, $\\Delta H = -283.0\\ \\mathrm{kJ}$.",
+      "steps": [
+        "Target needs CO on the **product** side, but (2) has it on the reactant side. Reverse (2): $\\mathrm{CO_2\\rightarrow CO + \\tfrac12O_2}$, $\\Delta H = +283.0$.",
+        "Add to (1): $\\mathrm{C + O_2 + CO_2 \\rightarrow CO_2 + CO + \\tfrac12O_2}$. Cancel $\\mathrm{CO_2}$ and $\\tfrac12\\mathrm{O_2}$: $\\mathrm{C + \\tfrac12O_2\\rightarrow CO}$.",
+        "$\\Delta H = -393.5 + 283.0 = -110.5\\ \\mathrm{kJ\\,mol^{-1}}$."
+      ]
+    },
+    {
+      "title": "Scaling with the equation",
+      "problem": "$\\mathrm{N_2 + 3H_2 \\rightarrow 2NH_3}$ with $\\Delta H_f^\\circ(\\mathrm{NH_3}) = -46.1\\ \\mathrm{kJ\\,mol^{-1}}$. Find $\\Delta H^\\circ$ as written, and for $\\tfrac12\\mathrm{N_2} + \\tfrac32\\mathrm{H_2}\\rightarrow\\mathrm{NH_3}$.",
+      "steps": [
+        "As written: $2(-46.1) - 0 = -92.2\\ \\mathrm{kJ}$ (two moles of $\\mathrm{NH_3}$).",
+        "Halving the equation halves $\\Delta H$: $-46.1\\ \\mathrm{kJ}$, which is $\\Delta H_f^\\circ$ itself."
+      ]
+    },
+    {
+      "title": "Aluminothermic reaction",
+      "problem": "$\\mathrm{3FeO + 2Al \\rightarrow Al_2O_3 + 3Fe}$. With $\\Delta H_f^\\circ$: $\\mathrm{FeO} = -272$, $\\mathrm{Al_2O_3} = -1675.7\\ \\mathrm{kJ\\,mol^{-1}}$, find $\\Delta H^\\circ$ and the heat per mole of Fe.",
+      "steps": [
+        "Products: $-1675.7 + 3(0) = -1675.7$.",
+        "Reactants: $3(-272) + 2(0) = -816$.",
+        "$\\Delta H^\\circ = -1675.7 + 816 = -859.7\\ \\mathrm{kJ}$ per 3 mol FeO.",
+        "Per mole of Fe: $-859.7/3 \\approx -286.6\\ \\mathrm{kJ}$."
+      ]
+    },
+    {
+      "title": "Heat from a fuel mass",
+      "problem": "A lighter holds $3.0\\ \\mathrm{g}$ of butane ($M = 58.1\\ \\mathrm{g\\,mol^{-1}}$, $\\Delta H_c^\\circ = -3151\\ \\mathrm{kJ\\,mol^{-1}}$). How much heat does it release on complete combustion?",
+      "steps": [
+        "$n = 3.0/58.1 = 0.0516\\ \\mathrm{mol}$.",
+        "$q = 0.0516 \\times 3151 = 162.7\\ \\mathrm{kJ}$ released."
+      ]
+    },
+    {
+      "title": "Flame temperature: oxygen versus air",
+      "problem": "$\\mathrm{CH_4 + 2O_2 \\rightarrow CO_2 + 2H_2O(g)}$ has $\\Delta H^\\circ_{298} = -802.3\\ \\mathrm{kJ}$. Use mean $C_P$ (J mol$^{-1}$K$^{-1}$): $\\mathrm{CO_2}$ 54, $\\mathrm{H_2O(g)}$ 41, $\\mathrm{N_2}$ 32. Estimate $T_{ad}$ (a) in pure O$_2$, (b) in air ($\\mathrm{N_2:O_2} = 3.76$).",
+      "steps": [
+        "(a) $\\sum nC_P = 54 + 2(41) = 136\\ \\mathrm{J\\,K^{-1}}$. $\\Delta T = 802300/136 \\approx 5900\\ \\mathrm{K}$, so $T_{ad}\\approx 6200\\ \\mathrm{K}$: absurdly high, because dissociation and rising $C_P$ are ignored. Real oxy-fuel flames are about 3000 K.",
+        "(b) Air carries $2\\times3.76 = 7.52$ mol $\\mathrm{N_2}$ per mol $\\mathrm{CH_4}$: $\\sum nC_P = 136 + 7.52(32) = 376.6\\ \\mathrm{J\\,K^{-1}}$.",
+        "$\\Delta T = 802300/376.6 \\approx 2130\\ \\mathrm{K}$, so $T_{ad}\\approx 2430\\ \\mathrm{K}$.",
+        "The same heat now warms nearly three times as much gas, so the flame is far cooler. The estimate is still above the real value (about 2200 K) because of the simplifications listed above."
+      ]
+    }
+  ]
+}
