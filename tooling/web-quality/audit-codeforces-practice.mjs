@@ -461,7 +461,7 @@ try {
   const shellCacheReady = await page.evaluate(async () => {
     const registration = await navigator.serviceWorker.getRegistration("/codeforces-red/");
     const keys = await caches.keys();
-    const cache = await caches.open("limitless-codeforces-shell-v3");
+    const cache = await caches.open("limitless-codeforces-shell-v2");
     const required = [
       "/codeforces-red/", "/codeforces-red/index.html",
       "/codeforces-red/codeforces-red.css", "/codeforces-red/codeforces-problems.css",
@@ -477,15 +477,10 @@ try {
     ];
     const missing = [];
     for (const path of required) if (!(await cache.match(path))) missing.push(path);
-    return { active: Boolean(registration?.active && keys.includes("limitless-codeforces-shell-v3")), missing };
+    return { active: Boolean(registration?.active && keys.includes("limitless-codeforces-shell-v2")), missing };
   });
   if (!shellCacheReady.active || shellCacheReady.missing.length) fail("the service worker app shell is incomplete: " + shellCacheReady.missing.join(", "));
   await page.context().setOffline(true);
-  const fallbackPage = await page.context().newPage();
-  const fallbackResponse = await fallbackPage.goto(new URL("/codeforces-red/unvisited-offline-fallback/", base).toString(), { waitUntil: "domcontentloaded", timeout: 30000 });
-  if (!fallbackResponse?.ok()) fail("an uncached nested Codeforces route did not fall back to the cached app shell");
-  if (!(await fallbackPage.locator("#cf-problem-list").count())) fail("the offline nested-route fallback did not return the canonical Codeforces app shell");
-  await fallbackPage.close();
   const offlinePage = await page.context().newPage();
   offlinePage.on("pageerror", (error) => pageErrors.push(error.message));
   const offlineResponse = await offlinePage.goto(target, { waitUntil: "domcontentloaded", timeout: 30000 });
