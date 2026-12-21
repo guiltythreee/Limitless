@@ -220,7 +220,7 @@ try {
   await page.evaluate((problem) => window.LimitlessCodeforcesPractice.open(problem), gymProblem);
   await page.waitForFunction(
     () => document.getElementById("cf-practice-title")?.textContent === "Gym A+B practice audit"
-      && document.getElementById("cf-practice-sample-count")?.textContent?.includes("1 sample"),
+      && document.getElementById("cf-practice-sample-count")?.textContent?.replace("saved ", "").includes("1 sample"),
     null,
     { timeout: 20000 },
   );
