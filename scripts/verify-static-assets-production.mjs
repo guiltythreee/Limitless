@@ -181,14 +181,18 @@ for (const path of routes) {
   if (process.env.LIMITLESS_READ_ONLY !== "1" && path === "/calculus/") {
     assert.match(html, /<title>Calculus — Limitless Studies<\/title>/,
       "Calculus production route must render its actual lesson page");
-    assert.ok(html.includes('data-offline-export-filename="Limitless-Calculus-Offline.html"'),
-      "Calculus production route must expose its standalone offline download");
+    if (process.env.LIMITLESS_READ_ONLY !== "1") {
+      assert.ok(html.includes('data-offline-export-filename="Limitless-Calculus-Offline.html"'),
+        "Calculus production route must expose its standalone offline download");
+    }
   }
   if (process.env.LIMITLESS_READ_ONLY !== "1" && path === "/game-theory/") {
     assert.match(html, /<title>Game Theory — Limitless Studies<\/title>/,
       "Game Theory production route must render its actual lesson page");
-    assert.ok(html.includes('data-offline-export-filename="Limitless-Game-Theory-Offline.html"'),
-      "Game Theory production route must expose its standalone offline download");
+    if (process.env.LIMITLESS_READ_ONLY !== "1") {
+      assert.ok(html.includes('data-offline-export-filename="Limitless-Game-Theory-Offline.html"'),
+        "Game Theory production route must expose its standalone offline download");
+    }
   }
   console.log(`Published module route verified: ${path}`);
 }
