@@ -276,11 +276,24 @@ try {
     const registration = await navigator.serviceWorker.getRegistration("/codeforces-red/");
     const keys = await caches.keys();
     const cache = await caches.open("limitless-codeforces-shell-v1");
-    return Boolean(registration?.active && keys.includes("limitless-codeforces-shell-v1")
-      && await cache.match("/codeforces-red/index.html")
-      && await cache.match("/codeforces-red/codeforces-offline.js"));
+    const required = [
+      "/codeforces-red/", "/codeforces-red/index.html",
+      "/codeforces-red/codeforces-red.css", "/codeforces-red/codeforces-problems.css",
+      "/codeforces-red/codeforces-contests.css", "/codeforces-red/cp-learning-centre.css",
+      "/codeforces-red/storage-health.css", "/codeforces-red/codeforces-red.js",
+      "/codeforces-red/codeforces-problems.js", "/codeforces-red/codeforces-practice.js",
+      "/codeforces-red/codeforces-offline.js", "/codeforces-red/codeforces-contests.js",
+      "/codeforces-red/cp-learning-centre.js", "/codeforces-red/icpc-regional.js",
+      "/codeforces-red/storage-health-core.js", "/codeforces-red/storage-health-ui.js",
+      "/theme.css", "/hub-theme.css", "/site-theme.js", "/hub-theme.js",
+      "/supabase/config.js", "/supabase/client.js", "/supabase/cloud-sync.js",
+      "/supabase/auth.js", "/favicon.svg"
+    ];
+    const missing = [];
+    for (const path of required) if (!(await cache.match(path))) missing.push(path);
+    return { active: Boolean(registration?.active && keys.includes("limitless-codeforces-shell-v1")), missing };
   });
-  if (!shellCacheReady) fail("the service worker did not activate with the required cached app shell");
+  if (!shellCacheReady.active || shellCacheReady.missing.length) fail("the service worker app shell is incomplete: " + shellCacheReady.missing.join(", "));
   await page.context().setOffline(true);
   const offlinePage = await page.context().newPage();
   offlinePage.on("pageerror", (error) => pageErrors.push(error.message));
