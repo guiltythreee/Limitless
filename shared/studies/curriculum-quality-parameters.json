@@ -1,6 +1,6 @@
 {
   "catalogId": "limitless.curriculum-quality-parameters",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "status": "definition",
   "purpose": "Machine-readable definitions of the universal quality parameters used by Limitless course profiles and curriculum evidence adapters. This catalog contains no course, lesson, question, or learner records.",
   "authorities": [
@@ -88,7 +88,8 @@
         "intended learner and level",
         "prerequisites",
         "scope and exclusions",
-        "observable terminal outcomes"
+        "observable terminal outcomes",
+        "intellectually mature reader profile, course-specific entry knowledge and foundations to teach"
       ],
       "deterministicChecks": [
         "required declarations are present",
@@ -101,7 +102,8 @@
       ],
       "humanChecks": [
         "scope is defensible for the declared audience",
-        "terminal outcomes represent the promised course capability"
+        "terminal outcomes represent the promised course capability",
+        "the course develops first-principles reasoning while preserving engagement and respecting stated prerequisites"
       ],
       "completionRule": "All required declarations exist and the initial scope/outcome baseline is approved.",
       "authority": "docs/CURRICULUM_DESIGN_STANDARD.md",
@@ -121,7 +123,8 @@
         "applicable framework or professional standard where relevant",
         "more than one suitable syllabus/reference where needed",
         "edition/date and exact inspected sections or knowledge units",
-        "scope decisions and material exclusions"
+        "scope decisions and material exclusions",
+        "source-based rationale for widely taught versus specialist material at the declared level"
       ],
       "deterministicChecks": [
         "reference records contain stable identifiers/URLs and edition metadata",
@@ -134,7 +137,8 @@
       ],
       "humanChecks": [
         "sources are authoritative and appropriate to the level",
-        "conflicts between sources have a documented resolution"
+        "conflicts between sources have a documented resolution",
+        "scope decisions reflect relevant disciplinary traditions and source context without treating one canon as universal"
       ],
       "completionRule": "The reference baseline is approved; changed references trigger targeted revalidation.",
       "authority": "docs/CURRICULUM_DESIGN_STANDARD.md",
@@ -157,7 +161,8 @@
         "definitions, notation, assumptions and central results/methods as applicable",
         "canonical examples and problem families",
         "misconceptions, boundary cases or limitations where relevant",
-        "links to actual teaching, practice and assessment evidence"
+        "links to actual teaching, practice and assessment evidence",
+        "must-do versus specialist prominence and course-specific rationale in the existing coverage record"
       ],
       "deterministicChecks": [
         "evidence IDs resolve in the owning discipline",
@@ -172,7 +177,8 @@
       "humanChecks": [
         "canonical scope is complete for the declared level",
         "material is accurate and properly bounded",
-        "exclusions are academically defensible"
+        "exclusions are academically defensible",
+        "standard material is taught where essential and specialist material is clearly classified for this course"
       ],
       "completionRule": "Every in-scope core topic has substantive evidence or a justified canonical-owner link; unresolved core gaps block completion.",
       "authority": "docs/CURRICULUM_DESIGN_STANDARD.md",
@@ -225,7 +231,8 @@
         "precise definitions/statements and assumptions",
         "reasoning/proof/derivation/mechanism where required by profile",
         "interpretation and limitations",
-        "links to preceding and following concepts"
+        "links to preceding and following concepts",
+        "motivating question, foundational reasoning and assumptions appropriate to the discipline"
       ],
       "deterministicChecks": [
         "lesson and outcome links resolve",
@@ -238,7 +245,8 @@
       ],
       "humanChecks": [
         "explanation is accurate, coherent and suitable for the intended level",
-        "proof/derivation depth matches the stated objective"
+        "proof/derivation depth matches the stated objective",
+        "the learner can reconstruct consequential reasoning; humanities explanations distinguish source evidence, interpretation and disagreement"
       ],
       "completionRule": "All profile-required teaching elements for the lesson archetype are present and reviewed where correctness-sensitive.",
       "authority": "docs/CURRICULUM_DESIGN_STANDARD.md",
@@ -271,7 +279,8 @@
       ],
       "humanChecks": [
         "visual is correct, legible and teaches the intended concept",
-        "representation is appropriate and not merely decorative"
+        "representation is appropriate and not merely decorative",
+        "the chosen representation clarifies the idea, including textual or source analysis where appropriate"
       ],
       "completionRule": "Every required visual has substantive linked evidence; recommended visuals may be omitted only with a recorded rationale; not-applicable requires a reason. No universal image-count threshold.",
       "authority": "docs/CURRICULUM_DESIGN_STANDARD.md",
@@ -302,7 +311,8 @@
         "reused examples that do not demonstrate the target concept"
       ],
       "humanChecks": [
-        "example demonstrates the reasoning chain and is correct"
+        "example demonstrates the reasoning chain and is correct",
+        "examples explain the decisions and reasoning, including alternative interpretations or counterexamples where relevant"
       ],
       "completionRule": "Each core concept has at least one complete worked example; further examples are profile-defined by the concept and scope.",
       "authority": "docs/CURRICULUM_DESIGN_STANDARD.md",
@@ -337,7 +347,8 @@
       ],
       "humanChecks": [
         "practice measures the intended skill",
-        "core tasks are fair and independently solvable from taught material"
+        "core tasks are fair and independently solvable from taught material",
+        "tasks progress to independent reasoning, source evaluation or argument where those are the intended skills"
       ],
       "completionRule": "Every essential outcome has suitable independent practice and an assessment path; enrichment is separated from core progression.",
       "authority": "docs/CURRICULUM_DESIGN_STANDARD.md",
@@ -370,7 +381,8 @@
       ],
       "humanChecks": [
         "assessment measures the intended capability at the stated level",
-        "constructed-response formats are used where MCQ cannot measure the skill"
+        "constructed-response formats are used where MCQ cannot measure the skill",
+        "humanities and philosophy rubrics assess justified reasoning and source use while allowing defensible conclusions"
       ],
       "completionRule": "All essential outcomes have a valid aligned assessment and feedback path.",
       "authority": "docs/CURRICULUM_DESIGN_STANDARD.md",
@@ -635,7 +647,8 @@
       ],
       "humanChecks": [
         "reviewer is independent of the author for required reviews",
-        "exceptions do not conceal missing core requirements"
+        "exceptions do not conceal missing core requirements",
+        "quotations, translations, attributions and section references are checked against the cited source where relevant"
       ],
       "completionRule": "Required approvals are recorded; no expired exception silently suppresses a blocking finding.",
       "authority": "docs/CURRICULUM_DESIGN_STANDARD.md",

@@ -65,6 +65,12 @@ Within that declared scope, however, the standard and widely recognised material
 
 ---
 
+### 1.2 Audience and intellectual depth
+
+Write for an intellectually mature, curious reader with the analytical ambition of a quant trader at a leading firm. Assume the reader wants to understand why an idea works, can engage with precise language and is willing to reason through difficult material. Preserve the curiosity, narrative momentum and concrete examples that make a subject enjoyable.
+
+This is an audience standard across disciplines. State actual prerequisites for each course and teach or link missing foundations. Do not assume expertise in a new field, skip introductory reasoning, or require a finance connection where the subject has a better motivating example. Break important claims down to their first principles at the level the course promises. Show how the pieces fit, what assumptions matter and where the explanation stops.
+
 ## 2. Reuse the existing curriculum architecture
 
 This standard governs educational quality. It does not establish another taxonomy, content registry, course engine, question bank, navigation system or learner-progress model.
@@ -147,6 +153,63 @@ References guide scope and identify canonical ideas. They are not permission to 
 Prefer original explanations, diagrams and problem variants that teach the same standard concept. Attribute a named or recognisable classical problem and cite its source when known. If a public-domain problem is reproduced, preserve attribution and verify the source. Do not disguise a copied exercise as original by changing only the numbers.
 
 ---
+
+### 3.5 Distinguish must-do material from specialist material
+
+For each declared course, identify the widely taught foundations and standard examples first. Then identify material that is common only in a particular field, tradition, level or application. Record the classification and the source-based reason in the existing coverage ledger. A topic can be specialist in an introductory survey and core in a course devoted to it.
+
+| Decision | Meaning for the author |
+| --- | --- |
+| **Core / must do** | Required to fulfil this course's outcomes. Teach the foundations, central results and standard problem or interpretive families in depth. Provide independent practice and assessment. |
+| **Elective / recommended** | A recognised extension or alternative pathway. State the prerequisites and when to choose it. Provide teaching evidence if it is offered. |
+| **Enrichment / specialist** | A narrower result, research debate, rare technique or difficult application. Explain why it matters and label it clearly. Keep it outside compulsory progression unless the declared course is specifically about it. |
+| **Planned / out of scope** | Record what is deferred or excluded, why, and the canonical owner or future course where applicable. Planned material does not count as taught. |
+
+Record **how widely taught** and **how important to this course** as separate judgements. A famous example earns core status when it teaches an essential outcome at the stated level. A less familiar result can be core in a specialist course. Seek multiple suitable references and document disagreements. Avoid treating a single institution's syllabus or one intellectual tradition as universal.
+
+In outlines and author handoffs, visibly mark must-do sections and specialist extensions. Use existing scope classes and record prominence and rationale in the ledger's evidence or notes. Do not introduce a second topic registry. Where the learner-facing course already supports scope labels, carry the distinction through to the route and assessment.
+
+### 3.6 Illustrative scope decisions
+
+The examples below are starting points for a reference audit. Confirm each decision against the actual course level and sources before authoring.
+
+| Area and assumed scope | Usually must do | Specialist or conditional |
+| --- | --- | --- |
+| Single-variable calculus | Limits and continuity, derivative from the definition, chain rule, optimisation, the Fundamental Theorem, standard integration methods and convergence where series are in scope. Work a related-rates problem and a Riemann-sum argument. | Nonstandard integral tricks and advanced convergence proofs. Multivariable results belong in a course that promises them. |
+| Linear algebra, introductory | Elimination, rank and null spaces, linear maps, orthogonality, projection and eigenvectors. Work a system with no unique solution and a least-squares projection. | Jordan form, advanced spectral theory or perturbation bounds depend on the syllabus. SVD is core when the course promises it. |
+| Probability, introductory | Conditional probability, Bayes, random variables, expectation and variance, standard distributions, LLN and CLT at the declared level. Use a birthday or coupon-collector example where counting and expectation are taught. | Change of measure and measure-theoretic convergence belong to advanced paths. Gambler's ruin is core for a random-walk course. |
+| Statistics, inference | Sampling uncertainty, estimation, likelihood, intervals and tests with assumptions and interpretation. Work a boundary MLE and compare a valid test with a misleading one. | Nonregular asymptotics and specialised estimators depend on the inference course. |
+| Combinatorics | Sum/product rules, permutations, combinations, pigeonhole and inclusion–exclusion where in scope. Show a constrained counting argument. | Burnside's lemma, advanced generating functions and algebraic combinatorics become core in courses that teach them. |
+| Computer science, introductory | Data structures, algorithms, correctness, complexity and representative implementations. Trace a sorting algorithm and explain its invariant. | Advanced data structures and specialist algorithms depend on the course. |
+| Logical reasoning | Propositional and quantified reasoning, valid inference, counterexamples and induction where in scope. Work a proof and a misleading argument. | Elaborate puzzles and unusual logical systems are extensions unless the course targets them. |
+| Game theory, introductory | Best responses, Nash equilibrium, mixed strategies, backward induction and information assumptions where promised. Work a matrix and a game tree. | Specialist equilibrium refinements or mechanism design depend on the course. |
+| Quantitative methods | Model assumptions, estimation, uncertainty, validation and the relevant mathematical foundations. Work a model, test its assumptions and interpret failure. | A particular trading model or exotic instrument is core only in a course that promises it. |
+| Physics, introductory | Models of motion, forces, energy and relevant waves or fields. Derive and interpret a representative model with units and limiting cases. | Specialised models depend on the course's stated branch and level. |
+| Chemistry, introductory | Atomic structure, bonding, quantitative relationships and equilibrium at the promised level. Explain a representative model and its assumptions. | Advanced spectroscopy or a specialised material system depends on scope. |
+| Biology, introductory | Cell organisation, inheritance, evolution and ecology where promised. Explain evidence and relationships among levels of organisation. | A narrow organism, system or research debate may be specialist for a survey. |
+| Materials science | Structure and bonding, thermodynamic stability, phase diagrams, diffusion and processing–property relationships at the course level. Work a labelled phase-diagram or diffusion problem. | Special alloy systems and specialised modelling depend on the metallurgy course and source papers. |
+| History | Source criticism, chronology, causation, context, comparison and historical argument within the region and period promised. Work a comparison of primary accounts. | A narrow archive, local case or historiographical dispute can be core to a dedicated seminar. Specify place, period and perspective. |
+| Literature | Close reading, form, voice, context and evidence-based interpretation of the works and traditions promised. Model a passage analysis. | A specialised genre, critical school or textual history depends on the course. |
+| Political thought | Reconstruct arguments about authority, justice or institutions within the traditions and periods promised. Compare reasons and historical context. | A specialised school or a narrow debate may be core in a dedicated course. |
+| Economics, introductory | Explain the models, assumptions and evidence behind the core questions the course promises. Work a model and test an assumption against evidence. | A specialised empirical method or historical market case depends on the pathway. |
+| Geography | Interpret maps, scale, spatial patterns and place within the promised region and topic. Explain what a map can obscure. | A specialist spatial method or regional case becomes core when the course centres on it. |
+| Philosophy, future introductory courses | Formulate a question, reconstruct arguments, distinguish premises and conclusions, evaluate objections and compare positions. In epistemology, examine a proposed analysis of knowledge and a counterexample. | Specialised modal systems or advanced debates depend on scope. A history-of-philosophy course needs the relevant traditions and texts as core. |
+
+### 3.7 Apply the distinction to a draft course outline
+
+The following are candidate classifications for author review. They illustrate how to mark actual sections. They do not certify coverage or override a course's published outcomes.
+
+| Existing or planned area | Must-do candidates | Specialist or scope-dependent candidates |
+| --- | --- | --- |
+| Calculus | `limits`, `derivatives`, `integrals` and their standard arguments in a single-variable path. Include `multiple` and `vector` when multivariable calculus is promised. | Particular difficult integration tricks or advanced convergence proofs. A dedicated analysis course may require them. |
+| Linear Algebra | `linear-systems`, `rank-nullity`, `projections` and `least-squares` in a standard introductory path. Show the reasoning and a non-unique case. | `svd`, `pca-pseudoinverse` and `absorbing-chains-pagerank` depend on the advertised applied scope. Teach them fully if promised. |
+| Probability | `sample-space`, `conditional`, `bayes`, `expectation-variance` and `limit-theorems` at the declared level. Work a standard conditioning puzzle and a limit example. | `change-of-measure`, `copulas-dependence` and `borel-cantelli` depend on the advanced pathway. |
+| Combinatorics | `counting`, `permutations`, `combinations`, `binomial` in the published introductory path. Include restrictions and counting explanations. | Advanced enumeration under group actions depends on the promised scope. |
+| Game Theory | `normal-form-and-nash`, `mixed-strategies-and-minimax`, `extensive-form-and-bargaining` in a course promising strategic and sequential games. | `auctions-and-winners-curse` is core in an auction pathway and an extension in a short general introduction. |
+| Statistics and Metallurgy | In Statistics, distinguish descriptive summaries, sampling and estimation. In each metallurgy course, use its own declared material, process and thermodynamic outcomes. | Nonregular likelihood theory and specialised alloy cases depend on the particular course. Verify the original syllabus before assigning status. |
+| Humanities and future Philosophy | Specify the region, period, texts, traditions and questions first. Mark source evaluation and justified interpretation as essential where those skills are promised. For epistemology, reconstruct and test an analysis of knowledge. | A narrow archival dispute or a specialised modal system may be an extension for a survey and core for a seminar. No tradition is inherently a niche. |
+
+For every row, resolve the IDs against the owning source and record the reference and decision. In humanities, identify representative works and perspectives with their contexts. The scope decision should explain whose work is included and why.
 
 ## 4. The required teaching package
 
@@ -247,6 +310,21 @@ Review the same content a learner receives. Follow imports, supplemental depth s
 For each essential outcome, inspect theory, assumptions, derivations, representations, worked examples, independent practice and feedback together. Test a routine case, a boundary or counterexample, and a transfer task where relevant. Check question wording against accepted answers, including numeric precision, tolerances, units, multiple selections and option order. Recalculate representative answers and record which items were checked.
 
 Use the existing quality parameter contract for the review. Record separately what deterministic checks established, what source inspection suggested and what an independent subject reviewer verified. Record unresolved scope, accessibility and correctness findings with an owner and a follow-up. A source-only review cannot certify the rendered experience.
+
+### 4.9 Depth and engagement in humanities and philosophy
+
+Use each discipline's methods of reasoning. A first-principles account in history begins with a historical question, the surviving evidence and the conditions under which it was produced. In literature it may begin with the language, form and context of a passage. In philosophy it begins with the question, definitions, premises and inference. Explain how the interpretation or conclusion is reached and where the evidence or argument leaves room for disagreement.
+
+- **History** — establish time, place, actors and context. Distinguish a source's claims from what it establishes. Examine authorship, audience, purpose, omissions and corroboration. Compare interpretations and explain why historians disagree. Model a source analysis and ask the learner to evaluate another source.
+- **Literature and arts** — give the work and relevant context, then analyse specific language, form, imagery or other features. Show how details support an interpretation, consider a plausible alternative and explain the limits of each reading. Use properly attributed passages or permitted excerpts.
+- **Political thought and social inquiry** — define contested terms and institutions, reconstruct the strongest relevant accounts, and distinguish empirical claims from normative judgments. Examine evidence, scope and alternative explanations.
+- **Philosophy** — state the problem, reconstruct premises and conclusion, explain the inference, test a counterexample and present a serious objection and possible reply. Compare relevant traditions and arguments in context. Do not present disputed positions as settled facts.
+
+Maintain engagement through a puzzle, primary-source encounter, thought experiment, contrasting interpretation or historically grounded question. Return to the opening question after the analysis. Include tasks that require evidence-based explanation, comparison and revision. Use a rubric that rewards accurate reconstruction and justified reasoning while allowing defensible conclusions to differ.
+
+For example, a history lesson might compare a hypothetical official account of factory output with a worker's account of conditions. Show what each source can establish, what it cannot establish, and what additional evidence would help. A philosophy lesson on knowledge can reconstruct a proposed analysis, test it with a counterexample and examine a response. Mark invented teaching scenarios as hypothetical.
+
+Useful methodological references include the [American Historical Association's teaching statement](https://www.historians.org/resource/statement-on-excellent-classroom-teaching-of-history/), [UW–Madison's close-reading guide](https://writing.wisc.edu/handbook/academicwriting/closereading/) and the [Stanford Encyclopedia of Philosophy on the analysis of knowledge](https://plato.stanford.edu/entries/knowledge-analysis/). These support method and scope decisions. Verify the exact works, editions and passages chosen for each course.
 
 ## 5. Build a climbable problem path
 
@@ -453,6 +531,9 @@ New curriculum work follows this gate immediately. Existing courses must be audi
 
 Every substantial curriculum PR should provide evidence for the following:
 
+- [ ] **Audience and depth:** the course states entry prerequisites, develops consequential ideas from foundations and retains concrete, engaging demonstrations.
+- [ ] **Scope prominence:** must-do and specialist sections are identified with source-based reasons, and essential outcomes have assessment evidence.
+- [ ] **Discipline methods:** humanities and philosophy material uses verified sources, contextual analysis and justified arguments appropriate to the field.
 - [ ] **Framework use:** applicable official/professional/discipline frameworks were selected and inspected at the relevant edition/sections; their requirements changed or confirmed concrete scope/outcome decisions.
 - [ ] **Scope audit:** authoritative textbooks, syllabi, standards or other suitable references were inspected; the declared course boundary is clear.
 - [ ] **Depth evidence:** each essential canonical item has a reference, outcome and resolvable teaching, illustration, worked-example and independent-practice evidence where applicable. Omissions and scope decisions are explained.
@@ -502,6 +583,30 @@ Use the existing coverage ledger and lesson metadata to answer the following dur
 The design record should improve the existing source of truth, not become another database that must be synchronised with it.
 
 ---
+
+### 10.1 Authoring brief and handoff
+
+Before drafting a section, give the writer the following brief through the existing topic design record. The same brief works for a human author, Claude, ChatGPT or another drafting tool.
+
+| Brief item | What to supply |
+| --- | --- |
+| Audience and level | The intellectually mature quant-trader audience, the course's actual prerequisites and the intended entry point. |
+| Scope decision | Mark each section core/must do, elective, enrichment or planned/out of scope. Identify widely taught material and specialist extensions with reasons and verified reference sections. |
+| First-principles route | State the motivating question, foundational definitions, assumptions, reasoning steps and the result or interpretation to derive. Name what may be assumed or deferred. |
+| Engagement | Choose a concrete example, puzzle, source or case that gives the reader a reason to care. Revisit it after developing the idea. |
+| Demonstrations | Specify the required diagram, proof, source analysis or worked example, including what the learner should notice and any counterexample or alternative. |
+| Independent work | Provide guided and independent tasks, a transfer or critique task, solutions or rubrics, and the evidence needed for mastery. |
+| Evidence and review | Link the source sections, existing lesson and question IDs, and review status. Mark unverified quotations, claims and missing material for checking before publication. |
+
+### 10.2 Example of a scoped brief
+
+For a single-variable calculus lesson on the Fundamental Theorem, mark the theorem and its assumptions as must-do. Start with accumulated area, form the difference quotient, bound the shrinking interval using continuity, and connect the result to evaluation by antiderivatives. Ask the learner to explain what can fail at a jump. Record a source section and lesson, example and question IDs in the owning ledger.
+
+For a history lesson on a specified period, mark source evaluation and contextual comparison as must-do. Begin with a question about the period. Compare an official account with a contemporary personal account using verified citations. Explain the evidence and limits of each, then ask the learner to defend an interpretation with another source. A specialised archival dispute is an extension unless the course promises it as a core outcome.
+
+These briefs illustrate the expected level of specificity. Confirm the references, texts and scope before using either in a published course.
+
+A generated draft is provisional. Check references and quotations against the original source, verify derivations or interpretations, and review the assembled learner path. Record the independent review and unresolved findings in the owning ledger. A model's claim that its draft meets the brief does not establish approval.
 
 ## 11. The final test
 
