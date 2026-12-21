@@ -14,6 +14,7 @@ on:
       - "scripts/test-static-export-production-routes.mjs"
       - ".github/workflows/deploy-cloudflare.yml"
       - ".github/production-release-hold.json"
+      - ".github/scripts/merge-static-export-assets.cjs"
       - "scripts/derive-static-export-build-id.mjs"
       - "scripts/test-static-export-build-id.mjs"
       # Stage the Bookkeys legacy-route restoration for the next approved static-export release.
