@@ -152,7 +152,7 @@ jobs:
             exit 0
           fi
 
-          if [[ "$AUTO_RELEASE" == "true" && -f .github/production-release-hold.json ]]; then
+          if [[ "$AUTO_RELEASE" == "true" && -f .github/production-release-hold.json ]] && node -e 'const fs = require("node:fs"); const hold = JSON.parse(fs.readFileSync(process.argv[1], "utf8")); process.exit(hold.automaticReleaseHold === true ? 0 : 1);' .github/production-release-hold.json; then
             hold_reason="$(node -e 'const fs = require("node:fs"); const hold = JSON.parse(fs.readFileSync(process.argv[1], "utf8")); process.stdout.write(hold.reason || "Explicit owner approval required.");' .github/production-release-hold.json)"
             echo "::notice::Automatic production deployment held: $hold_reason"
             echo "ready=false" >> "$GITHUB_OUTPUT"
