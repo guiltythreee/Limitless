@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
 const root = new URL("../", import.meta.url);
 const html = readFileSync(new URL("../codeforces-red/index.html", import.meta.url), "utf8");
 const catalogue = readFileSync(new URL("../codeforces-red/codeforces-problems.js", import.meta.url), "utf8");
@@ -8,6 +9,7 @@ const offline = readFileSync(new URL("../codeforces-red/codeforces-offline.js", 
 const css = readFileSync(new URL("../codeforces-red/codeforces-problems.css", import.meta.url), "utf8");
 const serviceWorker = readFileSync(new URL("../codeforces-red/codeforces-offline-sw.js", import.meta.url), "utf8");
 const storageUi = readFileSync(new URL("../codeforces-red/storage-health-ui.js", import.meta.url), "utf8");
+const productionVerifier = readFileSync(new URL("../scripts/verify-static-assets-production.mjs", import.meta.url), "utf8");
 assert.match(catalogue, /data-practice-key/, "catalogue rows expose an in-place practice action");
 assert.match(catalogue, /data-offline-select/, "catalogue rows expose selectable offline-download checkboxes");
 assert.match(catalogue, /data-offline-download/, "catalogue rows expose individual offline-download buttons");
@@ -60,4 +62,31 @@ const workspaceClose = html.lastIndexOf("</section>", offlineLibraryMarkup);
 assert.ok(workspaceClose > practiceMarkup && html.slice(workspaceClose + "</section>".length, offlineLibraryMarkup).trim() === "", "the offline library is outside the initially hidden practice workspace");
 assert.ok(offlineLibraryMarkup > workspaceClose && virtualContestMarkup > offlineLibraryMarkup, "offline library and virtual contests follow the workspace as visible catalogue sections");
 assert.ok(practiceMarkup >= 0 && virtualContestMarkup > practiceMarkup, "workspace stays between the problem catalogue and virtual contests");
+assert.match(html, /name="limitless-code-execution-base-url"/, "the execution provider is configurable without changing the editor");
+assert.ok(productionVerifier.includes('"/codeforces-red/"'), "the production smoke includes the Codeforces route");
+assert.ok(productionVerifier.includes("codeforces-practice.js"), "the production smoke checks the integrated practice controller asset");
+assert.match(practice, /function judge0SubmissionsUrl\(token\)/, "sample execution resolves through a Judge0-compatible endpoint adapter");
+assert.match(practice, /judge0SubmissionsUrl\(created\.token\)/, "submission polling uses the same configured provider");
+assert.doesNotMatch(practice, /const JUDGE0 =/, "the practice controller does not hard-code the provider URL");
+function executionEndpoint(configured) {
+  const window = { location: { origin: "https://limitless.example" } };
+  const document = {
+    readyState: "loading",
+    querySelector(selector) {
+      assert.equal(selector, 'meta[name="limitless-code-execution-base-url"]');
+      return configured == null ? null : { content: configured };
+    },
+    addEventListener() {},
+  };
+  runInNewContext(practice, { window, document, URL });
+  return window.LimitlessCodeforcesPractice.executionEndpoint;
+}
+assert.equal(executionEndpoint("https://judge0.example")(), "https://judge0.example/submissions");
+assert.equal(executionEndpoint("https://judge0.example/gateway/")("abc-123"), "https://judge0.example/gateway/submissions/abc-123");
+assert.equal(executionEndpoint("/api/judge0")(), "https://limitless.example/api/judge0/submissions");
+assert.equal(executionEndpoint("")(), "https://ce.judge0.com/submissions");
+assert.throws(() => executionEndpoint("http://judge0.example")(), /HTTPS/);
+assert.throws(() => executionEndpoint("https://user:pass@judge0.example")(), /credentials/);
+assert.throws(() => executionEndpoint("https://judge0.example/?token=secret")(), /credentials/);
+
 process.stdout.write("PASS Codeforces integrated practice UI contracts\n");
