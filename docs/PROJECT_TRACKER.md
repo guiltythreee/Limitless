@@ -1,4 +1,17 @@
-**Last updated:** 2026-12-22 (IST; main `ace4741ce9ccc04d63059f5fce180740140f5478`; production Worker `8d478f3f-c8d1-4463-a1d9-810918d52584`, verified by [deployment run #50893243752](https://github.com/guiltythreee/Limitless/actions/runs/50893243752), attempt 2).
+**Last updated:** 2026-12-22 (IST; main `41d2de04c53a3ea6d1032bf9adde525a4f333e9f`; production Worker `c9629052-1ec5-4c19-8741-0f1ca9e33eb9`, verified by [deployment run #50905531741](https://github.com/guiltythreee/Limitless/actions/runs/50905531741)).
+
+## Current checkpoint — central Downloads and Metallurgy offline pilot deployed — 2026-12-22
+
+- **Production release:** [run #50905531741](https://github.com/guiltythreee/Limitless/actions/runs/50905531741) deployed main commit `41d2de04c53a3ea6d1032bf9adde525a4f333e9f` as Worker `c9629052-1ec5-4c19-8741-0f1ca9e33eb9`. Exact-version smoke passed for `/downloads/`, its four manager assets, published routes/assets, Maths Trainer production browser/progress-backup acceptance and the production search index.
+- [PR #1065](https://github.com/guiltythreee/Limitless/pull/1065) merged the central Downloads manager and Codeforces/Math Trainer metadata adapters. The manager uses section-owned stores; it does not create a global package database. Its `/downloads/` service worker caches only the manager shell and does not cross the section boundary.
+- [PR #1067](https://github.com/guiltythreee/Limitless/pull/1067) added MT200 paper/solution downloads and selected-paper actions in the practice workspace. Chromium verified all eight files and selected-paper behavior.
+- [PR #1070](https://github.com/guiltythreee/Limitless/pull/1070) published the fresh Metallurgy export through the protected-main PR process. Its source regression, browser download acceptance, five-module isolated asset-tree build and Wrangler dry-run passed.
+- [PR #1073](https://github.com/guiltythreee/Limitless/pull/1073) added Downloads route/assets and scoped-worker assertions to the exact-Worker-version production smoke. [PR #1074](https://github.com/guiltythreee/Limitless/pull/1074) fixed the asynchronous Downloads refresh button state.
+- [PR #1064](https://github.com/guiltythreee/Limitless/pull/1064) merged Logical Reasoning's single-file offline question-set export, preserving stable IDs, grading and answer reveal while excluding learner progress.
+- **Important release-gate finding:** initial automatic release dispatches were successful but actual deployment was correctly skipped while the Metallurgy static export was stale. The export was rebuilt and merged as #1070; the subsequent run #50905531741 passed freshness and deployed successfully.
+- **Central Downloads v1:** only Codeforces and Math Trainer structured packages appear in the manager. Guesstimation, Calculus, Game Theory and Logical Reasoning HTML files, plus direct Metallurgy paper files, remain browser/OS-managed downloads and are not misrepresented as centrally indexed packages.
+- **Next offline pilots:** audit Probability, Statistics and Linear Algebra for stable topic/task IDs, complete resource closure and progress/answer boundaries before implementing any structured packs. Do not clone the Next.js applications or package whole sections by default.
+- **Compiler boundary unchanged:** Codeforces execution remains online through Judge0 CE. The hybrid local-WASM/optional remote provider design remains provider-independent and no hosted compiler infrastructure was provisioned.
 
 ## Current checkpoint — standalone downloads deployed; Codeforces compiler remains experimental — 2026-12-22
 
