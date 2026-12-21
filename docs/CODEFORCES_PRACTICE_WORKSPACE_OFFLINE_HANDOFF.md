@@ -1,36 +1,36 @@
 # Codeforces Practice Workspace and Offline Problem Library
 
-**Status:** Implementation in progress; draft PR #1011 is the current integration candidate. No production deployment has occurred.
+**Status:** Merged into `main` through [PR #1011](https://github.com/guiltythreee/Limitless/pull/1011) at merge commit `0c01bee82e198bbbae4d01ab69990a1f75a7317d` on 2026-12-22. No production deployment occurred.
 
-**Current implementation:** [PR #1011 — Codeforces practice workspace and offline problem library](https://github.com/guiltythreee/Limitless/pull/1011), branch `feature/codeforces-offline-mainline-20261221`. It was reconstructed from current `main` to avoid importing the diverged history of the original workspace branch.
+**Current implementation:** [PR #1011 — Codeforces practice workspace and offline problem library](https://github.com/guiltythreee/Limitless/pull/1011) is merged. The shipped implementation extends the existing Codeforces catalogue and Practice experience.
 
-**Superseded candidate:** [PR #972 — Integrated Codeforces Practice Workspace](https://github.com/guiltythreee/Limitless/pull/972) remains open and its branch is preserved while #1011 is validated. Do not merge both implementations.
+**Superseded candidate:** [PR #972 — Integrated Codeforces Practice Workspace](https://github.com/guiltythreee/Limitless/pull/972) is closed unmerged; its branch is preserved. Do not merge both implementations.
 
 **Related existing work:** [PR #992 — Virtual contest storage recovery](https://github.com/guiltythreee/Limitless/pull/992) is supporting storage reliability work, not the coding-workspace deliverable.
 
 ## Implementation status (2026-12-22)
 
-Implemented in PR #1011, pending exact-head CI and browser acceptance:
+Implemented and validated on final PR head `ccfc1f3ed2c9dcf48e6c4da6e691deef53b9aa09`:
 - Existing Codeforces catalogue rows launch the integrated workspace for standard and Gym problems.
 - Sanitized statement rendering, public sample extraction, C++17 editor, problem-local browser drafts, asynchronous Judge0 CE sample execution, and manual Codeforces submission handoff.
 - IndexedDB problem packages, individual catalogue downloads, selectable rows, bulk download for the current catalogue page, and a **My Offline Problems** library with open/remove actions.
 - Statement images are fetched through a same-origin Worker endpoint. The endpoint accepts HTTPS `*.codeforces.com` hosts only, rejects redirects and unsupported MIME types, and streams at most 1 MiB per image. The package caps embedded images at 4 MiB total. Unavailable images are reported; the package can still be saved with the remaining content.
 - A scoped service worker caches the Codeforces app shell and serves the cached page on navigation failure. The learner must visit the Codeforces page online once so the worker can install and populate its cache.
-- Worker/UI contract tests and a Playwright acceptance audit cover bulk and workspace download paths, image embedding, shell-cache completeness, a simulated quota failure/retry, and a new-tab offline launch with image rendering.
+- Worker/UI contracts, P6 contracts, site navigation, Content Processing Engine, shared study engine, all five static exports, Cloudflare asset-tree assembly, Virtual Contests browser acceptance, and open-source tooling validation passed on the final PR head.
+- The Playwright cold-offline acceptance passed: a new tab opened with the browser context offline, restored the IndexedDB problem package and local draft, displayed public samples, and rendered the embedded statement image.
+- Shared Studies/registry CI blockers were fixed by merged [PR #1029](https://github.com/guiltythreee/Limitless/pull/1029): Statistics readiness is correctly partial, generated Studies and curriculum-evidence projections are current, the live audit no longer invents an empty-workspace registration, and Linear Algebra coverage matches its 30 authored lessons.
 
-Not yet complete or validated:
-- Shared Studies/registry blockers were reconciled by merged PR #1029: Statistics is now correctly marked partial, the generated Studies and curriculum-evidence projections are current, the live audit no longer invents an empty-workspace registration, and Linear Algebra coverage tests reflect the 30 authored lessons. PR #1011 has been merged forward with that current main state.
-- The previous cold-offline browser timeout was a test assertion defect: the offline library displays `1 saved sample`, while the assertion expected `1 sample`. Both online and offline sample-count checks now normalize the saved label. The exact-head browser rerun is pending.
-- The real-browser cold offline test opens a new tab with the browser context offline and verifies cached navigation, IndexedDB package restoration, draft restoration, sample availability, and embedded image rendering. The Playwright audit uses an explicit browser context.
-- Service-worker installation now fails rather than activating if any required shell asset cannot be fetched; the UI contract guards against silently accepting a partial shell cache.
-- **Compiler/runtime status:** no compiler is integrated or bundled in the browser. Online C++17 sample execution sends source to the externally hosted Judge0 CE endpoint (`https://ce.judge0.com`); offline code execution is not implemented and Judge0 requires an internet connection. Self-hosted Judge0 CE remains a later backend migration; WebAssembly/local compilation is a separate product decision.
-- IndexedDB quota failures now surface through the existing CP storage-health banner and expose a retry that re-saves and refreshes the library; the Playwright audit simulates `QuotaExceededError`.
-- The offline library and Virtual Contests are siblings of the initially hidden practice workspace, not descendants; the browser/UI contracts guard against hiding the library until a problem is opened.
+## Remaining release checks and limitations
+
+- **Compiler/runtime:** no compiler is integrated or bundled in the browser. Online C++17 sample execution sends source to the externally hosted Judge0 CE endpoint (`https://ce.judge0.com`). Offline code execution is not implemented; compilation and sample execution require internet access. Hidden Codeforces tests are not downloaded, so a local sample pass is not a Codeforces verdict.
+- **Judge0 live-origin validation:** availability, CORS, rate limits, and privacy/retention have not been verified against the deployed Limitless origin. This remains a post-deployment acceptance check; no production deployment was authorized or performed.
+- Self-hosted Judge0 CE remains a later backend migration. WebAssembly/local compilation is a separate product decision.
+- Corrupt-record handling, schema upgrades, eviction recovery, package refresh, and learner-authored custom tests remain follow-up work.
+- IndexedDB quota failures surface through the existing CP storage-health banner and expose a retry that re-saves and refreshes the library; the Playwright audit simulates `QuotaExceededError`.
+- The offline library and Virtual Contests are siblings of the initially hidden practice workspace, not descendants; browser/UI contracts guard against hiding the library until a problem is opened.
 - The image proxy rejects credential-bearing URLs and URLs longer than 2,048 characters in addition to enforcing HTTPS Codeforces hostnames, supported image MIME types, redirect rejection, and byte limits.
-- The integration branch is synchronized with current `main` using a two-parent merge commit and is zero commits behind. It includes the merged Statistics/catalogue reconciliation. Corrupt-record handling, schema upgrades, eviction recovery, package refresh, and learner-authored custom tests remain follow-up work.
-- Live Judge0 availability, CORS, rate-limit and privacy/retention review remains separate from the mocked browser test.
 
-Keep these implementation facts current as PR #1011 changes.
+Keep these implementation facts current as the workspace evolves.
 
 ## Product goal
 
