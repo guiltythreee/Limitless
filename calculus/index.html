@@ -481,6 +481,10 @@
       history.replaceState(null, "", "#topic-" + topicId);
     }
 
+    // The standalone exporter reruns this module in its cloned document.
+    // Clear the server-side/live-page render first so topic buttons are not duplicated.
+    topicNav.replaceChildren();
+
     publishedTopics.forEach((topic) => {
       const button = document.createElement("button");
       button.type = "button";
