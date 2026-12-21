@@ -140,7 +140,7 @@ async function fetchUntil(path, predicate, expected) {
   let last;
   for (let attempt = 1; attempt <= 20; attempt += 1) {
     try {
-      const response = await fetch(url, { cache: "no-store", redirect: "follow", headers: versionHeaders });
+      const response = await fetch(url, { cache: "no-store", redirect: "follow", headers: { ...versionHeaders, "Cache-Control": "no-cache, no-store, max-age=0", Pragma: "no-cache" } });
       if (predicate(response)) return response;
       last = new Error(`${url.pathname}: expected ${expected}, received HTTP ${response.status}`);
     } catch (error) {
@@ -187,10 +187,27 @@ for (const path of routes) {
     }
   }
   if (path === "/game-theory/") {
+    const marker = 'data-offline-export-filename="Limitless-Game-Theory-Offline.html"';
+    const title = html.match(/<title>(.*?)<\/title>/i)?.[1] || "(no title)";
+    console.log(
+      \`Game Theory route diagnostics: responseUrl=\${response.url}; title=\${title}; marker=\${html.includes(marker)}; length=\${html.length}; cf-cache-status=\${response.headers.get("cf-cache-status")}; age=\${response.headers.get("age")}; cache-control=\${response.headers.get("cache-control")}; etag=\${response.headers.get("etag")}\`
+    );
     assert.match(html, /<title>Game Theory — Limitless Studies<\/title>/,
       "Game Theory production route must render its actual lesson page");
+    if (process.env.LIMITLESS_READ_ONLY !== "1" && !html.includes(marker)) {
+      const directUrl = new URL("/game-theory/index.html", origin);
+      const direct = await fetch(directUrl, { cache: "no-store", headers: { ...versionHeaders, "Cache-Control": "no-cache, no-store, max-age=0", Pragma: "no-cache" } });
+      const directHtml = await direct.text();
+      const bustUrl = new URL(path, origin);
+      bustUrl.searchParams.set("__limitless_asset_check", workerVersionId);
+      const bust = await fetch(bustUrl, { cache: "no-store", headers: { ...versionHeaders, "Cache-Control": "no-cache, no-store, max-age=0", Pragma: "no-cache" } });
+      const bustHtml = await bust.text();
+      console.log(
+        \`Game Theory cache diagnostics: directStatus=\${direct.status}; directUrl=\${direct.url}; directMarker=\${directHtml.includes(marker)}; directCache=\${direct.headers.get("cf-cache-status")}; bustStatus=\${bust.status}; bustUrl=\${bust.url}; bustMarker=\${bustHtml.includes(marker)}; bustCache=\${bust.headers.get("cf-cache-status")}\`
+      );
+    }
     if (process.env.LIMITLESS_READ_ONLY !== "1") {
-      assert.ok(html.includes('data-offline-export-filename="Limitless-Game-Theory-Offline.html"'),
+      assert.ok(html.includes(marker),
         "Game Theory production route must expose its standalone offline download");
     }
   }
