@@ -406,7 +406,7 @@ sort(a.begin(), a.end());</code></pre></div>
       <section id="cf-practice-workspace" class="cf-practice-workspace" hidden aria-labelledby="cf-practice-title">
         <header class="cf-practice-header">
           <div><div class="cr-eyebrow">LIMITLESS PRACTICE SESSION</div><h2 id="cf-practice-title">Problem workspace</h2><p id="cf-practice-meta">Loading problem…</p></div>
-          <button id="cf-practice-close" class="cf-practice-close" type="button" aria-label="Close practice session">← Back to catalogue</button>
+          <div class="cf-practice-header-actions"><button id="cf-offline-download" class="cf-practice-close" type="button">↓ Download for offline</button><button id="cf-practice-close" class="cf-practice-close" type="button" aria-label="Close practice session">← Back to catalogue</button></div>
         </header>
         <div class="cf-practice-layout">
           <article class="cf-practice-statement-panel">
@@ -436,7 +436,7 @@ int main() {
             <div id="cf-practice-results" class="cf-practice-results"></div>
           </aside>
         </div>
-      </section>
+      <section id="cf-offline-library" class="cf-offline-library" aria-labelledby="cf-offline-title"><header><div><div class="cr-eyebrow">YOUR DOWNLOADS</div><h3 id="cf-offline-title">My Offline Problems</h3><p>Problems saved on this device, available without an internet connection.</p></div><button id="cf-offline-refresh" type="button">Refresh library</button></header><div id="cf-offline-list" role="list" aria-live="polite"><p class="cf-empty">No problems downloaded yet.</p></div><p id="cf-offline-status" role="status"></p></section>
 
     <section class="cr-problem-explorer-section" id="cf-vc-section">
       <div class="cr-section-head">
@@ -525,6 +525,7 @@ int main() {
   <script src="./codeforces-red.js" defer></script>
   <script src="./codeforces-problems.js" defer></script>
   <script src="./codeforces-practice.js" defer></script>
+  <script src="./codeforces-offline.js" defer></script>
   <script src="./codeforces-contests.js" defer></script>
   <script src="./cp-learning-centre.js" defer></script>
   <script src="./icpc-regional.js" defer></script>
