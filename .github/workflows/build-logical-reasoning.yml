@@ -6,6 +6,8 @@ on:
       - main
     paths:
       - "logical-reasoning-source/**"
+      - "tools/typing-next-source/scripts/audit-logical-reasoning-offline.mjs"
+      - "tools/typing-next-source/package-lock.json"
       - "scripts/derive-static-export-build-id.mjs"
       - "scripts/verify-static-export-pages.mjs"
       - "scripts/test-static-export-pages.mjs"
@@ -20,6 +22,8 @@ on:
   pull_request:
     paths:
       - "logical-reasoning-source/**"
+      - "tools/typing-next-source/scripts/audit-logical-reasoning-offline.mjs"
+      - "tools/typing-next-source/package-lock.json"
       - "scripts/derive-static-export-build-id.mjs"
       - "scripts/verify-static-export-pages.mjs"
       - "scripts/test-static-export-pages.mjs"
@@ -101,6 +105,14 @@ jobs:
           echo "Logical Reasoning export verified."
       - name: Verify static-export homepage quality
         run: node scripts/verify-static-export-pages.mjs logical-reasoning-source/out --module logical-reasoning
+      - name: Install pinned Playwright acceptance runner
+        working-directory: tools/typing-next-source
+        run: npm ci
+      - name: Install Chromium for offline export acceptance
+        working-directory: tools/typing-next-source
+        run: npx playwright install --with-deps chromium
+      - name: Verify standalone Logical Reasoning practice set offline
+        run: node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs ./tools/typing-next-source/scripts/audit-logical-reasoning-offline.mjs
       - name: Upload validated Logical Reasoning export
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
