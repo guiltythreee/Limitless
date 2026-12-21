@@ -119,7 +119,7 @@
       } catch (error) {
         const extension = assetUrl.pathname.toLowerCase().split(".").pop();
         const isOptionalLegacyFont = (extension === "ttf" || extension === "woff") &&
-          error && /\\(404\\)/.test(error.message || "");
+          error && /\(404\)/.test(error.message || "");
         if (isOptionalLegacyFont) {
           const mime = extension === "ttf" ? "font/ttf" : "font/woff";
           return 'url("data:' + mime + ';base64,")';
