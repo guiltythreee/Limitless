@@ -11,7 +11,7 @@ export { gradeOfflineAnswer };
 const OFFLINE_OPTIONS: OfflineLessonExportOptions = {
   discipline: "Linear Algebra",
   filePrefix: "limitless-linear-algebra",
-  exclusionNote: "Prerequisite lessons, chapter tests, the Matrix Lab and the experiment tab are not bundled. Your Limitless progress, attempts, bookmarks and account data are not included or changed.",
+  exclusionNote: "Prerequisite lessons, chapter tests, the Analysis and Coverage tabs, the Experiment tab and Matrix Lab are not bundled. Your Limitless progress, attempts, bookmarks and account data are not included or changed.",
 };
 
 export function createOfflineLessonHtml(
