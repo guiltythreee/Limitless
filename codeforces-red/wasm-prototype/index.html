@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Limitless — local C++17 WASM prototype</title>
+  <style>
+    :root { color-scheme: dark; font: 15px/1.5 system-ui, sans-serif; background: #0b1020; color: #e8edf7; }
+    body { max-width: 960px; margin: 2rem auto; padding: 0 1rem; }
+    h1 { font-size: 1.5rem; }
+    .notice { border: 1px solid #b7791f; border-radius: 8px; padding: .8rem; background: #2b2110; }
+    button { padding: .65rem 1rem; border-radius: 8px; border: 1px solid #64748b; background: #172554; color: inherit; cursor: pointer; }
+    button:disabled { opacity: .55; cursor: wait; }
+    #summary, #offline-summary { margin: 1rem 0; font-weight: 600; }
+    #cache-status { color: #93c5fd; margin: .75rem 0; font-size: .9rem; }
+    pre { background: #111827; border: 1px solid #334155; border-radius: 8px; padding: 1rem; min-height: 12rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .pass { color: #86efac; } .fail { color: #fca5a5; } .system { color: #93c5fd; }
+  </style>
+</head>
+<body>
+  <h1>Local C++17 compiler — isolated prototype</h1>
+  <p class="notice">Prototype only. This route is not part of the production workspace. The first run downloads the pinned Clang WebAssembly toolchain from jsDelivr; the exact v22 asset size is being measured. It tests local compilation/execution, not official Codeforces judging. GNU-only features remain remote-only.</p>
+  <button id="run" type="button" disabled>Run browser WASM compatibility corpus</button>
+  <div id="cache-status" aria-live="polite">Preparing offline cache…</div>
+  <div id="summary" aria-live="polite">Not run</div>
+  <button id="offline-smoke" type="button" disabled>Run offline smoke test</button>
+  <div id="offline-summary" aria-live="polite">Offline test not run</div>
+  <pre id="results" aria-live="polite"></pre>
+  <script type="module">
+    const $ = (id) => document.getElementById(id);
+    const workerUrl = new URL("./clang-worker.mjs", import.meta.url);
+    let worker = null;
+    let output = "";
+    const write = (stream, text) => {
+      output += text;
+      const line = document.createElement("span");
+      line.className = stream;
+      line.textContent = text;
+      $("results").append(line);
+    };
+    const COMPILER_CACHE = "limitless-codeforces-compiler-v1";
+    const SHELL_CACHE = "limitless-codeforces-shell-v3";
+    const LOCAL_CACHE_URLS = [
+      "/codeforces-red/wasm-prototype/",
+      "/codeforces-red/wasm-prototype/clang-worker.mjs",
+      "/codeforces-red/wasm-prototype/wasi-host.mjs",
+      "/codeforces-red/wasm-prototype/eh.cpp",
+      "/codeforces-red/wasm-compat/fixtures.json",
+    ];
+    window.__compilerCacheEvents = [];
+    navigator.serviceWorker?.addEventListener("message", ({ data }) => {
+      if (data?.type === "compiler-cache") {
+        window.__compilerCacheEvents.push(data);
+        void refreshCacheStatus();
+      }
+    });
+    function formatBytes(value) {
+      if (!Number.isFinite(value)) return "unknown";
+      if (value < 1024 * 1024) return Math.round(value / 1024) + " KiB";
+      return (value / (1024 * 1024)).toFixed(1) + " MiB";
+    }
+    async function getWorkerVersion() {
+      const controller = navigator.serviceWorker.controller;
+      if (!controller) throw new Error("The Codeforces offline service worker does not control this page.");
+      return await new Promise((resolve, reject) => {
+        const channel = new MessageChannel();
+        const timer = setTimeout(() => reject(new Error("Timed out checking the offline worker version.")), 5000);
+        channel.port1.onmessage = ({ data }) => {
+          clearTimeout(timer);
+          resolve(data);
+        };
+        controller.postMessage({ type: "get-version" }, [channel.port2]);
+      });
+    }
+    async function refreshCacheStatus() {
+      try {
+        const cache = await caches.open(COMPILER_CACHE);
+        const keys = await cache.keys();
+        const urls = keys.map((request) => request.url);
+        const estimate = await navigator.storage?.estimate?.() || {};
+        const persisted = await navigator.storage?.persisted?.() || false;
+        const hasCore = urls.some((url) => url.includes("llvm.core.wasm"));
+        const hasResources = urls.some((url) => url.includes("llvm-resources.tar"));
+        $("cache-status").textContent =
+          keys.length + " compiler assets cached; storage " + formatBytes(estimate.usage) +
+          " / " + formatBytes(estimate.quota) + "; persistent storage " + (persisted ? "granted" : "not granted") +
+          (hasCore && hasResources ? "; offline compiler ready" : "; compiler cache incomplete");
+        $("offline-smoke").disabled = !(hasCore && hasResources && navigator.serviceWorker?.controller);
+        window.__compilerCacheStats = {
+          count: keys.length, urls, usage: estimate.usage, quota: estimate.quota,
+          persisted, hasCore, hasResources, controlled: Boolean(navigator.serviceWorker?.controller),
+        };
+        return window.__compilerCacheStats;
+      } catch (error) {
+        $("cache-status").textContent = "Compiler cache status unavailable: " + (error?.message || String(error));
+        $("offline-smoke").disabled = true;
+        return null;
+      }
+    }
+    async function prepareOfflineShell() {
+      if (!("serviceWorker" in navigator) || !("caches" in window)) {
+        throw new Error("This browser does not support the offline service worker/cache APIs.");
+      }
+      try {
+        await navigator.serviceWorker.register("/codeforces-red/codeforces-offline-sw.js", { scope: "/codeforces-red/" });
+      } catch (error) {
+        if (!navigator.serviceWorker.controller) throw error;
+      }
+      await navigator.serviceWorker.ready;
+      if (!navigator.serviceWorker.controller) {
+        await new Promise((resolve, reject) => {
+          const timer = setTimeout(() => reject(new Error("Offline service worker did not take control.")), 15000);
+          navigator.serviceWorker.addEventListener("controllerchange", () => {
+            clearTimeout(timer);
+            resolve();
+          }, { once: true });
+        });
+      }
+      const version = await getWorkerVersion();
+      if (version.shellCache !== SHELL_CACHE || version.compilerCache !== COMPILER_CACHE) {
+        throw new Error("Expected the updated Codeforces offline worker; received " + JSON.stringify(version));
+      }
+      if (navigator.onLine) {
+        const shell = await caches.open(SHELL_CACHE);
+        await shell.addAll(LOCAL_CACHE_URLS);
+      }
+      window.__offlineShellReady = true;
+      await refreshCacheStatus();
+      return true;
+    }
+    const shellReady = prepareOfflineShell().then((ready) => {
+      $("run").disabled = false;
+      return ready;
+    }).catch((error) => {
+      $("cache-status").textContent = "Offline cache setup failed: " + (error?.message || String(error));
+      $("run").disabled = false;
+      return false;
+    });
+
+    function newWorker() {
+      worker = new Worker(workerUrl, { type: "module" });
+      return worker;
+    }
+    function runCase(item, options = {}) {
+      return new Promise((resolve, reject) => {
+        if (!worker) newWorker();
+        let readyTimer = null;
+        let compileTimer = null;
+        const compileTimeoutMs = 120000;
+        const onMessage = ({ data }) => {
+          if (data.type === "status" && data.status === "ready") {
+            clearTimeout(compileTimer);
+            if (options.timeoutMs) readyTimer = setTimeout(() => {
+              worker?.terminate();
+              worker = null;
+              resolve({ timedOut: true });
+            }, options.timeoutMs);
+          }
+          if (data.type === "download-progress" && data.percent % 25 === 0) {
+            write("system", "Compiler download: " + data.percent + "%\n");
+          }
+          if (data.type === "output") write(data.stream, data.text);
+          if (data.type === "done") {
+            clearTimeout(readyTimer);
+            clearTimeout(compileTimer);
+            resolve(data);
+          }
+        };
+        worker.onmessage = onMessage;
+        worker.onerror = (error) => {
+          clearTimeout(readyTimer);
+          clearTimeout(compileTimer);
+          reject(new Error(error.message || "Compiler worker failed"));
+        };
+        compileTimer = setTimeout(() => {
+          worker?.terminate();
+          worker = null;
+          reject(new Error("Compiler did not finish compiling within " + compileTimeoutMs + " ms"));
+        }, compileTimeoutMs);
+        worker.postMessage({
+          type: "run",
+          code: item.source,
+          stdin: item.stdin || "",
+          outputLimitChars: options.outputLimitChars,
+        });
+      });
+    }
+    function assert(condition, message) {
+      if (!condition) throw new Error(message);
+    }
+    $("run").addEventListener("click", async () => {
+      $("run").disabled = true;
+      $("results").textContent = "";
+      $("summary").dataset.status = "running";
+      $("summary").textContent = "Loading compiler and running fixtures…";
+      let passed = 0;
+      let failed = 0;
+      try {
+        const offlineReady = await shellReady;
+        assert(offlineReady, "The existing Codeforces offline worker is not ready.");
+        const persistRequest = navigator.storage?.persist ? navigator.storage.persist() : Promise.resolve(false);
+        const persisted = await persistRequest.catch(() => false);
+        write("system", "Persistent storage request: " + (persisted ? "granted" : "not granted") + "\\n");
+        const manifest = await fetch("../wasm-compat/fixtures.json", { cache: "no-store" }).then((response) => {
+          if (!response.ok) throw new Error("Could not load the shared compatibility manifest.");
+          return response.json();
+        });
+        for (const item of manifest.portableRequired) {
+          const outputStart = output.length;
+          const result = await runCase(item);
+          assert(result.compileStatus === "success", item.id + ": local compile failed");
+          assert(result.exitCode === 0, item.id + ": non-zero exit code " + result.exitCode);
+          assert(output.slice(outputStart).includes(item.stdout), item.id + ": expected stdout was not emitted in this run");
+          write("pass", "PASS portable/" + item.id + "\n");
+          passed += 1;
+        }
+        for (const item of manifest.remoteOnly) {
+          const result = await runCase(item);
+          assert(result.compileStatus === "failed", item.id + ": GNU-only fixture unexpectedly compiled locally");
+          write("pass", "PASS remote-only/" + item.id + " rejected locally\n");
+          passed += 1;
+        }
+        const compileError = manifest.harness.find((item) => item.id === "compile-error");
+        const compileResult = await runCase(compileError);
+        assert(compileResult.compileStatus === "failed", "invalid source did not fail compilation");
+        write("pass", "PASS harness/compile-error\n");
+        passed += 1;
+
+        const outputCase = manifest.harness.find((item) => item.id === "output-cap");
+        const outputResult = await runCase(outputCase, { outputLimitChars: 1024 });
+        assert(outputResult.reason === "output-limit", "output flood was not stopped by the worker cap");
+        write("pass", "PASS harness/output-cap\n");
+        passed += 1;
+
+        const memoryCase = manifest.harness.find((item) => item.id === "memory-cap");
+        const memoryOutputStart = output.length;
+        const memoryResult = await runCase(memoryCase);
+        const memoryOutput = output.slice(memoryOutputStart);
+        assert(memoryResult.compileStatus === "success", "memory-cap fixture did not compile");
+        assert(memoryResult.exitCode !== 0 || memoryOutput.includes("allocation-failed"), "program exceeded the configured WASM memory ceiling");
+        write("pass", "PASS harness/memory-cap\n");
+        passed += 1;
+
+        const timeoutCase = manifest.harness.find((item) => item.id === "timeout");
+        const timeoutResult = await runCase(timeoutCase, { timeoutMs: 500 });
+        assert(timeoutResult.timedOut === true, "infinite loop was not terminated by the page watchdog");
+        write("pass", "PASS harness/timeout\n");
+        passed += 1;
+
+        $("summary").dataset.status = "complete";
+        $("summary").textContent = "PASS — " + passed + " compiler prototype checks";
+        await refreshCacheStatus();
+      } catch (error) {
+        failed += 1;
+        write("fail", "FAIL " + (error?.message || String(error)) + "\n");
+        $("summary").dataset.status = "failed";
+        $("summary").textContent = "FAIL — " + passed + " passed, " + failed + " failed";
+      } finally {
+        worker?.terminate();
+        worker = null;
+        $("run").disabled = false;
+        await refreshCacheStatus();
+      }
+    });
+
+    $("offline-smoke").addEventListener("click", async () => {
+      $("offline-smoke").disabled = true;
+      $("offline-summary").dataset.status = "running";
+      $("offline-summary").textContent = "Running with the browser network disabled…";
+      try {
+        assert(!navigator.onLine, "Offline smoke test must run with the browser network disabled.");
+        assert(await shellReady, "Offline service worker is not controlling this page.");
+        const manifest = await fetch("../wasm-compat/fixtures.json", { cache: "no-store" }).then((response) => response.json());
+        const item = manifest.portableRequired[0];
+        const outputStart = output.length;
+        const result = await runCase(item);
+        assert(result.compileStatus === "success" && result.exitCode === 0, "Cached compiler failed during offline execution.");
+        assert(output.slice(outputStart).includes(item.stdout), "Offline compiler output did not match the fixture.");
+        $("offline-summary").dataset.status = "complete";
+        $("offline-summary").textContent = "PASS — cached compiler compiled and ran C++17 with the network disabled";
+      } catch (error) {
+        $("offline-summary").dataset.status = "failed";
+        $("offline-summary").textContent = "FAIL — " + (error?.message || String(error));
+      } finally {
+        worker?.terminate();
+        worker = null;
+        await refreshCacheStatus();
+      }
+    });
+  </script>
+</body>
+</html>
