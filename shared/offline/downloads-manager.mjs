@@ -94,6 +94,7 @@ function readCodeforcesPackages() {
           sizeBytes: estimateRecordBytes(record),
           status: valid ? "Available offline" : "Needs attention",
           statusTone: valid ? "ready" : "warning",
+          canRemove: true,
           capabilities: ["Statement", "Public samples", "Local draft editing"],
           limitations,
           href: "/codeforces-red/#cf-offline-library",
@@ -154,6 +155,7 @@ async function listMathTrainerPack() {
     assetCount: Number(status.assetCount) || null,
     status: "Available offline",
     statusTone: "ready",
+    canRemove: status.canRemove === true,
     capabilities: ["Reload the app", "Offline mental-arithmetic practice"],
     limitations: ["Progress stays in this browser and is not part of the static pack.", "Account sync and cloud features need an internet connection."],
     href: "/tools/math/",
@@ -175,6 +177,64 @@ export async function listDownloads() {
   });
   packages.sort((a, b) => String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")));
   return { packages, errors };
+}
+
+
+async function removeCodeforcesPackage(packageId) {
+  const id = String(packageId || "").replace(/^codeforces:/, "");
+  if (!id || id.length > 120) throw new Error("The selected Codeforces package ID is invalid.");
+  const db = await openExistingDatabase(CODEFORCES_DB);
+  return new Promise((resolve, reject) => {
+    let transaction;
+    try {
+      transaction = db.transaction(CODEFORCES_STORE, "readwrite");
+      transaction.objectStore(CODEFORCES_STORE).delete(id);
+    } catch (error) {
+      db.close();
+      reject(error);
+      return;
+    }
+    transaction.oncomplete = () => { db.close(); resolve(); };
+    transaction.onerror = () => { db.close(); reject(transaction.error || new Error("Could not remove the saved Codeforces problem.")); };
+    transaction.onabort = () => { db.close(); reject(transaction.error || new Error("Removing the saved Codeforces problem was interrupted.")); };
+  });
+}
+
+async function removeMathTrainerPack() {
+  if (!("serviceWorker" in navigator)) throw new Error("Math Trainer offline removal is not supported by this browser.");
+  const scope = new URL(MATH_SCOPE_PATH, window.location.origin).href;
+  const registration = await navigator.serviceWorker.getRegistration(scope);
+  if (!registration) throw new Error("The Math Trainer offline worker is not registered on this device.");
+  const worker = registration.active || registration.waiting || registration.installing;
+  if (!worker) throw new Error("The Math Trainer offline worker is not active.");
+  return new Promise((resolve, reject) => {
+    const channel = new MessageChannel();
+    const timeout = window.setTimeout(() => {
+      channel.port1.close();
+      reject(new Error("Math Trainer did not respond to the package removal request. Open Math Trainer online to update its offline worker, then retry."));
+    }, MATH_PACK_STATUS_TIMEOUT_MS);
+    channel.port1.onmessage = event => {
+      const data = event.data || {};
+      if (data.type !== "REMOVED" && data.type !== "ERROR") return;
+      window.clearTimeout(timeout);
+      channel.port1.close();
+      if (data.type === "REMOVED") resolve(data);
+      else reject(new Error(data.message || "Could not remove the Math Trainer offline pack."));
+    };
+    try { worker.postMessage({ type: "REMOVE_OFFLINE_PACK" }, [channel.port2]); }
+    catch (error) {
+      window.clearTimeout(timeout);
+      channel.port1.close();
+      reject(error);
+    }
+  });
+}
+
+export async function removeDownload(item) {
+  if (!item || item.canRemove !== true) throw new Error("This section does not currently support central removal.");
+  if (item.source === "codeforces") return removeCodeforcesPackage(item.id);
+  if (item.source === "math-trainer") return removeMathTrainerPack();
+  throw new Error("This package must be removed from its owning section.");
 }
 
 export async function getStorageEstimate() {
