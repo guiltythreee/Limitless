@@ -207,7 +207,7 @@ export default function Home() {
           <div className="art-text">
             <div className="eyebrow mb-5">A chamber of linear thought</div>
             <h1 className="serif max-w-3xl text-4xl leading-[1.1] text-parchment sm:text-5xl md:text-7xl">Learn the language<br/><span className="italic text-gold">of linear maps.</span></h1>
-            <p className="mt-6 max-w-xl text-sm leading-7 text-dim md:text-base">Enter the archive of linear algebra. Begin with vectors and linear systems, advance through matrix algebra, inverses and LU factorisation, and open the later sequences toward vector spaces, eigenvalues and the singular value decomposition.</p>
+            <p className="mt-6 max-w-xl text-sm leading-7 text-dim md:text-base">Enter the archive of linear algebra. Begin with vectors and linear systems, build through matrices, subspaces, orthogonality and eigenvalues, and finish with the singular value decomposition and its applications to regression, covariance and Markov chains.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <button onClick={() => { chooseLesson(visibleLessons.find(l => !completed.includes(l.id))?.id ?? visibleLessons[0]?.id ?? lessons[0].id); document.getElementById("study")?.scrollIntoView({ behavior: "smooth" }); }} className="border border-gold/70 bg-gold px-5 py-3 text-xs font-bold uppercase tracking-[.15em] text-ongold transition hover:bg-goldhi">Continue learning <span className="ml-2">→</span></button>
               <button onClick={() => { setTab("experiment"); document.getElementById("study")?.scrollIntoView({ behavior: "smooth" }); }} className="border border-gold/25 bg-ink/55 px-5 py-3 text-xs uppercase tracking-[.15em] text-gold transition hover:bg-gold/10">Explore a 2×2 matrix</button>
@@ -318,7 +318,7 @@ export default function Home() {
         <div className="mx-auto max-w-[1440px] px-5 py-12 md:px-10 md:py-16">
           <div className="eyebrow art-text mb-3">The ascent</div>
           <h2 className="serif art-text text-3xl md:text-4xl">A path through the geometry of linear maps</h2>
-          <p className="art-text mt-3 max-w-2xl text-sm leading-6 text-dim">Master each layer before advancing. The sequences run from 09 down to 00. Sealed sequences open as their lessons are written.</p>
+          <p className="art-text mt-3 max-w-2xl text-sm leading-6 text-dim">Master each layer before advancing. The sequences run from 09 down to 00.</p>
           <div className="mt-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">{ranks.map((rank) => { const inRank = lessons.filter((lesson) => lesson.rank === rank.num); const done = inRank.filter((lesson) => completed.includes(lesson.id)).length; const sealed = inRank.length === 0; return <div key={rank.num} className={`panel p-5 ${sealed ? "opacity-60" : ""}`}><div className="flex items-center justify-between"><span className="serif text-2xl text-gold">{pad2(rank.num)}</span><span className="text-[9px] uppercase tracking-[.15em] text-faint">{sealed ? "Sealed" : `${done} / ${inRank.length} lessons`}</span></div><h3 className="serif mt-5 text-xl">{rank.name}</h3><p className="mt-2 text-xs leading-5 text-dim">{rank.detail}</p><div className="mt-5 h-px bg-gold/15"/></div>; })}</div>
         </div>
       </section>
