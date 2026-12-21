@@ -35,7 +35,8 @@ This is selective offline learning, not a blanket claim that every Limitless fea
 
 Evidence inspected on the baseline:
 - `docs/OFFLINE_DOWNLOADS_STANDARD.md` — existing artifact-selection, privacy, package, validation and release rules.
-- `shared/offline/standalone-export.js` — shared standalone HTML packaging helper used by the Guesstimation, Calculus and Game Theory exports.
+- `shared/offline/standalone-export.js` — shared whole-page standalone HTML packaging helper used by the Guesstimation, Calculus and Game Theory exports.
+- `logical-reasoning-source/app/lib/offline-export.ts` and `probability-source/app/lib/offline-export.ts` — module-owned selected-content renderers for question sets and lessons. They serialize only content and grading data, not the surrounding application or learner-progress store.
 - `codeforces-red/codeforces-offline.js` and `codeforces-red/codeforces-offline-sw.js` — Codeforces package/library lifecycle, IndexedDB records, scoped shell cache, refresh/remove and local drafts.
 - `tools/math/offline.js`, `tools/math/offline-sw.js`, `tools/math/offline-manifest.cjs` — Math Trainer's scoped static asset package, staged cache promotion and failure recovery.
 - `shared/site-nav.mjs` and root `index.html` — canonical global navigation and home entry points.
@@ -44,7 +45,7 @@ Evidence inspected on the baseline:
 - Merged PR [#1047](https://github.com/guiltythreee/Limitless/pull/1047) — Guesstimation standalone export.
 - Merged PR [#1056](https://github.com/guiltythreee/Limitless/pull/1056) — Calculus and Game Theory standalone exports.
 
-**Architecture decision:** The existing implementations own their own data and runtime boundaries. The shared standalone exporter owns portable single-file HTML packaging only. Codeforces and Math Trainer retain their section-scoped IndexedDB/Cache Storage implementations. The common Downloads view and its first two adapters are now implemented; v1 federates package metadata and safe removal without moving section data into a new global database. Section-owned UIs remain responsible for initiating downloads and updates.
+**Architecture decision:** The existing implementations own their own data and runtime boundaries. The shared standalone exporter owns whole-page app-snapshot packaging for self-contained experiences; module-owned inline renderers own selected question-set/lesson files where cloning the app would carry framework runtime or progress UI. Codeforces and Math Trainer retain their section-scoped IndexedDB/Cache Storage implementations. The common Downloads view and its first two adapters are implemented; v1 federates package metadata and safe removal without moving section data into a new global database. Section-owned UIs remain responsible for initiating downloads and updates.
 
 No external dependency is justified by the inspected local code. Browser-native Blob, Fetch, IndexedDB, Cache Storage and StorageManager APIs remain the default primitives. Do not add Workbox, a second PWA framework, a global service worker or a new database without a demonstrated compatibility gap and a separate reuse decision.
 
