@@ -98,6 +98,18 @@ try {
   assert.ok(downloadedPayload);
   const downloadedData = JSON.parse(downloadedPayload[1]);
   assert.ok(downloadedData.questions.length > 0, "the Practice button must export the selected question pool");
+  assert.ok(downloadedHtml.length < 1_000_000, "the full question set should remain a small standalone file");
+
+  await uiPage.getByLabel("What to practise").selectOption("all");
+  const [archiveDownload] = await Promise.all([uiPage.waitForEvent("download"), downloadButton.click()]);
+  const archivePath = path.join(directory, "all-questions.html");
+  await archiveDownload.saveAs(archivePath);
+  const archiveHtml = readFileSync(archivePath, "utf8");
+  const archivePayload = archiveHtml.match(/<script type="application\\/json" id="offline-question-data">([\\s\\S]*?)<\\/script>/);
+  assert.ok(archivePayload);
+  const archiveData = JSON.parse(archivePayload[1]);
+  assert.equal(archiveData.questions.length, allQuestions.length, "the archive option must export every stable question key");
+  assert.equal(new Set(archiveData.questions.map((question) => question.key)).size, allQuestions.length, "the archive must not duplicate question keys");
 
   const uiOfflineContext = await browser.newContext();
   const uiOfflinePage = await uiOfflineContext.newPage();
@@ -135,6 +147,11 @@ try {
   assert.equal(await page.evaluate(() => navigator.onLine), false, "the browser must remain offline after reload");
 
   const singleCorrect = single.item.answer;
+  const singleWrong = single.item.options.findIndex((_, index) => index !== singleCorrect);
+  await page.locator("#options input").nth(singleWrong).check();
+  await page.getByRole("button", { name: "Check answer" }).click();
+  assert.match(await page.locator("#feedback").textContent(), /Not correct/);
+  await page.getByRole("button", { name: "Try again" }).click();
   await page.locator("#options input").nth(singleCorrect).check();
   await page.getByRole("button", { name: "Check answer" }).click();
   assert.match(await page.locator("#feedback").textContent(), /Correct/);
@@ -146,6 +163,10 @@ try {
   await page.getByRole("button", { name: "Check answer" }).click();
   if (multiQuestion.item.answers?.length > 1) {
     assert.match(await page.locator("#feedback").textContent(), /Partially correct/);
+    await page.getByRole("button", { name: "Try again" }).click();
+    for (const correctIndex of multiQuestion.item.answers) await page.locator("#options input").nth(correctIndex).check();
+    await page.getByRole("button", { name: "Check answer" }).click();
+    assert.match(await page.locator("#feedback").textContent(), /Correct/);
   } else {
     assert.match(await page.locator("#feedback").textContent(), /Correct/);
   }
