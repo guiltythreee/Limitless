@@ -12,6 +12,6 @@ Run the native GNU++17 reference sanity check with:
 node codeforces-red/wasm-compat/run-native.mjs
 ```
 
-This confirms the fixtures and expected outputs against the GNU++17 reference compiler available in CI/development. It does **not** validate the WASM compiler. The next prototype step must run these same fixtures through the pinned WASM engine and compare supported outputs with Judge0.
+This confirms the fixtures and expected outputs against the GNU++17 reference compiler available in CI/development. The existing `.github/workflows/open-source-tooling.yml` browser-quality job runs this command for Codeforces changes. It does **not** validate the WASM compiler. The next prototype step must run these same fixtures through the pinned WASM engine and compare supported outputs with Judge0.
 
 A local sample pass is never an official Codeforces verdict. Unsupported compiler features must be reported distinctly from wrong answers; never silently transmit source to the remote provider after a local failure.
