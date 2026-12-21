@@ -76,9 +76,6 @@ try {
   };
   await writeFile(join(OUTPUT, "asset-manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
   const totalChunks = assets.reduce((sum, asset) => sum + asset.chunks.length, 0);
-  const maxChunkBytes = Math.max(...assets.flatMap(asset => asset.chunks.map(chunk =>
-    Number(chunk.match(/part-(\d+)/)?.[1] ?? 0) === -1 ? 0 : 0
-  )));
   const fileEntries = await readdir(join(OUTPUT, "gen"));
   assert.ok(fileEntries.length >= packageFiles.length, "Runtime chunk output is incomplete.");
   console.log(JSON.stringify({
@@ -88,7 +85,7 @@ try {
     unpackedBytes: metadata.unpackedSize,
     sourceAssets: assets.map(({ path, size, sha256, chunks }) => ({ path, size, sha256, chunks })),
     chunkCount: totalChunks,
-    maxChunkBytes: Math.min(CHUNK_BYTES, Math.max(...assets.map(asset => asset.size))),
+    maxChunkBytes: CHUNK_BYTES,
     generatedFiles: fileEntries.length,
     outputDirectory: relative(process.cwd(), OUTPUT),
   }, null, 2));
