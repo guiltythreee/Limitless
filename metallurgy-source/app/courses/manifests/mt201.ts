@@ -4,10 +4,9 @@
 // Source of truth: public/data/mt201/index.json + ch01..ch17.json
 // Pipeline: scripts/sync-mt201.mjs  (JS bank -> per-chapter JSON)
 //
-// Capabilities reflect what the live MT201 app actually ships today:
-// a flat chapter list of MCQs, a quiz player and a timed exam. NO theory
-// reader, NO tools, NO XP/mastery/goals. Verified against the JSON here by
-// scripts/validate-courses.mjs (17 topics, 379 questions).
+// Capabilities reflect the live MT201 app: chapter-wise MCQs, a shared theory
+// reader backed by public/data/mt201/lessons, a quiz player and a timed exam.
+// No course-specific tools or XP reward ledger are declared here.
 
 import { contentCapabilities } from "../content";
 import type { CourseManifest } from "../types";
@@ -48,14 +47,14 @@ export const MT201_MANIFEST: CourseManifest = {
   }),
   units: [], // MT201 has no module grouping in its source
   topics: [
-    { id: "ch01", num: 1, title: "Foundations & System Concepts", count: 15, hasLesson: false },
-    { id: "ch02", num: 2, title: "Zeroth Law & Temperature", count: 8, hasLesson: false },
-    { id: "ch03", num: 3, title: "First Law, Work & Internal Energy", count: 20, hasLesson: false },
-    { id: "ch04", num: 4, title: "Enthalpy & Heat Capacity", count: 22, hasLesson: false },
-    { id: "ch05", num: 5, title: "Thermochemistry & Hess's Law", count: 26, hasLesson: false },
-    { id: "ch06", num: 6, title: "Second Law & Entropy", count: 27, hasLesson: false },
-    { id: "ch07", num: 7, title: "Third Law & Absolute Entropy", count: 14, hasLesson: false },
-    { id: "ch08", num: 8, title: "Free Energy, Maxwell & Gibbs-Helmholtz", count: 28, hasLesson: false },
+    { id: "ch01", num: 1, title: "Foundations & System Concepts", count: 15, hasLesson: true },
+    { id: "ch02", num: 2, title: "Zeroth Law & Temperature", count: 8, hasLesson: true },
+    { id: "ch03", num: 3, title: "First Law, Work & Internal Energy", count: 20, hasLesson: true },
+    { id: "ch04", num: 4, title: "Enthalpy & Heat Capacity", count: 22, hasLesson: true },
+    { id: "ch05", num: 5, title: "Thermochemistry & Hess's Law", count: 26, hasLesson: true },
+    { id: "ch06", num: 6, title: "Second Law & Entropy", count: 27, hasLesson: true },
+    { id: "ch07", num: 7, title: "Third Law & Absolute Entropy", count: 14, hasLesson: true },
+    { id: "ch08", num: 8, title: "Free Energy, Maxwell & Gibbs-Helmholtz", count: 28, hasLesson: true },
     { id: "ch09", num: 9, title: "Chemical Potential, Gibbs-Duhem, Activity & Fugacity", count: 38, hasLesson: false },
     { id: "ch10", num: 10, title: "Solutions, Regular/Sub-regular & Spinodal", count: 38, hasLesson: false },
     { id: "ch11", num: 11, title: "Ellingham Diagrams & Reduction", count: 32, hasLesson: false },
