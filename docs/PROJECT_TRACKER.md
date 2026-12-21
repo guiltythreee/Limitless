@@ -1,4 +1,4 @@
-**Last updated:** 2026-12-22 (IST; main is 561a29d4298f7bf602cedd5bd9f313423e2ba53f. Production Worker db1fc05a-97e4-498e-a7b5-8b07551a844a was deployed from that commit by [run #50888650911](https://github.com/guiltythreee/Limitless/actions/runs/50888650911)).
+**Last updated:** 2026-12-22 (IST; release commit 561a29d4298f7bf602cedd5bd9f313423e2ba53f was deployed as Worker db1fc05a-97e4-498e-a7b5-8b07551a844a by [run #50888650911](https://github.com/guiltythreee/Limitless/actions/runs/50888650911)).
 
 ## Current checkpoint — five refreshed exports merged; production release verified — 2026-12-22
 
