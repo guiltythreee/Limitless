@@ -38,6 +38,7 @@ function sanitizeRenderedSection(html: string, sectionId: string): string {
     }
 
     const clean = document.createElement(tag.toLowerCase());
+    if (tag === "DIV" && element.classList.contains("statistics-table")) clean.className = "statistics-table";
     if (tag === "TD" || tag === "TH") {
       for (const name of ["colspan", "rowspan", "scope"]) {
         const value = element.getAttribute(name);
