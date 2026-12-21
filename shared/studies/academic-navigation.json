@@ -406,7 +406,7 @@
       "id": "statistics-subject",
       "title": "Statistics",
       "breadcrumbTitle": "Statistics",
-      "description": "Statistical methods, data analysis and inference.",
+      "description": "Five chapters on descriptive statistics, random variables, sampling distributions and estimation.",
       "kind": "subject",
       "parentId": "statistics",
       "route": "statistics/studies/",
