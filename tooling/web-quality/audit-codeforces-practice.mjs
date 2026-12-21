@@ -242,6 +242,23 @@ try {
   await page.evaluate((problem) => window.LimitlessCodeforcesPractice.open(problem), standardProblem);
   await page.waitForFunction(() => document.getElementById("cf-practice-sample-count")?.textContent?.includes("1 sample"), null, { timeout: 20000 });
   await page.locator("#cf-practice-code").fill(code);
+  await page.locator('#cf-problem-list [data-offline-select="2000-A"]').check();
+  await page.locator("#cf-offline-download-selected").click();
+  await page.waitForFunction(async () => {
+    const request = indexedDB.open("limitless-codeforces-offline", 1);
+    const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
+    const record = await new Promise((resolve, reject) => { const get = db.transaction("problems", "readonly").objectStore("problems").get("2000-A"); get.onsuccess = () => resolve(get.result); get.onerror = () => reject(get.error); });
+    db.close();
+    return Boolean(record?.assetSummary?.embedded === 1);
+  }, null, { timeout: 15000 });
+  await page.locator('[data-offline-remove="2000-A"]').click();
+  await page.waitForFunction(async () => {
+    const request = indexedDB.open("limitless-codeforces-offline", 1);
+    const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
+    const record = await new Promise((resolve, reject) => { const get = db.transaction("problems", "readonly").objectStore("problems").get("2000-A"); get.onsuccess = () => resolve(get.result); get.onerror = () => reject(get.error); });
+    db.close();
+    return !record;
+  }, null, { timeout: 10000 });
   await page.locator("#cf-offline-download").click();
   await page.waitForFunction(async () => {
     const request = indexedDB.open("limitless-codeforces-offline", 1);
