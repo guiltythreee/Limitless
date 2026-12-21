@@ -70,7 +70,7 @@
     if ((base.protocol !== 'https:' && base.origin !== window.location.origin) || base.username || base.password || base.search || base.hash) {
       throw new Error('The code-execution endpoint must use HTTPS (or this app origin) and cannot contain credentials or query parameters.');
     }
-    const path = base.pathname.replace(/\\/+$/, '') + '/submissions' + (token == null ? '' : '/' + encodeURIComponent(String(token)));
+    const path = base.pathname.replace(/\/+$/, '') + '/submissions' + (token == null ? '' : '/' + encodeURIComponent(String(token)));
     base.pathname = path;
     return base.href;
   }
