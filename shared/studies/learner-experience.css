@@ -357,3 +357,8 @@ html:not([data-theme="light"]) .learner-experience .hm-hero {
   .calculus-page .calculus-topbar-title { min-width: 0; }
   .calculus-page .calculus-topbar-title small { display: none; }
 }
+
+.calculus-page .study-topbar {
+  border-bottom: 1px solid var(--le-line);
+  box-shadow: 0 1px 0 var(--le-glow), 0 10px 30px rgba(0,0,0,.12);
+}
