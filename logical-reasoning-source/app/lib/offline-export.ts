@@ -140,7 +140,8 @@ function render(){
   $("explanation").textContent=item.explanation;$("answer").textContent=answerLabel(item)
  }else{$("feedback").textContent="";$("explanation").textContent="";$("answer").textContent=""}
  $("previous").disabled=index===0;$("next").disabled=index===data.questions.length-1;
- $("check").disabled=Boolean(saved?.result)||!saved?.picked?.length;$("check").textContent=saved?.result?"Answer checked":"Check answer";updateCheckButton()
+ $("check").hidden=Boolean(saved?.result);$("retry").hidden=!saved?.result;
+ $("check").disabled=Boolean(saved?.result)||!saved?.picked?.length;$("check").textContent="Check answer";updateCheckButton()
 }
 $("retry").addEventListener("click",()=>{state.delete(index);render()});
 $("check").addEventListener("click",()=>{
