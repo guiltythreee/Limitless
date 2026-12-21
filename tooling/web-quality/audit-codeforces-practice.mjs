@@ -280,6 +280,7 @@ try {
   await page.waitForFunction(() => !document.querySelector(".cf-storage-health"), null, { timeout: 10000 });
   if (!(await page.locator("#cf-offline-status").textContent()).includes("after browser storage recovered")) fail("successful storage retry did not update the download status");
   await page.locator("#cf-offline-refresh").click();
+  if (!(await page.locator('[data-offline-id="2000-A"]').textContent()).includes("Statement images checked")) fail("a complete package was not identified as having its detected statement images stored");
   await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
   await page.locator('[data-offline-open="2000-A"]').waitFor({ state: "visible", timeout: 15000 });
   await page.waitForFunction(() => Boolean(navigator.serviceWorker?.controller), null, { timeout: 15000 });
