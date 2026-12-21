@@ -4,19 +4,39 @@
   const DB_VERSION = 1;
   const STORE = 'problems';
   const $ = id => document.getElementById(id);
+  const STORAGE_OWNER = 'Codeforces offline library';
   let dbPromise;
+  function reportStorageFailure(operation, error, retry) {
+    window.LimitlessStorageHealth?.reportFailure({ owner: STORAGE_OWNER, key: DB_NAME, operation, error, retry });
+  }
+  function reportStorageRecovered(operation) {
+    window.LimitlessStorageHealth?.reportRecovered(STORAGE_OWNER, DB_NAME, operation);
+  }
+  async function retryOpenDb() {
+    try { await openDb(); reportStorageRecovered('read'); return true; }
+    catch { return false; }
+  }
   function openDb() {
     if (dbPromise) return dbPromise;
-    dbPromise = new Promise((resolve, reject) => {
+    const pending = new Promise((resolve, reject) => {
       if (!('indexedDB' in window)) return reject(new Error('This browser does not support offline problem storage.'));
       const request = indexedDB.open(DB_NAME, DB_VERSION);
       request.onupgradeneeded = () => {
         const db = request.result;
         if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'id' });
       };
-      request.onsuccess = () => resolve(request.result);
+      request.onsuccess = () => {
+        const db = request.result;
+        db.onversionchange = () => { db.close(); dbPromise = null; };
+        resolve(db);
+      };
       request.onerror = () => reject(request.error || new Error('Could not open offline storage.'));
       request.onblocked = () => reject(new Error('Offline storage upgrade is blocked by another open Limitless tab. Close older tabs and retry.'));
+    });
+    dbPromise = pending.then(db => { reportStorageRecovered('read'); return db; }).catch(error => {
+      dbPromise = null;
+      reportStorageFailure('read', error, retryOpenDb);
+      throw error;
     });
     return dbPromise;
   }
@@ -34,13 +54,18 @@
     });
   }
   async function list() {
-    const db = await openDb();
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE, 'readonly');
-      const request = tx.objectStore(STORE).getAll();
-      request.onsuccess = () => resolve((request.result || []).sort((a,b) => String(b.downloadedAt).localeCompare(String(a.downloadedAt))));
-      request.onerror = () => reject(request.error || new Error('Could not read offline problem library.'));
-    });
+    try {
+      const db = await openDb();
+      const records = await new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE, 'readonly');
+        const request = tx.objectStore(STORE).getAll();
+        request.onsuccess = () => resolve((request.result || []).sort((a,b) => String(b.downloadedAt).localeCompare(String(a.downloadedAt))));
+        request.onerror = () => reject(request.error || new Error('Could not read offline problem library.'));
+        tx.onabort = () => reject(tx.error || new Error('Could not read offline problem library.'));
+      });
+      reportStorageRecovered('read');
+      return records;
+    } catch (error) { reportStorageFailure('read', error, () => list()); throw error; }
   }
   // Embed statement images in the package so the saved statement does not
   // depend on Codeforces image hosts after download. Keep strict byte limits.
@@ -73,24 +98,33 @@
         embeddedBytes += blob.size;
       } catch { failures.push(url.href); }
     }
-    return { html: doc.body.innerHTML, embeddedAssets: images.length - failures.length, unavailableAssets: failures.length };
+    return { html: doc.body.innerHTML, embeddedAssets: images.length - failures.length, unavailableAssets: failures.length, totalAssets: images.length };
   }
   async function save(pack) {
-    if (!pack || pack.version !== 1 || !pack.problem || !Array.isArray(pack.samples) || typeof pack.statementHtml !== 'string') throw new Error('Problem package is incomplete and cannot be saved.');
+    if (!pack || pack.version !== 1 || !pack.problem || !Array.isArray(pack.samples) || pack.samples.some(sample => !sample || typeof sample.input !== 'string' || typeof sample.output !== 'string') || typeof pack.statementHtml !== 'string') throw new Error('Problem package is incomplete and cannot be saved.');
+    if (!new DOMParser().parseFromString(pack.statementHtml, 'text/html').querySelector('.problem-statement')) throw new Error('Problem statement wrapper is missing; the incomplete package was not saved.');
     const record = { id: idFor(pack.problem), ...pack, savedAt: new Date().toISOString() };
-    await transact('readwrite', store => store.put(record));
-    return record;
+    try { await transact('readwrite', store => store.put(record)); reportStorageRecovered('write'); return record; }
+    catch (error) { reportStorageFailure('write', error, () => save(pack)); throw error; }
   }
   async function get(id) {
-    const db = await openDb();
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE, 'readonly');
-      const request = tx.objectStore(STORE).get(id);
-      request.onsuccess = () => resolve(request.result || null);
-      request.onerror = () => reject(request.error || new Error('Could not open the saved problem.'));
-    });
+    try {
+      const db = await openDb();
+      const record = await new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE, 'readonly');
+        const request = tx.objectStore(STORE).get(id);
+        request.onsuccess = () => resolve(request.result || null);
+        request.onerror = () => reject(request.error || new Error('Could not open the saved problem.'));
+        tx.onabort = () => reject(tx.error || new Error('Could not open the saved problem.'));
+      });
+      reportStorageRecovered('read');
+      return record;
+    } catch (error) { reportStorageFailure('read', error, () => get(id)); throw error; }
   }
-  async function remove(id) { await transact('readwrite', store => store.delete(id)); }
+  async function remove(id) {
+    try { await transact('readwrite', store => store.delete(id)); reportStorageRecovered('write'); }
+    catch (error) { reportStorageFailure('write', error, () => remove(id)); throw error; }
+  }
   function status(message) { if ($('cf-offline-status')) $('cf-offline-status').textContent = message; }
   function escape(value) { return String(value || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
   async function render() {
