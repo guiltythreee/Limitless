@@ -10,6 +10,7 @@ import TopicTree from "./components/TopicTree";
 import SiteHeader from "./components/SiteHeader";
 import Coverage from "./components/Coverage";
 import { allQuestions } from "./lib/questions";
+import { downloadOfflineLesson } from "./lib/offline-export";
 import { latestByQuestion, markComplete, resetAll, useHydrated, useStore } from "./lib/store";
 import { goalInfo } from "./lib/stats";
 import { createStudyModeTabs } from "../../shared/studies/StudyModeTabs";
@@ -262,7 +263,17 @@ export default function Home() {
               </article>
             ) : (
             <article ref={articleRef} className="probability-lesson-panel panel min-w-0 scroll-mt-24 p-5 sm:p-8 md:p-10">
-              <div className="flex flex-wrap items-center gap-2"><span className="eyebrow">Chapter {unitOf[activeLesson.id]}</span><span className="text-faint">·</span><span className="text-xs text-dim">Sequence {pad2(activeLesson.rank)} · {rankName(activeLesson.rank)}</span><span className="ml-auto text-xs text-dim">{activeLesson.minutes} minute read</span></div>
+              <div className="flex flex-wrap items-center gap-2"><span className="eyebrow">Chapter {unitOf[activeLesson.id]}</span><span className="text-faint">·</span><span className="text-xs text-dim">Sequence {pad2(activeLesson.rank)} · {rankName(activeLesson.rank)}</span><span className="text-xs text-dim">{activeLesson.minutes} minute read</span>
+<button
+  type="button"
+  data-offline-lesson-download="true"
+  aria-label="Download current lesson for offline study"
+  title="Includes theory, formulas, worked examples and this lesson’s quiz; excludes saved progress."
+  onClick={() => downloadOfflineLesson(activeLesson, unitOf[activeLesson.id])}
+  className="ml-auto border border-gold/30 px-3 py-2 text-[10px] uppercase tracking-[.12em] text-gold transition hover:bg-gold/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+>
+  Download offline lesson
+</button></div>
               <h3 className="serif mt-4 text-3xl leading-tight md:text-4xl">{activeLesson.title}</h3>
               <p className="mt-3 max-w-2xl text-sm leading-6 text-dim">{activeLesson.description}</p>
 
