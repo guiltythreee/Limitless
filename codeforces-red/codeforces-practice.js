@@ -7,6 +7,7 @@
   // This runner checks published samples only; Codeforces remains the source of final verdicts.
   let activeProblem = null;
   let samples = [];
+  let customTests = [];
   let running = false;
   function escapeHtml(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -65,6 +66,106 @@
     return String(value == null ? '' : value).replace(/\r\n?/g, '\n').trim().split(/\s+/).filter(Boolean).join(' ');
   }
   function setStatus(message) { $('cf-practice-run-status').textContent = message; }
+  function setCustomStatus(message) { if ($('cf-practice-custom-status')) $('cf-practice-custom-status').textContent = message; }
+  function updateExecutionAvailability() {
+    const canRun = Boolean(navigator.onLine) && !running;
+    if ($('cf-practice-run')) $('cf-practice-run').disabled = !canRun || !samples.length;
+    if ($('cf-practice-custom-run')) {
+      const store = window.LimitlessCodeforcesOffline;
+      const valid = activeProblem && store?.validateCustomTest
+        ? customTests.some(test => !store.validateCustomTest(test, activeProblem))
+        : false;
+      $('cf-practice-custom-run').disabled = !canRun || !valid;
+    }
+  }
+  function resetCustomTestForm() {
+    if ($('cf-practice-custom-edit-id')) $('cf-practice-custom-edit-id').value = '';
+    if ($('cf-practice-custom-label')) $('cf-practice-custom-label').value = '';
+    if ($('cf-practice-custom-input')) $('cf-practice-custom-input').value = '';
+    if ($('cf-practice-custom-expected')) $('cf-practice-custom-expected').value = '';
+    if ($('cf-practice-custom-save')) $('cf-practice-custom-save').textContent = 'Save custom test';
+    if ($('cf-practice-custom-cancel')) $('cf-practice-custom-cancel').hidden = true;
+  }
+  async function renderCustomTests(problem = activeProblem) {
+    const host = $('cf-practice-custom-list');
+    if (!host) return;
+    if (!problem) {
+      customTests = [];
+      host.innerHTML = '<p class="cf-empty">Open a problem to manage its custom tests.</p>';
+      if ($('cf-practice-custom-count')) $('cf-practice-custom-count').textContent = '0 saved';
+      updateExecutionAvailability();
+      return;
+    }
+    const store = window.LimitlessCodeforcesOffline;
+    if (!store?.listCustomTests) {
+      host.innerHTML = '<p class="cf-empty">Custom test storage is unavailable in this browser.</p>';
+      updateExecutionAvailability();
+      return;
+    }
+    try {
+      const records = await store.listCustomTests(problem);
+      if (activeProblem !== problem) return;
+      customTests = Array.isArray(records) ? records : [];
+      if ($('cf-practice-custom-count')) $('cf-practice-custom-count').textContent = customTests.length + ' saved';
+      host.innerHTML = customTests.length ? customTests.map((test, index) => {
+        const id = escapeHtml(test?.id || '');
+        const invalidReason = store.validateCustomTest(test, problem);
+        if (invalidReason) {
+          return '<article class="cf-practice-custom-test invalid" role="listitem"><div><strong>Saved test needs repair</strong><small>' + escapeHtml(invalidReason) + '</small></div><button type="button" data-custom-remove="' + id + '">Remove</button></article>';
+        }
+        const label = escapeHtml(test.label || ('Custom test ' + (index + 1)));
+        const preview = String(test.input).slice(0, 120);
+        const comparison = typeof test.expectedOutput === 'string' ? 'Expected output comparison enabled' : 'No expected output comparison';
+        return '<article class="cf-practice-custom-test" role="listitem" data-custom-test-id="' + id + '"><div><strong>' + label + '</strong><small>' + escapeHtml(comparison) + '</small><pre>' + escapeHtml(preview) + '</pre></div><div><button type="button" data-custom-edit="' + id + '">Edit</button><button type="button" data-custom-remove="' + id + '">Remove</button></div></article>';
+      }).join('') : '<p class="cf-empty">No custom tests saved for this problem yet.</p>';
+      updateExecutionAvailability();
+    } catch (error) {
+      host.innerHTML = '<p class="cf-empty">Custom tests could not be read: ' + escapeHtml(error.message || 'Storage unavailable.') + '</p>';
+      updateExecutionAvailability();
+    }
+  }
+  async function saveCustomTestFromForm() {
+    if (!activeProblem) return;
+    const store = window.LimitlessCodeforcesOffline;
+    if (!store?.saveCustomTest) { setCustomStatus('Custom test storage is unavailable.'); return; }
+    const id = $('cf-practice-custom-edit-id').value || undefined;
+    const expected = $('cf-practice-custom-expected').value;
+    try {
+      await store.saveCustomTest(activeProblem, {
+        id,
+        label: $('cf-practice-custom-label').value,
+        input: $('cf-practice-custom-input').value,
+        expectedOutput: expected.trim() ? expected : null,
+      });
+      resetCustomTestForm();
+      await renderCustomTests(activeProblem);
+      setCustomStatus('Saved on this device. Custom tests stay separate from the downloaded statement and editor draft.');
+    } catch (error) { setCustomStatus(error.message || 'Custom test could not be saved.'); }
+  }
+  async function editCustomTest(id) {
+    const store = window.LimitlessCodeforcesOffline;
+    const test = await store?.getCustomTest?.(id);
+    if (!test) throw new Error('This saved custom test is no longer available.');
+    const invalidReason = store.validateCustomTest(test, activeProblem);
+    if (invalidReason) throw new Error('This custom test needs repair: ' + invalidReason);
+    $('cf-practice-custom-edit-id').value = test.id;
+    $('cf-practice-custom-label').value = test.label || '';
+    $('cf-practice-custom-input').value = test.input;
+    $('cf-practice-custom-expected').value = test.expectedOutput || '';
+    $('cf-practice-custom-save').textContent = 'Update custom test';
+    $('cf-practice-custom-cancel').hidden = false;
+    $('cf-practice-custom-tests').open = true;
+    $('cf-practice-custom-input').focus();
+    setCustomStatus('Editing saved custom test.');
+  }
+  async function removeCustomTest(id) {
+    const store = window.LimitlessCodeforcesOffline;
+    await store.removeCustomTest(id);
+    if ($('cf-practice-custom-edit-id').value === id) resetCustomTestForm();
+    await renderCustomTests(activeProblem);
+    setCustomStatus('Removed custom test. The downloaded problem and editor draft are unchanged.');
+  }
+
   function saveDraft() {
     if (!activeProblem) return;
     try {
@@ -77,6 +178,10 @@
   async function loadProblem(problem) {
     activeProblem = problem;
     samples = [];
+    customTests = [];
+    resetCustomTestForm();
+    void renderCustomTests(problem);
+    updateExecutionAvailability();
     $('cf-practice-workspace').hidden = false;
     $('cf-practice-workspace').scrollIntoView({ behavior: 'smooth', block: 'start' });
     $('cf-practice-title').textContent = problem.name || 'Codeforces problem';
@@ -97,6 +202,7 @@
       if (activeProblem !== problem) return;
       samples = parsed.samples;
       $('cf-practice-statement').innerHTML = parsed.html;
+      updateExecutionAvailability();
       $('cf-practice-sample-count').textContent = samples.length + ' sample' + (samples.length === 1 ? '' : 's');
       $('cf-practice-sample-list').innerHTML = samples.length ? samples.map((sample, index) =>
         '<article class="cf-practice-sample"><div class="cf-practice-sample-head"><strong>Sample ' + (index + 1) + '</strong><span>Expected output</span></div><pre>' + escapeHtml(sample.input) + '</pre><pre>' + escapeHtml(sample.output) + '</pre></article>'
@@ -117,32 +223,43 @@
     $('cf-practice-workspace').hidden = true;
     activeProblem = null;
     samples = [];
+    customTests = [];
+    resetCustomTestForm();
+    void renderCustomTests(null);
+    updateExecutionAvailability();
   }
-  async function runSamples() {
+  async function runTestCases(testCases, suiteLabel) {
     if (!activeProblem || running) return;
-    if (!samples.length) { setStatus('This problem has no parsed sample tests to run.'); return; }
+    if (!navigator.onLine) {
+      setStatus('Running code requires an internet-connected Judge0 runtime. Saved custom tests remain available offline.');
+      return;
+    }
+    if (!testCases.length) { setStatus('There are no ' + suiteLabel.toLowerCase() + ' tests to run.'); return; }
     const problemAtStart = activeProblem;
-    const samplesToRun = samples.slice();
+    const testsToRun = testCases.slice();
     const source = $('cf-practice-code').value;
-    if (!source.trim()) { setStatus('Write a C++ solution before running samples.'); return; }
+    if (!source.trim()) { setStatus('Write a C++ solution before running tests.'); return; }
     running = true;
-    $('cf-practice-run').disabled = true;
+    updateExecutionAvailability();
     $('cf-practice-submit').disabled = true;
     $('cf-practice-results').innerHTML = '';
     let passed = 0;
-    setStatus('Compiling and running ' + samplesToRun.length + ' sample test(s) with Judge0…');
+    setStatus('Compiling and running ' + testsToRun.length + ' ' + suiteLabel.toLowerCase() + ' test(s) with Judge0…');
     try {
-      for (let index = 0; index < samplesToRun.length; index++) {
+      for (let index = 0; index < testsToRun.length; index++) {
         if (activeProblem !== problemAtStart) return;
-        const sample = samplesToRun[index];
+        const testCase = testsToRun[index];
+        const testLabel = testCase.label || (suiteLabel + ' ' + (index + 1));
+        const hasExpected = typeof testCase.output === 'string';
+        const expected = hasExpected ? normalizeSampleOutput(testCase.output) : null;
         const card = document.createElement('article');
         card.className = 'cf-practice-result';
-        card.innerHTML = '<strong>Sample ' + (index + 1) + ' · Running…</strong>';
+        card.innerHTML = '<strong>' + escapeHtml(testLabel) + ' · Running…</strong>';
         $('cf-practice-results').appendChild(card);
         const response = await fetch(JUDGE0 + '?base64_encoded=false&wait=false', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ source_code: source, language_id: LANGUAGE_ID, compiler_options: '-std=gnu++17', stdin: sample.input, cpu_time_limit: 2, cpu_extra_time: 1, memory_limit: 256000 }),
+          body: JSON.stringify({ source_code: source, language_id: LANGUAGE_ID, compiler_options: '-std=gnu++17', stdin: testCase.input, cpu_time_limit: 2, cpu_extra_time: 1, memory_limit: 256000 }),
         });
         if (activeProblem !== problemAtStart) return;
         if (!response.ok) throw new Error('Judge0 returned HTTP ' + response.status + '. It may be rate-limited; retry shortly.');
@@ -160,31 +277,59 @@
           if (activeProblem !== problemAtStart) return;
           if (result.status && result.status.id > 2) break;
         }
-        if (!result || !result.status || result.status.id <= 2) throw new Error('Judge0 execution is still queued. Retry the sample in a moment.');
+        if (!result || !result.status || result.status.id <= 2) throw new Error('Judge0 execution is still queued. Retry the test in a moment.');
         if (activeProblem !== problemAtStart) return;
         const status = result.status && result.status.description || 'Unknown status';
         const actual = normalizeSampleOutput(result.stdout);
-        const expected = normalizeSampleOutput(sample.output);
         const compileError = result.compile_output || '';
         const runtimeError = result.stderr || '';
-        const accepted = status === 'Accepted' && actual === expected;
+        const matches = !hasExpected || actual === expected;
+        const accepted = status === 'Accepted' && matches;
         if (accepted) passed++;
         card.className = 'cf-practice-result ' + (accepted ? 'pass' : 'fail');
-        card.innerHTML = '<strong>' + (accepted ? '✓ ' : '✕ ') + 'Sample ' + (index + 1) + ' · ' + escapeHtml(status) + (status === 'Accepted' && !accepted ? ' · Output mismatch' : '') + '</strong>' +
+        card.innerHTML = '<strong>' + (accepted ? '✓ ' : '✕ ') + escapeHtml(testLabel) + ' · ' + escapeHtml(status) + (status === 'Accepted' && hasExpected && !matches ? ' · Output mismatch' : '') + '</strong>' +
           (compileError ? '<pre>' + escapeHtml(compileError) + '</pre>' : '') +
           (runtimeError ? '<pre>' + escapeHtml(runtimeError) + '</pre>' : '') +
-          '<span>Expected</span><pre>' + escapeHtml(expected) + '</pre><span>Received</span><pre>' + escapeHtml(actual) + '</pre>';
+          '<span>Expected</span><pre>' + escapeHtml(hasExpected ? expected : 'Not supplied — inspect the received output.') + '</pre>' +
+          '<span>Received</span><pre>' + escapeHtml(actual) + '</pre>';
         if (status !== 'Accepted') break;
       }
       if (activeProblem !== problemAtStart) return;
-      setStatus(passed === samplesToRun.length ? 'All ' + passed + ' sample tests passed. This is not an online-judge verdict.' : passed + ' of ' + samplesToRun.length + ' sample tests passed.');
+      if (suiteLabel === 'Sample') {
+        setStatus(passed === testsToRun.length ? 'All ' + passed + ' sample tests passed. This is not an online-judge verdict.' : passed + ' of ' + testsToRun.length + ' sample tests passed.');
+      } else {
+        setStatus(passed === testsToRun.length ? 'All ' + passed + ' custom tests executed. Expected-output checks passed where supplied.' : passed + ' of ' + testsToRun.length + ' custom tests executed successfully.');
+      }
     } catch (error) {
-      if (activeProblem === problemAtStart) setStatus(error.message || 'Sample execution failed. Check the connection and retry.');
+      if (activeProblem === problemAtStart) setStatus(error.message || 'Test execution failed. Check the connection and retry.');
     } finally {
       running = false;
-      $('cf-practice-run').disabled = false;
+      updateExecutionAvailability();
       $('cf-practice-submit').disabled = false;
     }
+  }
+  function runSamples() { return runTestCases(samples, 'Sample'); }
+  async function runCustomTests() {
+    if (!activeProblem || running) return;
+    if (!navigator.onLine) {
+      setCustomStatus('Custom tests are saved locally; running them requires internet access and Judge0.');
+      setStatus('Running code requires an internet-connected Judge0 runtime.');
+      return;
+    }
+    const store = window.LimitlessCodeforcesOffline;
+    if (!store?.listCustomTests) { setCustomStatus('Custom test storage is unavailable.'); return; }
+    try {
+      const records = await store.listCustomTests(activeProblem);
+      const valid = records.filter(test => !store.validateCustomTest(test, activeProblem));
+      if (!valid.length) { setCustomStatus('Save a valid custom test before running this suite.'); return; }
+      setCustomStatus('Running ' + valid.length + ' custom test(s)…');
+      await runTestCases(valid.map((test, index) => ({
+        label: test.label || ('Custom test ' + (index + 1)),
+        input: test.input,
+        output: test.expectedOutput,
+      })), 'Custom');
+      setCustomStatus('Custom test run finished. See the execution results above.');
+    } catch (error) { setCustomStatus(error.message || 'Custom tests could not be loaded.'); }
   }
   async function submitToCodeforces() {
     if (!activeProblem) return;
@@ -203,7 +348,26 @@
     $('cf-practice-close').addEventListener('click', close);
     $('cf-practice-code').addEventListener('input', saveDraft);
     $('cf-practice-run').addEventListener('click', runSamples);
+    $('cf-practice-custom-save').addEventListener('click', saveCustomTestFromForm);
+    $('cf-practice-custom-cancel').addEventListener('click', resetCustomTestForm);
+    $('cf-practice-custom-run').addEventListener('click', runCustomTests);
+    $('cf-practice-custom-list').addEventListener('click', async event => {
+      const edit = event.target.closest('[data-custom-edit]');
+      if (edit) {
+        try { await editCustomTest(edit.dataset.customEdit); }
+        catch (error) { setCustomStatus(error.message || 'Could not edit this custom test.'); }
+        return;
+      }
+      const remove = event.target.closest('[data-custom-remove]');
+      if (remove) {
+        try { await removeCustomTest(remove.dataset.customRemove); }
+        catch (error) { setCustomStatus(error.message || 'Could not remove this custom test.'); }
+      }
+    });
     $('cf-practice-submit').addEventListener('click', submitToCodeforces);
+    window.addEventListener('online', () => { updateExecutionAvailability(); if (activeProblem) void renderCustomTests(activeProblem); });
+    window.addEventListener('offline', updateExecutionAvailability);
+    updateExecutionAvailability();
     document.addEventListener('keydown', event => { if (event.key === 'Escape' && !$('cf-practice-workspace').hidden) close(); });
   }
   window.LimitlessCodeforcesPractice = {
@@ -244,6 +408,8 @@
       $('cf-practice-save-status').textContent = 'Draft stays on this device';
       $('cf-practice-run-status').textContent = 'Offline problem copy loaded. ' + (pack.assetSummary ? (Number(pack.assetSummary.unavailable) ? Number(pack.assetSummary.unavailable) + ' statement image(s) were not stored and may be missing offline. ' : 'Detected statement images were stored. ') : 'Statement image coverage is unknown. ') + 'Running code still requires an execution runtime and an internet connection.';
       $('cf-practice-results').innerHTML = '';
+      void renderCustomTests(pack.problem);
+      updateExecutionAvailability();
     }
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

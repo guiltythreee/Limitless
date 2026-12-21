@@ -1,8 +1,9 @@
 (function () {
   'use strict';
   const DB_NAME = 'limitless-codeforces-offline';
-  const DB_VERSION = 1;
+  const DB_VERSION = 2;
   const STORE = 'problems';
+  const CUSTOM_TEST_STORE = 'customTests';
   const $ = id => document.getElementById(id);
   const STORAGE_OWNER = 'Codeforces offline library';
   let dbPromise;
@@ -29,7 +30,12 @@
       const request = indexedDB.open(DB_NAME, DB_VERSION);
       request.onupgradeneeded = () => {
         const db = request.result;
+        const transaction = request.transaction;
         if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'id' });
+        const customTests = db.objectStoreNames.contains(CUSTOM_TEST_STORE)
+          ? transaction.objectStore(CUSTOM_TEST_STORE)
+          : db.createObjectStore(CUSTOM_TEST_STORE, { keyPath: 'id' });
+        if (!customTests.indexNames.contains('problemId')) customTests.createIndex('problemId', 'problemId', { unique: false });
       };
       request.onsuccess = () => {
         const db = request.result;
@@ -77,11 +83,11 @@
     }
     return null;
   }
-  async function transact(mode, operation) {
+  async function transactStore(storeName, mode, operation) {
     const db = await openDb();
     return new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE, mode);
-      const store = tx.objectStore(STORE);
+      const tx = db.transaction(storeName, mode);
+      const store = tx.objectStore(storeName);
       let result;
       tx.oncomplete = () => resolve(result && result.result !== undefined ? result.result : result);
       tx.onerror = () => reject(tx.error || new Error('Offline storage transaction failed.'));
@@ -93,6 +99,7 @@
       }
     });
   }
+  async function transact(mode, operation) { return transactStore(STORE, mode, operation); }
   async function list() {
     try {
       const records = await transact('readonly', store => store.getAll());
@@ -187,6 +194,72 @@
       reportStorageRecovered('read');
       return record || null;
     } catch (error) { reportStorageFailure('read', error, () => get(id)); throw error; }
+  }
+  function customProblemId(problem) { return typeof problem === 'string' ? problem : idFor(problem); }
+  function validateCustomTest(test, problem) {
+    const problemId = customProblemId(problem);
+    if (!test || typeof test !== 'object' || Array.isArray(test)) return 'Saved custom test data is missing.';
+    if (typeof test.id !== 'string' || !test.id) return 'Custom test ID is missing.';
+    if (test.problemId !== problemId) return 'Custom test belongs to a different problem.';
+    if (typeof test.input !== 'string' || test.input.length > 1024 * 1024) return 'Custom test input is invalid or exceeds 1 MiB.';
+    if (test.expectedOutput !== null && typeof test.expectedOutput !== 'string') return 'Custom expected output is invalid.';
+    if (typeof test.expectedOutput === 'string' && test.expectedOutput.length > 1024 * 1024) return 'Custom expected output exceeds 1 MiB.';
+    if (test.label != null && (typeof test.label !== 'string' || test.label.length > 80)) return 'Custom test label is invalid.';
+    return null;
+  }
+  async function listCustomTests(problem) {
+    const problemId = customProblemId(problem);
+    try {
+      const records = await transactStore(CUSTOM_TEST_STORE, 'readonly', store => store.index('problemId').getAll(problemId));
+      const sorted = Array.isArray(records) ? records : [];
+      sorted.sort((a, b) => String(a?.createdAt || '').localeCompare(String(b?.createdAt || '')));
+      reportStorageRecovered('read');
+      return sorted;
+    } catch (error) { reportStorageFailure('read', error, () => listCustomTests(problem)); throw error; }
+  }
+  async function getCustomTest(id) {
+    try {
+      const record = await transactStore(CUSTOM_TEST_STORE, 'readonly', store => store.get(id));
+      reportStorageRecovered('read');
+      return record || null;
+    } catch (error) { reportStorageFailure('read', error, () => getCustomTest(id)); throw error; }
+  }
+  async function saveCustomTest(problem, test) {
+    if (!problem || !Number.isSafeInteger(Number(problem.contestId)) || !String(problem.index || '').trim()) {
+      throw new Error('Open a Codeforces problem before saving a custom test.');
+    }
+    if (!test || typeof test.input !== 'string') throw new Error('Custom test input must be text.');
+    const problemId = idFor(problem);
+    if (test.id) {
+      const existing = await getCustomTest(test.id);
+      if (existing && existing.problemId !== problemId) throw new Error('This custom test belongs to a different problem.');
+    }
+    const now = new Date().toISOString();
+    const expectedOutput = typeof test.expectedOutput === 'string' && test.expectedOutput.length ? test.expectedOutput : null;
+    const record = {
+      id: test.id || ('custom:' + problemId + ':' + (window.crypto?.randomUUID?.() || (Date.now().toString(36) + '-' + Math.random().toString(36).slice(2)))),
+      problemId,
+      contestId: Number(problem.contestId),
+      index: String(problem.index).toUpperCase(),
+      label: String(test.label || '').trim().slice(0, 80),
+      input: test.input,
+      expectedOutput,
+      createdAt: test.createdAt || now,
+      updatedAt: now,
+    };
+    const invalidReason = validateCustomTest(record, problemId);
+    if (invalidReason) throw new Error(invalidReason);
+    try {
+      await transactStore(CUSTOM_TEST_STORE, 'readwrite', store => store.put(record));
+      reportStorageRecovered('write');
+      return record;
+    } catch (error) { reportStorageFailure('write', error, () => saveCustomTest(problem, record)); throw error; }
+  }
+  async function removeCustomTest(id) {
+    try {
+      await transactStore(CUSTOM_TEST_STORE, 'readwrite', store => store.delete(id));
+      reportStorageRecovered('write');
+    } catch (error) { reportStorageFailure('write', error, () => removeCustomTest(id)); throw error; }
   }
   async function remove(id) {
     try { await transact('readwrite', store => store.delete(id)); reportStorageRecovered('write'); }
@@ -314,6 +387,6 @@
     });
     render();
   }
-  window.LimitlessCodeforcesOffline = { save, list, get, remove, render, download, refresh, validatePackage };
+  window.LimitlessCodeforcesOffline = { save, list, get, remove, render, download, refresh, validatePackage, listCustomTests, getCustomTest, saveCustomTest, removeCustomTest, validateCustomTest };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
