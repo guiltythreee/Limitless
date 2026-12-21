@@ -180,8 +180,8 @@
                   "status": "available",
                   "route": "statistics/studies/",
                   "registrationId": "statistics",
-                  "curriculumReadiness": "empty",
-                  "description": "Statistical methods, data analysis and inference.",
+                  "curriculumReadiness": "partial",
+                  "description": "Five chapters on descriptive statistics, random variables, sampling distributions and estimation.",
                   "searchCategory": "Statistics"
                 },
                 {

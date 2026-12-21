@@ -11,10 +11,10 @@ Run `node scripts/generate-parity-matrix.mjs` after registrations change; CI fai
 
 | Capability | probability-course | statistics-course | reasoning-course | algebra-course | mt200 | wo200 | mt201 | mt202 | mt203 | quant-trading-course | game-theory-course | humanities-course | calculus-course | combinatorics-course | guesstimation-course | Courses declaring it |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| theory (content) | ✅ | — | ✅ | ✅ | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 13/15 |
+| theory (content) | ✅ | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 14/15 |
 | formulas (content) | ✅ | — | ✅ | ✅ | — | ✅ | ✅ | ✅ | ✅ | — | — | — | — | — | — | 7/15 |
 | examples (content) | ✅ | — | ✅ | ✅ | — | — | ✅ | — | — | — | — | — | — | — | — | 4/15 |
-| practice | ✅ | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — | — | — | — | 8/15 |
+| practice | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — | — | — | — | 9/15 |
 | assessment | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | 7/15 |
 | answer-review | ✅ | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — | — | — | — | 8/15 |
 | revision | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | 7/15 |
@@ -26,7 +26,7 @@ Run `node scripts/generate-parity-matrix.mjs` after registrations change; CI fai
 | analytics | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | 7/15 |
 | goals | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | 7/15 |
 | mastery | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | 7/15 |
-| **All declared capabilities** | **14/15** | **0/15** | **14/15** | **14/15** | **11/15** | **5/15** | **14/15** | **14/15** | **13/15** | **1/15** | **1/15** | **1/15** | **1/15** | **1/15** | **1/15** | |
+| **All declared capabilities** | **14/15** | **2/15** | **14/15** | **14/15** | **11/15** | **5/15** | **14/15** | **14/15** | **13/15** | **1/15** | **1/15** | **1/15** | **1/15** | **1/15** | **1/15** | |
 
 ## Undeclared capabilities requiring assessment
 
@@ -36,8 +36,8 @@ The lists below identify capabilities declared by at least one other course but 
 - **Content capabilities not declared (1; check authored content and route):** subject-tools
 
 ### statistics-course (Statistics · Statistics Workspace)
-- **Common workflow capabilities not declared (11; runtime assessment required):** practice, assessment, answer-review, revision, bookmarks, drafts, timers, attempt-history, analytics, goals, mastery
-- **Content capabilities not declared (4; check authored content and route):** theory, formulas, examples, subject-tools
+- **Common workflow capabilities not declared (10; runtime assessment required):** assessment, answer-review, revision, bookmarks, drafts, timers, attempt-history, analytics, goals, mastery
+- **Content capabilities not declared (3; check authored content and route):** formulas, examples, subject-tools
 
 ### reasoning-course (Logical Reasoning · Reasoning Archive)
 - **Content capabilities not declared (1; check authored content and route):** subject-tools

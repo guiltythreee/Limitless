@@ -842,7 +842,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "id": "statistics-course",
         "title": "Statistics Workspace",
         "route": "/",
-        "capabilities": [],
+        "capabilities": [
+          "theory",
+          "practice"
+        ],
         "symbol": "σ"
       }
     ],
@@ -852,7 +855,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "kind": "course",
         "title": "Statistics Workspace",
         "route": "/",
-        "capabilities": []
+        "capabilities": [
+          "theory",
+          "practice"
+        ]
       },
       {
         "id": "statistics-mean",
@@ -860,7 +866,11 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Descriptive Statistics and Heavy Tails",
         "description": "Chapter 1 · Theory and practice",
         "route": "/statistics/chapters/chapter-01/",
-        "parentId": "statistics-course"
+        "parentId": "statistics-course",
+        "capabilities": [
+          "theory",
+          "practice"
+        ]
       },
       {
         "id": "statistics-chapter-02",
@@ -868,7 +878,11 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Random Variables: Expectation, Variance, Covariance and MGFs",
         "description": "Chapter 2 · Theory and practice",
         "route": "/statistics/chapters/chapter-02/",
-        "parentId": "statistics-course"
+        "parentId": "statistics-course",
+        "capabilities": [
+          "theory",
+          "practice"
+        ]
       },
       {
         "id": "statistics-chapter-03",
@@ -876,7 +890,11 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Sampling Distributions: LLN, CLT, and the Chi-square, t and F Distributions",
         "description": "Chapter 3 · Theory and practice",
         "route": "/statistics/chapters/chapter-03/",
-        "parentId": "statistics-course"
+        "parentId": "statistics-course",
+        "capabilities": [
+          "theory",
+          "practice"
+        ]
       },
       {
         "id": "statistics-chapter-04",
@@ -884,7 +902,11 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Point Estimation: Bias, Variance, MSE and Consistency",
         "description": "Chapter 4 · Theory and practice",
         "route": "/statistics/chapters/chapter-04/",
-        "parentId": "statistics-course"
+        "parentId": "statistics-course",
+        "capabilities": [
+          "theory",
+          "practice"
+        ]
       },
       {
         "id": "statistics-chapter-05",
@@ -892,10 +914,17 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Maximum Likelihood Estimation",
         "description": "Chapter 5 · Theory and practice",
         "route": "/statistics/chapters/chapter-05/",
-        "parentId": "statistics-course"
+        "parentId": "statistics-course",
+        "capabilities": [
+          "theory",
+          "practice"
+        ]
       }
     ],
-    "capabilities": []
+    "capabilities": [
+      "theory",
+      "practice"
+    ]
   },
   {
     "id": "logical-reasoning",
@@ -5262,8 +5291,8 @@ globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES = {
         "label": "Statistics · Mean module",
         "purpose": "canonical",
         "usageNote": "Estimation and testing are how a trader decides whether a pattern in data is real.",
-        "route": null,
-        "curriculumReadiness": "empty",
+        "route": "/statistics/chapters/chapter-01/",
+        "curriculumReadiness": "partial",
         "resolvedViaAlias": false
       }
     ],
@@ -5275,8 +5304,8 @@ globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES = {
         "label": "Statistics · Mean module",
         "purpose": "canonical",
         "usageNote": "The theory behind estimators and tests.",
-        "route": null,
-        "curriculumReadiness": "empty",
+        "route": "/statistics/chapters/chapter-01/",
+        "curriculumReadiness": "partial",
         "resolvedViaAlias": false
       },
       {
@@ -5299,8 +5328,8 @@ globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES = {
         "label": "Statistics · Mean module",
         "purpose": "canonical",
         "usageNote": "Confidence intervals and tests for judging a strategy's evidence.",
-        "route": null,
-        "curriculumReadiness": "empty",
+        "route": "/statistics/chapters/chapter-01/",
+        "curriculumReadiness": "partial",
         "resolvedViaAlias": false
       }
     ],
@@ -5312,8 +5341,8 @@ globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES = {
         "label": "Statistics · Mean module",
         "purpose": "canonical",
         "usageNote": "Covariance and joint distributions across many assets.",
-        "route": null,
-        "curriculumReadiness": "empty",
+        "route": "/statistics/chapters/chapter-01/",
+        "curriculumReadiness": "partial",
         "resolvedViaAlias": false
       },
       {
@@ -5434,8 +5463,8 @@ globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES = {
         "label": "Statistics · Mean module",
         "purpose": "canonical",
         "usageNote": "Summaries, distributions and tests in code.",
-        "route": null,
-        "curriculumReadiness": "empty",
+        "route": "/statistics/chapters/chapter-01/",
+        "curriculumReadiness": "partial",
         "resolvedViaAlias": false
       }
     ],
@@ -5499,8 +5528,8 @@ globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES = {
         "label": "Statistics · Mean module",
         "purpose": "canonical",
         "usageNote": "Estimation, standard errors and diagnostics.",
-        "route": null,
-        "curriculumReadiness": "empty",
+        "route": "/statistics/chapters/chapter-01/",
+        "curriculumReadiness": "partial",
         "resolvedViaAlias": false
       },
       {
@@ -5523,8 +5552,8 @@ globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES = {
         "label": "Statistics · Mean module",
         "purpose": "canonical",
         "usageNote": "Tests, p-values and multiple-testing control for strategy claims.",
-        "route": null,
-        "curriculumReadiness": "empty",
+        "route": "/statistics/chapters/chapter-01/",
+        "curriculumReadiness": "partial",
         "resolvedViaAlias": false
       }
     ],
@@ -5536,8 +5565,8 @@ globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES = {
         "label": "Statistics · Mean module",
         "purpose": "canonical",
         "usageNote": "Autocorrelation, stationarity and forecasting.",
-        "route": null,
-        "curriculumReadiness": "empty",
+        "route": "/statistics/chapters/chapter-01/",
+        "curriculumReadiness": "partial",
         "resolvedViaAlias": false
       },
       {
@@ -5560,8 +5589,8 @@ globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES = {
         "label": "Statistics · Mean module",
         "purpose": "canonical",
         "usageNote": "Inference with economic data.",
-        "route": null,
-        "curriculumReadiness": "empty",
+        "route": "/statistics/chapters/chapter-01/",
+        "curriculumReadiness": "partial",
         "resolvedViaAlias": false
       },
       {
@@ -5619,8 +5648,8 @@ globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES = {
         "label": "Statistics · Mean module",
         "purpose": "contextual",
         "usageNote": "Error bars on simulated estimates.",
-        "route": null,
-        "curriculumReadiness": "empty",
+        "route": "/statistics/chapters/chapter-01/",
+        "curriculumReadiness": "partial",
         "resolvedViaAlias": false
       }
     ],
@@ -5643,8 +5672,8 @@ globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES = {
         "label": "Statistics · Mean module",
         "purpose": "contextual",
         "usageNote": "Posterior inference and credible intervals.",
-        "route": null,
-        "curriculumReadiness": "empty",
+        "route": "/statistics/chapters/chapter-01/",
+        "curriculumReadiness": "partial",
         "resolvedViaAlias": false
       }
     ],
@@ -5656,8 +5685,8 @@ globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES = {
         "label": "Statistics · Mean module",
         "purpose": "contextual",
         "usageNote": "Bias, variance and validation.",
-        "route": null,
-        "curriculumReadiness": "empty",
+        "route": "/statistics/chapters/chapter-01/",
+        "curriculumReadiness": "partial",
         "resolvedViaAlias": false
       },
       {
@@ -5726,8 +5755,8 @@ globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES = {
         "label": "Statistics · Mean module",
         "purpose": "canonical",
         "usageNote": "Estimating variance from returns.",
-        "route": null,
-        "curriculumReadiness": "empty",
+        "route": "/statistics/chapters/chapter-01/",
+        "curriculumReadiness": "partial",
         "resolvedViaAlias": false
       },
       {
@@ -5761,8 +5790,8 @@ globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES = {
         "label": "Statistics · Mean module",
         "purpose": "canonical",
         "usageNote": "Testing whether alpha is significant.",
-        "route": null,
-        "curriculumReadiness": "empty",
+        "route": "/statistics/chapters/chapter-01/",
+        "curriculumReadiness": "partial",
         "resolvedViaAlias": false
       }
     ],
@@ -5774,8 +5803,8 @@ globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES = {
         "label": "Statistics · Mean module",
         "purpose": "contextual",
         "usageNote": "Overfitting and validation.",
-        "route": null,
-        "curriculumReadiness": "empty",
+        "route": "/statistics/chapters/chapter-01/",
+        "curriculumReadiness": "partial",
         "resolvedViaAlias": false
       },
       {
@@ -5953,8 +5982,8 @@ globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES = {
         "label": "Statistics · Mean module",
         "purpose": "canonical",
         "usageNote": "Estimation error in the inputs.",
-        "route": null,
-        "curriculumReadiness": "empty",
+        "route": "/statistics/chapters/chapter-01/",
+        "curriculumReadiness": "partial",
         "resolvedViaAlias": false
       }
     ],
@@ -5990,8 +6019,8 @@ globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES = {
         "label": "Statistics · Mean module",
         "purpose": "canonical",
         "usageNote": "Selection bias, multiple testing and the deflated Sharpe ratio.",
-        "route": null,
-        "curriculumReadiness": "empty",
+        "route": "/statistics/chapters/chapter-01/",
+        "curriculumReadiness": "partial",
         "resolvedViaAlias": false
       }
     ],
@@ -6014,8 +6043,8 @@ globalThis.LIMITLESS_STUDY_CONTENT_REFERENCES = {
         "label": "Statistics · Mean module",
         "purpose": "canonical",
         "usageNote": "Estimating risk measures from data.",
-        "route": null,
-        "curriculumReadiness": "empty",
+        "route": "/statistics/chapters/chapter-01/",
+        "curriculumReadiness": "partial",
         "resolvedViaAlias": false
       }
     ],
