@@ -1,6 +1,6 @@
 /*
  * Isolated local C++17 compiler prototype for Limitless.
- * Compiler package: @yowasp/clang@22.0.0-git20542-10 (Apache-2.0 WITH LLVM-exception).
+ * Compiler package: @yowasp/clang@22.0.0-git20542-10 (npm metadata declares ISC; bundled LLVM components carry Apache-2.0 WITH LLVM-exception).
  * Browser execution uses WASI preview1 with no filesystem or network imports.
  * Based on the MIT-licensed devtoolry/clang-in-browser worker, adapted for GNU++17 fixtures.
  */
