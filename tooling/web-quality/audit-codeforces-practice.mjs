@@ -231,7 +231,30 @@ try {
   if (judgeRequests.length !== 2) fail("the problem-switch test did not issue exactly one additional sample execution");
   if (pageErrors.length) fail("uncaught browser errors: " + pageErrors.join("; "));
 
-  console.log("PASS Codeforces practice: catalogue launch, sanitized statement, sample parsing, mocked C++17 Judge0 execution, whitespace normalization, local draft restore, standard/Gym manual handoff and stale-run isolation.");
+  // Offline library: package the loaded problem, then reopen it with network access disabled.
+  await page.evaluate((problem) => window.LimitlessCodeforcesPractice.open(problem), standardProblem);
+  await page.waitForFunction(() => document.getElementById("cf-practice-sample-count")?.textContent?.includes("1 sample"), null, { timeout: 20000 });
+  await page.locator("#cf-practice-code").fill(code);
+  await page.locator("#cf-offline-download").click();
+  await page.waitForFunction(async () => {
+    const request = indexedDB.open("limitless-codeforces-offline", 1);
+    const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
+    const record = await new Promise((resolve, reject) => { const get = db.transaction("problems", "readonly").objectStore("problems").get("2000-A"); get.onsuccess = () => resolve(get.result); get.onerror = () => reject(get.error); });
+    db.close();
+    return Boolean(record && record.version === 1 && record.statementHtml.includes("Read two integers") && record.samples.length === 1);
+  }, null, { timeout: 15000 });
+  await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
+  await page.locator('[data-offline-open="2000-A"]').waitFor({ state: "visible", timeout: 15000 });
+  await page.context().setOffline(true);
+  await page.locator('[data-offline-open="2000-A"]').click();
+  await page.waitForFunction(() => document.getElementById("cf-practice-title")?.textContent === "A+B practice audit" && document.getElementById("cf-practice-sample-count")?.textContent?.includes("1 sample"), null, { timeout: 10000 });
+  if (!(await page.locator("#cf-practice-statement").textContent()).includes("Read two integers")) fail("downloaded statement did not open offline");
+  if (await page.locator("#cf-practice-code").inputValue() !== code) fail("the offline workspace did not restore its local draft");
+  if (!(await page.locator("#cf-practice-run-status").textContent()).includes("requires an execution runtime")) fail("offline execution limitation was not communicated");
+  await page.context().setOffline(false);
+  if (pageErrors.length) fail("uncaught browser errors: " + pageErrors.join("; "));
+
+  console.log("PASS Codeforces practice: catalogue launch, sanitized statement, sample parsing, mocked C++17 Judge0 execution, local draft restore, standard/Gym handoff, stale-run isolation, IndexedDB download and offline reopen.");
 } finally {
   await browser.close();
 }
