@@ -44,7 +44,9 @@ function openExistingDatabase(name) {
       db.onversionchange = () => db.close();
       resolve(db);
     };
-    request.onerror = () => reject(request.error || new Error("Could not inspect Codeforces offline storage."));
+    request.onerror = () => reject(created
+      ? new Error("No saved Codeforces problem library was found.")
+      : request.error || new Error("Could not inspect Codeforces offline storage."));
     request.onblocked = () => reject(new Error("Close older Limitless tabs before inspecting offline storage."));
   });
 }
