@@ -210,7 +210,7 @@
     },
     async preparePackage(problem) {
       await loadProblem(problem);
-      if (activeProblem !== problem || !$('cf-practice-statement').querySelector('.problem-statement')) throw new Error('The problem statement could not be loaded for download.');
+      if (activeProblem !== problem || !$('cf-practice-statement').innerHTML.trim()) throw new Error('The problem statement could not be loaded for download.');
       return this.currentPackage();
     },
     currentPackage() {
