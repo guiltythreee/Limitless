@@ -1,0 +1,47 @@
+name: Codeforces Judge0 production-origin acceptance
+
+on:
+  pull_request:
+    paths:
+      - "codeforces-red/codeforces-practice.js"
+      - "codeforces-red/index.html"
+      - "tooling/web-quality/audit-codeforces-judge0-production.mjs"
+      - ".github/workflows/judge0-production-origin-acceptance.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: limitless-judge0-production-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  live-production-origin:
+    if: >-
+      ${{ github.event_name == 'workflow_dispatch' ||
+          (github.event_name == 'pull_request' &&
+           github.event.pull_request.user.login == github.repository_owner &&
+           github.event.pull_request.head.repo.full_name == github.repository) }}
+    name: Execute one GNU++17 sample from the deployed browser origin
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the tested revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - name: Install the existing pinned browser tooling
+        run: npm ci --prefix tooling/web-quality --no-audit --no-fund
+      - name: Install Chromium
+        run: tooling/web-quality/node_modules/.bin/playwright install --with-deps chromium
+      - name: Run the controlled sample through the deployed Codeforces workspace
+        env:
+          LIMITLESS_PRODUCTION_ORIGIN: https://limitless.beyondthelimits.workers.dev
+        run: node tooling/web-quality/audit-codeforces-judge0-production.mjs
