@@ -64,11 +64,26 @@ function readCodeforcesPackages() {
     request.onsuccess = () => {
       const records = Array.isArray(request.result) ? request.result : [];
       const packages = records.map(record => {
-        const valid = record && record.version === 1 && record.problem &&
+        let valid = !!(record && record.version === 1 && record.problem &&
           typeof record.problem.name === "string" &&
           typeof record.statementHtml === "string" &&
-          Array.isArray(record.samples);
+          Array.isArray(record.samples));
+        if (valid) {
+          try {
+            valid = !!new DOMParser().parseFromString(record.statementHtml, "text/html")
+              .querySelector(".problem-statement");
+          } catch { valid = false; }
+        }
         const savedAt = record && (record.savedAt || record.downloadedAt);
+        const limitations = [
+          "Compilation and code execution require an online runtime.",
+          "Official hidden tests and verdicts are not included."
+        ];
+        if (Number(record && record.assetSummary && record.assetSummary.unavailable) > 0) {
+          limitations.push("Some statement images could not be stored and may be missing offline.");
+        } else if (!record || !record.assetSummary) {
+          limitations.push("Statement image coverage was not recorded; some images may need internet.");
+        }
         return {
           id: "codeforces:" + String(record && record.id || ""),
           section: "Codeforces",
@@ -80,7 +95,7 @@ function readCodeforcesPackages() {
           status: valid ? "Available offline" : "Needs attention",
           statusTone: valid ? "ready" : "warning",
           capabilities: ["Statement", "Public samples", "Local draft editing"],
-          limitations: ["Compilation and code execution require an online runtime.", "Official hidden tests and verdicts are not included."],
+          limitations,
           href: "/codeforces-red/#cf-offline-library",
           managerLabel: "Open Codeforces library",
           source: "codeforces"
