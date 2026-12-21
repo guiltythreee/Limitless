@@ -1,5 +1,5 @@
 /* Reading and navigation for learner-facing study surfaces. */
-:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui) {
+:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page) {
   --le-ink: #eaf3ff;
   --le-muted: #b2c3d8;
   --le-surface: #101b30;
@@ -9,7 +9,7 @@
   --le-active: rgba(101, 232, 245, .12);
   --le-glow: rgba(101, 232, 245, .18);
 }
-html[data-theme="light"] :where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui),
+html[data-theme="light"] :where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page),
 [data-study-theme="light"] .study-ui {
   --le-ink: #17283b;
   --le-muted: #435a72;
@@ -21,38 +21,38 @@ html[data-theme="light"] :where(.learner-experience, .calculus-page, .statistics
   --le-glow: rgba(8, 117, 142, .12);
 }
 /* Keep prose separate from wider diagrams, tables and interactive exercises. */
-:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui)
+:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page)
   :where(.theory, .calculus-lesson-content, .statistics-reader, .hm-detail) {
   font-size: clamp(1rem, .96rem + .18vw, 1.125rem);
   line-height: 1.75;
   letter-spacing: .005em;
 }
-:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui)
+:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page)
   :where(.theory, .calculus-lesson-content, .statistics-reader, .hm-detail) :where(p, li) {
   max-width: 72ch;
 }
-:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui)
+:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page)
   :where(.theory, .calculus-lesson-content, .statistics-reader, .hm-detail) p {
   margin-block: .85em;
 }
-:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui)
+:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page)
   :where(.theory, .calculus-lesson-content, .statistics-reader) :where(h2, h3, h4) {
   line-height: 1.32;
   margin-block: 1.65em .55em;
   letter-spacing: -.015em;
 }
-:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui)
+:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page)
   :where(.katex-display, .statistics-table, .theory pre, .statistics-reader pre) {
   max-width: 100%;
   overflow-x: auto;
 }
-:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui)
+:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page)
   :where(button, a, summary, select):focus-visible {
   outline: 2px solid var(--le-cyan);
   outline-offset: 3px;
 }
 /* Primary modes share one visual row. Secondary options use disclosures. */
-:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui)
+:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page)
   [data-study-mode-tabs] {
   display: flex;
   flex-wrap: wrap;
@@ -63,7 +63,7 @@ html[data-theme="light"] :where(.learner-experience, .calculus-page, .statistics
   border-radius: 14px;
   background: var(--le-surface) !important;
 }
-:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui)
+:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page)
   [data-study-mode-tabs] [role="tab"] {
   min-height: 42px;
   border: 1px solid transparent !important;
@@ -77,19 +77,19 @@ html[data-theme="light"] :where(.learner-experience, .calculus-page, .statistics
   background: transparent !important;
   box-shadow: none !important;
 }
-:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui)
+:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page)
   [data-study-mode-tabs] [role="tab"]:hover {
   color: var(--le-ink) !important;
   background: var(--le-active) !important;
 }
-:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui)
+:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page)
   [data-study-mode-tabs] [role="tab"][aria-selected="true"] {
   color: var(--le-ink) !important;
   border-color: var(--le-cyan) !important;
   background: var(--le-active) !important;
   box-shadow: inset 0 -2px var(--le-cyan), 0 0 15px var(--le-glow) !important;
 }
-:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui)
+:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page)
   :where(.learner-disclosure, .learner-navigation) {
   border: 1px solid var(--le-line);
   border-radius: 14px;
@@ -174,12 +174,12 @@ html[data-theme="light"] :where(.learner-experience, .calculus-page, .statistics
 @media (max-width: 700px) {
   .calculus-page .study-sidebar { padding: 12px; }
   .calculus-page .study-main { padding: 12px 12px 32px; }
-  :where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui)
+  :where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page)
     [data-study-mode-tabs] [role="tab"] { flex: 1 1 auto; padding-inline: 10px !important; }
   .learner-navigation { padding: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  :where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui)
+  :where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page)
     :where(button, a, summary) { scroll-behavior: auto; transition: none; }
 }
 
@@ -261,18 +261,18 @@ html[data-theme="light"] body.humanities {
 }
 html[data-theme="light"] .humanities .hm-hero,
 html[data-theme="light"] .humanities .hm-top { background: var(--hm-panel); }
-.learner-experience.study-neon-hub .home-sidebar .side-link {
+.home-dashboard-page.study-neon-hub .home-sidebar .side-link {
   border-radius: 10px;
   letter-spacing: .02em;
 }
-.learner-experience.study-neon-hub .home-sidebar .side-link.active {
+.home-dashboard-page.study-neon-hub .home-sidebar .side-link.active {
   background: var(--le-active);
   box-shadow: inset 3px 0 var(--le-cyan);
 }
-.learner-experience.study-neon-hub .learner-home-tools {
+.home-dashboard-page.study-neon-hub .learner-home-tools {
   margin-block: 16px;
 }
-.learner-experience.study-neon-hub .learner-home-tools > summary {
+.home-dashboard-page.study-neon-hub .learner-home-tools > summary {
   width: fit-content;
 }
 
