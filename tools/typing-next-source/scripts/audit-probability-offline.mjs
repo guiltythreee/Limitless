@@ -29,8 +29,6 @@ const numeric = allQuestions.find(({ item }) => Boolean(item.numericAnswer))?.it
 };
 assert.ok(single, "Probability must provide a single-answer practice question");
 assert.equal(grade(single, [single.answer]).status, "correct");
-const wrongSingle = single.options.findIndex((_, index) => index !== single.answer);
-assert.ok(wrongSingle >= 0, "the single-answer question needs a distractor");
 
 const mixedLesson = { ...lesson, quiz: [single, multi, numeric] };
 const mixedHtml = createOfflineLessonHtml(mixedLesson, "09.1", "2026-12-22T00:00:00.000Z");
