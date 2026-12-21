@@ -236,7 +236,7 @@
       $('cf-practice-sample-list').innerHTML = samples.length ? samples.map((sample, index) => '<article class="cf-practice-sample"><div class="cf-practice-sample-head"><strong>Sample ' + (index + 1) + '</strong><span>Expected output</span></div><pre>' + escapeHtml(sample.input) + '</pre><pre>' + escapeHtml(sample.output) + '</pre></article>').join('') : '<p class="cf-empty">No public samples were saved.</p>';
       try { $('cf-practice-code').value = localStorage.getItem(DRAFT_PREFIX + key(pack.problem)) || ''; } catch { $('cf-practice-code').value = ''; }
       $('cf-practice-save-status').textContent = 'Draft stays on this device';
-      $('cf-practice-run-status').textContent = 'Offline problem copy loaded. Running code still requires an execution runtime and an internet connection.';
+      $('cf-practice-run-status').textContent = 'Offline problem copy loaded. ' + (pack.assetSummary ? (Number(pack.assetSummary.unavailable) ? Number(pack.assetSummary.unavailable) + ' statement image(s) were not stored and may be missing offline. ' : 'Detected statement images were stored. ') : 'Statement image coverage is unknown. ') + 'Running code still requires an execution runtime and an internet connection.';
       $('cf-practice-results').innerHTML = '';
     }
   };
