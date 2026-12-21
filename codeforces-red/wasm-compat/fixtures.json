@@ -90,6 +90,11 @@
       "timeoutMs": 200
     },
     {
+      "id": "memory-cap",
+      "maxMemoryBytes": 268435456,
+      "source": "#include <bits/stdc++.h>\nint main(){constexpr size_t bytes=512ULL*1024*1024;volatile unsigned char *p=static_cast<volatile unsigned char*>(std::malloc(bytes));if(!p){std::cout<<\"allocation-failed\\n\";return 0;}for(size_t i=0;i<bytes;i+=4096)p[i]=1;std::cout<<\"allocation-succeeded\\n\";std::free(const_cast<unsigned char*>(p));}\n"
+    },
+    {
       "id": "output-cap",
       "source": "#include <bits/stdc++.h>\nint main(){for(int i=0;i<1000000;++i)std::cout<<\"0123456789abcdef\";}\n",
       "maxOutputBytes": 1024
