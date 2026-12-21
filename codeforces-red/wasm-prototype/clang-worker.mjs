@@ -6,7 +6,7 @@
  */
 import { createWasi } from "./wasi-host.mjs";
 
-const CLANG_BASE = "https://cdn.jsdelivr.net/npm/@yowasp/clang@22.0.0-git20542-10/";
+const CLANG_BUNDLE = new URL("./runtime/gen/bundle.js", import.meta.url).href;
 const DEFAULT_OUTPUT_LIMIT = 200000;
 const CPP_HEADERS = [
   "algorithm", "array", "bitset", "cassert", "cctype", "chrono", "climits", "cmath",
@@ -127,7 +127,7 @@ self.onmessage = async ({ data }) => {
   try {
     if (!toolchain) {
       self.postMessage({ type: "status", status: "loading" });
-      toolchain = await import(`${CLANG_BASE}gen/bundle.js`);
+      toolchain = await import(CLANG_BUNDLE);
       if (!toolchain.commands?.["clang++"]) {
         throw new Error("Pinned Clang package does not expose the expected clang++ command API.");
       }
