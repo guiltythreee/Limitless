@@ -10,6 +10,9 @@ const verifier = readFileSync(new URL("./verify-static-assets-production.mjs", i
 const routesBlock = verifier.match(/const routes = \[([\s\S]*?)\];/);
 const viewerAssetsBlock = verifier.match(/const lecternViewerAssets = \[([\s\S]*?)\];/);
 const homepageAssetsBlock = verifier.match(/const homepageAssets = \[([\s\S]*?)\];/);
+const downloadsAssetsBlock = verifier.match(/const downloadsAssets = \[([\s\S]*?)\];/);
+const downloadsPageScript = readFileSync(new URL("../downloads/downloads.mjs", import.meta.url), "utf8");
+const downloadsWorker = readFileSync(new URL("../downloads/downloads-sw.js", import.meta.url), "utf8");
 
 test("production smoke covers all five generated modules, Guesstimation and the recovered Lectern route", () => {
   assert.ok(routesBlock, "production verifier must declare its route list");
@@ -134,6 +137,25 @@ test("production smoke covers the MT200 practice workspace and all four publishe
   assert.match(verifier, /mt200SolutionFor\(solutionSource, id\)/, "production smoke must confirm every question has an extractable model solution");
 });
 
+test("production smoke covers the central Downloads manager route and scoped assets", () => {
+  assert.ok(routesBlock, "production verifier must declare its route list");
+  assert.ok(routesBlock[1].includes('"/downloads/"'), "production smoke must request the central Downloads page");
+  const published = verifier.match(/const publishedDirectories = \\[([\\s\\S]*?)\\];/);
+  assert.ok(published && published[1].includes('"downloads/"'), "Downloads must remain in the published asset tree");
+  assert.ok(downloadsAssetsBlock, "production verifier must declare Downloads manager assets");
+  for (const path of [
+    "/downloads/downloads.css",
+    "/downloads/downloads.mjs",
+    "/downloads/downloads-sw.js",
+    "/shared/offline/downloads-manager.mjs",
+  ]) assert.ok(downloadsAssetsBlock[1].includes(path), "production smoke is missing " + path);
+  assert.match(verifier, /path === "\/downloads\/"/, "the Downloads HTML shell must be checked for its expected controls");
+  assert.match(verifier, /for \(const asset of downloadsAssets\)[\s\S]*fetchUntil\(asset\.path/, "every manager asset must be fetched from the pinned Worker version");
+  assert.match(downloadsPageScript, /navigator\.serviceWorker\.register\("\.\/downloads-sw\.js", \{ scope: "\.\/" \}\)/, "Downloads must register only its /downloads-scoped worker");
+  assert.match(downloadsWorker, /limitless-downloads-shell-/);
+  assert.match(downloadsWorker, /SHELL_PATHS/);
+  assert.match(downloadsWorker, /url\.origin !== self\.location\.origin/);
+});
 test("pull-request static-asset validation is isolated from production deploy concurrency", () => {
   assert.ok(
     deployWorkflow.includes("limitless-cloudflare-validation-pr-"),
