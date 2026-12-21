@@ -132,7 +132,7 @@
     if (!host) return;
     try {
       const records = await list();
-      host.innerHTML = records.length ? records.map(pack => '<article class="cf-offline-item" role="listitem" data-offline-id="' + escape(pack.id) + '"><div><strong>' + escape(pack.problem.name) + '</strong><span>Codeforces ' + escape(pack.id) + ' · ' + pack.samples.length + ' public sample(s)</span><small>Saved ' + escape(new Date(pack.savedAt || pack.downloadedAt).toLocaleString()) + '</small></div><div><button type="button" data-offline-open="' + escape(pack.id) + '">Open offline</button><button type="button" data-offline-remove="' + escape(pack.id) + '">Remove</button></div></article>').join('') : '<p class="cf-empty">No problems downloaded yet. Open a problem and choose Download for offline.</p>';
+      host.innerHTML = records.length ? records.map(pack => { const missing = Number(pack.assetSummary?.unavailable) || 0; const imageState = pack.assetSummary ? (missing ? '<small class="cf-offline-asset-warning">Partial copy · ' + missing + ' statement image(s) may need internet</small>' : '<small class="cf-offline-asset-ok">Statement images checked · ' + (Number(pack.assetSummary.embedded) || 0) + ' embedded</small>') : '<small class="cf-offline-asset-warning">Image coverage unknown · download again online to verify</small>'; return '<article class="cf-offline-item" role="listitem" data-offline-id="' + escape(pack.id) + '"><div><strong>' + escape(pack.problem.name) + '</strong><span>Codeforces ' + escape(pack.id) + ' · ' + pack.samples.length + ' public sample(s)</span>' + imageState + '<small>Saved ' + escape(new Date(pack.savedAt || pack.downloadedAt).toLocaleString()) + '</small></div><div><button type="button" data-offline-open="' + escape(pack.id) + '">Open offline</button><button type="button" data-offline-remove="' + escape(pack.id) + '">Remove</button></div></article>'; }).join('') : '<p class="cf-empty">No problems downloaded yet. Open a problem and choose Download for offline.</p>';
     } catch (error) { host.innerHTML = '<p class="cf-empty">Offline library unavailable: ' + escape(error.message) + '</p>'; }
   }
   async function download(problem) {
@@ -143,7 +143,7 @@
       pack.statementHtml = assets.html;
       pack.assetSummary = { embedded: assets.embeddedAssets, unavailable: assets.unavailableAssets };
       await save(pack);
-      status('Downloaded ' + pack.problem.name + '. ' + assets.embeddedAssets + ' statement image(s) saved' + (assets.unavailableAssets ? '; ' + assets.unavailableAssets + ' could not be cached' : '') + '. Code execution still needs a runtime.');
+      status('Saved ' + pack.problem.name + ' with its statement and public samples. ' + (assets.unavailableAssets ? 'Partial copy: ' + assets.unavailableAssets + ' statement image(s) could not be stored and may be missing offline. ' : assets.totalAssets ? assets.embeddedAssets + ' statement image(s) embedded. ' : 'No statement images were found. ') + 'Code execution still needs an internet-connected runtime.');
       await render();
       return true;
     } catch (error) {
