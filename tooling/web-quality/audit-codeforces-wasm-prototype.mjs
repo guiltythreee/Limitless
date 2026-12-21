@@ -46,7 +46,7 @@ try {
     status: document.querySelector("#summary")?.dataset.status,
     output: document.querySelector("#results")?.textContent,
   }));
-  if (result.status !== "complete" || !result.summary?.startsWith("PASS — 10 compiler prototype checks")) {
+  if (result.status !== "complete" || !result.summary?.startsWith("PASS — 11 compiler prototype checks")) {
     throw new Error("Browser WASM corpus failed: " + JSON.stringify(result));
   }
   if (pageErrors.length) throw new Error("Browser page errors: " + pageErrors.join("; "));
