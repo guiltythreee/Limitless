@@ -77,7 +77,7 @@ footer{margin-top:20px;color:var(--muted);font-size:.8rem;text-align:center}[hid
 <div class="explanation" id="explanation" hidden></div><div class="answer" id="answer" hidden></div>
 <div class="actions">
 <button id="previous" type="button">Previous</button><button id="check" class="primary" type="button">Check answer</button>
-<button id="next" type="button">Next</button>
+<button id="retry" type="button" hidden>Try again</button><button id="next" type="button">Next</button>
 </div>
 </section>
 <footer>Limitless · Logical Reasoning · Offline practice</footer>
@@ -142,6 +142,7 @@ function render(){
  $("previous").disabled=index===0;$("next").disabled=index===data.questions.length-1;
  $("check").disabled=Boolean(saved?.result)||!saved?.picked?.length;$("check").textContent=saved?.result?"Answer checked":"Check answer";updateCheckButton()
 }
+$("retry").addEventListener("click",()=>{state.delete(index);render()});
 $("check").addEventListener("click",()=>{
  const item=data.questions[index].item,picked=pickedValues(item);if(!picked.length||state.get(index)?.result)return;
  state.set(index,{picked,result:evaluate(item,picked)});render()
