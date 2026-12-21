@@ -150,7 +150,7 @@ try {
   assert.match(await multiBox.locator(".feedback").textContent(), /Correct/);
 
   const numericBox = mixedPage.locator('[data-question-index="2"]');
-  await numericBox.getByLabel("Numeric answer").fill(String(numeric.numericAnswer.value + numeric.numericAnswer.tolerance * 2));
+  await numericBox.getByLabel("Numeric answer").fill(String(numeric.numericAnswer.value + numeric.numericAnswer.tolerance + 1));
   await numericBox.getByRole("button", { name: "Check answer" }).click();
   assert.match(await numericBox.locator(".feedback").textContent(), /Not correct/);
   await numericBox.getByRole("button", { name: "Try again" }).click();
