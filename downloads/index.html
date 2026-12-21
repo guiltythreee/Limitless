@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080d18">
+  <meta name="description" content="Manage offline learning packages saved by Limitless sections on this device.">
+  <title>Downloads — Limitless</title>
+  <link rel="stylesheet" href="./downloads.css">
+</head>
+<body class="downloads-page">
+  <header class="downloads-topbar">
+    <a class="downloads-brand" href="../">LIMITLESS</a>
+    <nav class="downloads-nav" aria-label="Main navigation">
+      <!-- site-nav:start -->
+      <a href="../">Home</a>
+      <a href="../#continue-learning">Study</a>
+      <a href="../downloads/" aria-current="page">Downloads</a>
+      <a href="../tools/typing/">Bookkeys</a>
+      <a href="../tools/lectern/">Lectern</a>
+      <a href="../competition/">Competition</a>
+      <a href="../codeforces-red/">Competitive Programming</a>
+      <a href="../meta/">Progression</a>
+      <!-- site-nav:end -->
+    </nav>
+  </header>
+  <main class="downloads-main">
+    <div class="downloads-eyebrow">YOUR DEVICE · OFFLINE LIBRARY</div>
+    <h1 class="downloads-heading">Downloads</h1>
+    <p class="downloads-intro">Find the learning packages saved by supported Limitless sections on this browser. Downloads stay on this device and are separate from cloud progress. Browser-managed HTML and book files are not automatically indexed here. After the first successful online visit, this manager shell is cached for offline reopening; downloaded sections retain their own offline learning entry points.</p>
+
+    <section class="downloads-summary" aria-label="Download summary">
+      <div class="downloads-stat"><strong id="downloads-count">—</strong><span>Saved packages</span></div>
+      <div class="downloads-stat"><strong id="downloads-size">—</strong><span>Estimated package size</span></div>
+      <div class="downloads-stat"><strong id="downloads-storage">—</strong><span>Origin storage used</span></div>
+    </section>
+
+    <section aria-labelledby="downloads-list-title">
+      <div class="downloads-toolbar">
+        <h2 id="downloads-list-title">Saved on this device</h2>
+        <div class="downloads-toolbar-actions"><input id="downloads-search" class="downloads-search" type="search" placeholder="Search downloads" aria-label="Search saved downloads"><button id="downloads-refresh" class="downloads-button" type="button">Refresh list</button></div>
+      </div>
+      <p id="downloads-feedback" class="downloads-notice" role="status" aria-live="polite">Checking saved packages…</p>
+      <div id="downloads-list" class="downloads-grid" aria-live="polite"></div>
+    </section>
+
+    <section class="downloads-storage" aria-label="Browser storage">
+      <p><strong>Browser storage is best-effort.</strong> The browser may evict site data or the learner may clear it. Persistent storage is a request, not a guarantee.</p>
+      <button id="downloads-protect" class="downloads-button" type="button">Request storage protection</button>
+    </section>
+    <p class="downloads-muted">Offline limits: Codeforces statements, public samples and local drafts are available; compilation and execution still need an online runtime. Math Trainer's static app pack supports offline practice, while cloud/account features remain online-only.</p>
+  </main>
+  <script type="module" src="./downloads.mjs"></script>
+</body>
+</html>
