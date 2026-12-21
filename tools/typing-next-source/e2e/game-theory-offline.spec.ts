@@ -38,11 +38,11 @@ test("Game Theory downloads its curriculum and works offline", async ({ browser 
     expect(html).toContain('id="topic-nav"');
     expect(html).toContain("Expected value and its limits");
     expect(html).toContain("Game Theory — standalone offline copy.");
-    expect(html).not.toMatch(/<script\\b[^>]*\\bsrc=/i);
-    expect(html).not.toMatch(/<link\\b[^>]*\\brel=["']stylesheet["'][^>]*>/i);
-    expect(html).not.toMatch(/(?:src|poster)=["'](?:https?:|\\/|\\.\\.\\/)/i);
-    expect(html).not.toMatch(/url\\(\\s*["']?(?:https?:|\\/|\\.\\.\\/)/i);
-    expect(html).not.toMatch(/<a\\b[^>]*href=["'](?:\\.\\.\\/|\\/)/i);
+    expect(html).not.toMatch(/<script\b[^>]*\bsrc=/i);
+    expect(html).not.toMatch(/<link\b[^>]*\brel=["']stylesheet["'][^>]*>/i);
+    expect(html).not.toMatch(/(?:src|poster)=["'](?:https?:|\/|\.\.\/)/i);
+    expect(html).not.toMatch(/url\(\s*["']?(?:https?:|\/|\.\.\/)/i);
+    expect(html).not.toMatch(/<a\b[^>]*href=["'](?:\.\.\/|\/)/i);
     expect(html).not.toContain("data-offline-export-helper");
     expect(html.length).toBeLessThan(20 * 1024 * 1024);
 
