@@ -88,6 +88,7 @@ try {
   await page.route("https://codeforces.com/problemset/images/audit.png", (route) => route.fulfill({
     status: 200,
     contentType: "image/png",
+    headers: { "Access-Control-Allow-Origin": new URL(base).origin },
     body: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lS8AAAAASUVORK5CYII=", "base64"),
   }));
 
@@ -254,7 +255,7 @@ try {
   }, null, { timeout: 15000 });
   await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
   await page.locator('[data-offline-open="2000-A"]').waitFor({ state: "visible", timeout: 15000 });
-  await page.waitForFunction(() => navigator.serviceWorker?.controller !== null, null, { timeout: 15000 });
+  await page.waitForFunction(() => Boolean(navigator.serviceWorker?.controller), null, { timeout: 15000 });
   const shellCacheReady = await page.evaluate(async () => {
     const registration = await navigator.serviceWorker.getRegistration("/codeforces-red/");
     const keys = await caches.keys();
