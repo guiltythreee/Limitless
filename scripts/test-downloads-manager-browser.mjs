@@ -164,10 +164,10 @@ test("Downloads page aggregates packages and reopens offline with a /downloads-o
     await page.getByRole("heading", { name: "Offline demo problem" }).waitFor();
     await page.getByRole("heading", { name: "Math Trainer offline pack" }).waitFor();
     await page.locator('[data-download-remove="math-trainer:math-pack-test"]').click();
-    assert.equal(await page.locator("#downloads-count").textContent(), "1");
+    await page.waitForFunction(() => document.querySelector("#downloads-count")?.textContent === "1");
     assert.equal(await page.getByRole("heading", { name: "Math Trainer offline pack" }).count(), 0);
     await page.locator('[data-download-remove="codeforces:123-A"]').click();
-    assert.equal(await page.locator("#downloads-count").textContent(), "0");
+    await page.waitForFunction(() => document.querySelector("#downloads-count")?.textContent === "0");
     const preserved = await page.evaluate(() => new Promise((resolve, reject) => {
       const request = indexedDB.open("limitless-codeforces-offline", 2);
       request.onerror = () => reject(request.error);
