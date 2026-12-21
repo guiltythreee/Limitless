@@ -16,7 +16,13 @@ assert.match(offline, /reportStorageRecovered\(/, "successful IndexedDB operatio
 assert.match(offline, /dbPromise = null/, "a failed IndexedDB open clears its rejected promise so the learner can retry");
 assert.match(offline, /retrySave\(pack\)/, "a retried package write refreshes the offline library and status");
 assert.match(offline, /Partial copy/, "packages with unavailable statement images are not presented as complete offline copies");
+assert.match(offline, /function validatePackage\(pack\)/, "saved packages have one canonical structural validator");
+assert.match(offline, /await transact\('readonly', store => store\.getAll\(\)\)/, "offline library reads wait for IndexedDB transaction completion");
+assert.match(offline, /await transact\('readonly', store => store\.get\(id\)\)/, "saved problem reads wait for IndexedDB transaction completion");
+assert.match(offline, /data-offline-refresh/, "saved problem packages expose a per-problem refresh action");
+assert.match(offline, /Refresh failed; your previous offline copy was kept/, "a failed package refresh preserves and reports the last-known-good copy");
 assert.match(offline, /Problem statement wrapper is missing/, "incomplete statement packages are rejected before IndexedDB writes");
+assert.match(practice, /LimitlessCodeforcesOffline\?\.validatePackage/, "offline workspace opening reuses the package validator");
 assert.match(catalogue, /LimitlessCodeforcesPractice\.open\(problem\)/, "catalogue action opens the selected problem");
 assert.match(html, /id="cf-practice-workspace"/, "the practice workspace is part of the existing CP view");
 assert.match(html, /codeforces-practice\.js/, "the practice controller is loaded");
