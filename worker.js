@@ -663,9 +663,10 @@ async function codeforcesProblem(request, url, match) {
   try {
     const upstream = await fetch(upstreamUrl, {
       headers: { Accept: "text/html,application/xhtml+xml", "User-Agent": "Limitless-CP-Practice/1.0" },
-      redirect: "follow",
+      redirect: "manual",
       signal: AbortSignal.timeout(12000),
     });
+    if (upstream.status >= 300 && upstream.status < 400) return json({ error: "Codeforces redirected the problem request; it was not followed." }, 502);
     if (upstream.status === 404) return json({ error: "Codeforces problem not found." }, 404);
     if (!upstream.ok) return json({ error: "Codeforces problem could not be fetched.", upstreamStatus: upstream.status }, 502);
     const html = await readBoundedText(upstream, 1_500_000);
