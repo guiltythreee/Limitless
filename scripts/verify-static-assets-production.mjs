@@ -189,15 +189,21 @@ for (const path of routes) {
   if (path === "/game-theory/") {
     const marker = 'data-offline-export-filename="Limitless-Game-Theory-Offline.html"';
     const title = html.match(/<title>(.*?)<\/title>/i)?.[1] || "(no title)";
+    const plain = await fetch(new URL(path, origin), { headers: versionHeaders });
+    const plainHtml = await plain.text();
     console.log(
       "Game Theory route diagnostics: responseUrl=" + response.url +
       "; title=" + title +
-      "; marker=" + html.includes(marker) +
+      "; noCacheMarker=" + html.includes(marker) +
+      "; plainMarker=" + plainHtml.includes(marker) +
       "; length=" + html.length +
-      "; cf-cache-status=" + response.headers.get("cf-cache-status") +
-      "; age=" + response.headers.get("age") +
-      "; cache-control=" + response.headers.get("cache-control") +
-      "; etag=" + response.headers.get("etag")
+      "; noCacheStatus=" + response.status +
+      "; plainStatus=" + plain.status +
+      "; noCacheCache=" + response.headers.get("cf-cache-status") +
+      "; plainCache=" + plain.headers.get("cf-cache-status") +
+      "; plainAge=" + plain.headers.get("age") +
+      "; plainCacheControl=" + plain.headers.get("cache-control") +
+      "; plainEtag=" + plain.headers.get("etag")
     );
     assert.match(html, /<title>Game Theory — Limitless Studies<\/title>/,
       "Game Theory production route must render its actual lesson page");
