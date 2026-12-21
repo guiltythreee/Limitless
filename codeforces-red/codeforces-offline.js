@@ -42,6 +42,37 @@
       request.onerror = () => reject(request.error || new Error('Could not read offline problem library.'));
     });
   }
+  // Embed statement images in the package so the saved statement does not
+  // depend on Codeforces image hosts after download. Keep strict byte limits.
+  async function embedStatementAssets(html) {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const images = Array.from(doc.querySelectorAll('img[src]'));
+    let embeddedBytes = 0;
+    const failures = [];
+    for (const image of images) {
+      const raw = image.getAttribute('src');
+      if (!raw || /^(data:|blob:)/i.test(raw)) continue;
+      let url;
+      try { url = new URL(raw, 'https://codeforces.com/'); } catch { failures.push(raw); continue; }
+      if (url.protocol !== 'https:' || !/(^|\\.)codeforces\\.com$/i.test(url.hostname)) { failures.push(raw); continue; }
+      try {
+        const response = await fetch(url.href, { mode: 'cors', credentials: 'omit', cache: 'force-cache' });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const blob = await response.blob();
+        if (!/^image\\/(png|jpeg|gif|webp|svg\\+xml)$/i.test(blob.type) || blob.size > 1024 * 1024 || embeddedBytes + blob.size > 4 * 1024 * 1024) throw new Error('Unsupported or oversized image');
+        const dataUrl = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(new Error('Could not encode image'));
+          reader.readAsDataURL(blob);
+        });
+        image.setAttribute('src', dataUrl);
+        image.removeAttribute('srcset');
+        embeddedBytes += blob.size;
+      } catch { failures.push(url.href); }
+    }
+    return { html: doc.body.innerHTML, embeddedAssets: images.length - failures.length, unavailableAssets: failures.length };
+  }
   async function save(pack) {
     if (!pack || pack.version !== 1 || !pack.problem || !Array.isArray(pack.samples) || typeof pack.statementHtml !== 'string') throw new Error('Problem package is incomplete and cannot be saved.');
     const record = { id: idFor(pack.problem), ...pack, savedAt: new Date().toISOString() };
@@ -72,8 +103,11 @@
     status('Preparing ' + problem.name + ' for offline use…');
     try {
       const pack = await window.LimitlessCodeforcesPractice.preparePackage(problem);
+      const assets = await embedStatementAssets(pack.statementHtml);
+      pack.statementHtml = assets.html;
+      pack.assetSummary = { embedded: assets.embeddedAssets, unavailable: assets.unavailableAssets };
       await save(pack);
-      status('Downloaded ' + pack.problem.name + '. Statement and public samples are available offline; code execution still needs a runtime.');
+      status('Downloaded ' + pack.problem.name + '. ' + assets.embeddedAssets + ' statement image(s) saved' + (assets.unavailableAssets ? '; ' + assets.unavailableAssets + ' could not be cached' : '') + '. Code execution still needs a runtime.');
       await render();
       return true;
     } catch (error) {
