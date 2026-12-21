@@ -10,7 +10,7 @@ const verifier = readFileSync(new URL("./verify-static-assets-production.mjs", i
 const routesBlock = verifier.match(/const routes = \[([\s\S]*?)\];/);
 const viewerAssetsBlock = verifier.match(/const lecternViewerAssets = \[([\s\S]*?)\];/);
 const homepageAssetsBlock = verifier.match(/const homepageAssets = \[([\s\S]*?)\];/);
-const downloadsAssetsBlock = verifier.match(/const downloadsAssets = \[([\s\S]*?)\];/);
+const downloadsAssetsBlock = verifier.match(/const downloadsAssets = process\\.env\\.LIMITLESS_READ_ONLY === "1" \\? \\[\\] : \\[([\\s\\S]*?)\\];/);
 const downloadsPageScript = readFileSync(new URL("../downloads/downloads.mjs", import.meta.url), "utf8");
 const downloadsWorker = readFileSync(new URL("../downloads/downloads-sw.js", import.meta.url), "utf8");
 
