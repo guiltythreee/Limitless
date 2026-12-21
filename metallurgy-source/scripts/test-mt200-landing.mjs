@@ -25,8 +25,16 @@ const documentStyles = readFileSync(fileURLToPath(new URL("../app/globals.css", 
 const practiceStyles = readFileSync(fileURLToPath(new URL("../app/mt200/practice/practice.module.css", import.meta.url)), "utf8");
 assert.match(coursePage, /href=\{`\/mt200\/practice\/\?paper=\$\{p\.id\}`\}/);
 assert.match(coursePage, /Start paper/);
+assert.match(coursePage, /mt200DownloadHref\(p\.id, "paper"\)/);
+assert.match(coursePage, /mt200DownloadHref\(p\.id, "solutions"\)/);
+assert.match(coursePage, /download=\{`MT200-Paper-\$\{p\.id\}\.txt`\}/);
+assert.match(coursePage, /Download paper \(\.txt\)/);
+assert.match(coursePage, /Download solutions \(\.txt\)/);
 assert.doesNotMatch(coursePage, /Open questions|Open solutions|target="_blank"/);
 assert.match(practicePage, /new URLSearchParams\(window\.location\.search\)\.get\("paper"\)/);
+assert.match(practicePage, /mt200DownloadHref\(paperId, "paper"\)/);
+assert.match(practicePage, /mt200DownloadHref\(paperId, "solutions"\)/);
+assert.match(practicePage, /Download model solutions \(\.txt\)/);
 assert.match(practicePage, /<MarkdownMath source=\{current\.text\}/);
 assert.match(practicePage, /<MarkdownMath source=\{currentSolution\}/);
 assert.match(practicePage, /<MarkdownMath source=\{solutionText\}/);
