@@ -46,6 +46,7 @@ test("Guesstimation downloads a self-contained file that works offline", async (
     expect(html).toContain("limitless-offline-copy");
     expect(html).toContain('id="guesstimation-title"');
     expect(html).toContain("standalone offline copy");
+    expect(html).toContain("This is a product of two numbers. What does each one count?");
     expect(html).toContain("The MIT License (MIT)");
     expect(html).toContain("SIL OPEN FONT LICENSE Version 1.1");
     expect(html).toContain("Reserved Font Names:");
