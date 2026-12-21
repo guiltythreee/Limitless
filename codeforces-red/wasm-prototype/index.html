@@ -130,7 +130,7 @@
         const memoryOutput = output.slice(memoryOutputStart);
         assert(memoryResult.compileStatus === "success", "memory-cap fixture did not compile");
         assert(memoryResult.exitCode !== 0 || memoryOutput.includes("allocation-failed"), "program exceeded the configured WASM memory ceiling");
-        write("pass", "PASS harness/memory-cap\\n");
+        write("pass", "PASS harness/memory-cap\n");
         passed += 1;
 
         const timeoutCase = manifest.harness.find((item) => item.id === "timeout");
