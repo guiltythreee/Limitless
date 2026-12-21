@@ -4,6 +4,7 @@ const MATH_SCOPE_PATH = "/tools/math/";
 const MATH_PACK_STATUS_TIMEOUT_MS = 3500;
 
 export function formatBytes(bytes) {
+  if (bytes == null || bytes === "") return "Size unavailable";
   const value = Number(bytes);
   if (!Number.isFinite(value) || value < 0) return "Size unavailable";
   if (value < 1024) return value + " B";
