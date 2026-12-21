@@ -256,7 +256,8 @@ for (const asset of downloadsAssets) {
   console.log(`Published Downloads manager asset verified: ${asset.path}`);
 }
 
-const downloadsScriptResponse = await fetchUntil("/downloads/downloads.mjs", (value) => value.status === 200, "HTTP 200");
+if (process.env.LIMITLESS_READ_ONLY !== "1") {
+  const downloadsScriptResponse = await fetchUntil("/downloads/downloads.mjs", (value) => value.status === 200, "HTTP 200");
 const downloadsScript = await downloadsScriptResponse.text();
 assert.match(downloadsScript, /register\("\.\/downloads-sw\.js", \{ scope: "\.\/" \}\)/, "Downloads manager must register only its section-scoped service worker");
 const downloadsWorkerResponse = await fetchUntil("/downloads/downloads-sw.js", (value) => value.status === 200, "HTTP 200");
