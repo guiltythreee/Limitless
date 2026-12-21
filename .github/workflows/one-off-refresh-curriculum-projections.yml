@@ -27,7 +27,7 @@ jobs:
         run: node scripts/generate-parity-matrix.mjs
       - name: Validate source registrations and academic readiness taxonomy
         run: |
-          node --import ./metallurgy-source/scripts/ts-resolve-hook.mjs scripts/validate-content-registrations.mjs
+          node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs scripts/validate-content-registrations.mjs
           node scripts/test-academic-taxonomy.mjs
       - name: Commit generated projections to this feature branch
         run: |
