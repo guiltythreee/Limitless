@@ -113,8 +113,19 @@
       const raw = match[2].trim();
       if (!raw || /^(?:data:|blob:|#)/i.test(raw)) return match[0];
       const assetUrl = new URL(raw, stylesheetUrl);
-      const asset = await fetchBlob(assetUrl.href, prefixes, budget);
-      return 'url("' + await blobToDataUrl(asset) + '")';
+      try {
+        const asset = await fetchBlob(assetUrl.href, prefixes, budget);
+        return 'url("' + await blobToDataUrl(asset) + '")';
+      } catch (error) {
+        const extension = assetUrl.pathname.toLowerCase().split(".").pop();
+        const isOptionalLegacyFont = (extension === "ttf" || extension === "woff") &&
+          error && /\\(404\\)/.test(error.message || "");
+        if (isOptionalLegacyFont) {
+          const mime = extension === "ttf" ? "font/ttf" : "font/woff";
+          return 'url("data:' + mime + ';base64,")';
+        }
+        throw error;
+      }
     });
     return css;
   }
