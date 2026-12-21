@@ -324,7 +324,7 @@
     import { LESSONS, PUBLISHED_CALCULUS_TOPICS } from "./lessons.mjs";
     import { FIGURES } from "./figures.mjs";
     import { DEPTH } from "./depth/index.mjs";
-    import { CALCULUS_STAGES } from "./curriculum-data.mjs";
+    import { CALCULUS_LESSON_GROUPS } from "./lesson-navigation.mjs";
     import { buildLessonGroups, lessonPosition } from "../shared/studies/learner-flow.mjs";
 
     const $ = (id) => document.getElementById(id);
@@ -519,7 +519,7 @@
     // Clear existing buttons when the standalone copy reinitializes.
     topicNav.replaceChildren();
 
-    for (const group of buildLessonGroups(publishedTopics, CALCULUS_STAGES)) {
+    for (const group of buildLessonGroups(publishedTopics, CALCULUS_LESSON_GROUPS)) {
       const section = document.createElement("section");
       section.className = "learner-browse-group";
       const heading = document.createElement("h3");
