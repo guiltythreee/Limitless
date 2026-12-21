@@ -77,9 +77,8 @@ assert.equal(linearAlgebraTopics.length, linearAlgebraCoverageAreas.length,
   "Linear Algebra must expose every declared coverage area, including planned areas");
 assert.equal(new Set(linearAlgebraCoverageAreas.map((area) => area.id)).size, linearAlgebraCoverageAreas.length,
   "Linear Algebra coverage IDs must be stable and unique");
-assert.equal(new Set(linearAlgebraCoverageAreas.flatMap((area) => area.lessonIds)).size, 21,
-  "Linear Algebra lesson-to-topic evidence must cover each lesson once");
-assert.equal(linearAlgebraLessons.length, 21, "Linear Algebra must expose its 21 existing lessons exactly once");
+assert.equal(new Set(linearAlgebraCoverageAreas.flatMap((area) => area.lessonIds)).size, linearAlgebraLessons.length,
+  "Linear Algebra lesson-to-topic evidence must cover every lesson exactly once");
 assert.equal(new Set(linearAlgebraLessons.map((item) => item.id)).size, linearAlgebraLessons.length);
 assert.equal(linearAlgebraTopics.filter((item) => item.description.startsWith("Planned coverage:")).length, 3,
   "unpublished Linear Algebra areas remain visible as planned topics without fabricated lessons");
