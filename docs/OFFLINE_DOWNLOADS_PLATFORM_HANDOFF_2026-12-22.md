@@ -1,7 +1,7 @@
 # Limitless downloadable learning and offline platform
 
-**Status:** Shared Downloads manager and first offline-learning pilots are merged and production-verified. This handoff is the current continuation point for issue [#697](https://github.com/guiltythreee/Limitless/issues/697).
-**Production baseline:** The root Worker and static assets were deployed and smoke-tested from main `d5f85611f7fdfd2e85d973e525a6119d72e02303` by [run #50907055842](https://github.com/guiltythreee/Limitless/actions/runs/50907055842). Production Worker version: `53648400-2f55-4aaf-ae5e-448704ea6845` (22 December 2026). No database migration, learner-data migration, paid infrastructure or global service worker was introduced.
+**Status:** Shared Downloads manager and the first selective offline-learning pilots are merged and production-verified. This handoff is the current continuation point for issue [#697](https://github.com/guiltythreee/Limitless/issues/697).
+**Production baseline:** The root Worker and static assets were deployed and smoke-tested from main `3f0068461be92714757ad6f0656cc841860dc006` by [run #50909621610](https://github.com/guiltythreee/Limitless/actions/runs/50909621610). Production Worker version: `788efd15-5fec-4d4e-8c2c-54a08903a232` (22 December 2026). The exact-version smoke verified all 18 routes, the Probability routes, `/downloads/` and its four runtime assets, Maths Trainer production browser checks and the 353-document search index. No database migration, learner-data migration, paid infrastructure or global service worker was introduced.
 
 ## Current delivery
 
@@ -11,7 +11,9 @@
 - [PR #1073](https://github.com/guiltythreee/Limitless/pull/1073) extended the existing exact-Worker-version production smoke to verify `/downloads/`, its CSS/module/worker/shared adapter assets, and the `/downloads/` worker-scope boundary.
 - [PR #1074](https://github.com/guiltythreee/Limitless/pull/1074) fixed the Downloads refresh control so it is re-enabled after an asynchronous refresh attempt.
 - [PR #1064](https://github.com/guiltythreee/Limitless/pull/1064) added a single-file Logical Reasoning problem-set export. It preserves stable question keys and the module's single-select, multi-select and numeric grading/answer semantics; it excludes learner progress.
-- Production run [#50907055842](https://github.com/guiltythreee/Limitless/actions/runs/50907055842) deployed Worker `53648400-2f55-4aaf-ae5e-448704ea6845`. Exact-version production verification passed for the Downloads route and four runtime assets, the remaining published routes/assets, Maths Trainer production browser/progress-backup acceptance, and the 353-document production search index.
+- [PR #1077](https://github.com/guiltythreee/Limitless/pull/1077) adds a selected-lesson Probability single-file HTML download with objective, theory, formulas, worked examples and quiz; its offline single/multi/numeric grading and retries were exercised with networking disabled. It excludes prerequisites and all learner progress/account state.
+- [PR #1079](https://github.com/guiltythreee/Limitless/pull/1079) publishes the generated Probability static export through the protected-main publisher. Its diff is restricted to `probability/`; the `.source-commit` marker points to `49f12f049a916412a5875c246ab5dee51afd5963`.
+- Production run [#50909621610](https://github.com/guiltythreee/Limitless/actions/runs/50909621610) deployed Worker `788efd15-5fec-4d4e-8c2c-54a08903a232` from main `3f0068461be92714757ad6f0656cc841860dc006`. Exact-version smoke passed for all 18 routes, including Probability and `/downloads/`, the four Downloads runtime assets, seven Open Source tooling assets, Maths Trainer production browser/progress-backup acceptance and the 353-document search index.
 
 ### Central Downloads v1 boundary
 
@@ -104,7 +106,7 @@ Do not install a global service worker as part of this initiative. Keep existing
 | Guesstimation | Single-file HTML lesson/practice export | Implemented; disconnected-browser acceptance passed. | Keep browser-managed file export; do not misrepresent it as centrally managed storage. |
 | Calculus | Single-file HTML course export | Implemented in #1056; disconnected-browser acceptance passed. | Keep shared exporter; update course content version metadata if needed. |
 | Game Theory | Single-file HTML course export | Implemented in #1056; disconnected-browser acceptance passed. | Keep shared exporter; external Evolution of Trust simulation remains online. |
-| Probability | Selected topic/lesson packs | Not yet implemented. Static export exists; stable portable lesson manifest and progress boundary must be verified. | Audit canonical lesson IDs, prerequisites, assets and answer-reveal behavior before selecting a pilot pack. |
+| Probability | Selected topic/lesson packs | Implemented in #1077 and published by #1079: the currently selected lesson exports to a standalone HTML file with objective, theory, formulas, worked examples and quiz; single/multi/numeric grading works offline. No prerequisites or learner state are bundled. | Keep the initial scope lesson-level and browser-managed; audit figures/illustrations and stable IDs before expanding to sequences or multi-lesson packs. |
 | Statistics | Selected topic/dataset/exercise packs | Not yet implemented. Static export exists. | Audit stable IDs, dataset licensing/size and renderer dependencies; do not clone the Next.js app. |
 | Linear Algebra | Selected topic packs with formulas, figures and exercises | Not yet implemented. Static export exists. | Audit stable IDs, figures and practice dependencies; preserve current progress contract. |
 | Logical Reasoning | Selected topic/sequence/archive question-set HTML | Implemented in #1064; single-file export preserves stable IDs, grading and answer reveal, excludes progress. | Keep this as a user-managed HTML download; no full-app copy or central-library claim. |
@@ -120,7 +122,7 @@ Do not install a global service worker as part of this initiative. Keep existing
 1. **Platform contract and inventory:** complete for the first adapters; keep future additions narrow and evidence-based.
 2. **Central Downloads UI:** complete and production-verified at `/downloads/`; v1 aggregates Codeforces and Math Trainer structured packages.
 3. **Integrate existing implementations:** complete for Codeforces and Math Trainer without changing their package formats or migrating learner data. Guesstimation, Calculus and Game Theory remain browser-managed standalone HTML exports.
-4. **Academic content pilots:** Logical Reasoning's question-set export is implemented. Probability, Statistics and Linear Algebra still need stable task manifests and progress/answer boundaries before a selected-pack pilot.
+4. **Academic content pilots:** Logical Reasoning question-set exports and Probability selected-lesson HTML exports are implemented. Statistics and Linear Algebra still need stable task manifests, figures/dataset/licensing checks and progress/answer boundaries before a selected-pack pilot.
 5. **Metallurgy resources:** MT200 paper/solution downloads are implemented and production-published. Other courses require their own rights, size and complete-task audit.
 6. **Programming practice expansion:** audit CSES and other catalogues, terms, statement/sample availability and offline execution boundaries before adoption.
 7. **Quantitative learning:** add distinct Quant Trading, Game Theory and Guesstimation reference/practice resources where they add value and do not duplicate canonical Mathematics content.
