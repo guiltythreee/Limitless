@@ -9,6 +9,7 @@ on:
     paths:
       - "probability-source/**"
       - "tools/typing-next-source/scripts/audit-probability-offline.mjs"
+      - "tools/typing-next-source/scripts/audit-offline-lesson.mjs"
       - "tools/typing-next-source/package-lock.json"
       - "scripts/derive-static-export-build-id.mjs"
       - "scripts/verify-static-export-pages.mjs"
@@ -25,6 +26,7 @@ on:
     paths:
       - "probability-source/**"
       - "tools/typing-next-source/scripts/audit-probability-offline.mjs"
+      - "tools/typing-next-source/scripts/audit-offline-lesson.mjs"
       - "tools/typing-next-source/package-lock.json"
       - "scripts/derive-static-export-build-id.mjs"
       - "scripts/verify-static-export-pages.mjs"
