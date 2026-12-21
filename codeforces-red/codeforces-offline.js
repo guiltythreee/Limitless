@@ -54,12 +54,12 @@
       if (!raw || /^(data:|blob:)/i.test(raw)) continue;
       let url;
       try { url = new URL(raw, 'https://codeforces.com/'); } catch { failures.push(raw); continue; }
-      if (url.protocol !== 'https:' || !/(^|\\.)codeforces\\.com$/i.test(url.hostname)) { failures.push(raw); continue; }
+      if (url.protocol !== 'https:' || !/(^|\.)codeforces\.com$/i.test(url.hostname)) { failures.push(raw); continue; }
       try {
         const response = await fetch(url.href, { mode: 'cors', credentials: 'omit', cache: 'force-cache' });
         if (!response.ok) throw new Error('HTTP ' + response.status);
         const blob = await response.blob();
-        if (!/^image\\/(png|jpeg|gif|webp|svg\\+xml)$/i.test(blob.type) || blob.size > 1024 * 1024 || embeddedBytes + blob.size > 4 * 1024 * 1024) throw new Error('Unsupported or oversized image');
+        if (!/^image\/(png|jpeg|gif|webp|svg\+xml)$/i.test(blob.type) || blob.size > 1024 * 1024 || embeddedBytes + blob.size > 4 * 1024 * 1024) throw new Error('Unsupported or oversized image');
         const dataUrl = await new Promise((resolve, reject) => {
           const reader = new FileReader();
           reader.onload = () => resolve(reader.result);
