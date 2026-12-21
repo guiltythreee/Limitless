@@ -454,3 +454,11 @@ html[data-theme="light"] #cf-practice-code{background:#10243a;color:#e7f3ff}
 #cf-offline-status{min-height:16px}
 @media(max-width:560px){.cf-practice-header-actions,.cf-offline-library>header,.cf-offline-item{align-items:stretch;flex-direction:column}.cf-practice-header-actions button{width:100%}.cf-offline-item>div:last-child button{flex:1}}
 html[data-theme="light"] .cf-offline-library{background:rgba(232,242,252,.65)}
+
+.cf-offline-bulk-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0;padding:9px 11px;border:1px solid var(--comp-border);border-radius:8px;background:rgba(20,48,76,.16)}
+.cf-offline-bulk-toolbar span{color:var(--comp-muted);font-size:10px}
+.cf-offline-bulk-toolbar button,.cf-offline-download-row{padding:7px 9px;border:1px solid var(--comp-border);border-radius:7px;background:rgba(75,142,200,.14);color:var(--comp-ink);cursor:pointer;font-size:10px}
+.cf-offline-select-label{display:inline-flex;align-items:center;gap:4px;color:var(--comp-muted);font-size:9px}
+.cf-offline-select-label input{accent-color:#42a6dc}
+.cf-offline-download-row:disabled,.cf-offline-bulk-toolbar button:disabled{opacity:.55;cursor:wait}
+@media(max-width:560px){.cf-offline-bulk-toolbar{align-items:stretch;flex-direction:column}.cf-offline-bulk-toolbar button{width:100%}}
