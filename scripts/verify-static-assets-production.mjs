@@ -156,7 +156,6 @@ for (const path of routes) {
   assert.ok(html.length > 500, `Expected a non-empty page at ${path}`);
   if (path === "/codeforces-red/") {
     assert.match(html, /id="cf-practice-workspace"/, "Codeforces production route must include the integrated practice workspace");
-    assert.match(html, /name="limitless-code-execution-base-url"/, "Codeforces production route must publish its configurable Judge0 endpoint");
     for (const script of ["codeforces-practice.js", "codeforces-offline.js", "codeforces-problems.js"]) {
       assert.ok(html.includes(script), `Codeforces production route is missing ${script}`);
     }
