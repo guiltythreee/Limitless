@@ -77,7 +77,7 @@ test("Downloads page aggregates Codeforces and Math Trainer packages without a g
       };
     });
 
-    const worker = {
+    const mathWorker = {
       postMessage(message, ports) {
         if (message && message.type === "CHECK_OFFLINE_PACK" && ports && ports[0]) {
           queueMicrotask(() => ports[0].postMessage({
@@ -91,13 +91,13 @@ test("Downloads page aggregates Codeforces and Math Trainer packages without a g
         }
       }
     };
-    window.__globalWorkerRegistrations = 0;
+    const nativeServiceWorker = navigator.serviceWorker;
     Object.defineProperty(navigator, "serviceWorker", {
       configurable: true,
       value: {
-        getRegistration: async scope => scope.endsWith("/tools/math/") ? { active: worker } : null,
-        getRegistrations: async () => [],
-        register: async () => { window.__globalWorkerRegistrations += 1; throw new Error("A global service worker must not be registered."); }
+        getRegistration: async scope => scope.endsWith("/tools/math/") ? { active: mathWorker } : nativeServiceWorker.getRegistration(scope),
+        register: (script, options) => nativeServiceWorker.register(script, options),
+        getRegistrations: () => nativeServiceWorker.getRegistrations()
       }
     });
   });
@@ -120,7 +120,34 @@ test("Downloads page aggregates Codeforces and Math Trainer packages without a g
     await search.fill("");
     await page.getByRole("button", { name: "Refresh list" }).click();
     assert.equal(await page.locator("#downloads-count").textContent(), "2");
-    assert.equal(await page.evaluate(() => window.__globalWorkerRegistrations), 0);
+    const registration = await page.evaluate(async () => {
+      const scope = new URL("./", location.href).href;
+      let current = await navigator.serviceWorker.getRegistration(scope);
+      if (!current) throw new Error("Downloads-scoped worker was not registered.");
+      if (!current.active) {
+        const installing = current.installing || current.waiting;
+        if (!installing) throw new Error("Downloads-scoped worker has no installing or active instance.");
+        await new Promise((resolve, reject) => {
+          const onState = () => {
+            if (installing.state === "activated") resolve();
+            if (installing.state === "redundant") reject(new Error("Downloads-scoped worker became redundant."));
+          };
+          installing.addEventListener("statechange", onState);
+          onState();
+        });
+        current = await navigator.serviceWorker.getRegistration(scope);
+      }
+      return { scope: current.scope, active: !!current.active };
+    });
+    assert.equal(new URL(registration.scope).pathname, "/downloads/");
+    assert.equal(registration.active, true);
+
+    await context.setOffline(true);
+    const offlineResponse = await page.reload({ waitUntil: "load" });
+    assert.equal(offlineResponse.status(), 200);
+    await page.getByRole("heading", { name: "Downloads" }).waitFor();
+    await page.getByRole("heading", { name: "Offline demo problem" }).waitFor();
+    await page.getByRole("heading", { name: "Math Trainer offline pack" }).waitFor();
     assert.deepEqual(pageErrors, []);
   } finally {
     await context.close();
