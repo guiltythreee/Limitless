@@ -61,6 +61,7 @@ const routes = [
   "/metallurgy/",
   "/metallurgy/mt200/",
   "/metallurgy/mt200/practice/",
+  "/codeforces-red/",
   ...(process.env.LIMITLESS_READ_ONLY === "1" ? [] : ["/guesstimation/"]),
   "/tools/lectern/",
   "/internal/dev-dashboard/",
@@ -96,6 +97,14 @@ const homepageAssets = [
   { path: "/studies-catalog.js", contentType: /(?:application|text)\/(?:javascript|ecmascript)/i },
   { path: "/home-dashboard.js", contentType: /(?:application|text)\/(?:javascript|ecmascript)/i },
   { path: "/site-search.js", contentType: /(?:application|text)\/(?:javascript|ecmascript)/i },
+];
+const codeforcesAssets = [
+  { path: "/codeforces-red/codeforces-red.js", contentType: /(?:application|text)\\/(?:javascript|ecmascript)/i },
+  { path: "/codeforces-red/codeforces-problems.js", contentType: /(?:application|text)\\/(?:javascript|ecmascript)/i },
+  { path: "/codeforces-red/codeforces-practice.js", contentType: /(?:application|text)\\/(?:javascript|ecmascript)/i },
+  { path: "/codeforces-red/codeforces-offline.js", contentType: /(?:application|text)\\/(?:javascript|ecmascript)/i },
+  { path: "/codeforces-red/codeforces-offline-sw.js", contentType: /(?:application|text)\\/(?:javascript|ecmascript)/i },
+  { path: "/codeforces-red/codeforces-problems.css", contentType: /text\\/css/i },
 ];
 const homepageModules = new Map([
   ["/probability/", "probability"],
@@ -145,6 +154,13 @@ for (const path of routes) {
   if (moduleKey) inspectStaticExportHomepage(moduleKey, html);
   assert.match(html, /<html\b/i, `Expected an HTML document at ${path}`);
   assert.ok(html.length > 500, `Expected a non-empty page at ${path}`);
+  if (path === "/codeforces-red/") {
+    assert.match(html, /id="cf-practice-workspace"/, "Codeforces production route must include the integrated practice workspace");
+    assert.match(html, /name="limitless-code-execution-base-url"/, "Codeforces production route must publish its configurable Judge0 endpoint");
+    for (const script of ["codeforces-practice.js", "codeforces-offline.js", "codeforces-problems.js"]) {
+      assert.ok(html.includes(script), `Codeforces production route is missing ${script}`);
+    }
+  }
   if (path === "/metallurgy/mt200/practice/") {
     for (const marker of ["MT200 · Practice workspace", "Work through the papers", "MT200 study utilities"]) {
       assert.ok(html.includes(marker), `MT200 practice page is missing its learner-facing workspace marker: ${marker}`);
@@ -179,6 +195,14 @@ for (const asset of homepageAssets) {
   const bytes = await response.arrayBuffer();
   assert.ok(bytes.byteLength > 0, `Expected a non-empty JavaScript asset at ${asset.path}`);
   console.log(`Published homepage script verified: ${asset.path}`);
+}
+
+for (const asset of codeforcesAssets) {
+  const response = await fetchUntil(asset.path, (value) => value.status === 200, "HTTP 200");
+  assert.match(response.headers.get("content-type") || "", asset.contentType, `Expected the correct content type at ${asset.path}`);
+  const bytes = await response.arrayBuffer();
+  assert.ok(bytes.byteLength > 0, `Expected a non-empty asset at ${asset.path}`);
+  console.log(`Published Codeforces asset verified: ${asset.path}`);
 }
 
 for (const asset of lecternViewerAssets) {
