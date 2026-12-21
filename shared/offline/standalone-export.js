@@ -194,9 +194,7 @@
         throw new Error("Async scripts cannot be safely packaged; remove or sequence this dependency first.");
       }
       const type = (original.getAttribute("type") || "").toLowerCase();
-      if (type === "module") {
-        throw new Error("Module scripts need an explicit offline bundle before this page can be exported.");
-      }
+      if (type === "module") continue;
 
       const url = new URL(original.getAttribute("src"), window.location.href);
       const source = await fetchText(url.href, prefixes, budget);
@@ -218,6 +216,100 @@
       throw new Error("The page has no body in which to place deferred dependencies.");
     }
     deferredScripts.forEach(function (script) { body.appendChild(script); });
+  }
+
+  async function inlineModuleScripts(clone, prefixes, budget) {
+    const scripts = Array.from(clone.querySelectorAll('script[type="module"]'));
+    for (const original of scripts) {
+      if (original.hasAttribute("async")) {
+        throw new Error("Async module scripts cannot be safely packaged; remove or sequence this dependency first.");
+      }
+
+      const entryUrl = original.hasAttribute("src")
+        ? new URL(original.getAttribute("src"), window.location.href)
+        : new URL(window.location.href);
+      const entrySource = original.hasAttribute("src")
+        ? await fetchText(entryUrl.href, prefixes, budget)
+        : (original.textContent || "");
+      const modules = [];
+      const indexes = new Map();
+      const visiting = new Set();
+
+      async function addModule(moduleUrl, source) {
+        const key = moduleUrl.href;
+        if (indexes.has(key)) return indexes.get(key);
+        if (visiting.has(key)) {
+          throw new Error("Circular module imports cannot be packaged as a standalone file: " + key);
+        }
+        visiting.add(key);
+
+        if (/\bimport\s*\(/.test(source)) {
+          throw new Error("Dynamic module imports need an explicit offline bundle: " + key);
+        }
+        if (/\bimport\.meta\b/.test(source)) {
+          throw new Error("import.meta-based asset paths need an explicit offline bundle: " + key);
+        }
+
+        const importPattern = /\b(?:import\s+(?:[^'"]*?\s+from\s+)?|export\s+(?:\*|\{[\s\S]*?\})\s+from\s+)["']([^'"]+)["']/g;
+        const matches = Array.from(source.matchAll(importPattern));
+        const replacements = [];
+        const edges = [];
+
+        for (const match of matches) {
+          const specifier = match[1];
+          if (!/^(?:\.{1,2}\/|\/)/.test(specifier)) {
+            throw new Error("Bare module imports are not supported in standalone exports: " + specifier);
+          }
+          const dependencyUrl = new URL(specifier, moduleUrl);
+          if (dependencyUrl.origin !== window.location.origin || !allowedResource(dependencyUrl, prefixes)) {
+            throw new Error("A module import is outside the same-origin offline package: " + dependencyUrl.href);
+          }
+          const dependencySource = await fetchText(dependencyUrl.href, prefixes, budget);
+          const dependencyIndex = await addModule(dependencyUrl, dependencySource);
+          const token = "__LIMITLESS_OFFLINE_MODULE_DEP_" + modules.length + "_" + edges.length + "__";
+          const specifierOffset = match[0].lastIndexOf(specifier);
+          replacements.push({
+            start: match.index + specifierOffset,
+            end: match.index + specifierOffset + specifier.length,
+            token
+          });
+          edges.push({ token, dependencyIndex });
+        }
+
+        let transformed = source;
+        for (let index = replacements.length - 1; index >= 0; index -= 1) {
+          const replacement = replacements[index];
+          transformed = transformed.slice(0, replacement.start) + replacement.token +
+            transformed.slice(replacement.end);
+        }
+
+        const moduleIndex = modules.length;
+        modules.push({ source: transformed, edges });
+        indexes.set(key, moduleIndex);
+        visiting.delete(key);
+        return moduleIndex;
+      }
+
+      const rootIndex = await addModule(entryUrl, entrySource);
+      const payload = JSON.stringify({ modules, rootIndex }).replace(/</g, "\\u003c");
+      const bootstrap = document.createElement("script");
+      bootstrap.type = "module";
+      bootstrap.textContent =
+        "const graph = " + payload + ";\n" +
+        "const urls = [];\n" +
+        "for (let i = 0; i < graph.modules.length; i += 1) {\n" +
+        "  let source = graph.modules[i].source;\n" +
+        "  for (const edge of graph.modules[i].edges) {\n" +
+        "    const dependencyUrl = urls[edge.dependencyIndex];\n" +
+        "    if (!dependencyUrl) throw new Error('Offline module dependency order is invalid.');\n" +
+        "    source = source.replace(edge.token, dependencyUrl);\n" +
+        "  }\n" +
+        "  urls[i] = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));\n" +
+        "}\n" +
+        "try { await import(urls[graph.rootIndex]); }\n" +
+        "finally { urls.forEach((url) => URL.revokeObjectURL(url)); }";
+      original.replaceWith(bootstrap);
+    }
   }
 
   async function inlineMedia(clone, prefixes, budget) {
@@ -249,6 +341,7 @@
       await inlineStylesheets(clone, prefixes, budget, options);
       await inlineInlineStyles(clone, prefixes, budget, options);
       await inlineScripts(clone, prefixes, budget);
+      await inlineModuleScripts(clone, prefixes, budget);
       await inlineMedia(clone, prefixes, budget);
 
       clone.querySelectorAll('link[rel~="preconnect"], link[rel="dns-prefetch"]').forEach(function (node) {
