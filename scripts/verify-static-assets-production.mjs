@@ -133,6 +133,8 @@ const forbidden = [
     "/codeforces-red/wasm-prototype/index.html",
     "/codeforces-red/wasm-prototype/clang-worker.mjs",
     "/codeforces-red/wasm-prototype/wasi-host.mjs",
+    "/codeforces-red/wasm-prototype/wasm-prototype-sw.js",
+    "/codeforces-red/wasm-prototype/eh.cpp",
     "/codeforces-red/wasm-compat/fixtures.json",
     "/codeforces-red/wasm-compat/run-native.mjs",
   ]),
