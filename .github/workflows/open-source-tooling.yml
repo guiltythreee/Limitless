@@ -355,6 +355,9 @@ jobs:
         run: npm ci --prefix tooling/web-quality --no-audit --no-fund
       - name: Install Chromium for Playwright and Lighthouse
         run: tooling/web-quality/node_modules/.bin/playwright install chromium
+      - name: Prepare pinned browser-local compiler assets as Cloudflare-safe chunks
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'prototype/wasm-cpp-local-runner-20261222'
+        run: node codeforces-red/wasm-prototype/prepare-runtime-assets.mjs
       - name: Serve isolated static labs
         run: |
           set -euo pipefail
