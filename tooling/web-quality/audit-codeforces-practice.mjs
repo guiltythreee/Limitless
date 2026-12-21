@@ -36,12 +36,24 @@ function fail(message) {
 
 try {
   page.on("pageerror", (error) => pageErrors.push(error.message));
-  await page.addInitScript(() => {
+  await page.context().addInitScript(() => {
     window.__openedUrls = [];
     window.open = (url) => {
       window.__openedUrls.push(String(url));
       return null;
     };
+    window.__storagePersistCalls = 0;
+    window.__storagePersistGranted = false;
+    Object.defineProperty(navigator, "storage", {
+      configurable: true,
+      value: {
+        persist: async () => {
+          window.__storagePersistCalls += 1;
+          return window.__storagePersistGranted;
+        },
+        estimate: async () => ({ usage: 1024, quota: 1048576 }),
+      },
+    });
   });
 
   await page.route("https://codeforces.com/api/**", async (route) => {
@@ -425,6 +437,15 @@ try {
   if (await offlinePage.locator("#cf-practice-code").inputValue() !== code) fail("the offline workspace did not restore its local draft");
   if (!(await offlinePage.locator("#cf-practice-run-status").textContent()).includes("requires an execution runtime")) fail("offline execution limitation was not communicated");
   if (!(await offlinePage.locator('[data-offline-refresh="2000-A"]').isDisabled())) fail("the offline library allowed a refresh without an internet connection");
+
+  await offlinePage.locator("#cf-offline-protect-storage").click();
+  await offlinePage.waitForFunction(() => window.__storagePersistCalls === 1, null, { timeout: 10000 });
+  if (!(await offlinePage.locator("#cf-offline-status").textContent()).includes("best-effort")) fail("a denied persistent-storage request was not explained to the learner");
+  if (await offlinePage.locator(".cf-storage-health").getAttribute("role") !== "status") fail("storage-protection information without an active failure was presented as an alert");
+  await offlinePage.evaluate(() => { window.__storagePersistGranted = true; });
+  await offlinePage.locator("#cf-offline-protect-storage").click();
+  await offlinePage.waitForFunction(() => window.__storagePersistCalls === 2, null, { timeout: 10000 });
+  if (!(await offlinePage.locator("#cf-offline-status").textContent()).includes("Browser approved persistent storage")) fail("a granted persistent-storage request was not confirmed to the learner");
   const offlineImage = await offlinePage.locator("#cf-practice-statement img").evaluate((img) => ({ src: img.getAttribute("src"), complete: img.complete, width: img.naturalWidth }));
   if (!offlineImage.src?.startsWith("data:image/png;base64,") || !offlineImage.complete || offlineImage.width < 1) fail("the embedded statement image did not render in the cold offline tab");
   await page.context().setOffline(false);
