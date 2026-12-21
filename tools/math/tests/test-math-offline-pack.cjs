@@ -174,16 +174,6 @@ const activeCache = await cacheStorage.open(activeName);
 assert.ok(await activeCache.match(markerUrl), 'the completion marker is written after every asset has been copied');
 assert.ok(await activeCache.match(new URL('index.html', scope).href));
 
-const unrelatedCache = await cacheStorage.open('limitless-codeforces-offline');
-await unrelatedCache.put(new URL('/codeforces-red/example', scope).href, new Response('unrelated data'));
-const removedMessages = await message('REMOVE_OFFLINE_PACK');
-assert.ok(removedMessages.some(item => item.type === 'REMOVED'));
-assert.ok(!(await cacheStorage.keys()).some(name => name.startsWith('limitless-math-offline-pack-')));
-assert.ok(!(await cacheStorage.keys()).some(name => name.startsWith('limitless-math-offline-stage-')));
-assert.ok((await cacheStorage.keys()).includes('limitless-codeforces-offline'),
-  'removing the Math Trainer pack must preserve unrelated section caches');
-const emptyStatus = await message('CHECK_OFFLINE_PACK');
-assert.ok(emptyStatus.some(item => item.type === 'PACK_STATUS' && !item.ready));
 
 offline = true;
 let fetchResponse = null;
@@ -225,6 +215,18 @@ handlers.fetch({
   respondWith() { postIntercepted = true; },
 });
 assert.equal(postIntercepted, false, 'non-GET requests must bypass offline asset caching');
+
+const unrelatedCache = await cacheStorage.open('limitless-codeforces-offline');
+await unrelatedCache.put(new URL('/codeforces-red/example', scope).href, new Response('unrelated data'));
+const removedMessages = await message('REMOVE_OFFLINE_PACK');
+assert.ok(removedMessages.some(item => item.type === 'REMOVED'));
+assert.ok(!(await cacheStorage.keys()).some(name => name.startsWith('limitless-math-offline-pack-')));
+assert.ok(!(await cacheStorage.keys()).some(name => name.startsWith('limitless-math-offline-stage-')));
+assert.ok((await cacheStorage.keys()).includes('limitless-codeforces-offline'),
+  'removing the Math Trainer pack must preserve unrelated section caches');
+const emptyStatus = await message('CHECK_OFFLINE_PACK');
+assert.ok(emptyStatus.some(item => item.type === 'PACK_STATUS' && !item.ready));
+
 
 console.log('PASS: Math Trainer offline manifest excludes user/auth data and cache replacement is interruption-safe.');
 }
