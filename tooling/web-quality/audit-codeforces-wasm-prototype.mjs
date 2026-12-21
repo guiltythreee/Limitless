@@ -45,15 +45,47 @@ try {
     summary: document.querySelector("#summary")?.textContent,
     status: document.querySelector("#summary")?.dataset.status,
     output: document.querySelector("#results")?.textContent,
+    cache: window.__compilerCacheStats,
   }));
   if (result.status !== "complete" || !result.summary?.startsWith("PASS — 11 compiler prototype checks")) {
     throw new Error("Browser WASM corpus failed: " + JSON.stringify(result));
   }
+  if (!result.cache?.controlled || !result.cache.hasCore || !result.cache.hasResources) {
+    throw new Error("The service worker did not cache all compiler runtime assets: " + JSON.stringify(result.cache));
+  }
+
+  await page.context().setOffline(true);
+  await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
+  await page.waitForFunction(
+    () => !document.querySelector("#offline-smoke")?.disabled,
+    null,
+    { timeout: 30000 },
+  );
+  await page.getByRole("button", { name: "Run offline smoke test" }).click();
+  await page.waitForFunction(
+    () => ["complete", "failed"].includes(document.querySelector("#offline-summary")?.dataset.status),
+    null,
+    { timeout: 150000 },
+  );
+  const offlineResult = await page.evaluate(() => ({
+    summary: document.querySelector("#offline-summary")?.textContent,
+    status: document.querySelector("#offline-summary")?.dataset.status,
+    online: navigator.onLine,
+    cache: window.__compilerCacheStats,
+  }));
+  await page.context().setOffline(false);
+  if (offlineResult.status !== "complete" || offlineResult.online !== false) {
+    throw new Error("Offline reload/compile smoke test failed: " + JSON.stringify(offlineResult));
+  }
   if (pageErrors.length) throw new Error("Browser page errors: " + pageErrors.join("; "));
-  const runtimeFailures = failedRequests.filter((item) => !item.url.includes("favicon"));
-  if (runtimeFailures.length) throw new Error("Browser requests failed: " + JSON.stringify(runtimeFailures));
+  const runtimeFailures = failedRequests.filter((item) =>
+    item.url.includes("cdn.jsdelivr.net/npm/@yowasp/clang@22.0.0-git20542-10")
+  );
+  if (runtimeFailures.length) throw new Error("Compiler asset requests failed: " + JSON.stringify(runtimeFailures));
   console.log(result.summary);
   console.log(result.output);
+  console.log("Compiler cache:", JSON.stringify(result.cache));
+  console.log(offlineResult.summary);
 } finally {
   await browser.close();
 }
