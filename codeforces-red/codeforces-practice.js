@@ -99,6 +99,7 @@
         '<article class="cf-practice-sample"><div class="cf-practice-sample-head"><strong>Sample ' + (index + 1) + '</strong><span>Expected output</span></div><pre>' + escapeHtml(sample.input) + '</pre><pre>' + escapeHtml(sample.output) + '</pre></article>'
       ).join('') : '<p class="cf-empty">No sample tests were published in this statement.</p>';
       setStatus(samples.length ? 'Statement loaded · ' + samples.length + ' sample tests ready.' : 'Statement loaded · no sample tests were found.');
+      return true;
     } catch (error) {
       // A failed older request must not overwrite the state of a newer problem selection.
       if (activeProblem !== problem) return;
@@ -106,6 +107,7 @@
       $('cf-practice-sample-list').innerHTML = '<p class="cf-empty">Sample tests are unavailable until the statement loads.</p>';
       $('cf-practice-sample-count').textContent = 'Unavailable';
       setStatus('Problem could not be loaded. Retry by reopening it from the catalogue.');
+      return false;
     }
   }
   function close() {
@@ -209,8 +211,8 @@
       loadProblem(problem);
     },
     async preparePackage(problem) {
-      await loadProblem(problem);
-      if (activeProblem !== problem || !$('cf-practice-statement').innerHTML.trim()) throw new Error('The problem statement could not be loaded for download.');
+      const loaded = await loadProblem(problem);
+      if (!loaded || activeProblem !== problem || !$('cf-practice-statement').innerHTML.trim()) throw new Error('The problem statement could not be loaded for download.');
       return this.currentPackage();
     },
     currentPackage() {
