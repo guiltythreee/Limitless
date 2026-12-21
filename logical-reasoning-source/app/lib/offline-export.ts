@@ -91,7 +91,7 @@ const state = new Map(); let index = 0;
 const $ = (id) => document.getElementById(id);
 $("title").textContent = data.title;
 $("meta").textContent = data.questions.length + " questions · Created " + new Date(data.createdAt).toLocaleString();
-function correctIndexes(item){return item.answers&&item.answers.length?item.answers:[item.answer]}
+function correctIndexes(item){return item.answers&&item.answers.length>1?item.answers:[item.answer]}
 function evaluate(item,picked){
  if(item.numericAnswer){const valid=picked.length===1&&Number.isFinite(picked[0]);const ok=valid&&Math.abs(picked[0]-item.numericAnswer.value)<=item.numericAnswer.tolerance;return{score:ok?1:0,status:ok?"correct":"incorrect"}}
  const right=correctIndexes(item),multi=(item.answers?.length||0)>1;
@@ -153,7 +153,7 @@ $("print").addEventListener("click",()=>window.print());render()
 </script>
 </body>
 </html>`;
-  return template.replace("__TITLE__", safeTitle).replace("__PAYLOAD__", payload);
+  return template.replace("__PAYLOAD__", payload).replace("__TITLE__", safeTitle);
 }
 
 export function downloadOfflineQuestionSet(questions: readonly OfflineQuestion[], title: string): void {
