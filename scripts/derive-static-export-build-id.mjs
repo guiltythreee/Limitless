@@ -52,6 +52,7 @@ export const STATIC_EXPORT_FRESHNESS_EXCLUSIONS = Object.freeze([
   ":(exclude,glob)**/*.spec.*",
   ":(exclude,glob)**/*.type-test.*",
   ":(exclude,glob)**/__tests__/**",
+  ":(exclude,glob)**/test/**",
   ":(exclude,glob)**/tests/**",
   ":(exclude,glob)**/fixtures/**",
   ":(exclude,glob)**/__pycache__/**",
