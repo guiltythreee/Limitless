@@ -475,9 +475,12 @@
       const message = error.name === 'AbortError'
         ? 'The Codeforces problem catalogue request timed out after 25 seconds.'
         : (error.message || 'Unable to load the Codeforces problem catalogue.');
-      status(message + ' Use “Sync with Codeforces” to retry.');
-      $('cf-result-count').textContent = 'Catalogue unavailable';
-      $('cf-problem-list').innerHTML = '<p class="cf-empty">' + esc(message) + ' The explorer will remain available for another attempt.</p>';
+      const offlineHint = window.LimitlessCodeforcesOffline
+        ? ' Downloaded problems remain available in My Offline Problems below.'
+        : '';
+      status(message + offlineHint + ' Use “Sync with Codeforces” to retry.');
+      $('cf-result-count').textContent = 'Live catalogue unavailable';
+      $('cf-problem-list').innerHTML = '<p class="cf-empty">' + esc(message) + offlineHint + ' The live catalogue needs internet; saved problem packages remain available in My Offline Problems below.</p>';
     } finally {
       clearTimeout(catalogueTimeout);
       state.loading = false;
