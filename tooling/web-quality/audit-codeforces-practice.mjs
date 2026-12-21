@@ -320,7 +320,7 @@ try {
   if (!(await offlinePage.evaluate(() => Boolean(navigator.serviceWorker?.controller)))) fail("cold offline tab was not controlled by the installed service worker");
   await offlinePage.locator('[data-offline-open="2000-A"]').waitFor({ state: "visible", timeout: 15000 });
   await offlinePage.locator('[data-offline-open="2000-A"]').click();
-  await offlinePage.waitForFunction(() => document.getElementById("cf-practice-title")?.textContent === "A+B practice audit" && document.getElementById("cf-practice-sample-count")?.textContent?.includes("1 sample"), null, { timeout: 10000 });
+  await offlinePage.waitForFunction(() => document.getElementById("cf-practice-title")?.textContent === "A+B practice audit" && document.getElementById("cf-practice-sample-count")?.textContent?.replace("saved ", "").includes("1 sample"), null, { timeout: 10000 });
   if (!(await offlinePage.locator("#cf-practice-statement").textContent()).includes("Read two integers")) fail("downloaded statement did not open offline");
   if (await offlinePage.locator("#cf-practice-code").inputValue() !== code) fail("the offline workspace did not restore its local draft");
   if (!(await offlinePage.locator("#cf-practice-run-status").textContent()).includes("requires an execution runtime")) fail("offline execution limitation was not communicated");
