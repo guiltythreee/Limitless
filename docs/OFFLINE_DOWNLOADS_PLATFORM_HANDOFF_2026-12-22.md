@@ -1,8 +1,26 @@
 # Limitless downloadable learning and offline platform
 
-**Status:** Platform initiative active; existing offline work is preserved. This handoff is the current continuation point for issue [#697](https://github.com/guiltythreee/Limitless/issues/697).
-**Baseline:** `main` at `ace4741ce9ccc04d63059f5fce180740140f5478` (22 December 2026).
-**Production boundary:** Documentation and project coordination only in this checkpoint. No runtime, learner data, Supabase schema, Cloudflare configuration or production deployment was changed.
+**Status:** Shared Downloads manager and first offline-learning pilots are merged and production-verified. This handoff is the current continuation point for issue [#697](https://github.com/guiltythreee/Limitless/issues/697).
+**Baseline:** `main` at `41d2de04c53a3ea6d1032bf9adde525a4f333e9f` (22 December 2026).
+**Production boundary:** The root Worker and static assets were deployed and smoke-tested by [run #50905531741](https://github.com/guiltythreee/Limitless/actions/runs/50905531741). Production Worker version: `c9629052-1ec5-4c19-8741-0f1ca9e33eb9`. No database migration, learner-data migration, paid infrastructure or global service worker was introduced.
+
+## Current delivery
+
+- [PR #1065](https://github.com/guiltythreee/Limitless/pull/1065) added the central `/downloads/` page and metadata aggregator. It lists existing Codeforces and Math Trainer packages without relocating their data. Its `/downloads/` service worker caches only the manager shell and is restricted to that path.
+- [PR #1067](https://github.com/guiltythreee/Limitless/pull/1067) added MT200 paper/model-solution downloads and a practice-workspace download action. Chromium verified all eight paper/solution files and selected-paper behavior.
+- [PR #1070](https://github.com/guiltythreee/Limitless/pull/1070) published the fresh Metallurgy static export through the protected-main publisher. The exact source build, course regressions, MT200 browser acceptance, five-module isolated asset-tree assembly and Wrangler dry-run passed before merge.
+- [PR #1073](https://github.com/guiltythreee/Limitless/pull/1073) extended the existing exact-Worker-version production smoke to verify `/downloads/`, its CSS/module/worker/shared adapter assets, and the `/downloads/` worker-scope boundary.
+- [PR #1074](https://github.com/guiltythreee/Limitless/pull/1074) fixed the Downloads refresh control so it is re-enabled after an asynchronous refresh attempt.
+- [PR #1064](https://github.com/guiltythreee/Limitless/pull/1064) added a single-file Logical Reasoning problem-set export. It preserves stable question keys and the module's single-select, multi-select and numeric grading/answer semantics; it excludes learner progress.
+- Production run [#50905531741](https://github.com/guiltythreee/Limitless/actions/runs/50905531741) deployed Worker `c9629052-1ec5-4c19-8741-0f1ca9e33eb9`. Exact-version production verification passed for the Downloads route and four runtime assets, the remaining published routes/assets, Maths Trainer production browser/progress-backup acceptance, and the production search index.
+
+### Central Downloads v1 boundary
+
+- The central page currently discovers structured packages owned by Codeforces and Math Trainer. It reports section, package kind/version, capabilities/limitations, available size metadata and storage usage.
+- The manager can remove a Codeforces problem package or Math Trainer static pack only when the section adapter explicitly advertises removal. Codeforces `customTests` and drafts are preserved; Math Trainer removal deletes only its own pack/stage caches. Learner progress remains separate.
+- Section-owned pages still own download/update initiation. Standalone HTML exports (Guesstimation, Calculus, Game Theory, Logical Reasoning) and direct Metallurgy paper files are browser/OS-managed downloads; they are not falsely presented as central-library packages.
+- The central page's shell can reopen offline after one successful online visit. Its service worker caches only manager shell assets under `/downloads/`; it does not cache packages, learner data or other sections.
+- Storage persistence is user-initiated and best-effort. Browser eviction, manual site-data clearing, profile loss and device loss remain possible.
 
 ## User outcome
 
@@ -85,16 +103,16 @@ Do not install a global service worker as part of this initiative. Keep existing
 
 | Section | Preferred artifact | Current status | Next decision/action |
 |---|---|---|---|
-| Codeforces | Selected problem packages: statement, bounded images, public samples and local drafts | Implemented; offline reading/editing works. Judge0 compilation/execution remains online; hidden tests and official verdicts are not part of the package. | Keep existing adapter/store; expose package metadata/actions to the shared Downloads view. |
-| Math Trainer | Offline practice/static asset pack | Implemented and merged; progress remains separate from static package. | Expose its package metadata/actions; retain existing scoped worker and staged replacement behavior. |
+| Codeforces | Selected problem packages: statement, bounded images, public samples and local drafts | Implemented; central Downloads lists packages and supports targeted removal. Judge0 compilation/execution remains online; hidden tests and official verdicts are not part of the package. | Keep existing adapter/store; do not migrate custom tests or drafts. |
+| Math Trainer | Offline practice/static asset pack | Implemented; central Downloads lists/removes the pack; production browser/progress-backup acceptance passed. Progress remains separate from static package. | Retain existing scoped worker and staged replacement behavior. |
 | Guesstimation | Single-file HTML lesson/practice export | Implemented; disconnected-browser acceptance passed. | Keep browser-managed file export; do not misrepresent it as centrally managed storage. |
 | Calculus | Single-file HTML course export | Implemented in #1056; disconnected-browser acceptance passed. | Keep shared exporter; update course content version metadata if needed. |
 | Game Theory | Single-file HTML course export | Implemented in #1056; disconnected-browser acceptance passed. | Keep shared exporter; external Evolution of Trust simulation remains online. |
 | Probability | Selected topic/lesson packs | Not yet implemented. Static export exists; stable portable lesson manifest and progress boundary must be verified. | Audit canonical lesson IDs, prerequisites, assets and answer-reveal behavior before selecting a pilot pack. |
 | Statistics | Selected topic/dataset/exercise packs | Not yet implemented. Static export exists. | Audit stable IDs, dataset licensing/size and renderer dependencies; do not clone the Next.js app. |
 | Linear Algebra | Selected topic packs with formulas, figures and exercises | Not yet implemented. Static export exists. | Audit stable IDs, figures and practice dependencies; preserve current progress contract. |
-| Logical Reasoning | Selected problem-set packs with answer/explanation separation | Not yet implemented. Static export exists. | Audit stable IDs and answer reveal; package only complete learner tasks. |
-| Metallurgy | Individual papers/model solutions and selected course packs | Paper/solution assets already exist; whole-app offline packaging is not appropriate. | Inventory downloadable files, licensing/attribution and course-scoped bundles. |
+| Logical Reasoning | Selected topic/sequence/archive question-set HTML | Implemented in #1064; single-file export preserves stable IDs, grading and answer reveal, excludes progress. | Keep this as a user-managed HTML download; no full-app copy or central-library claim. |
+| Metallurgy | Individual papers/model solutions | MT200 exposes all four paper/solution pairs and the practice workspace offers the selected pair; fresh static export #1070 is production-published. | Extend only to other course-scoped resources with explicit rights, size and task value; do not package the whole app. |
 | CSES and other problem catalogues | Selected problem sets, statements and public samples | No shared adoption is claimed. | Audit actual integration/source access and terms before implementation; do not assume all CSES assets are redistributable. |
 | Quant Trading | Quant-specific notes, case studies and exercises | Candidate only. | Download only material not already owned by Mathematics; avoid duplicate probability/statistics/linear-algebra packages. |
 | Game Theory / Guesstimation / interview preparation | Exercises, case studies and reference sheets | Some existing exports already cover Game Theory and Guesstimation. | Add only distinct, complete resources with clear offline value. |
@@ -103,11 +121,11 @@ Do not install a global service worker as part of this initiative. Keep existing
 
 ## Delivery sequence
 
-1. **Platform contract and inventory:** confirm adapter API, package metadata, current storage owners, section capabilities, rights/licences and existing test runners. Keep this contract small; do not force standalone exports into structured-package lifecycle.
-2. **Central Downloads UI:** add canonical navigation entry and a responsive page that aggregates only adapters that can safely report package metadata. Start with Codeforces and Math Trainer. Show useful empty, partial, quota and storage-unavailable states.
-3. **Integrate existing implementations:** add adapters for Codeforces and Math Trainer without changing their package formats or migrating learner data. Keep Guesstimation/Calculus/Game Theory as browser-managed file exports.
-4. **Academic content pilots:** audit and implement selected packs for Probability, Statistics, Linear Algebra and Logical Reasoning only after stable IDs, asset closure, answer separation and progress boundaries are demonstrated.
-5. **Metallurgy resources:** expose individual papers/model solutions and course-scoped resources with explicit licence and size metadata.
+1. **Platform contract and inventory:** complete for the first adapters; keep future additions narrow and evidence-based.
+2. **Central Downloads UI:** complete and production-verified at `/downloads/`; v1 aggregates Codeforces and Math Trainer structured packages.
+3. **Integrate existing implementations:** complete for Codeforces and Math Trainer without changing their package formats or migrating learner data. Guesstimation, Calculus and Game Theory remain browser-managed standalone HTML exports.
+4. **Academic content pilots:** Logical Reasoning's question-set export is implemented. Probability, Statistics and Linear Algebra still need stable task manifests and progress/answer boundaries before a selected-pack pilot.
+5. **Metallurgy resources:** MT200 paper/solution downloads are implemented and production-published. Other courses require their own rights, size and complete-task audit.
 6. **Programming practice expansion:** audit CSES and other catalogues, terms, statement/sample availability and offline execution boundaries before adoption.
 7. **Quantitative learning:** add distinct Quant Trading, Game Theory and Guesstimation reference/practice resources where they add value and do not duplicate canonical Mathematics content.
 8. **Reading integration:** retain Bookkeys/Lectern local-only files and reading data; add no shared-cache or server path for imported books.
@@ -137,4 +155,4 @@ The release gate must run against the exact PR head. Production deployment remai
 - A standalone HTML file is a user-managed download, not automatically part of the central Downloads inventory.
 - This initiative does not provision hosted compilers, Judge0 infrastructure, paid services or new external storage.
 - No Copilot capability, token, subscription or workflow is assumed.
-- No production deployment, database migration, destructive storage cleanup or user-data migration is authorized by this handoff.
+- No new production deployment, database migration, destructive storage cleanup or user-data migration is authorized by this handoff. The production deployment recorded above is complete and is not permission to bypass future release gates.
