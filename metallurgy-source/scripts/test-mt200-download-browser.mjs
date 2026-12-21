@@ -76,7 +76,7 @@ test("MT200 paper cards and practice workspace download the selected paper and c
     assert.equal(paperUrl, "/metallurgy/data/mt200/papers/paper-" + suffix + ".txt");
   }
   await page.goto(origin + "/metallurgy/mt200/practice/", { waitUntil: "domcontentloaded" });
-  await page.getByRole("button", { name: "Paper II" }).click();
+  await page.getByRole("button", { name: "Paper II", exact: true }).click();
   await page.locator('a[download="MT200-Paper-II.txt"]').waitFor();
   await verifyDownload(page, 'a[download="MT200-Paper-II.txt"]', "MT200-Paper-II.txt", "Practice Paper");
   await verifyDownload(page, 'a[download="MT200-Paper-II-Model-Solutions.txt"]', "MT200-Paper-II-Model-Solutions.txt", "Model Solutions and Marking Scheme");
