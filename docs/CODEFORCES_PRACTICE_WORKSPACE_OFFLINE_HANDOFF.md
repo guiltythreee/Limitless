@@ -8,7 +8,7 @@
 
 **Related existing work:** [PR #992 — Virtual contest storage recovery](https://github.com/guiltythreee/Limitless/pull/992) is supporting storage reliability work, not the coding-workspace deliverable.
 
-## Implementation status (2026-12-21)
+## Implementation status (2026-12-22)
 
 Implemented in PR #1011, pending exact-head CI and browser acceptance:
 - Existing Codeforces catalogue rows launch the integrated workspace for standard and Gym problems.
@@ -19,14 +19,15 @@ Implemented in PR #1011, pending exact-head CI and browser acceptance:
 - Worker/UI contract tests and a Playwright acceptance audit cover bulk and workspace download paths, image embedding, shell-cache completeness, a simulated quota failure/retry, and a new-tab offline launch with image rendering.
 
 Not yet complete or validated:
-- Exact-head CI for PR #1011 is pending. A separate Studies-catalogue validation failure has appeared in the broader P6 workflow; the Codeforces contract job has been split out so it can run independently.
-- The real-browser cold offline test opens a new tab with the browser context offline and verifies cached navigation, IndexedDB package restoration, draft restoration, sample availability, and embedded image rendering. The Playwright audit now uses an explicit browser context; exact-head rerun is pending.
+- Shared Studies/registry blockers were reconciled by merged PR #1029: Statistics is now correctly marked partial, the generated Studies and curriculum-evidence projections are current, the live audit no longer invents an empty-workspace registration, and Linear Algebra coverage tests reflect the 30 authored lessons. PR #1011 has been merged forward with that current main state.
+- The previous cold-offline browser timeout was a test assertion defect: the offline library displays `1 saved sample`, while the assertion expected `1 sample`. Both online and offline sample-count checks now normalize the saved label. The exact-head browser rerun is pending.
+- The real-browser cold offline test opens a new tab with the browser context offline and verifies cached navigation, IndexedDB package restoration, draft restoration, sample availability, and embedded image rendering. The Playwright audit uses an explicit browser context.
 - Service-worker installation now fails rather than activating if any required shell asset cannot be fetched; the UI contract guards against silently accepting a partial shell cache.
 - **Compiler/runtime status:** no compiler is integrated or bundled in the browser. Online C++17 sample execution sends source to the externally hosted Judge0 CE endpoint (`https://ce.judge0.com`); offline code execution is not implemented and Judge0 requires an internet connection. Self-hosted Judge0 CE remains a later backend migration; WebAssembly/local compilation is a separate product decision.
 - IndexedDB quota failures now surface through the existing CP storage-health banner and expose a retry that re-saves and refreshes the library; the Playwright audit simulates `QuotaExceededError`.
 - The offline library and Virtual Contests are siblings of the initially hidden practice workspace, not descendants; the browser/UI contracts guard against hiding the library until a problem is opened.
 - The image proxy rejects credential-bearing URLs and URLs longer than 2,048 characters in addition to enforcing HTTPS Codeforces hostnames, supported image MIME types, redirect rejection, and byte limits.
-- The integration branch has been merged forward with current `main` using a two-parent merge commit; it is now zero commits behind `main`. The latest mainline Statistics/catalogue updates are included. Corrupt-record handling, schema upgrades, eviction recovery, package refresh, and learner-authored custom tests remain follow-up work.
+- The integration branch is synchronized with current `main` using a two-parent merge commit and is zero commits behind. It includes the merged Statistics/catalogue reconciliation. Corrupt-record handling, schema upgrades, eviction recovery, package refresh, and learner-authored custom tests remain follow-up work.
 - Live Judge0 availability, CORS, rate-limit and privacy/retention review remains separate from the mocked browser test.
 
 Keep these implementation facts current as PR #1011 changes.
