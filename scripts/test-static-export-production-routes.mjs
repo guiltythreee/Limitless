@@ -226,10 +226,10 @@ test("trusted mainline dispatcher requests the existing release owner without ru
 });
 
 test("docs-only and release-dispatch contract changes do not request a redundant Cloudflare deployment", () => {
-  const ignoredBlock = dispatchWorkflow.match(/paths-ignore:\\s*\\n((?:\\s{6}-\\s+.+\\n)+)/);
+  const ignoredBlock = dispatchWorkflow.match(/paths-ignore:\s*\n((?:\s{6}-\s+.+\n)+)/);
   assert.ok(ignoredBlock, "the mainline dispatcher must exclude documentation-only pushes");
-  const ignoredPaths = ignoredBlock[1].split(/\\r?\\n/).filter(Boolean)
-    .map(line => line.trim().replace(/^-\\s+/, "").replace(/^["']|["']$/g, ""));
+  const ignoredPaths = ignoredBlock[1].split(/\r?\n/).filter(Boolean)
+    .map(line => line.trim().replace(/^-\s+/, "").replace(/^["']|["']$/g, ""));
   assert.deepEqual(ignoredPaths, [
     "docs/**",
     ".agents/**",
