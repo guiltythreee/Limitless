@@ -17,6 +17,7 @@ const requiredExclusions = [
   "statistics-source/",
   "tools/typing-next-source/",
   "codeforces-red/wasm-prototype/",
+  "codeforces-red/wasm-compat/",
   "**/.next/",
   "**/.source-commit",
 ];
@@ -131,6 +132,8 @@ const forbidden = [
   "/codeforces-red/wasm-prototype/index.html",
   "/codeforces-red/wasm-prototype/clang-worker.mjs",
   "/codeforces-red/wasm-prototype/wasi-host.mjs",
+  "/codeforces-red/wasm-compat/fixtures.json",
+  "/codeforces-red/wasm-compat/run-native.mjs",
   "/probability/.source-commit",
   "/logical-reasoning/.source-commit",
   "/statistics/.source-commit",
