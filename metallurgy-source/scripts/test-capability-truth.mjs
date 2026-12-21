@@ -41,6 +41,9 @@ const STORAGE_KEYS = {
  */
 const SERVED = {
   mt201: {
+    theory: "app/mt201/page.tsx + app/platform/course-lessons.ts",
+    formulas: "app/mt201/page.tsx + app/platform/course-lessons.ts",
+    examples: "app/mt201/page.tsx + app/platform/course-lessons.ts",
     practice: "app/mt201/page.tsx",
     "practiceScopes.topic": "app/mt201/page.tsx",
     exam: "app/mt201/exam.tsx",
@@ -127,6 +130,9 @@ const KNOWN_UNDERCLAIMS = {};
 
 const EXPECTED = {
   mt201: capabilities({
+    theory: true,
+    formulas: true,
+    examples: true,
     subtopics: false,
     practice: true,
     practiceScopes: { topic: true },
