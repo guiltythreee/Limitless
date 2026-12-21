@@ -56,7 +56,9 @@
       try { url = new URL(raw, 'https://codeforces.com/'); } catch { failures.push(raw); continue; }
       if (url.protocol !== 'https:' || !/(^|\.)codeforces\.com$/i.test(url.hostname)) { failures.push(raw); continue; }
       try {
-        const response = await fetch(url.href, { mode: 'cors', credentials: 'omit', cache: 'force-cache' });
+        const assetEndpoint = new URL('/api/codeforces-problem-asset', window.location.origin);
+        assetEndpoint.searchParams.set('url', url.href);
+        const response = await fetch(assetEndpoint.href, { credentials: 'same-origin', cache: 'force-cache', signal: AbortSignal.timeout(10000) });
         if (!response.ok) throw new Error('HTTP ' + response.status);
         const blob = await response.blob();
         if (!/^image\/(png|jpeg|gif|webp|svg\+xml)$/i.test(blob.type) || blob.size > 1024 * 1024 || embeddedBytes + blob.size > 4 * 1024 * 1024) throw new Error('Unsupported or oversized image');
