@@ -1,0 +1,120 @@
+{
+  "title": "Enthalpy & Heat Capacity",
+  "subtitle": "Chapter 4 · 22 questions",
+  "aim": "Understand why enthalpy exists, how heat capacities connect to it, and how to carry reaction enthalpies from 298 K to any temperature. This is the tool used for every metallurgical heat balance.",
+  "sections": [
+    {
+      "heading": "Why enthalpy?",
+      "body": "Most metallurgical processes run at **constant pressure** (open to the atmosphere), where the system expands or contracts. Then the heat absorbed is $q_P = \\Delta U + P\\Delta V$. Rather than track the $P\\Delta V$ term every time, define a new state function:\n\n$$ H = U + PV $$\n\nAt constant pressure with only $PV$ work:\n\n$$ \\Delta H = \\Delta U + P\\Delta V = q_P $$\n\nSo **the heat absorbed at constant pressure equals $\\Delta H$**, just as the heat absorbed at constant volume equals $\\Delta U$. $H$ is a state function (it is built from state functions), and is extensive.\n\n**Flow processes.** In an open, flowing system (a furnace gas stream, a turbine), fluid must push the fluid ahead of it to enter. This **flow work** $PV$ is automatically included in $H$, which is why enthalpy, not $U$, is used for flow processes at atmospheric pressure.\n\n**Sign:** $\\Delta H<0$ exothermic (heat released); $\\Delta H>0$ endothermic. Condensation of a vapour is exothermic ($\\Delta H<0$); melting and vaporisation are endothermic."
+    },
+    {
+      "heading": "Heat capacities",
+      "body": "Heat capacity is the heat needed to raise the temperature by $1\\ \\mathrm{K}$. Because heat depends on the path, it has two main versions:\n\n$$ C_V = \\left(\\frac{\\partial U}{\\partial T}\\right)_V, \\qquad C_P = \\left(\\frac{\\partial H}{\\partial T}\\right)_P $$\n\n$C_P > C_V$ for any substance that expands on heating, because at constant pressure some of the heat does expansion work instead of raising $T$.\n\n**Ideal gas:**\n\n$$ C_P - C_V = R \\quad(\\text{per mole}) $$\n\n| Gas | $C_V$ | $C_P$ | $\\gamma = C_P/C_V$ |\n|---|---|---|---|\n| Monatomic (Ar, He) | $\\tfrac32 R$ | $\\tfrac52 R$ | $5/3$ |\n| Diatomic (room $T$) | $\\tfrac52 R$ | $\\tfrac72 R$ | $7/5$ |\n\nSo if a gas has $C_P - C_V = 8.314\\ \\mathrm{J\\,mol^{-1}K^{-1}}$ per mole, it behaves as an **ideal gas**.\n\nFor **solids and liquids**, $C_P \\approx C_V$ (very little expansion), and $\\Delta H \\approx \\Delta U$."
+    },
+    {
+      "heading": "Heating a substance: ΔH from C_P",
+      "body": "$$ \\Delta H = n\\int_{T_1}^{T_2} C_P\\,dT $$\n\nIf $C_P$ is constant: $\\Delta H = nC_P(T_2 - T_1)$. Over large temperature ranges $C_P$ varies, and metallurgical tables fit it as\n\n$$ C_P = a + bT + cT^{-2} $$\n\nThen\n\n$$ \\Delta H = a(T_2-T_1) + \\frac{b}{2}(T_2^2 - T_1^2) - c\\left(\\frac{1}{T_2} - \\frac{1}{T_1}\\right) $$\n\n**Phase changes inside the range.** If melting or boiling occurs between $T_1$ and $T_2$, the integral must be split and the **latent heat** added at the transformation temperature:\n\n$$ \\Delta H = \\int_{T_1}^{T_m} C_{P,\\text{solid}}dT + \\Delta H_{fus} + \\int_{T_m}^{T_2} C_{P,\\text{liquid}}dT $$\n\nIgnoring this step is the most common error in heat-balance problems."
+    },
+    {
+      "heading": "ΔH and ΔU for reactions",
+      "body": "For a reaction at constant $T$, the volume change comes almost entirely from the **gaseous** species (solids and liquids barely change volume). Using $PV = nRT$ for the gases:\n\n$$ \\Delta H = \\Delta U + \\Delta n_{gas}\\,RT $$\n\nwhere $\\Delta n_{gas}$ = moles of gaseous products minus moles of gaseous reactants.\n\n- $\\Delta n_{gas} = 0$: $\\Delta H = \\Delta U$.\n- $\\Delta n_{gas} < 0$: $\\Delta H < \\Delta U$ (the system shrinks, and the atmosphere does work on it).\n- $\\Delta n_{gas} > 0$: $\\Delta H > \\Delta U$."
+    },
+    {
+      "heading": "Standard enthalpies of formation and combustion",
+      "body": "**Standard enthalpy of formation** $\\Delta H_f^\\circ$: the enthalpy change when **one mole** of a compound is formed **from its elements in their standard states** (most stable form at 1 bar and the stated $T$).\n\n- For $\\mathrm{CO_2(g)}$ it is the reaction $\\mathrm{C(graphite) + O_2(g) \\rightarrow CO_2(g)}$ at $298\\ \\mathrm{K}$.\n- For an element in its standard state it is **zero**: $\\Delta H_f^\\circ(\\mathrm{O_2,g}) = 0$, $\\Delta H_f^\\circ(\\mathrm{Fe,s}) = 0$ at $298\\ \\mathrm{K}$.\n\n**Standard enthalpy of combustion**: the enthalpy change when **one mole of the fuel** burns completely in oxygen. For methane the reaction is $\\mathrm{CH_4 + 2O_2 \\rightarrow CO_2 + 2H_2O}$ per mole of $\\mathrm{CH_4}$.\n\nA reaction enthalpy is then built from tabulated values, which is the subject of Chapter 5."
+    },
+    {
+      "heading": "Kirchhoff's equation",
+      "body": "Tables give $\\Delta H^\\circ$ at $298\\ \\mathrm{K}$. To find it at another temperature, note that the reactants and products each warm up differently. Differentiating $\\Delta H = H_{products} - H_{reactants}$ with respect to $T$ at constant $P$:\n\n$$ \\frac{d(\\Delta H)}{dT} = \\Delta C_P, \\qquad \\Delta C_P = \\sum C_P(\\text{products}) - \\sum C_P(\\text{reactants}) $$\n\n$$ \\Delta H_{T_2} = \\Delta H_{T_1} + \\int_{T_1}^{T_2}\\Delta C_P\\,dT $$\n\n**If any species changes phase between $T_1$ and $T_2$**, add its latent heat (with the correct sign: added for a product, subtracted for a reactant) at the transformation temperature and switch to the new $C_P$ beyond it.\n\n**Joule–Thomson coefficient** $\\mu_{JT} = (\\partial T/\\partial P)_H$ measures the temperature change on throttling a gas at constant enthalpy. For an **ideal gas** $\\mu_{JT}=0$, because $H$ depends only on $T$, so constant $H$ means constant $T$. Real gases have $\\mu_{JT}\\neq0$ because of intermolecular forces."
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Enthalpy",
+      "expr": "H = U + PV",
+      "note": "state function, extensive"
+    },
+    {
+      "name": "Constant pressure heat",
+      "expr": "q_P = \\Delta H",
+      "note": "only PV work"
+    },
+    {
+      "name": "Heat capacities",
+      "expr": "C_V = \\left(\\frac{\\partial U}{\\partial T}\\right)_V,\\quad C_P = \\left(\\frac{\\partial H}{\\partial T}\\right)_P"
+    },
+    {
+      "name": "Ideal gas",
+      "expr": "C_P - C_V = R",
+      "note": "per mole; monatomic $C_V=\\tfrac32R$, $C_P=\\tfrac52R$"
+    },
+    {
+      "name": "Heating",
+      "expr": "\\Delta H = n\\int_{T_1}^{T_2} C_P\\,dT",
+      "note": "add latent heats at phase changes"
+    },
+    {
+      "name": "Polynomial $C_P$",
+      "expr": "\\Delta H = a\\Delta T + \\frac b2(T_2^2-T_1^2) - c\\left(\\frac1{T_2}-\\frac1{T_1}\\right)",
+      "note": "for $C_P=a+bT+cT^{-2}$"
+    },
+    {
+      "name": "Reaction: H and U",
+      "expr": "\\Delta H = \\Delta U + \\Delta n_{gas}RT",
+      "note": "gases only"
+    },
+    {
+      "name": "Kirchhoff",
+      "expr": "\\Delta H_{T_2} = \\Delta H_{T_1} + \\int_{T_1}^{T_2}\\Delta C_P\\,dT",
+      "note": "$\\Delta C_P$ = products − reactants"
+    }
+  ],
+  "memorise": [
+    "$H = U + PV$; $q_P = \\Delta H$ and $q_V = \\Delta U$.",
+    "$C_P - C_V = R$ for an ideal gas; monatomic: $C_V = 3R/2$, $C_P = 5R/2$, $\\gamma = 5/3$.",
+    "$\\Delta H = \\Delta U + \\Delta n_{gas}RT$.",
+    "$\\Delta H_f^\\circ$ of an element in its standard state is zero.",
+    "Condensation is exothermic ($\\Delta H<0$); melting and boiling are endothermic.",
+    "Kirchhoff: $d\\Delta H/dT = \\Delta C_P$ (products minus reactants); split the integral at any phase change and add the latent heat.",
+    "Ideal gas: $\\mu_{JT} = 0$."
+  ],
+  "examples": [
+    {
+      "title": "Constant $C_P$",
+      "problem": "Find the heat needed to warm $2\\ \\mathrm{mol}$ of a substance with $C_P = 25\\ \\mathrm{J\\,mol^{-1}K^{-1}}$ from $300\\ \\mathrm{K}$ to $400\\ \\mathrm{K}$ at constant pressure.",
+      "steps": [
+        "$q_P = \\Delta H = nC_P\\Delta T$.",
+        "$= 2 \\times 25 \\times 100 = 5000\\ \\mathrm{J} = 5.0\\ \\mathrm{kJ}$."
+      ]
+    },
+    {
+      "title": "Temperature-dependent $C_P$",
+      "problem": "A metal has $C_P = a + bT$ with $a = 15\\ \\mathrm{J\\,mol^{-1}K^{-1}}$ and $b = 0.03\\ \\mathrm{J\\,mol^{-1}K^{-2}}$. Find $\\Delta H$ per mole on heating from $300$ to $500\\ \\mathrm{K}$.",
+      "steps": [
+        "$\\Delta H = a(T_2-T_1) + \\tfrac b2(T_2^2 - T_1^2)$.",
+        "$a$ term: $15 \\times 200 = 3000\\ \\mathrm{J}$.",
+        "$b$ term: $0.015 \\times (500^2 - 300^2) = 0.015\\times160000 = 2400\\ \\mathrm{J}$.",
+        "$\\Delta H = 5400\\ \\mathrm{J\\,mol^{-1}}$. Using a constant $C_P$ equal to its value at $300\\ \\mathrm{K}$ ($24\\ \\mathrm{J\\,mol^{-1}K^{-1}}$) would give only $4800\\ \\mathrm{J}$, an error of over 10%."
+      ]
+    },
+    {
+      "title": "ΔH versus ΔU",
+      "problem": "$\\mathrm{N_2(g) + 3H_2(g) \\rightarrow 2NH_3(g)}$ has $\\Delta H^\\circ = -92.2\\ \\mathrm{kJ}$ at $298\\ \\mathrm{K}$. Find $\\Delta U^\\circ$.",
+      "steps": [
+        "$\\Delta n_{gas} = 2 - (1+3) = -2$.",
+        "$\\Delta U = \\Delta H - \\Delta n_{gas}RT = -92.2 - (-2)(8.314)(298)/1000$.",
+        "$(-2)(8.314)(298) = -4955\\ \\mathrm{J} = -4.96\\ \\mathrm{kJ}$.",
+        "$\\Delta U = -92.2 + 4.96 = -87.2\\ \\mathrm{kJ}$. The contraction lets the atmosphere do work on the system, so more heat is released at constant $P$ than at constant $V$."
+      ]
+    },
+    {
+      "title": "Kirchhoff with a constant ΔC_P",
+      "problem": "A reaction has $\\Delta H_{298} = -200\\ \\mathrm{kJ}$ and $\\Delta C_P = +10\\ \\mathrm{J\\,K^{-1}}$ (constant, no phase change). Find $\\Delta H$ at $1000\\ \\mathrm{K}$.",
+      "steps": [
+        "$\\Delta H_{1000} = \\Delta H_{298} + \\Delta C_P(1000-298)$.",
+        "$\\Delta C_P\\,\\Delta T = 10\\times 702 = 7020\\ \\mathrm{J} = 7.02\\ \\mathrm{kJ}$.",
+        "$\\Delta H_{1000} = -200 + 7.02 = -192.98\\ \\mathrm{kJ}$."
+      ]
+    }
+  ]
+}
