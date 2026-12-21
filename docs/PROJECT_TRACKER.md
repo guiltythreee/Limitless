@@ -1,6 +1,6 @@
 ## Learner experience and reading interface — 2026-12-22
 
-Work based on `ace4741ce9ccc04d63059f5fce180740140f5478`. The learner rulebook and interface changes are recorded in [Learner experience handoff](LEARNER_EXPERIENCE_HANDOFF.md). Focused navigation tests passed locally. PR checks and rendered visual review remain pending. No production deployment has been verified.
+Work based on `b8a59242558646fe2cdd38ce06736a45a730f9bd`. The learner rulebook and interface changes are recorded in [Learner experience handoff](LEARNER_EXPERIENCE_HANDOFF.md). Focused navigation tests passed locally. PR checks and rendered visual review remain pending. No production deployment has been verified.
 
 **Last updated:** 2026-12-22 (IST; main `d8f508bbbde4368172490342133d9c65541a06a8`; production Worker `8d478f3f-c8d1-4463-a1d9-810918d52584`, verified by [deployment run #50893243752](https://github.com/guiltythreee/Limitless/actions/runs/50893243752), attempt 2).
 
@@ -988,3 +988,23 @@ Run the new resilience test, existing lesson-content/content-panel tests, Metall
 - PR #945's implementation checks passed on head `929d1d3686f7d6bfe4e8fccc97a635d424885e0f`, including the Content Processing Engine run of `node calculus/calculus-depth.test.mjs` and the site-navigation, worker/UI, browser-quality, EPUB, JupyterLite, workflow-security, Python-verifier, OSV differential and integration-health checks.
 - The Agent PR evidence gate failed because the PR body did not use the parser's required plain `Scope:`, `Evidence:`, `Architecture reuse:`, and `Decision:` fields, and lacked a prose validation-evidence paragraph after the checklist. The body has been corrected. Re-running the old job re-used its original event payload, so it repeated the old failure; a new synchronize event is required to validate the corrected body.
 - Backup branch `backup/calculus-coverage-ci-tested-20261220` preserves the successfully validated implementation head before this documentation-only trigger commit. No implementation code is changed by this checkpoint.
+
+
+## Cross-section offline downloads platform — 22 December 2026
+
+**Tracking issue:** [#697](https://github.com/guiltythreee/Limitless/issues/697).  
+**Current handoff:** [OFFLINE_DOWNLOADS_PLATFORM_HANDOFF_2026-12-22.md](OFFLINE_DOWNLOADS_PLATFORM_HANDOFF_2026-12-22.md).  
+**Baseline:** `ace4741ce9ccc04d63059f5fce180740140f5478`.
+
+The existing offline work has expanded since the original 17 December tracker entry. Preserve and integrate, do not replace:
+- Codeforces offline problem library — merged PR [#1011](https://github.com/guiltythreee/Limitless/pull/1011).
+- Math Trainer offline pack — merged PR [#1032](https://github.com/guiltythreee/Limitless/pull/1032).
+- Guesstimation standalone export — merged PR [#1047](https://github.com/guiltythreee/Limitless/pull/1047).
+- Calculus and Game Theory standalone exports — merged PR [#1056](https://github.com/guiltythreee/Limitless/pull/1056).
+- Shared standalone HTML exporter — `shared/offline/standalone-export.js`.
+
+**Reuse decision:** Borrow the existing module-owned package stores/workers and shared standalone exporter. The remaining platform gap is a federated Downloads UI and adapter contract; do not create a second package database, global service worker or generic cache that absorbs module-owned data. Codeforces and Math Trainer are the first adapters. Standalone HTML exports remain browser-managed files unless a deliberate import/index experience is separately implemented.
+
+**Next action:** implement the shared Downloads view and adapter contract against Codeforces and Math Trainer, without changing their package formats or learner-data stores. Then audit the academic modules for stable portable content IDs and dependency closure before selecting topic-level packs. Follow the section adoption register and exact offline acceptance gates in the handoff.
+
+**Privacy/release constraints:** Bookkeys original books and Lectern source PDFs/reading records remain device-local; never put them in shared Cache Storage, server packages, telemetry or cloud sync. Keep auth/private responses, cloud-sync state and learner progress out of static package caches. Codeforces Judge0 execution remains online-only. No new paid service, hosted compiler, production deployment, destructive migration or learner-data migration is authorized by this checkpoint.
