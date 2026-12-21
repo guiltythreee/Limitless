@@ -91,3 +91,11 @@ await test("rejects image downloads larger than one MiB", async () => {
   const response = await worker.fetch(request("/api/codeforces-problem-asset?url=" + encodeURIComponent("https://codeforces.com/image.png")), {});
   assert.equal(response.status, 502);
 });
+await test("does not follow redirects from Codeforces image hosts", async () => {
+  globalThis.fetch = async (_url, options) => {
+    assert.equal(options.redirect, "manual");
+    return new Response(null, { status: 302, headers: { Location: "https://evil.example/payload.png" } });
+  };
+  const response = await worker.fetch(request("/api/codeforces-problem-asset?url=" + encodeURIComponent("https://codeforces.com/image.png")), {});
+  assert.equal(response.status, 502);
+});
