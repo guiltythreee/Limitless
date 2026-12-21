@@ -13,7 +13,7 @@ test("Guesstimation downloads a self-contained file that works offline", async (
   });
 
   try {
-    const response = await page.goto("/guesstimation/", { waitUntil: "domcontentloaded" });
+    const response = await page.goto("http://127.0.0.1:4175/guesstimation/", { waitUntil: "domcontentloaded" });
     expect(response?.ok()).toBeTruthy();
     await expect(page.getByRole("heading", { name: "Guesstimation", exact: true })).toBeVisible();
     const topics = page.locator("#guesstimation-topic-nav button");
