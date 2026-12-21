@@ -128,7 +128,7 @@ self.addEventListener('fetch', event => {
         if (response.ok) await cache.put(key, response.clone());
         return response;
       } catch {
-        return (await cache.match(key)) || Response.error();
+        return (await cache.match(key)) || (await cache.match('/codeforces-red/index.html')) || Response.error();
       }
     })());
     return;
