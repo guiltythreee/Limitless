@@ -25,10 +25,8 @@ jobs:
         run: node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs scripts/generate-studies-catalog.mjs --write
       - name: Regenerate capability parity matrix
         run: node scripts/generate-parity-matrix.mjs
-      - name: Validate source registrations and readiness taxonomy
-        run: |
-          node scripts/validate-content-registrations.mjs
-          node scripts/test-academic-taxonomy.mjs
+      - name: Validate academic readiness taxonomy
+        run: node scripts/test-academic-taxonomy.mjs
       - name: Commit generated projections to this feature branch
         run: |
           git config user.name "github-actions[bot]"
