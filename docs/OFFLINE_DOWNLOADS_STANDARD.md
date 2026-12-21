@@ -60,3 +60,17 @@ The five static-export modules remain subject to the exact-source freshness guar
 - Structured lesson/problem packs for the five Next.js course modules after stable manifests and progress boundaries exist.
 - Cross-browser, low-memory and offline-first cache recovery tests for any local WASM compiler.
 - A self-hosted Judge0 CE backend remains a separate online execution infrastructure decision.
+
+
+## Cross-section Downloads view and adapter integration
+
+The section-owned package stores and the standalone exporter remain the canonical implementations. A future central Downloads page must aggregate adapters; it must not become a competing package database or move section payloads into a new global store.
+
+- First adapters: existing Codeforces offline problem library and Math Trainer offline pack.
+- Standalone HTML exports (Guesstimation, Calculus, Game Theory) remain user-managed browser downloads; do not claim they can be listed, refreshed or removed centrally unless a real supported import/index flow exists.
+- Adapter metadata should include stable package/section identity, package schema and content versions, update time, size, integrity status where available, offline capabilities and online-only omissions.
+- Updates must stage, validate and preserve the last-known-good package and all learner-authored data. Removal must be scoped to the selected package.
+- Keep service workers section-scoped. Do not add a global worker or second database.
+- Bookkeys-imported books and Lectern source PDFs/reading records remain local-only and must never enter shared caches, server packages or cloud sync.
+
+See [the cross-section platform handoff](OFFLINE_DOWNLOADS_PLATFORM_HANDOFF_2026-12-22.md) for the adoption register, implementation sequence and cold-offline acceptance criteria.
