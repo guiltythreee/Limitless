@@ -120,7 +120,6 @@ try {
   await offlinePage.locator("#lesson-formulas").getByText("A ⊆ Ω").waitFor();
   await offlinePage.locator("#lesson-examples").getByText("Two dice").waitFor();
 
-  const firstQuestion = offlinePage.locator('[data-question-index="0"]');
   const sampleQuestion = offlinePage.locator('[data-question-index="' + sampleSingleIndex + '"]');
   await sampleQuestion.locator("input").nth(wrongSampleSingle).check();
   await sampleQuestion.getByRole("button", { name: "Check answer" }).click();
