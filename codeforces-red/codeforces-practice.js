@@ -43,8 +43,11 @@
         } catch { node.removeAttribute('href'); }
       }
       if (node.hasAttribute('src')) {
+        const source = node.getAttribute('src');
+        const embeddedImage = node.tagName === 'IMG' && /^data:image\/(?:png|jpeg|gif|webp|svg\+xml);base64,[a-z0-9+/=]+$/i.test(source);
+        if (embeddedImage) return;
         try {
-          const image = new URL(node.getAttribute('src'), 'https://codeforces.com');
+          const image = new URL(source, 'https://codeforces.com');
           if (!['https:','http:'].includes(image.protocol)) node.removeAttribute('src');
           else node.setAttribute('src', image.href);
         } catch { node.removeAttribute('src'); }
@@ -56,7 +59,7 @@
       return inputs.map((input, index) => outputs[index] ? { input: textFromPre(input), output: textFromPre(outputs[index]) } : null).filter(Boolean);
     });
     clone.querySelectorAll('.sample-test').forEach(node => node.remove());
-    return { html: clone.innerHTML, samples: tests };
+    return { html: clone.outerHTML, samples: tests };
   }
   function normalizeSampleOutput(value) {
     return String(value == null ? '' : value).replace(/\r\n?/g, '\n').trim().split(/\s+/).filter(Boolean).join(' ');
@@ -220,14 +223,15 @@
       return { version: 1, problem: { contestId: Number(activeProblem.contestId), index: String(activeProblem.index), name: String(activeProblem.name || 'Codeforces problem'), rating: Number.isFinite(activeProblem.rating) ? activeProblem.rating : null, tags: Array.isArray(activeProblem.tags) ? activeProblem.tags : [], type: Number(activeProblem.contestId) >= 100000 ? 'gym' : 'standard' }, statementHtml: $('cf-practice-statement').innerHTML, samples: samples.slice(), downloadedAt: new Date().toISOString(), sourceUrl: 'https://codeforces.com/' + (Number(activeProblem.contestId) >= 100000 ? 'gym/' + activeProblem.contestId + '/problem/' : 'problemset/problem/' + activeProblem.contestId + '/') + encodeURIComponent(activeProblem.index) };
     },
     openOffline(pack) {
-      if (!pack || pack.version !== 1 || !pack.problem || !Array.isArray(pack.samples) || typeof pack.statementHtml !== 'string') throw new Error('This offline problem package is invalid or unsupported.');
+      if (!pack || pack.version !== 1 || !pack.problem || !Array.isArray(pack.samples) || pack.samples.some(sample => !sample || typeof sample.input !== 'string' || typeof sample.output !== 'string') || typeof pack.statementHtml !== 'string') throw new Error('This offline problem package is invalid or unsupported.');
+      const sanitized = sanitizeStatement(pack.statementHtml);
       activeProblem = pack.problem;
       samples = pack.samples.slice();
       $('cf-practice-workspace').hidden = false;
       $('cf-practice-workspace').scrollIntoView({ behavior: 'smooth', block: 'start' });
       $('cf-practice-title').textContent = pack.problem.name || 'Codeforces problem';
       $('cf-practice-meta').textContent = 'Offline copy · ' + key(pack.problem) + (Number.isFinite(pack.problem.rating) ? ' · ' + pack.problem.rating + ' rating' : '');
-      $('cf-practice-statement').innerHTML = pack.statementHtml;
+      $('cf-practice-statement').innerHTML = sanitized.html;
       $('cf-practice-sample-count').textContent = samples.length + ' saved sample' + (samples.length === 1 ? '' : 's');
       $('cf-practice-sample-list').innerHTML = samples.length ? samples.map((sample, index) => '<article class="cf-practice-sample"><div class="cf-practice-sample-head"><strong>Sample ' + (index + 1) + '</strong><span>Expected output</span></div><pre>' + escapeHtml(sample.input) + '</pre><pre>' + escapeHtml(sample.output) + '</pre></article>').join('') : '<p class="cf-empty">No public samples were saved.</p>';
       try { $('cf-practice-code').value = localStorage.getItem(DRAFT_PREFIX + key(pack.problem)) || ''; } catch { $('cf-practice-code').value = ''; }
