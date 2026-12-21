@@ -4,13 +4,14 @@ import { readFileSync } from "node:fs";
 import { homepageScriptPaths } from "./homepage-script-references.mjs";
 
 const deployWorkflow = readFileSync(new URL("../.github/workflows/deploy-cloudflare.yml", import.meta.url), "utf8");
+const dispatchWorkflow = readFileSync(new URL("../.github/workflows/dispatch-cloudflare-deploy.yml", import.meta.url), "utf8");
 
 const verifier = readFileSync(new URL("./verify-static-assets-production.mjs", import.meta.url), "utf8");
 const routesBlock = verifier.match(/const routes = \[([\s\S]*?)\];/);
 const viewerAssetsBlock = verifier.match(/const lecternViewerAssets = \[([\s\S]*?)\];/);
 const homepageAssetsBlock = verifier.match(/const homepageAssets = \[([\s\S]*?)\];/);
 
-test("production smoke covers all five modules and the recovered Lectern route", () => {
+test("production smoke covers all five generated modules, Guesstimation and the recovered Lectern route", () => {
   assert.ok(routesBlock, "production verifier must declare its route list");
   for (const route of [
     "/probability/",
@@ -18,6 +19,7 @@ test("production smoke covers all five modules and the recovered Lectern route",
     "/statistics/",
     "/linear-algebra/",
     "/metallurgy/",
+    "/guesstimation/",
     "/tools/lectern/",
   ]) {
     assert.ok(routesBlock[1].includes(route), `production smoke is missing ${route}`);
@@ -26,6 +28,10 @@ test("production smoke covers all five modules and the recovered Lectern route",
   const published = verifier.match(/const publishedDirectories = \[([\s\S]*?)\];/);
   assert.ok(published, "asset policy must declare published directories");
   assert.ok(published[1].includes('"tools/lectern/"'), "Lectern must remain a published static directory");
+  assert.ok(published[1].includes('"guesstimation/"'), "Guesstimation must remain a published static directory");
+  assert.match(verifier, /Practice: make your estimate/, "Guesstimation production smoke must verify the learner practice workflow");
+  assert.ok(verifier.includes('process.env.LIMITLESS_READ_ONLY === "1" ? [] : ["/guesstimation/"]'),
+    "read-only smoke against the old Worker must not require the not-yet-deployed Guesstimation route");
 });
 
 
@@ -145,10 +151,15 @@ test("pull-request static-asset validation is isolated from production deploy co
 });
 
 
-test("production deployment is manual-only and cannot run on a main push", () => {
-  assert.doesNotMatch(deployWorkflow, /^\s*push:/m, "production deployment must not trigger automatically on main pushes");
-  assert.match(deployWorkflow, /^\s*workflow_dispatch:/m, "production deployment must remain manually dispatchable");
-  assert.match(deployWorkflow, /if: github\.ref == 'refs\/heads\/main'/, "manual production release must be restricted to main");
+test("production release owner remains manual-dispatch-only and main-restricted", () => {
+  assert.doesNotMatch(deployWorkflow, /^\s*push:/m, "the privileged deployment owner must not run directly on push");
+  assert.match(deployWorkflow, /^\s*workflow_dispatch:/m, "the existing release owner must remain dispatchable");
+  assert.match(deployWorkflow, /if: github\.ref == 'refs\/heads\/main'/, "the release owner must remain restricted to main");
+  assert.match(deployWorkflow, /AUTO_RELEASE/, "the owner must distinguish trusted automatic dispatches from manual releases");
+  assert.ok(deployWorkflow.includes("Automatic deployment skipped: generated exports are stale"),
+    "automatic dispatches must skip stale exports rather than deploy them");
+  assert.match(deployWorkflow, /steps\.export-freshness\.outputs\.ready == 'true'/,
+    "all deployment and post-deploy verification steps must depend on successful export freshness");
 });
 
 test("production deployment preserves the last published Bookkeys output during the migration hold", () => {
@@ -167,12 +178,23 @@ test("production deployment preserves the last published Bookkeys output during 
 });
 
 
-test("deployment-workflow-only changes cannot deploy without manual dispatch", () => {
-  assert.doesNotMatch(deployWorkflow, /^\s*push:/m, "workflow changes must not trigger an automatic production release");
-  assert.match(deployWorkflow, /^\s*workflow_dispatch:/m, "a manual release path must remain available");
+test("trusted mainline dispatcher requests the existing release owner without running deployment code", () => {
+  assert.match(dispatchWorkflow, /^\s*push:\s*\n\s*branches:\s*\n\s*- main/m, "automatic dispatch must trigger only on main pushes");
+  assert.ok(dispatchWorkflow.includes("if: github.repository == 'guiltythreee/Limitless' && github.event_name == 'push' && github.ref == 'refs/heads/main'"),
+    "dispatcher must fail closed outside trusted main pushes");
+  assert.match(dispatchWorkflow, /permissions:\s*\n\s*actions:\s*write/, "dispatcher needs only Actions write permission to request workflow_dispatch");
+  assert.doesNotMatch(dispatchWorkflow, /contents:\s*write/, "dispatcher must not receive repository content write access");
+  assert.match(dispatchWorkflow, /GH_TOKEN:\s*\$\{\{ github\.token \}\}/, "dispatcher must use the built-in token rather than a new secret");
+  assert.doesNotMatch(dispatchWorkflow, /actions\/checkout|pull_request:/, "dispatcher must not check out or execute untrusted PR code");
+  assert.ok(dispatchWorkflow.includes('gh workflow run deploy-cloudflare.yml --repo "$GH_REPO" --ref main -f automatic=true'),
+    "dispatcher must invoke the existing release owner on main with the automatic freshness behavior");
+  assert.match(deployWorkflow, /workflow_dispatch:[\s\S]*automatic:/,
+    "the existing release owner must accept the dispatcher's automatic flag");
 });
 
-test("Bookkeys legacy-route restoration remains behind manual production release", () => {
-  assert.match(deployWorkflow, /^\s*workflow_dispatch:/m, "Bookkeys route changes must remain behind manual release");
-  assert.doesNotMatch(deployWorkflow, /^\s*push:/m, "Bookkeys route changes must not auto-deploy on main");
+test("Bookkeys legacy-route restoration does not activate the unfinished Next.js migration", () => {
+  assert.match(deployWorkflow, /^\s*workflow_dispatch:/m, "manual release remains available for exceptional Bookkeys recovery");
+  for (const retiredStep of ["Install Bookkeys dependencies", "Build production Bookkeys app", "Stage production Bookkeys app"]) {
+    assert.ok(!deployWorkflow.includes(retiredStep), `Bookkeys migration must remain disabled: ${retiredStep}`);
+  }
 });
