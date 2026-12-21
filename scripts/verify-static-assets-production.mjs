@@ -190,7 +190,14 @@ for (const path of routes) {
     const marker = 'data-offline-export-filename="Limitless-Game-Theory-Offline.html"';
     const title = html.match(/<title>(.*?)<\/title>/i)?.[1] || "(no title)";
     console.log(
-      \`Game Theory route diagnostics: responseUrl=\${response.url}; title=\${title}; marker=\${html.includes(marker)}; length=\${html.length}; cf-cache-status=\${response.headers.get("cf-cache-status")}; age=\${response.headers.get("age")}; cache-control=\${response.headers.get("cache-control")}; etag=\${response.headers.get("etag")}\`
+      "Game Theory route diagnostics: responseUrl=" + response.url +
+      "; title=" + title +
+      "; marker=" + html.includes(marker) +
+      "; length=" + html.length +
+      "; cf-cache-status=" + response.headers.get("cf-cache-status") +
+      "; age=" + response.headers.get("age") +
+      "; cache-control=" + response.headers.get("cache-control") +
+      "; etag=" + response.headers.get("etag")
     );
     assert.match(html, /<title>Game Theory — Limitless Studies<\/title>/,
       "Game Theory production route must render its actual lesson page");
@@ -203,7 +210,14 @@ for (const path of routes) {
       const bust = await fetch(bustUrl, { cache: "no-store", headers: { ...versionHeaders, "Cache-Control": "no-cache, no-store, max-age=0", Pragma: "no-cache" } });
       const bustHtml = await bust.text();
       console.log(
-        \`Game Theory cache diagnostics: directStatus=\${direct.status}; directUrl=\${direct.url}; directMarker=\${directHtml.includes(marker)}; directCache=\${direct.headers.get("cf-cache-status")}; bustStatus=\${bust.status}; bustUrl=\${bust.url}; bustMarker=\${bustHtml.includes(marker)}; bustCache=\${bust.headers.get("cf-cache-status")}\`
+        "Game Theory cache diagnostics: directStatus=" + direct.status +
+        "; directUrl=" + direct.url +
+        "; directMarker=" + directHtml.includes(marker) +
+        "; directCache=" + direct.headers.get("cf-cache-status") +
+        "; bustStatus=" + bust.status +
+        "; bustUrl=" + bust.url +
+        "; bustMarker=" + bustHtml.includes(marker) +
+        "; bustCache=" + bust.headers.get("cf-cache-status")
       );
     }
     if (process.env.LIMITLESS_READ_ONLY !== "1") {
