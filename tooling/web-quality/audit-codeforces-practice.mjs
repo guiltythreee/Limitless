@@ -19,7 +19,8 @@ const statement = `<div class="problem-statement">
 </div>`;
 
 const browser = await chromium.launch({ headless: true });
-const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
+const context = await browser.newContext({ viewport: { width: 1365, height: 900 } });
+const page = await context.newPage();
 const pageErrors = [];
 const judgeRequests = [];
 const codeforcesWriteRequests = [];
