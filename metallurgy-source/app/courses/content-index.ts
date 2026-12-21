@@ -7,4 +7,58 @@ export type CourseContentIndex = {
   examples: Record<string, number>;
 };
 
-export const CONTENT_INDEX: Record<string, CourseContentIndex> = {};
+export const CONTENT_INDEX: Record<string, CourseContentIndex> = {
+  "mt201": {
+    "lessons": {
+      "ch01": {
+        "sections": 7,
+        "formulas": 3,
+        "examples": 2,
+        "memorise": 6
+      },
+      "ch02": {
+        "sections": 4,
+        "formulas": 3,
+        "examples": 2,
+        "memorise": 5
+      },
+      "ch03": {
+        "sections": 6,
+        "formulas": 6,
+        "examples": 5,
+        "memorise": 7
+      },
+      "ch04": {
+        "sections": 6,
+        "formulas": 8,
+        "examples": 4,
+        "memorise": 7
+      },
+      "ch05": {
+        "sections": 8,
+        "formulas": 6,
+        "examples": 7,
+        "memorise": 7
+      },
+      "ch06": {
+        "sections": 7,
+        "formulas": 10,
+        "examples": 8,
+        "memorise": 8
+      },
+      "ch07": {
+        "sections": 6,
+        "formulas": 5,
+        "examples": 5,
+        "memorise": 8
+      },
+      "ch08": {
+        "sections": 7,
+        "formulas": 10,
+        "examples": 8,
+        "memorise": 9
+      }
+    },
+    "examples": {}
+  }
+};
