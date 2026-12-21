@@ -1,0 +1,167 @@
+# Codeforces Practice Workspace and Offline Problem Library
+
+**Status:** Product/engineering handoff. This document records the intended user outcome and implementation boundaries for all human and AI agents working on the Codeforces workspace.
+
+**Primary implementation:** [PR #972 — Integrated Codeforces Practice Workspace](https://github.com/guiltythreee/Limitless/pull/972)
+
+**Related existing work:** [PR #992 — Virtual contest storage recovery](https://github.com/guiltythreee/Limitless/pull/992) is supporting storage reliability work, not the coding-workspace deliverable.
+
+## Product goal
+
+Build an integrated Codeforces practice environment inside Limitless. A learner should be able to open a problem from the existing Codeforces catalogue, read it, write and run C++17 code, save their work, and practise without being forced to switch between Limitless and Codeforces for the normal practice loop.
+
+Extend that same workspace with an offline problem library: while online, learners select and download individual problems or sets; later, they can browse those downloaded problems, read statements, open the coding workspace, and use available test cases without an internet connection.
+
+Do not create a parallel Codeforces catalogue or a second coding workspace. Extend the existing Codeforces Red / Practice experience and preserve its current navigation and visual language.
+
+## Core online workspace
+
+The intended flow is:
+
+1. Learner opens a problem from the existing catalogue.
+2. Learner selects **Solve here** and enters the integrated workspace.
+3. The workspace displays the problem statement and extracted public sample tests.
+4. Learner writes C++17 in the in-page editor.
+5. Learner runs the sample tests and sees compilation status, output, expected output, and errors.
+6. Drafts are saved locally and restored for the same problem.
+7. When ready, learner can use a deliberate handoff to the official Codeforces submission form. Do not silently submit or automate account login/submission.
+
+### Existing implementation direction
+
+PR #972 is the current implementation to preserve and complete. Its intended architecture includes:
+
+- Problem launch from the existing catalogue, including standard and Gym problems.
+- Statement retrieval through the existing same-origin Worker boundary and safe rendering/sanitization.
+- Public sample extraction.
+- C++17 editor.
+- Sample execution through Judge0 CE.
+- Local per-problem drafts.
+- Manual final-submission handoff to Codeforces.
+- Stale-request/run isolation so output from a previous problem cannot overwrite the currently selected problem's state.
+
+Before changing this work, inspect the current PR branch and current `main`, repository instructions, existing routes and tests. Reconcile the PR with current `main` without discarding unrelated current-main Worker functionality. Preserve working implementation and create a backup ref before risky rebases or edits.
+
+## Offline problem library
+
+### User-facing capabilities
+
+- Add a clear **Download** action to a problem and a way to select/download a set of problems from the existing catalogue.
+- Add a **My Offline Problems** view within the existing Codeforces experience.
+- Show download state and allow learners to open, remove, or refresh a downloaded package.
+- Open a downloaded problem with no network connection.
+- Keep the statement readable, including images and formatting where practical.
+- Store problem metadata, constraints, public sample inputs/outputs, and any learner-added test cases.
+- Open the same coding workspace from an offline problem.
+- Save and restore drafts locally while offline.
+- Run available tests offline only when an actual local/browser execution runtime is installed and supported; otherwise clearly distinguish saved/offline workspace availability from execution availability.
+
+### Problem package contents
+
+A downloaded package should contain, at minimum:
+
+- Stable Codeforces problem identity (contest ID, index, and problem type where applicable).
+- Canonical problem URL and package schema version.
+- Problem title, rating/tags when available, time and memory limits, and statement language/content.
+- Statement assets required for offline rendering, with safe relative references.
+- Public sample tests.
+- Download timestamp and source/update metadata.
+- Optional learner-authored tests, stored without overwriting source samples.
+
+Use stable IDs and versioned package formats. Downloads must be atomic: a partially downloaded or invalid package must not appear as a usable offline problem. Refreshing a package must preserve learner drafts and custom tests. Removing a package must not silently remove drafts or unrelated progress.
+
+### Offline storage and caching
+
+- Inventory existing storage abstractions and offline-related work before selecting a mechanism.
+- Prefer a browser-supported durable store appropriate for larger structured packages and assets (likely IndexedDB) rather than putting statement bodies/assets into localStorage.
+- Use a service worker/Cache Storage only where it materially supports application shell and static asset availability; do not introduce a second competing cache system.
+- Reuse existing storage-health, quota and recovery conventions where compatible. Check available storage and surface quota failures clearly.
+- Keep downloaded problem packages and learner-authored drafts local-first. Do not add them to Supabase/cloud-sync allowlists without an explicit product decision.
+- Handle schema upgrades, interrupted downloads, quota exhaustion, corrupted records, and browser storage eviction gracefully.
+- Never claim a problem is available offline until all required package assets have been stored and verified.
+- Do not download the whole Codeforces archive by default. Downloads are explicitly selected by the learner.
+
+## Offline code execution: separate decision
+
+Offline problem access and offline compilation are separate features.
+
+The current online workspace uses a hosted Judge0 CE service. That service cannot execute code when the learner is disconnected. Do not imply that saving a problem makes Judge0 execution available offline.
+
+Possible future approaches:
+- Browser-local C++ compilation/execution through a WebAssembly-based toolchain, if bundle size, browser compatibility, performance, and sandbox limitations are acceptable.
+- An installable/local native toolchain or companion application, if a browser runtime is too large or restrictive.
+- Self-hosted Judge0 CE for reliable online execution under Limitless control; this still does not provide offline execution.
+
+Do not bundle a large compiler/runtime into the first offline problem-download release without an explicit decision. First deliver problem packages, offline statement access, offline workspace/drafts, and public/custom test storage. Keep the execution provider behind a configurable adapter so hosted Judge0 can later be replaced with Limitless-operated Judge0 without rewriting the editor.
+
+## Test cases and Codeforces limitations
+
+- Public sample tests can be extracted and included in downloaded packages.
+- Learners can add their own test cases for offline use.
+- Do not promise hidden tests: Codeforces does not generally expose hidden judge test data for arbitrary problems.
+- Clearly label sample tests as samples; passing samples does not imply accepted status.
+- Offline execution results must not be represented as official Codeforces verdicts.
+
+## Execution infrastructure direction
+
+The current online integration uses an externally hosted Judge0 CE endpoint. This means online execution currently depends on that provider's availability, rate limits, CORS/configuration, and service policies.
+
+The agreed longer-term direction is to self-host the open-source Judge0 CE execution system on infrastructure controlled by Limitless, rather than writing a compiler or execution engine from scratch. This is a separate infrastructure milestone from the first offline library release.
+
+Target architecture:
+- Limitless workspace -> configurable execution API adapter.
+- Limitless-controlled API/queue and isolated execution workers.
+- Judge0 CE compiles and runs submitted source in a sandbox with resource limits.
+- Infrastructure includes the dependencies required by the chosen Judge0 deployment (for example queue/database components).
+- Submitted code must not gain unrestricted network access or access to application secrets, user data, or other executions.
+
+Keep the workspace provider configurable. Do not make offline package functionality depend on self-hosting being completed.
+
+## Scope and sequencing
+
+1. **Complete and integrate the existing workspace (PR #972).** Reconcile against current `main`, retain all working functionality, resolve integration conflicts, and make the real workspace usable.
+2. **Add selected problem downloads and My Offline Problems.** Store complete, versioned packages atomically.
+3. **Make downloaded statements, public samples, local drafts and learner-added tests usable offline.**
+4. **Evaluate offline execution separately.** Compare WebAssembly compiler/runtime download size and browser support against an installable local toolchain. Ask for a product decision if trade-offs are material.
+5. **Move online execution to self-hosted Judge0 CE.** Preserve the execution adapter so this is a backend/configuration migration, not a workspace rewrite.
+
+Do not delay steps 2–3 while waiting for self-hosted Judge0. Do not delay the online workspace while designing a full compiler platform.
+
+## Acceptance criteria
+
+### Online workspace
+- A learner can launch a standard or Gym problem from the existing catalogue.
+- Statement and public samples render correctly and safely.
+- C++17 code can be edited and sample-run.
+- Compilation/runtime errors and output are understandable.
+- Drafts survive refresh and are isolated by problem.
+- Switching problems during a pending run cannot display stale output as the current problem's result.
+- Final submission remains a deliberate manual Codeforces handoff.
+
+### Offline library
+- Learner can download one problem and a selected set.
+- Download progress/failure is clear; incomplete packages are not listed as ready.
+- Downloaded problems open with network disabled, including statement assets and samples.
+- Drafts and custom tests can be created, saved, reopened, and edited offline.
+- Refreshing a package preserves learner work.
+- Removing a package has clearly defined effects and does not silently delete drafts/progress.
+- Quota/corruption/upgrade errors are recoverable and never silently reset data.
+- UI clearly distinguishes offline availability from offline code-execution capability.
+
+### Execution
+- Online execution works through the configured provider.
+- Offline execution is only advertised if a real local runtime is present and validated.
+- Online and offline execution results are clearly distinguished; neither is represented as an official Codeforces verdict.
+- Resource and sandbox boundaries are enforced by the execution provider.
+
+## Agent operating instructions
+
+- Read `CHATGPT.md`, `AGENTS.md`, `docs/PRODUCT_EXPERIENCE_STANDARD.md`, `docs/ENGINEERING_OPERATING_SYSTEM.md`, and `docs/PROJECT_TRACKER.md` before substantial implementation.
+- Treat this handoff as the shared product intent; update it when scope or decisions change.
+- Inspect current `main`, active PRs, branches, CI and existing code before editing. Search for reusable open-source implementations and existing Limitless storage/service-worker patterns before building new infrastructure.
+- Prefer extending PR #972's workspace over creating a parallel implementation.
+- Do not add broad audits, duplicated CI frameworks, or infrastructure checks that do not unblock a stated acceptance criterion.
+- Focus on shipping user-visible functionality. Run the smallest relevant tests that establish the changed behavior, then fix and validate actual failures.
+- Preserve existing user data. Back up a successfully compiling/working version before further risky changes.
+- Do not deploy production, change secrets, apply database migrations, or make destructive data changes without explicit authorization.
+- Do not assume GitHub Copilot access or depend on Copilot services.
+- Do not install or self-host a compiler as part of the initial offline-library milestone.
