@@ -280,6 +280,19 @@
           window.LimitlessCodeforcesPractice.openOffline(pack);
         } catch (error) { status(error.message || 'Could not open saved problem.'); }
       }
+      const protectButton = event.target.closest('#cf-offline-protect-storage');
+      if (protectButton) {
+        protectButton.disabled = true;
+        try {
+          const result = await window.LimitlessStorageHealthUI?.requestStorageProtection?.();
+          if (result?.granted) status('Browser approved persistent storage for this origin. Manually cleared site data or device loss can still remove downloads.');
+          else status('Browser storage remains best-effort and may be evicted. Keep a separate backup of important work.');
+        } catch {
+          status('Could not request browser storage protection. Offline downloads remain best-effort.');
+        } finally {
+          if (protectButton.isConnected) protectButton.disabled = false;
+        }
+      }
       const refreshButton = event.target.closest('[data-offline-refresh]');
       if (refreshButton) {
         refreshButton.disabled = true;
