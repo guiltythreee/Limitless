@@ -204,7 +204,7 @@ footer{padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font
 <div class="eyebrow">Limitless · Probability · Offline lesson</div>
 <h1>__TITLE__</h1>
 <div class="meta">Sequence __RANK__ · Lesson __UNIT__ · __MINUTES__ minute read · <span id="created-at"></span></div>
-<div class="notice">This file contains the lesson objective, theory, formulas, worked examples and its quiz. Check answers to reveal explanations. Your Limitless progress, attempts, bookmarks and account data are not included or changed. No internet connection is required.</div>
+<div class="notice">This file contains only the selected lesson: its objective, theory, formulas, worked examples and any available quiz questions. Prerequisite lessons are not bundled. Check answers to reveal explanations. Your Limitless progress, attempts, bookmarks and account data are not included or changed. No internet connection is required.</div>
 </header>
 <section class="panel" id="lesson-objective"><h2>Learning objective</h2><p>__OBJECTIVE__</p></section>
 <section class="panel" id="lesson-theory"><h2>Theory</h2>__BODY__</section>
