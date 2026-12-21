@@ -108,6 +108,8 @@ async function compileCpp(source) {
     "-O2",
     "-Wall",
     "-fno-color-diagnostics",
+    "-Wl,--max-memory=268435456",
+    "-Wl,-z,stack-size=8388608",
     "-isystem", "/include",
     "main.cpp",
     "eh.o",
