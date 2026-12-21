@@ -6,6 +6,7 @@
 export const SITE_NAV = [
   { key: "home", label: "Home", icon: "⌂", path: "" },
   { key: "study", label: "Study", icon: "▤", path: "#continue-learning" },
+  { key: "downloads", label: "Downloads", icon: "⇩", path: "downloads/" },
   { key: "bookkeys", label: "Bookkeys", icon: "⌨", path: "tools/typing/" },
   { key: "lectern", label: "Lectern", icon: "☰", path: "tools/lectern/" },
   { key: "competition", label: "Competition", icon: "♜", path: "competition/" },
