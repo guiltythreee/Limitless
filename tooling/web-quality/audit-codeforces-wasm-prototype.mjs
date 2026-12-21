@@ -53,6 +53,21 @@ try {
   if (!result.cache?.controlled || !result.cache.hasCore || !result.cache.hasResources) {
     throw new Error("The service worker did not cache all compiler runtime assets: " + JSON.stringify(result.cache));
   }
+  const workerIdentity = await page.evaluate(() => ({
+    script: navigator.serviceWorker.controller?.scriptURL,
+    version: window.__prototypeWorkerVersion,
+    registrations: navigator.serviceWorker.getRegistrations().then((items) => items.map((item) => item.scope)),
+  }));
+  const scopes = await workerIdentity.registrations;
+  if (!workerIdentity.script?.endsWith("/wasm-prototype/wasm-prototype-sw.js") ||
+      workerIdentity.version?.scope !== "/codeforces-red/wasm-prototype/" ||
+      scopes.some((scope) => new URL(scope).pathname === "/codeforces-red/")) {
+    throw new Error("Prototype compiler cache is not isolated to its own service-worker scope: " + JSON.stringify({ ...workerIdentity, registrations: scopes }));
+  }
+  if (result.cache.cacheName !== "limitless-codeforces-wasm-prototype-compiler-v1" ||
+      result.cache.shellCacheName !== "limitless-codeforces-wasm-prototype-shell-v1") {
+    throw new Error("Prototype compiler caches do not use their isolated namespace: " + JSON.stringify(result.cache));
+  }
 
   await page.context().setOffline(true);
   await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
@@ -84,8 +99,8 @@ try {
   if (!String(cleanupMessage).toLowerCase().includes("downloaded codeforces problems and drafts are unaffected")) {
     throw new Error("Compiler-cache cleanup did not explain that learner problem packages and drafts remain untouched.");
   }
-  const shellCachePreserved = await page.evaluate(() => caches.has("limitless-codeforces-shell-v3"));
-  if (!shellCachePreserved) throw new Error("Clearing the compiler cache also removed the Codeforces app-shell cache.");
+  const shellCachePreserved = await page.evaluate(() => caches.has("limitless-codeforces-wasm-prototype-shell-v1"));
+  if (!shellCachePreserved) throw new Error("Clearing the compiler cache also removed the prototype shell cache.");
   if (pageErrors.length) throw new Error("Browser page errors: " + pageErrors.join("; "));
   const runtimeFailures = failedRequests.filter((item) =>
     item.url.includes("cdn.jsdelivr.net/npm/@yowasp/clang@22.0.0-git20542-10")
