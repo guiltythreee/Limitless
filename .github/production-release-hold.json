@@ -1,0 +1,10 @@
+{
+  "automaticReleaseHold": true,
+  "reason": "Codeforces workspace PR #1011 is merged on main, but Judge0 live-origin availability, CORS, rate limits, and privacy/retention have not been verified. The Codeforces handoff explicitly withholds production release until these checks are completed and explicit owner approval is given.",
+  "features": [
+    "Codeforces practice workspace",
+    "Judge0 Community Edition integration"
+  ],
+  "manualDispatchAllowed": true,
+  "recordedOn": "2026-12-21"
+}
