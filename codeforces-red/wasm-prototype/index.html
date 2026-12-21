@@ -43,7 +43,7 @@
         if (!worker) newWorker();
         let readyTimer = null;
         let compileTimer = null;
-        const timeoutMs = options.timeoutMs || 120000;
+        const compileTimeoutMs = 120000;
         const onMessage = ({ data }) => {
           if (data.type === "status" && data.status === "ready") {
             clearTimeout(compileTimer);
@@ -66,13 +66,14 @@
         worker.onmessage = onMessage;
         worker.onerror = (error) => {
           clearTimeout(readyTimer);
+          clearTimeout(compileTimer);
           reject(new Error(error.message || "Compiler worker failed"));
         };
         compileTimer = setTimeout(() => {
           worker?.terminate();
           worker = null;
-          reject(new Error("Compiler did not finish compiling within " + timeoutMs + " ms"));
-        }, timeoutMs);
+          reject(new Error("Compiler did not finish compiling within " + compileTimeoutMs + " ms"));
+        }, compileTimeoutMs);
         worker.postMessage({
           type: "run",
           code: item.source,
