@@ -140,9 +140,11 @@ test("production smoke covers the MT200 practice workspace and all four publishe
 test("production smoke covers the central Downloads manager route and scoped assets", () => {
   assert.ok(routesBlock, "production verifier must declare its route list");
   assert.ok(routesBlock[1].includes('"/downloads/"'), "production smoke must request the central Downloads page");
+  assert.match(verifier, /process\.env\.LIMITLESS_READ_ONLY === "1" \? \[\] : \["\/downloads\/"\]/, "read-only smoke must not require a route that has not been deployed yet");
   const published = verifier.match(/const publishedDirectories = \\[([\\s\\S]*?)\\];/);
   assert.ok(published && published[1].includes('"downloads/"'), "Downloads must remain in the published asset tree");
   assert.ok(downloadsAssetsBlock, "production verifier must declare Downloads manager assets");
+  assert.match(verifier, /const downloadsAssets = process\.env\.LIMITLESS_READ_ONLY === "1" \? \[\] : \[/, "read-only smoke must skip new assets until the production release");
   for (const path of [
     "/downloads/downloads.css",
     "/downloads/downloads.mjs",
@@ -152,6 +154,7 @@ test("production smoke covers the central Downloads manager route and scoped ass
   assert.match(verifier, /path === "\/downloads\/"/, "the Downloads HTML shell must be checked for its expected controls");
   assert.match(verifier, /for \(const asset of downloadsAssets\)[\s\S]*fetchUntil\(asset\.path/, "every manager asset must be fetched from the pinned Worker version");
   assert.match(downloadsPageScript, /navigator\.serviceWorker\.register\("\.\/downloads-sw\.js", \{ scope: "\.\/" \}\)/, "Downloads must register only its /downloads-scoped worker");
+  assert.match(verifier, /if \(process\.env\.LIMITLESS_READ_ONLY !== "1"\) \{[\s\S]*downloadsScriptResponse/, "worker assertions must run in the release smoke, not against the old production version");
   assert.match(downloadsWorker, /limitless-downloads-shell-/);
   assert.match(downloadsWorker, /SHELL_PATHS/);
   assert.match(downloadsWorker, /url\.origin !== self\.location\.origin/);
