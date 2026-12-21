@@ -413,7 +413,7 @@
       "searchCategory": "Statistics",
       "registrationId": "statistics",
       "status": "available",
-      "curriculumReadiness": "empty",
+      "curriculumReadiness": "partial",
       "href": "/statistics/studies/",
       "childIds": []
     },
