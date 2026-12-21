@@ -293,7 +293,11 @@
         ".offline-export-notice{position:relative;z-index:5;padding:10px 16px;border-bottom:1px solid rgba(120,145,170,.35);background:#101b2b;color:#e8edf5;font:13px/1.5 system-ui,sans-serif}" +
         ".offline-export-notice strong{color:#70e1d5;margin-right:5px}" +
         ".offline-unavailable-link{opacity:.58;cursor:not-allowed;text-decoration:none!important}" +
-        ".offline-unavailable-link:focus{outline:2px solid currentColor;outline-offset:2px}";
+        ".offline-unavailable-link:focus{outline:2px solid currentColor;outline-offset:2px}" +
+        ".offline-export-third-party-notices{margin-top:9px}" +
+        ".offline-export-third-party-notices summary{cursor:pointer;color:#b8c7d8}" +
+        ".offline-export-third-party-notices h3{font-size:12px;margin:10px 0 4px}" +
+        ".offline-export-third-party-notices pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;font:11px/1.45 ui-monospace,monospace;color:#d2dbe6}";
       head.appendChild(style);
 
       const banner = document.createElement("aside");
@@ -304,6 +308,11 @@
       const detail = document.createElement("span");
       detail.textContent = " " + notice;
       banner.append(strong, detail);
+      const thirdPartyNotices = clone.querySelector("template[data-offline-export-third-party-notices]");
+      if (thirdPartyNotices) {
+        banner.appendChild(thirdPartyNotices.content.cloneNode(true));
+        thirdPartyNotices.remove();
+      }
       body.insertBefore(banner, body.firstChild);
 
       return "<!doctype html>\n" + clone.outerHTML;
