@@ -34,10 +34,10 @@ test("Guesstimation downloads a self-contained file that works offline", async (
     const html = await fs.readFile(filePath!, "utf8");
     expect(html).toContain("limitless-offline-copy");
     expect(html).toContain("standalone offline copy");
-    expect(html).not.toMatch(/<script\\b[^>]*\\bsrc=/i);
-    expect(html).not.toMatch(/<link\\b[^>]*\\brel=["']stylesheet["'][^>]*>/i);
-    expect(html).not.toMatch(/(?:src|poster)=["'](?:https?:|\\/|\\.\\.\\/)/i);
-    expect(html).not.toMatch(/<a\\b[^>]*href=["'](?:\\.\\.\\/|\\/)/i);
+    expect(html).not.toMatch(/<script\b[^>]*\bsrc=/i);
+    expect(html).not.toMatch(/<link\b[^>]*\brel=["']stylesheet["'][^>]*>/i);
+    expect(html).not.toMatch(/(?:src|poster)=["'](?:https?:|\/|\.\.\/)/i);
+    expect(html).not.toMatch(/<a\b[^>]*href=["'](?:\.\.\/|\/)/i);
     expect(html).not.toContain("data-offline-export-helper");
     expect(html.length).toBeLessThan(20 * 1024 * 1024);
 
