@@ -105,6 +105,7 @@ try {
   const archivePath = path.join(directory, "all-questions.html");
   await archiveDownload.saveAs(archivePath);
   const archiveHtml = readFileSync(archivePath, "utf8");
+  assert.ok(archiveHtml.length < 1_000_000, "the full Logical Reasoning archive should remain a small standalone file");
   const archivePayload = archiveHtml.match(/<script type="application\/json" id="offline-question-data">([\s\S]*?)<\/script>/);
   assert.ok(archivePayload);
   const archiveData = JSON.parse(archivePayload[1]);
