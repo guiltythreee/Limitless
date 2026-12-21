@@ -620,7 +620,7 @@
       let saved = 0, failed = 0;
       for (const problem of selected) {
         button.textContent = 'Saving ' + (saved + failed + 1) + '/' + selected.length + '…';
-        try { await window.LimitlessCodeforcesOffline.download(problem); saved++; } catch { failed++; }
+        try { if (await window.LimitlessCodeforcesOffline.download(problem)) saved++; else failed++; } catch { failed++; }
       }
       button.disabled = false; button.textContent = '↓ Download selected';
       const status = document.getElementById('cf-offline-status');
