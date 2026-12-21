@@ -465,3 +465,5 @@ html[data-theme="light"] .cf-offline-library{background:rgba(232,242,252,.65)}
 
 /* Offline problem selection and download controls */
 .cf-offline-select{display:inline-flex;align-items:center;gap:5px;color:var(--comp-muted);font:10px Arial,sans-serif;white-space:nowrap}.cf-offline-select input{accent-color:#52bea5}.cf-offline-download{padding:7px 9px;border:1px solid rgba(82,190,165,.4);border-radius:7px;background:rgba(35,150,125,.12);color:#a8f0d9;cursor:pointer;font:10px Arial,sans-serif;white-space:nowrap}.cf-offline-download:disabled{opacity:.5;cursor:wait}
+.cf-problem-right{flex-wrap:wrap;justify-content:flex-end}
+html[data-theme="light"] .cf-offline-select{color:#34536f}html[data-theme="light"] .cf-offline-download{color:#146c5c;background:#e4f5ef;border-color:#9bcdbf}
