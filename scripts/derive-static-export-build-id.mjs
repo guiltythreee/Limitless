@@ -63,14 +63,40 @@ export const STATIC_EXPORT_FRESHNESS_EXCLUSIONS = Object.freeze([
 ]);
 
 export function isExcludedStaticExportBuildInput(filePath) {
-  const normalized = String(filePath).replace(/\\/g, "/");
+  const normalized = String(filePath);
+  const segments = normalized.split("/");
+  const lowerSegments = segments.map((segment) => segment.toLowerCase());
+  const scriptIndex = lowerSegments.lastIndexOf("scripts");
+  const scriptName = scriptIndex >= 0 ? lowerSegments[scriptIndex + 1] || "" : "";
+
+  if (
+    lowerSegments.some((segment) =>
+      ["__tests__", "test", "tests", "fixtures", "__pycache__"].includes(segment),
+    )
+  ) {
+    return true;
+  }
+
+  const fileName = lowerSegments.at(-1) || "";
+  if (
+    fileName.includes(".test.") ||
+    fileName.includes(".spec.") ||
+    fileName.includes(".type-test.")
+  ) {
+    return true;
+  }
+
+  if (
+    scriptName.startsWith("test-") ||
+    scriptName.startsWith("validate-") ||
+    scriptName.endsWith(".md")
+  ) {
+    return true;
+  }
+
   return (
-    /(^|\\/)(?:__tests__|tests?|fixtures|__pycache__)(?:\\/|$)/i.test(normalized) ||
-    /\\.(?:test|spec|type-test)\\.[^/]+$/i.test(normalized) ||
-    /(^|\\/)scripts\\/(?:test-|validate-)/i.test(normalized) ||
-    /(^|\\/)ts-resolve-hook\\.mjs$/i.test(normalized) ||
-    /(^|\\/)scripts\\/[^/]+\\.md$/i.test(normalized) ||
-    /\\.pyc$/i.test(normalized)
+    lowerSegments.includes("ts-resolve-hook.mjs") ||
+    fileName.endsWith(".pyc")
   );
 }
 
