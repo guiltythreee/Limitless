@@ -225,6 +225,32 @@ test("trusted mainline dispatcher requests the existing release owner without ru
     "the existing release owner must accept the dispatcher's automatic flag");
 });
 
+test("docs-only and release-dispatch contract changes do not request a redundant Cloudflare deployment", () => {
+  const ignoredBlock = dispatchWorkflow.match(/paths-ignore:\\s*\\n((?:\\s{6}-\\s+.+\\n)+)/);
+  assert.ok(ignoredBlock, "the mainline dispatcher must exclude documentation-only pushes");
+  const ignoredPaths = ignoredBlock[1].split(/\\r?\\n/).filter(Boolean)
+    .map(line => line.trim().replace(/^-\\s+/, "").replace(/^["']|["']$/g, ""));
+  assert.deepEqual(ignoredPaths, [
+    "docs/**",
+    ".agents/**",
+    ".claude/**",
+    ".cursor/**",
+    ".roo/**",
+    ".windsurfrules",
+    "AGENTS.md",
+    "CHATGPT.md",
+    "CLAUDE.md",
+    "GEMINI.md",
+    "README.md",
+    ".github/workflows/dispatch-cloudflare-deploy.yml",
+    "scripts/test-static-export-production-routes.mjs",
+  ], "only repository documentation, agent instructions and release-dispatch test/policy files may be ignored");
+  assert.ok(!ignoredPaths.includes("**/*.md"), "module-owned markdown content must still trigger a release");
+  assert.ok(!ignoredPaths.includes("metallurgy-source/**"), "course source changes must still trigger the freshness-gated release");
+  assert.ok(dispatchWorkflow.includes('gh workflow run deploy-cloudflare.yml --repo "$GH_REPO" --ref main -f automatic=true'),
+    "runtime changes must still dispatch the existing main-only freshness-gated release owner");
+});
+
 test("Bookkeys legacy-route restoration does not activate the unfinished Next.js migration", () => {
   assert.match(deployWorkflow, /^\s*workflow_dispatch:/m, "manual release remains available for exceptional Bookkeys recovery");
   for (const retiredStep of ["Install Bookkeys dependencies", "Build production Bookkeys app", "Stage production Bookkeys app"]) {
