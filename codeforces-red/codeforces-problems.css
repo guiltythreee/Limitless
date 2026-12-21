@@ -390,3 +390,81 @@ html[data-theme="light"] .cf-mistake-option{color:#34536f}
 html[data-theme="light"] .cf-note-editor>summary{background:#eaf1f8;border-color:#c6d7e6;color:#34536f}
 html[data-theme="light"] .cf-note-box{background:#fff;border-color:#cbdbea;box-shadow:0 8px 22px rgba(30,60,90,.12)}
 html[data-theme="light"] .cf-note-text{background:#f7fafd;border-color:#c6d7e6;color:#1d3a55}
+
+
+/* Integrated Codeforces practice session */
+.cf-practice-open{padding:8px 11px;border:1px solid rgba(82,190,165,.45);border-radius:7px;background:rgba(35,150,125,.18);color:#a8f0d9;cursor:pointer;font:700 10px Arial,sans-serif;white-space:nowrap}
+.cf-practice-open:hover{background:rgba(35,150,125,.32);border-color:#67d7b8}
+.cf-practice-workspace{margin:18px 0 24px;padding:clamp(14px,2vw,22px);border:1px solid rgba(91,174,244,.32);border-radius:15px;background:rgba(7,19,34,.97);box-shadow:0 18px 55px rgba(0,0,0,.22)}
+.cf-practice-workspace[hidden]{display:none!important}
+.cf-practice-header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
+.cf-practice-header h2{margin:6px 0;color:var(--comp-ink);font-size:22px}
+.cf-practice-header p{margin:0;color:var(--comp-muted);font-size:11px}
+.cf-practice-close{padding:9px 12px;border:1px solid var(--comp-border);border-radius:8px;background:rgba(75,142,200,.12);color:var(--comp-ink);cursor:pointer;font-size:11px}
+.cf-practice-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,.92fr);gap:14px;align-items:start}
+.cf-practice-statement-panel,.cf-practice-editor-panel{min-width:0;padding:15px;border:1px solid var(--comp-border);border-radius:11px;background:rgba(20,48,76,.25)}
+.cf-practice-statement{color:var(--comp-ink);font:12px/1.65 Arial,sans-serif;overflow-wrap:anywhere}
+.cf-practice-statement .title{margin-bottom:14px;font-weight:700}
+.cf-practice-statement .time-limit,.cf-practice-statement .memory-limit{display:inline-block;margin:0 14px 10px 0;color:var(--comp-muted);font-size:10px}
+.cf-practice-statement .input,.cf-practice-statement .output{margin:14px 0}
+.cf-practice-statement h-input,.cf-practice-statement h-output{font-weight:700}
+.cf-practice-statement pre{overflow:auto;padding:10px;border:1px solid var(--comp-border);border-radius:7px;background:rgba(0,0,0,.16);font:11px/1.55 ui-monospace,monospace;white-space:pre-wrap}
+.cf-practice-statement img{max-width:100%;height:auto}
+.cf-practice-statement a{color:#83c3ff}
+.cf-practice-statement .tex-span,.cf-practice-statement .tex-font-style{overflow-wrap:anywhere}
+.cf-practice-subhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.cf-practice-subhead h3{margin:0;color:var(--comp-ink);font-size:13px}
+.cf-practice-subhead span{color:var(--comp-muted);font-size:9px}
+.cf-practice-samples{margin-top:20px;padding-top:14px;border-top:1px solid var(--comp-border)}
+.cf-practice-sample{margin:10px 0;padding:10px;border:1px solid var(--comp-border);border-radius:8px;background:rgba(0,0,0,.1)}
+.cf-practice-sample-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px;color:var(--comp-muted);font-size:10px}
+.cf-practice-sample pre{overflow:auto;margin:5px 0;padding:8px;border-radius:6px;background:rgba(0,0,0,.17);color:var(--comp-ink);font:11px/1.5 ui-monospace,monospace;white-space:pre-wrap}
+#cf-practice-code{display:block;width:100%;min-height:390px;resize:vertical;box-sizing:border-box;padding:13px;border:1px solid rgba(105,166,225,.3);border-radius:8px;background:#071321;color:#d8eaff;font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:4;white-space:pre;overflow:auto}
+.cf-practice-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.cf-practice-actions button{min-height:40px;padding:9px 10px;border:1px solid transparent;border-radius:8px;cursor:pointer;font:700 11px Arial,sans-serif}
+.cf-practice-actions button:disabled{opacity:.55;cursor:wait}
+.cf-practice-run{background:#176b9d;color:#fff;border-color:#328dc3!important}
+.cf-practice-submit{background:#16785f;color:#fff;border-color:#36a886!important}
+.cf-practice-run-note{margin:9px 0;color:var(--comp-muted);font-size:9px;line-height:1.5}
+.cf-practice-run-status{margin:10px 0;color:var(--comp-muted);font-size:10px}
+.cf-practice-result{margin:8px 0;padding:10px;border:1px solid var(--comp-border);border-radius:8px;background:rgba(0,0,0,.12)}
+.cf-practice-result.pass{border-color:rgba(54,190,140,.45)}
+.cf-practice-result.fail{border-color:rgba(225,112,112,.45)}
+.cf-practice-result strong{display:block;margin-bottom:5px;color:var(--comp-ink);font-size:10px}
+.cf-practice-result pre{overflow:auto;margin:5px 0;color:var(--comp-muted);font:10px/1.5 ui-monospace,monospace;white-space:pre-wrap}
+html[data-theme="light"] .cf-practice-workspace{background:rgba(248,252,255,.98)}
+html[data-theme="light"] .cf-practice-statement-panel,html[data-theme="light"] .cf-practice-editor-panel{background:rgba(232,242,252,.65)}
+html[data-theme="light"] #cf-practice-code{background:#10243a;color:#e7f3ff}
+@media(max-width:900px){.cf-practice-layout{grid-template-columns:1fr}.cf-practice-editor-panel{order:-1}#cf-practice-code{min-height:320px}}
+@media(max-width:520px){.cf-practice-header{align-items:flex-start;flex-direction:column}.cf-practice-close{width:100%}.cf-practice-actions{grid-template-columns:1fr}.cf-practice-open{font-size:9px}}
+
+
+/* Downloaded Codeforces problem library */
+.cf-practice-header-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cf-offline-library{margin:22px 0 28px;padding:18px;border:1px solid var(--comp-border);border-radius:13px;background:rgba(20,48,76,.2)}
+.cf-offline-library>header{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:12px}
+.cf-offline-library h3{margin:4px 0;color:var(--comp-ink);font-size:17px}
+.cf-offline-library p{margin:5px 0;color:var(--comp-muted);font-size:11px}
+.cf-offline-library button{padding:8px 11px;border:1px solid var(--comp-border);border-radius:7px;background:rgba(75,142,200,.14);color:var(--comp-ink);cursor:pointer;font-size:11px}
+.cf-offline-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--comp-border)}
+.cf-offline-item>div:first-child{display:grid;gap:3px;min-width:0}
+.cf-offline-item strong{color:var(--comp-ink);font-size:12px}
+.cf-offline-item span,.cf-offline-item small{color:var(--comp-muted);font-size:10px}
+.cf-offline-item>div:last-child{display:flex;gap:6px;flex-wrap:wrap}
+#cf-offline-status{min-height:16px}
+@media(max-width:560px){.cf-practice-header-actions,.cf-offline-library>header,.cf-offline-item{align-items:stretch;flex-direction:column}.cf-practice-header-actions button{width:100%}.cf-offline-item>div:last-child button{flex:1}}
+html[data-theme="light"] .cf-offline-library{background:rgba(232,242,252,.65)}
+
+.cf-offline-bulk-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0;padding:9px 11px;border:1px solid var(--comp-border);border-radius:8px;background:rgba(20,48,76,.16)}
+.cf-offline-bulk-toolbar span{color:var(--comp-muted);font-size:10px}
+.cf-offline-bulk-toolbar button,.cf-offline-download-row{padding:7px 9px;border:1px solid var(--comp-border);border-radius:7px;background:rgba(75,142,200,.14);color:var(--comp-ink);cursor:pointer;font-size:10px}
+.cf-offline-select-label{display:inline-flex;align-items:center;gap:4px;color:var(--comp-muted);font-size:9px}
+.cf-offline-select-label input{accent-color:#42a6dc}
+.cf-offline-download-row:disabled,.cf-offline-bulk-toolbar button:disabled{opacity:.55;cursor:wait}
+@media(max-width:560px){.cf-offline-bulk-toolbar{align-items:stretch;flex-direction:column}.cf-offline-bulk-toolbar button{width:100%}}
+
+/* Offline problem selection and download controls */
+.cf-offline-select{display:inline-flex;align-items:center;gap:5px;color:var(--comp-muted);font:10px Arial,sans-serif;white-space:nowrap}.cf-offline-select input{accent-color:#52bea5}.cf-offline-download{padding:7px 9px;border:1px solid rgba(82,190,165,.4);border-radius:7px;background:rgba(35,150,125,.12);color:#a8f0d9;cursor:pointer;font:10px Arial,sans-serif;white-space:nowrap}.cf-offline-download:disabled{opacity:.5;cursor:wait}
+.cf-problem-right{flex-wrap:wrap;justify-content:flex-end}
+html[data-theme="light"] .cf-offline-select{color:#34536f}html[data-theme="light"] .cf-offline-download{color:#146c5c;background:#e4f5ef;border-color:#9bcdbf}
+.cf-offline-asset-warning{display:block;color:#e6b76b;font-size:10px}.cf-offline-asset-ok{display:block;color:#65d6ae;font-size:10px}html[data-theme="light"] .cf-offline-asset-warning{color:#86510b}html[data-theme="light"] .cf-offline-asset-ok{color:#176d53}
