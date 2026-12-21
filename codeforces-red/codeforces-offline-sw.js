@@ -1,5 +1,5 @@
 'use strict';
-const CACHE = 'limitless-codeforces-shell-v1';
+const CACHE = 'limitless-codeforces-shell-v2';
 const SHELL = [
   '/codeforces-red/',
   '/codeforces-red/index.html',
