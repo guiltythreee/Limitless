@@ -481,6 +481,11 @@ try {
   });
   if (!shellCacheReady.active || shellCacheReady.missing.length) fail("the service worker app shell is incomplete: " + shellCacheReady.missing.join(", "));
   await page.context().setOffline(true);
+  const fallbackPage = await page.context().newPage();
+  const fallbackResponse = await fallbackPage.goto(new URL("/codeforces-red/unvisited-offline-fallback/", base).toString(), { waitUntil: "domcontentloaded", timeout: 30000 });
+  if (!fallbackResponse?.ok()) fail("an uncached nested Codeforces route did not fall back to the cached app shell");
+  if (!(await fallbackPage.locator("#cf-problem-list").count())) fail("the offline nested-route fallback did not return the canonical Codeforces app shell");
+  await fallbackPage.close();
   const offlinePage = await page.context().newPage();
   offlinePage.on("pageerror", (error) => pageErrors.push(error.message));
   const offlineResponse = await offlinePage.goto(target, { waitUntil: "domcontentloaded", timeout: 30000 });
