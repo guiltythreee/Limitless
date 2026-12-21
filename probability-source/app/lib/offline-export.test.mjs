@@ -19,10 +19,10 @@ test("exports a complete selected Probability lesson without learner state or ex
   assert.match(html, /No internet connection is required/);
   assert.doesNotMatch(html, /<script[^>]+src=/i);
   assert.doesNotMatch(html, /<link[^>]+href=/i);
-  assert.doesNotMatch(html, /localStorage|sessionStorage|supabase|XMLHttpRequest|WebSocket|fetch\\s*\\(/i);
+  assert.doesNotMatch(html, /localStorage|sessionStorage|supabase|XMLHttpRequest|WebSocket|fetch\s*\(/i);
   assert.ok(html.length < 150_000, "a single lesson should remain a compact HTML file");
 
-  const match = html.match(/<script type="application\\/json" id="offline-lesson-data">([\\s\\S]*?)<\\/script>/);
+  const match = html.match(/<script type="application\/json" id="offline-lesson-data">([\s\S]*?)<\/script>/);
   assert.ok(match, "the file must contain its self-contained lesson data");
   const payload = JSON.parse(match[1]);
   assert.deepEqual(Object.keys(payload), ["lessonId", "title", "rank", "unitLabel", "createdAt", "quiz"]);
@@ -81,9 +81,9 @@ test("escapes HTML and script-closing lesson content before embedding it", () =>
     }],
   };
   const html = createOfflineLessonHtml(hostile, "09.1", "2026-12-22T00:00:00.000Z");
-  assert.doesNotMatch(html, /<script><script>window\\.compromised/);
+  assert.doesNotMatch(html, /<script><script>window\.compromised/);
   assert.doesNotMatch(html, /<img src=x onerror=/);
-  const match = html.match(/<script type="application\\/json" id="offline-lesson-data">([\\s\\S]*?)<\\/script>/);
+  const match = html.match(/<script type="application\/json" id="offline-lesson-data">([\s\S]*?)<\/script>/);
   assert.ok(match);
   const payload = JSON.parse(match[1]);
   assert.equal(payload.quiz[0].question, '</script><script>window.compromised = true</script>');
