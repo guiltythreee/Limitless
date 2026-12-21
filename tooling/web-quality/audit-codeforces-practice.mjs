@@ -259,7 +259,15 @@ try {
     db.close();
     return !record;
   }, null, { timeout: 10000 });
+  await page.evaluate(() => {
+    const prototype = IDBObjectStore.prototype;
+    const original = prototype.put;
+    prototype.put = function (...args) { prototype.put = original; throw new DOMException("simulated quota exhaustion", "QuotaExceededError"); };
+  });
   await page.locator("#cf-offline-download").click();
+  await page.locator(".cf-storage-health").waitFor({ state: "visible", timeout: 10000 });
+  if (!(await page.locator("#cf-offline-status").textContent()).includes("Download failed")) fail("a simulated IndexedDB quota failure was not surfaced");
+  await page.locator(".cf-storage-health__item .cf-storage-health__button").click();
   await page.waitForFunction(async () => {
     const request = indexedDB.open("limitless-codeforces-offline", 1);
     const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
@@ -269,6 +277,7 @@ try {
       && record.statementHtml.includes("data:image/png;base64,") && record.assetSummary?.embedded === 1
       && record.samples.length === 1);
   }, null, { timeout: 15000 });
+  await page.locator("#cf-offline-refresh").click();
   await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
   await page.locator('[data-offline-open="2000-A"]').waitFor({ state: "visible", timeout: 15000 });
   await page.waitForFunction(() => Boolean(navigator.serviceWorker?.controller), null, { timeout: 15000 });
