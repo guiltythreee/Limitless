@@ -14,7 +14,7 @@ This is an isolated proof of concept. It is deliberately not linked from the pro
 
 ## Current limitations
 
-- The compiler distribution is fetched from jsDelivr on first use. The pinned npm tarball is 27,112,311 bytes (~25.9 MiB); the browser's Cache API used 106,331,472 bytes (~101.4 MiB) in CI after the first run. Six CDN assets were cached, and one C++17 fixture compiled and ran after an offline reload. Persistent storage was not granted in headless CI, so eviction behavior and persistent-storage permission on real devices remain unverified.
+- The compiler distribution is fetched from jsDelivr on first use. The pinned npm tarball is 27,112,311 bytes (~25.9 MiB); the browser's Cache API used 105,566,959 bytes (~100.7 MiB in the latest exact-head run) in CI after the first run. Six CDN assets were cached, and one C++17 fixture compiled and ran after an offline reload. Persistent storage was not granted in headless CI, so eviction behavior and persistent-storage permission on real devices remain unverified.
 - The compiler package is not self-hosted. Two files exceed Cloudflare's 25 MiB per-static-file limit; the prototype uses its own narrowly scoped service worker and cache namespace to cache pinned CDN responses. The production Codeforces service worker is unchanged. A first-run static download and roughly 101.4 MiB cache footprint were observed in CI.
 - The prototype page has an explicit **Clear cached compiler** action. It deletes only the separate compiler cache; downloaded Codeforces problem packages and learner drafts are unaffected. The browser audit verifies this cleanup path.
 - The YoWASP source repository is archived. The pinned npm package and its provenance require an independent maintenance/security review.
