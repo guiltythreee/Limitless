@@ -6,7 +6,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 import { createOfflineQuestionSetHtml } from "../../../logical-reasoning-source/app/lib/offline-export.ts";
-import { allQuestions } from "../../../logical-reasoning-source/app/lib/questions.ts";
+import { allQuestions, grade } from "../../../logical-reasoning-source/app/lib/questions.ts";
 import { lessons } from "../../../logical-reasoning-source/app/content/index.ts";
 
 const lessonTitle = (id) => lessons.find((lesson) => lesson.id === id)?.title ?? id;
@@ -14,6 +14,10 @@ const single = allQuestions.find((q) => !q.item.numericAnswer && (q.item.answers
 const multi = allQuestions.find((q) => (q.item.answers?.length ?? 0) > 1);
 const numeric = allQuestions.find((q) => Boolean(q.item.numericAnswer));
 assert.ok(single, "Logical Reasoning must provide a single-answer question for the offline test.");
+const singleWrongIndex = single.item.options.findIndex((_, index) => index !== single.item.answer);
+assert.ok(singleWrongIndex >= 0, "single-answer fixture must have at least one incorrect option");
+assert.equal(grade(single.item, [singleWrongIndex]).status, "incorrect");
+assert.equal(grade(single.item, [single.item.answer]).status, "correct");
 
 const makeQuestion = (q) => ({ ...q, lessonTitle: lessonTitle(q.lessonId) });
 const multiQuestion = multi ? makeQuestion(multi) : {
@@ -26,6 +30,14 @@ const numericQuestion = numeric ? makeQuestion(numeric) : {
   lessonTitle: "Offline test fixture",
   item: { question: "Enter 42.", options: [], answer: 0, numericAnswer: { value: 42, tolerance: 0.01, unit: "units" }, explanation: "The target is 42." },
 };
+if (multiQuestion.item.answers?.length > 1) {
+  assert.equal(grade(multiQuestion.item, [multiQuestion.item.answers[0]]).status, "partial");
+  assert.equal(grade(multiQuestion.item, multiQuestion.item.answers).status, "correct");
+}
+const numericValue = numericQuestion.item.numericAnswer.value;
+const numericTolerance = numericQuestion.item.numericAnswer.tolerance;
+assert.equal(grade(numericQuestion.item, [numericValue + numericTolerance * 2]).status, "incorrect");
+assert.equal(grade(numericQuestion.item, [numericValue + numericTolerance / 2]).status, "correct");
 const selected = [makeQuestion(single), multiQuestion, numericQuestion];
 const html = createOfflineQuestionSetHtml(selected, "Logical Reasoning offline acceptance", "2026-12-22T00:00:00.000Z");
 assert.doesNotMatch(html, /<script[^>]+src=/i, "the exported file must not reference external scripts");
@@ -148,7 +160,7 @@ try {
   assert.equal(await page.evaluate(() => navigator.onLine), false, "the browser must remain offline after reload");
 
   const singleCorrect = single.item.answer;
-  const singleWrong = single.item.options.findIndex((_, index) => index !== singleCorrect);
+  const singleWrong = singleWrongIndex;
   await page.locator("#options input").nth(singleWrong).check();
   await page.getByRole("button", { name: "Check answer" }).click();
   assert.match(await page.locator("#feedback").textContent(), /Not correct/);
@@ -173,8 +185,11 @@ try {
   }
 
   await page.getByRole("button", { name: "Next" }).click();
-  const numericValue = numericQuestion.item.numericAnswer.value;
-  await page.getByLabel("Numeric answer").fill(String(numericValue));
+  await page.getByLabel("Numeric answer").fill(String(numericValue + numericTolerance * 2));
+  await page.getByRole("button", { name: "Check answer" }).click();
+  assert.match(await page.locator("#feedback").textContent(), /Not correct/);
+  await page.getByRole("button", { name: "Try again" }).click();
+  await page.getByLabel("Numeric answer").fill(String(numericValue + numericTolerance / 2));
   await page.getByRole("button", { name: "Check answer" }).click();
   assert.match(await page.locator("#feedback").textContent(), /Correct/);
   assert.equal(externalRequests.length, 0, "offline practice must not request external resources");
