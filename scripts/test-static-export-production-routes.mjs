@@ -143,7 +143,9 @@ test("production smoke covers the central Downloads manager route and scoped ass
   assert.ok(routesBlock, "production verifier must declare its route list");
   assert.ok(routesBlock[1].includes('"/downloads/"'), "production smoke must request the central Downloads page");
   assert.match(verifier, /process\.env\.LIMITLESS_READ_ONLY === "1" \? \[\] : \["\/downloads\/"\]/, "read-only smoke must not require a route that has not been deployed yet");
-  const published = verifier.match(/const publishedDirectories = \\[([\\s\\S]*?)\\];/);
+  const publishedStart = verifier.indexOf("const publishedDirectories = [");
+  const publishedEnd = verifier.indexOf("];", publishedStart);
+  const published = publishedStart >= 0 && publishedEnd >= 0 ? verifier.slice(publishedStart, publishedEnd + 2) : "";
   assert.ok(published && published[1].includes('"downloads/"'), "Downloads must remain in the published asset tree");
   assert.ok(downloadsAssetsBlock, "production verifier must declare Downloads manager assets");
   assert.match(verifier, /const downloadsAssets = process\.env\.LIMITLESS_READ_ONLY === "1" \? \[\] : \[/, "read-only smoke must skip new assets until the production release");
