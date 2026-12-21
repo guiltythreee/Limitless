@@ -35,7 +35,7 @@ assert.deepEqual(curriculumStates.get("probability"), {
 assert.deepEqual(curriculumStates.get("statistics"), {
   taxonomyId: "statistics-subject",
   routeAvailability: "available",
-  curriculumReadiness: "empty",
+  curriculumReadiness: "partial",
 });
 assert.deepEqual(curriculumStates.get("game-theory"), {
   taxonomyId: "game-theory",
@@ -260,12 +260,16 @@ assert.equal(subjects.filter((item) => item.status === "planned").length, 23, "M
 assert.equal(subjects.filter((item) => item.curriculumReadiness === "published").length, 2, "Mathematics must identify two published curricula");
 assert.equal(subjects.filter((item) => item.curriculumReadiness === "partial").length, 6, "Mathematics must identify five partial curricula, including Game Theory, Combinatorics and Guesstimation");
 assert.equal(subjects.filter((item) => item.curriculumReadiness === "empty").length, 0, "Statistics is the only empty Mathematics route");
-for (const [readiness, label] of [
+assert.ok(mathematics.includes("9 academic branches · 8 existing study spaces · 23 planned subjects"), "Mathematics directory summary must match the current taxonomy counts");
+const readinessLabels = new Map([
   ["published", "Curriculum published"],
   ["partial", "Partial curriculum"],
+  ["empty", "No lessons published"],
   ["planned", "Planned"],
-]) {
-  assert.ok(mathematics.includes(label), "Mathematics directory must visibly distinguish " + readiness + " curriculum readiness");
+]);
+for (const readiness of new Set(subjects.map((item) => item.curriculumReadiness))) {
+  const label = readinessLabels.get(readiness);
+  assert.ok(label && mathematics.includes(label), "Mathematics directory must visibly distinguish " + readiness + " curriculum readiness");
 }
 for (const subject of subjects) {
   const title = "<strong>" + subject.title + "</strong>";
