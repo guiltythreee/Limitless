@@ -230,6 +230,9 @@ if (process.env.GITHUB_STEP_SUMMARY) {
 }
 console.log(auditSummary);
 if (curriculumReport.summary.errorCount || qualityProfileReport.summary.errorCount) {
+  for (const finding of curriculumReport.findings.filter((item) => item.severity === "error")) {
+    console.error(finding.code + ": " + finding.message);
+  }
   throw new Error("Curriculum integrity/profile audit found " + (curriculumReport.summary.errorCount + qualityProfileReport.summary.errorCount)
     + " hard error(s). See curriculum-integrity-report.json and the workflow summary.");
 }
