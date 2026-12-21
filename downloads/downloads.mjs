@@ -1,4 +1,4 @@
-import { filterDownloads, formatBytes, getStorageEstimate, listDownloads, requestStoragePersistence } from "../shared/offline/downloads-manager.mjs";
+import { filterDownloads, formatBytes, getStorageEstimate, listDownloads, removeDownload, requestStoragePersistence } from "../shared/offline/downloads-manager.mjs";
 
 const $ = id => document.getElementById(id);
 const state = { packages: [], errors: [] };
@@ -30,13 +30,16 @@ function renderPackages() {
     const size = item.sizeBytes == null ? (item.assetCount ? item.assetCount + " static assets" : "Size unavailable") : formatBytes(item.sizeBytes);
     const updated = item.updatedAt && !Number.isNaN(Date.parse(item.updatedAt))
       ? "Updated " + new Date(item.updatedAt).toLocaleString() : "Update time unavailable";
+    const removeAction = item.canRemove
+      ? '<button class="downloads-button downloads-remove" type="button" data-download-remove="' + escapeHtml(item.id) + '">Remove</button>'
+      : "";
     return '<article class="downloads-card"><div class="downloads-card-head"><div><h3>' + escapeHtml(item.title) +
       '</h3><p class="downloads-meta">' + escapeHtml(item.section) + " · " + escapeHtml(item.kind) + " · " + escapeHtml(item.version) +
       '</p></div><span class="downloads-status' + (item.statusTone === "warning" ? " warning" : "") + '">' + escapeHtml(item.status) +
       '</span></div><h4>Works offline</h4><ul class="downloads-capabilities">' + capabilities +
       '</ul><h4>Online-only / limitations</h4><ul class="downloads-limitations">' + limitations +
       '</ul><div class="downloads-card-footer"><span class="downloads-size">' + escapeHtml(size) + " · " + escapeHtml(updated) +
-      '</span><a class="downloads-button" href="' + escapeHtml(item.href) + '">' + escapeHtml(item.managerLabel) + " →</a></div></article>";
+      '</span><a class="downloads-button" href="' + escapeHtml(item.href) + '">' + escapeHtml(item.managerLabel) + " →</a>" + removeAction + "</div></article>";
   }).join("") : '<p class="downloads-empty">' + (state.packages.length
     ? "No saved packages match this search."
     : "No supported packages are saved yet. Open Codeforces to download selected problems, or open Math Trainer and choose Download offline pack.") + '</p>';
@@ -68,6 +71,28 @@ $("downloads-refresh").addEventListener("click", async event => {
   catch (error) { $("downloads-feedback").textContent = "Refresh failed: " + (error.message || "Unknown error."); }
   finally { event.currentTarget.disabled = false; }
 });
+$("downloads-list").addEventListener("click", async event => {
+  const button = event.target.closest("[data-download-remove]");
+  if (!button) return;
+  const item = state.packages.find(entry => entry.id === button.dataset.downloadRemove);
+  if (!item || !item.canRemove) return;
+  const prompt = item.source === "math-trainer"
+    ? "Remove the Math Trainer offline app pack from this browser? Your practice progress remains separate and will be kept."
+    : "Remove this downloaded Codeforces problem package? Your local drafts and custom tests are stored separately and will be kept.";
+  if (!window.confirm(prompt)) return;
+  button.disabled = true;
+  try {
+    await removeDownload(item);
+    await refresh();
+    $("downloads-feedback").textContent = item.source === "math-trainer"
+      ? "Removed the Math Trainer static app pack. Your local practice progress was kept."
+      : "Removed the Codeforces problem package. Your local drafts and custom tests were kept.";
+  } catch (error) {
+    $("downloads-feedback").textContent = "Could not remove this package: " + (error.message || "Unknown error.");
+    button.disabled = false;
+  }
+});
+
 $("downloads-protect").addEventListener("click", async event => {
   const button = event.currentTarget;
   button.disabled = true;
