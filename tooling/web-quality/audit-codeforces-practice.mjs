@@ -36,7 +36,7 @@ function fail(message) {
 
 try {
   page.on("pageerror", (error) => pageErrors.push(error.message));
-  await page.addInitScript(() => {
+  await page.context().addInitScript(() => {
     window.__openedUrls = [];
     window.open = (url) => {
       window.__openedUrls.push(String(url));
