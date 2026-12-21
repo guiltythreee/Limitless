@@ -1,3 +1,4 @@
+import "./statistics-reader.css";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "../../shared/studies/landing.css";
@@ -17,3 +18,4 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
     </html>
   );
 }
+
