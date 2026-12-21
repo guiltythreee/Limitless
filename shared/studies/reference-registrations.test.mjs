@@ -171,7 +171,7 @@ assert.deepEqual(courses.map((item) => item.id), ["mt200", "wo200", "mt201", "mt
 const mt200 = courses.find((item) => item.id === "mt200");
 assert.ok(mt200.capabilities.includes("practice") && mt200.capabilities.includes("answer-review"), "MT200 must expose its written-answer practice workspace and model-solution reveal");
 const wo200 = courses.find((item) => item.id === "wo200");
-assert.ok(wo200.capabilities.includes("theory") && wo200.capabilities.includes("formulas") && wo200.capabilities.includes("practice") && wo200.capabilities.includes("answer-review"), "WO200 must expose its lesson, formula and explained-question workspace");
+assert.ok(wo200.capabilities.includes("theory") && wo200.capabilities.includes("formulas") && wo200.capabilities.includes("practice") && wo200.capabilities.includes("answer-review") && wo200.capabilities.includes("drafts"), "WO200 must expose its lesson, formula, explained-question and browser-local draft workspace");
 const mt201 = courses.find((item) => item.id === "mt201");
 const mt202 = courses.find((item) => item.id === "mt202");
 const mt203 = courses.find((item) => item.id === "mt203");
