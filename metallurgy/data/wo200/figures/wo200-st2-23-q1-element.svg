@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="311.76pt" height="239.22pt" viewBox="0 0 311.76 239.22" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-04T05:02:47.889421</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 239.22 
+L 311.76 239.22 
+L 311.76 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 109.718182 169.069091 
+L 202.041818 169.069091 
+L 202.041818 76.745455 
+L 109.718182 76.745455 
+z
+" clip-path="url(#p945f1e20be)" style="fill: #f4f8fb; stroke: #1f2d3d; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 107.718566 122.907273 
+Q 83.33928 122.907273 61.196061 122.907273 
+" style="fill: none; stroke: #2a6f97; stroke-width: 2; stroke-linecap: round"/>
+    <path d="M 65.596061 125.107273 
+L 61.196061 122.907273 
+L 65.596061 120.707273 
+z
+" style="fill: #2a6f97; stroke: #2a6f97; stroke-width: 2; stroke-linecap: round"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 204.041434 122.907273 
+Q 228.42072 122.907273 250.563939 122.907273 
+" style="fill: none; stroke: #2a6f97; stroke-width: 2; stroke-linecap: round"/>
+    <path d="M 246.163939 120.707273 
+L 250.563939 122.907273 
+L 246.163939 125.107273 
+z
+" style="fill: #2a6f97; stroke: #2a6f97; stroke-width: 2; stroke-linecap: round"/>
+   </g>
+   <g id="text_1">
+    <text style="font-size: 10px; font-family: 'Arial'; text-anchor: end" x="53.664545" y="114.993818" transform="rotate(-0 53.664545 114.993818)">100 MPa</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 10px; font-family: 'Arial'; text-anchor: start" x="258.095455" y="114.993818" transform="rotate(-0 258.095455 114.993818)">100 MPa</text>
+   </g>
+   <g id="patch_5">
+    <path d="M 202.041818 101.823967 
+Q 202.041818 122.907366 202.041818 141.754697 
+" style="fill: none; stroke: #c0392b; stroke-width: 2; stroke-linecap: round"/>
+    <path d="M 204.241818 137.354697 
+L 202.041818 141.754697 
+L 199.841818 137.354697 
+z
+" style="fill: #c0392b; stroke: #c0392b; stroke-width: 2; stroke-linecap: round"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 109.718182 143.990579 
+Q 109.718182 122.90718 109.718182 104.059849 
+" style="fill: none; stroke: #c0392b; stroke-width: 2; stroke-linecap: round"/>
+    <path d="M 107.518182 108.459849 
+L 109.718182 104.059849 
+L 111.918182 108.459849 
+z
+" style="fill: #c0392b; stroke: #c0392b; stroke-width: 2; stroke-linecap: round"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 176.963306 76.745455 
+Q 155.879907 76.745455 137.032576 76.745455 
+" style="fill: none; stroke: #c0392b; stroke-width: 2; stroke-linecap: round"/>
+    <path d="M 141.432576 78.945455 
+L 137.032576 76.745455 
+L 141.432576 74.545455 
+z
+" style="fill: #c0392b; stroke: #c0392b; stroke-width: 2; stroke-linecap: round"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 134.796694 169.069091 
+Q 155.880093 169.069091 174.727424 169.069091 
+" style="fill: none; stroke: #c0392b; stroke-width: 2; stroke-linecap: round"/>
+    <path d="M 170.327424 166.869091 
+L 174.727424 169.069091 
+L 170.327424 171.269091 
+z
+" style="fill: #c0392b; stroke: #c0392b; stroke-width: 2; stroke-linecap: round"/>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 11px; font-family: 'Arial'; text-anchor: middle" x="155.88" y="64.875273" transform="rotate(-0 155.88 64.875273)">25 MPa</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 11px; font-family: 'Arial'; text-anchor: middle" x="155.88" y="185.555455" transform="rotate(-0 155.88 185.555455)">25 MPa</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 9px; font-family: 'Arial'; fill: #333333" transform="translate(121.133672 119.844284)">τxy = −25 MPa</text>
+    <text style="font-size: 9px; font-family: 'Arial'; fill: #333333" transform="translate(113.762813 130.646042)">(σx = 100, σy = 0)</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p945f1e20be">
+   <rect x="10.8" y="10.8" width="290.16" height="217.62"/>
+  </clipPath>
+ </defs>
+</svg>
