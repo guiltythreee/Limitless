@@ -437,3 +437,20 @@ html[data-theme="light"] .cf-practice-statement-panel,html[data-theme="light"] .
 html[data-theme="light"] #cf-practice-code{background:#10243a;color:#e7f3ff}
 @media(max-width:900px){.cf-practice-layout{grid-template-columns:1fr}.cf-practice-editor-panel{order:-1}#cf-practice-code{min-height:320px}}
 @media(max-width:520px){.cf-practice-header{align-items:flex-start;flex-direction:column}.cf-practice-close{width:100%}.cf-practice-actions{grid-template-columns:1fr}.cf-practice-open{font-size:9px}}
+
+
+/* Downloaded Codeforces problem library */
+.cf-practice-header-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cf-offline-library{margin:22px 0 28px;padding:18px;border:1px solid var(--comp-border);border-radius:13px;background:rgba(20,48,76,.2)}
+.cf-offline-library>header{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:12px}
+.cf-offline-library h3{margin:4px 0;color:var(--comp-ink);font-size:17px}
+.cf-offline-library p{margin:5px 0;color:var(--comp-muted);font-size:11px}
+.cf-offline-library button{padding:8px 11px;border:1px solid var(--comp-border);border-radius:7px;background:rgba(75,142,200,.14);color:var(--comp-ink);cursor:pointer;font-size:11px}
+.cf-offline-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--comp-border)}
+.cf-offline-item>div:first-child{display:grid;gap:3px;min-width:0}
+.cf-offline-item strong{color:var(--comp-ink);font-size:12px}
+.cf-offline-item span,.cf-offline-item small{color:var(--comp-muted);font-size:10px}
+.cf-offline-item>div:last-child{display:flex;gap:6px;flex-wrap:wrap}
+#cf-offline-status{min-height:16px}
+@media(max-width:560px){.cf-practice-header-actions,.cf-offline-library>header,.cf-offline-item{align-items:stretch;flex-direction:column}.cf-practice-header-actions button{width:100%}.cf-offline-item>div:last-child button{flex:1}}
+html[data-theme="light"] .cf-offline-library{background:rgba(232,242,252,.65)}
