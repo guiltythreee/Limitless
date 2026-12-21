@@ -178,7 +178,7 @@ for (const path of routes) {
     assert.ok(html.includes("Practice: make your estimate"),
       "Guesstimation production route must expose its learner practice workflow");
   }
-  if (process.env.LIMITLESS_READ_ONLY !== "1" && path === "/calculus/") {
+  if (path === "/calculus/") {
     assert.match(html, /<title>Calculus — Limitless Studies<\/title>/,
       "Calculus production route must render its actual lesson page");
     if (process.env.LIMITLESS_READ_ONLY !== "1") {
@@ -186,7 +186,7 @@ for (const path of routes) {
         "Calculus production route must expose its standalone offline download");
     }
   }
-  if (process.env.LIMITLESS_READ_ONLY !== "1" && path === "/game-theory/") {
+  if (path === "/game-theory/") {
     assert.match(html, /<title>Game Theory — Limitless Studies<\/title>/,
       "Game Theory production route must render its actual lesson page");
     if (process.env.LIMITLESS_READ_ONLY !== "1") {
