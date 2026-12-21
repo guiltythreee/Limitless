@@ -16,3 +16,12 @@
 .statistics-table, .statistics-reader pre { overflow-x: auto; }
 .statistics-table table { border-collapse: collapse; min-width: 60%; }
 .statistics-table th, .statistics-table td { padding: .45rem .7rem; border: 1px solid #74808d; text-align: left; }
+
+
+/* Lesson-scoped standalone chapter downloads. */
+.statistics-offline-download{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem;margin:1rem 0 1.5rem;padding:1rem;border:1px solid rgba(70,185,205,.38);border-radius:.65rem;background:rgba(70,185,205,.06)}
+.statistics-offline-download button{border:1px solid #46b9cd;border-radius:.5rem;padding:.65rem 1rem;background:rgba(70,185,205,.12);color:inherit;font:inherit;font-weight:650;cursor:pointer}
+.statistics-offline-download button:hover:not(:disabled){background:rgba(70,185,205,.2)}
+.statistics-offline-download button:focus-visible{outline:2px solid #46b9cd;outline-offset:3px}
+.statistics-offline-download button:disabled{opacity:.6;cursor:wait}
+.statistics-offline-download p{flex:1 1 100%;margin:0;min-height:1.2em;font-size:.85rem;color:var(--muted,#91a5ae)}
