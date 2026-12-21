@@ -9,9 +9,9 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE = {
       "profiles": [
         {
           "unitId": "statistics-course",
-          "profileId": "statistics.empty-workspace",
-          "title": "Statistics workspace",
-          "revision": 1,
+          "profileId": "statistics.course",
+          "title": "Statistics",
+          "revision": 2,
           "profileStatus": "draft",
           "scopeReviewStatus": "pending",
           "prerequisiteReviewStatus": "pending",
