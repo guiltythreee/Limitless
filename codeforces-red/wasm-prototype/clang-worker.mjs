@@ -60,17 +60,23 @@ async function clang(driver, args, files) {
   const stdout = lineBuffered("system");
   const stderr = lineBuffered("stderr");
   try {
-    return await toolchain.commands[driver](args, files, {
-      stdout,
-      stderr,
-      decodeASCII: false,
-      fetchProgress: ({ totalLength, doneLength }) => {
-        if (totalLength > 0) {
-          const pct = Math.min(100, Math.floor((100 * doneLength) / totalLength));
-          self.postMessage({ type: "download-progress", percent: pct });
-        }
-      },
-    });
+    if (toolchain.commands?.[driver]) {
+      return await toolchain.commands[driver](args, files, {
+        stdout,
+        stderr,
+        decodeASCII: false,
+        fetchProgress: ({ totalLength, doneLength }) => {
+          if (totalLength > 0) {
+            const pct = Math.min(100, Math.floor((100 * doneLength) / totalLength));
+            self.postMessage({ type: "download-progress", percent: pct });
+          }
+        },
+      });
+    }
+    if (typeof toolchain.runClang === "function" && driver === "clang++") {
+      return await toolchain.runClang([driver, ...args], files);
+    }
+    throw new Error("Pinned Clang package exposes neither commands['clang++'] nor runClang().");
   } catch (error) {
     if (toolchain?.Exit && error instanceof toolchain.Exit) return null;
     throw error;
