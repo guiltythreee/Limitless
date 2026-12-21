@@ -92,6 +92,8 @@
         window.__compilerCacheStats = {
           count: keys.length, urls, usage: estimate.usage, quota: estimate.quota,
           persisted, hasCore, hasResources, controlled: Boolean(navigator.serviceWorker?.controller),
+          cacheName: COMPILER_CACHE, shellCacheName: SHELL_CACHE,
+          controllerScript: navigator.serviceWorker.controller?.scriptURL || null,
         };
         return window.__compilerCacheStats;
       } catch (error) {
@@ -134,6 +136,7 @@
       if (version.shellCache !== SHELL_CACHE || version.compilerCache !== COMPILER_CACHE || version.scope !== "/codeforces-red/wasm-prototype/") {
         throw new Error("Expected the prototype-scoped offline worker; received " + JSON.stringify(version));
       }
+      window.__prototypeWorkerVersion = version;
       if (navigator.onLine) {
         const shell = await caches.open(SHELL_CACHE);
         await shell.addAll(LOCAL_CACHE_URLS);
