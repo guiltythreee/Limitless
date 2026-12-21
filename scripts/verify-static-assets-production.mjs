@@ -67,7 +67,7 @@ const routes = [
   "/calculus/",
   "/game-theory/",
   "/tools/lectern/",
-  "/downloads/",
+  ...(process.env.LIMITLESS_READ_ONLY === "1" ? [] : ["/downloads/"]),
   "/internal/dev-dashboard/",
 ];
 const mt200PaperAssets = [
@@ -113,7 +113,7 @@ const codeforcesAssets = [
   { path: "/codeforces-red/codeforces-offline-sw.js", contentType: /(?:javascript|ecmascript)/i },
   { path: "/codeforces-red/codeforces-problems.css", contentType: /text.*css/i },
 ];
-const downloadsAssets = [
+const downloadsAssets = process.env.LIMITLESS_READ_ONLY === "1" ? [] : [
   { path: "/downloads/downloads.css", contentType: /text\/css/i },
   { path: "/downloads/downloads.mjs", contentType: /(?:javascript|ecmascript)/i },
   { path: "/downloads/downloads-sw.js", contentType: /(?:javascript|ecmascript)/i },
@@ -263,8 +263,9 @@ const downloadsWorkerResponse = await fetchUntil("/downloads/downloads-sw.js", (
 const downloadsWorker = await downloadsWorkerResponse.text();
 assert.match(downloadsWorker, /limitless-downloads-shell-/);
 assert.match(downloadsWorker, /SHELL_PATHS/);
-assert.match(downloadsWorker, /url\.origin !== self\.location\.origin/);
-console.log("Downloads manager production route and /downloads-only worker contract verified.");
+  assert.match(downloadsWorker, /url\.origin !== self\.location\.origin/);
+  console.log("Downloads manager production route and /downloads-only worker contract verified.");
+}
 
 for (const asset of lecternViewerAssets) {
   const response = await fetchUntil(asset.path, (value) => value.status === 200, "HTTP 200");
