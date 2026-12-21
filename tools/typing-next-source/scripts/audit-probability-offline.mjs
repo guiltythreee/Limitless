@@ -13,6 +13,11 @@ const lesson = lessons.find((item) => item.id === "sample-space");
 assert.ok(lesson && lesson.quiz.length > 0, "the first Probability lesson must include a complete theory/example/practice task");
 const allQuestions = lessons.flatMap((current) => current.quiz.map((item) => ({ item, lessonId: current.id })));
 const single = allQuestions.find(({ item }) => !item.numericAnswer && (item.answers?.length ?? 0) <= 1)?.item;
+const sampleSingle = lesson.quiz.find((item) => !item.numericAnswer && (item.answers?.length ?? 0) <= 1);
+assert.ok(sampleSingle, "the sample-space lesson must include a single-answer question");
+const sampleSingleIndex = lesson.quiz.indexOf(sampleSingle);
+const wrongSampleSingle = sampleSingle.options.findIndex((_, index) => index !== sampleSingle.answer);
+assert.ok(wrongSampleSingle >= 0, "the sample-space question needs a distractor");
 const multi = allQuestions.find(({ item }) => (item.answers?.length ?? 0) > 1)?.item ?? {
   question: "Select both correct options.", options: ["A", "B", "C"], answer: 0, answers: [0, 2],
   explanation: "Both A and C are correct.",
@@ -118,14 +123,15 @@ try {
   await offlinePage.locator("#lesson-examples").getByText("Two dice").waitFor();
 
   const firstQuestion = offlinePage.locator('[data-question-index="0"]');
-  await firstQuestion.locator("input").nth(wrongSingle).check();
-  await firstQuestion.getByRole("button", { name: "Check answer" }).click();
-  assert.match(await firstQuestion.locator(".feedback").textContent(), /Not correct/);
-  await firstQuestion.getByRole("button", { name: "Try again" }).click();
-  await firstQuestion.locator("input").nth(single.answer).check();
-  await firstQuestion.getByRole("button", { name: "Check answer" }).click();
-  assert.match(await firstQuestion.locator(".feedback").textContent(), /Correct/);
-  assert.equal(await firstQuestion.locator(".explanation").textContent(), single.explanation);
+  const sampleQuestion = offlinePage.locator('[data-question-index="' + sampleSingleIndex + '"]');
+  await sampleQuestion.locator("input").nth(wrongSampleSingle).check();
+  await sampleQuestion.getByRole("button", { name: "Check answer" }).click();
+  assert.match(await sampleQuestion.locator(".feedback").textContent(), /Not correct/);
+  await sampleQuestion.getByRole("button", { name: "Try again" }).click();
+  await sampleQuestion.locator("input").nth(sampleSingle.answer).check();
+  await sampleQuestion.getByRole("button", { name: "Check answer" }).click();
+  assert.match(await sampleQuestion.locator(".feedback").textContent(), /Correct/);
+  assert.equal(await sampleQuestion.locator(".explanation").textContent(), sampleSingle.explanation);
   assert.equal(externalRequests.length, 0, "the actual file downloaded from the Probability UI must work offline without network requests");
 
   const mixedContext = await browser.newContext();
