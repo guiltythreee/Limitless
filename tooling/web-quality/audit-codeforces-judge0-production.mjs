@@ -40,11 +40,17 @@ let apiOrigin = null;
 const requests = [];
 const responses = [];
 const failedRequests = [];
+const consoleErrors = [];
+let endpointProbe = null;
 
 try {
   const context = await browser.newContext();
   const page = await context.newPage();
   page.setDefaultTimeout(20_000);
+  page.on("console", message => {
+    if (message.type() === "error") consoleErrors.push(message.text());
+  });
+  page.on("pageerror", error => consoleErrors.push(error.message));
 
   const pageResponse = await page.goto(
     new URL("/codeforces-red/", productionOrigin).href,
@@ -64,6 +70,52 @@ try {
   apiOrigin = endpointUrl.origin;
   assert.equal(endpointUrl.protocol, "https:", "The configured Judge0 endpoint must use HTTPS.");
   assert.ok(endpointUrl.pathname.endsWith("/submissions"), "The production app must expose the Judge0 submissions endpoint.");
+
+  // A Node-side probe bypasses browser CORS enforcement but does not submit code.
+  // It separates Judge0 reachability from the CORS policy applied to the live browser origin.
+  const accessControlHeaders = response => ({
+    allowOrigin: response.headers.get("access-control-allow-origin"),
+    allowMethods: response.headers.get("access-control-allow-methods"),
+    allowHeaders: response.headers.get("access-control-allow-headers"),
+    vary: response.headers.get("vary"),
+    server: response.headers.get("server"),
+  });
+  try {
+    const preflightUrl = new URL(endpoint);
+    preflightUrl.search = "?base64_encoded=false&wait=false";
+    const preflight = await fetch(preflightUrl, {
+      method: "OPTIONS",
+      headers: {
+        Origin: productionOrigin,
+        "Access-Control-Request-Method": "POST",
+        "Access-Control-Request-Headers": "content-type",
+      },
+      signal: AbortSignal.timeout(12_000),
+    });
+    const languages = await fetch(new URL("/languages", apiOrigin), {
+      headers: { Origin: productionOrigin, Accept: "application/json" },
+      signal: AbortSignal.timeout(12_000),
+    });
+    endpointProbe = {
+      preflight: { status: preflight.status, headers: accessControlHeaders(preflight) },
+      languages: { status: languages.status, headers: accessControlHeaders(languages) },
+    };
+    const allowedOrigin = endpointProbe.preflight.headers.allowOrigin;
+    const allowedMethods = String(endpointProbe.preflight.headers.allowMethods || "").toUpperCase().split(",").map(value => value.trim());
+    const allowedHeaders = String(endpointProbe.preflight.headers.allowHeaders || "").toLowerCase().split(",").map(value => value.trim());
+    const originAllowed = allowedOrigin === "*" || allowedOrigin === productionOrigin;
+    const methodAllowed = allowedMethods.includes("*") || allowedMethods.includes("POST");
+    const headerAllowed = allowedHeaders.includes("*") || allowedHeaders.includes("content-type");
+    if (!preflight.ok || !originAllowed || !methodAllowed || !headerAllowed) {
+      throw new Error("Judge0 preflight does not authorize the deployed browser origin for JSON POST. See endpointProbe for the exact response status and Access-Control headers.");
+    }
+    if (!languages.ok) {
+      throw new Error("Judge0 answered the CORS preflight but its read-only /languages endpoint returned HTTP " + languages.status + ".");
+    }
+  } catch (error) {
+    console.error("Judge0 read-only endpoint probe:", JSON.stringify({ endpointProbe, error: error.message || String(error) }));
+    throw error;
+  }
 
   page.on("request", request => {
     let url;
@@ -174,6 +226,8 @@ try {
     requests,
     responses,
     failedRequests,
+    consoleErrors,
+    endpointProbe,
   }));
   throw error;
 } finally {
