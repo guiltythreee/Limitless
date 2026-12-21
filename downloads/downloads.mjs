@@ -4,9 +4,12 @@ const $ = id => document.getElementById(id);
 const state = { packages: [], errors: [] };
 
 if ("serviceWorker" in navigator && window.isSecureContext) {
-  navigator.serviceWorker.register("./downloads-sw.js", { scope: "./" }).catch(() => {
-    $("downloads-feedback").textContent = "The Downloads page is available online, but this browser could not enable offline reopening of the manager. Downloaded sections retain their own offline entry points.";
-  });
+  const scope = new URL("./", window.location.href).href;
+  navigator.serviceWorker.getRegistration(scope)
+    .then(registration => registration || navigator.serviceWorker.register("./downloads-sw.js", { scope: "./" }))
+    .catch(() => {
+      $("downloads-feedback").textContent = "The Downloads page is available online, but this browser could not enable offline reopening of the manager. Downloaded sections retain their own offline entry points.";
+    });
 }
 
 function escapeHtml(value) {
