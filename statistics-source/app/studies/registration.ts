@@ -29,7 +29,7 @@ export const STATISTICS_STUDIES_REGISTRATION = {
       description: module.description,
       route: module.href ? `/statistics${module.href}` : undefined,
       parentId: "statistics-course",
-      capabilities: ["theory", "practice"],
+      capabilities: ["theory", "practice"] as const
     })),
   ],
   pathways: [],
