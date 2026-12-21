@@ -171,11 +171,25 @@ assert.deepEqual(courses.map((item) => item.id), ["mt200", "wo200", "mt201", "mt
 const mt200 = courses.find((item) => item.id === "mt200");
 assert.ok(mt200.capabilities.includes("practice") && mt200.capabilities.includes("answer-review"), "MT200 must expose its written-answer practice workspace and model-solution reveal");
 const wo200 = courses.find((item) => item.id === "wo200");
-assert.ok(wo200.capabilities.includes("theory") && wo200.capabilities.includes("formulas") && wo200.capabilities.includes("practice") && wo200.capabilities.includes("answer-review"), "WO200 must expose its lesson, formula and explained-question workspace");
+assert.ok(wo200.capabilities.includes("theory") && wo200.capabilities.includes("formulas") && wo200.capabilities.includes("practice") && wo200.capabilities.includes("answer-review") && wo200.capabilities.includes("drafts"), "WO200 must expose its lesson, formula, explained-question and browser-local draft workspace");
 const mt201 = courses.find((item) => item.id === "mt201");
 const mt202 = courses.find((item) => item.id === "mt202");
 const mt203 = courses.find((item) => item.id === "mt203");
 assert.ok(mt201.capabilities.includes("theory") && mt201.capabilities.includes("formulas") && mt201.capabilities.includes("examples"), "MT201 must advertise its newly published theory, formulas and worked examples");
+const mt201Topics = metallurgy.content.filter((item) => item.kind === "topic" && item.parentId === "mt201");
+const publishedMt201LessonTopics = Array.from({ length: 8 }, (_, index) => `mt201:ch${String(index + 1).padStart(2, "0")}`);
+for (const capability of ["theory", "formulas", "examples"]) {
+  assert.deepEqual(
+    mt201Topics.filter((item) => item.capabilities.includes(capability)).map((item) => item.id),
+    publishedMt201LessonTopics,
+    `MT201 ${capability} capability must be limited to topics with published lesson content`,
+  );
+}
+assert.equal(
+  metallurgy.content.filter((item) => item.kind === "lesson" && item.parentId?.startsWith("mt201:")).length,
+  8,
+  "MT201 must publish exactly eight lesson catalogue nodes",
+);
 assert.ok(mt202.capabilities.includes("theory"), "MT202 theory capability must be retained");
 assert.ok(mt203.capabilities.includes("revision") && mt203.capabilities.includes("mastery"), "MT203 specialist capabilities must be retained");
 assert.ok(!metallurgy.descriptor.capabilities.includes("theory"), "discipline-level capabilities must not overstate every course");

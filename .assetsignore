@@ -44,4 +44,4 @@ supabase/schema.sql
 worker.js
 wrangler.jsonc
 
-# Comment-only release trigger: re-evaluate production after all five validated exports are merged.
+# Mainline release automation waits until all five validated exports match their source commits.

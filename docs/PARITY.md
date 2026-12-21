@@ -11,22 +11,22 @@ Run `node scripts/generate-parity-matrix.mjs` after registrations change; CI fai
 
 | Capability | probability-course | statistics-course | reasoning-course | algebra-course | mt200 | wo200 | mt201 | mt202 | mt203 | quant-trading-course | game-theory-course | humanities-course | calculus-course | combinatorics-course | guesstimation-course | Courses declaring it |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| theory (content) | ✅ | — | ✅ | ✅ | — | ✅ | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 12/15 |
-| formulas (content) | ✅ | — | ✅ | ✅ | — | ✅ | — | ✅ | ✅ | — | — | — | — | — | — | 6/15 |
-| examples (content) | ✅ | — | ✅ | ✅ | — | — | — | — | — | — | — | — | — | — | — | 3/15 |
+| theory (content) | ✅ | — | ✅ | ✅ | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 13/15 |
+| formulas (content) | ✅ | — | ✅ | ✅ | — | ✅ | ✅ | ✅ | ✅ | — | — | — | — | — | — | 7/15 |
+| examples (content) | ✅ | — | ✅ | ✅ | — | — | ✅ | — | — | — | — | — | — | — | — | 4/15 |
 | practice | ✅ | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — | — | — | — | 8/15 |
 | assessment | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | 7/15 |
 | answer-review | ✅ | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — | — | — | — | 8/15 |
 | revision | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | 7/15 |
 | subject-tools (content) | — | — | — | — | — | — | — | ✅ | — | — | — | — | — | — | — | 1/15 |
 | bookmarks | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | 7/15 |
-| drafts | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | 7/15 |
+| drafts | ✅ | — | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — | — | — | — | 8/15 |
 | timers | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | 7/15 |
 | attempt-history | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | 7/15 |
 | analytics | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | 7/15 |
 | goals | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | 7/15 |
 | mastery | ✅ | — | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ | — | — | — | — | — | — | 7/15 |
-| **All declared capabilities** | **14/15** | **0/15** | **14/15** | **14/15** | **11/15** | **4/15** | **11/15** | **14/15** | **13/15** | **1/15** | **1/15** | **1/15** | **1/15** | **1/15** | **1/15** | |
+| **All declared capabilities** | **14/15** | **0/15** | **14/15** | **14/15** | **11/15** | **5/15** | **14/15** | **14/15** | **13/15** | **1/15** | **1/15** | **1/15** | **1/15** | **1/15** | **1/15** | |
 
 ## Undeclared capabilities requiring assessment
 
@@ -49,11 +49,11 @@ The lists below identify capabilities declared by at least one other course but 
 - **Content capabilities not declared (4; check authored content and route):** theory, formulas, examples, subject-tools
 
 ### wo200 (Metallurgy · WO200 — Mechanics of Materials)
-- **Common workflow capabilities not declared (9; runtime assessment required):** assessment, revision, bookmarks, drafts, timers, attempt-history, analytics, goals, mastery
+- **Common workflow capabilities not declared (8; runtime assessment required):** assessment, revision, bookmarks, timers, attempt-history, analytics, goals, mastery
 - **Content capabilities not declared (2; check authored content and route):** examples, subject-tools
 
 ### mt201 (Metallurgy · MT201 — Metallurgical Thermodynamics)
-- **Content capabilities not declared (4; check authored content and route):** theory, formulas, examples, subject-tools
+- **Content capabilities not declared (1; check authored content and route):** subject-tools
 
 ### mt202 (Metallurgy · MT202 — Physical Metallurgy)
 - **Content capabilities not declared (1; check authored content and route):** examples

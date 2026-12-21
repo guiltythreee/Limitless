@@ -27,6 +27,7 @@ const moduleRoutes = [
   "statistics/index.html", "statistics/studies/index.html",
   "linear-algebra/index.html", "linear-algebra/studies/index.html",
   "metallurgy/index.html", "metallurgy/mt200/index.html",
+  "guesstimation/index.html",
 ];
 const moduleRoots = ["probability", "logical-reasoning", "statistics", "linear-algebra", "metallurgy"];
 const forbiddenRoots = [
@@ -80,6 +81,14 @@ for (const moduleName of moduleRoots) {
     assert.ok(await exists(target), "Module references missing staged asset: " + value);
   }
 }
+const guesstimationHtml = await readFile(join(root, "guesstimation/index.html"), "utf8");
+assert.match(guesstimationHtml, /<title>Guesstimation — Limitless Studies<\/title>/,
+  "Guesstimation static page is missing from the staged production tree");
+assert.match(guesstimationHtml, /id="guesstimation-title">Guesstimation<\/h1>/,
+  "Guesstimation heading is missing from the staged production tree");
+assert.ok(guesstimationHtml.includes("Practice: make your estimate"),
+  "Guesstimation practice workflow is missing from the staged production tree");
+
 const bookkeysPlaceholder = await readFile(join(root, "tools/typing/bookkeys.html"), "utf8");
 assert.match(bookkeysPlaceholder, /Bookkeys is temporarily unavailable/i,
   "the non-production stage must expose an explicit Bookkeys placeholder");

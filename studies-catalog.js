@@ -1633,7 +1633,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
           "theory",
           "formulas",
           "practice",
-          "answer-review"
+          "answer-review",
+          "drafts"
         ],
         "symbol": "⌖"
       },
@@ -1642,6 +1643,9 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "MT201 — Metallurgical Thermodynamics",
         "route": "/mt201",
         "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
           "practice",
           "assessment",
           "answer-review",
@@ -1826,7 +1830,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
           "theory",
           "formulas",
           "practice",
-          "answer-review"
+          "answer-review",
+          "drafts"
         ]
       },
       {
@@ -1838,7 +1843,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
           "theory",
           "formulas",
           "practice",
-          "answer-review"
+          "answer-review",
+          "drafts"
         ]
       },
       {
@@ -1859,7 +1865,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
           "theory",
           "formulas",
           "practice",
-          "answer-review"
+          "answer-review",
+          "drafts"
         ]
       },
       {
@@ -1880,7 +1887,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
           "theory",
           "formulas",
           "practice",
-          "answer-review"
+          "answer-review",
+          "drafts"
         ]
       },
       {
@@ -1901,7 +1909,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
           "theory",
           "formulas",
           "practice",
-          "answer-review"
+          "answer-review",
+          "drafts"
         ]
       },
       {
@@ -1922,7 +1931,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
           "theory",
           "formulas",
           "practice",
-          "answer-review"
+          "answer-review",
+          "drafts"
         ]
       },
       {
@@ -1943,7 +1953,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
           "theory",
           "formulas",
           "practice",
-          "answer-review"
+          "answer-review",
+          "drafts"
         ]
       },
       {
@@ -1964,7 +1975,8 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
           "theory",
           "formulas",
           "practice",
-          "answer-review"
+          "answer-review",
+          "drafts"
         ]
       },
       {
@@ -1983,6 +1995,9 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "description": "379 chapter-wise MCQs across seventeen chapters — the thermodynamic laws, solution models, phase stability, metallurgical reactions, electrochemical thermodynamics, kinetics and high-entropy alloys — with worked solutions and a timed exam simulator.",
         "route": "/mt201",
         "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
           "practice",
           "assessment",
           "answer-review",
@@ -2002,6 +2017,9 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Foundations & System Concepts",
         "parentId": "mt201",
         "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
           "practice",
           "assessment",
           "answer-review",
@@ -2013,6 +2031,15 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
           "analytics",
           "goals",
           "mastery"
+        ]
+      },
+      {
+        "id": "mt201:ch01:lesson",
+        "kind": "lesson",
+        "title": "Foundations & System Concepts",
+        "parentId": "mt201:ch01",
+        "capabilities": [
+          "theory"
         ]
       },
       {
@@ -2021,6 +2048,9 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Zeroth Law & Temperature",
         "parentId": "mt201",
         "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
           "practice",
           "assessment",
           "answer-review",
@@ -2032,6 +2062,15 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
           "analytics",
           "goals",
           "mastery"
+        ]
+      },
+      {
+        "id": "mt201:ch02:lesson",
+        "kind": "lesson",
+        "title": "Zeroth Law & Temperature",
+        "parentId": "mt201:ch02",
+        "capabilities": [
+          "theory"
         ]
       },
       {
@@ -2040,6 +2079,9 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "First Law, Work & Internal Energy",
         "parentId": "mt201",
         "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
           "practice",
           "assessment",
           "answer-review",
@@ -2051,6 +2093,15 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
           "analytics",
           "goals",
           "mastery"
+        ]
+      },
+      {
+        "id": "mt201:ch03:lesson",
+        "kind": "lesson",
+        "title": "First Law, Work & Internal Energy",
+        "parentId": "mt201:ch03",
+        "capabilities": [
+          "theory"
         ]
       },
       {
@@ -2059,6 +2110,9 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Enthalpy & Heat Capacity",
         "parentId": "mt201",
         "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
           "practice",
           "assessment",
           "answer-review",
@@ -2070,6 +2124,15 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
           "analytics",
           "goals",
           "mastery"
+        ]
+      },
+      {
+        "id": "mt201:ch04:lesson",
+        "kind": "lesson",
+        "title": "Enthalpy & Heat Capacity",
+        "parentId": "mt201:ch04",
+        "capabilities": [
+          "theory"
         ]
       },
       {
@@ -2078,6 +2141,9 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Thermochemistry & Hess's Law",
         "parentId": "mt201",
         "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
           "practice",
           "assessment",
           "answer-review",
@@ -2089,6 +2155,15 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
           "analytics",
           "goals",
           "mastery"
+        ]
+      },
+      {
+        "id": "mt201:ch05:lesson",
+        "kind": "lesson",
+        "title": "Thermochemistry & Hess's Law",
+        "parentId": "mt201:ch05",
+        "capabilities": [
+          "theory"
         ]
       },
       {
@@ -2097,6 +2172,9 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Second Law & Entropy",
         "parentId": "mt201",
         "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
           "practice",
           "assessment",
           "answer-review",
@@ -2108,6 +2186,15 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
           "analytics",
           "goals",
           "mastery"
+        ]
+      },
+      {
+        "id": "mt201:ch06:lesson",
+        "kind": "lesson",
+        "title": "Second Law & Entropy",
+        "parentId": "mt201:ch06",
+        "capabilities": [
+          "theory"
         ]
       },
       {
@@ -2116,6 +2203,9 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "title": "Third Law & Absolute Entropy",
         "parentId": "mt201",
         "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
           "practice",
           "assessment",
           "answer-review",
@@ -2130,11 +2220,23 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         ]
       },
       {
+        "id": "mt201:ch07:lesson",
+        "kind": "lesson",
+        "title": "Third Law & Absolute Entropy",
+        "parentId": "mt201:ch07",
+        "capabilities": [
+          "theory"
+        ]
+      },
+      {
         "id": "mt201:ch08",
         "kind": "topic",
         "title": "Free Energy, Maxwell & Gibbs-Helmholtz",
         "parentId": "mt201",
         "capabilities": [
+          "theory",
+          "formulas",
+          "examples",
           "practice",
           "assessment",
           "answer-review",
@@ -2146,6 +2248,15 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
           "analytics",
           "goals",
           "mastery"
+        ]
+      },
+      {
+        "id": "mt201:ch08:lesson",
+        "kind": "lesson",
+        "title": "Free Energy, Maxwell & Gibbs-Helmholtz",
+        "parentId": "mt201:ch08",
+        "capabilities": [
+          "theory"
         ]
       },
       {
