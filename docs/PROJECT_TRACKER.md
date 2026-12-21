@@ -1,4 +1,18 @@
-**Last updated:** 2026-12-20 (IST; current main `3a98c14f7694c13fd7ae2bf50f83e32f90c49342`; latest known production Worker `e31fea6e-f3c8-4ad8-803e-7fdec205605f`; automatic release PR #1001 in validation).
+**Last updated:** 2026-12-22 (IST; main includes PR #1040 merge `f9b427c0f1fc7b82315905fa3af2856e66ad93f5`; latest known production Worker remains `e31fea6e-f3c8-4ad8-803e-7fdec205605f`; no Codeforces production deployment was triggered).
+## Current checkpoint — Codeforces workspace and offline package hardening merged — 2026-12-22
+
+- [PR #1011](https://github.com/guiltythreee/Limitless/pull/1011) merged the integrated Codeforces practice workspace and selected-problem offline library at `0c01bee82e198bbbae4d01ab69990a1f75a7317d`. It extends the existing Codeforces catalogue, uses C++17 sample execution through the external Judge0 CE endpoint, keeps drafts/packages browser-local, and provides manual Codeforces submission handoff.
+- [PR #1040](https://github.com/guiltythreee/Limitless/pull/1040) merged offline-package hardening at `f9b427c0f1fc7b82315905fa3af2856e66ad93f5`. IndexedDB list/get now wait for transaction completion; package v1 records are structurally validated; corrupt records remain visible and removable; online per-problem refresh preserves the previous copy on failed fetch/write and is disabled offline.
+- Exact-head validation passed on PR #1011 head `ccfc1f3` and PR #1040 head `35e94be`: Codeforces UI/storage contracts, P6, Playwright cold-offline acceptance, aborted IndexedDB reads, corrupt-record recovery, refresh failure/success, existing draft/sample/image restoration, all five static exports, Cloudflare asset-tree assembly, open-source tooling, security scan, and integration health report. Agent PR evidence gate passed for both merged implementations.
+- [PR #1029](https://github.com/guiltythreee/Limitless/pull/1029) also merged the shared Studies/registry consistency fixes used to clear unrelated CI blockers.
+- [PR #972](https://github.com/guiltythreee/Limitless/pull/972) is closed unmerged as superseded; its branch is preserved. Do not merge both workspace implementations.
+- **Execution boundary:** no compiler is bundled or self-hosted. Online C++17 execution uses hosted Judge0 CE and requires internet. Offline problem reading/editing/drafts work; offline compilation/execution does not. Hidden Codeforces tests are not available in downloaded packages.
+- **Release boundary:** no production deployment or Codeforces submission was performed. Judge0 deployed-origin CORS, availability, rate limits and privacy/retention remain post-deployment acceptance checks. The latest known production Worker remains `e31fea6e-f3c8-4ad8-803e-7fdec205605f`.
+- **Remaining offline-library work:** schema migration policy, browser eviction/persistent-storage protection, and learner-authored custom tests. Keep these separate from any local/WebAssembly compiler decision.
+
+---
+
+
 **Production target:** [Cloudflare Worker](https://limitless.beyondthelimits.workers.dev)
 
 ## Current checkpoint — all five generated exports merged; automatic release gate in review
