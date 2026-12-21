@@ -48,3 +48,4 @@ wrangler.jsonc
 
 # Experimental browser-local compiler prototype is CI-only, not a published learner route.
 codeforces-red/wasm-prototype/
+codeforces-red/wasm-compat/
