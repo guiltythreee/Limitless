@@ -7,6 +7,12 @@ const SCOPE_URL = self.registration.scope;
 const MANIFEST_URL = new URL('offline-manifest.json', SCOPE_URL).href;
 const MARKER_URL = new URL('.offline-pack-complete', SCOPE_URL).href;
 let manifestPromise = null;
+let packOperation = Promise.resolve();
+
+function enqueuePackOperation(operation) {
+  packOperation = packOperation.then(operation, operation);
+  return packOperation;
+}
 
 function send(port, message) {
   try { if (port) port.postMessage(message); } catch (_) { /* page may have closed */ }
@@ -145,14 +151,26 @@ async function downloadPack(port) {
   }
 }
 
+async function removeOfflinePack(port) {
+  try {
+    const names = await caches.keys();
+    const owned = names.filter(name => name.startsWith(PACK_PREFIX) || name.startsWith(STAGE_PREFIX));
+    for (const name of owned) await caches.delete(name);
+    manifestPromise = null;
+    send(port, { type: 'REMOVED', removedCacheCount: owned.length });
+  } catch (error) {
+    send(port, { type: 'ERROR', message: error && error.message ? error.message : 'Could not remove the Math Trainer offline pack.' });
+  }
+}
+
 async function sendPackStatus(port) {
   const active = await findActiveCache();
   if (!active) {
-    send(port, { type: 'PACK_STATUS', ready: false });
+    send(port, { type: 'PACK_STATUS', ready: false, canRemove: true });
     return;
   }
   const marker = await active.match(MARKER_URL);
-  send(port, { type: 'PACK_STATUS', ready: true, ...(await marker.json()) });
+  send(port, { type: 'PACK_STATUS', ready: true, canRemove: true, ...(await marker.json()) });
 }
 
 self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));
@@ -161,7 +179,9 @@ self.addEventListener('activate', event => event.waitUntil(self.clients.claim())
 self.addEventListener('message', event => {
   const port = event.ports && event.ports[0];
   if (event.data && event.data.type === 'DOWNLOAD_OFFLINE_PACK') {
-    event.waitUntil(downloadPack(port));
+    event.waitUntil(enqueuePackOperation(() => downloadPack(port)));
+  } else if (event.data && event.data.type === 'REMOVE_OFFLINE_PACK') {
+    event.waitUntil(enqueuePackOperation(() => removeOfflinePack(port)));
   } else if (event.data && event.data.type === 'CHECK_OFFLINE_PACK') {
     event.waitUntil(sendPackStatus(port));
   }
