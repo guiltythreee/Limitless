@@ -472,3 +472,5 @@ html[data-theme="light"] .cf-offline-select{color:#34536f}html[data-theme="light
 .cf-offline-item-invalid{border-left:2px solid #d69b4b;padding-left:10px}
 .cf-offline-item-invalid strong{color:#d69b4b}
 .cf-offline-library button:disabled{opacity:.45;cursor:not-allowed}
+
+.cf-offline-library-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
