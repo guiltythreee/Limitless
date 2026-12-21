@@ -42,7 +42,7 @@ function renderPackages() {
       '</span><a class="downloads-button" href="' + escapeHtml(item.href) + '">' + escapeHtml(item.managerLabel) + " →</a>" + removeAction + "</div></article>";
   }).join("") : '<p class="downloads-empty">' + (state.packages.length
     ? "No saved packages match this search."
-    : "No supported packages are saved yet. Open Codeforces to download selected problems, or open Math Trainer and choose Download offline pack.") + '</p>';
+    : 'No supported packages are saved yet. <a href="/codeforces-red/">Open Codeforces</a> to download selected problems, or <a href="/tools/math/">open Math Trainer</a> and choose Download offline pack.') + '</p>';
   $("downloads-feedback").textContent = state.errors.length
     ? "Some sections could not be inspected: " + state.errors.map(error => error.section + " — " + error.message).join(" · ")
     : state.packages.length ? "Your saved packages are listed below. Use each section to update or remove its packages." : "No saved packages were found in the supported section stores.";
