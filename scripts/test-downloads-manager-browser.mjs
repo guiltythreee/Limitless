@@ -43,7 +43,7 @@ after(async () => {
   await new Promise(resolveClose => server.close(resolveClose));
 });
 
-test("Downloads page aggregates Codeforces and Math Trainer packages without a global worker", async () => {
+test("Downloads page aggregates packages and reopens offline with a /downloads-only worker", async () => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
   const pageErrors = [];
@@ -141,6 +141,10 @@ test("Downloads page aggregates Codeforces and Math Trainer packages without a g
     });
     assert.equal(new URL(registration.scope).pathname, "/downloads/");
     assert.equal(registration.active, true);
+    const workerScopes = await page.evaluate(async () =>
+      (await navigator.serviceWorker.getRegistrations()).map(item => new URL(item.scope).pathname)
+    );
+    assert.deepEqual(workerScopes, ["/downloads/"]);
 
     await context.setOffline(true);
     const offlineResponse = await page.reload({ waitUntil: "load" });
