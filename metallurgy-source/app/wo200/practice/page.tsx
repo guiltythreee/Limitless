@@ -1,6 +1,9 @@
 "use client";
 
 import styles from "./practice.module.css";
+import pageStyles from "../wo200.module.css";
+import SiteHeader, { METALLURGY_COURSE_LINKS } from "../../platform/SiteHeader";
+import { loadTheme, saveTheme } from "../../lib/progress";
 import MarkdownMath from "./MarkdownMath";
 import { WO200_ANSWER_KEY, WO200_PAPERS, solutionFor, splitQuestions } from "../papers";
 
@@ -30,6 +33,14 @@ function readSaved(raw: string | null): SavedAnswers {
 }
 
 export default function Wo200Practice() {
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  useEffect(() => setTheme(loadTheme()), []);
+  const toggleTheme = () => {
+    const next = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    saveTheme(next);
+    document.documentElement.setAttribute("data-theme", next);
+  };
   const [paperId, setPaperId] = useState(WO200_PAPERS[0].id);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [solutionText, setSolutionText] = useState("");
@@ -99,11 +110,8 @@ export default function Wo200Practice() {
 
   return (
     <>
-      <header className="navbar">
-        <Link className="brand" href="/wo200">WO200 · Mechanics of Materials</Link>
-        <nav className="nav-links"><Link href="/wo200">Course overview</Link><Link href="/wo200/formulas">Formula sheet</Link></nav>
-      </header>
-      <main className={`${styles.root} wo200-page`}>
+      <SiteHeader root="../../" theme={theme} onToggleTheme={toggleTheme} local={METALLURGY_COURSE_LINKS("wo200")} />
+      <main className={`${pageStyles.page} ${styles.root} wo200-page`}>
         <div className="wo200-practice-head">
           <div className="eyebrow">WO200 · Practice workspace</div>
           <h1>Work through the papers</h1>
