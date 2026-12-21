@@ -8,8 +8,8 @@
 - The `/downloads/` service worker is restricted to its own shell and shared adapter assets. It does not cache course packages, learner data or other sections.
 - Standalone HTML exports are available for Guesstimation, Calculus, Game Theory, Logical Reasoning, selected Probability lessons and selected Linear Algebra lessons. These are browser/OS-managed files and do not automatically appear in the central Downloads list.
 - Metallurgy MT200 provides individual paper/model-solution downloads; the practice workspace downloads the selected pair. It is not a whole-course offline application.
-- Probability and Linear Algebra selected-lesson files include the objective, theory, formulas, worked examples and any available quiz questions. The shared renderer preserves each module's single-select, multi-select partial-credit and numeric-tolerance grading. Prerequisites and all saved learner state are excluded; Linear Algebra also excludes Matrix Lab, chapter tests and its other app tabs.
-- Production deployment [#50914030895](https://github.com/guiltythreee/Limitless/actions/runs/50914030895) deployed Worker `c6bae783-bf11-463a-bf99-4e72f52bdf75` from main `547d4dcfcbc67273e3d6349656ef3ce33de543a0`. Exact-version production smoke passed for Probability, Downloads and the manager's scoped assets; Maths Trainer production browser/progress-backup and production search-index checks also passed.
+- Probability and Linear Algebra selected-lesson files include the objective, theory, formulas, worked examples and any available quiz questions. The shared renderer preserves each module's single-select, multi-select partial-credit and numeric-tolerance grading. Prerequisites and all saved learner state are excluded; Linear Algebra also excludes Matrix Lab, chapter tests and its Analysis, Coverage and Experiment tabs.
+- Production deployment [#50914030895](https://github.com/guiltythreee/Limitless/actions/runs/50914030895) deployed Worker `c6bae783-bf11-463a-bf99-4e72f52bdf75` from main `547d4dcfcbc67273e3d6349656ef3ce33de543a0`. Exact-version production smoke passed for Probability, Linear Algebra, Downloads and the manager's scoped assets; Maths Trainer's seven production browser/progress-backup checks and the 353-document search index also passed.
 
 ## Decision rules
 
@@ -42,11 +42,11 @@
 
 ### Standalone HTML
 
-Use when the page is self-contained and can preserve its complete task flow without authentication, remote APIs or cloud progress. Reuse `shared/offline/standalone-export.js` for whole-page standalone exports such as Guesstimation, Calculus and Game Theory. For selected lesson/question-set files where a DOM snapshot would include application runtime or progress UI, use a small module-owned inline renderer as in Logical Reasoning and Probability. Embed required CSS/JS/content in the file and preserve third-party notices and licence attribution.
+Use when the page is self-contained and can preserve its complete task flow without authentication, remote APIs or cloud progress. Reuse `shared/offline/standalone-export.js` for whole-page standalone exports such as Guesstimation, Calculus and Game Theory. For selected lesson/question-set files where a DOM snapshot would include application runtime or progress UI, use `shared/offline/lesson-export.ts` for the common lesson schema and a module-owned renderer where the question-set schema differs. Probability and Linear Algebra use thin wrappers around the shared renderer; Logical Reasoning retains its module-owned question-set renderer. Embed required CSS/JS/content in the file and preserve third-party notices and licence attribution.
 
 Reject dynamic imports, cycles, bare package imports and unresolved `import.meta` asset paths unless a deliberate bundling strategy handles them. Do not silently omit required assets. Clearly label external links/simulations that still require internet. Do not include credentials or learner progress.
 
-The acceptance test must download the actual file, reopen it with network disabled, exercise navigation/math/practice interactions, and inspect failed requests and page errors. Guesstimation, Calculus, Game Theory, Logical Reasoning and Probability have passed their respective disconnected-browser acceptance. A selected question-set/lesson export may use a small module-owned inline renderer when snapshotting the entire application would retain an unusable framework runtime or progress UI; it must preserve the module's grading/answer-reveal semantics, include no learner state, and have no external runtime dependencies. Logical Reasoning PR #1064 implements its module-owned pattern; PR #1082 extracts the shared renderer used by Probability and Linear Algebra.
+The acceptance test must download the actual file, reopen it with network disabled, exercise navigation/math/practice interactions, and inspect failed requests and page errors. Guesstimation, Calculus, Game Theory, Logical Reasoning, Probability and Linear Algebra have passed their respective disconnected-browser acceptance. Selected lesson/question-set exports use a small self-contained renderer when snapshotting the entire application would retain an unusable framework runtime or progress UI; the shared `shared/offline/lesson-export.ts` implementation is used by Probability and Linear Algebra, while Logical Reasoning retains its module-owned renderer. All preserve grading/answer-reveal semantics, exclude learner state and have no external runtime dependencies.
 
 ### Structured course/problem packs
 
@@ -60,7 +60,7 @@ Never imply that a problem download includes an execution runtime. Online Judge0
 
 ### Release and ownership
 
-The curriculum module owns content, stable IDs, prerequisites and learning contracts. The root application owns routes and deployment. The shared exporter owns whole-page standalone packaging; module-owned inline renderers own selected lesson/question-set files; existing IndexedDB/storage-health layers own structured offline packages. Keep these boundaries intact.
+The curriculum module owns content, stable IDs, prerequisites and learning contracts. The root application owns routes and deployment. The shared exporter owns whole-page standalone packaging; `shared/offline/lesson-export.ts` owns selected lesson HTML/CSP/quiz packaging; Logical Reasoning owns its schema-specific question-set renderer; existing IndexedDB/storage-health layers own structured offline packages. Keep these boundaries intact.
 
 The five static-export modules remain subject to the exact-source freshness guard. Offline-download work must not bypass that release gate or publish source workspaces, build caches or experimental compiler assets.
 
@@ -76,7 +76,7 @@ The five static-export modules remain subject to the exact-source freshness guar
 The central `/downloads/` page is shipped and production-verified. It federates metadata and safe removal for the existing section-owned Codeforces and Math Trainer structured package stores; it is not a competing package database and does not move section payloads into a new global store.
 
 - Current adapters: existing Codeforces offline problem library and Math Trainer offline pack. The v1 contract lists package metadata and supports removal only when the section adapter explicitly advertises it.
-- Standalone HTML exports (Guesstimation, Calculus, Game Theory, Logical Reasoning and Probability) and direct Metallurgy paper files remain user-managed browser downloads; do not claim they can be listed, refreshed or removed centrally unless a real supported import/index flow exists.
+- Standalone HTML exports (Guesstimation, Calculus, Game Theory, Logical Reasoning, Probability and Linear Algebra) and direct Metallurgy paper files remain user-managed browser downloads; do not claim they can be listed, refreshed or removed centrally unless a real supported import/index flow exists.
 - Adapter metadata should include stable package/section identity, package schema and content versions, update time, size, integrity status where available, offline capabilities and online-only omissions.
 - Updates must stage, validate and preserve the last-known-good package and all learner-authored data. Removal must be scoped to the selected package.
 - Keep service workers section-scoped. Do not add a global worker or second database.
