@@ -29,6 +29,8 @@ test("central manager federates existing stores without registering a global ser
   assert.match(adapter, /limitless-codeforces-offline/);
   assert.match(adapter, /CHECK_OFFLINE_PACK/);
   assert.match(adapter, /getStorageEstimate/);
+  assert.match(adapter, /REMOVE_OFFLINE_PACK/);
+  assert.match(adapter, /removeCodeforcesPackage/);
   assert.doesNotMatch(adapter, /caches\.delete|navigator\.serviceWorker\.register/);
   assert.match(page, /downloads\.mjs/);
   assert.match(page, /cached for offline reopening/i);
