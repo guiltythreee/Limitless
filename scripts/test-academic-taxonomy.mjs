@@ -35,7 +35,7 @@ assert.deepEqual(curriculumStates.get("probability"), {
 assert.deepEqual(curriculumStates.get("statistics"), {
   taxonomyId: "statistics-subject",
   routeAvailability: "available",
-  curriculumReadiness: "empty",
+  curriculumReadiness: "partial",
 });
 assert.deepEqual(curriculumStates.get("game-theory"), {
   taxonomyId: "game-theory",
@@ -258,8 +258,8 @@ const subjects = branches.flatMap((branch) => branch.subjects);
 assert.equal(subjects.filter((item) => item.status === "available").length, 8, "Mathematics must expose eight available study routes");
 assert.equal(subjects.filter((item) => item.status === "planned").length, 23, "Mathematics must retain 23 planned subjects");
 assert.equal(subjects.filter((item) => item.curriculumReadiness === "published").length, 2, "Mathematics must identify two published curricula");
-assert.equal(subjects.filter((item) => item.curriculumReadiness === "partial").length, 5, "Mathematics must identify five partial curricula, including Game Theory, Combinatorics and Guesstimation");
-assert.equal(subjects.filter((item) => item.curriculumReadiness === "empty").length, 1, "Statistics is the only empty Mathematics route");
+assert.equal(subjects.filter((item) => item.curriculumReadiness === "partial").length, 6, "Mathematics must identify five partial curricula, including Game Theory, Combinatorics and Guesstimation");
+assert.equal(subjects.filter((item) => item.curriculumReadiness === "empty").length, 0, "Statistics is the only empty Mathematics route");
 for (const [readiness, label] of [
   ["published", "Curriculum published"],
   ["partial", "Partial curriculum"],
