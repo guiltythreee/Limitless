@@ -1,5 +1,5 @@
 const SHELL_CACHE = "limitless-codeforces-wasm-prototype-shell-v1";
-const COMPILER_CACHE = "limitless-codeforces-wasm-prototype-compiler-v1";
+const COMPILER_CACHE = "limitless-codeforces-wasm-prototype-compiler-22.0.0-git20542-10";
 const PROTOTYPE_PREFIX = "/codeforces-red/wasm-prototype/";
 const RUNTIME_PREFIX = PROTOTYPE_PREFIX + "runtime/";
 const RUNTIME_MANIFEST = RUNTIME_PREFIX + "asset-manifest.json";
