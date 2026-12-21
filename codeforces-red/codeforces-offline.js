@@ -100,12 +100,24 @@
     }
     return { html: doc.body.innerHTML, embeddedAssets: images.length - failures.length, unavailableAssets: failures.length, totalAssets: images.length };
   }
+  async function retrySave(pack) {
+    const record = await save(pack);
+    status('Saved ' + pack.problem.name + ' after browser storage recovered.');
+    await render();
+    return record;
+  }
+  async function retryRemove(id) {
+    await remove(id);
+    status('Removed the downloaded problem after browser storage recovered.');
+    await render();
+  }
+
   async function save(pack) {
     if (!pack || pack.version !== 1 || !pack.problem || !Array.isArray(pack.samples) || pack.samples.some(sample => !sample || typeof sample.input !== 'string' || typeof sample.output !== 'string') || typeof pack.statementHtml !== 'string') throw new Error('Problem package is incomplete and cannot be saved.');
     if (!new DOMParser().parseFromString(pack.statementHtml, 'text/html').querySelector('.problem-statement')) throw new Error('Problem statement wrapper is missing; the incomplete package was not saved.');
     const record = { ...pack, id: idFor(pack.problem), savedAt: new Date().toISOString() };
     try { await transact('readwrite', store => store.put(record)); reportStorageRecovered('write'); return record; }
-    catch (error) { reportStorageFailure('write', error, () => save(pack)); throw error; }
+    catch (error) { reportStorageFailure('write', error, () => retrySave(pack)); throw error; }
   }
   async function get(id) {
     try {
@@ -123,7 +135,7 @@
   }
   async function remove(id) {
     try { await transact('readwrite', store => store.delete(id)); reportStorageRecovered('write'); }
-    catch (error) { reportStorageFailure('write', error, () => remove(id)); throw error; }
+    catch (error) { reportStorageFailure('write', error, () => retryRemove(id)); throw error; }
   }
   function status(message) { if ($('cf-offline-status')) $('cf-offline-status').textContent = message; }
   function escape(value) { return String(value || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
