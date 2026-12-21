@@ -9,7 +9,7 @@ export const STATISTICS_STUDIES_REGISTRATION = {
     description: "A dedicated workspace for statistical methods and data analysis.",
     route: "/statistics/studies",
     status: "active",
-    capabilities: [],
+    capabilities: ["theory", "practice"],
   },
   content: [
     {
@@ -19,7 +19,7 @@ export const STATISTICS_STUDIES_REGISTRATION = {
       title: "Statistics Workspace",
       route: "/",
       symbol: "σ",
-      capabilities: [],
+      capabilities: ["theory", "practice"],
     },
     ...statisticsModules.map((module) => ({
       id: module.id,
@@ -29,6 +29,7 @@ export const STATISTICS_STUDIES_REGISTRATION = {
       description: module.description,
       route: module.href ? `/statistics${module.href}` : undefined,
       parentId: "statistics-course",
+      capabilities: ["theory", "practice"] as const
     })),
   ],
   pathways: [],
