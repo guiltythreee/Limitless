@@ -340,8 +340,18 @@
       };
       await inlineStylesheets(clone, prefixes, budget, options);
       await inlineInlineStyles(clone, prefixes, budget, options);
-      await inlineScripts(clone, prefixes, budget);
-      await inlineModuleScripts(clone, prefixes, budget);
+
+      // Static server-rendered pages can opt out of the framework runtime.
+      // Their HTML and styles are still packaged; scripts and preload hints are removed.
+      const skipScripts = button.dataset.offlineExportSkipScripts === "true";
+      if (skipScripts) {
+        clone.querySelectorAll("script, link[rel~='preload'], link[rel~='modulepreload']").forEach(function (node) {
+          node.remove();
+        });
+      } else {
+        await inlineScripts(clone, prefixes, budget);
+        await inlineModuleScripts(clone, prefixes, budget);
+      }
       await inlineMedia(clone, prefixes, budget);
 
       clone.querySelectorAll('link[rel~="preconnect"], link[rel="dns-prefetch"]').forEach(function (node) {
