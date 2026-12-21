@@ -14,8 +14,8 @@ This is an isolated proof of concept. It is deliberately not linked from the pro
 
 ## Current limitations
 
-- The compiler distribution is fetched from jsDelivr on first use; the exact v22 per-file sizes are not yet measured, and this prototype does not prove offline reload or service-worker caching.
-- The compiler package is not self-hosted. Cloudflare's 25 MiB per-static-file limit and exact per-file package sizes must be resolved before production asset delivery.
+- The compiler distribution is fetched from jsDelivr on first use. The pinned npm tarball is 27,112,311 bytes (~25.9 MiB); the browser's Cache API used 106,331,472 bytes (~101.4 MiB) in CI after the first run. Six CDN assets were cached, and one C++17 fixture compiled and ran after an offline reload. Persistent storage was not granted in headless CI, so eviction behavior and persistent-storage permission on real devices remain unverified.
+- The compiler package is not self-hosted. Two files exceed Cloudflare's 25 MiB per-static-file limit; the prototype uses the existing Codeforces service worker to cache the pinned CDN responses instead. A first-run static download and roughly 101.4 MiB cache footprint were observed in CI.
 - The YoWASP source repository is archived. The pinned npm package and its provenance require an independent maintenance/security review.
 - WASI libc++ is not GNU libstdc++; the PBDS case is expected to fail locally and must remain remote-only.
 - The exception stub aborts on a thrown exception; it does not implement C++ exception unwinding or catch semantics.
