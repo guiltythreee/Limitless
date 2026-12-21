@@ -12,10 +12,10 @@ const SHELL_URLS = [
   "/codeforces-red/wasm-compat/fixtures.json",
 ];
 
-async function notifyCompilerCache(type, request) {
+async function notifyCompilerCache(type, request, error) {
   const clients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
   for (const client of clients) {
-    client.postMessage({ type: "compiler-cache", action: type, url: request.url });
+    client.postMessage({ type: "compiler-cache", action: type, url: request.url, error: error || null });
   }
 }
 
@@ -63,8 +63,12 @@ self.addEventListener("fetch", (event) => {
       try {
         const response = await fetch(request);
         if (response.ok && response.type !== "opaque" && !request.headers.has("range")) {
-          await cache.put(request, response.clone());
-          await notifyCompilerCache("stored", request);
+          try {
+            await cache.put(request, response.clone());
+            await notifyCompilerCache("stored", request);
+          } catch (error) {
+            await notifyCompilerCache("storage-failed", request, error?.message || String(error));
+          }
         }
         return response;
       } catch {
