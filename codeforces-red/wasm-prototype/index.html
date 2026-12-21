@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Limitless — local C++17 WASM prototype</title>
+  <style>
+    :root { color-scheme: dark; font: 15px/1.5 system-ui, sans-serif; background: #0b1020; color: #e8edf7; }
+    body { max-width: 960px; margin: 2rem auto; padding: 0 1rem; }
+    h1 { font-size: 1.5rem; }
+    .notice { border: 1px solid #b7791f; border-radius: 8px; padding: .8rem; background: #2b2110; }
+    button { padding: .65rem 1rem; border-radius: 8px; border: 1px solid #64748b; background: #172554; color: inherit; cursor: pointer; }
+    button:disabled { opacity: .55; cursor: wait; }
+    #summary { margin: 1rem 0; font-weight: 600; }
+    pre { background: #111827; border: 1px solid #334155; border-radius: 8px; padding: 1rem; min-height: 12rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .pass { color: #86efac; } .fail { color: #fca5a5; } .system { color: #93c5fd; }
+  </style>
+</head>
+<body>
+  <h1>Local C++17 compiler — isolated prototype</h1>
+  <p class="notice">Prototype only. This route is not part of the production workspace. The first run downloads a pinned Clang WebAssembly toolchain from jsDelivr (about 23 MB compressed). It tests local compilation/execution, not official Codeforces judging. GNU-only features remain remote-only.</p>
+  <button id="run" type="button">Run browser WASM compatibility corpus</button>
+  <div id="summary" aria-live="polite">Not run</div>
+  <pre id="results" aria-live="polite"></pre>
+  <script type="module">
+    const $ = (id) => document.getElementById(id);
+    const workerUrl = new URL("./clang-worker.mjs", import.meta.url);
+    let worker = null;
+    let output = "";
+    const write = (stream, text) => {
+      output += text;
+      const line = document.createElement("span");
+      line.className = stream;
+      line.textContent = text;
+      $("results").append(line);
+    };
+    function newWorker() {
+      worker = new Worker(workerUrl, { type: "module" });
+      return worker;
+    }
+    function runCase(item, options = {}) {
+      return new Promise((resolve, reject) => {
+        if (!worker) newWorker();
+        let readyTimer = null;
+        const timeoutMs = options.timeoutMs || 45000;
+        const onMessage = ({ data }) => {
+          if (data.type === "status" && data.status === "ready" && options.timeoutMs) {
+            readyTimer = setTimeout(() => {
+              worker?.terminate();
+              worker = null;
+              resolve({ timedOut: true });
+            }, options.timeoutMs);
+          }
+          if (data.type === "download-progress" && data.percent % 25 === 0) {
+            write("system", "Compiler download: " + data.percent + "%\n");
+          }
+          if (data.type === "output") write(data.stream, data.text);
+          if (data.type === "done") {
+            clearTimeout(readyTimer);
+            resolve(data);
+          }
+        };
+        worker.onmessage = onMessage;
+        worker.onerror = (error) => {
+          clearTimeout(readyTimer);
+          reject(new Error(error.message || "Compiler worker failed"));
+        };
+        worker.postMessage({
+          type: "run",
+          code: item.source,
+          stdin: item.stdin || "",
+          outputLimitChars: options.outputLimitChars,
+        });
+        if (!options.timeoutMs) {
+          const compileTimer = setTimeout(() => {
+            if (worker) {
+              worker.terminate();
+              worker = null;
+              reject(new Error("Compiler/runner exceeded " + timeoutMs + " ms"));
+            }
+          }, timeoutMs);
+          const originalResolve = resolve;
+          resolve = (value) => { clearTimeout(compileTimer); originalResolve(value); };
+        }
+      });
+    }
+    function assert(condition, message) {
+      if (!condition) throw new Error(message);
+    }
+    $("run").addEventListener("click", async () => {
+      $("run").disabled = true;
+      $("results").textContent = "";
+      $("summary").dataset.status = "running";
+      $("summary").textContent = "Loading compiler and running fixtures…";
+      let passed = 0;
+      let failed = 0;
+      try {
+        const manifest = await fetch("../wasm-compat/fixtures.json", { cache: "no-store" }).then((response) => {
+          if (!response.ok) throw new Error("Could not load the shared compatibility manifest.");
+          return response.json();
+        });
+        for (const item of manifest.portableRequired) {
+          const result = await runCase(item);
+          assert(result.compileStatus === "success", item.id + ": local compile failed");
+          assert(result.exitCode === 0, item.id + ": non-zero exit code " + result.exitCode);
+          assert(output.includes(item.stdout), item.id + ": expected stdout was not emitted");
+          write("pass", "PASS portable/" + item.id + "\n");
+          passed += 1;
+        }
+        for (const item of manifest.remoteOnly) {
+          const result = await runCase(item);
+          assert(result.compileStatus === "failed", item.id + ": GNU-only fixture unexpectedly compiled locally");
+          write("pass", "PASS remote-only/" + item.id + " rejected locally\n");
+          passed += 1;
+        }
+        const compileError = manifest.harness.find((item) => item.id === "compile-error");
+        const compileResult = await runCase(compileError);
+        assert(compileResult.compileStatus === "failed", "invalid source did not fail compilation");
+        write("pass", "PASS harness/compile-error\n");
+        passed += 1;
+
+        const outputCase = manifest.harness.find((item) => item.id === "output-cap");
+        const outputResult = await runCase(outputCase, { outputLimitChars: 1024 });
+        assert(outputResult.reason === "output-limit", "output flood was not stopped by the worker cap");
+        write("pass", "PASS harness/output-cap\n");
+        passed += 1;
+
+        const timeoutCase = manifest.harness.find((item) => item.id === "timeout");
+        const timeoutResult = await runCase(timeoutCase, { timeoutMs: 500 });
+        assert(timeoutResult.timedOut === true, "infinite loop was not terminated by the page watchdog");
+        write("pass", "PASS harness/timeout\n");
+        passed += 1;
+
+        $("summary").dataset.status = "complete";
+        $("summary").textContent = "PASS — " + passed + " compiler prototype checks";
+      } catch (error) {
+        failed += 1;
+        write("fail", "FAIL " + (error?.message || String(error)) + "\n");
+        $("summary").dataset.status = "failed";
+        $("summary").textContent = "FAIL — " + passed + " passed, " + failed + " failed";
+      } finally {
+        worker?.terminate();
+        worker = null;
+        $("run").disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
