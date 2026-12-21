@@ -32,8 +32,8 @@ test("production smoke covers all five generated modules, Guesstimation and the 
   const publishedEnd = verifier.indexOf("];", publishedStart);
   const published = publishedStart >= 0 && publishedEnd >= 0 ? verifier.slice(publishedStart, publishedEnd + 2) : "";
   assert.ok(published, "asset policy must declare published directories");
-  assert.ok(published[1].includes('"tools/lectern/"'), "Lectern must remain a published static directory");
-  assert.ok(published[1].includes('"guesstimation/"'), "Guesstimation must remain a published static directory");
+  assert.ok(published.includes('"tools/lectern/"'), "Lectern must remain a published static directory");
+  assert.ok(published.includes('"guesstimation/"'), "Guesstimation must remain a published static directory");
   assert.match(verifier, /Practice: make your estimate/, "Guesstimation production smoke must verify the learner practice workflow");
   assert.ok(verifier.includes('process.env.LIMITLESS_READ_ONLY === "1" ? [] : ["/guesstimation/"]'),
     "read-only smoke against the old Worker must not require the not-yet-deployed Guesstimation route");
@@ -146,7 +146,7 @@ test("production smoke covers the central Downloads manager route and scoped ass
   const publishedStart = verifier.indexOf("const publishedDirectories = [");
   const publishedEnd = verifier.indexOf("];", publishedStart);
   const published = publishedStart >= 0 && publishedEnd >= 0 ? verifier.slice(publishedStart, publishedEnd + 2) : "";
-  assert.ok(published && published[1].includes('"downloads/"'), "Downloads must remain in the published asset tree");
+  assert.ok(published && published.includes('"downloads/"'), "Downloads must remain in the published asset tree");
   assert.ok(downloadsAssetsBlock, "production verifier must declare Downloads manager assets");
   assert.match(verifier, /const downloadsAssets = process\.env\.LIMITLESS_READ_ONLY === "1" \? \[\] : \[/, "read-only smoke must skip new assets until the production release");
   for (const path of [
