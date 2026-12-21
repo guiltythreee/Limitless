@@ -218,18 +218,22 @@ footer{padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font
 </body>
 </html>`;
 
-  return html
-    .replaceAll("__TITLE__", escapeHtml(lesson.title))
-    .replace("__RANK__", String(lesson.rank).padStart(2, "0"))
-    .replace("__UNIT__", escapeHtml(unitLabel))
-    .replace("__MINUTES__", String(lesson.minutes))
-    .replace("__OBJECTIVE__", escapeHtml(lesson.objective))
-    .replace("__BODY__", body)
-    .replace("__FORMULAS__", formulas)
-    .replace("__EXAMPLES__", examples)
-    .replace("__QUESTIONS__", questions || '<p class="muted">This lesson has no quiz questions yet.</p>')
-    .replace("__PAYLOAD__", payload)
-    .replace("__SCRIPT__", script.replace("__GRADER__", gradeOfflineAnswer.toString()));
+  const replacements: Record<string, string> = {
+    "__TITLE__": escapeHtml(lesson.title),
+    "__RANK__": String(lesson.rank).padStart(2, "0"),
+    "__UNIT__": escapeHtml(unitLabel),
+    "__MINUTES__": String(lesson.minutes),
+    "__OBJECTIVE__": escapeHtml(lesson.objective),
+    "__BODY__": body,
+    "__FORMULAS__": formulas,
+    "__EXAMPLES__": examples,
+    "__QUESTIONS__": questions || '<p class="muted">This lesson has no quiz questions yet.</p>',
+    "__PAYLOAD__": payload,
+    "__SCRIPT__": script.replace("__GRADER__", gradeOfflineAnswer.toString()),
+  };
+  return html.replace(/__(?:TITLE|RANK|UNIT|MINUTES|OBJECTIVE|BODY|FORMULAS|EXAMPLES|QUESTIONS|PAYLOAD|SCRIPT)__/g,
+    (marker) => replacements[marker] ?? marker,
+  );
 }
 
 export function downloadOfflineLesson(lesson: Lesson, unitLabel: string): void {
