@@ -59,3 +59,35 @@ await test("statement cache failures do not break a successful fetch", async () 
   const response = await worker.fetch(request("/api/codeforces-problem/4/A"), {});
   assert.equal(response.status, 200);
 });
+
+await test("fetches an allowlisted Codeforces statement image through the same-origin asset route", async () => {
+  let called = "";
+  globalThis.fetch = async (url, options) => {
+    called = String(url);
+    assert.equal(options.redirect, "manual");
+    return new Response(Uint8Array.from([137, 80, 78, 71]), { headers: { "Content-Type": "image/png", "Content-Length": "4" } });
+  };
+  const asset = "https://espresso.codeforces.com/example.png";
+  const response = await worker.fetch(request("/api/codeforces-problem-asset?url=" + encodeURIComponent(asset)), {});
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("content-type"), /image\/png/);
+  assert.equal((await response.arrayBuffer()).byteLength, 4);
+  assert.equal(called, asset);
+});
+await test("rejects non-Codeforces image hosts without making an upstream request", async () => {
+  let calls = 0;
+  globalThis.fetch = async () => { calls++; return new Response("unexpected"); };
+  const response = await worker.fetch(request("/api/codeforces-problem-asset?url=" + encodeURIComponent("https://evil.example/image.png")), {});
+  assert.equal(response.status, 400);
+  assert.equal(calls, 0);
+});
+await test("rejects non-image content from an otherwise allowed host", async () => {
+  globalThis.fetch = async () => new Response("not an image", { headers: { "Content-Type": "text/html" } });
+  const response = await worker.fetch(request("/api/codeforces-problem-asset?url=" + encodeURIComponent("https://codeforces.com/image")), {});
+  assert.equal(response.status, 415);
+});
+await test("rejects image downloads larger than one MiB", async () => {
+  globalThis.fetch = async () => new Response("x", { headers: { "Content-Type": "image/png", "Content-Length": String(1024 * 1024 + 1) } });
+  const response = await worker.fetch(request("/api/codeforces-problem-asset?url=" + encodeURIComponent("https://codeforces.com/image.png")), {});
+  assert.equal(response.status, 502);
+});
