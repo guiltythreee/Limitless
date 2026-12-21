@@ -47,6 +47,7 @@ test("Downloads page aggregates packages and reopens offline with a /downloads-o
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
   const pageErrors = [];
+  page.on("dialog", dialog => dialog.accept());
   page.on("pageerror", error => pageErrors.push(error.message));
   await page.addInitScript(() => {
     window.__limitlessSeedDone = new Promise((resolve, reject) => {
@@ -72,22 +73,32 @@ test("Downloads page aggregates packages and reopens offline with a /downloads-o
           assetSummary: { embedded: 0, unavailable: 0 },
           savedAt: "2026-12-22T00:00:00.000Z"
         });
+        transaction.objectStore("customTests").put({
+          id: "custom:123-A:test1", problemId: "123-A", contestId: 123, index: "A",
+          label: "Preserved custom test", input: "1", expectedOutput: "1"
+        });
         transaction.oncomplete = () => { db.close(); resolve(); };
         transaction.onerror = () => { db.close(); reject(transaction.error); };
       };
     });
 
+    let mathPackReady = true;
     const mathWorker = {
       postMessage(message, ports) {
-        if (message && message.type === "CHECK_OFFLINE_PACK" && ports && ports[0]) {
+        if (!ports || !ports[0]) return;
+        if (message && message.type === "CHECK_OFFLINE_PACK") {
           queueMicrotask(() => ports[0].postMessage({
             type: "PACK_STATUS",
-            ready: true,
+            ready: mathPackReady,
+            canRemove: true,
             id: "math-pack-test",
             schemaVersion: 1,
             assetCount: 28,
             completedAt: 1760000000000
           }));
+        } else if (message && message.type === "REMOVE_OFFLINE_PACK") {
+          mathPackReady = false;
+          queueMicrotask(() => ports[0].postMessage({ type: "REMOVED", removedCacheCount: 1 }));
         }
       }
     };
@@ -152,6 +163,24 @@ test("Downloads page aggregates packages and reopens offline with a /downloads-o
     await page.getByRole("heading", { name: "Downloads" }).waitFor();
     await page.getByRole("heading", { name: "Offline demo problem" }).waitFor();
     await page.getByRole("heading", { name: "Math Trainer offline pack" }).waitFor();
+    await page.locator('[data-download-remove="math-trainer:math-pack-test"]').click();
+    assert.equal(await page.locator("#downloads-count").textContent(), "1");
+    assert.equal(await page.getByRole("heading", { name: "Math Trainer offline pack" }).count(), 0);
+    await page.locator('[data-download-remove="codeforces:123-A"]').click();
+    assert.equal(await page.locator("#downloads-count").textContent(), "0");
+    const preserved = await page.evaluate(() => new Promise((resolve, reject) => {
+      const request = indexedDB.open("limitless-codeforces-offline", 2);
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        const db = request.result;
+        const tx = db.transaction(["problems", "customTests"], "readonly");
+        const problemCount = tx.objectStore("problems").count();
+        const customCount = tx.objectStore("customTests").count();
+        tx.oncomplete = () => { db.close(); resolve({ problems: problemCount.result, customTests: customCount.result }); };
+        tx.onerror = () => { db.close(); reject(tx.error); };
+      };
+    }));
+    assert.deepEqual(preserved, { problems: 0, customTests: 1 });
     assert.deepEqual(pageErrors, []);
   } finally {
     await context.close();
