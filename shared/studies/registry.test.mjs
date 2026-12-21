@@ -65,6 +65,35 @@ assert.ok(validateStudyRegistration({
 assert.deepEqual(validateStudyRegistration(probability), []);
 assert.deepEqual(validateStudyRegistration(mt201), []);
 assert.deepEqual(validateStudyRegistry([probability, mt201]), []);
+
+// Future courses must declare their capability surface explicitly. An empty
+// list is a valid, deliberate declaration; omission must fail closed.
+const futureCourse = {
+  descriptor: {
+    id: "future-course",
+    title: "Future Course",
+    description: "A newly registered course",
+    route: "/future-course/",
+    status: "planned",
+    capabilities: [],
+  },
+  content: [{
+    id: "future-course",
+    disciplineId: "future-course",
+    kind: "course",
+    title: "Future Course",
+    capabilities: [],
+  }],
+  pathways: [],
+};
+assert.deepEqual(validateStudyRegistration(futureCourse), []);
+const undeclaredFutureCourse = {
+  ...futureCourse,
+  content: [{ ...futureCourse.content[0], capabilities: undefined }],
+};
+assert.ok(validateStudyRegistration(undeclaredFutureCourse)
+  .some((error) => error.includes("must explicitly declare capabilities")));
+assert.deepEqual(validateStudyRegistry([probability, mt201, futureCourse]), []);
 assert.deepEqual(uniquePathwayContentRefs([probability]), [
   { disciplineId: "probability", contentId: "sample-space" },
   { disciplineId: "probability", contentId: "conditional" },

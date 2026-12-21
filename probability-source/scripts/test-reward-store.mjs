@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import vm from "node:vm";
-import ts from "typescript";
+import { createRequire } from "node:module";
 import {
   buildRewardRecords,
   sanitiseRewardRecords,
@@ -13,6 +13,9 @@ import { dayKey } from "../../shared/studies/engine/time.ts";
 import { createStorageGuard } from "../../shared/studies/storage-guard.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
+const require = createRequire(import.meta.url);
+const ts = require("typescript");
+assert.ok(ts.ModuleKind?.CommonJS !== undefined, "CommonJS module kind must be available from the TypeScript CommonJS API");
 const source = readFileSync(join(here, "../app/lib/store.ts"), "utf8");
 const compiled = ts.transpileModule(source, {
   compilerOptions: {

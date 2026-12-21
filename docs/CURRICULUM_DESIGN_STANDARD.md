@@ -208,6 +208,38 @@ Use the response format appropriate to the skill: numerical response, short answ
 
 ---
 
+### 4.5 Verify depth behind every canonical item
+
+A name in a heading, glossary, list, coverage matrix or quiz stem does not establish teaching. For each in-scope canonical concept, method, illustration or problem family, the author must point to the actual teaching and demonstrate what a learner can do with it. Use the owning discipline's existing coverage ledger and evidence fields. Do not create a parallel registry.
+
+For each essential item, record the reference and section, scope decision, observable outcome, and exact locators for the following evidence where applicable.
+
+- **Explanation** — state the idea, its assumptions, why it matters and when it fails or does not apply. Define symbols and connect the idea to prerequisites.
+- **Illustration** — provide a labelled, readable figure, diagram, table, simulation or other representation suited to the subject. Explain what changes, what stays fixed and how the representation supports the conclusion. A paragraph naming a graph or a list of calculation steps does not count as a graph. If a figure is unnecessary, record why and link the equivalent teaching evidence. Verify the representation in the learner-facing view, including an accessible description.
+- **Worked example** — give the actual inputs, goal, method choice, intermediate reasoning, result and a check or interpretation. Include a meaningful variation or boundary case when it changes the method. Naming a famous example or presenting its answer alone does not count.
+- **Independent practice** — link specific problem IDs and solutions to the outcome. Include the applicable routine, interpretation, construction or proof, error diagnosis and transfer families. Repeated numerical substitutions count as one family. Explain any omitted family.
+- **Assessment and recovery** — link a checkpoint that requires the claimed skill without giving away the method, plus feedback or a retry path for likely errors.
+
+For a widely taught named result or example, inspect a suitable syllabus or textbook and record its exact location. Decide whether it is core, enrichment or outside the declared course scope. Teach core items through their reasoning and standard uses. Record reasons for excluding commonly expected material. Lists of famous names, fixed example counts and copied textbook exercises are not substitutes for this decision.
+
+For example, a projection lesson can show a labelled vector and its perpendicular residual, explain the orthogonality condition, work the projection calculation, and ask learners to diagnose a nonorthogonal residual or project onto a different line. Link the actual lesson, figure and problem IDs in the ledger. This is an illustration of the evidence expected, not a mandatory template for every subject.
+
+### 4.6 Review the evidence as a learner
+
+Before marking an item covered, a reviewer must open the rendered lesson and follow its prerequisite path. Check that figures render and labels agree with the text, solve the selected problems without the answer visible, and compare the reasoning with the stored solution. Check assumptions, dimensions or units, edge cases and a plausible wrong answer where relevant. Record the reviewer, date, IDs, findings and disposition in the existing review record or PR.
+
+Use **covered** only when the evidence supports the claimed outcome. Mark missing, shallow, incorrect or unreviewed material explicitly and link the follow-up. If the course intentionally excludes an item, record the scope rationale. Structural validation can check links and required fields. It cannot certify mathematical correctness or instructional depth.
+
+### 4.7 Require the reasoning between steps
+
+For each central theorem, method or model, show how the conclusion follows at the intended course level. Identify the question, state the hypotheses, explain why the method applies, show the consequential intermediate steps and check the result. Give a proof, derivation, visual argument or clearly labelled intuition appropriate to the outcome. State where a proof is deferred and what learners may assume.
+
+Review worked examples for jumps such as “so”, “by the rule” or a direct jump to the answer. Ask what a learner would need to infer at that point. Explain the step or link a taught prerequisite when it carries the main intellectual work. Include a contrasting case in which the method fails or gives no conclusion where that distinction matters.
+
+For example, a calculus lesson on the Fundamental Theorem should connect the difference quotient of an accumulated area to the average value on a shrinking interval. A curve-sketching lesson should build and interpret a sign chart. A series lesson should justify the chosen test and show what an inconclusive result means. An answer-only illustration does not establish these outcomes.
+
+Record a reasoning locator for each essential outcome in the existing evidence map. During review, remove the final answer and check whether the learner has been taught enough to reconstruct the method and explain the result. Mark unresolved gaps explicitly.
+
 ## 5. Build a climbable problem path
 
 The problem sequence is not merely an examination appended to a lesson. It is one of the main ways the learner acquires the skill.
@@ -415,6 +447,9 @@ Every substantial curriculum PR should provide evidence for the following:
 
 - [ ] **Framework use:** applicable official/professional/discipline frameworks were selected and inspected at the relevant edition/sections; their requirements changed or confirmed concrete scope/outcome decisions.
 - [ ] **Scope audit:** authoritative textbooks, syllabi, standards or other suitable references were inspected; the declared course boundary is clear.
+- [ ] **Depth evidence:** each essential canonical item has a reference, outcome and resolvable teaching, illustration, worked-example and independent-practice evidence where applicable. Omissions and scope decisions are explained.
+- [ ] **Rendered evidence:** the learner-facing view displays the intended representations and accessible explanations.
+- [ ] **Cold review:** the reviewer recorded problem IDs, assumptions, independently checked reasoning and unresolved gaps.
 - [ ] **Canonical coverage:** standard concepts, theorems/methods, illustrations, worked examples and recognised problem families are mapped in the existing coverage ledger.
 - [ ] **Learning outcomes:** the skills expected of the learner are observable and linked to the lessons and problems that teach them.
 - [ ] **Prerequisite sequence:** dependencies are explicit and the core path has no hidden knowledge jumps.
