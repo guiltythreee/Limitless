@@ -1,0 +1,221 @@
+#!/usr/bin/env node
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const { Request, Response } = globalThis;
+const { collectAssets } = require('../offline-manifest.cjs');
+
+const root = path.resolve(__dirname, '../../..');
+const app = path.join(root, 'tools/math');
+const manifest = JSON.parse(fs.readFileSync(path.join(app, 'offline-manifest.json'), 'utf8'));
+const expectedAssets = collectAssets();
+
+assert.equal(manifest.schemaVersion, 1);
+assert.deepEqual(manifest.assets, expectedAssets, 'the committed offline manifest must match the current static dependency closure');
+assert.ok(manifest.assets.includes('/tools/math/'));
+assert.ok(manifest.assets.includes('/tools/math/index.html'));
+assert.ok(manifest.assets.includes('/tools/math/storage.js'));
+assert.ok(manifest.assets.includes('/tools/math/game.js'));
+assert.ok(manifest.assets.includes('/tools/math/engine.js'));
+assert.ok(manifest.assets.includes('/tools/math/learning-intelligence.mjs'));
+assert.ok(manifest.assets.includes('/tools/math/math-rewards.mjs'));
+assert.ok(manifest.assets.every(asset => asset.startsWith('/tools/math/')),
+  'every offline asset must be inside the Math Trainer service-worker scope');
+assert.ok(!manifest.assets.includes('/site-theme.js'));
+assert.ok(!manifest.assets.includes('/theme-backgrounds.css'));
+assert.ok(manifest.assets.includes('/tools/math/offline-sw.js'));
+assert.ok(manifest.assets.includes('/tools/math/offline.js'));
+assert.ok(!manifest.assets.some(asset => /(^|\/)supabase\//i.test(asset)), 'Supabase integration code must not be cached');
+assert.ok(!manifest.assets.some(asset => /(?:^|\/)(?:auth|uploads|private|user-data)(?:\/|$)|\.(?:pdf|epub)$/i.test(asset)),
+  'auth state, private records and user-uploaded source files must not enter the pack');
+assert.ok(!manifest.assets.some(asset => /\/tests?\/|\.cjs$/i.test(asset)), 'test and build tooling must not enter the pack');
+
+const totalBytes = manifest.assets.reduce((sum, asset) => {
+  const file = path.join(root, asset.replace(/^\//, ''));
+  return sum + (fs.existsSync(file) && fs.statSync(file).isFile() ? fs.statSync(file).size : 0);
+}, 0);
+assert.ok(totalBytes < 6 * 1024 * 1024, 'the static Math Trainer pack should remain small enough for a normal browser download');
+
+const html = fs.readFileSync(path.join(app, 'index.html'), 'utf8');
+assert.match(html, /id=["']btn-offline-pack["']/);
+assert.match(html, /id=["']offline-pack-status["']/);
+assert.match(html, /offline\.js/);
+assert.match(html, /Offline access/i);
+assert.match(html, /does not include progress, authentication state or uploaded files/i);
+
+const workerSource = fs.readFileSync(path.join(app, 'offline-sw.js'), 'utf8');
+assert.match(workerSource, /STAGE_PREFIX/);
+assert.match(workerSource, /PACK_PREFIX/);
+assert.match(workerSource, /\.offline-pack-complete/);
+assert.match(workerSource, /if \(await oldCache\.match\(MARKER_URL\)\) await caches\.delete\(name\)/);
+assert.match(workerSource, /request\.method !== 'GET'/);
+assert.match(workerSource, /manifest\.assets\.map/);
+assert.match(workerSource, /outside the service-worker scope/);
+assert.match(workerSource, /INTERNAL_HEADER/);
+
+class MemoryCache {
+  constructor(name, owner) { this.name = name; this.owner = owner; this.entries = new Map(); }
+  key(input) { return typeof input === 'string' ? input : input.url; }
+  async put(input, response) {
+    const key = this.key(input);
+    if (this.owner.failFinalCopy && this.name.startsWith('limitless-math-offline-pack-') && !key.endsWith('.offline-pack-complete')) {
+      throw new Error('simulated cache promotion failure');
+    }
+    this.entries.set(key, response.clone());
+  }
+  async match(input, options = {}) {
+    const key = this.key(input);
+    if (this.entries.has(key)) return this.entries.get(key).clone();
+    if (options.ignoreSearch) {
+      const target = new URL(key);
+      for (const [candidate, response] of this.entries) {
+        const parsed = new URL(candidate);
+        if (parsed.origin === target.origin && parsed.pathname === target.pathname) return response.clone();
+      }
+    }
+    return undefined;
+  }
+  async keys() { return [...this.entries.keys()].map(key => new Request(key)); }
+}
+class MemoryCacheStorage {
+  constructor() { this.items = new Map(); this.failFinalCopy = false; }
+  async open(name) {
+    if (!this.items.has(name)) this.items.set(name, new MemoryCache(name, this));
+    return this.items.get(name);
+  }
+  async delete(name) { return this.items.delete(name); }
+  async keys() { return [...this.items.keys()]; }
+}
+
+async function testServiceWorker() {
+const handlers = {};
+const cacheStorage = new MemoryCacheStorage();
+const scope = 'https://limitless.test/tools/math/';
+const manifestUrl = new URL('offline-manifest.json', scope).href;
+const markerUrl = new URL('.offline-pack-complete', scope).href;
+let currentManifest = {
+  schemaVersion: 1,
+  assets: ['/tools/math/', '/tools/math/index.html', '/tools/math/game.js', '/tools/math/offline-manifest.json'],
+};
+let failAsset = '/tools/math/game.js';
+let offline = false;
+const fetchMock = async (input) => {
+  const url = typeof input === 'string' ? input : input.url;
+  if (offline) throw new Error('network unavailable');
+  if (url === manifestUrl) return new Response(JSON.stringify(currentManifest), { status: 200 });
+  if (failAsset && new URL(url).pathname.endsWith(failAsset)) throw new Error('simulated interrupted download');
+  return new Response('asset:' + url, { status: 200 });
+};
+const self = {
+  registration: { scope },
+  location: { origin: 'https://limitless.test' },
+  clients: { claim: async () => {} },
+  skipWaiting: async () => {},
+  addEventListener(name, handler) { handlers[name] = handler; },
+};
+vm.runInNewContext(workerSource, {
+  self,
+  caches: cacheStorage,
+  fetch: fetchMock,
+  URL,
+  Request,
+  Response,
+  Date,
+  Promise,
+  Number,
+  Array,
+  JSON,
+  Error,
+});
+
+async function message(type) {
+  const messages = [];
+  let waitUntilPromise = null;
+  handlers.message({
+    data: { type },
+    ports: [{ postMessage(value) { messages.push(value); } }],
+    waitUntil(promise) { waitUntilPromise = promise; },
+  });
+  if (waitUntilPromise) await waitUntilPromise;
+  return messages;
+}
+
+const oldCache = await cacheStorage.open('limitless-math-offline-pack-1');
+await oldCache.put(markerUrl, new Response(JSON.stringify({ id: '1', completedAt: 1, assetCount: 2 })));
+await oldCache.put(new URL('index.html', scope).href, new Response('previous complete pack'));
+
+const failedMessages = await message('DOWNLOAD_OFFLINE_PACK');
+assert.ok(failedMessages.some(item => item.type === 'ERROR'));
+assert.ok((await cacheStorage.keys()).includes('limitless-math-offline-pack-1'),
+  'an interrupted replacement must preserve the previous complete pack');
+assert.ok(!(await cacheStorage.keys()).some(name => name.startsWith('limitless-math-offline-stage-')),
+  'an interrupted staging cache must be discarded');
+
+failAsset = null;
+cacheStorage.failFinalCopy = true;
+const promotionFailure = await message('DOWNLOAD_OFFLINE_PACK');
+assert.ok(promotionFailure.some(item => item.type === 'ERROR'));
+assert.ok((await cacheStorage.keys()).includes('limitless-math-offline-pack-1'),
+  'a failed promotion must also preserve the previous complete pack');
+cacheStorage.failFinalCopy = false;
+const completedMessages = await message('DOWNLOAD_OFFLINE_PACK');
+assert.ok(completedMessages.some(item => item.type === 'COMPLETE'));
+const cacheNames = await cacheStorage.keys();
+assert.equal(cacheNames.filter(name => name.startsWith('limitless-math-offline-pack-')).length, 1,
+  'the new complete pack becomes active and the old complete pack is removed only afterwards');
+const activeName = cacheNames.find(name => name.startsWith('limitless-math-offline-pack-'));
+const activeCache = await cacheStorage.open(activeName);
+assert.ok(await activeCache.match(markerUrl), 'the completion marker is written after every asset has been copied');
+assert.ok(await activeCache.match(new URL('index.html', scope).href));
+
+offline = true;
+let fetchResponse = null;
+handlers.fetch({
+  request: new Request(new URL('index.html', scope).href),
+  respondWith(promise) { fetchResponse = promise; },
+});
+assert.ok(fetchResponse, 'the service worker must handle cached static asset requests');
+assert.equal(await (await fetchResponse).text(), 'asset:' + new URL('index.html', scope).href);
+
+const statusMessages = await message('CHECK_OFFLINE_PACK');
+assert.ok(statusMessages.some(item => item.type === 'PACK_STATUS' && item.ready));
+
+// A user-requested refresh must fetch the latest manifest rather than reusing
+// the manifest stored inside the previous completed pack.
+offline = false;
+currentManifest = {
+  ...currentManifest,
+  assets: [...currentManifest.assets, '/tools/math/new-runtime-asset.js'],
+};
+const refreshedMessages = await message('DOWNLOAD_OFFLINE_PACK');
+assert.ok(refreshedMessages.some(item => item.type === 'COMPLETE'));
+const refreshedName = (await cacheStorage.keys()).find(name => name.startsWith('limitless-math-offline-pack-'));
+const refreshedCache = await cacheStorage.open(refreshedName);
+assert.ok(await refreshedCache.match(new URL('new-runtime-asset.js', scope).href),
+  'refresh must download newly listed runtime assets');
+offline = true;
+let apiResponse = null;
+handlers.fetch({
+  request: new Request(new URL('/supabase/rest/v1/progress', scope).href),
+  respondWith(promise) { apiResponse = promise; },
+});
+assert.ok(apiResponse, 'same-origin API requests may pass through the worker');
+await assert.rejects(() => apiResponse, /network unavailable/,
+  'private API responses must not be served from the static offline cache');
+let postIntercepted = false;
+handlers.fetch({
+  request: new Request(new URL('offline-manifest.json', scope).href, { method: 'POST' }),
+  respondWith() { postIntercepted = true; },
+});
+assert.equal(postIntercepted, false, 'non-GET requests must bypass offline asset caching');
+
+console.log('PASS: Math Trainer offline manifest excludes user/auth data and cache replacement is interruption-safe.');
+}
+
+testServiceWorker().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
