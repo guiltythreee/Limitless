@@ -28,7 +28,9 @@ test("production smoke covers all five generated modules, Guesstimation and the 
     assert.ok(routesBlock[1].includes(route), `production smoke is missing ${route}`);
   }
   assert.match(verifier, /Cloudflare-Workers-Version-Overrides/, "smoke requests must target the exact deployed Worker version");
-  const published = verifier.match(/const publishedDirectories = \[([\s\S]*?)\];/);
+  const publishedStart = verifier.indexOf("const publishedDirectories = [");
+  const publishedEnd = verifier.indexOf("];", publishedStart);
+  const published = publishedStart >= 0 && publishedEnd >= 0 ? verifier.slice(publishedStart, publishedEnd + 2) : "";
   assert.ok(published, "asset policy must declare published directories");
   assert.ok(published[1].includes('"tools/lectern/"'), "Lectern must remain a published static directory");
   assert.ok(published[1].includes('"guesstimation/"'), "Guesstimation must remain a published static directory");
