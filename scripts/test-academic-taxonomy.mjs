@@ -258,8 +258,8 @@ const subjects = branches.flatMap((branch) => branch.subjects);
 assert.equal(subjects.filter((item) => item.status === "available").length, 8, "Mathematics must expose eight available study routes");
 assert.equal(subjects.filter((item) => item.status === "planned").length, 23, "Mathematics must retain 23 planned subjects");
 assert.equal(subjects.filter((item) => item.curriculumReadiness === "published").length, 2, "Mathematics must identify two published curricula");
-assert.equal(subjects.filter((item) => item.curriculumReadiness === "partial").length, 6, "Mathematics must identify five partial curricula, including Game Theory, Combinatorics and Guesstimation");
-assert.equal(subjects.filter((item) => item.curriculumReadiness === "empty").length, 0, "Statistics is the only empty Mathematics route");
+assert.equal(subjects.filter((item) => item.curriculumReadiness === "partial").length, 6, "Mathematics must identify six partial curricula, including Game Theory, Combinatorics, Guesstimation and Statistics");
+assert.equal(subjects.filter((item) => item.curriculumReadiness === "empty").length, 0, "Statistics has partial published content; no Mathematics route should remain empty");
 assert.ok(mathematics.includes("9 academic branches · 8 existing study spaces · 23 planned subjects"), "Mathematics directory summary must match the current taxonomy counts");
 const readinessLabels = new Map([
   ["published", "Curriculum published"],
