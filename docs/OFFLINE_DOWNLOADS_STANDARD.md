@@ -1,0 +1,62 @@
+# Limitless offline downloads: product and engineering standard
+
+**Purpose:** Add downloads only where an offline artifact delivers a complete learner outcome. Do not add a download button to every section for visual consistency.
+
+## Decision rules
+
+1. **Choose the artifact around the learner task.** Download a problem, lesson, paper, practice pack or standalone page—not an entire application by default.
+2. **Separate content from progress.** Static content and learner state have different lifecycles. Do not embed credentials, authentication state, Supabase records or cloud-sync state in a download.
+3. **Preserve stable identity.** Structured packs need schema version, stable topic/problem IDs, source/update metadata and explicit prerequisites where relevant.
+4. **Make the offline boundary explicit.** Reading, editing, saving drafts and executing code are separate capabilities. A cached statement does not imply an available compiler or online-judge verdict.
+5. **Fail closed on incomplete packaging.** Validate every required asset, module dependency and resource URL. Report unavailable assets; never label a partial package complete.
+6. **Use existing storage and recovery systems.** Prefer established IndexedDB and storage-health abstractions for structured learner packages. Do not create a second cache/database or silently sync local packages to the cloud.
+7. **Test the real offline path.** Download while online, reopen in a fresh browser context with network disabled, exercise navigation and interactions, and assert there are no failed required-resource requests or page errors.
+8. **Prefer open, reusable tooling.** Before implementing a packager or renderer, inspect current repository implementations and compatible open-source alternatives. Record immutable version/commit and licence evidence for adopted components.
+
+## Current decision matrix
+
+| Area | Best offline artifact | Current state | Decision |
+|---|---|---|---|
+| Codeforces practice | Selected problem packages with statements, embedded assets, public samples and local drafts; separate local custom tests | Implemented. IndexedDB package library and offline reading work. Custom tests are stored separately in IndexedDB v2. Execution still uses external Judge0 CE and requires internet. | Keep extending the existing workspace. Never claim offline execution or an official verdict from local tests. |
+| Maths Trainer | Downloadable practice pack with questions and local-first progress backup/restore | Offline pack and browser round-trip acceptance are merged and production-tested. | Keep the existing pack format and storage boundaries. Extend only when a new exercise type requires it. |
+| Guesstimation | Single-file HTML lesson/practice experience | Implemented; offline Chromium acceptance passed. | Good fit for standalone HTML because its lesson page is self-contained and has no cloud-progress dependency. |
+| Calculus | Single-file HTML course copy with lessons, formulas, figures and interactive practice | Implemented in PR #1056; disconnected-browser acceptance passed. | Use the shared standalone exporter. External links require internet; downloaded content does not sync progress. |
+| Game Theory | Single-file HTML course copy with stages, topics, lessons and answer disclosures | Implemented in PR #1056; three stages, seven topics and 17 lessons passed disconnected-browser acceptance. | Use the shared standalone exporter. The external Evolution of Trust simulation and publisher resources require internet. |
+| Probability | Selected topic/lesson data pack, not a copy of the Next.js application | Static export exists; full-app offline package is not implemented. | Wait for stable lesson manifests and explicit local-progress boundaries. |
+| Statistics | Selected topic/lesson data pack, not a copy of the Next.js application | Static export exists; full-app offline package is not implemented. | Export selected datasets/exercises only when the learner outcome is clear. |
+| Linear Algebra | Topic/lesson data pack with formulas, figures and exercises | Static export exists; full-app offline package is not implemented. | Preserve renderer and progress contracts rather than cloning the app shell. |
+| Logical Reasoning | Problem-set pack with answer/explanation separation | Static export exists; full-app offline package is not implemented. | Candidate for selected problem sets once stable IDs and answer-reveal behavior are portable. |
+| Metallurgy | Individual paper/solution downloads and course-scoped packs | Static export and MT200 papers/model solutions exist. | Prefer paper/solution-scoped files or course packs; do not package the whole app as one HTML file. |
+| Quant Trading | Course-specific notes and exercises only where distinct from Mathematics | Mathematics owns general probability/statistics/linear algebra content. | Avoid duplicate downloads of shared Mathematics material; package only genuinely Quant Trading-specific material. |
+
+## Implementation standards
+
+### Standalone HTML
+
+Use when the page is self-contained and can preserve its complete task flow without authentication, remote APIs or cloud progress. Reuse `shared/offline/standalone-export.js`. Embed same-origin CSS, scripts, static module dependencies, fonts and images. Preserve third-party notices and licence attribution.
+
+Reject dynamic imports, cycles, bare package imports and unresolved `import.meta` asset paths unless a deliberate bundling strategy handles them. Do not silently omit required assets. Clearly label external links/simulations that still require internet. Do not include credentials or learner progress.
+
+The acceptance test must download the actual file, reopen it with network disabled, exercise navigation/math/practice interactions, and inspect failed requests and page errors. Guesstimation, Calculus and Game Theory currently pass this path.
+
+### Structured course/problem packs
+
+Use for content that belongs to a larger application or has stable domain identity. Include only the content required for the learner task. Keep drafts, bookmarks, mastery, revision state and cloud sync separate unless the product explicitly defines a portable progress format. Refresh must preserve learner-authored data and the last-known-good package.
+
+For Codeforces, keep problem packages and custom tests separate: custom tests are local learner data in their own IndexedDB store, while the problem package stores the public statement/assets/samples. Running custom tests still requires the configured online execution provider.
+
+### Code execution
+
+Never imply that a problem download includes an execution runtime. Online Judge0 execution sends source and inputs to the configured provider. A local compiler must pass the shared GNU++17 compatibility corpus, memory/time/output limits, security and offline-cache tests before production integration. PBDS and other unsupported GNU extensions must be labelled remote-only. A local sample pass is not a Codeforces verdict.
+
+### Release and ownership
+
+The curriculum module owns content, stable IDs, prerequisites and learning contracts. The root application owns routes and deployment. The existing exporter owns standalone packaging; the existing IndexedDB/storage-health layer owns structured offline packages. Keep these boundaries intact.
+
+The five static-export modules remain subject to the exact-source freshness guard. Offline-download work must not bypass that release gate or publish source workspaces, build caches or experimental compiler assets.
+
+## Deferred work
+
+- Structured lesson/problem packs for the five Next.js course modules after stable manifests and progress boundaries exist.
+- Cross-browser, low-memory and offline-first cache recovery tests for any local WASM compiler.
+- A self-hosted Judge0 CE backend remains a separate online execution infrastructure decision.
