@@ -41,7 +41,7 @@ Keep these implementation facts current as the workspace evolves.
 
 Build an integrated Codeforces practice environment inside Limitless. A learner should be able to open a problem from the existing Codeforces catalogue, read it, write and run C++17 code, save their work, and practise without being forced to switch between Limitless and Codeforces for the normal practice loop.
 
-Extend that same workspace with an offline problem library: while online, learners select and download individual problems or sets; later, they can browse those downloaded problems, read statements, open the coding workspace, and use available test cases without an internet connection.
+Extend that same workspace with an offline problem library: while online, learners select and download individual problems or sets; later, they can browse downloaded problems, read statements, open the coding workspace, save drafts, and create or edit custom tests without an internet connection. Running code still requires the configured online Judge0 service until a validated local runtime is shipped.
 
 Do not create a parallel Codeforces catalogue or a second coding workspace. Extend the existing Codeforces Red / Practice experience and preserve its current navigation and visual language.
 
@@ -81,7 +81,7 @@ Before changing this work, inspect the current PR branch and current `main`, rep
 - Show download state and allow learners to open, remove, or refresh a downloaded package.
 - Open a downloaded problem with no network connection.
 - Keep the statement readable, including images and formatting where practical.
-- Store problem metadata, constraints, public sample inputs/outputs, and any learner-added test cases.
+- Store problem metadata, constraints and public sample inputs/outputs in the problem package. Store learner-authored custom tests separately in the `customTests` IndexedDB object store.
 - Open the same coding workspace from an offline problem.
 - Save and restore drafts locally while offline.
 - Run available tests offline only when an actual local/browser execution runtime is installed and supported; otherwise clearly distinguish saved/offline workspace availability from execution availability.
@@ -96,7 +96,7 @@ A downloaded package should contain, at minimum:
 - Statement assets required for offline rendering, with safe relative references.
 - Public sample tests.
 - Download timestamp and source/update metadata.
-- Optional learner-authored tests, stored without overwriting source samples.
+- Do not embed learner-authored custom tests in the source problem package; they have a separate local store and lifecycle.
 
 Use stable IDs and versioned package formats. Downloads must be atomic: a partially downloaded or invalid package must not appear as a usable offline problem. Refreshing a package must preserve learner drafts and custom tests. Removing a package must not silently remove drafts or unrelated progress.
 
@@ -127,7 +127,7 @@ Do not bundle a large compiler/runtime into the first offline problem-download r
 ## Test cases and Codeforces limitations
 
 - Public sample tests can be extracted and included in downloaded packages.
-- Learners can add their own test cases for offline use.
+- Learners can create, edit and save custom test cases while offline; executing them still uses Judge0 and requires internet until a validated local runtime is shipped.
 - Do not promise hidden tests: Codeforces does not generally expose hidden judge test data for arbitrary problems.
 - Clearly label sample tests as samples; passing samples does not imply accepted status.
 - Offline execution results must not be represented as official Codeforces verdicts.
@@ -151,7 +151,7 @@ Keep the workspace provider configurable. Do not make offline package functional
 
 1. **Complete and integrate the existing workspace (PR #1011).** Validate the exact head against current `main`, retain all working functionality, and make the real workspace usable.
 2. **Add selected problem downloads and My Offline Problems.** Store complete, versioned packages atomically.
-3. **Make downloaded statements, public samples, local drafts and learner-added tests usable offline.**
+3. **Make downloaded statements, public samples, local drafts and custom-test storage/editing usable offline.** Keep code execution explicitly online until a local runtime passes validation.
 4. **Evaluate offline execution separately.** Compare WebAssembly compiler/runtime download size and browser support against an installable local toolchain. Ask for a product decision if trade-offs are material.
 5. **Move online execution to self-hosted Judge0 CE.** Preserve the execution adapter so this is a backend/configuration migration, not a workspace rewrite.
 
@@ -172,7 +172,7 @@ Do not delay steps 2–3 while waiting for self-hosted Judge0. Do not delay the 
 - Learner can download one problem and a selected set.
 - Download progress/failure is clear; incomplete packages are not listed as ready.
 - Downloaded problems open with network disabled, including statement assets and samples.
-- Drafts and custom tests can be created, saved, reopened, and edited offline.
+- Drafts and custom tests can be created, saved, reopened and edited offline. The UI must clearly state that Judge0 execution requires internet.
 - Refreshing a package preserves learner work.
 - Removing a package has clearly defined effects and does not silently delete drafts/progress.
 - Quota/corruption/upgrade errors are recoverable and never silently reset data.
