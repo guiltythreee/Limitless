@@ -70,11 +70,15 @@
     }
 
     const sameOrigin = url.origin === window.location.origin;
-    const response = await fetch(url.href, {
+    const requestOptions = {
       mode: sameOrigin ? "same-origin" : "cors",
       credentials: sameOrigin ? "same-origin" : "omit",
       cache: "force-cache"
-    });
+    };
+    if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function") {
+      requestOptions.signal = AbortSignal.timeout(20_000);
+    }
+    const response = await fetch(url.href, requestOptions);
     if (!response.ok) {
       throw new Error("Could not retrieve offline dependency (" + response.status + "): " + url.href);
     }
@@ -96,14 +100,14 @@
     return blob.text();
   }
 
-  async function inlineCss(css, stylesheetUrl, prefixes, budget, visited) {
+  async function inlineCss(css, stylesheetUrl, prefixes, budget, visited, options) {
     const importPattern = /@import\s+(?:url\(\s*)?(['"]?)([^'")\s;]+)\1\s*\)?\s*([^;]*);/gi;
     css = await replaceAsync(css, importPattern, async function (match) {
       const importedUrl = new URL(match[2], stylesheetUrl);
       if (visited.has(importedUrl.href)) return "";
       visited.add(importedUrl.href);
       const importedCss = await fetchText(importedUrl.href, prefixes, budget);
-      const resolvedCss = await inlineCss(importedCss, importedUrl.href, prefixes, budget, visited);
+      const resolvedCss = await inlineCss(importedCss, importedUrl.href, prefixes, budget, visited, options);
       const media = (match[3] || "").trim();
       return media ? "@media " + media + " {\n" + resolvedCss + "\n}" : resolvedCss;
     });
@@ -113,11 +117,15 @@
       const raw = match[2].trim();
       if (!raw || /^(?:data:|blob:|#)/i.test(raw)) return match[0];
       const assetUrl = new URL(raw, stylesheetUrl);
+      const extension = assetUrl.pathname.toLowerCase().split(".").pop();
+      if (options && options.skipLegacyFontFallbacks && (extension === "ttf" || extension === "woff")) {
+        const mime = extension === "ttf" ? "font/ttf" : "font/woff";
+        return 'url("data:' + mime + ';base64,")';
+      }
       try {
         const asset = await fetchBlob(assetUrl.href, prefixes, budget);
         return 'url("' + await blobToDataUrl(asset) + '")';
       } catch (error) {
-        const extension = assetUrl.pathname.toLowerCase().split(".").pop();
         const isOptionalLegacyFont = (extension === "ttf" || extension === "woff") &&
           error && /\(404\)/.test(error.message || "");
         if (isOptionalLegacyFont) {
@@ -130,12 +138,12 @@
     return css;
   }
 
-  async function inlineStylesheets(clone, prefixes, budget) {
+  async function inlineStylesheets(clone, prefixes, budget, options) {
     const links = Array.from(clone.querySelectorAll('link[rel~="stylesheet"][href]'));
     for (const link of links) {
       const url = new URL(link.getAttribute("href"), window.location.href);
       const css = await fetchText(url.href, prefixes, budget);
-      const resolved = await inlineCss(css, url.href, prefixes, budget, new Set([url.href]));
+      const resolved = await inlineCss(css, url.href, prefixes, budget, new Set([url.href]), options);
       const style = document.createElement("style");
       if (link.media) style.media = link.media;
       style.textContent = resolved;
@@ -143,7 +151,7 @@
     }
   }
 
-  async function inlineInlineStyles(clone, prefixes, budget) {
+  async function inlineInlineStyles(clone, prefixes, budget, options) {
     const blocks = Array.from(clone.querySelectorAll("style"));
     for (const style of blocks) {
       style.textContent = await inlineCss(
@@ -151,7 +159,8 @@
         window.location.href,
         prefixes,
         budget,
-        new Set()
+        new Set(),
+        options
       );
     }
 
@@ -160,7 +169,7 @@
       const value = element.getAttribute("style") || "";
       element.setAttribute(
         "style",
-        await inlineCss(value, window.location.href, prefixes, budget, new Set())
+        await inlineCss(value, window.location.href, prefixes, budget, new Set(), options)
       );
     }
 
@@ -234,8 +243,11 @@
       clone.querySelectorAll("[data-offline-export-status]").forEach(function (node) { node.remove(); });
       clone.querySelectorAll(HELPER_SELECTOR).forEach(function (node) { node.remove(); });
 
-      await inlineStylesheets(clone, prefixes, budget);
-      await inlineInlineStyles(clone, prefixes, budget);
+      const options = {
+        skipLegacyFontFallbacks: button.dataset.offlineExportSkipLegacyFonts === "true"
+      };
+      await inlineStylesheets(clone, prefixes, budget, options);
+      await inlineInlineStyles(clone, prefixes, budget, options);
       await inlineScripts(clone, prefixes, budget);
       await inlineMedia(clone, prefixes, budget);
 
