@@ -170,6 +170,13 @@ jobs:
       - name: Verify MT200 downloadable papers and solutions in static export
         working-directory: metallurgy-source
         run: node --experimental-strip-types scripts/test-mt200-practice-coverage.mjs --export
+      - name: Install the repository pinned Playwright browser tooling
+        run: npm ci --prefix tooling/web-quality --no-audit --no-fund
+      - name: Install Chromium for MT200 download acceptance
+        run: tooling/web-quality/node_modules/.bin/playwright install --with-deps chromium
+      - name: Exercise MT200 paper and solution downloads in Chromium
+        working-directory: metallurgy-source
+        run: node scripts/test-mt200-download-browser.mjs
       - name: Upload validated Metallurgy export
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
