@@ -39,3 +39,6 @@
 .downloads-muted { color:#9ca8ba; font-size:11px; }
 @media(max-width:720px) { .downloads-topbar { align-items:flex-start; flex-direction:column; } .downloads-summary { grid-template-columns:1fr; } .downloads-grid { grid-template-columns:1fr; } .downloads-main { padding-top:36px; } }
 @media(prefers-reduced-motion:reduce) { * { scroll-behavior:auto!important; transition:none!important; } }
+
+.downloads-remove { border-color:rgba(224,151,133,.35); background:rgba(87,38,43,.22); color:#f0b6a9; }
+.downloads-remove:hover { background:rgba(112,43,49,.4); border-color:rgba(240,170,154,.6); }
