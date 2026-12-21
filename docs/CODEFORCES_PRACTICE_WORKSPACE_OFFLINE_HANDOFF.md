@@ -1,6 +1,6 @@
 # Codeforces Practice Workspace and Offline Problem Library
 
-**Status:** The integrated workspace, offline problem library, package hardening, browser-storage protection, configurable Judge0 endpoint and learner-authored custom tests are merged. Relevant implementations: [PR #1011](https://github.com/guiltythreee/Limitless/pull/1011), [#1040](https://github.com/guiltythreee/Limitless/pull/1040), [#1042](https://github.com/guiltythreee/Limitless/pull/1042), [#1049](https://github.com/guiltythreee/Limitless/pull/1049) and [#1052](https://github.com/guiltythreee/Limitless/pull/1052). The current production Worker is `8d478f3f-c8d1-4463-a1d9-810918d52584`, deployed from main `d8f508bbbde4368172490342133d9c65541a06a8`.
+**Status:** The integrated workspace, offline problem library, package hardening, browser-storage protection, configurable Judge0 endpoint and learner-authored custom tests are merged. Relevant implementations: [PR #1011](https://github.com/guiltythreee/Limitless/pull/1011), [#1040](https://github.com/guiltythreee/Limitless/pull/1040), [#1042](https://github.com/guiltythreee/Limitless/pull/1042), [#1049](https://github.com/guiltythreee/Limitless/pull/1049), [#1052](https://github.com/guiltythreee/Limitless/pull/1052) and the [GNU++17 reference corpus in PR #1058](https://github.com/guiltythreee/Limitless/pull/1058). Current main is `41d2de04c53a3ea6d1032bf9adde525a4f333e9f`; the production Worker is `c9629052-1ec5-4c19-8741-0f1ca9e33eb9`, deployed by [run #50905531741](https://github.com/guiltythreee/Limitless/actions/runs/50905531741).
 
 **Current implementation:** PR #1011 provides the integrated Codeforces workspace and selected-problem offline library; PR #1040 hardens package validation, IndexedDB transaction handling, corruption recovery and refresh; PR #1042 exposes browser persistent-storage protection; PR #1049 makes the Judge0 CE base configurable; PR #1052 adds learner-authored custom tests in a separate IndexedDB store. The production editor still uses Judge0 CE for execution.
 
@@ -22,14 +22,14 @@ Validated implementation:
 - PR #1052 adds custom tests per Codeforces problem in a separate `customTests` IndexedDB object store, indexed by `problemId`. The additive database v1-to-v2 migration creates that store without deleting existing v1 problem packages. Custom tests can be created, edited, removed and run through the existing Judge0 path. They remain local to this device; running them sends source and inputs to the configured Judge0 service and requires internet.
 - PR #1058 adds six portable GNU++17 fixtures, a PBDS remote-only fixture, and compile-error/timeout/output-limit harness cases. The native GNU++17 runner is a reference baseline for local-compiler evaluation, not a browser compiler.
 - Exact-head validation for the merged workspace and storage changes includes cold-offline Playwright acceptance, package restoration, image embedding, draft restoration, transaction abort/corruption recovery, refresh failure/success, storage-protection grant/denial, and the v1-to-v2 custom-test migration preserving an existing downloaded package.
-- Production release [run #50893243752](https://github.com/guiltythreee/Limitless/actions/runs/50893243752), attempt 2, verified the Codeforces route/assets and deployed Worker `8d478f3f-c8d1-4463-a1d9-810918d52584`.
+- Production release [run #50905531741](https://github.com/guiltythreee/Limitless/actions/runs/50905531741) deployed main `41d2de04c53a3ea6d1032bf9adde525a4f333e9f` as Worker `c9629052-1ec5-4c19-8741-0f1ca9e33eb9`. It verified the Codeforces route and six Codeforces assets, all 18 published routes, the four central Downloads assets, excluded source/build paths, Open Source tooling, Maths Trainer browser/progress checks and the 353-document search index.
 
 ## Remaining release checks and limitations
 
 - **Compiler/runtime:** no production compiler is integrated or bundled in the browser. Online C++17 sample and custom-test execution uses the external Judge0 CE endpoint. Offline reading, drafts and custom-test storage work; compiling/running code still requires internet. Hidden Codeforces tests are not downloaded, and passing local samples/custom cases is not an official verdict.
-- **Judge0 live-origin validation:** production smoke verifies the published Codeforces route and assets, not a real compiler submission. Run a controlled C++17 sample from the deployed browser origin before claiming end-to-end execution acceptance; confirm CORS, availability, rate limits and provider privacy/retention.
+- **Judge0 live-origin validation (blocked):** [PR #1066](https://github.com/guiltythreee/Limitless/pull/1066) ran the real Chromium workspace flow against production with a fixed program that reads `21` and prints `42`. `OPTIONS /submissions` returned HTTP 200 and allowed the deployed origin; `GET /languages` returned HTTP 200. The actual browser `POST /submissions` response omitted `Access-Control-Allow-Origin`, so Chromium blocked it and the workspace showed `Failed to fetch`; no token was exposed to the browser, no result polling occurred and no compilation result was received. This is a CORS response-header failure, not evidence of a compiler defect. The read-only `/config_info` endpoint reports `enable_wait_result: false`, so `wait=true` is not an available fallback. Do not repeat live POSTs until the response CORS policy is corrected; the upstream may process a POST even though the browser cannot read the response.
 - **Local WASM evaluation:** [PR #1059](https://github.com/guiltythreee/Limitless/pull/1059) is an isolated Clang/WASI prototype using the shared compatibility corpus. It is not integrated into the production editor, is not an offline-first compiler, and does not establish full GNU++17/libstdc++ parity. Keep its route and toolchain assets out of production until compatibility, size, security, license, offline-cache and weak-device gates pass.
-- **Self-hosted Judge0 CE** remains a separate backend migration. Preserve the provider adapter so backend hosting can change without rewriting the workspace.
+- **Execution architecture:** the agreed direction is hybrid and provider-independent: browser-local WebAssembly compilation/execution for offline practice, plus an optional remote Judge0-compatible provider for online execution. The remote provider may remain external or be moved under Limitless control in a later infrastructure decision. Do not self-host Judge0, provision paid/hosted infrastructure or change provider requirements without explicit approval.
 - **Storage schemas:** the IndexedDB database is v2 with a separate `customTests` store; the downloadable problem-package schema remains v1. Do not conflate the database version with the package version or destructively rewrite saved packages.
 - Browser persistent storage is best-effort. Quota failures surface through the existing CP storage-health banner with a retry; browsers may decline persistent storage.
 - The offline library and Virtual Contests are siblings of the initially hidden practice workspace, not descendants. Preserve this navigation behavior.
@@ -136,16 +136,16 @@ Do not bundle a large compiler/runtime into the first offline problem-download r
 
 The current online integration uses an externally hosted Judge0 CE endpoint. This means online execution currently depends on that provider's availability, rate limits, CORS/configuration, and service policies.
 
-The agreed longer-term direction is to self-host the open-source Judge0 CE execution system on infrastructure controlled by Limitless, rather than writing a compiler or execution engine from scratch. This is a separate infrastructure milestone from the first offline library release.
+**Agreed target: a hybrid, provider-independent execution interface.** Keep the existing remote Judge0-compatible provider as the optional online path and evaluate a browser-local WebAssembly toolchain for offline practice. The current production editor still uses external Judge0 CE; the Clang/WASI prototype is not integrated.
 
 Target architecture:
-- Limitless workspace -> configurable execution API adapter.
-- Limitless-controlled API/queue and isolated execution workers.
-- Judge0 CE compiles and runs submitted source in a sandbox with resource limits.
-- Infrastructure includes the dependencies required by the chosen Judge0 deployment (for example queue/database components).
-- Submitted code must not gain unrestricted network access or access to application secrets, user data, or other executions.
+- Limitless workspace -> one provider-independent execution contract.
+- Remote adapter -> configured Judge0-compatible endpoint for online compilation/execution.
+- Browser-local adapter -> optional WebAssembly compiler/runtime for offline practice, loaded only after compatibility, size, browser-support and sandbox acceptance.
+- Both adapters return a common normalized result contract, while online and offline execution remain visibly distinct.
+- Final Codeforces submission remains a deliberate manual handoff; neither sample execution path is an official Codeforces verdict.
 
-Keep the workspace provider configurable. Do not make offline package functionality depend on self-hosting being completed.
+Keep offline problem packages independent of runtime availability. Preserve the provider adapter so remote execution providers can be changed without rewriting the Codeforces workspace. Do not self-host Judge0 or provision paid/hosted infrastructure without explicit approval.
 
 ## Scope and sequencing
 
@@ -153,7 +153,7 @@ Keep the workspace provider configurable. Do not make offline package functional
 2. **Add selected problem downloads and My Offline Problems.** Store complete, versioned packages atomically.
 3. **Make downloaded statements, public samples, local drafts and custom-test storage/editing usable offline.** Keep code execution explicitly online until a local runtime passes validation.
 4. **Evaluate offline execution separately.** Compare WebAssembly compiler/runtime download size and browser support against an installable local toolchain. Ask for a product decision if trade-offs are material.
-5. **Move online execution to self-hosted Judge0 CE.** Preserve the execution adapter so this is a backend/configuration migration, not a workspace rewrite.
+5. **Keep the remote online provider optional and configurable.** Evaluate any self-hosted Judge0 migration as a separate infrastructure decision requiring explicit approval; do not make the first offline package release depend on it.
 
 Do not delay steps 2–3 while waiting for self-hosted Judge0. Do not delay the online workspace while designing a full compiler platform.
 
@@ -195,4 +195,4 @@ Do not delay steps 2–3 while waiting for self-hosted Judge0. Do not delay the 
 - Preserve existing user data. Back up a successfully compiling/working version before further risky changes.
 - Do not deploy production, change secrets, apply database migrations, or make destructive data changes without explicit authorization.
 - Do not assume GitHub Copilot access or depend on Copilot services.
-- Do not install or self-host a compiler as part of the initial offline-library milestone.
+- Keep the browser-local compiler evaluation isolated from production until bundle-size, GNU++17 compatibility, sandbox, offline-cache and weak-device acceptance pass. Do not provision a paid or hosted runtime without explicit approval.
