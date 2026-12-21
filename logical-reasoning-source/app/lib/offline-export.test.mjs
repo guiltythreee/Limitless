@@ -47,6 +47,37 @@ test("escapes script-closing content before embedding question data", () => {
   assert.equal(parsed.questions[0].item.question, "</script><script>window.compromised=true</script>");
 });
 
+test("preserves multi-select and numeric grading metadata", () => {
+  const multi = {
+    ...question,
+    key: "grid-matching:2",
+    item: {
+      question: "Select both valid deductions.",
+      options: ["A", "B", "C"],
+      answer: 0,
+      answers: [0, 2],
+      explanation: "Both A and C follow.",
+    },
+  };
+  const numeric = {
+    ...question,
+    key: "fermi-estimation:1",
+    item: {
+      question: "Enter the estimate.",
+      options: [],
+      answer: 0,
+      numericAnswer: { value: 42, tolerance: 0.5, unit: "people" },
+      explanation: "The estimate is approximately 42 people.",
+    },
+  };
+  const html = createOfflineQuestionSetHtml([multi, numeric], "Mixed practice");
+  const payload = html.match(/<script type="application\/json" id="offline-question-data">([\s\S]*?)<\/script>/);
+  assert.ok(payload);
+  const parsed = JSON.parse(payload[1]);
+  assert.deepEqual(parsed.questions[0].item.answers, [0, 2]);
+  assert.deepEqual(parsed.questions[1].item.numericAnswer, { value: 42, tolerance: 0.5, unit: "people" });
+});
+
 test("rejects an empty practice set", () => {
   assert.throws(() => createOfflineQuestionSetHtml([], "Empty"), /no questions/i);
 });
