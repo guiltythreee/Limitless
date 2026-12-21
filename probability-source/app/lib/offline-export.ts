@@ -89,7 +89,7 @@ export function createOfflineLessonHtml(
       '<div class="feedback" role="status" aria-live="polite" hidden></div><div class="explanation" hidden></div><div class="answer" hidden></div></article>';
   }).join("\n");
 
-  const script = String.raw`(() => {
+  const script = `(() => {
 "use strict";
 const data = JSON.parse(document.getElementById("offline-lesson-data").textContent);
 const gradeOfflineAnswer = __GRADER__;
@@ -159,7 +159,7 @@ document.querySelectorAll(".quiz-item").forEach((container) => {
 });
 })();`;
 
-  const html = String.raw`<!doctype html>
+  const html = `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
