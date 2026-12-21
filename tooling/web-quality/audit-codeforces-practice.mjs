@@ -196,7 +196,7 @@ try {
   await page.locator('#cf-problem-list [data-practice-key="2000-A"]').waitFor({ state: "visible", timeout: 30000 });
   await page.locator('#cf-problem-list [data-practice-key="2000-A"]').click();
   await page.waitForFunction(
-    () => document.getElementById("cf-practice-sample-count")?.textContent?.includes("1 sample"),
+    () => document.getElementById("cf-practice-sample-count")?.textContent?.replace("saved ", "").includes("1 sample"),
     null,
     { timeout: 20000 },
   );
