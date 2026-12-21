@@ -39,6 +39,12 @@ let total = 0;
 for (const paper of papers) {
   const questions = readFileSync(`${dataRoot}papers/paper-${paper.id}.md`, "utf8");
   const solutions = readFileSync(`${dataRoot}solutions/paper-${paper.id}.md`, "utf8");
+  const paperText = readFileSync(`${dataRoot}papers/paper-${paper.id}.txt`, "utf8");
+  const solutionText = readFileSync(`${dataRoot}solutions/paper-${paper.id}.txt`, "utf8");
+  assert.ok(paperText.length > 1000, `Paper ${paper.id.toUpperCase()} plain-text download is unexpectedly empty`);
+  assert.ok(solutionText.length > 1000, `Paper ${paper.id.toUpperCase()} solution download is unexpectedly empty`);
+  assert.match(paperText, /practice paper, not an official examination/i);
+  assert.match(solutionText, /Model Solutions and Marking Scheme/i);
   const ids = questionIds(questions);
 
   assert.equal(ids.length, paper.expected, `Paper ${paper.id.toUpperCase()} question count changed`);
