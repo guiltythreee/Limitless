@@ -1,7 +1,8 @@
 const SHELL_CACHE = "limitless-codeforces-wasm-prototype-shell-v1";
 const COMPILER_CACHE = "limitless-codeforces-wasm-prototype-compiler-v1";
 const PROTOTYPE_PREFIX = "/codeforces-red/wasm-prototype/";
-const COMPILER_PREFIX = "/npm/@yowasp/clang@22.0.0-git20542-10/";
+const RUNTIME_PREFIX = PROTOTYPE_PREFIX + "runtime/";
+const RUNTIME_MANIFEST = RUNTIME_PREFIX + "asset-manifest.json";
 const SHELL_URLS = [
   PROTOTYPE_PREFIX,
   PROTOTYPE_PREFIX + "index.html",
@@ -10,12 +11,96 @@ const SHELL_URLS = [
   PROTOTYPE_PREFIX + "eh.cpp",
   PROTOTYPE_PREFIX + "wasm-prototype-sw.js",
   "/codeforces-red/wasm-compat/fixtures.json",
+  RUNTIME_MANIFEST,
 ];
+
+let runtimeManifestPromise = null;
+
+async function runtimeManifest() {
+  if (!runtimeManifestPromise) {
+    runtimeManifestPromise = (async () => {
+      const cached = await caches.match(RUNTIME_MANIFEST);
+      const response = cached || await fetch(RUNTIME_MANIFEST);
+      if (!response.ok) throw new Error("The pinned local compiler asset manifest could not be loaded.");
+      return response.json();
+    })().catch((error) => {
+      runtimeManifestPromise = null;
+      throw error;
+    });
+  }
+  return runtimeManifestPromise;
+}
 
 async function notifyCompilerCache(type, request, error) {
   const clients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
   for (const client of clients) {
     client.postMessage({ type: "compiler-cache", action: type, url: request.url, error: error || null });
+  }
+}
+
+async function responseFromChunks(request, asset) {
+  const chunks = [];
+  for (const chunkPath of asset.chunks) {
+    const chunkUrl = new URL(chunkPath, self.location.origin + RUNTIME_PREFIX);
+    const response = await fetch(chunkUrl);
+    if (!response.ok) throw new Error("Compiler asset chunk failed: " + chunkPath);
+    chunks.push(response);
+  }
+  const body = new ReadableStream({
+    async start(controller) {
+      try {
+        for (const chunk of chunks) controller.enqueue(new Uint8Array(await chunk.arrayBuffer()));
+        controller.close();
+      } catch (error) {
+        controller.error(error);
+      }
+    },
+  });
+  return new Response(body, {
+    headers: {
+      "Content-Type": asset.contentType || "application/octet-stream",
+      "Content-Length": String(asset.size),
+      "Cache-Control": "public, max-age=31536000, immutable",
+      "X-Limitless-Compiler-Asset": "chunked",
+    },
+  });
+}
+
+async function serveRuntimeAsset(request) {
+  const cache = await caches.open(COMPILER_CACHE);
+  const cached = await cache.match(request);
+  if (cached) {
+    await notifyCompilerCache("hit", request);
+    return cached;
+  }
+
+  try {
+    const pathname = new URL(request.url).pathname;
+    const relativePath = pathname.slice(RUNTIME_PREFIX.length);
+    const manifest = await runtimeManifest();
+    const asset = manifest.assets.find((item) => item.path === relativePath);
+    if (!asset) return await fetch(request);
+
+    const response = asset.chunks.length > 1 || asset.chunks[0] !== asset.path
+      ? await responseFromChunks(request, asset)
+      : await fetch(request);
+    if (!response.ok) return response;
+
+    try {
+      await cache.put(request, response.clone());
+      await notifyCompilerCache("stored", request);
+    } catch (error) {
+      await notifyCompilerCache("storage-failed", request, error?.message || String(error));
+    }
+    return response;
+  } catch (error) {
+    const fallback = await cache.match(request);
+    if (fallback) {
+      await notifyCompilerCache("offline-hit", request);
+      return fallback;
+    }
+    await notifyCompilerCache("miss", request, error?.message || String(error));
+    return Response.error();
   }
 }
 
@@ -51,39 +136,10 @@ self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET") return;
   const url = new URL(request.url);
-
-  if (url.origin === "https://cdn.jsdelivr.net" && url.pathname.startsWith(COMPILER_PREFIX)) {
-    event.respondWith((async () => {
-      const cache = await caches.open(COMPILER_CACHE);
-      const cached = await cache.match(request);
-      if (cached) {
-        await notifyCompilerCache("hit", request);
-        return cached;
-      }
-      try {
-        const response = await fetch(request);
-        if (response.ok && response.type !== "opaque" && !request.headers.has("range")) {
-          try {
-            await cache.put(request, response.clone());
-            await notifyCompilerCache("stored", request);
-          } catch (error) {
-            await notifyCompilerCache("storage-failed", request, error?.message || String(error));
-          }
-        }
-        return response;
-      } catch {
-        const fallback = await cache.match(request);
-        if (fallback) {
-          await notifyCompilerCache("offline-hit", request);
-          return fallback;
-        }
-        await notifyCompilerCache("miss", request);
-        return Response.error();
-      }
-    })());
+  if (url.origin === self.location.origin && url.pathname.startsWith(RUNTIME_PREFIX)) {
+    event.respondWith(serveRuntimeAsset(request));
     return;
   }
-
   if (url.origin === self.location.origin && url.pathname.startsWith(PROTOTYPE_PREFIX)) {
     event.respondWith((async () => {
       const cache = await caches.open(SHELL_CACHE);
