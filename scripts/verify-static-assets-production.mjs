@@ -63,6 +63,8 @@ const routes = [
   "/metallurgy/mt200/practice/",
   "/codeforces-red/",
   ...(process.env.LIMITLESS_READ_ONLY === "1" ? [] : ["/guesstimation/"]),
+  "/calculus/",
+  "/game-theory/",
   "/tools/lectern/",
   "/internal/dev-dashboard/",
 ];
@@ -97,6 +99,9 @@ const homepageAssets = [
   { path: "/studies-catalog.js", contentType: /(?:application|text)\/(?:javascript|ecmascript)/i },
   { path: "/home-dashboard.js", contentType: /(?:application|text)\/(?:javascript|ecmascript)/i },
   { path: "/site-search.js", contentType: /(?:application|text)\/(?:javascript|ecmascript)/i },
+];
+const standaloneCourseAssets = [
+  { path: "/shared/offline/standalone-export.js", contentType: /(?:javascript|ecmascript)/i },
 ];
 const codeforcesAssets = [
   { path: "/codeforces-red/codeforces-red.js", contentType: /(?:javascript|ecmascript)/i },
@@ -173,6 +178,22 @@ for (const path of routes) {
     assert.ok(html.includes("Practice: make your estimate"),
       "Guesstimation production route must expose its learner practice workflow");
   }
+  if (path === "/calculus/") {
+    assert.match(html, /<title>Calculus — Limitless Studies<\/title>/,
+      "Calculus production route must render its actual lesson page");
+    if (process.env.LIMITLESS_READ_ONLY !== "1") {
+      assert.ok(html.includes('data-offline-export-filename="Limitless-Calculus-Offline.html"'),
+        "Calculus production route must expose its standalone offline download");
+    }
+  }
+  if (path === "/game-theory/") {
+    assert.match(html, /<title>Game Theory — Limitless Studies<\/title>/,
+      "Game Theory production route must render its actual lesson page");
+    if (process.env.LIMITLESS_READ_ONLY !== "1") {
+      assert.ok(html.includes('data-offline-export-filename="Limitless-Game-Theory-Offline.html"'),
+        "Game Theory production route must expose its standalone offline download");
+    }
+  }
   console.log(`Published module route verified: ${path}`);
 }
 
@@ -194,6 +215,16 @@ for (const asset of homepageAssets) {
   const bytes = await response.arrayBuffer();
   assert.ok(bytes.byteLength > 0, `Expected a non-empty JavaScript asset at ${asset.path}`);
   console.log(`Published homepage script verified: ${asset.path}`);
+}
+
+if (process.env.LIMITLESS_READ_ONLY !== "1") {
+  for (const asset of standaloneCourseAssets) {
+    const response = await fetchUntil(asset.path, (value) => value.status === 200, "HTTP 200");
+    assert.match(response.headers.get("content-type") || "", asset.contentType, `Expected the correct content type at ${asset.path}`);
+    const bytes = await response.arrayBuffer();
+    assert.ok(bytes.byteLength > 0, `Expected a non-empty asset at ${asset.path}`);
+    console.log(`Published standalone course exporter verified: ${asset.path}`);
+  }
 }
 
 for (const asset of codeforcesAssets) {

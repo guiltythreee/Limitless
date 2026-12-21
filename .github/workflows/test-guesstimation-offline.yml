@@ -1,12 +1,18 @@
-name: Guesstimation Offline Export Acceptance
+name: Standalone Offline Export Acceptance
 
 on:
   pull_request:
     paths:
       - "guesstimation/**"
+      - "calculus/**"
+      - "game-theory/**"
       - "shared/offline/standalone-export.js"
       - "tools/typing-next-source/e2e/guesstimation-offline.spec.ts"
+      - "tools/typing-next-source/e2e/calculus-offline.spec.ts"
+      - "tools/typing-next-source/e2e/game-theory-offline.spec.ts"
       - "tools/typing-next-source/playwright.guesstimation.config.ts"
+      - "tools/typing-next-source/playwright.calculus-offline.config.ts"
+      - "tools/typing-next-source/playwright.game-theory-offline.config.ts"
       - "tools/typing-next-source/scripts/serve-repo-static.mjs"
       - "tools/typing-next-source/package-lock.json"
       - ".github/workflows/test-guesstimation-offline.yml"
@@ -14,9 +20,15 @@ on:
     branches: [main]
     paths:
       - "guesstimation/**"
+      - "calculus/**"
+      - "game-theory/**"
       - "shared/offline/standalone-export.js"
       - "tools/typing-next-source/e2e/guesstimation-offline.spec.ts"
+      - "tools/typing-next-source/e2e/calculus-offline.spec.ts"
+      - "tools/typing-next-source/e2e/game-theory-offline.spec.ts"
       - "tools/typing-next-source/playwright.guesstimation.config.ts"
+      - "tools/typing-next-source/playwright.calculus-offline.config.ts"
+      - "tools/typing-next-source/playwright.game-theory-offline.config.ts"
       - "tools/typing-next-source/scripts/serve-repo-static.mjs"
       - "tools/typing-next-source/package-lock.json"
       - ".github/workflows/test-guesstimation-offline.yml"
@@ -54,4 +66,7 @@ jobs:
         working-directory: tools/typing-next-source
         env:
           CI: "true"
-        run: npx playwright test --config playwright.guesstimation.config.ts
+        run: |
+          npx playwright test --config playwright.guesstimation.config.ts
+          npx playwright test --config playwright.calculus-offline.config.ts
+          npx playwright test --config playwright.game-theory-offline.config.ts
