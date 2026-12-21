@@ -43,7 +43,7 @@ Evidence inspected on the baseline:
 - Merged PR [#1047](https://github.com/guiltythreee/Limitless/pull/1047) — Guesstimation standalone export.
 - Merged PR [#1056](https://github.com/guiltythreee/Limitless/pull/1056) — Calculus and Game Theory standalone exports.
 
-**Architecture decision:** The existing implementations own their own data and runtime boundaries. The shared standalone exporter owns portable single-file HTML packaging only. Codeforces and Math Trainer retain their section-scoped IndexedDB/Cache Storage implementations. The missing platform capability is a common user-facing Downloads view and a small adapter contract that can aggregate package metadata/actions without moving section data into a new global database.
+**Architecture decision:** The existing implementations own their own data and runtime boundaries. The shared standalone exporter owns portable single-file HTML packaging only. Codeforces and Math Trainer retain their section-scoped IndexedDB/Cache Storage implementations. The common Downloads view and its first two adapters are now implemented; v1 federates package metadata and safe removal without moving section data into a new global database. Section-owned UIs remain responsible for initiating downloads and updates.
 
 No external dependency is justified by the inspected local code. Browser-native Blob, Fetch, IndexedDB, Cache Storage and StorageManager APIs remain the default primitives. Do not add Workbox, a second PWA framework, a global service worker or a new database without a demonstrated compatibility gap and a separate reuse decision.
 
@@ -51,27 +51,24 @@ No external dependency is justified by the inspected local code. Browser-native 
 
 ### 1. Shared Downloads experience
 
-Add a single Downloads entry to the canonical site navigation. The page aggregates supported packages from registered section adapters and exposes:
+Add a single Downloads entry to the canonical site navigation. The production page aggregates supported packages from the Codeforces and Math Trainer adapters and exposes:
 - downloaded item, owning section and package type;
-- package/content version and last update time;
-- stored size and integrity/availability status when the adapter can provide them;
+- package/content version and last update time where available;
+- stored/estimated size and section-reported status;
 - offline capabilities and explicit online-only limitations;
-- open, update/refresh, remove and retry actions only when the adapter supports them;
-- storage usage/quota estimate where supported, with best-effort persistence status and honest browser limitations.
+- a link back to the owning section for open/update/download actions, plus remove only when the adapter explicitly supports safe removal;
+- origin storage usage/quota estimate where supported, with user-initiated best-effort persistence and honest browser limitations.
 
 The view must not claim that browser-managed downloads can always be enumerated. Standalone HTML exports saved through the browser/OS download flow remain user-managed files unless a browser-supported, explicit import/index flow is added later. Do not imply that a browser download automatically appears in the central library.
 
 ### 2. Adapter contract, not a second package store
 
-Define a small shared adapter interface for section-owned packages. Each adapter owns its existing store and implements the applicable operations:
+Keep the shared adapter interface small and section-owned. The current v1 adapters implement:
 - `list()` — return normalized metadata for packages the section already owns;
-- `download(selection)` — start an explicit user-initiated package download;
-- `update(packageId)` — stage and validate a replacement while preserving the last-known-good package and learner-authored data;
-- `remove(packageId)` — remove only the selected package, never adjacent learner data;
-- `open(packageId)` — open the offline entry point;
-- `getCapabilities(packageId)` — describe supported offline activities and online-only dependencies.
+- `remove(packageId)` — remove only the selected package, never adjacent learner data, and only when safe removal is supported;
+- capability/limitation metadata for each package.
 
-Adapters may omit unsupported operations. The aggregator must tolerate an unavailable section adapter and show a truthful partial state rather than blocking all downloads. Keep package payloads and learner progress in the owning section's existing store; central aggregation is metadata/action federation, not data relocation.
+Download, update and open remain actions of the owning section UI in v1; the central page links back to that section instead of pretending to own those workflows. Future adapters may add those operations only after their own interruption, rollback, integrity and learner-data preservation contracts are tested. The aggregator tolerates an unavailable section adapter and shows a truthful partial state rather than blocking all downloads. Keep package payloads and learner progress in the owning section's existing store; central aggregation is metadata/action federation, not data relocation.
 
 ### 3. Package contract
 
