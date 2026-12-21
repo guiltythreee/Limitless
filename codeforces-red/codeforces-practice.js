@@ -208,6 +208,11 @@
       $('cf-practice-save-status').textContent = 'Draft stays in this browser';
       loadProblem(problem);
     },
+    async preparePackage(problem) {
+      await loadProblem(problem);
+      if (activeProblem !== problem || !$('cf-practice-statement').querySelector('.problem-statement')) throw new Error('The problem statement could not be loaded for download.');
+      return this.currentPackage();
+    },
     currentPackage() {
       if (!activeProblem || !$('cf-practice-statement').querySelector('.problem-statement')) throw new Error('Load a problem statement before downloading it.');
       return { version: 1, problem: { contestId: Number(activeProblem.contestId), index: String(activeProblem.index), name: String(activeProblem.name || 'Codeforces problem'), rating: Number.isFinite(activeProblem.rating) ? activeProblem.rating : null, tags: Array.isArray(activeProblem.tags) ? activeProblem.tags : [], type: Number(activeProblem.contestId) >= 100000 ? 'gym' : 'standard' }, statementHtml: $('cf-practice-statement').innerHTML, samples: samples.slice(), downloadedAt: new Date().toISOString(), sourceUrl: 'https://codeforces.com/' + (Number(activeProblem.contestId) >= 100000 ? 'gym/' : 'problemset/problem/') + activeProblem.contestId + '/' + encodeURIComponent(activeProblem.index) };
