@@ -398,10 +398,46 @@ sort(a.begin(), a.end());</code></pre></div>
           </div>
         </details>
         <div class="cf-filter-meta"><span id="cf-result-count">Waiting for catalogue…</span><button id="cf-clear-filters" class="action-button" type="button">Clear filters</button></div>
-        <div id="cf-problem-list" class="cf-problem-list" role="region" aria-label="Codeforces problem search results" tabindex="0"><p class="cf-empty">The official problem catalogue will appear here.</p></div>
+        <div class="cf-offline-bulk-toolbar"><span>Select problems on this page to download together.</span><button id="cf-offline-download-selected" type="button">↓ Download selected</button></div><div id="cf-problem-list" class="cf-problem-list" role="region" aria-label="Codeforces problem search results" tabindex="0"><p class="cf-empty">The official problem catalogue will appear here.</p></div>
         <div class="cf-pagination"><button id="cf-prev-page" type="button" disabled>Previous</button><span id="cf-page-label">Page 1</span><button id="cf-next-page" type="button" disabled>Next</button></div>
       </div>
     </section>
+
+      <section id="cf-practice-workspace" class="cf-practice-workspace" hidden aria-labelledby="cf-practice-title">
+        <header class="cf-practice-header">
+          <div><div class="cr-eyebrow">LIMITLESS PRACTICE SESSION</div><h2 id="cf-practice-title">Problem workspace</h2><p id="cf-practice-meta">Loading problem…</p></div>
+          <div class="cf-practice-header-actions"><button id="cf-offline-download" class="cf-practice-close" type="button">↓ Download for offline</button><button id="cf-practice-close" class="cf-practice-close" type="button" aria-label="Close practice session">← Back to catalogue</button></div>
+        </header>
+        <div class="cf-practice-layout">
+          <article class="cf-practice-statement-panel">
+            <div id="cf-practice-statement" class="cf-practice-statement"><p class="cf-empty">Fetching the official statement from Codeforces…</p></div>
+            <section class="cf-practice-samples" aria-labelledby="cf-practice-samples-title">
+              <div class="cf-practice-subhead"><h3 id="cf-practice-samples-title">Sample tests</h3><span id="cf-practice-sample-count">Waiting for statement</span></div>
+              <div id="cf-practice-sample-list"><p class="cf-empty">Samples will appear here.</p></div>
+            </section>
+          </article>
+          <aside class="cf-practice-editor-panel">
+            <div class="cf-practice-subhead"><h3>Solution · C++17</h3><span id="cf-practice-save-status">Draft stays in this browser</span></div>
+            <textarea id="cf-practice-code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="C++ solution editor" placeholder="#include &lt;bits/stdc++.h&gt;
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    return 0;
+}"></textarea>
+            <div class="cf-practice-actions">
+              <button id="cf-practice-run" class="cf-practice-run" type="button">▶ Run sample tests</button>
+              <button id="cf-practice-submit" class="cf-practice-submit" type="button">Submit to Codeforces ↗</button>
+            </div>
+            <p class="cf-practice-run-note">Sample execution uses Judge0 Community Edition. Your source code and sample inputs are sent to that service for compilation and execution.</p>
+            <div id="cf-practice-run-status" class="cf-practice-run-status" role="status" aria-live="polite">Load a problem to begin.</div>
+            <div id="cf-practice-results" class="cf-practice-results"></div>
+          </aside>
+        </div>
+      </section>
+      <section id="cf-offline-library" class="cf-offline-library" aria-labelledby="cf-offline-title"><header><div><div class="cr-eyebrow">YOUR DOWNLOADS</div><h3 id="cf-offline-title">My Offline Problems</h3><p>Problems saved on this device, available without an internet connection.</p></div><button id="cf-offline-refresh" type="button">Refresh library</button></header><div id="cf-offline-list" role="list" aria-live="polite"><p class="cf-empty">No problems downloaded yet.</p></div><p id="cf-offline-status" role="status"></p></section>
 
     <section class="cr-problem-explorer-section" id="cf-vc-section">
       <div class="cr-section-head">
@@ -432,7 +468,6 @@ sort(a.begin(), a.end());</code></pre></div>
     </section>
 
     
-    </section>
     </section>
 
     </main>
@@ -489,6 +524,8 @@ sort(a.begin(), a.end());</code></pre></div>
   <script src="../hub-theme.js" defer></script>
   <script src="./codeforces-red.js" defer></script>
   <script src="./codeforces-problems.js" defer></script>
+  <script src="./codeforces-practice.js" defer></script>
+  <script src="./codeforces-offline.js" defer></script>
   <script src="./codeforces-contests.js" defer></script>
   <script src="./cp-learning-centre.js" defer></script>
   <script src="./icpc-regional.js" defer></script>
