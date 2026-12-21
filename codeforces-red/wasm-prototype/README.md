@@ -9,7 +9,7 @@ This is an isolated proof of concept. It is deliberately not linked from the pro
 - Program execution uses a minimal WASI preview1 host with stdin/stdout/stderr, clocks and randomness only. No filesystem or network imports are provided.
 - Compile flags: `-std=gnu++17 -O2 -Wall`.
 - `<bits/stdc++.h>` is supplied as a compatibility header over the libc++ headers available in the WASI sysroot.
-- The worker enforces an output cap; the page watchdog terminates an infinite-loop worker.
+- The worker enforces an output cap and a 256 MiB WASM linear-memory ceiling; the page watchdog terminates an infinite-loop worker.
 - The same compatibility manifest used by the native GNU++17 reference runner is executed in the browser.
 
 ## Current limitations
