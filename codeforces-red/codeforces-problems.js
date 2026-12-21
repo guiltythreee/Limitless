@@ -610,6 +610,22 @@
       if (active && active.classList && active.classList.contains('cf-note-text')) return; // don't steal focus mid-typing
       render();
     });
+    $('cf-offline-download-selected')?.addEventListener('click', async buttonEvent => {
+      const button = buttonEvent.currentTarget;
+      const keys = [...$('cf-problem-list').querySelectorAll('[data-offline-select]:checked')].map(input => input.dataset.offlineSelect);
+      const selected = keys.map(key => state.problems.find(row => problemKey(row) === key)).filter(Boolean);
+      if (!selected.length) { const status = document.getElementById('cf-offline-status'); if (status) status.textContent = 'Select at least one problem on this page first.'; return; }
+      if (!window.LimitlessCodeforcesOffline) return;
+      button.disabled = true;
+      let saved = 0, failed = 0;
+      for (const problem of selected) {
+        button.textContent = 'Saving ' + (saved + failed + 1) + '/' + selected.length + '…';
+        try { await window.LimitlessCodeforcesOffline.download(problem); saved++; } catch { failed++; }
+      }
+      button.disabled = false; button.textContent = '↓ Download selected';
+      const status = document.getElementById('cf-offline-status');
+      if (status) status.textContent = saved + ' problem(s) downloaded' + (failed ? '; ' + failed + ' failed. Retry those individually.' : '.');
+    });
     bindFilters(); loadProblemset(true); // every page load syncs fresh data
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
