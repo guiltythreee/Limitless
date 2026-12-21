@@ -230,6 +230,16 @@ Before marking an item covered, a reviewer must open the rendered lesson and fol
 
 Use **covered** only when the evidence supports the claimed outcome. Mark missing, shallow, incorrect or unreviewed material explicitly and link the follow-up. If the course intentionally excludes an item, record the scope rationale. Structural validation can check links and required fields. It cannot certify mathematical correctness or instructional depth.
 
+### 4.7 Require the reasoning between steps
+
+For each central theorem, method or model, show how the conclusion follows at the intended course level. Identify the question, state the hypotheses, explain why the method applies, show the consequential intermediate steps and check the result. Give a proof, derivation, visual argument or clearly labelled intuition appropriate to the outcome. State where a proof is deferred and what learners may assume.
+
+Review worked examples for jumps such as “so”, “by the rule” or a direct jump to the answer. Ask what a learner would need to infer at that point. Explain the step or link a taught prerequisite when it carries the main intellectual work. Include a contrasting case in which the method fails or gives no conclusion where that distinction matters.
+
+For example, a calculus lesson on the Fundamental Theorem should connect the difference quotient of an accumulated area to the average value on a shrinking interval. A curve-sketching lesson should build and interpret a sign chart. A series lesson should justify the chosen test and show what an inconclusive result means. An answer-only illustration does not establish these outcomes.
+
+Record a reasoning locator for each essential outcome in the existing evidence map. During review, remove the final answer and check whether the learner has been taught enough to reconstruct the method and explain the result. Mark unresolved gaps explicitly.
+
 ## 5. Build a climbable problem path
 
 The problem sequence is not merely an examination appended to a lesson. It is one of the main ways the learner acquires the skill.
