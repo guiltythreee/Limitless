@@ -1,5 +1,5 @@
 /* Reading and navigation for learner-facing study surfaces. */
-:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page) {
+:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page, .study-neon) {
   --le-ink: #eaf3ff;
   --le-muted: #b2c3d8;
   --le-surface: #101b30;
@@ -9,7 +9,7 @@
   --le-active: rgba(101, 232, 245, .12);
   --le-glow: rgba(101, 232, 245, .18);
 }
-html[data-theme="light"] :where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page),
+html[data-theme="light"] :where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page, .study-neon),
 [data-study-theme="light"] .study-ui {
   --le-ink: #17283b;
   --le-muted: #435a72;
@@ -21,38 +21,38 @@ html[data-theme="light"] :where(.learner-experience, .calculus-page, .statistics
   --le-glow: rgba(8, 117, 142, .12);
 }
 /* Keep prose separate from wider diagrams, tables and interactive exercises. */
-:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page)
+:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page, .study-neon)
   :where(.theory, .calculus-lesson-content, .statistics-reader, .hm-detail) {
   font-size: clamp(1rem, .96rem + .18vw, 1.125rem);
   line-height: 1.75;
   letter-spacing: .005em;
 }
-:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page)
+:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page, .study-neon)
   :where(.theory, .calculus-lesson-content, .statistics-reader, .hm-detail) :where(p, li) {
   max-width: 72ch;
 }
-:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page)
+:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page, .study-neon)
   :where(.theory, .calculus-lesson-content, .statistics-reader, .hm-detail) p {
   margin-block: .85em;
 }
-:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page)
+:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page, .study-neon)
   :where(.theory, .calculus-lesson-content, .statistics-reader) :where(h2, h3, h4) {
   line-height: 1.32;
   margin-block: 1.65em .55em;
   letter-spacing: -.015em;
 }
-:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page)
+:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page, .study-neon)
   :where(.katex-display, .statistics-table, .theory pre, .statistics-reader pre) {
   max-width: 100%;
   overflow-x: auto;
 }
-:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page)
+:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page, .study-neon)
   :where(button, a, summary, select):focus-visible {
   outline: 2px solid var(--le-cyan);
   outline-offset: 3px;
 }
 /* Primary modes share one visual row. Secondary options use disclosures. */
-:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page)
+:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page, .study-neon)
   [data-study-mode-tabs] {
   display: flex;
   flex-wrap: wrap;
@@ -63,7 +63,7 @@ html[data-theme="light"] :where(.learner-experience, .calculus-page, .statistics
   border-radius: 14px;
   background: var(--le-surface) !important;
 }
-:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page)
+:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page, .study-neon)
   [data-study-mode-tabs] [role="tab"] {
   min-height: 42px;
   border: 1px solid transparent !important;
@@ -77,19 +77,19 @@ html[data-theme="light"] :where(.learner-experience, .calculus-page, .statistics
   background: transparent !important;
   box-shadow: none !important;
 }
-:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page)
+:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page, .study-neon)
   [data-study-mode-tabs] [role="tab"]:hover {
   color: var(--le-ink) !important;
   background: var(--le-active) !important;
 }
-:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page)
+:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page, .study-neon)
   [data-study-mode-tabs] [role="tab"][aria-selected="true"] {
   color: var(--le-ink) !important;
   border-color: var(--le-cyan) !important;
   background: var(--le-active) !important;
   box-shadow: inset 0 -2px var(--le-cyan), 0 0 15px var(--le-glow) !important;
 }
-:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page)
+:where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page, .study-neon)
   :where(.learner-disclosure, .learner-navigation) {
   border: 1px solid var(--le-line);
   border-radius: 14px;
@@ -174,12 +174,12 @@ html[data-theme="light"] :where(.learner-experience, .calculus-page, .statistics
 @media (max-width: 700px) {
   .calculus-page .study-sidebar { padding: 12px; }
   .calculus-page .study-main { padding: 12px 12px 32px; }
-  :where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page)
+  :where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page, .study-neon)
     [data-study-mode-tabs] [role="tab"] { flex: 1 1 auto; padding-inline: 10px !important; }
   .learner-navigation { padding: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  :where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page)
+  :where(.learner-experience, .calculus-page, .statistics-workspace, .humanities, .study-ui, .home-dashboard-page, .study-neon)
     :where(button, a, summary) { scroll-behavior: auto; transition: none; }
 }
 
@@ -362,3 +362,50 @@ html:not([data-theme="light"]) .learner-experience .hm-hero {
   border-bottom: 1px solid var(--le-line);
   box-shadow: 0 1px 0 var(--le-glow), 0 10px 30px rgba(0,0,0,.12);
 }
+
+/* Shared reading treatment for the legacy Studies pages. */
+.study-neon :is(.topic-view, .lesson, .theory) :is(p, li) {
+  font-size: 1rem;
+  line-height: 1.75;
+  max-width: 72ch;
+}
+.study-neon .topic-view :is(h2, h3, h4) { line-height: 1.35; }
+.study-neon :is(.stage-card, .topic-link, .stage-topic) {
+  border-radius: 10px;
+}
+.study-neon .topic-link[aria-current="true"] {
+  border-color: var(--le-cyan);
+  background: var(--le-active);
+}
+.study-neon .lesson > summary { line-height: 1.5; }
+.study-neon .lesson > summary:focus-visible {
+  outline: 2px solid var(--le-cyan);
+  outline-offset: 3px;
+}
+.study-neon.gt .top {
+  height: auto;
+  min-height: 62px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.study-neon.gt .global { flex-wrap: wrap; }
+html:not([data-theme="light"]) .study-neon.gt .hero,
+html:not([data-theme="light"]) .mathematics-page .mathematics-hero,
+html:not([data-theme="light"]) .learner-experience .cs-hero {
+  border-color: var(--le-line);
+  background:
+    radial-gradient(ellipse at 95% 0%, rgba(237,131,217,.13), transparent 38%),
+    radial-gradient(ellipse at 0% 100%, rgba(101,232,245,.12), transparent 44%),
+    linear-gradient(125deg, #14243c, #0c1527);
+}
+.learner-experience .cs-card {
+  border-radius: 14px;
+  border-color: var(--le-line);
+}
+.learner-experience .cs-card :is(p, li),
+.learner-experience .cs-hero p {
+  font-size: 1rem;
+  line-height: 1.7;
+  max-width: 72ch;
+}
+.mathematics-page .math-subject-card { border-radius: 12px; }

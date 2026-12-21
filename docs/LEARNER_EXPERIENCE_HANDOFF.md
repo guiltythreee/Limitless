@@ -5,7 +5,7 @@ Base main commit: ace4741ce9ccc04d63059f5fce180740140f5478.
 ## Delivered in this change
 
 - Added the learner experience rulebook and linked it from AGENTS.md.
-- Added shared reading, navigation, focus, light-mode and neon styling. Applied it to the hub, Calculus, Statistics, Linear Algebra, Probability and Humanities. Shared Studies surfaces using the common components also receive the scoped styles.
+- Added shared reading, navigation, focus, light-mode and neon styling. Applied it to the hub, Calculus, Statistics, Linear Algebra, Probability Humanities, and the Mathematics and Computer Science directories. The Mathematics directory now shows available courses while retaining future subjects in the internal taxonomy. Shared Studies surfaces using the common components also receive the scoped styles.
 - Simplified Calculus lesson browsing and previous/next navigation. Only published lessons are shown.
 - Simplified Statistics chapter navigation and removed registry language from its learner pages.
 - Updated Linear Algebra and Probability to start with the first unfinished lesson after saved progress loads, while retaining direct links and route selection. Grouped lesson navigation and optional progress, route and course-structure controls.
