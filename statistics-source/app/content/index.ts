@@ -18,6 +18,7 @@ export interface StatisticsLesson {
   questions?: readonly StatisticsQuestion[];
 }
 export interface StatisticsModule {
+  href?: string;
   id: string;
   title: string;
   description?: string;
@@ -25,3 +26,4 @@ export interface StatisticsModule {
   lessons: readonly StatisticsLesson[];
 }
 export { statisticsModules } from "./modules";
+

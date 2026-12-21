@@ -1,10 +1,11 @@
 import type { StatisticsModule } from "../index";
-import { meanModule } from "./topics/mean";
+import { chapterSections, statisticsChapters } from "../chapters";
 
-/**
- * Single module-registration point.
- * Add each future module in its own file in the topics/ subdirectory, import it below,
- * and append it to this array. App routes and the Studies registration consume
- * this one registry automatically; do not duplicate module metadata elsewhere.
- */
-export const statisticsModules: StatisticsModule[] = [meanModule];
+export const statisticsModules: StatisticsModule[] = statisticsChapters.map((chapter, index) => ({
+  id: index === 0 ? "statistics-mean" : `statistics-${chapter.id}`,
+  title: chapter.title,
+  description: `Chapter ${index + 1} · Theory and practice`,
+  order: index + 1,
+  href: `/chapters/${chapter.id}/`,
+  lessons: chapterSections(chapter).map(section => ({ id: section.id, title: section.title })),
+}));
