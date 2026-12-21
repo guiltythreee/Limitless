@@ -1,35 +1,53 @@
 import { chromium } from "playwright";
-import { execFileSync } from "node:child_process";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
 
 const base = process.env.LIMITLESS_AUDIT_BASE_URL || "http://127.0.0.1:4173";
 const target = new URL("/codeforces-red/wasm-prototype/", base).toString();
-const packageVersion = "22.0.0-git20542-10";
-const packOutput = execFileSync("npm", ["pack", "--dry-run", "--json", "@yowasp/clang@" + packageVersion], {
-  encoding: "utf8",
-  timeout: 180000,
-  maxBuffer: 16 * 1024 * 1024,
-});
-const packageMetadata = JSON.parse(packOutput)[0];
-if (packageMetadata.version !== packageVersion || !packageMetadata.integrity || !packageMetadata.files?.length) {
-  throw new Error("Pinned YoWASP package metadata is incomplete or does not match the requested version.");
+const runtimeRoot = resolve("codeforces-red/wasm-prototype/runtime");
+const runtimeManifest = JSON.parse(await readFile(resolve(runtimeRoot, "asset-manifest.json"), "utf8"));
+const expectedIntegrity = "sha512-V31/z9GrJECKeACTDUyvg2llbEUiFi3bxtL5HSg7H/6sydSxdI/AoVAD9F5ozrfLjotWl0B9rghR87m+DUM/zg==";
+assert.equal(runtimeManifest.package, "@yowasp/clang@22.0.0-git20542-10");
+assert.equal(runtimeManifest.integrity, expectedIntegrity, "The local runtime does not match the pinned npm tarball.");
+assert.ok(runtimeManifest.assets.some((asset) => asset.path === "gen/bundle.js"));
+assert.ok(runtimeManifest.assets.some((asset) => asset.path === "gen/llvm-resources.tar"));
+assert.ok(runtimeManifest.assets.some((asset) => asset.path === "gen/llvm.core.wasm"));
+let totalRuntimeBytes = 0;
+let totalChunkCount = 0;
+for (const asset of runtimeManifest.assets) {
+  const chunks = await Promise.all(asset.chunks.map((path) => readFile(resolve(runtimeRoot, path))));
+  const assembled = Buffer.concat(chunks);
+  assert.equal(assembled.byteLength, asset.size, asset.path + " chunk length mismatch.");
+  assert.equal(createHash("sha256").update(assembled).digest("hex"), asset.sha256, asset.path + " chunk digest mismatch.");
+  for (const chunk of chunks) assert.ok(chunk.byteLength <= 25 * 1024 * 1024, asset.path + " contains a Cloudflare-oversized chunk.");
+  totalRuntimeBytes += asset.size;
+  totalChunkCount += chunks.length;
 }
-const largestPackageFile = packageMetadata.files.reduce((largest, file) => file.size > largest.size ? file : largest, { path: "", size: 0 });
-const oversizedAssets = packageMetadata.files.filter((file) => file.size > 25 * 1024 * 1024);
+const chunkedAssets = runtimeManifest.assets.filter((asset) => asset.chunks.length > 1);
+assert.ok(chunkedAssets.length >= 2, "The oversized compiler runtime files were not split into static-safe chunks.");
 console.log(JSON.stringify({
-  package: "@yowasp/clang@" + packageMetadata.version,
-  integrity: packageMetadata.integrity,
-  tarballBytes: packageMetadata.size,
-  unpackedBytes: packageMetadata.unpackedSize,
-  largestFile: largestPackageFile,
-  filesOverCloudflare25MiB: oversizedAssets,
-  cloudflareStaticAssetsFitWithoutChunking: oversizedAssets.length === 0,
+  package: runtimeManifest.package,
+  integrity: runtimeManifest.integrity,
+  tarballBytes: runtimeManifest.tarballBytes,
+  unpackedBytes: runtimeManifest.unpackedBytes,
+  runtimeBytes: totalRuntimeBytes,
+  staticFiles: totalChunkCount + 1,
+  chunkedAssets: chunkedAssets.map((asset) => ({ path: asset.path, size: asset.size, chunks: asset.chunks.length })),
+  maxChunkBytes: runtimeManifest.chunkBytes,
+  allChunkDigestsVerified: true,
 }, null, 2));
 
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
 const pageErrors = [];
 const failedRequests = [];
+const externalCompilerRequests = [];
 page.on("pageerror", (error) => pageErrors.push(error.message));
+page.on("request", (request) => {
+  if (new URL(request.url()).hostname === "cdn.jsdelivr.net") externalCompilerRequests.push(request.url());
+});
 page.on("requestfailed", (request) => failedRequests.push({ url: request.url(), error: request.failure()?.errorText }));
 
 try {
@@ -103,9 +121,10 @@ try {
   if (!shellCachePreserved) throw new Error("Clearing the compiler cache also removed the prototype shell cache.");
   if (pageErrors.length) throw new Error("Browser page errors: " + pageErrors.join("; "));
   const runtimeFailures = failedRequests.filter((item) =>
-    item.url.includes("cdn.jsdelivr.net/npm/@yowasp/clang@22.0.0-git20542-10")
+    item.url.includes("/codeforces-red/wasm-prototype/runtime/")
   );
-  if (runtimeFailures.length) throw new Error("Compiler asset requests failed: " + JSON.stringify(runtimeFailures));
+  if (runtimeFailures.length) throw new Error("Limitless-hosted compiler asset requests failed: " + JSON.stringify(runtimeFailures));
+  if (externalCompilerRequests.length) throw new Error("The local compiler made third-party CDN requests: " + JSON.stringify(externalCompilerRequests));
   console.log(result.summary);
   console.log(result.output);
   console.log("Compiler cache:", JSON.stringify(result.cache));
