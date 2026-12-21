@@ -27,7 +27,7 @@ function renderPackages() {
   $("downloads-list").innerHTML = visible.length ? visible.map(item => {
     const capabilities = (item.capabilities || []).map(value => "<li>" + escapeHtml(value) + "</li>").join("");
     const limitations = (item.limitations || []).map(value => "<li>" + escapeHtml(value) + "</li>").join("");
-    const size = item.sizeBytes == null ? (item.assetCount ? item.assetCount + " static assets" : "Size unavailable") : formatBytes(item.sizeBytes);
+    const size = item.sizeBytes == null ? (item.assetCount ? item.assetCount + " static assets" : "Size unavailable") : "Est. " + formatBytes(item.sizeBytes);
     const updated = item.updatedAt && !Number.isNaN(Date.parse(item.updatedAt))
       ? "Updated " + new Date(item.updatedAt).toLocaleString() : "Update time unavailable";
     const removeAction = item.canRemove
