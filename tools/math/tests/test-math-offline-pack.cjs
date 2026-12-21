@@ -55,6 +55,9 @@ assert.match(workerSource, /request\.method !== 'GET'/);
 assert.match(workerSource, /manifest\.assets\.map/);
 assert.match(workerSource, /outside the service-worker scope/);
 assert.match(workerSource, /INTERNAL_HEADER/);
+assert.match(workerSource, /REMOVE_OFFLINE_PACK/);
+assert.match(workerSource, /REMOVED/);
+assert.match(workerSource, /name\.startsWith\(PACK_PREFIX\) \|\| name\.startsWith\(STAGE_PREFIX\)/);
 
 class MemoryCache {
   constructor(name, owner) { this.name = name; this.owner = owner; this.entries = new Map(); }
@@ -170,6 +173,17 @@ const activeName = cacheNames.find(name => name.startsWith('limitless-math-offli
 const activeCache = await cacheStorage.open(activeName);
 assert.ok(await activeCache.match(markerUrl), 'the completion marker is written after every asset has been copied');
 assert.ok(await activeCache.match(new URL('index.html', scope).href));
+
+const unrelatedCache = await cacheStorage.open('limitless-codeforces-offline');
+await unrelatedCache.put(new URL('/codeforces-red/example', scope).href, new Response('unrelated data'));
+const removedMessages = await message('REMOVE_OFFLINE_PACK');
+assert.ok(removedMessages.some(item => item.type === 'REMOVED'));
+assert.ok(!(await cacheStorage.keys()).some(name => name.startsWith('limitless-math-offline-pack-')));
+assert.ok(!(await cacheStorage.keys()).some(name => name.startsWith('limitless-math-offline-stage-')));
+assert.ok((await cacheStorage.keys()).includes('limitless-codeforces-offline'),
+  'removing the Math Trainer pack must preserve unrelated section caches');
+const emptyStatus = await message('CHECK_OFFLINE_PACK');
+assert.ok(emptyStatus.some(item => item.type === 'PACK_STATUS' && !item.ready));
 
 offline = true;
 let fetchResponse = null;
