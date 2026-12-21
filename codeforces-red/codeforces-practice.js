@@ -201,11 +201,33 @@
     $('cf-practice-submit').addEventListener('click', submitToCodeforces);
     document.addEventListener('keydown', event => { if (event.key === 'Escape' && !$('cf-practice-workspace').hidden) close(); });
   }
-  window.LimitlessCodeforcesPractice = { open(problem) {
-    try { $('cf-practice-code').value = localStorage.getItem(DRAFT_PREFIX + key(problem)) || ''; }
-    catch { $('cf-practice-code').value = ''; }
-    $('cf-practice-save-status').textContent = 'Draft stays in this browser';
-    loadProblem(problem);
-  } };
+  window.LimitlessCodeforcesPractice = {
+    open(problem) {
+      try { $('cf-practice-code').value = localStorage.getItem(DRAFT_PREFIX + key(problem)) || ''; }
+      catch { $('cf-practice-code').value = ''; }
+      $('cf-practice-save-status').textContent = 'Draft stays in this browser';
+      loadProblem(problem);
+    },
+    currentPackage() {
+      if (!activeProblem || !$('cf-practice-statement').querySelector('.problem-statement')) throw new Error('Load a problem statement before downloading it.');
+      return { version: 1, problem: { contestId: Number(activeProblem.contestId), index: String(activeProblem.index), name: String(activeProblem.name || 'Codeforces problem'), rating: Number.isFinite(activeProblem.rating) ? activeProblem.rating : null, tags: Array.isArray(activeProblem.tags) ? activeProblem.tags : [], type: Number(activeProblem.contestId) >= 100000 ? 'gym' : 'standard' }, statementHtml: $('cf-practice-statement').innerHTML, samples: samples.slice(), downloadedAt: new Date().toISOString(), sourceUrl: 'https://codeforces.com/' + (Number(activeProblem.contestId) >= 100000 ? 'gym/' : 'problemset/problem/') + activeProblem.contestId + '/' + encodeURIComponent(activeProblem.index) };
+    },
+    openOffline(pack) {
+      if (!pack || pack.version !== 1 || !pack.problem || !Array.isArray(pack.samples) || typeof pack.statementHtml !== 'string') throw new Error('This offline problem package is invalid or unsupported.');
+      activeProblem = pack.problem;
+      samples = pack.samples.slice();
+      $('cf-practice-workspace').hidden = false;
+      $('cf-practice-workspace').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      $('cf-practice-title').textContent = pack.problem.name || 'Codeforces problem';
+      $('cf-practice-meta').textContent = 'Offline copy · ' + key(pack.problem) + (Number.isFinite(pack.problem.rating) ? ' · ' + pack.problem.rating + ' rating' : '');
+      $('cf-practice-statement').innerHTML = pack.statementHtml;
+      $('cf-practice-sample-count').textContent = samples.length + ' saved sample' + (samples.length === 1 ? '' : 's');
+      $('cf-practice-sample-list').innerHTML = samples.length ? samples.map((sample, index) => '<article class="cf-practice-sample"><div class="cf-practice-sample-head"><strong>Sample ' + (index + 1) + '</strong><span>Expected output</span></div><pre>' + escapeHtml(sample.input) + '</pre><pre>' + escapeHtml(sample.output) + '</pre></article>').join('') : '<p class="cf-empty">No public samples were saved.</p>';
+      try { $('cf-practice-code').value = localStorage.getItem(DRAFT_PREFIX + key(pack.problem)) || ''; } catch { $('cf-practice-code').value = ''; }
+      $('cf-practice-save-status').textContent = 'Draft stays on this device';
+      $('cf-practice-run-status').textContent = 'Offline problem copy loaded. Running code still requires an execution runtime and an internet connection.';
+      $('cf-practice-results').innerHTML = '';
+    }
+  };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
