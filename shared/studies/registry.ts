@@ -67,6 +67,12 @@ export function validateStudyRegistration(
     if (item.route !== undefined && !isNonEmpty(item.route)) {
       errors.push(`content ${item.id} has an empty route`);
     }
+    // Every registered course must make an explicit capability declaration.
+    // An empty array is valid: it means the course has been assessed and
+    // currently offers none of the shared capabilities. Omission is ambiguous.
+    if (item.kind === "course" && !Array.isArray(item.capabilities)) {
+      errors.push(`course ${item.id} must explicitly declare capabilities (use [] when none apply)`);
+    }
     if (item.difficulty !== undefined) {
       if (!item.difficulty || !isNonEmpty(item.difficulty.label)) {
         errors.push(`content ${item.id} difficulty.label is required`);

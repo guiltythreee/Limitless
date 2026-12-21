@@ -354,15 +354,24 @@ jobs:
       - name: Install pinned browser tools from the committed lockfile
         run: npm ci --prefix tooling/web-quality --no-audit --no-fund
       - name: Install Chromium for Playwright and Lighthouse
-        run: tooling/web-quality/node_modules/.bin/playwright install --with-deps chromium
+        run: tooling/web-quality/node_modules/.bin/playwright install chromium
       - name: Serve isolated static labs
         run: |
-          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/limitless-http.log 2>&1 &
+          set -euo pipefail
+          nohup python3 -m http.server 4173 --bind 127.0.0.1 --directory "$GITHUB_WORKSPACE" >/tmp/limitless-http.log 2>&1 </dev/null &
+          server_pid=$!
           for _ in $(seq 1 30); do
-            if curl -fsS http://127.0.0.1:4173/tooling/labs/jsxgraph/index.html >/dev/null; then exit 0; fi
+            if ! kill -0 "$server_pid" 2>/dev/null; then
+              cat /tmp/limitless-http.log
+              exit 1
+            fi
+            if curl --fail --silent --max-time 2 http://127.0.0.1:4173/tooling/labs/jsxgraph/index.html >/dev/null; then
+              exit 0
+            fi
             sleep 1
           done
           cat /tmp/limitless-http.log
+          kill "$server_pid" 2>/dev/null || true
           exit 1
       - name: Verify production lab asset route contract against local export
         env:

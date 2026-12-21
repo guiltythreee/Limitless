@@ -9,14 +9,14 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE = {
       "profiles": [
         {
           "unitId": "statistics-course",
-          "profileId": "statistics.empty-workspace",
-          "title": "Statistics workspace",
-          "revision": 1,
+          "profileId": "statistics.course",
+          "title": "Statistics",
+          "revision": 2,
           "profileStatus": "draft",
           "scopeReviewStatus": "pending",
           "prerequisiteReviewStatus": "pending",
-          "accessibilityReviewStatus": "not-applicable",
-          "independentSampleStatus": "not-applicable",
+          "accessibilityReviewStatus": "pending",
+          "independentSampleStatus": "pending",
           "referenceCount": 0,
           "verifiedReferenceCount": 0,
           "pendingReferenceCount": 0,
@@ -34,7 +34,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE = {
             "practice": 0,
             "assessment": 0
           },
-          "topicCount": 1,
+          "topicCount": 5,
           "topicEvidenceRecordCount": 0,
           "topicsWithConceptsCount": 0,
           "conceptCount": 0,
