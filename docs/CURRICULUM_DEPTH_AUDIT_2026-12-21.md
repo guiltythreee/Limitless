@@ -93,25 +93,37 @@ Each rank file contains three lessons with three examples and six quiz items per
 
 Source: `logical-reasoning-source/app/content/rank00.ts` through `rank09.ts`, `coverage.ts`. The 12-coin case is a lower-bound discussion, not a worked construction. The source search did not find river-crossing, bridge-crossing, zebra or Wason examples. Include them only if they fit the declared puzzle scope; document omissions and teach the method before testing it.
 
-## Calculus — published lessons
+## Calculus — reasoning-depth review of all 13 published lessons
 
-All 13 published lesson objects in `calculus/lessons.mjs` and its imported extensions contain three quiz items. Later extensions contain several worked illustrations, while the first four are shorter. The following are review targets, with existing material noted.
+The existing review found three quiz items per lesson. The deeper issue is that many examples jump from a formula or setup to the answer. Several named illustrations contain only a line of calculation. The source is `calculus/lessons.mjs` and `calculus/lesson-extensions/`. The table distinguishes existing evidence from the reasoning learners still need. H marks a priority gap in the core reasoning path and M a narrower gap. These are authoring findings, with independent cold-solving still open.
 
-| Lesson | Evidence and depth work |
-| --- | --- |
-| `limits` | Worked algebraic limits and epsilon example exist. Add a nontrivial epsilon–delta proof and a graphical discontinuity check. |
-| `continuity` | Piecewise joining and IVT example exist. Add labelled removable/jump/infinite graphs and a counterexample to dropping interval continuity. |
-| `derivatives` | Only the implicit example is fully explicit beyond the first-principles x² example. Work product, quotient and chain rules in sequence, including a related-rates task. |
-| `applications` | Rectangle optimisation is worked briefly. Add a full curve sketch and constrained word model with endpoint checks. |
-| `integrals` | Riemann-sum and signed-area illustrations exist. Check the variable-limit chain rule and a graph-to-integral task. |
-| `techniques` | Eight illustrations cover several methods. Add a method-selection mixed set with differentiation checks. |
-| `int-apps` | Sphere, cone and improper-integral illustrations exist. Add labelled region/axis sketches and a shell-versus-washer comparison. |
-| `sequences` | Harmonic, telescoping and ratio examples exist. Add a comparison-test choice and an alternating-series error bound. |
-| `taylor` | Standard series and examples exist. Add a remainder-bound calculation with a specified error tolerance. |
-| `partials` | Gradient, tangent plane and saddle illustrations exist. Add a constrained extrema example with a boundary check. |
-| `multiple` | Triangle and Gaussian illustrations exist. Add a labelled change-of-order region and a nonpolar Jacobian example. |
-| `vector` | Green and divergence illustrations exist. Add an oriented Stokes example and compare boundaries and surfaces. |
-| `odes` | Cooling and oscillator examples exist. Add a forced-resonance comparison and check initial conditions in a mixed problem. |
+| Lesson and source locator | Priority | Reasoning gap and repair |
+| --- | --- | --- |
+| `limits` in `lessons.mjs` | H | The linear epsilon–delta example gives the right choice but omits the full quantifier argument. Show why the choice works for every permitted input. Contrast a removable hole with unequal one-sided limits and ask learners to justify each conclusion from a graph or algebra. |
+| `continuity` in `lessons.mjs` | H | The three conditions and bisection example are stated, but the joining example skips the one-sided limit equations. Work the matching process and a failed join. Show why the IVT requires continuity on the whole interval and why it guarantees existence, not uniqueness. |
+| `derivatives` in `lessons.mjs` | H | Product, quotient and chain rules are listed without a worked choice or derivation. Work each from the definition or prior rules, annotate inner and outer functions, and use implicit differentiation with the condition `y != 0`. Add a related-rates model with units and a diagram. |
+| `applications` in `lessons.mjs` | H | The mean value theorem has no worked verification. Curve sketching is a four-step list and the rectangle example omits the feasible domain and endpoint check. Work a complete sign chart, verify a mean-value point and solve an optimization model from its constraint through the global comparison. |
+| `integrals` in `lesson-extensions/integrals.mjs` | H | The thin-strip explanation of the fundamental theorem is promising but stops before the difference quotient. Bound the average value on a shrinking interval using continuity. Contrast signed and total area with a labelled graph and derive a variable-limit example. |
+| `techniques` in `lesson-extensions/techniques.mjs` | H | Eight illustrations include good method cues, but partial fractions gives the decomposition without solving coefficients and trigonometric substitutions omit domain and Jacobian choices. Show the coefficient equations, substitution and derivative check. Ask learners to select and reject methods on mixed integrals. |
+| `int-apps` in `lesson-extensions/int-apps.mjs` | H | Sphere and cone formulas omit slice setup or evaluation steps. Draw and label the rotation axis, radius and thickness; solve the same region with shells and washers where feasible. For an interior singularity split the improper integral and test both sides. |
+| `sequences` in `lesson-extensions/sequences.mjs` | H | Tests are compressed into a list. Explain why the harmonic grouping proves divergence, show how to choose a comparison and why ratio limit 1 is inconclusive. Work an alternating-series approximation with a specified error bound. |
+| `taylor` in `lesson-extensions/taylor.mjs` | H | The remainder formula is given but the numerical example has no certified error. Derive a bound over the interval and choose a degree for a tolerance. Distinguish the formal Taylor series from equality with the function and check endpoints separately. |
+| `partials` in `lesson-extensions/partials.mjs` | H | The tangent plane and multiplier examples omit evaluation of derivatives at the base point or verification of the optimum. Derive the linear approximation, normalize directional vectors and check constrained extrema against feasible boundaries where applicable. |
+| `multiple` in `lesson-extensions/multiple.mjs` | H | The order reversal gives the new limits without constructing vertical and horizontal slices. Draw the common region and derive both bounds. Work a nonpolar change of variables with its Jacobian and explain why the absolute determinant appears. |
+| `vector` in `lesson-extensions/vector.mjs` | H | Green's theorem is checked numerically, but Stokes is only stated. Work a circulation and surface integral with compatible orientations, reverse orientation and compare signs. Contrast a curl-free field on a punctured domain with a genuinely conservative one. |
+| `odes` in `lesson-extensions/odes.mjs` | H | The integrating-factor example jumps over integration and the forced example avoids resonance. Derive the factor from the product rule, solve an initial-value problem, and show why a repeated or resonant trial needs the appropriate power of `x`. Check by substitution. |
+
+### Examples of the expected reasoning
+
+**Fundamental theorem.** For continuous `f`, write `[A(x+h)-A(x)]/h = (1/h)∫[x,x+h] f(t)dt`. Subtract `f(x)` and bound the absolute difference by the largest `|f(t)-f(x)|` on the interval. Continuity makes this tend to zero for either sign of `h`. Then ask why a jump can invalidate the derivative conclusion.
+
+**Optimization.** For a rectangle with perimeter 20, the sides are `x` and `10-x`, with `0 <= x <= 10` if degenerate endpoints are allowed. The area `A=x(10-x)` has derivative `10-2x`. Compare `A(0)=0`, `A(5)=25` and `A(10)=0`; the maximum is 25. Ask the learner to repeat the modelling when one side is against a wall and the fencing constraint changes.
+
+**Series error.** For the alternating series `1-1/2+1/3-...`, the error after `N` terms is at most `1/(N+1)`. To guarantee error at most 0.01, take at least 99 terms. Ask which hypotheses justify the bound and why a positive harmonic series does not qualify.
+
+### Reference baseline and remaining checks
+
+[MIT 18.01SC syllabus](https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/syllabus/) lists differentiation from definitions, graphing, related rates, Riemann sums, integration and geometric applications. [MIT 18.02SC syllabus](https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/pages/syllabus/) provides a multivariable scope comparison. These are reference points for deciding scope. Check numerical integration, L'Hôpital's rule and surface area of revolution against the declared course boundary, and record core or enrichment decisions. The source review does not establish that these topics are absent from every other course.
 
 ## Combinatorics — four published lessons
 
