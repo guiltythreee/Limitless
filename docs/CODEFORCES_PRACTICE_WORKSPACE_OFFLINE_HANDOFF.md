@@ -16,13 +16,13 @@ Implemented in PR #1011, pending exact-head CI and browser acceptance:
 - IndexedDB problem packages, individual catalogue downloads, selectable rows, bulk download for the current catalogue page, and a **My Offline Problems** library with open/remove actions.
 - Statement images are fetched through a same-origin Worker endpoint. The endpoint accepts HTTPS `*.codeforces.com` hosts only, rejects redirects and unsupported MIME types, and streams at most 1 MiB per image. The package caps embedded images at 4 MiB total. Unavailable images are reported; the package can still be saved with the remaining content.
 - A scoped service worker caches the Codeforces app shell and serves the cached page on navigation failure. The learner must visit the Codeforces page online once so the worker can install and populate its cache.
-- Worker/UI contract tests and a Playwright acceptance audit cover bulk and workspace download paths, image embedding, shell-cache completeness, and a new-tab offline launch with image rendering.
+- Worker/UI contract tests and a Playwright acceptance audit cover bulk and workspace download paths, image embedding, shell-cache completeness, a simulated quota failure/retry, and a new-tab offline launch with image rendering.
 
 Not yet complete or validated:
 - Exact-head CI for PR #1011 is pending. A separate Studies-catalogue validation failure has appeared in the broader P6 workflow; the Codeforces contract job has been split out so it can run independently.
 - The real-browser cold offline test has been added but must pass on the latest PR head before merge.
 - Offline code execution is not implemented. Judge0 still requires an internet connection.
-- Learner-authored custom test cases, package refresh, atomic replacement, quota/corruption recovery, and broader storage-upgrade handling remain follow-up work.
+- IndexedDB quota failures now surface through the existing CP storage-health banner and expose a retry that re-saves and refreshes the library; the Playwright audit simulates `QuotaExceededError`. Corrupt-record handling, schema upgrades, eviction recovery, package refresh, and learner-authored custom tests remain follow-up work.
 - Live Judge0 availability, CORS, rate-limit and privacy/retention review remains separate from the mocked browser test.
 
 Keep these implementation facts current as PR #1011 changes.
