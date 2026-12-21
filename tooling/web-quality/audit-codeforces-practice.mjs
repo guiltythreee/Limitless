@@ -8,6 +8,7 @@ const statement = `<div class="problem-statement">
   <div class="header"><div class="title">A. A+B</div></div>
   <div class="statement">
     <p>Read two integers and print their sum.</p>
+    <img src="https://codeforces.com/problemset/images/audit.png" alt="Statement diagram">
     <span onclick="window.__cfPracticeXss = true">Safe text</span>
     <script>window.__cfPracticeXss = true</script>
   </div>
@@ -82,6 +83,12 @@ try {
         }],
       }],
     }),
+  }));
+
+  await page.route("https://codeforces.com/problemset/images/audit.png", (route) => route.fulfill({
+    status: 200,
+    contentType: "image/png",
+    body: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lS8AAAAASUVORK5CYII=", "base64"),
   }));
 
   await page.route("**/api/codeforces-problem/**", async (route) => {
@@ -241,11 +248,25 @@ try {
     const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
     const record = await new Promise((resolve, reject) => { const get = db.transaction("problems", "readonly").objectStore("problems").get("2000-A"); get.onsuccess = () => resolve(get.result); get.onerror = () => reject(get.error); });
     db.close();
-    return Boolean(record && record.version === 1 && record.statementHtml.includes("Read two integers") && record.samples.length === 1);
+    return Boolean(record && record.version === 1 && record.statementHtml.includes("Read two integers")
+      && record.statementHtml.includes("data:image/png;base64,") && record.assetSummary?.embedded === 1
+      && record.samples.length === 1);
   }, null, { timeout: 15000 });
   await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
   await page.locator('[data-offline-open="2000-A"]').waitFor({ state: "visible", timeout: 15000 });
+  await page.waitForFunction(() => navigator.serviceWorker?.controller !== null, null, { timeout: 15000 });
+  const shellCacheReady = await page.evaluate(async () => {
+    const registration = await navigator.serviceWorker.getRegistration("/codeforces-red/");
+    const keys = await caches.keys();
+    const cache = await caches.open("limitless-codeforces-shell-v1");
+    return Boolean(registration?.active && keys.includes("limitless-codeforces-shell-v1")
+      && await cache.match("/codeforces-red/index.html")
+      && await cache.match("/codeforces-red/codeforces-offline.js"));
+  });
+  if (!shellCacheReady) fail("the service worker did not activate with the required cached app shell");
   await page.context().setOffline(true);
+  await page.reload({ waitUntil: "domcontentloaded", timeout: 30000 });
+  await page.locator('[data-offline-open="2000-A"]').waitFor({ state: "visible", timeout: 15000 });
   await page.locator('[data-offline-open="2000-A"]').click();
   await page.waitForFunction(() => document.getElementById("cf-practice-title")?.textContent === "A+B practice audit" && document.getElementById("cf-practice-sample-count")?.textContent?.includes("1 sample"), null, { timeout: 10000 });
   if (!(await page.locator("#cf-practice-statement").textContent()).includes("Read two integers")) fail("downloaded statement did not open offline");
