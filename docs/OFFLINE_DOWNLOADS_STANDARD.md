@@ -25,7 +25,7 @@
 | Probability | Selected topic/lesson data pack, not a copy of the Next.js application | Static export exists; full-app offline package is not implemented. | Wait for stable lesson manifests and explicit local-progress boundaries. |
 | Statistics | Selected topic/lesson data pack, not a copy of the Next.js application | Static export exists; full-app offline package is not implemented. | Export selected datasets/exercises only when the learner outcome is clear. |
 | Linear Algebra | Topic/lesson data pack with formulas, figures and exercises | Static export exists; full-app offline package is not implemented. | Preserve renderer and progress contracts rather than cloning the app shell. |
-| Logical Reasoning | Problem-set pack with answer/explanation separation | Static export exists; full-app offline package is not implemented. | Candidate for selected problem sets once stable IDs and answer-reveal behavior are portable. |
+| Logical Reasoning | Selected topic/sequence/archive problem-set HTML with answer/explanation separation | PR #1064 adds a self-contained question-set file using stable question keys and the module's single, multi-select and numeric grading rules; progress is excluded. Exact-head unit and disconnected-Chromium acceptance are pending. | Good fit for selected problem sets, not a full-app export. Use the existing question bank and keep the artifact independent of the learner-progress store. |
 | Metallurgy | Individual paper/solution downloads and course-scoped packs | Static export and MT200 papers/model solutions exist. | Prefer paper/solution-scoped files or course packs; do not package the whole app as one HTML file. |
 | Quant Trading | Course-specific notes and exercises only where distinct from Mathematics | Mathematics owns general probability/statistics/linear algebra content. | Avoid duplicate downloads of shared Mathematics material; package only genuinely Quant Trading-specific material. |
 
@@ -37,7 +37,7 @@ Use when the page is self-contained and can preserve its complete task flow with
 
 Reject dynamic imports, cycles, bare package imports and unresolved `import.meta` asset paths unless a deliberate bundling strategy handles them. Do not silently omit required assets. Clearly label external links/simulations that still require internet. Do not include credentials or learner progress.
 
-The acceptance test must download the actual file, reopen it with network disabled, exercise navigation/math/practice interactions, and inspect failed requests and page errors. Guesstimation, Calculus and Game Theory currently pass this path.
+The acceptance test must download the actual file, reopen it with network disabled, exercise navigation/math/practice interactions, and inspect failed requests and page errors. Guesstimation, Calculus and Game Theory currently pass this path. A selected question-set export may use a small module-owned inline renderer when snapshotting the entire application would retain an unusable framework runtime; it must preserve the module's grading/answer-reveal semantics, include no learner state, and have no external runtime dependencies. Logical Reasoning PR #1064 adds this pattern with exact-head offline acceptance.
 
 ### Structured course/problem packs
 
@@ -60,3 +60,17 @@ The five static-export modules remain subject to the exact-source freshness guar
 - Structured lesson/problem packs for the five Next.js course modules after stable manifests and progress boundaries exist.
 - Cross-browser, low-memory and offline-first cache recovery tests for any local WASM compiler.
 - A self-hosted Judge0 CE backend remains a separate online execution infrastructure decision.
+
+
+## Cross-section Downloads view and adapter integration
+
+The section-owned package stores and the standalone exporter remain the canonical implementations. A future central Downloads page must aggregate adapters; it must not become a competing package database or move section payloads into a new global store.
+
+- First adapters: existing Codeforces offline problem library and Math Trainer offline pack.
+- Standalone HTML exports (Guesstimation, Calculus, Game Theory) remain user-managed browser downloads; do not claim they can be listed, refreshed or removed centrally unless a real supported import/index flow exists.
+- Adapter metadata should include stable package/section identity, package schema and content versions, update time, size, integrity status where available, offline capabilities and online-only omissions.
+- Updates must stage, validate and preserve the last-known-good package and all learner-authored data. Removal must be scoped to the selected package.
+- Keep service workers section-scoped. Do not add a global worker or second database.
+- Bookkeys-imported books and Lectern source PDFs/reading records remain local-only and must never enter shared caches, server packages or cloud sync.
+
+See [the cross-section platform handoff](OFFLINE_DOWNLOADS_PLATFORM_HANDOFF_2026-12-22.md) for the adoption register, implementation sequence and cold-offline acceptance criteria.

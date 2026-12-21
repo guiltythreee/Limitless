@@ -15,6 +15,7 @@ const END = "<!-- site-nav:end -->";
 // mode "links": plain <a> list; mode "side": Home sidebar links with icons.
 const PAGES = [
   { file: "index.html", root: "", current: "home", mode: "side", indent: "        " },
+  { file: "downloads/index.html", root: "../", current: "downloads", mode: "links", indent: "      " },
   { file: "competition/index.html", root: "../", current: "competition", mode: "links", indent: "      " },
   { file: "meta/index.html", root: "../", current: "progression", mode: "links", indent: "      " },
   { file: "codeforces-red/index.html", root: "../", current: "cp", mode: "links", indent: "      " },
