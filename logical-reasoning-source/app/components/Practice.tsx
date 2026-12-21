@@ -90,7 +90,7 @@ export default function Practice({ lessonId, onSelectLesson, initialView = "over
           <option value="all">Every question in the archive (all at once)</option>
         </select>
         <span className="text-xs text-faint">{pool.length} questions · {pool.filter((q) => statusOf(q.key) !== "unattempted").length} attempted</span>
-        {view !== "question" && <button type="button" className="pill" title="Includes questions, answers and explanations; does not include your progress." aria-label="Download current question set for offline practice" disabled={pool.length === 0} onClick={() => downloadOfflineQuestionSet(pool.map((q) => ({ ...q, lessonTitle: lessonTitle(q.lessonId) })), scopeLabel)}>Download offline set</button>}
+        {view === "overview" && <button type="button" className="pill" title="Includes questions, answers and explanations; does not include your progress." aria-label="Download current question set for offline practice" disabled={pool.length === 0} onClick={() => downloadOfflineQuestionSet(pool.map((q) => ({ ...q, lessonTitle: lessonTitle(q.lessonId) })), scopeLabel)}>Download offline set</button>}
       </div>
 
       {view !== "question" && (
