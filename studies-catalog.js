@@ -842,7 +842,10 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "id": "statistics-course",
         "title": "Statistics Workspace",
         "route": "/",
-        "capabilities": [],
+        "capabilities": [
+          "theory",
+          "practice"
+        ],
         "symbol": "σ"
       }
     ],
@@ -852,17 +855,77 @@ globalThis.LIMITLESS_STUDIES_CATALOG = [
         "kind": "course",
         "title": "Statistics Workspace",
         "route": "/",
-        "capabilities": []
+        "capabilities": [
+          "theory",
+          "practice"
+        ],
+        "symbol": "σ"
       },
       {
         "id": "statistics-mean",
         "kind": "topic",
-        "title": "Mean",
-        "description": "The mean is the sum of the values divided by the number of values.",
-        "parentId": "statistics-course"
+        "title": "Descriptive Statistics and Heavy Tails",
+        "description": "Chapter 1 · Theory and practice",
+        "route": "/statistics/chapters/chapter-01/",
+        "parentId": "statistics-course",
+        "capabilities": [
+          "theory",
+          "practice"
+        ]
+      },
+      {
+        "id": "statistics-chapter-02",
+        "kind": "topic",
+        "title": "Random Variables: Expectation, Variance, Covariance and MGFs",
+        "description": "Chapter 2 · Theory and practice",
+        "route": "/statistics/chapters/chapter-02/",
+        "parentId": "statistics-course",
+        "capabilities": [
+          "theory",
+          "practice"
+        ]
+      },
+      {
+        "id": "statistics-chapter-03",
+        "kind": "topic",
+        "title": "Sampling Distributions: LLN, CLT, and the Chi-square, t and F Distributions",
+        "description": "Chapter 3 · Theory and practice",
+        "route": "/statistics/chapters/chapter-03/",
+        "parentId": "statistics-course",
+        "capabilities": [
+          "theory",
+          "practice"
+        ]
+      },
+      {
+        "id": "statistics-chapter-04",
+        "kind": "topic",
+        "title": "Point Estimation: Bias, Variance, MSE and Consistency",
+        "description": "Chapter 4 · Theory and practice",
+        "route": "/statistics/chapters/chapter-04/",
+        "parentId": "statistics-course",
+        "capabilities": [
+          "theory",
+          "practice"
+        ]
+      },
+      {
+        "id": "statistics-chapter-05",
+        "kind": "topic",
+        "title": "Maximum Likelihood Estimation",
+        "description": "Chapter 5 · Theory and practice",
+        "route": "/statistics/chapters/chapter-05/",
+        "parentId": "statistics-course",
+        "capabilities": [
+          "theory",
+          "practice"
+        ]
       }
     ],
-    "capabilities": []
+    "capabilities": [
+      "theory",
+      "practice"
+    ]
   },
   {
     "id": "logical-reasoning",
