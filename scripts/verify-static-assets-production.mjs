@@ -99,12 +99,12 @@ const homepageAssets = [
   { path: "/site-search.js", contentType: /(?:application|text)\/(?:javascript|ecmascript)/i },
 ];
 const codeforcesAssets = [
-  { path: "/codeforces-red/codeforces-red.js", contentType: /(?:application|text)\\/(?:javascript|ecmascript)/i },
-  { path: "/codeforces-red/codeforces-problems.js", contentType: /(?:application|text)\\/(?:javascript|ecmascript)/i },
-  { path: "/codeforces-red/codeforces-practice.js", contentType: /(?:application|text)\\/(?:javascript|ecmascript)/i },
-  { path: "/codeforces-red/codeforces-offline.js", contentType: /(?:application|text)\\/(?:javascript|ecmascript)/i },
-  { path: "/codeforces-red/codeforces-offline-sw.js", contentType: /(?:application|text)\\/(?:javascript|ecmascript)/i },
-  { path: "/codeforces-red/codeforces-problems.css", contentType: /text\\/css/i },
+  { path: "/codeforces-red/codeforces-red.js", contentType: /(?:javascript|ecmascript)/i },
+  { path: "/codeforces-red/codeforces-problems.js", contentType: /(?:javascript|ecmascript)/i },
+  { path: "/codeforces-red/codeforces-practice.js", contentType: /(?:javascript|ecmascript)/i },
+  { path: "/codeforces-red/codeforces-offline.js", contentType: /(?:javascript|ecmascript)/i },
+  { path: "/codeforces-red/codeforces-offline-sw.js", contentType: /(?:javascript|ecmascript)/i },
+  { path: "/codeforces-red/codeforces-problems.css", contentType: /text.*css/i },
 ];
 const homepageModules = new Map([
   ["/probability/", "probability"],
