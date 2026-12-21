@@ -123,13 +123,22 @@
         if (!navigator.serviceWorker.controller) throw error;
       }
       await navigator.serviceWorker.ready;
-      if (!navigator.serviceWorker.controller) {
+      const expectedScript = new URL("./wasm-prototype-sw.js", location.href).href;
+      const hasPrototypeController = () => navigator.serviceWorker.controller?.scriptURL === expectedScript;
+      if (!hasPrototypeController()) {
         await new Promise((resolve, reject) => {
-          const timer = setTimeout(() => reject(new Error("Offline service worker did not take control.")), 15000);
-          navigator.serviceWorker.addEventListener("controllerchange", () => {
+          const timer = setTimeout(() => {
+            navigator.serviceWorker.removeEventListener("controllerchange", onControllerChange);
+            reject(new Error("Prototype-scoped offline service worker did not take control."));
+          }, 15000);
+          const onControllerChange = () => {
+            if (!hasPrototypeController()) return;
             clearTimeout(timer);
+            navigator.serviceWorker.removeEventListener("controllerchange", onControllerChange);
             resolve();
-          }, { once: true });
+          };
+          navigator.serviceWorker.addEventListener("controllerchange", onControllerChange);
+          onControllerChange();
         });
       }
       const version = await getWorkerVersion();
