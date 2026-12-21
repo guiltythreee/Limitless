@@ -1,0 +1,42 @@
+name: One-off curriculum projection regeneration
+
+on:
+  push:
+    branches:
+      - fix/statistics-curriculum-readiness-final-20261221
+    paths:
+      - ".github/workflows/one-off-refresh-curriculum-projections.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  regenerate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: true
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Regenerate Studies and evidence projections
+        run: node --experimental-strip-types --experimental-loader ./shared/learning-player/ts-extension-loader.mjs scripts/generate-studies-catalog.mjs --write
+      - name: Regenerate capability parity matrix
+        run: node scripts/generate-parity-matrix.mjs
+      - name: Validate source registrations and readiness taxonomy
+        run: |
+          node scripts/validate-content-registrations.mjs
+          node scripts/test-academic-taxonomy.mjs
+      - name: Commit generated projections to this feature branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add studies-catalog.js internal/dev-dashboard/curriculum-evidence-catalog.js docs/PARITY.md
+          if git diff --cached --quiet; then
+            echo "Generated projections are already current."
+            exit 0
+          fi
+          git commit -m "chore(studies): regenerate combined curriculum projections [skip ci]"
+          git push origin HEAD:refs/heads/fix/statistics-curriculum-readiness-final-20261221
