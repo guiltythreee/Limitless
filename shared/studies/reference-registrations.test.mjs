@@ -175,7 +175,7 @@ assert.ok(wo200.capabilities.includes("theory") && wo200.capabilities.includes("
 const mt201 = courses.find((item) => item.id === "mt201");
 const mt202 = courses.find((item) => item.id === "mt202");
 const mt203 = courses.find((item) => item.id === "mt203");
-assert.ok(!mt201.capabilities.includes("theory"), "MT201 must not advertise a theory reader");
+assert.ok(mt201.capabilities.includes("theory") && mt201.capabilities.includes("formulas") && mt201.capabilities.includes("examples"), "MT201 must advertise its newly published theory, formulas and worked examples");
 assert.ok(mt202.capabilities.includes("theory"), "MT202 theory capability must be retained");
 assert.ok(mt203.capabilities.includes("revision") && mt203.capabilities.includes("mastery"), "MT203 specialist capabilities must be retained");
 assert.ok(!metallurgy.descriptor.capabilities.includes("theory"), "discipline-level capabilities must not overstate every course");
