@@ -130,6 +130,35 @@
     }
   }
 
+  async function inlineInlineStyles(clone, prefixes, budget) {
+    const blocks = Array.from(clone.querySelectorAll("style"));
+    for (const style of blocks) {
+      style.textContent = await inlineCss(
+        style.textContent || "",
+        window.location.href,
+        prefixes,
+        budget,
+        new Set()
+      );
+    }
+
+    const attributes = Array.from(clone.querySelectorAll("[style]"));
+    for (const element of attributes) {
+      const value = element.getAttribute("style") || "";
+      element.setAttribute(
+        "style",
+        await inlineCss(value, window.location.href, prefixes, budget, new Set())
+      );
+    }
+
+    const icons = Array.from(clone.querySelectorAll('link[rel~="icon"][href]'));
+    for (const icon of icons) {
+      const url = new URL(icon.getAttribute("href"), window.location.href);
+      const blob = await fetchBlob(url.href, prefixes, budget);
+      icon.setAttribute("href", await blobToDataUrl(blob));
+    }
+  }
+
   async function inlineScripts(clone, prefixes, budget) {
     const deferredScripts = [];
     const scripts = Array.from(clone.querySelectorAll("script[src]"));
@@ -193,6 +222,7 @@
       clone.querySelectorAll(HELPER_SELECTOR).forEach(function (node) { node.remove(); });
 
       await inlineStylesheets(clone, prefixes, budget);
+      await inlineInlineStyles(clone, prefixes, budget);
       await inlineScripts(clone, prefixes, budget);
       await inlineMedia(clone, prefixes, budget);
 
