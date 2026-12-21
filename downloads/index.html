@@ -28,7 +28,7 @@
   <main class="downloads-main">
     <div class="downloads-eyebrow">YOUR DEVICE · OFFLINE LIBRARY</div>
     <h1 class="downloads-heading">Downloads</h1>
-    <p class="downloads-intro">Find the learning packages saved by supported Limitless sections on this browser. Downloads stay on this device and are separate from cloud progress. Browser-managed HTML and book files are not automatically indexed here.</p>
+    <p class="downloads-intro">Find the learning packages saved by supported Limitless sections on this browser. Downloads stay on this device and are separate from cloud progress. Browser-managed HTML and book files are not automatically indexed here. This manager page currently needs to be opened while online; downloaded sections retain their own offline entry points.</p>
 
     <section class="downloads-summary" aria-label="Download summary">
       <div class="downloads-stat"><strong id="downloads-count">—</strong><span>Saved packages</span></div>
@@ -39,7 +39,7 @@
     <section aria-labelledby="downloads-list-title">
       <div class="downloads-toolbar">
         <h2 id="downloads-list-title">Saved on this device</h2>
-        <input id="downloads-search" class="downloads-search" type="search" placeholder="Search downloads" aria-label="Search saved downloads">
+        <div class="downloads-toolbar-actions"><input id="downloads-search" class="downloads-search" type="search" placeholder="Search downloads" aria-label="Search saved downloads"><button id="downloads-refresh" class="downloads-button" type="button">Refresh list</button></div>
       </div>
       <p id="downloads-feedback" class="downloads-notice" role="status" aria-live="polite">Checking saved packages…</p>
       <div id="downloads-list" class="downloads-grid" aria-live="polite"></div>
