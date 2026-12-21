@@ -116,6 +116,11 @@
     }
   }
   function init() {
+    if ('serviceWorker' in navigator && window.isSecureContext) {
+      navigator.serviceWorker.register('./codeforces-offline-sw.js', { scope: './' })
+        .then(() => status('Offline app shell is being prepared on this device. Open this page once while online before relying on offline access.'))
+        .catch(() => status('Problem downloads work, but this browser could not enable offline page caching.'));
+    }
     $('cf-offline-refresh')?.addEventListener('click', render);
     $('cf-offline-download')?.addEventListener('click', async () => {
       try {
