@@ -53,12 +53,12 @@ try {
   if (!result.cache?.controlled || !result.cache.hasCore || !result.cache.hasResources) {
     throw new Error("The service worker did not cache all compiler runtime assets: " + JSON.stringify(result.cache));
   }
-  const workerIdentity = await page.evaluate(() => ({
+  const workerIdentity = await page.evaluate(async () => ({
     script: navigator.serviceWorker.controller?.scriptURL,
     version: window.__prototypeWorkerVersion,
-    registrations: navigator.serviceWorker.getRegistrations().then((items) => items.map((item) => item.scope)),
+    registrations: (await navigator.serviceWorker.getRegistrations()).map((item) => item.scope),
   }));
-  const scopes = await workerIdentity.registrations;
+  const scopes = workerIdentity.registrations;
   if (!workerIdentity.script?.endsWith("/wasm-prototype/wasm-prototype-sw.js") ||
       workerIdentity.version?.scope !== "/codeforces-red/wasm-prototype/" ||
       scopes.some((scope) => new URL(scope).pathname === "/codeforces-red/")) {
