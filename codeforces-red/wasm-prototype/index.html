@@ -198,7 +198,8 @@
       try {
         const offlineReady = await shellReady;
         assert(offlineReady, "The existing Codeforces offline worker is not ready.");
-        const persisted = await navigator.storage?.persist?.().catch(() => false) || false;
+        const persistRequest = navigator.storage?.persist ? navigator.storage.persist() : Promise.resolve(false);
+        const persisted = await persistRequest.catch(() => false);
         write("system", "Persistent storage request: " + (persisted ? "granted" : "not granted") + "\\n");
         const manifest = await fetch("../wasm-compat/fixtures.json", { cache: "no-store" }).then((response) => {
           if (!response.ok) throw new Error("Could not load the shared compatibility manifest.");
