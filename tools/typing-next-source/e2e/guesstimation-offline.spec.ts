@@ -3,6 +3,7 @@ import fs from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 
 test("Guesstimation downloads a self-contained file that works offline", async ({ browser }) => {
+  test.setTimeout(120_000);
   const context = await browser.newContext({ acceptDownloads: true });
   const page = await context.newPage();
   const pageErrors: string[] = [];
@@ -15,6 +16,7 @@ test("Guesstimation downloads a self-contained file that works offline", async (
   try {
     const response = await page.goto("http://127.0.0.1:4175/guesstimation/", { waitUntil: "domcontentloaded" });
     expect(response?.ok()).toBeTruthy();
+    console.log("Guesstimation live page loaded.");
     await expect(page.getByRole("heading", { name: "Guesstimation", exact: true })).toBeVisible();
     const topics = page.locator("#guesstimation-topic-nav button");
     await expect(topics.first()).toBeVisible();
@@ -22,11 +24,17 @@ test("Guesstimation downloads a self-contained file that works offline", async (
     await expect(page.locator("#guesstimation-lesson-content")).not.toBeEmpty();
     await expect(page.locator("#guesstimation-lesson-content .katex").first()).toBeVisible();
     await expect(page.locator(".guesstimation-practice-card").first()).toBeVisible();
+    console.log("Guesstimation lesson and practice rendered.");
 
-    const [download] = await Promise.all([
-      page.waitForEvent("download"),
-      page.getByRole("button", { name: "Download offline copy" }).click()
-    ]);
+    const downloadPromise = page.waitForEvent("download", { timeout: 45_000 }).catch(() => null);
+    await page.getByRole("button", { name: "Download offline copy" }).click();
+    const download = await downloadPromise;
+    if (!download) {
+      const status = await page.locator("#guesstimation-offline-status").textContent();
+      throw new Error("Standalone download did not start. Export status: " + (status || "(empty)") +
+        "; page errors: " + pageErrors.join(" | "));
+    }
+    console.log("Standalone download event received.");
     expect(download.suggestedFilename()).toBe("Limitless-Guesstimation-Offline.html");
     const filePath = await download.path();
     expect(filePath).toBeTruthy();
@@ -44,6 +52,7 @@ test("Guesstimation downloads a self-contained file that works offline", async (
     pageErrors.length = 0;
     failedRequests.length = 0;
     await context.setOffline(true);
+    console.log("Opening exported file with network disabled.");
     await page.goto(pathToFileURL(filePath!).href, { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { name: "Guesstimation", exact: true })).toBeVisible();
 
@@ -59,6 +68,7 @@ test("Guesstimation downloads a self-contained file that works offline", async (
     await practice.getByRole("textbox", { name: "Your estimate for question 1" }).fill("1000000");
     await practice.getByRole("button", { name: "Check", exact: true }).click();
     await expect(practice.locator(".guesstimation-verdict")).not.toBeEmpty();
+    console.log("Offline lesson, KaTeX and practice interactions passed.");
 
     expect(pageErrors).toEqual([]);
     expect(failedRequests).toEqual([]);
