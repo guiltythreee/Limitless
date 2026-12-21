@@ -618,6 +618,49 @@ async function dashboard(request, env) {
   catch { return json({ error: "The dashboard data could not be loaded. Retry shortly." }, 502); }
 }
 
+async function codeforcesProblem(request, url, match) {
+  if (request.method !== "GET") return json({ error: "Method not allowed." }, 405, { Allow: "GET" });
+  const contestId = match[1];
+  const index = match[2].toUpperCase();
+  const isGym = Number(contestId) >= 100000;
+  const upstreamUrl = isGym
+    ? "https://codeforces.com/gym/" + contestId + "/problem/" + index
+    : "https://codeforces.com/problemset/problem/" + contestId + "/" + index;
+  const cache = globalThis.caches?.default;
+  const key = new Request(new URL("/__public-cache/codeforces-problem/" + contestId + "/" + index, url.origin), { method: "GET" });
+  if (cache) {
+    try {
+      const hit = await cache.match(key);
+      if (hit) return hit;
+    } catch { /* Cache is an optimization only. */ }
+  }
+  try {
+    const upstream = await fetch(upstreamUrl, {
+      headers: { Accept: "text/html,application/xhtml+xml", "User-Agent": "Limitless-CP-Practice/1.0" },
+      redirect: "follow",
+      signal: AbortSignal.timeout(12000),
+    });
+    if (upstream.status === 404) return json({ error: "Codeforces problem not found." }, 404);
+    if (!upstream.ok) return json({ error: "Codeforces problem could not be fetched.", upstreamStatus: upstream.status }, 502);
+    const html = await readBoundedText(upstream, 1_500_000);
+    if (!html || !html.includes("problem-statement")) return json({ error: "Codeforces returned an unexpected problem page." }, 502);
+    const response = new Response(html, { headers: {
+      "Content-Type": "text/html; charset=utf-8",
+      "Cache-Control": "public, max-age=900",
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "no-referrer",
+    } });
+    if (cache) {
+      try { await cache.put(key, response.clone()); } catch { /* Cache is an optimization only. */ }
+    }
+    return response;
+  } catch (error) {
+    return json({ error: error?.name === "TimeoutError" || error?.name === "AbortError"
+      ? "Codeforces took too long to return this problem. Retry shortly."
+      : "Unable to reach Codeforces right now." }, 502);
+  }
+}
+
 async function csesProfile(request, url, match) {
   if (request.method !== "GET") return new Response("Not found", { status: 404 });
   const userId = match[1];
@@ -646,6 +689,8 @@ export default {
       if (url.pathname !== DASHBOARD_PREFIX + "summary") return json({ error: "Not found." }, 404);
       return dashboard(request, env);
     }
+    const problemMatch = url.pathname.match(/^\/api\/codeforces-problem\/(\d{1,10})\/([A-Za-z]\d{0,2})\/?$/);
+    if (problemMatch) return codeforcesProblem(request, url, problemMatch);
     const match = url.pathname.match(/^\/api\/cses-profile\/(\d+)\/?$/);
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
     if (!match) return new Response("Not found", { status: 404 });
