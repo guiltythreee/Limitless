@@ -14,12 +14,14 @@
   function replaceAsync(source, pattern, replacer) {
     return (async function () {
       const matches = Array.from(source.matchAll(pattern));
+      const replacements = await Promise.all(matches.map(function (match) {
+        return replacer(match);
+      }));
       let output = source;
       for (let i = matches.length - 1; i >= 0; i -= 1) {
         const match = matches[i];
-        const replacement = await replacer(match);
         const start = match.index;
-        output = output.slice(0, start) + replacement + output.slice(start + match[0].length);
+        output = output.slice(0, start) + replacements[i] + output.slice(start + match[0].length);
       }
       return output;
     })();
