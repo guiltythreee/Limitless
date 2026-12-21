@@ -71,8 +71,8 @@ try {
   assert.equal(endpointUrl.protocol, "https:", "The configured Judge0 endpoint must use HTTPS.");
   assert.ok(endpointUrl.pathname.endsWith("/submissions"), "The production app must expose the Judge0 submissions endpoint.");
 
-  // A Node-side probe bypasses browser CORS enforcement but does not submit code.
-  // It separates Judge0 reachability from the CORS policy applied to the live browser origin.
+  // Node's fetch bypasses browser CORS enforcement but does not submit code.
+  // Probe both preflight policy and API reachability, keeping their results separate.
   const accessControlHeaders = response => ({
     allowOrigin: response.headers.get("access-control-allow-origin"),
     allowMethods: response.headers.get("access-control-allow-methods"),
@@ -80,9 +80,10 @@ try {
     vary: response.headers.get("vary"),
     server: response.headers.get("server"),
   });
+  endpointProbe = {};
+  const preflightUrl = new URL(endpoint);
+  preflightUrl.search = "?base64_encoded=false&wait=false";
   try {
-    const preflightUrl = new URL(endpoint);
-    preflightUrl.search = "?base64_encoded=false&wait=false";
     const preflight = await fetch(preflightUrl, {
       method: "OPTIONS",
       headers: {
@@ -92,29 +93,35 @@ try {
       },
       signal: AbortSignal.timeout(12_000),
     });
+    endpointProbe.preflight = { status: preflight.status, headers: accessControlHeaders(preflight) };
+  } catch (error) {
+    endpointProbe.preflight = { error: error.message || String(error) };
+  }
+  try {
     const languages = await fetch(new URL("/languages", apiOrigin), {
       headers: { Origin: productionOrigin, Accept: "application/json" },
       signal: AbortSignal.timeout(12_000),
     });
-    endpointProbe = {
-      preflight: { status: preflight.status, headers: accessControlHeaders(preflight) },
-      languages: { status: languages.status, headers: accessControlHeaders(languages) },
-    };
-    const allowedOrigin = endpointProbe.preflight.headers.allowOrigin;
-    const allowedMethods = String(endpointProbe.preflight.headers.allowMethods || "").toUpperCase().split(",").map(value => value.trim());
-    const allowedHeaders = String(endpointProbe.preflight.headers.allowHeaders || "").toLowerCase().split(",").map(value => value.trim());
-    const originAllowed = allowedOrigin === "*" || allowedOrigin === productionOrigin;
-    const methodAllowed = allowedMethods.includes("*") || allowedMethods.includes("POST");
-    const headerAllowed = allowedHeaders.includes("*") || allowedHeaders.includes("content-type");
-    if (!preflight.ok || !originAllowed || !methodAllowed || !headerAllowed) {
-      throw new Error("Judge0 preflight does not authorize the deployed browser origin for JSON POST. See endpointProbe for the exact response status and Access-Control headers.");
-    }
-    if (!languages.ok) {
-      throw new Error("Judge0 answered the CORS preflight but its read-only /languages endpoint returned HTTP " + languages.status + ".");
-    }
+    endpointProbe.languages = { status: languages.status, headers: accessControlHeaders(languages) };
   } catch (error) {
-    console.error("Judge0 read-only endpoint probe:", JSON.stringify({ endpointProbe, error: error.message || String(error) }));
-    throw error;
+    endpointProbe.languages = { error: error.message || String(error) };
+  }
+  const preflightInfo = endpointProbe.preflight || {};
+  const allowedOrigin = preflightInfo.headers?.allowOrigin;
+  const allowedMethods = String(preflightInfo.headers?.allowMethods || "").toUpperCase().split(",").map(value => value.trim());
+  const allowedHeaders = String(preflightInfo.headers?.allowHeaders || "").toLowerCase().split(",").map(value => value.trim());
+  const originAllowed = allowedOrigin === "*" || allowedOrigin === productionOrigin;
+  const methodAllowed = allowedMethods.includes("*") || allowedMethods.includes("POST");
+  const headerAllowed = allowedHeaders.includes("*") || allowedHeaders.includes("content-type");
+  const preflightAccepted = Number(preflightInfo.status) >= 200 && Number(preflightInfo.status) < 300 &&
+    originAllowed && methodAllowed && headerAllowed;
+  const endpointReachable = Number(endpointProbe.languages?.status) >= 200 &&
+    Number(endpointProbe.languages?.status) < 300;
+  if (!preflightAccepted || !endpointReachable) {
+    throw new Error(
+      "Judge0 live-origin preflight/reachability failed. " +
+      JSON.stringify({ preflightAccepted, endpointReachable, endpointProbe })
+    );
   }
 
   page.on("request", request => {
