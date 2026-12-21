@@ -27,6 +27,7 @@ export const STATISTICS_STUDIES_REGISTRATION = {
       kind: "topic" as const,
       title: module.title,
       description: module.description,
+      route: module.href ? `/statistics${module.href}` : undefined,
       parentId: "statistics-course",
     })),
   ],
@@ -34,3 +35,4 @@ export const STATISTICS_STUDIES_REGISTRATION = {
   curriculumQualityProfiles: [STATISTICS_CURRICULUM_QUALITY_PROFILE],
   readProgress: () => [],
 } satisfies StudyDisciplineRegistration;
+

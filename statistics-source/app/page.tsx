@@ -11,7 +11,7 @@ export default function StatisticsWorkspacePage() {
         <div className="studies-landing__hero-copy">
           <div className="studies-landing__eyebrow">Limitless · Studies</div>
           <h1>Statistics Workspace</h1>
-          <p>The Statistics workspace is scaffolded and ready for modules to be registered.</p>
+          <p>Explore five chapters of statistics theory, worked problems and practice questions.</p>
           <div className="studies-landing__hero-meta"><span>{statisticsModules.length} modules</span><span>Content registry connected</span></div>
           <Link className="studies-landing__open" href="/studies/">Return to Statistics directory →</Link>
         </div>
@@ -25,9 +25,10 @@ export default function StatisticsWorkspacePage() {
         {statisticsModules.length === 0
           ? <div className="studies-landing__notice">The module registry is empty.</div>
           : <div className="studies-landing__grid">{statisticsModules.slice().sort((a,b)=>a.order-b.order).map(module =>
-              <article className="studies-landing__card" key={module.id}><h3>{module.title}</h3>{module.description && <p>{module.description}</p>}</article>
+              <article className="studies-landing__card" key={module.id}><h3>{module.href ? <Link href={module.href}>{module.title}</Link> : module.title}</h3>{module.description && <p>{module.description}</p>}</article>
             )}</div>}
       </section>
     </main>
   );
 }
+
