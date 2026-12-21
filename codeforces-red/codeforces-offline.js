@@ -73,13 +73,39 @@
     const doc = new DOMParser().parseFromString(html, 'text/html');
     const images = Array.from(doc.querySelectorAll('img[src]'));
     let embeddedBytes = 0;
-    const failures = [];
+    let embeddedAssets = 0;
+    let unavailableAssets = 0;
     for (const image of images) {
-      const raw = image.getAttribute('src');
-      if (!raw || /^(data:|blob:)/i.test(raw)) continue;
+      const raw = image.getAttribute('src') || '';
+      if (/^data:/i.test(raw)) {
+        const match = raw.match(/^data:image\/(png|jpeg|gif|webp|svg\+xml);base64,([a-z0-9+/=]+)$/i);
+        if (!match) {
+          image.removeAttribute('src');
+          unavailableAssets++;
+          continue;
+        }
+        const bytes = Math.max(0, Math.floor(match[2].length * 3 / 4) - (match[2].endsWith('==') ? 2 : match[2].endsWith('=') ? 1 : 0));
+        if (bytes > 1024 * 1024 || embeddedBytes + bytes > 4 * 1024 * 1024) {
+          image.removeAttribute('src');
+          unavailableAssets++;
+          continue;
+        }
+        embeddedBytes += bytes;
+        embeddedAssets++;
+        continue;
+      }
+      if (!raw || /^blob:/i.test(raw)) {
+        image.removeAttribute('src');
+        unavailableAssets++;
+        continue;
+      }
       let url;
-      try { url = new URL(raw, 'https://codeforces.com/'); } catch { failures.push(raw); continue; }
-      if (url.protocol !== 'https:' || !/(^|\.)codeforces\.com$/i.test(url.hostname)) { failures.push(raw); continue; }
+      try { url = new URL(raw, 'https://codeforces.com/'); }
+      catch { unavailableAssets++; continue; }
+      if (url.protocol !== 'https:' || !/(^|\.)codeforces\.com$/i.test(url.hostname)) {
+        unavailableAssets++;
+        continue;
+      }
       try {
         const assetEndpoint = new URL('/api/codeforces-problem-asset', window.location.origin);
         assetEndpoint.searchParams.set('url', url.href);
@@ -96,9 +122,10 @@
         image.setAttribute('src', dataUrl);
         image.removeAttribute('srcset');
         embeddedBytes += blob.size;
-      } catch { failures.push(url.href); }
+        embeddedAssets++;
+      } catch { unavailableAssets++; }
     }
-    return { html: doc.body.innerHTML, embeddedAssets: images.length - failures.length, unavailableAssets: failures.length, totalAssets: images.length };
+    return { html: doc.body.innerHTML, embeddedAssets, unavailableAssets, totalAssets: images.length };
   }
   async function retrySave(pack) {
     const record = await save(pack);
