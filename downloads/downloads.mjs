@@ -3,6 +3,12 @@ import { filterDownloads, formatBytes, getStorageEstimate, listDownloads, reques
 const $ = id => document.getElementById(id);
 const state = { packages: [], errors: [] };
 
+if ("serviceWorker" in navigator && window.isSecureContext) {
+  navigator.serviceWorker.register("./downloads-sw.js", { scope: "./" }).catch(() => {
+    $("downloads-feedback").textContent = "The Downloads page is available online, but this browser could not enable offline reopening of the manager. Downloaded sections retain their own offline entry points.";
+  });
+}
+
 function escapeHtml(value) {
   return String(value == null ? "" : value).replace(/[&<>"']/g, char => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
