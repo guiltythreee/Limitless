@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import fs from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 
-test("Guesstimation downloads a self-contained file that works offline", async ({ browser }) => {
+test("Guesstimation downloads a self-contained file that works offline", async ({ browser }, testInfo) => {
   test.setTimeout(120_000);
   const context = await browser.newContext({ acceptDownloads: true });
   const page = await context.newPage();
@@ -36,10 +36,13 @@ test("Guesstimation downloads a self-contained file that works offline", async (
     }
     console.log("Standalone download event received.");
     expect(download.suggestedFilename()).toBe("Limitless-Guesstimation-Offline.html");
-    const filePath = await download.path();
-    expect(filePath).toBeTruthy();
+    // download.path() uses a temporary filename without the suggested extension.
+    // Chromium may then treat the file:// URL as plain text instead of HTML.
+    // Save under an explicit .html path before reopening it offline.
+    const filePath = testInfo.outputPath(download.suggestedFilename());
+    await download.saveAs(filePath);
 
-    const html = await fs.readFile(filePath!, "utf8");
+    const html = await fs.readFile(filePath, "utf8");
     expect(html).toContain("limitless-offline-copy");
     expect(html).toContain('id="guesstimation-title"');
     expect(html).toContain("standalone offline copy");
