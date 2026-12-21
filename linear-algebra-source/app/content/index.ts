@@ -25,9 +25,9 @@ const rank06Order = ["four-subspaces", "rank-nullity", "linear-maps"];
 const rank05Order = ["orthogonality", "projections", "least-squares"];
 const rank04Order = ["determinants", "cofactors-cramer", "gram-schmidt-qr"];
 const rank03Order = ["eigenvalues-eigenvectors", "diagonalization", "powers-markov"];
-const rank02Order = [] as string[];
-const rank01Order = [] as string[];
-const rank00Order = [] as string[];
+const rank02Order = ["spectral-theorem", "quadratic-forms-definiteness", "covariance-cholesky"];
+const rank01Order = ["svd", "low-rank-approximation", "pca-pseudoinverse"];
+const rank00Order = ["ols-regression", "covariance-portfolios", "absorbing-chains-pagerank"];
 const orders: Record<number, string[]> = { 9: rank09Order, 8: rank08Order, 7: rank07Order, 6: rank06Order, 5: rank05Order, 4: rank04Order, 3: rank03Order, 2: rank02Order, 1: rank01Order, 0: rank00Order };
 const position = (l: Lesson) => {
   const order = orders[l.rank];

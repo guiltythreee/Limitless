@@ -101,7 +101,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE = {
           "practice": true,
           "assessment": true
         },
-        "tautologies-simplification": {
+        "logical-equivalence": {
           "profileId": "logical-reasoning.course",
           "mapped": true,
           "teaching": true,
@@ -109,7 +109,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE = {
           "practice": true,
           "assessment": true
         },
-        "logical-equivalence": {
+        "tautologies-simplification": {
           "profileId": "logical-reasoning.course",
           "mapped": true,
           "teaching": true,
@@ -125,7 +125,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE = {
           "practice": true,
           "assessment": true
         },
-        "necessary-sufficient": {
+        "valid-arguments": {
           "profileId": "logical-reasoning.course",
           "mapped": true,
           "teaching": true,
@@ -133,7 +133,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE = {
           "practice": true,
           "assessment": true
         },
-        "valid-arguments": {
+        "necessary-sufficient": {
           "profileId": "logical-reasoning.course",
           "mapped": true,
           "teaching": true,
@@ -149,7 +149,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE = {
           "practice": true,
           "assessment": true
         },
-        "quantified-proofs": {
+        "syllogisms-sets": {
           "profileId": "logical-reasoning.course",
           "mapped": true,
           "teaching": true,
@@ -157,7 +157,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE = {
           "practice": true,
           "assessment": true
         },
-        "syllogisms-sets": {
+        "quantified-proofs": {
           "profileId": "logical-reasoning.course",
           "mapped": true,
           "teaching": true,
@@ -173,7 +173,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE = {
           "practice": true,
           "assessment": true
         },
-        "self-reference-consistency": {
+        "case-analysis": {
           "profileId": "logical-reasoning.course",
           "mapped": true,
           "teaching": true,
@@ -181,7 +181,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE = {
           "practice": true,
           "assessment": true
         },
-        "case-analysis": {
+        "self-reference-consistency": {
           "profileId": "logical-reasoning.course",
           "mapped": true,
           "teaching": true,
@@ -245,7 +245,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE = {
           "practice": true,
           "assessment": true
         },
-        "strong-induction": {
+        "invariants-extremal": {
           "profileId": "logical-reasoning.course",
           "mapped": true,
           "teaching": true,
@@ -253,7 +253,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE = {
           "practice": true,
           "assessment": true
         },
-        "invariants-extremal": {
+        "strong-induction": {
           "profileId": "logical-reasoning.course",
           "mapped": true,
           "teaching": true,

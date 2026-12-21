@@ -13,6 +13,13 @@ assert.doesNotMatch(reasoning, /coverage ledger|Expanded|Starter|Planned|accepta
 assert.match(reasoning, /Ideas and problem-solving methods/);
 assert.match(reasoning, /coverageAreas/);
 
+const linearAlgebra = read("linear-algebra-source/app/components/Coverage.tsx");
+assert.doesNotMatch(linearAlgebra, /coverage ledger|Expanded|Starter|Planned|acceptance|Reading used to guide scope|remaining work/i);
+assert.match(linearAlgebra, /Ideas and methods/);
+assert.match(linearAlgebra, /coverageAreas/);
+const linearAlgebraPage = read("linear-algebra-source/app/page.tsx");
+assert.doesNotMatch(linearAlgebraPage, /Sealed sequences|later sequences|open as their lessons/i);
+
 const quantPage = read("quant-trading/index.html");
 const quant = read("quant-trading/quant-trading.js");
 assert.doesNotMatch(quantPage, /Five connected stages|anything still missing|identified gaps|48 topics|structured quantitative trading curriculum/i);
