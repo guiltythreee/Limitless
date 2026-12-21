@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "test:offline-export": "node --experimental-strip-types --experimental-loader ../shared/learning-player/ts-extension-loader.mjs --test scripts/test-offline-chapter-contract.mjs",
     "start": "next start"
   },
   "dependencies": {

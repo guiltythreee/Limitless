@@ -19,6 +19,10 @@ export default async function ChapterPage({ params }: { params: Promise<{ chapte
     <div className="statistics-sections">{sections.map(section =>
       <Link key={section.id} href={`/chapters/${chapter.id}/${section.id}/`}>{section.title} →</Link>
     )}</div>
+    <div className="statistics-offline-cta">
+      <Link href={`/chapters/${chapter.id}/offline/`}>Prepare a complete offline chapter →</Link>
+      <p>Includes all available sections, expandable MCQ answers, long problems and worked solutions.</p>
+    </div>
     <nav className="statistics-breadcrumb"><Link href="/">All chapters</Link></nav>
   </main>;
 }
