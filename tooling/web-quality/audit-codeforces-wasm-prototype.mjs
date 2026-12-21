@@ -77,6 +77,12 @@ try {
   if (offlineResult.status !== "complete" || offlineResult.online !== false) {
     throw new Error("Offline reload/compile smoke test failed: " + JSON.stringify(offlineResult));
   }
+  await page.getByRole("button", { name: /Clear cached compiler/ }).click();
+  await page.waitForFunction(() => window.__compilerCacheStats?.count === 0, null, { timeout: 10000 });
+  if (!await page.locator("#offline-smoke").isDisabled()) throw new Error("Clearing the compiler cache did not disable offline smoke.");
+  if (!await page.locator("#offline-summary").textContent().then((text) => text.includes("downloaded Codeforces problems and drafts are unaffected"))) {
+    throw new Error("Compiler-cache cleanup did not explain that learner problem packages and drafts remain untouched.");
+  }
   if (pageErrors.length) throw new Error("Browser page errors: " + pageErrors.join("; "));
   const runtimeFailures = failedRequests.filter((item) =>
     item.url.includes("cdn.jsdelivr.net/npm/@yowasp/clang@22.0.0-git20542-10")
