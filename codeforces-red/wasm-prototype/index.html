@@ -124,6 +124,15 @@
         write("pass", "PASS harness/output-cap\n");
         passed += 1;
 
+        const memoryCase = manifest.harness.find((item) => item.id === "memory-cap");
+        const memoryOutputStart = output.length;
+        const memoryResult = await runCase(memoryCase);
+        const memoryOutput = output.slice(memoryOutputStart);
+        assert(memoryResult.compileStatus === "success", "memory-cap fixture did not compile");
+        assert(memoryResult.exitCode !== 0 || memoryOutput.includes("allocation-failed"), "program exceeded the configured WASM memory ceiling");
+        write("pass", "PASS harness/memory-cap\\n");
+        passed += 1;
+
         const timeoutCase = manifest.harness.find((item) => item.id === "timeout");
         const timeoutResult = await runCase(timeoutCase, { timeoutMs: 500 });
         assert(timeoutResult.timedOut === true, "infinite loop was not terminated by the page watchdog");
