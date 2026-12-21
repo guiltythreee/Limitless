@@ -240,6 +240,14 @@ For example, a calculus lesson on the Fundamental Theorem should connect the dif
 
 Record a reasoning locator for each essential outcome in the existing evidence map. During review, remove the final answer and check whether the learner has been taught enough to reconstruct the method and explain the result. Mark unresolved gaps explicitly.
 
+### 4.8 Review the assembled learning path
+
+Review the same content a learner receives. Follow imports, supplemental depth sections, figure exports, question-bank replacements and the renderer before declaring an item missing or complete. Record the source revision and the exact route, lesson and question identifiers. Distinguish core teaching, optional enrichment, ungraded practice and graded assessment.
+
+For each essential outcome, inspect theory, assumptions, derivations, representations, worked examples, independent practice and feedback together. Test a routine case, a boundary or counterexample, and a transfer task where relevant. Check question wording against accepted answers, including numeric precision, tolerances, units, multiple selections and option order. Recalculate representative answers and record which items were checked.
+
+Use the existing quality parameter contract for the review. Record separately what deterministic checks established, what source inspection suggested and what an independent subject reviewer verified. Record unresolved scope, accessibility and correctness findings with an owner and a follow-up. A source-only review cannot certify the rendered experience.
+
 ## 5. Build a climbable problem path
 
 The problem sequence is not merely an examination appended to a lesson. It is one of the main ways the learner acquires the skill.
