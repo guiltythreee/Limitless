@@ -143,6 +143,10 @@ try {
         signalHeldPoll();
         await new Promise((resolve) => { releaseHeldPoll = resolve; });
       }
+      const submittedInput = String(judgeRequests[judgeRequests.length - 1]?.stdin || "1 2").trim().split(/\s+/).map(Number);
+      const output = submittedInput.length >= 2 && submittedInput.slice(0, 2).every(Number.isFinite)
+        ? String(submittedInput[0] + submittedInput[1]) + "\n"
+        : "3\n";
       return route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -150,7 +154,7 @@ try {
         body: JSON.stringify({
           token: "practice-audit-token",
           status: { id: 3, description: "Accepted" },
-          stdout: "  3   \n",
+          stdout: output,
           stderr: "",
           compile_output: "",
           time: "0.01",
@@ -161,6 +165,29 @@ try {
     return route.fulfill({ status: 405, headers: corsHeaders, body: "Method not allowed" });
   });
 
+  await page.route("**/__offline-migration-seed__", (route) => route.fulfill({
+    status: 200,
+    contentType: "text/html",
+    body: "<!doctype html><html><body>IndexedDB migration seed</body></html>",
+  }));
+  await page.goto(new URL("/codeforces-red/__offline-migration-seed__", base).toString(), { waitUntil: "domcontentloaded" });
+  await page.evaluate(async () => {
+    const request = indexedDB.open("limitless-codeforces-offline", 1);
+    request.onupgradeneeded = () => request.result.createObjectStore("problems", { keyPath: "id" });
+    const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
+    const tx = db.transaction("problems", "readwrite");
+    tx.objectStore("problems").put({
+      id: "1999-A",
+      version: 1,
+      problem: { contestId: 1999, index: "A", name: "V1 migration fixture", rating: 800, tags: [], type: "standard" },
+      statementHtml: '<div class="problem-statement"><p>Preserved by the v2 upgrade.</p></div>',
+      samples: [],
+      downloadedAt: new Date().toISOString(),
+    });
+    await new Promise((resolve, reject) => { tx.oncomplete = resolve; tx.onerror = () => reject(tx.error); tx.onabort = () => reject(tx.error); });
+    db.close();
+  });
+
   const response = await page.goto(target, { waitUntil: "domcontentloaded", timeout: 90000 });
   await page.waitForFunction(() => {
     const library = document.querySelector("#cf-offline-library");
@@ -168,6 +195,18 @@ try {
     return Boolean(library && workspace && !workspace.checkVisibility() && library.checkVisibility());
   }, null, { timeout: 15000 });
   if (!response?.ok()) fail("Codeforces route failed: HTTP " + (response?.status() ?? "no response"));
+  await page.locator('[data-offline-id="1999-A"]').waitFor({ state: "visible", timeout: 15000 });
+  const migration = await page.evaluate(async () => {
+    const request = indexedDB.open("limitless-codeforces-offline", 2);
+    const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
+    const hasCustomTests = db.objectStoreNames.contains("customTests");
+    const indexPresent = hasCustomTests && db.transaction("customTests", "readonly").objectStore("customTests").indexNames.contains("problemId");
+    const record = await new Promise((resolve, reject) => { const get = db.transaction("problems", "readonly").objectStore("problems").get("1999-A"); get.onsuccess = () => resolve(get.result); get.onerror = () => reject(get.error); });
+    db.close();
+    return { hasCustomTests, indexPresent, preserved: Boolean(record?.statementHtml?.includes("Preserved by the v2 upgrade")) };
+  });
+  if (!migration.hasCustomTests || !migration.indexPresent || !migration.preserved) fail("the v1-to-v2 IndexedDB migration did not create the custom-test store while preserving existing offline packages");
+  await page.evaluate(() => window.LimitlessCodeforcesOffline.remove("1999-A"));
 
   const problemButton = page.locator('#cf-problem-list [data-practice-key="2000-A"]');
   await problemButton.waitFor({ state: "visible", timeout: 30000 });
@@ -209,6 +248,22 @@ try {
   }
   if (judgeRequests[0].stdin !== "1 2") fail("the parsed sample input was not sent to the execution request");
 
+  await page.locator("#cf-practice-custom-tests summary").click();
+  await page.locator("#cf-practice-custom-label").fill("Ten plus twenty");
+  await page.locator("#cf-practice-custom-input").fill("10 20");
+  await page.locator("#cf-practice-custom-expected").fill("30");
+  await page.locator("#cf-practice-custom-save").click();
+  await page.waitForFunction(() => document.getElementById("cf-practice-custom-count")?.textContent?.includes("1 saved"), null, { timeout: 10000 });
+  const savedCustomTests = await page.evaluate(() => window.LimitlessCodeforcesOffline.listCustomTests({ contestId: 2000, index: "A" }));
+  if (savedCustomTests.length !== 1 || savedCustomTests[0].input !== "10 20" || savedCustomTests[0].expectedOutput !== "30") fail("custom test was not persisted in its per-problem IndexedDB store");
+  await page.locator('[data-custom-edit="' + savedCustomTests[0].id + '"]').click();
+  await page.locator("#cf-practice-custom-label").fill("Ten plus twenty edited");
+  await page.locator("#cf-practice-custom-save").click();
+  await page.waitForFunction(async () => (await window.LimitlessCodeforcesOffline.listCustomTests({ contestId: 2000, index: "A" }))[0]?.label === "Ten plus twenty edited", null, { timeout: 10000 });
+  await page.locator("#cf-practice-custom-run").click();
+  await page.waitForFunction(() => document.getElementById("cf-practice-run-status")?.textContent?.includes("All 1 custom tests executed"), null, { timeout: 25000 });
+  if (judgeRequests.length !== 2 || judgeRequests[1].stdin !== "10 20") fail("custom test input was not sent through the existing Judge0 execution path");
+
   await page.reload({ waitUntil: "domcontentloaded", timeout: 90000 });
   await page.locator('#cf-problem-list [data-practice-key="2000-A"]').waitFor({ state: "visible", timeout: 30000 });
   await page.locator('#cf-problem-list [data-practice-key="2000-A"]').click();
@@ -220,6 +275,7 @@ try {
   if (await page.locator("#cf-practice-code").inputValue() !== code) {
     fail("the local solution draft was not restored after reloading the page");
   }
+  await page.waitForFunction(() => document.getElementById("cf-practice-custom-count")?.textContent?.includes("1 saved"), null, { timeout: 10000 });
 
   await page.locator("#cf-practice-submit").click();
   const standardSubmitUrl = await page.evaluate(() => window.__openedUrls.at(-1));
@@ -258,7 +314,7 @@ try {
     fail("Gym submission handoff opened the wrong destination: " + openedUrls.at(-1));
   }
   if (codeforcesWriteRequests.length) fail("the workspace attempted an automatic Codeforces submission");
-  if (judgeRequests.length !== 2) fail("the problem-switch test did not issue exactly one additional sample execution");
+  if (judgeRequests.length !== 3) fail("the problem-switch test did not issue exactly one additional sample execution after the custom test run");
   if (pageErrors.length) fail("uncaught browser errors: " + pageErrors.join("; "));
 
   // Offline library: package the loaded problem, then reopen it with network access disabled.
@@ -268,7 +324,7 @@ try {
   await page.locator('#cf-problem-list [data-offline-select="2000-A"]').check();
   await page.locator("#cf-offline-download-selected").click();
   await page.waitForFunction(async () => {
-    const request = indexedDB.open("limitless-codeforces-offline", 1);
+    const request = indexedDB.open("limitless-codeforces-offline", 2);
     const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
     const record = await new Promise((resolve, reject) => { const get = db.transaction("problems", "readonly").objectStore("problems").get("2000-A"); get.onsuccess = () => resolve(get.result); get.onerror = () => reject(get.error); });
     db.close();
@@ -276,7 +332,7 @@ try {
   }, null, { timeout: 15000 });
   await page.locator('[data-offline-remove="2000-A"]').click();
   await page.waitForFunction(async () => {
-    const request = indexedDB.open("limitless-codeforces-offline", 1);
+    const request = indexedDB.open("limitless-codeforces-offline", 2);
     const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
     const record = await new Promise((resolve, reject) => { const get = db.transaction("problems", "readonly").objectStore("problems").get("2000-A"); get.onsuccess = () => resolve(get.result); get.onerror = () => reject(get.error); });
     db.close();
@@ -292,7 +348,7 @@ try {
   if (!(await page.locator("#cf-offline-status").textContent()).includes("Download failed")) fail("a simulated IndexedDB quota failure was not surfaced");
   await page.locator(".cf-storage-health__item .cf-storage-health__button").click();
   await page.waitForFunction(async () => {
-    const request = indexedDB.open("limitless-codeforces-offline", 1);
+    const request = indexedDB.open("limitless-codeforces-offline", 2);
     const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
     const record = await new Promise((resolve, reject) => { const get = db.transaction("problems", "readonly").objectStore("problems").get("2000-A"); get.onsuccess = () => resolve(get.result); get.onerror = () => reject(get.error); });
     db.close();
@@ -344,7 +400,7 @@ try {
   await page.waitForFunction(() => !document.querySelector(".cf-storage-health"), null, { timeout: 10000 });
 
   await page.evaluate(async () => {
-    const request = indexedDB.open("limitless-codeforces-offline", 1);
+    const request = indexedDB.open("limitless-codeforces-offline", 2);
     const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
     const tx = db.transaction("problems", "readwrite");
     tx.objectStore("problems").put({
@@ -364,7 +420,7 @@ try {
   if (await corruptCard.locator("[data-offline-open]").count()) fail("the offline library offered to open a corrupt saved package");
   await corruptCard.locator('[data-offline-remove="9999-Z"]').click();
   await page.waitForFunction(async () => {
-    const request = indexedDB.open("limitless-codeforces-offline", 1);
+    const request = indexedDB.open("limitless-codeforces-offline", 2);
     const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
     const record = await new Promise((resolve, reject) => { const get = db.transaction("problems", "readonly").objectStore("problems").get("9999-Z"); get.onsuccess = () => resolve(get.result); get.onerror = () => reject(get.error); });
     db.close();
@@ -372,7 +428,7 @@ try {
   }, null, { timeout: 10000 });
 
   const savedAtBeforeRefresh = await page.evaluate(async () => {
-    const request = indexedDB.open("limitless-codeforces-offline", 1);
+    const request = indexedDB.open("limitless-codeforces-offline", 2);
     const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
     const savedAt = await new Promise((resolve, reject) => { const get = db.transaction("problems", "readonly").objectStore("problems").get("2000-A"); get.onsuccess = () => resolve(get.result?.savedAt); get.onerror = () => reject(get.error); });
     db.close();
@@ -382,7 +438,7 @@ try {
   await page.locator('[data-offline-refresh="2000-A"]').click();
   await page.waitForFunction(() => document.getElementById("cf-offline-status")?.textContent?.includes("previous offline copy was kept"), null, { timeout: 15000 });
   const savedAtAfterFailedRefresh = await page.evaluate(async () => {
-    const request = indexedDB.open("limitless-codeforces-offline", 1);
+    const request = indexedDB.open("limitless-codeforces-offline", 2);
     const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
     const savedAt = await new Promise((resolve, reject) => { const get = db.transaction("problems", "readonly").objectStore("problems").get("2000-A"); get.onsuccess = () => resolve(get.result?.savedAt); get.onerror = () => reject(get.error); });
     db.close();
@@ -393,7 +449,7 @@ try {
   await page.waitForTimeout(10);
   await page.locator('[data-offline-refresh="2000-A"]').click();
   await page.waitForFunction(async (previousSavedAt) => {
-    const request = indexedDB.open("limitless-codeforces-offline", 1);
+    const request = indexedDB.open("limitless-codeforces-offline", 2);
     const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
     const savedAt = await new Promise((resolve, reject) => { const get = db.transaction("problems", "readonly").objectStore("problems").get("2000-A"); get.onsuccess = () => resolve(get.result?.savedAt); get.onerror = () => reject(get.error); });
     db.close();
@@ -405,7 +461,7 @@ try {
   const shellCacheReady = await page.evaluate(async () => {
     const registration = await navigator.serviceWorker.getRegistration("/codeforces-red/");
     const keys = await caches.keys();
-    const cache = await caches.open("limitless-codeforces-shell-v1");
+    const cache = await caches.open("limitless-codeforces-shell-v2");
     const required = [
       "/codeforces-red/", "/codeforces-red/index.html",
       "/codeforces-red/codeforces-red.css", "/codeforces-red/codeforces-problems.css",
@@ -421,7 +477,7 @@ try {
     ];
     const missing = [];
     for (const path of required) if (!(await cache.match(path))) missing.push(path);
-    return { active: Boolean(registration?.active && keys.includes("limitless-codeforces-shell-v1")), missing };
+    return { active: Boolean(registration?.active && keys.includes("limitless-codeforces-shell-v2")), missing };
   });
   if (!shellCacheReady.active || shellCacheReady.missing.length) fail("the service worker app shell is incomplete: " + shellCacheReady.missing.join(", "));
   await page.context().setOffline(true);
@@ -436,6 +492,19 @@ try {
   if (!(await offlinePage.locator("#cf-practice-statement").textContent()).includes("Read two integers")) fail("downloaded statement did not open offline");
   if (await offlinePage.locator("#cf-practice-code").inputValue() !== code) fail("the offline workspace did not restore its local draft");
   if (!(await offlinePage.locator("#cf-practice-run-status").textContent()).includes("requires an execution runtime")) fail("offline execution limitation was not communicated");
+  await offlinePage.locator("#cf-practice-custom-tests summary").click();
+  await offlinePage.waitForFunction(() => document.getElementById("cf-practice-custom-count")?.textContent?.includes("1 saved"), null, { timeout: 10000 });
+  if (!(await offlinePage.locator("#cf-practice-custom-run").isDisabled())) fail("custom test execution remained enabled without an internet connection");
+  await offlinePage.locator("#cf-practice-custom-label").fill("Offline-created test");
+  await offlinePage.locator("#cf-practice-custom-input").fill("5 7");
+  await offlinePage.locator("#cf-practice-custom-save").click();
+  await offlinePage.waitForFunction(() => document.getElementById("cf-practice-custom-count")?.textContent?.includes("2 saved"), null, { timeout: 10000 });
+  const offlineCustomTests = await offlinePage.evaluate(() => window.LimitlessCodeforcesOffline.listCustomTests({ contestId: 2000, index: "A" }));
+  if (offlineCustomTests.length !== 2 || !offlineCustomTests.some(test => test.input === "5 7")) fail("custom tests could not be created and persisted while offline");
+  await offlinePage.reload({ waitUntil: "domcontentloaded", timeout: 30000 });
+  await offlinePage.locator('[data-offline-open="2000-A"]').waitFor({ state: "visible", timeout: 10000 });
+  await offlinePage.locator('[data-offline-open="2000-A"]').click();
+  await offlinePage.waitForFunction(() => document.getElementById("cf-practice-custom-count")?.textContent?.includes("2 saved"), null, { timeout: 10000 });
   if (!(await offlinePage.locator('[data-offline-refresh="2000-A"]').isDisabled())) fail("the offline library allowed a refresh without an internet connection");
 
   await offlinePage.locator("#cf-offline-protect-storage").click();
