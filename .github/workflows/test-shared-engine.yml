@@ -43,6 +43,7 @@ jobs:
         run: |
           H="node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./probability-source/scripts/ts-resolve-hook.mjs"
           for t in site-theme site-header-model; do $H shared/studies/$t.test.mjs; done
+          node --test shared/studies/learner-flow.test.mjs
       - name: Metallurgy learning core on the shared engine
         working-directory: metallurgy-source
         run: |

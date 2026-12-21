@@ -5,6 +5,7 @@ import "./globals.css";
 import "../../theme-backgrounds.css";
 import "../../shared/learning-player/player.css";
 import "../../shared/studies/landing.css";
+import "../../shared/studies/learner-experience.css";
 import "../../shared/studies/study-utility-nav.css";
 import "../../shared/studies/study-navigation.css";
 // Neon Nocturne is enabled for Probability; Metallurgy remains protected pending visual review.

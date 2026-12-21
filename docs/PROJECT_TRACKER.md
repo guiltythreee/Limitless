@@ -1,3 +1,7 @@
+## Learner experience and reading interface — 2026-12-22
+
+Work based on `ace4741ce9ccc04d63059f5fce180740140f5478`. The learner rulebook and interface changes are recorded in [Learner experience handoff](LEARNER_EXPERIENCE_HANDOFF.md). Focused navigation tests passed locally. PR checks and rendered visual review remain pending. No production deployment has been verified.
+
 **Last updated:** 2026-12-22 (IST; main `d8f508bbbde4368172490342133d9c65541a06a8`; production Worker `8d478f3f-c8d1-4463-a1d9-810918d52584`, verified by [deployment run #50893243752](https://github.com/guiltythreee/Limitless/actions/runs/50893243752), attempt 2).
 
 ## Current checkpoint — standalone downloads deployed; Codeforces compiler remains experimental — 2026-12-22
