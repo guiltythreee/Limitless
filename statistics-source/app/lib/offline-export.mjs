@@ -52,7 +52,7 @@ export function createStatisticsOfflineChapterHtml({ chapterId, chapterTitle, cr
   ).join("\n");
   const sectionMarkup = sections.map(section =>
     '<section class="offline-section" id="section-' + section.id + '"><h2>' +
-      escapeHtml(section.title) + "</h2>\n" + section.html + "\n</section>",
+      escapeHtml(section.title) + "</h2>\n<div class=\"statistics-reader\">" + section.html + "</div>\n</section>",
   ).join("\n");
 
   const lines = [
