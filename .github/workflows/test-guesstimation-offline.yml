@@ -1,4 +1,4 @@
-name: Guesstimation Offline Export Acceptance
+name: Standalone Offline Export Acceptance
 
 on:
   pull_request:
@@ -7,10 +7,9 @@ on:
       - "calculus/**"
       - "shared/offline/standalone-export.js"
       - "tools/typing-next-source/e2e/guesstimation-offline.spec.ts"
-      - "tools/typing-next-source/playwright.calculus-offline.config.ts"
       - "tools/typing-next-source/e2e/calculus-offline.spec.ts"
-      - "tools/typing-next-source/playwright.calculus-offline.config.ts"
       - "tools/typing-next-source/playwright.guesstimation.config.ts"
+      - "tools/typing-next-source/playwright.calculus-offline.config.ts"
       - "tools/typing-next-source/scripts/serve-repo-static.mjs"
       - "tools/typing-next-source/package-lock.json"
       - ".github/workflows/test-guesstimation-offline.yml"
@@ -21,9 +20,9 @@ on:
       - "calculus/**"
       - "shared/offline/standalone-export.js"
       - "tools/typing-next-source/e2e/guesstimation-offline.spec.ts"
-      - "tools/typing-next-source/playwright.calculus-offline.config.ts"
       - "tools/typing-next-source/e2e/calculus-offline.spec.ts"
       - "tools/typing-next-source/playwright.guesstimation.config.ts"
+      - "tools/typing-next-source/playwright.calculus-offline.config.ts"
       - "tools/typing-next-source/scripts/serve-repo-static.mjs"
       - "tools/typing-next-source/package-lock.json"
       - ".github/workflows/test-guesstimation-offline.yml"
