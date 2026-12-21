@@ -17,11 +17,17 @@ assert.ok(runtimeManifest.assets.some((asset) => asset.path === "gen/llvm.core.w
 let totalRuntimeBytes = 0;
 let totalChunkCount = 0;
 for (const asset of runtimeManifest.assets) {
-  const chunks = await Promise.all(asset.chunks.map((path) => readFile(resolve(runtimeRoot, path))));
+  const chunks = await Promise.all(asset.chunks.map((chunk) => readFile(resolve(runtimeRoot, chunk.path))));
+  for (let index = 0; index < chunks.length; index += 1) {
+    const bytes = chunks[index];
+    const metadata = asset.chunks[index];
+    assert.equal(bytes.byteLength, metadata.size, metadata.path + " chunk length mismatch.");
+    assert.equal(createHash("sha256").update(bytes).digest("hex"), metadata.sha256, metadata.path + " chunk digest mismatch.");
+    assert.ok(bytes.byteLength <= 25 * 1024 * 1024, metadata.path + " contains a Cloudflare-oversized chunk.");
+  }
   const assembled = Buffer.concat(chunks);
-  assert.equal(assembled.byteLength, asset.size, asset.path + " chunk length mismatch.");
-  assert.equal(createHash("sha256").update(assembled).digest("hex"), asset.sha256, asset.path + " chunk digest mismatch.");
-  for (const chunk of chunks) assert.ok(chunk.byteLength <= 25 * 1024 * 1024, asset.path + " contains a Cloudflare-oversized chunk.");
+  assert.equal(assembled.byteLength, asset.size, asset.path + " assembled length mismatch.");
+  assert.equal(createHash("sha256").update(assembled).digest("hex"), asset.sha256, asset.path + " assembled digest mismatch.");
   totalRuntimeBytes += asset.size;
   totalChunkCount += chunks.length;
 }
