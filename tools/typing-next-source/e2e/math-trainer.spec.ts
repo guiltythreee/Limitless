@@ -462,6 +462,14 @@ test("Math Trainer offline pack reloads and supports first-use practice without 
   }));
   console.log("Offline Math Trainer runtime diagnostics:", JSON.stringify({ offlineRuntime, pageErrors, consoleErrors, failedRequests }));
   await page.getByRole("button", { name: "Check my starting point" }).click();
+  const afterClick = await page.evaluate(() => ({
+    screenHidden: document.getElementById("screen-assessment")?.hidden,
+    question: document.getElementById("assessment-question")?.textContent,
+    state: (window as any).MathGame?.assessmentState?.(),
+    assessmentSkills: (window as any).MathAssessment?.SCREENING_SKILLS?.length,
+    assessmentQuestionFactory: typeof (window as any).MathEngine?.assessmentQuestion,
+  }));
+  console.log("Offline Math Trainer after-click diagnostics:", JSON.stringify(afterClick));
   await expect(page.locator("#assessment-question")).toBeVisible();
   await expect(page.locator("#assessment-answer")).toBeVisible();
   await page.locator("#assessment-answer").fill("0");
