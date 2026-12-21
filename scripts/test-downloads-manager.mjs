@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { filterDownloads, formatBytes } from "../shared/offline/downloads-manager.mjs";
 
 test("formats storage sizes without inventing unavailable values", () => {
@@ -19,4 +20,17 @@ test("filters package metadata case-insensitively and preserves all matches", ()
   assert.deepEqual(filterDownloads(items, "OFFLINE"), [items[1]]);
   assert.equal(filterDownloads(items, "  "), items);
   assert.deepEqual(filterDownloads(items, "missing"), []);
+});
+
+test("central manager federates existing stores without registering a global service worker", () => {
+  const adapter = readFileSync(new URL("../shared/offline/downloads-manager.mjs", import.meta.url), "utf8");
+  const page = readFileSync(new URL("../downloads/index.html", import.meta.url), "utf8");
+  const nav = readFileSync(new URL("../shared/site-nav.mjs", import.meta.url), "utf8");
+  assert.match(adapter, /limitless-codeforces-offline/);
+  assert.match(adapter, /CHECK_OFFLINE_PACK/);
+  assert.match(adapter, /getStorageEstimate/);
+  assert.doesNotMatch(adapter, /caches\.delete|navigator\.serviceWorker\.register/);
+  assert.match(page, /downloads\.mjs/);
+  assert.match(page, /manager page currently needs to be opened while online/i);
+  assert.match(nav, /key: "downloads", label: "Downloads"/);
 });
