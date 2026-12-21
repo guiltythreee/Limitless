@@ -1,4 +1,4 @@
-.downloads-page { min-height: 100vh; color: #f2ead7; font-family: Arial, sans-serif; }
+.downloads-page { min-height: 100vh; color: #f2ead7; background:radial-gradient(ellipse at 12% 8%,rgba(29,83,112,.34),transparent 38%),radial-gradient(ellipse at 88% 24%,rgba(72,48,104,.22),transparent 34%),#080d18; font-family: Arial, sans-serif; }
 .downloads-topbar { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:20px clamp(20px,5vw,72px); border-bottom:1px solid rgba(255,255,255,.1); background:rgba(7,10,18,.88); backdrop-filter:blur(14px); }
 .downloads-brand { color:#f4dfaa; font:700 16px Georgia,serif; letter-spacing:3px; }
 .downloads-nav { display:flex; flex-wrap:wrap; gap:18px; color:#d8d5e7; font-size:12px; }
