@@ -1,10 +1,31 @@
 # Codeforces Practice Workspace and Offline Problem Library
 
-**Status:** Product/engineering handoff. This document records the intended user outcome and implementation boundaries for all human and AI agents working on the Codeforces workspace.
+**Status:** Implementation in progress; draft PR #1011 is the current integration candidate. No production deployment has occurred.
 
-**Primary implementation:** [PR #972 — Integrated Codeforces Practice Workspace](https://github.com/guiltythreee/Limitless/pull/972)
+**Current implementation:** [PR #1011 — Codeforces practice workspace and offline problem library](https://github.com/guiltythreee/Limitless/pull/1011), branch `feature/codeforces-offline-mainline-20261221`. It was reconstructed from current `main` to avoid importing the diverged history of the original workspace branch.
+
+**Superseded candidate:** [PR #972 — Integrated Codeforces Practice Workspace](https://github.com/guiltythreee/Limitless/pull/972) remains open and its branch is preserved while #1011 is validated. Do not merge both implementations.
 
 **Related existing work:** [PR #992 — Virtual contest storage recovery](https://github.com/guiltythreee/Limitless/pull/992) is supporting storage reliability work, not the coding-workspace deliverable.
+
+## Implementation status (2026-12-21)
+
+Implemented in PR #1011, pending exact-head CI and browser acceptance:
+- Existing Codeforces catalogue rows launch the integrated workspace for standard and Gym problems.
+- Sanitized statement rendering, public sample extraction, C++17 editor, problem-local browser drafts, asynchronous Judge0 CE sample execution, and manual Codeforces submission handoff.
+- IndexedDB problem packages, individual catalogue downloads, selectable rows, bulk download for the current catalogue page, and a **My Offline Problems** library with open/remove actions.
+- Statement images are fetched through a same-origin Worker endpoint. The endpoint accepts HTTPS `*.codeforces.com` hosts only, rejects redirects and unsupported MIME types, and streams at most 1 MiB per image. The package caps embedded images at 4 MiB total. Unavailable images are reported; the package can still be saved with the remaining content.
+- A scoped service worker caches the Codeforces app shell and serves the cached page on navigation failure. The learner must visit the Codeforces page online once so the worker can install and populate its cache.
+- Worker/UI contract tests and a Playwright acceptance audit cover bulk and workspace download paths, image embedding, shell-cache completeness, and a new-tab offline launch with image rendering.
+
+Not yet complete or validated:
+- Exact-head CI for PR #1011 is pending. A separate Studies-catalogue validation failure has appeared in the broader P6 workflow; the Codeforces contract job has been split out so it can run independently.
+- The real-browser cold offline test has been added but must pass on the latest PR head before merge.
+- Offline code execution is not implemented. Judge0 still requires an internet connection.
+- Learner-authored custom test cases, package refresh, atomic replacement, quota/corruption recovery, and broader storage-upgrade handling remain follow-up work.
+- Live Judge0 availability, CORS, rate-limit and privacy/retention review remains separate from the mocked browser test.
+
+Keep these implementation facts current as PR #1011 changes.
 
 ## Product goal
 
@@ -28,7 +49,7 @@ The intended flow is:
 
 ### Existing implementation direction
 
-PR #972 is the current implementation to preserve and complete. Its intended architecture includes:
+PR #1011 is the current implementation candidate to preserve and complete. PR #972 is the superseded candidate; do not merge both. Its intended architecture includes:
 
 - Problem launch from the existing catalogue, including standard and Gym problems.
 - Statement retrieval through the existing same-origin Worker boundary and safe rendering/sanitization.
@@ -118,7 +139,7 @@ Keep the workspace provider configurable. Do not make offline package functional
 
 ## Scope and sequencing
 
-1. **Complete and integrate the existing workspace (PR #972).** Reconcile against current `main`, retain all working functionality, resolve integration conflicts, and make the real workspace usable.
+1. **Complete and integrate the existing workspace (PR #1011).** Validate the exact head against current `main`, retain all working functionality, and make the real workspace usable.
 2. **Add selected problem downloads and My Offline Problems.** Store complete, versioned packages atomically.
 3. **Make downloaded statements, public samples, local drafts and learner-added tests usable offline.**
 4. **Evaluate offline execution separately.** Compare WebAssembly compiler/runtime download size and browser support against an installable local toolchain. Ask for a product decision if trade-offs are material.
@@ -158,7 +179,7 @@ Do not delay steps 2–3 while waiting for self-hosted Judge0. Do not delay the 
 - Read `CHATGPT.md`, `AGENTS.md`, `docs/PRODUCT_EXPERIENCE_STANDARD.md`, `docs/ENGINEERING_OPERATING_SYSTEM.md`, and `docs/PROJECT_TRACKER.md` before substantial implementation.
 - Treat this handoff as the shared product intent; update it when scope or decisions change.
 - Inspect current `main`, active PRs, branches, CI and existing code before editing. Search for reusable open-source implementations and existing Limitless storage/service-worker patterns before building new infrastructure.
-- Prefer extending PR #972's workspace over creating a parallel implementation.
+- Prefer extending PR #1011's workspace over creating a parallel implementation. Keep PR #972 preserved until the replacement is validated, then close it as superseded.
 - Do not add broad audits, duplicated CI frameworks, or infrastructure checks that do not unblock a stated acceptance criterion.
 - Focus on shipping user-visible functionality. Run the smallest relevant tests that establish the changed behavior, then fix and validate actual failures.
 - Preserve existing user data. Back up a successfully compiling/working version before further risky changes.
