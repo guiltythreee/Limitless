@@ -31,6 +31,7 @@ const publishedDirectories = [
   "metallurgy/",
   "guesstimation/",
   "tools/lectern/",
+  "downloads/",
 ];
 for (const directory of publishedDirectories) {
   assert.ok(!ignoreEntries.has(directory), `.assetsignore must keep published output ${directory}`);
@@ -66,6 +67,7 @@ const routes = [
   "/calculus/",
   "/game-theory/",
   "/tools/lectern/",
+  "/downloads/",
   "/internal/dev-dashboard/",
 ];
 const mt200PaperAssets = [
@@ -110,6 +112,12 @@ const codeforcesAssets = [
   { path: "/codeforces-red/codeforces-offline.js", contentType: /(?:javascript|ecmascript)/i },
   { path: "/codeforces-red/codeforces-offline-sw.js", contentType: /(?:javascript|ecmascript)/i },
   { path: "/codeforces-red/codeforces-problems.css", contentType: /text.*css/i },
+];
+const downloadsAssets = [
+  { path: "/downloads/downloads.css", contentType: /text\/css/i },
+  { path: "/downloads/downloads.mjs", contentType: /(?:javascript|ecmascript)/i },
+  { path: "/downloads/downloads-sw.js", contentType: /(?:javascript|ecmascript)/i },
+  { path: "/shared/offline/downloads-manager.mjs", contentType: /(?:javascript|ecmascript)/i },
 ];
 const homepageModules = new Map([
   ["/probability/", "probability"],
@@ -168,6 +176,11 @@ for (const path of routes) {
   if (path === "/metallurgy/mt200/practice/") {
     for (const marker of ["MT200 · Practice workspace", "Work through the papers", "MT200 study utilities"]) {
       assert.ok(html.includes(marker), `MT200 practice page is missing its learner-facing workspace marker: ${marker}`);
+    }
+  }
+  if (path === "/downloads/") {
+    for (const marker of ["Downloads — Limitless", 'id="downloads-list"', 'id="downloads-search"', "downloads.mjs"]) {
+      assert.ok(html.includes(marker), `Downloads production route is missing its manager shell marker: ${marker}`);
     }
   }
   if (path === "/guesstimation/") {
@@ -234,6 +247,24 @@ for (const asset of codeforcesAssets) {
   assert.ok(bytes.byteLength > 0, `Expected a non-empty asset at ${asset.path}`);
   console.log(`Published Codeforces asset verified: ${asset.path}`);
 }
+
+for (const asset of downloadsAssets) {
+  const response = await fetchUntil(asset.path, (value) => value.status === 200, "HTTP 200");
+  assert.match(response.headers.get("content-type") || "", asset.contentType, `Expected the correct content type at ${asset.path}`);
+  const bytes = await response.arrayBuffer();
+  assert.ok(bytes.byteLength > 0, `Expected a non-empty asset at ${asset.path}`);
+  console.log(`Published Downloads manager asset verified: ${asset.path}`);
+}
+
+const downloadsScriptResponse = await fetchUntil("/downloads/downloads.mjs", (value) => value.status === 200, "HTTP 200");
+const downloadsScript = await downloadsScriptResponse.text();
+assert.match(downloadsScript, /register\("\.\/downloads-sw\.js", \{ scope: "\.\/" \}\)/, "Downloads manager must register only its section-scoped service worker");
+const downloadsWorkerResponse = await fetchUntil("/downloads/downloads-sw.js", (value) => value.status === 200, "HTTP 200");
+const downloadsWorker = await downloadsWorkerResponse.text();
+assert.match(downloadsWorker, /limitless-downloads-shell-/);
+assert.match(downloadsWorker, /SHELL_PATHS/);
+assert.match(downloadsWorker, /url\.origin !== self\.location\.origin/);
+console.log("Downloads manager production route and /downloads-only worker contract verified.");
 
 for (const asset of lecternViewerAssets) {
   const response = await fetchUntil(asset.path, (value) => value.status === 200, "HTTP 200");
