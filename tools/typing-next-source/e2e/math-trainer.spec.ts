@@ -391,3 +391,96 @@ test("Maths Trainer saves the completed check-in and opens adaptive practice fro
   expect(pageErrors).toEqual([]);
 });
 
+test("Math Trainer offline pack reloads and supports first-use practice without network access", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 1365, height: 900 } });
+  const page = await context.newPage();
+  const pageErrors: string[] = [];
+  const consoleErrors: string[] = [];
+  const failedRequests: string[] = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+  page.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
+  page.on("requestfailed", request => failedRequests.push(request.url() + " :: " + (request.failure()?.errorText || "failed")));
+
+  const response = await page.goto("/tools/math/", { waitUntil: "domcontentloaded" });
+  expect(response?.status()).toBe(200);
+  await expect(page.getByRole("heading", { name: "Math Trainer" })).toBeVisible();
+
+  const downloadButton = page.getByRole("button", { name: "Download offline pack" });
+  await expect(downloadButton).toBeEnabled();
+  await downloadButton.click();
+  await expect(page.locator("#offline-pack-status")).toContainText("Offline pack ready", { timeout: 30_000 });
+
+  // Reload once online so this page is controlled by the newly activated worker.
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("heading", { name: "Math Trainer" })).toBeVisible();
+  const cachedPaths = await page.evaluate(async () => {
+    const names = await caches.keys();
+    const name = names.find(value => value.startsWith("limitless-math-offline-pack-"));
+    if (!name) return [];
+    const cache = await caches.open(name);
+    return (await cache.keys()).map(request => new URL(request.url).pathname);
+  });
+  expect(cachedPaths).toContain("/tools/math/index.html");
+  expect(cachedPaths).toContain("/tools/math/game.js");
+  expect(cachedPaths).toContain("/tools/math/engine.js");
+  expect(cachedPaths).toContain("/tools/math/storage.js");
+  expect(cachedPaths).not.toContain("/supabase/client.js");
+  expect(cachedPaths.some(path => path.includes("/supabase/"))).toBe(false);
+
+  await context.setOffline(true);
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("heading", { name: "Math Trainer" })).toBeVisible();
+  expect(await page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+
+  const offlineAssetFailures = await page.evaluate(async () => {
+    const manifest = await (await fetch("./offline-manifest.json")).json();
+    if (!manifest.assets.every((asset: string) => asset.startsWith("/tools/math/"))) {
+      return [{ asset: "manifest contains an asset outside the worker scope", status: 0 }];
+    }
+    const results = await Promise.all(manifest.assets.map(async (asset: string) => {
+      try {
+        const response = await fetch(asset, { cache: "reload" });
+        return { asset, status: response.status, ok: response.ok };
+      } catch {
+        return { asset, status: 0, ok: false };
+      }
+    }));
+    return results.filter((result: { ok: boolean }) => !result.ok);
+  });
+  expect(offlineAssetFailures).toEqual([]);
+
+  // The first-use assessment exercises the question engine and local progress
+  // persistence, not merely the cached HTML shell.
+  const offlineRuntime = await page.evaluate(() => ({
+    game: typeof (window as any).MathGame,
+    assessment: typeof (window as any).MathAssessment,
+    planner: typeof (window as any).MathExercisePlanner,
+    engine: typeof (window as any).MathEngine,
+    rewards: typeof (window as any).LimitlessMathRewards,
+    button: (() => { const button = document.getElementById("btn-assessment") as HTMLButtonElement | null; return button ? { disabled: button.disabled, text: button.textContent, hidden: !button.checkVisibility() } : null; })(),
+    scriptResources: performance.getEntriesByType("resource").map(entry => entry.name).filter(name => /(?:assessment|game|engine|math-coach|exercise-planner|math-rewards)/i.test(name)),
+  }));
+  console.log("Offline Math Trainer runtime diagnostics:", JSON.stringify({ offlineRuntime, pageErrors, consoleErrors, failedRequests }));
+  await page.getByRole("button", { name: "Check my starting point" }).click();
+  const afterClick = await page.evaluate(() => ({
+    screenHidden: document.getElementById("screen-assessment")?.hidden,
+    question: document.getElementById("assessment-question")?.textContent,
+    state: (window as any).MathGame?.assessmentState?.(),
+    assessmentSkills: (window as any).MathAssessment?.SCREENING_SKILLS?.length,
+    assessmentQuestionFactory: typeof (window as any).MathEngine?.assessmentQuestion,
+  }));
+  console.log("Offline Math Trainer after-click diagnostics:", JSON.stringify(afterClick));
+  await expect(page.locator("#assessment-question")).toBeVisible();
+  await expect(page.locator("#assessment-answer")).toBeVisible();
+  await page.locator("#assessment-answer").fill("0");
+  await page.getByRole("button", { name: "Submit answer" }).click();
+  await expect.poll(async () => page.evaluate(() => {
+    const raw = localStorage.getItem("limitless.math.v1.assessmentDraft");
+    return raw ? JSON.parse(raw).screeningAttempts.length : 0;
+  })).toBe(1);
+
+  await context.setOffline(false);
+  await expect(page.locator("#offline-pack-status")).toContainText("Connection restored", { timeout: 10_000 });
+  expect(pageErrors).toEqual([]);
+  await context.close();
+});
