@@ -59,7 +59,7 @@
       const records = await new Promise((resolve, reject) => {
         const tx = db.transaction(STORE, 'readonly');
         const request = tx.objectStore(STORE).getAll();
-        request.onsuccess = () => resolve((request.result || []).sort((a,b) => String(b.downloadedAt).localeCompare(String(a.downloadedAt))));
+        request.onsuccess = () => resolve((request.result || []).sort((a,b) => String(b.savedAt || b.downloadedAt || "").localeCompare(String(a.savedAt || a.downloadedAt || ""))));
         request.onerror = () => reject(request.error || new Error('Could not read offline problem library.'));
         tx.onabort = () => reject(tx.error || new Error('Could not read offline problem library.'));
       });
@@ -103,7 +103,7 @@
   async function save(pack) {
     if (!pack || pack.version !== 1 || !pack.problem || !Array.isArray(pack.samples) || pack.samples.some(sample => !sample || typeof sample.input !== 'string' || typeof sample.output !== 'string') || typeof pack.statementHtml !== 'string') throw new Error('Problem package is incomplete and cannot be saved.');
     if (!new DOMParser().parseFromString(pack.statementHtml, 'text/html').querySelector('.problem-statement')) throw new Error('Problem statement wrapper is missing; the incomplete package was not saved.');
-    const record = { id: idFor(pack.problem), ...pack, savedAt: new Date().toISOString() };
+    const record = { ...pack, id: idFor(pack.problem), savedAt: new Date().toISOString() };
     try { await transact('readwrite', store => store.put(record)); reportStorageRecovered('write'); return record; }
     catch (error) { reportStorageFailure('write', error, () => save(pack)); throw error; }
   }
