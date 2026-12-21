@@ -34,7 +34,7 @@ globalThis.LIMITLESS_CURRICULUM_EVIDENCE = {
             "practice": 0,
             "assessment": 0
           },
-          "topicCount": 1,
+          "topicCount": 5,
           "topicEvidenceRecordCount": 0,
           "topicsWithConceptsCount": 0,
           "conceptCount": 0,
