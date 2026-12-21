@@ -59,8 +59,8 @@ assert.ok(offlineLibraryMarkup > workspaceClose && virtualContestMarkup > offlin
 assert.ok(practiceMarkup >= 0 && virtualContestMarkup > practiceMarkup, "workspace stays between the problem catalogue and virtual contests");
 
 assert.match(html, /name="limitless-code-execution-base-url"/, "the execution provider is configurable without changing the editor");
-assert.match(practice, /function judge0SubmissionsUrl\\(token\\)/, "sample execution resolves through a Judge0-compatible endpoint adapter");
-assert.match(practice, /judge0SubmissionsUrl\\(created\\.token\\)/, "submission polling uses the same configured provider");
+assert.match(practice, /function judge0SubmissionsUrl\(token\)/, "sample execution resolves through a Judge0-compatible endpoint adapter");
+assert.match(practice, /judge0SubmissionsUrl\(created\.token\)/, "submission polling uses the same configured provider");
 assert.doesNotMatch(practice, /const JUDGE0 =/, "the practice controller does not hard-code the provider URL");
 function executionEndpoint(configured) {
   const window = { location: { origin: "https://limitless.example" } };
