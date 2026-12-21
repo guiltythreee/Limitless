@@ -6,6 +6,9 @@ const catalogue = readFileSync(new URL("../codeforces-red/codeforces-problems.js
 const practice = readFileSync(new URL("../codeforces-red/codeforces-practice.js", import.meta.url), "utf8");
 const css = readFileSync(new URL("../codeforces-red/codeforces-problems.css", import.meta.url), "utf8");
 assert.match(catalogue, /data-practice-key/, "catalogue rows expose an in-place practice action");
+assert.match(catalogue, /data-offline-select/, "catalogue rows expose selectable offline-download checkboxes");
+assert.match(catalogue, /data-offline-download/, "catalogue rows expose individual offline-download buttons");
+assert.match(catalogue, /cf-offline-download-selected/, "the selected-problem bulk action is wired");
 assert.match(catalogue, /LimitlessCodeforcesPractice\.open\(problem\)/, "catalogue action opens the selected problem");
 assert.match(html, /id="cf-practice-workspace"/, "the practice workspace is part of the existing CP view");
 assert.match(html, /codeforces-practice\.js/, "the practice controller is loaded");
