@@ -77,7 +77,7 @@ footer{margin-top:20px;color:var(--muted);font-size:.8rem;text-align:center}[hid
 <div class="explanation" id="explanation" hidden></div><div class="answer" id="answer" hidden></div>
 <div class="actions">
 <button id="previous" type="button">Previous</button><button id="check" class="primary" type="button">Check answer</button>
-<button id="next" type="button">Next</button><button id="print" type="button">Print</button>
+<button id="next" type="button">Next</button>
 </div>
 </section>
 <footer>Limitless · Logical Reasoning · Offline practice</footer>
@@ -148,7 +148,7 @@ $("check").addEventListener("click",()=>{
 });
 $("previous").addEventListener("click",()=>{if(index>0){index--;render()}});
 $("next").addEventListener("click",()=>{if(index<data.questions.length-1){index++;render()}});
-$("print").addEventListener("click",()=>window.print());render()
+render()
 })();
 </script>
 </body>
