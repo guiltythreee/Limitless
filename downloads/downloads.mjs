@@ -39,7 +39,8 @@ function renderPackages() {
 async function renderStorage() {
   const estimate = await getStorageEstimate();
   $("downloads-storage").textContent = estimate.supported && estimate.usage != null
-    ? formatBytes(estimate.usage) : "Unavailable";
+    ? formatBytes(estimate.usage) + (estimate.quota != null ? " / " + formatBytes(estimate.quota) : "")
+    : "Unavailable";
 }
 
 async function refresh() {
@@ -52,6 +53,12 @@ async function refresh() {
 }
 
 $("downloads-search").addEventListener("input", renderPackages);
+$("downloads-refresh").addEventListener("click", async event => {
+  event.currentTarget.disabled = true;
+  try { await refresh(); }
+  catch (error) { $("downloads-feedback").textContent = "Refresh failed: " + (error.message || "Unknown error."); }
+  finally { event.currentTarget.disabled = false; }
+});
 $("downloads-protect").addEventListener("click", async event => {
   const button = event.currentTarget;
   button.disabled = true;
