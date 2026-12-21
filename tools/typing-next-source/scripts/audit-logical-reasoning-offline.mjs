@@ -105,7 +105,7 @@ try {
   const archivePath = path.join(directory, "all-questions.html");
   await archiveDownload.saveAs(archivePath);
   const archiveHtml = readFileSync(archivePath, "utf8");
-  const archivePayload = archiveHtml.match(/<script type="application\\/json" id="offline-question-data">([\\s\\S]*?)<\\/script>/);
+  const archivePayload = archiveHtml.match(/<script type="application\/json" id="offline-question-data">([\s\S]*?)<\/script>/);
   assert.ok(archivePayload);
   const archiveData = JSON.parse(archivePayload[1]);
   assert.equal(archiveData.questions.length, allQuestions.length, "the archive option must export every stable question key");
