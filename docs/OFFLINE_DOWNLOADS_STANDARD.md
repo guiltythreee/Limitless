@@ -2,6 +2,15 @@
 
 **Purpose:** Add downloads only where an offline artifact delivers a complete learner outcome. Do not add a download button to every section for visual consistency.
 
+## Shipped v1 — production verified (22 December 2026)
+
+- The central `/downloads/` page lists structured packages from Codeforces and Math Trainer. Its adapters report package metadata and expose safe, section-owned removal; the page does not own a global package database.
+- The `/downloads/` service worker is restricted to its own shell and shared adapter assets. It does not cache course packages, learner data or other sections.
+- Standalone HTML exports are available for Guesstimation, Calculus, Game Theory, Logical Reasoning and selected Probability lessons. These are browser/OS-managed files and do not automatically appear in the central Downloads list.
+- Metallurgy MT200 provides individual paper/model-solution downloads; the practice workspace downloads the selected pair. It is not a whole-course offline application.
+- Probability's selected-lesson file includes the objective, theory, formulas, worked examples and any available quiz questions. It supports the existing single-select, multi-select partial-credit and numeric-tolerance grading. It excludes prerequisites and all saved learner state.
+- Production deployment [#50909621610](https://github.com/guiltythreee/Limitless/actions/runs/50909621610) deployed Worker `788efd15-5fec-4d4e-8c2c-54a08903a232` from main `3f0068461be92714757ad6f0656cc841860dc006`. Exact-version production smoke passed for Probability, Downloads and the manager's scoped assets; Maths Trainer production browser/progress-backup and production search-index checks also passed.
+
 ## Decision rules
 
 1. **Choose the artifact around the learner task.** Download a problem, lesson, paper, practice pack or standalone page—not an entire application by default.
@@ -22,10 +31,10 @@
 | Guesstimation | Single-file HTML lesson/practice experience | Implemented; offline Chromium acceptance passed. | Good fit for standalone HTML because its lesson page is self-contained and has no cloud-progress dependency. |
 | Calculus | Single-file HTML course copy with lessons, formulas, figures and interactive practice | Implemented in PR #1056; disconnected-browser acceptance passed. | Use the shared standalone exporter. External links require internet; downloaded content does not sync progress. |
 | Game Theory | Single-file HTML course copy with stages, topics, lessons and answer disclosures | Implemented in PR #1056; three stages, seven topics and 17 lessons passed disconnected-browser acceptance. | Use the shared standalone exporter. The external Evolution of Trust simulation and publisher resources require internet. |
-| Probability | Selected topic/lesson data pack, not a copy of the Next.js application | Static export exists; full-app offline package is not implemented. | Wait for stable lesson manifests and explicit local-progress boundaries. |
-| Statistics | Selected topic/lesson data pack, not a copy of the Next.js application | Static export exists; full-app offline package is not implemented. | Export selected datasets/exercises only when the learner outcome is clear. |
-| Linear Algebra | Topic/lesson data pack with formulas, figures and exercises | Static export exists; full-app offline package is not implemented. | Preserve renderer and progress contracts rather than cloning the app shell. |
-| Logical Reasoning | Selected topic/sequence/archive problem-set HTML with answer/explanation separation | PR #1064 adds a self-contained question-set file using stable question keys and the module's single, multi-select and numeric grading rules; progress is excluded. Exact-head unit and disconnected-Chromium acceptance are pending. | Good fit for selected problem sets, not a full-app export. Use the existing question bank and keep the artifact independent of the learner-progress store. |
+| Probability | One selected lesson as self-contained HTML | Implemented in #1077 and production-published in #1079. Includes objective, theory, formulas, worked examples and available quiz questions; single/multi/numeric grading parity is tested. Prerequisites and progress are excluded. | Keep browser-managed and lesson-scoped. Do not imply a whole pathway/course or central-library package. |
+| Statistics | Selected chapter or exercise pack with separate answer/solution handling | Not implemented. Existing chapter/question content is structured, but the renderer includes short-answer and other question semantics that need a dedicated audit. | Audit stable IDs, dataset licensing/size, short-answer validation and solution reveal before choosing a complete offline task. |
+| Linear Algebra | One selected lesson with formulas, worked examples and graded practice | Not implemented. It uses the same typed Lesson/QuizItem model and single/multi/numeric grader shape as Probability. | Next best pilot: verify figure/resource closure and progress boundaries, then reuse the proven lesson-export pattern without cloning the app shell. |
+| Logical Reasoning | Selected topic/sequence/archive problem-set HTML with answer/explanation separation | Implemented in #1064 and production-published. Stable question keys and single/multi/numeric grading are preserved; learner progress is excluded. | Keep selected question-set exports; do not copy the full app or index browser-managed files centrally. |
 | Metallurgy | Individual paper/solution downloads and course-scoped packs | Static export and MT200 papers/model solutions exist. | Prefer paper/solution-scoped files or course packs; do not package the whole app as one HTML file. |
 | Quant Trading | Course-specific notes and exercises only where distinct from Mathematics | Mathematics owns general probability/statistics/linear algebra content. | Avoid duplicate downloads of shared Mathematics material; package only genuinely Quant Trading-specific material. |
 
@@ -33,7 +42,7 @@
 
 ### Standalone HTML
 
-Use when the page is self-contained and can preserve its complete task flow without authentication, remote APIs or cloud progress. Reuse `shared/offline/standalone-export.js`. Embed same-origin CSS, scripts, static module dependencies, fonts and images. Preserve third-party notices and licence attribution.
+Use when the page is self-contained and can preserve its complete task flow without authentication, remote APIs or cloud progress. Reuse `shared/offline/standalone-export.js` for whole-page standalone exports such as Guesstimation, Calculus and Game Theory. For selected lesson/question-set files where a DOM snapshot would include application runtime or progress UI, use a small module-owned inline renderer as in Logical Reasoning and Probability. Embed required CSS/JS/content in the file and preserve third-party notices and licence attribution.
 
 Reject dynamic imports, cycles, bare package imports and unresolved `import.meta` asset paths unless a deliberate bundling strategy handles them. Do not silently omit required assets. Clearly label external links/simulations that still require internet. Do not include credentials or learner progress.
 
@@ -57,17 +66,17 @@ The five static-export modules remain subject to the exact-source freshness guar
 
 ## Deferred work
 
-- Structured lesson/problem packs for the five Next.js course modules after stable manifests and progress boundaries exist.
+- Additional structured lesson/problem packs for Statistics and Linear Algebra only after stable manifests, complete resource closure, answer semantics and progress boundaries are demonstrated. Probability currently has a selected-lesson HTML export, not a structured course pack.
 - Cross-browser, low-memory and offline-first cache recovery tests for any local WASM compiler.
 - A self-hosted Judge0 CE backend remains a separate online execution infrastructure decision.
 
 
 ## Cross-section Downloads view and adapter integration
 
-The section-owned package stores and the standalone exporter remain the canonical implementations. A future central Downloads page must aggregate adapters; it must not become a competing package database or move section payloads into a new global store.
+The central `/downloads/` page is shipped and production-verified. It federates metadata and safe removal for the existing section-owned Codeforces and Math Trainer structured package stores; it is not a competing package database and does not move section payloads into a new global store.
 
-- First adapters: existing Codeforces offline problem library and Math Trainer offline pack.
-- Standalone HTML exports (Guesstimation, Calculus, Game Theory) remain user-managed browser downloads; do not claim they can be listed, refreshed or removed centrally unless a real supported import/index flow exists.
+- Current adapters: existing Codeforces offline problem library and Math Trainer offline pack. The v1 contract lists package metadata and supports removal only when the section adapter explicitly advertises it.
+- Standalone HTML exports (Guesstimation, Calculus, Game Theory, Logical Reasoning and Probability) and direct Metallurgy paper files remain user-managed browser downloads; do not claim they can be listed, refreshed or removed centrally unless a real supported import/index flow exists.
 - Adapter metadata should include stable package/section identity, package schema and content versions, update time, size, integrity status where available, offline capabilities and online-only omissions.
 - Updates must stage, validate and preserve the last-known-good package and all learner-authored data. Removal must be scoped to the selected package.
 - Keep service workers section-scoped. Do not add a global worker or second database.
