@@ -94,7 +94,7 @@ try {
   assert.doesNotMatch(downloadedHtml, /<script[^>]+src=/i);
   assert.doesNotMatch(downloadedHtml, /<link[^>]+href=/i);
   assert.doesNotMatch(downloadedHtml, /localStorage|lr-progress-v1|supabase/i);
-  const downloadedPayload = downloadedHtml.match(/<script type="application\\/json" id="offline-question-data">([\\s\\S]*?)<\\/script>/);
+  const downloadedPayload = downloadedHtml.match(/<script type="application\/json" id="offline-question-data">([\s\S]*?)<\/script>/);
   assert.ok(downloadedPayload);
   const downloadedData = JSON.parse(downloadedPayload[1]);
   assert.ok(downloadedData.questions.length > 0, "the Practice button must export the selected question pool");
