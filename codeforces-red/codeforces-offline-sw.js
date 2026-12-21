@@ -30,9 +30,12 @@ const SHELL = [
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    await Promise.allSettled(SHELL.map(async path => {
+    await Promise.all(SHELL.map(async path => {
       const response = await fetch(path, { cache: 'reload' });
-      if (response.ok && response.type !== 'opaque') await cache.put(path, response);
+      if (!response.ok || response.type === 'opaque') {
+        throw new Error('Required offline shell asset unavailable: ' + path);
+      }
+      await cache.put(path, response);
     }));
     await self.skipWaiting();
   })());
