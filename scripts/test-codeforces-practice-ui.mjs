@@ -6,6 +6,7 @@ const catalogue = readFileSync(new URL("../codeforces-red/codeforces-problems.js
 const practice = readFileSync(new URL("../codeforces-red/codeforces-practice.js", import.meta.url), "utf8");
 const offline = readFileSync(new URL("../codeforces-red/codeforces-offline.js", import.meta.url), "utf8");
 const css = readFileSync(new URL("../codeforces-red/codeforces-problems.css", import.meta.url), "utf8");
+const serviceWorker = readFileSync(new URL("../codeforces-red/codeforces-offline-sw.js", import.meta.url), "utf8");
 assert.match(catalogue, /data-practice-key/, "catalogue rows expose an in-place practice action");
 assert.match(catalogue, /data-offline-select/, "catalogue rows expose selectable offline-download checkboxes");
 assert.match(catalogue, /data-offline-download/, "catalogue rows expose individual offline-download buttons");
@@ -38,6 +39,9 @@ assert.match(practice, /navigator\.clipboard\.writeText/, "submission flow copie
 assert.match(practice, /window\.open\(destination/, "submission flow opens the corresponding Codeforces form");
 assert.ok(practice.includes("https://codeforces.com/problemset/submit?contestId="), "standard problems open the preselected Codeforces submission form");
 assert.match(practice, /DRAFT_PREFIX/, "editor drafts use an isolated local-only key");
+assert.match(serviceWorker, /await Promise\.all\(SHELL\.map/, "service-worker installation waits for every required shell asset");
+assert.match(serviceWorker, /Required offline shell asset unavailable/, "a missing shell asset fails installation instead of silently enabling an incomplete offline shell");
+assert.doesNotMatch(serviceWorker, /Promise\.allSettled\(SHELL\.map/, "required shell assets cannot be silently skipped");
 assert.match(css, /Integrated Codeforces practice session/, "workspace has dedicated responsive styling");
 const practiceMarkup = html.indexOf('<section id="cf-practice-workspace"');
 const virtualContestMarkup = html.indexOf('id="cf-vc-section"');
