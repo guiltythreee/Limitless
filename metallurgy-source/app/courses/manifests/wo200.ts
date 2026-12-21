@@ -16,6 +16,7 @@ export const WO200_MANIFEST: CourseManifest = {
   contentBase: "data/wo200",
   capabilities: capabilities({
     theory: true,
+    drafts: true, // written answers are autosaved to the browser-local WO200 practice key
     formulas: true,
     practice: true,
     review: true,
