@@ -29,6 +29,7 @@ const publishedDirectories = [
   "statistics/",
   "linear-algebra/",
   "metallurgy/",
+  "guesstimation/",
   "tools/lectern/",
 ];
 for (const directory of publishedDirectories) {
@@ -60,6 +61,7 @@ const routes = [
   "/metallurgy/",
   "/metallurgy/mt200/",
   "/metallurgy/mt200/practice/",
+  ...(process.env.LIMITLESS_READ_ONLY === "1" ? [] : ["/guesstimation/"]),
   "/tools/lectern/",
   "/internal/dev-dashboard/",
 ];
@@ -147,6 +149,14 @@ for (const path of routes) {
     for (const marker of ["MT200 · Practice workspace", "Work through the papers", "MT200 study utilities"]) {
       assert.ok(html.includes(marker), `MT200 practice page is missing its learner-facing workspace marker: ${marker}`);
     }
+  }
+  if (path === "/guesstimation/") {
+    assert.match(html, /<title>Guesstimation — Limitless Studies<\/title>/,
+      "Guesstimation production route must render its actual lesson page");
+    assert.match(html, /id="guesstimation-title">Guesstimation<\/h1>/,
+      "Guesstimation production route must expose its page heading");
+    assert.ok(html.includes("Practice: make your estimate"),
+      "Guesstimation production route must expose its learner practice workflow");
   }
   console.log(`Published module route verified: ${path}`);
 }

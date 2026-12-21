@@ -5,6 +5,9 @@ on:
     paths:
       - ".assetsignore"
       - "scripts/verify-static-assets-production.mjs"
+      - "scripts/verify-static-export-stage.mjs"
+      - "guesstimation/**"
+      - ".github/workflows/dispatch-cloudflare-deploy.yml"
       - "scripts/generate-parity-matrix.mjs"
       - "scripts/verify-static-export-pages.mjs"
       - "scripts/test-static-export-pages.mjs"
@@ -14,8 +17,15 @@ on:
       - "tools/typing/index.html"
       - "tools/typing/bookkeys.html"
       - "tools/typing/tests/production-entry.test.mjs"
-  # Production releases are deliberately manual and must be dispatched from main.
+  # The deploy owner runs only through workflow_dispatch on main. A separate trusted
+  # mainline dispatcher requests routine releases after each merge.
   workflow_dispatch:
+    inputs:
+      automatic:
+        description: "Set only by the trusted mainline release dispatcher"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -62,11 +72,14 @@ jobs:
           package-manager-cache: false
       - name: Check all published static exports are fresh
         id: export-freshness
+        env:
+          AUTO_RELEASE: ${{ inputs.automatic && 'true' || 'false' }}
         shell: bash
         run: |
           set -euo pipefail
 
           missing=()
+          stale=()
           check_export() {
             local name="$1"
             local marker="$2"
@@ -88,6 +101,11 @@ jobs:
             fi
 
             if ! git diff --quiet "$source_sha" HEAD -- "$@"; then
+              if [[ "$AUTO_RELEASE" == "true" ]]; then
+                echo "::notice::$name export is stale relative to current source inputs; automatic deployment will wait for its generated-export PR."
+                stale+=("$name")
+                return 0
+              fi
               echo "::error::$name export is stale relative to current source inputs. Merge a fresh generated-export PR before deploying."
               exit 1
             fi
@@ -114,6 +132,16 @@ jobs:
               echo "## Deployment skipped: generated exports not bootstrapped"
               echo "Cloudflare deployment will remain disabled until every protected-main export PR has been merged."
               printf -- '- %s\n' "${missing[@]}"
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          if (("${#stale[@]}" > 0)); then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "## Automatic deployment skipped: generated exports are stale"
+              echo "Production deployment will run after fresh export PRs are merged."
+              printf -- '- %s\n' "${stale[@]}"
             } >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
