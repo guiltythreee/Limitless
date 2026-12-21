@@ -3,7 +3,6 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 const root = new URL('.', import.meta.url);
 const data = JSON.parse(await (await import('node:fs/promises')).readFile(new URL('./fixtures.json', root), 'utf8'));
@@ -22,7 +21,7 @@ try {
     const run = spawnSync(built.bin, [], { input: item.stdin, encoding: 'utf8', timeout: 3000, maxBuffer: 1024 * 1024 });
     assert.equal(run.status, 0, item.id + ' should exit cleanly: ' + run.stderr);
     assert.equal(run.stdout, item.stdout, item.id + ' output mismatch');
-    process.stdout.write('PASS portable/' + item.id + '\\n');
+    process.stdout.write('PASS portable/' + item.id + '\n');
   }
   for (const item of data.remoteOnly) {
     const built = compile(item.source, item.id);
@@ -30,7 +29,7 @@ try {
     const run = spawnSync(built.bin, [], { input: item.stdin, encoding: 'utf8', timeout: 3000 });
     assert.equal(run.status, 0);
     assert.equal(run.stdout, item.stdout);
-    process.stdout.write('PASS remote-only/' + item.id + ' (GNU++17 reference)\\n');
+    process.stdout.write('PASS remote-only/' + item.id + ' (GNU++17 reference)\n');
   }
   for (const item of data.harness) {
     const built = compile(item.source, item.id);
@@ -46,7 +45,7 @@ try {
       if (item.id === 'timeout') assert.equal(run.error?.code, 'ETIMEDOUT');
       if (item.id === 'output-cap') assert.equal(run.error?.code, 'ENOBUFS');
     }
-    process.stdout.write('PASS harness/' + item.id + '\\n');
+    process.stdout.write('PASS harness/' + item.id + '\n');
   }
 } finally {
   rmSync(temp, { recursive: true, force: true });
