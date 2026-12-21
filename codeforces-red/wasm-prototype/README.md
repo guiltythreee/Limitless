@@ -14,7 +14,7 @@ This is an isolated proof of concept. It is deliberately not linked from the pro
 
 ## Current limitations
 
-- The compiler distribution is fetched from jsDelivr on first use; this prototype does not yet prove offline reload or service-worker caching.
+- The compiler distribution is fetched from jsDelivr on first use; the exact v22 per-file sizes are not yet measured, and this prototype does not prove offline reload or service-worker caching.
 - The compiler package is not self-hosted. Cloudflare's 25 MiB per-static-file limit and exact per-file package sizes must be resolved before production asset delivery.
 - The YoWASP source repository is archived. The pinned npm package and its provenance require an independent maintenance/security review.
 - WASI libc++ is not GNU libstdc++; the PBDS case is expected to fail locally and must remain remote-only.
