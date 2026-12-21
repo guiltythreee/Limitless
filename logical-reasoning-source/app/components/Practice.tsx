@@ -4,6 +4,7 @@ import { createElement, useEffect, useMemo, useRef, useState, type Dispatch, typ
 import { lessons, pad2, type Difficulty } from "../content";
 import { Explanation, Rich } from "../lib/rich";
 import { allQuestions, correctSet, grade, isMulti, questionByKey, type Q, type Status } from "../lib/questions";
+import { downloadOfflineQuestionSet } from "../lib/offline-export";
 import { clearDraft, latestByQuestion, recordAttempt, recordTest, saveDraft, toggleBookmark, useStore, type Attempt, type TestRecord, classifyMistake, markMistakeReviewed } from "../lib/store";
 import { MISTAKE_CATEGORIES, buildRevisionList, mistakeCategoryLabel, type MistakeCategory } from "../../../shared/studies/mistakes";
 import { analyzeReasoningLearning } from "../lib/learning-intelligence";
@@ -89,6 +90,7 @@ export default function Practice({ lessonId, onSelectLesson, initialView = "over
           <option value="all">Every question in the archive (all at once)</option>
         </select>
         <span className="text-xs text-faint">{pool.length} questions · {pool.filter((q) => statusOf(q.key) !== "unattempted").length} attempted</span>
+        {view !== "question" && <button type="button" className="pill" title="Includes questions, answers and explanations; does not include your progress." aria-label="Download current question set for offline practice" disabled={pool.length === 0} onClick={() => downloadOfflineQuestionSet(pool.map((q) => ({ ...q, lessonTitle: lessonTitle(q.lessonId) })), scopeLabel)}>Download offline set</button>}
       </div>
 
       {view !== "question" && (
