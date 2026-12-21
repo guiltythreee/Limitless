@@ -395,7 +395,11 @@ test("Math Trainer offline pack reloads and supports first-use practice without 
   const context = await browser.newContext({ viewport: { width: 1365, height: 900 } });
   const page = await context.newPage();
   const pageErrors: string[] = [];
+  const consoleErrors: string[] = [];
+  const failedRequests: string[] = [];
   page.on("pageerror", error => pageErrors.push(error.message));
+  page.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
+  page.on("requestfailed", request => failedRequests.push(request.url() + " :: " + (request.failure()?.errorText || "failed")));
 
   const response = await page.goto("/tools/math/", { waitUntil: "domcontentloaded" });
   expect(response?.status()).toBe(200);
@@ -447,6 +451,16 @@ test("Math Trainer offline pack reloads and supports first-use practice without 
 
   // The first-use assessment exercises the question engine and local progress
   // persistence, not merely the cached HTML shell.
+  const offlineRuntime = await page.evaluate(() => ({
+    game: typeof (window as any).MathGame,
+    assessment: typeof (window as any).MathAssessment,
+    planner: typeof (window as any).MathExercisePlanner,
+    engine: typeof (window as any).MathEngine,
+    rewards: typeof (window as any).LimitlessMathRewards,
+    button: (() => { const button = document.getElementById("btn-assessment") as HTMLButtonElement | null; return button ? { disabled: button.disabled, text: button.textContent, hidden: !button.checkVisibility() } : null; })(),
+    scriptResources: performance.getEntriesByType("resource").map(entry => entry.name).filter(name => /(?:assessment|game|engine|math-coach|exercise-planner|math-rewards)/i.test(name)),
+  }));
+  console.log("Offline Math Trainer runtime diagnostics:", JSON.stringify({ offlineRuntime, pageErrors, consoleErrors, failedRequests }));
   await page.getByRole("button", { name: "Check my starting point" }).click();
   await expect(page.locator("#assessment-question")).toBeVisible();
   await expect(page.locator("#assessment-answer")).toBeVisible();
