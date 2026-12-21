@@ -84,6 +84,16 @@ await test("fetches an allowlisted Codeforces statement image through the same-o
   assert.equal((await response.arrayBuffer()).byteLength, 4);
   assert.equal(called, asset);
 });
+await test("rejects credential-bearing and oversized Codeforces image URLs", async () => {
+  let calls = 0;
+  globalThis.fetch = async () => { calls++; return new Response("unexpected"); };
+  for (const value of ["https://user:pass@codeforces.com/image.png", "https://codeforces.com/" + "a".repeat(2050)]) {
+    const response = await worker.fetch(request("/api/codeforces-problem-asset?url=" + encodeURIComponent(value)), {});
+    assert.equal(response.status, 400);
+  }
+  assert.equal(calls, 0);
+});
+
 await test("rejects non-Codeforces image hosts without making an upstream request", async () => {
   let calls = 0;
   globalThis.fetch = async () => { calls++; return new Response("unexpected"); };
