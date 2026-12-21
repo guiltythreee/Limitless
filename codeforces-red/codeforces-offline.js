@@ -118,8 +118,10 @@
   function init() {
     $('cf-offline-refresh')?.addEventListener('click', render);
     $('cf-offline-download')?.addEventListener('click', async () => {
-      try { const pack = window.LimitlessCodeforcesPractice.currentPackage(); await save(pack); status('Downloaded ' + pack.problem.name + ' for offline use.'); await render(); }
-      catch (error) { status(error.message || 'Open a problem before downloading it.'); }
+      try {
+        const pack = window.LimitlessCodeforcesPractice.currentPackage();
+        await download(pack.problem);
+      } catch (error) { status(error.message || 'Open a problem before downloading it.'); }
     });
     document.addEventListener('click', async event => {
       const open = event.target.closest('[data-offline-open]');
