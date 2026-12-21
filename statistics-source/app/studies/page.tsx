@@ -12,7 +12,7 @@ export default function StatisticsStudiesPage() {
           <div className="studies-landing__eyebrow">Studies &amp; Disciplines</div>
           <h1>Statistics</h1>
           <p>A dedicated workspace for statistical methods and data analysis.</p>
-          <div className="studies-landing__hero-meta"><span>Section scaffold</span><span>{statisticsModules.length} modules registered</span></div>
+          <div className="studies-landing__hero-meta"><span>Five chapters</span><span>{statisticsModules.length} modules registered</span></div>
           <Link className="studies-landing__open" href="/">Open workspace →</Link>
         </div>
         <div className="studies-landing__hero-mark" aria-hidden="true"><span>σ</span><small>LIMITLESS</small></div>
@@ -25,9 +25,10 @@ export default function StatisticsStudiesPage() {
         {statisticsModules.length === 0
           ? <div className="studies-landing__notice">No modules have been added.</div>
           : <div className="studies-landing__grid">{statisticsModules.slice().sort((a,b)=>a.order-b.order).map(module =>
-              <article className="studies-landing__card" key={module.id}><h3>{module.title}</h3>{module.description && <p>{module.description}</p>}<span className="studies-landing__course-status">{module.lessons.length} lessons registered</span></article>
+              <article className="studies-landing__card" key={module.id}><h3>{module.href ? <Link href={module.href}>{module.title}</Link> : module.title}</h3>{module.description && <p>{module.description}</p>}<span className="studies-landing__course-status">{module.lessons.length} lessons registered</span></article>
             )}</div>}
       </section>
     </main>
   );
 }
+
