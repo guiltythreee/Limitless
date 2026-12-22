@@ -12,6 +12,7 @@ import { buildAnnotatedPdf } from './annotated-pdf.mjs';
 import { fetchDoiChapterMetadata, mapChapterMetadataToMarkers } from '../../shared/pdf/chapter-metadata.mjs';
 import { buildBackup, readBackup, MAX_BACKUP_JSON_BYTES } from './backup.mjs';
 import { buildNotesExport, buildHighlightsExport } from './annotation-export.mjs';
+import { readAnnotationExport } from './annotation-import.mjs';
 import { mergeAnnotations } from './annotations.mjs';
 import { readJsonState, writeJsonState, deleteBookWithState } from './tracker-storage.mjs';
 
@@ -171,6 +172,8 @@ function render() {
         h('button', { onclick: exportData }, 'Export library'),
         h('button', { onclick: () => exportAnnotations('notes') }, 'Export notes'),
         h('button', { onclick: () => exportAnnotations('highlights') }, 'Export highlights'),
+        h('label', { class: 'bt-button' }, 'Import notes / highlights',
+          h('input', { type: 'file', accept: 'application/json', hidden: true, onchange: importAnnotations })),
         h('label', { class: 'bt-button' }, 'Import backup',
           h('input', { type: 'file', accept: 'application/json', hidden: true, onchange: importData })))),
     state.books.length ? tabs() : '',
@@ -859,6 +862,61 @@ async function exportAnnotations(kind) {
   } catch {
     message = 'Could not create the ' + kind + ' export. Your saved library has not been changed; retry after checking browser storage.';
   }
+  render();
+}
+
+async function importAnnotations(event) {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  if (!store) {
+    message = storeProblem || 'Browser storage is unavailable. No annotations were imported; retry when storage is available.';
+    render();
+    return;
+  }
+  if (file.size > MAX_BACKUP_JSON_BYTES) {
+    message = 'That annotation export is larger than Lectern’s safe import limit. No data was changed.';
+    render();
+    return;
+  }
+
+  let imported;
+  try {
+    const raw = JSON.parse(await file.text());
+    imported = readAnnotationExport(raw, state.books, raw?.kind);
+    if (!imported.annotations.length) throw new Error('No matching annotations');
+  } catch {
+    message = 'That file is not a valid notes or highlights export for books in this Lectern library. No data was changed.';
+    render();
+    return;
+  }
+
+  const kindLabel = imported.annotations[0].kind === 'note' ? 'notes' : 'highlights';
+  if (!window.confirm('Add or update ' + imported.annotations.length + ' ' + kindLabel + ' in this library? Problem ticks, reading positions and original PDFs will not be changed.')) {
+    render();
+    return;
+  }
+
+  try {
+    const result = await store.importAnnotations({
+      annotations: imported.annotations,
+      attachments: imported.attachments.map(attachment => ({
+        id: attachment.id,
+        annotationId: attachment.annotationId,
+        name: attachment.name,
+        type: attachment.type,
+        blob: fromBase64(attachment.dataBase64, attachment.type),
+      })),
+    });
+    const skipped = imported.skippedAttachments + result.attachmentsSkipped;
+    message = result.annotationsSaved + ' ' + kindLabel + ' added or updated.' +
+      (result.attachmentsSaved ? ' ' + result.attachmentsSaved + ' note attachment(s) restored.' : '') +
+      (skipped ? ' ' + skipped + ' attachment(s) skipped.' : '') +
+      ' Your problem ticks, reading positions and PDFs were not changed.';
+  } catch {
+    message = 'The import could not be completed because browser storage failed. No imported annotations or attachments were committed; keep the export file and retry.';
+  }
+  notesFor = null;
   render();
 }
 
