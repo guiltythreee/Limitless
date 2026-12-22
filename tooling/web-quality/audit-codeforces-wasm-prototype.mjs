@@ -8,12 +8,14 @@ const base = process.env.LIMITLESS_AUDIT_BASE_URL || "http://127.0.0.1:4173";
 const target = new URL("/codeforces-red/wasm-prototype/", base).toString();
 const runtimeRoot = resolve("codeforces-red/wasm-prototype/runtime");
 const runtimeManifest = JSON.parse(await readFile(resolve(runtimeRoot, "asset-manifest.json"), "utf8"));
-const expectedIntegrity = "sha512-V31/z9GrJECKeACTDUyvg2llbEUiFi3bxtL5HSg7H/6sydSxdI/AoVAD9F5ozrfLjotWl0B9rghR87m+DUM/zg==";
-assert.equal(runtimeManifest.package, "@yowasp/clang@22.0.0-git20542-10");
-assert.equal(runtimeManifest.integrity, expectedIntegrity, "The local runtime does not match the pinned npm tarball.");
-assert.ok(runtimeManifest.assets.some((asset) => asset.path === "gen/bundle.js"));
-assert.ok(runtimeManifest.assets.some((asset) => asset.path === "gen/llvm-resources.tar"));
-assert.ok(runtimeManifest.assets.some((asset) => asset.path === "gen/llvm.core.wasm"));
+assert.equal(runtimeManifest.upstream.repository, "simfeo/CppPlaygroundSelfHosted");
+assert.equal(runtimeManifest.upstream.commit, "0f052b37a5735a2f250e4bf0598331125bb50b1f");
+assert.equal(runtimeManifest.upstream.llvm, "23.1.1");
+assert.equal(runtimeManifest.upstream.wasiSdk, "33.0");
+assert.equal(runtimeManifest.assets.length, 3);
+assert.ok(runtimeManifest.assets.some((asset) => asset.path === "gen/clang.wasm.gz"));
+assert.ok(runtimeManifest.assets.some((asset) => asset.path === "gen/wasm-ld.wasm.gz"));
+assert.ok(runtimeManifest.assets.some((asset) => asset.path === "gen/sysroot.tar.gz"));
 const compatibility = JSON.parse(await readFile(resolve("codeforces-red/wasm-compat/fixtures.json"), "utf8"));
 assert.ok(compatibility.portableRequired.length >= 13, "The portable GNU++17 corpus is too small.");
 assert.ok(compatibility.portableRequired.some((item) => item.id === "large-input-sum" && item.stdinGenerator?.count >= 100000), "The generated large-input case is missing.");
@@ -36,16 +38,16 @@ for (const asset of runtimeManifest.assets) {
   totalRuntimeBytes += asset.size;
   totalChunkCount += chunks.length;
 }
-const chunkedAssets = runtimeManifest.assets.filter((asset) => asset.chunks.length > 1);
-assert.ok(chunkedAssets.length >= 2, "The oversized compiler runtime files were not split into static-safe chunks.");
+assert.ok(totalRuntimeBytes >= 40 * 1024 * 1024 && totalRuntimeBytes <= 50 * 1024 * 1024,
+  "The pinned compiler asset package size drifted outside the expected 40–50 MiB budget.");
+assert.ok(runtimeManifest.assets.every((asset) => asset.chunks.length === 1),
+  "A compiler asset unexpectedly crossed the 20 MiB single-file static budget.");
 console.log(JSON.stringify({
-  package: runtimeManifest.package,
-  integrity: runtimeManifest.integrity,
-  tarballBytes: runtimeManifest.tarballBytes,
-  unpackedBytes: runtimeManifest.unpackedBytes,
+  upstream: runtimeManifest.upstream,
   runtimeBytes: totalRuntimeBytes,
+  runtimeMiB: (totalRuntimeBytes / (1024 * 1024)).toFixed(2),
   staticFiles: totalChunkCount + 1,
-  chunkedAssets: chunkedAssets.map((asset) => ({ path: asset.path, size: asset.size, chunks: asset.chunks.length })),
+  assets: runtimeManifest.assets.map((asset) => ({ path: asset.path, size: asset.size, chunks: asset.chunks.length })),
   maxChunkBytes: runtimeManifest.chunkBytes,
   allChunkDigestsVerified: true,
 }, null, 2));
@@ -65,8 +67,9 @@ try {
   // Seed obsolete cache generations before the prototype worker installs. Its
   // activation must remove these without touching unrelated application data.
   const staleCacheNames = [
-    "limitless-codeforces-wasm-prototype-shell-v0",
+    "limitless-codeforces-wasm-prototype-shell-v1",
     "limitless-codeforces-wasm-prototype-compiler-22.0.0-git20542-10-v1",
+    "limitless-codeforces-wasm-prototype-compiler-22.0.0-git20542-10-v2",
   ];
   const fixturesUrl = new URL("/codeforces-red/wasm-compat/fixtures.json", base).toString();
   const fixturesResponse = await page.goto(fixturesUrl, { waitUntil: "domcontentloaded", timeout: 90000 });
@@ -92,7 +95,7 @@ try {
   if (result.status !== "complete" || !result.summary?.startsWith("PASS — 19 compiler prototype checks")) {
     throw new Error("Browser WASM corpus failed: " + JSON.stringify(result));
   }
-  if (!result.cache?.controlled || !result.cache.hasCore || !result.cache.hasResources || !result.cache.complete) {
+  if (!result.cache?.controlled || !result.cache.hasCore || !result.cache.hasLinker || !result.cache.hasResources || !result.cache.complete) {
     throw new Error("The service worker did not cache all compiler runtime assets: " + JSON.stringify(result.cache));
   }
   const workerIdentity = await page.evaluate(async () => ({
@@ -106,8 +109,8 @@ try {
       scopes.some((scope) => new URL(scope).pathname === "/codeforces-red/")) {
     throw new Error("Prototype compiler cache is not isolated to its own service-worker scope: " + JSON.stringify({ ...workerIdentity, registrations: scopes }));
   }
-  if (result.cache.cacheName !== "limitless-codeforces-wasm-prototype-compiler-22.0.0-git20542-10-v2" ||
-      result.cache.shellCacheName !== "limitless-codeforces-wasm-prototype-shell-v1") {
+  if (result.cache.cacheName !== "limitless-codeforces-wasm-prototype-compiler-simfeo-0f052b37-v1" ||
+      result.cache.shellCacheName !== "limitless-codeforces-wasm-prototype-shell-simfeo-v1") {
     throw new Error("Prototype compiler caches do not use their isolated namespace: " + JSON.stringify(result.cache));
   }
   const staleCacheSurvivors = await page.evaluate(async (names) => {
@@ -122,8 +125,8 @@ try {
   const corruption = await page.evaluate(async () => {
     const cache = await caches.open(window.__compilerCacheStats.cacheName);
     const keys = await cache.keys();
-    const core = keys.find((request) => request.url.includes("llvm.core.wasm"));
-    const resources = keys.find((request) => request.url.includes("llvm-resources.tar"));
+    const core = keys.find((request) => request.url.includes("clang.wasm.gz.chunk-000"));
+    const resources = keys.find((request) => request.url.includes("sysroot.tar.gz.chunk-000"));
     if (!core || !resources) throw new Error("The compiler cache does not contain the expected chunked runtime assets.");
     const eventOffset = window.__compilerCacheEvents.length;
     await cache.put(core, new Response("deliberately corrupted compiler chunk"));
@@ -145,10 +148,10 @@ try {
   if (recovery.status !== "complete" || !recovery.cache?.complete) {
     throw new Error("Corrupt/partial compiler cache recovery failed: " + JSON.stringify(recovery));
   }
-  if (!recovery.events.some((event) => event.action === "recovered" && event.url.includes("llvm.core.wasm"))) {
+  if (!recovery.events.some((event) => event.action === "recovered" && event.url.includes("clang.wasm.gz"))) {
     throw new Error("The service worker did not report and repair the deliberately corrupted compiler chunk.");
   }
-  if (!recovery.events.some((event) => event.action === "stored" && event.url.includes("llvm-resources.tar"))) {
+  if (!recovery.events.some((event) => event.action === "stored" && event.url.includes("sysroot.tar.gz"))) {
     throw new Error("The service worker did not restore the deliberately missing compiler chunk.");
   }
 
@@ -183,7 +186,7 @@ try {
   const evictedChunk = await page.evaluate(async () => {
     const cache = await caches.open(window.__compilerCacheStats.cacheName);
     const keys = await cache.keys();
-    const victim = keys.find((request) => request.url.includes("llvm-resources.tar"));
+    const victim = keys.find((request) => request.url.includes("sysroot.tar.gz.chunk-000"));
     if (!victim) throw new Error("No cached resource-archive chunk was available to simulate eviction.");
     await cache.delete(victim);
     return victim.url;
@@ -209,7 +212,7 @@ try {
 
   await page.context().setOffline(false);
   const restoredResource = await page.evaluate(async () => {
-    const response = await fetch("/codeforces-red/wasm-prototype/runtime/gen/llvm-resources.tar");
+    const response = await fetch("/codeforces-red/wasm-prototype/runtime/gen/sysroot.tar.gz");
     const bytes = await response.arrayBuffer();
     return {
       status: response.status,
@@ -229,7 +232,7 @@ try {
   }));
   if (restoredResource.status !== 200 || restoredResource.bytes !== restoredResource.expectedBytes ||
       !restoredState.cache?.complete ||
-      !restoredState.events.some((event) => event.action === "stored" && event.url.includes("llvm-resources.tar"))) {
+      !restoredState.events.some((event) => event.action === "stored" && event.url.includes("sysroot.tar.gz"))) {
     throw new Error("The service worker did not restore the evicted compiler chunk after reconnection: " +
       JSON.stringify({ evictedChunk, restoredResource, restoredState }));
   }
@@ -261,7 +264,7 @@ try {
   if (!String(cleanupMessage).toLowerCase().includes("downloaded codeforces problems and drafts are unaffected")) {
     throw new Error("Compiler-cache cleanup did not explain that learner problem packages and drafts remain untouched.");
   }
-  const shellCachePreserved = await page.evaluate(() => caches.has("limitless-codeforces-wasm-prototype-shell-v1"));
+  const shellCachePreserved = await page.evaluate(() => caches.has("limitless-codeforces-wasm-prototype-shell-simfeo-v1"));
   if (!shellCachePreserved) throw new Error("Clearing the compiler cache also removed the prototype shell cache.");
 
   // Force a real CacheStorage quota failure in a separate browser profile. The
@@ -281,7 +284,7 @@ try {
     if (quotaInfo.quota > quotaBytes) {
       throw new Error("Chromium did not apply the requested storage quota override: " + JSON.stringify(quotaInfo));
     }
-    const coreAsset = runtimeManifest.assets.find((asset) => asset.path === "gen/llvm.core.wasm");
+    const coreAsset = runtimeManifest.assets.find((asset) => asset.path === "gen/clang.wasm.gz");
     if (!coreAsset || coreAsset.size <= quotaBytes) {
       throw new Error("The pinned compiler core asset is not large enough to exercise the quota boundary.");
     }
