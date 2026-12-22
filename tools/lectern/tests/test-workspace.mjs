@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { workspaceItems, workspaceItemLabel } from '../workspace.mjs';
+import { workspaceItems, workspaceItemLabel, workspaceMessage } from '../workspace.mjs';
 
 const annotations = [
   { id: 'late-note', kind: 'note', page: 4, created: 3, text: 'Later note' },
@@ -19,5 +19,17 @@ assert.deepEqual(workspaceItems(null, 'notes'), [], 'missing annotations produce
 assert.equal(workspaceItemLabel(annotations[3]), 'Untitled note');
 assert.equal(workspaceItemLabel(annotations[1]), 'Important passage');
 assert.equal(workspaceItemLabel(annotations[4]), 'Highlighted passage');
+
+assert.equal(workspaceMessage('notes', [], true),
+  'Saved annotations could not be loaded. This read did not delete or overwrite them; reopen the book after browser storage is available.',
+  'a failed storage read must not be described as an empty note list');
+assert.equal(workspaceMessage('notes', [{ id: 'new-note' }], true),
+  'Saved annotations could not be loaded. This read did not delete or overwrite them; reopen the book after browser storage is available.',
+  'a partial in-memory list after a failed read must not be presented as complete');
+assert.equal(workspaceMessage('notes', []), 'No notes yet. Choose a page and use Add note.');
+assert.equal(workspaceMessage('highlights', []), 'No highlights yet. Select text and choose a colour.');
+assert.equal(workspaceMessage('notes', [{ id: 'note-1' }]), null,
+  'non-empty workspaces must not display an empty-state message');
+
 
 console.log('lectern-workspace: all tests passed');
