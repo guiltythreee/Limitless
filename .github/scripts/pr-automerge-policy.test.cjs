@@ -430,3 +430,23 @@ test('generated Studies catalogue data is not mistaken for a learner-facing Java
   ]);
 });
 
+const contentEngineWorkflow = readFileSync('.github/workflows/test-content-engine.yml', 'utf8');
+const dashboardWorkflow = readFileSync('.github/workflows/test-dev-dashboard.yml', 'utf8');
+
+test('mapped curriculum source scripts trigger Content Engine and dashboard validators', () => {
+  for (const path of [
+    'docs/PROBABILITY_CURRICULUM_AUDIT_HANDOFF_2026-12-17.md',
+    'probability-source/scripts/curriculum-evidence.mjs',
+    'probability-source/scripts/test-curriculum-evidence.mjs',
+    'probability-source/scripts/validate-curriculum.mjs',
+    'logical-reasoning-source/scripts/validate-curriculum.mjs',
+    'linear-algebra-source/scripts/validate-curriculum.mjs',
+    'scripts/test-learner-facing-curriculum-boundary.mjs',
+  ]) {
+    assert.ok(contentEngineWorkflow.includes(`"${path}"`), path + ' must trigger Content Processing Engine');
+  }
+  assert.ok(dashboardWorkflow.includes('"**/app/content/coverage.ts"'));
+  assert.ok(dashboardWorkflow.includes('"studies-catalog.js"'));
+  assert.ok(dispatcherWorkflow.includes('- Development dashboard security and contract tests'));
+});
+
