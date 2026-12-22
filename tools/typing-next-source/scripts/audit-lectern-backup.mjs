@@ -366,18 +366,24 @@ try {
   const mobileLayout = await resumePage.evaluate(() => {
     const toolbar = document.querySelector(".lc-toolbar");
     const reader = document.querySelector(".lc-reader");
-    const buttons = [...toolbar.querySelectorAll("button")];
+    // Hidden placement controls are intentionally outside the active workspace; only
+    // rendered toolbar buttons participate in the mobile fit check.
+    const buttons = [...toolbar.querySelectorAll("button")].filter(button => button.getClientRects().length > 0);
+    const modebar = document.querySelector(".lc-modebar");
+    const modeButtons = [...(modebar?.querySelectorAll("button") || [])].filter(button => button.getClientRects().length > 0);
+    const inside = (element, parent) => {
+      const rect = element.getBoundingClientRect();
+      const bounds = parent.getBoundingClientRect();
+      return rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1;
+    };
     return {
       viewportWidth: window.innerWidth,
       documentWidth: document.documentElement.scrollWidth,
       toolbarWidth: toolbar.clientWidth,
       toolbarScrollWidth: toolbar.scrollWidth,
       readerWidth: reader.getBoundingClientRect().width,
-      buttonsInsideToolbar: buttons.every(button => {
-        const rect = button.getBoundingClientRect();
-        const bounds = toolbar.getBoundingClientRect();
-        return rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1;
-      }),
+      buttonsInsideToolbar: buttons.length > 0 && buttons.every(button => inside(button, toolbar)),
+      modeButtonsInsideReader: modeButtons.length === 3 && modeButtons.every(button => inside(button, reader)),
       pageInputVisible: !!document.querySelector(".lc-page-input") &&
         document.querySelector(".lc-page-input").getBoundingClientRect().width > 0,
     };
@@ -387,7 +393,7 @@ try {
   assert.ok(mobileLayout.toolbarScrollWidth <= mobileLayout.toolbarWidth + 1,
     `mobile reader toolbar must wrap within the viewport: ${JSON.stringify(mobileLayout)}`);
   assert.ok(mobileLayout.readerWidth <= mobileLayout.viewportWidth + 1 && mobileLayout.buttonsInsideToolbar &&
-    mobileLayout.pageInputVisible,
+    mobileLayout.modeButtonsInsideReader && mobileLayout.pageInputVisible,
     `mobile reader controls must remain visible inside the reader: ${JSON.stringify(mobileLayout)}`);
   assert.deepEqual(resumeErrors, [], "resuming a saved reading position must not throw in the live reader");
   await resumeContext.close();
