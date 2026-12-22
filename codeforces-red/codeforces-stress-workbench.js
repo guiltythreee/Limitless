@@ -198,6 +198,9 @@
     $("cf-stress-run").disabled = busy || !hasLocalProvider();
     $("cf-stress-cancel").hidden = !busy;
     $("cf-stress-cancel").disabled = !busy;
+    $("cf-stress-history-list")?.querySelectorAll("[data-stress-restore-run]").forEach(button => {
+      button.disabled = busy;
+    });
   }
 
   function hasLocalProvider() {
@@ -313,13 +316,14 @@
   }
 
   function saveWorkspaceSettings() {
-    if (!workspaceProblem) return;
+    if (!workspaceProblem) return { status: "no-problem" };
     let result;
     try { result = writeSettings(root.localStorage, workspaceProblem, collectSettings()); }
     catch { result = { status: "error" }; }
     describeSettings(result.status === "saved" ? "Reference and settings saved in this browser."
       : result.status === "too-large" ? "Reference exceeds 200,000 characters. Previous recovery copy is unchanged."
       : "Could not save reference and settings in this browser. Keep a separate copy.");
+    return result;
   }
 
   function openWorkspaceSettings(problem) {
@@ -360,15 +364,18 @@
       const stamp = Number.isNaN(date.getTime()) ? entry.timestamp : date.toLocaleString();
       return `<article class="cf-stress-saved-item" role="listitem"><div><strong>${escapeHtml(entry.status)} · seed ${entry.seed}</strong>
         <small>${escapeHtml(stamp)} · ${entry.iterationsCompleted}/${entry.maxIterations} cases · ${entry.elapsedMs == null ? "time not reported" : Math.round(entry.elapsedMs) + " ms"} · ${escapeHtml(entry.comparison)} · ${escapeHtml(entry.provider)}</small></div>
-        <button type="button" data-stress-restore-run="${index}">Restore generator settings</button></article>`;
+        <button type="button" data-stress-restore-run="${index}"${controller ? " disabled" : ""}>Restore generator settings</button></article>`;
     }).join("") : '<p class="cf-empty">No stress runs recorded for this problem yet.</p>';
   }
   function restoreRunSettings(index) {
+    if (controller) { setStatus("Wait for or cancel the active stress run before restoring settings."); return; }
     const entry = readRunHistory(root.localStorage, workspaceProblem).history.slice().reverse()[index];
     if (!entry) { setStatus("That stress run is no longer available."); return; }
     applySettings(entry.settings);
-    saveWorkspaceSettings();
-    setStatus("Restored seed " + entry.seed + " and generator settings. Review the current candidate and reference before running again.");
+    const saved = saveWorkspaceSettings();
+    setStatus(saved.status === "saved"
+      ? "Restored seed " + entry.seed + " and generator settings. Review the current candidate and reference before rerunning."
+      : "Restored seed " + entry.seed + " for this session, but the settings could not be saved. Copy or export them before leaving.");
   }
   function recordRun(problem, result, provider, settings) {
     const snapshot = { ...settings };
