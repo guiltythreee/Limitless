@@ -66,9 +66,9 @@
     '478-C', '161-D', '448-D', '1509-C',
     '5-C', '607-B',
     // Top-solved enduring standards for the final 100-point rating bands.
-    '2122-G', '576-E', '700-E', '1063-F', '1534-G',
+    '2122-G', '576-E', '700-E', '1063-F', '1270-H',
     '1491-H', '843-D', '1827-E', '1630-F', '1119-F',
-    '2159-E', '1305-G', '1264-F', '2129-F1', '1707-E'
+    '1305-G', '1264-F', '1707-E', '1994-H', '1290-F'
   ]);
   const $ = id => document.getElementById(id);
   const state = { problems: [], problemsetResult: null, solved: new Set(), wrong: new Map(), saved: new Set(), mistakeTags: {}, page: 0, pageSize: 40, loaded: false, loading: false, badgeHandle: '', badgeNote: '', shelfMissing: [], notes: {}, openNotes: new Set() };
