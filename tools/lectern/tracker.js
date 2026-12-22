@@ -722,12 +722,21 @@ async function exportData() {
   const fingerprints = {};
   const attachments = [];
   const files = [];
+  let binaryBytes = 0;
   try {
     for (const book of state.books) {
       const list = await store.listAnnotations(book.id);
       annotations.push(...list);
       const file = await store.getFile(book.id);
       if (file) {
+        const fileBytes = file.data?.byteLength ?? file.data?.size ?? 0;
+        if (fileBytes > 25 * 1024 * 1024) {
+          throw Object.assign(new Error('A PDF exceeds the 25 MB per-file backup limit.'), { code: 'too-large' });
+        }
+        binaryBytes += fileBytes;
+        if (binaryBytes > 50 * 1024 * 1024) {
+          throw Object.assign(new Error('The combined PDFs and attachments exceed the 50 MB backup limit.'), { code: 'too-large' });
+        }
         fingerprints[book.id] = file.fingerprint;
         files.push({
           bookId: book.id,
@@ -740,6 +749,13 @@ async function exportData() {
       if (includeAttachments) {
         for (const note of list) {
           for (const attachment of await store.listAttachments(note.id)) {
+            if (attachment.blob.size > 25 * 1024 * 1024) {
+              throw Object.assign(new Error('An attachment exceeds the 25 MB per-file backup limit.'), { code: 'too-large' });
+            }
+            binaryBytes += attachment.blob.size;
+            if (binaryBytes > 50 * 1024 * 1024) {
+              throw Object.assign(new Error('The combined PDFs and attachments exceed the 50 MB backup limit.'), { code: 'too-large' });
+            }
             attachments.push({
               id: attachment.id,
               annotationId: attachment.annotationId,
