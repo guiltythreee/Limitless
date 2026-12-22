@@ -1,5 +1,8 @@
 'use strict';
-const CACHE = 'limitless-codeforces-shell-v4';
+const CACHE = 'limitless-codeforces-shell-v5';
+const KATEX_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/';
+const KATEX_CSS = KATEX_BASE + 'katex.min.css';
+const KATEX_SCRIPTS = [KATEX_BASE + 'katex.min.js', KATEX_BASE + 'contrib/auto-render.min.js'];
 const SHELL = [
   '/codeforces-red/',
   '/codeforces-red/index.html',
@@ -38,6 +41,27 @@ self.addEventListener('install', event => {
       }
       await cache.put(path, response);
     }));
+
+    // Math is part of a saved statement's offline dependency closure. Cache the
+    // KaTeX renderer, auto-render extension, stylesheet and every font referenced
+    // by that stylesheet before claiming the app shell is ready.
+    const katexCssResponse = await fetch(KATEX_CSS, { cache: 'reload', mode: 'cors' });
+    if (!katexCssResponse.ok || katexCssResponse.type === 'opaque') {
+      throw new Error('Required offline KaTeX stylesheet unavailable: ' + KATEX_CSS);
+    }
+    await cache.put(KATEX_CSS, katexCssResponse.clone());
+    const katexCss = await katexCssResponse.text();
+    const katexFonts = [...katexCss.matchAll(/url\\(\\s*(['"]?)([^)'"]+)\\1\\s*\\)/g)]
+      .map(match => new URL(match[2], KATEX_CSS).href)
+      .filter(url => url.startsWith(KATEX_BASE) && /\\.(?:woff2?|ttf|otf)(?:[?#].*)?$/i.test(url));
+    const requiredKatexAssets = [...new Set([...KATEX_SCRIPTS, ...katexFonts])];
+    await Promise.all(requiredKatexAssets.map(async url => {
+      const response = await fetch(url, { cache: 'reload', mode: 'cors' });
+      if (!response.ok || response.type === 'opaque') {
+        throw new Error('Required offline KaTeX asset unavailable: ' + url);
+      }
+      await cache.put(url, response);
+    }));
     await self.skipWaiting();
   })());
 });
@@ -52,6 +76,16 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
+  if (url.origin === 'https://cdnjs.cloudflare.com' && url.href.startsWith(KATEX_BASE)) {
+    event.respondWith((async () => {
+      const cached = await caches.match(request);
+      if (cached) return cached;
+      const response = await fetch(request);
+      if (response.ok && response.type !== 'opaque') (await caches.open(CACHE)).put(request, response.clone());
+      return response;
+    })());
+    return;
+  }
   if (url.origin !== self.location.origin) return;
   if (request.mode === 'navigate' && url.pathname.startsWith('/codeforces-red/')) {
     event.respondWith((async () => {
