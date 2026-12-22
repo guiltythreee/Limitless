@@ -269,7 +269,7 @@
         worker.postMessage({
           type: "run",
           code: item.source,
-          stdin: fixtureStdin(item),
+          stdin: options.stdin ?? fixtureStdin(item),
           outputLimitChars: options.outputLimitChars,
         });
       });
@@ -307,6 +307,24 @@
           write("pass", "PASS remote-only/" + item.id + " rejected locally\n");
           passed += 1;
         }
+        const sourceCapResult = await runCase({
+          id: "source-cap",
+          source: "int main() { return 0; }" + " ".repeat(256 * 1024),
+        });
+        assert(sourceCapResult.compileStatus === "failed"
+          && sourceCapResult.message.includes("256 KiB"), "oversized source was not rejected before compilation");
+        write("pass", "PASS harness/source-input-cap\\n");
+        passed += 1;
+
+        const stdinCapResult = await runCase({
+          id: "stdin-cap",
+          source: "int main() { return 0; }",
+        }, { stdin: "x".repeat(1024 * 1024 + 1) });
+        assert(stdinCapResult.compileStatus === "failed"
+          && stdinCapResult.message.includes("1 MiB"), "oversized stdin was not rejected before compilation");
+        write("pass", "PASS harness/stdin-input-cap\\n");
+        passed += 1;
+
         const compileError = manifest.harness.find((item) => item.id === "compile-error");
         const compileResult = await runCase(compileError);
         assert(compileResult.compileStatus === "failed", "invalid source did not fail compilation");
@@ -381,6 +399,15 @@
         const timeoutResult = await runCase(timeoutCase, { timeoutMs: 500 });
         assert(timeoutResult.timedOut === true, "infinite loop was not terminated by the page watchdog");
         write("pass", "PASS harness/timeout\n");
+        passed += 1;
+
+        const runtimeTimeoutResult = await runCase({
+          id: "execution-watchdog",
+          source: "int main() { volatile unsigned long value = 0; for (;;) ++value; }",
+        });
+        assert(runtimeTimeoutResult.reason === "timeout" && runtimeTimeoutResult.compileStatus === "success",
+          "adapter did not terminate a guest that exceeded its execution watchdog");
+        write("pass", "PASS harness/execution-watchdog\\n");
         passed += 1;
 
         $("summary").dataset.status = "complete";
