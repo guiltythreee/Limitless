@@ -1,6 +1,6 @@
 # Current checkpoint — learner-facing differential stress workbench — 22 December 2026
 
-**PR:** [#1242](https://github.com/guiltythreee/Limitless/pull/1242) — draft, exact-head CI pending  
+**PR:** [#1242](https://github.com/guiltythreee/Limitless/pull/1242) — ready for review; synchronized with main after #1241 merged  
 **Issue:** [#1192](https://github.com/guiltythreee/Limitless/issues/1192)
 
 - The workbench UI is implemented inside the existing Codeforces practice workspace. The existing editor is the candidate; a separate field holds the reference/brute-force source.
@@ -8,9 +8,9 @@
 - The UI displays the first mismatch, failing input, reference/candidate outputs, seed, provider and available execution diagnostics. Confirmed mismatches are saved via the existing `saveStressCounterexample` API and appear in a per-problem saved list with one-case replay.
 - Reuse audit: #1197 engine and generators; #1135 provider registry; #1210 persistence and custom-test store. No new DB, compiler, execution provider, hosted service or remote stress endpoint was added.
 - Safety: repeated stress runs only dispatch to `requiresNetwork: false` providers. The engine independently requires dedicated-worker isolation, abort termination and hard output/memory limits. Judge0 remains available only through the existing single-test path; replay labels the provider and discloses remote transmission.
-- The production stress button remains disabled until the #1057 local compiler provider is integrated and validated. The Chromium workflow uses a deterministic test-only provider; it validates the UI and local-only dispatch boundary, not actual C++ compilation.
+- The production stress button remains disabled until the #1057 local compiler provider is integrated and validated. The UI requires `requiresNetwork: false` and all four stress-safety capabilities (dedicated worker, abort termination, output limit and memory limit). The Chromium workflow uses a deterministic test-only provider; it validates the UI and local-only dispatch boundary, not actual C++ compilation.
 - Not included: automatic counterexample shrinking; persistent reference/generator configuration across reloads. First mismatches are preserved exactly.
-- No merge or deployment has occurred. Do not mark #1192 complete until exact-head CI passes and the local provider dependency is resolved.
+- The P6 contracts, Codeforces practice browser audit, static-asset policy and read-only production smoke passed before the mainline sync. Exact-head checks are rerunning after the merge of #1241; the Agent PR evidence gate is pending. The production deploy job was skipped; no production deployment occurred. Do not mark #1192 complete until exact-head CI passes and the local provider dependency is resolved.
 
 ---
 

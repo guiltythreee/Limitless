@@ -71,7 +71,7 @@
     '2159-E', '1305-G', '1264-F', '2129-F1', '1707-E'
   ]);
   const $ = id => document.getElementById(id);
-  const state = { problems: [], problemsetResult: null, submitted: new Set(), solved: new Set(), wrong: new Map(), submissionHistoryComplete: false, badgeState: 'unavailable', saved: new Set(), revisit: new Set(), mistakeTags: {}, page: 0, pageSize: 40, loaded: false, loading: false, refreshAfterCurrentLoad: false, badgeHandle: '', badgeNote: '', shelfMissing: [], notes: {}, openNotes: new Set() };
+  const state = { problems: [], problemsetResult: null, submitted: new Set(), solved: new Set(), wrong: new Map(), recent: null, submissionHistoryComplete: false, badgeState: 'unavailable', saved: new Set(), revisit: new Set(), mistakeTags: {}, page: 0, pageSize: 40, loaded: false, loading: false, refreshAfterCurrentLoad: false, badgeHandle: '', badgeNote: '', shelfMissing: [], notes: {}, openNotes: new Set() };
   // Two separate jobs, kept apart on purpose:
   //   SHELF  - which problems are listed. Anything solved by a FIXED handle in
   //            SHELF_HANDLES (lord_limitless) is swapped out. Problems solved by
@@ -95,17 +95,25 @@
         : []);
       const hasSubmittedKeys = Array.isArray(saved.submittedKeys);
       const submitted = new Set([...(hasSubmittedKeys ? saved.submittedKeys.filter(key => typeof key === 'string') : []), ...solved, ...wrong.keys()]);
-      return { handle: typeof saved.handle === 'string' ? saved.handle : '', capturedAt: typeof saved.capturedAt === 'string' ? saved.capturedAt : '', submitted, solved, wrong, complete: saved.version === 2 && hasSubmittedKeys };
+      const recent = Array.isArray(saved.recentEntries) ? saved.recentEntries.slice(0, 1000).filter(row =>
+        row && typeof row.key === 'string' && Number.isSafeInteger(row.id) && row.id > 0 &&
+        (row.verdict == null || typeof row.verdict === 'string') && typeof row.language === 'string') : null;
+      return { recent, handle: typeof saved.handle === 'string' ? saved.handle : '', capturedAt: typeof saved.capturedAt === 'string' ? saved.capturedAt : '', submitted, solved, wrong, complete: saved.version === 2 && hasSubmittedKeys };
     } catch (_) { return null; }
   }
   function persistReplacementSnapshot(submissionState, handle) {
+    const snapshot = {
+      version: 2, handle, capturedAt: new Date().toISOString(),
+      submittedKeys: [...submissionState.submitted], solvedKeys: [...submissionState.solved], wrongEntries: [...submissionState.wrong]
+    };
     try {
-      localStorage.setItem(REPLACEMENT_SNAPSHOT_KEY, JSON.stringify({
-        version: 2, handle, capturedAt: new Date().toISOString(),
-        submittedKeys: [...submissionState.submitted], solvedKeys: [...submissionState.solved], wrongEntries: [...submissionState.wrong]
-      }));
-      return true;
-    } catch (_) { return false; }
+      localStorage.setItem(REPLACEMENT_SNAPSHOT_KEY, JSON.stringify({ ...snapshot, recentEntries: submissionState.recent }));
+      return 'full';
+    } catch (_) {
+      // Preserve the existing status snapshot if detailed history exceeds available storage.
+      try { localStorage.setItem(REPLACEMENT_SNAPSHOT_KEY, JSON.stringify(snapshot)); return 'summary'; }
+      catch (_) { return false; }
+    }
   }
   // Shelf snapshot: one saved set of solved problem keys per fixed handle.
   function readShelfSnapshot() {
@@ -553,7 +561,7 @@
     const handle = linkedHandle();
     state.badgeHandle = handle;
     if (!handle) {
-      state.submitted = new Set(); state.solved = new Set(); state.wrong = new Map();
+      state.submitted = new Set(); state.solved = new Set(); state.wrong = new Map(); state.recent = null;
       state.submissionHistoryComplete = false; state.badgeState = 'unavailable';
       state.badgeNote = 'Link a Codeforces handle and sync to identify Unsubmitted problems. No problem is marked Unsubmitted without verified submission history.';
       return false;
@@ -561,43 +569,43 @@
     const snapshot = readReplacementSnapshot();
     const snapshotMatches = !!snapshot && sameHandle(snapshot.handle, handle);
     if (snapshotMatches) {
-      state.submitted = snapshot.submitted; state.solved = snapshot.solved; state.wrong = snapshot.wrong;
+      state.submitted = snapshot.submitted; state.solved = snapshot.solved; state.wrong = snapshot.wrong; state.recent = snapshot.recent;
       state.submissionHistoryComplete = snapshot.complete; state.badgeState = 'stale';
       state.badgeNote = snapshot.complete
         ? 'Using the last complete submission history for ' + handle + snapshotTimeLabel(snapshot) + ' while a fresh sync runs.'
         : 'The saved history for ' + handle + ' is an older partial snapshot' + snapshotTimeLabel(snapshot) + '; Unsubmitted stays disabled until a full sync succeeds.';
     } else {
-      state.submitted = new Set(); state.solved = new Set(); state.wrong = new Map();
+      state.submitted = new Set(); state.solved = new Set(); state.wrong = new Map(); state.recent = null;
       state.submissionHistoryComplete = false; state.badgeState = 'loading';
       state.badgeNote = 'Fetching the complete submission history for ' + handle + '…';
     }
     try {
       const fetched = await fetchLinkedHandle(handle, 240000);
       if (!sameHandle(linkedHandle(), handle)) {
-        state.submitted = new Set(); state.solved = new Set(); state.wrong = new Map();
+        state.submitted = new Set(); state.solved = new Set(); state.wrong = new Map(); state.recent = null;
         state.submissionHistoryComplete = false; state.badgeState = 'unavailable';
         state.badgeNote = 'The linked Codeforces handle changed during sync. Sync again to load the active account history.';
         return false;
       }
-      state.submitted = fetched.submitted; state.solved = fetched.solved; state.wrong = fetched.wrong;
+      state.submitted = fetched.submitted; state.solved = fetched.solved; state.wrong = fetched.wrong; state.recent = fetched.recent;
       state.submissionHistoryComplete = true; state.badgeState = 'fresh';
       const snapshotSaved = persistReplacementSnapshot(fetched, handle);
-      state.badgeNote = 'Full submission history for ' + handle + ' synced · ' + fetched.submitted.size.toLocaleString() + ' attempted problems · ' + fetched.solved.size.toLocaleString() + ' officially solved.' + (snapshotSaved ? '' : ' This history could not be cached for offline use; sync again when online.');
+      state.badgeNote = 'Full submission history for ' + handle + ' synced · ' + fetched.submitted.size.toLocaleString() + ' attempted problems · ' + fetched.solved.size.toLocaleString() + ' officially solved.' + (snapshotSaved === 'full' ? '' : snapshotSaved === 'summary' ? ' Detailed history could not be cached on this device.' : ' This history could not be cached for offline use; sync again when online.');
       return true;
     } catch (error) {
       if (!sameHandle(linkedHandle(), handle)) {
-        state.submitted = new Set(); state.solved = new Set(); state.wrong = new Map();
+        state.submitted = new Set(); state.solved = new Set(); state.wrong = new Map(); state.recent = null;
         state.submissionHistoryComplete = false; state.badgeState = 'unavailable';
         state.badgeNote = 'The linked Codeforces handle changed during sync. Sync again to load the active account history.';
         return false;
       }
       if (snapshotMatches) {
-        state.submitted = snapshot.submitted; state.solved = snapshot.solved; state.wrong = snapshot.wrong;
+        state.submitted = snapshot.submitted; state.solved = snapshot.solved; state.wrong = snapshot.wrong; state.recent = snapshot.recent;
         state.submissionHistoryComplete = snapshot.complete; state.badgeState = 'stale';
         state.badgeNote = 'Could not refresh ' + handle + ' (' + (error.message || 'request failed') + '); showing the last ' + (snapshot.complete ? 'complete' : 'partial') + ' saved history' + snapshotTimeLabel(snapshot) + '.' + (snapshot.complete ? ' Unsubmitted reflects the last successful sync.' : ' Unsubmitted remains disabled.');
         return true;
       }
-      state.submitted = new Set(); state.solved = new Set(); state.wrong = new Map();
+      state.submitted = new Set(); state.solved = new Set(); state.wrong = new Map(); state.recent = null;
       state.submissionHistoryComplete = false; state.badgeState = 'unavailable';
       state.badgeNote = 'Submission history unavailable for ' + handle + ': ' + (error.message || 'request failed') + '. No problem is marked Unsubmitted.';
       return false;
@@ -617,7 +625,7 @@
       status('Loading the official Codeforces problem catalogue…');
       state.submitted = new Set();
       state.solved = new Set();
-      state.wrong = new Map();
+      state.wrong = new Map(); state.recent = null;
       state.submissionHistoryComplete = false;
       state.badgeState = 'loading';
       state.shelfMissing = [];
@@ -734,6 +742,22 @@
     if (note) { note.textContent = state.badgeNote || 'Submission status is not available until a linked Codeforces account is synced.'; note.dataset.state = state.badgeState; }
   }
 
+  function recentSubmissionDetails(key) {
+    const rows = Array.isArray(state.recent) ? state.recent.filter(row => row.key === key).slice(0, 5) : null;
+    const verdicts = { OK: 'Accepted', TESTING: 'Testing', WRONG_ANSWER: 'Wrong answer', TIME_LIMIT_EXCEEDED: 'Time limit exceeded',
+      MEMORY_LIMIT_EXCEEDED: 'Memory limit exceeded', RUNTIME_ERROR: 'Runtime error', COMPILATION_ERROR: 'Compilation error' };
+    const items = rows && rows.length ? '<ul>' + rows.map(row => {
+      const verdict = verdicts[row.verdict] || (row.verdict ? String(row.verdict).replaceAll('_', ' ') : 'Pending');
+      const seconds = Number(row.created);
+      const date = Number.isSafeInteger(seconds) && seconds > 0 && seconds <= 8640000000000
+        ? new Date(seconds * 1000).toLocaleString() : '';
+      return '<li>#' + row.id + ' · ' + esc(verdict) + (date ? ' · ' + esc(date) : '') +
+        (row.language ? ' · ' + esc(String(row.language).slice(0, 80)) : '') + '</li>';
+    }).join('') + '</ul>' : '<p>' + (rows === null ? 'Sync with Codeforces to load detailed history.' :
+      'No submissions for this problem are in the latest 1,000 synced records.') + '</p>';
+    return '<details class="cf-problem-tags"><summary>Recent submissions</summary><div>' + items + '<p>Shows up to five entries from the latest 1,000 synced submissions.</p></div></details>';
+  }
+
   function render() {
     if (!state.loaded) return;
     renderStatusTabs();
@@ -753,9 +777,9 @@
       const url = p.contestId ? (isGym ? 'https://codeforces.com/gym/' + p.contestId + '/problem/' : 'https://codeforces.com/problemset/problem/' + p.contestId + '/') + encodeURIComponent(p.index || '') : 'https://codeforces.com/problemset';
       const progressLabel=solved?'Solved':submitted?'Attempted':state.submissionHistoryComplete?'Unsubmitted':state.badgeState==='loading'?'Checking':'Unknown';
       const progressClass=solved?'solved':submitted?'attempted':state.submissionHistoryComplete?'unsolved':'unknown';
-      const wrongBadge=solved&&wrongCount?'<span class="cf-chip wrong">'+wrongCount+' failed before solve</span>':'';
+      const wrongBadge=solved&&wrongCount?'<span class="cf-chip wrong">'+wrongCount+' non-accepted verdict'+(wrongCount===1?'':'s')+'</span>':'';
       const revisitChip = revisit ? '<span class="cf-chip revisit">Revisit</span>' : '';
-      return '<article class="cf-problem-card cf-problem-row" data-problem-key="' + esc(key) + '"><div class="cf-problem-main"><a class="cf-problem-title" href="' + url + '" target="_blank" rel="noopener noreferrer">' + esc(p.name) + ' ↗</a><div class="cf-problem-meta"><span class="cf-chip rating">' + ratingLabel + '</span>' + curationChip + '<span class="cf-chip">' + esc(p.contestId || 'Gym') + ' · ' + esc(p.index || '') + '</span><span class="cf-chip ' + progressClass + '">' + progressLabel + '</span>' + wrongBadge + revisitChip + tagsDisclosure + '</div></div><div class="cf-problem-right"><label class="cf-offline-select"><input type="checkbox" data-offline-select="' + esc(key) + '" aria-label="Select ' + esc(p.name) + ' for offline download"><span>Offline</span></label><button class="cf-offline-download" type="button" data-offline-download="' + esc(key) + '">↓ Download</button><button class="cf-practice-open" type="button" data-practice-key="' + esc(key) + '" aria-label="Solve ' + esc(p.name) + ' in Limitless">Solve here ↗</button><button class="cf-revisit-problem" type="button" data-revisit="' + esc(key) + '" aria-pressed="' + revisit + '">' + (revisit ? '✓ Revisit' : '↻ Revisit') + '</button><button class="cf-save-problem" type="button" data-save="' + esc(key) + '" aria-pressed="' + saved + '">' + (saved ? '★ Saved' : '☆ Save') + '</button>' + mistakeTagControls(key) + noteControls(key) + '</div></article>';
+      return '<article class="cf-problem-card cf-problem-row" data-problem-key="' + esc(key) + '"><div class="cf-problem-main"><a class="cf-problem-title" href="' + url + '" target="_blank" rel="noopener noreferrer">' + esc(p.name) + ' ↗</a><div class="cf-problem-meta"><span class="cf-chip rating">' + ratingLabel + '</span>' + curationChip + '<span class="cf-chip">' + esc(p.contestId || 'Gym') + ' · ' + esc(p.index || '') + '</span><span class="cf-chip ' + progressClass + '">' + progressLabel + '</span>' + wrongBadge + revisitChip + tagsDisclosure + (submitted ? recentSubmissionDetails(key) : '') + '</div></div><div class="cf-problem-right"><label class="cf-offline-select"><input type="checkbox" data-offline-select="' + esc(key) + '" aria-label="Select ' + esc(p.name) + ' for offline download"><span>Offline</span></label><button class="cf-offline-download" type="button" data-offline-download="' + esc(key) + '">↓ Download</button><button class="cf-practice-open" type="button" data-practice-key="' + esc(key) + '" aria-label="Solve ' + esc(p.name) + ' in Limitless">Solve here ↗</button><button class="cf-revisit-problem" type="button" data-revisit="' + esc(key) + '" aria-pressed="' + revisit + '">' + (revisit ? '✓ Revisit' : '↻ Revisit') + '</button><button class="cf-save-problem" type="button" data-save="' + esc(key) + '" aria-pressed="' + saved + '">' + (saved ? '★ Saved' : '☆ Save') + '</button>' + mistakeTagControls(key) + noteControls(key) + '</div></article>';
     }).join('') || '<p class="cf-empty">No problems match these filters. Try widening the rating range or removing a tag.</p>';
     $('cf-page-label').textContent = 'Page ' + (state.page + 1) + ' of ' + pages;
     $('cf-prev-page').disabled = state.page === 0;

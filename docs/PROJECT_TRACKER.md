@@ -1,14 +1,22 @@
-## Codeforces differential stress workbench — PR #1242 (draft; exact-head CI pending)
+## Codeforces submission history — PR #1241 (merged and validated; 22 December 2026)
 
-[PR #1242](https://github.com/guiltythreee/Limitless/pull/1242) implements the learner-facing #1192 workbench slice on latest main.
+[PR #1241](https://github.com/guiltythreee/Limitless/pull/1241) merged as `bb0ea93d00107ed33762c17363948deaf859d1e9`. It extends the existing linked-account snapshot and catalogue with up to five recent official verdicts, timestamps and languages per attempted problem, drawn from the latest 1,000 synced submissions.
 
-- Adds a collapsed workspace panel using the existing candidate editor and a separate reference editor.
-- Provides guided array, matrix, string, tree and graph generators, deterministic seed controls, exact/token comparison, iteration and time budgets, progress/cancellation, first-mismatch diagnostics, and saved-counterexample list/replay.
-- Reuses #1197's differential engine and generator templates, #1135's provider registry, and #1210's existing per-problem custom-test IndexedDB store. No second engine, provider registry, database, or test store was introduced.
-- Repeated stress runs require a registered local provider and the engine's worker-termination/output/memory safety capabilities. Judge0 is explicitly excluded from the stress loop. The UI stays disabled until #1057 supplies a validated local provider.
-- Browser acceptance uses a deterministic test-only provider to validate the UI workflow and network-provider exclusion; this is not evidence of real compiler execution.
-- Automatic shrinking and durable persistence of reference/generator configuration are not included in this slice.
-- Exact-head CI is pending. The PR remains draft; no merge or production deployment has occurred.
+- Reuses `codeforces-submission-state.mjs` and the existing catalogue/snapshot; no second submission-history store was added.
+- The snapshot preserves detailed recent rows when storage permits and falls back to the existing summary when detail storage fails. Older snapshots remain readable and pending verdicts remain distinct.
+- Local submission-state tests and the exact-head browser audit passed with fixtures. Live account synchronization and manual accessibility review remain unverified.
+- The production deployment job was skipped; no production deployment was made. Draft recovery remains separate in [PR #1238](https://github.com/guiltythreee/Limitless/pull/1238).
+
+## Codeforces differential stress workbench — PR #1242 (ready for review; mainline sync applied)
+
+[PR #1242](https://github.com/guiltythreee/Limitless/pull/1242) implements the learner-facing #1192 workbench slice on top of the merged #1197 engine and #1210 persistence.
+
+- Adds a collapsed candidate/reference workbench with guided array, matrix, string, tree and graph generators; seed, iteration, total-time and per-execution budgets; exact/token comparison; progress, cancellation, first-mismatch diagnostics, and saved-counterexample replay.
+- Reuses #1197's deterministic stress engine/generators, #1135's provider registry, and #1210's existing per-problem custom-test store. No second engine, provider registry, database or test store was introduced.
+- Repeated stress execution is local-only. The UI requires `requiresNetwork: false` plus dedicated-worker, abort-termination, output-limit and memory-limit capabilities before enabling the run control. Judge0 is excluded from stress loops.
+- The Chromium audit uses a deterministic test-only provider; this validates the UI and local-only dispatch boundary, not actual C++ compilation. The production control remains disabled until the #1057 local compiler provider is separately integrated and validated.
+- Automatic shrinking and durable reference/generator configuration are not included. Remote stress orchestration is not included.
+- Before syncing main, the P6 contracts, Codeforces practice browser audit, static-asset policy and read-only production smoke passed. The branch is now synchronized with merged #1241; exact-head checks are rerunning and the Agent PR evidence gate is pending. The deploy job was skipped; no production deployment was made.
 
 ## Codeforces submission-state and Unsubmitted queue — 22 December 2026 (merged and validated)
 
