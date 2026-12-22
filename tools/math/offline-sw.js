@@ -3,6 +3,12 @@
 const PACK_PREFIX = 'limitless-math-offline-pack-';
 const STAGE_PREFIX = 'limitless-math-offline-stage-';
 const INTERNAL_HEADER = 'X-Limitless-Offline-Internal';
+// The Math Trainer page may cache only these explicitly reviewed shared,
+// pure-JavaScript dependencies outside its otherwise narrow worker scope.
+const ALLOWED_SHARED_ASSETS = new Set([
+  '/shared/rewards.mjs',
+  '/shared/studies/intelligence.mjs',
+]);
 const SCOPE_URL = self.registration.scope;
 const MANIFEST_URL = new URL('offline-manifest.json', SCOPE_URL).href;
 const MARKER_URL = new URL('.offline-pack-complete', SCOPE_URL).href;
@@ -87,8 +93,8 @@ function validateManifest(manifest) {
     if (url.origin !== self.location.origin) throw new Error('Offline pack cannot include cross-origin assets.');
     if (url.search || url.hash) throw new Error('Offline pack assets cannot include query strings or fragments.');
     const scopePath = new URL(SCOPE_URL).pathname;
-    if (!url.pathname.startsWith(scopePath)) {
-      throw new Error('Offline asset is outside the service-worker scope.');
+    if (!url.pathname.startsWith(scopePath) && !ALLOWED_SHARED_ASSETS.has(url.pathname)) {
+      throw new Error('Offline asset is outside the service-worker scope and shared dependency allowlist.');
     }
     const segments = url.pathname.split('/').filter(Boolean);
     const forbidden = new Set([
