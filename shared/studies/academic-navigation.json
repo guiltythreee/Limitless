@@ -1282,9 +1282,27 @@
       "href": "/#interdisciplinary-paths",
       "anchor": "interdisciplinary-paths",
       "childIds": [
+        "interdisciplinary-exploration",
         "quant-trading",
         "humanities"
       ]
+    },
+    {
+      "id": "interdisciplinary-exploration",
+      "title": "Explore connected ideas",
+      "breadcrumbTitle": "Explore connected ideas",
+      "description": "Start with a question and follow evidence-backed connections across ecology, geography, livelihoods and governance.",
+      "kind": "interdisciplinary-hub",
+      "parentId": "interdisciplinary-paths",
+      "route": "explore/",
+      "searchCategory": "Interdisciplinary Exploration",
+      "academicClassification": null,
+      "visibility": "visible",
+      "registrationId": null,
+      "status": null,
+      "curriculumReadiness": null,
+      "href": "/explore/",
+      "childIds": []
     },
     {
       "id": "quant-trading",
@@ -1427,6 +1445,28 @@
           "title": "Computer Science",
           "href": null,
           "kind": "academic-discipline"
+        }
+      ]
+    },
+    {
+      "id": "interdisciplinary-exploration",
+      "route": "explore/",
+      "title": "Explore connected ideas",
+      "kind": "interdisciplinary-hub",
+      "parentId": "interdisciplinary-paths",
+      "searchCategory": "Interdisciplinary Exploration",
+      "breadcrumbs": [
+        {
+          "id": "interdisciplinary-paths",
+          "title": "Interdisciplinary Exploration",
+          "href": "/#interdisciplinary-paths",
+          "kind": "directory"
+        },
+        {
+          "id": "interdisciplinary-exploration",
+          "title": "Explore connected ideas",
+          "href": null,
+          "kind": "interdisciplinary-hub"
         }
       ]
     },
@@ -1804,6 +1844,11 @@
       "prefix": "calculus/",
       "category": "Calculus",
       "taxonomyId": "calculus"
+    },
+    {
+      "prefix": "explore/",
+      "category": "Interdisciplinary Exploration",
+      "taxonomyId": "interdisciplinary-exploration"
     }
   ]
 }
