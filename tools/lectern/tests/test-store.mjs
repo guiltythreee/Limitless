@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { IDBFactory } from 'fake-indexeddb';
 import { openStore } from '../store.mjs';
 import { createNote, createMarker, MAX_ATTACHMENT_BYTES } from '../annotations.mjs';
+import { MAX_BACKUP_FILE_BYTES, MAX_BACKUP_TOTAL_BYTES } from '../backup.mjs';
 
 const fresh = () => openStore(new IDBFactory());
 const bytes = (...v) => new Uint8Array(v).buffer;
@@ -97,6 +98,66 @@ await assert.rejects(() => openStore(undefined), err => err.code === 'no-storage
   assert.ok(await store.getFile('b2'), 'the other book keeps its file');
   assert.equal((await store.listAnnotations('b2')).length, 1);
   assert.ok(await store.getAttachment('a2'), 'the other book keeps its attachment');
+}
+
+// ---- full-library replacement is atomic across all IndexedDB stores ----
+{
+  const store = await fresh();
+  const oldNote = createNote({ bookId: 'old', page: 1, x: 0.1, y: 0.1, color: 'blue' });
+  await store.putFile('old', { fingerprint: 'old-fp', name: 'old.pdf', data: bytes(1, 2) });
+  await store.putAnnotation(oldNote);
+  await store.putAttachment({ id: 'old-att', annotationId: oldNote.id, name: 'old.txt', type: 'text/plain', blob: new Blob(['old']) });
+
+  const newNote = createNote({ bookId: 'new', page: 2, x: 0.2, y: 0.2, color: 'green' });
+  await store.replaceLibrary({
+    files: [{ bookId: 'new', fingerprint: 'new-fp', name: 'new.pdf', data: bytes(3, 4) }],
+    annotations: [newNote],
+    attachments: [{ id: 'new-att', annotationId: newNote.id, name: 'new.txt', type: 'text/plain', blob: new Blob(['new']) }]
+  });
+  assert.equal(await store.getFile('old'), undefined, 'replacement removes old PDF records');
+  assert.deepEqual([...new Uint8Array((await store.getFile('new')).data)], [3, 4]);
+  assert.deepEqual(await store.listAnnotations('old'), []);
+  assert.equal((await store.listAnnotations('new'))[0].id, newNote.id);
+  assert.equal(await store.getAttachment('old-att'), undefined);
+  assert.equal(await (await store.getAttachment('new-att')).blob.text(), 'new');
+
+  // Legacy v1/v2 backups did not contain PDF bytes: retain local files for
+  // books that survive the restore, while removing files for deleted books.
+  await store.putFile('stale', { fingerprint: 'stale-fp', name: 'stale.pdf', data: bytes(7, 7) });
+  await store.replaceLibrary({
+    files: [], annotations: [newNote], attachments: [],
+    preserveExistingFiles: true, keepFileBookIds: ['new']
+  });
+  assert.ok(await store.getFile('new'), 'legacy restore preserves a matching local PDF');
+  assert.equal(await store.getFile('stale'), undefined, 'legacy restore removes PDFs for books absent from the backup');
+  await store.putAttachment({ id: 'new-att', annotationId: newNote.id, name: 'new.txt', type: 'text/plain', blob: new Blob(['new']) });
+
+  // Backup-only size limits must not restrict normal local PDF imports.
+  const largeLocalPdf = new ArrayBuffer(MAX_BACKUP_FILE_BYTES + 1);
+  await store.putFile('large-local', { fingerprint: 'large-local-fp', name: 'large-local.pdf', data: largeLocalPdf });
+  assert.equal((await store.getFile('large-local')).data.byteLength, largeLocalPdf.byteLength,
+    'ordinary local PDF storage remains unrestricted by backup size limits');
+
+  await assert.rejects(() => store.replaceLibrary({
+    files: [
+      { bookId: 'large-a', fingerprint: 'a', name: 'a.pdf', data: new ArrayBuffer(MAX_BACKUP_FILE_BYTES) },
+      { bookId: 'large-b', fingerprint: 'b', name: 'b.pdf', data: new ArrayBuffer(MAX_BACKUP_TOTAL_BYTES - MAX_BACKUP_FILE_BYTES + 1) }
+    ],
+    annotations: [], attachments: []
+  }), error => error.code === 'too-large');
+  assert.ok(await store.getFile('new'), 'aggregate size rejection happens before the existing library is touched');
+
+  // A malformed record throws after the stores have been cleared. The transaction
+  // must abort, preserving the entire previous library rather than a partial import.
+  await assert.rejects(() => store.replaceLibrary({
+    files: [{ bookId: 'partial', fingerprint: 'partial-fp', name: 'partial.pdf', data: bytes(9) }, { fingerprint: 'missing-key', name: 'bad.pdf', data: bytes(8) }],
+    annotations: [],
+    attachments: []
+  }));
+  assert.ok(await store.getFile('new'), 'failed replacement preserves the prior PDF');
+  assert.equal(await store.getFile('partial'), undefined, 'failed replacement leaves no partial PDF');
+  assert.equal((await store.listAnnotations('new')).length, 1, 'failed replacement preserves annotations');
+  assert.equal(await store.getAttachment('new-att') !== undefined, true, 'failed replacement preserves attachments');
 }
 
 console.log('store: all tests passed');
