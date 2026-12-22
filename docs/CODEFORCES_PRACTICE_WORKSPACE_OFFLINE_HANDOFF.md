@@ -452,3 +452,36 @@ Do not delay steps 2–3 while waiting for self-hosted Judge0. Do not delay the 
 - Do not deploy production, change secrets, apply database migrations, or make destructive data changes without explicit authorization.
 - Do not assume GitHub Copilot access or depend on Copilot services.
 - Keep the browser-local compiler evaluation isolated from production until bundle-size, GNU++17 compatibility, sandbox, offline-cache and weak-device acceptance pass. Do not provision a paid or hosted runtime without explicit approval.
+
+
+# Phase 2 — learner-facing differential stress workbench — PR #1247
+
+**PR:** [#1247](https://github.com/guiltythreee/Limitless/pull/1247) (draft; exact-head checks passed, Agent PR evidence gate pending).  
+**Issue:** [#1192](https://github.com/guiltythreee/Limitless/issues/1192)  
+**Merge sequence:** hold until durable drafts in [PR #1238](https://github.com/guiltythreee/Limitless/pull/1238) pass exact-head acceptance and merge.
+
+## Reused architecture
+
+- #1197 provides the deterministic differential stress engine, structured generators, seed replay, cancellation and hard resource limits.
+- #1135 provides the provider-independent execution registry.
+- #1210 persists a confirmed mismatch through the existing per-problem custom-test store.
+- The existing Codeforces editor remains the candidate editor. The workbench adds only a reference editor and guided controls; no new engine, provider registry, database or custom-test store.
+
+## Learner workflow
+
+- Enter candidate and reference implementations.
+- Select array, matrix, string, tree or simple-graph generation and configure seed, case count and time/execution budgets.
+- Choose exact or token comparison, start/cancel the bounded local run, inspect the first mismatch and replay/save the confirmed counterexample through the existing custom-test flow.
+
+## Execution and security boundary
+
+- Stress runs require a provider declaring `requiresNetwork: false` and all four capabilities: dedicated-worker isolation, abort termination, output-limit enforcement and memory-limit enforcement.
+- Judge0 is excluded from repeated stress loops. Remote stress orchestration is intentionally out of scope.
+- The browser audit uses a deterministic test-only provider; it does not prove C++ compilation. The production run control remains disabled until the #1057 local compiler provider passes its own security and compatibility acceptance.
+- Automatic shrinking and durable reference/generator configuration are not included in this slice.
+
+## Validation and deployment
+
+- Current-main P6 contracts, Codeforces practice browser audit, static-asset policy, read-only production smoke, site navigation, dashboard security/contracts, virtual-contest browser acceptance and Content Processing Engine checks passed.
+- Agent PR evidence is skipped while the PR is draft; it must pass after ready-for-review.
+- No production deployment was performed. Do not enable production stress execution through this UI-only PR.
