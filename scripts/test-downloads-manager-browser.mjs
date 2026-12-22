@@ -318,3 +318,44 @@ test("Downloads manager survives a browser restart and reopens its saved package
     await rm(userDataDir, { recursive: true, force: true });
   }
 });
+
+
+test("Codeforces problem IDs open, save and reopen in the independent workspace", async () => {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await context.route("**/api/codeforces-problem/**", route => route.fulfill({
+    status: 200,
+    contentType: "text/html",
+    body: '<div class="problem-statement"><div class="header"><div class="title">A. Example sum</div></div>' +
+      '<p>Read two numbers.</p><div class="sample-test"><div class="input"><pre>1 2</pre></div>' +
+      '<div class="output"><pre>3</pre></div></div></div>'
+  }));
+  await context.route("https://cdnjs.cloudflare.com/**", route => {
+    const url = route.request().url();
+    return route.fulfill({
+      status: 200,
+      headers: { "Access-Control-Allow-Origin": "*" },
+      contentType: url.endsWith(".css") ? "text/css" : "application/javascript",
+      body: ""
+    });
+  });
+  try {
+    await page.goto(origin + "/codeforces-red/workspace.html?problem=1900A", { waitUntil: "domcontentloaded" });
+    await page.waitForFunction(() => document.getElementById("cf-practice-title")?.textContent === "Example sum");
+    assert.match(await page.locator("#cf-practice-sample-list").textContent(), /1 2/);
+    await page.locator("#cf-practice-code").fill("int main() { return 0; }");
+    await page.locator("#workspace-save").click();
+    await page.waitForFunction(() => document.getElementById("workspace-feedback")?.textContent?.includes("1 of 1 problems saved"));
+    await page.locator(".cf-workspace-saved summary").click();
+    const saved = page.locator("#workspace-saved-list a").first();
+    await saved.waitFor();
+    await saved.click();
+    await page.waitForFunction(() => document.getElementById("cf-practice-meta")?.textContent?.includes("Offline copy"));
+    assert.equal(await page.locator("#cf-practice-code").inputValue(), "int main() { return 0; }");
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
