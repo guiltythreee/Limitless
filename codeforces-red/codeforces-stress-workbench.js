@@ -99,8 +99,8 @@
   function appendRunHistory(storage, problem, entry) {
     const key = settingsKey(problem);
     if (!key) return { status: "no-problem" };
+    if (cleanHistory([entry]).length !== 1) return { status: "invalid-entry" };
     const history = cleanHistory([...(readRunHistory(storage, problem).history || []), entry]);
-    if (!history.length) return { status: "invalid-entry" };
     try {
       const raw = storage.getItem(key);
       const record = raw ? JSON.parse(raw) : null;
@@ -327,18 +327,17 @@
     if (!problem) { host.textContent = "Open a problem to view its recent stress runs."; return; }
     const result = readRunHistory(root.localStorage, problem);
     if (result.status === "error") {
-      host.innerHTML = "<p class=\\"cf-empty\\">Stress history could not be read from this browser.</p>";
+      host.innerHTML = '<p class="cf-empty">Stress history could not be read from this browser.</p>';
       return;
     }
     const history = result.history.slice().reverse();
     host.innerHTML = history.length ? history.map((entry, index) => {
       const date = new Date(entry.timestamp);
       const stamp = Number.isNaN(date.getTime()) ? entry.timestamp : date.toLocaleString();
-      return "<article class=\\"cf-stress-saved-item\\"><div><strong>" + escapeHtml(entry.status) + " · seed " + entry.seed
-        + "</strong><small>" + escapeHtml(stamp) + " · " + entry.iterationsCompleted + "/" + entry.maxIterations
-        + " cases · " + escapeHtml(entry.comparison) + " · " + escapeHtml(entry.provider) + "</small></div>"
-        + "<button type=\\"button\\" data-stress-restore-run=\\"" + index + "\\">Restore generator settings</button></article>";
-    }).join("") : "<p class=\\"cf-empty\\">No stress runs recorded for this problem yet.</p>";
+      return `<article class="cf-stress-saved-item" role="listitem"><div><strong>${escapeHtml(entry.status)} · seed ${entry.seed}</strong>
+        <small>${escapeHtml(stamp)} · ${entry.iterationsCompleted}/${entry.maxIterations} cases · ${escapeHtml(entry.comparison)} · ${escapeHtml(entry.provider)}</small></div>
+        <button type="button" data-stress-restore-run="${index}">Restore generator settings</button></article>`;
+    }).join("") : '<p class="cf-empty">No stress runs recorded for this problem yet.</p>';
   }
   function restoreRunSettings(index) {
     const entry = readRunHistory(root.localStorage, workspaceProblem).history.slice().reverse()[index];
