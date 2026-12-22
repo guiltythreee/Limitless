@@ -62,7 +62,7 @@ await context.route(katexBase + "**", async route => {
       };`,
     });
   }
-  if (/\\.(?:woff2?|ttf|otf)$/.test(url.pathname)) {
+  if (url.pathname.endsWith('.woff2') || url.pathname.endsWith('.woff') || url.pathname.endsWith('.ttf') || url.pathname.endsWith('.otf')) {
     return route.fulfill({ status: 200, headers: { "Access-Control-Allow-Origin": "*" }, contentType: "font/woff2", body: Buffer.from("KaTeX font cache fixture") });
   }
   return route.fulfill({ status: 404, body: "Unknown KaTeX asset" });
