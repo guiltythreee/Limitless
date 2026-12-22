@@ -25,7 +25,7 @@ const mime = {
 const server = createServer(async (request, response) => {
   try {
     let pathname = decodeURIComponent(new URL(request.url || "/", "http://127.0.0.1").pathname);
-    pathname = pathname.replace(/^\/metallurgy(?=\/|$)/, "") || "/";
+    pathname = pathname.replace(/^\\/metallurgy(?=\\/|$)/, "") || "/";
     let file = resolve(outRoot, "." + pathname);
     if (file !== outRoot && !file.startsWith(outRoot + sep)) {
       response.writeHead(403).end("Forbidden");
