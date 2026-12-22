@@ -93,6 +93,8 @@ for (const marker of [
   "COMPILER_MEMORY_LIMIT_BYTES",
   "clampCompilerMemory",
   "validateProjectFiles",
+  "pathDepth: 16",
+  "directories: 128",
   "program-ready",
 ]) {
   assert.ok(adaptedWorker.includes(marker), `Adapted worker is missing required hardening marker: ${marker}`);
@@ -100,6 +102,11 @@ for (const marker of [
 const adaptedWasi = await readFile(join(PROTOTYPE_ROOT, "wasi.js"), "utf8");
 for (const marker of ["stdoutBytes", "restrictGuestFsWrites", "maxGuestFileWriteBytes", "isGuestWritablePath"]) {
   assert.ok(adaptedWasi.includes(marker), `Adapted WASI host is missing required hardening marker: ${marker}`);
+}
+
+const adaptedAdapter = await readFile(join(PROTOTYPE_ROOT, "clang-worker.mjs"), "utf8");
+for (const marker of ["COMPILE_TIMEOUT_MS", "EXECUTION_TIMEOUT_MS", "terminateTimedOutRun", "256 * 1024", "1024 * 1024"]) {
+  assert.ok(adaptedAdapter.includes(marker), `Compiler adapter is missing required resource guard: ${marker}`);
 }
 
 // Verify the complete local license texts against their pinned Git blobs.
