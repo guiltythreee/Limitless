@@ -1,9 +1,38 @@
 // Lectern backup file: build one from what is stored, read one back safely.
 // No DOM and no storage here, so it runs in Node and in the browser.
 import { sanitizeState } from './books.mjs';
-import { sanitizeAnnotation } from './annotations.mjs';
+import { sanitizeAnnotation, MAX_ATTACHMENT_BYTES } from './annotations.mjs';
 
 export const BACKUP_VERSION = 3;
+export const MAX_BACKUP_FILE_BYTES = 25 * 1024 * 1024;
+export const MAX_BACKUP_TOTAL_BYTES = 50 * 1024 * 1024;
+export const MAX_BACKUP_JSON_BYTES = Math.ceil(MAX_BACKUP_TOTAL_BYTES / 3) * 4 + 2 * 1024 * 1024;
+
+const fail = (code, message) => Object.assign(new Error(message), { code });
+const isBase64 = value => typeof value === 'string' && value.length > 0 &&
+  value.length % 4 === 0 &&
+  /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(value);
+const base64Bytes = value => {
+  if (!isBase64(value)) throw fail('invalid-backup', 'A backup contains an invalid binary payload.');
+  const padding = value.endsWith('==') ? 2 : value.endsWith('=') ? 1 : 0;
+  return value.length / 4 * 3 - padding;
+};
+
+export function validateBackupPayloads(files = [], attachments = []) {
+  let total = 0;
+  for (const file of files) {
+    const size = base64Bytes(file?.dataBase64);
+    if (size > MAX_BACKUP_FILE_BYTES) throw fail('too-large', 'A PDF in this backup exceeds the 25 MB per-file limit.');
+    total += size;
+  }
+  for (const attachment of attachments) {
+    const size = base64Bytes(attachment?.dataBase64);
+    if (size > MAX_ATTACHMENT_BYTES) throw fail('too-large', 'An attachment in this backup exceeds the 25 MB per-file limit.');
+    total += size;
+  }
+  if (total > MAX_BACKUP_TOTAL_BYTES) throw fail('too-large', 'The combined PDFs and attachments exceed the 50 MB backup limit.');
+  return total;
+}
 
 // state: outlines and ticks; annotations: highlights, markers, notes; fingerprints: bookId -> PDF fingerprint;
 // attachments: [{ id, annotationId, name, type, dataBase64 }]; files: original PDFs as base64.
@@ -54,5 +83,5 @@ export function readBackup(raw) {
       fingerprint: file.fingerprint, dataBase64: file.dataBase64
     }));
 
-  return { state, annotations, fingerprints, attachments, files };
+  validateBackupPayloads(files, attachments);\n  return { state, annotations, fingerprints, attachments, files };
 }
