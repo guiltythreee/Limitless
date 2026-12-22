@@ -364,8 +364,9 @@ test("Maths Trainer saves the completed check-in and opens adaptive practice fro
   }
 
   await expect(page.locator("#assessment-results")).toBeVisible();
-  await expect(page.locator("#assessment-report")).toContainText("0 of 18 sampled areas answered correctly");
-  await expect(page.locator("#assessment-report")).toContainText("No repeated difficulty confirmed");
+  await expect(page.locator("#assessment-report")).toContainText("0 of 0 answered areas correct");
+  await expect(page.locator("#assessment-report")).toContainText("18 areas sampled · 0 incorrect · 18 skipped · 0 not reached");
+  await expect(page.locator("#assessment-report")).toContainText("No areas assessed yet");
   const evidence = page.locator("#assessment-report details.assessment-evidence");
   expect(await evidence.evaluate((element) => (element as HTMLDetailsElement).open)).toBe(false);
   await expect(page.getByRole("button", { name: "Save and start adaptive practice" })).toBeVisible();
