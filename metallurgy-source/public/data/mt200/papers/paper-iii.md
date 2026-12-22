@@ -1,5 +1,5 @@
 MT200 · TESTING OF MATERIALS
-   Rigorous Practice Paper III: Modules 1 to 3 (Materials World, Tension and Compression, Hardness)
+   Practice Paper III: Modules 1 to 3 (Materials World, Tension and Compression, Hardness)
       Department of Metallurgical and Materials Engineering · NITK Surathkal (practice paper, not an
                                          official examination)
 
