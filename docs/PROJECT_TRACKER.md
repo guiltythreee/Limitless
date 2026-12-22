@@ -1,3 +1,26 @@
+# Current checkpoint — Codeforces catalogue curation and freshness — 22 December 2026
+
+**Main:** `81a8f3343db0302313651e63cb2518e1273de2e3`.
+**Production:** Worker `f3fa8cc0-df33-4579-9e3b-2fdfdffdd5a5`, version `76c6b25a-e1c8-466e-a6f9-454a5b176d40`, deployed and smoke-verified by [run #51018929271](https://github.com/guiltythreee/Limitless/actions/runs/51018929271).
+
+## PR #1129 — preserve canonical standards and retain fresh problems
+
+- [PR #1129](https://github.com/guiltythreee/Limitless/pull/1129) merged as `81a8f3343db0302313651e63cb2518e1273de2e3`.
+- The live Codeforces rating-ascending problemset showed that only 18 of the top 40 high-solve 800-rated classics were in `CORE_PROBLEM_KEYS`. The remaining 22 were older than the 650-contest history floor and were silently excluded. All 40 are now pinned as stable `contestId-index` Core keys.
+- Additional canonical older staples are pinned across 900–1900. The current Codeforces API rating still controls the problem's displayed rating and bracket; the pins do not freeze ratings.
+- Ranking thresholds are unchanged: **Core → 40 Popular → 30 Recent → topic-balanced Niche**, capped at 250 problems per exact rating. Non-Core problems older than the 650-contest history window remain excluded; the Recent tier uses the latest 220 contests.
+- Rating grouping is verified across all boundaries: 100-point bands below 1200, 200-point bands from 1200–1999, and 100-point bands from 2000 onward.
+- The selector contract test now runs in the dedicated Codeforces P6 job rather than being incidentally invoked by unrelated project typecheck jobs.
+- Exact-head P6 workflow passed [#51018071220](https://github.com/guiltythreee/Limitless/actions/runs/51018071220). Exact-head Open Source tooling workflow passed [#51018071903](https://github.com/guiltythreee/Limitless/actions/runs/51018071903). Agent PR evidence gate passed [#51018407688](https://github.com/guiltythreee/Limitless/actions/runs/51018407688).
+- Production deployment [#51018929271](https://github.com/guiltythreee/Limitless/actions/runs/51018929271) passed: search index 358 documents, six CP/ICPC lessons searchable, production route and shared checklist controller reachable.
+- Known-good backup: `backup/codeforces-core-staples-per-rating-green-20261222` at `b966cadec3efd82ddb983a9310d76ee530dd2269`.
+
+## Audit scope and remaining editorial limitation
+
+The live review was a targeted audit of the highest-solve 800-rated classics plus representative canonical problems in 900–1900. The deterministic selector contract now exercises all exact ratings from 800 through 3500, Core coverage across every pre-2000 bracket, and Popular/Recent presence in every 100-point bracket from 2000–3500. This verifies ordering, freshness, caps and bracket behavior; it is **not** a manual editorial review of every individual problem in every 800–3500 bracket. Keep that distinction explicit if planning a future item-by-item review.
+
+---
+
 # Current checkpoint — cross-section offline recovery acceptance complete — 22 December 2026
 
 **Main:** `699f6fa908e5da356db4653e6268f223e34e5608`.
