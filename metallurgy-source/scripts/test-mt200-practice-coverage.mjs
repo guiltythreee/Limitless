@@ -2,9 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-process.env.NEXT_PUBLIC_BASE_PATH = "/metallurgy";
-const { mt200DownloadHref } = await import("../app/lib/mt200-papers.ts");
-
+const { MT200_PAPERS } = await import("../app/lib/mt200-papers.ts");
 const dataRoot = fileURLToPath(new URL("../public/data/mt200/", import.meta.url));
 const papers = [
   { id: "i", expected: 22 },
@@ -14,7 +12,7 @@ const papers = [
 ];
 
 function questionIds(source) {
-  const matches = [...source.matchAll(/^[ \t]*([A-D]\d{1,2})\.[ \t]*/gm)];
+  const matches = [...source.matchAll(/^[ \\t]*([A-D]\\d{1,2})\\.[ \\t]*/gm)];
   return matches.map((match, index) => {
     const start = match.index ?? 0;
     const end = index + 1 < matches.length ? (matches[index + 1].index ?? source.length) : source.length;
@@ -23,7 +21,7 @@ function questionIds(source) {
 }
 
 function solutionFor(source, id) {
-  const headings = [...source.matchAll(/^[ \t]*([A-D]\d{1,2})(?=[ \t.)])/gm)];
+  const headings = [...source.matchAll(/^[ \\t]*([A-D]\\d{1,2})(?=[ \\t.)])/gm)];
   const index = headings.findIndex((heading) => heading[1] === id);
   if (index < 0) return "";
   const start = headings[index].index ?? 0;
@@ -31,19 +29,20 @@ function solutionFor(source, id) {
   return source.slice(start, end).trim();
 }
 
-const regressionFixture = "## SECTION A\n\nA1 True strain solution\nStep one.\n\nA2 Next solution\nStep two.";
+const regressionFixture = "## SECTION A\\n\\nA1 True strain solution\\nStep one.\\n\\nA2 Next solution\\nStep two.";
 assert.match(solutionFor(regressionFixture, "A1"), /^A1 True strain solution/);
 assert.match(solutionFor(regressionFixture, "A1"), /Step one/);
 assert.doesNotMatch(solutionFor(regressionFixture, "A1"), /A2 Next solution/);
 assert.match(solutionFor(regressionFixture, "A2"), /^A2 Next solution/);
 assert.equal(solutionFor(regressionFixture, "D9"), "");
 
-for (const paper of ["I", "II", "III", "IV"]) {
-  const suffix = paper.toLowerCase();
-  assert.equal(mt200DownloadHref(paper, "paper"), "/metallurgy/data/mt200/papers/paper-" + suffix + ".txt");
-  assert.equal(mt200DownloadHref(paper, "solutions"), "/metallurgy/data/mt200/solutions/paper-" + suffix + ".txt");
-}
-assert.throws(() => mt200DownloadHref("V", "paper"), /Unknown MT200 paper/);
+assert.deepEqual(MT200_PAPERS.map((paper) => paper.title), [
+  "Practice Paper I",
+  "Practice Paper II",
+  "Practice Paper III",
+  "Practice Paper IV",
+]);
+assert.ok(MT200_PAPERS.every((paper) => !paper.title.includes("Rigorous")));
 
 let total = 0;
 for (const paper of papers) {
@@ -51,9 +50,9 @@ for (const paper of papers) {
   const solutions = readFileSync(`${dataRoot}solutions/paper-${paper.id}.md`, "utf8");
   const paperText = readFileSync(`${dataRoot}papers/paper-${paper.id}.txt`, "utf8");
   const solutionText = readFileSync(`${dataRoot}solutions/paper-${paper.id}.txt`, "utf8");
-  assert.ok(paperText.length > 1000, `Paper ${paper.id.toUpperCase()} plain-text download is unexpectedly empty`);
-  assert.ok(solutionText.length > 1000, `Paper ${paper.id.toUpperCase()} solution download is unexpectedly empty`);
-  assert.match(paperText, /practice paper, not an\s+official examination/i);
+  assert.ok(paperText.length > 1000, `Paper ${paper.id.toUpperCase()} text mirror is unexpectedly empty`);
+  assert.ok(solutionText.length > 1000, `Paper ${paper.id.toUpperCase()} solution text mirror is unexpectedly empty`);
+  assert.match(paperText, /practice paper, not an\\s+official examination/i);
   assert.match(solutionText, /Model Solutions and Marking Scheme/i);
   const ids = questionIds(questions);
 
@@ -71,20 +70,16 @@ if (process.argv.includes("--export")) {
   const exportRoot = fileURLToPath(new URL("../out/", import.meta.url));
   for (const paper of ["i", "ii", "iii", "iv"]) {
     for (const kind of ["papers", "solutions"]) {
-      const file = exportRoot + "/data/mt200/" + kind + "/paper-" + paper + ".txt";
-      assert.ok(readFileSync(file, "utf8").length > 1000, "Exported MT200 file is missing or empty: " + file);
+      const markdownFile = exportRoot + "/data/mt200/" + kind + "/paper-" + paper + ".md";
+      assert.ok(readFileSync(markdownFile, "utf8").length > 1000, "Exported MT200 Markdown content is missing or empty: " + markdownFile);
     }
   }
   const landing = readFileSync(exportRoot + "/mt200/index.html", "utf8");
-  for (const paper of ["I", "II", "III", "IV"]) {
-    const suffix = paper.toLowerCase();
-    assert.ok(landing.includes("/metallurgy/data/mt200/papers/paper-" + suffix + ".txt"), "Missing paper download link " + paper);
-    assert.ok(landing.includes("/metallurgy/data/mt200/solutions/paper-" + suffix + ".txt"), "Missing solution download link " + paper);
+  for (const title of ["Practice Paper I", "Practice Paper II", "Practice Paper III", "Practice Paper IV"]) {
+    assert.ok(landing.includes(title), "Missing in-app paper title " + title);
   }
-  assert.ok(landing.includes("download=\"MT200-Paper-I.txt\""), "Paper download attribute is missing");
-  assert.ok(landing.includes("download=\"MT200-Paper-I-Model-Solutions.txt\""), "Solution download attribute is missing");
+  assert.doesNotMatch(landing, /MT200-Paper-[IVX]+(?:-Model-Solutions)?\\.txt|Download paper|Download solutions|download="MT200-/);
   const practice = readFileSync(exportRoot + "/mt200/practice/index.html", "utf8");
-  assert.ok(practice.includes("/metallurgy/data/mt200/papers/paper-i.txt"), "Practice paper download is missing");
-  assert.ok(practice.includes("/metallurgy/data/mt200/solutions/paper-i.txt"), "Practice solution download is missing");
-  console.log("MT200 exported paper/solution links and all eight plain-text assets passed.");
+  assert.doesNotMatch(practice, /MT200-Paper-[IVX]+(?:-Model-Solutions)?\\.txt|Download paper|Download model solutions|download="MT200-/);
+  console.log("MT200 in-app paper and solution routes and all four Markdown content pairs passed.");
 }
