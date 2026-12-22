@@ -83,10 +83,21 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
   const middleBand = sortProblemRows(curated.filter(problem => problem.rating >= 1200 && problem.rating <= 1399), "rating-asc");
   const firstRecent = middleBand.findIndex(problem => problem.catalogueTier === "recent");
   const firstNiche = middleBand.findIndex(problem => problem.catalogueTier === "niche");
+  const popular1300 = middleBand.findIndex(problem => problem.rating === 1300 && problem.catalogueTier === "popular");
+  const niche1200 = middleBand.findIndex(problem => problem.rating === 1200 && problem.catalogueTier === "niche");
   assert.ok(firstRecent > 0 && firstNiche > firstRecent,
     "within a 200-point bracket all popular problems are shown before recent and niche problems");
+  assert.ok(popular1300 >= 0 && niche1200 >= 0 && popular1300 < niche1200,
+    "the 1200–1399 bracket ranks Popular problems from both exact ratings before Niche problems");
   assert.ok(middleBand.slice(0, 40).every(problem => problem.rating === 1200),
     "the easier exact rating leads inside a bracket's highest-priority tier");
+  assert.equal(ratingBracketStart(1200), 1200);
+  assert.equal(ratingBracketStart(1300), 1200);
+  assert.equal(ratingBracketStart(1400), 1400);
+  assert.equal(ratingBracketStart(1999), 1800);
+  assert.equal(ratingBracketStart(2000), 2000);
+  assert.equal(ratingBracketStart(2099), 2000);
+  assert.equal(ratingBracketStart(2100), 2100);
 
   const at800 = sortProblemRows(curated.filter(problem => problem.rating === 800), "rating-asc");
   assert.equal(at800[0].contestId, 4, "Core appears before popularity and recency");
@@ -104,18 +115,6 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
   assert.equal(sortProblemRows(curated, "rating-desc")[0].rating, 3500,
     "rating-desc still orders rating brackets correctly");
 
-  const midBand = sortProblemRows(curated.filter(problem => problem.rating >= 1200 && problem.rating < 1400), "rating-asc");
-  const popular1300 = midBand.findIndex(problem => problem.rating === 1300 && problem.catalogueTier === "popular");
-  const niche1200 = midBand.findIndex(problem => problem.rating === 1200 && problem.catalogueTier === "niche");
-  assert.ok(popular1300 >= 0 && niche1200 >= 0 && popular1300 < niche1200,
-    "the 1200–1399 bracket presents Popular problems from both exact ratings before Niche problems");
-  assert.equal(ratingBracketStart(1200), 1200);
-  assert.equal(ratingBracketStart(1300), 1200);
-  assert.equal(ratingBracketStart(1400), 1400);
-  assert.equal(ratingBracketStart(1999), 1800);
-  assert.equal(ratingBracketStart(2000), 2000);
-  assert.equal(ratingBracketStart(2099), 2000);
-  assert.equal(ratingBracketStart(2100), 2100);
 }
 
 // Problem statistics are a separate Codeforces API array. A shuffled response must
