@@ -153,13 +153,18 @@ export function detectChapterStarts(pages, outline = []) {
   }
 
   const contentsMatches = findContentsChapterStarts(pages);
-  if (contentsMatches.length) return contentsMatches;
-
-  const found = [];
+  const found = [...contentsMatches];
   let lastNumber = 0;
-  const seenPages = new Set();
+  const seenPages = new Set(contentsMatches.map(item => item.p));
+  for (const item of contentsMatches) {
+    const named = CHAPTER_RE.exec(clean(item.title));
+    const numbered = NUMBERED_HEADING_RE.exec(clean(item.title));
+    const number = named ? chapterNumber(named[1]) : numbered ? Number(numbered[1]) : NaN;
+    if (Number.isFinite(number)) lastNumber = Math.max(lastNumber, number);
+  }
 
   for (let pageIndex = 0; pageIndex < pageCount; pageIndex++) {
+    if (seenPages.has(pageIndex)) continue;
     const page = pages[pageIndex] || {};
     const lines = Array.isArray(page.lines) ? page.lines : [];
     const height = Number(page.height) || 800;
