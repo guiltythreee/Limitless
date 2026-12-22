@@ -23,7 +23,7 @@ for (const source of manifest.assets.filter(path => /\.(?:mjs|js)$/.test(path) &
   for (const match of content.matchAll(/(?:from\s*|import\s*\()\s*["']([^"']+)["']/g)) {
     const specifier = match[1];
     if (!specifier.startsWith(".")) continue;
-    const target = "/" + posix.normalize(posix.join(posix.dirname(source), specifier));
+    const target = posix.normalize(posix.join(posix.dirname(source), specifier));
     assert.ok(included.has(target), "local runtime import missing from offline manifest: " + source + " -> " + target);
   }
 }
@@ -32,7 +32,7 @@ for (const stylesheet of ["/theme.css", "/theme-backgrounds.css", "/site-header.
   for (const match of content.matchAll(/url\(\s*["']?([^)"']+)["']?\s*\)/g)) {
     const value = match[1].trim();
     if (!value || /^(?:data:|https?:|\/\/|#)/i.test(value)) continue;
-    const target = "/" + posix.normalize(posix.join(posix.dirname(stylesheet), value));
+    const target = posix.normalize(posix.join(posix.dirname(stylesheet), value));
     assert.ok(included.has(target), "local stylesheet resource missing from offline manifest: " + target);
   }
 }
