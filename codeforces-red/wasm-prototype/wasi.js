@@ -10,7 +10,7 @@
 
   const E = {
     SUCCESS: 0, ACCES: 2, BADF: 8, EXIST: 20, INVAL: 28, ISDIR: 31,
-    LOOP: 32, NOENT: 44, NOSYS: 52, NOTDIR: 54, NOTEMPTY: 55, PERM: 63, SPIPE: 70,
+    LOOP: 32, NOENT: 44, NOSPC: 51, NOSYS: 52, NOTDIR: 54, NOTEMPTY: 55, PERM: 63, SPIPE: 70,
   };
 
   const FILETYPE = { UNKNOWN: 0, DIRECTORY: 3, REGULAR_FILE: 4, CHARACTER_DEVICE: 2 };
@@ -128,13 +128,13 @@
   }
 
   class StdioDesc {
-    constructor(kind, io) { this.kind = kind; this.io = io; }
+    constructor(kind, io, ioBytes) { this.kind = kind; this.io = io; this.ioBytes = ioBytes || null; }
   }
 
   /* ---------------- the host ---------------- */
 
   class WASI {
-    // options: {fs, args, env, stdout, stderr, stdin}
+    // options: {fs, args, env, stdout, stderr, stdoutBytes, stderrBytes, stdin, preopenPath, restrictGuestFsWrites}
     constructor(options) {
       this.fs = options.fs || new MemFS();
       this.importedMemory = options.memory || null;
@@ -142,6 +142,14 @@
       this.env = options.env || {};
       this.onStdout = options.stdout || (() => { });
       this.onStderr = options.stderr || options.stdout || (() => { });
+      this.onStdoutBytes = options.stdoutBytes || null;
+      this.onStderrBytes = options.stderrBytes || options.stdoutBytes || null;
+      this.restrictGuestFsWrites = Boolean(options.restrictGuestFsWrites);
+      this.maxGuestFileSize = Number.isSafeInteger(options.maxGuestFileSize) ? options.maxGuestFileSize : 8 * 1024 * 1024;
+      this.maxGuestFileWriteBytes = Number.isSafeInteger(options.maxGuestFileWriteBytes) ? options.maxGuestFileWriteBytes : 16 * 1024 * 1024;
+      this.maxGuestFsEntries = Number.isSafeInteger(options.maxGuestFsEntries) ? options.maxGuestFsEntries : 256;
+      this.guestFileBytesWritten = 0;
+      this.guestFsEntriesCreated = 0;
       // stdin is either fixed bytes/text, or a function called when the program
       // reads and the buffer is empty. The function blocks until input arrives
       // and returns null at end of input - that is what makes std::cin
@@ -155,11 +163,14 @@
 
       this.fds = new Map();
       this.fds.set(0, new StdioDesc('stdin', null));
-      this.fds.set(1, new StdioDesc('stdout', this.onStdout));
-      this.fds.set(2, new StdioDesc('stderr', this.onStderr));
-      // Preopened root, so absolute paths resolve.
-      this.fds.set(3, new FileDesc(this.fs.root, '/'));
-      this.preopens = new Map([[3, '/']]);
+      this.fds.set(1, new StdioDesc('stdout', this.onStdout, this.onStdoutBytes));
+      this.fds.set(2, new StdioDesc('stderr', this.onStderr, this.onStderrBytes));
+      // The program can use a private /work preopen; absolute sysroot paths
+      // remain readable, but mutation is separately restricted below.
+      const preopenPath = options.preopenPath || '/';
+      const preopenNode = this.fs.lookup(preopenPath) || this.fs.root;
+      this.fds.set(3, new FileDesc(preopenNode, preopenPath));
+      this.preopens = new Map([[3, preopenPath]]);
       this.nextFd = 4;
 
       this.instance = null;
@@ -227,6 +238,13 @@
       if (path.startsWith('/')) return path;
       const prefix = base instanceof FileDesc ? base.path : '/';
       return (prefix === '/' ? '' : prefix) + '/' + path;
+    }
+
+    isGuestWritablePath(path) {
+      if (!this.restrictGuestFsWrites) return true;
+      // Match MemFS semantics: dot and dot-dot components do not traverse.
+      const parts = String(path || '').split('/').filter((part) => part && part !== '.' && part !== '..');
+      return ('/' + parts.join('/')).startsWith('/work/');
     }
 
     /* --- filestat/fdstat writers --- */
@@ -366,8 +384,17 @@
         fd_filestat_set_size(fd, size) {
           const desc = self_.fds.get(fd);
           if (!desc || desc instanceof StdioDesc) return E.BADF;
-          const next = new Uint8Array(Number(size));
-          next.set(desc.node.data.subarray(0, Number(size)));
+          const nextSize = Number(size);
+          if (!Number.isSafeInteger(nextSize) || nextSize < 0) return E.INVAL;
+          if (self_.restrictGuestFsWrites) {
+            if (!self_.isGuestWritablePath(desc.path)) return E.ACCES;
+            if (nextSize > self_.maxGuestFileSize) return E.NOSPC;
+            const growth = Math.max(0, nextSize - desc.node.data.length);
+            if (self_.guestFileBytesWritten + growth > self_.maxGuestFileWriteBytes) return E.NOSPC;
+            self_.guestFileBytesWritten += growth;
+          }
+          const next = new Uint8Array(nextSize);
+          next.set(desc.node.data.subarray(0, nextSize));
           desc.node.data = next;
           return ok;
         },
@@ -419,11 +446,18 @@
           for (const buf of self_.iovs(iovsPtr, iovsLen)) {
             if (desc instanceof StdioDesc) {
               if (desc.kind === 'stdin') return E.BADF;
-              desc.io(decodeBytes(buf));
+              if (desc.ioBytes) desc.ioBytes(buf);
+              else desc.io(decodeBytes(buf));
             } else {
               const node = desc.node;
               const at = desc.append ? node.data.length : desc.offset;
               const end = at + buf.length;
+              if (self_.restrictGuestFsWrites) {
+                if (!self_.isGuestWritablePath(desc.path)) return E.ACCES;
+                if (end > self_.maxGuestFileSize) return E.NOSPC;
+                if (self_.guestFileBytesWritten + buf.length > self_.maxGuestFileWriteBytes) return E.NOSPC;
+                self_.guestFileBytesWritten += buf.length;
+              }
               if (end > node.data.length) {
                 const next = new Uint8Array(end);
                 next.set(node.data);
@@ -444,8 +478,15 @@
           if (!desc || desc instanceof StdioDesc) return E.BADF;
           let pos = Number(offset), written = 0;
           const node = desc.node;
+          if (!Number.isSafeInteger(pos) || pos < 0) return E.INVAL;
           for (const buf of self_.iovs(iovsPtr, iovsLen)) {
             const end = pos + buf.length;
+            if (self_.restrictGuestFsWrites) {
+              if (!self_.isGuestWritablePath(desc.path)) return E.ACCES;
+              if (end > self_.maxGuestFileSize) return E.NOSPC;
+              if (self_.guestFileBytesWritten + buf.length > self_.maxGuestFileWriteBytes) return E.NOSPC;
+              self_.guestFileBytesWritten += buf.length;
+            }
             if (end > node.data.length) {
               const next = new Uint8Array(end);
               next.set(node.data);
@@ -528,6 +569,7 @@
                   fdflags, fdPtr) {
           const path = self_.resolve(dirfd, self_.readString(pathPtr, pathLen));
           let node = self_.fs.lookup(path);
+          if (self_.restrictGuestFsWrites && (oflags & (OFLAGS.CREAT | OFLAGS.TRUNC)) && !self_.isGuestWritablePath(path)) return E.ACCES;
 
           if (oflags & OFLAGS.DIRECTORY && node && node.type !== 'dir') return E.NOTDIR;
           if (node && (oflags & OFLAGS.EXCL) && (oflags & OFLAGS.CREAT)) return E.EXIST;
@@ -536,6 +578,11 @@
             if (!(oflags & OFLAGS.CREAT)) return E.NOENT;
             const [parent] = self_.fs.parentOf(path);
             if (!parent) return E.NOENT;
+            if (self_.restrictGuestFsWrites) {
+              if (!self_.isGuestWritablePath(path)) return E.ACCES;
+              if (self_.guestFsEntriesCreated >= self_.maxGuestFsEntries) return E.NOSPC;
+              self_.guestFsEntriesCreated++;
+            }
             node = self_.fs.writeFile(path, new Uint8Array(0));
           } else if ((oflags & OFLAGS.TRUNC) && node.type === 'file') {
             node.data = new Uint8Array(0);
@@ -559,6 +606,12 @@
         path_create_directory(dirfd, pathPtr, pathLen) {
           const path = self_.resolve(dirfd, self_.readString(pathPtr, pathLen));
           if (self_.fs.lookup(path)) return E.EXIST;
+          if (self_.restrictGuestFsWrites) {
+            if (!self_.isGuestWritablePath(path)) return E.ACCES;
+            const depth = path.split('/').filter((part) => part && part !== '.' && part !== '..').length;
+            if (depth > 16 || self_.guestFsEntriesCreated + depth > self_.maxGuestFsEntries) return E.NOSPC;
+            self_.guestFsEntriesCreated += depth;
+          }
           self_.fs.mkdirp(path);
           return ok;
         },
@@ -568,6 +621,7 @@
           const node = self_.fs.lookup(path);
           if (!node) return E.NOENT;
           if (node.type === 'dir') return E.ISDIR;
+          if (self_.restrictGuestFsWrites && !self_.isGuestWritablePath(path)) return E.ACCES;
           self_.fs.unlink(path);
           return ok;
         },
@@ -578,6 +632,7 @@
           if (!node) return E.NOENT;
           if (node.type !== 'dir') return E.NOTDIR;
           if (node.children.size) return E.NOTEMPTY;
+          if (self_.restrictGuestFsWrites && !self_.isGuestWritablePath(path)) return E.ACCES;
           self_.fs.unlink(path);
           return ok;
         },
@@ -585,6 +640,7 @@
         path_rename(oldFd, oldPtr, oldLen, newFd, newPtr, newLen) {
           const from = self_.resolve(oldFd, self_.readString(oldPtr, oldLen));
           const to = self_.resolve(newFd, self_.readString(newPtr, newLen));
+          if (self_.restrictGuestFsWrites && (!self_.isGuestWritablePath(from) || !self_.isGuestWritablePath(to))) return E.ACCES;
           const node = self_.fs.lookup(from);
           if (!node) return E.NOENT;
           const [parent, name] = self_.fs.parentOf(to);
