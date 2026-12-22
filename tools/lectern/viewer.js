@@ -7,7 +7,7 @@ import { fitScale, clampZoom, pageAtScroll } from './viewer-math.mjs';
 import { COLORS, newId } from './annotations.mjs';
 import { mountOverlay, highlightSelection, swatch } from './overlay.js';
 import { loadAnnotationsForViewer } from './viewer-storage.mjs';
-import { workspaceItems, workspaceItemLabel } from './workspace.mjs';
+import { workspaceItems, workspaceItemLabel, workspaceEmptyMessage } from './workspace.mjs';
 
 const ZOOM_STEP = 1.25;
 const PAGE_PADDING = 24;     // space left and right of a page, in px
@@ -186,6 +186,11 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
         ? 'Notes stay attached to their original PDF pages. Select one to return to it.'
         : 'Highlights remain saved on the original pages. Select one to return to its passage.');
     workspace.append(heading, description);
+    const emptyMessage = workspaceEmptyMessage(activeMode, items, annotationLoad.failed);
+    if (emptyMessage) {
+      workspace.append(el('p', 'lc-workspace-empty', emptyMessage));
+      return;
+    }
     if (!items.length) {
       workspace.append(el('p', 'lc-workspace-empty',
         activeMode === 'notes' ? 'No notes yet. Choose a page and use Add note.' : 'No highlights yet. Select text and choose a colour.'));
