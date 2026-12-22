@@ -1,6 +1,6 @@
 # Codeforces Practice Workspace and Offline Problem Library
 
-**Status:** The integrated workspace, offline problem library, package hardening, browser-storage protection, configurable Judge0 endpoint and learner-authored custom tests are merged. Relevant implementations: [PR #1011](https://github.com/guiltythreee/Limitless/pull/1011), [#1040](https://github.com/guiltythreee/Limitless/pull/1040), [#1042](https://github.com/guiltythreee/Limitless/pull/1042), [#1049](https://github.com/guiltythreee/Limitless/pull/1049), [#1052](https://github.com/guiltythreee/Limitless/pull/1052) and the [GNU++17 reference corpus in PR #1058](https://github.com/guiltythreee/Limitless/pull/1058). The latest verified production release was built from main `3f0068461be92714757ad6f0656cc841860dc006`; Worker `788efd15-5fec-4d4e-8c2c-54a08903a232`, deployed by [run #50909621610](https://github.com/guiltythreee/Limitless/actions/runs/50909621610).
+**Status:** The integrated workspace, offline problem library, package hardening, browser-storage protection, configurable Judge0 endpoint, learner-authored custom tests and curated live catalogue are merged. Relevant implementations: [PR #1011](https://github.com/guiltythreee/Limitless/pull/1011), [#1040](https://github.com/guiltythreee/Limitless/pull/1040), [#1042](https://github.com/guiltythreee/Limitless/pull/1042), [#1049](https://github.com/guiltythreee/Limitless/pull/1049), [#1052](https://github.com/guiltythreee/Limitless/pull/1052), [#1058](https://github.com/guiltythreee/Limitless/pull/1058), [#1109](https://github.com/guiltythreee/Limitless/pull/1109), [#1123](https://github.com/guiltythreee/Limitless/pull/1123) and [#1129](https://github.com/guiltythreee/Limitless/pull/1129). Current main is `81a8f3343db0302313651e63cb2518e1273de2e3`; production Worker `f3fa8cc0-df33-4579-9e3b-2fdfdffdd5a5`, version `76c6b25a-e1c8-466e-a6f9-454a5b176d40`, deployed by [run #51018929271](https://github.com/guiltythreee/Limitless/actions/runs/51018929271).
 
 **Current implementation:** PR #1011 provides the integrated Codeforces workspace and selected-problem offline library; PR #1040 hardens package validation, IndexedDB transaction handling, corruption recovery and refresh; PR #1042 exposes browser persistent-storage protection; PR #1049 makes the Judge0 CE base configurable; PR #1052 adds learner-authored custom tests in a separate IndexedDB store. The production editor still uses Judge0 CE for execution.
 
@@ -28,7 +28,7 @@ Validated implementation:
 
 The Codeforces explorer is a live API catalogue, not a committed list of problem IDs. It requests `problemset.problems` on every page load and explicit Sync. The optional `scripts/build-codeforces-catalogue.mjs` output is for deterministic virtual-contest generation; it is not the explorer's production data source, and `codeforces-red/catalogue.json` is not a committed production catalogue.
 
-### Audit findings
+### Historical audit findings addressed by PR #1109
 
 - The selector already read Codeforces' current `problem.rating`, `tags` and aligned `problemStatistics[].solvedCount`, but its final display sort reordered same-rating problems alphabetically. That discarded the selector's popularity ranking.
 - Freshness previously depended on fixed contest-ID cutoffs from 2021/2023 and applied only to ratings 800–1200. Higher ratings could keep arbitrarily old non-core problems.
@@ -36,7 +36,7 @@ The Codeforces explorer is a live API catalogue, not a committed list of problem
 
 ### New selection and ordering contract
 
-- Pin a small hand-curated set of canonical Codeforces staples by stable `contestId-index`. A pin is included only when present in the live API. Its current API rating and tags determine where it appears; a re-rating moves it automatically. The fixed `lord_limitless` replacement process does not remove a pinned core problem.
+- Pin canonical Codeforces staples by stable `contestId-index`. The current Core set contains 80 unique keys, including the 40 most-solved 800-rated classics from the live rating-ascending problemset. A pin is included only when present in the live API. Its current API rating and tags determine where it appears; a re-rating moves it automatically. The fixed `lord_limitless` replacement process does not remove a pinned core problem.
 - For each exact rating, keep at most 250 problems: pinned **Core** problems first; then the 40 most-solved non-core problems as **Popular**; then up to 30 additional problems from the newest contests as **Recent**; finally fill remaining places with topic-balanced **Niche** problems. Popularity uses the current Codeforces solve count, and tie-breaks use contest recency and problem name.
 - Compute the latest regular contest ID and latest Gym contest ID separately from the current API response because Gym uses a distinct 100000+ ID namespace. Each namespace gets its own rolling 220-contest recent-priority window and 650-contest maximum non-core history. Older non-core problems are excluded, while pinned regular-contest staples remain available. These thresholds roll forward without code edits or another API request.
 - In each selected rating bracket, order all Core → Popular → Recent → Niche rows before moving to the next bracket. Easiest/hardest ordering remains available within a bracket, and explicit name sort remains available. Each row displays its curation tier.
@@ -79,7 +79,19 @@ Codeforces documents `ProblemStatistics.contestId` as optional while `index` rem
 - Exact-head P6 [#51011922282](https://github.com/guiltythreee/Limitless/actions/runs/51011922282), Open-source tooling/browser acceptance [#51011922969](https://github.com/guiltythreee/Limitless/actions/runs/51011922969) and Agent PR evidence [#51011922394](https://github.com/guiltythreee/Limitless/actions/runs/51011922394) passed on head `f575cc67768c0ed60e6841f359b503deb377295b`.
 - [PR #1123](https://github.com/guiltythreee/Limitless/pull/1123) merged as `a9d25683561e7f701246337e58d1f84c982b3acf`. Production deployment [#51012596658](https://github.com/guiltythreee/Limitless/actions/runs/51012596658) completed successfully and smoke-verified Worker version `4a76e8aa-c5a9-4ce5-b298-152e4922b1e2`, including the live Codeforces catalogue route and its problem/practice/offline assets.
 
-This closes statistics-identity misattribution for the available identity fields. It does not constitute a manual editorial review of the current live problem feed or every rating bracket.
+This closes statistics-identity misattribution for the available identity fields.
+
+### Core staple and bracket audit — PR #1129
+
+- [PR #1129](https://github.com/guiltythreee/Limitless/pull/1129) merged as `81a8f3343db0302313651e63cb2518e1273de2e3`.
+- A live review of the Codeforces problemset sorted by rating found that the previous Core set retained only 18 of the top 40 800-rated high-solve classics. The remaining 22 were older than the 650-contest history floor. All 40 are now pinned, so the canonical classics remain available without widening the non-Core history window.
+- Additional older standards are pinned across 900–1900. Stable IDs are used; current API ratings and tags still determine each problem's live band.
+- The selector test now runs in the dedicated P6 Codeforces contract job. It verifies all 40 audited 800-rated Core keys, representative Core standards across the lower/mid rating bands, 40 Popular and 30 Recent per exact rating, the 250 cap, Core coverage in every pre-2000 bracket, and Popular/Recent presence in every 100-point bracket from 2000 through 3500.
+- Exact-head P6 workflow [#51018071220](https://github.com/guiltythreee/Limitless/actions/runs/51018071220), Open Source tooling workflow [#51018071903](https://github.com/guiltythreee/Limitless/actions/runs/51018071903) and Agent PR evidence [#51018407688](https://github.com/guiltythreee/Limitless/actions/runs/51018407688) passed.
+- Production deployment [#51018929271](https://github.com/guiltythreee/Limitless/actions/runs/51018929271) passed and deployed Worker `f3fa8cc0-df33-4579-9e3b-2fdfdffdd5a5`, version `76c6b25a-e1c8-466e-a6f9-454a5b176d40`; the 358-document search index and six CP/ICPC lessons were verified.
+- Known-good backup: `backup/codeforces-core-staples-per-rating-green-20261222` at `b966cadec3efd82ddb983a9310d76ee530dd2269`.
+
+**Editorial scope:** This was a targeted manual audit of the top 40 high-solve 800-rated classics and representative canonical standards across 900–1900, combined with deterministic selector coverage across all exact ratings 800–3500. It is not a manual item-by-item editorial review of every problem in every rating band. The live Popular/Recent tiers and bracket ordering are tested; further per-band editorial review remains a distinct task.
 
 
 
