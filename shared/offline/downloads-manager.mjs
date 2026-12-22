@@ -220,7 +220,7 @@ async function removeMathTrainerPack() {
       window.clearTimeout(timeout);
       channel.port1.close();
       if (data.type === "REMOVED") resolve(data);
-      else reject(new Error(data.message || "Could not remove the Math Trainer offline pack."));
+      else reject(new Error(data.message || "Could not remove Math Trainer app files."));
     };
     try { worker.postMessage({ type: "REMOVE_OFFLINE_PACK" }, [channel.port2]); }
     catch (error) {
