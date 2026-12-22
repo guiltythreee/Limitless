@@ -187,6 +187,10 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
         ? 'Notes stay attached to their original PDF pages. Select one to return to it.'
         : 'Highlights remain saved on the original pages. Select one to return to its passage.');
     workspace.append(heading, description);
+    if (annotationLoad.failed) {
+      workspace.append(el('p', 'lc-workspace-empty', 'Saved annotations could not be loaded. They have not been deleted; reopen the book after browser storage is available.'));
+      return;
+    }
     if (!items.length) {
       workspace.append(el('p', 'lc-workspace-empty',
         activeMode === 'notes' ? 'No notes yet. Choose a page and use Add note.' : 'No highlights yet. Select text and choose a colour.'));
