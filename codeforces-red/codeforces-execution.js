@@ -2,6 +2,17 @@
   "use strict";
 
   const DEFAULT_JUDGE0_BASE_URL = "https://ce.judge0.com";
+  const JUDGE0_CORS_BLOCKED_ORIGINS = new Set(["https://limitless.beyondthelimits.workers.dev"]);
+  function getJudge0Availability() {
+    const origin = String(root.location?.origin || "");
+    if (JUDGE0_CORS_BLOCKED_ORIGINS.has(origin)) {
+      return Object.freeze({
+        available: false,
+        reason: "Remote Judge0 execution is disabled on this production site because its submission response does not allow browser access (CORS). No source code or test input will be sent. Local compilation is not available yet."
+      });
+    }
+    return Object.freeze({ available: true, reason: "" });
+  }
   const providers = [];
 
   function judge0SubmissionsUrl(token) {
@@ -53,7 +64,7 @@
       priority: 100,
       requiresNetwork: true,
       canExecute(context) {
-        return context?.language === "cpp17";
+        return context?.language === "cpp17" && getJudge0Availability().available;
       },
       async execute(context) {
         const endpoint = judge0SubmissionsUrl();
@@ -145,6 +156,7 @@
     registerProvider,
     selectProvider,
     getJudge0Endpoint: judge0SubmissionsUrl,
+    getJudge0Availability,
     getProviders: () => providers.map(({ id, label, priority }) => ({ id, label, priority }))
   });
 })(window);
