@@ -67,7 +67,7 @@ def main():
             if norm in stems: errors.append(f"{qid} duplicate stem")
             stems.add(norm)
             if len(set(texts)) != 4: errors.append(f"{qid} duplicate options")
-            if len(x["why"].split()) < 12: errors.append(f"{qid} thin explanation")
+            if len(x["why"].split()) < 15: errors.append(f"{qid} thin explanation")
             for t, why, tag in x["wrong"]:
                 if len(why.split()) < 6: errors.append(f"{qid} thin distractor note: {why}")
                 if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", tag): errors.append(f"{qid} bad tag {tag}")

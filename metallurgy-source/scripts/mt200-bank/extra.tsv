@@ -1,0 +1,21 @@
+1	For the same composite (30 vol% fibre, E_f = 70 GPa, E_m = 3 GPa) loaded along the fibres, what fraction of the load do the fibres carry?	 The fibres are far stiffer, so they take most of it.
+1	Why is the isostress (across-fibre) modulus of a composite close to that of the matrix even when the fibres are very stiff?	 The soft matrix therefore controls the composite stiffness however stiff the fibres are.
+1	What are the atomic packing factors of FCC and BCC, in that order?	 The factor is the sphere volume in the cell divided by the cell volume.
+1	Which pair of quantities share the units of energy per unit volume?	 Toughness uses the area to fracture and resilience only the area up to yield.
+1	A steel follows the Hall–Petch relation σ_y = σ_0 + k/√d with σ_0 = 70 MPa and k = 0.74 MPa·m^½. What is σ_y for a grain size of 10 µm?	 Finer grains give more boundary area to block dislocations, so the second term grows.
+1	A nickel turbine blade and a nickel wire have nearly the same Young's modulus along the same crystal direction, but creep very differently at 900 °C. Why is this consistent?	 So two nickel parts can share a modulus and still creep very differently.
+2	Which specimen and lubrication change lowers the friction-hill rise in mean pressure?	 A short, wide disc with rough platens gives the highest friction hill.
+2	What is the ultimate tensile strength?	 It marks the onset of necking in a ductile metal, not the point of fracture.
+2	A steel carries 240 MPa within its elastic range and E = 200 GPa. What is the strain?	 The modulus must first be written in MPa so that the units cancel correctly.
+2	A 50 mm gauge length measures 62.5 mm after fracture. What is the percentage elongation?	 The broken halves are fitted together before the final gauge length is measured.
+2	Alloy A: fracture strain 0.02 at 900 MPa. Alloy B: fracture strain 0.25 at 500 MPa. Which would give the better warning before failing as a crane hook?	 Ductility, not strength, is what turns overload into a visible change of shape.
+2	Flow data give true stress 437 MPa at true strain 0.049 and 522 MPa at 0.140. Estimate n in σ = Kεⁿ.	 The exponent measures how quickly the metal hardens as it is strained.
+2	A metal obeying σ = Kεⁿ with n = 0.30 has already been cold worked to a true strain of 0.20. What further true uniform strain can it take in tension?	 Strain already used in cold work is no longer available as uniform elongation.
+2	What does a standard such as ASTM E8 chiefly fix for tension testing?	 Fixing them lets results from different laboratories be compared on equal terms.
+2	Why must strain rate be controlled when tensile results are compared?	 Test standards therefore limit the loading or straining rate.
+2	A cylinder is compressed to half its height, and a rod is stretched to double its length. How do the true strains compare?	 True strain treats tension and compression of the same length ratio symmetrically.
+3	A 10 mm ball under 3000 kgf leaves an impression of diameter 4.3 mm. What is the BHN?	 The denominator is the curved area of the spherical cap, not the flat circle.
+3	Two Brinell tests use balls of 10 mm and 5 mm. What load on the 5 mm ball matches 3000 kgf on the 10 mm ball?	 The two impressions then have the same d/D and give the same hardness.
+3	Why is the Brinell test well suited to grey cast iron?	 A very small indent would read only whichever phase it happened to hit.
+3	Which best describes hardness as measured in engineering tests?	 What differs between them is how the deformation is produced and measured.
+3	At very low loads, measured hardness of many metals rises as the depth falls. What is this called, and what largely causes it?	 This is why hardness values should be quoted together with the load used.

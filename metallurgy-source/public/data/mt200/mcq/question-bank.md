@@ -120,7 +120,7 @@ For the same composite (30 vol% fibre, E_f = 70 GPa, E_m = 3 GPa) loaded along t
 - (c) 9%
 - (d) 91%  ← **correct**
 
-**Why:** Under equal strain each phase carries load in proportion to $EV$: $V_fE_f/E_c = 21/23.1$.
+**Why:** Under equal strain each phase carries load in proportion to $EV$: $V_fE_f/E_c = 21/23.1$. The fibres are far stiffer, so they take most of it.
 
 - *(a) wrong:* This assumes load divides by volume alone, which needs equal stress in both.
 - *(b) wrong:* This divides by moduli only and leaves out the volume fractions.
@@ -154,7 +154,7 @@ Why is the isostress (across-fibre) modulus of a composite close to that of the 
 - (c) The stiff fibres force the matrix to stay rigid in the loading direction
 - (d) Both phases undergo the same strain, so the matrix limits how much stress builds
 
-**Why:** Strains add in series: $1/E=V_f/E_f+V_m/E_m$. The large $V_m/E_m$ term dominates the sum.
+**Why:** Strains add in series: $1/E=V_f/E_f+V_m/E_m$. The large $V_m/E_m$ term dominates the sum. The soft matrix therefore controls the composite stiffness however stiff the fibres are.
 
 - *(a) wrong:* The fibres carry the full applied stress; they just strain very little.
 - *(c) wrong:* A rigid matrix would give a high modulus, contrary to the observation.
@@ -222,7 +222,7 @@ What are the atomic packing factors of FCC and BCC, in that order?
 - (c) 0.74 and 0.52
 - (d) 0.52 and 0.68
 
-**Why:** FCC packs 4 spheres with $r=\sqrt2a/4$ (0.74); BCC packs 2 with $r=\sqrt3a/4$ (0.68).
+**Why:** FCC packs 4 spheres with $r=\sqrt2a/4$ (0.74); BCC packs 2 with $r=\sqrt3a/4$ (0.68). The factor is the sphere volume in the cell divided by the cell volume.
 
 - *(a) wrong:* These are the correct numbers assigned to the wrong structures.
 - *(c) wrong:* The second value is for simple cubic, not BCC.
@@ -307,7 +307,7 @@ Which pair of quantities share the units of energy per unit volume?
 - (c) Compliance and reduction of area
 - (d) Yield strength and percentage elongation
 
-**Why:** Both are areas under a stress–strain curve: stress times strain gives J/m³.
+**Why:** Both are areas under a stress–strain curve: stress times strain gives J/m³. Toughness uses the area to fracture and resilience only the area up to yield.
 
 - *(b) wrong:* Modulus has units of stress but strain is dimensionless; the pair differs.
 - *(c) wrong:* Compliance is inverse stress and reduction of area is dimensionless.
@@ -392,7 +392,7 @@ A steel follows the Hall–Petch relation σ_y = σ_0 + k/√d with σ_0 = 70 MP
 - (c) 304 MPa  ← **correct**
 - (d) 234 MPa
 
-**Why:** $\sqrt d=\sqrt{10^{-5}}=3.16\times10^{-3}$ m^½, so $k/\sqrt d=234$ MPa; add σ_0 = 70 MPa.
+**Why:** $\sqrt d=\sqrt{10^{-5}}=3.16\times10^{-3}$ m^½, so $k/\sqrt d=234$ MPa; add σ_0 = 70 MPa. Finer grains give more boundary area to block dislocations, so the second term grows.
 
 - *(a) wrong:* This uses 100 µm instead of 10 µm in the root.
 - *(b) wrong:* This subtracts σ_0 instead of adding it.
@@ -494,7 +494,7 @@ A nickel turbine blade and a nickel wire have nearly the same Young's modulus al
 - (c) Modulus reflects grain size, while creep resistance depends on bonding only
 - (d) Creep is elastic, so it should follow the modulus and the data must be wrong
 
-**Why:** Elastic stiffness is structure-insensitive; creep depends on grain size, precipitates and dislocation obstacles.
+**Why:** Elastic stiffness is structure-insensitive; creep depends on grain size, precipitates and dislocation obstacles. So two nickel parts can share a modulus and still creep very differently.
 
 - *(b) wrong:* Creep rate differences do not imply a different modulus.
 - *(c) wrong:* This reverses which property is structure-sensitive.
@@ -637,7 +637,7 @@ Which specimen and lubrication change lowers the friction-hill rise in mean pres
 - (c) A larger diameter to height ratio with rough platens
 - (d) A larger diameter to height ratio with better lubrication
 
-**Why:** Mean pressure is about $\sigma_0(1+2\mu a/3h)$, so lower μ and lower a/h both help.
+**Why:** Mean pressure is about $\sigma_0(1+2\mu a/3h)$, so lower μ and lower a/h both help. A short, wide disc with rough platens gives the highest friction hill.
 
 - *(a) wrong:* Higher friction raises the mean pressure rather than lowering it.
 - *(c) wrong:* Both changes raise the friction hill.
@@ -688,7 +688,7 @@ What is the ultimate tensile strength?
 - (c) The maximum engineering stress on the curve  ← **correct**
 - (d) The maximum true stress on the curve
 
-**Why:** It is the highest load the specimen carries, divided by the original cross-sectional area.
+**Why:** It is the highest load the specimen carries, divided by the original cross-sectional area. It marks the onset of necking in a ductile metal, not the point of fracture.
 
 - *(a) wrong:* The breaking stress is usually below the peak on an engineering curve.
 - *(b) wrong:* That is the elastic limit or yield strength.
@@ -756,7 +756,7 @@ A steel carries 240 MPa within its elastic range and E = 200 GPa. What is the st
 - (c) 833
 - (d) 1.2
 
-**Why:** Within the elastic range Hooke's law applies: ε = σ/E = 240/200000.
+**Why:** Within the elastic range Hooke's law applies: ε = σ/E = 240/200000. The modulus must first be written in MPa so that the units cancel correctly.
 
 - *(b) wrong:* This is the strain in per cent quoted as a fraction.
 - *(c) wrong:* This inverts Hooke's law and gives a ratio, not a strain.
@@ -892,7 +892,7 @@ A 50 mm gauge length measures 62.5 mm after fracture. What is the percentage elo
 - (c) 125%
 - (d) 12.5%
 
-**Why:** Elongation is extension over original gauge length: (62.5 − 50)/50 × 100 = 25%.
+**Why:** Elongation is extension over original gauge length: (62.5 − 50)/50 × 100 = 25%. The broken halves are fitted together before the final gauge length is measured.
 
 - *(b) wrong:* This divides the extension by the final length.
 - *(c) wrong:* This reports the final length as a percentage of the original.
@@ -926,7 +926,7 @@ Alloy A: fracture strain 0.02 at 900 MPa. Alloy B: fracture strain 0.25 at 500 M
 - (c) Alloy B, because it deforms visibly before fracture  ← **correct**
 - (d) Either, because warning depends only on the applied load
 
-**Why:** A large plastic strain lets the hook open noticeably before it breaks.
+**Why:** A large plastic strain lets the hook open noticeably before it breaks. Ductility, not strength, is what turns overload into a visible change of shape.
 
 - *(a) wrong:* Any material fails when its strength is exceeded.
 - *(b) wrong:* A part that stretches little gives hardly any visible warning.
@@ -1147,7 +1147,7 @@ Flow data give true stress 437 MPa at true strain 0.049 and 522 MPa at 0.140. Es
 - (c) 0.17  ← **correct**
 - (d) 0.19
 
-**Why:** Taking logs of σ = Kεⁿ at both points and subtracting gives $n=\ln(522/437)/\ln(0.140/0.049)=0.17$.
+**Why:** Taking logs of σ = Kεⁿ at both points and subtracting gives $n=\ln(522/437)/\ln(0.140/0.049)=0.17$. The exponent measures how quickly the metal hardens as it is strained.
 
 - *(a) wrong:* This divides the two logarithms the wrong way round.
 - *(b) wrong:* This uses ratios of differences instead of logarithms.
@@ -1164,7 +1164,7 @@ A metal obeying σ = Kεⁿ with n = 0.30 has already been cold worked to a true
 - (c) zero
 - (d) 0.50
 
-**Why:** The necking condition applies to total strain: $\varepsilon_{total}=n$, so 0.30 − 0.20 = 0.10.
+**Why:** The necking condition applies to total strain: $\varepsilon_{total}=n$, so 0.30 − 0.20 = 0.10. Strain already used in cold work is no longer available as uniform elongation.
 
 - *(a) wrong:* This ignores the hardening already used up.
 - *(c) wrong:* Necking is immediate only if the prior strain reaches n.
@@ -1266,7 +1266,7 @@ What does a standard such as ASTM E8 chiefly fix for tension testing?
 - (c) The minimum strength each alloy must reach before sale
 - (d) Specimen geometry and test procedure, so that results can be compared  ← **correct**
 
-**Why:** Elongation and yield depend on shape and rate, so both are standardised.
+**Why:** Elongation and yield depend on shape and rate, so both are standardised. Fixing them lets results from different laboratories be compared on equal terms.
 
 - *(a) wrong:* Machines must meet accuracy classes; no make is prescribed.
 - *(b) wrong:* The method applies to metals of many compositions.
@@ -1300,7 +1300,7 @@ Why must strain rate be controlled when tensile results are compared?
 - (c) The load cell reads zero at slow loading rates
 - (d) The original area of the specimen depends on the rate
 
-**Why:** Faster loading gives less time for thermally activated slip, so measured strength can change.
+**Why:** Faster loading gives less time for thermally activated slip, so measured strength can change. Test standards therefore limit the loading or straining rate.
 
 - *(b) wrong:* Modulus is practically rate-independent in metals.
 - *(c) wrong:* Load cells read static loads perfectly well.
@@ -1538,11 +1538,783 @@ A cylinder is compressed to half its height, and a rod is stretched to double it
 - (c) Equal in size and both positive in sign
 - (d) The compressed cylinder has the larger size of strain
 
-**Why:** $\ln(1/2)=-0.693$ and $\ln 2=+0.693$; engineering strains are −0.5 and +1.0 and hide this symmetry.
+**Why:** $\ln(1/2)=-0.693$ and $\ln 2=+0.693$; engineering strains are −0.5 and +1.0 and hide this symmetry. True strain treats tension and compression of the same length ratio symmetrically.
 
 - *(a) wrong:* That compares engineering strains, −0.5 and +1.0.
 - *(c) wrong:* A shorter final length gives a negative logarithm.
 - *(d) wrong:* The logarithms are equal in magnitude.
 
 *Source:* Module 2 · Stress and strain measures · Paper I A3
+
+
+---
+
+# Module 3. Hardness Testing
+
+## Questions (45)
+
+### Q1 (mt200-m3-01) · L1 · concept
+
+In the Brinell test, the load is divided by which area?
+
+- (a) The curved surface area of the impression  ← **correct**
+- (b) The projected circular area of the impression
+- (c) The cross-sectional area of the specimen
+- (d) The whole surface area of the indenter ball
+
+**Why:** Brinell hardness is the applied load divided by the curved surface area of the spherical-cap impression left by the ball.
+
+- *(b) wrong:* That ratio is the Meyer hardness.
+- *(c) wrong:* The cross-section of the specimen plays no part in any hardness formula.
+- *(d) wrong:* Only the cap of the ball that touched the metal is used.
+
+*Source:* Module 3 · Brinell and Meyer · Paper I A6
+
+### Q2 (mt200-m3-02) · L1 · concept
+
+What is the usual Brinell indenter?
+
+- (a) A hard ball, commonly 10 mm in diameter  ← **correct**
+- (b) A rhombic diamond pyramid
+- (c) A 136° square diamond pyramid
+- (d) A 120° diamond cone
+
+**Why:** Brinell presses a hardened steel or tungsten carbide ball, commonly 10 mm across, into the surface and measures the impression diameter.
+
+- *(b) wrong:* The rhombic diamond pyramid is the indenter used in the Knoop test.
+- *(c) wrong:* The square diamond pyramid is the indenter used in the Vickers test.
+- *(d) wrong:* This is the Rockwell C indenter.
+
+*Source:* Module 3 · Brinell and Meyer · Paper I B7
+
+### Q3 (mt200-m3-03) · L2 · numerical
+
+A 10 mm ball under 3000 kgf leaves an impression of diameter 4.3 mm. What is the BHN?
+
+- (a) 197  ← **correct**
+- (b) 207
+- (c) 1928
+- (d) 98
+
+**Why:** $\mathrm{BHN}=2P/\pi D(D-\sqrt{D^2-d^2})=197$ kgf/mm². The denominator is the curved area of the spherical cap, not the flat circle.
+
+- *(b) wrong:* This divides by the projected area and gives Meyer hardness.
+- *(c) wrong:* This converts the load to newtons while keeping the kgf/mm² convention.
+- *(d) wrong:* This drops the factor two in the formula.
+
+*Source:* Module 3 · Brinell and Meyer · Paper I D1
+
+### Q4 (mt200-m3-04) · L2 · apply
+
+For a valid Brinell test, in what range should d/D lie?
+
+- (a) About 0.6 to 0.9
+- (b) About 0.25 to 0.5  ← **correct**
+- (c) About 0.05 to 0.1
+- (d) Any value up to 1
+
+**Why:** Within this range the impression is deep enough to measure but not so deep that geometry distorts the result.
+
+- *(a) wrong:* Very deep impressions depart from similar geometry.
+- *(c) wrong:* Such shallow marks are hard to measure accurately.
+- *(d) wrong:* At d = D the ball is buried to its equator.
+
+*Source:* Module 3 · Brinell and Meyer · Paper I A7
+
+### Q5 (mt200-m3-05) · L3 · apply
+
+Two Brinell tests use balls of 10 mm and 5 mm. What load on the 5 mm ball matches 3000 kgf on the 10 mm ball?
+
+- (a) 375 kgf
+- (b) 1500 kgf
+- (c) 750 kgf  ← **correct**
+- (d) 3000 kgf
+
+**Why:** Geometric similarity needs equal P/D², so P = 3000×(5/10)² = 750 kgf. The two impressions then have the same d/D and give the same hardness.
+
+- *(a) wrong:* This scales load with D cubed.
+- *(b) wrong:* This scales load with D instead of D².
+- *(d) wrong:* The same load on a smaller ball gives a different strain.
+
+*Source:* Module 3 · Brinell and Meyer · Paper I A7
+
+### Q6 (mt200-m3-06) · L3 · apply
+
+Why is Brinell unsuitable for very hard steels?
+
+- (a) The ball itself deforms, and the impression is too shallow  ← **correct**
+- (b) The impression becomes too large to fit on the specimen
+- (c) The load is too small to measure for hard materials
+- (d) The optical microscope cannot see a mark in steel
+
+**Why:** A ball not much harder than the sample flattens, and hard surfaces give tiny marks.
+
+- *(b) wrong:* Hard steels give small, shallow impressions rather than oversized ones.
+- *(c) wrong:* Brinell uses large loads, so measuring the load is not the difficulty.
+- *(d) wrong:* Steel surfaces can be prepared to show marks well.
+
+*Source:* Module 3 · Brinell and Meyer · Paper I B7
+
+### Q7 (mt200-m3-07) · L3 · apply
+
+Why is the Brinell test well suited to grey cast iron?
+
+- (a) Its tiny impression lands within a single phase
+- (b) Its ball cuts through graphite without any deformation
+- (c) Its depth reading ignores surface condition entirely
+- (d) Its large impression averages over the coarse phases present  ← **correct**
+
+**Why:** A 10 mm ball samples many graphite flakes and grains, giving a representative value. A very small indent would read only whichever phase it happened to hit.
+
+- *(a) wrong:* A tiny mark would read one phase only.
+- *(b) wrong:* The ball deforms the surface; it does not cut.
+- *(c) wrong:* Brinell is read from the impression diameter, and surface condition matters.
+
+*Source:* Module 3 · Brinell and Meyer · Paper I A6
+
+### Q8 (mt200-m3-08) · L4 · numerical
+
+For d/D = 0.4, what is the ratio BHN to Meyer hardness?
+
+- (a) 0.917
+- (b) 0.958  ← **correct**
+- (c) 0.887
+- (d) 1.044
+
+**Why:** Dividing the two definitions leaves only geometry, the projected area over the cap area: BHN/Meyer = ½[1 + √(1 − (d/D)²)].
+
+- *(a) wrong:* This omits the averaging with one and the half.
+- *(c) wrong:* This uses d/D without squaring it.
+- *(d) wrong:* This inverts the ratio and gives Meyer over BHN.
+
+*Source:* Module 3 · Brinell and Meyer · Paper III A2
+
+### Q9 (mt200-m3-09) · L4 · numerical
+
+Brinell indents on one metal with a 10 mm ball give d = 3.50 mm at 1000 kgf and 4.80 mm at 2000 kgf. What is Meyer's index m in P = kd^m?
+
+- (a) 2.69
+- (b) 0.46
+- (c) 0.19
+- (d) 2.19  ← **correct**
+
+**Why:** Take logs of P = kd^m at both points and subtract, so that k cancels: $m=\ln(2000/1000)/\ln(4.80/3.50)=2.19$.
+
+- *(a) wrong:* This takes ratios of fractional changes without logarithms.
+- *(b) wrong:* This divides the two logarithms the wrong way round.
+- *(c) wrong:* This is the strain-hardening exponent n = m − 2, not m.
+
+*Source:* Module 3 · Brinell and Meyer · Paper III C3
+
+### Q10 (mt200-m3-10) · L5 · apply
+
+A metal gives Meyer index m = 2. Using m = 2 + n, what does this indicate?
+
+- (a) A metal whose hardness doubles with the load
+- (b) A perfectly elastic metal with no plasticity
+- (c) A metal with essentially no capacity to strain harden  ← **correct**
+- (d) A metal with very strong capacity to strain harden
+
+**Why:** m = 2 gives n = 0, which means the mean pressure does not rise as the impression grows, as for a metal that cannot harden.
+
+- *(a) wrong:* With m = 2 mean pressure is independent of load.
+- *(b) wrong:* Meyer's law describes plastic indentation, which a purely elastic metal would not leave.
+- *(d) wrong:* Strong hardening gives m near 2.5.
+
+*Source:* Module 3 · Brinell and Meyer · Paper III A8
+
+### Q11 (mt200-m3-11) · L1 · concept
+
+Which best describes hardness as measured in engineering tests?
+
+- (a) Resistance of a body to elastic bending
+- (b) Energy a body absorbs before it fractures
+- (c) Resistance of a surface to local permanent deformation  ← **correct**
+- (d) Ability of a metal to be drawn into wire
+
+**Why:** Indentation, scratch and rebound methods all probe how the surface resists being permanently deformed. What differs between them is how the deformation is produced and measured.
+
+- *(a) wrong:* Bending stiffness depends on modulus and section shape.
+- *(b) wrong:* That is toughness, the area under the stress–strain curve.
+- *(d) wrong:* Drawing into wire describes ductility, a tensile property.
+
+*Source:* Module 3 · Concept and scales · Paper II B4; Paper III B7
+
+### Q12 (mt200-m3-12) · L1 · concept
+
+Is hardness a fundamental material property like density?
+
+- (a) No, because it changes with specimen colour
+- (b) Yes, every test returns the same number
+- (c) Yes, it can be derived from density
+- (d) No, its value depends on the test method used  ← **correct**
+
+**Why:** Indenter shape, load and procedure all affect the number obtained, so the test method must always be stated with the value.
+
+- *(a) wrong:* Surface colour has no role in the measurement.
+- *(b) wrong:* Brinell, Rockwell and Vickers numbers differ for one sample.
+- *(c) wrong:* Hardness is not set by density.
+
+*Source:* Module 3 · Concept and scales · Paper IV A5
+
+### Q13 (mt200-m3-13) · L1 · concept
+
+What does a Shore scleroscope measure?
+
+- (a) Rebound height of a dropped hammer  ← **correct**
+- (b) Diameter of an impression from a ball
+- (c) Depth of a scratch made by a diamond
+- (d) Load needed to fracture the specimen
+
+**Why:** The scleroscope drops a small hammer onto the surface and reads how high it rebounds; a harder surface returns it higher.
+
+- *(b) wrong:* Measuring a ball impression diameter is the Brinell method.
+- *(c) wrong:* A diamond scratch is the principle of scratch hardness tests.
+- *(d) wrong:* The hammer only marks the surface slightly and nothing fractures.
+
+*Source:* Module 3 · Rebound, scratch and correlations · Paper III A5
+
+### Q14 (mt200-m3-14) · L2 · apply
+
+Why is the Mohs scale unsuitable for ranking engineering metals?
+
+- (a) Its coarse ordinal steps cannot resolve differences between metals  ← **correct**
+- (b) It needs loads far too large for any laboratory machine
+- (c) It can be applied to non-metallic minerals but never to metals
+- (d) It measures stiffness rather than any surface resistance
+
+**Why:** Mohs only says which mineral scratches which. Most metals fall within a few uneven steps.
+
+- *(b) wrong:* A scratch test uses hand force.
+- *(c) wrong:* Metals can be scratch-tested; the resolution is the problem.
+- *(d) wrong:* It measures scratch resistance, not modulus.
+
+*Source:* Module 3 · Rebound, scratch and correlations · Paper II B4
+
+### Q15 (mt200-m3-15) · L2 · apply
+
+Why does a harder surface give a higher rebound?
+
+- (a) The harder surface has a lower modulus that stores nothing
+- (b) Less of the impact energy is spent in plastic deformation  ← **correct**
+- (c) More of the impact energy is turned into heat by the surface
+- (d) The hammer falls faster onto a harder surface
+
+**Why:** A harder surface deforms less plastically, so more of the impact energy stays elastic and is returned to the hammer.
+
+- *(a) wrong:* Rebound requires stored elastic energy, so a surface storing none would not return the hammer.
+- *(c) wrong:* More dissipation would lower the rebound.
+- *(d) wrong:* Impact speed depends on drop height only.
+
+*Source:* Module 3 · Rebound, scratch and correlations · Paper III A5
+
+### Q16 (mt200-m3-16) · L2 · numerical
+
+A steel has BHN 200. Using UTS ≈ 3.45 × BHN (MPa), estimate its UTS.
+
+- (a) 1962 MPa
+- (b) 690 MPa  ← **correct**
+- (c) 58 MPa
+- (d) 600 MPa
+
+**Why:** For steels the empirical relation gives UTS = 3.45 × BHN, so 3.45 × 200 = 690 MPa; other alloys need other factors.
+
+- *(a) wrong:* This converts kgf/mm² to MPa without the empirical factor.
+- *(c) wrong:* This divides the hardness by 3.45 instead of multiplying.
+- *(d) wrong:* This uses a factor of three on the BHN number as if in MPa.
+
+*Source:* Module 3 · Rebound, scratch and correlations · Paper I B8
+
+### Q17 (mt200-m3-17) · L3 · apply
+
+Why is indentation hardness of a metal about three times its yield stress?
+
+- (a) The indenter is about three times harder than the specimen being tested
+- (b) Indentation loads are applied three times faster than tensile loads
+- (c) The tensile test measures only one third of the true load
+- (d) Surrounding elastic material constrains plastic flow under the indenter  ← **correct**
+
+**Why:** The material cannot escape freely, so a mean pressure near 3σ is needed to make it flow.
+
+- *(a) wrong:* The factor comes from the stress state, not the indenter's hardness.
+- *(b) wrong:* Rate is not the source of the factor.
+- *(c) wrong:* Load cells read the actual load.
+
+*Source:* Module 3 · Rebound, scratch and correlations · Paper III B7
+
+### Q18 (mt200-m3-18) · L3 · numerical
+
+A hammer dropped from 250 mm rebounds to 90 mm. What fraction of its energy was dissipated?
+
+- (a) 87%
+- (b) 40%
+- (c) 64%  ← **correct**
+- (d) 36%
+
+**Why:** Potential energy is proportional to height, so the fraction of the impact energy lost is 1 − h_r/h_0 = 1 − 90/250.
+
+- *(a) wrong:* This squares the height ratio, though energy is linear in height.
+- *(b) wrong:* This uses the velocity ratio instead of energy.
+- *(d) wrong:* This is the fraction recovered, not lost.
+
+*Source:* Module 3 · Rebound, scratch and correlations · Paper III A5
+
+### Q19 (mt200-m3-19) · L3 · data
+
+Why can rebound numbers of rubber and steel not be compared as hardness?
+
+- (a) Rubber cannot be struck by a falling hammer
+- (b) Steel absorbs no energy at all on impact
+- (c) Rebound depends only on the specimen's colour
+- (d) Rebound also depends strongly on elastic behaviour  ← **correct**
+
+**Why:** Rebound depends on modulus and elastic recovery too, so soft rubber can return a hammer well while resisting indentation poorly.
+
+- *(a) wrong:* It can be struck; the meaning of the result differs.
+- *(b) wrong:* Steel also dissipates some energy, since rebound never reaches the drop height.
+- *(c) wrong:* Surface colour has no effect on the mechanics of impact.
+
+*Source:* Module 3 · Rebound, scratch and correlations · Paper III A5
+
+### Q20 (mt200-m3-20) · L4 · apply
+
+A heavily cold-worked metal and an annealed one are tested. The annealed metal shows pile-up or sink-in. Which is usual?
+
+- (a) The annealed metal tends to sink in and the worked one to pile up  ← **correct**
+- (b) Both metals pile up by the same amount at equal load
+- (c) Neither effect occurs with a spherical ball indenter
+- (d) The annealed metal tends to pile up and the worked one to sink in
+
+**Why:** High hardening capacity spreads flow outward and down, giving sinking in; a metal with little hardening pushes material up around the rim.
+
+- *(b) wrong:* Rim shape depends on the hardening exponent.
+- *(c) wrong:* Pile-up and sink-in are both commonly seen around ball impressions.
+- *(d) wrong:* This reverses the link with strain hardening.
+
+*Source:* Module 3 · Rebound, scratch and correlations · Paper III B7
+
+### Q21 (mt200-m3-21) · L4 · data
+
+Tensile data: 400, 520, 620 MPa at BHN 114, 150, 180. Which value of k in UTS = k×BHN fits best?
+
+- (a) 9.81
+- (b) 3.45  ← **correct**
+- (c) 0.29
+- (d) 2.90
+
+**Why:** Divide each strength by its hardness: the ratios are 3.51, 3.47 and 3.44, so k is about 3.45.
+
+- *(a) wrong:* This is the kgf to newton factor.
+- *(c) wrong:* This is BHN divided by UTS.
+- *(d) wrong:* This is below all three measured ratios.
+
+*Source:* Module 3 · Rebound, scratch and correlations · Paper IV C1
+
+### Q22 (mt200-m3-22) · L5 · apply
+
+Why does the relation H ≈ 3σ_y use the flow stress near 8% strain for a strain-hardening metal?
+
+- (a) The test always stretches the whole specimen by 8%
+- (b) The metal yields only after 8% elastic strain has been stored
+- (c) Material under the indenter has already strained and hardened  ← **correct**
+- (d) The 8% value is the uniform elongation of every metal
+
+**Why:** Indentation imposes a representative strain, so the resisting stress is the flow stress there, well above initial yield.
+
+- *(a) wrong:* Deformation is local around the indent.
+- *(b) wrong:* Metals yield at elastic strains well below 1%.
+- *(d) wrong:* Uniform elongation varies widely between metals.
+
+*Source:* Module 3 · Rebound, scratch and correlations · Paper III B7
+
+### Q23 (mt200-m3-23) · L5 · apply
+
+Why does UTS ≈ k × hardness fail for a strongly pre-worked alloy compared with its annealed state?
+
+- (a) Cold work changes the elastic modulus, which rescales every hardness number
+- (b) Cold work removes all dislocations so hardness no longer relates to strength
+- (c) Cold work makes the indenter sink deeper than the machine can read
+- (d) Indentation samples flow stress at a strain beyond that already built in  ← **correct**
+
+**Why:** Hardness adds representative strain to the prior work, while UTS depends on how much hardening remains, so the ratio changes.
+
+- *(a) wrong:* Modulus barely changes with cold work.
+- *(b) wrong:* Cold work multiplies dislocations rather than removing them.
+- *(c) wrong:* Cold work raises hardness, so the indenter penetrates less, not more.
+
+*Source:* Module 3 · Rebound, scratch and correlations · Paper I B8
+
+### Q24 (mt200-m3-24) · L1 · concept
+
+What does a Rockwell test measure to obtain the hardness number?
+
+- (a) Diameter of the impression
+- (b) Permanent depth of penetration  ← **correct**
+- (c) Height of rebound
+- (d) Diagonal of the impression
+
+**Why:** The Rockwell number is derived from the extra permanent depth left after the major load is removed, measured from the minor-load datum.
+
+- *(a) wrong:* Measuring a ball impression diameter is the Brinell method.
+- *(c) wrong:* Rebound height is what the Shore scleroscope reads.
+- *(d) wrong:* Measuring a diagonal is how Vickers and Knoop are read.
+
+*Source:* Module 3 · Rockwell · Paper I B5
+
+### Q25 (mt200-m3-25) · L2 · concept
+
+Why is a minor load applied first in Rockwell testing?
+
+- (a) To seat the indenter and set a reference depth  ← **correct**
+- (b) To pre-harden the surface before the major load
+- (c) To heat the surface to a standard temperature
+- (d) To measure the elastic modulus of the specimen
+
+**Why:** The minor load seats the indenter and sets a datum, which removes surface roughness and machine slack from the depth reading.
+
+- *(b) wrong:* It is too small to strengthen anything meaningfully.
+- *(c) wrong:* A light load generates no useful heat.
+- *(d) wrong:* A Rockwell test gives no value of elastic modulus at all.
+
+*Source:* Module 3 · Rockwell · Paper I B5
+
+### Q26 (mt200-m3-26) · L2 · concept
+
+Which indenter and major load does Rockwell C use?
+
+- (a) A 136° pyramid and 30 kgf total
+- (b) A 1/16 inch ball and 100 kgf total
+- (c) A 120° diamond cone and 150 kgf total  ← **correct**
+- (d) A 120° diamond cone and 60 kgf total
+
+**Why:** Rockwell C, used for hardened steels, presses a 120° diamond cone with a total load of 150 kgf.
+
+- *(a) wrong:* A pyramid is used in Vickers, not Rockwell C.
+- *(b) wrong:* A 1/16 inch ball with 100 kgf defines Rockwell scale B.
+- *(d) wrong:* A diamond cone with 60 kgf defines Rockwell scale A.
+
+*Source:* Module 3 · Rockwell · Paper I B5
+
+### Q27 (mt200-m3-27) · L2 · apply
+
+Which scale would you use for soft annealed brass?
+
+- (a) Rockwell C
+- (b) Rockwell B  ← **correct**
+- (c) Rockwell A
+- (d) Mohs
+
+**Why:** Scale B uses a 1/16 inch ball with a 100 kgf total load, which suits softer metals such as brass.
+
+- *(a) wrong:* The cone at 150 kgf is for hard steels.
+- *(c) wrong:* Scale A is mainly for thin hard materials and carbides.
+- *(d) wrong:* Mohs is a mineral scratch scale.
+
+*Source:* Module 3 · Rockwell · Paper I B5
+
+### Q28 (mt200-m3-28) · L3 · apply
+
+In a Rockwell test on aluminium, what goes wrong if the dwell time is too short?
+
+- (a) Plastic flow is incomplete, so the reading is too low
+- (b) The minor load is not applied at all
+- (c) The indenter fractures from sudden loading
+- (d) Plastic flow is incomplete, so the reading is too high  ← **correct**
+
+**Why:** With too short a dwell the indenter has not reached full depth, and a shallower depth is reported as a harder material.
+
+- *(a) wrong:* Less depth gives a higher number, not lower.
+- *(b) wrong:* The minor load is applied before the dwell.
+- *(c) wrong:* Soft metals do not damage the indenter.
+
+*Source:* Module 3 · Rockwell · Paper I B6
+
+### Q29 (mt200-m3-29) · L3 · numerical
+
+For scale C, HR = 100 − e/0.002 mm. What permanent depth e corresponds to HRC 55?
+
+- (a) 0.045 mm
+- (b) 0.150 mm
+- (c) 0.090 mm  ← **correct**
+- (d) 0.110 mm
+
+**Why:** Rearrange the scale formula for depth: e = (100 − HRC) × 0.002, which is (100 − 55) × 0.002 = 0.090 mm.
+
+- *(a) wrong:* This uses 0.001 mm per unit.
+- *(b) wrong:* This uses the scale B constant 130.
+- *(d) wrong:* This uses the number itself times 0.002.
+
+*Source:* Module 3 · Rockwell · Paper III C3
+
+### Q30 (mt200-m3-30) · L3 · apply
+
+Why does a harder material give a higher Rockwell number?
+
+- (a) Its larger depth is added to the minor load value
+- (b) Its smaller depth is subtracted from a fixed constant  ← **correct**
+- (c) The machine raises the load for harder materials
+- (d) The indenter is changed to suit the hardness
+
+**Why:** The Rockwell number is defined as a fixed constant minus the depth in units, so a smaller depth leaves a larger number.
+
+- *(a) wrong:* Harder materials give smaller depths, so nothing larger is added.
+- *(c) wrong:* The loads are fixed per scale.
+- *(d) wrong:* Indenter is fixed for a given scale.
+
+*Source:* Module 3 · Rockwell · Paper I B5
+
+### Q31 (mt200-m3-31) · L3 · apply
+
+Why is Rockwell popular for production inspection?
+
+- (a) It leaves no mark at all on the part
+- (b) It works on any thickness, however thin
+- (c) It gives the most precise values at any load
+- (d) It reads directly and quickly with little operator judgement  ← **correct**
+
+**Why:** The dial or display gives the number directly from depth, so no impression has to be measured under a microscope.
+
+- *(a) wrong:* The test still leaves a small permanent indent on the part.
+- *(b) wrong:* Very thin parts let the anvil influence the reading.
+- *(c) wrong:* Vickers offers one continuous and finer scale than Rockwell.
+
+*Source:* Module 3 · Rockwell · Paper I B5
+
+### Q32 (mt200-m3-32) · L4 · numerical
+
+For scale B, HR = 130 − e/0.002 mm. Brass reads HRB 90 and a second sample reads HRB 70. How much deeper is the second impression?
+
+- (a) 0.040 mm  ← **correct**
+- (b) 0.020 mm
+- (c) 0.140 mm
+- (d) 0.080 mm
+
+**Why:** Each Rockwell unit corresponds to 0.002 mm of depth, so a difference of 20 units is a depth difference of 0.040 mm.
+
+- *(b) wrong:* This uses 0.001 mm per unit.
+- *(c) wrong:* This gives the depth of the softer sample alone.
+- *(d) wrong:* This uses 0.004 mm per unit.
+
+*Source:* Module 3 · Rockwell · Paper III C3
+
+### Q33 (mt200-m3-33) · L4 · apply
+
+A thin sheet shows a bright spot on its underside after a Rockwell test. What follows?
+
+- (a) The minor load was skipped, so the test should be repeated unchanged
+- (b) The anvil affected the reading, so use a lighter superficial scale  ← **correct**
+- (c) The reading is valid, since the mark shows full load was applied
+- (d) The indenter was blunt and must simply be replaced before retesting
+
+**Why:** A mark underneath shows that deformation reached the far face, so the anvil added to the resistance and the reading is unreliable.
+
+- *(a) wrong:* Repeating the same load on the same sheet gives the same effect.
+- *(c) wrong:* A mark beneath means the anvil influenced the result.
+- *(d) wrong:* The bulge comes from thinness, not bluntness.
+
+*Source:* Module 3 · Rockwell · Paper I B5
+
+### Q34 (mt200-m3-34) · L1 · concept
+
+What is the Vickers indenter?
+
+- (a) A tungsten carbide ball of 10 mm diameter
+- (b) A diamond with long and short diagonals of 7 to 1
+- (c) A 120° diamond cone with a rounded tip
+- (d) A square diamond pyramid with 136° between faces  ← **correct**
+
+**Why:** The Vickers test uses a square-based diamond pyramid with 136° between opposite faces, and the same shape serves every load.
+
+- *(a) wrong:* A 10 mm carbide ball is the usual Brinell indenter.
+- *(b) wrong:* A rhombic diamond with unequal diagonals is the Knoop indenter.
+- *(c) wrong:* A rounded 120° diamond cone is the Rockwell C indenter.
+
+*Source:* Module 3 · Vickers, Knoop and microhardness · Paper I A8
+
+### Q35 (mt200-m3-35) · L2 · concept
+
+Why is Vickers hardness nearly independent of load on a homogeneous material?
+
+- (a) The depth of every impression is the same
+- (b) Diamond does not deform, so the load cancels out
+- (c) Impressions at all loads are geometrically similar  ← **correct**
+- (d) The machine corrects each reading for load
+
+**Why:** A sharp pyramid produces the same shape and strain pattern at every depth, so the mean pressure does not depend on the load.
+
+- *(a) wrong:* A larger load drives the pyramid deeper, so depth is not constant.
+- *(b) wrong:* Indenter rigidity does not make hardness load-free.
+- *(d) wrong:* No correction is needed for similar shapes.
+
+*Source:* Module 3 · Vickers, Knoop and microhardness · Paper I A8
+
+### Q36 (mt200-m3-36) · L2 · numerical
+
+A Vickers test at 50 kgf gives a mean diagonal of 0.685 mm. What is HV?
+
+- (a) 198  ← **correct**
+- (b) 107
+- (c) 213
+- (d) 135
+
+**Why:** Vickers hardness is load over pyramid surface area, which gives HV = 1.8544 P/d² = 1.8544×50/0.685² = 198 kgf/mm².
+
+- *(b) wrong:* This omits the geometry constant 1.8544.
+- *(c) wrong:* This takes the area as d²/2, the projected area.
+- *(d) wrong:* This divides by d instead of d squared.
+
+*Source:* Module 3 · Vickers, Knoop and microhardness · Paper I A8
+
+### Q37 (mt200-m3-37) · L2 · apply
+
+Which surface preparation does microhardness testing require?
+
+- (a) A sandblasted matte surface
+- (b) A painted surface for contrast
+- (c) A flat, polished surface  ← **correct**
+- (d) A thick oxide scale left in place
+
+**Why:** Microhardness impressions are only tens of micrometres wide, so a rough surface distorts them or makes their corners unreadable.
+
+- *(a) wrong:* Roughness hides the corners of a tiny mark.
+- *(b) wrong:* Paint is soft and would dominate the reading.
+- *(d) wrong:* The scale would be measured instead of the metal.
+
+*Source:* Module 3 · Vickers, Knoop and microhardness · Paper III B8
+
+### Q38 (mt200-m3-38) · L3 · numerical
+
+A Vickers microhardness test at 100 gf gives diagonals of 48 µm and 50 µm. What is HV?
+
+- (a) 0.08
+- (b) 77  ← **correct**
+- (c) 19
+- (d) 42
+
+**Why:** Use the mean diagonal 0.049 mm and the load 0.1 kgf in the Vickers formula: 1.8544×0.1/0.049² = 77.
+
+- *(a) wrong:* This leaves the load in gf and the diagonal in µm.
+- *(c) wrong:* This adds the diagonals instead of averaging them.
+- *(d) wrong:* This leaves out the geometry factor 1.8544 of the pyramid.
+
+*Source:* Module 3 · Vickers, Knoop and microhardness · Paper III C3
+
+### Q39 (mt200-m3-39) · L3 · apply
+
+The diagonal of a Vickers impression is read with a 1% error. About what error follows in HV?
+
+- (a) 2% of the reading  ← **correct**
+- (b) 4% of the reading
+- (c) 1% of the reading
+- (d) 0.5% of the reading
+
+**Why:** Vickers hardness varies as d⁻², so differentiating gives a relative error in HV of twice the relative error in d.
+
+- *(b) wrong:* This doubles the factor of two, as if HV varied with d⁻⁴.
+- *(c) wrong:* This ignores the square on d.
+- *(d) wrong:* This treats HV as the square root of d.
+
+*Source:* Module 3 · Vickers, Knoop and microhardness · Paper III A9
+
+### Q40 (mt200-m3-40) · L3 · apply
+
+Why is the Knoop indenter preferred for thin layers and brittle materials?
+
+- (a) Its spherical end spreads the load without making any impression
+- (b) It uses the heaviest loads of all the common hardness tests
+- (c) It measures the depth directly and needs no optical reading
+- (d) Its shallow, elongated impression disturbs little depth and cracks less  ← **correct**
+
+**Why:** For a given long diagonal the Knoop impression is very shallow, about one thirtieth of its length, which suits layers and brittle solids.
+
+- *(a) wrong:* Knoop is a sharp rhombic pyramid.
+- *(b) wrong:* Knoop is a microhardness method that uses very light loads.
+- *(c) wrong:* Knoop measures the long diagonal optically.
+
+*Source:* Module 3 · Vickers, Knoop and microhardness · Paper I A9
+
+### Q41 (mt200-m3-41) · L3 · apply
+
+Why must indentations be spaced several diagonals apart?
+
+- (a) Close marks cannot be distinguished by eye
+- (b) The load cell drifts when marks are close
+- (c) The indenter needs time to cool between readings
+- (d) Each leaves a work-hardened zone that would affect its neighbour  ← **correct**
+
+**Why:** The deformed material around each mark has work hardened and would read harder than the undisturbed metal.
+
+- *(a) wrong:* The concern is the material, not visibility.
+- *(b) wrong:* Load cells are unaffected by position.
+- *(c) wrong:* A slow indentation generates negligible heat, so no cooling time is needed.
+
+*Source:* Module 3 · Vickers, Knoop and microhardness · Paper III B8
+
+### Q42 (mt200-m3-42) · L4 · numerical
+
+A Vickers impression has diagonal d = 0.14 mm. Using d ≈ 7h, what minimum specimen thickness follows from the rule t ≥ 1.5d?
+
+- (a) 1.47 mm
+- (b) 0.14 mm
+- (c) 0.21 mm  ← **correct**
+- (d) 0.03 mm
+
+**Why:** The rule gives t ≥ 1.5 × 0.14 = 0.21 mm, which is about ten times the impression depth of 0.02 mm.
+
+- *(a) wrong:* This wrongly multiplies the depth ratio 7 into the thickness rule.
+- *(b) wrong:* This sets thickness equal to the diagonal.
+- *(d) wrong:* This applies 1.5 to the depth h instead of d.
+
+*Source:* Module 3 · Vickers, Knoop and microhardness · Paper III A3
+
+### Q43 (mt200-m3-43) · L4 · apply
+
+What extra property does instrumented nanoindentation give from the load–depth curve?
+
+- (a) Elastic modulus from the unloading slope  ← **correct**
+- (b) Fatigue limit from the holding segment
+- (c) Density from the maximum depth reached
+- (d) Fracture elongation from the loading slope
+
+**Why:** The initial unloading is elastic, so its stiffness together with the contact area gives a reduced elastic modulus.
+
+- *(b) wrong:* Fatigue needs cyclic loading of many cycles.
+- *(c) wrong:* Depth depends on hardness, not density.
+- *(d) wrong:* Tensile ductility cannot be read from an indent.
+
+*Source:* Module 3 · Vickers, Knoop and microhardness · Paper III B8
+
+### Q44 (mt200-m3-44) · L4 · data
+
+A 40 µm carburised layer must be profiled from the surface inward. Which test is most suitable?
+
+- (a) Scleroscope rebound readings on the surface
+- (b) Vickers or Knoop microhardness on a cross-section  ← **correct**
+- (c) Brinell with a 10 mm ball at 3000 kgf on the surface
+- (d) Rockwell C on the outer surface at 150 kgf
+
+**Why:** Small light-load marks on a cross-section can be placed at several distances from the surface to trace the hardness profile.
+
+- *(a) wrong:* Rebound cannot resolve a depth profile.
+- *(c) wrong:* The impression is far deeper than the layer.
+- *(d) wrong:* The load drives through into the core.
+
+*Source:* Module 3 · Vickers, Knoop and microhardness · Paper I B7
+
+### Q45 (mt200-m3-45) · L5 · data
+
+At very low loads, measured hardness of many metals rises as the depth falls. What is this called, and what largely causes it?
+
+- (a) Bauschinger effect, from reversed loading on each indent
+- (b) Pile-up effect, from the indenter growing blunt at small loads
+- (c) Indentation size effect, from extra geometrically necessary dislocations  ← **correct**
+- (d) Creep effect, from slow flow while the load is held
+
+**Why:** Small indents need a high dislocation density to accommodate the shape, raising resistance. This is why hardness values should be quoted together with the load used.
+
+- *(a) wrong:* The Bauschinger effect concerns load reversal.
+- *(b) wrong:* Blunting is a calibration error, and pile-up is a different effect.
+- *(d) wrong:* Creep would deepen the mark with time and lower the hardness reading.
+
+*Source:* Module 3 · Vickers, Knoop and microhardness · Paper III B8
 
