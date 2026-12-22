@@ -186,7 +186,7 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
         ? 'Notes stay attached to their original PDF pages. Select one to return to it.'
         : 'Highlights remain saved on the original pages. Select one to return to its passage.');
     workspace.append(heading, description);
-    const emptyMessage = workspaceEmptyMessage(activeMode, items, annotationLoad.failed);
+    const emptyMessage = workspaceMessage(activeMode, items, annotationLoad.failed);
     if (emptyMessage) workspace.append(el('p', 'lc-workspace-empty', emptyMessage));
     if (!items.length) return;
     const list = el('div', 'lc-workspace-list');
