@@ -65,12 +65,12 @@
   }
   function setStatus(message) { $('cf-practice-run-status').textContent = message; }
   function setCustomStatus(message) { if ($('cf-practice-custom-status')) $('cf-practice-custom-status').textContent = message; }
-  function executionProviderFor(testCase, suiteLabel) {
+  function executionProviderFor(testCase, suiteLabel, sourceCode = $('cf-practice-code')?.value || '') {
     const execution = window.LimitlessCodeforcesExecution;
     if (!execution?.selectProvider || !activeProblem) return null;
     return execution.selectProvider({
       problem: activeProblem,
-      sourceCode: $('cf-practice-code')?.value || '',
+      sourceCode,
       language: 'cpp17',
       compilerOptions: '-std=gnu++17',
       suiteLabel,
@@ -265,7 +265,7 @@
         const testLabel = testCase.label || (suiteLabel + ' ' + (index + 1));
         const hasExpected = typeof testCase.output === 'string';
         const expected = hasExpected ? normalizeSampleOutput(testCase.output) : null;
-        const provider = executionProviderFor(testCase, suiteLabel);
+        const provider = executionProviderFor(testCase, suiteLabel, source);
         if (!provider) throw new Error('No compatible C++17 execution provider is available for this test.');
         if (provider.requiresNetwork && !navigator.onLine) {
           throw new Error('No compatible local compiler is available offline. Connect to the internet to use Judge0 CE.');
