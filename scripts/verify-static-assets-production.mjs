@@ -16,6 +16,7 @@ const requiredExclusions = [
   "logical-reasoning-source/",
   "statistics-source/",
   "tools/typing-next-source/",
+  "tools/lectern/vendor-build/",
   "**/.next/",
   "**/.source-commit",
 ];
@@ -79,6 +80,8 @@ const mt200PaperAssets = [
   { id: "IV", expectedQuestions: 21, questions: "/metallurgy/data/mt200/papers/paper-iv.md", solutions: "/metallurgy/data/mt200/solutions/paper-iv.md" },
 ];
 const lecternViewerAssets = [
+  { path: "/tools/lectern/vendor/pdf-lib.min.js", contentType: /(?:application|text)\/(?:javascript|ecmascript)/i },
+  { path: "/tools/lectern/vendor/pdf-lib.LICENSE.txt", contentType: /text\/plain/i },
   { path: "/tools/lectern/vendor/pdf_viewer.css", contentType: /text\/css/i },
   { path: "/tools/lectern/vendor/images/altText_add.svg", contentType: /image\/svg\+xml/i },
   { path: "/tools/lectern/vendor/images/altText_disclaimer.svg", contentType: /image\/svg\+xml/i },
@@ -97,6 +100,10 @@ const lecternViewerAssets = [
   { path: "/tools/lectern/vendor/images/toolbarButton-editorHighlight.svg", contentType: /image\/svg\+xml/i },
   { path: "/tools/lectern/vendor/images/toolbarButton-menuArrow.svg", contentType: /image\/svg\+xml/i },
 ];
+const requiredLecternViewerAssets = process.env.LIMITLESS_READ_ONLY === "1" &&
+  process.env.LIMITLESS_EXPECT_LECTERN_PDF_LIB !== "1"
+  ? lecternViewerAssets.filter(asset => !asset.path.includes("/pdf-lib."))
+  : lecternViewerAssets;
 const homepageAssets = [
   { path: "/hub-theme.js", contentType: /(?:application|text)\/(?:javascript|ecmascript)/i },
   { path: "/limitless.js", contentType: /(?:application|text)\/(?:javascript|ecmascript)/i },
@@ -168,6 +175,8 @@ const forbidden = [
   "/statistics-source/package.json",
   "/tools/typing-next-source/package.json",
   "/tools/typing-next-source/.next/BUILD_ID",
+  "/tools/lectern/vendor-build/package.json",
+  "/tools/lectern/vendor-build/package-lock.json",
   "/probability/.source-commit",
   "/logical-reasoning/.source-commit",
   "/statistics/.source-commit",
@@ -316,7 +325,7 @@ assert.match(downloadsWorker, /SHELL_PATHS/);
   console.log("Downloads manager production route and /downloads-only worker contract verified.");
 }
 
-for (const asset of lecternViewerAssets) {
+for (const asset of requiredLecternViewerAssets) {
   const response = await fetchUntil(asset.path, (value) => value.status === 200, "HTTP 200");
   assert.match(response.headers.get("content-type") || "", asset.contentType, `Expected the correct content type at ${asset.path}`);
   const bytes = await response.arrayBuffer();

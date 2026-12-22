@@ -151,7 +151,7 @@ test("production smoke verifies the vendored PDF.js stylesheet and all 16 viewer
   for (const path of expected) {
     assert.ok(viewerAssetsBlock[1].includes(path), "production smoke is missing " + path);
   }
-  assert.match(verifier, /for \(const asset of lecternViewerAssets\)[\s\S]*fetchUntil\(asset\.path/,
+  assert.match(verifier, /for \(const asset of (?:required)?[lL]ecternViewerAssets\)[\s\S]*fetchUntil\(asset\.path/,
     "each viewer asset must be fetched from the exact deployed Worker version");
   assert.match(verifier, /asset\.contentType[\s\S]*arrayBuffer\(\)/,
     "production smoke must validate MIME type and a non-empty response body");

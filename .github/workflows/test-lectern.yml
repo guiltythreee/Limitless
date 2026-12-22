@@ -6,6 +6,8 @@ on:
       - "tools/lectern/**"
       - "tools/typing-next-source/scripts/audit-lectern-backup.mjs"
       - "tools/typing-next-source/scripts/audit-lectern-annotation-exports.mjs"
+      - "tools/typing-next-source/scripts/audit-lectern-annotated-pdf.mjs"
+      - "scripts/build-pdf-lib-vendor.mjs"
       - "tools/typing-next-source/package-lock.json"
       - "shared/pdf/**"
       - ".github/workflows/test-lectern.yml"
@@ -13,6 +15,8 @@ on:
     branches: [main]
     paths:
       - "tools/lectern/**"
+      - "tools/typing-next-source/scripts/audit-lectern-annotated-pdf.mjs"
+      - "scripts/build-pdf-lib-vendor.mjs"
       - "tools/typing-next-source/scripts/audit-lectern-backup.mjs"
       - "tools/typing-next-source/scripts/audit-lectern-annotation-exports.mjs"
       - "tools/typing-next-source/package-lock.json"
@@ -42,6 +46,7 @@ jobs:
       - run: node tools/lectern/tests/test-detect.mjs
       - run: node tools/lectern/tests/test-lectern-rename.mjs
       - run: node tools/lectern/tests/test-annotations.mjs
+      - run: node tools/lectern/tests/test-annotated-pdf.mjs
       - run: node tools/lectern/tests/test-annotation-export.mjs
       - run: node tools/lectern/tests/test-workspace.mjs
       - run: node tools/lectern/tests/test-backup.mjs
@@ -49,6 +54,10 @@ jobs:
         working-directory: tools/lectern/tests
       - run: node tools/lectern/tests/test-store.mjs
       - run: node tools/lectern/tests/test-tracker-storage.mjs
+      - name: Install pinned pdf-lib for local static vendoring
+        run: npm ci --prefix tools/lectern/vendor-build --ignore-scripts --no-audit --no-fund
+      - name: Build the local pdf-lib browser asset and retain its license
+        run: node scripts/build-pdf-lib-vendor.mjs tools/lectern/vendor-build/node_modules/pdf-lib
       - name: Install the repository-pinned Playwright runner
         working-directory: tools/typing-next-source
         run: npm ci --no-audit --no-fund
@@ -59,6 +68,8 @@ jobs:
         run: node tools/typing-next-source/scripts/audit-lectern-backup.mjs
       - name: Verify separate Lectern annotation exports in Chromium, offline
         run: node tools/typing-next-source/scripts/audit-lectern-annotation-exports.mjs
+      - name: Verify annotated PDF export in Chromium
+        run: node tools/typing-next-source/scripts/audit-lectern-annotated-pdf.mjs
       - run: node tools/lectern/tests/test-viewer-math.mjs
       - run: node tools/lectern/tests/test-viewer-storage.mjs
       - run: node tools/lectern/tests/test-pdf-read.mjs
