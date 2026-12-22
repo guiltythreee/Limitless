@@ -10,6 +10,9 @@ const manifest = JSON.parse(readFileSync(join(packageRoot, "package.json"), "utf
 assert.equal(manifest.name, "cppbolt", "The candidate package name must match.");
 assert.equal(manifest.version, "1.1.0", "The candidate package version must be pinned.");
 assert.equal(manifest.license, "Apache-2.0", "The package manifest license must match the inspected release.");
+assert.deepEqual(Object.keys(manifest.dependencies || {}), [], "The pinned package should have no runtime npm dependencies.");
+const licenseText = readFileSync(join(packageRoot, "LICENSE"), "utf8");
+assert.match(licenseText, /Apache License/i, "The packed artifact must include its Apache license text.");
 const wasmPath = join(packageRoot, "wasm", "cppbolt.wasm");
 const wasmBytes = statSync(wasmPath).size;
 const require = createRequire(import.meta.url);
@@ -128,8 +131,14 @@ for (const item of fixtures.remoteOnly || []) {
   outcomes.push({ id: item.id, group: "remote-only", status, compileMs: built.compileMs, runMs: result.runMs });
 }
 
+const harnessSources = {
+  timeout: "int main(){volatile unsigned long long n=0;while(true)++n;}",
+  "output-cap": "#include <iostream>\\nint main(){for(int i=0;i<100000;++i)std::cout<<\\"0123456789abcdef\\";}",
+  "compile-error": "int main( { return 0; }"
+};
 for (const item of fixtures.harness || []) {
-  const built = compile(item.source, item.id);
+  const source = harnessSources[item.id] || item.source;
+  const built = compile(source, item.id);
   if (item.id === "compile-error") {
     outcomes.push({
       id: item.id,
@@ -167,8 +176,11 @@ const mismatches = portable.filter(item => item.status === "output-mismatch").le
 const runtimeFailures = portable.filter(item => !["pass", "unsupported", "output-mismatch"].includes(item.status)).length;
 const report = {
   artifact: "cppbolt@1.1.0",
-  sourceTag: "v1.1.0",
-  sourceCommit: "8757c60d31fff83e5de4284e35338100e93a1b87",
+  upstreamSourceReference: {
+    tag: "v1.1.0",
+    commit: "8757c60d31fff83e5de4284e35338100e93a1b87",
+    npmArtifactLinkage: "not established; the npm tarball is measured and tested independently"
+  },
   packageLicense: manifest.license,
   compilerWasmBytes: wasmBytes,
   compilerInitMs: Math.round(compilerInitMs * 100) / 100,
