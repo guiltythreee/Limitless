@@ -62,7 +62,7 @@ export default function Mt200Course() {
               <p>{p.scope}</p>
               <div className="mt200-actions">
                 <Link className="btn btn-gold" href={`/mt200/practice/?paper=${p.id}`}>Start paper</Link>
-                              </div>
+              </div>
             </article>)}
           </div>
         </section>
