@@ -45,6 +45,11 @@ on:
       - "codeforces-red/codeforces-stress.test.mjs"
       - "codeforces-red/codeforces-stress-generators.js"
       - "codeforces-red/codeforces-stress-generators.test.mjs"
+      - "codeforces-red/codeforces-submission-state.mjs"
+      - "codeforces-red/codeforces-submission-state.test.mjs"
+      - "codeforces-red/codeforces-offline-sw.js"
+      - "scripts/verify-static-assets-production.mjs"
+      - "scripts/test-codeforces-problems-ui.mjs"
       - "scripts/test-codeforces-stress-support.mjs"
       - "scripts/test-codeforces-practice-ui.mjs"
       - "scripts/test-codeforces-practice-worker.mjs"
@@ -112,6 +117,9 @@ jobs:
         run: |
           node --check codeforces-red/codeforces-problems.js
           node codeforces-red/catalogue-selection.test.mjs
+          node --check codeforces-red/codeforces-submission-state.mjs
+          node codeforces-red/codeforces-submission-state.test.mjs
+          node scripts/test-codeforces-problems-ui.mjs
           node --check codeforces-red/codeforces-practice.js
           node --check codeforces-red/codeforces-execution.js
           node --check codeforces-red/codeforces-stress.js

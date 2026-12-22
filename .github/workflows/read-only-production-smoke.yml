@@ -16,6 +16,11 @@ on:
         required: false
         default: false
         type: boolean
+      include_codeforces_submission_state_asset:
+        description: "Verify the Codeforces submission-state module after its release is deployed"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -30,6 +35,7 @@ jobs:
       LIMITLESS_WORKER_VERSION_ID: ${{ github.event_name == 'workflow_dispatch' && inputs.worker_version_id || 'e31fea6e-f3c8-4ad8-803e-7fdec205605f' }}
       LIMITLESS_READ_ONLY: "1"
       LIMITLESS_INCLUDE_CODEFORCES_EXECUTION_PROVIDER: ${{ github.event_name == 'workflow_dispatch' && inputs.include_codeforces_execution_provider_asset && '1' || '0' }}
+      LIMITLESS_INCLUDE_CODEFORCES_SUBMISSION_STATE: ${{ github.event_name == 'workflow_dispatch' && inputs.include_codeforces_submission_state_asset && '1' || '0' }}
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

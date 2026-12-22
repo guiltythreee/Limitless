@@ -9,8 +9,10 @@ assert.ok(source.includes("loadProblemset(true); // every page load syncs fresh 
   "every page load fetches the live Codeforces problemset");
 assert.ok(source.includes("loadProblemset(true);"),
   "the Sync button forces a fresh fetch of the linked handle");
-assert.ok(source.includes("persistReplacementSnapshot(fetched.solved, fetched.wrong, handle);"),
-  "badge data is saved together with the handle it belongs to");
+assert.ok(source.includes("const snapshotSaved = persistReplacementSnapshot(fetched, handle);"),
+  "the complete submission snapshot is saved with the linked handle");
+assert.ok(source.includes("submittedKeys: [...submissionState.submitted]"),
+  "the cached snapshot preserves every problem with a recorded submission");
 assert.ok(source.includes("limitless:cloud-sync-hydrated") && source.includes("readSaved(); readMistakeTags(); readNotes();"),
   "saved notes, stars and tags are re-read after Supabase hydration");
 assert.ok(source.includes("const NOTE_PREFIX = 'limitless.competition.codeforces-note.v1.';"),

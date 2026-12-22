@@ -71,7 +71,7 @@
     '2159-E', '1305-G', '1264-F', '2129-F1', '1707-E'
   ]);
   const $ = id => document.getElementById(id);
-  const state = { problems: [], problemsetResult: null, solved: new Set(), wrong: new Map(), saved: new Set(), mistakeTags: {}, page: 0, pageSize: 40, loaded: false, loading: false, badgeHandle: '', badgeNote: '', shelfMissing: [], notes: {}, openNotes: new Set() };
+  const state = { problems: [], problemsetResult: null, submitted: new Set(), solved: new Set(), wrong: new Map(), submissionHistoryComplete: false, badgeState: 'unavailable', saved: new Set(), revisit: new Set(), mistakeTags: {}, page: 0, pageSize: 40, loaded: false, loading: false, refreshAfterCurrentLoad: false, badgeHandle: '', badgeNote: '', shelfMissing: [], notes: {}, openNotes: new Set() };
   // Two separate jobs, kept apart on purpose:
   //   SHELF  - which problems are listed. Anything solved by a FIXED handle in
   //            SHELF_HANDLES (lord_limitless) is swapped out. Problems solved by
@@ -88,26 +88,24 @@
   function readReplacementSnapshot() {
     try {
       const saved = JSON.parse(localStorage.getItem(REPLACEMENT_SNAPSHOT_KEY) || 'null');
-      if (!saved || saved.version !== 1 || !Array.isArray(saved.solvedKeys)) return null;
-      return {
-        handle: typeof saved.handle === 'string' ? saved.handle : '',
-        solved: new Set(saved.solvedKeys.filter(key => typeof key === 'string')),
-        wrong: new Map(Array.isArray(saved.wrongEntries)
-          ? saved.wrongEntries.filter(entry => Array.isArray(entry) && typeof entry[0] === 'string' && Number.isFinite(entry[1]))
-          : [])
-      };
+      if (!saved || ![1, 2].includes(saved.version) || !Array.isArray(saved.solvedKeys)) return null;
+      const solved = new Set(saved.solvedKeys.filter(key => typeof key === 'string'));
+      const wrong = new Map(Array.isArray(saved.wrongEntries)
+        ? saved.wrongEntries.filter(entry => Array.isArray(entry) && typeof entry[0] === 'string' && Number.isFinite(entry[1]))
+        : []);
+      const hasSubmittedKeys = Array.isArray(saved.submittedKeys);
+      const submitted = new Set([...(hasSubmittedKeys ? saved.submittedKeys.filter(key => typeof key === 'string') : []), ...solved, ...wrong.keys()]);
+      return { handle: typeof saved.handle === 'string' ? saved.handle : '', capturedAt: typeof saved.capturedAt === 'string' ? saved.capturedAt : '', submitted, solved, wrong, complete: saved.version === 2 && hasSubmittedKeys };
     } catch (_) { return null; }
   }
-  function persistReplacementSnapshot(solved, wrong, handle) {
+  function persistReplacementSnapshot(submissionState, handle) {
     try {
       localStorage.setItem(REPLACEMENT_SNAPSHOT_KEY, JSON.stringify({
-        version: 1,
-        handle: handle,
-        capturedAt: new Date().toISOString(),
-        solvedKeys: [...solved],
-        wrongEntries: [...wrong]
+        version: 2, handle, capturedAt: new Date().toISOString(),
+        submittedKeys: [...submissionState.submitted], solvedKeys: [...submissionState.solved], wrongEntries: [...submissionState.wrong]
       }));
-    } catch (_) {}
+      return true;
+    } catch (_) { return false; }
   }
   // Shelf snapshot: one saved set of solved problem keys per fixed handle.
   function readShelfSnapshot() {
@@ -131,11 +129,13 @@
     } catch (_) {}
   }
   function linkedHandle() {
-    let handle = $('linked-handle') ? $('linked-handle').textContent.trim() : '';
-    if (!handle || handle === '—') {
-      try { const linked = JSON.parse(localStorage.getItem('limitless.competition.linked-accounts.v1') || '{}'); handle = (linked.codeforcesHandle || '').trim(); } catch (_) {}
+    try {
+      const linked = JSON.parse(localStorage.getItem('limitless.competition.linked-accounts.v1') || '{}');
+      return linked && typeof linked.codeforcesHandle === 'string' ? linked.codeforcesHandle.trim() : '';
+    } catch (_) {
+      const fallback = $('linked-handle') ? $('linked-handle').textContent.trim() : '';
+      return fallback === '—' ? '' : fallback;
     }
-    return handle === '—' ? '' : handle;
   }
   const CATEGORIES = {
     'Implementation & Basics':['implementation','brute force','bitmasks','strings'],
@@ -149,10 +149,13 @@
     'Games & Miscellaneous':['games','interactive','chinese remainder theorem','fft','expression parsing','hashing']
   };
   function readSaved() {
-    try { const x = JSON.parse(localStorage.getItem(STORAGE) || '{}'); state.saved = new Set(Array.isArray(x.saved) ? x.saved : []); }
-    catch (_) { state.saved = new Set(); }
+    try {
+      const x = JSON.parse(localStorage.getItem(STORAGE) || '{}');
+      state.saved = new Set(Array.isArray(x.saved) ? x.saved : []);
+      state.revisit = new Set(Array.isArray(x.revisit) ? x.revisit : []);
+    } catch (_) { state.saved = new Set(); state.revisit = new Set(); }
   }
-  function persistSaved() { localStorage.setItem(STORAGE, JSON.stringify({ saved:[...state.saved] })); }
+  function persistSaved() { localStorage.setItem(STORAGE, JSON.stringify({ saved:[...state.saved], revisit:[...state.revisit] })); }
   function readMistakeTags() {
     try { const value = JSON.parse(localStorage.getItem(MISTAKE_STORAGE) || '{}'); state.mistakeTags = value && typeof value === 'object' && !Array.isArray(value) ? value : {}; }
     catch (_) { state.mistakeTags = {}; }
@@ -487,19 +490,17 @@
     if (state.shelfMissing.length) {
       parts.push('could not read ' + state.shelfMissing.join(', ') + (state.shelfMissing.length === SHELF_HANDLES.length ? '; no swaps were applied' : '; swaps used the other handle only') + ' (press Sync to retry)');
     }
-    if (state.badgeNote && !/^Solved badges follow .*(\(last synced\)| solved · \d)/.test(state.badgeNote)) parts.push(state.badgeNote);
+
     return parts.length ? parts.join(' · ') + '.' : '';
   }
-  // Pull one handle's accepted / failed problem keys out of a user.status payload.
-  function parseSubmissions(payload) {
-    const solved = new Set(), wrong = new Map();
-    ((payload && payload.result) || []).forEach(s => {
-      if (!s.problem || !s.verdict || s.verdict === 'TESTING') return;
-      const key = (s.problem.contestId || 'gym') + '-' + (s.problem.index || '');
-      if (s.verdict === 'OK') solved.add(key);
-      else wrong.set(key, (wrong.get(key) || 0) + 1);
-    });
-    return { solved, wrong };
+  let submissionStateModulePromise;
+  function loadSubmissionStateModule() {
+    if (!submissionStateModulePromise) submissionStateModulePromise = import('./codeforces-submission-state.mjs');
+    return submissionStateModulePromise;
+  }
+  async function parseSubmissions(payload) {
+    const module = await loadSubmissionStateModule();
+    return module.summarizeCodeforcesSubmissions(Array.isArray(payload && payload.result) ? payload.result : []);
   }
   async function fetchHandle(handle, timeoutMs) {
     const client = await import('../competition/codeforces-api.mjs');
@@ -514,6 +515,16 @@
     } finally {
       clearTimeout(timeoutId);
     }
+  }
+  async function fetchLinkedHandle(handle, timeoutMs) {
+    const client = await import('../competition/codeforces-api.mjs');
+    const module = await loadSubmissionStateModule();
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs || 240000);
+    try {
+      const submissions = await client.fetchAllCodeforcesSubmissions(handle, { signal: controller.signal, pageSize: 1000, maxPages: 100 });
+      return module.summarizeCodeforcesSubmissions(submissions);
+    } finally { clearTimeout(timeoutId); }
   }
   // SHELF: solved keys of the two fixed handles. Each is fetched once and then reused
   // from the saved snapshot, so the list does not reshuffle on every Sync.
@@ -532,40 +543,63 @@
     return { excluded, missing };
   }
   // BADGES: the handle linked on the page. `fresh` (the Sync button) always re-fetches.
-  async function loadBadges(fresh) {
+  function snapshotTimeLabel(snapshot) {
+    const timestamp = Date.parse(snapshot && snapshot.capturedAt || '');
+    return Number.isFinite(timestamp) ? ' (last synced ' + new Date(timestamp).toLocaleString() + ')' : '';
+  }
+  // A complete paginated history is required before a problem can be called Unsubmitted.
+  // Version-1 snapshots contain only the former 10,000-submission window and are never complete.
+  async function loadBadges() {
     const handle = linkedHandle();
     state.badgeHandle = handle;
     if (!handle) {
-      state.solved = new Set();
-      state.wrong = new Map();
-      state.badgeNote = 'no handle is linked, so Solved badges are unavailable';
+      state.submitted = new Set(); state.solved = new Set(); state.wrong = new Map();
+      state.submissionHistoryComplete = false; state.badgeState = 'unavailable';
+      state.badgeNote = 'Link a Codeforces handle and sync to identify Unsubmitted problems. No problem is marked Unsubmitted without verified submission history.';
       return false;
     }
     const snapshot = readReplacementSnapshot();
     const snapshotMatches = !!snapshot && sameHandle(snapshot.handle, handle);
-    if (!fresh && snapshotMatches) {
-      state.solved = snapshot.solved;
-      state.wrong = snapshot.wrong;
-      state.badgeNote = 'Solved badges follow ' + handle + ' (last synced)';
-      return true;
+    if (snapshotMatches) {
+      state.submitted = snapshot.submitted; state.solved = snapshot.solved; state.wrong = snapshot.wrong;
+      state.submissionHistoryComplete = snapshot.complete; state.badgeState = 'stale';
+      state.badgeNote = snapshot.complete
+        ? 'Using the last complete submission history for ' + handle + snapshotTimeLabel(snapshot) + ' while a fresh sync runs.'
+        : 'The saved history for ' + handle + ' is an older partial snapshot' + snapshotTimeLabel(snapshot) + '; Unsubmitted stays disabled until a full sync succeeds.';
+    } else {
+      state.submitted = new Set(); state.solved = new Set(); state.wrong = new Map();
+      state.submissionHistoryComplete = false; state.badgeState = 'loading';
+      state.badgeNote = 'Fetching the complete submission history for ' + handle + '…';
     }
     try {
-      const fetched = await fetchHandle(handle);
-      state.solved = fetched.solved;
-      state.wrong = fetched.wrong;
-      persistReplacementSnapshot(fetched.solved, fetched.wrong, handle);
-      state.badgeNote = 'Solved badges follow ' + handle + ' · ' + fetched.solved.size.toLocaleString() + ' solved · ' + fetched.wrong.size.toLocaleString() + ' attempted';
+      const fetched = await fetchLinkedHandle(handle, 240000);
+      if (!sameHandle(linkedHandle(), handle)) {
+        state.submitted = new Set(); state.solved = new Set(); state.wrong = new Map();
+        state.submissionHistoryComplete = false; state.badgeState = 'unavailable';
+        state.badgeNote = 'The linked Codeforces handle changed during sync. Sync again to load the active account history.';
+        return false;
+      }
+      state.submitted = fetched.submitted; state.solved = fetched.solved; state.wrong = fetched.wrong;
+      state.submissionHistoryComplete = true; state.badgeState = 'fresh';
+      const snapshotSaved = persistReplacementSnapshot(fetched, handle);
+      state.badgeNote = 'Full submission history for ' + handle + ' synced · ' + fetched.submitted.size.toLocaleString() + ' attempted problems · ' + fetched.solved.size.toLocaleString() + ' officially solved.' + (snapshotSaved ? '' : ' This history could not be cached for offline use; sync again when online.');
       return true;
     } catch (error) {
+      if (!sameHandle(linkedHandle(), handle)) {
+        state.submitted = new Set(); state.solved = new Set(); state.wrong = new Map();
+        state.submissionHistoryComplete = false; state.badgeState = 'unavailable';
+        state.badgeNote = 'The linked Codeforces handle changed during sync. Sync again to load the active account history.';
+        return false;
+      }
       if (snapshotMatches) {
-        state.solved = snapshot.solved;
-        state.wrong = snapshot.wrong;
-        state.badgeNote = 'could not refresh ' + handle + ' (' + (error.message || 'request failed') + '); showing the last synced badges';
+        state.submitted = snapshot.submitted; state.solved = snapshot.solved; state.wrong = snapshot.wrong;
+        state.submissionHistoryComplete = snapshot.complete; state.badgeState = 'stale';
+        state.badgeNote = 'Could not refresh ' + handle + ' (' + (error.message || 'request failed') + '); showing the last ' + (snapshot.complete ? 'complete' : 'partial') + ' saved history' + snapshotTimeLabel(snapshot) + '.' + (snapshot.complete ? ' Unsubmitted reflects the last successful sync.' : ' Unsubmitted remains disabled.');
         return true;
       }
-      state.solved = new Set();
-      state.wrong = new Map();
-      state.badgeNote = 'solved badges unavailable: ' + (error.message || 'request failed');
+      state.submitted = new Set(); state.solved = new Set(); state.wrong = new Map();
+      state.submissionHistoryComplete = false; state.badgeState = 'unavailable';
+      state.badgeNote = 'Submission history unavailable for ' + handle + ': ' + (error.message || 'request failed') + '. No problem is marked Unsubmitted.';
       return false;
     }
   }
@@ -581,13 +615,16 @@
 
     try {
       status('Loading the official Codeforces problem catalogue…');
+      state.submitted = new Set();
       state.solved = new Set();
       state.wrong = new Map();
+      state.submissionHistoryComplete = false;
+      state.badgeState = 'loading';
       state.shelfMissing = [];
       state.badgeNote = '';
 
       const shelfPromise = loadShelfExclusions(fresh === true);
-      const badgePromise = loadBadges(fresh === true);
+      const badgePromise = loadBadges();
       const result = await api('problemset.problems', {}, { signal: catalogueController.signal });
       if (!result || !Array.isArray(result.problems)) {
         throw new Error('Codeforces returned an invalid problem catalogue.');
@@ -630,6 +667,10 @@
       clearTimeout(catalogueTimeout);
       state.loading = false;
       $('cf-sync-codeforces').disabled = false;
+      if (state.refreshAfterCurrentLoad) {
+        state.refreshAfterCurrentLoad = false;
+        if (state.badgeState !== 'fresh' || !sameHandle(linkedHandle(), state.badgeHandle)) setTimeout(() => loadProblemset(true), 0);
+      }
     }
   }
   function populateFilters() {
@@ -653,8 +694,9 @@
       if (search && !(p.name || '').toLowerCase().includes(search) && !(String(p.contestId) + (p.index || '')).toLowerCase().includes(search)) return false;
       const key = (p.contestId || 'gym') + '-' + (p.index || '');
       if (statusFilter === 'solved' && !state.solved.has(key)) return false;
-      if (statusFilter === 'unsolved' && (state.solved.has(key) || state.wrong.has(key))) return false;
-      if (statusFilter === 'wrong' && !state.wrong.has(key)) return false;
+      if (statusFilter === 'unsolved' && (!state.submissionHistoryComplete || state.submitted.has(key))) return false;
+      if (statusFilter === 'attempted' && (!state.submitted.has(key) || state.solved.has(key))) return false;
+      if (statusFilter === 'revisit' && !state.revisit.has(key)) return false;
       if (statusFilter === 'saved' && !state.saved.has(key)) return false;
       if (statusFilter === 'noted' && !noteFor(key).trim()) return false;
       if (mistakeFilter && !mistakeTagsFor(key).includes(mistakeFilter)) return false;
@@ -662,14 +704,45 @@
     });
     return sortProblemRows(rows, sort);
   }
+  function renderStatusTabs() {
+    const select = $('cf-status-filter');
+    const hasHistory = state.badgeState === 'fresh' || state.badgeState === 'stale';
+    const options = select ? [...select.options] : [];
+    options.forEach(option => {
+      if (option.value === 'unsolved') option.disabled = !state.submissionHistoryComplete;
+      if (option.value === 'attempted' || option.value === 'solved') option.disabled = !hasHistory;
+    });
+    if (select && ((select.value === 'unsolved' && !state.submissionHistoryComplete) || ((select.value === 'attempted' || select.value === 'solved') && !hasHistory))) select.value = 'all';
+    const counts = { all: state.problems.length, unsolved: state.submissionHistoryComplete ? 0 : null, attempted: hasHistory ? 0 : null, solved: hasHistory ? 0 : null, revisit: 0, saved: 0 };
+    state.problems.forEach(problem => {
+      const key = problemKey(problem);
+      if (state.submissionHistoryComplete && !state.submitted.has(key)) counts.unsolved += 1;
+      if (hasHistory && state.submitted.has(key) && !state.solved.has(key)) counts.attempted += 1;
+      if (hasHistory && state.solved.has(key)) counts.solved += 1;
+      if (state.revisit.has(key)) counts.revisit += 1;
+      if (state.saved.has(key)) counts.saved += 1;
+    });
+    document.querySelectorAll('[data-cf-status-tab]').forEach(button => {
+      const filter = button.dataset.cfStatusTab;
+      const disabled = filter === 'unsolved' ? !state.submissionHistoryComplete : (filter === 'attempted' || filter === 'solved') ? !hasHistory : false;
+      button.disabled = disabled;
+      button.setAttribute('aria-pressed', String(select && select.value === filter));
+      const count = button.querySelector('[data-status-count]');
+      if (count) count.textContent = counts[filter] == null ? '—' : counts[filter].toLocaleString();
+    });
+    const note = $('cf-submission-status');
+    if (note) { note.textContent = state.badgeNote || 'Submission status is not available until a linked Codeforces account is synced.'; note.dataset.state = state.badgeState; }
+  }
+
   function render() {
     if (!state.loaded) return;
+    renderStatusTabs();
     const rows = filtered(), pages = Math.max(1, Math.ceil(rows.length / state.pageSize));
     state.page = Math.min(state.page, pages - 1);
     const slice = rows.slice(state.page * state.pageSize, (state.page + 1) * state.pageSize);
     $('cf-result-count').textContent = rows.length.toLocaleString() + ' matching problems';
     $('cf-problem-list').innerHTML = slice.map(p => {
-      const key = (p.contestId || 'gym') + '-' + (p.index || ''), solved = state.solved.has(key), wrongCount=state.wrong.get(key)||0, saved = state.saved.has(key);
+      const key = (p.contestId || 'gym') + '-' + (p.index || ''), solved = state.solved.has(key), submitted = state.submitted.has(key), wrongCount=state.wrong.get(key)||0, saved = state.saved.has(key), revisit = state.revisit.has(key);
       const tags = (p.tags || []).map(tag => '<span class="cf-chip">' + esc(tag) + '</span>').join('');
       const ratingLabel = Number.isFinite(p.rating) ? String(p.rating) : 'Unrated';
       const tierLabels = {core:'Core', popular:'Popular', recent:'Recent', niche:'Niche'};
@@ -678,10 +751,11 @@
       const tagsDisclosure = tags ? '<details class="cf-problem-tags"><summary>Tags</summary><div>' + tags + '</div></details>' : '';
       const isGym = Number(p.contestId) >= 100000;
       const url = p.contestId ? (isGym ? 'https://codeforces.com/gym/' + p.contestId + '/problem/' : 'https://codeforces.com/problemset/problem/' + p.contestId + '/') + encodeURIComponent(p.index || '') : 'https://codeforces.com/problemset';
-      const progressLabel=solved?'Solved':wrongCount?'Wrong submissions ('+wrongCount+')':'Unsolved';
-      const progressClass=solved?'solved':wrongCount?'wrong':'unsolved';
+      const progressLabel=solved?'Solved':submitted?'Attempted':state.submissionHistoryComplete?'Unsubmitted':state.badgeState==='loading'?'Checking':'Unknown';
+      const progressClass=solved?'solved':submitted?'attempted':state.submissionHistoryComplete?'unsolved':'unknown';
       const wrongBadge=solved&&wrongCount?'<span class="cf-chip wrong">'+wrongCount+' failed before solve</span>':'';
-      return '<article class="cf-problem-card cf-problem-row"><div class="cf-problem-main"><a class="cf-problem-title" href="' + url + '" target="_blank" rel="noopener noreferrer">' + esc(p.name) + ' ↗</a><div class="cf-problem-meta"><span class="cf-chip rating">' + ratingLabel + '</span>' + curationChip + '<span class="cf-chip">' + esc(p.contestId || 'Gym') + ' · ' + esc(p.index || '') + '</span><span class="cf-chip ' + progressClass + '">' + progressLabel + '</span>' + wrongBadge + tagsDisclosure + '</div></div><div class="cf-problem-right"><label class="cf-offline-select"><input type="checkbox" data-offline-select="' + esc(key) + '" aria-label="Select ' + esc(p.name) + ' for offline download"><span>Offline</span></label><button class="cf-offline-download" type="button" data-offline-download="' + esc(key) + '">↓ Download</button><button class="cf-practice-open" type="button" data-practice-key="' + esc(key) + '" aria-label="Solve ' + esc(p.name) + ' in Limitless">Solve here ↗</button><button class="cf-save-problem" type="button" data-save="' + esc(key) + '" aria-pressed="' + saved + '">' + (saved ? '★ Saved' : '☆ Save') + '</button>' + mistakeTagControls(key) + noteControls(key) + '</div></article>';
+      const revisitChip = revisit ? '<span class="cf-chip revisit">Revisit</span>' : '';
+      return '<article class="cf-problem-card cf-problem-row" data-problem-key="' + esc(key) + '"><div class="cf-problem-main"><a class="cf-problem-title" href="' + url + '" target="_blank" rel="noopener noreferrer">' + esc(p.name) + ' ↗</a><div class="cf-problem-meta"><span class="cf-chip rating">' + ratingLabel + '</span>' + curationChip + '<span class="cf-chip">' + esc(p.contestId || 'Gym') + ' · ' + esc(p.index || '') + '</span><span class="cf-chip ' + progressClass + '">' + progressLabel + '</span>' + wrongBadge + revisitChip + tagsDisclosure + '</div></div><div class="cf-problem-right"><label class="cf-offline-select"><input type="checkbox" data-offline-select="' + esc(key) + '" aria-label="Select ' + esc(p.name) + ' for offline download"><span>Offline</span></label><button class="cf-offline-download" type="button" data-offline-download="' + esc(key) + '">↓ Download</button><button class="cf-practice-open" type="button" data-practice-key="' + esc(key) + '" aria-label="Solve ' + esc(p.name) + ' in Limitless">Solve here ↗</button><button class="cf-revisit-problem" type="button" data-revisit="' + esc(key) + '" aria-pressed="' + revisit + '">' + (revisit ? '✓ Revisit' : '↻ Revisit') + '</button><button class="cf-save-problem" type="button" data-save="' + esc(key) + '" aria-pressed="' + saved + '">' + (saved ? '★ Saved' : '☆ Save') + '</button>' + mistakeTagControls(key) + noteControls(key) + '</div></article>';
     }).join('') || '<p class="cf-empty">No problems match these filters. Try widening the rating range or removing a tag.</p>';
     $('cf-page-label').textContent = 'Page ' + (state.page + 1) + ' of ' + pages;
     $('cf-prev-page').disabled = state.page === 0;
@@ -714,6 +788,11 @@
       const problem = state.problems.find(row => problemKey(row) === button.dataset.practiceKey);
       if (problem && window.LimitlessCodeforcesPractice) window.LimitlessCodeforcesPractice.open(problem);
     }));
+    $('cf-problem-list').querySelectorAll('[data-revisit]').forEach(button => button.addEventListener('click', () => {
+      const key = button.dataset.revisit;
+      if (state.revisit.has(key)) state.revisit.delete(key); else state.revisit.add(key);
+      persistSaved(); render();
+    }));
     $('cf-problem-list').querySelectorAll('[data-save]').forEach(button => button.addEventListener('click', () => {
       const key = button.dataset.save;
       if (state.saved.has(key)) state.saved.delete(key); else state.saved.add(key);
@@ -723,6 +802,11 @@
   }
   function bindFilters() {
     ['cf-rating-min','cf-rating-max','cf-include-unrated','cf-tag-filter','cf-category-filter','cf-search','cf-status-filter','cf-sort','cf-mistake-filter'].forEach(id => $(id).addEventListener(id === 'cf-search' ? 'input' : 'change', () => { state.page = 0; render(); }));
+    document.querySelectorAll('[data-cf-status-tab]').forEach(button => button.addEventListener('click', () => {
+      if (button.disabled) return;
+      $('cf-status-filter').value = button.dataset.cfStatusTab;
+      state.page = 0; render();
+    }));
     $('cf-rating-preset').addEventListener('change', () => {
       const preset = $('cf-rating-preset').value;
       if (preset === 'custom') return;
@@ -749,8 +833,23 @@
     // Supabase hydrates localStorage a moment after the page starts (and again after sign-in
     // or when the tab returns to the foreground). Re-read everything we keep in memory, so a
     // later write never saves a stale copy over the account's cloud data.
+    window.addEventListener('online', () => {
+      if (state.loading) state.refreshAfterCurrentLoad = true;
+      else loadProblemset(true);
+    });
+    window.addEventListener('storage', event => {
+      if (event.key !== 'limitless.competition.linked-accounts.v1') return;
+      if (state.loading) state.refreshAfterCurrentLoad = true;
+      else loadProblemset(true);
+    });
     window.addEventListener('limitless:cloud-sync-hydrated', () => {
+      const handleChanged = !sameHandle(linkedHandle(), state.badgeHandle);
       readSaved(); readMistakeTags(); readNotes();
+      if (handleChanged) {
+        if (state.loading) state.refreshAfterCurrentLoad = true;
+        else loadProblemset(true);
+        return;
+      }
       const active = document.activeElement;
       if (active && active.classList && active.classList.contains('cf-note-text')) return; // don't steal focus mid-typing
       render();
