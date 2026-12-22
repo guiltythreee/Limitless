@@ -108,7 +108,7 @@ These corrections affect the synthetic test fixture only. Production reads curre
 - The live 3300–3500 bands remain dynamic Popular/Recent/Niche because the current feed has no older Core candidates there. The 3400 band currently has only 30 problems total.
 - Up to 40 Popular and up to 30 Recent problems are selected per exact rating when the live API has enough eligible rows. Sparse bands may have fewer; the 250-per-exact-rating cap and rolling windows are unchanged.
 - The deterministic selector fixture now includes all 173 Core keys with their current official ratings and checks no duplicate identities, Core presence, the 100/200/100 brackets, Popular/Recent quotas and the 250 cap.
-- [Live P6 run #51023306594](https://github.com/guiltythreee/Limitless/actions/runs/51023306594) passed the Codeforces practice/offline-library contract job. Full P6, Open Source tooling, Agent PR evidence and dashboard checks are still pending.
+- [Live P6 run #51023306594](https://github.com/guiltythreee/Limitless/actions/runs/51023306594) passed the Codeforces practice/offline-library contract job. Full P6, Open Source tooling, Agent PR evidence and dashboard checks are still pending. The branch-only audit hook was removed after capturing this report; the final PR does not retain a dead workflow condition.
 
 **Editorial boundary:** The Core set now covers the established standards identified by this targeted rating-band audit, but this is not a manual item-by-item editorial review of every live problem. Keep popularity ordering separate from expert judgement of canonical importance.
 
