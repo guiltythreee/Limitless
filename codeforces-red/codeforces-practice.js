@@ -288,15 +288,22 @@
     try {
       const current = await store?.getDraft?.(problem, 'cpp17');
       if (activeProblem !== problem || generation !== draftGeneration) return;
-      if (editor.value !== editorValueAtStart) {
-        draftRevision = current?.revision || 0;
-        draftSavedSource = current?.sourceCode || '';
-        void persistDraft(problem, editor.value, generation);
-        return;
-      }
       const mirrorSource = typeof mirror?.sourceCode === 'string' ? mirror.sourceCode : legacy;
       const mirrorTime = Date.parse(mirror?.updatedAt || '');
       const currentTime = Date.parse(current?.updatedAt || '');
+      if (editor.value !== editorValueAtStart) {
+        if (!current && mirrorSource) {
+          const migrated = await store?.saveDraft?.(problem, { sourceCode: mirrorSource, baseRevision: 0, writerId: draftWriterId, language: 'cpp17' });
+          if (activeProblem !== problem || generation !== draftGeneration) return;
+          if (migrated?.status === 'conflict') { showDraftConflict(migrated.conflict); return; }
+          if (migrated?.status === 'saved') { draftRevision = migrated.record.revision; draftSavedSource = mirrorSource; }
+        } else {
+          draftRevision = current?.revision || 0;
+          draftSavedSource = current?.sourceCode || '';
+        }
+        void persistDraft(problem, editor.value, generation);
+        return;
+      }
       if (current && typeof mirrorSource === 'string' && mirrorSource !== current.sourceCode
         && Number.isFinite(mirrorTime) && mirrorTime > (Number.isFinite(currentTime) ? currentTime : 0)) {
         $('cf-practice-code').value = mirrorSource;
