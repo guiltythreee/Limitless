@@ -12,6 +12,7 @@ export function buildBackup(state, annotations, fingerprints, attachments = []) 
     version: BACKUP_VERSION,
     books: state.books,
     done: state.done,
+    reading: state.reading || {},
     annotations,
     fingerprints,
     attachments
