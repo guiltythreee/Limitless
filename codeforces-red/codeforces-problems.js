@@ -190,7 +190,8 @@
     // composite identity instead of assuming their array positions always correspond.
     const solvedCounts = new Map();
     stats.forEach(stat => {
-      if (!stat) return;
+      // Some problemset entries have no contestId; retain positional fallback for those.
+      if (!stat || stat.contestId == null || typeof stat.index !== 'string') return;
       const key = problemKey(stat);
       const solvedCount = Number(stat.solvedCount);
       if (!Number.isFinite(solvedCount) || solvedCount < 0) return;
@@ -207,7 +208,10 @@
     const buckets = new Map();
     problems.forEach((problem, index) => {
       if (!problem || !Number.isFinite(problem.rating)) return;
-      const row = {...problem, catalogueSolvedCount: solvedCounts.get(problemKey(problem)) || 0};
+      const keyedCount = solvedCounts.get(problemKey(problem));
+      const positionalCount = Number(stats[index] && stats[index].solvedCount);
+      const solvedCount = keyedCount ?? (Number.isFinite(positionalCount) && positionalCount >= 0 ? positionalCount : 0);
+      const row = {...problem, catalogueSolvedCount: solvedCount};
       if (!buckets.has(problem.rating)) buckets.set(problem.rating, []);
       buckets.get(problem.rating).push(row);
     });
