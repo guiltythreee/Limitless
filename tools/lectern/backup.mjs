@@ -99,5 +99,5 @@ export function readBackup(raw) {
   }).filter(file => bookIds.has(file.bookId));
 
   validateBackupPayloads(files, attachments);
-  return { state, annotations, fingerprints, attachments, files };
+  return { state, annotations, fingerprints, attachments, files, filesIncluded: Array.isArray(body.files) };
 }
