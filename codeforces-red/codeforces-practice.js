@@ -293,7 +293,11 @@
         const testCase = testsToRun[index];
         const testLabel = testCase.label || (suiteLabel + ' ' + (index + 1));
         const hasExpected = typeof testCase.output === 'string';
-        const expected = hasExpected ? normalizeSampleOutput(testCase.output) : null;
+        const comparisonMode = testCase.comparisonMode === 'exact' ? 'exact' : 'tokens';
+        const normalizeOutput = value => comparisonMode === 'exact'
+          ? String(value == null ? '' : value).replace(/\\r\\n?/g, '\\n')
+          : normalizeSampleOutput(value);
+        const expected = hasExpected ? normalizeOutput(testCase.output) : null;
         const provider = executionProviderFor(testCase, suiteLabel, source);
         if (!provider) throw new Error('No compatible C++17 execution provider is available for this test.');
         if (provider.requiresNetwork && !navigator.onLine) {
@@ -318,7 +322,7 @@
         if (activeProblem !== problemAtStart || executionGeneration !== generationAtStart) return false;
         if (!result || typeof result.status !== 'string') throw new Error('The selected execution provider returned an invalid result.');
         const status = result.status || 'Unknown status';
-        const actual = normalizeSampleOutput(result.stdout);
+        const actual = normalizeOutput(result.stdout);
         const compileError = result.compileOutput || result.compile_output || '';
         const runtimeError = result.stderr || '';
         const matches = !hasExpected || actual === expected;
@@ -371,6 +375,7 @@
         label: test.label || ('Custom test ' + (index + 1)),
         input: test.input,
         output: test.expectedOutput,
+        comparisonMode: test.comparisonMode || 'tokens',
       })), 'Custom');
       if (activeProblem !== problemAtStart) return;
       setCustomStatus(completed ? 'Custom test run finished. See the execution results above.' : 'Custom test execution did not complete. See the status above.');
