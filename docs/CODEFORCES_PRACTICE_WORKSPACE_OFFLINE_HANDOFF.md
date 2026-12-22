@@ -558,6 +558,7 @@ PR #1250 supplies candidate draft recovery and should merge before PR #1247. The
 - Learners can restore the generator settings and budgets from a prior run. The current candidate and reference must be reviewed before rerunning; source snapshots are not duplicated into run history.
 - History is appended to the existing per-problem stress-settings localStorage record. No new database, IndexedDB store, cloud-sync record or compiler/provider is introduced.
 - Candidate and reference source are excluded from history snapshots. The reference continues to live only in the existing per-problem local settings record; history itself remains browser-profile-local.
-- The same history view is added to embedded and standalone workspace entry points.
-- The existing stress-settings test suite is extended for the 20-entry bound, malformed records, preservation across settings saves and source exclusion. Tests are deferred until the implementation batch is complete.
+- The same history view is added to embedded and standalone workspace entry points. Execution outcomes retain distinct reference/candidate errors and timeouts.
+- The existing stress comparison engine now provides Unicode-safe first-difference segments. Both normal sample/custom-test results and differential stress results highlight the first differing character; an explicit end marker identifies the shorter output. Dark/light theme styles are included.
+- The existing stress-settings test suite is extended for the 20-entry bound, malformed records, preservation across settings saves, source exclusion, failure-status retention, Unicode segmentation and practice UI wiring. Tests are deferred until the implementation batch is complete.
 - No production deployment. Local stress execution remains disabled until the validated local compiler provider is available.
