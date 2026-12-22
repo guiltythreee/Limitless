@@ -319,14 +319,17 @@
     draftSavedSource = '';
     draftSavedAt = '';
     draftLastSaveStatus = 'saved';
-    hideDraftConflict();
+    draftConflict = null;
+    const editor = $('cf-practice-code');
+    const conflictPanel = $('cf-practice-draft-conflict');
+    if (conflictPanel) conflictPanel.hidden = true;
+    if (editor) editor.disabled = true;
     const store = window.LimitlessCodeforcesOffline;
     const fallback = readDraftMirror(problem);
     setDraftStatus('Loading saved draft…');
     try {
       const current = await store?.getDraft?.(problem, 'cpp17');
       if (activeProblem !== problem || generation !== draftGeneration) return;
-      const editor = $('cf-practice-code');
       if (draftInputGeneration !== inputAtStart) {
         draftRevision = current?.revision || 0;
         draftSavedSource = current?.sourceCode || '';
@@ -430,6 +433,7 @@
       const conflicts = await store?.listDraftConflicts?.(problem, 'cpp17') || [];
       if (activeProblem !== problem || generation !== draftGeneration) return;
       if (conflicts.length && !draftConflict) showDraftConflict(conflicts[0]);
+      if (!draftConflict && editor) editor.disabled = false;
       await renderDraftHistory(problem);
     } catch (error) {
       if (activeProblem !== problem || generation !== draftGeneration) return;
@@ -446,7 +450,10 @@
       try {
         const conflicts = await store?.listDraftConflicts?.(problem, 'cpp17') || [];
         if (activeProblem === problem && generation === draftGeneration && conflicts.length) showDraftConflict(conflicts[0]);
-      } catch {}
+        else if (activeProblem === problem && generation === draftGeneration && !draftConflict && editor) editor.disabled = false;
+      } catch {
+        if (activeProblem === problem && generation === draftGeneration && !draftConflict && editor) editor.disabled = false;
+      }
     }
   }
   function persistDraft(problem, sourceCode, generation) {
