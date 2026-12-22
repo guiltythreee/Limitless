@@ -35,6 +35,7 @@ The runtime is approximately 42.5 MiB; all three assets are below the static sin
 - The shared GNU++17 corpus in `../wasm-compat/fixtures.json` is first validated against native `g++ -std=gnu++17`, then against this browser runtime.
 - The portable corpus explicitly exercises ordered `std::map` and hashed `std::unordered_map` operations (`operator[]`, `try_emplace`, lookup, ordered iteration, `lower_bound`, erase and reserve); both are standard C++17 requirements, not optional GNU extensions.
 - A second compatibility fixture exercises common header families through `bits/stdc++.h`: `list`, `forward_list`, `string_view`, `any`, `bitset`, and `valarray`.
+- The GNU-extension fixture covers `__int128` and common compiler builtins. This is distinct from GNU libstdc++-only PBDS, which remains unsupported by this libc++ sysroot.
 - `bits/stdc++.h` is provided as a shim over the headers available in the WASI libc++ sysroot.
 - The shim now exposes a broader common C++17 header set, including associative containers, `list`/`forward_list`, stream headers, `string_view`, `any`, `variant`, `regex`, and numeric utilities. Threading headers remain outside the single-threaded WASI target.
 - GNU PBDS is explicitly remote-only. Other compiler/library differences are recorded by the corpus; this is not libstdc++ parity.
