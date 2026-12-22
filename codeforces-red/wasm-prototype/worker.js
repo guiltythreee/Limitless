@@ -46,6 +46,7 @@ const modules = new Map();
 const shims = new Map();     // target -> exception/debug object path
 const cwdShims = new Map();  // target -> process-working-directory object path
 let memoryTelemetry = null;
+const objectPathOwners = new Map();
 
 function recordMemory(target, wasi, moduleName = null) {
   if (!memoryTelemetry) return;
@@ -275,7 +276,22 @@ function splitFlags(str) {
 }
 
 function objName(path) {
-  return '/work/obj/' + path.replace(/[\/\\]/g, '_').replace(SOURCE_EXT, '') + '.o';
+  // Flattening source paths with slash replacement collides for inputs such as
+  // a/b.cpp and a_b.cpp. Hash the complete UTF-8 path and fail closed on the
+  // (extremely unlikely) event of a 64-bit collision.
+  let hash = 0xcbf29ce484222325n;
+  const prime = 0x100000001b3n;
+  for (const byte of new TextEncoder().encode(path)) {
+    hash ^= BigInt(byte);
+    hash = BigInt.asUintN(64, hash * prime);
+  }
+  const key = hash.toString(16).padStart(16, '0');
+  const previous = objectPathOwners.get(key);
+  if (previous && previous !== path) {
+    throw new Error('Source object path hash collision between ' + previous + ' and ' + path);
+  }
+  objectPathOwners.set(key, path);
+  return '/work/obj/' + key + '.o';
 }
 
 function includeDirs(files) {
@@ -490,10 +506,13 @@ async function validateProjectFiles(files, stdin, args) {
     const parts = path.split('/');
     if (parts.length > limits.pathDepth) throw new Error(path + ' exceeds the 16-level path depth limit.');
     if (seen.has(path)) throw new Error('Duplicate project path: ' + path);
-    seen.add(path);
+    if (directories.has(path)) throw new Error(path + ' conflicts with a directory required by another project file.');
     for (let depth = 1; depth < parts.length; depth++) {
-      directories.add(parts.slice(0, depth).join('/'));
+      const parent = parts.slice(0, depth).join('/');
+      if (seen.has(parent)) throw new Error(parent + ' is a file and cannot also be a project directory.');
+      directories.add(parent);
     }
+    seen.add(path);
     if (directories.size > limits.directories) throw new Error('Project exceeds the 128-directory limit.');
     const bytes = encoder.encode(file.content).byteLength;
     if (bytes > limits.fileBytes) throw new Error(path + ' exceeds the 256 KiB per-file source limit.');
@@ -519,6 +538,7 @@ async function build(payload) {
     compilerByModule: {},
     guestPeakBytes: 0,
   };
+  objectPathOwners.clear();
   await validateProjectFiles(payload?.files, payload?.stdin, payload?.args);
   const { files, stdin } = payload;
   const opts = payload.options || {};
