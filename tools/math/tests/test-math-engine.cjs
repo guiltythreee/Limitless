@@ -177,8 +177,15 @@ assert.equal(taughtAdd.teaching.hints.length,3);
 assert.ok(taughtAdd.teaching.solution.length>=2);
 assert.ok(taughtAdd.teaching.solution[taughtAdd.teaching.solution.length-1].includes(taughtAdd.answerText),
   'addition worked solution must conclude with the generated answer');
-assert.equal(TeachingContent.build({skill:'Subtraction',expr:'100-1'}),null,
-  'unsupported families must not receive invented explanations');
+const taughtSub=TeachingContent.build({skill:'Subtraction',expr:'1005-7'});
+assert.equal(taughtSub.version,TeachingContent.VERSION);
+assert.equal(taughtSub.hints.length,3);
+assert.ok(taughtSub.solution.some(step=>step.includes('zero columns between become 9')),
+  'borrowing through zero must explain the regrouping chain');
+assert.ok(taughtSub.solution[taughtSub.solution.length-1].includes('998'),
+  'subtraction worked solution must conclude with the generated answer');
+assert.equal(TeachingContent.build({skill:'Subtraction',expr:'5-7'}),null,
+  'unsupported negative subtraction must not receive an invented explanation');
 const subFeatures=E.GENERATORS.sub(E.makeRng(0xC0FFEE),{da:3,db:3}).questionFeatures;
 assert.ok(Number.isInteger(subFeatures.borrowColumns)&&subFeatures.borrowColumns>=0);
 assert.ok(Number.isInteger(subFeatures.borrowThroughZeroColumns)&&subFeatures.borrowThroughZeroColumns>=0);
