@@ -351,6 +351,7 @@
         fd_prestat_get(fd, ptr) {
           const name = self_.preopens.get(fd);
           if (name === undefined) return E.BADF;
+          if (self_.onPathOpen) self_.onPathOpen({ syscall: 'fd_prestat_get', fd, name });
           self_.view.setUint8(ptr, 0); // preopentype: dir
           self_.view.setUint32(ptr + 4, new TextEncoder().encode(name).length, true);
           return ok;
@@ -359,6 +360,7 @@
         fd_prestat_dir_name(fd, ptr, len) {
           const name = self_.preopens.get(fd);
           if (name === undefined) return E.BADF;
+          if (self_.onPathOpen) self_.onPathOpen({ syscall: 'fd_prestat_dir_name', fd, name, len });
           const bytes = new TextEncoder().encode(name);
           self_.u8.set(bytes.subarray(0, len), ptr);
           return ok;
@@ -587,10 +589,10 @@
           const rawPath = self_.readString(pathPtr, pathLen);
           const path = self_.resolve(dirfd, rawPath);
           const traceOpen = (code) => {
-            if (self_.onPathOpen && /large\.bin|cwd-relative/.test(rawPath)) {
+            if (self_.onPathOpen) {
               const [parent] = self_.fs.parentOf(path);
               self_.onPathOpen({
-                dirfd, rawPath, path, oflags, code,
+                syscall: 'path_open', dirfd, rawPath, path, oflags, code,
                 parentExists: Boolean(parent),
                 preopenPath: self_.preopens.get(3) || null,
               });
