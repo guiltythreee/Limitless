@@ -406,6 +406,21 @@ try {
       revision: initialDraft?.revision, status: initialDraftStatus, pageErrors, trace
     }));
   }
+  const unchangedInputRevision = initialDraft.revision;
+  await page.locator("#cf-practice-code").evaluate(editor => editor.dispatchEvent(new Event("input", { bubbles: true })));
+  await page.waitForTimeout(600);
+  const unchangedInputDraft = await page.evaluate(async () => ({
+    draft: await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" }),
+    status: document.getElementById("cf-practice-save-status")?.textContent || ""
+  }));
+  if (unchangedInputDraft.draft?.revision !== unchangedInputRevision
+    || normalizeSource(unchangedInputDraft.draft?.sourceCode) !== normalizeSource(code)
+    || !unchangedInputDraft.status.includes("Saved locally · revision")) {
+    fail("an unchanged editor input created a new draft revision or lost the saved status: " + JSON.stringify({
+      beforeRevision: unchangedInputRevision, afterRevision: unchangedInputDraft.draft?.revision,
+      status: unchangedInputDraft.status
+    }));
+  }
   await page.locator("#cf-practice-draft-history summary").click();
   await page.locator("#cf-practice-draft-version-name").fill("Known-good addition");
   await page.locator("#cf-practice-draft-save-version").click();
