@@ -3,6 +3,10 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
 const workbench = require("../codeforces-red/codeforces-stress-workbench.js");
+const stressSource = fs.readFileSync(require.resolve("../codeforces-red/codeforces-stress.js"), "utf8");
+const stressWindow = {};
+vm.runInNewContext(stressSource, { window: stressWindow });
+const stress = stressWindow.LimitlessCodeforcesStress;
 
 function memoryStorage() {
   const data = new Map();
@@ -136,19 +140,21 @@ test("the standalone coding workspace loads the workbench and offline problems n
   const ui = html.indexOf("./codeforces-stress-workbench.js");
   assert.ok(engine >= 0 && generators > engine && ui > generators);
   assert.match(practice, /detail: pack\.problem/);
+  assert.match(practice, /compareOutputs\?\.\(expected, actual, 'exact'\)/);
+  assert.match(practice, /renderComparedOutput\(expected, firstDifferenceIndex\)/);
 });
 
 test("first-difference segments highlight complete Unicode characters and output endings", () => {
-  assert.deepEqual(workbench.differenceSegments("abXcd", 2), {
+  assert.deepEqual({ ...stress.differenceSegments("abXcd", 2) }, {
     before: "ab", character: "X", after: "cd", atEnd: false
   });
-  assert.deepEqual(workbench.differenceSegments("ab😀z", 3), {
+  assert.deepEqual({ ...stress.differenceSegments("ab😀z", 3) }, {
     before: "ab", character: "😀", after: "z", atEnd: false
   });
-  assert.deepEqual(workbench.differenceSegments("short", 5), {
+  assert.deepEqual({ ...stress.differenceSegments("short", 5) }, {
     before: "short", character: "", after: "", atEnd: true
   });
-  assert.deepEqual(workbench.differenceSegments("unchanged", -1), {
+  assert.deepEqual({ ...stress.differenceSegments("unchanged", -1) }, {
     before: "unchanged", character: "", after: "", atEnd: false
   });
 });
