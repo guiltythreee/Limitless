@@ -83,15 +83,20 @@ export function readBackup(raw) {
     .filter(a => a && [a.id, a.annotationId, a.name, a.type, a.dataBase64].every(text) && a.id && kept.has(a.annotationId))
     .map(a => ({ id: a.id, annotationId: a.annotationId, name: a.name, type: a.type, dataBase64: a.dataBase64 }));
 
-  const files = (Array.isArray(body.files) ? body.files : [])
-    .filter(file => file && text(file.bookId) && bookIds.has(file.bookId) &&
-      text(file.name) && text(file.type) && text(file.fingerprint) &&
-      text(file.dataBase64) && file.dataBase64.length > 0 &&
-      isBase64(file.dataBase64))
-    .map(file => ({
+  if (body.files !== undefined && !Array.isArray(body.files)) {
+    throw fail('invalid-backup', 'The PDF file list in this backup is invalid.');
+  }
+  const files = (body.files || []).map(file => {
+    if (!file || !text(file.bookId) || !text(file.name) || !text(file.type) ||
+      !text(file.fingerprint) || !text(file.dataBase64) || !file.dataBase64.length ||
+      !isBase64(file.dataBase64)) {
+      throw fail('invalid-backup', 'A PDF in this backup is incomplete or corrupted.');
+    }
+    return {
       bookId: file.bookId, name: file.name, type: file.type,
       fingerprint: file.fingerprint, dataBase64: file.dataBase64
-    }));
+    };
+  }).filter(file => bookIds.has(file.bookId));
 
   validateBackupPayloads(files, attachments);
   return { state, annotations, fingerprints, attachments, files };
