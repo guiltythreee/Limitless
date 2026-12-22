@@ -108,6 +108,7 @@ jobs:
           node --check codeforces-red/codeforces-problems.js
           node codeforces-red/catalogue-selection.test.mjs
           node --check codeforces-red/codeforces-practice.js
+          node --check codeforces-red/codeforces-execution.js
           node --check codeforces-red/codeforces-offline.js
           node --check codeforces-red/codeforces-offline-sw.js
           node --check worker.js
