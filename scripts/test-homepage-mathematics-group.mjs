@@ -155,9 +155,11 @@ const branches = [
     ]
   }
 ];
-assert.equal((mathematics.match(/class="math-branch"/g) || []).length, branches.filter(branch => branch.available.length).length, "Only branches with available courses appear");
-assert.equal((mathematics.match(/class="math-subject-card math-subject-available/g) || []).length, 8, "All eight mathematical study routes must be available");
-assert.equal((mathematics.match(/class="math-subject-card math-subject-planned"/g) || []).length, 0, "Planned subjects stay in the internal taxonomy");
+const availableSubjectCount = branches.reduce((total, branch) => total + branch.available.length, 0);
+const plannedSubjectCount = branches.reduce((total, branch) => total + branch.planned.length, 0);
+assert.equal((mathematics.match(/class="math-branch"/g) || []).length, branches.length, "All nine mathematical branches must remain visible");
+assert.equal((mathematics.match(/class="math-subject-card math-subject-available/g) || []).length, availableSubjectCount, "Every available mathematical study route must remain clickable");
+assert.equal((mathematics.match(/class="math-subject-card math-subject-planned"/g) || []).length, plannedSubjectCount, "Every planned subject must have a Coming Soon card");
 assert.ok(mathematics.includes("<h1>Mathematics</h1>"));
 assert.ok(mathematics.includes('href="../" aria-label="Limitless home"'));
 assert.ok(mathematics.includes("<!-- site-nav:start -->") && mathematics.includes("<!-- site-nav:end -->"));
@@ -165,10 +167,6 @@ assert.ok(mathematics.includes("<!-- site-nav:start -->") && mathematics.include
 for (const branch of branches) {
   const marker = '<section class="math-branch" id="' + branch.id + '"';
   const start = mathematics.indexOf(marker);
-  if (!branch.available.length) {
-    assert.equal(start, -1, "Branches without available courses stay in the internal taxonomy");
-    continue;
-  }
   assert.ok(start >= 0, "Missing mathematics branch: " + branch.title);
   const end = mathematics.indexOf("</section>", start);
   assert.ok(end > start, "Unclosed mathematics branch: " + branch.title);
@@ -179,7 +177,16 @@ for (const branch of branches) {
     assert.ok(section.includes("<strong>" + name + "</strong>"), name + " must be nested under " + branch.title);
   }
   for (const name of branch.planned) {
-    assert.ok(!section.includes("<strong>" + name + "</strong>"), name + " stays in the internal taxonomy");
+    const label = 'aria-label="' + name + ', coming soon"';
+    const labelIndex = section.indexOf(label);
+    assert.ok(labelIndex >= 0, name + " must have an accessible Coming Soon card");
+    const cardStart = section.lastIndexOf('<div class="math-subject-card math-subject-planned"', labelIndex);
+    const cardEnd = section.indexOf("</div>", labelIndex);
+    assert.ok(cardStart >= 0 && cardEnd > cardStart, name + " must render as a complete non-interactive card");
+    const card = section.slice(cardStart, cardEnd + 6);
+    assert.ok(card.includes('<span class="math-subject-state">Coming Soon</span>'), name + " must be labelled Coming Soon");
+    assert.ok(card.includes("<strong>" + name + "</strong>"), name + " must retain its taxonomy title");
+    assert.ok(!card.includes("href="), name + " must not be clickable before a course is published");
   }
 }
 assert.ok(mathematics.includes('href="../game-theory/"'), "Game Theory must remain available under Applied Mathematics");
