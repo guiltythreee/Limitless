@@ -2,7 +2,7 @@
 
 ## Current checkpoint — 22 December 2026
 
-**Current main base at this audit:** `cbd99c2aa9034c263920a06535029370a7220e44`.
+**Current main base at this audit:** `75699978652e6eeca2c84de886c7242a093ff6f4`.
 **Production source commit last confirmed:** `44f148b743cdc9cfc344f42071c8420351ac33e8`.
 **Production Worker version last confirmed:** `dee0e06d-67a5-4f6d-a5af-da861869cdc9`, deployed by [run #51037830699](https://github.com/guiltythreee/Limitless/actions/runs/51037830699).
 **Known-good pre-change backup:** `backup/bookkeys-production-smoke-pre-20261222`.
