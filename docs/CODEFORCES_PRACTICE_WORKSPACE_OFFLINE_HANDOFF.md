@@ -7,7 +7,8 @@
 - The catalogue now has **189 unique pinned Core problem keys** after PR #1150, with a one-to-one deterministic rating fixture and no duplicate identities.
 - Ordering remains **Core → Popular → Recent → Niche**. Core entries are ordered by current live solve count, then dynamic Popular/Recent selections and progressively more niche, topic-balanced entries.
 - Rating buckets remain 100 points below 1200, 200 points from 1200 through 1999, and 100 points from 2000 onward.
-- Core coverage is enforced in every exact 100-point rating band from 1200 through 3500: at least five standards per exact rating. The 2900 band has six; every 3000–3500 band has at least five. This provides at least ten Core entries in each 200-point 1200–1999 bracket.
+- Core coverage is enforced in every exact 100-point rating band from 900 through 3500: at least five standards per exact rating. PR #1150 closed the 900–999 gap by adding 1850-D and 1883-B (both 900-rated). The 2900 band has six; every 3000–3500 band has at least five. This provides at least ten Core entries in each 200-point 1200–1999 bracket.
+- The 900-rated Core additions are 1850-D and 1883-B.
 - The curated 2900–3500 standards include:
   - 2900: 741-D, 2152-G, 2115-D, 2152-H1, 19-E, 364-D.
   - 3000: 526-F, 739-E, 914-F, 618-F, 1446-D2.
