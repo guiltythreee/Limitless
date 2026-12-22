@@ -1,6 +1,7 @@
 // Lectern storage on the device (IndexedDB). Book files, annotations and attachments live here;
 // nothing is uploaded. The IndexedDB factory is passed in so tests can use an in-memory fake.
-import { MAX_ATTACHMENT_BYTES } from './annotations.mjs';\nimport { MAX_BACKUP_FILE_BYTES, MAX_BACKUP_TOTAL_BYTES } from './backup.mjs';
+import { MAX_ATTACHMENT_BYTES } from './annotations.mjs';
+import { MAX_BACKUP_FILE_BYTES, MAX_BACKUP_TOTAL_BYTES } from './backup.mjs';
 
 const DB_NAME = 'lectern';
 const DB_VERSION = 1;
@@ -28,10 +29,6 @@ function validateLibrarySize(files, attachments) {
     total += size;
   }
   if (total > MAX_BACKUP_TOTAL_BYTES) throw fail('too-large', 'The combined PDFs and attachments exceed the 50 MB library limit.');
-}
-
-function fail(code, message) {
-  return Object.assign(new Error(message), { code });
 }
 
 const request = req => new Promise((resolve, reject) => {
@@ -79,6 +76,7 @@ export async function openStore(factory = globalThis.indexedDB) {
 
   return {
     async putFile(bookId, { fingerprint, name, data }) {
+      if (binarySize(data) > MAX_BACKUP_FILE_BYTES) throw fail('too-large', 'A PDF exceeds the 25 MB per-file limit.');
       await one('files', s => s.put({ bookId, fingerprint, name, data }));
     },
     async getFile(bookId) {
@@ -134,6 +132,7 @@ export async function openStore(factory = globalThis.indexedDB) {
     // Replace the complete local library in one IndexedDB transaction. If any write
     // fails, the browser aborts the transaction and retains the previous records.
     async replaceLibrary({ files = [], annotations = [], attachments = [] } = {}) {
+      validateLibrarySize(files, attachments);
       const tx = db.transaction(['files', 'annotations', 'attachments'], 'readwrite');
       const done = finished(tx);
       try {
