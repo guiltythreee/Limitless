@@ -383,10 +383,9 @@ try {
   const code = "#include <bits/stdc++.h>\nusing namespace std;\nint main(){ int a,b; cin >> a >> b; cout << a+b << '\\n'; }\n";
   const normalizeSource = value => String(value || "").replace(/\r\n/g, "\n").trimEnd();
   await page.locator("#cf-practice-code").fill(code);
-  await page.evaluate(() => new Promise(resolve => window.setTimeout(() => {
-    window.__draftAuditTrace.push({ op: "probe-timer-fired" });
-    resolve();
-  }, 50)));
+  // The editor debounces durable writes for 450 ms. Wait from the test
+  // process rather than using the page's instrumented setTimeout wrapper.
+  await page.waitForTimeout(600);
   await page.waitForFunction(async (expected) => {
     const draft = await window.LimitlessCodeforcesOffline.getDraft({ contestId: 2000, index: "A" });
     const normalize = value => String(value || "").replace(/\r\n/g, "\n").trimEnd();
