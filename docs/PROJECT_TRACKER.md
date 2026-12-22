@@ -1601,7 +1601,7 @@ The existing offline work has expanded since the original 17 December tracker en
 ## Codeforces differential stress run history — 23 December 2026
 
 - Draft PR [#1271](https://github.com/guiltythreee/Limitless/pull/1271) extends the existing per-problem stress-workspace localStorage record with a bounded 20-run history.
-- Both Codeforces practice entry points show run status, seed, compared cases, comparison mode, provider and timestamp. A learner can restore generator settings and budgets, then review the current candidate/reference before rerunning.
+- Both Codeforces practice entry points show run status, seed, compared cases, comparison mode, provider and timestamp. A learner can restore generator settings and budgets, then review the current candidate/reference before rerunning. Restore is blocked during active stress execution and persistence failures are reported distinctly.
 - History snapshots deliberately exclude candidate/reference source. Existing settings storage, editor drafts and `customTests` IndexedDB ownership remain unchanged; no new store or cloud-sync path.
 - Reuses the existing workbench/localStorage contract and stress comparison engine (**Borrow**). Normal sample/custom-test results and stress mismatches now highlight the first differing character, including Unicode characters and end-of-output differences.
 - Normal sample/custom-test results now show provider exit code, time (s) and memory (KB) when available. The Judge0 adapter passes through the response exit code.
