@@ -37,11 +37,12 @@ async function makeEpub() {
 </container>`);
   zip.file("OEBPS/content.opf", `<?xml version="1.0" encoding="UTF-8"?>
 <package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="book-id" xml:lang="en">
-  <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <metadata xmlns:dc=\"http://purl.org/dc/elements/1.1/\" xmlns:dcterms=\"http://purl.org/dc/terms/\">
     <dc:identifier id="book-id">urn:uuid:lectern-epub-test</dc:identifier>
     <dc:title>Lectern Test EPUB</dc:title>
     <dc:creator>Lectern Acceptance</dc:creator>
     <dc:language>en</dc:language>
+    <dcterms:modified>2026-12-23T00:00:00Z</dcterms:modified>
   </metadata>
   <manifest>
     <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
