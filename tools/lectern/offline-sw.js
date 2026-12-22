@@ -12,7 +12,7 @@ function validateManifest(manifest) {
     if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//")) throw new Error("Lectern offline app manifest contains an invalid path.");
     const url = new URL(value, self.location.origin);
     if (url.origin !== self.location.origin || url.search || url.hash) throw new Error("Lectern offline app assets must be same-origin paths without query strings.");
-    if (!url.pathname.startsWith("/tools/lectern/") && !["/theme.css", "/site-header.css", "/compass-favicon.png"].includes(url.pathname) && !url.pathname.startsWith("/shared/pdf/")) {
+    if (!url.pathname.startsWith("/tools/lectern/") && !["/theme.css", "/theme-backgrounds.css", "/site-header.css", "/compass-favicon.png"].includes(url.pathname) || url.pathname.startsWith("/themes/shared/").includes(url.pathname) && !url.pathname.startsWith("/shared/pdf/")) {
       throw new Error("Lectern offline app asset is outside its reviewed runtime allowlist: " + url.pathname);
     }
     if (/\.(?:pdf|epub|md|csv)$/i.test(url.pathname) || /(?:^|\/)(?:api|supabase|auth|uploads|private|user-data|lessons|question-bank|answers)(?:\/|$)/i.test(url.pathname)) {
@@ -72,7 +72,7 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   const isLecternNavigation = request.mode === "navigate" && (url.pathname === "/tools/lectern/" || url.pathname === "/tools/lectern/index.html");
-  const candidate = url.pathname.startsWith("/tools/lectern/") || url.pathname.startsWith("/shared/pdf/") || ["/theme.css", "/site-header.css", "/compass-favicon.png"].includes(url.pathname);
+  const candidate = url.pathname.startsWith("/tools/lectern/") || url.pathname.startsWith("/shared/pdf/") || ["/theme.css", "/theme-backgrounds.css", "/site-header.css", "/compass-favicon.png"].includes(url.pathname) || url.pathname.startsWith("/themes/shared/");
   if (!isLecternNavigation && !candidate) return;
   event.respondWith((async () => {
     const paths = await getAllowedPaths();

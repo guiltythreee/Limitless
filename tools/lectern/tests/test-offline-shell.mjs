@@ -27,7 +27,7 @@ for (const source of manifest.assets.filter(path => /\.(?:mjs|js)$/.test(path)))
     assert.ok(included.has(target), "local runtime import missing from offline manifest: " + source + " -> " + target);
   }
 }
-for (const stylesheet of ["/tools/lectern/lectern.css", "/tools/lectern/vendor/pdf_viewer.css"]) {
+for (const stylesheet of ["/theme.css", "/theme-backgrounds.css", "/site-header.css", "/tools/lectern/lectern.css", "/tools/lectern/vendor/pdf_viewer.css"]) {
   const content = await readFile(resolve(root, stylesheet.slice(1)), "utf8");
   for (const match of content.matchAll(/url\(\s*["']?([^)"']+)["']?\s*\)/g)) {
     const value = match[1].trim();
