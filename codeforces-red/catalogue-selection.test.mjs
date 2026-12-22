@@ -118,6 +118,8 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
     [755, "F", 2600], [3, "D", 2600]
   ];
   assert.equal(auditedCore.length, 176, "every pinned Core key has a deterministic rating fixture");
+  assert.equal(new Set(auditedCore.map(([contestId, index]) => `${contestId}-${index}`)).size, 176,
+    "the deterministic Core fixture has no duplicate problem identities");
   auditedCore.forEach(([contestId, index, rating], i) =>
     add(rows, stats, rating, contestId, index, 900000 - i, ["standard"]));
   add(rows, stats, 800, 2000, "Z", 2000000, ["implementation"]); // stale non-core, deliberately more popular
@@ -171,6 +173,15 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
   for (let rating = 3300; rating <= 3500; rating += 100) {
     const coreCount = curated.filter(problem => problem.rating === rating && problem.catalogueTier === "core").length;
     assert.ok(coreCount >= 5, `rating ${rating} has five enduring Core standards before Popular/Recent/Niche`);
+  }
+  for (let rating = 1200; rating <= 2800; rating += 100) {
+    const coreCount = curated.filter(problem => problem.rating === rating && problem.catalogueTier === "core").length;
+    assert.ok(coreCount >= 5, `rating ${rating} has at least five enduring Core standards before Popular/Recent/Niche`);
+  }
+  for (let start = 2900; start <= 3500; start += 100) {
+    const bracket = curated.filter(problem => ratingBracketStart(problem.rating) === start);
+    assert.ok(bracket.some(problem => problem.catalogueTier === "core"),
+      `rating bracket ${start}–${start + 99} begins with an enduring historical Core standard`);
   }
   for (let start = 2000; start <= 3500; start += 100) {
     const bracket = curated.filter(problem => ratingBracketStart(problem.rating) === start);
