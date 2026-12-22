@@ -29,4 +29,16 @@ assert.equal(rejected.attachments.length, 0);
 assert.equal(rejected.skippedAttachments, 2);
 const duplicate = { ...notes, items: [note, note] };
 assert.equal(readAnnotationExport(duplicate, books, 'notes').annotations.length, 1);
+
+{
+  const epubNote = {
+    ...note,
+    id: 'epub-note',
+    page: 2,
+    anchor: { type: 'epub-cfi', cfiRange: 'epubcfi(/6/4!/4/2)', href: 'ch1.xhtml', spineIndex: 1, quote: 'passage' }
+  };
+  const exported = buildNotesExport(books, [epubNote]);
+  const restored = readAnnotationExport(exported, books, 'notes');
+  assert.deepEqual(restored.annotations[0].anchor, epubNote.anchor, 'EPUB CFI anchors survive notes export/import');
+}
 console.log('annotation import: all tests passed');
