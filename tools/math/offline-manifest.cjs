@@ -113,7 +113,11 @@ function scanModuleImports(file, assets, visited = new Set()) {
   const source = fs.readFileSync(absolute, 'utf8');
   const specifiers = new Set();
   for (const match of source.matchAll(/\bimport\s*\(\s*["']([^"']+)["']\s*\)/g)) specifiers.add(match[1]);
-  for (const match of source.matchAll(/\b(?:from\s*|import\s*)["']([^"']+)["']/g)) specifiers.add(match[1]);
+  // Classic scripts can contain ordinary prose such as "from \"...\"" in
+  // strings. Parse static import declarations only in actual ESM files.
+  if (path.extname(absolute).toLowerCase() === '.mjs') {
+    for (const match of source.matchAll(/\b(?:from\s*|import\s*)["']([^"']+)["']/g)) specifiers.add(match[1]);
+  }
   for (const specifier of specifiers) {
     if (!specifier.startsWith('.')) {
       throw new Error('Offline module has a non-relative runtime dependency: ' + specifier + ' in ' + path.relative(ROOT, absolute));
