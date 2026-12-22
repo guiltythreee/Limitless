@@ -13,7 +13,7 @@ const annotations = [
 assert.deepEqual(workspaceItems(annotations, 'notes').map(item => item.id),
   ['early-note', 'empty-note', 'late-note'], 'Notes mode lists only notes in page order');
 assert.deepEqual(workspaceItems(annotations, 'highlights').map(item => item.id),
-  ['highlight'], 'Highlights mode lists only highlights');
+  ['highlight', 'empty-highlight'], 'Highlights mode lists all highlights, including empty-text highlights');
 assert.deepEqual(workspaceItems(annotations, 'read'), [], 'Reading mode has no annotation list');
 assert.deepEqual(workspaceItems(null, 'notes'), [], 'missing annotations produce an empty list');
 assert.equal(workspaceItemLabel(annotations[3]), 'Untitled note');
