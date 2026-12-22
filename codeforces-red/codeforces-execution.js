@@ -53,7 +53,7 @@
       priority: 100,
       requiresNetwork: true,
       canExecute(context) {
-        return Number(context?.languageId) === 54;
+        return context?.language === "cpp17";
       },
       async execute(context) {
         const endpoint = judge0SubmissionsUrl();
@@ -62,7 +62,7 @@
           headers: { "Content-Type": "application/json", Accept: "application/json" },
           body: JSON.stringify({
             source_code: String(context.sourceCode || ""),
-            language_id: Number(context.languageId),
+            language_id: 54,
             compiler_options: String(context.compilerOptions || "-std=gnu++17"),
             stdin: String(context.stdin == null ? "" : context.stdin),
             cpu_time_limit: 2,
