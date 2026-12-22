@@ -77,10 +77,43 @@
     };
   }
 
+  function multiplication(q){
+    if(!q||q.skill!=='Multiplication'||typeof q.expr!=='string')return null;
+    var match=q.expr.match(/^(\\d+)\\*(\\d+)$/);
+    if(!match)return null;
+    var a=Number(match[1]),b=Number(match[2]);
+    if(!Number.isSafeInteger(a)||!Number.isSafeInteger(b)||a<2||b<2||a>12||b>12)return null;
+    var multiplier=Math.min(a,b),factor=Math.max(a,b),base;
+    if(factor>10)base=10;
+    else if(factor>5)base=5;
+    else base=2;
+    if(base>=factor)base=factor-1;
+    var remainder=factor-base;
+    var first=multiplier*base,second=multiplier*remainder,product=a*b;
+    return {
+      version:1,
+      concept:'Multiplication facts using equal groups and distributive decomposition',
+      hints:[
+        'Think of multiplication as equal groups: the first factor tells how many groups, and the second tells how many are in each group.',
+        'Break the larger factor into two easier parts, such as 8 = 5 + 3 or 12 = 10 + 2.',
+        'Multiply the smaller factor by each part, then add the two partial products.'
+      ],
+      solution:[
+        'Rewrite '+factor+' as '+base+' + '+remainder+'.',
+        multiplier+' × '+factor+' = '+multiplier+' × ('+base+' + '+remainder+').',
+        multiplier+' × '+base+' = '+first+'.',
+        multiplier+' × '+remainder+' = '+second+'.',
+        'Add the partial products: '+first+' + '+second+' = '+product+'.',
+        'The product is '+product+'.'
+      ]
+    };
+  }
+
   function build(q){
     if(!q)return null;
     if(q.skill==='Addition')return addition(q);
     if(q.skill==='Subtraction')return subtraction(q);
+    if(q.skill==='Multiplication')return multiplication(q);
     return null;
   }
   return {VERSION:1,build:build};
