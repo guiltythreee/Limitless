@@ -77,7 +77,7 @@ assert.match(execution, /id: "judge0-ce"/, "Judge0 remains the default remote pr
 assert.match(execution, /requiresNetwork: true/, "the Judge0 adapter declares its network requirement");
 assert.ok(html.includes('katex.min.css'), 'Codeforces statement workspace loads the shared KaTeX stylesheet');
 assert.ok(html.includes('auto-render.min.js'), 'Codeforces statement workspace loads KaTeX auto-render');
-assert.ok(practice.includes("left: '"+d+d+d+"'"), 'Codeforces triple-dollar math delimiters are recognised');
+assert.ok(practice.includes('left: ' + String.fromCharCode(39) + String.fromCharCode(36).repeat(3) + String.fromCharCode(39)), 'Codeforces triple-dollar math delimiters are recognised');
 assert.ok((practice.match(/renderStatementMath\(\$\('cf-practice-statement'\)\)/g) || []).length >= 2, 'online and offline statements both invoke the math renderer');
 assert.match(practice, /return \{ html: clone\.outerHTML, samples: tests \}/, "saved statements retain the wrapper required by the offline package builder");
 assert.match(practice, /embeddedImage = node\.tagName === .IMG./, "only base64 image data URLs survive offline statement re-sanitization");
@@ -232,7 +232,7 @@ assert.equal(registry.selectProvider({ language: "cpp17", sourceCode: "local" })
 assert.ok(events.filter((event) => event === "limitless:execution-providers-changed").length >= 3, "provider registration and removal both dispatch change notifications");
 
 process.stdout.write("PASS Codeforces integrated practice UI contracts\n");
-/, "Codeforces triple-dollar math delimiters are recognised");
+assert.ok(practice.includes('left: ' + String.fromCharCode(39) + String.fromCharCode(36).repeat(3) + String.fromCharCode(39)), 'Codeforces triple-dollar math delimiters are recognised');
 assert.match(practice, /renderStatementMath\(\$\('cf-practice-statement'\)\)\)/g, "online and offline statements both invoke the math renderer");
 assert.match(practice, /sanitizeStatement/, "external statement markup is sanitized before insertion");
 assert.match(practice, /return \{ html: clone\.outerHTML, samples: tests \}/, "saved statements retain the wrapper required by the offline package builder");
