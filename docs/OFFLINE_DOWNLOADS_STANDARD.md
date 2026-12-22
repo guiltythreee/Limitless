@@ -66,7 +66,7 @@ The five static-export modules remain subject to the exact-source freshness guar
 
 ## Deferred work
 
-- Expand beyond the Probability selected-lesson HTML pilot only after each module has stable IDs, asset/licensing evidence, answer-reveal semantics and explicit progress boundaries. Statistics and Linear Algebra remain candidates for narrow lesson/data packs; do not package either Next.js app as a whole.
+- Expand beyond the shipped Probability/Linear Algebra lesson and Statistics chapter exports only after each additional artifact has stable IDs, asset/licensing evidence, complete resource closure, answer-reveal semantics and explicit progress boundaries. Do not package a Next.js application as a whole.
 - Cross-browser, low-memory and offline-first cache recovery tests for any local WASM compiler.
 - A self-hosted Judge0 CE backend remains a separate online execution infrastructure decision.
 
