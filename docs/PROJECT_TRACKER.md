@@ -23,6 +23,18 @@
 - Exact-head build, Open Source tooling/security/browser, isolated five-module static staging and Agent evidence gates passed for both PRs. No production deployment or learner-data change was performed.
 
 
+
+## Current checkpoint — Calculus Limits depth revision — PR #1180
+
+- [PR #1180](https://github.com/guiltythreee/Limitless/pull/1180) reconciles the Calculus Limits depth expansion onto current main, preserving the newer objective panel and lesson-navigation module. It adds ten ordered sections, 20 guided problems (18 core and 2 optional enrichment), 12 annotated figures, and exact-head responsive/accessibility screenshot capture.
+- The composition counterexample is corrected; the geometric sine squeeze now states (0<|x|<\pi/2) and radians; practice tests pin the 20/18/2 counts, hints and figure count.
+- Reference baseline: OpenStax *Calculus Volume 1* §§2.2, 2.3, 2.5 and 4.6; MIT 18.01 *Single Variable Calculus* (Fall 2005). Exact links and section mapping are in the curriculum re-audit record.
+- The model cold-solved all 20 questions and independently recomputed the displayed numerical examples. This is not independent human subject approval; a qualified human reviewer remains a merge blocker.
+- Exact-head curriculum, Content Processing Engine, Open Source/axe/responsive, static export and screenshot artifact checks are pending. No production deployment is authorized by this PR.
+- Original PR #1097 was closed unmerged after the current-main overlap was reconciled; its branch is preserved.
+
+
+
 ---
 
 # Current checkpoint — Codeforces Core live-rating integrity gate merged — 22 December 2026
