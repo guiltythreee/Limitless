@@ -170,7 +170,7 @@ try {
   await page.getByText("My EPUB note survives a reload.").waitFor();
 
   await page.getByRole("button", { name: "Read", exact: true }).click();
-  await page.locator('select[aria-label="Chapter navigation"]').selectOption({ label: "Chapter Two" });
+  await page.locator('select[aria-label="Go to chapter"]').selectOption({ label: "Chapter Two" });
   const chapterTwoFrame = await frameContaining("#epub-two");
   await chapterTwoFrame.locator("#epub-two").waitFor({ timeout: 15_000 });
   await chapterTwoFrame.getByText(/reading-position persistence/).waitFor();
