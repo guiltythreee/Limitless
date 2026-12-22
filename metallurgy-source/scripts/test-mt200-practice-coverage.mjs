@@ -65,7 +65,7 @@ if (process.argv.includes("--export")) {
   const landing = readFileSync(exportRoot + "/mt200/index.html", "utf8");
   const practice = readFileSync(exportRoot + "/mt200/practice/index.html", "utf8");
   for (const [route, html] of [["overview", landing], ["practice", practice]]) {
-    assert.doesNotMatch(html, /<a\\b[^>]*\\bdownload(?:=|\\s|>)/i, `MT200 ${route} exposes a download link`);
+    assert.doesNotMatch(html, /<a\b[^>]*\bdownload(?:=|\s|>)/i, `MT200 ${route} exposes a download link`);
     assert.doesNotMatch(html, /download=|Download (?:paper|solution)/i, `MT200 ${route} exposes download UI`);
   }
   assert.match(landing, /Practice Paper (?:I|II|III|IV)/, "Overview does not render the in-app practice papers");
