@@ -58,6 +58,7 @@ assert.ok(practice.includes("if (!draftConflict && editor) editor.disabled = fal
 assert.ok(practice.includes("await flushDraftSave()"), "problem switches and closing wait for pending draft writes");
 assert.ok(practice.includes("draftMirrorAvailable = typeof mirror?.sourceCode === 'string' || legacy !== ''"), "recovery availability is recalculated per problem rather than inherited from the previous problem");
 assert.ok(practice.includes("editor.disabled = Boolean(draftConflict)"), "failed navigation cannot unlock the editor while a conflict is unresolved");
+assert.ok(practice.includes("if (sourceCode === draftSavedSource && draftLastSaveStatus === 'saved' && !draftConflict) return;"), "unchanged editor input does not create a spurious draft revision");
 assert.ok(practice.includes("const saved = await flushDraftSave();"), "restoring a version first checkpoints pending edits");
 assert.ok(practice.includes("writeDraftMirror(problem, current.sourceCode, draftSavedAt)"), "reloading an unchanged draft aligns the recovery timestamp with its durable revision");
 assert.ok(practice.includes("sourceCode === draftSavedSource && draftLastSaveStatus === 'saved'"), "closing an unchanged draft does not create a spurious revision");
