@@ -63,6 +63,11 @@ jobs:
       - run: node tools/lectern/tests/test-tracker-storage.mjs
       - run: node tools/lectern/tests/test-epub-reader.mjs
       - run: node --check tools/lectern/mobile/appium-smoke.mjs
+      - run: node --check tools/lectern/tracker.js
+      - run: node --check tools/lectern/epub-reader.mjs
+      - run: node --check tools/lectern/epub-viewer.mjs
+      - run: node --check shared/epub/epub-reader.mjs
+      - run: node --check shared/epub/normalize.mjs
       - name: Install pinned pdf-lib for local static vendoring
         run: npm ci --prefix tools/lectern/vendor-build --ignore-scripts --no-audit --no-fund
       - name: Build the local pdf-lib browser asset and retain its license

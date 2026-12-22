@@ -80,7 +80,7 @@ export async function openEpubViewer(host, {
 
     const chapterSelect = el('select', { class: 'lc-epub-chapters', 'aria-label': 'Go to chapter' });
     chapterSelect.append(el('option', { value: '' }, 'Contents'));
-    toc.forEach(item => chapterSelect.append(el('option', { value: item.href }, \`\${'— '.repeat(item.depth)}\${item.label}\`)));
+    toc.forEach(item => chapterSelect.append(el('option', { value: item.href }, `${'— '.repeat(item.depth)}${item.label}`)));
     chapterSelect.addEventListener('change', () => {
       if (chapterSelect.value) void rendition.display(chapterSelect.value);
     });
@@ -304,7 +304,7 @@ export async function openEpubViewer(host, {
             goToAnnotation(annotation);
             if (annotation.kind === 'note') void openNote(annotation);
           } }, description),
-          el('span', { class: 'lc-epub-annotation-meta' }, \`Section \${annotation.page}\`),
+          el('span', { class: 'lc-epub-annotation-meta' }, `Section ${annotation.page}`),
           el('button', { type: 'button', class: 'lc-epub-annotation-delete', onclick: () => void removeAnnotation(annotation) }, 'Delete')));
       }
       if (!items.length) list.append(el('p', { class: 'lc-epub-empty' }, 'No saved items in this workspace yet.'));
