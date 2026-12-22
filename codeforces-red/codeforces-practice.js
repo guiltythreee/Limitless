@@ -8,7 +8,9 @@
   let customTests = [];
   let running = false;
   let activeExecutionController = null;
+  let executionGeneration = 0;
   function cancelActiveExecution() {
+    executionGeneration++;
     if (!activeExecutionController) return;
     activeExecutionController.abort();
     activeExecutionController = null;
@@ -259,6 +261,7 @@
     if (!activeProblem || running) return false;
     if (!testCases.length) { setStatus('There are no ' + suiteLabel.toLowerCase() + ' tests to run.'); return false; }
     const problemAtStart = activeProblem;
+    const generationAtStart = executionGeneration;
     const testsToRun = testCases.slice();
     const source = $('cf-practice-code').value;
     if (!source.trim()) { setStatus('Write a C++ solution before running tests.'); return false; }
@@ -272,7 +275,7 @@
     let completed = false;
     try {
       for (let index = 0; index < testsToRun.length; index++) {
-        if (activeProblem !== problemAtStart) return false;
+        if (activeProblem !== problemAtStart || executionGeneration !== generationAtStart) return false;
         const testCase = testsToRun[index];
         const testLabel = testCase.label || (suiteLabel + ' ' + (index + 1));
         const hasExpected = typeof testCase.output === 'string';
@@ -298,7 +301,7 @@
           expectedOutput: testCase.output,
           signal: controller.signal
         });
-        if (activeProblem !== problemAtStart) return false;
+        if (activeProblem !== problemAtStart || executionGeneration !== generationAtStart) return false;
         if (!result || typeof result.status !== 'string') throw new Error('The selected execution provider returned an invalid result.');
         const status = result.status || 'Unknown status';
         const actual = normalizeSampleOutput(result.stdout);
@@ -323,7 +326,9 @@
       }
       completed = true;
     } catch (error) {
-      if (activeProblem === problemAtStart) setStatus(error.message || 'Test execution failed. Check the connection and retry.');
+      if (activeProblem === problemAtStart && executionGeneration === generationAtStart) {
+        setStatus(error.message || 'Test execution failed. Check the connection and retry.');
+      }
     } finally {
       if (activeExecutionController === controller) {
         activeExecutionController = null;
