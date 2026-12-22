@@ -1,16 +1,16 @@
 # Current checkpoint — learner-facing differential stress workbench — 22 December 2026
 
-**PR:** [#1242](https://github.com/guiltythreee/Limitless/pull/1242) — draft, exact-head CI pending  
+**PR:** [#1242](https://github.com/guiltythreee/Limitless/pull/1246) — draft; current-main exact-head CI pending  
 **Issue:** [#1192](https://github.com/guiltythreee/Limitless/issues/1192)
 
 - The workbench UI is implemented inside the existing Codeforces practice workspace. The existing editor is the candidate; a separate field holds the reference/brute-force source.
 - Guided generators cover integer arrays, matrices, strings, trees and graphs. The learner can set the seed, iteration cap, total-duration cap, per-execution cap and exact/token comparison mode.
 - The UI displays the first mismatch, failing input, reference/candidate outputs, seed, provider and available execution diagnostics. Confirmed mismatches are saved via the existing `saveStressCounterexample` API and appear in a per-problem saved list with one-case replay.
 - Reuse audit: #1197 engine and generators; #1135 provider registry; #1210 persistence and custom-test store. No new DB, compiler, execution provider, hosted service or remote stress endpoint was added.
-- Safety: repeated stress runs only dispatch to `requiresNetwork: false` providers. The engine independently requires dedicated-worker isolation, abort termination and hard output/memory limits. Judge0 remains available only through the existing single-test path; replay labels the provider and discloses remote transmission.
+- Safety: repeated stress runs only dispatch to `requiresNetwork: false` providers with dedicated-worker isolation, abort termination, output-limit enforcement and memory-limit enforcement. The engine independently checks the same capabilities. Judge0 remains available only through the existing single-test path; replay labels the provider and discloses remote transmission.
 - The production stress button remains disabled until the #1057 local compiler provider is integrated and validated. The Chromium workflow uses a deterministic test-only provider; it validates the UI and local-only dispatch boundary, not actual C++ compilation.
 - Not included: automatic counterexample shrinking; persistent reference/generator configuration across reloads. First mismatches are preserved exactly.
-- No merge or deployment has occurred. Do not mark #1192 complete until exact-head CI passes and the local provider dependency is resolved.
+- The predecessor branch passed P6, Codeforces browser, static-asset and read-only production-smoke checks. The current-main PR is rerunning exact-head checks; the Agent PR evidence gate is skipped while the PR remains draft. No production deployment occurred. Do not mark #1192 complete until exact-head CI passes and the local provider dependency is resolved.
 
 ---
 
