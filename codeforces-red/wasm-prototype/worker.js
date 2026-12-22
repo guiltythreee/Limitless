@@ -46,6 +46,7 @@ const modules = new Map();
 const shims = new Map();     // target -> exception/debug object path
 const cwdShims = new Map();  // target -> process-working-directory object path
 let memoryTelemetry = null;
+let compilerFsBudget = null;
 const objectPathOwners = new Map();
 
 function recordMemory(target, wasi, moduleName = null) {
@@ -255,6 +256,12 @@ async function run(moduleName, argv0, args, options = {}) {
     stdoutBytes: writeBytes,
     stderrBytes: writeBytes,
     stdin: options.stdin || '',
+    restrictGuestFsWrites: true,
+    writableRoots: ['/work', '/tmp', '/opt'],
+    maxGuestFileSize: 64 * 1024 * 1024,
+    maxGuestFileWriteBytes: 128 * 1024 * 1024,
+    maxGuestFsEntries: 512,
+    fsBudget: compilerFsBudget,
   });
 
   const instance = await WebAssembly.instantiate(module, wasi.imports);
@@ -540,6 +547,7 @@ async function build(payload) {
     guestPeakBytes: 0,
   };
   objectPathOwners.clear();
+  compilerFsBudget = { fileBytesWritten: 0, entriesCreated: 0 };
   await validateProjectFiles(payload?.files, payload?.stdin, payload?.args);
   const { files, stdin } = payload;
   const opts = payload.options || {};
