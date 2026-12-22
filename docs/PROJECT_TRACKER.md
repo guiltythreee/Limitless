@@ -1,3 +1,19 @@
+## Codeforces live catalogue statistics integrity — 22 December 2026
+
+**Current main:** `a9d25683561e7f701246337e58d1f84c982b3acf`.
+**Production Worker version:** `4a76e8aa-c5a9-4ce5-b298-152e4922b1e2`, deployed and smoke-verified by [run #51012596658](https://github.com/guiltythreee/Limitless/actions/runs/51012596658).
+
+- [PR #1109](https://github.com/guiltythreee/Limitless/pull/1109) supplies the live catalogue's Core → Popular → Recent → Niche ranking, rolling freshness and 100/200/100 rating-bracket progression.
+- [PR #1114](https://github.com/guiltythreee/Limitless/pull/1114) prevents a complete, mismatched `contestId-index` statistics row from lending its solve count to another problem.
+- [PR #1123](https://github.com/guiltythreee/Limitless/pull/1123) closes the partial-identity case: a positional statistics row whose `index` conflicts with the problem is rejected even when optional `contestId` is absent. A differing contest ID is also rejected whenever both sides provide it. The keyed `contestId-index` join remains authoritative; positional compatibility remains where no identity component contradicts.
+- **Exact-head checks for #1123:** P6 [run #51011922282](https://github.com/guiltythreee/Limitless/actions/runs/51011922282), Open-source tooling/browser acceptance [run #51011922969](https://github.com/guiltythreee/Limitless/actions/runs/51011922969), and Agent PR evidence [run #51011922394](https://github.com/guiltythreee/Limitless/actions/runs/51011922394) all passed on head `f575cc67768c0ed60e6841f359b503deb377295b`.
+- **Production:** [deployment #51012596658](https://github.com/guiltythreee/Limitless/actions/runs/51012596658) deployed main `a9d25683561e7f701246337e58d1f84c982b3acf` as Worker version `4a76e8aa-c5a9-4ce5-b298-152e4922b1e2`. The exact-Worker smoke verified `/codeforces-red/`, `codeforces-problems.js`, practice/offline assets, service worker and CSS, along with the full production route, offline Maths Trainer and search-index checks.
+- **Editorial audit boundary:** no manual item-by-item review of the current live Codeforces feed or every rating bracket was completed. The deterministic fixtures prove the selector contract, not editorial completeness. The Core pins are a seed, and lifetime solved count is only a popularity proxy.
+
+**Preservation:** `backup/codeforces-partial-id-deployed-pre-docs-20261222` preserves the pre-documentation main `a9d25683561e7f701246337e58d1f84c982b3acf`.
+
+---
+
 # Current checkpoint — offline recovery: Downloads worker rollback and cold browser restart verified — 22 December 2026
 
 **Main:** `92d4efb306986c613a782c15d550829d0b4f9ef4`.
