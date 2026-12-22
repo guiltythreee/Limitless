@@ -1,12 +1,34 @@
 // Lectern storage on the device (IndexedDB). Book files, annotations and attachments live here;
 // nothing is uploaded. The IndexedDB factory is passed in so tests can use an in-memory fake.
 import { MAX_ATTACHMENT_BYTES } from './annotations.mjs';
+import { MAX_BACKUP_FILE_BYTES, MAX_BACKUP_TOTAL_BYTES } from './backup.mjs';
 
 const DB_NAME = 'lectern';
 const DB_VERSION = 1;
 
 function fail(code, message) {
   return Object.assign(new Error(message), { code });
+}
+
+function binarySize(value) {
+  if (Number.isFinite(value?.size)) return value.size;
+  if (Number.isFinite(value?.byteLength)) return value.byteLength;
+  return 0;
+}
+
+function validateLibrarySize(files, attachments) {
+  let total = 0;
+  for (const file of files) {
+    const size = binarySize(file?.data);
+    if (size > MAX_BACKUP_FILE_BYTES) throw fail('too-large', 'A PDF exceeds the 25 MB per-file limit.');
+    total += size;
+  }
+  for (const attachment of attachments) {
+    const size = binarySize(attachment?.blob);
+    if (size > MAX_ATTACHMENT_BYTES) throw fail('too-large', 'An attachment exceeds the 25 MB per-file limit.');
+    total += size;
+  }
+  if (total > MAX_BACKUP_TOTAL_BYTES) throw fail('too-large', 'The combined PDFs and attachments exceed the 50 MB library limit.');
 }
 
 const request = req => new Promise((resolve, reject) => {
@@ -54,6 +76,7 @@ export async function openStore(factory = globalThis.indexedDB) {
 
   return {
     async putFile(bookId, { fingerprint, name, data }) {
+      if (binarySize(data) > MAX_BACKUP_FILE_BYTES) throw fail('too-large', 'A PDF exceeds the 25 MB per-file limit.');
       await one('files', s => s.put({ bookId, fingerprint, name, data }));
     },
     async getFile(bookId) {
@@ -104,6 +127,30 @@ export async function openStore(factory = globalThis.indexedDB) {
         }
       };
       await finished(tx);
+    },
+
+    // Replace the complete local library in one IndexedDB transaction. If any write
+    // fails, the browser aborts the transaction and retains the previous records.
+    async replaceLibrary({ files = [], annotations = [], attachments = [] } = {}) {
+      validateLibrarySize(files, attachments);
+      const tx = db.transaction(['files', 'annotations', 'attachments'], 'readwrite');
+      const done = finished(tx);
+      try {
+        const fileStore = tx.objectStore('files');
+        const annotationStore = tx.objectStore('annotations');
+        const attachmentStore = tx.objectStore('attachments');
+        fileStore.clear();
+        annotationStore.clear();
+        attachmentStore.clear();
+        for (const file of files) fileStore.put(file);
+        for (const annotation of annotations) annotationStore.put(annotation);
+        for (const attachment of attachments) attachmentStore.put(attachment);
+      } catch (error) {
+        try { tx.abort(); } catch {}
+        await done.catch(() => {});
+        throw error;
+      }
+      await done;
     },
 
     close() { db.close(); }
