@@ -12,6 +12,7 @@ function el(tag, className, ...kids) {
   const node = document.createElement(tag);
   if (className) node.className = className;
   for (const kid of kids) node.append(kid);
+  return node;
 }
 
 const pct = v => `${(v * 100).toFixed(4)}%`;
