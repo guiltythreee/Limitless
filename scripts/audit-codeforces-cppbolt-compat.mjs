@@ -136,8 +136,8 @@ for (const item of fixtures.remoteOnly || []) {
 }
 
 const harnessSources = {
-  timeout: "int main(){volatile unsigned long long n=0;while(true)++n;}",
-  "output-cap": "#include <iostream>\\nint main(){for(int i=0;i<100000;++i)std::cout<<\"0123456789abcdef\";}",
+  timeout: "int main(){while(true){}}",
+  "output-cap": "#include <cstdio>\nint main(){for(int i=0;i<100000;++i)std::printf(\"0123456789abcdef\");}",
   "compile-error": "int main( { return 0; }"
 };
 for (const item of fixtures.harness || []) {
