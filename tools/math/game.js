@@ -896,6 +896,7 @@
       $('method').textContent = (s.trick && s.trick.phase === 'practice') ? 'Method: ' + E.TRICK_BY_ID[s.trick.id].short : '';
     }
     $('answer').value = '';
+    $('answer').disabled = false;
     teachingHintCount = 0;
     var teaching = q.teaching && Array.isArray(q.teaching.hints) ? q.teaching : null;
     $('teaching-tools').hidden = !teaching;
