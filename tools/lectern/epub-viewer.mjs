@@ -115,6 +115,7 @@ export async function openEpubViewer(host, {
         button.classList.toggle('is-active', button.textContent.toLowerCase() === kind || (kind === 'read' && button.textContent === 'Read'));
       });
       workspace.hidden = kind === 'read';
+      layout.classList.toggle('is-read', kind === 'read');
       selectionActions.hidden = true;
       if (kind !== 'read') void renderWorkspace();
     }
