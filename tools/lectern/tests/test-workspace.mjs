@@ -20,18 +20,18 @@ assert.equal(workspaceItemLabel(annotations[3]), 'Untitled note');
 assert.equal(workspaceItemLabel(annotations[1]), 'Important passage');
 assert.equal(workspaceItemLabel(annotations[4]), 'Highlighted passage');
 
-console.log('lectern-workspace: all tests passed');
 
-assert.equal(workspaceEmptyMessage('notes', [], true),
+assert.equal(workspaceMessage('notes', [], true),
   'Saved annotations could not be loaded. This read did not delete or overwrite them; reopen the book after browser storage is available.',
   'a failed storage read must not be described as an empty note list');
-assert.equal(workspaceEmptyMessage('notes', [{ id: 'new-note' }], true),
+assert.equal(workspaceMessage('notes', [{ id: 'new-note' }], true),
   'Saved annotations could not be loaded. This read did not delete or overwrite them; reopen the book after browser storage is available.',
   'a partial in-memory list after a failed read must not be presented as complete');
-assert.equal(workspaceEmptyMessage('notes', []),
+assert.equal(workspaceMessage('notes', []),
   'No notes yet. Choose a page and use Add note.');
-assert.equal(workspaceEmptyMessage('highlights', []),
+assert.equal(workspaceMessage('highlights', []),
   'No highlights yet. Select text and choose a colour.');
-assert.equal(workspaceEmptyMessage('notes', [{ id: 'note-1' }]), null,
+assert.equal(workspaceMessage('notes', [{ id: 'note-1' }]), null,
   'non-empty workspaces must not display an empty-state message');
 
+console.log('lectern-workspace: all tests passed');
