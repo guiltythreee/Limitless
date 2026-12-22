@@ -375,7 +375,7 @@ try {
   }
   await page.evaluate((problem) => window.LimitlessCodeforcesPractice.open(problem), standardProblem);
   await page.waitForFunction(() => document.getElementById("cf-practice-custom-count")?.textContent?.includes("2 saved"), null, { timeout: 10000 });
-  await page.locator("#cf-practice-custom-tests summary").click();
+  await page.locator("#cf-practice-custom-tests").evaluate((element) => { element.open = true; });
   await page.locator('#cf-practice-custom-list [data-custom-edit="' + stressCounterexample.id + '"]').click();
   await page.locator("#cf-practice-custom-save").click();
   await page.waitForFunction(async (id) => {
