@@ -162,7 +162,7 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
       try {
         await store.putAnnotation(annotation);
       } catch {
-        showHint('Could not save this on the device.');
+        showHint('Could not save this on the device. Your latest changes may be lost if you close this book; copy important text before leaving.', 0);
       }
       if (again) redraw(annotation.page);
       renderWorkspace();
