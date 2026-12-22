@@ -116,19 +116,29 @@
       for(const band of state.bands)for(const contest of band.contests){const round=state.saved[contest.id]?.round;if(round)Object.assign(contest,round);}
       if(state.openId) renderContest(); else renderList();
     });
-    try{
-      const {FEATURED_CONTEST_GROUPS}=await import('./featured-contests.mjs');
-      state.bands=FEATURED_CONTEST_GROUPS.map(group=>({
-        id:group.id,label:group.title,
-        contests:group.contests.map(round=>({
-          id:'official:'+round.id,contestId:round.id,title:round.title,problems:[],
-          ...(state.saved['official:'+round.id]?.round || {})
-        }))
-      })).filter(group=>group.contests.length);
-      if(!state.bands.length)throw new Error('No rounds available');
-    }catch(_){
-      $('cf-vc-status').textContent='The round catalogue could not be loaded. The official archive remains available above.';
-      $('cf-vc-band').disabled=true;return;
+    // Keep support for published fixed practice sets, with official rounds as the fallback.
+    try {
+      const response=await fetch('./contests.json',{cache:'no-cache'});
+      if(response.ok){
+        const data=await response.json();
+        state.bands=Array.isArray(data.bands)?data.bands.filter(b=>b&&Array.isArray(b.contests)&&b.contests.length):[];
+      }
+    } catch (_) { /* Use the official catalogue below. */ }
+    if(!state.bands.length){
+      try{
+        const {FEATURED_CONTEST_GROUPS}=await import('./featured-contests.mjs');
+        state.bands=FEATURED_CONTEST_GROUPS.map(group=>({
+          id:group.id,label:group.title,
+          contests:group.contests.map(round=>({
+            id:'official:'+round.id,contestId:round.id,title:round.title,problems:[],
+            ...(state.saved['official:'+round.id]?.round || {})
+          }))
+        })).filter(group=>group.contests.length);
+        if(!state.bands.length)throw new Error('No rounds available');
+      }catch(_){
+        $('cf-vc-status').textContent='The round catalogue could not be loaded. The official archive remains available above.';
+        $('cf-vc-band').disabled=true;return;
+      }
     }
     state.bandId=state.bands[0].id;renderBandSelect();renderList();$('cf-vc-band').addEventListener('change',()=>{state.bandId=$('cf-vc-band').value;renderList();});
   }

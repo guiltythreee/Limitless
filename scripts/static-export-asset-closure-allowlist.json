@@ -1,4 +1,11 @@
 {
   "schemaVersion": 1,
-  "entries": []
+  "entries": [
+    {
+      "path": "codeforces-red/contests.json",
+      "owner": "Codeforces",
+      "status": "intentional-optional",
+      "reason": "Fixed practice sets are optional. The contest page falls back to the official round catalogue when the generated file is unavailable."
+    }
+  ]
 }

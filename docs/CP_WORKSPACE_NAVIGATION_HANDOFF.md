@@ -8,7 +8,7 @@
 
 ## Reuse decision
 
-Borrow the existing Codeforces practice, offline package store, official round catalogue, shared Codeforces API client and Math Trainer offline worker. The existing contest controller expected an unpublished contests.json, so the separate page loads official round metadata on demand and retains the existing timer and solve tracking. No additional execution service or storage database is introduced.
+Borrow the existing Codeforces practice, offline package store, official round catalogue, shared Codeforces API client and Math Trainer offline worker. The contest controller retains support for published fixed sets and falls back to official round metadata on demand when contests.json is unavailable. It retains the existing timer and solve tracking. No additional execution service or storage database is introduced.
 
 ## Limits
 
