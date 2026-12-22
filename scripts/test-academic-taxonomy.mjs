@@ -139,6 +139,8 @@ const mathRouteEntry = navigation.routes.find((item) => item.route === "mathemat
 const quantRouteEntry = navigation.routes.find((item) => item.route === "quant-trading/");
 assert.deepEqual(mathRouteEntry.breadcrumbs.map((item) => item.id), ["studies-disciplines", "mathematics"]);
 assert.deepEqual(quantRouteEntry.breadcrumbs.map((item) => item.id), ["interdisciplinary-paths", "quant-trading"]);
+const explorationRouteEntry = navigation.routes.find((item) => item.route === "explore/");
+assert.deepEqual(explorationRouteEntry.breadcrumbs.map((item) => item.id), ["interdisciplinary-paths", "interdisciplinary-exploration"]);
 assert.equal(navigationById.get("studies-disciplines").anchor, "continue-learning");
 assert.equal(navigationById.get("interdisciplinary-paths").anchor, "interdisciplinary-paths");
 assert.ok(mathematics.includes("<!-- academic-breadcrumb:start -->") && mathematics.includes("<!-- academic-breadcrumb:end -->"),
@@ -191,8 +193,12 @@ const academic = directoryById.get("studies-disciplines");
 const interdisciplinary = directoryById.get("interdisciplinary-paths");
 assert.deepEqual(academic.items.map((item) => item.id), ["metallurgy", "mathematics", "computer-science"],
   "Academic Disciplines must contain only classified academic disciplines");
-assert.deepEqual(interdisciplinary.items.map((item) => item.id), ["quant-trading", "humanities"],
+assert.deepEqual(interdisciplinary.items.map((item) => item.id), ["interdisciplinary-exploration", "quant-trading", "humanities"],
   "Interdisciplinary Exploration owns cross-field pathways and domain adapters");
+const explorationHub = interdisciplinary.items.find((item) => item.id === "interdisciplinary-exploration");
+assert.equal(explorationHub.kind, "interdisciplinary-hub");
+assert.equal(explorationHub.route, "explore/");
+assert.equal(explorationHub.registrationId, undefined, "A discovery hub is not a course registration");
 const humanitiesDomain = interdisciplinary.items.find((item) => item.id === "humanities");
 assert.equal(humanitiesDomain.kind, "interdisciplinary-domain", "Humanities is an interdisciplinary domain, not an academic field");
 assert.equal(humanitiesDomain.visibility, "hidden", "Unpublished Humanities graph records must not appear as a learner-facing directory card");
@@ -292,6 +298,7 @@ for (const item of academic.items) {
 const quant = interdisciplinary.items[0];
 assert.ok(home.includes('id="interdisciplinary-paths"'), "Homepage must retain the Interdisciplinary Exploration section");
 assert.ok(home.includes("Interdisciplinary Exploration"), "Homepage must name the cross-disciplinary hub");
+assert.ok(home.includes('href="explore/"'), "Homepage must link to the question-led exploration hub");
 assert.ok(!home.includes('href="humanities/"'), "Unpublished Humanities graph content must remain unlisted");
 assert.ok(home.includes('href="' + quant.route + '"'), "Quantitative Finance & Trading must remain linked from Interdisciplinary Paths");
 assert.ok(mathematics.includes('href="../game-theory/"'), "Game Theory must remain linked from the Mathematics branch page");
