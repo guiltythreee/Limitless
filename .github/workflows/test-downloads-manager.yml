@@ -7,6 +7,7 @@ on:
       - "shared/offline/downloads-manager.mjs"
       - "shared/site-nav.mjs"
       - "scripts/sync-site-nav.mjs"
+      - "scripts/test-downloads-manager.mjs"
       - "scripts/test-downloads-manager-browser.mjs"
       - "tooling/web-quality/package.json"
       - "tooling/web-quality/package-lock.json"
@@ -18,6 +19,7 @@ on:
       - "shared/offline/downloads-manager.mjs"
       - "shared/site-nav.mjs"
       - "scripts/sync-site-nav.mjs"
+      - "scripts/test-downloads-manager.mjs"
       - "scripts/test-downloads-manager-browser.mjs"
       - ".github/workflows/test-downloads-manager.yml"
 
@@ -39,6 +41,8 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+      - name: Run Downloads adapter and service-worker lifecycle contracts
+        run: node --test scripts/test-downloads-manager.mjs
       - name: Install the repository's existing pinned Playwright tooling
         run: npm ci --prefix tooling/web-quality --no-audit --no-fund
       - name: Install Chromium
