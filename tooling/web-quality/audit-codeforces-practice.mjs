@@ -358,6 +358,93 @@ try {
   }
   if (judgeRequests.length !== 2 || judgeRequests[1].stdin !== "10 20") fail("custom test input was not sent through the existing Judge0 execution path");
 
+  if (!(await page.locator("#cf-stress-run").isDisabled())) fail("stress execution was enabled without a compatible local provider");
+  await page.evaluate(() => {
+    window.__stressTestProviderCalls = [];
+    window.__unregisterStressTestProvider = window.LimitlessCodeforcesExecution.registerProvider({
+      id: "browser-stress-contract-test",
+      label: "Deterministic browser test provider",
+      priority: 1,
+      requiresNetwork: false,
+      stressCapabilities: {
+        dedicatedWorker: true,
+        terminatesOnAbort: true,
+        enforcesOutputLimit: true,
+        enforcesMemoryLimit: true
+      },
+      canExecute: context => context.language === "cpp17",
+      async execute(context) {
+        window.__stressTestProviderCalls.push({
+          role: context.role || "single-case-replay",
+          stdin: context.stdin,
+          seed: context.seed,
+          iteration: context.iteration
+        });
+        return {
+          status: "Accepted",
+          stdout: context.role === "candidate" ? "candidate-output" : "reference-output"
+        };
+      }
+    });
+  });
+  await page.locator("#cf-stress-workbench summary").click();
+  if (await page.locator("#cf-stress-run").isDisabled()) fail("the safety-capable test-only local provider did not enable stress execution");
+  await page.locator("#cf-stress-reference").fill("int main(){ /* brute force reference */ }");
+  await page.locator("#cf-stress-generator-type").selectOption("array");
+  await page.locator("#cf-stress-min-size").fill("1");
+  await page.locator("#cf-stress-max-size").fill("3");
+  await page.locator("#cf-stress-seed").fill("17");
+  await page.locator("#cf-stress-iterations").fill("3");
+  await page.locator("#cf-stress-run").click();
+  await page.waitForFunction(
+    () => document.getElementById("cf-stress-result")?.textContent?.includes("First mismatch")
+      && !document.getElementById("cf-stress-save-counterexample")?.hidden,
+    null,
+    { timeout: 10000 }
+  );
+  const stressUiRun = await page.evaluate(() => ({
+    calls: window.__stressTestProviderCalls,
+    result: document.getElementById("cf-stress-result")?.textContent || "",
+    provider: window.LimitlessCodeforcesExecution.selectProvider({
+      language: "cpp17", sourceCode: document.getElementById("cf-practice-code")?.value || ""
+    })?.id
+  }));
+  if (stressUiRun.provider !== "browser-stress-contract-test" || stressUiRun.calls.length !== 2
+    || stressUiRun.calls[0].role !== "reference" || stressUiRun.calls[1].role !== "candidate"
+    || stressUiRun.calls.some(call => !call.stdin || call.seed !== 17 || call.iteration !== 0)
+    || !stressUiRun.result.includes("candidate-output") || !stressUiRun.result.includes("reference-output")) {
+    fail("learner-facing stress UI did not run one deterministic reference/candidate pair with the configured seed: " + JSON.stringify(stressUiRun));
+  }
+  if (judgeRequests.length !== 2) fail("the stress loop unexpectedly used the remote Judge0 provider");
+  await page.locator("#cf-stress-save-counterexample").click();
+  await page.waitForFunction(
+    () => document.getElementById("cf-stress-saved-list")?.textContent?.includes("Stress tokens · seed 17 · case 1"),
+    null,
+    { timeout: 10000 }
+  );
+  const savedStressCase = await page.evaluate(async () => {
+    const tests = await window.LimitlessCodeforcesOffline.listCustomTests({ contestId: 2000, index: "A" });
+    return tests.find(test => String(test.label || "").startsWith("Stress tokens · seed 17"));
+  });
+  if (!savedStressCase || savedStressCase.expectedOutput !== "reference-output") {
+    fail("the workbench did not persist the first mismatch through the existing custom-test store");
+  }
+  await page.locator('[data-stress-replay="' + savedStressCase.id + '"]').click();
+  await page.waitForFunction(
+    () => document.getElementById("cf-stress-status")?.textContent?.includes("Single-case replay finished"),
+    null,
+    { timeout: 10000 }
+  );
+  const replayText = await page.locator("#cf-stress-result").textContent();
+  if (!replayText.includes("Replay passed") || !replayText.includes("reference-output")) {
+    fail("saved stress counterexample did not replay through the selected single-case provider: " + replayText);
+  }
+  await page.evaluate(async id => {
+    await window.LimitlessCodeforcesOffline.removeCustomTest(id);
+    window.__unregisterStressTestProvider?.();
+  }, savedStressCase.id);
+  await page.evaluate(() => window.LimitlessCodeforcesStressWorkbench.refresh());
+
   const stressCounterexample = await page.evaluate(async () => {
     const problem = { contestId: 2000, index: 'A' };
     const saved = await window.LimitlessCodeforcesOffline.saveStressCounterexample(problem, {
@@ -747,8 +834,8 @@ try {
       "/codeforces-red/codeforces-red.css", "/codeforces-red/codeforces-problems.css",
       "/codeforces-red/codeforces-contests.css", "/codeforces-red/cp-learning-centre.css",
       "/codeforces-red/storage-health.css", "/codeforces-red/codeforces-red.js",
-      "/codeforces-red/codeforces-problems.js", "/codeforces-red/codeforces-analytics-ui.js", "/codeforces-red/codeforces-analytics.mjs", "/codeforces-red/codeforces-submission-state.mjs", "/codeforces-red/codeforces-practice.js", "/codeforces-red/codeforces-execution.js",
-      "/competition/learning-intelligence.mjs", "/shared/studies/intelligence.mjs",
+      "/codeforces-red/codeforces-problems.js", "/codeforces-red/codeforces-submission-state.mjs", "/codeforces-red/codeforces-practice.js", "/codeforces-red/codeforces-execution.js",
+      "/codeforces-red/codeforces-stress.js", "/codeforces-red/codeforces-stress-generators.js", "/codeforces-red/codeforces-stress-workbench.js",
       "/codeforces-red/codeforces-offline.js", "/codeforces-red/codeforces-contests.js",
       "/codeforces-red/cp-learning-centre.js", "/codeforces-red/icpc-regional.js",
       "/codeforces-red/storage-health-core.js", "/codeforces-red/storage-health-ui.js",

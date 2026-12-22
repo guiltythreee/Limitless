@@ -571,3 +571,45 @@ html[data-theme="light"] .cf-learning-analytics>summary,html[data-theme="light"]
 html[data-theme="light"] .cf-learning-analytics>summary small,html[data-theme="light"] .cf-analytics-status p,html[data-theme="light"] .cf-analytics-method,html[data-theme="light"] .cf-analytics-warning,html[data-theme="light"] .cf-analytics-solve-time,html[data-theme="light"] .cf-analytics-grid section>p,html[data-theme="light"] .cf-analytics-next>p,html[data-theme="light"] .cf-analytics-kpis span,html[data-theme="light"] .cf-analytics-list small,html[data-theme="light"] .cf-analytics-empty,html[data-theme="light"] .cf-analytics-error,html[data-theme="light"] .cf-analytics-recommendation small{color:#536d85}
 html[data-theme="light"] .cf-analytics-status,html[data-theme="light"] .cf-analytics-kpis>div,html[data-theme="light"] .cf-analytics-grid>section,html[data-theme="light"] .cf-analytics-next{background:#fff;border-color:#d3e0eb}
 @media(max-width:720px){.cf-analytics-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.cf-analytics-grid{grid-template-columns:1fr}.cf-learning-analytics>summary{align-items:flex-start;flex-direction:column;gap:4px}}
+.cf-stress-workbench{margin-top:16px;border:1px solid rgba(95,170,230,.34);border-radius:11px;background:rgba(5,18,32,.58);overflow:hidden}
+.cf-stress-workbench>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;cursor:pointer;color:#d9ecff;font-size:12px;font-weight:700}
+.cf-stress-workbench>summary small{color:#9bb8d5;font-size:10px;font-weight:500}
+.cf-stress-body{display:grid;gap:12px;padding:0 14px 14px}
+.cf-stress-body label{display:grid;gap:5px;min-width:0;color:#a9bfd7;font-size:10px}
+.cf-stress-body textarea,.cf-stress-body input,.cf-stress-body select{box-sizing:border-box;width:100%;min-width:0;padding:9px 10px;border:1px solid rgba(105,166,225,.28);border-radius:7px;background:rgba(3,13,25,.82);color:#e6f2ff;font:11px/1.5 ui-monospace,monospace}
+.cf-stress-body textarea{resize:vertical;min-height:120px}
+.cf-stress-body input[type=checkbox]{width:auto;min-height:auto;accent-color:#55b8ec}
+.cf-stress-note,.cf-stress-budget-note,.cf-stress-replay-note{margin:0;color:#9bb8d5;font-size:10px;line-height:1.55}
+.cf-stress-subhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:3px;padding-top:10px;border-top:1px solid rgba(105,166,225,.18)}
+.cf-stress-subhead h4,.cf-stress-saved h4{margin:0;color:#d9ecff;font-size:11px}
+.cf-stress-subhead span{color:#9bb8d5;font-size:9px}
+.cf-stress-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.cf-stress-grid>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start}
+.cf-stress-grid>div[data-stress-types=matrix],.cf-stress-grid>div[data-stress-types=graph]{grid-column:1/-1}
+.cf-stress-check{display:flex!important;align-items:center;gap:7px!important}
+.cf-stress-seed-row{display:flex;gap:6px}
+.cf-stress-seed-row button{flex:0 0 auto;padding:7px 9px;border:1px solid rgba(105,166,225,.3);border-radius:7px;background:rgba(30,82,128,.28);color:#d9ecff;font-size:10px}
+.cf-stress-actions{display:flex;flex-wrap:wrap;gap:8px}
+.cf-stress-actions button,#cf-stress-save-counterexample{min-height:36px;padding:8px 11px;border:1px solid rgba(80,175,220,.38);border-radius:8px;background:rgba(24,104,150,.38);color:#e4f4ff;font-size:10px;font-weight:700;cursor:pointer}
+.cf-stress-actions button:disabled{opacity:.45;cursor:not-allowed}
+#cf-stress-cancel{background:rgba(145,75,75,.28);border-color:rgba(220,120,120,.4)}
+#cf-stress-status,#cf-stress-provider-note{margin:0;color:#a9bfd7;font-size:10px;line-height:1.5}
+.cf-stress-result{display:grid;gap:6px;min-width:0;color:#a9bfd7;font-size:10px;line-height:1.5}
+.cf-stress-result:empty{display:none}
+.cf-stress-result p,.cf-stress-result h4{margin:3px 0}
+.cf-stress-result h4{color:#d9ecff;font-size:10px}
+.cf-stress-result pre,.cf-stress-saved-item pre{max-height:190px;overflow:auto;margin:0;padding:8px;border:1px solid rgba(105,166,225,.2);border-radius:7px;background:rgba(0,0,0,.2);color:#d7e8f8;font:10px/1.5 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.cf-stress-output-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cf-stress-saved{display:grid;gap:8px;padding-top:10px;border-top:1px solid rgba(105,166,225,.18)}
+.cf-stress-saved-item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:9px;border:1px solid rgba(105,166,225,.2);border-radius:8px;background:rgba(0,0,0,.12)}
+.cf-stress-saved-item>div{display:grid;gap:5px;min-width:0}
+.cf-stress-saved-item strong{color:#d9ecff;font-size:10px}
+.cf-stress-saved-item small{color:#9bb8d5;font-size:9px}
+.cf-stress-saved-item button{padding:7px 9px;border:1px solid rgba(105,166,225,.3);border-radius:7px;background:rgba(30,82,128,.28);color:#d9ecff;font-size:10px;cursor:pointer}
+html[data-theme=light] .cf-stress-workbench{background:#f5f9fd;border-color:#c8d9e8}
+html[data-theme=light] .cf-stress-workbench>summary,html[data-theme=light] .cf-stress-subhead h4,html[data-theme=light] .cf-stress-saved h4,html[data-theme=light] .cf-stress-saved-item strong{color:#1d3b58}
+html[data-theme=light] .cf-stress-workbench>summary small,html[data-theme=light] .cf-stress-note,html[data-theme=light] .cf-stress-budget-note,html[data-theme=light] .cf-stress-replay-note,html[data-theme=light] .cf-stress-body label,html[data-theme=light] #cf-stress-status,html[data-theme=light] #cf-stress-provider-note,html[data-theme=light] .cf-stress-result,html[data-theme=light] .cf-stress-saved-item small{color:#526d87}
+html[data-theme=light] .cf-stress-body textarea,html[data-theme=light] .cf-stress-body input,html[data-theme=light] .cf-stress-body select{background:#fff;color:#243c54;border-color:#c6d6e5}
+html[data-theme=light] .cf-stress-result pre,html[data-theme=light] .cf-stress-saved-item pre{background:#eef4fa;color:#243c54;border-color:#c6d6e5}
+html[data-theme=light] .cf-stress-subhead,html[data-theme=light] .cf-stress-saved{border-color:#d6e2ed}
+@media(max-width:560px){.cf-stress-grid,.cf-stress-output-grid{grid-template-columns:1fr}.cf-stress-grid>div{grid-template-columns:repeat(2,minmax(0,1fr))}.cf-stress-saved-item{grid-template-columns:1fr}.cf-stress-saved-item button{width:100%}.cf-stress-seed-row{flex-direction:column}}

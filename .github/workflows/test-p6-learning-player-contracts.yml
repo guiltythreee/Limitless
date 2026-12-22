@@ -48,6 +48,7 @@ on:
       - "codeforces-red/codeforces-practice.js"
       - "codeforces-red/codeforces-execution.js"
       - "codeforces-red/codeforces-stress.js"
+      - "codeforces-red/codeforces-stress-workbench.js"
       - "codeforces-red/codeforces-stress.test.mjs"
       - "codeforces-red/codeforces-stress-generators.js"
       - "codeforces-red/codeforces-stress-generators.test.mjs"
@@ -133,6 +134,7 @@ jobs:
           node --check codeforces-red/codeforces-practice.js
           node --check codeforces-red/codeforces-execution.js
           node --check codeforces-red/codeforces-stress.js
+          node --check codeforces-red/codeforces-stress-workbench.js
           node codeforces-red/codeforces-stress.test.mjs
           node --check codeforces-red/codeforces-stress-generators.js
           node codeforces-red/codeforces-stress-generators.test.mjs
