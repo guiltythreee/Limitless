@@ -143,13 +143,13 @@ export async function openStore(factory = globalThis.indexedDB) {
       }
       const tx = db.transaction(['annotations', 'attachments'], 'readwrite');
       const done = finished(tx);
+      let annotationsSaved = 0;
+      let attachmentsSaved = 0;
+      let attachmentsSkipped = 0;
       try {
         const annotationStore = tx.objectStore('annotations');
         const attachmentStore = tx.objectStore('attachments');
         const eligibleNoteIds = new Set();
-        let annotationsSaved = 0;
-        let attachmentsSaved = 0;
-        let attachmentsSkipped = 0;
         const processAttachments = () => {
           for (const attachment of attachments) {
             if (!eligibleNoteIds.has(attachment.annotationId)) { attachmentsSkipped++; continue; }
