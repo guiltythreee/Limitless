@@ -1,5 +1,7 @@
 import { chromium } from "playwright";
 import axe from "axe-core";
+import fs from "node:fs/promises";
+import path from "node:path";
 
 const base = process.env.LIMITLESS_AUDIT_BASE_URL || "http://127.0.0.1:4173";
 const target = new URL("/calculus/", base).toString();
@@ -8,6 +10,8 @@ const viewports = [
   { name: "mobile", width: 390, height: 844 },
 ];
 const themes = ["light", "dark"];
+const screenshotDir = process.env.CALCULUS_AUDIT_SCREENSHOTS_DIR || "/tmp/calculus-visual-audit";
+await fs.mkdir(screenshotDir, { recursive: true });
 const browser = await chromium.launch({ headless: true });
 
 function fail(message) {
@@ -109,6 +113,20 @@ async function auditAccessibility(page, label) {
   if (violations.length) fail(`WCAG 2.1 A/AA violations on ${label}: ${JSON.stringify(violations)}`);
 }
 
+async function captureLimitsVisual(page, viewport, colorScheme) {
+  const button = page.locator('#calculus-topic-nav button[data-topic="limits"]');
+  await button.click();
+  await page.waitForFunction(() =>
+    document.querySelectorAll('#calculus-illustrations figure').length === 12 &&
+    document.querySelectorAll('#calculus-practice > li').length === 20,
+    null, { timeout: 15000 },
+  );
+  await assertNoHorizontalOverflow(page, `Limits visual review ${viewport.name}/${colorScheme}`);
+  const file = path.join(screenshotDir, viewport.name + '-' + colorScheme + '-limits.png');
+  await page.screenshot({ path: file, fullPage: true, animations: 'disabled' });
+  console.log(`CAPTURED Calculus Limits visual review: ${file}`);
+}
+
 async function auditAllTopics(page) {
   const buttons = page.locator("#calculus-topic-nav button");
   const count = await buttons.count();
@@ -176,6 +194,7 @@ try {
       if (heading?.trim() !== "Calculus") fail(`unexpected page heading on ${viewport.name}/${colorScheme}`);
       await assertNoHorizontalOverflow(page, `${viewport.name}/${colorScheme} initial view`);
       await auditAccessibility(page, `${viewport.name}/${colorScheme}`);
+      await captureLimitsVisual(page, viewport, colorScheme);
       if (viewport.name === "mobile" && colorScheme === "dark") {
         await auditAllTopics(page);
       }
