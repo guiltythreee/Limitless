@@ -263,6 +263,7 @@ export function epubWaitNav(book, ms) {
 export function epubRead(buf, norm, target) {
   var head = new Uint8Array(buf, 0, Math.min(4, buf.byteLength));
   if (!(head[0] === 0x50 && head[1] === 0x4b)) return Promise.reject({ epubInvalid: true });   // not even a zip
+  if (typeof ePub !== "function") return Promise.reject({ epubInvalid: true });
   var book = ePub(undefined, { replacements: "none" });
   return book.open(buf).then(function () {
     // opening settles after the book is unpacked; a broken navigation file must not hang the import
@@ -282,6 +283,7 @@ export function epubRead(buf, norm, target) {
 
 // Open an EPUB just long enough to run fn(book), then always destroy it (used for cover and details).
 export function epubWithBook(buf, fn) {
+  if (typeof ePub !== "function") return Promise.reject({ epubInvalid: true });
   var book = ePub(undefined, { replacements: "none" });
   return book.open(buf).then(function () {
     return Promise.race([Promise.resolve(book.opened), new Promise(function (r) { setTimeout(function () { r(null); }, 8000); })]);
