@@ -108,12 +108,16 @@
     const key = settingsKey(problem);
     if (!key) return { status: "no-problem" };
     if (cleanHistory([entry]).length !== 1) return { status: "invalid-entry" };
-    const history = cleanHistory([...(readRunHistory(storage, problem).history || []), entry]);
     try {
       const raw = storage.getItem(key);
-      const record = raw ? JSON.parse(raw) : null;
+      const record = raw === null ? null : JSON.parse(raw);
+      if (record !== null && (!record || record.version !== 1 || !record.values
+        || typeof record.values !== "object" || Array.isArray(record.values))) {
+        return { status: "error" };
+      }
+      const history = cleanHistory([...(record ? cleanHistory(record.history) : []), entry]);
       storage.setItem(key, JSON.stringify({
-        version: 1, values: cleanSettings(record?.version === 1 ? record.values : {}), history
+        version: 1, values: cleanSettings(record ? record.values : {}), history
       }));
       return { status: "saved", history };
     } catch { return { status: "error" }; }
