@@ -50,7 +50,7 @@ try {
     } else {
       assert.equal(built.status, 0, item.id + ' harness fixture should compile');
       if (item.wasiOnly) {
-        process.stdout.write('PASS harness/' + item.id + ' (compile-only WASI-specific boundary)\\n');
+        process.stdout.write('PASS harness/' + item.id + ' (compile-only WASI-specific boundary)\n');
         continue;
       }
       if (item.id === 'memory-cap') {
