@@ -1293,3 +1293,11 @@ The existing offline work has expanded since the original 17 December tracker en
 - No lesson IDs, registration IDs, routes, progress records, local storage, IndexedDB, Supabase data or learner records are migrated or reset.
 - Policy and implementation evidence: `docs/ACADEMIC_CLASSIFICATION_POLICY.md` and `docs/INTERDISCIPLINARY_EXPLORATION_HANDOFF.md`.
 - Validation and production deployment remain pending until exact-head CI, independent review, direct learner-page review, merge and Cloudflare verification complete.
+
+
+## Lectern reader workspaces — 22 December 2026
+
+- PR #1170 reconciles the Read, Highlights and Notes workspaces onto current main after PR #1165's annotation-read-failure handling. The earlier PR #1156 is superseded; do not merge its stale branch.
+- The implementation reuses the existing PDF viewer, annotation records, local storage adapter, overlays, page navigation and Chromium backup/restore harness. The new workspace helper is a pure projection; no second persistence store or cloud sync is introduced.
+- Exact-head validation is running on PR #1170. Manual desktop/mobile visual review remains outstanding and must not be reported as complete without direct inspection.
+- Source PDFs, annotations and reading progress remain device-local. No production deployment or learner-data migration is authorized by this change.
