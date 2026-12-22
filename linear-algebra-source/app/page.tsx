@@ -8,7 +8,7 @@ import Practice from "./components/Practice";
 import Analysis from "./components/Analysis";
 import Test from "./components/Test";
 import TopicTree from "./components/TopicTree";
-import Coverage from "./components/Coverage";
+import LessonOutline from "../../shared/studies/LessonOutline";
 import MatrixLab from "./components/MatrixLab";
 import { allQuestions } from "./lib/questions";
 import { latestByQuestion, markComplete, resetAll, useHydrated, useStore } from "./lib/store";
@@ -276,7 +276,7 @@ export default function Home() {
         {tab === "analysis" ? (
           <Analysis />
         ) : tab === "coverage" ? (
-          <Coverage />
+          <LessonOutline lessons={visibleLessons} ranks={ranks} activeId={activeId} completed={completed} onChoose={(id) => { chooseLesson(id); document.getElementById("study")?.scrollIntoView({ block: "start" }); }} />
         ) : tab === "archive" ? (
           <div className="algebra-learning-grid grid grid-cols-1 gap-6 md:grid-cols-[270px_minmax(0,1fr)] lg:grid-cols-[300px_minmax(0,1fr)]">
             <TopicPicker activeId={opened ? activeId : ""} completed={completed} onChoose={chooseLesson} title={opened ? activeLesson.title : "Choose a topic"} unit={opened ? unitOf[activeLesson.id] : ""} pathwayId={pathwayId} onPathwayChange={changePathway} />
@@ -348,15 +348,8 @@ export default function Home() {
         )}
       </section>
 
-      <section id="path" className="border-y border-gold/10">
-        <details className="learner-path"><summary>Course structure</summary>
-        <div className="mx-auto max-w-[1440px] px-5 py-12 md:px-10 md:py-16">
-          <div className="eyebrow art-text mb-3">The ascent</div>
-          <h2 className="serif art-text text-3xl md:text-4xl">A path through the geometry of linear maps</h2>
-          <p className="art-text mt-3 max-w-2xl text-sm leading-6 text-dim">Master each layer before advancing. The sequences run from 09 down to 00.</p>
-          <div className="mt-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">{ranks.map((rank) => { const inRank = lessons.filter((lesson) => lesson.rank === rank.num); const done = inRank.filter((lesson) => completed.includes(lesson.id)).length; const sealed = inRank.length === 0; return <div key={rank.num} className={`panel p-5 ${sealed ? "opacity-60" : ""}`}><div className="flex items-center justify-between"><span className="serif text-2xl text-gold">{pad2(rank.num)}</span><span className="text-[9px] uppercase tracking-[.15em] text-faint">{sealed ? "Sealed" : `${done} / ${inRank.length} lessons`}</span></div><h3 className="serif mt-5 text-xl">{rank.name}</h3><p className="mt-2 text-xs leading-5 text-dim">{rank.detail}</p><div className="mt-5 h-px bg-gold/15"/></div>; })}</div>
-        </div>
-      </details>
+      <section id="path" className="mx-auto max-w-[1440px] px-5 py-8 md:px-10">
+        <button type="button" className="learner-navigation px-4" onClick={() => { setTab("coverage"); document.getElementById("study")?.scrollIntoView({ block: "start" }); }}>Browse course outline</button>
       </section>
 
       <footer className="art-text mx-auto flex max-w-[1440px] flex-col justify-between gap-3 px-5 py-8 text-xs text-faint md:flex-row md:px-10"><span className="serif text-sm tracking-wide text-mutedgold">THE ALGEBRA ARCHIVE</span><span>Every hard problem becomes easier once the structure is visible.</span></footer>

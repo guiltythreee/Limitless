@@ -1,40 +1,48 @@
-## Learner experience and reading interface — 2026-12-22
+## Learner navigation and course outlines — 2026-12-22
 
-The learner rulebook and interface changes are recorded in [Learner experience handoff](LEARNER_EXPERIENCE_HANDOFF.md). Focused navigation tests and course builds passed. Exact-head checks and independent rendered review are tracked in the PR. No production deployment has been verified.
+The learner experience changes now link course outlines to published lessons in Probability, Linear Algebra and Logical Reasoning. Reading and navigation checks are recorded in [the handoff](LEARNER_EXPERIENCE_HANDOFF.md). Production verification remains separate from source validation.
 
-**Last updated:** 2026-12-22 IST; main `3f0068461be92714757ad6f0656cc841860dc006`; production Cloudflare Worker `788efd15-5fec-4d4e-8c2c-54a08903a232`, deployed and verified by [run #50909621610](https://github.com/guiltythreee/Limitless/actions/runs/50909621610).
+**Last updated:** 2026-12-22 IST; main `fd26615b6d64397c08cc199e7f7ff509aaea25f0`; production Cloudflare Worker `3252adea-d5c4-4e38-8012-a4b458395398`, deployed and verified by [run #50993207696](https://github.com/guiltythreee/Limitless/actions/runs/50993207696).
 
-## Current checkpoint — Probability lesson downloads deployed; offline adoption continues — 2026-12-22
+## Current checkpoint — selective offline downloads deployed across academic sections — 22 December 2026
 
 ### Production release
 
-- **Latest release completed:** [Cloudflare deployment #50909621610](https://github.com/guiltythreee/Limitless/actions/runs/50909621610) deployed main commit `3f0068461be92714757ad6f0656cc841860dc006` as Worker `788efd15-5fec-4d4e-8c2c-54a08903a232`.
-- The five-export freshness gate passed. The exact-Worker production smoke verified 18 routes, including the Probability homepage and studies route, and the central `/downloads/` route.
-- The new Worker passed all four Downloads manager asset checks, all seven Open Source tooling route/assets, the static asset policy, 12 excluded source/build paths, seven Maths Trainer production browser checks and the 353-document production search-index check.
-- The release followed the Probability source change and its generated-export PR. The source build itself correctly did not deploy stale output; after PR #1079 refreshed the generated `probability/` tree, the freshness gate passed and the release completed.
-- [PR #1078](https://github.com/guiltythreee/Limitless/pull/1078) narrowed the mainline Cloudflare dispatcher so documentation/agent-instruction-only pushes, plus the dispatcher's own workflow/test changes, do not cause a redundant production deployment. Module-owned Markdown and all learning-content/source paths remain deploy-triggering. The merge of #1078 produced no Cloudflare deployment; the later Probability source and export merges did dispatch the normal freshness-gated release.
+- **Latest release completed:** [Cloudflare deployment #50993207696](https://github.com/guiltythreee/Limitless/actions/runs/50993207696) deployed main `fd26615b6d64397c08cc199e7f7ff509aaea25f0` as Worker `3252adea-d5c4-4e38-8012-a4b458395398`.
+- All five academic static exports matched their current source inputs and deterministic build IDs before deployment.
+- Exact-Worker smoke passed published routes and excluded-source/build checks, seven Open Source tooling route/assets, Maths Trainer browser/progress-backup acceptance, and the 358-document production search index (including six CP/ICPC lessons).
+- The release dispatcher correctly waited while generated exports were stale. After all five export-only PRs merged, the freshness gate passed and production deployment completed.
 
-### Offline downloads — new Probability pilot
+### Offline downloads now shipped
 
-- [PR #1077](https://github.com/guiltythreee/Limitless/pull/1077) adds a download action to the currently selected Probability lesson. The single-file HTML artifact includes the lesson objective, theory paragraphs, formulas, worked examples and its available quiz; it supports single-choice, multi-select and numeric grading, retries and answer explanations.
-- The export is deliberately lesson-scoped. It excludes prerequisites, Probability localStorage progress, attempts, drafts, bookmarks, goals/streaks and account data. CSS/JS are inline; CSP blocks network connections and external resources.
-- [PR #1079](https://github.com/guiltythreee/Limitless/pull/1079) publishes the regenerated Probability static export through the existing protected-main pipeline. Its `.source-commit` marker points to source commit `49f12f049a916412a5875c246ab5dee51afd5963`; its diff is restricted to `probability/`.
-- Exact-head validation passed on PR #1077: Probability curriculum/type-check/build, offline HTML unit tests and full-question-bank grading parity, Chromium download/reopen with networking disabled, five-module isolated export assembly, Wrangler dry-run, shared study engine, P6 contracts, Site Navigation, Bookkeys compatibility, Agent PR evidence and Open Source tooling. Source run [#50908763578](https://github.com/guiltythreee/Limitless/actions/runs/50908763578) produced the validated export artifact.
-- The source browser acceptance proves the downloaded lesson works from a local file with networking disabled. The production release separately verified the fresh Probability routes and the deployed asset tree. The standalone HTML remains browser/OS-managed; it is **not** indexed in the central Downloads manager, whose v1 structured adapters remain Codeforces and Maths Trainer.
+- Central `/downloads/` manager: [PR #1065](https://github.com/guiltythreee/Limitless/pull/1065), federating existing Codeforces and Maths Trainer structured packages without migrating their data.
+- Metallurgy MT200 paper and model-solution downloads: [PR #1067](https://github.com/guiltythreee/Limitless/pull/1067).
+- Logical Reasoning selected question-set HTML: [PR #1064](https://github.com/guiltythreee/Limitless/pull/1064).
+- Probability selected-lesson HTML: [PR #1077](https://github.com/guiltythreee/Limitless/pull/1077).
+- Shared Probability/Linear Algebra selected-lesson renderer: [PR #1082](https://github.com/guiltythreee/Limitless/pull/1082). It centralizes self-contained HTML/CSP/escaping and stateless single/multi/numeric grading; module wrappers retain content ownership and explicit exclusions.
+- Statistics complete-chapter offline HTML: [PR #1090](https://github.com/guiltythreee/Limitless/pull/1090). It reuses the canonical Markdown reader and shared standalone exporter. Chapter 1 includes five sections and 165 expandable answers; Chapter 5 contains only its three published sections because MCQ practice is disabled.
+- Five refreshed exports merged: [#1091 Logical Reasoning](https://github.com/guiltythreee/Limitless/pull/1091), [#1092 Statistics](https://github.com/guiltythreee/Limitless/pull/1092), [#1093 Linear Algebra](https://github.com/guiltythreee/Limitless/pull/1093), [#1094 Metallurgy](https://github.com/guiltythreee/Limitless/pull/1094) and [#1095 Probability](https://github.com/guiltythreee/Limitless/pull/1095).
 
-### Download coverage
+### Platform boundaries
 
-- Standalone HTML: Guesstimation, Calculus, Game Theory, Logical Reasoning question sets and now selected Probability lessons.
-- Structured packages: Codeforces problem statements/samples/local drafts and Maths Trainer app pack; the central Downloads manager lists these existing stores without migrating their data.
-- Direct files: Metallurgy MT200 papers and model solutions.
-- Offline compilation/execution is still not implied by downloading source/problem content. Codeforces uses remote Judge0 online; the real deployed-origin test in [PR #1066](https://github.com/guiltythreee/Limitless/pull/1066) remains blocked by the missing `Access-Control-Allow-Origin` header on Judge0's actual POST response.
+- Central Downloads lists structured packages from Codeforces and Maths Trainer only. Standalone HTML and direct Metallurgy paper files remain browser/OS-managed downloads.
+- Probability and Linear Algebra downloads are lesson-scoped; Statistics downloads are chapter-scoped. All exclude learner progress/account state.
+- Codeforces execution remains online via Judge0 CE. A downloaded statement or sample set does not imply offline compilation or an official verdict.
+- Bookkeys original books and Lectern source PDFs/reading records remain device-local. No global package database, global service worker, paid service, hosted compiler, learner-data migration or cloud progress copy was introduced.
 
 ### Next engineering priorities
 
-1. Resolve the Judge0 browser-origin POST CORS blocker without introducing an unauthenticated, unbounded execution proxy. Keep browser-local WASM evaluation isolated from production until bundle size, GNU++17 compatibility, sandbox, offline cache and weak-device acceptance pass.
-2. Audit Statistics and Linear Algebra for stable lesson IDs, prerequisites, figure/dataset licensing, renderer dependencies, answer reveal and progress boundaries before selecting another lesson-pack pilot. Do not copy either Next.js application as a whole.
-3. Complete cross-section offline recovery acceptance: quota exhaustion, interrupted download, retry, update rollback, removal isolation, cold reopen and fresh-browser-context use.
-4. Keep the central Downloads manager limited to formats its adapters can safely discover/remove. Browser/OS-managed HTML exports and direct paper files are not falsely presented as managed structured packages.
+1. Complete cross-section recovery acceptance for interrupted downloads, quota exhaustion, retry, update rollback, removal isolation, cold reopen and fresh browser contexts.
+2. Add further offline artifacts only where they deliver a complete task with stable IDs, closed resource dependencies, licensing evidence and explicit progress boundaries.
+3. Keep the central Downloads manager limited to formats existing section adapters can safely discover/remove.
+4. Keep browser-local compiler evaluation isolated from production until GNU++17 compatibility, sandbox, resource-limit, weak-device and offline-cache tests pass.
+
+## Reuse decision
+
+**Decision: Borrow.** Reuse `shared/offline/standalone-export.js`, `shared/offline/lesson-export.ts`, the Logical Reasoning module-owned question-set renderer, and existing Codeforces/Maths Trainer stores. Keep each section the owner of its own content and learner data; do not create a competing package database or global service worker.
+
+**Validation evidence:** Production [run #50993207696](https://github.com/guiltythreee/Limitless/actions/runs/50993207696); shared lesson source checks [#50911862698](https://github.com/guiltythreee/Limitless/actions/runs/50911862698) and [#50911862701](https://github.com/guiltythreee/Limitless/actions/runs/50911862701); Statistics offline chapter [PR #1090](https://github.com/guiltythreee/Limitless/pull/1090).
+
 
 ---
 

@@ -64,6 +64,11 @@ class MemoryCache {
   key(input) { return typeof input === 'string' ? input : input.url; }
   async put(input, response) {
     const key = this.key(input);
+    if (this.owner.failQuota && this.name.startsWith('limitless-math-offline-stage-')) {
+      const error = new Error('simulated browser storage quota exhaustion');
+      error.name = 'QuotaExceededError';
+      throw error;
+    }
     if (this.owner.failFinalCopy && this.name.startsWith('limitless-math-offline-pack-') && !key.endsWith('.offline-pack-complete')) {
       throw new Error('simulated cache promotion failure');
     }
@@ -84,7 +89,7 @@ class MemoryCache {
   async keys() { return [...this.entries.keys()].map(key => new Request(key)); }
 }
 class MemoryCacheStorage {
-  constructor() { this.items = new Map(); this.failFinalCopy = false; }
+  constructor() { this.items = new Map(); this.failFinalCopy = false; this.failQuota = false; }
   async open(name) {
     if (!this.items.has(name)) this.items.set(name, new MemoryCache(name, this));
     return this.items.get(name);
@@ -164,6 +169,17 @@ assert.ok(promotionFailure.some(item => item.type === 'ERROR'));
 assert.ok((await cacheStorage.keys()).includes('limitless-math-offline-pack-1'),
   'a failed promotion must also preserve the previous complete pack');
 cacheStorage.failFinalCopy = false;
+cacheStorage.failQuota = true;
+const quotaFailure = await message('DOWNLOAD_OFFLINE_PACK');
+assert.ok(quotaFailure.some(item => item.type === 'ERROR' && /quota exhaustion/i.test(item.message)),
+  'a browser quota error must be reported as a recoverable offline-pack failure');
+assert.ok((await cacheStorage.keys()).includes('limitless-math-offline-pack-1'),
+  'quota exhaustion while staging must preserve the previous complete pack');
+assert.deepEqual((await cacheStorage.keys()).filter(name => name.startsWith('limitless-math-offline-stage-')), [],
+  'quota exhaustion must discard the incomplete staging cache');
+assert.equal((await cacheStorage.keys()).filter(name => name.startsWith('limitless-math-offline-pack-')).length, 1,
+  'quota exhaustion must not leave a partial replacement pack');
+cacheStorage.failQuota = false;
 const completedMessages = await message('DOWNLOAD_OFFLINE_PACK');
 assert.ok(completedMessages.some(item => item.type === 'COMPLETE'));
 const cacheNames = await cacheStorage.keys();
