@@ -48,12 +48,6 @@ let total = 0;
 for (const paper of papers) {
   const questions = readFileSync(`${dataRoot}papers/paper-${paper.id}.md`, "utf8");
   const solutions = readFileSync(`${dataRoot}solutions/paper-${paper.id}.md`, "utf8");
-  const paperText = readFileSync(`${dataRoot}papers/paper-${paper.id}.txt`, "utf8");
-  const solutionText = readFileSync(`${dataRoot}solutions/paper-${paper.id}.txt`, "utf8");
-  assert.ok(paperText.length > 1000, `Paper ${paper.id.toUpperCase()} text mirror is unexpectedly empty`);
-  assert.ok(solutionText.length > 1000, `Paper ${paper.id.toUpperCase()} solution text mirror is unexpectedly empty`);
-  assert.match(paperText, /practice paper, not an\s+official examination/i);
-  assert.match(solutionText, /Model Solutions and Marking Scheme/i);
   const ids = questionIds(questions);
 
   assert.equal(ids.length, paper.expected, `Paper ${paper.id.toUpperCase()} question count changed`);
@@ -78,14 +72,8 @@ if (process.argv.includes("--export")) {
   for (const title of ["Practice Paper I", "Practice Paper II", "Practice Paper III", "Practice Paper IV"]) {
     assert.ok(landing.includes(title), "Missing in-app paper title " + title);
   }
-  for (const paper of ["I", "II", "III", "IV"]) {
-    assert.match(landing, new RegExp(`download="MT200-Paper-${paper}\\.txt"`), `Paper ${paper} must remain downloadable`);
-    assert.match(landing, new RegExp(`download="MT200-Paper-${paper}-Model-Solutions\.txt"`), `Paper ${paper} model solutions must remain downloadable`);
-  }
   const practice = readFileSync(exportRoot + "/mt200/practice/index.html", "utf8");
-  // The practice page is client-rendered and its server snapshot starts on Paper I.
-  // The Chromium test switches papers I–IV and verifies each selected download pair.
-  assert.match(practice, /download="MT200-Paper-I\.txt"/, "Initial practice workspace must expose Paper I download");
-  assert.match(practice, /download="MT200-Paper-I-Model-Solutions\.txt"/, "Initial practice workspace must expose Paper I solution download");
-  console.log("MT200 static export includes all overview download pairs and the initial practice-paper pair.");
+  assert.doesNotMatch(landing, /download=/i, "MT200 overview must not expose download attributes");
+  assert.doesNotMatch(practice, /download=/i, "MT200 practice workspace must not expose download attributes");
+  console.log("MT200 static export keeps papers and solutions in-app without download controls.");
 }
