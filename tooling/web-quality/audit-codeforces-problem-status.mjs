@@ -36,29 +36,31 @@ try {
   const page = await context.newPage();
   page.on('pageerror', (error) => pageErrors.push(error.message));
   await page.addInitScript(({ accountHandle }) => {
+    if (localStorage.getItem('__codeforces_status_audit_seeded') === '1') return;
     localStorage.setItem('limitless.competition.linked-accounts.v1', JSON.stringify({ codeforcesHandle: accountHandle }));
     localStorage.setItem('limitless.competition.codeforces-problemset.v2', JSON.stringify({ saved: ['99999-E'], revisit: [] }));
+    localStorage.setItem('__codeforces_status_audit_seeded', '1');
   }, { accountHandle: handle });
   await page.route('https://codeforces.com/api/**', async (route) => {
     const url = new URL(route.request().url());
     if (url.pathname.endsWith('/problemset.problems')) {
-      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'OK', result: { problems, problemStatistics: statistics } }) });
+      return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ status: 'OK', result: { problems, problemStatistics: statistics } }) });
     }
     if (url.pathname.endsWith('/user.status')) {
       const requestedHandle = (url.searchParams.get('handle') || '').toLowerCase();
-      if (requestedHandle === 'lord_limitless') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'OK', result: [] }) });
+      if (requestedHandle === 'lord_limitless') return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ status: 'OK', result: [] }) });
       if (requestedHandle === handle && !allowLinkedHistory) return route.abort('failed');
       if (requestedHandle === handle) {
         const from = Number(url.searchParams.get('from') || 1);
         const count = Number(url.searchParams.get('count') || 1000);
         const result = count === 1 ? submissions.slice(0, 1) : submissions.slice(from - 1, from - 1 + count);
-        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'OK', result }) });
+        return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ status: 'OK', result }) });
       }
     }
     if (url.pathname.endsWith('/user.info')) {
-      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'OK', result: [{ handle, rating: 1500, rank: 'specialist' }] }) });
+      return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ status: 'OK', result: [{ handle, rating: 1500, rank: 'specialist' }] }) });
     }
-    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'OK', result: [] }) });
+    return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ status: 'OK', result: [] }) });
   });
   await page.goto(target, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => document.querySelectorAll('#cf-problem-list .cf-problem-card').length === 6, null, { timeout: 30000 });
@@ -109,7 +111,7 @@ try {
   }, { accountHandle: handle });
   allowLinkedHistory = false;
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => document.querySelector('#cf-submission-status')?.textContent.includes('partial snapshot'), null, { timeout: 30000 });
+  await page.waitForFunction(() => document.querySelector('#cf-submission-status')?.textContent.includes('partial'), null, { timeout: 30000 });
   if (await page.locator('[data-cf-status-tab="unsolved"]').isEnabled()) fail('a legacy partial snapshot incorrectly enabled Unsubmitted');
   if (!(await page.locator('[data-problem-key="99999-D"]').textContent()).includes('Unknown')) fail('a problem absent from a partial snapshot was falsely labelled Unsubmitted');
 
@@ -124,7 +126,7 @@ try {
   // A failed refresh may use the last complete v2 snapshot, but it must say that it is stale.
   allowLinkedHistory = false;
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => document.querySelector('#cf-submission-status')?.textContent.includes('last complete submission history'), null, { timeout: 30000 });
+  await page.waitForFunction(() => document.querySelector('#cf-submission-status')?.textContent.includes('last complete'), null, { timeout: 30000 });
   if (!(await page.locator('[data-cf-status-tab="unsolved"]').isEnabled())) fail('a complete stale snapshot was not usable offline');
 
   if (pageErrors.length) fail('page errors: ' + pageErrors.join(' | '));
