@@ -109,6 +109,7 @@ const codeforcesAssets = [
   { path: "/codeforces-red/codeforces-red.js", contentType: /(?:javascript|ecmascript)/i },
   { path: "/codeforces-red/codeforces-problems.js", contentType: /(?:javascript|ecmascript)/i },
   { path: "/codeforces-red/codeforces-practice.js", contentType: /(?:javascript|ecmascript)/i },
+  ...(process.env.LIMITLESS_INCLUDE_CODEFORCES_EXECUTION_PROVIDER === "1" ? [{ path: "/codeforces-red/codeforces-execution.js", contentType: /(?:javascript|ecmascript)/i }] : []),
   { path: "/codeforces-red/codeforces-offline.js", contentType: /(?:javascript|ecmascript)/i },
   { path: "/codeforces-red/codeforces-offline-sw.js", contentType: /(?:javascript|ecmascript)/i },
   { path: "/codeforces-red/codeforces-problems.css", contentType: /text.*css/i },
@@ -169,7 +170,7 @@ for (const path of routes) {
   assert.ok(html.length > 500, `Expected a non-empty page at ${path}`);
   if (path === "/codeforces-red/") {
     assert.match(html, /id="cf-practice-workspace"/, "Codeforces production route must include the integrated practice workspace");
-    for (const script of ["codeforces-practice.js", "codeforces-offline.js", "codeforces-problems.js"]) {
+    for (const script of ["codeforces-practice.js", ...(process.env.LIMITLESS_INCLUDE_CODEFORCES_EXECUTION_PROVIDER === "1" ? ["codeforces-execution.js"] : []), "codeforces-offline.js", "codeforces-problems.js"]) {
       assert.ok(html.includes(script), `Codeforces production route is missing ${script}`);
     }
   }
