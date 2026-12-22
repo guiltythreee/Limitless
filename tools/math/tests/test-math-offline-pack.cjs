@@ -99,7 +99,7 @@ class MemoryCacheStorage {
 }
 
 async function testServiceWorker() {
-const handlers = {};
+let handlers = {};
 const cacheStorage = new MemoryCacheStorage();
 const scope = 'https://limitless.test/tools/math/';
 const manifestUrl = new URL('offline-manifest.json', scope).href;
@@ -117,27 +117,32 @@ const fetchMock = async (input) => {
   if (failAsset && new URL(url).pathname.endsWith(failAsset)) throw new Error('simulated interrupted download');
   return new Response('asset:' + url, { status: 200 });
 };
-const self = {
-  registration: { scope },
-  location: { origin: 'https://limitless.test' },
-  clients: { claim: async () => {} },
-  skipWaiting: async () => {},
-  addEventListener(name, handler) { handlers[name] = handler; },
-};
-vm.runInNewContext(workerSource, {
-  self,
-  caches: cacheStorage,
-  fetch: fetchMock,
-  URL,
-  Request,
-  Response,
-  Date,
-  Promise,
-  Number,
-  Array,
-  JSON,
-  Error,
-});
+function startWorker() {
+  const nextHandlers = {};
+  const self = {
+    registration: { scope },
+    location: { origin: 'https://limitless.test' },
+    clients: { claim: async () => {} },
+    skipWaiting: async () => {},
+    addEventListener(name, handler) { nextHandlers[name] = handler; },
+  };
+  vm.runInNewContext(workerSource, {
+    self,
+    caches: cacheStorage,
+    fetch: fetchMock,
+    URL,
+    Request,
+    Response,
+    Date,
+    Promise,
+    Number,
+    Array,
+    JSON,
+    Error,
+  });
+  handlers = nextHandlers;
+}
+startWorker();
 
 async function message(type) {
   const messages = [];
@@ -216,6 +221,32 @@ const refreshedName = (await cacheStorage.keys()).find(name => name.startsWith('
 const refreshedCache = await cacheStorage.open(refreshedName);
 assert.ok(await refreshedCache.match(new URL('new-runtime-asset.js', scope).href),
   'refresh must download newly listed runtime assets');
+
+// Simulate abrupt browser/worker termination: the old code never gets to run
+// its catch cleanup, leaving an incomplete stage and an unmarked promotion cache.
+const abandonedStage = await cacheStorage.open('limitless-math-offline-stage-abandoned');
+await abandonedStage.put(new URL('index.html', scope).href, new Response('partial stage'));
+const abandonedFinal = await cacheStorage.open('limitless-math-offline-pack-abandoned');
+await abandonedFinal.put(new URL('index.html', scope).href, new Response('partial promotion'));
+const unrelatedCache = await cacheStorage.open('limitless-codeforces-offline');
+await unrelatedCache.put(new URL('/codeforces-red/example', scope).href, new Response('unrelated data'));
+
+// A new service-worker global has no in-memory manifest state. Its first status
+// request must prune abandoned caches and still discover the last good pack.
+startWorker();
+const coldStatus = await message('CHECK_OFFLINE_PACK');
+assert.ok(coldStatus.some(item => item.type === 'PACK_STATUS' && item.ready),
+  'a cold worker must rediscover the completed package');
+const coldCacheNames = await cacheStorage.keys();
+assert.ok(!coldCacheNames.some(name => name.startsWith('limitless-math-offline-stage-')),
+  'cold recovery must remove abandoned staging caches');
+assert.ok(!coldCacheNames.includes('limitless-math-offline-pack-abandoned'),
+  'cold recovery must remove unmarked partial promotion caches');
+assert.ok(coldCacheNames.includes(refreshedName),
+  'cold recovery must preserve the last complete package');
+assert.ok(coldCacheNames.includes('limitless-codeforces-offline'),
+  'cold recovery must not touch another section cache');
+
 offline = true;
 let apiResponse = null;
 handlers.fetch({
@@ -232,8 +263,6 @@ handlers.fetch({
 });
 assert.equal(postIntercepted, false, 'non-GET requests must bypass offline asset caching');
 
-const unrelatedCache = await cacheStorage.open('limitless-codeforces-offline');
-await unrelatedCache.put(new URL('/codeforces-red/example', scope).href, new Response('unrelated data'));
 const removedMessages = await message('REMOVE_OFFLINE_PACK');
 assert.ok(removedMessages.some(item => item.type === 'REMOVED'));
 assert.ok(!(await cacheStorage.keys()).some(name => name.startsWith('limitless-math-offline-pack-')));
