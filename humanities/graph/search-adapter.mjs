@@ -10,8 +10,8 @@ export function buildHumanitiesSearchDocuments(graph, options = {}) {
     throw new Error("Invalid Humanities knowledge graph:\n" + errors.map((error) => "- " + error).join("\n"));
   }
 
-  const category = options.category ?? "Humanities";
-  const route = options.route ?? "/humanities/";
+  const category = options.category ?? "Interdisciplinary Exploration";
+  const route = options.route ?? "/explore/";
   const graphFile = options.graphFile ?? "humanities/graph/graph-data.mjs";
   const sourceGroup = options.sourceGroup ?? "humanities-graph-nodes";
   const nodes = new Map(graph.nodes.map((node) => [node.id, node]));
