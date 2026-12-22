@@ -42,12 +42,20 @@ const messy = readBackup({
   annotations: [{ ...note, kind: 'sticker' }, note, null, 'x', { id: 'n' }],
   fingerprints: { b1: 'fp', b2: 42, '': 'x' },
   attachments: [att, { id: 'a2' }, { ...att, id: 'a3', dataBase64: 5 }, { ...att, id: 'a4', annotationId: 'ghost-note' }],
-  files: [pdf, { ...pdf, bookId: 'missing-book' }, { ...pdf, dataBase64: 'not base64!' }]
+  files: [pdf, { ...pdf, bookId: 'missing-book' }]
 });
 assert.equal(messy.annotations.length, 1, 'only the valid annotation stays');
 assert.deepEqual(messy.fingerprints, { b1: 'fp' });
 assert.deepEqual(messy.attachments.map(a => a.id), ['a1'], 'attachments need a valid shape and a surviving note');
-assert.deepEqual(messy.files, [pdf], 'PDFs for unknown books or invalid base64 are discarded');
+assert.deepEqual(messy.files, [pdf], 'PDFs for unknown books are discarded');
+assert.throws(() => readBackup({
+  version: 3, books: state.books, done: state.done,
+  files: [{ ...pdf, dataBase64: 'not base64!' }]
+}), error => error.code === 'invalid-backup', 'a corrupted PDF must reject the backup rather than silently restore a book without its original file');
+assert.throws(() => readBackup({
+  version: 3, books: state.books, done: state.done,
+  files: { ...pdf }
+}), error => error.code === 'invalid-backup', 'a malformed PDF file list is rejected');
 
 // ---- annotations of books not in the backup are dropped ----
 const orphan = { ...hl, id: 'orphan', bookId: 'unknown-book' };
