@@ -124,10 +124,47 @@ test("the standalone coding workspace loads the workbench and offline problems n
   const html = fs.readFileSync(require.resolve("../codeforces-red/workspace.html"), "utf8");
   const practice = fs.readFileSync(require.resolve("../codeforces-red/codeforces-practice.js"), "utf8");
   assert.match(html, /id="cf-stress-workbench"/);
+  assert.match(html, /id="cf-stress-history-list"/);
   for (const id of Object.keys(workbench.SETTING_FIELDS)) assert.ok(html.includes('id="' + id + '"'), id);
   const engine = html.indexOf("./codeforces-stress.js");
   const generators = html.indexOf("./codeforces-stress-generators.js");
   const ui = html.indexOf("./codeforces-stress-workbench.js");
   assert.ok(engine >= 0 && generators > engine && ui > generators);
   assert.match(practice, /detail: pack\.problem/);
+});
+
+test("run history is bounded, validated and survives later settings saves", () => {
+  const storage = memoryStorage();
+  const settings = { "cf-stress-seed": "77", "cf-stress-generator-type": "array" };
+  workbench.writeSettings(storage, first, settings);
+  for (let seed = 0; seed < 23; seed++) {
+    assert.equal(workbench.appendRunHistory(storage, first, {
+      timestamp: new Date(1700000000000 + seed * 1000).toISOString(),
+      status: "passed", seed, iterationsCompleted: 10, maxIterations: 10,
+      elapsedMs: 25, comparison: "tokens", provider: "Local test provider",
+      settings: { "cf-stress-seed": String(seed), "cf-stress-generator-type": "array" }
+    }).status, "saved");
+  }
+  assert.equal(workbench.readRunHistory(storage, first).history.length, 20);
+  assert.equal(workbench.readRunHistory(storage, first).history[0].seed, 3);
+  workbench.writeSettings(storage, first, { ...settings, "cf-stress-seed": "99" });
+  assert.equal(workbench.readRunHistory(storage, first).history.length, 20);
+  assert.equal(workbench.readSettings(storage, first).values["cf-stress-seed"], "99");
+  assert.equal(workbench.appendRunHistory(storage, first, {
+    timestamp: "invalid", status: "passed", seed: 1, iterationsCompleted: 1,
+    maxIterations: 1, comparison: "tokens", settings: {}
+  }).status, "invalid-entry");
+});
+
+test("run history excludes reference source and rejects malformed entries", () => {
+  const storage = memoryStorage();
+  workbench.appendRunHistory(storage, first, {
+    timestamp: new Date().toISOString(), status: "mismatch", seed: 4,
+    iterationsCompleted: 2, maxIterations: 10, elapsedMs: 12,
+    comparison: "exact", provider: "Local",
+    settings: { "cf-stress-seed": "4", "cf-stress-reference": "private source" }
+  });
+  const history = workbench.readRunHistory(storage, first).history;
+  assert.equal(history.length, 1);
+  assert.equal(history[0].settings["cf-stress-reference"], undefined);
 });
