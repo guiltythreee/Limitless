@@ -7,7 +7,7 @@ import { fitScale, clampZoom, pageAtScroll } from './viewer-math.mjs';
 import { COLORS, newId } from './annotations.mjs';
 import { mountOverlay, highlightSelection, swatch } from './overlay.js';
 import { loadAnnotationsForViewer } from './viewer-storage.mjs';
-import { workspaceItems, workspaceItemLabel, workspaceEmptyMessage } from './workspace.mjs';
+import { workspaceItems, workspaceItemLabel, workspaceMessage } from './workspace.mjs';
 
 const ZOOM_STEP = 1.25;
 const PAGE_PADDING = 24;     // space left and right of a page, in px
@@ -187,10 +187,8 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
         : 'Highlights remain saved on the original pages. Select one to return to its passage.');
     workspace.append(heading, description);
     const emptyMessage = workspaceEmptyMessage(activeMode, items, annotationLoad.failed);
-    if (emptyMessage) {
-      workspace.append(el('p', 'lc-workspace-empty', emptyMessage));
-      return;
-    }
+    if (emptyMessage) workspace.append(el('p', 'lc-workspace-empty', emptyMessage));
+    if (!items.length) return;
     const list = el('div', 'lc-workspace-list');
     for (const item of items) {
       const label = workspaceItemLabel(item);
