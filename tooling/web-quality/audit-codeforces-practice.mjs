@@ -839,7 +839,7 @@ try {
     const missing = [];
     for (const path of required) if (!(await cache.match(path))) missing.push(path);
     for (const path of requiredExternal) if (!(await cache.match(path))) missing.push(path);
-    return { active: Boolean(registration?.active && keys.includes("limitless-codeforces-shell-v6")), missing };
+    return { active: Boolean(registration?.active && keys.includes("limitless-codeforces-shell-v7")), missing };
   });
   if (!shellCacheReady.active || shellCacheReady.missing.length) fail("the service worker app shell is incomplete: " + shellCacheReady.missing.join(", "));
   await page.context().setOffline(true);
