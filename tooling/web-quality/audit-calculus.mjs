@@ -60,6 +60,7 @@ async function assertNoHorizontalOverflow(page, label) {
           left: Math.round(rect.left),
           width: Math.round(rect.width),
           scrollWidth: element.scrollWidth,
+          overflowX: style.overflowX,
           minWidth: style.minWidth,
           whiteSpace: style.whiteSpace,
           display: style.display,
@@ -83,7 +84,7 @@ async function assertNoHorizontalOverflow(page, label) {
           })(),
         };
       })
-      .filter((item) => item.right > viewport + 1 || item.left < -1 || item.scrollWidth > item.width + 2)
+      .filter((item) => item.right > viewport + 1 || item.left < -1 || (item.scrollWidth > item.width + 2 && !["auto", "scroll"].includes(item.overflowX)))
       .sort((a, b) => b.right - a.right)
       .slice(0, 15);
     return {
