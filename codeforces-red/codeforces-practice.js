@@ -347,6 +347,9 @@
     const problemAtStart = activeProblem;
     try {
       const records = await store.listCustomTests(problemAtStart);
+      // The learner may switch problems while IndexedDB is resolving. Never run
+      // one problem's saved tests against the newly selected problem.
+      if (activeProblem !== problemAtStart) return;
       const valid = records.filter(test => !store.validateCustomTest(test, problemAtStart));
       if (!valid.length) { setCustomStatus('Save a valid custom test before running this suite.'); return; }
       setCustomStatus('Running ' + valid.length + ' custom test(s)…');
@@ -357,7 +360,9 @@
       })), 'Custom');
       if (activeProblem !== problemAtStart) return;
       setCustomStatus(completed ? 'Custom test run finished. See the execution results above.' : 'Custom test execution did not complete. See the status above.');
-    } catch (error) { setCustomStatus(error.message || 'Custom tests could not be loaded.'); }
+    } catch (error) {
+      if (activeProblem === problemAtStart) setCustomStatus(error.message || 'Custom tests could not be loaded.');
+    }
   }
   async function submitToCodeforces() {
     if (!activeProblem) return;
