@@ -204,7 +204,8 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems, getR
     markerButton.hidden = activeMode !== 'highlights';
     noteButton.hidden = activeMode !== 'notes';
     workspace.hidden = activeMode === 'read';
-    if (activeMode !== 'highlights' && activeMode !== 'notes') setTool(null);
+    if ((tool === 'marker' && activeMode !== 'highlights') ||
+        (tool === 'note' && activeMode !== 'notes')) setTool(null);
     renderWorkspace();
   }
 
