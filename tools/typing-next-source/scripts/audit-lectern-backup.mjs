@@ -305,6 +305,13 @@ try {
   await resumePage.reload({ waitUntil: "networkidle" });
   await resumePage.getByRole("button", { name: "Resume Test", exact: true }).click();
   await resumePage.getByRole("button", { name: "Read", exact: true }).click();
+  await resumePage.getByRole("button", { name: "Notes", exact: true }).click();
+  await resumePage.getByRole("heading", { name: "Saved notes" }).waitFor({ state: "visible" });
+  await resumePage.getByRole("button", { name: /Page 2 · Resume alongside this note/ }).waitFor({ state: "visible" });
+  await resumePage.getByRole("button", { name: "Highlights", exact: true }).click();
+  await resumePage.getByRole("heading", { name: "Saved highlights" }).waitFor({ state: "visible" });
+  await resumePage.getByRole("button", { name: "Read", exact: true }).click();
+  await resumePage.locator(".lc-workspace").waitFor({ state: "hidden" });
   await resumePage.getByLabel("Page number").fill("2");
   await resumePage.getByLabel("Page number").press("Enter");
   await resumePage.evaluate(() => {
