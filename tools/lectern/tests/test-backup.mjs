@@ -27,7 +27,7 @@ assert.throws(() => readBackup({ version: 3, books: state.books, done: state.don
 assert.equal(readBackup(state).state.books.length, 1, 'a bare state object (no version) imports too');
 
 // ---- round trip ----
-const pdf = { bookId: 'b1', name: 'Book.pdf', type: 'application/pdf', fingerprint: 'fp-123', dataBase64: 'JVBERi0xLjQ=' };
+const pdf = { bookId: 'b1', name: 'Book.pdf', type: 'application/pdf', format: 'pdf', fingerprint: 'fp-123', dataBase64: 'JVBERi0xLjQ=' };
 const built = buildBackup(state, [note, hl], { b1: 'fp-123' }, [], [pdf]);
 assert.equal(built.version, 4);
 const back = readBackup(JSON.parse(JSON.stringify(built)));
