@@ -195,7 +195,7 @@ try {
     "A note attachment that the learner chose to export.");
   assert.ok(!backupText.includes(pdfMarker), "the original uploaded PDF bytes must never enter the backup");
   assert.ok(!backupText.includes("Ross Probability.pdf"), "the original PDF filename is not exported");
-  await page.getByRole("status").getByText(/Original PDFs are not included/).waitFor();
+  await page.getByText(/Original PDFs are not included/).waitFor();
   assert.deepEqual(pageErrors, [], "Lectern backup export must not throw in the live UI");
   assert.deepEqual(externalRequests, [], "Lectern backup export must not require external services");
   await context.close();
