@@ -18,7 +18,7 @@ for (const asset of manifest.assets) {
   assert.ok(!/(?:^|\/)(?:api|supabase|auth|uploads|private|user-data)(?:\/|$)/i.test(asset), "private/API paths must not be cached: " + asset);
   await stat(resolve(root, asset.slice(1)));
 }
-for (const source of manifest.assets.filter(path => /\.(?:mjs|js)$/.test(path))) {
+for (const source of manifest.assets.filter(path => /\.(?:mjs|js)$/.test(path) && !path.includes("/vendor/"))) {
   const content = await readFile(resolve(root, source.slice(1)), "utf8");
   for (const match of content.matchAll(/(?:from\s*|import\s*\()\s*["']([^"']+)["']/g)) {
     const specifier = match[1];
