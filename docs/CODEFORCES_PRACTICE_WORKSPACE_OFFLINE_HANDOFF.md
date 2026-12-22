@@ -1,6 +1,7 @@
 # Differential stress counterexample persistence — current-main reconciliation — 22 December 2026
 
 **Implementation branch:** `reconcile/codeforces-stress-counterexamples-current-main-20261222`
+**Pull request:** [#1207](https://github.com/guiltythreee/Limitless/pull/1207)
 **Base:** `1010a0d24b5320c619603d16fad6e8126729d802`
 **Preserved source branch:** `feat/codeforces-stress-counterexample-persistence-20261222`
 **Preserved pre-change checkpoint:** `backup/codeforces-stress-persistence-pre-20261222`
