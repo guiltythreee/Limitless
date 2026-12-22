@@ -70,7 +70,16 @@ try {
   if (!(await unsubmitted.isEnabled())) fail('a complete paginated history did not enable Unsubmitted');
   await unsubmitted.click();
   await waitForKeys(page, ['99999-D']);
+  if (await unsubmitted.getAttribute('aria-pressed') !== 'true') fail('the active status tab does not expose aria-pressed');
+  await unsubmitted.focus();
+  await page.keyboard.press('Enter');
+  await waitForKeys(page, ['99999-D']);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobileTabs = await page.locator('.cf-status-tabs').evaluate((element) => ({ overflowX: getComputedStyle(element).overflowX, clientWidth: element.clientWidth, scrollWidth: element.scrollWidth }));
+  if (mobileTabs.overflowX !== 'auto' || mobileTabs.scrollWidth <= mobileTabs.clientWidth) fail('status tabs do not provide horizontal scrolling on a narrow viewport');
+  await page.setViewportSize({ width: 1365, height: 900 });
   if (!(await page.locator('[data-problem-key="99999-D"]').textContent()).includes('Unsubmitted')) fail('a problem with no recorded submissions was not labelled Unsubmitted');
+  if (!(await page.locator('#cf-submission-status').getAttribute('role')) === 'status') fail('submission history freshness is not exposed as a live status region');
 
   await page.locator('[data-cf-status-tab="wrong"]').click();
   await waitForKeys(page, ['99999-A', '99999-B', '99999-F']);
