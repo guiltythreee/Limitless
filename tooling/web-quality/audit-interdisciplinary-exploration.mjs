@@ -84,7 +84,7 @@ try {
   await mobile.goto(new URL("/explore/", base).toString(), { waitUntil: "domcontentloaded" });
   await mobile.locator("#hm-explorer-section").waitFor({ state: "visible" });
   await mobile.locator("#hm-detail-title").waitFor({ state: "visible" });
-  assert.ok(await mobile.locator("#hm-detail").isVisible(), "The exploration detail panel must remain available on mobile");
+  assert.ok(await mobile.locator(".hm-detail").isVisible(), "The exploration detail panel must remain available on mobile");
   await mobile.close();
 
   assert.deepEqual(pageErrors, [], "The exploration experience must not emit browser page errors");
