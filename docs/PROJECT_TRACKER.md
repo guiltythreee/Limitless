@@ -1519,3 +1519,13 @@ The existing offline work has expanded since the original 17 December tracker en
 - Latest browser audit still passes the portable compiler cases, memory/output limits, runtime traps, and cache integrity/recovery setup, but fails the file-write-cap fixture because std::ofstream("large.bin") cannot open its output file.
 - The previous trace confirms /work preopen discovery succeeds (fd_prestat_get and fd_prestat_dir_name), but it did not record a path_open result. This does not yet establish whether libc reaches path_open, which dirfd it supplies, or whether the failure happens earlier. Added entry-level path_open and non-stdio fd_write tracing to distinguish these cases. This is diagnostic-only; write confinement and caps are unchanged.
 - Do not claim the filesystem issue is fixed until the exact-head Chromium corpus passes both relative AT_FDCWD open and the 8 MiB/16 MiB write-cap cases. Remove diagnostics after identifying the root cause.
+
+
+## Compiler prototype — establish real WASI process cwd — 23 December 2026
+
+- Root cause of the relative-file failure is in pinned wasi-libc 33: `PWD=/work` is only an environment variable. wasi-libc starts with cwd `/`; relative paths are expanded against its internal cwd and then matched against registered preopen prefixes. A `/work` preopen alone does not make `large.bin` resolve under `/work`.
+- Added a Limitless-owned, minimal WASI startup object. Its priority-101 constructor calls `chdir("/work")` before user constructors and `main()`. This uses wasi-libc's own cwd/preopen implementation; it does not bypass the WASI ABI or expand the writable filesystem.
+- The object is compiled for each WASI target and linked alongside the existing exception/debug shim. Failure to establish cwd emits a specific diagnostic and traps rather than silently running with an unsafe or incorrect working directory.
+- Added the shim source to the prototype service-worker shell cache so first-time and offline compiler runs have the same startup behavior.
+- The existing WASI host remains responsible for confining writes to `/work`, enforcing the 8 MiB per-file / 16 MiB aggregate caps and the 256-entry cap, and keeping the sysroot read-only.
+- Implementation is committed to the isolated draft PR. Defer the full browser/security/offline validation suite until the compiler implementation is complete, per the project owner's instruction. No provider registration, production deployment, paid service or production execution change is authorized.

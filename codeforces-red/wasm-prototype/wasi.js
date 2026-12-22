@@ -368,11 +368,6 @@
 
         fd_fdstat_get(fd, ptr) {
           const desc = self_.fds.get(fd);
-          if (self_.onPathOpen) self_.onPathOpen({
-            syscall: 'fd_fdstat_get', fd, known: Boolean(desc),
-            type: desc instanceof StdioDesc ? 'stdio' : desc?.node?.type || null,
-            preopen: self_.preopens.has(fd),
-          });
           if (!desc) return E.BADF;
           const v = self_.view;
           const type = desc instanceof StdioDesc ? FILETYPE.CHARACTER_DEVICE
@@ -460,9 +455,6 @@
 
         fd_write(fd, iovsPtr, iovsLen, nwrittenPtr) {
           const desc = self_.fds.get(fd);
-          if (self_.onPathOpen && !(desc instanceof StdioDesc)) {
-            self_.onPathOpen({ syscall: 'fd_write.enter', fd, path: desc?.path || null, nodeType: desc?.node?.type || null, iovsLen });
-          }
           if (!desc) return E.BADF;
           let written = 0;
           for (const buf of self_.iovs(iovsPtr, iovsLen)) {
@@ -549,9 +541,6 @@
         },
 
         fd_close(fd) {
-          if (self_.onPathOpen) self_.onPathOpen({
-            syscall: 'fd_close', fd, known: self_.fds.has(fd), preopen: self_.preopens.has(fd),
-          });
           if (!self_.fds.has(fd)) return E.BADF;
           if (fd > 3) self_.fds.delete(fd);
           return ok;
@@ -597,11 +586,6 @@
 
         path_open(dirfd, dirflags, pathPtr, pathLen, oflags, rightsBase, rightsInh,
                   fdflags, fdPtr) {
-          if (self_.onPathOpen) self_.onPathOpen({
-            syscall: 'path_open.enter', dirfd, pathLen, oflags, fdflags,
-            cwdFd: self_.isCurrentWorkingDirectoryFd(dirfd),
-            fdKnown: self_.fds.has(self_.isCurrentWorkingDirectoryFd(dirfd) ? 3 : dirfd),
-          });
           const rawPath = self_.readString(pathPtr, pathLen);
           const path = self_.resolve(dirfd, rawPath);
           const traceOpen = (code) => {
@@ -641,12 +625,8 @@
         },
 
         path_filestat_get(dirfd, flags, pathPtr, pathLen, ptr) {
-          const rawPath = self_.readString(pathPtr, pathLen);
-          const path = self_.resolve(dirfd, rawPath);
+          const path = self_.resolve(dirfd, self_.readString(pathPtr, pathLen));
           const node = self_.fs.lookup(path);
-          if (self_.onPathOpen) self_.onPathOpen({
-            syscall: 'path_filestat_get', dirfd, rawPath, path, exists: Boolean(node),
-          });
           if (!node) return E.NOENT;
           self_.writeFilestat(ptr, node);
           return ok;

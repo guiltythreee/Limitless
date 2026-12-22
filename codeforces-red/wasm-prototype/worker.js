@@ -35,13 +35,16 @@ const THREAD_MAX_PAGES = 4096;       // 256 MiB
 // memory in its ABI and the other does not.
 const SHIM_URL = './throw_shim.cpp';
 const SHIM_SOURCE = '/opt/throw_shim.cpp';
+const CWD_SHIM_URL = './cwd_shim.cpp';
+const CWD_SHIM_SOURCE = '/opt/limitless-wasi-cwd.cpp';
 
 let fs = null;
 let resourceDir = null;      // /lib/clang/<version>, discovered from the sysroot
 let lastThrow = null;        // most recent throw reported by the shim, if any
 let programInstance = null;  // the running program, for the debugger's memory reads
 const modules = new Map();
-const shims = new Map();     // target -> object path
+const shims = new Map();     // target -> exception/debug object path
+const cwdShims = new Map();  // target -> process-working-directory object path
 
 function post(msg) { self.postMessage(msg); }
 const MAX_LOG_BYTES = 1024 * 1024;
@@ -195,7 +198,7 @@ async function compile(file, opts, incDirs) {
 // reused by every later run.
 async function ensureShim(opts) {
   const target = opts.threads ? TARGET_THREADS : TARGET;
-  if (shims.has(target)) return shims.get(target);
+  if (shims.has(target) && cwdShims.has(target)) return shims.get(target);
 
   const response = await fetch(SHIM_URL);
   if (!response.ok) throw new Error(`cannot fetch ${SHIM_URL}: HTTP ${response.status}`);
@@ -221,6 +224,24 @@ async function ensureShim(opts) {
   ], { quiet: true }));
 
   shims.set(target, object);
+
+  // wasi-libc does not interpret PWD as chdir(). Without a real cwd change,
+  // relative paths resolve from "/" and cannot reach the private /work preopen.
+  // Link a constructor that changes cwd before user constructors and main().
+  const cwdResponse = await fetch(CWD_SHIM_URL);
+  if (!cwdResponse.ok) throw new Error(`cannot fetch ${CWD_SHIM_URL}: HTTP ${cwdResponse.status}`);
+  fs.writeFile(CWD_SHIM_SOURCE, await cwdResponse.text());
+  const cwdObject = `/opt/limitless-wasi-cwd-${target}.o`;
+  await timed('preparing isolated /work working directory', run('clang.wasm', '/bin/clang', [
+    `--target=${target}`,
+    ...(opts.threads ? ['-pthread'] : []),
+    '--sysroot=/',
+    `-resource-dir=${resourceDir}`,
+    '-c', '-std=c++17', '-O2', '-nostdinc++',
+    '-o', cwdObject,
+    CWD_SHIM_SOURCE,
+  ], { quiet: true }));
+  cwdShims.set(target, cwdObject);
   return object;
 }
 
@@ -239,6 +260,7 @@ async function link(objs, out, opts) {
     `${libdir}/crt1.o`,
     ...objs,
     shims.get(target),
+    cwdShims.get(target),
     '--wrap=__cxa_throw',
     // Kept alive and locatable: the debugger's rewriter splices calls to it and
     // finds its index in the export section.
