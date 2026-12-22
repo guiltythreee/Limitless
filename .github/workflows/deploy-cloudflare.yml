@@ -6,6 +6,7 @@ on:
       - ".assetsignore"
       - "scripts/verify-static-assets-production.mjs"
       - "scripts/build-pdf-lib-vendor.mjs"
+      - "tools/lectern/vendor-build/**"
       - "scripts/verify-static-export-stage.mjs"
       - "guesstimation/**"
       - ".github/workflows/dispatch-cloudflare-deploy.yml"
@@ -166,10 +167,10 @@ jobs:
         run: node scripts/test-search-index.mjs
       - name: Install pinned pdf-lib for the published Lectern asset
         if: steps.export-freshness.outputs.ready == 'true'
-        run: npm install --prefix /tmp/limitless-pdf-lib --no-save --package-lock=false --ignore-scripts --no-audit --no-fund pdf-lib@1.17.1
+        run: npm ci --prefix tools/lectern/vendor-build --ignore-scripts --no-audit --no-fund
       - name: Build the local pdf-lib browser asset and retain its license
         if: steps.export-freshness.outputs.ready == 'true'
-        run: node scripts/build-pdf-lib-vendor.mjs /tmp/limitless-pdf-lib/node_modules/pdf-lib
+        run: node scripts/build-pdf-lib-vendor.mjs tools/lectern/vendor-build/node_modules/pdf-lib
       - name: Deploy Worker and static assets
         id: deploy-worker
         if: steps.export-freshness.outputs.ready == 'true'
