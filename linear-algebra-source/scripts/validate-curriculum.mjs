@@ -30,7 +30,7 @@ function load(relative) {
     if (result.error || result.status !== 0) {
       fail("TypeScript CLI failed to emit " + relative + ": " + (result.error?.message || result.stdout + result.stderr));
     }
-    const outputPath = path.join(outputDir, path.basename(sourcePath).replace(/\\.ts$/, ".js"));
+    const outputPath = path.join(outputDir, path.basename(sourcePath).replace(/\.ts$/, ".js"));
     const output = fs.readFileSync(outputPath, "utf8");
     const module = { exports: {} };
     vm.runInNewContext(output, { module, exports: module.exports });
