@@ -78,7 +78,7 @@ assert.match(execution, /requiresNetwork: true/, "the Judge0 adapter declares it
 assert.ok(html.includes('katex.min.css'), 'Codeforces statement workspace loads the shared KaTeX stylesheet');
 assert.ok(html.includes('auto-render.min.js'), 'Codeforces statement workspace loads KaTeX auto-render');
 assert.ok(practice.includes('left: ' + String.fromCharCode(39) + String.fromCharCode(36).repeat(3) + String.fromCharCode(39)), 'Codeforces triple-dollar math delimiters are recognised');
-assert.ok((practice.match(/renderStatementMath\\(\\$\\('cf-practice-statement'\\)\\)/g) || []).length >= 2, 'online and offline statements both invoke the math renderer');
+assert.ok(practice.split("renderStatementMath($('cf-practice-statement'))").length - 1 >= 2, "online and offline statements both invoke the math renderer");
 assert.match(practice, /sanitizeStatement/, "external statement markup is sanitized before insertion");
 assert.match(practice, /return \{ html: clone\.outerHTML, samples: tests \}/, "saved statements retain the wrapper required by the offline package builder");
 assert.match(practice, /embeddedImage = node\.tagName === .IMG./, "only base64 image data URLs survive offline statement re-sanitization");
