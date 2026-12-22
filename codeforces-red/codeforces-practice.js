@@ -273,6 +273,8 @@
   }
   async function loadDraft(problem) {
     const generation = ++draftGeneration;
+    const editor = $('cf-practice-code');
+    const editorValueAtStart = editor.value;
     draftRevision = 0;
     draftSavedSource = '';
     hideDraftConflict();
@@ -285,6 +287,12 @@
     try {
       const current = await store?.getDraft?.(problem, 'cpp17');
       if (activeProblem !== problem || generation !== draftGeneration) return;
+      if (editor.value !== editorValueAtStart) {
+        draftRevision = current?.revision || 0;
+        draftSavedSource = current?.sourceCode || '';
+        void persistDraft(problem, editor.value, generation);
+        return;
+      }
       const mirrorSource = typeof mirror?.sourceCode === 'string' ? mirror.sourceCode : legacy;
       const mirrorTime = Date.parse(mirror?.updatedAt || '');
       const currentTime = Date.parse(current?.updatedAt || '');
@@ -320,9 +328,10 @@
       await renderDraftHistory(problem);
     } catch (error) {
       if (activeProblem !== problem || generation !== draftGeneration) return;
-      $('cf-practice-code').value = legacy;
-      draftSavedSource = legacy;
-      setDraftStatus(legacy ? 'Using the browser fallback · durable save unavailable' : 'Draft storage unavailable · edits may not survive this session');
+      const fallbackSource = typeof mirror?.sourceCode === 'string' ? mirror.sourceCode : legacy;
+      $('cf-practice-code').value = fallbackSource;
+      draftSavedSource = fallbackSource;
+      setDraftStatus(fallbackSource ? 'Using the browser recovery copy · durable save unavailable' : 'Draft storage unavailable · edits may not survive this session');
     }
   }
   function persistDraft(problem, sourceCode, generation) {
