@@ -6,9 +6,10 @@ if (!productionOrigin) {
 }
 
 const workerVersionId = process.env.LIMITLESS_WORKER_VERSION_ID;
-const versionHeaders = workerVersionId
-  ? { "Cloudflare-Workers-Version-Overrides": `limitless="${workerVersionId}"` }
-  : {};
+if (!workerVersionId || !/^[0-9a-fA-F-]{36}$/.test(workerVersionId)) {
+  throw new Error("LIMITLESS_WORKER_VERSION_ID must be a valid deployed Worker version UUID; refusing an unpinned production smoke.");
+}
+const versionHeaders = { "Cloudflare-Workers-Version-Overrides": `limitless="${workerVersionId}"` };
 
 export default defineConfig({
   testDir: "./e2e",
