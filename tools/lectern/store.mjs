@@ -106,6 +106,29 @@ export async function openStore(factory = globalThis.indexedDB) {
       await finished(tx);
     },
 
+    // Replace the complete local library in one IndexedDB transaction. If any write
+    // fails, the browser aborts the transaction and retains the previous records.
+    async replaceLibrary({ files = [], annotations = [], attachments = [] } = {}) {
+      const tx = db.transaction(['files', 'annotations', 'attachments'], 'readwrite');
+      const done = finished(tx);
+      try {
+        const fileStore = tx.objectStore('files');
+        const annotationStore = tx.objectStore('annotations');
+        const attachmentStore = tx.objectStore('attachments');
+        fileStore.clear();
+        annotationStore.clear();
+        attachmentStore.clear();
+        for (const file of files) fileStore.put(file);
+        for (const annotation of annotations) annotationStore.put(annotation);
+        for (const attachment of attachments) attachmentStore.put(attachment);
+      } catch (error) {
+        try { tx.abort(); } catch {}
+        await done.catch(() => {});
+        throw error;
+      }
+      await done;
+    },
+
     close() { db.close(); }
   };
 }
