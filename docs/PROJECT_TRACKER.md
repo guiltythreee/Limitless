@@ -1,3 +1,19 @@
+# Current checkpoint — Codeforces stress counterexample persistence — current main — 22 December 2026
+
+**Implementation branch:** `reconcile/codeforces-stress-counterexamples-mainline-safety-20261222`
+**Base:** `6a920a717e14282870c54841b5d81e3e0aa805c4`
+**Preserved source branch:** `reconcile/codeforces-stress-counterexamples-current-main-20261222`
+**Known-good backup:** `backup/codeforces-stress-persistence-pre-20261222`
+
+- Reconciled the counterexample-persistence implementation onto current `main`, including the new stress-engine safety contract. The engine now requires dedicated-worker isolation, termination on abort, hard output limits and hard memory limits before any local provider can run differential stress.
+- Reuses the existing `customTests` IndexedDB store and custom-test replay flow. Confirmed mismatches save the exact input, reference output, seed/iteration label and comparison mode; invalid/non-mismatch receipts and iterations outside 0–999 are rejected.
+- Editing an explicit empty-output counterexample preserves that comparison until the learner changes the expected-output field.
+- Adds static practice contracts and Chromium acceptance for persistence, problem scoping, explicit empty expected output, edit preservation, invalid receipt/iteration rejection, cleanup and exact-mode replay.
+- No compiler runtime, stress UI, new datastore/schema, network execution, production deployment or paid service is introduced.
+- **Exact-head validation is pending** on this current-main branch. Prior results from earlier branch heads are historical only.
+
+---
+
 # Current checkpoint — Codeforces differential stress engine merged — 22 December 2026
 
 **Merged PR:** [#1197](https://github.com/guiltythreee/Limitless/pull/1197)  
