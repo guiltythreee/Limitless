@@ -1547,3 +1547,9 @@ PR #1251 remains an isolated draft; no production provider registration or deplo
 - The adapter enforces a 120-second compilation watchdog and 10-second guest-execution watchdog by terminating the inner runtime Worker.
 - Existing stdout/stderr, diagnostics, guest-memory, and filesystem ceilings remain unchanged.
 - Full browser/security/offline validation is intentionally deferred until implementation is complete, as requested. No tests were run during this implementation pass.
+## Compiler prototype — multi-file project integrity — 23 December 2026
+
+- Replaced flattened source-path object naming with stable 64-bit path-derived object names; explicit collision detection prevents silent object overwrite during multi-file linking.
+- Project validation rejects file/directory prefix conflicts in addition to duplicate, absolute, traversal, backslash and NUL paths.
+- The generated `bits/stdc++.h` compatibility shim is marked virtual and excluded from the learner's 32-file / 1 MiB source budget.
+- Added browser acceptance cases for `a/b.cpp` versus `a_b.cpp` object-name collisions and file/directory conflicts. Validation remains deferred until the implementation pass is complete.
