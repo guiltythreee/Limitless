@@ -1184,8 +1184,23 @@ try {
   // reopen the saved problem and draft with networking disabled.
   const restartProfile = await mkdtemp(join(tmpdir(), "limitless-cf-draft-restart-"));
   let restartContext = null;
+  const restartNetworkFailures = [];
   try {
     restartContext = await chromium.launchPersistentContext(restartProfile, { headless: true, viewport: { width: 1365, height: 900 } });
+    restartContext.on("requestfailed", request => {
+      if (request.url().includes("cdnjs.cloudflare.com")) {
+        restartNetworkFailures.push({ url: request.url(), failure: request.failure()?.errorText || "unknown" });
+      }
+    });
+    await restartContext.route("https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/**", async route => {
+      const isCss = new URL(route.request().url()).pathname.endsWith("/katex.min.css");
+      return route.fulfill({
+        status: 200,
+        contentType: isCss ? "text/css" : "application/javascript",
+        headers: { "Access-Control-Allow-Origin": "*" },
+        body: isCss ? "/* deterministic offline fixture; no external fonts */" : "/* deterministic KaTeX script fixture */"
+      });
+    });
     await restartContext.route("https://codeforces.com/api/**", async route => {
       const url = new URL(route.request().url());
       if (url.pathname.endsWith("/problemset.problems")) {
@@ -1208,7 +1223,24 @@ try {
     let restartPage = restartContext.pages()[0] || await restartContext.newPage();
     await restartPage.goto(target, { waitUntil: "domcontentloaded", timeout: 90000 });
     await restartPage.waitForFunction(() => document.querySelector('#cf-problem-list [data-practice-key="2000-A"]'), null, { timeout: 20000 });
-    await restartPage.waitForFunction(async () => { await navigator.serviceWorker?.ready; return Boolean(navigator.serviceWorker?.controller); }, null, { timeout: 20000 });
+    try {
+      await restartPage.waitForFunction(async () => { await navigator.serviceWorker?.ready; return Boolean(navigator.serviceWorker?.controller); }, null, { timeout: 20000 });
+    } catch (error) {
+      const workerState = await restartPage.evaluate(async () => {
+        const registrations = await navigator.serviceWorker.getRegistrations();
+        return {
+          controller: Boolean(navigator.serviceWorker.controller),
+          registrations: registrations.map(registration => ({
+            scope: registration.scope,
+            installing: registration.installing?.state || null,
+            waiting: registration.waiting?.state || null,
+            active: registration.active?.state || null
+          })),
+          cacheKeys: await caches.keys()
+        };
+      });
+      fail("The restart profile did not acquire an active Codeforces service worker: " + JSON.stringify({ workerState, networkFailures: restartNetworkFailures }) + "; " + error.message);
+    }
     await restartPage.waitForFunction(async () => (await caches.keys()).includes("limitless-codeforces-shell-v8"), null, { timeout: 15000 });
     await restartPage.locator('#cf-problem-list [data-practice-key="2000-A"]').click();
     await restartPage.waitForFunction(() => document.getElementById("cf-practice-title")?.textContent === "A+B practice audit", null, { timeout: 15000 });
