@@ -1,5 +1,5 @@
-const SHELL_CACHE = "limitless-codeforces-wasm-prototype-shell-v1";
-const COMPILER_CACHE = "limitless-codeforces-wasm-prototype-compiler-22.0.0-git20542-10-v2";
+const SHELL_CACHE = "limitless-codeforces-wasm-prototype-shell-simfeo-v1";
+const COMPILER_CACHE = "limitless-codeforces-wasm-prototype-compiler-simfeo-0f052b37-v1";
 const PROTOTYPE_PREFIX = "/codeforces-red/wasm-prototype/";
 const RUNTIME_PREFIX = PROTOTYPE_PREFIX + "runtime/";
 const RUNTIME_MANIFEST = RUNTIME_PREFIX + "asset-manifest.json";
@@ -7,8 +7,15 @@ const SHELL_URLS = [
   PROTOTYPE_PREFIX,
   PROTOTYPE_PREFIX + "index.html",
   PROTOTYPE_PREFIX + "clang-worker.mjs",
-  PROTOTYPE_PREFIX + "wasi-host.mjs",
-  PROTOTYPE_PREFIX + "eh.cpp",
+  PROTOTYPE_PREFIX + "worker.js",
+  PROTOTYPE_PREFIX + "wasi.js",
+  PROTOTYPE_PREFIX + "tar.js",
+  PROTOTYPE_PREFIX + "stdin-channel.js",
+  PROTOTYPE_PREFIX + "debuginfo.js",
+  PROTOTYPE_PREFIX + "dbgrewrite.js",
+  PROTOTYPE_PREFIX + "dbgsession.js",
+  PROTOTYPE_PREFIX + "dwarfinfo.js",
+  PROTOTYPE_PREFIX + "throw_shim.cpp",
   PROTOTYPE_PREFIX + "wasm-prototype-sw.js",
   "/codeforces-red/wasm-compat/fixtures.json",
   RUNTIME_MANIFEST,
