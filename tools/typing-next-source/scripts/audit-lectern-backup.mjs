@@ -294,6 +294,22 @@ try {
   assert.equal(afterCorruptImport.annotations[0].text, note.text, "corrupt PDF import must preserve notes");
   assert.equal(afterCorruptImport.attachmentText, "A note attachment that the learner chose to export.",
     "corrupt PDF import must preserve attachments");
+
+  // Legacy v1/v2 backups have no original-PDF payload list. They replace the
+  // saved study state but must preserve local PDFs for books that remain.
+  const legacyBackupPath = path.join(tempRoot, "lectern-legacy-backup.json");
+  const legacyBackup = { ...backup, version: 2 };
+  delete legacyBackup.files;
+  writeFileSync(legacyBackupPath, JSON.stringify(legacyBackup));
+  restorePage.once("dialog", dialog => dialog.accept());
+  await restorePage.locator("label").filter({ hasText: "Import backup" }).locator('input[type="file"]').setInputFiles(legacyBackupPath);
+  await restorePage.getByText(/Older backup restored/).waitFor();
+  const afterLegacyImport = await readRestoredLibrary(restorePage);
+  assert.deepEqual(afterLegacyImport.state, state, "legacy restore must replace the problem tracker state");
+  assert.equal(afterLegacyImport.fileText, pdfMarker, "legacy restore must preserve the local original PDF for a retained book");
+  assert.equal(afterLegacyImport.annotations[0].text, note.text, "legacy restore must preserve annotations present in the backup");
+  assert.equal(afterLegacyImport.attachmentText, "A note attachment that the learner chose to export.",
+    "legacy restore must restore attachment payloads that were present in the backup");
   await restoreContext.close();
 
   // A separate two-page PDF proves the reader resumes from the last saved page
