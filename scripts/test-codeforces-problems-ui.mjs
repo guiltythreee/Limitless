@@ -23,7 +23,7 @@ assert.match(problems, /data-revisit=/, 'each problem has an explicit revisit co
 assert.match(stateModule, /submission\.verdict === 'OK'/, 'only the official Codeforces OK verdict marks a problem solved');
 assert.match(stateModule, /submitted\.add\(key\)/, 'pending submissions still count as recorded submissions');
 
-for (const filter of ['all', 'unsolved', 'wrong', 'solved', 'revisit', 'saved']) {
+for (const filter of ['all', 'unsolved', 'attempted', 'solved', 'revisit', 'saved']) {
   assert.ok(html.includes('data-cf-status-tab="' + filter + '"'), 'missing first-class status tab: ' + filter);
 }
 assert.match(html, /id="cf-submission-status"/, 'the learner sees the linked-account history freshness and availability state');
