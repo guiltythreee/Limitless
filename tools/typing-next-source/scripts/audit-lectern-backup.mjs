@@ -244,7 +244,7 @@ try {
   await restorePage.goto(origin + "/tools/lectern/", { waitUntil: "networkidle" });
   await restorePage.getByRole("heading", { name: "Lectern", exact: true }).waitFor();
   await restoreContext.setOffline(true);
-  await restorePage.locator('input[type="file"][accept="application/json"]').setInputFiles(backupPath);
+  await restorePage.locator("label").filter({ hasText: "Import backup" }).locator('input[type="file"]').setInputFiles(backupPath);
   await restorePage.getByRole("button", { name: "Probability - Ross", exact: true }).waitFor();
   const restored = await readRestoredLibrary(restorePage);
   assert.deepEqual(restored.state, state);
@@ -269,7 +269,7 @@ try {
     }],
   };
   writeFileSync(oversizedBackupPath, JSON.stringify(oversizedBackup));
-  await restorePage.locator('input[type="file"][accept="application/json"]').setInputFiles(oversizedBackupPath);
+  await restorePage.locator("label").filter({ hasText: "Import backup" }).locator('input[type="file"]').setInputFiles(oversizedBackupPath);
   await restorePage.getByText(/25 MB per-file limit/).waitFor();
   const afterRejectedImport = await readRestoredLibrary(restorePage);
   assert.deepEqual(afterRejectedImport.state, state, "oversized import must preserve existing progress");
