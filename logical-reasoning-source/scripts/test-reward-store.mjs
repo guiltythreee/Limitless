@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import vm from "node:vm";
@@ -14,17 +16,31 @@ import {
 const here = dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
 const ts = require("typescript");
-const source = readFileSync(join(here, "../app/lib/store.ts"), "utf8");
-const compilerOptionsResult = ts.convertCompilerOptionsFromJson({
-  module: "commonjs",
-  target: "ES2022",
-  esModuleInterop: true,
-}, here);
-assert.equal(compilerOptionsResult.errors.length, 0, "TypeScript must accept the CommonJS compiler options");
-const compiled = ts.transpileModule(source, {
-  compilerOptions: compilerOptionsResult.options,
-}).outputText;
-assert.ok(compiled.length > 0, "the store must transpile to a CommonJS module");
+const sourcePath = join(here, "../app/lib/store.ts");
+const outputDir = mkdtempSync(join(tmpdir(), "limitless-store-test-"));
+let compiled;
+try {
+  const compilerPath = join(here, "../node_modules/typescript/bin/tsc");
+  const result = spawnSync(process.execPath, [
+    compilerPath, sourcePath,
+    "--module", "commonjs",
+    "--target", "ES2022",
+    "--esModuleInterop",
+    "--skipLibCheck",
+    "--noResolve",
+    "--noEmitOnError", "false",
+    "--rootDir", join(here, "../app/lib"),
+    "--outDir", outputDir,
+    "--pretty", "false",
+  ], { encoding: "utf8" });
+  assert.equal(result.error, undefined, "the TypeScript CLI must start successfully");
+  const outputPath = join(outputDir, "store.js");
+  assert.ok(existsSync(outputPath), "the TypeScript CLI must emit the store as CommonJS");
+  compiled = readFileSync(outputPath, "utf8");
+  assert.ok(compiled.length > 0, "the store must transpile to a CommonJS module");
+} finally {
+  rmSync(outputDir, { recursive: true, force: true });
+}
 
 const questions = [];
 for (const lessonId of ["lesson-a", "lesson-b"]) {
