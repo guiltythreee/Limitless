@@ -1,6 +1,7 @@
 # Current checkpoint — Codeforces stress counterexample persistence — current main — 22 December 2026
 
 **Implementation branch:** `reconcile/codeforces-stress-counterexamples-mainline-safety-20261222`
+**Pull request:** [#1210](https://github.com/guiltythreee/Limitless/pull/1210)
 **Base:** `6a920a717e14282870c54841b5d81e3e0aa805c4`
 **Preserved source branch:** `reconcile/codeforces-stress-counterexamples-current-main-20261222`
 **Known-good backup:** `backup/codeforces-stress-persistence-pre-20261222`
