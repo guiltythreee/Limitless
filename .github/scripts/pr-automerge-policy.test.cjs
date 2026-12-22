@@ -211,7 +211,6 @@ test('typed curriculum metadata uses its module validator rather than the browse
     'probability-source/app/studies/registration.ts',
   ]);
   assert.equal(result.autoMerge, true);
-  assert.deepEqual(result.requiredValidationWorkflows, ['Build Probability']);
   assert.deepEqual(result.requiredValidationWorkflows, [
     'Build Probability',
     'Content Processing Engine',
