@@ -8,7 +8,7 @@
 - Compiler/linker: Clang and LLD 23.1.1 (LLVM commit `6dfe1677ab8dffbc6ec13d53a1e0215d75147689`).
 - Target sysroot: wasi-sdk 33.0 (SDK commit `c10c0507deb3e5aad506f1f9f32084e49a21834b`); wasi-libc submodule commit `161b3195fc2558d2b1ba3eb9ffae3b2b47407623`.
 - Language mode: explicit `-std=gnu++17`, single-threaded WASI.
-- Runtime source files are vendored and hash-checked; the 3 binary assets are fetched only during CI preparation, verified against their upstream Git blob SHA-1 values, and staged as same-origin assets. The browser makes no request to a third-party host.
+- Unmodified vendored source files and all license texts are hash-checked; the adapted worker/WASI host record their upstream blob IDs and are checked for required hardening markers. The 3 binary assets are fetched only during CI preparation, verified against their upstream Git blob SHA-1 values, and staged as same-origin assets. The browser makes no request to a third-party host.
 - Expected compressed runtime download: approximately **42.5 MiB**. The generated manifest records exact byte counts and SHA-256 values; CI rejects unexpected size drift.
 
 ## Isolation and resource limits
@@ -16,8 +16,8 @@
 - Compilation and execution happen in a dedicated classic Worker.
 - The prototype page can terminate the worker on cancellation or timeout; the wrapper creates a fresh worker for the next run.
 - The linked guest program is capped at **256 MiB** of WebAssembly memory.
-- Combined stdout/stderr is capped per run (maximum hard cap: **200,000 bytes**); exceeding the cap aborts the WASI run and returns an explicit output-limit result.
-- The WASI filesystem is an in-memory filesystem. No host filesystem, browser storage, or network imports are exposed to the C++ program.
+- Combined stdout/stderr is capped per run (maximum hard cap: **200,000 bytes**) before UTF-8 decoding; exceeding the cap aborts the WASI run and returns an explicit output-limit result. Compiler diagnostics have a separate **1 MiB** byte cap before decoding.
+- The WASI filesystem is in-memory. Guest writes are confined to `/work`; the compiler sysroot is read-only. Per run, file writes are capped at **8 MiB per file / 16 MiB total**, with at most **256** newly created filesystem entries. No host filesystem, browser storage, or network imports are exposed to the C++ program.
 - Threads are disabled; SharedArrayBuffer and cross-origin isolation are not required.
 - The compiler WASM module itself is prebuilt with a 4 GiB maximum memory declaration. It is trusted toolchain code and runs in the dedicated, watchdog-controlled worker; this is a residual device-memory risk that must be measured on low-memory mobile devices before any production integration.
 
