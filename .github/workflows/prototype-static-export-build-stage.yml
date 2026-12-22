@@ -325,6 +325,15 @@ jobs:
             rsync -a --delete "$GITHUB_WORKSPACE/$module/" "$stage/$module/"
           done
           echo "LIMITLESS_STAGE_DIR=$stage" >> "$GITHUB_ENV"
+      - name: Stage pinned Lectern PDF library in isolated asset tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/stage-lectern-pdf-lib.mjs
+          mkdir -p "$LIMITLESS_STAGE_DIR/tools/lectern/vendor"
+          cp -a tools/lectern/vendor/. "$LIMITLESS_STAGE_DIR/tools/lectern/vendor/"
+          test -s "$LIMITLESS_STAGE_DIR/tools/lectern/vendor/pdf-lib.min.js"
+          test -s "$LIMITLESS_STAGE_DIR/tools/lectern/vendor/pdf-lib.LICENSE.md"
       - name: Add non-production Typing and Bookkeys route placeholders
         shell: bash
         run: |
