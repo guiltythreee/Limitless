@@ -16,6 +16,7 @@ const requiredExclusions = [
   "logical-reasoning-source/",
   "statistics-source/",
   "tools/typing-next-source/",
+  "tools/lectern/vendor-build/",
   "**/.next/",
   "**/.source-commit",
 ];
