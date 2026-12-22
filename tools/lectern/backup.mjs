@@ -9,9 +9,18 @@ export const MAX_BACKUP_TOTAL_BYTES = 50 * 1024 * 1024;
 export const MAX_BACKUP_JSON_BYTES = Math.ceil(MAX_BACKUP_TOTAL_BYTES / 3) * 4 + 2 * 1024 * 1024;
 
 const fail = (code, message) => Object.assign(new Error(message), { code });
-const isBase64 = value => typeof value === 'string' && value.length > 0 &&
-  value.length % 4 === 0 &&
-  /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(value);
+const isBase64 = value => {
+  if (typeof value !== 'string' || !value.length || value.length % 4 !== 0) return false;
+  const padding = value.endsWith('==') ? 2 : value.endsWith('=') ? 1 : 0;
+  const contentEnd = value.length - padding;
+  for (let i = 0; i < contentEnd; i++) {
+    const code = value.charCodeAt(i);
+    if (!((code >= 65 && code <= 90) || (code >= 97 && code <= 122) ||
+      (code >= 48 && code <= 57) || code === 43 || code === 47)) return false;
+  }
+  for (let i = contentEnd; i < value.length; i++) if (value.charCodeAt(i) !== 61) return false;
+  return true;
+};
 const base64Bytes = value => {
   if (!isBase64(value)) throw fail('invalid-backup', 'A backup contains an invalid binary payload.');
   const padding = value.endsWith('==') ? 2 : value.endsWith('=') ? 1 : 0;
