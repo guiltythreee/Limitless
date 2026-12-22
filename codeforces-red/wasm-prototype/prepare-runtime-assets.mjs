@@ -37,6 +37,30 @@ async function fetchPinnedText(repository, ref, path, expectedSha1) {
   return bytes;
 }
 
+async function fetchPinnedJson(url) {
+  const response = await fetch(url, {
+    headers: {
+      "User-Agent": "Limitless-WASM-prototype-build",
+      "Accept": "application/vnd.github+json",
+    },
+    signal: AbortSignal.timeout(120000),
+  });
+  if (!response.ok) throw new Error(`Pinned metadata fetch failed (${response.status}): ${url}`);
+  return response.json();
+}
+
+// Resolve the annotated release tags to immutable commits and verify the
+// wasi-libc submodule pointer used by the wasi-sdk 33 sysroot.
+const llvmRef = await fetchPinnedJson("https://api.github.com/repos/llvm/llvm-project/git/ref/tags/llvmorg-23.1.1");
+const llvmTag = await fetchPinnedJson(llvmRef.object.url);
+assert.equal(llvmTag.object.sha, inventory.toolchain.llvm.commit, "LLVM 23.1.1 tag commit drifted.");
+const wasiRef = await fetchPinnedJson("https://api.github.com/repos/WebAssembly/wasi-sdk/git/ref/tags/wasi-sdk-33");
+const wasiTag = await fetchPinnedJson(wasiRef.object.url);
+assert.equal(wasiTag.object.sha, inventory.toolchain.wasiSdk.commit, "wasi-sdk 33 tag commit drifted.");
+const wasiTree = await fetchPinnedJson(`https://api.github.com/repos/WebAssembly/wasi-sdk/git/trees/${inventory.toolchain.wasiSdk.commit}?recursive=1`);
+const wasiLibcSubmodule = wasiTree.tree.find((entry) => entry.path === "src/wasi-libc");
+assert.equal(wasiLibcSubmodule?.sha, WASI_LIBC_COMMIT, "wasi-sdk 33 wasi-libc submodule pointer drifted.");
+
 // Verify the source code copied from the pinned upstream repository.
 const sourceAudit = [];
 for (const source of inventory.upstreamRuntime.sourceFiles) {
