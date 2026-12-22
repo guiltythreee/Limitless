@@ -188,6 +188,27 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
     "available keyed statistics still attach to the matching problem identity");
 }
 
+// contestId is optional in ProblemStatistics. Even without it, a contradictory index must
+// prevent a positional row from lending another problem's solve count to this problem.
+{
+  const rows = [], stats = [];
+  add(rows, stats, 900, 2900, "A", 100, ["implementation"]);
+  add(rows, stats, 900, 2901, "B", 900, ["implementation"]);
+  add(rows, stats, 3500, 3100, "LATEST", 1, ["implementation"]);
+  const partialStats = [
+    {index: "B", solvedCount: 900},
+    {contestId: 2901, index: "B", solvedCount: 900},
+    {contestId: 3100, index: "LATEST", solvedCount: 1}
+  ];
+  const curated = curateProblemset({problems: rows, problemStatistics: partialStats}, new Set());
+  const problemA = curated.find(problem => problem.contestId === 2900);
+  const problemB = curated.find(problem => problem.contestId === 2901);
+  assert.equal(problemA.catalogueSolvedCount, 0,
+    "a mismatched index is rejected even when the statistics record omits optional contestId");
+  assert.equal(problemB.catalogueSolvedCount, 900,
+    "the complete keyed identity still supplies the matching problem's solve count");
+}
+
 // Sparse rating: recent candidates are retained, historical fill is allowed only within the
 // rolling history floor, and a highly solved ancient non-core candidate is not resurrected.
 {
