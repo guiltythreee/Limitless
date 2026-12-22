@@ -145,6 +145,9 @@
       this.onStdoutBytes = options.stdoutBytes || null;
       this.onStderrBytes = options.stderrBytes || options.stdoutBytes || null;
       this.restrictGuestFsWrites = Boolean(options.restrictGuestFsWrites);
+      this.writableRoots = Array.isArray(options.writableRoots) && options.writableRoots.length
+        ? options.writableRoots.map((root) => '/' + String(root).split('/').filter(Boolean).join('/'))
+        : ['/work'];
       this.maxGuestFileSize = Number.isSafeInteger(options.maxGuestFileSize) ? options.maxGuestFileSize : 8 * 1024 * 1024;
       this.maxGuestFileWriteBytes = Number.isSafeInteger(options.maxGuestFileWriteBytes) ? options.maxGuestFileWriteBytes : 16 * 1024 * 1024;
       this.maxGuestFsEntries = Number.isSafeInteger(options.maxGuestFsEntries) ? options.maxGuestFsEntries : 256;
@@ -253,8 +256,12 @@
     isGuestWritablePath(path) {
       if (!this.restrictGuestFsWrites) return true;
       // Match MemFS semantics: dot and dot-dot components do not traverse.
+      // Each process gets an explicit allow-list; the guest receives only
+      // /work, while compiler tools may also use bounded /tmp and /opt output.
       const parts = String(path || '').split('/').filter((part) => part && part !== '.' && part !== '..');
-      return ('/' + parts.join('/')).startsWith('/work/');
+      const normalized = '/' + parts.join('/');
+      return this.writableRoots.some((root) =>
+        normalized === root || normalized.startsWith(root + '/'));
     }
 
     /* --- filestat/fdstat writers --- */
