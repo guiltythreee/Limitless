@@ -269,6 +269,7 @@
         worker.postMessage({
           type: "run",
           code: item.source,
+          files: options.files,
           stdin: options.stdin ?? fixtureStdin(item),
           outputLimitChars: options.outputLimitChars,
         });
@@ -323,6 +324,37 @@
         assert(stdinCapResult.compileStatus === "failed"
           && stdinCapResult.message.includes("1 MiB"), "oversized stdin was not rejected before compilation");
         write("pass", "PASS harness/stdin-input-cap\\n");
+        passed += 1;
+
+        const multiFileResult = await runCase({
+          id: "multi-file-object-paths",
+          source: "",
+        }, {
+          files: [
+            { path: "main.cpp", content: "int from_nested(); int from_flat(); int main() { return from_nested() + from_flat() == 3 ? 0 : 1; }" },
+            { path: "a/b.cpp", content: "int from_nested() { return 1; }" },
+            { path: "a_b.cpp", content: "int from_flat() { return 2; }" },
+          ],
+        });
+        assert(multiFileResult.compileStatus === "success" && multiFileResult.exitCode === 0,
+          "multi-file sources with flattening-collision names did not compile and link");
+        write("pass", "PASS harness/multi-file-object-paths\\n");
+        passed += 1;
+
+        const conflictingPathResult = await runCase({
+          id: "project-file-directory-conflict",
+          source: "",
+        }, {
+          files: [
+            { path: "main.cpp", content: "int main() { return 0; }" },
+            { path: "folder", content: "not a directory" },
+            { path: "folder/helper.cpp", content: "int helper() { return 1; }" },
+          ],
+        });
+        assert(conflictingPathResult.compileStatus === "failed"
+          && conflictingPathResult.message.includes("cannot also be a project directory"),
+          "project file/directory path conflict was not rejected");
+        write("pass", "PASS harness/project-path-conflict\\n");
         passed += 1;
 
         const compileError = manifest.harness.find((item) => item.id === "compile-error");
