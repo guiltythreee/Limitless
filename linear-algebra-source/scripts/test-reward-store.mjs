@@ -21,6 +21,7 @@ try {
   const result = spawnSync(process.execPath, [
     compilerPath, sourcePath,
     "--ignoreConfig",
+    "--ignoreConfig",
     "--module", "commonjs",
     "--target", "ES2022",
     "--esModuleInterop",
