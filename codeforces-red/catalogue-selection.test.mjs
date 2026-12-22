@@ -124,7 +124,11 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
   add(rows, stats, 900, 2900, "A", 100, ["implementation"]);
   add(rows, stats, 900, 2901, "B", 900, ["implementation"]);
   add(rows, stats, 3500, 3100, "LATEST", 1, ["implementation"]);
-  const reorderedStats = [stats[1], stats[0], stats[2]];
+  const reorderedStats = [
+    {contestId: 2901, index: "B", solvedCount: 900},
+    {contestId: 2900, index: "A", solvedCount: 100},
+    {contestId: 3100, index: "LATEST", solvedCount: 1}
+  ];
   const curated = curateProblemset({problems: rows, problemStatistics: reorderedStats}, new Set());
   const band = curated.filter(problem => problem.rating === 900);
   assert.equal(band[0].contestId, 2901,
