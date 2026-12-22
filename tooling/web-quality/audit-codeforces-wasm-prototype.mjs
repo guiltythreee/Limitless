@@ -62,6 +62,19 @@ page.on("request", (request) => {
 page.on("requestfailed", (request) => failedRequests.push({ url: request.url(), error: request.failure()?.errorText }));
 
 try {
+  // Seed obsolete cache generations before the prototype worker installs. Its
+  // activation must remove these without touching unrelated application data.
+  const staleCacheNames = [
+    "limitless-codeforces-wasm-prototype-shell-v0",
+    "limitless-codeforces-wasm-prototype-compiler-22.0.0-git20542-10-v1",
+  ];
+  const fixturesUrl = new URL("/codeforces-red/wasm-compat/fixtures.json", base).toString();
+  const fixturesResponse = await page.goto(fixturesUrl, { waitUntil: "domcontentloaded", timeout: 90000 });
+  if (!fixturesResponse?.ok()) throw new Error("Unable to open the same-origin cache-upgrade test origin.");
+  await page.evaluate(async (names) => {
+    await Promise.all(names.map((name) => caches.open(name)));
+  }, staleCacheNames);
+
   const response = await page.goto(target, { waitUntil: "domcontentloaded", timeout: 90000 });
   if (!response?.ok()) throw new Error("Prototype route failed: HTTP " + (response?.status() ?? "no response"));
   await page.getByRole("button", { name: "Run browser WASM compatibility corpus" }).click();
@@ -97,6 +110,14 @@ try {
       result.cache.shellCacheName !== "limitless-codeforces-wasm-prototype-shell-v1") {
     throw new Error("Prototype compiler caches do not use their isolated namespace: " + JSON.stringify(result.cache));
   }
+  const staleCacheSurvivors = await page.evaluate(async (names) => {
+    const keys = await caches.keys();
+    return names.filter((name) => keys.includes(name));
+  }, staleCacheNames);
+  if (staleCacheSurvivors.length) {
+    throw new Error("Service-worker activation retained obsolete compiler cache generations: " + staleCacheSurvivors.join(", "));
+  }
+  console.log("PASS — service-worker activation removes obsolete compiler/shell cache generations");
 
   const corruption = await page.evaluate(async () => {
     const cache = await caches.open(window.__compilerCacheStats.cacheName);
@@ -163,6 +184,59 @@ try {
   }
   const shellCachePreserved = await page.evaluate(() => caches.has("limitless-codeforces-wasm-prototype-shell-v1"));
   if (!shellCachePreserved) throw new Error("Clearing the compiler cache also removed the prototype shell cache.");
+
+  // Force a real CacheStorage quota failure in a separate browser profile. The
+  // service worker must still return verified bytes for online use, report the
+  // persistence failure, and keep offline mode disabled.
+  const quotaContext = await browser.newContext({ viewport: { width: 1365, height: 900 } });
+  try {
+    const quotaPage = await quotaContext.newPage();
+    const quotaResponse = await quotaPage.goto(target, { waitUntil: "domcontentloaded", timeout: 90000 });
+    if (!quotaResponse?.ok()) throw new Error("Quota-test prototype route failed to load.");
+    await quotaPage.waitForFunction(() => !document.querySelector("#run")?.disabled, null, { timeout: 30000 });
+    const quotaSession = await quotaContext.newCDPSession(quotaPage);
+    const origin = new URL(base).origin;
+    const quotaBytes = 2 * 1024 * 1024;
+    await quotaSession.send("Storage.overrideQuotaForOrigin", { origin, quotaSize: quotaBytes });
+    const quotaInfo = await quotaSession.send("Storage.getUsageAndQuota", { origin });
+    if (quotaInfo.quota > quotaBytes) {
+      throw new Error("Chromium did not apply the requested storage quota override: " + JSON.stringify(quotaInfo));
+    }
+    const coreAsset = runtimeManifest.assets.find((asset) => asset.path === "gen/llvm.core.wasm");
+    if (!coreAsset || coreAsset.size <= quotaBytes) {
+      throw new Error("The pinned compiler core asset is not large enough to exercise the quota boundary.");
+    }
+    const quotaFetch = await quotaPage.evaluate(async (assetPath) => {
+      const response = await fetch("/codeforces-red/wasm-prototype/runtime/" + assetPath);
+      const bytes = await response.arrayBuffer();
+      return {
+        status: response.status,
+        bytes: bytes.byteLength,
+        expectedBytes: Number(response.headers.get("Content-Length")),
+      };
+    }, coreAsset.path);
+    if (quotaFetch.status !== 200 || quotaFetch.bytes !== coreAsset.size || quotaFetch.expectedBytes !== coreAsset.size) {
+      throw new Error("Verified compiler bytes were not served under quota pressure: " + JSON.stringify(quotaFetch));
+    }
+    await quotaPage.waitForFunction(
+      () => window.__compilerCacheEvents?.some((event) => event.action === "storage-failed"),
+      null,
+      { timeout: 30000 },
+    );
+    await quotaPage.waitForFunction(() => window.__compilerCacheStats?.complete === false, null, { timeout: 10000 });
+    const quotaState = await quotaPage.evaluate(() => ({
+      cache: window.__compilerCacheStats,
+      offlineDisabled: document.querySelector("#offline-smoke")?.disabled,
+      storageFailure: window.__compilerCacheEvents.find((event) => event.action === "storage-failed"),
+    }));
+    if (quotaState.cache?.complete || !quotaState.offlineDisabled || !quotaState.storageFailure) {
+      throw new Error("Quota failure falsely enabled offline mode or was not reported: " + JSON.stringify(quotaState));
+    }
+    console.log("PASS — quota rejection preserves verified online asset delivery and keeps offline mode disabled");
+  } finally {
+    await quotaContext.close();
+  }
+
   if (pageErrors.length) throw new Error("Browser page errors: " + pageErrors.join("; "));
   const runtimeFailures = failedRequests.filter((item) =>
     item.url.includes("/codeforces-red/wasm-prototype/runtime/")
