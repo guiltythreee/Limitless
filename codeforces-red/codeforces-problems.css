@@ -502,7 +502,7 @@ html[data-theme="light"] .cf-practice-custom-actions button,html[data-theme="lig
 .cf-curation-guide { margin: .45rem 0 .8rem; color: var(--cf-muted, #94a3b8); font-size: .82rem; line-height: 1.45; }
 .cf-curation-tier { font-weight: 650; letter-spacing: .015em; }
 /* First-class submission-state navigation. The tabs are filters, not separate progress stores. */
-.cf-status-tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;margin:4px 0 0;scrollbar-width:thin}
+.cf-status-tabs{display:flex;gap:8px;min-width:0;width:100%;max-width:calc(100vw - 48px);box-sizing:border-box;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;padding:2px 0 8px;margin:4px 0 0;scrollbar-width:thin}
 .cf-status-tabs button{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;min-height:36px;padding:8px 11px;border:1px solid var(--comp-border);border-radius:8px;background:rgba(75,142,200,.08);color:var(--comp-muted);cursor:pointer;font:600 11px Arial,sans-serif;white-space:nowrap}
 .cf-status-tabs button[aria-pressed="true"]{border-color:rgba(90,185,255,.6);background:rgba(55,145,220,.18);color:var(--comp-ink);box-shadow:inset 0 0 0 1px rgba(90,185,255,.12)}
 .cf-status-tabs button:disabled{opacity:.38;cursor:not-allowed}
