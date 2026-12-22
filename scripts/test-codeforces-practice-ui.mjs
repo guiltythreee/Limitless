@@ -91,9 +91,9 @@ assert.match(practice, /catch \(error\) \{\s*if \(activeProblem === problemAtSta
 assert.match(practice, /\.problem-statement/, "the official Codeforces statement is extracted");
 assert.match(practice, /sample-test/, "sample tests are parsed from the official statement");
 assert.match(practice, /normalizeSampleOutput\(result\.stdout\)/, "sample comparison ignores insignificant output whitespace");
-assert.match(practice, /ce\.judge0\.com/, "sample execution uses the declared Judge0 endpoint");
-assert.match(practice, /wait=false/, "sample execution creates asynchronous Judge0 submissions");
-assert.ok(practice.includes("compiler_options: '-std=gnu++17'"), "sample execution uses GNU++17 mode");
+assert.match(execution, /ce\.judge0\.com/, "the Judge0 adapter owns the declared remote endpoint");
+assert.match(execution, /wait=false/, "the Judge0 adapter creates asynchronous submissions");
+assert.match(execution, /compiler_options: String\(context\.compilerOptions \|\| "-std=gnu\+\+17"\)/, "the Judge0 adapter maps the provider context to GNU++17 mode");
 assert.match(practice, /navigator\.clipboard\.writeText/, "submission flow copies the local solution");
 assert.match(practice, /window\.open\(destination/, "submission flow opens the corresponding Codeforces form");
 assert.ok(practice.includes("https://codeforces.com/problemset/submit?contestId="), "standard problems open the preselected Codeforces submission form");
@@ -113,11 +113,11 @@ assert.ok(practiceMarkup >= 0 && virtualContestMarkup > practiceMarkup, "workspa
 assert.match(html, /name="limitless-code-execution-base-url"/, "the execution provider is configurable without changing the editor");
 assert.ok(productionVerifier.includes('"/codeforces-red/"'), "the production smoke includes the Codeforces route");
 assert.ok(productionVerifier.includes("codeforces-practice.js"), "the production smoke checks the integrated practice controller asset");
-assert.match(practice, /function judge0SubmissionsUrl\(token\)/, "sample execution resolves through a Judge0-compatible endpoint adapter");
-assert.match(practice, /judge0SubmissionsUrl\(created\.token\)/, "submission polling uses the same configured provider");
+assert.ok(productionVerifier.includes("codeforces-execution.js"), "the production smoke can verify the execution provider asset after deployment");
+assert.match(execution, /function judge0SubmissionsUrl\(token\)/, "the remote adapter resolves its configured Judge0 endpoint");
+assert.match(execution, /judge0SubmissionsUrl\(created\.token\)/, "Judge0 submission polling uses the same configured remote adapter");
 assert.doesNotMatch(practice, /const JUDGE0 =/, "the practice controller does not hard-code the provider URL");
 function executionEndpoint(configured) {
-  const window = { location: { origin: "https://limitless.example" } };
   const document = {
     readyState: "loading",
     querySelector(selector) {
@@ -126,6 +126,16 @@ function executionEndpoint(configured) {
     },
     addEventListener() {},
   };
+  const window = {
+    location: { origin: "https://limitless.example" },
+    document,
+    fetch: async () => { throw new Error("unexpected network request in endpoint contract test"); },
+    setTimeout,
+    clearTimeout,
+    CustomEvent: class { constructor(type) { this.type = type; } },
+    dispatchEvent() { return true; }
+  };
+  runInNewContext(execution, { window, document, URL });
   runInNewContext(practice, { window, document, URL });
   return window.LimitlessCodeforcesPractice.executionEndpoint;
 }
