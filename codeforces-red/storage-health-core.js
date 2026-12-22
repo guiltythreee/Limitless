@@ -15,9 +15,11 @@
       owner: input.owner,
       key: input.key,
       operation: input.operation,
-      message: input.operation === "read"
-        ? "Saved progress could not be read safely. The existing record will not be replaced with defaults."
-        : "The latest progress could not be saved to this browser. Keep this tab open and retry the save.",
+      message: typeof input.message === "string" && input.message.trim()
+        ? input.message.trim()
+        : input.operation === "read"
+          ? "Saved progress could not be read safely. The existing record will not be replaced with defaults."
+          : "The latest progress could not be saved to this browser. Keep this tab open and retry the save.",
       retry: input.retry,
     });
     publish();
