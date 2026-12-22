@@ -9,8 +9,11 @@
   let running = false;
   let activeExecutionController = null;
   function cancelActiveExecution() {
-    if (activeExecutionController) activeExecutionController.abort();
+    if (!activeExecutionController) return;
+    activeExecutionController.abort();
     activeExecutionController = null;
+    running = false;
+    $('cf-practice-submit').disabled = false;
   }
   function escapeHtml(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -322,10 +325,12 @@
     } catch (error) {
       if (activeProblem === problemAtStart) setStatus(error.message || 'Test execution failed. Check the connection and retry.');
     } finally {
-      if (activeExecutionController === controller) activeExecutionController = null;
-      running = false;
-      updateExecutionAvailability();
-      $('cf-practice-submit').disabled = false;
+      if (activeExecutionController === controller) {
+        activeExecutionController = null;
+        running = false;
+        updateExecutionAvailability();
+        $('cf-practice-submit').disabled = false;
+      }
     }
     return completed;
   }
