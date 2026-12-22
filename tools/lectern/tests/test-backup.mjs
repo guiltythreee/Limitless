@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { buildBackup, readBackup } from '../backup.mjs';
 import { createNote, createHighlight } from '../annotations.mjs';
 
-const state = { books: [{ id: 'b1', outline: '# Book\n## Chapter 1\n### Problems\n1-3' }], done: { b1: { 'Chapter 1::Problems::1': 1 } } };
+const state = { books: [{ id: 'b1', outline: '# Book\n## Chapter 1\n### Problems\n1-3' }], done: { b1: { 'Chapter 1::Problems::1': 1 } }, reading: { b1: { page: 126, fraction: 0.4 } } };
 const note = { ...createNote({ bookId: 'b1', page: 2, x: 0.2, y: 0.3, color: 'blue' }), text: 'remember', problemKey: 'Chapter 1::Problems::1' };
 const hl = createHighlight({ bookId: 'b1', page: 1, rects: [{ x: 0.1, y: 0.1, w: 0.3, h: 0.02 }], text: 'line', color: 'green' });
 

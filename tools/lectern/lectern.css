@@ -28,6 +28,7 @@
 .bt-total { display: flex; align-items: center; gap: .75rem; }
 .bt-total .bt-bar { flex: 1; }
 .bt-next { opacity: .85; }
+.bt-reading-position { margin: .35rem 0 0; color: #b8c3d0; font-size: .85rem; }
 
 .bt-bar { display: inline-block; height: 8px; min-width: 90px; background: rgba(232, 203, 139, .15); border-radius: 4px; overflow: hidden; }
 .bt-fill { display: block; height: 100%; background: var(--gold); }

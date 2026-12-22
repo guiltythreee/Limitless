@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import {
   expandProblems, parseOutline, itemKey, summarize, nextUp, setMany, sectionKeys,
-  emptyState, addBook, updateOutline, removeBook, sanitizeState
+  emptyState, addBook, updateOutline, removeBook, sanitizeState, setReadingPosition
 } from '../books.mjs';
 
 // ---- expandProblems ----
@@ -64,6 +64,17 @@ assert.equal(nextUp(book, done).label, '2');
 
 const everything = book.chapters.flatMap(c => c.sections.flatMap(sec => sectionKeys(c, sec)));
 assert.equal(nextUp(book, setMany({}, everything, true)), null);
+
+// ---- reading position is saved per book, validated, and removed with the book ----
+let readingState = addBook(emptyState(), OUTLINE).state;
+const readingId = readingState.books[0].id;
+readingState = setReadingPosition(readingState, readingId, { page: 126, fraction: 0.4 });
+assert.deepEqual(readingState.reading[readingId], { page: 126, fraction: 0.4 });
+assert.deepEqual(sanitizeState(readingState).reading[readingId], { page: 126, fraction: 0.4 }, 'reading place survives a reload');
+assert.deepEqual(sanitizeState({ ...readingState, reading: { [readingId]: { page: 0, fraction: 0.4 } } }).reading, {}, 'invalid page is ignored');
+assert.deepEqual(sanitizeState({ ...readingState, reading: { [readingId]: { page: 2, fraction: 4 } } }).reading[readingId], { page: 2, fraction: 1 }, 'fraction is kept within the page');
+assert.equal(setReadingPosition(readingState, 'unknown', { page: 1, fraction: 0 }), readingState, 'unknown books are not given reading positions');
+assert.deepEqual(removeBook(readingState, readingId).reading, {}, 'removing a book removes its reading place');
 
 // ---- progress survives outline edits ----
 let st = emptyState();

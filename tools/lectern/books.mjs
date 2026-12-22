@@ -134,9 +134,9 @@ export function sectionKeys(chapter, section) {
   return section.problems.map(p => itemKey(chapter.title, section.title, p));
 }
 
-// ---- Whole-app state: { books: [{ id, outline }], done: { [bookId]: { [key]: 1 } } } ----
+// ---- Whole-app state: books, problem ticks, and per-book reading positions ----
 
-export const emptyState = () => ({ books: [], done: {} });
+export const emptyState = () => ({ books: [], done: {}, reading: {} });
 
 function slug(title) {
   return String(title).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'book';
@@ -164,8 +164,26 @@ export function updateOutline(state, id, outline) {
 
 export function removeBook(state, id) {
   const done = { ...state.done };
+  const reading = { ...state.reading };
   delete done[id];
-  return { books: state.books.filter(b => b.id !== id), done };
+  delete reading[id];
+  return { books: state.books.filter(b => b.id !== id), done, reading };
+}
+
+// The last place read is stored as a page number and a fraction down that page.
+// Fractions keep the resume point useful across screen sizes and zoom levels.
+function cleanReadingPosition(value) {
+  if (!value || typeof value !== 'object' || !Number.isInteger(value.page) || value.page < 1 || !Number.isFinite(value.fraction)) return null;
+  return { page: value.page, fraction: Math.min(1, Math.max(0, value.fraction)) };
+}
+
+export function setReadingPosition(state, bookId, position) {
+  if (!state.books.some(book => book.id === bookId)) return state;
+  const clean = cleanReadingPosition(position);
+  if (!clean) return state;
+  const old = state.reading?.[bookId];
+  if (old && old.page === clean.page && old.fraction === clean.fraction) return state;
+  return { ...state, reading: { ...(state.reading || {}), [bookId]: clean } };
 }
 
 // Accepts anything (old storage, imported file) and returns a safe state.
@@ -181,6 +199,8 @@ export function sanitizeState(raw) {
       state.done[b.id] = {};
       for (const key of Object.keys(marks)) if (marks[key]) state.done[b.id][key] = 1;
     }
+    const place = cleanReadingPosition(raw.reading?.[b.id]);
+    if (place) state.reading[b.id] = place;
   }
   return state;
 }
