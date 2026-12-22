@@ -108,6 +108,7 @@ try {
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => document.querySelector('#cf-submission-status')?.textContent.includes('Link a Codeforces handle'), null, { timeout: 30000 });
   if (await page.locator('[data-cf-status-tab="unsolved"]').isEnabled()) fail('Unsubmitted remained enabled without a linked account');
+  if (await page.locator('[data-cf-status-tab="attempted"]').isEnabled() || await page.locator('[data-cf-status-tab="solved"]').isEnabled()) fail('account-derived filters remained enabled without any linked history');
   if (!(await page.locator('[data-problem-key="99999-D"]').textContent()).includes('Unknown')) fail('a signed-out problem was falsely labelled Unsubmitted');
 
   // A legacy v1 snapshot only covered the old 10,000-submission window; keep Unsubmitted disabled.
@@ -122,6 +123,7 @@ try {
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => document.querySelector('#cf-submission-status')?.textContent.includes('partial'), null, { timeout: 30000 });
   if (await page.locator('[data-cf-status-tab="unsolved"]').isEnabled()) fail('a legacy partial snapshot incorrectly enabled Unsubmitted');
+  if (!(await page.locator('[data-cf-status-tab="attempted"]').isEnabled()) || !(await page.locator('[data-cf-status-tab="solved"]').isEnabled())) fail('known positive states were hidden with a partial snapshot');
   if (!(await page.locator('[data-problem-key="99999-D"]').textContent()).includes('Unknown')) fail('a problem absent from a partial snapshot was falsely labelled Unsubmitted');
 
   // Reconnection performs a full refresh; the new v2 snapshot then safely enables Unsubmitted.
