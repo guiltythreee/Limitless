@@ -10,7 +10,7 @@ const repoRoot = path.resolve(scriptDir, "../../..");
 const tempRoot = mkdtempSync(path.join(os.tmpdir(), "limitless-lectern-pdf-"));
 const mime = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8" };
 function resolveFile(pathname) {
-  let relative = decodeURIComponent(pathname).replace(/^\\/+/, "");
+  let relative = decodeURIComponent(pathname).replace(/^\/+/, "");
   if (!relative || relative.endsWith("/")) relative += "index.html";
   const target = path.resolve(repoRoot, relative);
   if (target !== repoRoot && !target.startsWith(repoRoot + path.sep)) return null;
