@@ -31,7 +31,7 @@ function button(label, title, onclick) {
 }
 
 // opts: { bookId, store, pdfjs, getProblems }  (getProblems is used by the note blocks later)
-export async function openViewer(host, { bookId, store, pdfjs, getProblems }) {
+export async function openViewer(host, { bookId, store, pdfjs, getProblems, getReadingPosition, saveReadingPosition }) {
   const file = await store.getFile(bookId);
   if (!file) throw fail('no-file', 'This book has no PDF stored in Lectern yet.');
 
@@ -54,6 +54,13 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems }) {
   let zoom = 1;
   let layoutId = 0;                    // changes whenever page sizes change
   const total = doc.numPages;
+  let savedPosition = null;
+  try {
+    const candidate = getReadingPosition?.();
+    if (candidate && Number.isInteger(candidate.page) && candidate.page >= 1 && Number.isFinite(candidate.fraction)) {
+      savedPosition = { page: Math.min(candidate.page, total), fraction: Math.max(0, Math.min(1, candidate.fraction)) };
+    }
+  } catch { /* a missing or unreadable saved position must not block reading */ }
   const firstView = first.getViewport({ scale: 1 });
   const sizes = new Array(total).fill(null);   // page size at scale 1, filled in as pages are met
   sizes[0] = { w: firstView.width, h: firstView.height };
@@ -255,16 +262,33 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems }) {
 
   // ---- page number box ----
   let frame = 0;
+  let saveTimer = 0;
+  let restoring = false;
+  const persistPlace = () => {
+    if (typeof saveReadingPosition !== 'function') return;
+    const place = currentPlace();
+    const position = { page: place.n, fraction: Math.max(0, Math.min(1, place.frac)) };
+    try {
+      Promise.resolve(saveReadingPosition(position)).then(ok => {
+        if (ok === false) showHint('Could not save your reading place on this device.');
+      }).catch(() => showHint('Could not save your reading place on this device.'));
+    } catch { showHint('Could not save your reading place on this device.'); }
+  };
   const onScroll = () => {
     if (frame) return;
     frame = requestAnimationFrame(() => {
       frame = 0;
       if (document.activeElement !== pageInput) pageInput.value = String(currentPlace().n);
+      if (!restoring && typeof saveReadingPosition === 'function') {
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(persistPlace, 450);
+      }
     });
   };
-  const goTo = (n, noteId) => {
+  const goTo = (n, noteId, fraction = 0) => {
     const page = Math.min(Math.max(Math.round(Number(n)) || 1, 1), total);
-    scroller.scrollTop = pageEls[page - 1].offsetTop;
+    pageInput.value = String(page);
+    scroller.scrollTop = pageEls[page - 1].offsetTop + Math.max(0, Math.min(1, Number(fraction) || 0)) * pageEls[page - 1].offsetHeight;
     const note = noteId && pageEls[page - 1].querySelector(`.lc-note[data-id="${CSS.escape(noteId)}"]`);
     if (note) {
       scroller.scrollTop = Math.max(0, pageEls[page - 1].offsetTop + note.offsetTop - 60);
@@ -294,6 +318,11 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems }) {
   for (let n = 1; n <= total; n++) sizePage(n);
   pageEls.forEach(p => observer.observe(p));
   resizeObserver.observe(scroller);
+  if (savedPosition) {
+    restoring = true;
+    goTo(savedPosition.page, null, savedPosition.fraction);
+    requestAnimationFrame(() => { restoring = false; });
+  }
 
   return {
     goTo,
@@ -302,6 +331,8 @@ export async function openViewer(host, { bookId, store, pdfjs, getProblems }) {
       resizeObserver.disconnect();
       clearTimeout(resizeTimer);
       clearTimeout(hintTimer);
+      clearTimeout(saveTimer);
+      persistPlace();
       overlays.forEach(o => o.dispose());
       if (frame) cancelAnimationFrame(frame);
       tokens.fill(Infinity);

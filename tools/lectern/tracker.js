@@ -1,7 +1,7 @@
 // Lectern page. All logic lives in books.mjs; this file only draws and saves.
 import {
   parseOutline, itemKey, summarize, nextUp, setMany, sectionKeys,
-  emptyState, addBook, updateOutline, removeBook, sanitizeState
+  emptyState, addBook, updateOutline, removeBook, sanitizeState, setReadingPosition
 } from './books.mjs';
 import { readPdfPages } from './pdf-read.mjs';
 import { openStore } from './store.mjs';
@@ -556,6 +556,7 @@ function bookView() {
   const done = state.done[currentId] || {};
   const stats = summarize(book, done);
   const next = nextUp(book, done);
+  const readingPosition = state.reading?.[currentId];
 
   return h('section', { class: 'bt-book' },
     h('div', { class: 'bt-summary' },
@@ -564,12 +565,13 @@ function bookView() {
       h('p', { class: 'bt-next' }, next
         ? `Next: ${next.chapter} › ${next.section} › ${next.label}`
         : 'Everything in this book is done.'),
+      readingPosition ? h('p', { class: 'bt-reading-position' }, `Last read: page ${readingPosition.page}`) : '',
       h('div', { class: 'bt-actions' },
         h('label', {}, h('input', {
           type: 'checkbox', checked: hideDone,
           onchange: e => { hideDone = e.target.checked; render(); }
         }), ' Hide done problems'),
-        h('button', { onclick: openReader }, 'Read'),
+        h('button', { onclick: openReader }, readingPosition ? 'Continue reading' : 'Read'),
         h('button', { onclick: () => { mode = 'edit'; message = ''; render(); } }, 'Edit outline'),
         h('button', { onclick: prepareChapterSplit, disabled: !store || splitBusy }, 'Split chapters into PDFs'))),
     splitPlan && splitPlan.bookId === currentId ? chapterSplitPanel() : '',
@@ -675,7 +677,18 @@ async function showReader(target) {
       h('div', { class: 'bt-actions' }, h('button', { onclick: back }, '← Back to problems'))),
     host);
   try {
-    viewer = await openViewer(host, { bookId: currentId, store, pdfjs: await loadPdfjs(), getProblems: () => problemsOf(currentId) });
+    viewer = await openViewer(host, {
+      bookId: currentId, store, pdfjs: await loadPdfjs(),
+      getProblems: () => problemsOf(currentId),
+      getReadingPosition: () => state.reading?.[currentId],
+      saveReadingPosition: position => {
+        const nextState = setReadingPosition(state, currentId, position);
+        if (nextState === state) return true;
+        if (!save(nextState)) return false;
+        state = nextState;
+        return true;
+      }
+    });
     if (target) viewer.goTo(target.page, target.noteId);
   } catch (error) {
     mode = 'book';
