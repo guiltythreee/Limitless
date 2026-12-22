@@ -68,7 +68,11 @@
     // Additional highest-solve 900–1100 standards that predate the history floor.
     '405-A', '1374-B', '451-A',
     '122-A', '479-A', '131-A', '339-B', '579-A', '43-A', '500-A',
-    '363-B', '368-B'
+    '363-B', '368-B',
+    // Historical high-solve standards above 3200 that predate the history floor.
+    '576-E', '700-E', '1416-F', '1558-F', '906-E',
+    '715-E', '1572-F', '1276-F', '794-G', '1630-F',
+    '1305-G', '1264-F', '1428-H', '1446-E', '1276-E'
   ]);
   const $ = id => document.getElementById(id);
   const state = { problems: [], problemsetResult: null, solved: new Set(), wrong: new Map(), saved: new Set(), mistakeTags: {}, page: 0, pageSize: 40, loaded: false, loading: false, badgeHandle: '', badgeNote: '', shelfMissing: [], notes: {}, openNotes: new Set() };
