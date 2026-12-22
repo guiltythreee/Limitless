@@ -107,7 +107,7 @@ export const HUMANITIES_NODES = [
     title: "UN Forum on Forests — Forest Ecosystem Services",
     summary: "Background study on biodiversity, carbon storage, soil and water regulation, disaster risk, and forest products.",
     publisher: "United Nations Forum on Forests",
-    url: "https://static.un.org/esa/forests/wp-content/uploads/2018/05/UNFF13_BkgdStudy_ForestsEcoServices.pdf",
+    url: "https://www.un.org/esa/forests/wp-content/uploads/2018/05/UNFF13_BkgdStudy_ForestsEcoServices.pdf",
     publicationDate: "2018-04",
     status: "published"
   },
