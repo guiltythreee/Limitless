@@ -19,7 +19,7 @@ import { loadCourseLessons } from "../../platform/course-lessons";
 import { useCourseLessons } from "../../platform/useCourseLessons";
 import { useViewHistory } from "../../platform/useViewHistory";
 import WrittenExam, { type ExamQuestion, type WrittenExamResult } from "../../courses/WrittenExam";
-import { MT200_PAPERS, basePath, durationMinutes, loadPaper, solutionFor, splitQuestions, type Mt200Question } from "../../lib/mt200-papers";
+import { MT200_PAPERS, basePath, durationMinutes, loadPaper, mt200DownloadHref, solutionFor, splitQuestions, type Mt200Question } from "../../lib/mt200-papers";
 import { MT200_MANIFEST } from "../../courses/manifests/mt200";
 import { courseUtilityItems, type UtilityId } from "../../platform/course-features";
 import type { CourseProgressRoot } from "../../platform/course-progress";
@@ -221,6 +221,10 @@ export default function Mt200Practice() {
           <p>Answer one question at a time. Your written work is saved in this browser under a separate MT200 practice key. Reveal the matching model solution only when you are ready.</p>
           <div className="mt200-paper-select">
             {papers.map((item) => <button key={item.id} className={paperId === item.id ? "btn btn-gold" : "btn"} onClick={() => setPaperId(item.id)}>Paper {item.id}</button>)}
+          </div>
+          <div className="mt200-paper-select" aria-label={`Paper ${paperId} downloads`}>
+            <a className="btn" href={mt200DownloadHref(paperId, "paper")} download={`MT200-Paper-${paperId}.txt`}>Download paper (.txt)</a>
+            <a className="btn" href={mt200DownloadHref(paperId, "solutions")} download={`MT200-Paper-${paperId}-Model-Solutions.txt`}>Download model solutions (.txt)</a>
           </div>
         </div>
 
