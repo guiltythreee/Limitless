@@ -223,4 +223,31 @@ assert.equal(TeachingContent.build({ skill: 'Division', expr: '12%5' }), null,
 assert.equal(TeachingContent.build({ skill: 'Division', expr: '4/0' }), null,
   'division by zero must not receive teaching content');
 
+
+for (const [expr, expected] of [
+  ['1/2+1/3', '5/6'],
+  ['3/4-1/4', '1/2'],
+  ['2/3*3/5', '2/5'],
+  ['1/2/(3/4)', '2/3']
+]) {
+  const taught = TeachingContent.build({ skill: 'Fractions', expr });
+  assert.equal(taught.version, TeachingContent.VERSION, 'fraction operation should have teaching content: ' + expr);
+  assert.equal(taught.hints.length, 3);
+  assert.ok(taught.solution[taught.solution.length - 1].includes(expected),
+    'fraction worked solution must conclude with ' + expected + ': ' + expr);
+}
+for (const [name, params] of [
+  ['fracAdd', { dens: [2, 3, 4, 5] }],
+  ['fracMul', { dens: [2, 3, 4, 5] }],
+  ['fracDiv', { dens: [2, 3, 4, 5] }]
+]) {
+  const generated = E.GENERATORS[name](E.makeRng(0xF123), params);
+  assert.equal(generated.teaching.version, TeachingContent.VERSION,
+    name + ' generated questions should carry fraction teaching content');
+}
+assert.equal(TeachingContent.build({ skill: 'Fractions', expr: '1/2/(0/3)' }), null,
+  'zero-divisor fraction expressions must not receive teaching content');
+assert.equal(TeachingContent.build({ skill: 'Fractions', expr: '1/2+1/0' }), null,
+  'invalid fraction denominators must not receive teaching content');
+
 console.log('PASS: maths engine generation, answer consistency, seeded reproducibility, recent-repeat avoidance, decks, drills, retries, and tricks');
