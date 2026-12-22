@@ -316,11 +316,9 @@ for (const [prefix, category] of [
   ["statistics/", "Statistics"],
   ["logical-reasoning/", "Logical Reasoning"],
   ["metallurgy/", "Metallurgy"],
-
+  ["humanities/", "Humanities"],
 ]) {
   assert.ok(academicSearchRules.some((rule) => rule.prefix === prefix && rule.category === category),
     "Taxonomy search category mismatch for " + prefix);
 }
-assert.ok(!academicSearchRules.some((rule) => rule.prefix === "humanities/"),
-  "Hidden Humanities must not be surfaced through taxonomy search rules");
 console.log("Academic taxonomy valid: 3 classified academic disciplines, 1 interdisciplinary pathway, 1 hidden interdisciplinary domain, 9 Mathematics branches, 5 Computer Science branches, 11 registrations and Math Trainer classified as a tool.");
