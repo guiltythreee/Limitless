@@ -216,6 +216,11 @@
       "id": "filesystem-entry-cap",
       "source": "#include <fstream>\n#include <iostream>\n#include <string>\nint main(){\n  for(int i=0;i<256;++i){\n    std::ofstream f(\"entry\"+std::to_string(i));\n    if(!f){std::cout<<\"filesystem-entry-cap-failed-too-early\\n\";return 2;}\n    f.put('x');\n    if(!f){std::cout<<\"filesystem-entry-write-failed\\n\";return 3;}\n  }\n  for(int i=256;i<300;++i){\n    std::ofstream f(\"entry\"+std::to_string(i));\n    if(!f){std::cout<<\"filesystem-entry-cap-enforced\\n\";return 0;}\n  }\n  std::cout<<\"filesystem-entry-cap-bypassed\\n\";return 1;\n}\n",
       "wasiOnly": true
+    },
+    {
+      "id": "at-fdcwd-relative-open",
+      "source": "#include <fcntl.h>\n#include <unistd.h>\n#include <iostream>\nint main(){\n  int fd = openat(AT_FDCWD, \"cwd-relative.txt\", O_CREAT | O_WRONLY | O_TRUNC, 0600);\n  if (fd < 0) { std::cout << \"at-fdcwd-open-failed\\n\"; return 2; }\n  const char payload[] = \"cwd-relative-ok\\n\";\n  const auto written = write(fd, payload, sizeof(payload) - 1);\n  close(fd);\n  if (written != static_cast<ssize_t>(sizeof(payload) - 1)) {\n    std::cout << \"at-fdcwd-write-failed\\n\"; return 3;\n  }\n  std::cout << \"at-fdcwd-open-ok\\n\";\n  return 0;\n}\n",
+      "wasiOnly": true
     }
   ]
 }
