@@ -1,3 +1,15 @@
+## Codeforces differential stress workbench — PR #1242 (draft; exact-head CI pending)
+
+[PR #1242](https://github.com/guiltythreee/Limitless/pull/1242) implements the learner-facing #1192 workbench slice on latest main.
+
+- Adds a collapsed workspace panel using the existing candidate editor and a separate reference editor.
+- Provides guided array, matrix, string, tree and graph generators, deterministic seed controls, exact/token comparison, iteration and time budgets, progress/cancellation, first-mismatch diagnostics, and saved-counterexample list/replay.
+- Reuses #1197's differential engine and generator templates, #1135's provider registry, and #1210's existing per-problem custom-test IndexedDB store. No second engine, provider registry, database, or test store was introduced.
+- Repeated stress runs require a registered local provider and the engine's worker-termination/output/memory safety capabilities. Judge0 is explicitly excluded from the stress loop. The UI stays disabled until #1057 supplies a validated local provider.
+- Browser acceptance uses a deterministic test-only provider to validate the UI workflow and network-provider exclusion; this is not evidence of real compiler execution.
+- Automatic shrinking and durable persistence of reference/generator configuration are not included in this slice.
+- Exact-head CI is pending. The PR remains draft; no merge or production deployment has occurred.
+
 ## Codeforces submission history — 2026-12-22
 
 Based on `d0ec17ad15afb74327b088175d12b98e89cc6e39`, branch `feat/codeforces-submission-history` adds bounded official submission details to the existing linked-account snapshot and catalogue. Local submission-state tests and syntax checks passed. Browser verification and deployment remain pending. See [handoff](CODEFORCES_SUBMISSION_HISTORY_HANDOFF.md). Draft recovery is separately proposed in PR #1238.
