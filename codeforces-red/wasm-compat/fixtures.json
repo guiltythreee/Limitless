@@ -196,6 +196,14 @@
     {
       "id": "runtime-trap",
       "source": "#include <bits/stdc++.h>\nint main(){__builtin_trap();}\n"
+    },
+    {
+      "id": "file-write-cap",
+      "source": "#include <fstream>\n#include <iostream>\n#include <string>\nint main(){std::ofstream f(\"large.bin\",std::ios::binary);std::string block(1024*1024,'x');for(int i=0;i<9;++i){f.write(block.data(),static_cast<std::streamsize>(block.size()));if(!f){std::cout<<\"file-write-cap-enforced\\n\";return 0;}}std::cout<<\"file-write-cap-bypassed\\n\";return 1;}\n"
+    },
+    {
+      "id": "sysroot-write-denied",
+      "source": "#include <fstream>\n#include <iostream>\nint main(){std::ofstream f(\"/etc/limitless-write-test\");if(f){std::cout<<\"sysroot-write-allowed\\n\";return 1;}std::cout<<\"sysroot-write-denied\\n\";return 0;}\n"
     }
   ]
 }
