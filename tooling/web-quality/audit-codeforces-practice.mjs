@@ -561,7 +561,7 @@ try {
   await page.locator('#cf-problem-list [data-offline-select="2000-A"]').check();
   await page.locator("#cf-offline-download-selected").click();
   await page.waitForFunction(async () => {
-    const request = indexedDB.open("limitless-codeforces-offline", 2);
+    const request = indexedDB.open("limitless-codeforces-offline", 3);
     const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
     const record = await new Promise((resolve, reject) => { const get = db.transaction("problems", "readonly").objectStore("problems").get("2000-A"); get.onsuccess = () => resolve(get.result); get.onerror = () => reject(get.error); });
     db.close();
@@ -569,7 +569,7 @@ try {
   }, null, { timeout: 15000 });
   await page.locator('[data-offline-remove="2000-A"]').click();
   await page.waitForFunction(async () => {
-    const request = indexedDB.open("limitless-codeforces-offline", 2);
+    const request = indexedDB.open("limitless-codeforces-offline", 3);
     const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
     const record = await new Promise((resolve, reject) => { const get = db.transaction("problems", "readonly").objectStore("problems").get("2000-A"); get.onsuccess = () => resolve(get.result); get.onerror = () => reject(get.error); });
     db.close();
@@ -585,7 +585,7 @@ try {
   if (!(await page.locator("#cf-offline-status").textContent()).includes("Download failed")) fail("a simulated IndexedDB quota failure was not surfaced");
   await page.locator(".cf-storage-health__item .cf-storage-health__button").click();
   await page.waitForFunction(async () => {
-    const request = indexedDB.open("limitless-codeforces-offline", 2);
+    const request = indexedDB.open("limitless-codeforces-offline", 3);
     const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
     const record = await new Promise((resolve, reject) => { const get = db.transaction("problems", "readonly").objectStore("problems").get("2000-A"); get.onsuccess = () => resolve(get.result); get.onerror = () => reject(get.error); });
     db.close();
@@ -637,7 +637,7 @@ try {
   await page.waitForFunction(() => !document.querySelector(".cf-storage-health"), null, { timeout: 10000 });
 
   await page.evaluate(async () => {
-    const request = indexedDB.open("limitless-codeforces-offline", 2);
+    const request = indexedDB.open("limitless-codeforces-offline", 3);
     const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
     const tx = db.transaction("problems", "readwrite");
     tx.objectStore("problems").put({
@@ -657,7 +657,7 @@ try {
   if (await corruptCard.locator("[data-offline-open]").count()) fail("the offline library offered to open a corrupt saved package");
   await corruptCard.locator('[data-offline-remove="9999-Z"]').click();
   await page.waitForFunction(async () => {
-    const request = indexedDB.open("limitless-codeforces-offline", 2);
+    const request = indexedDB.open("limitless-codeforces-offline", 3);
     const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
     const record = await new Promise((resolve, reject) => { const get = db.transaction("problems", "readonly").objectStore("problems").get("9999-Z"); get.onsuccess = () => resolve(get.result); get.onerror = () => reject(get.error); });
     db.close();
@@ -665,7 +665,7 @@ try {
   }, null, { timeout: 10000 });
 
   const savedAtBeforeRefresh = await page.evaluate(async () => {
-    const request = indexedDB.open("limitless-codeforces-offline", 2);
+    const request = indexedDB.open("limitless-codeforces-offline", 3);
     const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
     const savedAt = await new Promise((resolve, reject) => { const get = db.transaction("problems", "readonly").objectStore("problems").get("2000-A"); get.onsuccess = () => resolve(get.result?.savedAt); get.onerror = () => reject(get.error); });
     db.close();
@@ -675,7 +675,7 @@ try {
   await page.locator('[data-offline-refresh="2000-A"]').click();
   await page.waitForFunction(() => document.getElementById("cf-offline-status")?.textContent?.includes("previous offline copy was kept"), null, { timeout: 15000 });
   const savedAtAfterFailedRefresh = await page.evaluate(async () => {
-    const request = indexedDB.open("limitless-codeforces-offline", 2);
+    const request = indexedDB.open("limitless-codeforces-offline", 3);
     const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
     const savedAt = await new Promise((resolve, reject) => { const get = db.transaction("problems", "readonly").objectStore("problems").get("2000-A"); get.onsuccess = () => resolve(get.result?.savedAt); get.onerror = () => reject(get.error); });
     db.close();
@@ -684,7 +684,7 @@ try {
   if (savedAtAfterFailedRefresh !== savedAtBeforeRefresh) fail("a failed refresh replaced the previous good offline package");
 
   const previousPackageAfterFetchFailure = await page.evaluate(async () => {
-    const request = indexedDB.open("limitless-codeforces-offline", 2);
+    const request = indexedDB.open("limitless-codeforces-offline", 3);
     const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
     const tx = db.transaction(["problems", "customTests"], "readonly");
     const packageRequest = tx.objectStore("problems").get("2000-A");
@@ -734,7 +734,7 @@ try {
   await page.waitForFunction(() => document.getElementById("cf-offline-status")?.textContent?.includes("previous offline copy was kept"), null, { timeout: 15000 });
   await page.getByRole("button", { name: "Retry save" }).waitFor({ state: "visible", timeout: 10000 });
   const packageAfterQuotaFailure = await page.evaluate(async () => {
-    const request = indexedDB.open("limitless-codeforces-offline", 2);
+    const request = indexedDB.open("limitless-codeforces-offline", 3);
     const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
     const tx = db.transaction("problems", "readonly");
     const get = tx.objectStore("problems").get("2000-A");
@@ -748,7 +748,7 @@ try {
   }
   await page.getByRole("button", { name: "Retry save" }).click();
   await page.waitForFunction(async (previousSavedAt) => {
-    const request = indexedDB.open("limitless-codeforces-offline", 2);
+    const request = indexedDB.open("limitless-codeforces-offline", 3);
     const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
     const get = db.transaction("problems", "readonly").objectStore("problems").get("2000-A");
     const record = await new Promise((resolve, reject) => { get.onsuccess = () => resolve(get.result); get.onerror = () => reject(get.error); });
@@ -767,7 +767,7 @@ try {
   await page.waitForTimeout(10);
   await page.locator('[data-offline-refresh="2000-A"]').click();
   await page.waitForFunction(async (previousSavedAt) => {
-    const request = indexedDB.open("limitless-codeforces-offline", 2);
+    const request = indexedDB.open("limitless-codeforces-offline", 3);
     const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
     const savedAt = await new Promise((resolve, reject) => { const get = db.transaction("problems", "readonly").objectStore("problems").get("2000-A"); get.onsuccess = () => resolve(get.result?.savedAt); get.onerror = () => reject(get.error); });
     db.close();
