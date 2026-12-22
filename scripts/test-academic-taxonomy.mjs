@@ -189,10 +189,20 @@ assert.ok(directoryById.has("studies-disciplines"), "Academic directory is missi
 assert.ok(directoryById.has("interdisciplinary-paths"), "Interdisciplinary directory is missing");
 const academic = directoryById.get("studies-disciplines");
 const interdisciplinary = directoryById.get("interdisciplinary-paths");
-assert.deepEqual(academic.items.map((item) => item.id), ["metallurgy", "mathematics", "computer-science", "humanities"],
-  "Studies & Disciplines must contain only academic disciplines");
-assert.deepEqual(interdisciplinary.items.map((item) => item.id), ["quant-trading"],
-  "Quantitative Finance & Trading must remain a separate interdisciplinary pathway");
+assert.deepEqual(academic.items.map((item) => item.id), ["metallurgy", "mathematics", "computer-science"],
+  "Academic Disciplines must contain only classified academic disciplines");
+assert.deepEqual(interdisciplinary.items.map((item) => item.id), ["quant-trading", "humanities"],
+  "Interdisciplinary Exploration owns cross-field pathways and domain adapters");
+const humanitiesDomain = interdisciplinary.items.find((item) => item.id === "humanities");
+assert.equal(humanitiesDomain.kind, "interdisciplinary-domain", "Humanities is an interdisciplinary domain, not an academic field");
+assert.equal(humanitiesDomain.visibility, "hidden", "Unpublished Humanities graph records must not appear as a learner-facing directory card");
+assert.equal(humanitiesDomain.academicClassification, null, "Humanities must not be forced into one academic field");
+for (const item of academic.items) {
+  assert.ok(item.academicClassification?.family, item.title + " must declare its Limitless disciplinary family");
+  assert.ok(item.academicClassification?.iscedF2013?.broadFieldCode, item.title + " must map to an ISCED-F broad field");
+}
+assert.equal(academic.items.find((item) => item.id === "mathematics").academicClassification.iscedF2013.narrowFieldCode, "054");
+assert.equal(academic.items.find((item) => item.id === "computer-science").academicClassification.iscedF2013.narrowFieldCode, "061");
 
 for (const directory of taxonomy.directories) {
   addId(directory);
@@ -299,7 +309,9 @@ for (const item of academic.items) {
   assert.ok(home.includes('href="' + item.route + '"'), item.title + " must remain linked from Studies & Disciplines");
 }
 const quant = interdisciplinary.items[0];
-assert.ok(home.includes('id="interdisciplinary-paths"'), "Homepage must retain the Interdisciplinary Paths section");
+assert.ok(home.includes('id="interdisciplinary-paths"'), "Homepage must retain the Interdisciplinary Exploration section");
+assert.ok(home.includes("Interdisciplinary Exploration"), "Homepage must name the cross-disciplinary hub");
+assert.ok(!home.includes('href="humanities/"'), "Unpublished Humanities graph content must remain unlisted");
 assert.ok(home.includes('href="' + quant.route + '"'), "Quantitative Finance & Trading must remain linked from Interdisciplinary Paths");
 assert.ok(mathematics.includes('href="../game-theory/"'), "Game Theory must remain linked from the Mathematics branch page");
 for (const branch of branches) {
@@ -328,4 +340,4 @@ for (const [prefix, category] of [
   assert.ok(academicSearchRules.some((rule) => rule.prefix === prefix && rule.category === category),
     "Taxonomy search category mismatch for " + prefix);
 }
-console.log("Academic taxonomy valid: 4 academic disciplines, 1 interdisciplinary path, 9 Mathematics branches, 5 Computer Science branches, 11 registrations and Math Trainer classified as a tool.");
+console.log("Academic taxonomy valid: 3 classified academic disciplines, 1 interdisciplinary pathway, 1 hidden interdisciplinary domain, 9 Mathematics branches, 5 Computer Science branches, 11 registrations and Math Trainer classified as a tool.");
