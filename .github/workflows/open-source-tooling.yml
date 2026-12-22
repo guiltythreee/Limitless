@@ -381,6 +381,10 @@ jobs:
         env:
           LIMITLESS_AUDIT_BASE_URL: http://127.0.0.1:4173
         run: node tooling/web-quality/audit-codeforces-practice.mjs
+      - name: Audit Codeforces submission status, Unsubmitted safety and revisit queue
+        env:
+          LIMITLESS_AUDIT_BASE_URL: http://127.0.0.1:4173
+        run: node tooling/web-quality/audit-codeforces-problem-status.mjs
       - name: Verify the GNU++17 compiler compatibility reference corpus
         run: node codeforces-red/wasm-compat/run-native.mjs
       - name: Verify production lab asset route contract against local export
