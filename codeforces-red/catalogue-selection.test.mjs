@@ -32,6 +32,7 @@ const code = [
 ].join("\n") + "\nreturn {curateProblemset, sortProblemRows, CORE_PROBLEM_KEYS, ratingBracketStart};";
 const {curateProblemset, sortProblemRows, CORE_PROBLEM_KEYS, ratingBracketStart} = new Function(code)();
 assert.equal(CORE_PROBLEM_KEYS.size, 176, "the bounded Core seed contains 176 unique stable problem keys");
+assert.equal(auditedCore.length, 176, "every pinned Core key has a deterministic rating fixture");
 
 function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implementation"]) {
   rows.push({
@@ -96,6 +97,11 @@ function add(rows, stats, rating, contestId, index, solvedCount, tags = ["implem
     [526, "F", 3000], [739, "E", 3000], [914, "F", 3000],
     [896, "E", 3100], [765, "F", 3100], [855, "F", 3100],
     [487, "E", 3200],
+    // Complete rating audit for every pinned Core key, including foundational classics.
+    [4, "A", 800], [96, "A", 900], [318, "A", 900], [706, "B", 1100],
+    [1352, "C", 1200], [279, "B", 1400],
+    [580, "B", 1500], [545, "C", 1500], [103, "B", 1500],
+    [1528, "A", 1600], [2005, "C", 1800], [448, "C", 1900], [1067, "C", 2600],
     // Official Codeforces problemset, sorted by solved count: 3300/3400/3500 staples.
     [2122, "G", 3300], [576, "E", 3300], [700, "E", 3300], [1063, "F", 3300], [1534, "G", 3300],
     [1491, "H", 3400], [843, "D", 3400], [1827, "E", 3400], [1630, "F", 3400], [1119, "F", 3400],
