@@ -16,4 +16,4 @@ Only Codeforces problem packages and the Math Trainer pack are offered in Downlo
 
 ## Validation
 
-Focused Node tests passed 14/14, covering ID parsing, bounded batch inputs, round metadata, page entry points, offline page routing, the existing practice contract, analytics contracts and Downloads worker behavior. JavaScript syntax checks passed. Browser and deployed-site acceptance remain pending independent verification.
+Focused Node tests passed 15/15, covering ID parsing, bounded batch inputs, round metadata, page entry points, offline page routing, the existing practice contract, analytics contracts Downloads worker behavior and storage recovery contracts. JavaScript syntax checks passed. Browser and deployed-site acceptance remain pending independent verification.

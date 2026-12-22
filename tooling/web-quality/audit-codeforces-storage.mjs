@@ -4,26 +4,6 @@ const base = process.env.LIMITLESS_AUDIT_BASE_URL || "http://127.0.0.1:4173";
 const target = new URL("/codeforces-red/", base).toString();
 const storageKey = "limitless.codeforces.virtual-contests.v1";
 const seed = JSON.stringify({ sentinel: { keep: "original" } });
-const fixture = {
-  bands: [{
-    id: "storage-test-band",
-    label: "Storage test",
-    durationMinutes: 60,
-    ratings: [800],
-    contests: [{
-      id: "storage-recovery-test",
-      title: "Storage recovery test",
-      problems: [{
-        contestId: 1,
-        index: "A",
-        name: "Storage test problem",
-        rating: 800,
-        tags: ["implementation"],
-        topic: "Implementation & Basics",
-      }],
-    }],
-  }],
-};
 const browser = await chromium.launch({ headless: true });
 
 function fail(message) {
@@ -38,7 +18,6 @@ try {
   const initScript = `(() => {
     const key = ${JSON.stringify(storageKey)};
     const initialValue = ${JSON.stringify(seed)};
-    const contestFixture = ${JSON.stringify(fixture)};
     if (localStorage.getItem(key) === null) localStorage.setItem(key, initialValue);
     const originalGet = Storage.prototype.getItem;
     const originalSet = Storage.prototype.setItem;
@@ -62,42 +41,28 @@ try {
       return originalSet.call(this, name, value);
     };
 
-    const originalFetch = window.fetch.bind(window);
-    window.fetch = function (input, init) {
-      const url = new URL(typeof input === "string" ? input : input.url, window.location.href);
-      if (url.pathname === "/codeforces-red/contests.json") {
-        return Promise.resolve(new Response(JSON.stringify(contestFixture), {
-          status: 200,
-          headers: { "Content-Type": "application/json" },
-        }));
-      }
-      return originalFetch(input, init);
-    };
   })();`;
   await page.addInitScript(initScript);
-  await page.route("**/contests.json", (route) => route.fulfill({
-    status: 200,
-    contentType: "application/json",
-    body: JSON.stringify({
-      bands: [{
-        id: "browser-audit",
-        label: "Browser audit",
-        durationMinutes: 60,
-        ratings: [800],
-        contests: [{
-          id: "browser-audit-contest",
-          title: "Browser storage recovery audit",
-          problems: [{ contestId: 1, index: "A", name: "Storage audit problem", rating: 800, topic: "Implementation" }],
-        }],
-      }],
-    }),
-  }));
+  await page.route("https://codeforces.com/api/contest.standings?**", async route => {
+    const contestId = Number(new URL(route.request().url()).searchParams.get("contestId"));
+    await route.fulfill({
+      status: 200, contentType: "application/json",
+      headers: { "Access-Control-Allow-Origin": "*" },
+      body: JSON.stringify({ status: "OK", result: {
+        contest: { id: contestId, durationSeconds: 3600 },
+        problems: [{ contestId, index: "A", name: "Storage audit problem", rating: 800, tags: ["implementation"] }]
+      } })
+    });
+  });
 
   const response = await page.goto(target, { waitUntil: "domcontentloaded", timeout: 90000 });
   if (!response?.ok()) fail("Codeforces route failed: HTTP " + (response?.status() ?? "no response"));
   if (!(await page.evaluate(() => window.__vcStorageAudit?.injected))) fail("storage failure injection did not initialize before application scripts");
 
-  await page.locator('#cf-home-view a[href="#cf-vc-section"]').click();
+  await Promise.all([
+    page.waitForNavigation({ waitUntil: "domcontentloaded" }),
+    page.locator('#cf-home-view a[href="./virtual-contests.html"]').click()
+  ]);
   await page.waitForSelector("#cf-vc-section", { state: "visible", timeout: 30000 });
   try {
     await page.waitForFunction(

@@ -1,11 +1,4 @@
 {
   "schemaVersion": 1,
-  "entries": [
-    {
-      "path": "codeforces-red/contests.json",
-      "owner": "Codeforces",
-      "status": "intentional-optional",
-      "reason": "The timed rating-band simulation data is not published yet. Its consumer explicitly handles a missing file, disables only that panel, and keeps the official Codeforces archive available."
-    }
-  ]
+  "entries": []
 }

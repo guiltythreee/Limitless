@@ -295,7 +295,7 @@ test("Downloads manager survives a browser restart and reopens its saved package
     await page.waitForFunction(() => !!navigator.serviceWorker.controller);
     assert.equal(await page.evaluate(() => !!navigator.serviceWorker.controller), true);
     const shellCaches = await page.evaluate(() => caches.keys());
-    assert.ok(shellCaches.includes("limitless-downloads-shell-v2"));
+    assert.ok(shellCaches.includes("limitless-downloads-shell-v3"));
 
     await context.close();
     context = null;
@@ -312,7 +312,7 @@ test("Downloads manager survives a browser restart and reopens its saved package
     await page.getByRole("heading", { name: "Downloads" }).waitFor();
     await page.getByRole("heading", { name: "Persistent offline problem" }).waitFor();
     assert.equal(await page.locator("#downloads-count").textContent(), "1");
-    assert.deepEqual(await page.evaluate(() => caches.keys()), ["limitless-downloads-shell-v2"]);
+    assert.deepEqual(await page.evaluate(() => caches.keys()), ["limitless-downloads-shell-v3"]);
   } finally {
     if (context) await context.close();
     await rm(userDataDir, { recursive: true, force: true });
