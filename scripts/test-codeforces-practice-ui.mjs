@@ -72,7 +72,7 @@ assert.ok(serviceWorker.includes("const KATEX_BASE = 'https://cdnjs.cloudflare.c
 assert.ok(serviceWorker.includes("const KATEX_SCRIPTS = [KATEX_BASE + 'katex.min.js', KATEX_BASE + 'contrib/auto-render.min.js']"), "the offline shell preloads both KaTeX renderer scripts");
 assert.match(serviceWorker, /katexCss\.matchAll/, "the offline shell discovers every font referenced by the KaTeX stylesheet");
 assert.match(serviceWorker, /url\.startsWith\(KATEX_BASE\)/, "only pinned KaTeX CDN assets are admitted to the offline cache");
-assert.match(serviceWorker, /caches\.match\(request\)/, "KaTeX CDN requests are served from the offline shell cache first");
+assert.match(serviceWorker, /cache\\.match\\(request\\)/, "KaTeX CDN requests are served from the offline shell cache first");
 assert.match(serviceWorker, /codeforces-execution\.js/, "the provider interface is included in the offline app shell");
 assert.match(html, /codeforces-practice\.js/, "the practice controller is loaded");
 assert.match(html, /codeforces-execution\.js/, "the provider registry loads before the practice controller");
