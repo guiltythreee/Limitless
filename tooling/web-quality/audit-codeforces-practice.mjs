@@ -277,7 +277,7 @@ try {
   if (!migration.hasCustomTests || !migration.indexPresent || !migration.hasDrafts || !migration.draftIndexPresent || !migration.preserved || !migration.customTestPreserved) fail("the v2-to-v3 IndexedDB migration did not create the draft store while preserving existing offline packages and custom tests");
   await page.evaluate(async () => { await window.LimitlessCodeforcesOffline.remove("1999-A"); await window.LimitlessCodeforcesOffline.removeCustomTest("1999-A:migration"); });
 
-  const legacyDraft = "// legacy localStorage draft\\nint main(){ return 0; }\\n";
+  const legacyDraft = "// legacy localStorage draft\nint main(){ return 0; }\n";
   await page.evaluate((source) => localStorage.setItem("limitless.codeforces.practice-draft.v1.2000-A", source), legacyDraft);
   const problemButton = page.locator('#cf-problem-list [data-practice-key="2000-A"]');
   await problemButton.waitFor({ state: "visible", timeout: 30000 });
