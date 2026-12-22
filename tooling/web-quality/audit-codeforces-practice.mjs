@@ -23,6 +23,7 @@ const context = await browser.newContext({ viewport: { width: 1365, height: 900 
 const page = await context.newPage();
 const pageErrors = [];
 const judgeRequests = [];
+const judgeSubmissions = new Map();
 const codeforcesWriteRequests = [];
 let failNextProblemStatementFetch = false;
 let holdNextPoll = false;
@@ -129,12 +130,15 @@ try {
       return route.fulfill({ status: 204, headers: corsHeaders });
     }
     if (request.method() === "POST") {
-      judgeRequests.push(JSON.parse(request.postData() || "{}"));
+      const submission = JSON.parse(request.postData() || "{}");
+      judgeRequests.push(submission);
+      const token = "practice-audit-token-" + (judgeSubmissions.size + 1);
+      judgeSubmissions.set(token, submission);
       return route.fulfill({
         status: 201,
         contentType: "application/json",
         headers: corsHeaders,
-        body: JSON.stringify({ token: "practice-audit-token" }),
+        body: JSON.stringify({ token }),
       });
     }
     if (request.method() === "GET") {
@@ -143,7 +147,8 @@ try {
         signalHeldPoll();
         await new Promise((resolve) => { releaseHeldPoll = resolve; });
       }
-      const submittedInput = String(judgeRequests[judgeRequests.length - 1]?.stdin || "1 2").trim().split(/\s+/).map(Number);
+      const token = new URL(request.url()).pathname.split("/").pop();
+      const submittedInput = String(judgeSubmissions.get(token)?.stdin || "1 2").trim().split(/\s+/).map(Number);
       const output = submittedInput.length >= 2 && submittedInput.slice(0, 2).every(Number.isFinite)
         ? String(submittedInput[0] + submittedInput[1]) + "\n"
         : "3\n";
