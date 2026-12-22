@@ -145,6 +145,9 @@
       this.onStdoutBytes = options.stdoutBytes || null;
       this.onStderrBytes = options.stderrBytes || options.stdoutBytes || null;
       this.restrictGuestFsWrites = Boolean(options.restrictGuestFsWrites);
+      if (this.restrictGuestFsWrites) {
+        global.postMessage({ id: 'write', data: `DEBUG guest WASI constructed preopen=${options.preopenPath} restrict=${this.restrictGuestFsWrites}\n` });
+      }
       this.maxGuestFileSize = Number.isSafeInteger(options.maxGuestFileSize) ? options.maxGuestFileSize : 8 * 1024 * 1024;
       this.maxGuestFileWriteBytes = Number.isSafeInteger(options.maxGuestFileWriteBytes) ? options.maxGuestFileWriteBytes : 16 * 1024 * 1024;
       this.maxGuestFsEntries = Number.isSafeInteger(options.maxGuestFsEntries) ? options.maxGuestFsEntries : 256;
