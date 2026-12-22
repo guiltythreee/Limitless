@@ -1,7 +1,8 @@
 # Current checkpoint — Codeforces stress counterexample persistence — current main — 22 December 2026
 
 **Implementation branch:** `reconcile/codeforces-stress-counterexamples-mainline-safety-20261222`
-**Pull request:** [#1210](https://github.com/guiltythreee/Limitless/pull/1210)
+**Merged PR:** [#1210](https://github.com/guiltythreee/Limitless/pull/1210)
+**Merge commit:** `f4b30e7368281b6953be8cecd25d7707ed7ead93`
 **Base:** `6a920a717e14282870c54841b5d81e3e0aa805c4`
 **Preserved source branch:** `reconcile/codeforces-stress-counterexamples-current-main-20261222`
 **Known-good backup:** `backup/codeforces-stress-persistence-pre-20261222`
@@ -11,7 +12,7 @@
 - Editing an explicit empty-output counterexample preserves that comparison until the learner changes the expected-output field.
 - Adds static practice contracts and Chromium acceptance for persistence, problem scoping, explicit empty expected output, edit preservation, invalid receipt/iteration rejection, cleanup and exact-mode replay.
 - No compiler runtime, stress UI, new datastore/schema, network execution, production deployment or paid service is introduced.
-- **Exact-head validation is pending** on this current-main branch. Prior results from earlier branch heads are historical only.
+- **Merged and validated:** P6 Codeforces practice contracts passed (run `51065396390`); Chromium practice/offline-library and open-source tooling passed (run `51065397196`); all five non-production static exports and Cloudflare asset-tree assembly passed (run `51065396428`); dashboard security/contract tests passed (run `51065396499`); Agent PR evidence gate passed (run `51065438038`).
 
 ---
 
