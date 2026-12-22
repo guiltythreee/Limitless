@@ -110,7 +110,7 @@ try {
       if (!owners || matchedResourceLicenses.has(sha256)) continue;
       matchedResourceLicenses.add(sha256);
       resourceLicenseFiles.push({
-        path: relative(resourceExtracted, absolute).split("\\\\").join("/"),
+        path: relative(resourceExtracted, absolute).split(/[\\/]/).join("/"),
         size: bytes.length,
         sha256,
         components: owners,
